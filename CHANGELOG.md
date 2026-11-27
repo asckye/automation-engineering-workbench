@@ -2,6 +2,16 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)：最新版本在前，日期为 ISO 8601；当前版本说明在 `docs/releases/`，历史正文保留在 Git 历史与 GitHub Releases，交付包在 [Releases](https://github.com/asckye/automation-engineering-workbench/releases)。版本号从 2.8.0 起按[语义化版本](https://semver.org/lang/zh-CN/)：**MAJOR** = 工具名 / 参数 / 返回形状的不兼容改动或删除工具；**MINOR** = 新工具、新参数、新功能、内部重构；**PATCH** = 修缺陷、改文案 / 文档、只动交付脚本。2.7.x 及之前每版都可能新增工具，未按此规则。预发布版本为 X.Y.Z-beta.N 或 X.Y.Z-rc.N，条目写作 `## [4.0.0-beta.1] - YYYY-MM-DD`，与正式版本相同，在发布命令前写入；`## [Unreleased]` 不被视为版本条目。
 
+## [Unreleased]
+
+### Fixed
+
+- On V16–V19, synchronization advises recompiling an inconsistent block when the initial comparison is incomplete and both final
+  exports are refused. If synchronization is refused after an incomplete comparison, the object message includes both errors.
+  An incomplete final comparison also reports its first export refusal.
+- Workbench now fits its startup window to the desktop work area, keeping its 1024 × 640 minimum size on smaller screens.
+- On all eight supported releases, `ImportPlcBlockVerified` reports the full path it measured when `evidenceDirectory` exceeds the length limit.
+
 ## [4.0.1] - 2026-11-27
 
 The first 4.0 patch release for all eight supported TIA Portal releases. It fixes the two known limitations that 4.0.0 planned for 4.0.1 and a long evidence path in verified import.

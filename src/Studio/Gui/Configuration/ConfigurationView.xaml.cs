@@ -152,8 +152,9 @@ namespace TiaMcpConfigurator
             };
             if (loadExisting && preview == null)
             {
-                Window.Width = Math.Max(Window.MinWidth, Math.Min(Window.Width, SystemParameters.WorkArea.Width - 32));
-                Window.Height = Math.Max(Window.MinHeight, Math.Min(Window.Height, SystemParameters.WorkArea.Height - 32));
+                var workArea = SystemParameters.WorkArea;
+                Window.Width = MainWindow.ClampStartupDimension(Window.Width, Window.MinWidth, workArea.Width);
+                Window.Height = MainWindow.ClampStartupDimension(Window.Height, Window.MinHeight, workArea.Height);
                 Guard(delegate { LoadServer(true); });
                 if (Text("ServerAddress").Length == 0) Guard(LoadClient);
                 if (Text("ServerAddress").Length == 0) LocalNav.IsChecked = true;

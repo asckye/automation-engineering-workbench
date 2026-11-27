@@ -71,6 +71,20 @@ public sealed class VerifiedRefusalTests
         finally { Directory.Delete(root, true); }
     }
 
+    [Fact]
+    public void Evidence_path_refusal_quotes_the_full_directory_used_to_measure_the_limit()
+    {
+        string root = EvidenceRootForFilePath(260);
+        string raw = Path.Combine(root, "x", "..");
+        using var stream = typeof(VerifiedRefusalTests).Assembly.GetManifestResourceStream("VerifiedImport.17-T4.xml");
+        using var reader = new StreamReader(stream!);
+        var error = Assert.Throws<AdapterPreconditionException>(() =>
+            TiaMcpServer.ModelContextProtocol.PlcVerifiedImport.Execute(reader.ReadToEnd(), "PLC/MCP_RC_DB2", raw, true, "",
+                _ => throw new InvalidOperationException("Unexpected export"), _ => throw new InvalidOperationException("Unexpected import"),
+                () => { }, new System.Text.Json.Nodes.JsonObject()));
+        Assert.Contains($"'{root}'", error.Message);
+    }
+
     private sealed class EngineeringUserAbortException() : NativeException("Import aborted") { }
     private sealed class EngineeringObjectDisposedException() : NativeException("Block disposed") { }
 

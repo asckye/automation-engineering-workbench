@@ -31,7 +31,7 @@ internal sealed class VciStoredEqual
     private bool blockInconsistent;
     private bool invalidated;
     // One match proves equality. A mismatch needs a comparison for every export mode.
-    internal string Verification => !invalidated && (Proof.Matches || Proof.AllExportsDiffer) ? Proof.Verification : "not-comparable";
+    internal string Verification => !invalidated && Proof.ComparisonComplete ? Proof.Verification : "not-comparable";
 
     internal VciStoredEqual(string root, MappedObject mapping, string name, string refresh)
     {
@@ -77,10 +77,10 @@ internal sealed class VciStoredEqual
                 global::Siemens.Engineering.IEngineeringObject compared = null;
                 Proof.Compare(() => NativeVci.Exporter(compared = mapping.LinkedProjectObject), NativeVci.Ordinary);
                 if (Proof.Matches) Outcome = "verified-equal";
-                else if (Proof.Verification == "not-comparable" && Proof.Message != null && compared is global::Siemens.Engineering.SW.Blocks.PlcBlock block)
+                else if (!Proof.ComparisonComplete && compared is global::Siemens.Engineering.SW.Blocks.PlcBlock block)
                 {
                     blockInconsistent = NativeVci.BlockIsInconsistent(block);
-                    SetComparisonDiagnostic(Proof.Message);
+                    SetComparisonDiagnostic(Proof.FirstExportFailure ?? Proof.Message);
                 }
             }
             catch (Exception error) when (!NativeVci.Ordinary(error))
@@ -177,7 +177,8 @@ internal sealed class VciStoredEqual
             catch (Exception error)
             {
                 string refusal = NativeFailureText.BoundedDiagnostic(error);
-                Message = Proof.Verification == "not-comparable" && Message != null ? "Comparison: " + Message + " Synchronize: " + refusal : refusal;
+                string comparison = Message ?? Proof.FirstExportFailure;
+                Message = !Proof.ComparisonComplete && comparison != null ? "Comparison: " + comparison + " Synchronize: " + refusal : refusal;
                 Unconfirmed = true;
                 if (!NativeVci.Ordinary(error)) { Interrupted = true; return; }
                 var after = Path.Snapshot(root);
@@ -198,7 +199,7 @@ internal sealed class VciStoredEqual
                 try
                 {
                     Proof.Compare(() => NativeVci.Exporter(acquire().LinkedProjectObject), NativeVci.Ordinary);
-                    if (Proof.ExportFailure != null) SetComparisonDiagnostic(Proof.Message);
+                    if (!Proof.ComparisonComplete && Proof.FirstExportFailure != null) SetComparisonDiagnostic(Proof.FirstExportFailure);
                 }
                 catch (Exception error)
                 {

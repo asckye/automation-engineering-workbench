@@ -144,8 +144,9 @@ internal static class VciProofFixture
         block.Write = (output, _) => File.WriteAllText(output.FullName, "<Document");
         proof.CompareAfterImports(() => mapped, false);
         cases["repeated-comparison"] = new { initial, unreadable, final = proof.Inconsistent, proof.Proof.ExportSucceeded, proof.Message };
-        void RecordComparison(string name, Action<FileInfo, ExportOptions> initialExport, Action<FileInfo, ExportOptions> finalExport) =>
-            cases[name] = ComparisonFailure(parent.CreateSubdirectory(name), xml, initialExport, finalExport);
+        void RecordComparison(string name, Action<FileInfo, ExportOptions> initialExport,
+            Action<FileInfo, ExportOptions> finalExport, bool acceptEqual = true) =>
+            cases[name] = ComparisonFailure(parent.CreateSubdirectory(name), xml, initialExport, finalExport, acceptEqual);
         void Refuse(FileInfo file, ExportOptions options) => throw new EngineeringTargetInvocationException("Comparison export refused");
         void InterruptWithDefaults(FileInfo file, ExportOptions options)
         {
@@ -154,6 +155,16 @@ internal static class VciProofFixture
         }
         RecordComparison("final-interrupted", Refuse, (_, _) => throw new EndOfStreamException("Final comparison connection lost"));
         RecordComparison("final-refused", Refuse, Refuse);
+        RecordComparison("plain-refused-then-both-refused", (file, options) =>
+        {
+            if (options == ExportOptions.None) throw new EngineeringTargetInvocationException("Initial plain export refused");
+            File.WriteAllText(file.FullName, changed);
+        }, Refuse);
+        RecordComparison("defaults-refused-then-sync-refused", (file, options) =>
+        {
+            if (options == ExportOptions.WithDefaults) Refuse(file, options);
+            File.WriteAllText(file.FullName, changed);
+        }, Refuse, acceptEqual: false);
         RecordComparison("final-defaults-interrupted", Refuse, InterruptWithDefaults);
         RecordComparison("final-local-disposal", Refuse, (_, _) => throw new ObjectDisposedException("Motor", "Final comparison proxy disposed"));
         RecordComparison("initial-defaults-interrupted", InterruptWithDefaults, Refuse);
@@ -164,7 +175,7 @@ internal static class VciProofFixture
         });
         RecordComparison("final-first-refused", Refuse, (file, options) =>
         {
-            if (options == ExportOptions.None) Refuse(file, options);
+            if (options == ExportOptions.None) throw new EngineeringTargetInvocationException("Final plain export refused");
             File.WriteAllText(file.FullName, changed);
         });
         RecordComparison("final-defaults-unreadable", Refuse, (file, options) =>
@@ -180,7 +191,7 @@ internal static class VciProofFixture
     }
 
     private static object ComparisonFailure(DirectoryInfo root, string xml, Action<FileInfo, ExportOptions> initialExport,
-        Action<FileInfo, ExportOptions> finalExport)
+        Action<FileInfo, ExportOptions> finalExport, bool acceptEqual)
     {
         var ws = new Workspace(root);
         var project = new Project();
@@ -189,16 +200,17 @@ internal static class VciProofFixture
         var block = new PlcBlock { IsConsistent = false, Write = initialExport };
         var mapped = new WorkspaceMapping(ws, "Motor.xml", block);
         mapped.Status.State = CompareState.Equal;
-        mapped.Status.AcceptEqual = true;
+        mapped.Status.AcceptEqual = acceptEqual;
         mapped.Status.OnSynchronized = () => block.Write = finalExport;
         ws.Mappings.Add(mapped);
 
         var proof = new VciStoredEqual(root.FullName, mapped, "Motor", "Refresh refused");
         VciStoredEqual.PrepareAll(new[] { proof }, false);
+        string? initialMessage = proof.Message;
         proof.Finish(() => mapped, SynchronizationMode.ProjectToWorkspace, false);
         block.Write = initialExport;
         var reply = new VersionControlAdapter(() => project).SyncVersionControlWorkspace(dryRun: false);
-        return new { proof.Inconsistent, proof.ComparisonInterrupted, proof.Proof.ExportSucceeded, reply };
+        return new { initialMessage, proof.Inconsistent, proof.ComparisonInterrupted, proof.Proof.ExportSucceeded, reply };
     }
 
     internal static Dictionary<string, object> Run(DirectoryInfo parent)

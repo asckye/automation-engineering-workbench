@@ -661,6 +661,7 @@ public sealed class VciExportFrameworkTests
             Assert.False((bool?)scenario["Inconsistent"]);
             Assert.Equal(syncs, (int?)evidence["exportsIssued"]);
             Assert.Equal("not-verified", (string?)row["outcome"]);
+            if (key == "final-first-refused") Assert.Equal("Final plain export refused", (string?)row["nativeMessage"]);
             foreach (var summary in new[] { (string?)scenario["reply"]!["Message"], (string?)data["summary"] })
             {
                 Assert.DoesNotContain("remove the stale workspace file", summary);
@@ -670,9 +671,35 @@ public sealed class VciExportFrameworkTests
         });
     }
 
+    [Theory, InlineData("16"), InlineData("17"), InlineData("18"), InlineData("19")]
+    public async Task Refused_final_exports_use_the_inconsistent_block_observed_during_partial_comparison(string release)
+    {
+        using var selected = Host.HardwareContract.UseRelease(release);
+        var scenario = (await ExportReplies(release))["sequences"]!["plain-refused-then-both-refused"]!;
+        Assert.Equal("Initial plain export refused", (string?)scenario["initialMessage"]);
+        var data = Tools(scenario).SynchronizeVersionControlWorkspaceV4(dryRun: false).StructuredContent!["data"]!;
+        var row = Assert.Single(data["evidence"]!["items"]!.AsArray())!;
+        Assert.True((bool?)scenario["Inconsistent"]);
+        Assert.Contains("Recompile the block, then retry", (string?)row["nativeMessage"]);
+        Assert.Contains("Recompile the block(s) Motor and synchronize again.", (string?)data["summary"]);
+    }
+
+    [Theory, InlineData("16"), InlineData("17"), InlineData("18"), InlineData("19")]
+    public async Task Refused_synchronization_reports_the_partial_comparison_failure(string release)
+    {
+        using var selected = Host.HardwareContract.UseRelease(release);
+        var scenario = (await ExportReplies(release))["sequences"]!["defaults-refused-then-sync-refused"]!;
+        var data = Tools(scenario).SynchronizeVersionControlWorkspaceV4(dryRun: false).StructuredContent!["data"]!;
+        var row = Assert.Single(data["evidence"]!["items"]!.AsArray())!;
+        string? message = (string?)row["nativeMessage"];
+        Assert.StartsWith("Comparison: Comparison export refused", message);
+        Assert.Contains("Synchronize: Error when calling method 'Synchronize'", message);
+    }
+
     [Fact]
     public async Task Interrupted_post_import_comparison_discards_the_previous_complete_mismatch()
     {
+        using var selected = Host.HardwareContract.UseRelease("19");
         var proof = (await ExportReplies("19"))["sequences"]!["post-import-defaults-interrupted"]!;
         Assert.Equal("no-match", (string?)proof["previousVerification"]);
         Assert.True((bool?)proof["Interrupted"]);

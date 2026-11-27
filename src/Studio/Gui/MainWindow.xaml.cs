@@ -26,6 +26,9 @@ public partial class MainWindow : Window
         _loadExistingConfiguration = loadExistingConfiguration;
         _model.SelectedReleaseKey = preview?.ReleaseKey ?? InitialReleaseKey(System.Environment.GetCommandLineArgs());
         InitializeComponent();
+        var workArea = SystemParameters.WorkArea;
+        Width = ClampStartupDimension(Width, MinWidth, workArea.Width);
+        Height = ClampStartupDimension(Height, MinHeight, workArea.Height);
         StateChanged += (_, _) => UpdateWindowFrame(System.Windows.Media.VisualTreeHelper.GetDpi(this));
         DpiChanged += (_, change) => UpdateWindowFrame(change.NewDpi);
         DataContext = _model;
@@ -57,6 +60,9 @@ public partial class MainWindow : Window
             else ShowConfiguration();
         };
     }
+
+    internal static double ClampStartupDimension(double preferred, double minimum, double available) =>
+        Math.Max(minimum, Math.Min(preferred, available - 32));
 
     private bool _closePending;
     private bool _closeReady;

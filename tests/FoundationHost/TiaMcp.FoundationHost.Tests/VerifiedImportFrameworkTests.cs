@@ -42,28 +42,60 @@ public sealed class VerifiedImportFrameworkTests
         catch (Exception error) { failure = error; throw; }
         finally
         {
-            try
+            await RunCleanup(failure, async () =>
             {
                 using (process)
                 {
                     if (process is { HasExited: false }) await StopFixture(process, file);
                 }
                 await DeleteFixtureDirectory(directory);
-            }
-            catch (Exception cleanup) when (failure != null) { failure.Data["matrixCleanup"] = cleanup.ToString(); }
+            });
         }
+    }
+
+    [Fact]
+    public async Task Matrix_failure_reports_both_the_fixture_identity_failure_and_the_cleanup_timeout()
+    {
+        var matrix = new TimeoutException("Worker matrix timed out");
+        var identity = new InvalidOperationException("Fixture executable path mismatch");
+        var timeout = new TimeoutException("Fixture PID 123 did not exit within 10 seconds");
+        var error = await Assert.ThrowsAsync<AggregateException>(() =>
+            RunCleanup(matrix, () => RunCleanup(identity, () => Task.FromException(timeout))));
+        Assert.Contains(matrix.Message, error.Message);
+        Assert.Contains(identity.Message, error.Message);
+        Assert.Contains(timeout.Message, error.Message);
+    }
+
+    private static async Task RunCleanup(Exception? failure, Func<Task> cleanup)
+    {
+        try { await cleanup(); }
+        catch (Exception error) when (failure != null) { throw new AggregateException(failure, error); }
     }
 
     private static async Task StopFixture(Process process, string file)
     {
+        Exception? identityFailure = null;
         try
         {
             Assert.Equal(file, process.MainModule!.FileName, ignoreCase: true);
-            process.Kill();
         }
         catch (Exception error) when ((error is InvalidOperationException or Win32Exception) && process.HasExited)
-        { /* swallow(cleanup): the owned fixture exited while checking its image or terminating it. */ }
-        await process.WaitForExitAsync();
+        { /* swallow(cleanup): the owned fixture exited while checking its image. */ }
+        catch (Exception error) { identityFailure = error; throw; }
+        finally
+        {
+            await RunCleanup(identityFailure, () => KillFixture(process));
+        }
+    }
+
+    private static async Task KillFixture(Process process)
+    {
+        try { process.Kill(entireProcessTree: true); }
+        catch (Exception error) when ((error is InvalidOperationException or Win32Exception) && process.HasExited)
+        { /* swallow(cleanup): the owned fixture exited before termination. */ }
+        try { await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(10)); }
+        catch (TimeoutException error)
+        { throw new TimeoutException($"Verified import fixture PID {process.Id} did not exit within 10 seconds.", error); }
     }
 
     private static async Task DeleteFixtureDirectory(string directory)

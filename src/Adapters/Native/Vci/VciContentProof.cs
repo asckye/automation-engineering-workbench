@@ -15,9 +15,11 @@ internal sealed class VciContentProof
     internal string Verification { get; private set; } = "not-comparable";
     internal string? Message { get; private set; }
     internal string? ExportFailure { get; private set; }
+    internal string? FirstExportFailure { get; private set; }
     internal bool ExportSucceeded { get; private set; }
     internal bool AllExportsDiffer { get; private set; }
     internal bool Matches => Verification == "content-match";
+    internal bool ComparisonComplete => Matches || AllExportsDiffer;
     private readonly string workspace;
 
     internal VciContentProof(string workspace, FileInfo? file)
@@ -49,6 +51,7 @@ internal sealed class VciContentProof
         Verification = "not-comparable";
         Message = null;
         ExportFailure = null;
+        FirstExportFailure = null;
         ExportSucceeded = false;
         AllExportsDiffer = false;
         Sha256 = null;
@@ -80,6 +83,7 @@ internal sealed class VciContentProof
                     catch (Exception error) when (ordinary(error))
                     {
                         Message = NativeFailureText.BoundedDiagnostic(error);
+                        FirstExportFailure ??= Message;
                         ExportFailure = NativeFailureText.BoundedMessage(NativeFailureText.Compose(error.Message,
                             error.GetBaseException().Message, Array.Empty<string>()), NativeFailureText.WithoutLocalPaths);
                         continue;

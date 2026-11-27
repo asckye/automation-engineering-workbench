@@ -91,7 +91,7 @@ namespace TiaMcpServer.ModelContextProtocol
             var root = new DirectoryInfo(FullEvidenceRoot(evidenceRoot));
             var folder = Path.Combine(root.FullName, EvidenceFolderName(Guid.NewGuid()));
 #if NETFRAMEWORK
-            if (folder.Length + 1 + EvidenceFile.LongestNameLength >= MaxPath) throw EvidencePathTooLong(evidenceRoot);
+            if (folder.Length + 1 + EvidenceFile.LongestNameLength >= MaxPath) throw EvidencePathTooLong(root.FullName);
 #endif
             for (var p = root; p != null; p = p.Parent)
                 if (p.Exists && (p.Attributes & FileAttributes.ReparsePoint) != 0) throw new ArgumentException("Reparse evidence paths refused.");
