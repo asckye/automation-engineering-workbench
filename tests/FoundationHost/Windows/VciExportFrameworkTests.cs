@@ -661,7 +661,6 @@ public sealed class VciExportFrameworkTests
             Assert.False((bool?)scenario["Inconsistent"]);
             Assert.Equal(syncs, (int?)evidence["exportsIssued"]);
             Assert.Equal("not-verified", (string?)row["outcome"]);
-            if (key == "final-first-refused") Assert.Equal("Final plain export refused", (string?)row["nativeMessage"]);
             foreach (var summary in new[] { (string?)scenario["reply"]!["Message"], (string?)data["summary"] })
             {
                 Assert.DoesNotContain("remove the stale workspace file", summary);
@@ -669,6 +668,16 @@ public sealed class VciExportFrameworkTests
             }
             Assert.Equal("not-comparable", (string?)row["verification"]);
         });
+    }
+
+    [Theory, InlineData("16"), InlineData("17"), InlineData("18"), InlineData("19")]
+    public async Task Final_comparison_reports_the_plain_export_refusal_when_the_defaults_export_differs(string release)
+    {
+        using var selected = Host.HardwareContract.UseRelease(release);
+        var scenario = (await ExportReplies(release))["sequences"]!["final-first-refused"]!;
+        var data = Tools(scenario).SynchronizeVersionControlWorkspaceV4(dryRun: false).StructuredContent!["data"]!;
+        var row = Assert.Single(data["evidence"]!["items"]!.AsArray())!;
+        Assert.Equal("Final plain export refused", (string?)row["nativeMessage"]);
     }
 
     [Theory, InlineData("16"), InlineData("17"), InlineData("18"), InlineData("19")]
