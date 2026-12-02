@@ -200,7 +200,9 @@ public sealed partial class RemoteConfigurationTests(WpfContext wpf) : IDisposab
         string state = Directory.CreateDirectory(Path.Combine(root, "config")).FullName;
         string SavedPath(string key) => Path.Combine(root, "saved", key);
         void SaveRelease(string key) => ConfigCore.AtomicJson(Path.Combine(state, "http-v" + key + ".json"),
-            new ServerSettings { Version = TiaVersionCatalog.Get(key).MajorVersion, ReleaseKey = key, TiaPath = SavedPath(key), Address = "127.0.0.1", Port = 9876 });
+            new ServerSettings {
+                Version = TiaVersionCatalog.Get(key).MajorVersion, ReleaseKey = key, TiaPath = SavedPath(key), Address = "127.0.0.1", Port = 9876
+            });
         SaveRelease("20");
         if (saved) SaveRelease("21");
 

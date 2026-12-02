@@ -199,7 +199,8 @@ namespace TiaMcpConfigurator
                 logEntries = activityLog.Split('\n', StringSplitOptions.RemoveEmptyEntries).Length;
                 UpdateLogCount();
             }
-            if (preview == null || preview.InstallationScan != null) StartInstallationScan(explicitRequest: false);
+            if (preview == null || preview.InstallationScan != null)
+                StartInstallationScan(explicitRequest: false, waitForResults: !loadExisting && preview == null);
         }
 
         private void OnLanguageChanged(object? sender, EventArgs e) { UpdateLanguage(); }
@@ -318,7 +319,7 @@ namespace TiaMcpConfigurator
             return found;
         }, token);
 
-        private void StartInstallationScan(bool explicitRequest)
+        private void StartInstallationScan(bool explicitRequest, bool waitForResults = false)
         {
             if (closing) return;
             if (preview is { InstallationScan: null })
@@ -328,10 +329,10 @@ namespace TiaMcpConfigurator
                 return;
             }
             scanCancellation?.Cancel();
-            InstallationScanTask = RunInstallationScan(explicitRequest);
+            InstallationScanTask = RunInstallationScan(explicitRequest, waitForResults);
         }
 
-        private async Task RunInstallationScan(bool explicitRequest)
+        private async Task RunInstallationScan(bool explicitRequest, bool waitForResults)
         {
             using var stop = new CancellationTokenSource();
             scanCancellation = stop;
@@ -343,9 +344,10 @@ namespace TiaMcpConfigurator
                 var cards = explicitRequest ? null : UndetectedClients();
                 var scan = ScanInstallations(cards, preview?.InstallationScan?.DetectClient ?? ((card, _) => ClientProfiles.Detect(card)),
                     preview?.InstallationScan?.DetectRelease ?? ConfigCore.DetectTia, stop.Token);
-                // A standalone owner can construct the page before WPF enters its message loop.
-                await Dispatcher.Yield(DispatcherPriority.Normal);
-                var found = await scan;
+                // Hosts opening without saved settings can consume or replace the client list as soon as construction returns.
+                // Only wait for the worker in that mode. Asynchronous completion needs the WPF dispatcher context.
+                if (!waitForResults) await Dispatcher.Yield(DispatcherPriority.Normal);
+                var found = waitForResults ? scan.GetAwaiter().GetResult() : await scan;
                 if (stop.IsCancellationRequested || closing) return;
                 releaseDetections = found;
                 if (cards != null) ApplyClientDetection(cards);
