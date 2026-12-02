@@ -36,8 +36,33 @@ namespace TiaMcp.Updater
         public Func<string, int, byte[]> ReadBytesForTest { get; set; }
         public int WaitForPidTimeoutSeconds { get; set; } = 30;
         public Action<string> BeforeDeployFile { get; set; }
+        public Action<string> BeforeSwitchStep { get; set; }
+        internal bool SimulateSwitchCrashForTest { get; set; }
         public Func<int, bool> ProcessExists { get; set; }
         internal string TemporaryDirectoryForTest { get; set; }
+    }
+
+    [DataContract]
+    internal class SwitchJournalFormat
+    {
+        internal const int Current = 1;
+        [DataMember(Name = "formatVersion")] public int FormatVersion { get; set; } = Current;
+    }
+
+    [DataContract]
+    internal sealed class SwitchJournal : SwitchJournalFormat
+    {
+        [DataMember(Name = "package", IsRequired = true)] public string Package { get; set; }
+        [DataMember(Name = "units", IsRequired = true)] public List<SwitchUnit> Units { get; set; }
+        [DataMember(Name = "committed", IsRequired = true)] public bool Committed { get; set; }
+    }
+
+    [DataContract]
+    internal sealed class SwitchUnit
+    {
+        [DataMember(Name = "name", IsRequired = true)] public string Name { get; set; }
+        [DataMember(Name = "hadOld", IsRequired = true)] public bool HadOld { get; set; }
+        [DataMember(Name = "hasNew", IsRequired = true)] public bool HasNew { get; set; }
     }
 
     [DataContract]

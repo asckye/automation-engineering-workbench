@@ -157,10 +157,13 @@
 
 ### SEC-11 更新器核对完整性
 
-- 更新器从本仓库的 GitHub Releases 获取交付 ZIP，与同一发布的 `.sha256` 比较；解压时核对每个条目都是安全的相对路径；包内交付清单的发布号必须等于标签。替换安装文件之前先核对暂存的更新包；文件被锁定时短暂重试；写更新日志。文件逐个替换，不是整目录切换，见第 6 节。
+- 更新器从本仓库的 GitHub Releases 获取交付 ZIP，与同一发布的 `.sha256` 比较；解压时核对每个条目都是安全的相对路径；包内交付清单的发布号必须等于标签。通过校验的交付文件在安装目录的 `.staged/new` 再次核对哈希。更新器写入切换记录，按顶层目录或文件重命名，旧版保存在 `.previous`。文件锁定时短暂重试，提交前失败按逆序撤销。进程中断后，下次运行更新器按记录恢复旧版或完成已提交新版的清理。更新和恢复沿用更新日志。
 - 限制与接受的风险（维护者 2026-11-04 决定，S3；2026-11-23 记入 [ADR 0042](decisions/0042-accepted-risks-for-4-0.md)）。更新签名尚未完成，ZIP 与 `.sha256` 来自同一发布。控制 GitHub 账户或发布令牌的人可以同时替换包和摘要，发布恶意更新。此风险由维护者接受，发布账户保护另由 S4 处理。
 - 实现：`src/Updater/Updater.cs`、`src/Updater/Updater.Files.cs`、`src/Updater/UpdaterLog.cs`。
-- 测试：`tests/Updater/TiaMcp.Updater.Tests/UpdaterTests.cs`、`tests/Updater/TiaMcp.Updater.Tests/StagedReplacementTests.cs`。
+- 测试见 `tests/Updater/TiaMcp.Updater.Tests/UpdaterTests.cs` 和 `tests/Updater/TiaMcp.Updater.Tests/StagedReplacementTests.cs`。
+  - `Interruption_at_every_switch_step_leaves_the_old_or_the_new_version` 核对每个重命名边界、撤销中断和提交后的文件哈希。
+  - `Held_data_file_and_unknown_files_survive_the_switch` 核对用户文件，`Corrupt_install_volume_staging_is_rejected_before_any_rename` 核对暂存副本。
+  - `Check_refuses_while_a_switch_journal_exists`、`Next_run_recovers_before_reading_the_delivery_manifest` 和 `Recovery_executable_accepts_the_documented_command_while_the_manifest_is_missing` 覆盖清单暂时移走时的检查和恢复命令。
 
 ### SEC-12 结果未知时不重放
 
@@ -226,7 +229,6 @@
 | HTTP 请求的 Origin 与 Host 头 | RELAY-1 已实现每请求校验、403 与审计，含伪造头测试 | 已补齐；新增可信源须显式配置 |
 | 局域网免密钥 HTTP 传输 | MCP 连接不设密码或访问密钥，`--http-api-key` 已移除；维护者 2026-11-23 考虑并否决了局域网可选密钥 | 接受的风险，见 [ADR 0038](decisions/0038-keyless-http-transport.md)。HTTP 默认关闭；宿主拒绝通配和公网绑定地址（SEC-05）；Host/Origin 校验、写入审批和物理在线写入的人工确认照常。仅在可信局域网或虚拟机的仅主机网络中使用 |
 | 审批卡按名称遮蔽用户数据 | 名称像凭据的用户数据（例如变量 `Door_Key`、`TokenCount`）的写入值在审批卡上显示为圆点，真实值也未绑定到审批摘要 | 4.1：审批摘要以 HMAC 绑定真实参数值，卡片只遮蔽声明的凭据参数（2026-11-23 从 rc.2 撤回） |
-| 更新不是整目录切换 | 更新器核对暂存包后逐个替换文件，更新中断时安装可能只替换了一部分 | 4.1：同级目录暂存、核对后整体切换（2026-11-23 从 rc.2 撤回）；当前从发布页重新解压完整包恢复 |
 | `BuildDeviceAmlDocument` 分类 | 按文件目标审批，但仍为 OFFLINE / readOnlyHint=true | 单独重分类并重捕获八版基线，本任务不改契约 |
 | 更新包没有签名（S3） | 只有同一发布的 `.sha256`，GitHub 账户被控制后可发布恶意更新 | 4.0 接受的风险（维护者 2026-11-04 接受，2026-11-23 记入 [ADR 0042](decisions/0042-accepted-risks-for-4-0.md)），签名在 4.1 决定 |
 | 密码作为工具参数 | 保管库移除后，密码只能由 AI 客户端作为参数传入，会到达模型服务商和对话记录 | 4.0 的已知风险，写进发布说明（[ADR 0042](decisions/0042-accepted-risks-for-4-0.md)）；4.1 计划工作台专用密码输入 |

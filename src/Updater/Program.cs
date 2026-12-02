@@ -23,7 +23,7 @@ namespace TiaMcp.Updater
             try
             {
                 options.InstallRoot = Path.GetFullPath(root);
-                UpdaterEngine.RequireDelivery(options.InstallRoot);
+                UpdaterEngine.RequireDelivery(options.InstallRoot, allowInterruptedSwitch: true);
             }
             catch (Exception error) { return Fail(error); }
 
@@ -32,8 +32,8 @@ namespace TiaMcp.Updater
             {
                 try
                 {
-                    var stagedArgs = HasInstallRoot(args) ? args : args.Concat(new[] { "-InstallRoot", options.InstallRoot }).ToArray();
-                    return StartStaged(stagedArgs);
+                    // The worker starts in TEMP. Its final -InstallRoot must resolve against the caller's working directory.
+                    return StartStaged(args.Concat(new[] { "-InstallRoot", options.InstallRoot }).ToArray());
                 }
                 catch (Exception error) {
                     OpenLog(options.InstallRoot);
@@ -90,16 +90,12 @@ namespace TiaMcp.Updater
         private static bool IsStaged(string[] args) {
             return args.Any(a => a.Equals("-staged", StringComparison.OrdinalIgnoreCase) || a.Equals("--staged", StringComparison.OrdinalIgnoreCase)); }
 
-        private static bool HasInstallRoot(string[] args)
-        {
-            return args.Any(a => a.TrimStart('-', '/').Equals("InstallRoot", StringComparison.OrdinalIgnoreCase));
-        }
-
         private static string FindInstallRoot(string executable)
         {
             for (DirectoryInfo directory = new DirectoryInfo(Path.GetDirectoryName(Path.GetFullPath(executable))); directory != null; directory = directory
                     .Parent)
-                if (File.Exists(Path.Combine(directory.FullName, "manifest", "delivery.json"))) return directory.FullName;
+                if (File.Exists(Path.Combine(directory.FullName, "manifest", "delivery.json")) || UpdaterEngine.HasSwitchJournal(directory.FullName))
+                    return directory.FullName;
             return AppDomain.CurrentDomain.BaseDirectory;
         }
 

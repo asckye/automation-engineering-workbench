@@ -14,6 +14,380 @@ namespace TiaMcp.Updater.Tests;
 
 public sealed class StagedReplacementTests
 {
+    private sealed class SwitchInterruption : Exception { }
+
+    [Fact]
+    public void Interruption_at_every_switch_step_leaves_the_old_or_the_new_version()
+    {
+        using var f = new Fixture();
+        // Include both directions of a one-sided switch as well as ordinary replacements.
+        f.Write("retired.exe", "owned");
+        var inventory = f.Json("manifest/release-file-hashes.json").GetProperty("files").Deserialize<Dictionary<string, string>>();
+        inventory.Add("retired.exe", f.Hash("retired.exe"));
+        f.Write("manifest/release-file-hashes.json", JsonSerializer.Serialize(new { files = inventory }));
+        var original = f.CurrentInventory().OrderBy(p => p.Key).ToArray();
+        var options = SmallDelivery(f, oneSidedUnits: true);
+        var steps = new List<string>();
+        options.BeforeSwitchStep = steps.Add;
+        Assert.Equal(0, Run(options));
+        Assert.Contains("in:new.txt", steps);
+        Assert.Contains("out:retired.exe", steps);
+        Assert.DoesNotContain("out:new.txt", steps);
+        Assert.DoesNotContain("in:retired.exe", steps);
+        Assert.Equal(new[] { "out:runtime", "in:runtime", "out:TiaOpenness.exe", "in:TiaOpenness.exe" }, steps.TakeLast(4));
+        var updated = f.CurrentInventory().OrderBy(p => p.Key).ToArray();
+        Assert.Equal(0, f.Run(rollback: true));
+        Assert.Equal(original, f.CurrentInventory().OrderBy(p => p.Key));
+
+        foreach (bool crash in new[] { false, true })
+        {
+            options.SimulateSwitchCrashForTest = crash;
+            // The extra boundary is after the final rename, before the commit record.
+            for (int stop = 0; stop <= steps.Count; stop++)
+            {
+                InterruptBeforeCommit(options, steps, stop);
+                if (crash)
+                {
+                    Assert.False(f.Json(".staged/switch.json").GetProperty("committed").GetBoolean());
+                    Assert.Equal(1, f.Json(".staged/switch.json").GetProperty("formatVersion").GetInt32());
+                    Assert.True(f.Exists(".staged/TiaMcp.Updater.exe"));
+                    UpdaterEngine.RecoverInterruptedSwitch(f.Root, _ => { });
+                }
+                Assert.False(Directory.Exists(Path.Combine(f.Root, ".staged")));
+                Assert.Equal(original, f.CurrentInventory().OrderBy(p => p.Key));
+            }
+        }
+
+        options.SimulateSwitchCrashForTest = false;
+        InterruptUndo(f, options);
+        UpdaterEngine.RecoverInterruptedSwitch(f.Root, _ => { });
+        Assert.Equal(original, f.CurrentInventory().OrderBy(p => p.Key));
+
+        InterruptCommittedCleanup(f, options);
+        Assert.Equal(0, Run(options));
+        Assert.False(Directory.Exists(Path.Combine(f.Root, ".staged")));
+        Assert.Equal(updated, f.CurrentInventory().OrderBy(p => p.Key));
+        Assert.Equal(0, f.Run(check: true));
+        Assert.Equal(0, f.Run(rollback: true));
+        Assert.Equal(original, f.CurrentInventory().OrderBy(p => p.Key));
+    }
+
+    private static void InterruptBeforeCommit(UpdaterOptions options, List<string> steps, int stop)
+    {
+        int visited = 0;
+        options.BeforeSwitchStep = step =>
+        {
+            Assert.Equal(steps[visited], step);
+            if (visited++ == stop) throw new SwitchInterruption();
+        };
+        Assert.Throws<SwitchInterruption>(() => Run(options, message =>
+        {
+            if (stop == steps.Count && message.Contains(" / DONE")) throw new SwitchInterruption();
+        }));
+    }
+
+    private static void InterruptUndo(Fixture f, UpdaterOptions options)
+    {
+        // Block a reverse rename after later units have already been restored.
+        FileStream lockedUnit = null;
+        options.BeforeSwitchStep = step =>
+        {
+            if (step != "out:runtime") return;
+            File.SetAttributes(Path.Combine(f.Root, ".staged/new/runtime/v21/user.dll"), FileAttributes.ReadOnly);
+            lockedUnit = File.OpenRead(Path.Combine(f.Root, "new.txt"));
+            throw new SwitchInterruption();
+        };
+        try
+        {
+            var error = Assert.Throws<InvalidOperationException>(() => Run(options));
+            Assert.Contains("rollback also failed", error.Message);
+            Assert.Contains("new.txt", error.Message);
+            Assert.False(f.Json(".staged/switch.json").GetProperty("committed").GetBoolean());
+        }
+        finally { lockedUnit?.Dispose(); }
+    }
+
+    private static void InterruptCommittedCleanup(Fixture f, UpdaterOptions options)
+    {
+        // An open recovery executable interrupts cleanup after the commit record is durable.
+        options.BeforeSwitchStep = null;
+        string recovery = Path.Combine(f.Root, ".staged", "TiaMcp.Updater.exe");
+        var messages = new List<string>();
+        FileStream held = null;
+        try
+        {
+            Assert.Equal(0, Run(options, message =>
+            {
+                messages.Add(message);
+                if (message.Contains(" / DONE")) held = File.OpenRead(recovery);
+            }));
+            Assert.Contains(messages, message => message.Contains("warning: update committed, cleanup incomplete") && message.Contains(recovery));
+            Assert.True(f.Json(".staged/switch.json").GetProperty("committed").GetBoolean());
+        }
+        finally { held?.Dispose(); }
+    }
+
+    [Fact]
+    public void Held_data_file_and_unknown_files_survive_the_switch()
+    {
+        using var f = new Fixture();
+        f.Write("docs/old.md", "retired documentation");
+        var inventory = f.Json("manifest/release-file-hashes.json").GetProperty("files").Deserialize<Dictionary<string, string>>();
+        inventory.Add("docs/old.md", f.Hash("docs/old.md"));
+        f.Write("manifest/release-file-hashes.json", JsonSerializer.Serialize(new { files = inventory }));
+        f.Write("runtime/user.dll", "custom");
+        f.Write("scripts/operations/Update-Engine.ps1", "edited");
+        using var held = File.Open(Path.Combine(f.Root, "data/config/user.json"), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        Assert.Equal(0, Run(f.Options()));
+        held.WriteByte(42);
+        Assert.Equal("custom", f.Text("runtime/user.dll"));
+        Assert.Equal("edited", f.Text("scripts/operations/Update-Engine.ps1"));
+        Assert.Equal("retired documentation", f.Text("docs/old.md"));
+        string backup = Assert.Single(Directory.GetDirectories(Path.Combine(f.Root, ".previous")));
+        Assert.Equal("old-launcher", File.ReadAllText(Path.Combine(backup, "TiaOpenness.exe")));
+        Assert.Equal("custom", File.ReadAllText(Path.Combine(backup, "runtime/user.dll")));
+        Assert.False(File.Exists(Path.Combine(backup, "notes.txt")));
+        Assert.Equal("unknown", f.Text("notes.txt"));
+    }
+
+    private static void MoveManifestAsInterruptedSwitch(Fixture f)
+    {
+        var package = f.Json("manifest/delivery.json").GetProperty("package").GetString();
+        f.Write(".staged/new/manifest/delivery.json", "pending");
+        f.Write(".staged/switch.json", JsonSerializer.Serialize(new { formatVersion = 1, package, committed = false,
+            units = new[] { new { name = "manifest", hadOld = true, hasNew = true } } }));
+        var backup = Directory.CreateDirectory(Path.Combine(f.Root, ".previous", package));
+        Directory.Move(Path.Combine(f.Root, "manifest"), Path.Combine(backup.FullName, "manifest"));
+    }
+
+    [Fact]
+    public void Check_refuses_while_a_switch_journal_exists()
+    {
+        using var f = new Fixture();
+        MoveManifestAsInterruptedSwitch(f);
+        var before = f.Inventory().OrderBy(p => p.Key).ToArray();
+        var error = Assert.Throws<InvalidOperationException>(() => f.Run(check: true));
+        Assert.Contains("switch.json", error.Message);
+        Assert.Contains(@".staged\TiaMcp.Updater.exe -InstallRoot .", error.Message);
+        Assert.Contains("继续正常更新", error.Message);
+        Assert.Contains("continues with a normal update", error.Message);
+        Assert.Equal(before, f.Inventory().OrderBy(p => p.Key));
+        Assert.False(f.Source.SawRequest);
+    }
+
+    [Fact]
+    public void Unknown_journal_format_is_refused_before_reading_its_units_or_changing_files()
+    {
+        using var f = new Fixture();
+        MoveManifestAsInterruptedSwitch(f);
+        f.Write(".staged/switch.json", "{\"formatVersion\":2,\"futureLayout\":true}");
+        var before = f.Inventory().OrderBy(p => p.Key).ToArray();
+        var error = Assert.Throws<InvalidDataException>(() => f.Run());
+        Assert.Contains("formatVersion 2", error.Message);
+        Assert.Equal(before, f.Inventory().OrderBy(p => p.Key));
+        Assert.False(f.Source.SawRequest);
+    }
+
+    [WindowsFact]
+    public void Recovery_waits_for_the_launching_process_and_refuses_other_running_processes()
+    {
+        using var f = new Fixture();
+        MoveManifestAsInterruptedSwitch(f);
+        var start = new ProcessStartInfo("cmd.exe", "/d /q")
+        {
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true
+        };
+        using var child = Process.Start(start);
+        var options = SmallDelivery(f);
+        options.WaitForPid = child.Id;
+        bool sawLiveProcess = false;
+        options.ProcessExists = pid =>
+        {
+            Assert.Equal(child.Id, pid);
+            if (child.HasExited) return false;
+            Assert.True(f.Exists(".staged/switch.json"));
+            Assert.False(f.Exists("manifest/delivery.json"));
+            if (!sawLiveProcess) child.StandardInput.WriteLine("exit");
+            sawLiveProcess = true;
+            return true;
+        };
+        try
+        {
+            var error = Assert.Throws<InvalidOperationException>(() => UpdaterEngine.Run(options, _ => { }, _ =>
+            {
+                Assert.True(child.HasExited);
+                Assert.False(f.Exists("manifest/delivery.json"));
+                return new[] { "busy fixture process" };
+            }));
+            Assert.Contains("busy fixture process", error.Message);
+            Assert.True(sawLiveProcess);
+            Assert.True(f.Exists(".staged/switch.json"));
+            Assert.Equal(0, Run(options));
+            Assert.False(f.Exists(".staged/switch.json"));
+            Assert.Equal("4.0.0", f.Json("manifest/delivery.json").GetProperty("release").GetString());
+        }
+        finally
+        {
+            child.StandardInput.Close();
+            Assert.True(child.WaitForExit(TestDeadlines.HangMilliseconds));
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Unit_rename_retries_transient_access_denied(bool unauthorized)
+    {
+        using var f = new Fixture();
+        var options = SmallDelivery(f);
+        int attempts = 0;
+        options.BeforeSwitchStep = step =>
+        {
+            if (step != "out:TiaOpenness.exe" || ++attempts > 2) return;
+            if (unauthorized) throw new UnauthorizedAccessException("held by scanner");
+            throw new IOException("held by scanner", unchecked((int)0x80070005));
+        };
+        Assert.Equal(0, Run(options));
+        Assert.Equal(3, attempts);
+        Assert.Equal("new", f.Text("TiaOpenness.exe"));
+    }
+
+    [WindowsFact]
+    public void Committed_stage_cleanup_warns_and_a_later_run_can_reuse_the_recovery_executable()
+    {
+        using var f = new Fixture();
+        var options = SmallDelivery(f);
+        string recovery = Path.Combine(f.Root, ".staged/TiaMcp.Updater.exe");
+        FileStream held = null;
+        var messages = new List<string>();
+        try
+        {
+            Assert.Equal(0, Run(options, message =>
+            {
+                messages.Add(message);
+                if (message.Contains(" / DONE")) held = File.OpenRead(recovery);
+            }));
+            Assert.True(f.Json(".staged/switch.json").GetProperty("committed").GetBoolean());
+            Assert.Contains(messages, message => message.Contains("warning") && message.Contains(Path.Combine(f.Root, ".staged")));
+            messages.Clear();
+            UpdaterEngine.RecoverInterruptedSwitch(f.Root, messages.Add);
+            Assert.Contains(messages, message => message.Contains("warning"));
+            Assert.Equal(0, f.Run(check: true));
+            Assert.Equal(0, f.Run(rollback: true));
+            Assert.Equal("old-launcher", f.Text("TiaOpenness.exe"));
+            Assert.Equal(0, Run(options));
+            Assert.Equal("new", f.Text("TiaOpenness.exe"));
+        }
+        finally { held?.Dispose(); }
+        Assert.Equal(0, Run(options));
+        Assert.False(Directory.Exists(Path.Combine(f.Root, ".staged")));
+    }
+
+    [WindowsFact]
+    public void A_locked_readonly_file_in_an_older_backup_warns_without_blocking_update_check_or_rollback()
+    {
+        using var f = new Fixture();
+        f.Write("runtime/old-user.ini", "user bytes");
+        string userFile = Path.Combine(f.Root, "runtime/old-user.ini");
+        File.SetAttributes(userFile, FileAttributes.ReadOnly);
+        var options = SmallDelivery(f);
+        Assert.Equal(0, Run(options));
+        string previous = Path.Combine(f.Root, ".previous");
+        string oldest = Assert.Single(Directory.GetDirectories(previous));
+        string carried = Path.Combine(oldest, "runtime/old-user.ini");
+        Assert.True(File.GetAttributes(carried).HasFlag(FileAttributes.ReadOnly));
+        Directory.SetLastWriteTimeUtc(oldest, DateTime.UtcNow.AddDays(-2));
+        Directory.CreateDirectory(Path.Combine(previous, "intermediate"));
+        options.Force = true;
+        var messages = new List<string>();
+        using (File.OpenRead(carried))
+        {
+            Assert.Equal(0, Run(options, messages.Add));
+            Assert.Contains(messages, message => message.Contains(" / DONE"));
+            Assert.Contains(messages, message => message.Contains("warning", StringComparison.OrdinalIgnoreCase) && message.Contains(Path.GetFileName(oldest)));
+            Assert.True(File.Exists(carried));
+            options.Force = false;
+            Assert.Equal(0, Run(options));
+            Assert.Equal(0, f.Run(check: true));
+            Assert.Equal(0, f.Run(rollback: true));
+            Assert.Equal("4.0.0", f.Json("manifest/delivery.json").GetProperty("release").GetString());
+            Assert.Equal("user bytes", f.Text("runtime/old-user.ini"));
+            Assert.True(File.GetAttributes(userFile).HasFlag(FileAttributes.ReadOnly));
+        }
+        File.SetAttributes(carried, FileAttributes.ReadOnly);
+        options.Force = true;
+        Assert.Equal(0, Run(options));
+        Assert.False(Directory.Exists(oldest));
+        foreach (string copy in Directory.GetFiles(f.Root, "old-user.ini", SearchOption.AllDirectories))
+            File.SetAttributes(copy, FileAttributes.Normal);
+    }
+
+    [Fact]
+    public void Next_run_recovers_before_reading_the_delivery_manifest()
+    {
+        using var f = new Fixture();
+        var original = f.CurrentInventory().OrderBy(p => p.Key).ToArray();
+        MoveManifestAsInterruptedSwitch(f);
+        var options = f.Options();
+        options.ReadTextForTest = (url, timeout) =>
+        {
+            Assert.Equal(original, f.CurrentInventory().OrderBy(p => p.Key));
+            return f.Source.ReadText(url, timeout).Replace("4.0.0", "3.3.0");
+        };
+        Assert.Equal(0, Run(options));
+        Assert.Equal(original, f.CurrentInventory().OrderBy(p => p.Key));
+        Assert.False(Directory.Exists(Path.Combine(f.Root, ".staged")));
+    }
+
+    [WindowsFact]
+    public void Recovery_executable_accepts_the_documented_command_while_the_manifest_is_missing()
+    {
+        using var f = new Fixture();
+        string repo = Fixture.FindRepositoryRoot();
+        Fixture.BuildUpdater(repo, true);
+        MoveManifestAsInterruptedSwitch(f);
+        string image = UpdaterFileStaging.CopyTo(Path.Combine(repo, "bin-build/updater-test/TiaMcp.Updater.exe"), Path.Combine(f.Root, ".staged"));
+        string source = Path.Combine(f.Root, "data");
+        Fixture.WriteLocalPackage(source, image, image + ".config");
+        var expectedUpdater = File.ReadAllBytes(image);
+        var check = new ProcessStartInfo(image, "-Check")
+        {
+            WorkingDirectory = f.Root, UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true
+        };
+        check.Environment["TIA_MCP_UPDATER_TEST_SOURCE"] = source;
+        using (var process = Process.Start(check))
+        {
+            Assert.True(process.WaitForExit(TestDeadlines.HangMilliseconds));
+            Assert.Equal(1, process.ExitCode);
+            Assert.Contains(@".staged\TiaMcp.Updater.exe -InstallRoot .", process.StandardError.ReadToEnd());
+        }
+        Assert.False(f.Exists("manifest/delivery.json"));
+        Fixture.RunBuiltUpdater(image, f.Root, source, "-InstallRoot .", omitInstallRoot: true);
+        Fixture.WaitForInstall(f.Root, "4.0.0", "new-launcher", expectedUpdater);
+        Assert.True(System.Threading.SpinWait.SpinUntil(() => !Directory.Exists(Path.Combine(f.Root, ".staged")), TestDeadlines.HangMilliseconds));
+        string backup = Assert.Single(Directory.GetDirectories(Path.Combine(f.Root, ".previous")));
+        Assert.Equal("old-launcher", File.ReadAllText(Path.Combine(backup, "TiaOpenness.exe")));
+    }
+
+    [Fact]
+    public void Corrupt_install_volume_staging_is_rejected_before_any_rename()
+    {
+        using var f = new Fixture();
+        var original = f.CurrentInventory().OrderBy(p => p.Key).ToArray();
+        var options = SmallDelivery(f);
+        options.BeforeDeployFile = path =>
+        {
+            if (path == "TiaOpenness.exe") f.Write(".staged/new/" + path, "corrupted");
+        };
+        var steps = new List<string>();
+        options.BeforeSwitchStep = steps.Add;
+        var error = Assert.Throws<InvalidDataException>(() => Run(options));
+        Assert.Contains("Staged file verification failed", error.Message);
+        Assert.Empty(steps);
+        Assert.False(Directory.Exists(Path.Combine(f.Root, ".previous")));
+        Assert.Equal(original, f.CurrentInventory().OrderBy(p => p.Key));
+    }
+
     [Theory]
     [InlineData(false, false)] [InlineData(false, true)]
     [InlineData(true, false)] [InlineData(true, true)]
@@ -145,9 +519,8 @@ public sealed class StagedReplacementTests
             }));
             if (locked)
             {
-                Assert.IsType<InvalidOperationException>(error);
-                Assert.Contains("rollback also failed", error.Message);
-                Assert.Single(Directory.GetDirectories(Path.Combine(f.Root, ".previous")));
+                Assert.IsType<IOException>(error);
+                Assert.Contains("TiaOpenness.exe", error.Message);
             }
             else
             {
@@ -156,7 +529,6 @@ public sealed class StagedReplacementTests
                 Assert.False(Directory.Exists(Path.Combine(f.Root, ".previous")));
             }
         }
-        if (locked) { options.Rollback = true; Assert.Equal(0, Run(options)); }
         Assert.Equal(original.OrderBy(p => p.Key), f.CurrentInventory().OrderBy(p => p.Key));
     }
 
@@ -317,7 +689,8 @@ public sealed class StagedReplacementTests
         UpdaterEngine.Run(options, observe ?? (_ => { }), _ => Array.Empty<string>());
 
     // Use the real release and rules formats with a small ZIP for exhaustive failure injection.
-    private static UpdaterOptions SmallDelivery(Fixture f, string release = "4.0.0", bool missing = false, bool badInventory = false)
+    private static UpdaterOptions SmallDelivery(Fixture f, string release = "4.0.0", bool missing = false, bool badInventory = false,
+        bool oneSidedUnits = false)
     {
         var files = new Dictionary<string, string> {
             ["TiaOpenness.exe"] = "new", ["runtime/v21/engine.dll"] = "new-engine", ["runtime/tools/TiaMcp.Updater.exe"] = "new-updater",
@@ -326,10 +699,12 @@ public sealed class StagedReplacementTests
             files["manifest/release-file-hashes.json"] = JsonSerializer.Serialize(new { files = new Dictionary<string, string>
                 { ["TiaOpenness.exe"] = new string('0', 64) } });
         const string rules = "scripts/operations/delivery-files.json";
+        if (oneSidedUnits) files.Add("new.txt", "new unit");
         var required = files.Keys.Append(rules).ToArray();
         files["runtime/v21/optional.dll"] = "optional";
         files[rules] = JsonSerializer.Serialize(new { schemaVersion = 1, requiredFiles = required,
-            include = new { files = required, prefixes = new[] { "runtime/v21/" } }, exclude = new { }, legacyCleanup = new { } });
+            include = new { files = required, prefixes = new[] { "runtime/v21/" } }, exclude = new { },
+            legacyCleanup = new { files = oneSidedUnits ? new[] { "retired.exe" } : Array.Empty<string>() } });
         if (missing) files.Remove("TiaOpenness.exe");
         using var memory = new MemoryStream();
         using (var archive = new ZipArchive(memory, ZipArchiveMode.Create, true))

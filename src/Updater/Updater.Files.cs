@@ -45,20 +45,286 @@ namespace TiaMcp.Updater
             return inventory;
         }
 
-        private static void RemoveLegacyFiles(string root, DeliveryRules rules, Dictionary<string, string> inventory, Dictionary<string, string> newFiles,
-                Action<string> say)
+        private static void SwitchPackage(string root, DeliveryManifest installed, string package, DeliveryRules rules, string[] verified,
+                Dictionary<string, string> newFiles, UpdaterOptions options, Action<string> say)
         {
-            foreach (KeyValuePair<string, string> item in inventory.ToArray())
-                if (Matches(item.Key, rules.LegacyCleanup) && !newFiles.ContainsKey(item.Key)) RemoveOwnedFile(root, item.Key, item.Value, say);
+            string previousRoot = Combine(root, ".previous");
+            bool createdPreviousRoot = !DirectoryExists(previousRoot);
+            using var active = LockSwitch(root);
+            if ((HasSwitchJournal(root) && !ReadSwitchJournal(root).Committed) || ReadJson<DeliveryManifest>(DeliveryFilePath(root))?.Package != installed.Package)
+                throw new IOException("The installation changed during staging. Run the updater again.");
+
+            string stage = CheckedPath(root, ".staged");
+            string stagedNew = Combine(stage, "new");
+            string backup = CheckedPath(root, ".previous/" + installed.Package);
+            string receipt = CheckedPath(root, ".previous/" + installed.Package + ".update-receipt.json");
+            // Reuse only a fresh payload. Unrelated debris from committed cleanup can remain until cleanup is retried.
+            RemoveTree(stagedNew, clearReadOnly: true);
+            RemoveTree(Combine(stage, "switch.json.tmp"), clearReadOnly: true);
+            SwitchJournal? journal = null;
+            try
+            {
+                CopyPackage(package, stagedNew, verified, options.BeforeDeployFile);
+                VerifyPackage(stagedNew, rules, newFiles);
+                var units = StageUnits(root, stagedNew, rules, newFiles, say);
+                StageRecoveryUpdater(stage);
+                say(UpdaterText.Bilingual("Backup", "backing up install") + ": " + backup);
+                RemoveTree(backup, clearReadOnly: true);
+                RetryLocked(() => File.Delete(Prefix(receipt)));
+                var plan = new SwitchJournal { Package = installed.Package, Units = units };
+                WriteSwitchJournal(root, plan);
+                journal = plan;
+                CreateDirectory(backup);
+                WriteJson(receipt, newFiles);
+
+                say(UpdaterText.Bilingual("SwitchUnits", "switching verified delivery files and directories"));
+                SwitchUnits(root, backup, stagedNew, units, options.BeforeSwitchStep);
+                RetryLocked(() => Directory.SetLastWriteTimeUtc(Prefix(backup), DateTime.UtcNow));
+                var now = ReadJson<DeliveryManifest>(DeliveryFilePath(root)) ?? throw new InvalidDataException("Missing installed delivery manifest.");
+                say(UpdaterText.Bilingual("UpdateDone", "DONE") + ": " + installed.Release + " -> " + now.Release + "; -Rollback restores " + installed.Package + ".");
+                journal.Committed = true;
+                WriteSwitchJournal(root, journal);
+            }
+            catch when (!options.SimulateSwitchCrashForTest)
+            {
+                if (journal != null) UndoRenames(root, journal, backup);
+                try
+                {
+                    if (journal != null) DiscardUndoneBackup(backup, say);
+                    CleanStage(stage);
+                    if (createdPreviousRoot)
+                    {
+                        active.Dispose();
+                        if (GetEntries(previousRoot).Length == 0) Directory.Delete(Prefix(previousRoot), false);
+                    }
+                }
+                catch (Exception cleanup) when (cleanup is IOException || cleanup is UnauthorizedAccessException)
+                { say(UpdaterText.Bilingual("SwitchCleanup", "could not finish switch cleanup") + ": " + cleanup.Message); }
+                throw;
+            }
+            CleanCommittedSwitch(root, backup, say);
         }
 
-        private static T RetryLocked<T>(Func<T> operation)
+        private static void StageRecoveryUpdater(string stage)
+        {
+            string source = typeof(UpdaterEngine).Assembly.Location;
+            string image = CheckedPath(stage, "TiaMcp.Updater.exe");
+            string config = CheckedPath(stage, "TiaMcp.Updater.exe.config");
+            // Cleanup may have left an identical recovery executable open for reading.
+            if (ExistsFile(image) && HashFile(image) == HashFile(source) && ExistsFile(config) == ExistsFile(source + ".config")
+                && (!ExistsFile(config) || HashFile(config) == HashFile(source + ".config"))) return;
+            RemoveTree(image, clearReadOnly: true);
+            RemoveTree(config, clearReadOnly: true);
+            UpdaterFileStaging.CopyTo(source, stage, "TiaMcp.Updater.exe");
+        }
+
+        private static void CleanCommittedSwitch(string root, string backup, Action<string> say)
+        {
+            string previous = Combine(root, ".previous");
+            string stage = Combine(root, ".staged");
+            WarnOnCleanupFailure(previous, say, () => PruneBackups(previous, backup, say));
+            WarnOnCleanupFailure(stage, say, () => CleanStage(stage));
+        }
+
+        private static void WarnOnCleanupFailure(string path, Action<string> say, Action cleanup)
+        {
+            try { cleanup(); }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                say(UpdaterText.Bilingual("CommittedCleanupWarning", "warning: update committed, cleanup incomplete") + " — " + path + ": " + error.Message);
+            }
+        }
+
+        private static void SwitchUnits(string root, string backup, string stagedNew, List<SwitchUnit> units, Action<string>? beforeStep)
+        {
+            foreach (var unit in units)
+            {
+                string live = Combine(root, unit.Name);
+                if (unit.HadOld)
+                {
+                    MoveUnit(live, Combine(backup, unit.Name), () => beforeStep?.Invoke("out:" + unit.Name));
+                }
+                if (unit.HasNew)
+                {
+                    MoveUnit(Combine(stagedNew, unit.Name), live, () => beforeStep?.Invoke("in:" + unit.Name));
+                }
+            }
+        }
+
+        private static List<SwitchUnit> StageUnits(string root, string stagedNew, DeliveryRules rules, Dictionary<string, string> newFiles, Action<string> say)
+        {
+            var oldFiles = InstalledInventory(root);
+            var removable = oldFiles.Where(file => Matches(file.Key, rules.LegacyCleanup)
+                || file.Key.StartsWith("runtime/", StringComparison.Ordinal) || file.Key.StartsWith("manifest/", StringComparison.Ordinal))
+                .ToDictionary(file => file.Key, file => file.Value, StringComparer.OrdinalIgnoreCase);
+            var delivered = new HashSet<string>(newFiles.Keys, StringComparer.OrdinalIgnoreCase);
+            var names = newFiles.Keys.Concat(oldFiles.Keys).Where(path => !IsProtectedRoot(path))
+                .Select(path => path.Split('/')[0]).Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(name => name.Equals("TiaOpenness.exe", StringComparison.OrdinalIgnoreCase) ? 2 :
+                    name.Equals("runtime", StringComparison.OrdinalIgnoreCase) ? 1 : 0).ThenBy(name => name, StringComparer.Ordinal);
+            var units = new List<SwitchUnit>();
+            foreach (string name in names)
+            {
+                string live = OwnedPath(root, name);
+                bool hadOld = ExistsAny(live);
+                if (hadOld) Carry(live);
+                units.Add(new SwitchUnit { Name = name, HadOld = hadOld, HasNew = ExistsAny(Combine(stagedNew, name)) });
+            }
+            return units;
+
+            void Carry(string path)
+            {
+                string relative = RelativeTo(root, path);
+                if ((File.GetAttributes(Prefix(path)) & FileAttributes.ReparsePoint) != 0)
+                    throw new InvalidOperationException("Reparse point in package path: " + relative);
+                if (DirectoryExists(path))
+                {
+                    string[] entries = GetEntries(path);
+                    if (entries.Length == 0) CreateDirectory(Combine(stagedNew, relative));
+                    foreach (string entry in entries) Carry(entry);
+                    return;
+                }
+                if (delivered.Contains(relative)) return;
+                if (removable.TryGetValue(relative, out var hash))
+                {
+                    if (string.Equals(HashFile(path), hash, StringComparison.OrdinalIgnoreCase)) return;
+                    say(UpdaterText.Bilingual("PreserveModified", "preserving modified file") + ": " + relative);
+                }
+                string target = Combine(stagedNew, relative);
+                CreateDirectory(Path.GetDirectoryName(target));
+                RetryLocked(() => File.Copy(Prefix(path), Prefix(target), false));
+            }
+        }
+
+        private static FileStream LockSwitch(string root)
+        {
+            // A second updater must not undo a live switch. Windows releases this handle even on process exit.
+            string path = CheckedPath(root, ".previous/switch in progress.lock");
+            CreateDirectory(Path.GetDirectoryName(path));
+            return new FileStream(Prefix(path), FileMode.OpenOrCreate, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
+        }
+
+        private static void WriteSwitchJournal(string root, SwitchJournal journal)
+        {
+            string path = Combine(root, SwitchJournalPath);
+            string temporary = path + ".tmp";
+            using (var output = new FileStream(Prefix(temporary), FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                JsonSerializer(typeof(SwitchJournal)).WriteObject(output, journal);
+                output.Flush(true);
+            }
+            if (ExistsFile(path)) RetryLocked(() => File.Replace(Prefix(temporary), Prefix(path), null));
+            else RetryLocked(() => File.Move(Prefix(temporary), Prefix(path)));
+        }
+
+        private static SwitchJournal ReadSwitchJournal(string root)
+        {
+            string path = CheckedPath(root, SwitchJournalPath);
+            using var input = RetryLocked(() => File.OpenRead(Prefix(path)));
+            var header = (SwitchJournalFormat?)JsonSerializer(typeof(SwitchJournalFormat)).ReadObject(input);
+            if (header?.FormatVersion != SwitchJournalFormat.Current)
+                throw new InvalidDataException("Unsupported switch journal formatVersion " + (header?.FormatVersion ?? 0) + " in " + path);
+            input.Position = 0;
+            var journal = (SwitchJournal?)JsonSerializer(typeof(SwitchJournal)).ReadObject(input);
+            if (journal == null || !IsSafePackageName(journal.Package) || journal.Units == null)
+                throw new InvalidDataException("Invalid update switch journal: " + path);
+            return journal;
+        }
+
+        internal static void RecoverInterruptedSwitch(string root, Action<string> say)
+        {
+            if (!HasSwitchJournal(root)) return;
+            if (IsSourceCheckout(root)) throw new InvalidOperationException("The updater only recovers an installed delivery.");
+            using var active = LockSwitch(root);
+            if (!HasSwitchJournal(root)) return;
+            var journal = ReadSwitchJournal(root);
+            string backup = CheckedPath(root, ".previous/" + journal.Package);
+            if (journal.Committed)
+            {
+                CleanCommittedSwitch(root, backup, say);
+                return;
+            }
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var unit in journal.Units)
+            {
+                if (unit == null || !IsSafeRelativePath(unit.Name) || unit.Name.Contains("/") || IsProtectedRoot(unit.Name) || !names.Add(unit.Name))
+                    throw new InvalidDataException("Invalid unit in " + SwitchJournalPath);
+                OwnedPath(root, unit.Name);
+                CheckedPath(root, ".staged/new/" + unit.Name);
+                CheckedPath(root, ".previous/" + journal.Package + "/" + unit.Name);
+            }
+            UndoRenames(root, journal, backup);
+            DiscardUndoneBackup(backup, say);
+            CleanStage(Combine(root, ".staged"));
+        }
+
+        private static void UndoRenames(string root, SwitchJournal journal, string backup)
+        {
+            try
+            {
+                // Each rename consumes its source. These same tests still work after an interrupted undo.
+                foreach (var unit in journal.Units.AsEnumerable().Reverse())
+                {
+                    string live = Combine(root, unit.Name);
+                    string old = Combine(backup, unit.Name);
+                    string staged = Combine(root, ".staged/new/" + unit.Name);
+                    bool movedOut = unit.HadOld && ExistsAny(old);
+                    if (unit.HasNew && (!unit.HadOld || movedOut) && !ExistsAny(staged) && ExistsAny(live))
+                        MoveUnit(live, staged);
+                    if (movedOut) MoveUnit(old, live);
+                }
+            }
+            catch (Exception error)
+            {
+                throw new InvalidOperationException("Update failed and rollback also failed: " + error.Message, error);
+            }
+        }
+
+        private static void DiscardUndoneBackup(string backup, Action<string> say)
+        {
+            if (DirectoryExists(backup)) RetryLocked(() => Directory.Delete(Prefix(backup), false));
+            RetryLocked(() => File.Delete(Prefix(backup + ".update-receipt.json")));
+            say(UpdaterText.Bilingual("InterruptedRollback", "interrupted replacement rolled back from") + " " + backup);
+        }
+
+        private static void MoveUnit(string from, string to, Action? beforeAttempt = null)
+        {
+            try
+            {
+                RetryLocked(() =>
+                {
+                    beforeAttempt?.Invoke();
+                    if (DirectoryExists(from)) Directory.Move(Prefix(from), Prefix(to));
+                    else File.Move(Prefix(from), Prefix(to));
+                    return true;
+                }, unitRename: true);
+            }
+            catch (IOException error) when (error.Message.IndexOf(Path.GetFileName(from), StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                throw new IOException("Could not rename " + from + " to " + to + ": " + error.Message, error);
+            }
+        }
+
+        private static void CleanStage(string stage)
+        {
+            if (!DirectoryExists(stage)) return;
+            // Keep the journal until cleanup can no longer affect the recovered installation.
+            foreach (string name in new[] { "new", "TiaMcp.Updater.exe", "TiaMcp.Updater.exe.config", "switch.json.tmp" })
+                RemoveTree(Combine(stage, name), clearReadOnly: true);
+            RetryLocked(() => File.Delete(Prefix(Combine(stage, "switch.json"))));
+            RetryLocked(() => Directory.Delete(Prefix(stage), false));
+        }
+
+        private static T RetryLocked<T>(Func<T> operation, bool unitRename = false)
         {
             for (int attempt = 1; ; attempt++)
             {
                 try { return operation(); }
                 catch (IOException ex) when (attempt < 5 && ((ex.HResult & 0xffff) == 32 || (ex.HResult & 0xffff) == 33))
                 { Thread.Sleep(200); }
+                catch (Exception ex) when (unitRename && attempt < 5 &&
+                    (ex is UnauthorizedAccessException || (ex is IOException && (ex.HResult & 0xffff) == 5)))
+                { Thread.Sleep(500 * attempt); }
             }
         }
 
@@ -131,6 +397,10 @@ namespace TiaMcp.Updater
                 beforeFile?.Invoke(relative);
                 string target = Combine(destination, relative);
                 CreateDirectory(Path.GetDirectoryName(target));
+                // A carried read-only file can already be the exact backup copy.
+                if (ExistsFile(target) && (File.GetAttributes(Prefix(target)) & FileAttributes.ReadOnly) != 0
+                    && (File.GetAttributes(Prefix(file)) & FileAttributes.ReadOnly) != 0
+                    && File.GetLastWriteTimeUtc(Prefix(target)) == File.GetLastWriteTimeUtc(Prefix(file)) && HashFile(target) == HashFile(file)) continue;
                 RetryLocked(() => File.Copy(Prefix(file), Prefix(target), true));
                 RetryLocked(() => File.SetLastWriteTimeUtc(Prefix(target), File.GetLastWriteTimeUtc(Prefix(file))));
             }
@@ -144,11 +414,8 @@ namespace TiaMcp.Updater
                 if (IsProtectedRoot(relative)) continue;
                 string target = OwnedPath(root, relative);
                 CreateDirectory(Path.GetDirectoryName(target));
-                RetryLocked(() =>
-                {
-                    beforeFile?.Invoke(relative);
-                    File.Copy(Prefix(file), Prefix(target), true);
-                });
+                RetryLocked(() => File.Copy(Prefix(file), Prefix(target), true));
+                if (beforeFile != null) RetryLocked(() => beforeFile(relative));
             }
         }
 
@@ -156,6 +423,11 @@ namespace TiaMcp.Updater
         {
             if (!IsSafeRelativePath(relative) || IsProtectedRoot(relative))
                 throw new InvalidOperationException("Unsafe or protected package path: " + relative);
+            return CheckedPath(root, relative);
+        }
+
+        private static string CheckedPath(string root, string relative)
+        {
             string boundary = NormalizeForCompare(root).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
             string path = Combine(root, relative);
             if (!NormalizeForCompare(path).StartsWith(boundary, StringComparison.OrdinalIgnoreCase))
@@ -184,10 +456,10 @@ namespace TiaMcp.Updater
 
     internal static class UpdaterFileStaging
     {
-        internal static string CopyTo(string source, string directory)
+        internal static string CopyTo(string source, string directory, string? fileName = null)
         {
             Directory.CreateDirectory(directory);
-            string target = Path.Combine(directory, Path.GetFileName(source));
+            string target = Path.Combine(directory, fileName ?? Path.GetFileName(source));
             UpdaterEngine.RetryLocked(() => File.Copy(source, target, true));
             string config = source + ".config";
             if (File.Exists(config)) UpdaterEngine.RetryLocked(() => File.Copy(config, target + ".config", true));

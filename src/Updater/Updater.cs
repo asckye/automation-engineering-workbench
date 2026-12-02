@@ -29,8 +29,7 @@ namespace TiaMcp.Updater
 
     public static partial class UpdaterEngine
     {
-        private const string UpdaterPath = "runtime/tools/TiaMcp.Updater.exe";
-        private const string UpdaterConfigPath = UpdaterPath + ".config";
+        private const string SwitchJournalPath = ".staged/switch.json";
 
         public static int Run(UpdaterOptions options, Action<string>? say, Func<string, IList<string>>? runningProcesses = null)
         {
@@ -43,16 +42,31 @@ namespace TiaMcp.Updater
             if (!IsValidRepository(options.Repository)) throw new InvalidOperationException("Repository must be owner/name.");
             if (options.Version != null && options.Version.Length > 0 && !IsVersion(options.Version))
                 throw new InvalidOperationException("-Version must be vX.Y.Z, or vX.Y.Z-beta.N / vX.Y.Z-rc.N for a pre-release.");
+            WaitForProcess(options, say);
+            if (HasSwitchJournal(root))
+            {
+                if (options.Check)
+                {
+                    if (!ReadSwitchJournal(root).Committed)
+                        throw new InvalidOperationException(Combine(root, SwitchJournalPath) + " — " + UpdaterText.Bilingual("RecoverSwitch",
+                            "from the install root run") + @" .\.staged\TiaMcp.Updater.exe -InstallRoot . — " + UpdaterText.Bilingual(
+                            "UpdateAfterRecovery", "this command recovers the installation and then continues with a normal update"));
+                }
+                else
+                {
+                    RequireStopped(root, runningProcesses);
+                    RecoverInterruptedSwitch(root, say);
+                }
+            }
             RequireDelivery(root);
             string deliveryFile = DeliveryFilePath(root);
             var installed = ReadJson<DeliveryManifest>(deliveryFile);
             if (installed == null || string.IsNullOrWhiteSpace(installed.Release) || string.IsNullOrWhiteSpace(installed.Package))
                 throw new InvalidOperationException("manifest/delivery.json has no release/package fields.");
-            if (!Regex.IsMatch(installed.Package, @"^[A-Za-z0-9_.-]+$"))
+            if (!IsSafePackageName(installed.Package))
                 throw new InvalidOperationException("manifest/delivery.json has an unsafe package name.");
             say(UpdaterText.Bilingual("InstallRoot", "install root") + ": " + root + "; " + UpdaterText.Bilingual("InstalledVersion", "installed") + ": "
                     + installed.Release + " (" + installed.Package + ")");
-            WaitForProcess(options, say);
 
             string backupRoot = Combine(root, ".previous");
             if (options.Rollback) return Rollback(root, installed, backupRoot, options, say, runningProcesses);
@@ -89,10 +103,16 @@ namespace TiaMcp.Updater
             return 0;
         }
 
-        internal static void RequireDelivery(string root)
+        internal static bool HasSwitchJournal(string root) => ExistsFile(Combine(root, SwitchJournalPath));
+
+        private static bool IsSafePackageName(string name) =>
+            !string.IsNullOrEmpty(name) && Regex.IsMatch(name, @"\A[A-Za-z0-9_.-]+\z") && !name.EndsWith(".", StringComparison.Ordinal);
+
+        internal static void RequireDelivery(string root, bool allowInterruptedSwitch = false)
         {
             if (IsSourceCheckout(root))
                 throw new InvalidOperationException("This folder is a source checkout or worktree. The updater only changes an installed delivery.");
+            if (allowInterruptedSwitch && HasSwitchJournal(root)) return;
             if (!ExistsFile(DeliveryFilePath(root)))
                 throw new InvalidOperationException("Not a TIA MCP delivery: manifest/delivery.json is missing.");
         }
@@ -177,7 +197,6 @@ namespace TiaMcp.Updater
             string backup = Combine(Combine(root, ".previous"), installed.Package);
             EnsurePathSupported(extraction);
             EnsurePathSupported(backup);
-            bool backupReady = false;
             bool installedSuccessfully = false;
             try
             {
@@ -204,47 +223,8 @@ namespace TiaMcp.Updater
                     throw new InvalidOperationException("The ZIP delivery manifest does not match the selected release.");
                 var verified = VerifyPackage(package, rules, newFiles);
                 ValidateInstallPaths(verified, root, backup);
-                Dictionary<string, string> oldFiles = InstalledInventory(root);
-
-                CreateDirectory(Combine(root, ".previous"));
-                if (DirectoryExists(backup)) RemoveTree(backup);
-                CreateDirectory(backup);
-                say(UpdaterText.Bilingual("Backup", "backing up install") + ": " + backup);
-                CopyTree(root, backup, true, null);
-                WriteJson(backup + ".update-receipt.json", newFiles);
-                RetryLocked(() => Directory.SetLastWriteTimeUtc(Prefix(backup), DateTime.UtcNow));
-                backupReady = true;
-                PruneBackups(Combine(root, ".previous"), backup);
-
-                say(UpdaterText.Bilingual("Overlay", "removing owned retired files and overlaying the delivery"));
-                RemoveLegacyFiles(root, rules, oldFiles, newFiles, say);
-                foreach (KeyValuePair<string, string> file in oldFiles)
-                    if ((file.Key.StartsWith("runtime/", StringComparison.Ordinal) || file.Key.StartsWith("manifest/", StringComparison.Ordinal)) && !newFiles
-                            .ContainsKey(file.Key))
-                        RemoveOwnedFile(root, file.Key, file.Value, say);
-                CopyPackage(package, root, verified, options.BeforeDeployFile);
-                var now = ReadJson<DeliveryManifest>(DeliveryFilePath(root)) ?? throw new InvalidDataException("Missing installed delivery manifest.");
-                say(UpdaterText.Bilingual("UpdateDone", "DONE") + ": " + installed.Release + " -> " + now.Release + "; -Rollback restores " + installed.Package
-                        + ".");
+                SwitchPackage(root, installed, package, rules, verified, newFiles, options, say);
                 installedSuccessfully = true;
-            }
-            catch
-            {
-                if (backupReady)
-                {
-                    try
-                    {
-                        Dictionary<string, string> receipt = ReadReceipt(backup + ".update-receipt.json");
-                        RemoveAddedFiles(root, backup, receipt, say);
-                        CopyTree(backup, root, true, null);
-                        say(UpdaterText.Bilingual("InterruptedRollback", "interrupted replacement rolled back from") + " " + backup);
-                    }
-                    catch (Exception rollbackError) {
-                        throw new InvalidOperationException("Update failed and rollback also failed: " + rollbackError.GetBaseException().Message,
-                                rollbackError);
-                    }
-                }
-                throw;
             }
             finally
             {
@@ -376,6 +356,7 @@ namespace TiaMcp.Updater
             foreach (string relative in verified)
             {
                 EnsurePathSupported(Combine(root, relative));
+                EnsurePathSupported(Combine(root, ".staged/new/" + relative));
                 EnsurePathSupported(Combine(backup, relative));
             }
         }
@@ -400,14 +381,25 @@ namespace TiaMcp.Updater
                     + path, inner);
         }
 
-        private static void PruneBackups(string previousRoot, string keep)
+        private static void PruneBackups(string previousRoot, string keep, Action<string> say)
         {
             foreach (string directory in GetDirectories(previousRoot)
                     .Where(d => !string.Equals(NormalizeForCompare(d), NormalizeForCompare(keep), StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(Directory.GetLastWriteTimeUtc).Skip(1))
             {
-                RetryLocked(() => File.Delete(Prefix(directory + ".update-receipt.json")));
-                RemoveTree(directory);
+                WarnOnCleanupFailure(directory, say, () =>
+                {
+                    // A partially deleted backup must keep its place in the rollback order.
+                    var timestamp = Directory.GetLastWriteTimeUtc(Prefix(directory));
+                    try { RemoveTree(directory, clearReadOnly: true); }
+                    catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+                    {
+                        if (DirectoryExists(directory) && Directory.GetLastWriteTimeUtc(Prefix(directory)) != timestamp)
+                            Directory.SetLastWriteTimeUtc(Prefix(directory), timestamp);
+                        throw;
+                    }
+                    RetryLocked(() => File.Delete(Prefix(directory + ".update-receipt.json")));
+                });
             }
         }
 
@@ -462,7 +454,7 @@ namespace TiaMcp.Updater
         private static bool IsProtectedRoot(string relative)
         {
             string first = relative.Split('/')[0];
-            return new[] { "data", "exports", "staging", ".previous", ".update", "TiaMcp_Output", ".git", "bin-build" }
+            return new[] { "data", "exports", "staging", ".staged", ".previous", ".update", "TiaMcp_Output", ".git", "bin-build" }
                 .Contains(first, StringComparer.OrdinalIgnoreCase);
         }
         private static string Combine(string root, string relative) {
@@ -504,14 +496,27 @@ namespace TiaMcp.Updater
         private static string[] GetEntries(string path) { return Directory.Exists(Prefix(path)) ? Directory.GetFileSystemEntries(Prefix(path)) : new string[0];
         }
 
-        private static void RemoveTree(string path)
+        private static void RemoveTree(string path, bool clearReadOnly = false)
         {
-            if (!DirectoryExists(path)) { if (ExistsFile(path)) RetryLocked(() => File.Delete(Prefix(path))); return; }
+            if (ExistsAny(path) && (File.GetAttributes(Prefix(path)) & FileAttributes.ReparsePoint) != 0)
+                throw new IOException("Refusing to remove a redirected path: " + path);
+            if (!DirectoryExists(path)) { if (ExistsFile(path)) DeleteFile(path); return; }
             foreach (string file in GetFilesRecursive(path))
-                if ((File.GetAttributes(Prefix(file)) & FileAttributes.ReparsePoint) == 0) RetryLocked(() => File.Delete(Prefix(file)));
+                if ((File.GetAttributes(Prefix(file)) & FileAttributes.ReparsePoint) == 0) DeleteFile(file);
             foreach (string dir in GetDirectoriesRecursive(path).OrderByDescending(p => p.Length))
                 if ((File.GetAttributes(Prefix(dir)) & FileAttributes.ReparsePoint) == 0) RetryLocked(() => Directory.Delete(Prefix(dir), false));
             RetryLocked(() => Directory.Delete(Prefix(path), false));
+
+            void DeleteFile(string file)
+            {
+                string target = Prefix(file);
+                if (clearReadOnly)
+                {
+                    var attributes = File.GetAttributes(target);
+                    if ((attributes & FileAttributes.ReadOnly) != 0) File.SetAttributes(target, attributes & ~FileAttributes.ReadOnly);
+                }
+                RetryLocked(() => File.Delete(target));
+            }
         }
 
         private static IEnumerable<string> GetDirectoriesRecursive(string root)

@@ -32,7 +32,11 @@
   <data name="ChecksumVerified" xml:space="preserve"><value>SHA-256 已验证</value></data>
   <data name="PathTooLong" xml:space="preserve"><value>Windows 扩展路径长度超限（32,767 个字符）；请缩短 TEMP 或安装路径后重试</value></data>
   <data name="Backup" xml:space="preserve"><value>备份当前安装</value></data>
-  <data name="Overlay" xml:space="preserve"><value>清理已记录的旧文件并覆盖交付资源</value></data>
+  <data name="SwitchUnits" xml:space="preserve"><value>正在切换已核验的交付文件和目录</value></data>
+  <data name="RecoverSwitch" xml:space="preserve"><value>请从安装根目录运行</value></data>
+  <data name="UpdateAfterRecovery" xml:space="preserve"><value>该命令会先恢复安装，再继续正常更新</value></data>
+  <data name="CommittedCleanupWarning" xml:space="preserve"><value>警告：更新已提交，部分文件尚待清理</value></data>
+  <data name="SwitchCleanup" xml:space="preserve"><value>未能完成更新切换清理</value></data>
   <data name="UpdateDone" xml:space="preserve"><value>更新完成</value></data>
   <data name="InterruptedRollback" xml:space="preserve"><value>已恢复更新前文件</value></data>
   <data name="Extracted" xml:space="preserve"><value>正在解压</value></data>
