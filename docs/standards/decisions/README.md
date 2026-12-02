@@ -66,6 +66,7 @@
 | [0052](0052-staged-generation-execution.md) | 完整工程生成按 D3 分阶段执行：预览比对、写栅栏、事实链、效果核对、发散即停、同次换绑 | 已采纳 | 2026-10-10 | B26 |
 | [0053](0053-bundle-root-and-data-root.md) | 包根由显式输入或已知锚点决定，软件数据优先写包内 data | 已采纳 | 2026-10-03 | B29 |
 | [0054](0054-no-check-loosening-without-approval.md) | 不删除、跳过、过滤或放宽任何检查，除非维护者批准 | 已采纳 | 2026-10-10 | B36 |
+| [0055](0055-workbench-credential-references.md) | 工作台凭据引用：密码只在工作台输入，不经过 AI | 已采纳 | 2026-12-02 | — |
 
 ## 待补写的决定
 
