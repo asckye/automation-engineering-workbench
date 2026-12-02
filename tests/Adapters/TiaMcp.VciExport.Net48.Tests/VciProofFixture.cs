@@ -181,6 +181,25 @@ internal static class VciProofFixture
         RecordComparison("final-defaults-unreadable", Refuse, (file, options) =>
             File.WriteAllText(file.FullName, options == ExportOptions.WithDefaults ? "<Document" : changed));
 
+        static string TagXml(string name) =>
+            "<Document><SW.Tags.PlcTagTable><AttributeList><Name>" + name + "</Name></AttributeList></SW.Tags.PlcTagTable></Document>";
+        var tags = new Siemens.Engineering.SW.Tags.PlcTagTable
+        {
+            Write = (file, options) =>
+            {
+                if (options == ExportOptions.None) throw new EngineeringTargetInvocationException("Tag table plain export refused");
+                File.WriteAllText(file.FullName, TagXml("Other"));
+            }
+        };
+        var tagFolder = parent.CreateSubdirectory("tag-table-pull");
+        File.WriteAllText(Path.Combine(tagFolder.FullName, "Tags.xml"), TagXml("Tags"));
+        var tagMapping = new WorkspaceMapping(new Workspace(tagFolder), "Tags.xml", tags);
+        var tagProof = new VciStoredEqual(tagFolder.FullName, tagMapping, "Tags", "Refresh refused");
+        VciStoredEqual.PrepareAll(new[] { tagProof }, false);
+        string? initialTagMessage = tagProof.Message;
+        tagProof.Finish(() => tagMapping, SynchronizationMode.WorkspaceToProject, false);
+        cases["tag-table-pull"] = new { initialTagMessage, tagProof.Message, tagProof.Verification, tagProof.Proof.ComparisonComplete };
+
         block.Write = (file, _) => File.WriteAllText(file.FullName, changed);
         proof.CompareAfterImports(() => mapped, false);
         string previousVerification = proof.Verification;

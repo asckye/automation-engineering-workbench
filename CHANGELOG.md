@@ -6,6 +6,13 @@
 
 ### Fixed
 
+- Read tools and `GetSessionState` retain earlier unsettled-call evidence when the cached project path is invalid. Writes and write previews still require a valid path.
+- A busy worker names a timed-out request only while it is still running.
+- TIA dialog reports preserve at least 64 Chinese caption characters within the 2048-byte stderr limit.
+- When more than 4096 call IDs are unsettled, the host sends the newest 4096 to the worker in their original order.
+- `PatchPlcBlockDocument` identifies the change index and the invalid `section` or `memberPath` in its error details.
+- Before starting a net48 PLC worker, the host reports an overlong data root and its limit (148 UTF-16 units for the selected data root, 163 for the local application data fallback).
+- On V16–V19, an incomplete tag table or type comparison retains the first export refusal during workspace-to-project synchronization.
 - On V16–V19, synchronization advises recompiling an inconsistent block when the initial comparison is incomplete and both final
   exports are refused. If synchronization is refused after an incomplete comparison, the object message includes both errors.
   An incomplete final comparison also reports its first export refusal.

@@ -671,6 +671,16 @@ public sealed class VciExportFrameworkTests
     }
 
     [Theory, InlineData("16"), InlineData("17"), InlineData("18"), InlineData("19")]
+    public async Task Tag_table_pull_reports_the_plain_export_refusal_when_only_defaults_differ(string release)
+    {
+        var row = (await ExportReplies(release))["sequences"]!["tag-table-pull"]!;
+        Assert.False((bool?)row["ComparisonComplete"]);
+        Assert.Equal("not-comparable", (string?)row["Verification"]);
+        Assert.Equal("Tag table plain export refused", (string?)row["initialTagMessage"]);
+        Assert.Equal("Tag table plain export refused", (string?)row["Message"]);
+    }
+
+    [Theory, InlineData("16"), InlineData("17"), InlineData("18"), InlineData("19")]
     public async Task Final_comparison_reports_the_plain_export_refusal_when_the_defaults_export_differs(string release)
     {
         using var selected = Host.HardwareContract.UseRelease(release);

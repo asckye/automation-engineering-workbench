@@ -101,33 +101,79 @@ namespace TiaMcp.Adapters.Contracts
             return RefusingChoice(choices) ?? (choices.Length == 1 && choices[0] == "Ok" ? "Ok" : null);
         }
 
-        // Each diagnostic field has a wire-byte budget, including the ASCII JSON escaping used here.
+        public const int MaximumReportBytes = 2048;
+        private const int MinimumCaptionCharacters = 64, MinimumRuleCharacters = 64, MinimumTextCharacters = 1;
+        private const int MinimumDetailCharacters = 0, MinimumMetadataCharacters = 0;
         public static string Report(Dictionary<string, object?> record)
         {
-            string Field(string name, int budget) => Quote(record.TryGetValue(name, out var value) ? value as string : null, budget);
-            var choices = record.TryGetValue("choices", out var offered) ? offered as string[] : null;
-            return "TIA_MCP_DIALOG {\"event\":" + Field("event", 32) + ",\"utc\":" + Field("utc", 64)
-                + ",\"caption\":" + Field("caption", 192) + ",\"text\":" + Field("text", 512)
-                + ",\"detailText\":" + Field("detailText", 512) + ",\"choices\":["
-                + string.Join(",", (choices ?? Array.Empty<string>()).Take(9).Select(choice => Quote(choice, 32)))
-                + "],\"answer\":" + Field("answer", 32) + ",\"rule\":" + Field("rule", 96) + "}";
+            ReportField Field(string name, int minimum) => new ReportField(record.TryGetValue(name, out var value) ? value as string : null, minimum);
+            var kind = Field("event", MinimumMetadataCharacters);
+            var utc = Field("utc", MinimumMetadataCharacters);
+            var caption = Field("caption", MinimumCaptionCharacters);
+            var text = Field("text", MinimumTextCharacters);
+            var detail = Field("detailText", MinimumDetailCharacters);
+            var answer = Field("answer", MinimumMetadataCharacters);
+            var rule = Field("rule", MinimumRuleCharacters);
+            var choices = new List<ReportField>();
+            string Line() => "TIA_MCP_DIALOG {\"event\":" + kind.Json + ",\"utc\":" + utc.Json + ",\"caption\":" + caption.Json
+                + ",\"text\":" + text.Json + ",\"detailText\":" + detail.Json + ",\"choices\":[" + string.Join(",", choices.Select(c => c.Json))
+                + "],\"answer\":" + answer.Json + ",\"rule\":" + rule.Json + "}";
+
+            // Every escaped field is ASCII, so the rendered minimums and punctuation have an exact wire cost.
+            int remaining = MaximumReportBytes - Line().Length;
+            if (record.TryGetValue("choices", out var offered) && offered is string[] names)
+                foreach (var name in names)
+                {
+                    var choice = new ReportField(name, MinimumMetadataCharacters);
+                    int cost = choice.Json.Length + (choices.Count == 0 ? 0 : 1);
+                    if (cost > remaining) break;
+                    choices.Add(choice);
+                    remaining -= cost;
+                }
+            // Spend the unreserved bytes in priority order. Detail loses bytes first, followed by text.
+            foreach (var field in new[] { kind, utc, answer }.Concat(choices).Concat(new[] { caption, rule, text, detail }))
+                field.Expand(ref remaining);
+            return Line();
         }
 
-        private static string Quote(string? value, int budget)
+        private sealed class ReportField
         {
-            var output = new StringBuilder("\"");
-            value ??= "";
-            for (int index = 0; index < value.Length; index++)
+            private readonly string value;
+            internal string Json { get; private set; }
+            internal ReportField(string? value, int minimum)
             {
-                char character = value[index];
-                string escaped = character == '"' || character == '\\' ? "\\" + character
-                    : character < ' ' || character > '~' ? "\\u" + ((int)character).ToString("x4") : character.ToString();
-                if (char.IsHighSurrogate(character) && index + 1 < value.Length && char.IsLowSurrogate(value[index + 1]))
-                    escaped += "\\u" + ((int)value[++index]).ToString("x4");
-                if (output.Length + escaped.Length + 1 > budget) break;
-                output.Append(escaped);
+                this.value = value ?? "";
+                Json = Quote(minimum, MaximumReportBytes);
             }
-            return output.Append('"').ToString();
+            internal void Expand(ref int remaining)
+            {
+                if (remaining == 0) return;
+                int budget = Json.Length + remaining;
+                Json = Quote(int.MaxValue, budget);
+                remaining = budget - Json.Length;
+            }
+            private string Quote(int characters, int bytes)
+            {
+                var output = new StringBuilder("\"");
+                for (int i = 0; i < value.Length && characters-- > 0; i++)
+                {
+                    char c = value[i];
+                    bool pair = char.IsSurrogatePair(value, i);
+                    int cost = pair ? 12 : c < ' ' || c > '~' ? 6 : c == '"' || c == '\\' ? 2 : 1;
+                    if (output.Length + cost + 1 > bytes) break;
+                    if (cost >= 6)
+                    {
+                        output.Append("\\u").Append(((int)c).ToString("x4"));
+                        if (pair) output.Append("\\u").Append(((int)value[++i]).ToString("x4"));
+                    }
+                    else
+                    {
+                        if (cost == 2) output.Append('\\');
+                        output.Append(c);
+                    }
+                }
+                return output.Append('"').ToString();
+            }
         }
 
         public static void Record(List<Dictionary<string, object?>> records, Dictionary<string, object?> record)

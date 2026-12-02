@@ -264,6 +264,20 @@ public sealed class SessionStateTests
         Assert.Equal("target-id", (string?)Assert.Single(data["sessionState"]!["unsettled"]!.AsArray())!["requestId"]);
     }
 
+    [Fact]
+    public async Task Session_state_keeps_unsettled_evidence_when_the_cached_project_path_is_invalid()
+    {
+        using var worker = new CachedWorker { IdentityText = """{"processId":123,"projectPath":"bad\u0000path"}""" };
+        var inner = new FoundationTool(FoundationTools.Definitions.Single(d => d.Name == "GetSessionState"), worker);
+        inner.Unsettled.ProjectChanged("C:/fixture.ap21");
+        inner.Unsettled.Record("pending", "SaveProject", null, DateTimeOffset.UtcNow);
+        var tool = new FoundationV4Tool(inner, "21");
+        var result = await tool.InvokeAsync(SharedPipelineTests.Scope.Request("GetSessionState", new()));
+        Assert.True((bool?)result.StructuredContent?["ok"], result.StructuredContent?.ToJsonString());
+        var unsettled = result.StructuredContent!["data"]!["sessionState"]!["unsettled"]!.AsArray();
+        Assert.Equal("pending", (string?)Assert.Single(unsettled)!["requestId"]);
+    }
+
     private sealed class CachedWorker : IFoundationSessionWorker
     {
         internal string IdentityText { get; set; } = "{\"processId\":123,\"projectPath\":\"C:/fixture.ap21\",\"generation\":3}";

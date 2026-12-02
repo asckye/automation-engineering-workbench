@@ -91,7 +91,7 @@ internal sealed class VciStoredEqual
             }
         }
         InitialHash = Proof.Sha256;
-        Message ??= Proof.Message;
+        Message ??= Proof.FirstExportFailure ?? Proof.Message;
     }
 
     // A push only writes to the workspace. Reuse the block observation with each export's own result.
@@ -146,7 +146,7 @@ internal sealed class VciStoredEqual
         if (mode == SynchronizationMode.WorkspaceToProject)
         {
             FileChanged = false;
-            Message ??= "The workspace file did not match the project export.";
+            Message ??= Proof.ComparisonComplete ? "The workspace file did not match the project export." : "The project export comparison was incomplete.";
             return;
         }
         if (stopped)

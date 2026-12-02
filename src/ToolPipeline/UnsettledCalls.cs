@@ -140,7 +140,21 @@ public sealed class UnsettledCalls
             projectFile = file;
         }
     }
-    public void ObserveProjectAfterCall(string? file)
+    internal void PrepareCall(string tool, JsonObject arguments, string? file, string? operation, bool classifiedWrite)
+    {
+        // Evaluate the apply path too: a preview of a write needs the same valid project identity.
+        if (operation is "FILE" or "EXECUTE" || HostBehavior.ApprovalWrite(tool, arguments, classifiedWrite, hasDryRun: false, defaultPreview: false))
+            PrepareWriteDigest(tool, arguments, file);
+        else ObserveProject(file);
+    }
+
+    internal string PrepareWriteDigest(string tool, JsonObject arguments, string? file)
+    {
+        ProjectChanged(file);
+        return global::TiaMcp.FoundationHost.WriteDigest.Capture(tool, arguments, file);
+    }
+
+    public void ObserveProject(string? file)
     {
         try { ProjectChanged(file); }
         catch (Exception error) when (error is ArgumentException or NotSupportedException or PathTooLongException)

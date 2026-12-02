@@ -73,6 +73,58 @@ public sealed class WorkerDispatchTests
     }
 
     [Xunit.Fact]
+    public async Task Worker_receives_the_newest_unsettled_request_ids_in_recorded_order()
+    {
+        string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
+        TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.19.dll"), "offline session fixture");
+        using var worker = new WorkerClient("19", exe, AppContext.BaseDirectory, true) { Bundled = false };
+        int limit = TiaMcp.WorkerChannel.ChannelLimits.UnsettledRequestCount;
+        var ids = Enumerable.Range(0, limit + 3).Select(i => $"pending-{i}").ToArray();
+        foreach (var id in ids) worker.Unsettled.Record(id, "SaveProject", null, DateTimeOffset.UtcNow);
+        var received = await worker.Call("FixtureUnsettledIds", new(), CancellationToken.None);
+        Xunit.Assert.Equal(ids.Skip(3), received!.AsArray().Select(node => (string?)node));
+        Xunit.Assert.Equal(ids, worker.Unsettled.Snapshot().Select(call => call.RequestId));
+    }
+
+    [Xunit.Theory]
+    [Xunit.InlineData(true, 148)]
+    [Xunit.InlineData(false, 163)]
+    public async Task Net48_worker_checks_the_data_root_before_launch(bool selectedRoot, int maximum)
+    {
+        var previous = TiaOpenness.Shared.DataLocations.OverrideForTests.Value;
+        string SetRoot(int length)
+        {
+            string drive = Path.GetPathRoot(AppContext.BaseDirectory)!;
+            string fallbackFolder = Path.DirectorySeparatorChar + "TiaMcp";
+            string directory = drive + new string('d', length - drive.Length - (selectedRoot ? 0 : fallbackFolder.Length));
+            TiaOpenness.Shared.DataLocations.OverrideForTests.Value = TiaOpenness.Shared.DataLocations.Resolve(
+                drive, selectedRoot ? directory : null!, directory, AppContext.BaseDirectory);
+            return selectedRoot ? directory : directory + fallbackFolder;
+        }
+        try
+        {
+            using var worker = new WorkerClient("19", "intentionally-missing-worker.exe", AppContext.BaseDirectory, true);
+            // At the limit validation passes and the existing missing-executable check runs.
+            SetRoot(maximum);
+            await Xunit.Assert.ThrowsAsync<FileNotFoundException>(() => worker.Call("ReadState", new(), CancellationToken.None));
+            string overLimit = SetRoot(maximum + 1);
+            var refusal = await Xunit.Assert.ThrowsAsync<TiaMcp.Adapters.Contracts.AdapterPreconditionException>(
+                () => worker.Call("ReadState", new(), CancellationToken.None));
+            Xunit.Assert.Contains(overLimit, refusal.Message);
+            Xunit.Assert.Contains(maximum.ToString(System.Globalization.CultureInfo.InvariantCulture), refusal.Message);
+            string reason = $"The net48 worker data root must be at most {maximum} characters, excluding a trailing separator. "
+                + "Select a shorter absolute path with TIA_MCP_DATA_DIRECTORY. Current root: ";
+            Xunit.Assert.Equal(reason + overLimit, refusal.Message);
+            var reply = FoundationV4Result.Failure("19", "GetProjectInfo", "launch", false, false, null, refusal).StructuredContent!;
+            Xunit.Assert.Equal("PRECONDITION_FAILED", (string?)reply["error"]?["code"]);
+            Xunit.Assert.Equal("worker-data-root", (string?)reply["error"]?["details"]?["condition"]);
+            Xunit.Assert.Equal(reason + "<path>", (string?)reply["error"]?["message"]);
+            Xunit.Assert.Equal("not-started", (string?)reply["meta"]?["execution"]);
+        }
+        finally { TiaOpenness.Shared.DataLocations.OverrideForTests.Value = previous; }
+    }
+
+    [Xunit.Fact]
     public async Task Foundation_client_consumes_the_full_spill_and_removes_only_the_validated_file()
     {
         string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");

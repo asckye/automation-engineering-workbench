@@ -348,6 +348,63 @@ public sealed class NoLockRunningTests
     }
 
     [Fact]
+    public async Task A_completed_request_is_absent_from_the_next_busy_answer_without_a_status_read()
+    {
+        using var scope = new Scope("21", gateParent: AppContext.BaseDirectory);
+        using (Foundation.FoundationWorkerRequest.Use("request-A", "SaveProject"))
+        {
+            using (new ProductionWorkerBudgets(scope.Worker))
+                await scope.Worker.Call("FaultFixtureArm", new() { ["method"] = "adapter.SaveProject" }, CancellationToken.None);
+            var first = scope.Worker.Call("SaveProject", scope.WriteArguments, CancellationToken.None);
+            await scope.WaitDispatched();
+            using var deadline = new CancellationTokenSource(TestDeadlines.Hang);
+            while (!scope.Channel.CallRunning) await Task.Delay(5, deadline.Token);
+            scope.Release();
+            await first.WaitAsync(TestDeadlines.Hang);
+        }
+
+        // Hold B on the wire before the supervisor publishes its running record.
+        File.Delete(Path.Combine(scope.DirectoryPath, "release"));
+        using var lane = await scope.Worker.AcquireLane(CancellationToken.None);
+        var channel = scope.Channel;
+        const TiaMcp.WorkerChannel.BindingChange change = TiaMcp.WorkerChannel.BindingChange.None;
+        await channel.CallToolAsync("adapter.FaultFixtureArm", """{"method":"adapter.ReadBlocks"}""", change,
+            true, TestDeadlines.Hang, false, "request-B", "ReadBlocks");
+        var draining = await Assert.ThrowsAsync<TiaMcp.WorkerChannel.ChannelCallRunningException>(() =>
+            channel.CallToolAsync("adapter.ReadBlocks", "{}", change, true, TimeSpan.FromMilliseconds(20), false, "request-B", "ReadBlocks", true));
+        try
+        {
+            var busy = await Assert.ThrowsAsync<TiaMcp.Adapters.Contracts.AdapterPreconditionException>(() =>
+                scope.Worker.Call("Disconnect", new(), CancellationToken.None));
+            Assert.Equal("worker-call-running", busy.Condition);
+            Assert.DoesNotContain("request-A", busy.Message);
+            Assert.DoesNotContain("SaveProject", busy.Message);
+        }
+        finally { scope.Release(); await draining.Reply.WaitAsync(TestDeadlines.Hang); }
+    }
+
+    [Fact]
+    public async Task Busy_disconnect_only_names_the_timed_out_request_until_its_reply()
+    {
+        using var scope = new Scope("21", gateParent: AppContext.BaseDirectory);
+        var tool = scope.Tool("SaveProject");
+        using var session = scope.Session(tool);
+        var response = await scope.Call(session, "SaveProject", scope.WriteArguments);
+        string id = (string)response.StructuredContent!["data"]!["activeRequestId"]!;
+        Task<TiaMcp.Adapters.Contracts.AdapterPreconditionException> BusyDisconnect() =>
+            Assert.ThrowsAsync<TiaMcp.Adapters.Contracts.AdapterPreconditionException>(() => scope.Worker.Call("Disconnect", new(), CancellationToken.None));
+        var running = await BusyDisconnect();
+        Assert.Contains(id, running.Message);
+        scope.Release();
+        await scope.WaitCompleted(session);
+        using var ordinaryLane = await scope.Worker.AcquireLane(CancellationToken.None);
+        var later = await BusyDisconnect();
+        Assert.Equal("worker-call-running", later.Condition);
+        Assert.DoesNotContain(id, later.Message);
+        Assert.DoesNotContain("SaveProject", later.Message);
+    }
+
+    [Fact]
     public async Task Disconnect_and_restart_refuse_while_running_and_do_not_kill()
     {
         using var scope = new Scope("21");
@@ -780,7 +837,7 @@ public sealed class NoLockRunningTests
         private readonly string? previousFault = Environment.GetEnvironmentVariable("TIA_MCP_PLC_WORKER_FAULT");
         private readonly string? previousGate = Environment.GetEnvironmentVariable("TIA_MCP_FIXTURE_SLOW_GATE");
         private readonly string? previousFacts = Environment.GetEnvironmentVariable("TIA_MCP_FIXTURE_RECOVERY_PROCESSES");
-        private readonly string gate = Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "running-" + Guid.NewGuid().ToString("N"));
+        private readonly string gate;
         private readonly Engine.EngineHostPipeline pipeline;
         private readonly Foundation.FoundationHostPorts.Services services;
         internal readonly Foundation.WorkerClient Worker;
@@ -804,9 +861,11 @@ public sealed class NoLockRunningTests
         internal int Pid => (int)Worker.OperatorSnapshot()["pid"]!;
         internal JsonObject WriteArguments => new() { ["dryRun"] = false, ["confirm"] = true,
             ["expectedProjectFile"] = "C:/fixture.ap" + release };
-        internal Scope(string release)
+        internal Scope(string release, string? gateParent = null)
         {
             this.release = release;
+            gate = Path.Combine(gateParent ?? Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build"),
+                "running-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(gate);
             Environment.SetEnvironmentVariable("TIA_MCP_PLC_WORKER_FAULT", "hang");
             Environment.SetEnvironmentVariable("TIA_MCP_FIXTURE_SLOW_GATE", gate);

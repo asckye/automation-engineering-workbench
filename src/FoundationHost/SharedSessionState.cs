@@ -73,7 +73,7 @@ internal sealed class SharedSessionState
     private JsonObject Snapshot(string release, JsonObject transport)
     {
         var identity = Identity;
-        Unsettled.ProjectChanged((string?)identity?["projectPath"]);
+        Unsettled.ObserveProject((string?)identity?["projectPath"]);
         if (identity != null)
         {
             identity["tiaMajorVersion"] ??= TiaMcp.Versioning.TiaVersionCatalog.Get(release).MajorVersion;

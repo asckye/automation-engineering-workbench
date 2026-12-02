@@ -106,7 +106,7 @@ internal sealed partial class WorkerClient
             Console.Error.WriteLine("Worker transport limited unsettled request IDs to " + ChannelLimits.UnsettledRequestCount
                 + ". The session retains all request evidence.");
         }
-        return calls.Take(ChannelLimits.UnsettledRequestCount).Select(call => call.RequestId).ToArray();
+        return calls.TakeLast(ChannelLimits.UnsettledRequestCount).Select(call => call.RequestId).ToArray();
     }
     internal async Task<JsonNode?> ReadForSettlement(string operation, JsonObject arguments, CancellationToken token)
     {

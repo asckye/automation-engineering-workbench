@@ -361,12 +361,9 @@ namespace TiaMcpServer.ModelContextProtocol
                 }
             };
         }
+        internal static string? BoundProjectFile => (string?)Worker.Binding?["identity"]?["projectPath"] ?? (string?)Worker.Binding?["projectPath"];
         internal static string PrepareWriteDigest(string tool, JsonObject arguments)
-        {
-            string? project = (string?)Worker.Binding?["identity"]?["projectPath"] ?? (string?)Worker.Binding?["projectPath"];
-            Worker.Unsettled.ProjectChanged(project);
-            return TiaMcp.FoundationHost.WriteDigest.Capture(tool, arguments, project);
-        }
+            => Worker.Unsettled.PrepareWriteDigest(tool, arguments, BoundProjectFile);
         internal static void RecordUnsettled(string requestId, string tool, string? digest)
         {
             Worker.Unsettled.Record(requestId, tool, digest, DateTimeOffset.UtcNow);

@@ -70,6 +70,7 @@ internal static class EngineSessionFixture
                 }
                 return ChannelResponse.Success((operation == "assemblies" ? new JsonArray() : (JsonNode)Status()).ToJsonString());
             }
+            if (request.Method == "adapter.FixtureUnsettledIds") return ChannelResponse.Success(JsonSerializer.Serialize(request.UnsettledRequests));
             if (request.Method == "adapter.FixtureCorrelation") return ChannelResponse.Success(new JsonObject {
                 ["id"] = request.CorrelationId, ["tool"] = request.ToolName, ["unsettledCount"] = request.UnsettledRequests?.Count }.ToJsonString());
             if (request.Method == "adapter.FixtureSpill")

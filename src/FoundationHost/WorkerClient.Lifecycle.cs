@@ -64,6 +64,9 @@ internal sealed partial class WorkerClient
                 TiaOpenness.Shared.SessionBehavior.PortalRequired, "session", false);
             if (process == null)
             {
+                if (FoundationPassiveDiagnostics.RequiresOpennessInstallation(this)
+                    && TiaOpenness.Shared.DataLocations.Current.Net48WorkerDataRootRefusal() is string refusal)
+                    throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException(refusal, "worker-data-root", null);
                 if (!File.Exists(workerExe) || !Directory.Exists(apiDirectory))
                     throw new FileNotFoundException("Select the compiled worker and authorized PublicAPI directory explicitly.");
                 var adapterFile=Path.Combine(Path.GetDirectoryName(Path.GetFullPath(workerExe))!,"TiaMcp.Adapter."+releaseKey+".dll");

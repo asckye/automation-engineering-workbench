@@ -66,10 +66,13 @@ public sealed class OfflineReadinessTests
         fixture.Bind(name, arguments);
         var loadedBefore = AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name!.StartsWith("Siemens.")).ToArray();
         var result = await target.InvokeAsync(Request(name, arguments));
+        EnvelopeSchemaValidator.AssertReply(target.ProtocolTool, result, release);
         AssertRanWithoutReadiness(name, result.StructuredContent);
         fixture.ResetOutput(name, arguments);
-        var bridged = await pipeline.AllTools.Single(t => t.ProtocolTool.Name == "CallTool").InvokeAsync(
+        var bridge = pipeline.AllTools.Single(t => t.ProtocolTool.Name == "CallTool");
+        var bridged = await bridge.InvokeAsync(
             Request("CallTool", new JsonObject { ["name"] = name, ["arguments"] = arguments.DeepClone() }));
+        EnvelopeSchemaValidator.AssertReply(bridge.ProtocolTool, bridged, release + " forwarding " + name);
         AssertRanWithoutReadiness(name, bridged.StructuredContent);
         Assert.Equal(0, worker.Calls);
         Assert.Equal(loadedBefore, AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name!.StartsWith("Siemens.")).ToArray());

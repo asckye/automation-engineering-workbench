@@ -547,11 +547,11 @@ namespace TiaMcpServer.ModelContextProtocol
             var used = new HashSet<(XElement Target, string Culture)>();
             HashSet<string>? cultures = null;
             MemberLookup? members = null;
-            XElement SelectMember(string section, string[] path) =>
-                (members ??= new MemberLookup(Child(Child(Block(d), "AttributeList"), "Interface"))).FindMember(section, path);
-            foreach (var node in changes)
+            for (int i = 0; i < changes.Count; i++)
             {
-                var c = node as JsonObject ?? throw new ArgumentException("Each change must be an object.");
+                XElement SelectMember(string section, string[] path) =>
+                    (members ??= new MemberLookup(Child(Child(Block(d), "AttributeList"), "Interface"))).FindMember(section, path, i);
+                var c = changes[i] as JsonObject ?? throw new ArgumentException("Each change must be an object.");
                 string Get(string key) => c[key]?.GetValue<string>() ?? throw new ArgumentException(key + " is required.");
                 var action = Get("action"); XElement target;
                 var allowed = action == "setNetworkText" ? new[] { "action", "networkIndex", "field", "culture", "expectedValue", "value" }
@@ -661,11 +661,14 @@ namespace TiaMcpServer.ModelContextProtocol
 
             internal XElement? Lookup(string section, string path) => targets.TryGetValue((section, path), out var member) ? member : null;
 
-            internal XElement FindMember(string section, string[] path)
+            internal XElement FindMember(string section, string[] path, int? changeIndex = null)
             {
-                if (!sections.Contains(section)) throw new ArgumentException("Section is absent or ambiguous.");
+                // HostFailurePolicy reads parameters through inner exceptions. Keep the public exception type and message intact.
+                ArgumentException Missing(string field, string message) => new ArgumentException(message, changeIndex is int i
+                    ? new ArgumentException(message, "/changes/" + i.ToString(System.Globalization.CultureInfo.InvariantCulture) + "/" + field) : null);
+                if (!sections.Contains(section)) throw Missing("section", "Section is absent or ambiguous.");
                 string selector = EncodedMemberPath(path);
-                var member = Lookup(section, selector) ?? throw new ArgumentException("Member path is absent or ambiguous: " + selector
+                var member = Lookup(section, selector) ?? throw Missing("memberPath", "Member path is absent or ambiguous: " + selector
                     + ". Use an unambiguous section and memberPath from GetPlcBlockEditCapabilities.");
                 if (ReadOnlyMember(member)) throw new ArgumentException("Read-only/informative member cannot be edited.");
                 return member;

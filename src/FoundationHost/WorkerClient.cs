@@ -203,7 +203,7 @@ internal sealed partial class WorkerClient(string releaseKey, string workerExe, 
             {
                 if (handoverPending && LateResults.Running is { } handover) return handover;
                 if (!settlementDrain.IsCompleted) return null;
-                var current = runningCall ?? (channel?.CallRunning == true ? lastRunningCall : null);
+                var current = runningCall ?? (channel?.CallRunning == true && !RecoveryDrain.IsCompleted ? lastRunningCall : null);
                 if (channel?.Poisoned == true || process?.HasExited == true || current == null) return null;
                 return DescribeRunning((JsonObject)current.DeepClone());
             }
@@ -217,11 +217,12 @@ internal sealed partial class WorkerClient(string releaseKey, string workerExe, 
             if (!handoverPending && !settlementDrain.IsCompleted)
                 return RecoveryRefusal("worker-call-running", "An optional settlement read is still draining on the worker channel. "
                     + "The earlier write has ended with an unknown outcome. Try the next native call after the read finishes.");
-            running = Running ?? activeCall ?? lastRunningCall;
+            running = Running ?? activeCall;
         }
         var error = new TiaMcp.Adapters.Contracts.AdapterPreconditionException(
-            $"Worker call {running?["tool"]} (request {running?["requestId"]}, started {running?["sinceUtc"]}) is still running. "
-                + "Read GetCallResult(requestId) before repeating it." + (running == null ? "" : LateCalls.RunningDiagnostic(running)),
+            running == null ? "The worker is busy. Wait for the current call to finish."
+                : $"Worker call {running["tool"]} (request {running["requestId"]}, started {running["sinceUtc"]}) is still running. "
+                    + "Read GetCallResult(requestId) before repeating it." + LateCalls.RunningDiagnostic(running),
             "worker-call-running", null);
         error.Data["foundationRequestSent"] = false;
         return error;
@@ -593,7 +594,6 @@ internal sealed partial class WorkerClient(string releaseKey, string workerExe, 
         {
             lock (stateSync)
             {
-                if (!settling && UnansweredRequest && activeCall != null) lastRunningCall = activeCall;
                 activeRequestId = null;
                 activeCall = null;
                 dialogReported = null;

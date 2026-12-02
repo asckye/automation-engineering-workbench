@@ -56,6 +56,54 @@ public sealed class PortalDialogTests
     }
 
     [Fact]
+    public void Report_preserves_a_64_character_Chinese_caption()
+    {
+        string caption = string.Concat(Enumerable.Repeat("中文", 32));
+        string longField = new string('文', 2048);
+        string line = PortalDialogPolicy.Report(new Dictionary<string, object?> {
+            ["caption"] = caption, ["event"] = longField, ["utc"] = longField, ["text"] = longField,
+            ["detailText"] = longField, ["answer"] = longField, ["rule"] = longField,
+            ["choices"] = Enumerable.Repeat(longField, 9).ToArray()
+        });
+        Assert.Equal(caption, (string?)JsonNode.Parse(line["TIA_MCP_DIALOG ".Length..])!["caption"]);
+        Assert.True(Encoding.UTF8.GetByteCount(line) <= 2048);
+    }
+
+    [Fact]
+    public void Report_preserves_ordinary_English_text_and_detail_when_the_line_fits()
+    {
+        string text = string.Concat(Enumerable.Repeat("Select a project to open. ", 20));
+        string detail = string.Concat(Enumerable.Repeat("Check the selected path. ", 20));
+        var record = new Dictionary<string, object?> { ["caption"] = "Open project", ["text"] = text, ["detailText"] = detail };
+        var body = JsonNode.Parse(PortalDialogPolicy.Report(record)["TIA_MCP_DIALOG ".Length..])!;
+        Assert.Equal(text, (string?)body["text"]);
+        Assert.Equal(detail, (string?)body["detailText"]);
+
+        record["detailText"] = new string('d', 2048);
+        var limited = PortalDialogPolicy.Report(record);
+        body = JsonNode.Parse(limited["TIA_MCP_DIALOG ".Length..])!;
+        Assert.Equal(text, (string?)body["text"]);
+        Assert.InRange(((string)body["detailText"]!).Length, 1, 2047);
+        Assert.Equal(2048, Encoding.UTF8.GetByteCount(limited));
+    }
+
+    [Theory]
+    [InlineData(ConfirmationChoices.Ok, "acknowledge Ok-only confirmation")]
+    [InlineData(ConfirmationChoices.Yes | ConfirmationChoices.No, "refused by default; no approved plan answers TIA confirmations")]
+    [InlineData(ConfirmationChoices.Yes, "no refusing choice offered; a person answers in TIA")]
+    public void Report_preserves_each_native_confirmation_rule(ConfirmationChoices choices, string rule)
+    {
+        var engine = new PlcFoundationEngine("21");
+        var args = new ConfirmationEventArgs { Choices = choices, Caption = new string('c', 2048), Text = new string('t', 2048) };
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        typeof(PlcFoundationEngine).GetMethod("OnPortalConfirmation", flags)!.Invoke(engine, new object[] { engine.Connection, args });
+        var records = (List<Dictionary<string, object?>>)typeof(PlcFoundationEngine).GetField("portalDialogs", flags)!.GetValue(engine)!;
+        var line = PortalDialogPolicy.Report(Assert.Single(records));
+        Assert.Equal(rule, (string?)JsonNode.Parse(line["TIA_MCP_DIALOG ".Length..])!["rule"]);
+        Assert.True(Encoding.UTF8.GetByteCount(line) <= 2048);
+    }
+
+    [Fact]
     public void Notification_is_marked_handled()
     {
         var records = new List<Dictionary<string, object?>>();

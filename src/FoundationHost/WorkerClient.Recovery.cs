@@ -20,9 +20,18 @@ internal sealed partial class WorkerClient
 
     private void RetainRecoveryDrain(Task<string> reply)
     {
-        lock (stateSync) RecoveryDrain = reply;
-        _ = reply.ContinueWith(completed => { _ = completed.Exception; FinishDeferredDisposal(); }, CancellationToken.None,
-            TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        lock (stateSync)
+        {
+            RecoveryDrain = reply;
+            lastRunningCall = activeCall;
+        }
+        _ = reply.ContinueWith(completed =>
+        {
+            _ = completed.Exception;
+            lock (stateSync)
+                if (ReferenceEquals(RecoveryDrain, completed)) lastRunningCall = null;
+            FinishDeferredDisposal();
+        }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
     }
 
     private void RecoveryRunning(JsonObject running)

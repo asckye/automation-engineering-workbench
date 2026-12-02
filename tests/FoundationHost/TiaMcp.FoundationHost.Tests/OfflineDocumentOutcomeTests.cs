@@ -331,6 +331,24 @@ public sealed class OfflineDocumentOutcomeTests
         AssertUnnamedArgument(body);
     }
 
+    [Theory]
+    [InlineData("None", "Missing", "memberPath", "Member path is absent or ambiguous: Missing")]
+    [InlineData("Missing", "Motor/Speed", "section", "Section is absent or ambiguous.")]
+    public async Task Patch_lookup_errors_identify_the_field_of_the_failing_change(string section, string memberPath, string field, string message)
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("15.1");
+        using var session = fixture.EnterSession();
+        var filePath = Path.Combine(fixture.Root, "source.xml");
+        File.WriteAllText(filePath, Document);
+        var valid = new { action = "setMemberStartValue", section = "None", memberPath = "Motor/Speed", expectedValue = "1.5", value = "2.5" };
+        var invalid = valid with { section = section, memberPath = memberPath };
+        var body = (await fixture.Call("PatchPlcBlockDocument", new { filePath, changes = new[] { valid, invalid }, dryRun = true,
+            expectedDocumentHash = (string)Editing.Inspect(Document)["documentFingerprint"]! })).StructuredContent!;
+        AssertRefused(body);
+        Assert.Equal("/changes/1/" + field, (string?)body["error"]!["details"]!["parameter"]);
+        Assert.Contains(message, (string?)body["error"]!["message"]);
+    }
+
     [Fact]
     public async Task Missing_patch_output_preserves_the_unnamed_argument()
     {

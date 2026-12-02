@@ -10,7 +10,8 @@ internal static class WorkerDialog
     internal const string Prefix = "TIA_MCP_DIALOG ";
     internal static JsonObject? Parse(string line)
     {
-        if (!line.StartsWith(Prefix, StringComparison.Ordinal) || Encoding.UTF8.GetByteCount(line) > 2048) return null;
+        if (!line.StartsWith(Prefix, StringComparison.Ordinal)
+            || Encoding.UTF8.GetByteCount(line) > TiaMcp.Adapters.Contracts.PortalDialogPolicy.MaximumReportBytes) return null;
         try
         {
             var raw = JsonNode.Parse(line[Prefix.Length..]) as JsonObject;

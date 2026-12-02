@@ -134,7 +134,8 @@ namespace TiaOpenness.Shared
         internal string DiagnosticsDirectory => Diagnostics(Environment.GetEnvironmentVariable("TIA_MCP_DIAGNOSTICS_DIRECTORY"));
         internal string Diagnostics(string configured) => !string.IsNullOrWhiteSpace(configured) ? configured :
             Root != null ? Path.Combine(Root, "diagnostics") : UserPath(localApplicationData, "TiaMcp/diagnostics", "DIAGNOSTIC_WRITE_FAILED");
-        internal string LeasesDirectory => At("leases", Path.Combine(localApplicationData, "TiaMcp", "instance-leases"));
+        private const string LeaseFolder = "leases", FallbackLeaseFolder = "instance-leases", SpillFolder = "worker-spills";
+        internal string LeasesDirectory => At(LeaseFolder, Path.Combine(localApplicationData, "TiaMcp", FallbackLeaseFolder));
         internal string ConfigDirectory => configDirectory.Value;
         internal string OutputRoot => outputRoot.Value;
         private string PrepareOutputRoot()
@@ -281,7 +282,54 @@ namespace TiaOpenness.Shared
         internal string TestLibraryDirectory => At("test-library", Path.Combine(localApplicationData, "TiaMcp", "test-library"));
         internal string TestRunsDirectory => At("test-runs", Path.Combine(localApplicationData, "TiaMcp", "test-runs"));
         internal string TempDirectory => Ensure(At("temp", temporaryDirectory));
-        internal string WorkerSpillsDirectory => Ensure(At("worker-spills", Path.Combine(localApplicationData, "TiaMcp", "worker-spills")));
+        internal string WorkerSpillsDirectory => Ensure(At(SpillFolder, Path.Combine(localApplicationData, "TiaMcp", SpillFolder)));
+
+        // Longest worker-written relative file per use, in UTF-16 units. For a user-chosen
+        // block, trace or script name only its fixed directory, separators and extension count.
+        private const string GuidName = "00000000000000000000000000000000";
+        private const string LogProcess = "2147483647-yyyyMMdd-HHmmss-fffffff-" + GuidName;
+        private const string SpillPath = SpillFolder + "/" + GuidName + ".json.pending"; // 59
+        private const string LeasePath = LeaseFolder + "/2147483647-9223372036854775807.holder"; // 44
+        private const string FallbackLeasePath = FallbackLeaseFolder + "/2147483647-9223372036854775807.holder"; // 53
+        private const string RotatedJournalPath = "diagnostics/calls-" + LogProcess + ".jsonl.255"; // 95
+        private const string NativeExportLogPath = "logs/studio/TiaMcpServer.native-export-" + LogProcess + ".log"; // 110
+        private const string VciProofPath = "temp/vci-proof-" + GuidName + "/defaults.xml"; // 60
+        private const string BlockExportPath = "temp/TiaMcpServer_Export_" + GuidName + "/.xml"; // 62
+        private const string GlobalScriptPath = "temp/TiaMcpServer/GlobalScriptEdits/" + GuidName + "/candidate/.hmi.yml"; // 87
+        private const string AlarmReadbackPath = "temp/alarm-readback-" + GuidName + "/InstanceTexts.xlsx"; // 71
+        private const string PlcReadbackPath = "temp/plc-import-readback-" + GuidName + "/readback.xml"; // 70
+        private const string ProjectTextsPath = "temp/tia-project-texts-" + GuidName + "/texts.xlsx"; // 66
+        private const string CfcPreflightPath = "temp/tia-mcp-cfc-preflight-" + GuidName + ".xml.zip"; // 67
+        private const string UnifiedReadPath = "temp/tia-mcp-read-" + GuidName + "/Type.def.hmi.yml"; // 67
+        private const string OpcUaInterfacePath = "temp/TiaMcp-OpcUa-" + GuidName + "/interface.xml"; // 64
+        private const string PlcImportPath = "temp/tia_mcp_import_" + GuidName + ".xml"; // 56
+        private const string WatchTablePath = "temp/tia-mcp-wt-" + GuidName + ".xml"; // 52
+        private const string TracePath = "temp/tia_trace_00000000/.xml"; // 28
+        private const string MoveRecoveryPath = "recovery/plc-move-" + GuidName + "/original.xml"; // 63
+        private const string ImportRecoveryPath = "recovery/plc-import-" + GuidName + "/2147483647.xml"; // 67
+        private const string TagExportPath = "exports/tia-tag-probe-" + GuidName + "/.def.hmi.yml"; // 67
+        private const string JournalSettingsPath = "config/journal-retention.settings.lock"; // 38
+
+        // With no selected root, logs and temporary files use the system temp directory.
+        private static readonly int FallbackWorkerPathLength = new[] {
+            SpillPath, FallbackLeasePath, RotatedJournalPath, TagExportPath
+        }.Max(path => path.Length);
+        private static readonly int SelectedWorkerPathLength = new[] {
+            SpillPath, LeasePath, RotatedJournalPath, TagExportPath, JournalSettingsPath, NativeExportLogPath,
+            VciProofPath, BlockExportPath, GlobalScriptPath, AlarmReadbackPath, PlcReadbackPath, ProjectTextsPath,
+            CfcPreflightPath, UnifiedReadPath, OpcUaInterfacePath, PlcImportPath, WatchTablePath, TracePath, MoveRecoveryPath, ImportRecoveryPath
+        }.Max(path => path.Length);
+
+        internal string Net48WorkerDataRootRefusal()
+        {
+            string root = Path.GetFullPath(Root ?? Path.Combine(localApplicationData, "TiaMcp"));
+            // MAX_PATH includes the terminating NUL. Reserve one separator between the root and the relative filename.
+            int maximum = 260 - 1 - 1 - (Root == null ? FallbackWorkerPathLength : SelectedWorkerPathLength);
+            if (root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Length > maximum)
+                return $"The net48 worker data root must be at most {maximum} characters, excluding a trailing separator. "
+                    + $"Select a shorter absolute path with TIA_MCP_DATA_DIRECTORY. Current root: {root}";
+            return null;
+        }
 
         private string At(string folder, string fallback) => Root == null ? fallback : Path.Combine(Root, folder);
         private static string UserPath(string root, string relative, string code)

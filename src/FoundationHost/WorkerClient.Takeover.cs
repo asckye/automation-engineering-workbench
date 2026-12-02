@@ -39,7 +39,6 @@ internal sealed partial class WorkerClient
         lock (stateSync)
         {
             runningCall = (JsonObject)running.DeepClone();
-            lastRunningCall = runningCall;
             busyWaiters.Cancel();
         }
     }

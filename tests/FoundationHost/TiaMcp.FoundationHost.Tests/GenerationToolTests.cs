@@ -180,18 +180,22 @@ public sealed class GenerationToolTests : IDisposable
             if (name == "ManageStandardPackage") { args["action"] = "fork"; args["newId"] = "example.fork"; args["newVersion"] = "1.1.0"; }
             if (name == "ManageMachineDescription") { args["action"] = "validate"; args["machine"] = machine.DeepClone(); args["dryRun"] = false; }
             var result = await tool.InvokeAsync(Request(name, args));
+            EnvelopeSchemaValidator.AssertReply(tool.ProtocolTool, result, release);
             Assert.True((bool?)result.StructuredContent?["ok"], diagnostics.Failure(name, result));
             Assert.Equal(release, (string?)result.StructuredContent?["meta"]?["releaseKey"]);
             if (name == "ManageMachineDescription")
             {
                 var usage = new FoundationV4Tool(new ToolUsageTool(release, () => new[] { tool }), release);
                 var described = await usage.InvokeAsync(Request("GetToolUsage", new JsonObject { ["toolName"] = name }));
+                EnvelopeSchemaValidator.AssertReply(usage.ProtocolTool, described, release);
                 var example = described.StructuredContent!["data"]!["example"]!["request"]!["params"]!["arguments"]!.AsObject();
                 var admitted = await tool.InvokeAsync(Request(name, (JsonObject)example.DeepClone()));
+                EnvelopeSchemaValidator.AssertReply(tool.ProtocolTool, admitted, release);
                 Assert.True((bool?)admitted.StructuredContent?["ok"], diagnostics.Failure(name + " usage example", admitted));
             }
             args["unknownField"] = true;
             result = await tool.InvokeAsync(Request(name, args));
+            EnvelopeSchemaValidator.AssertReply(tool.ProtocolTool, result, release);
             Assert.Equal("INVALID_ARGUMENT", (string?)result.StructuredContent?["error"]?["code"]);
             Assert.Equal(0, waits);
         }

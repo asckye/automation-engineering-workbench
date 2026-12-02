@@ -25,6 +25,32 @@ public sealed partial class PipelineTests
         Assert.Empty(fixture.Worker.Calls);
     }
 
+    [Fact]
+    public async Task Invalid_project_path_preserves_worker_reads_and_refuses_write_dispatch()
+    {
+        using var fixture = new Fixture(all: true);
+        const string preview = """{"softwarePath":"PLC","groupPath":"Group","dryRun":true}""";
+        var valid = await fixture.Call("CreatePlcTypeGroup", preview);
+        Assert.True((bool?)valid.StructuredContent?["ok"], valid.StructuredContent?.ToJsonString());
+        var store = McpServer.Worker.Unsettled;
+        store.ProjectChanged("C:/fixture.ap21");
+        store.Record("prior", "SaveProject", null, DateTimeOffset.UtcNow);
+        fixture.Worker.Binding = new JsonObject { ["projectPath"] = "invalid\0path" };
+        var result = await fixture.Call("GetSessionState", "{}");
+        Assert.True((bool?)result.StructuredContent?["ok"], result.StructuredContent?.ToJsonString());
+        Assert.Contains("GetSessionState", fixture.Worker.Calls);
+        result = await fixture.Call("GetProjectInfo", "{}");
+        Assert.True((bool?)result.StructuredContent?["ok"], result.StructuredContent?.ToJsonString());
+        Assert.Contains("GetProjectInfo", fixture.Worker.Calls);
+        Assert.Equal("prior", Assert.Single(store.Snapshot()).RequestId);
+        fixture.Worker.Calls.Clear();
+        result = await fixture.Call("CreatePlcTypeGroup", preview);
+        Assert.Equal("INVALID_ARGUMENT", (string?)result.StructuredContent?["error"]?["code"]);
+        result = await fixture.Call("CreatePlcTypeGroup", """{"softwarePath":"PLC","groupPath":"Group","dryRun":false}""");
+        Assert.Equal("INVALID_ARGUMENT", (string?)result.StructuredContent?["error"]?["code"]);
+        Assert.Empty(fixture.Worker.Calls);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

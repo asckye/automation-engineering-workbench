@@ -234,7 +234,10 @@ namespace TiaMcp.FoundationHost
             if (tool.Execution == "worker")
             {
                 using var digestScope = WriteDigest.Enter();
-                McpServer.PrepareWriteDigest(tool.Name, JsonNode.Parse(arguments.Json.GetRawText())!.AsObject());
+                var input = JsonNode.Parse(arguments.Json.GetRawText())!.AsObject();
+                string? operation = tool.Classification?.Operation;
+                bool classifiedWrite = operation is "WRITE" or "ONLINE-WRITE";
+                worker.Unsettled.PrepareCall(tool.Name, input, McpServer.BoundProjectFile, operation, classifiedWrite);
                 var token = McpServer.WorkerDispatchCancellation;
                 using var progress = (worker as IEngineWorkerProgress)?.UseProgress(preview ? null : McpServer.WorkerProgressRelay());
                 using var lane = await TiaMcpServer.Dispatch.ToolDispatchLanes.Acquire(tool.Name, token).ConfigureAwait(false);
@@ -247,10 +250,8 @@ namespace TiaMcp.FoundationHost
                 try
                 {
                     var unsettledBeforeSave = tool.Name is "SaveProject" or "SaveProjectCopy" ? worker.Unsettled.SaveWarnings() : null;
-                    var input = JsonNode.Parse(arguments.Json.GetRawText())!.AsObject();
-                    bool write = HostBehavior.ApprovalWrite(tool.Name, input, tool.Classification?.Operation is "WRITE" or "ONLINE-WRITE",
-                        tool.DryRun.Present, tool.DryRun.Default);
-                    bool dispatchWrite = !preview && (write || tool.Classification?.Operation is "FILE" or "EXECUTE"
+                    bool write = HostBehavior.ApprovalWrite(tool.Name, input, classifiedWrite, tool.DryRun.Present, tool.DryRun.Default);
+                    bool dispatchWrite = !preview && (write || operation is "FILE" or "EXECUTE"
                         && !HostBehavior.IsPreview(input, tool.DryRun.Present && tool.DryRun.Default));
                     var pending = dispatchWrite ? worker.DispatchWrite(id, tool.Name, input, InvocationJournal.NativeCallStarted, token)
                         : worker.Invoke(id, tool.Name, input, preview, token);

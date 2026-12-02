@@ -277,7 +277,7 @@ internal sealed class FoundationV4Tool : McpServerTool
             if (result.StructuredContent is { } body && inner is FoundationTool sessionTool)
             {
                 var arguments = JsonSerializer.SerializeToNode(args)!.AsObject();
-                sessionTool.Unsettled.ObserveProjectAfterCall(sessionTool.BoundProjectFile);
+                sessionTool.Unsettled.ObserveProject(sessionTool.BoundProjectFile);
                 if (UnsettledCalls.HasUnknownOutcome(body) && IsNonPreviewMutation(arguments, write) && !BatchOwnsExportOutcome)
                     sessionTool.Unsettled.Record((string?)body["meta"]?["requestId"] ?? id, tool.Name,
                         WriteDigest.ForOutcome(tool.Name, arguments, sessionTool.BoundProjectFile), DateTimeOffset.UtcNow, arguments);
@@ -344,8 +344,9 @@ internal sealed class FoundationV4Tool : McpServerTool
                 return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, unitCapability, true));
             if (inner is FoundationTool digestTool)
             {
-                digestTool.Unsettled.ProjectChanged(digestTool.BoundProjectFile);
-                WriteDigest.Capture(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject(), digestTool.BoundProjectFile);
+                string operation = TiaMcpServer.ModelContextProtocol.ToolTaxonomy.OperationOf(tool.Name, null).Operation;
+                digestTool.Unsettled.PrepareCall(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject(), digestTool.BoundProjectFile,
+                    operation, digestTool.IsWrite);
             }
             if (ReplayRefusal() is { } replayRefusal) return await Recorded(replayRefusal);
             if (inner is FoundationTool { Running: { } running } runningTool && runningTool.RequiresTia

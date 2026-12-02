@@ -45,7 +45,6 @@ internal sealed partial class WorkerClient
             current["dialog"] = activeCall?["dialog"]?.DeepClone() ?? current["dialog"]?.DeepClone();
             running = DescribeRunning((JsonObject)current.DeepClone());
             runningCall = current;
-            lastRunningCall = current;
             busyWaiters.Cancel();
         }
         HostSessionCall.Detach(running);

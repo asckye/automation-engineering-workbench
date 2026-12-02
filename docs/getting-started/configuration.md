@@ -89,6 +89,10 @@ HTTP 服务检查所有请求的 Host 和 Origin（包括健康检查）。允�
 
 本机连接记录默认位于可写交付包的 `data\config`；可用绝对路径环境变量 `TIA_MCP_DATA_DIRECTORY` 指定数据根。无法定位交付包或其 `data` 不可写时，沿用 `%LOCALAPPDATA%\TiaPortalMcp`。首次使用新目录只复制缺失的旧记录，保留旧文件且不覆盖已有文件；HTTP 服务配置按所选版本保存为 `http-v<版本>.json`，客户端记录为 `client.json`。远程客户端配置保存中继命令与端点，旧配置和备份可能包含旧凭据。
 
+八个版本的 net48 PLC worker 均要求所选数据根的绝对路径最多为 **148 个 UTF-16 代码单元**，末尾的目录分隔符不计入长度。Windows 的 260 个代码单元中，结束符和根后的分隔符各占一个。最长的固定相对路径是 `logs\studio` 下的原生导出日志，含进程号、启动时间和 GUID，最多占 110 个代码单元。若使用 `%LOCALAPPDATA%\TiaMcp` 回退目录，临时文件和原生导出日志写到系统临时目录，回退目录下最长的是 `diagnostics` 中轮换后的调用日志（95 个代码单元），因此回退目录的上限为 **163 个代码单元**。
+
+对于含用户所选块名或脚本名的导出路径，上限只计入固定的目录、分隔符和扩展名。同一数据根下，名称越长，可用的路径余量越少。路径超限时，宿主会在启动 worker 前报告所选路径和上限。MCP 错误消息保留上限，并将本地路径显示为 `<path>`。将 `TIA_MCP_DATA_DIRECTORY` 设为较短的绝对路径后重新启动服务。
+
 ### 工具凭据
 
 需要密码的工具直接接收相应的凭据参数。原来支持保管库的参数收到以 `vault:` 开头的值时会在审批和派发前返回 `INVALID_ARGUMENT`。审批卡、日志和审计对凭据脱敏。详见[安全规范](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/standards/security.md)。
