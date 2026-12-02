@@ -14,17 +14,19 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
+using TiaMcpServer.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost;
 
 // Compatibility names dispatch the already wrapped canonical tool. Device aliases translate catalog refusals back to their declared fields.
 internal static class CompatibilityTools
 {
+    internal const string DeviceFamilyDescription = "family: descriptive device family label (default S7-1500); does not select the device.";
     internal static readonly IReadOnlyDictionary<string, string> PreviewParameterDescriptions = new Dictionary<string, string> {
         ["dryRun"] = "dryRun: true (default) previews; false executes.",
-        ["confirm"] = "confirm: must be true together with dryRun=false to execute the previewed change.",
-        ["expectedPlanHash"] = "expectedPlanHash: planHash returned by this tool's dry-run preview; required when dryRun=false.",
-        ["expectedProjectFile"] = "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
+        ["confirm"] = ParameterVocabulary.Describe("confirm")!,
+        ["expectedPlanHash"] = ParameterVocabulary.Describe("expectedPlanHash")!,
+        ["expectedProjectFile"] = ParameterVocabulary.Describe("expectedProjectFile")!,
     };
 
     internal sealed record Mapping(string Target, IReadOnlyDictionary<string, string> Parameters, IReadOnlyDictionary<string, string> Fixed);
@@ -81,7 +83,7 @@ internal static class CompatibilityTools
             foreach (var (name, description) in PreviewParameterDescriptions)
                 if (properties[name] is JsonObject property) property["description"] = description;
             if (properties["family"] is JsonObject family)
-                family["description"] = "family: descriptive device family label (default S7-1500); does not select the device.";
+                family["description"] = DeviceFamilyDescription;
             var required = schema["required"]?.AsArray();
             foreach (var fixedParameter in mapping.Fixed.Keys)
             {
@@ -91,6 +93,10 @@ internal static class CompatibilityTools
             foreach (var parameter in mapping.Parameters)
             {
                 var value = properties[parameter.Value]!.DeepClone();
+                if (parameter.Key == "keyword")
+                    value["description"] = "keyword: full OrderNumber typeIdentifier from SearchHardwareCatalog for the device to create.";
+                else if ((string?)value["description"] is { } text && text.StartsWith(parameter.Value + ":", StringComparison.Ordinal))
+                    value["description"] = parameter.Key + text[parameter.Value.Length..];
                 properties.Remove(parameter.Value); properties[parameter.Key] = value;
                 if (required != null) for (int i = 0; i < required.Count; i++) if ((string?)required[i] == parameter.Value) required[i] = parameter.Key;
             }

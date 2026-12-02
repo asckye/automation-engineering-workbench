@@ -14,6 +14,20 @@ public sealed class CanonicalParameterTests
     public static IEnumerable<object[]> Releases() => new[] { "14sp1", "15.1", "16", "17", "18", "19", "20", "21" }
         .Select(release => new object[] { release });
 
+    [Theory]
+    [InlineData("exportPath: existing directory.", "existing directory.")]
+    [InlineData("Copy exportPath: from the preview.", "Copy exportPath: from the preview.")]
+    [InlineData("Example: C:\\Exports.", "Example: C:\\Exports.")]
+    public void Canonical_directory_description_embeds_the_legacy_explanation(string original, string explanation)
+    {
+        var schema = JsonSerializer.SerializeToElement(new { properties = new { exportPath = new { type = "string", description = original } } });
+        var properties = CanonicalToolParameters.Schema("ExportPlcBlocks", schema).GetProperty("properties");
+        Assert.StartsWith("Absolute output directory on the TIA host. " + explanation + " Supply",
+            properties.GetProperty("exportDirectory").GetProperty("description").GetString());
+        Assert.StartsWith(original + " Deprecated alias",
+            properties.GetProperty("exportPath").GetProperty("description").GetString());
+    }
+
     [Theory, MemberData(nameof(Releases))]
     public async Task Adapter_refusal_on_a_canonical_call_names_the_canonical_field(string release)
     {

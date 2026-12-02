@@ -87,6 +87,8 @@ namespace TiaMcp.Logic.V4
                 string description = (string?)legacy["description"] ?? "";
                 legacy["description"] = description + " Deprecated alias; use " + string.Join(" or ", group.Select(alias => alias.Canonical))
                     + ". Removed in 5.0; its existing file/directory meaning is unchanged." + rule + omission;
+                if (description.StartsWith(group.Key + ":", StringComparison.Ordinal))
+                    description = description.Substring(group.Key.Length + 1).TrimStart();
                 foreach (var alias in group)
                 {
                     var property = legacy.DeepClone().AsObject();

@@ -2730,21 +2730,21 @@
         "properties": {
           "groupPath": {
             "default": "",
-            "description": "Exact foundation argument: groupPath",
+            "description": "groupPath: group path inside the software, e.g. 'Group/Subgroup' ('' = root).",
             "type": "string"
           },
           "maxBlocks": {
             "default": 128,
-            "description": "Exact foundation argument: maxBlocks",
+            "description": "maxBlocks: maximum number of blocks to export for cross-reference analysis (1 to 256).",
             "type": "integer"
           },
           "recursive": {
             "default": true,
-            "description": "Exact foundation argument: recursive",
+            "description": "recursive: include child groups or subdirectories in the selected scope when true.",
             "type": "boolean"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: copy the full PLC softwarePath from GetProjectTree, including the device and software segments.",
             "type": "string"
           }
         },
@@ -3035,11 +3035,11 @@
         "additionalProperties": false,
         "properties": {
           "expectedProjectFile": {
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact projectPath from the same ListPortalProcessProjects row as projectName.",
             "type": "string"
           },
           "projectName": {
-            "description": "Exact foundation argument: projectName",
+            "description": "projectName: exact open project name from ListPortalProcessProjects.",
             "type": "string"
           }
         },
@@ -4885,7 +4885,7 @@
         "additionalProperties": false,
         "properties": {
           "exportFile": {
-            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. outputPath: full file path on the TIA machine to write. Supply at most one of outputPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. full file path on the TIA machine to write. Supply at most one of outputPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
@@ -5346,7 +5346,7 @@
         "additionalProperties": false,
         "properties": {
           "exportDirectory": {
-            "description": "Absolute output directory on the TIA host. outputDirectory: directory where rebuilt handoff artifacts will be written. Supply at most one of outputDirectory or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output directory on the TIA host. directory where rebuilt handoff artifacts will be written. Supply at most one of outputDirectory or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
@@ -5522,12 +5522,12 @@
         "additionalProperties": false,
         "properties": {
           "batchId": {
-            "description": "Exact foundation argument: batchId",
+            "description": "batchId: identifier of the staging batch to clean up, from ListStagedImportFiles.",
             "type": "string"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           }
         },
@@ -5576,7 +5576,7 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "discardChanges": {
@@ -5586,7 +5586,7 @@
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedPlanHash": {
@@ -5596,7 +5596,7 @@
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           }
         },
@@ -5899,22 +5899,22 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "password": {
             "default": "",
-            "description": "Exact foundation argument: password",
+            "description": "password: optional safety-program password for compilation, redacted from approval, logs, audit and results.",
             "type": "string"
           },
           "scope": {
@@ -5934,7 +5934,7 @@
             "type": "string"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           },
           "unitName": {
@@ -5964,22 +5964,22 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "password": {
             "default": "",
-            "description": "Exact foundation argument: password",
+            "description": "password: optional safety-program password for compilation, redacted from approval, logs, audit and results.",
             "type": "string"
           },
           "scope": {
@@ -5999,7 +5999,7 @@
             "type": "string"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           },
           "unitName": {
@@ -6179,7 +6179,7 @@
         "additionalProperties": false,
         "properties": {
           "processId": {
-            "description": "Exact foundation argument: processId",
+            "description": "processId: numeric ID of the TIA Portal instance selected from ListPortalProcessProjects.",
             "type": "integer"
           },
           "takeOver": {
@@ -6303,6 +6303,7 @@
             "type": "boolean"
           },
           "deviceName": {
+            "description": "deviceName: station name in the project (for creation, choose a name not already listed by GetProjectTree).",
             "examples": [
               "PLC_2"
             ],
@@ -6457,38 +6458,38 @@
         "additionalProperties": false,
         "properties": {
           "address": {
-            "description": "Exact foundation argument: address",
+            "description": "address: logical PLC address for the new tag, such as '%M0.0' for a Bool.",
             "type": "string"
           },
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dataType": {
-            "description": "Exact foundation argument: dataType",
+            "description": "dataType: TIA data type name for the declaration, such as 'Bool' or 'Int'.",
             "type": "string"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "name": {
-            "description": "Exact foundation argument: name",
+            "description": "name: new PLC tag name, unique among tags and constants in the PLC.",
             "type": "string"
           },
           "plc": {
-            "description": "Exact foundation argument: plc",
+            "description": "plc: exact PLC software path from GetProjectTree.",
             "type": "string"
           },
           "table": {
-            "description": "Exact foundation argument: table",
+            "description": "table: path of the existing PLC tag table to receive the declaration (ListPlcTagTables lists root names).",
             "type": "string"
           }
         },
@@ -6517,29 +6518,29 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "group": {
-            "description": "Exact foundation argument: group",
+            "description": "group: exact parent group path relative to the PLC tag-table root, or '' for the root.",
             "type": "string"
           },
           "name": {
-            "description": "Exact foundation argument: name",
+            "description": "name: new tag-table name within the selected group.",
             "type": "string"
           },
           "plc": {
-            "description": "Exact foundation argument: plc",
+            "description": "plc: exact PLC software path from GetProjectTree.",
             "type": "string"
           }
         },
@@ -6600,37 +6601,37 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dataType": {
-            "description": "Exact foundation argument: dataType",
+            "description": "dataType: TIA data type name for the declaration, such as 'Bool' or 'Int'.",
             "type": "string"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "name": {
-            "description": "Exact foundation argument: name",
+            "description": "name: new user-constant name, unique among tags and constants in the PLC.",
             "type": "string"
           },
           "plc": {
-            "description": "Exact foundation argument: plc",
+            "description": "plc: exact PLC software path from GetProjectTree.",
             "type": "string"
           },
           "table": {
-            "description": "Exact foundation argument: table",
+            "description": "table: path of the existing PLC tag table to receive the declaration (ListPlcTagTables lists root names).",
             "type": "string"
           },
           "value": {
-            "description": "Exact foundation argument: value",
+            "description": "value: constant value as TIA declaration text for the selected dataType.",
             "type": "string"
           }
         },
@@ -6659,25 +6660,25 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "directoryPath": {
-            "description": "Exact foundation argument: directoryPath",
+            "description": "directoryPath: absolute path to the existing parent directory for the new project on the TIA host.",
             "type": "string"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "projectName": {
-            "description": "Exact foundation argument: projectName",
+            "description": "projectName: name to give the new project in directoryPath.",
             "type": "string"
           }
         },
@@ -6857,34 +6858,34 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedPlanHash": {
             "default": "",
-            "description": "Exact foundation argument: expectedPlanHash",
+            "description": "expectedPlanHash: planHash returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "externalSourceName": {
-            "description": "Exact foundation argument: externalSourceName",
+            "description": "externalSourceName: exact source name from ListPlcExternalSources or the result of ImportPlcExternalSource.",
             "type": "string"
           },
           "groupPath": {
-            "description": "Exact foundation argument: groupPath",
+            "description": "groupPath: use '' to select the PLC external-source root.",
             "type": "string"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           }
         },
@@ -7512,13 +7513,13 @@
             "description": "Exact device path segments: [group, ..., station], or [station] at the project root. The legacy string form is deprecated and will be removed in 5.0."
           },
           "exportDirectory": {
-            "description": "Absolute output directory on the TIA host. exportPath: target folder or full .aml file path Supply at most one of exportPath or exportFile or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output directory on the TIA host. target folder or full .aml file path Supply at most one of exportPath or exportFile or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
           },
           "exportFile": {
-            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. exportPath: target folder or full .aml file path Supply at most one of exportPath or exportFile or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. target folder or full .aml file path Supply at most one of exportPath or exportFile or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
@@ -7552,7 +7553,7 @@
             "type": "string"
           },
           "exportFile": {
-            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. exportPath: full file path to write to (e.g. C:\\\\temp\\\\connection.xml) Supply at most one of exportPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. full file path to write to (e.g. C:\\\\temp\\\\connection.xml) Supply at most one of exportPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
@@ -7601,7 +7602,7 @@
             "type": "string"
           },
           "exportDirectory": {
-            "description": "Absolute output directory on the TIA host. exportDir: directory to write exported files into Supply at most one of exportDir or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output directory on the TIA host. directory to write exported files into Supply at most one of exportDir or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
@@ -7651,7 +7652,7 @@
         "additionalProperties": false,
         "properties": {
           "exportFile": {
-            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. exportPath: full file path to write to (e.g. C:\\\\temp\\\\screen.xml) Supply at most one of exportPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. full file path to write to (e.g. C:\\\\temp\\\\screen.xml) Supply at most one of exportPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "examples": [
               "C:\\<directory under GetSessionState data.outputRoot>\\ExportHmiScreen.xml"
             ],
@@ -7715,7 +7716,7 @@
         "additionalProperties": false,
         "properties": {
           "exportFile": {
-            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. exportPath: full file path to write to (e.g. C:\\\\temp\\\\tagtable.xml) Supply at most one of exportPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. full file path to write to (e.g. C:\\\\temp\\\\tagtable.xml) Supply at most one of exportPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
@@ -7764,41 +7765,41 @@
         "additionalProperties": false,
         "properties": {
           "blockPath": {
-            "description": "Exact foundation argument: blockPath",
+            "description": "blockPath: 'Group/Subgroup/Name' of the block as GetSoftwareTree shows it; a root block is its bare name.",
             "type": "string"
           },
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "exportDirectory": {
-            "description": "Absolute output directory on the TIA host. Exact foundation argument: exportPath Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output directory on the TIA host. existing directory on the TIA host for the exported XML. Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
           },
           "exportPath": {
-            "description": "Exact foundation argument: exportPath Deprecated alias; use exportDirectory. Removed in 5.0; its existing file/directory meaning is unchanged. Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "exportPath: existing directory on the TIA host for the exported XML. Deprecated alias; use exportDirectory. Removed in 5.0; its existing file/directory meaning is unchanged. Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "type": "string"
           },
           "preservePath": {
             "default": false,
-            "description": "Exact foundation argument: preservePath",
+            "description": "preservePath: use existing subdirectories matching the PLC group path when true.",
             "type": "boolean"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           },
           "stripVolatile": {
@@ -7829,50 +7830,50 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedInventoryHash": {
             "default": "",
-            "description": "Exact foundation argument: expectedInventoryHash",
+            "description": "expectedInventoryHash: copy inventoryHash from this tool's preview of the same selection.",
             "type": "string"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "exportDirectory": {
-            "description": "Absolute output directory on the TIA host. Exact foundation argument: exportPath Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output directory on the TIA host. existing directory on the TIA host for the exported XML. Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
           },
           "exportPath": {
-            "description": "Exact foundation argument: exportPath Deprecated alias; use exportDirectory. Removed in 5.0; its existing file/directory meaning is unchanged. Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "exportPath: existing directory on the TIA host for the exported XML. Deprecated alias; use exportDirectory. Removed in 5.0; its existing file/directory meaning is unchanged. Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "type": "string"
           },
           "groupPath": {
-            "description": "Exact foundation argument: groupPath",
+            "description": "groupPath: group path inside the software, e.g. 'Group/Subgroup' ('' = root).",
             "type": "string"
           },
           "maxItems": {
             "default": 128,
-            "description": "Exact foundation argument: maxItems",
+            "description": "maxItems: maximum size of the complete selection, with larger batches refused.",
             "type": "integer"
           },
           "recursive": {
             "default": false,
-            "description": "Exact foundation argument: recursive",
+            "description": "recursive: include child groups or subdirectories in the selected scope when true.",
             "type": "boolean"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: copy the full PLC softwarePath from GetProjectTree, including the device and software segments.",
             "type": "string"
           },
           "stripVolatile": {
@@ -7903,31 +7904,31 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "exportFile": {
-            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. Exact foundation argument: exportPath Supply at most one of exportPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. full path for a new XML file on the TIA host. Supply at most one of exportPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
           },
           "exportPath": {
-            "description": "Exact foundation argument: exportPath Deprecated alias; use exportFile. Removed in 5.0; its existing file/directory meaning is unchanged. Supply at most one of exportPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "exportPath: full path for a new XML file on the TIA host. Deprecated alias; use exportFile. Removed in 5.0; its existing file/directory meaning is unchanged. Supply at most one of exportPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "type": "string"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           },
           "stripVolatile": {
@@ -7936,7 +7937,7 @@
             "type": "boolean"
           },
           "tagTableName": {
-            "description": "Exact foundation argument: tagTableName",
+            "description": "tagTableName: exact table name from ListPlcTagTables or ListHmiTagTables for the selected software.",
             "type": "string"
           }
         },
@@ -7962,50 +7963,50 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedInventoryHash": {
             "default": "",
-            "description": "Exact foundation argument: expectedInventoryHash",
+            "description": "expectedInventoryHash: copy inventoryHash from this tool's preview of the same selection.",
             "type": "string"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "exportDirectory": {
-            "description": "Absolute output directory on the TIA host. Exact foundation argument: exportPath Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output directory on the TIA host. existing directory on the TIA host for the exported XML. Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
           },
           "exportPath": {
-            "description": "Exact foundation argument: exportPath Deprecated alias; use exportDirectory. Removed in 5.0; its existing file/directory meaning is unchanged. Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "exportPath: existing directory on the TIA host for the exported XML. Deprecated alias; use exportDirectory. Removed in 5.0; its existing file/directory meaning is unchanged. Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "type": "string"
           },
           "groupPath": {
-            "description": "Exact foundation argument: groupPath",
+            "description": "groupPath: group path inside the software, e.g. 'Group/Subgroup' ('' = root).",
             "type": "string"
           },
           "maxItems": {
             "default": 128,
-            "description": "Exact foundation argument: maxItems",
+            "description": "maxItems: maximum size of the complete selection, with larger batches refused.",
             "type": "integer"
           },
           "recursive": {
             "default": false,
-            "description": "Exact foundation argument: recursive",
+            "description": "recursive: include child groups or subdirectories in the selected scope when true.",
             "type": "boolean"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: copy the full PLC softwarePath from GetProjectTree, including the device and software segments.",
             "type": "string"
           },
           "stripVolatile": {
@@ -8074,36 +8075,36 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "exportDirectory": {
-            "description": "Absolute output directory on the TIA host. Exact foundation argument: exportPath Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output directory on the TIA host. existing directory on the TIA host for the exported XML. Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
           },
           "exportPath": {
-            "description": "Exact foundation argument: exportPath Deprecated alias; use exportDirectory. Removed in 5.0; its existing file/directory meaning is unchanged. Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "exportPath: existing directory on the TIA host for the exported XML. Deprecated alias; use exportDirectory. Removed in 5.0; its existing file/directory meaning is unchanged. Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "type": "string"
           },
           "preservePath": {
             "default": false,
-            "description": "Exact foundation argument: preservePath",
+            "description": "preservePath: use existing subdirectories matching the PLC group path when true.",
             "type": "boolean"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           },
           "stripVolatile": {
@@ -8112,7 +8113,7 @@
             "type": "boolean"
           },
           "typePath": {
-            "description": "Exact foundation argument: typePath",
+            "description": "typePath: 'Group/Name' of the PLC data type as GetSoftwareTree shows it.",
             "type": "string"
           }
         },
@@ -8138,64 +8139,64 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedInventoryHash": {
             "default": "",
-            "description": "Exact foundation argument: expectedInventoryHash",
+            "description": "expectedInventoryHash: copy inventoryHash from this tool's preview of the same selection.",
             "type": "string"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "exportDirectory": {
-            "description": "Absolute output directory on the TIA host. Exact foundation argument: exportPath Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output directory on the TIA host. existing directory on the TIA host for the exported XML. Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
           },
           "exportPath": {
-            "description": "Exact foundation argument: exportPath Deprecated alias; use exportDirectory. Removed in 5.0; its existing file/directory meaning is unchanged. Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "exportPath: existing directory on the TIA host for the exported XML. Deprecated alias; use exportDirectory. Removed in 5.0; its existing file/directory meaning is unchanged. Supply at most one of exportPath or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "type": "string"
           },
           "groupPath": {
-            "description": "Exact foundation argument: groupPath",
+            "description": "groupPath: group path inside the software, e.g. 'Group/Subgroup' ('' = root).",
             "type": "string"
           },
           "limit": {
             "default": 32,
-            "description": "Exact foundation argument: limit",
+            "description": "limit: items per page.",
             "maximum": 32,
             "minimum": 1,
             "type": "integer"
           },
           "maxItems": {
             "default": 128,
-            "description": "Exact foundation argument: maxItems",
+            "description": "maxItems: maximum size of the complete selection, with larger batches refused.",
             "type": "integer"
           },
           "offset": {
             "default": 0,
-            "description": "Exact foundation argument: offset",
+            "description": "offset: index of the first item to return (paging), 0 = beginning.",
             "maximum": 256,
             "minimum": 0,
             "type": "integer"
           },
           "recursive": {
             "default": false,
-            "description": "Exact foundation argument: recursive",
+            "description": "recursive: include child groups or subdirectories in the selected scope when true.",
             "type": "boolean"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: copy the full PLC softwarePath from GetProjectTree, including the device and software segments.",
             "type": "string"
           },
           "stripVolatile": {
@@ -8265,40 +8266,40 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedPlanHash": {
             "default": "",
-            "description": "Exact foundation argument: expectedPlanHash",
+            "description": "expectedPlanHash: planHash returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "exportFile": {
-            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. Exact foundation argument: exportPath Supply at most one of exportPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. full path for a new XML file on the TIA host. Supply at most one of exportPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
           },
           "exportPath": {
-            "description": "Exact foundation argument: exportPath Deprecated alias; use exportFile. Removed in 5.0; its existing file/directory meaning is unchanged. Supply at most one of exportPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "exportPath: full path for a new XML file on the TIA host. Deprecated alias; use exportFile. Removed in 5.0; its existing file/directory meaning is unchanged. Supply at most one of exportPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "type": "string"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           },
           "toName": {
-            "description": "Exact foundation argument: toName",
+            "description": "toName: exact technology object path returned by ListTechnologyObjects.",
             "type": "string"
           }
         },
@@ -8347,7 +8348,7 @@
             "type": "string"
           },
           "exportDirectory": {
-            "description": "Absolute output directory on the TIA host. exportDir: directory to write XML files to, e.g. 'C:\\Temp\\TOs' Supply at most one of exportDir or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output directory on the TIA host. directory to write XML files to, e.g. 'C:\\Temp\\TOs' Supply at most one of exportDir or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
@@ -8541,30 +8542,30 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedPlanHash": {
             "default": "",
-            "description": "Exact foundation argument: expectedPlanHash",
+            "description": "expectedPlanHash: planHash returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "externalSourceName": {
-            "description": "Exact foundation argument: externalSourceName",
+            "description": "externalSourceName: exact source name from ListPlcExternalSources or the result of ImportPlcExternalSource.",
             "type": "string"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           }
         },
@@ -8666,7 +8667,7 @@
             "type": "string"
           },
           "exportFile": {
-            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. outputPath: See the operation description and its bounds. Supply at most one of outputPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. See the operation description and its bounds. Supply at most one of outputPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
@@ -8693,7 +8694,7 @@
             "type": "boolean"
           },
           "sourceDirectory": {
-            "description": "Absolute input directory on the TIA host. directory: See the operation description and its bounds. Supply exactly one of directory or sourceDirectory; these parameters are mutually exclusive.",
+            "description": "Absolute input directory on the TIA host. See the operation description and its bounds. Supply exactly one of directory or sourceDirectory; these parameters are mutually exclusive.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
@@ -9883,7 +9884,7 @@
         "additionalProperties": false,
         "properties": {
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           }
         },
@@ -9907,11 +9908,11 @@
         "additionalProperties": false,
         "properties": {
           "blockPath": {
-            "description": "Exact foundation argument: blockPath",
+            "description": "blockPath: 'Group/Subgroup/Name' of the block as GetSoftwareTree shows it; a root block is its bare name.",
             "type": "string"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           }
         },
@@ -10250,11 +10251,11 @@
         "additionalProperties": false,
         "properties": {
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           },
           "typePath": {
-            "description": "Exact foundation argument: typePath",
+            "description": "typePath: 'Group/Name' of the PLC data type as GetSoftwareTree shows it.",
             "type": "string"
           }
         },
@@ -10375,7 +10376,7 @@
         "additionalProperties": false,
         "properties": {
           "processId": {
-            "description": "Exact foundation argument: processId",
+            "description": "processId: numeric ID of the TIA Portal instance selected from ListPortalProcessProjects.",
             "type": "integer"
           }
         },
@@ -10546,7 +10547,7 @@
         "additionalProperties": false,
         "properties": {
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           }
         },
@@ -10570,7 +10571,7 @@
         "additionalProperties": false,
         "properties": {
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           }
         },
@@ -11080,7 +11081,7 @@
             "type": "string"
           },
           "sourceDirectory": {
-            "description": "Absolute input directory on the TIA host. dir: directory containing exported screen XML files Supply exactly one of dir or sourceDirectory; these parameters are mutually exclusive.",
+            "description": "Absolute input directory on the TIA host. directory containing exported screen XML files Supply exactly one of dir or sourceDirectory; these parameters are mutually exclusive.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
@@ -11210,7 +11211,7 @@
             "type": "string"
           },
           "sourceDirectory": {
-            "description": "Absolute input directory on the TIA host. dir: directory containing exported tag table XML files Supply exactly one of dir or sourceDirectory; these parameters are mutually exclusive.",
+            "description": "Absolute input directory on the TIA host. directory containing exported tag table XML files Supply exactly one of dir or sourceDirectory; these parameters are mutually exclusive.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
@@ -11238,34 +11239,34 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "groupPath": {
-            "description": "Exact foundation argument: groupPath",
+            "description": "groupPath: group path inside the software, e.g. 'Group/Subgroup' ('' = root).",
             "type": "string"
           },
           "importPath": {
-            "description": "Exact foundation argument: importPath",
+            "description": "importPath: full path of the file (or folder where the tool says so) on the TIA machine to import from.",
             "type": "string"
           },
           "overwrite": {
             "default": false,
-            "description": "Exact foundation argument: overwrite",
+            "description": "overwrite: set true to allow replacement of existing targets during this operation.",
             "type": "boolean"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           }
         },
@@ -11364,35 +11365,35 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dir": {
-            "description": "Exact foundation argument: dir Deprecated alias; use sourceDirectory. Removed in 5.0; its existing file/directory meaning is unchanged. Supply exactly one of dir or sourceDirectory; these parameters are mutually exclusive.",
+            "description": "dir: absolute input directory on the TIA host containing the top-level block XML files. Deprecated alias; use sourceDirectory. Removed in 5.0; its existing file/directory meaning is unchanged. Supply exactly one of dir or sourceDirectory; these parameters are mutually exclusive.",
             "type": "string"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedPlanHash": {
             "default": "",
-            "description": "Exact foundation argument: expectedPlanHash",
+            "description": "expectedPlanHash: planHash returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "groupPath": {
-            "description": "Exact foundation argument: groupPath",
+            "description": "groupPath: group path inside the software, e.g. 'Group/Subgroup' ('' = root).",
             "type": "string"
           },
           "importOrder": {
             "default": [],
-            "description": "Exact foundation argument: importOrder",
+            "description": "importOrder: copy every relative file path in order from data.importOrder in this tool's preview.",
             "items": {
               "type": "string"
             },
@@ -11400,25 +11401,25 @@
           },
           "maxItems": {
             "default": 128,
-            "description": "Exact foundation argument: maxItems",
+            "description": "maxItems: maximum size of the complete selection, with larger batches refused.",
             "type": "integer"
           },
           "overwrite": {
             "default": false,
-            "description": "Exact foundation argument: overwrite",
+            "description": "overwrite: set true to allow replacement of existing targets during this operation.",
             "type": "boolean"
           },
           "regexName": {
             "default": "",
-            "description": "Exact foundation argument: regexName",
+            "description": "regexName: case-insensitive regular expression for XML file names including the extension, or '' for all.",
             "type": "string"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: copy the full PLC softwarePath from GetProjectTree, including the device and software segments.",
             "type": "string"
           },
           "sourceDirectory": {
-            "description": "Absolute input directory on the TIA host. Exact foundation argument: dir Supply exactly one of dir or sourceDirectory; these parameters are mutually exclusive.",
+            "description": "Absolute input directory on the TIA host. absolute input directory on the TIA host containing the top-level block XML files. Supply exactly one of dir or sourceDirectory; these parameters are mutually exclusive.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
@@ -11446,34 +11447,34 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedPlanHash": {
             "default": "",
-            "description": "Exact foundation argument: expectedPlanHash",
+            "description": "expectedPlanHash: planHash returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "filePath": {
-            "description": "Exact foundation argument: filePath",
+            "description": "filePath: full path of the file on the TIA machine (engine host), e.g. 'C:\\Temp\\file.xml'.",
             "type": "string"
           },
           "groupPath": {
-            "description": "Exact foundation argument: groupPath",
+            "description": "groupPath: use '' to select the PLC external-source root.",
             "type": "string"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           }
         },
@@ -11500,37 +11501,37 @@
         "properties": {
           "blockGroupPath": {
             "default": "",
-            "description": "Exact foundation argument: blockGroupPath",
+            "description": "blockGroupPath: destination group relative to the block root in GetSoftwareTree, or '' for the root.",
             "type": "string"
           },
           "compileAfter": {
             "default": false,
-            "description": "Exact foundation argument: compileAfter",
+            "description": "compileAfter: keep false and use CompilePlcDiagnostics separately after import.",
             "type": "boolean"
           },
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedPlanHash": {
             "default": "",
-            "description": "Exact foundation argument: expectedPlanHash",
+            "description": "expectedPlanHash: planHash returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "importOrder": {
             "default": [],
-            "description": "Exact foundation argument: importOrder",
+            "description": "importOrder: copy every relative file path in order from data.importOrder in this tool's preview.",
             "items": {
               "type": "string"
             },
@@ -11538,45 +11539,45 @@
           },
           "maxItems": {
             "default": 128,
-            "description": "Exact foundation argument: maxItems",
+            "description": "maxItems: maximum size of the complete selection, with larger batches refused.",
             "type": "integer"
           },
           "overwrite": {
             "default": false,
-            "description": "Exact foundation argument: overwrite",
+            "description": "overwrite: set true to allow replacement of existing targets during this operation.",
             "type": "boolean"
           },
           "regexName": {
             "default": "",
-            "description": "Exact foundation argument: regexName",
+            "description": "regexName: case-insensitive regular expression for XML file names including the extension, or '' for all.",
             "type": "string"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: copy the full PLC softwarePath from GetProjectTree, including the device and software segments.",
             "type": "string"
           },
           "sourceDir": {
-            "description": "Exact foundation argument: sourceDir",
+            "description": "sourceDir: absolute input directory on the TIA host to scan recursively for program XML files.",
             "type": "string"
           },
           "stopOnImportFailure": {
             "default": true,
-            "description": "Exact foundation argument: stopOnImportFailure",
+            "description": "stopOnImportFailure: keep true to stop the import at the first failure, the only supported mode.",
             "type": "boolean"
           },
           "tagFolderPath": {
             "default": "",
-            "description": "Exact foundation argument: tagFolderPath",
+            "description": "tagFolderPath: destination group relative to the PLC tag-table root, or '' for the root.",
             "type": "string"
           },
           "technologyFolderPath": {
             "default": "",
-            "description": "Exact foundation argument: technologyFolderPath",
+            "description": "technologyFolderPath: leave empty because this import accepts only blocks, data types and tag tables.",
             "type": "string"
           },
           "typeGroupPath": {
             "default": "",
-            "description": "Exact foundation argument: typeGroupPath",
+            "description": "typeGroupPath: destination group relative to the PLC data type root in GetSoftwareTree, or '' for the root.",
             "type": "string"
           }
         },
@@ -11602,34 +11603,34 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "folderPath": {
-            "description": "Exact foundation argument: folderPath",
+            "description": "folderPath: group / folder path inside the software ('' = root).",
             "type": "string"
           },
           "importPath": {
-            "description": "Exact foundation argument: importPath",
+            "description": "importPath: full path of the file (or folder where the tool says so) on the TIA machine to import from.",
             "type": "string"
           },
           "overwrite": {
             "default": false,
-            "description": "Exact foundation argument: overwrite",
+            "description": "overwrite: set true to allow replacement of existing targets during this operation.",
             "type": "boolean"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           }
         },
@@ -11697,7 +11698,7 @@
             "type": "string"
           },
           "sourceDirectory": {
-            "description": "Absolute input directory on the TIA host. dir: directory containing PLC tag table XML files Supply exactly one of dir or sourceDirectory; these parameters are mutually exclusive.",
+            "description": "Absolute input directory on the TIA host. directory containing PLC tag table XML files Supply exactly one of dir or sourceDirectory; these parameters are mutually exclusive.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
@@ -11725,34 +11726,34 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "groupPath": {
-            "description": "Exact foundation argument: groupPath",
+            "description": "groupPath: group path inside the software, e.g. 'Group/Subgroup' ('' = root).",
             "type": "string"
           },
           "importPath": {
-            "description": "Exact foundation argument: importPath",
+            "description": "importPath: full path of the file (or folder where the tool says so) on the TIA machine to import from.",
             "type": "string"
           },
           "overwrite": {
             "default": false,
-            "description": "Exact foundation argument: overwrite",
+            "description": "overwrite: set true to allow replacement of existing targets during this operation.",
             "type": "boolean"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           }
         },
@@ -13205,11 +13206,11 @@
           },
           "regexName": {
             "default": "",
-            "description": "Exact foundation argument: regexName",
+            "description": "regexName: case-insensitive regular expression for object names, or '' for all.",
             "type": "string"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           }
         },
@@ -13233,7 +13234,7 @@
         "additionalProperties": false,
         "properties": {
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           }
         },
@@ -13292,11 +13293,11 @@
         "additionalProperties": false,
         "properties": {
           "plc": {
-            "description": "Exact foundation argument: plc",
+            "description": "plc: exact PLC software path from GetProjectTree.",
             "type": "string"
           },
           "table": {
-            "description": "Exact foundation argument: table",
+            "description": "table: exact tag-table path in the selected scope (ListPlcTagTables lists root names).",
             "type": "string"
           }
         },
@@ -13369,7 +13370,7 @@
         "additionalProperties": false,
         "properties": {
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           }
         },
@@ -13393,11 +13394,11 @@
         "additionalProperties": false,
         "properties": {
           "plc": {
-            "description": "Exact foundation argument: plc",
+            "description": "plc: exact PLC software path from GetProjectTree.",
             "type": "string"
           },
           "table": {
-            "description": "Exact foundation argument: table",
+            "description": "table: exact tag-table path in the selected scope (ListPlcTagTables lists root names).",
             "type": "string"
           }
         },
@@ -13423,11 +13424,11 @@
         "properties": {
           "regexName": {
             "default": "",
-            "description": "Exact foundation argument: regexName",
+            "description": "regexName: case-insensitive regular expression for object names, or '' for all.",
             "type": "string"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           }
         },
@@ -13451,11 +13452,11 @@
         "additionalProperties": false,
         "properties": {
           "plc": {
-            "description": "Exact foundation argument: plc",
+            "description": "plc: exact PLC software path from GetProjectTree.",
             "type": "string"
           },
           "table": {
-            "description": "Exact foundation argument: table",
+            "description": "table: exact tag-table path in the selected scope (ListPlcTagTables lists root names).",
             "type": "string"
           }
         },
@@ -13530,7 +13531,7 @@
         "additionalProperties": false,
         "properties": {
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           }
         },
@@ -14842,10 +14843,12 @@
           },
           "expectedPlanHash": {
             "default": "",
+            "description": "expectedPlanHash: planHash returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "expectedProjectFile": {
             "default": "",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "libraryName": {
@@ -15051,10 +15054,12 @@
           },
           "expectedPlanHash": {
             "default": "",
+            "description": "expectedPlanHash: planHash returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "expectedProjectFile": {
             "default": "",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "libraryName": {
@@ -16823,21 +16828,21 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           },
           "path": {
-            "description": "Exact foundation argument: path",
+            "description": "path: absolute path to the existing project file or supported local session file for this TIA release.",
             "type": "string"
           }
         },
@@ -17469,39 +17474,39 @@
         "additionalProperties": false,
         "properties": {
           "allowedFilePath": {
-            "description": "Exact foundation argument: allowedFilePath",
+            "description": "allowedFilePath: the authorized absolute source file path, matching filePath exactly including case.",
             "type": "string"
           },
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: set true to revalidate a previous plan with expectedPlanHash.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: keep true to plan or revalidate the external-source import.",
             "type": "boolean"
           },
           "expectedPlanHash": {
             "default": "",
-            "description": "Exact foundation argument: expectedPlanHash",
+            "description": "expectedPlanHash: leave empty for the initial plan or copy its planHash to revalidate the same file.",
             "type": "string"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: copy the project file from the plan to revalidate it.",
             "type": "string"
           },
           "filePath": {
-            "description": "Exact foundation argument: filePath",
+            "description": "filePath: full path of the file on the TIA machine (engine host), e.g. 'C:\\Temp\\file.xml'.",
             "type": "string"
           },
           "groupPath": {
-            "description": "Exact foundation argument: groupPath",
+            "description": "groupPath: use '' to select the PLC external-source root.",
             "type": "string"
           },
           "softwarePath": {
-            "description": "Exact foundation argument: softwarePath",
+            "description": "softwarePath: the PLC or HMI software path exactly as GetProjectTree shows it (e.g. 'PLC_1', 'HMI_RT_1'); the software name, not the station name.",
             "type": "string"
           }
         },
@@ -18002,17 +18007,17 @@
         "additionalProperties": false,
         "properties": {
           "exportFile": {
-            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. Exact foundation argument: outputPath Supply at most one of outputPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. absolute path for the new HTML file on the host. Supply at most one of outputPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
           },
           "inputPath": {
-            "description": "Exact foundation argument: inputPath",
+            "description": "inputPath: absolute path to one existing SimaticML block XML export.",
             "type": "string"
           },
           "outputPath": {
-            "description": "Exact foundation argument: outputPath Deprecated alias; use exportFile. Removed in 5.0; its existing file/directory meaning is unchanged. Supply at most one of outputPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "outputPath: absolute path for the new HTML file on the host. Deprecated alias; use exportFile. Removed in 5.0; its existing file/directory meaning is unchanged. Supply at most one of outputPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "type": "string"
           }
         },
@@ -18041,7 +18046,7 @@
             "type": "string"
           },
           "exportFile": {
-            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. outputPath: See the operation description and its bounds. Supply at most one of outputPath or exportFile; these parameters are mutually exclusive.",
+            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. See the operation description and its bounds. Supply at most one of outputPath or exportFile; these parameters are mutually exclusive.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
@@ -18089,17 +18094,17 @@
         "additionalProperties": false,
         "properties": {
           "exportFile": {
-            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. Exact foundation argument: outputPath Supply at most one of outputPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. absolute path for the new HTML file on the host. Supply at most one of outputPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
           },
           "inputPath": {
-            "description": "Exact foundation argument: inputPath",
+            "description": "inputPath: absolute path to a block XML export or a directory of exports to scan recursively.",
             "type": "string"
           },
           "outputPath": {
-            "description": "Exact foundation argument: outputPath Deprecated alias; use exportFile. Removed in 5.0; its existing file/directory meaning is unchanged. Supply at most one of outputPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "outputPath: absolute path for the new HTML file on the host. Deprecated alias; use exportFile. Removed in 5.0; its existing file/directory meaning is unchanged. Supply at most one of outputPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "type": "string"
           }
         },
@@ -18760,7 +18765,7 @@
         "additionalProperties": false,
         "properties": {
           "exportFile": {
-            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. outputPath: full file path on the TIA machine to write. Supply at most one of outputPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
+            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. full file path on the TIA machine to write. Supply at most one of outputPath or exportFile; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly.",
             "examples": [
               "C:\\<directory under GetSessionState data.outputRoot>\\blocks.json"
             ],
@@ -18783,6 +18788,7 @@
           },
           "overwrite": {
             "default": false,
+            "description": "overwrite: set true to allow replacement of existing targets during this operation.",
             "type": "boolean"
           },
           "raw": {
@@ -18811,17 +18817,17 @@
         "properties": {
           "confirm": {
             "default": false,
-            "description": "Exact foundation argument: confirm",
+            "description": "confirm: must be true together with dryRun=false to execute the previewed change.",
             "type": "boolean"
           },
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "expectedProjectFile": {
             "default": "",
-            "description": "Exact foundation argument: expectedProjectFile",
+            "description": "expectedProjectFile: exact project file path returned by this tool's dry-run preview; required when dryRun=false.",
             "type": "string"
           }
         },
@@ -18883,7 +18889,7 @@
             "type": "boolean"
           },
           "sourceDirectory": {
-            "description": "Absolute input directory on the TIA host. directory: See the operation description and its bounds. Supply exactly one of directory or sourceDirectory; these parameters are mutually exclusive.",
+            "description": "Absolute input directory on the TIA host. See the operation description and its bounds. Supply exactly one of directory or sourceDirectory; these parameters are mutually exclusive.",
             "minLength": 1,
             "pattern": "^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)",
             "type": "string"
@@ -19637,10 +19643,11 @@
         "properties": {
           "dryRun": {
             "default": true,
-            "description": "Exact foundation argument: dryRun",
+            "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
           },
           "files": {
+            "description": "files: batch of text files to stage, each with fileName, kind and content.",
             "items": {
               "additionalProperties": false,
               "properties": {
@@ -20021,7 +20028,7 @@
         "additionalProperties": false,
         "properties": {
           "exportFile": {
-            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. outputPath: .scl only target file path. If a directory is given (or the path has no extension), the file is named after the first block found in the source. Empty means a temp file under %TEMP%\\tia_mcp_scl. Supply at most one of outputPath or exportFile; these parameters are mutually exclusive.",
+            "description": "Absolute output file path on the TIA host. Supply a file, not a directory. .scl only target file path. If a directory is given (or the path has no extension), the file is named after the first block found in the source. Empty means a temp file under %TEMP%\\tia_mcp_scl. Supply at most one of outputPath or exportFile; these parameters are mutually exclusive.",
             "examples": [
               "C:\\<directory under GetSessionState data.outputRoot>\\FC_Add.scl"
             ],

@@ -17,6 +17,7 @@
   配置页打开时会在后台检测 AI 客户端和 TIA Portal 安装，无需等待。点击“重新检测”可再次检测 TIA Portal 安装。
 - 更新切换中断后，下次运行更新器会完成恢复，安装目录保留完整的上一版或已提交的新版。
 - After an interrupted update, the next updater run restores the complete previous version or finishes cleanup of the committed new version.
+- Across all eight releases, Foundation tool parameters now describe their inputs, and server instructions explain exact paths, typed values and how to apply a preview.
 - On V16–V19, synchronization advises recompiling an inconsistent block when the initial comparison is incomplete and both final
   exports are refused. If synchronization is refused after an incomplete comparison, the object message includes both errors.
   An incomplete final comparison also reports its first export refusal.

@@ -32,9 +32,17 @@ internal sealed record ReleaseCatalogData(string Instructions, bool HasLite, boo
     private static readonly string[] DeclaredPortReleases = TiaMcp.Adapters.Contracts.ReleaseRange.Since("20");
     internal static bool DeclaredPortInputAndPaging(string release) => DeclaredPortReleases.Contains(release, StringComparer.Ordinal);
 
+    private const string ParameterInstructions =
+        "Parameters: softwarePath is the PLC or HMI software path exactly as GetProjectTree shows it. " +
+        "devicePath and itemPath are arrays of exact names from GetProjectTree. " +
+        "Pass typed values as their schema types, never as JSON-encoded strings. " +
+        "For a tool with dryRun, preview with dryRun=true. If the tool supports apply, repeat the same inputs with dryRun=false. " +
+        "Copy the declared expectedPlanHash, expectedInventoryHash and expectedProjectFile values from the preview and set the required confirm flags to true. " +
+        "Use the parameter descriptions for value sources.";
+
     private const string DiscoveryInstructions = ToolUsageCatalog.Instructions +
         " FindTools searches the complete release catalog, including tools omitted by the lite profile; CallTool invokes a discovered tool. " +
-            "InitializeEnvironment reports the current connection and environment.";
+            "InitializeEnvironment reports the current connection and environment. " + ParameterInstructions;
 
     private static readonly Lazy<MethodInfo[]> s_attributedMethods = new(() => typeof(EngineHostPipeline).Assembly
         .GetTypes().SelectMany(type => type.GetMethods())
