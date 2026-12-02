@@ -6,8 +6,11 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
+using TiaMcp.Logic.Generation;
 using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
 using Xunit;
@@ -181,23 +184,114 @@ namespace TiaMcp.Engine.Tests
             Assert.DoesNotContain("private-fixture", System.Text.Json.JsonSerializer.Serialize(card));
             Assert.Equal("private-fixture", (string?)nested["moduleAccessPassword"]);
             nested["moduleAccessPassword"] = "changed-fixture";
-            Assert.Equal(card.ArgumentDigest, Card().ArgumentDigest);
+            Assert.NotEqual(card.ArgumentDigest, Card().ArgumentDigest);
         }
 
         [Theory]
         [InlineData("Door_Key")]
         [InlineData("TokenCount")]
-        public void Approval_redacts_sensitive_tag_values_and_credentials_from_the_card_and_digest(string name)
+        public void Approval_binds_values_in_the_digest_and_masks_only_declared_credentials(string name)
         {
             PendingApproval Tag(int n) => PendingApproval.Create("fixture", "21", "WriteUnifiedRuntimeTags",
                 System.Text.Json.JsonSerializer.Serialize(new { writes = new[] { new { name, value = n } } }), null, 30);
             var card = Tag(41);
-            Assert.Equal(CallJournalPayload.Hidden, (string?)System.Text.Json.Nodes.JsonNode.Parse(card.ParametersJson)!["writes"]![0]!["value"]!);
-            Assert.Equal(card.ArgumentDigest, Tag(42).ArgumentDigest);
+            Assert.Equal(41, (int)System.Text.Json.Nodes.JsonNode.Parse(card.ParametersJson)!["writes"]![0]!["value"]!);
+            Assert.NotEqual(card.ArgumentDigest, Tag(42).ArgumentDigest);
             PendingApproval Download(string password) => PendingApproval.Create("fixture", "21", "DownloadPlc",
                 System.Text.Json.JsonSerializer.Serialize(new { password }), null, 30);
             Assert.DoesNotContain("test-credential", Download("test-credential").ParametersJson);
-            Assert.Equal(Download("first").ArgumentDigest, Download("second").ArgumentDigest);
+            Assert.NotEqual(Download("first").ArgumentDigest, Download("second").ArgumentDigest);
+        }
+
+        [Fact]
+        public void Approval_card_shows_user_data_with_key_like_names()
+        {
+            var writes = new[] { new { name = "Door_Key", value = 41 }, new { name = "TokenCount", value = 72 } };
+            const string propertiesJson = """[{"key":"WebPassword","value":"private-attribute"},{"key":"Door_Key","value":19}]""";
+            var args = new { writes, password = "controller-password", moduleAccessPassword = "module-password", propertiesJson };
+            var identity = new { previewToken = "preview-17", password = "identity-password" };
+            var card = PendingApproval.Create("fixture", "21", "WriteUnifiedRuntimeTags", JsonSerializer.Serialize(args),
+                JsonSerializer.Serialize(identity), 30);
+            var shown = JsonNode.Parse(card.ParametersJson)!;
+            Assert.True(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(writes), shown["writes"]));
+            Assert.Equal(CallJournalPayload.Hidden, (string?)shown["password"]);
+            Assert.Equal(CallJournalPayload.Hidden, (string?)shown["moduleAccessPassword"]);
+            var expectedAttributes = new object[] { new { key = "WebPassword", value = CallJournalPayload.Hidden }, new { key = "Door_Key", value = 19 } };
+            var formatted = JsonSerializer.Serialize(expectedAttributes, new JsonSerializerOptions {
+                WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+            Assert.Equal(CallJournalPayload.DisplayText(formatted), (string?)shown["propertiesJson"]);
+            var target = Assert.Single(card.Operations).Target;
+            foreach (var write in writes)
+            {
+                Assert.Contains(write.name, target);
+                Assert.Contains(JsonSerializer.Serialize(write.value), target);
+            }
+            var project = JsonNode.Parse(card.ProjectIdentity)!;
+            Assert.Equal(CallJournalPayload.Hidden, (string?)project["previewToken"]);
+            Assert.Equal(CallJournalPayload.Hidden, (string?)project["password"]);
+        }
+
+        [Fact]
+        public void Batch_card_masks_sensitive_string_parameters_and_shows_string_tag_values()
+        {
+            var operations = new object[] {
+                new { name = "GetProjectSettings", arguments = new { customIdentityKey = "fixture-identity" } },
+                new { name = "WriteUnifiedRuntimeTags", arguments = new { writes = new[] { new { name = "Door_Key", value = "open" } } } }
+            };
+            var card = PendingApproval.Create("fixture", "21", "PreviewToolBatch", JsonSerializer.Serialize(new { operations }), null, 30);
+            var shown = JsonNode.Parse(card.ParametersJson)!["operations"]!;
+            Assert.Equal(CallJournalPayload.Hidden, (string?)shown[0]!["arguments"]!["customIdentityKey"]);
+            Assert.Equal("open", (string?)shown[1]!["arguments"]!["writes"]![0]!["value"]);
+            Assert.DoesNotContain("fixture-identity", JsonSerializer.Serialize(card));
+        }
+
+        [Fact]
+        public void Grant_refuses_a_changed_credential_after_approval()
+        {
+            string root = TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+            var plan = GenerationDocuments.Load<GenerationPlan>(File.ReadAllText(Path.Combine(root,
+                "tests/Generation/TiaMcp.Generation.Tests/Examples/plan.json")));
+            var step = plan.Steps.Single();
+            step.Tool = "DownloadPlc";
+            var arguments = new JsonObject { ["softwarePath"] = "PLC_1", ["password"] = "a" };
+            step.Arguments = arguments.Deserialize<System.Collections.Generic.Dictionary<string, JsonElement>>()!;
+            step.ArgumentDigest = CanonicalJson.ArgumentHash(JsonSerializer.SerializeToElement(arguments));
+            plan.PlanHash = GenerationDocuments.PlanHash(GenerationDocuments.Canonical(plan));
+            var request = PendingApproval.Create("foundation", "21", "ApplyGenerationPlan", "{}", "{}", 30);
+            request.Kind = "plan";
+            request.PlanHash = plan.PlanHash;
+            request.PlanJson = GenerationDocuments.Canonical(plan);
+            var session = new object();
+            using var grant = GenerationStepApproval.Enter(new ApprovalOutcome(request, false, null), step, arguments, sessionKey: session, runId: "run");
+            Assert.True(GenerationStepApproval.Allows(session, "run", "21", step.Tool, arguments.ToJsonString(), dispatched: false));
+            arguments["password"] = "b";
+            Assert.False(GenerationStepApproval.Allows(session, "run", "21", step.Tool, arguments.ToJsonString(), dispatched: false));
+            var changed = PendingApproval.Create("foundation", "21", step.Tool, arguments.ToJsonString(), "{}", 30);
+            Assert.Equal("denied", GenerationStepApproval.Match(changed)!.Reason);
+        }
+
+        [Theory]
+        [InlineData("password")]
+        [InlineData("blockBindingPassword")]
+        [InlineData("masterSecretPassword")]
+        [InlineData("moduleAccessPassword")]
+        [InlineData("newPassword")]
+        [InlineData("umacPassword")]
+        [InlineData("serverPassword")]
+        public void Digest_never_contains_the_plain_hash_of_a_secret(string field)
+        {
+            const string secret = "weak-fixture-password";
+            var args = new JsonObject { [field] = secret };
+            PendingApproval Card() => PendingApproval.Create("fixture", "21", "WriteFixture", args.ToJsonString(), "{}", 30);
+            var card = Card();
+            foreach (string evidence in new[] { card.ArgumentDigest, card.PlanHash, card.ParametersJson, JsonSerializer.Serialize(card) })
+            {
+                Assert.DoesNotContain(secret, evidence);
+                Assert.DoesNotContain(PendingApproval.Hash(secret), evidence);
+                Assert.DoesNotContain(PendingApproval.Hash(PendingApproval.Canonical(args)), evidence);
+            }
+            args[field] = "another-fixture-password";
+            Assert.NotEqual(card.ArgumentDigest, Card().ArgumentDigest);
         }
 
         [Fact]
@@ -236,7 +330,8 @@ namespace TiaMcp.Engine.Tests
         {
             var request = Request();
             Assert.DoesNotContain("private-input", request.ParametersJson);
-            Assert.Equal(request.ArgumentDigest, PendingApproval.Create("engine", "21", "WriteFixture", "{\"blockPath\":\"PLC/Block\",\"password\":\"changed\"}", "{\"projectFile\":\"P.ap21\",\"bindingEpoch\":1}", 3).ArgumentDigest);
+            Assert.NotEqual(request.ArgumentDigest, PendingApproval.Create("engine", "21", "WriteFixture",
+                "{\"blockPath\":\"PLC/Block\",\"password\":\"changed\"}", "{\"projectFile\":\"P.ap21\",\"bindingEpoch\":1}", 3).ArgumentDigest);
             Assert.NotEqual(request.ArgumentDigest, PendingApproval.Create("engine", "21", "WriteFixture", "{\"blockPath\":\"PLC/Block\",\"password\":\"private-input\"}", "{\"projectFile\":\"Other.ap21\",\"bindingEpoch\":1}", 3).ArgumentDigest);
             Assert.Equal(PendingApproval.Create("engine", "21", "WriteFixture", "{\"a\":1,\"b\":2}", null, 3).PlanHash,
                 PendingApproval.Create("engine", "21", "WriteFixture", "{\"b\":2,\"a\":1}", null, 3).PlanHash);

@@ -102,7 +102,7 @@ namespace TiaMcp.Engine.Tests
             args["properties"]![0]!["value"] = new string('b', length);
             args["propertiesJson"] = embedded.ToJsonString();
             Assert.Equal(digest, Digest());
-            Assert.Equal(pending.ArgumentDigest, PendingApproval.Create("fixture", "21", "AnyWrite", args.ToJsonString(), "{}", 120).ArgumentDigest);
+            Assert.NotEqual(pending.ArgumentDigest, PendingApproval.Create("fixture", "21", "AnyWrite", args.ToJsonString(), "{}", 120).ArgumentDigest);
             var redacted = CanonicalJson.RedactArguments(JsonSerializer.SerializeToElement(args));
             Assert.Equal("••••", redacted.GetProperty("password").GetString());
             Assert.Equal("••••", redacted.GetProperty("properties")[0].GetProperty("value").GetString());

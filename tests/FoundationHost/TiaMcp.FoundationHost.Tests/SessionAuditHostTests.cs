@@ -2,6 +2,8 @@ extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using ModelContextProtocol.Protocol;
+using ModelContextProtocol.Server;
 using TiaMcp.Adapters;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
@@ -14,6 +16,51 @@ using Xunit;
 public sealed class SessionAuditHostTests
 {
     private const string Secret = "Umac-Secret-7f3!";
+
+    [Theory]
+    [InlineData("14sp1")] [InlineData("15.1")] [InlineData("16")] [InlineData("17")]
+    [InlineData("18")] [InlineData("19")] [InlineData("20")] [InlineData("21")]
+    public async Task Changed_key_like_tag_value_changes_the_foundation_digest(string release)
+    {
+        const string name = "WritePlcSimAdvancedTags";
+        using var engine = new HardwareAddressingAdmissionTests.UnboundWorker();
+        using var session = new HardwareAddressingAdmissionTests.SessionFixture(engine, release);
+        using var worker = new TagWriteWorker();
+        static JsonElement Values(int value) => JsonSerializer.SerializeToElement(new[] { new { name = "Door_Key", value } });
+        var arguments = new Dictionary<string, JsonElement> { ["instanceName"] = JsonSerializer.SerializeToElement("Fixture"),
+            ["values"] = Values(41), ["dryRun"] = JsonSerializer.SerializeToElement(false), ["confirmWrite"] = JsonSerializer.SerializeToElement(true) };
+        var inner = PortedToolContract.Create(worker, release).Single(tool => tool.ProtocolTool.Name == name);
+        int approvals = 0;
+        var tool = new FoundationV4Tool(inner, release, () => new ApprovalSettings(true, 30), (pending, _, _) =>
+        {
+            approvals++;
+            arguments["values"] = Values(42);
+            return Task.FromResult(new ApprovalOutcome(pending, false, null));
+        });
+        var request = new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, VersionControlAdmissionTests.ServerProxy>())
+        { Params = new() { Name = name, Arguments = arguments } };
+        var result = (await tool.InvokeAsync(request)).StructuredContent!;
+        Assert.Equal(1, approvals);
+        Assert.Equal("CONFIRMATION_REQUIRED", (string?)result["error"]?["code"]);
+        Assert.Equal("denied", (string?)result["error"]?["details"]?["reason"]);
+        Assert.Equal(1, worker.Previews);
+        Assert.Equal(0, worker.Writes);
+    }
+
+    private sealed class TagWriteWorker : IFoundationWorker
+    {
+        internal int Previews, Writes;
+        public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
+        {
+            Assert.Equal("runtime-channels.ExecutePlcSimAdvanced", operation);
+            bool preview = (bool)arguments["request"]!["arguments"]!["dryRun"]!;
+            if (preview) Previews++; else Writes++;
+            return Task.FromResult<JsonNode?>(new JsonObject { ["Ok"] = true, ["Message"] = "Synthetic tag write.",
+                ["Data"] = new JsonObject { ["instance"] = "Fixture" },
+                ["Meta"] = new JsonObject { ["success"] = true, ["operationSuccess"] = true, ["dryRun"] = preview } });
+        }
+        public void Dispose() { }
+    }
 
     [Theory]
     [InlineData("OpenProject")]
@@ -210,7 +257,7 @@ public sealed class SensitiveArgumentDigestTests
     [Theory]
     [InlineData("14sp1")] [InlineData("15.1")] [InlineData("16")] [InlineData("17")]
     [InlineData("18")] [InlineData("19")] [InlineData("20")] [InlineData("21")]
-    public void Every_sensitive_tool_argument_is_excluded_from_approval_and_audit_digests(string release)
+    public void Approval_binds_values_in_the_digest_and_masks_only_declared_credentials(string release)
     {
         var parameters = toolpipeline::TiaMcpServer.ModelContextProtocol.PortedToolDeclarations.Methods(release)
             .SelectMany(method => method.GetParameters().Where(p => p.ParameterType == typeof(string) && CallJournalPayload.Sensitive(p.Name!))
@@ -232,9 +279,9 @@ public sealed class SensitiveArgumentDigestTests
                     var first = PendingApproval.Create("foundation", release, parameter.Tool, original, "{}", 120);
                     args[parameter.Parameter] = "another-password-of-a-different-length";
                     var second = PendingApproval.Create("foundation", release, parameter.Tool, args.ToJsonString(), "{}", 120);
-                    Assert.Equal(first.ArgumentDigest, second.ArgumentDigest);
-                    Assert.Equal(first.InvocationArgumentsDigest, second.InvocationArgumentsDigest);
-                    Assert.Equal(first.PlanHash, second.PlanHash);
+                    Assert.NotEqual(first.ArgumentDigest, second.ArgumentDigest);
+                    Assert.NotEqual(first.InvocationArgumentsDigest, second.InvocationArgumentsDigest);
+                    Assert.NotEqual(first.PlanHash, second.PlanHash);
                     args["target"] = "changed-object";
                     Assert.NotEqual(first.ArgumentDigest, PendingApproval.Create("foundation", release, parameter.Tool, args.ToJsonString(), "{}", 120).ArgumentDigest);
                     Assert.NotEqual(first.InvocationArgumentsDigest, PendingApproval.Create("foundation", release, parameter.Tool, args.ToJsonString(), "{}", 120).InvocationArgumentsDigest);
@@ -273,7 +320,7 @@ public sealed class SensitiveArgumentDigestTests
         var first = PendingApproval.Create("foundation", "21", "CallTool", json, "{}", 120);
         var changed = JsonNode.Parse(json.Replace("secret-a", "secret-b"))!.AsObject();
         changed["target"] = "secret-a";
-        Assert.Equal(first.ArgumentDigest, PendingApproval.Create("foundation", "21", "CallTool", changed.ToJsonString(), "{}", 120).ArgumentDigest);
+        Assert.NotEqual(first.ArgumentDigest, PendingApproval.Create("foundation", "21", "CallTool", changed.ToJsonString(), "{}", 120).ArgumentDigest);
         deep["ordinary"] = new string('n', 70000) + "changed";
         Assert.NotEqual(first.ArgumentDigest, PendingApproval.Create("foundation", "21", "CallTool", args.ToJsonString(), "{}", 120).ArgumentDigest);
         Assert.Equal("secret-a", (string?)deep["password"]);

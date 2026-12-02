@@ -18,6 +18,10 @@
 - 更新切换中断后，下次运行更新器会完成恢复，安装目录保留完整的上一版或已提交的新版。
 - After an interrupted update, the next updater run restores the complete previous version or finishes cleanup of the committed new version.
 - Across all eight releases, Foundation tool parameters now describe their inputs, and server instructions explain exact paths, typed values and how to apply a preview.
+- 八个版本的审批卡都显示 `Door_Key`、`TokenCount` 等用户变量的写入值，并按调用日志的敏感名称规则遮蔽字符串参数，包括 `customIdentityKey` 和预览令牌 `previewToken`。审批后更改密码会使原审批失效。
+- Approval cards on all eight releases show the values written to user tags such as `Door_Key` and `TokenCount`. They use the call log’s
+  sensitive-name rule to mask string parameters, including `customIdentityKey` and the preview bearer token `previewToken`.
+  Changing a password after approval invalidates the grant.
 - On V16–V19, synchronization advises recompiling an inconsistent block when the initial comparison is incomplete and both final
   exports are refused. If synchronization is refused after an incomplete comparison, the object message includes both errors.
   An incomplete final comparison also reports its first export refusal.

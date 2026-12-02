@@ -63,7 +63,7 @@ namespace TiaOpenness.Shared
                 })
                 if (original[key] != null) target["requested:" + key] = original[key]!.DeepClone();
             string digest = Hash(Canonical(new JsonObject { ["releaseKey"] = release, ["tool"] = tool,
-                ["identity"] = ApprovalDisplayPayload.RedactArguments(target), ["arguments"] = args.DeepClone() }));
+                ["identity"] = DigestArguments(target), ["arguments"] = args.DeepClone() }));
             string? plan = args["expectedPlanHash"] is JsonValue value && value.TryGetValue<string>(out var hash) && IsHash(hash) ? hash : null;
             var display = Display(original, tool);
             foreach (var output in outputs) display[output.Key] = ApprovalDisplayPayload.DisplayText(output.Value);
@@ -76,7 +76,8 @@ namespace TiaOpenness.Shared
                 throw new ArgumentException("Filesystem targets exceed the approval display limit.", nameof(arguments));
             var objects = display.Where(p => p.Key.EndsWith("Path", StringComparison.Ordinal) || p.Key.EndsWith("Name", StringComparison.Ordinal)
                 || p.Key.EndsWith("Directory", StringComparison.Ordinal) || p.Key.EndsWith("Dir", StringComparison.Ordinal)
-                || p.Key == "dir" || p.Key == "directory" || p.Key == "plc" || p.Key == "target" || tool == "DownloadPlc" && p.Key == "targetIpAddress")
+                || p.Key == "dir" || p.Key == "directory" || p.Key == "plc" || p.Key == "target" || tool == "DownloadPlc" && p.Key == "targetIpAddress"
+                || tool == "WriteUnifiedRuntimeTags" && p.Key == "writes")
                 // Keep the display escape legible in the JSON-formatted target.
                 .Select(p => p.Key + "=" + p.Value?.ToJsonString().Replace("(U\\u002B", "(U+")).ToArray();
             string risk = ClassifyRisk(tool, original);
@@ -117,28 +118,21 @@ namespace TiaOpenness.Shared
             => tool is "CompilePlcSoftware" or "CompilePlcDiagnostics" && args["password"] is JsonValue password
                 && password.TryGetValue<string>(out var text) && !string.IsNullOrEmpty(text);
 
-        internal static JsonObject DigestArguments(string tool, JsonObject original)
-        {
-            if (HasCompilePassword(tool, original) && original["dryRun"] is JsonValue dry
-                && dry.TryGetValue<bool>(out var preview) && !preview)
-                return ApprovalDisplayPayload.ProtectApprovalArguments(original);
-            return ApprovalDisplayPayload.RedactArguments(original)!.AsObject();
-        }
+        internal static JsonObject DigestArguments(JsonObject original) => ApprovalDisplayPayload.ProtectApprovalArguments(original);
 
         internal static JsonObject ReviewArguments(string tool, JsonObject original)
         {
-            var args = DigestArguments(tool, original);
+            var args = DigestArguments(original);
             foreach (var output in ApprovalOutputTargets.Normalize(tool, original)) args[output.Key] = output.Value;
             return args;
         }
-        // The digest binds full output paths and redacted non-path arguments. Human review never carries
-        // file contents, and every display is bounded independently of the transport.
+        // Output paths are shown in full. File contents are summarized before applying the card size limit.
         private static JsonObject Display(JsonObject args, string tool)
         {
 #if TIA_GENERATION_PLANNER
             var original = args;
 #endif
-            try { args = JsonNode.Parse(ApprovalDisplayPayload.Sanitize(args.ToJsonString(), boundedText: true))!.AsObject(); }
+            try { args = JsonNode.Parse(ApprovalDisplayPayload.SanitizeApprovalCard(args.ToJsonString()))!.AsObject(); }
             catch (Exception error) when (error is JsonException || error is InvalidOperationException)
             { return new JsonObject { ["displayUnavailable"] = true }; }
             JsonNode? Summarize(JsonNode? node, string key = "", int depth = 0)
@@ -193,7 +187,7 @@ namespace TiaOpenness.Shared
             string json = compact.ToJsonString();
             if (Encoding.UTF8.GetByteCount(json) > 64 * 1024)
                 compact = new JsonObject { ["displayTruncated"] = true, ["argumentByteLength"] = Encoding.UTF8.GetByteCount(args.ToJsonString()) };
-            try { return JsonNode.Parse(ApprovalDisplayPayload.Sanitize(compact.ToJsonString(), boundedText: true, forDisplay: true))!.AsObject(); }
+            try { return JsonNode.Parse(ApprovalDisplayPayload.SanitizeApprovalCard(compact.ToJsonString(), forDisplay: true))!.AsObject(); }
             catch (Exception error) when (error is JsonException || error is InvalidOperationException)
             { return new JsonObject { ["displayUnavailable"] = true }; }
         }
@@ -387,10 +381,10 @@ namespace TiaOpenness.Shared
         {
             var previous = Current.Value;
             if (previous == null) return null;
-            string Digest(string tool, JsonObject value) => PendingApproval.Hash(PendingApproval.Canonical(PendingApproval.DigestArguments(tool, value)));
-            if (previous.Used || previous.Tool != source || previous.Digest != Digest(source, arguments))
+            string Digest(JsonObject value) => PendingApproval.Hash(PendingApproval.Canonical(PendingApproval.DigestArguments(value)));
+            if (previous.Used || previous.Tool != source || previous.Digest != Digest(arguments))
                 throw new InvalidOperationException("Compatibility arguments differ from the approved step.");
-            var forwarded = new Grant { Release = previous.Release, Tool = target, Digest = Digest(target, forwardedArguments),
+            var forwarded = new Grant { Release = previous.Release, Tool = target, Digest = Digest(forwardedArguments),
                 Approval = previous.Approval, SessionKey = previous.SessionKey, RunId = previous.RunId };
             Current.Value = forwarded;
             return new Scope(() => { previous.Used |= forwarded.Used; Current.Value = previous; });
@@ -405,12 +399,11 @@ namespace TiaOpenness.Shared
             if (arguments.ContainsKey("confirm")) expected["confirm"] = true;
             if (arguments.ContainsKey("expectedProjectFile")) expected["expectedProjectFile"] = plan["expectedProjectFile"]!.DeepClone();
             if (arguments.ContainsKey("expectedPlanHash")) expected["expectedPlanHash"] = item["canonicalPlanHash"]!.DeepClone();
-            if (PendingApproval.Canonical(PendingApproval.DigestArguments(tool, expected)) != PendingApproval
-                    .Canonical(PendingApproval.DigestArguments(tool, arguments)))
+            if (PendingApproval.Canonical(PendingApproval.DigestArguments(expected)) != PendingApproval.Canonical(PendingApproval.DigestArguments(arguments)))
                 throw new InvalidOperationException("Canonical arguments differ from the approved batch item.");
             var previous = Current.Value;
             Current.Value = new Grant { Release = approval.Request.ReleaseKey, Tool = tool,
-                Digest = PendingApproval.Hash(PendingApproval.Canonical(PendingApproval.DigestArguments(tool, arguments))), Approval = approval };
+                Digest = PendingApproval.Hash(PendingApproval.Canonical(PendingApproval.DigestArguments(arguments))), Approval = approval };
             return new Scope(() => Current.Value = previous);
         }
 #if TIA_GENERATION_PLANNER
