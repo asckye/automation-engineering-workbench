@@ -13,6 +13,8 @@
 - `PatchPlcBlockDocument` identifies the change index and the invalid `section` or `memberPath` in its error details.
 - Before starting a net48 PLC worker, the host reports an overlong data root and its limit (148 UTF-16 units for the selected data root, 163 for the local application data fallback).
 - On V16–V19, an incomplete tag table or type comparison retains the first export refusal during workspace-to-project synchronization.
+- The configuration page opens while it detects AI clients and TIA Portal installations in the background. Use **Detect again** to repeat the TIA Portal scan.
+  配置页打开时会在后台检测 AI 客户端和 TIA Portal 安装，无需等待。点击“重新检测”可再次检测 TIA Portal 安装。
 - On V16–V19, synchronization advises recompiling an inconsistent block when the initial comparison is incomplete and both final
   exports are refused. If synchronization is refused after an incomplete comparison, the object message includes both errors.
   An incomplete final comparison also reports its first export refusal.

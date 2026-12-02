@@ -22,6 +22,10 @@ namespace TiaMcpConfigurator
     {
         private static readonly JsonSerializerOptions PreviewFormat = new() { WriteIndented = true };
         internal Action<string> CopyClientText { get; set; } = Clipboard.SetText;
+        private bool clientSelectionChanged;
+
+        private List<ClientProfile> UndetectedClients() =>
+            preview == null ? ClientProfiles.Catalogue() : preview.Clients.Select(card => card.UndetectedCopy()).ToList();
 
         private void InitializeClients()
         {
@@ -32,19 +36,19 @@ namespace TiaMcpConfigurator
                 RegisterName(control.Name, control);
 
             var choices = Clients.ClientChoices;
-            var cards = preview?.Clients ?? ClientProfiles.All();
+            var cards = preview is { InstallationScan: null } ? preview.Clients : UndetectedClients();
             var group = new System.Windows.Data.PropertyGroupDescription(nameof(ClientProfile.Detected));
             group.GroupNames.Add(true);
             group.GroupNames.Add(false);
             choices.ItemsSource = cards;
             choices.Items.GroupDescriptions.Add(group);
+            choices.Items.IsLiveGrouping = true;
             choices.SelectedItem = cards.FirstOrDefault(profile => profile.Detected) ?? cards.FirstOrDefault();
-            Append(Loc.Current.T("Config.ClientDetection",
-                string.Join(Loc.Current["Config.ClientListSeparator"], cards.Select(profile => profile.DisplayName + (profile.Detected ? " ✓" : " –")))));
+            if (preview is { InstallationScan: null }) LogClientDetection(cards);
 
             Clients.PreviewTarget.SelectionChanged += (_, _) => UpdateJsonPreview();
 
-            choices.SelectionChanged += (_, _) => UpdateInstructions();
+            choices.SelectionChanged += (_, _) => { clientSelectionChanged = true; UpdateInstructions(); };
             choices.PreviewMouseLeftButtonDown += OnClientPreviewMouse;
             choices.PreviewKeyDown += OnClientPreviewKey;
             choices.AddHandler(ToggleButton.CheckedEvent, new RoutedEventHandler(OnClientSwitch));
@@ -63,8 +67,33 @@ namespace TiaMcpConfigurator
             });
         }
 
+        private void ApplyClientDetection(List<ClientProfile> scanned)
+        {
+            var choices = Clients.ClientChoices;
+            var cards = (List<ClientProfile>)choices.ItemsSource;
+            var byId = scanned.ToDictionary(card => card.Id);
+            bool selectDetected = !clientSelectionChanged;
+            foreach (var card in cards) card.CopyDetectionFrom(byId[card.Id]);
+            choices.Items.Refresh();
+            if (selectDetected && cards.FirstOrDefault(card => card.Detected) is { } first) choices.SelectedItem = first;
+            UpdateInstructions();
+            LogClientDetection(cards);
+        }
+
+        private void LogClientDetection(List<ClientProfile> cards)
+        {
+            Append(Loc.Current.T("Config.ClientDetection",
+                string.Join(Loc.Current["Config.ClientListSeparator"], cards.Select(profile => profile.DisplayName + (profile.Detected ? " ✓" : " –")))));
+        }
+
+        private void UpdateSelectDetectedButton()
+        {
+            Clients.SelectDetected.IsEnabled = scanCancellation == null && Clients.ClientChoices.Items.Cast<ClientProfile>().Any(card => card.Detected);
+        }
+
         private void SelectDetectedClients()
         {
+            if (scanCancellation != null) return;
             var choices = Clients.ClientChoices;
             var detected = choices.Items.Cast<ClientProfile>().Where(profile => profile.Detected).ToList();
             foreach (var profile in detected)
@@ -216,7 +245,7 @@ namespace TiaMcpConfigurator
             Clients.SaveClient.IsEnabled = Clients.ClearClients.IsEnabled = selected.Count > 0;
             Clients.SaveClient.Tag = selected.Count == 0 ? Loc.Current["Config.SelectForWrite"] : Loc.Current.T("Config.WriteCount", selected.Count);
             Clients.SelectDetected.Content = Loc.Current.T("Config.SelectDetected", detected);
-            Clients.SelectDetected.IsEnabled = detected > 0;
+            UpdateSelectDetectedButton();
             var previewPath = (Clients.PreviewTarget.SelectedItem as ClientProfile)?.Path;
             var files = selected.DistinctBy(profile => profile.Path, StringComparer.OrdinalIgnoreCase).ToList();
             Clients.PreviewTarget.ItemsSource = files;

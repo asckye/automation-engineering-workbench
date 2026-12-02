@@ -224,6 +224,7 @@ internal static partial class Strings
         ("Config.Browse", "Browse", "浏览"),
         ("Config.Detected", "Detected", "已检测到"),
         ("Config.NotDetected", "Not detected", "未检测到"),
+        ("Config.Detecting", "Detecting…", "正在检测…"),
         ("Config.HttpService", "HTTP service", "HTTP 服务"),
         ("Config.Port", "Port", "端口"),
         ("Config.Network", "Network permission", "网络权限"),

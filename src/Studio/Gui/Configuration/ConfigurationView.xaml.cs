@@ -37,9 +37,15 @@ namespace TiaMcpConfigurator
         public Window Window { get; private set; }
         internal ClientsView Clients { get; } = new();
         private readonly string root;
+        private readonly string? serverStateDirectory;
         public event EventHandler ServiceStateChanged;
         public event EventHandler ReleaseChanged;
         private readonly ConfigurationPreview? preview;
+        private CancellationTokenSource? scanCancellation;
+        private Dictionary<string, KeyValuePair<string, string>>? releaseDetections;
+        private string? pendingTiaPathRelease;
+        internal Task InstallationScanTask { get; private set; } = Task.CompletedTask;
+        private int assemblyStatusRequest;
         private string clientInstructions = "";
         private string activityLog = "";
         internal string ActivityLogText => activityLog;
@@ -89,16 +95,17 @@ namespace TiaMcpConfigurator
                 return TiaVersionCatalog.RequireRunnable(selected.Key).Key;
             }
         }
-        private string StatePath { get { return Path.Combine(ConfigCore.StateDirectory, "http-v" + SelectedVersion + ".json"); } }
+        private string StatePath => Path.Combine(serverStateDirectory ?? ConfigCore.StateDirectory, "http-v" + SelectedVersion + ".json");
         // Both transports use the same configuration page.
         private bool Remote { get { return Find<RadioButton>("RemoteNav").IsChecked == true; } }
 
         public ConfigurationView(Window owner, string bundleRoot, bool loadExisting = true)
             : this(owner, bundleRoot, loadExisting, null) { }
 
-        internal ConfigurationView(Window owner, string bundleRoot, bool loadExisting, ConfigurationPreview? preview)
+        internal ConfigurationView(Window owner, string bundleRoot, bool loadExisting, ConfigurationPreview? preview, string? serverStateDirectory = null)
         {
             this.preview = preview;
+            this.serverStateDirectory = serverStateDirectory;
             Window = owner;
             root = preview == null ? TiaOpenness.Shared.BundleLayout.RequireWorkbenchRoot(AppContext.BaseDirectory, bundleRoot) : bundleRoot;
             InitializeComponent();
@@ -106,7 +113,8 @@ namespace TiaMcpConfigurator
             InitializeHosts(loadExisting && preview == null);
             var versions = Find<ComboBox>("Version");
             versions.ItemsSource = TiaVersionCatalog.Runnable.ToList();
-            versions.SelectedValue = TiaOpenness.Core.Environment.WorkbenchReleaseSelection.DefaultKey(root);
+            versions.SelectedValue = preview?.ReleaseKey ?? (owner.DataContext as MainViewModel)?.SelectedReleaseKey
+                ?? TiaOpenness.Core.Environment.WorkbenchReleaseSelection.DefaultKey(root, Array.Empty<string>());
             InitializeReleaseTiles();
             InitializeClients();
             RemoteNav.Checked += delegate { Mode(true); };
@@ -118,8 +126,12 @@ namespace TiaMcpConfigurator
                         Description = Loc.Current.T("Config.BrowseTiaDescription", SelectedVersion), SelectedPath = Text("TiaPath") })
                     if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK) Find<TextBox>("TiaPath").Text = dialog.SelectedPath;
             });
-            Click("DetectTia", delegate { RefreshReleaseDetections(); UpdateReleaseSelection(); DetectTiaPath(true); });
-            TiaPath.TextChanged += (_, _) => { UpdateAssemblyStatus(); UpdateStdioCommand(); UpdateJsonPreview(); };
+            Click("DetectTia", () => StartInstallationScan(explicitRequest: true));
+            TiaPath.TextChanged += (_, _) =>
+            {
+                pendingTiaPathRelease = null;
+                UpdateAssemblyStatus(); UpdateStdioCommand(); UpdateJsonPreview();
+            };
             Click("CopyEndpoint", () => CopyConnection(ServiceEndpoint));
             Click("CopyStdio", () => CopyConnection(StdioCommand.Text));
             Click("SaveBoth", OnSaveBoth);
@@ -168,10 +180,8 @@ namespace TiaMcpConfigurator
             }
             else
             {
-                versions.SelectedValue = preview.ReleaseKey;
                 TiaPath.Text = preview.InstallPath;
                 ServerAddress.Text = preview.Address;
-                tiaDetected = preview.Detected;
                 listeningPort = int.Parse(ServerPort.Text, System.Globalization.CultureInfo.InvariantCulture);
                 StopServer.IsEnabled = preview.Running;
                 LocalNav.IsChecked = preview.Local;
@@ -189,6 +199,7 @@ namespace TiaMcpConfigurator
                 logEntries = activityLog.Split('\n', StringSplitOptions.RemoveEmptyEntries).Length;
                 UpdateLogCount();
             }
+            if (preview == null || preview.InstallationScan != null) StartInstallationScan(explicitRequest: false);
         }
 
         private void OnLanguageChanged(object? sender, EventArgs e) { UpdateLanguage(); }
@@ -213,8 +224,13 @@ namespace TiaMcpConfigurator
             ReleaseSummary.Text = Loc.Current["Config.ReleaseHint"];
             ReleaseSummary.ToolTip = Loc.Current.T(count == 1 ? "Config.OneRelease" : "Config.ReleaseCount", count);
             UpdateAssemblyStatus();
-            DetectionSource.Text = Loc.Current[tiaDetected ? "Config.Detected" : "Config.NotDetected"];
-            DetectionChip.Tag = tiaDetected ? TiaOpenness.Gui.ViewModels.FeatureTone.Accent : TiaOpenness.Gui.ViewModels.FeatureTone.Muted;
+            UpdateDetectionChip();
+        }
+
+        private void UpdateDetectionChip()
+        {
+            DetectionSource.Text = Loc.Current[scanCancellation != null ? "Config.Detecting" : tiaDetected ? "Config.Detected" : "Config.NotDetected"];
+            DetectionChip.Tag = scanCancellation == null && tiaDetected ? FeatureTone.Accent : FeatureTone.Muted;
         }
 
         private static readonly ConcurrentDictionary<string, (int Lite, int Tools)> ReleaseCounts = new();
@@ -235,8 +251,23 @@ namespace TiaMcpConfigurator
         {
             var release = (TiaVersionDescriptor)Version.SelectedItem;
             var path = TiaPath.Text.Trim();
-            bool verified = preview == null ? release.FindApiDirectory(path) != null :
-                preview.Detected && release.Key == preview.ReleaseKey && path.Equals(preview.InstallPath, StringComparison.OrdinalIgnoreCase);
+            int request = ++assemblyStatusRequest;
+            bool verified = path.Equals(DetectedReleasePath(release.Key), StringComparison.OrdinalIgnoreCase);
+            SetAssemblyStatus(verified);
+            if (preview == null && !verified && path.Length > 0) _ = VerifyAssemblyPath(release, path, request);
+        }
+
+        private async Task VerifyAssemblyPath(TiaVersionDescriptor release, string path, int request)
+        {
+            bool verified = await Task.Run(() => release.FindApiDirectory(path) != null).ConfigureAwait(false);
+            await Dispatcher.InvokeAsync(() =>
+            {
+                if (!closing && request == assemblyStatusRequest) SetAssemblyStatus(verified);
+            });
+        }
+
+        private void SetAssemblyStatus(bool verified)
+        {
             AssemblyStatus.Text = Loc.Current[verified ? "Config.AssembliesReady" : "Config.AssembliesMissing"];
             AssemblyStatus.SetResourceReference(TextBlock.ForegroundProperty, verified ? "Primer.ok" : "Primer.textFaint");
         }
@@ -264,10 +295,13 @@ namespace TiaMcpConfigurator
             foreach (RadioButton tile in ReleaseTiles.Children)
             {
                 var release = (TiaVersionDescriptor)tile.Content;
-                bool installed = preview == null ? ConfigCore.DetectTia(release.Key).Key != null : preview.Detected && preview.ReleaseKey == release.Key;
-                SetTileDetection(tile, installed);
+                SetTileDetection(tile, DetectedReleasePath(release.Key) != null);
             }
         }
+
+        private string? DetectedReleasePath(string key) =>
+            preview is { InstallationScan: null, Detected: true } && preview.ReleaseKey == key
+                ? preview.InstallPath : releaseDetections?.GetValueOrDefault(key).Key;
 
         internal static Task<Dictionary<string, KeyValuePair<string, string>>> ScanInstallations(List<ClientProfile>? cards,
             Action<ClientProfile, CancellationToken> detectClient, Func<string, KeyValuePair<string, string>> detectRelease,
@@ -283,6 +317,62 @@ namespace TiaMcpConfigurator
             }
             return found;
         }, token);
+
+        private void StartInstallationScan(bool explicitRequest)
+        {
+            if (closing) return;
+            if (preview is { InstallationScan: null })
+            {
+                RefreshReleaseDetections();
+                UpdateReleaseSelection();
+                return;
+            }
+            scanCancellation?.Cancel();
+            InstallationScanTask = RunInstallationScan(explicitRequest);
+        }
+
+        private async Task RunInstallationScan(bool explicitRequest)
+        {
+            using var stop = new CancellationTokenSource();
+            scanCancellation = stop;
+            DetectTia.IsEnabled = false;
+            UpdateSelectDetectedButton();
+            UpdateDetectionChip();
+            try
+            {
+                var cards = explicitRequest ? null : UndetectedClients();
+                var scan = ScanInstallations(cards, preview?.InstallationScan?.DetectClient ?? ((card, _) => ClientProfiles.Detect(card)),
+                    preview?.InstallationScan?.DetectRelease ?? ConfigCore.DetectTia, stop.Token);
+                // A standalone owner can construct the page before WPF enters its message loop.
+                await Dispatcher.Yield(DispatcherPriority.Normal);
+                var found = await scan;
+                if (stop.IsCancellationRequested || closing) return;
+                releaseDetections = found;
+                if (cards != null) ApplyClientDetection(cards);
+                RefreshReleaseDetections();
+                UpdateReleaseSelection();
+                if (explicitRequest || pendingTiaPathRelease == SelectedVersion)
+                    PresentDetection(found[SelectedVersion], explicitRequest);
+                pendingTiaPathRelease = null;
+            }
+            catch (Exception ex)
+            {
+                if (!stop.IsCancellationRequested && !closing) Report(ex);
+            }
+            finally
+            {
+                if (scanCancellation == stop)
+                {
+                    scanCancellation = null;
+                    if (!closing)
+                    {
+                        DetectTia.IsEnabled = !busy;
+                        UpdateSelectDetectedButton();
+                        UpdateDetectionChip();
+                    }
+                }
+            }
+        }
 
         private static void SetTileDetection(RadioButton tile, bool installed)
         {
@@ -426,11 +516,11 @@ namespace TiaMcpConfigurator
             Append(message);
             Notify(ToastKind.Error, LocalizedText.Literal(message), title: LocalizedText.Key("Config.NeedsAttention"));
         }
-        // 自动探测安装目录：环境变量 → 注册表 → 默认目录（与引擎同一顺序）。explicit=false 时只在探测成功才覆盖文本框，找不到保持原值不打扰。
+        // A path edit or another settings load supersedes an automatic request waiting for the first scan.
         private void DetectTiaPath(bool explicitRequest)
         {
-            if (preview != null) return;
-            PresentDetection(ConfigCore.DetectTia(SelectedVersion), explicitRequest);
+            if (releaseDetections != null) PresentDetection(releaseDetections[SelectedVersion], explicitRequest);
+            else if (!explicitRequest) pendingTiaPathRelease = SelectedVersion;
         }
 
         internal void PresentDetection(KeyValuePair<string, string> found, bool explicitRequest)
@@ -453,7 +543,7 @@ namespace TiaMcpConfigurator
         {
             busy = value;
             Panes.IsEnabled = Clients.IsEnabled = !value;
-            DetectTia.IsEnabled = !value;
+            DetectTia.IsEnabled = !value && scanCancellation == null;
             SaveBoth.IsEnabled = !value && Remote;
             SetReleaseEnabled(CanUpdate?.Invoke() ?? true);
             if (ServiceStateChanged != null) ServiceStateChanged(this, EventArgs.Empty);
@@ -477,8 +567,14 @@ namespace TiaMcpConfigurator
             hostTimer.Stop(); hostTimer.Tick -= RefreshHostsTick;
             Window.Closing -= OnClosing;
             Loc.Current.LanguageChanged -= OnLanguageChanged;
-            closing = true;
+            CancelOnClose();
             if (server != null && server.HasExited) { server.Dispose(); server = null; }
+        }
+
+        private void CancelOnClose()
+        {
+            closing = true;
+            scanCancellation?.Cancel();
         }
     }
 

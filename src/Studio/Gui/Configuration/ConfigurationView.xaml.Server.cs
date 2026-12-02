@@ -30,6 +30,7 @@ namespace TiaMcpConfigurator
     {
         private void LoadServer(bool loadExisting)
         {
+            pendingTiaPathRelease = null;
             Find<TextBox>("TiaPath").Text = Path
                 .Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Siemens", "Automation", TiaVersionCatalog.Get(SelectedVersion)
                     .InstallFolder);
@@ -164,9 +165,9 @@ namespace TiaMcpConfigurator
                 e.Cancel = true;
                 try { await OnStopServer(); if (server != null && !server.HasExited) return; }
                 catch (Exception ex) { Report(ex); return; }
-                closing = true; Window.Close(); return;
+                CancelOnClose(); Window.Close(); return;
             }
-            closing = true;
+            CancelOnClose();
         }
     }
 }

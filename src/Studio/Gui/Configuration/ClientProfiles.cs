@@ -38,6 +38,14 @@ namespace TiaMcpConfigurator
             set { evidence = value; detectionEvidence = null; }
         }
         internal void SetDetectionEvidence(IReadOnlyList<LocalizedText> found) { detectionEvidence = found; }
+        internal ClientProfile UndetectedCopy() => new(Id, Name, Path, hint, Client, Kind);
+        internal void CopyDetectionFrom(ClientProfile source)
+        {
+            Detected = source.Detected;
+            if (source.detectionEvidence != null) SetDetectionEvidence(source.detectionEvidence);
+            else Evidence = source.Evidence;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
+        }
         public event PropertyChangedEventHandler? PropertyChanged;
         private void OnLanguageChanged(object? sender, PropertyChangedEventArgs e) { PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null)); }
         public string Format => Client == "codex" ? "TOML" : "JSON";

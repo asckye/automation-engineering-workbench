@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Text.Json.Nodes;
 using System.Windows;
@@ -19,6 +20,8 @@ using System.Windows.Threading;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Versioning;
 using TiaMcpConfigurator;
 using TiaOpenness.Core.Environment;
 using TiaOpenness.Gui.Localization;
@@ -42,7 +45,8 @@ public sealed partial class RemoteConfigurationTests(WpfContext wpf) : IDisposab
     }
     private const string Secret = "synthetic-http-access-key";
 
-    private MainWindow ConfigurationWindow(List<ClientProfile>? catalogue = null, bool running = false, string? install = null, string log = "")
+    private MainWindow ConfigurationWindow(List<ClientProfile>? catalogue = null, bool running = false, string? install = null, string log = "",
+        InstallationScan? scan = null)
     {
         var clients = catalogue ?? new List<ClientProfile> {
             new("vscode", "VS Code", Path.Combine(root, "editor", "mcp.json"), "Editor settings", kind: "IDE") { Detected = true },
@@ -50,7 +54,7 @@ public sealed partial class RemoteConfigurationTests(WpfContext wpf) : IDisposab
             new("codex", "Codex", Path.Combine(root, "config.toml"), "CLI settings")
         };
         _ = Engine;
-        var preview = new ConfigurationPreview("21", install ?? @"C:\fixture\Portal V21", "127.0.0.1", false, running, true, Secret, log, clients);
+        var preview = new ConfigurationPreview("21", install ?? @"C:\fixture\Portal V21", "127.0.0.1", false, running, true, Secret, log, clients, scan);
         var window = new MainWindow(ProjectPageTestSupport.Model(connected: false, release: "21"), false, preview: preview);
         window.ShowConfiguration(false, root);
         return window;
@@ -90,6 +94,221 @@ public sealed partial class RemoteConfigurationTests(WpfContext wpf) : IDisposab
             }
         });
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Configuration_page_opens_without_probing_on_the_dispatcher(bool changeSelection) => wpf.Run(() =>
+    {
+        using var gate = new ManualResetEventSlim();
+        var dispatcher = Dispatcher.CurrentDispatcher;
+        ClientProfile[] bound = [];
+        var releaseCalls = new List<string>();
+        var window = ConfigurationWindow(scan: new((card, _) =>
+        {
+            Assert.False(dispatcher.CheckAccess());
+            Assert.True(gate.Wait(TestDeadlines.Hang));
+            Assert.DoesNotContain(bound, item => ReferenceEquals(item, card));
+            card.Detected = card.Id == "opencode";
+            card.SetDetectionEvidence([LocalizedText.Key("Config.ClientExecutable", card.Id)]);
+        }, key =>
+        {
+            Assert.False(dispatcher.CheckAccess());
+            Assert.True(gate.Wait(TestDeadlines.Hang));
+            releaseCalls.Add(key);
+            return new(key is "20" or "21" ? Path.Combine(root, key) : null!, "fixture");
+        }));
+        var view = window.Configuration!;
+        try
+        {
+            WpfContext.Drain();
+            var choices = view.Clients.ClientChoices;
+            bound = choices.ItemsSource.Cast<ClientProfile>().ToArray();
+            foreach (var card in bound) card.PropertyChanged += (_, _) => Assert.True(dispatcher.CheckAccess());
+            var tiles = view.ReleaseTiles.Children.Cast<RadioButton>().ToArray();
+            Assert.All(bound, card => Assert.False(card.Detected));
+            Assert.All(tiles, tile => Assert.Equal(false, tile.Tag));
+            Assert.Equal(Loc.Current["Config.AssembliesMissing"], view.AssemblyStatus.Text);
+            Assert.Equal(@"C:\fixture\Portal V21", view.TiaPath.Text);
+            if (changeSelection)
+            {
+                choices.UnselectAll();
+                choices.SelectedItem = bound[0];
+            }
+            view.Version.SelectedValue = "20";
+            gate.Set();
+            WpfContext.Complete(view.InstallationScanTask.WaitAsync(TestDeadlines.Hang));
+            var detected = Assert.Single(bound, card => card.Detected);
+            Assert.Equal("opencode", detected.Id);
+            Assert.Equal(Loc.Current.T("Config.ClientExecutable", detected.Id), detected.Evidence);
+            Assert.Same(detected, Assert.Single(((System.Windows.Data.CollectionViewGroup)choices.Items.Groups![0]).Items));
+            Assert.Same(changeSelection ? bound[0] : detected, Assert.Single(choices.SelectedItems.Cast<ClientProfile>()));
+            Assert.All(tiles, tile => Assert.Equal(((TiaVersionDescriptor)tile.Content).Key is "20" or "21", tile.Tag));
+            Assert.Equal(Loc.Current["Config.Detected"], view.DetectionSource.Text);
+            Assert.Equal(Loc.Current["Config.AssembliesReady"], view.AssemblyStatus.Text);
+            Assert.Equal(Path.Combine(root, "20"), view.TiaPath.Text);
+            var summary = string.Join(Loc.Current["Config.ClientListSeparator"], bound.Select(card => card.DisplayName + (card.Detected ? " ✓" : " –")));
+            Assert.Contains(Loc.Current.T("Config.ClientDetection", summary), view.ActivityLogText);
+            view.Version.SelectedValue = "21";
+            Assert.Equal(Path.Combine(root, "21"), view.TiaPath.Text);
+            Assert.Equal(TiaVersionCatalog.Runnable.Select(release => release.Key), releaseCalls);
+        }
+        finally { gate.Set(); window.Close(); }
+    });
+
+    [Fact]
+    public void Select_detected_preserves_selection_until_the_scan_finishes() => wpf.Run(() =>
+    {
+        using var gate = new ManualResetEventSlim();
+        var window = ConfigurationWindow(scan: new((card, _) => card.Detected = card.Id == "opencode", key =>
+        {
+            Assert.True(gate.Wait(TestDeadlines.Hang));
+            return new(Path.Combine(root, key), "fixture");
+        }));
+        var view = window.Configuration!;
+        var clients = view.Clients;
+        try
+        {
+            var selected = Assert.Single(clients.ClientChoices.SelectedItems.Cast<ClientProfile>());
+            Assert.False(clients.SelectDetected.IsEnabled);
+            Click(clients.SelectDetected);
+            Assert.Same(selected, Assert.Single(clients.ClientChoices.SelectedItems.Cast<ClientProfile>()));
+            gate.Set();
+            WpfContext.Complete(view.InstallationScanTask.WaitAsync(TestDeadlines.Hang));
+            Assert.True(clients.SelectDetected.IsEnabled);
+
+            gate.Reset();
+            Click(view.DetectTia);
+            Assert.False(clients.SelectDetected.IsEnabled);
+            clients.ClientChoices.UnselectAll();
+            clients.ClientChoices.SelectedItem = selected;
+            Assert.False(clients.SelectDetected.IsEnabled);
+            gate.Set();
+            WpfContext.Complete(view.InstallationScanTask.WaitAsync(TestDeadlines.Hang));
+            Assert.True(clients.SelectDetected.IsEnabled);
+        }
+        finally { gate.Set(); window.Close(); }
+    });
+
+    [Theory]
+    [InlineData("21", true)]
+    [InlineData("20", true)]
+    [InlineData("20", false)]
+    public void Startup_scan_preserves_saved_and_typed_paths(string initialRelease, bool saved) => wpf.Run(() =>
+    {
+        _ = Engine;
+        string state = Directory.CreateDirectory(Path.Combine(root, "config")).FullName;
+        string SavedPath(string key) => Path.Combine(root, "saved", key);
+        void SaveRelease(string key) => ConfigCore.AtomicJson(Path.Combine(state, "http-v" + key + ".json"),
+            new ServerSettings { Version = TiaVersionCatalog.Get(key).MajorVersion, ReleaseKey = key, TiaPath = SavedPath(key), Address = "127.0.0.1", Port = 9876 });
+        SaveRelease("20");
+        if (saved) SaveRelease("21");
+
+        string detectedPath = Path.Combine(root, "Portal V21");
+        string api = Directory.CreateDirectory(Path.Combine(detectedPath, "PublicAPI", "V21", "net48")).FullName;
+        File.WriteAllText(Path.Combine(api, "Siemens.Engineering.Base.dll"), "fixture");
+        var model = ProjectPageTestSupport.Model(connected: false);
+        var owner = new MainWindow(model, false);
+        string? previous = System.Environment.GetEnvironmentVariable("TiaPortalLocation");
+        try
+        {
+            System.Environment.SetEnvironmentVariable("TiaPortalLocation", detectedPath);
+            model.SelectedReleaseKey = initialRelease;
+            using var view = new ConfigurationView(owner, root, loadExisting: true, preview: null, serverStateDirectory: state);
+            Assert.Equal(SavedPath(initialRelease), view.TiaPath.Text);
+            Assert.Equal("9876", view.ServerPort.Text);
+            view.SelectedReleaseKey = "21";
+            Assert.False(view.InstallationScanTask.IsCompleted);
+            string expected = saved ? SavedPath("21") : Path.Combine(root, "typed");
+            if (!saved) view.TiaPath.Text = expected;
+            Assert.Equal(expected, view.TiaPath.Text);
+            WpfContext.Complete(view.InstallationScanTask.WaitAsync(TestDeadlines.Hang));
+            Assert.Equal(Loc.Current["Config.Detected"], view.DetectionSource.Text);
+            Assert.Equal(expected, view.TiaPath.Text);
+
+            Click(view.DetectTia);
+            WpfContext.Complete(view.InstallationScanTask.WaitAsync(TestDeadlines.Hang));
+            Assert.Equal(detectedPath, view.TiaPath.Text);
+        }
+        finally
+        {
+            System.Environment.SetEnvironmentVariable("TiaPortalLocation", previous);
+            owner.Close();
+        }
+    });
+
+    [Fact]
+    public void Detect_button_scans_in_background_and_shows_progress() => wpf.Run(() =>
+    {
+        using var gate = new ManualResetEventSlim(true);
+        var dispatcher = Dispatcher.CurrentDispatcher;
+        int clients = 0, releases = 0;
+        bool failProbe = false;
+        var window = ConfigurationWindow(scan: new((_, _) => clients++, key =>
+        {
+            Assert.False(dispatcher.CheckAccess());
+            Assert.True(gate.Wait(TestDeadlines.Hang));
+            if (failProbe) throw new IOException("fixture installation probe failed");
+            releases++;
+            return new(Path.Combine(root, key), "fixture");
+        }));
+        var view = window.Configuration!;
+        try
+        {
+            WpfContext.Complete(view.InstallationScanTask.WaitAsync(TestDeadlines.Hang));
+            gate.Reset();
+            Click(view.DetectTia);
+            WpfContext.Drain();
+            Assert.Equal(Loc.Current["Config.Detecting"], view.DetectionSource.Text);
+            Assert.Equal(ViewModels.FeatureTone.Muted, view.DetectionChip.Tag);
+            Assert.False(view.DetectTia.IsEnabled);
+            gate.Set();
+            WpfContext.Complete(view.InstallationScanTask.WaitAsync(TestDeadlines.Hang));
+            Assert.True(view.DetectTia.IsEnabled);
+            Assert.Equal(view.Clients.ClientChoices.Items.Count, clients);
+            Assert.Equal(2 * TiaVersionCatalog.Runnable.Count(), releases);
+            Assert.Equal(Loc.Current.T("Config.TiaDetected", "21", "fixture", Path.Combine(root, "21")), window.ToastMessage.Text);
+            failProbe = true;
+            Click(view.DetectTia);
+            WpfContext.Complete(view.InstallationScanTask.WaitAsync(TestDeadlines.Hang));
+            Assert.True(view.DetectTia.IsEnabled);
+            Assert.Equal("fixture installation probe failed", window.ToastMessage.Text);
+            Assert.Contains("fixture installation probe failed", view.ActivityLogText);
+            Assert.Equal(Loc.Current["Config.Detected"], view.DetectionSource.Text);
+        }
+        finally { gate.Set(); window.Close(); }
+    });
+
+    [Fact]
+    public void Closing_cancels_a_running_scan_and_applies_nothing() => wpf.Run(() =>
+    {
+        using var gate = new ManualResetEventSlim();
+        using var lastProbe = new ManualResetEventSlim();
+        CancellationToken token = default;
+        var window = ConfigurationWindow(scan: new((card, stop) => { card.Detected = true; token = stop; }, key =>
+        {
+            if (key == TiaVersionCatalog.Runnable.Last().Key)
+            {
+                lastProbe.Set();
+                Assert.True(gate.Wait(TestDeadlines.Hang));
+            }
+            return new(Path.Combine(root, key), "fixture");
+        }));
+        var view = window.Configuration!;
+        try
+        {
+            Assert.False(view.InstallationScanTask.IsCompleted);
+            Assert.True(lastProbe.Wait(TestDeadlines.Hang));
+            window.Close();
+            Assert.True(token.IsCancellationRequested);
+            gate.Set();
+            WpfContext.Complete(view.InstallationScanTask.WaitAsync(TestDeadlines.Hang));
+            Assert.All(view.Clients.ClientChoices.Items.Cast<ClientProfile>(), card => Assert.False(card.Detected));
+            Assert.All(view.ReleaseTiles.Children.Cast<RadioButton>(), tile => Assert.Equal(false, tile.Tag));
+            Assert.Equal(@"C:\fixture\Portal V21", view.TiaPath.Text);
+        }
+        finally { gate.Set(); window.Close(); }
+    });
 
     private static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, button));
 
