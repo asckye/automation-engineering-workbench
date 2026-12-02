@@ -1,8 +1,12 @@
+using System.Collections;
+using System.Reflection;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
+using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcp.FoundationHost;
 
-internal static class HardwareFamilyWire
+internal static partial class HardwareFamilyWire
 {
     private static bool Text(JsonNode? node) => node is JsonValue value && value.TryGetValue<string>(out _);
     private static bool Flag(JsonNode? node) => node is JsonValue value && value.TryGetValue<bool>(out _);
@@ -25,10 +29,62 @@ internal static class HardwareFamilyWire
         && binding.ContainsKey("identity") && (binding["identity"] is null or JsonObject)
         && binding.ContainsKey("fault") && (binding["fault"] == null || Text(binding["fault"]))
         && Flag(binding["instanceReserved"]) && Flag(binding["verifiedLive"]) && Text(binding["note"]);
-    // HardwareAddressingReply, SecurityResult and OptionalProductReply share these wire members.
-    // Meta is an evidence bag: refusals and failures need not contain the legacy success flag.
-    private static bool Step(JsonNode? reply) => Exactly(reply, ("Message", Text), ("Meta", Object),
-        ("OutcomeUnknown", Flag), ("MayHaveChanged", Flag));
+
+    // Cache one predicate per reply type. SecurityResult and OptionalProductReply share the Step shape.
+    private static readonly Func<JsonNode?, bool> Step = Contract(typeof(HardwareAddressingReply));
+    private static readonly Func<JsonNode?, bool> PlcB5 = Contract(typeof(PlcB5Reply),
+        (nameof(PlcB5Reply.Blocks), node => node == null || node is JsonArray blocks && blocks.All(B5Block)),
+        (nameof(PlcB5Reply.Events), node => node is JsonArray events && events.All(B5Event)),
+        (nameof(PlcB5Reply.Failure), SoftwareFailure));
+    private static readonly Func<JsonNode?, bool> VersionControl = Contract(typeof(VersionControlResult));
+    private static readonly Func<JsonNode?, bool> Online = Contract(typeof(OnlineReply));
+    private static readonly Func<JsonNode?, bool> PlcSoftware = Contract(typeof(PlcSoftwareReply),
+        (nameof(PlcSoftwareReply.Failure), SoftwareFailure));
+    private static readonly Func<JsonNode?, bool> Hmi = Contract(typeof(HmiReply));
+    private static readonly Func<JsonNode?, bool> Library = Contract(typeof(LibraryReply));
+    private static readonly Func<JsonNode?, bool> OpennessReflection = Contract(typeof(OpennessReflectionReply));
+    private static readonly Func<JsonNode?, bool> SeedHmi = Contract(typeof(PlcSeedHmiReply),
+        (nameof(PlcSeedHmiReply.Failed), node => node == null || node is JsonArray failures && failures
+            .All(f => Exactly(f, ("Path", OptionalText), ("Error", OptionalText)))));
+
+    private static Func<JsonNode?, bool> Contract(Type reply, params (string Name, Func<JsonNode?, bool> Valid)[] overrides)
+    {
+        var checks = overrides.ToDictionary(member => member.Name, member => member.Valid, StringComparer.Ordinal);
+        var nullability = new NullabilityInfoContext();
+        var members = reply.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            .Where(p => p.GetMethod?.IsPublic == true && p.GetIndexParameters().Length == 0 && !p.IsDefined(typeof(JsonIgnoreAttribute)))
+            .Select(p => (p.Name, checks.Remove(p.Name, out var valid) ? valid : MemberCheck(p, nullability)))
+            .ToArray();
+        if (checks.Count != 0)
+            throw new InvalidOperationException($"Unknown wire member on {reply.Name}: {string.Join(", ", checks.Keys)}");
+        return node => Exactly(node, members);
+    }
+
+    private static Func<JsonNode?, bool> MemberCheck(PropertyInfo property, NullabilityInfoContext nullability)
+    {
+        Type type = property.PropertyType;
+        if (type == typeof(bool)) return Flag;
+        if (type == typeof(bool?)) return OptionalFlag;
+        if (type == typeof(int)) return Number;
+        if (type == typeof(int?)) return OptionalNumber;
+        if (type == typeof(object)) return Any;
+
+        bool optional = nullability.Create(property).ReadState == NullabilityState.Nullable;
+        if (type == typeof(string)) return optional ? OptionalText : Text;
+        Type? element = type.GetElementType();
+        if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(List<>))
+            element = type.GenericTypeArguments[0];
+        if (element == typeof(string) || type == typeof(IEnumerable<string>))
+            return optional ? node => node == null || Texts(node) : Texts;
+        if (element?.IsClass == true) return optional ? node => node == null || Objects(node) : Objects;
+        if (element == null && !type.IsValueType && (!typeof(IEnumerable).IsAssignableFrom(type) || IsDictionary(type)))
+            return optional ? OptionalObject : Object;
+        throw new InvalidOperationException($"Unsupported wire type {type} on {property.DeclaringType?.Name}.{property.Name}.");
+    }
+
+    private static bool IsDictionary(Type type) => typeof(IDictionary).IsAssignableFrom(type) || type.GetInterfaces().Append(type)
+        .Where(i => i.IsGenericType).Select(i => i.GetGenericTypeDefinition())
+        .Any(i => i == typeof(IDictionary<,>) || i == typeof(IReadOnlyDictionary<,>));
 
     private static bool SoftwareFailure(JsonNode? node) => node == null || Exactly(node, ("Code", Text), ("Message", Text),
         ("Candidates", values => values == null || Texts(values)), ("Evidence", Object));
@@ -143,16 +199,8 @@ internal static class HardwareFamilyWire
             "ExecuteHardwareSecurity" => HardwareSecurity(Request(arguments, "Operation"), reply),
             "ExecuteProjectScaffoldPrimitive" => Scaffold(Request(arguments, "Kind"), reply),
             // Contract replies of the ported families without step members, as WorkerJson writes them.
-            "ExecutePlcB5" => Exactly(reply, ("Blocks", node => node == null || node is JsonArray blocks && blocks.All(B5Block)), ("Count", OptionalNumber),
-                ("Events", node => node is JsonArray events && events.All(B5Event)), ("ExportFailures", Texts), ("ImportFailures", Texts),
-                    ("ImportedNames", Texts),
-                ("Scanned", Number), ("Selected", Number), ("Attempted", Number), ("Succeeded", Number),
-                ("Stopped", Flag), ("Ok", Flag), ("Value", Flag), ("Message", Text), ("Meta", OptionalObject),
-                ("Data", OptionalObject), ("Failure", SoftwareFailure), ("OutcomeUnknown", Flag),
-                ("MayHaveChanged", Flag)),
-            "ExecuteVersionControl" or "ExecuteTeamcenter" => Exactly(reply, ("Message", Text),
-                ("Items", node => node == null || Texts(node)), ("Meta", Object), ("OutcomeUnknown", Flag),
-                ("MayHaveChanged", Flag)),
+            "ExecutePlcB5" => PlcB5(reply),
+            "ExecuteVersionControl" or "ExecuteTeamcenter" => VersionControl(reply),
             "ExecuteSivarc" or "ExecuteStartdrive" or "ExecuteDcc" or "ExecuteSafety" or "ExecuteSafetyValidation"
                 or "ExecuteOptionalProduct" or "ExecuteEngineeringServices" or "ReadPortalInfo" or "ConnectIsolatedPortal"
                 or "ArchiveSavedProject" or "RetrieveProjectArchive" or "ExecuteMultiuserSession" or "ValidateAutomationContext"
@@ -164,25 +212,12 @@ internal static class HardwareFamilyWire
                 or "HardwareManageNetworkDomain" or "HardwareReadTransferAreas" or "HardwareManageTransferArea" or "HardwareReadDeviceItemChannels"
                 or "HardwareUpdateDeviceItemChannel" or "HardwareManagePortInterconnection" or "HardwareEnsureSubnet"
                 or "HardwareAttachDeviceNodeToSubnet" or "ImportHardwareAml" => Step(reply),
-            "ExecuteOnline" => Exactly(reply, ("Value", Any), ("Failure", OptionalObject), ("MayHaveChanged", Flag),
-                ("OutcomeUnknown", Flag)),
-            "ExecutePlcOrganisation" => Exactly(reply, ("Report", OptionalObject), ("Names", node => node == null || Texts(node)),
-                ("TagAddresses", OptionalObject), ("Message", Text), ("Meta", Object), ("Data", OptionalObject),
-                ("Created", Texts), ("References", node => node == null || Objects(node)), ("Reason", OptionalText),
-                ("Queried", Flag), ("Batch", OptionalObject), ("Compiler", OptionalObject), ("Found", Flag),
-                ("Failure", SoftwareFailure),
-                ("OutcomeUnknown", Flag), ("MayHaveChanged", Flag)),
-            "ExecuteHmi" or "ExecuteUnified" or "ExecuteUnifiedHmi" or "ExecuteUnifiedHmiMetadata" or "ReleaseUnifiedReadCursor" => Exactly(reply,
-                ("Value", Any), ("Notes", OptionalText), ("Failure", OptionalObject), ("MayHaveChanged", Flag),
-                ("OutcomeUnknown", Flag)),
-            "ExecuteLibrary" => Exactly(reply, ("Step", OptionalObject), ("Probe", OptionalObject), ("Import", OptionalObject),
-                ("MayHaveChanged", Flag), ("OutcomeUnknown", Flag)),
-            "ExecuteOpennessReflection" => Exactly(reply, ("Observation", OptionalObject), ("Failure", OptionalObject), ("MayHaveChanged", Flag),
-                ("OutcomeUnknown", Flag)),
-            "SeedReferenceHmi" => Exactly(reply, ("Message", OptionalText), ("Imported", node => node == null || Texts(node)),
-                ("Failed", node => node == null || node is JsonArray failures && failures
-                        .All(f => Exactly(f, ("Path", OptionalText), ("Error", OptionalText)))),
-                ("Meta", OptionalObject)),
+            "ExecuteOnline" => Online(reply),
+            "ExecutePlcOrganisation" => PlcSoftware(reply),
+            "ExecuteHmi" or "ExecuteUnified" or "ExecuteUnifiedHmi" or "ExecuteUnifiedHmiMetadata" or "ReleaseUnifiedReadCursor" => Hmi(reply),
+            "ExecuteLibrary" => Library(reply),
+            "ExecuteOpennessReflection" => OpennessReflection(reply),
+            "SeedReferenceHmi" => SeedHmi(reply),
             _ => false
         };
         if (!valid) throw new IOException("Malformed hardware worker reply; session stopped: " + operation);

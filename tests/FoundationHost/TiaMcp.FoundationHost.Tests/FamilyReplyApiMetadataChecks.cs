@@ -184,7 +184,7 @@ internal static class FamilyReplyShapes
         return list ? new JsonArray(json) : json;
     }
 
-    private static object Populate(object instance)
+    internal static object Populate(object instance)
     {
         foreach (var property in instance.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.CanRead && p.CanWrite && p.GetIndexParameters().Length == 0))
         {
