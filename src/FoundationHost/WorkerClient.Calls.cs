@@ -94,10 +94,59 @@ internal sealed partial class WorkerClient
         => operation == "OpenProject" && (string?)arguments["openMode"] == "secondary"
             || operation == "CloseProject" && (string?)arguments["secondaryProjectFile"] is { Length: > 0 };
 
-    internal Task<JsonNode?> Observe(string operation, JsonObject arguments, CancellationToken token)
-        => CallCore("HostObserve", new JsonObject { ["operation"] = operation, ["arguments"] = arguments.DeepClone() }, true, false, token);
-    public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
+    internal async Task<JsonNode?> Observe(string operation, JsonObject arguments, CancellationToken token)
+        => (await CallCore("HostObserve", new JsonObject { ["operation"] = operation, ["arguments"] = arguments.DeepClone() }, true, false, token)).Result;
+    public async Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
+        => (await CallWithResolvedArguments(operation, arguments, token).ConfigureAwait(false)).Result;
+    public Task<(JsonNode? Result, JsonObject Arguments)> CallWithResolvedArguments(string operation, JsonObject arguments, CancellationToken token)
         => CallCore(operation, arguments, false, false, token);
+
+    private async Task<JsonObject> ResolveBatchArguments(string operation, JsonObject arguments, CancellationToken token)
+    {
+        var target = arguments;
+        string key = "softwarePath";
+        if (operation is not ("ExportBlocks" or "ExportTypes" or "ExportTagTables" or "ImportBlocksFromDirectory" or "ImportPlcProgramFromDirectory"
+            or "ExportBlocksAsDocuments" or "ImportBlocksFromDocuments"))
+        {
+            if (arguments["request"] is not JsonObject request) return arguments;
+            bool batch = operation switch {
+                "plc-watch.ExecutePlcOrganisation" => (string?)request["Operation"] == "ExportPlcWatchTablesToDirectory",
+                "plc-technology.ExecutePlcOrganisation" => (string?)request["Operation"] is "ExportTechnologyObjectsToDirectory"
+                    or "ImportTechnologyObjectsFromDirectory",
+                "plc-software.ExecutePlcOrganisation" => (string?)request["Operation"] == "SeedProjectFromReference"
+                    && (string?)request["Action"] == "importBlockDirectory",
+                _ => false
+            };
+            if (!batch) return arguments;
+            target = request;
+            key = "SoftwarePath";
+        }
+        if (target[key] is not JsonValue value || !value.TryGetValue<string>(out var path)) return arguments;
+        string resolved = await ResolveSoftwarePath(path, token);
+        if (resolved == path) return arguments;
+        var copy = arguments.DeepClone().AsObject();
+        (target == arguments ? copy : copy["request"]!)[key] = resolved;
+        return copy;
+    }
+
+    private async Task<string> ResolveSoftwarePath(string softwarePath, CancellationToken token)
+    {
+        if (softwarePath.Contains('/')) return softwarePath;
+        try
+        {
+            // The enclosing batch refreshes shared status while it still holds this lane.
+            var (info, _) = await CallCore("ReadSoftwareInfo", new JsonObject { ["softwarePath"] = softwarePath }, false, false, token,
+                refreshSharedStatus: false);
+            if (info?["Meta"]?["softwarePath"] is JsonValue value && value.TryGetValue<string>(out var exact) && exact.Contains('/')) return exact;
+            throw new InvalidDataException("The software info reply has no exact softwarePath.");
+        }
+        catch (Exception error)
+        {
+            // Only the lookup reached the worker. The enclosing batch has not been sent.
+            error.Data["foundationRequestSent"] = false;
+            throw;
+        }
+    }
     private string[] UnsettledRequestIds()
     {
         var calls = Unsettled.Snapshot();
@@ -111,7 +160,7 @@ internal sealed partial class WorkerClient
     internal async Task<JsonNode?> ReadForSettlement(string operation, JsonObject arguments, CancellationToken token)
     {
         using var scope = FoundationWorkerRequest.Use(Guid.NewGuid().ToString("N"), operation);
-        return await CallCore(operation, arguments, false, true, token).ConfigureAwait(false);
+        return (await CallCore(operation, arguments, false, true, token).ConfigureAwait(false)).Result;
     }
     private void SettlementRunning(JsonObject running)
         => throw new TimeoutException("The optional settlement read exceeded its wait budget.");

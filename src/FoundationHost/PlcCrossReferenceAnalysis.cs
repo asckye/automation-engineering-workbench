@@ -28,17 +28,15 @@ internal static class PlcCrossReferenceAnalysis
 
     internal static async Task<JsonObject> Run(IFoundationWorker worker, JsonObject values, CancellationToken token)
     {
-        string software = (string)values["softwarePath"]!;
         int maximum = (int)values["maxBlocks"]!;
         ValidateMaximum(maximum);
         string directory = Path.Combine(Roots.GetValue(worker, _ => new OutputRoot()).Path, Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
-        var export = new JsonObject {
-            ["unitName"] = values["unitName"]?.DeepClone() ?? JsonValue.Create(""), ["softwarePath"] = software, ["groupPath"] = values["groupPath"]!
-                .DeepClone(),
-            ["recursive"] = values["recursive"]!.DeepClone(), ["exportPath"] = directory, ["maxItems"] = maximum,
+        var previewArguments = new JsonObject {
+            ["unitName"] = values["unitName"]?.DeepClone() ?? JsonValue.Create(""), ["softwarePath"] = values["softwarePath"]!.DeepClone(),
+            ["groupPath"] = values["groupPath"]!.DeepClone(), ["recursive"] = values["recursive"]!.DeepClone(), ["exportPath"] = directory, ["maxItems"] = maximum,
             ["dryRun"] = true, ["expectedInventoryHash"] = "" };
-        var preview = await worker.Call("ExportBlocks", export, token).ConfigureAwait(false);
+        var (preview, export) = await worker.CallWithResolvedArguments("ExportBlocks", previewArguments, token).ConfigureAwait(false);
         BatchExportContract.Validate(preview, true);
         export["expectedInventoryHash"] = (string?)preview?["InventoryHash"] ?? throw new InvalidDataException("Export inventory hash missing.");
         export["dryRun"] = false;
@@ -47,7 +45,7 @@ internal static class PlcCrossReferenceAnalysis
         token.ThrowIfCancellationRequested();
         var result = await worker.Call("ExportBlocks", export, token).ConfigureAwait(false);
         BatchExportContract.Validate(result, false);
-        var report = Report(software, directory, result!.AsObject());
+        var report = Report((string)export["softwarePath"]!, directory, result!.AsObject());
         report["unitName"] = values["unitName"]?.DeepClone() ?? JsonValue.Create("");
         report["scope"] = "Selected units: " + ((string?)values["unitName"] is { Length: > 0 } unit ? unit : "none (PLC root)") + ". "
             + (string)report["scope"]!;

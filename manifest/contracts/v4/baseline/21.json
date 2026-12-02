@@ -40419,7 +40419,7 @@
             "type": "string"
           },
           "tagPaths": {
-            "description": "tagPaths: JSON array of declared symbolic PLC tags/DB members. Each segment may be an identifier or a quoted TIA name. Guessed M bits are rejected.",
+            "description": "tagPaths: JSON array of symbolic PLC paths. Use a tag-table tag name such as MotorRun or a DB member path such as DB_HMI.MotorRun. Each segment may be an identifier or a quoted TIA name. Absolute addresses are rejected.",
             "items": {
               "type": "string"
             },
@@ -40457,7 +40457,7 @@
             "type": "string"
           },
           "tagPaths": {
-            "description": "tagPaths: JSON array of symbolic PLC tag/member paths, for example [\"DB_HMI.MotorRun\",\"DB_HMI.SpeedSet\"]. Do not pass guessed M bits. Each segment may be an identifier or a quoted TIA name.",
+            "description": "tagPaths: JSON array of symbolic PLC paths. Use a tag-table tag name such as MotorRun or a DB member path such as DB_HMI.MotorRun. Each segment may be an identifier or a quoted TIA name. Absolute addresses are rejected.",
             "items": {
               "type": "string"
             },

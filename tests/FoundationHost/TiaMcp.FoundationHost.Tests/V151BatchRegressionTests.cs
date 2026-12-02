@@ -221,15 +221,12 @@ public sealed class V151BatchRegressionTests
     }
 
     [Theory, InlineData("MotorRun"), InlineData("\"Global tag\"")]
-    public void Monitoring_plan_explains_the_DB_member_requirement_for_a_bare_symbol(string symbol)
+    public void Monitoring_plan_accepts_a_global_tag_from_a_tag_table(string symbol)
     {
         var tool = new Host.PlcWatchTools(new Services.PlcOrganisationPortService((_, _) => throw new InvalidOperationException("Unexpected dispatch."),
             () => true, () => "C:/Project.ap15_1"));
         var body = tool.PlanOnlineReadOnlyMonitoringV4("MCP_RC_PLC3", [symbol]).StructuredContent!;
-        Assert.Equal("INVALID_ARGUMENT", (string?)body["error"]?["code"]);
-        Assert.Equal("/tagPaths", (string?)body["error"]?["details"]?["parameter"]);
-        string message = Assert.IsType<string>((string?)body["error"]?["message"]);
-        Assert.Contains("\"DB\".Member", message);
-        Assert.Contains("Tag-table tags are not supported", message);
+        Assert.True((bool?)body["ok"], body.ToJsonString());
+        Assert.Equal(symbol, (string?)Assert.Single(body["data"]!["acceptedTags"]!.AsArray()));
     }
 }

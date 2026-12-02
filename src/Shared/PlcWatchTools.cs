@@ -234,13 +234,16 @@ namespace TiaMcpServer.ModelContextProtocol
             }
         }
 
+        private const string MonitoringTagPathsDescription =
+            "tagPaths: JSON array of symbolic PLC paths. Use a tag-table tag name such as MotorRun or a DB member path such as DB_HMI.MotorRun. " +
+            "Each segment may be an identifier or a quoted TIA name. Absolute addresses are rejected.";
+
         [McpServerTool(Name = "PlanOnlineReadOnlyMonitoring"),
                 Description("[L2][Online-Monitoring] Validate an online-monitoring request shape without connecting to TIA Portal. Read-only preflight only: " +
                 "no go-online/offline, no watch-table modification, no value write, and no force operation.")]
         public CallToolResult PlanOnlineReadOnlyMonitoringV4(
             [Description("softwarePath: PLC software path resolved from GetProjectTree/ValidateAutomationContext.")] string softwarePath,
-            [Description("tagPaths: JSON array of symbolic PLC tag/member paths, for example [\"DB_HMI.MotorRun\",\"DB_HMI.SpeedSet\"]. Do not pass guessed " +
-                "M bits. Each segment may be an identifier or a quoted TIA name.")] string[] tagPaths,
+            [Description(MonitoringTagPathsDescription)] string[] tagPaths,
             [Description("mode: current-values or watch-table-export-plan. Both are read-only planning modes.")] string mode = "current-values")
             => PlcToolContract.Run("PlanOnlineReadOnlyMonitoring", false, false, () =>
             {
@@ -369,16 +372,16 @@ namespace TiaMcpServer.ModelContextProtocol
                 return "Tag path is empty.";
             }
 
-            if (Regex.IsMatch(tagPath, @"^%?[MIQ][BWD]?\d+(\.\d+)?$", RegexOptions.IgnoreCase))
+            if (Regex.IsMatch(tagPath, @"^%?(?:P?[IQEA]|[MLTCZ]|DB|DI|FB|FC|OB|UDT|SFB|SFC)[XBWD]?\d+(?:\.\d+)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
             {
-                return "Absolute I/Q/M address is not accepted for HMI/online planning. Use a declared PLC symbol or DB member read back from the project.";
+                return "Absolute addresses are not accepted for HMI/online planning. Use a declared PLC symbol or DB member read back from the project. "
+                    + "A quoted symbol name is accepted.";
             }
 
-            if (!Regex.IsMatch(tagPath, @"^(?:[A-Za-z_][A-Za-z0-9_]*|""[^""]+"")(?:\.(?:[A-Za-z_][A-Za-z0-9_]*|""[^""]+""))+$"))
+            const string segment = @"(?:[A-Za-z_][A-Za-z0-9_]*|""[^""]+"")";
+            if (!Regex.IsMatch(tagPath, "^" + segment + @"(?:\." + segment + ")*$"))
             {
-                if (Regex.IsMatch(tagPath, @"^(?:[A-Za-z_][A-Za-z0-9_]*|""[^""]+"")$"))
-                    return "This planner accepts DB member paths such as \"DB\".Member. Tag-table tags are not supported here.";
-                return "Use a symbolic PLC path with at least one member separator, for example DB_HMI.MotorRun.";
+                return "Use a symbolic tag-table name or DB member path, for example MotorRun or DB_HMI.MotorRun.";
             }
 
             return null;
@@ -391,8 +394,7 @@ namespace TiaMcpServer.ModelContextProtocol
         public CallToolResult PlanOnlineReadOnlyDataProviderV4(
             [Description("provider: opcua or s7-readonly. opcua is preferred for commercial symbolic readback.")] string provider,
             [Description("endpoint: OPC UA endpoint URL or PLC endpoint/IP. It is validated only for shape and is not opened.")] string endpoint,
-            [Description("tagPaths: JSON array of declared symbolic PLC tags/DB members. Each segment may be an identifier or a quoted TIA name. " +
-                "Guessed M bits are rejected.")] string[] tagPaths,
+            [Description(MonitoringTagPathsDescription)] string[] tagPaths,
             [Description("options: optional JSON object such as {\"pollMs\":1000,\"source\":\"watch-table-export\"}.")] MonitoringOptions? options = null)
             => PlcToolContract.Run("PlanOnlineReadOnlyDataProvider", false, false, () =>
             {

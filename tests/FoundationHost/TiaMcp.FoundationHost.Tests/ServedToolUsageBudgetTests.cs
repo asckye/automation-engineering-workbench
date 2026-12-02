@@ -1,9 +1,95 @@
 using System.Text.Json.Nodes;
+using TiaOpenness.Shared;
 using Xunit;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class ServedToolUsageBudgetTests
 {
+    [Theory, MemberData(nameof(B3HostPortsTests.Releases), MemberType = typeof(B3HostPortsTests))]
+    public async Task Every_registered_tool_serves_usage_within_the_limit_or_only_its_irreducible_core(string release)
+    {
+        using var fixture = new DiscoveryFixture(release);
+        var oversized = new List<string>();
+        foreach (var tool in fixture.Tools)
+        {
+            string name = tool.ProtocolTool.Name;
+            var body = await fixture.Call("GetToolUsage", new { toolName = name });
+            Assert.True((bool?)body["ok"], $"{release}/{name}: {body["error"]}");
+            var data = body["data"]!.AsObject();
+            if (!data.ContainsKey("outputSchema"))
+                Assert.Contains("tools/list", (string?)data["outputSchemaSource"]);
+            if (data.ToJsonString().Length < ToolUsageCatalog.UsageCharacterLimit) continue;
+            oversized.Add(name);
+            AssertCore(data);
+        }
+        // Only the core of CompareUnifiedGraphicSelections exceeds the payload limit on its registered releases.
+        string[] expected = release is "19" or "20" or "21" ? ["CompareUnifiedGraphicSelections"] : [];
+        Assert.Equal(expected, oversized);
+    }
+
+    private static void AssertCore(JsonObject data)
+    {
+        Assert.Equal(new[] { "available", "description", "example", "examples", "inputSchema", "officialReference", "operations", "outputSchemaSource",
+            "parameterSources", "profile", "releaseKey", "resultContract", "resultReading", "toolName" },
+            data.Select(field => field.Key).Order(StringComparer.Ordinal));
+        Assert.Equal(new[] { "kind", "request" }, data["example"]!.AsObject().Select(field => field.Key).Order(StringComparer.Ordinal));
+        foreach (var entry in data["examples"]!.AsArray())
+        {
+            var id = Assert.Single(entry!.AsObject());
+            Assert.Equal("id", id.Key);
+            Assert.False(string.IsNullOrWhiteSpace((string?)id.Value));
+        }
+        Assert.Equal(new[] { "documents", "relationship" }, data["officialReference"]!.AsObject().Select(field => field.Key).Order(StringComparer.Ordinal));
+        string pointer = (string)Assert.Single(data["resultReading"]!.AsArray())!;
+        Assert.Contains("GetToolUsage(toolName, exampleId)", pointer);
+        Assert.Contains("GetToolUsage(language)", pointer);
+        Assert.Contains("GetToolUsage(exampleKind)", pointer);
+    }
+
+    [Fact]
+    public void Final_compaction_preserves_the_callable_request_and_parameter_sources_for_any_tool()
+    {
+        var usage = new JsonObject {
+            ["toolName"] = "FixtureTool", ["description"] = "Fixture description",
+            ["inputSchema"] = JsonNode.Parse("""{"type":"object","properties":{"name":{"type":"string"}}}"""),
+            ["example"] = new JsonObject { ["kind"] = "parameterized-call-example", ["note"] = "details",
+                ["request"] = JsonNode.Parse("""{"method":"tools/call","params":{"name":"FixtureTool","arguments":{"name":"Main"}}}""") },
+            ["parameterSources"] = new JsonObject { ["name"] = new JsonObject { ["exampleValue"] = "Main" } },
+            ["releaseKey"] = "21", ["profile"] = "plc-foundation", ["available"] = true,
+            ["operations"] = new JsonArray(), ["resultContract"] = new JsonObject { ["schemaVersion"] = 4 },
+            ["officialReference"] = new JsonObject { ["relationship"] = "related-api-patterns", ["documents"] = new JsonArray("doc"), ["explanation"] = "details" },
+            ["resultReading"] = new JsonArray(new string('x', ToolUsageCatalog.UsageCharacterLimit)),
+            ["examples"] = JsonNode.Parse("""[{"id":"second","title":"Two","kind":"sequence"},{"id":"first","title":"One","language":"scl"}]""")
+        };
+        var original = usage.DeepClone();
+        ToolUsageCatalog.CompactExampleIndex(usage);
+        AssertCore(usage);
+        Assert.Equal("""[{"id":"second"},{"id":"first"}]""", usage["examples"]!.ToJsonString());
+        foreach (var field in new[] { "inputSchema", "parameterSources", "operations", "resultContract" })
+            Assert.True(JsonNode.DeepEquals(original[field], usage[field]), field);
+        Assert.Equal("parameterized-call-example", (string?)usage["example"]!["kind"]);
+        Assert.True(JsonNode.DeepEquals(original["example"]!["request"], usage["example"]!["request"]));
+        Assert.Equal("related-api-patterns", (string?)usage["officialReference"]!["relationship"]);
+        Assert.True(JsonNode.DeepEquals(original["officialReference"]!["documents"], usage["officialReference"]!["documents"]));
+        Assert.Contains("tools/list", (string?)usage["outputSchemaSource"]);
+    }
+
+    [Fact]
+    public void Large_usage_indexes_examples_then_points_to_the_registered_output_schema()
+    {
+        var input = new JsonObject { ["type"] = "object" };
+        var usage = new JsonObject {
+            ["toolName"] = "FixtureTool", ["inputSchema"] = input,
+            ["examples"] = new JsonArray(new JsonObject { ["id"] = "one", ["body"] = "details" }),
+            ["outputSchema"] = new JsonObject { ["description"] = new string('x', 40000) }
+        };
+        TiaOpenness.Shared.ToolUsageCatalog.CompactExampleIndex(usage);
+        Assert.Same(input, usage["inputSchema"]);
+        Assert.Equal("""[{"id":"one"}]""", usage["examples"]!.ToJsonString());
+        Assert.False(usage.ContainsKey("outputSchema"));
+        Assert.Contains("tools/list", (string?)usage["outputSchemaSource"]);
+    }
+
     [Theory]
     [MemberData(nameof(B3HostPortsTests.Releases), MemberType = typeof(B3HostPortsTests))]
     public async Task Reviewed_examples_are_served_on_every_registered_release(string release)

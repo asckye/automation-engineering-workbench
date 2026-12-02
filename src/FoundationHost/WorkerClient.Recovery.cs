@@ -99,7 +99,7 @@ internal sealed partial class WorkerClient
 
     private async Task<int> ResolveRecoveryProcess(RebindTarget target, CancellationToken cancellationToken)
     {
-        var facts = await CallCore("HostObserve", new JsonObject { ["operation"] = "recovery-processes", ["arguments"] = new JsonObject() },
+        var (facts, _) = await CallCore("HostObserve", new JsonObject { ["operation"] = "recovery-processes", ["arguments"] = new JsonObject() },
             true, false, cancellationToken);
         var processes = facts!.AsArray().Select(row => new PortalProcessFact((int)row!["ProcessId"]!,
             (string?)row["ProcessStartUtc"], (string?)row["ProjectPath"], (int)row["AttachedSessions"]!)).ToArray();

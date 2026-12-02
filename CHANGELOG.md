@@ -27,6 +27,12 @@
 - Approval cards on all eight releases show the values written to user tags such as `Door_Key` and `TokenCount`. They use the call log’s
   sensitive-name rule to mask string parameters, including `customIdentityKey` and the preview bearer token `previewToken`.
   Changing a password after approval invalidates the grant.
+- Both read-only monitoring planners accept global tag-table names such as `MotorRun` and quoted names such as `"Motor Run"`. Absolute addresses are still rejected.
+  只读监视和只读数据提供程序的规划工具均接受变量表中的全局变量名，例如 `MotorRun` 和带引号的 `"Motor Run"`。绝对地址仍会被拒绝。
+- PLC batch imports and exports, block-document batches, cross-reference analysis, watch and force table exports, technology object imports and exports, and block-directory imports through `SeedProjectFromReference` accept a unique short PLC name. Ambiguous names require an exact path.
+  PLC 批量导入和导出、程序块文档批处理、交叉引用分析、监视表和强制表导出、工艺对象导入和导出，以及通过 `SeedProjectFromReference` 从目录导入程序块，均支持唯一的 PLC 短名称。同名时需要提供精确路径。
+- Large `GetToolUsage` entries index their examples and point to the output schema in `tools/list` as needed. If the usage payload still reaches 38,000 characters, it keeps the full input schema, callable example, parameter sources, example IDs and required metadata. Use `GetToolUsage(toolName, exampleId)` to read a full entry. Only `CompareUnifiedGraphicSelections` on V19–V21 exceeds the limit with those fields alone.
+  较大的 `GetToolUsage` 条目使用示例索引，并按需提示从 `tools/list` 获取输出架构。如果用法数据仍达到 38,000 字符，条目保留完整的输入架构、可调用的示例、参数来源、示例 ID 和必要的元数据。使用 `GetToolUsage(toolName, exampleId)` 可读取完整条目。仅 V19 至 V21 的 `CompareUnifiedGraphicSelections` 保留这些字段后仍超过该限制。
 - On V16–V19, synchronization advises recompiling an inconsistent block when the initial comparison is incomplete and both final
   exports are refused. If synchronization is refused after an incomplete comparison, the object message includes both errors.
   An incomplete final comparison also reports its first export refusal.

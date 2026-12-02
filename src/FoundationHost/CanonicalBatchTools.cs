@@ -184,6 +184,10 @@ internal static class CanonicalBatchTools
                 }
                 finally { await CompleteApproval(approved, (string?)final?.StructuredContent?["meta"]?["outcome"] ?? "unknown"); }
             }
+            catch (InventoryRefusal refusal) when (!mayHaveChanged)
+            {
+                return Reject(refusal.Error);
+            }
             catch (Exception error) when (childStarted || error is not OperationCanceledException)
             {
                 if (mayHaveChanged)
@@ -227,7 +231,7 @@ internal static class CanonicalBatchTools
             else if (tool.Name == "ExportTechnologyObjectsToDirectory")
             {
                 var selectorArgs = Common(); selectorArgs["exportDir"] = exportRoot; selectorArgs["regexName"] = Text("regexName");
-                var listed = Body(await Invoke(roster[tool.Name], selectorArgs, request, token));
+                var listed = InventoryBody(await Invoke(roster[tool.Name], selectorArgs, request, token), Text("softwarePath"));
                 if ((bool?)listed["ok"] == false && (string?)listed["error"]?["code"] == "PRECONDITION_FAILED")
                     throw AdapterPreconditionException.Failed(HostBehavior.SafeDiagnostic((string?)listed["error"]?["message"])
                         ?? "Technology export inventory was refused.", (string?)listed["error"]?["details"]?["condition"] ?? "export-plan", null);
@@ -250,8 +254,10 @@ internal static class CanonicalBatchTools
             {
                 bool force = Text("tableKind") == "force";
                 string reader = force ? "ListPlcForceTables" : "ListPlcWatchTables";
-                var listed = await Invoke(roster[reader], new JsonObject { ["softwarePath"] = Text("softwarePath") }, request, token);
-                var body = Body(listed);
+                string softwarePath = Text("softwarePath");
+                var listed = await Invoke(roster[reader], new JsonObject { ["softwarePath"] = softwarePath }, request, token,
+                    force && !softwarePath.Contains('/') ? exportRoot : null);
+                var body = InventoryBody(listed, softwarePath);
                 if ((bool?)body["ok"] != true) throw new InvalidOperationException("Canonical inventory failed: " + body.ToJsonString());
                 var inventory = body["data"]?["items"] as JsonArray ?? throw new InvalidDataException("Canonical inventory has no items.");
                 foreach (var entry in inventory)
@@ -370,6 +376,24 @@ internal static class CanonicalBatchTools
         private static string Hash(JsonNode? value) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(BatchPlanStore.Stable(value))));
         private static JsonObject Body(CallToolResult result) => (result.StructuredContent?.DeepClone()
             ?? JsonNode.Parse(((TextContentBlock)result.Content.Single()).Text))!.AsObject();
+        private sealed class InventoryRefusal(Error error) : Exception(error.Message)
+        {
+            internal Error Error { get; } = error;
+        }
+        private static JsonObject InventoryBody(CallToolResult result, string softwarePath)
+        {
+            var body = Body(result);
+            if (!softwarePath.Contains('/') && (string?)body["meta"]?["execution"] == "not-started" && body["error"] is JsonObject error)
+            {
+                bool selectorRefused = (string?)error["code"] switch {
+                    "INVALID_ARGUMENT" => (string?)error["details"]?["parameter"] == "/softwarePath",
+                    "NOT_FOUND" => (string?)error["details"]?["target"] is null or "softwarePath" or "/softwarePath",
+                    _ => false
+                };
+                if (selectorRefused) throw new InventoryRefusal(V4Json.Deserialize<Error>(error.ToJsonString()));
+            }
+            return body;
+        }
         private static async ValueTask<CallToolResult> Invoke(McpServerTool target, JsonObject args, RequestContext<CallToolRequestParams> request,
                 CancellationToken token, string? exportRoot = null)
         {

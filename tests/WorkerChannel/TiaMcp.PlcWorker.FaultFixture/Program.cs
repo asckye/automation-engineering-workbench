@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
+using TiaMcp.Adapters.Contracts;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
 using TiaMcpServer.Siemens;
@@ -48,9 +49,9 @@ internal static class Program
         }
         // With TIA_MCP_FIXTURE_SLOW_GATE (a directory) the slow request marks its dispatch and waits for the test's release,
         // so a test can cancel while the request is certainly on the worker (P8-stab-1); otherwise it sleeps 150 ms as before.
-        void Slow()
+        void Slow(string? gate = null)
         {
-            string? gate = Environment.GetEnvironmentVariable("TIA_MCP_FIXTURE_SLOW_GATE");
+            gate ??= Environment.GetEnvironmentVariable("TIA_MCP_FIXTURE_SLOW_GATE");
             if (string.IsNullOrEmpty(gate)) { Thread.Sleep(150); return; }
             string deferred = Path.Combine(gate, "deferred-dialog");
             string? line = File.Exists(deferred) ? File.ReadAllText(deferred) : null;
@@ -69,7 +70,10 @@ internal static class Program
                 Thread.Sleep(5);
             }
         }
+        string scriptFile = Path.Combine(options.ApiDirectory, "batch-replies.json");
+        var batchReplies = File.Exists(scriptFile) ? JsonNode.Parse(File.ReadAllText(scriptFile))!.AsObject() : null;
         new ChannelServer(Console.OpenStandardInput(), Console.OpenStandardOutput(), identity, () => new ChannelBinding(epoch, bound), request => {
+            if (batchReplies != null && BatchReply(options, batchReplies, request, Slow) is { } batch) return batch;
             if (Environment.GetEnvironmentVariable("TIA_MCP_FIXTURE_RECOVERY_TRACE") is { Length: > 0 } trace)
                 File.AppendAllText(trace, new JsonObject { ["pid"] = System.Diagnostics.Process.GetCurrentProcess().Id,
                     ["method"] = request.Method, ["arguments"] = JsonNode.Parse(request.ArgumentsJson) }.ToJsonString() + "\n");
@@ -329,6 +333,51 @@ internal static class Program
     }
 
     // The fault fixture serves block reads and dry-run family operations. ReadState retains the injected observation failure.
+    private static ChannelResponse? BatchReply(WorkerLaunchOptions options, JsonObject batchReplies, ChannelRequest request, Action<string> waitForRelease)
+    {
+        var arguments = JsonNode.Parse(request.ArgumentsJson)!.AsObject();
+        File.AppendAllText(Path.Combine(options.ApiDirectory, "calls.jsonl"), new JsonObject {
+            ["method"] = request.Method, ["arguments"] = arguments }.ToJsonString() + "\n");
+        bool forceInventory = request.Method == "adapter.plc-watch.ExecutePlcOrganisation"
+            && (string?)arguments["request"]?["Operation"] == "ListPlcForceTables";
+        if (request.Method is "adapter.ReadSoftwareInfo" or "adapter.ReadWatchTableNames" || forceInventory)
+        {
+            if ((bool?)batchReplies["gate"] == true) waitForRelease(options.ApiDirectory);
+            string alias = (string)(forceInventory ? arguments["request"]!["SoftwarePath"] : arguments["softwarePath"])!;
+            if (alias is "Shared" or "Missing")
+            {
+                var error = alias == "Shared" ? new AdapterPreconditionException(
+                    "Ambiguous softwarePath 'Shared'. Select an exact address: devices/A/Shared, devices/B/Shared", "softwarePath")
+                    : AdapterPreconditionException.NotFound(
+                        "PLC software not found at 'Missing'. Use the exact address from GetProjectTree.", "softwarePath");
+                if (forceInventory)
+                {
+                    var failure = new PlcSoftwareFailure { Code = error.GetType().Name, Message = error.Message,
+                        Evidence = { ["status"] = StepFailureStatus.Of(error), ["parameter"] = error.ParamName, ["mayHaveChanged"] = false,
+                            ["nativeMessage"] = error.Message, ["nativeExceptionType"] = error.GetType().FullName } };
+                    return ChannelResponse.Success(WorkerJson.Serialize(new PlcSoftwareReply { Failure = failure }));
+                }
+                var classification = WorkerFailurePolicy.Classify(error, true, true);
+                return ChannelResponse.Error(new ChannelFailureException(error.Message, classification.Code, classification.Outcome,
+                    WorkerJson.Evidence(error)));
+            }
+        }
+        if (request.Method == "adapter.ExportBlocks" && batchReplies["blockXml"] is JsonValue xml)
+        {
+            bool preview = (bool?)arguments["dryRun"] ?? true;
+            string file = Path.Combine((string)arguments["exportPath"]!, "Main.xml");
+            if (!preview) File.WriteAllText(file, (string)xml!);
+            return ChannelResponse.Success(WorkerJson.Serialize(new {
+                ProjectFile = "C:/fixture.ap" + options.ReleaseKey, SoftwarePath = (string)batchReplies["exactPath"]!,
+                Executed = !preview, InventoryComplete = true, InventoryHash = new string('a', 64), OutcomeUnknown = false,
+                GroupPath = (string)arguments["groupPath"]!, Recursive = (bool?)arguments["recursive"] ?? false,
+                Items = new[] { new { ObjectPath = "Main", OutputFile = file, Status = preview ? "planned" : "exported",
+                    XmlContent = "native-xml", Warnings = Array.Empty<string>(), Evidence = new JsonObject() } }
+            }));
+        }
+        return batchReplies[request.Method] is JsonNode reply ? ChannelResponse.Success(reply.ToJsonString()) : null;
+    }
+
     private static ChannelOutcome PortalLossOutcome(ChannelRequest request)
     {
         bool read = request.Method is "adapter.ReadBlocks" or "adapter.plc-paging.ReadBlockPage"

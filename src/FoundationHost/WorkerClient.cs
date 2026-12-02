@@ -28,6 +28,8 @@ namespace TiaMcp.FoundationHost;
 internal interface IFoundationWorker : IDisposable
 {
     public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken cancellationToken);
+    public async Task<(JsonNode? Result, JsonObject Arguments)> CallWithResolvedArguments(string operation, JsonObject arguments, CancellationToken token)
+        => (await Call(operation, arguments, token).ConfigureAwait(false), arguments);
 }
 internal interface IFoundationWorkerSupervisor
 {
@@ -315,22 +317,25 @@ internal sealed partial class WorkerClient(string releaseKey, string workerExe, 
     TiaMcp.Logic.ModelContextProtocol.ImportStagingSession? IFoundationSessionWorker.StagingOwner => StagingProvider?.Invoke();
     IDisposable? IFoundationSessionWorker.EnterRequest(ModelContextProtocol.Server.RequestContext<ModelContextProtocol.Protocol.CallToolRequestParams> request)
         => SharedSession && StagingProvider != null ? ImportStagingTools.UseSession(request) : null;
-    private async Task<JsonNode?> CallCore(string operation, JsonObject arguments, bool managed, bool settling, CancellationToken token)
+    private async Task<(JsonNode? Result, JsonObject Arguments)> CallCore(string operation, JsonObject arguments, bool managed, bool settling,
+        CancellationToken token, bool refreshSharedStatus = true)
     {
         if (operation == "Disconnect")
         {
             if (arguments.Count != 0) throw new ArgumentException("Disconnect takes no arguments.");
             token.ThrowIfCancellationRequested();
-            if (SettleTakenOverDisconnect() is { } settled) { HostSessionCall.Ended("disconnect"); return settled; }
-            return await Disconnect(token);
+            if (SettleTakenOverDisconnect() is { } settled) { HostSessionCall.Ended("disconnect"); return (settled, arguments); }
+            return (await Disconnect(token), arguments);
         }
-        bool acquired = !ReferenceEquals(Held.Value, this);
-        if (acquired)
+        Lane? lane = null;
+        if (!ReferenceEquals(Held.Value, this))
         {
             Interlocked.Increment(ref queued);
             try { await WaitForLane(token); }
             finally { Interlocked.Decrement(ref queued); }
             Interlocked.Increment(ref active);
+            lane = new Lane(this);
+            lane.Activate();
         }
         string? startBeforeAttach = null;
         bool observedBeforeAttach = false;
@@ -353,7 +358,7 @@ internal sealed partial class WorkerClient(string releaseKey, string workerExe, 
             }
             ChannelLimits.CheckRequest("adapter." + operation, arguments.ToJsonString(), FoundationWorkerRequest.CorrelationId,
                 FoundationWorkerRequest.ToolName, UnsettledRequestIds());
-            if (CallRunning && (acquired || !settlementDrain.IsCompleted)) throw Busy();
+            if (CallRunning && (lane != null || !settlementDrain.IsCompleted)) throw Busy();
             token.ThrowIfCancellationRequested();
             if (!nativeEnabled && !managed)
                 throw new InvalidOperationException("Native calls are disabled by --offline. Start a normal configured session to use Openness.");
@@ -388,6 +393,7 @@ internal sealed partial class WorkerClient(string releaseKey, string workerExe, 
                 throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException(TiaOpenness.Shared.SessionBehavior.PortalRequired, "session", false);
             if (!managed && Bundled && WorkerOperations.RequiresPortal(operation) && !attachedProcessId.HasValue)
                 throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException(TiaOpenness.Shared.SessionBehavior.PortalRequired, "session", false);
+            arguments = await ResolveBatchArguments(operation, arguments, token);
             hostAttachPid = operation == "Attach" ? (int?)arguments["processId"] : null;
             if (hostAttachPid.HasValue)
             {
@@ -528,7 +534,7 @@ internal sealed partial class WorkerClient(string releaseKey, string workerExe, 
             RememberRebindTarget(operation, arguments, result, channel.BindingEpoch > epochBefore);
             if(operation=="Disconnect")
                 disconnectAcknowledgement=(JsonObject)DisconnectContract.Validate(result,true,attachedProcessId,true).DeepClone();
-            if (statusAvailable && !settling && SharedSession && !WorkerOperations.IsIndependentRuntime(operation))
+            if (statusAvailable && refreshSharedStatus && !settling && SharedSession && !WorkerOperations.IsIndependentRuntime(operation))
             {
                 unansweredHostProbe = true;
                 statusAvailable = await FoundationWorkerRequest.RefreshAfterReply(async () => {
@@ -542,7 +548,7 @@ internal sealed partial class WorkerClient(string releaseKey, string workerExe, 
             if (token.IsCancellationRequested) TiaMcpServer.ModelContextProtocol.InvocationJournal
                 .Write(activeRequestId!, operation, "RETURNED_AFTER_CANCELLATION");
             unansweredHostProbe = !statusAvailable;
-            return result;
+            return (result, arguments);
         }
         catch(Exception ex)
         {
@@ -599,14 +605,7 @@ internal sealed partial class WorkerClient(string releaseKey, string workerExe, 
                 dialogReported = null;
                 if (operation == "Attach") attachingProcessId = null;
             }
-            if (acquired)
-            {
-                ClearRunning();
-                Interlocked.Decrement(ref active);
-                HostSessionCall.LaneChanged(false);
-                serial.Release();
-                FinishDeferredDisposal();
-            }
+            lane?.Dispose();
         }
     }
 }

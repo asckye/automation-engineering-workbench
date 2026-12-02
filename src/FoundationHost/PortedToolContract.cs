@@ -58,6 +58,13 @@ internal static class PortedToolContract
         internal CallToolResult? CaughtRefusal(string release, string tool, string id, bool mutation, bool isError)
         {
             if (MayHaveChanged) return null;
+            if (lastCaughtFailure is WorkerOperationException { KnownNoMutation: true, Parameter: "softwarePath" } selection
+                && selection.Data["foundationRequestSent"] is false)
+                return FoundationV4Result.Failure(release, tool, id, false, mutation, null, selection);
+            if (tool == "ListPlcForceTables" && CanonicalBatchTools.CurrentExportRoot.Value != null
+                && LastReply?["Failure"]?["Evidence"] is JsonObject inventory && (string?)inventory["parameter"] == "softwarePath"
+                && HostBehavior.KnownRefusal(inventory, false, release, tool) is { } refusal)
+                return FoundationV4Result.Reject(release, tool, id, refusal);
             if (tool == "ValidateAutomationContext"
                 && lastCaughtFailure is WorkerOperationException { KnownNoMutation: true, Condition: "not-found" } missing)
                 return FoundationV4Result.Reject(release, tool, id,

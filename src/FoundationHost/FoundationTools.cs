@@ -422,7 +422,7 @@ internal sealed partial class FoundationTool : McpServerTool
             {
                 return FoundationV4Result.HostSessionState(release!, id!, SharedSessionState.For(worker).RuntimeData(release!));
             }
-            var result=await worker.Call(definition.Operation,values,cancellationToken);
+            var (result, exchangeArguments) = await worker.CallWithResolvedArguments(definition.Operation, values, cancellationToken);
             raw = result?.DeepClone();
             if(definition.ResponseMember is "Connection" or "Projects" or "Bind" or "ProjectMutation" or "ProjectTree") result=V17ProjectEnvelope.Wrap(definition.Name,definition.ResponseMember,result,values["dryRun"]?.GetValue<bool>() ?? false);
             else if(definition.ResponseMember=="HardwareCatalog") result=HardwareCatalogContract.Validate(result,values);
@@ -431,8 +431,8 @@ internal sealed partial class FoundationTool : McpServerTool
             else if(definition.ResponseMember=="ExternalSourceDelete") result=ExternalSourceDeleteContract.Validate(result,values);
             else if(definition.ResponseMember=="ExternalSourcePlan") result=ExternalSourcePlanContract.ValidateRequest(values,result);
             else if(definition.ResponseMember=="ExternalSourceWorkflow") result=ExternalSourceWorkflowContract.Validate(definition.Operation,values,result);
-            else if(definition.ResponseMember=="BatchDocumentExport") result=BatchDocumentExportContract.Validate(result,values);
-            else if(definition.ResponseMember=="BatchDocumentImport") result=BatchDocumentImportContract.Validate(result,values);
+            else if(definition.ResponseMember=="BatchDocumentExport") result=BatchDocumentExportContract.Validate(result,exchangeArguments);
+            else if(definition.ResponseMember=="BatchDocumentImport") result=BatchDocumentImportContract.Validate(result,exchangeArguments);
             else if(definition.ResponseMember=="DocumentImport") result=DocumentImportContract.Validate(result,values);
             else if(definition.ResponseMember=="DocumentExport") result=DocumentExportContract.Validate(result,values["dryRun"]!.GetValue<bool>());
             else if(definition.ResponseMember=="SpecialExport") result=SpecialExportContract.Validate(result,values["dryRun"]!.GetValue<bool>());

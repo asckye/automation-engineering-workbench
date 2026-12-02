@@ -172,24 +172,42 @@ namespace TiaOpenness.Shared
             => (calls["releaseArguments"]?[name] as JsonArray)?.SingleOrDefault(v => v!["releases"]!.AsArray().Any(key => (string?)key == release))
                 ?["arguments"]?.AsObject();
 
+        internal const int UsageCharacterLimit = 38000;
+
         public static void CompactExampleIndex(JsonObject usage)
         {
-            if (usage["examples"] is not JsonArray examples || usage.ToJsonString().Length < 38000) return;
-            var index = new JsonArray();
-            foreach (var example in examples.OfType<JsonObject>())
+            if (usage.ToJsonString().Length < UsageCharacterLimit) return;
+            if (usage["examples"] is JsonArray examples)
             {
-                var entry = new JsonObject();
-                foreach (var field in new[] { "id", "title", "language", "kind", "releaseMatches", "profileMatches", "available" })
-                    if (example[field] is JsonNode value) entry[field] = value.DeepClone();
-                index.Add(entry);
+                var index = new JsonArray();
+                foreach (var example in examples.OfType<JsonObject>())
+                {
+                    var entry = new JsonObject();
+                    foreach (var field in new[] { "id", "title", "language", "kind", "releaseMatches", "profileMatches", "available" })
+                        if (example[field] is JsonNode value) entry[field] = value.DeepClone();
+                    index.Add(entry);
+                }
+                usage["examples"] = index;
+                usage["exampleRetrieval"] = "Pass exampleId to GetToolUsage for the complete example and its requirements.";
+                if (usage.ToJsonString().Length < UsageCharacterLimit) return;
             }
-            usage["examples"] = index;
-            usage["exampleRetrieval"] = "Pass exampleId to GetToolUsage for the complete example and its requirements.";
-            if ((string?)usage["toolName"] == "BuildAndImportPlcArtifact" && usage["outputSchema"] != null && usage.ToJsonString().Length >= 38000)
-            {
-                usage.Remove("outputSchema");
-                usage["outputSchemaSource"] = "Read the complete outputSchema from this tool's tools/list entry.";
-            }
+            usage.Remove("outputSchema");
+            usage["outputSchemaSource"] = "Read the complete outputSchema from this tool's tools/list entry.";
+            if (usage.ToJsonString().Length < UsageCharacterLimit) return;
+
+            KeepOnly(usage, "toolName", "description", "inputSchema", "outputSchemaSource", "example", "examples", "parameterSources",
+                "releaseKey", "profile", "operations", "available", "officialReference", "resultContract", "resultReading");
+            if (usage["example"] is JsonObject call) KeepOnly(call, "kind", "request");
+            if (usage["examples"] is JsonArray ids)
+                foreach (var entry in ids.OfType<JsonObject>()) KeepOnly(entry, "id");
+            if (usage["officialReference"] is JsonObject reference) KeepOnly(reference, "relationship", "documents");
+            usage["resultReading"] = new JsonArray(
+                "GetToolUsage(toolName, exampleId) returns the full entry. GetToolUsage(language) or GetToolUsage(exampleKind) lists IDs.");
+        }
+
+        private static void KeepOnly(JsonObject section, params string[] fields)
+        {
+            foreach (var key in section.Select(pair => pair.Key).Except(fields).ToArray()) section.Remove(key);
         }
 
         private static void PreviewForm(JsonObject arguments)
