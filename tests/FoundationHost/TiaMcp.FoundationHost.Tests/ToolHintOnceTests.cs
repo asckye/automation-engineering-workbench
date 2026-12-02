@@ -40,18 +40,27 @@ public sealed class ToolHintOnceTests
 
 internal sealed class DiscoveryFixture : IDisposable
 {
-    private readonly HardwareAddressingAdmissionTests.UnboundWorker worker = new();
+    private readonly IFoundationWorker worker;
     private readonly toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline pipeline;
     private readonly string previous = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
     internal IReadOnlyList<McpServerTool> Tools => pipeline.Tools.ToArray();
-    internal DiscoveryFixture(string release)
+    internal DiscoveryFixture(string release) : this(release, new HardwareAddressingAdmissionTests.UnboundWorker()) { }
+    internal DiscoveryFixture(string release, IFoundationWorker worker, WorkbenchControlClient? workbench = null)
     {
+        this.worker = worker;
         toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
         IReadOnlyList<McpServerTool>? roster = null;
         var shared = LegacyHostToolRegistry.Create(worker, release, false, usageRoster: () => roster!, hostPorts: false);
-        pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline(release, worker, shared);
+        if (workbench != null)
+        {
+            var ui = WorkbenchControlTools.Create(worker, release, workbench).ToDictionary(t => t.ProtocolTool.Name,
+                t => (McpServerTool)new UsageHintTool(new FoundationV4Tool(t, release)));
+            shared = shared.Select(tool => ui.GetValueOrDefault(tool.ProtocolTool.Name, tool)).ToArray();
+        }
+        pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline(release, (toolpipeline::TiaMcp.FoundationHost.IEngineWorker)worker, shared);
         roster = pipeline.AllTools;
     }
+    internal IDisposable EnterSession() => pipeline.EnterSession();
     internal async Task<JsonNode> Call(string name, object args)
     {
         var result = await ToolHintOnceTests.Invoke(Tools.Single(t => t.ProtocolTool.Name == name), args);

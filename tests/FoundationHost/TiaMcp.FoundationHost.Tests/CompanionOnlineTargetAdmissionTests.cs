@@ -8,6 +8,7 @@ using Xunit;
 using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
 using Engine = toolpipeline::TiaMcp.FoundationHost;
 
+[Collection(BundleSelectionCollection.Name)]
 public sealed class CompanionOnlineTargetAdmissionTests
 {
     public static IEnumerable<object[]> ConfiguredLists =>

@@ -235,6 +235,8 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 - 测试不连接 TIA Portal、PLC、虚拟机或外部网络服务；可以使用自己在 127.0.0.1 上启动的合成服务（HTTP 夹具、命名管道夹具），注册套件、preflight 和传输检查不能因此跳过（[AGENTS.md](../../AGENTS.md)“范围”）。
 - 测试证明主要行为和规定的失败路径；不写证明不了主要功能的防御性测试（通用规范 [第 12 节](https://github.com/asckye/engineering-standards/blob/v2.0/general/12-testing.md#testing)）。
 - 具体命令、作业清单、超时和输出目录以 [验证分层](../manuals/validation.md) 为准；什么时候运行哪一档见 [开发流程](../manuals/workflow.md) 第 4 节。维护者 2026-11-03 批准的 SLIM-1 和 NEW-REL-3（已合并）删除了计时与延迟门禁、测试输出一致性检查、重复的构建配置以及八版逐工具响应捕获，本节的规则不依赖这些检查。
+- `CatalogExampleTests` 在八个发布键上从 `GetToolUsage` 取示例，经注册工具的实际入口执行读取和预览，并按版本核对到达 worker 的用例数。
+- `CatalogCallHarness` 将文件参数绑定到夹具目录，用契约类型构造 worker 响应，经 `WorkerProtocol.ValidateExchangeResult` 校验，并记录每次分派的写入标志。
 
 ### 5.2 层次
 

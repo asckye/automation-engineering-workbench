@@ -55,7 +55,7 @@ public sealed class PlcTestLibraryTests : IDisposable
         Assert.False(Directory.Exists(Runs));
     }
 
-    private const string Scenario = """
+    internal const string Scenario = """
         {"schemaVersion":1,"id":"conveyor-start","title":"Conveyor starts when Start is pressed","requirement":"REQ-012",
         "tags":["fat","conveyor"],"kind":"plcsimScenario","scenario":{"instance":"PLC_1","mode":"singleStep","stopOnFailure":true,
         "steps":[{"write":{"\"Start\"":true}},{"waitMs":200},{"assert":{"\"Running\"":true},"note":"motor contactor on"}]}}

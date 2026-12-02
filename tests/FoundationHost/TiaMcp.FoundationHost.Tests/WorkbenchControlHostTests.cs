@@ -158,7 +158,7 @@ public sealed class WorkbenchControlHostTests
 
     // The in-test server consumes the actual framed request and returns framed
     // responses. Independent buffers model a duplex connection without a socket.
-    private sealed class FakeServer : Stream, IWorkbenchConnection
+    internal sealed class FakeServer : Stream, IWorkbenchConnection
     {
         internal readonly MemoryStream Written = new();
         internal WorkbenchControlRequest? Request;
@@ -205,7 +205,7 @@ public sealed class WorkbenchControlHostTests
         public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
         public override void SetLength(long value) => throw new NotSupportedException();
     }
-    private static WorkbenchControlClient Client(FakeServer server) => new(() => server, () => "fixture-sid", () => "C:/bundle/runtime/studio/TiaOpenness.exe");
+    internal static WorkbenchControlClient Client(FakeServer server) => new(() => server, () => "fixture-sid", () => "C:/bundle/runtime/studio/TiaOpenness.exe");
 
     [Theory, MemberData(nameof(Operations))]
     public async Task Every_operation_uses_closed_frames_and_bypasses_approval_audit_worker_and_lane(int index)

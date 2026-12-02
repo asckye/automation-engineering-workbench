@@ -4809,7 +4809,7 @@
             "arguments": {
               "action": "update",
               "properties": {
-                "<exact supported field from this operation/read result>": "<value of that field's documented type>"
+                "Name": "ExampleIOUpdated"
               }
             }
           },
@@ -4894,7 +4894,7 @@
             "arguments": {
               "action": "update",
               "properties": {
-                "<exact supported field from this operation/read result>": "<value of that field's documented type>"
+                "Name": "ExampleSyncDomainUpdated"
               }
             }
           },
@@ -5035,7 +5035,7 @@
             "arguments": {
               "action": "update",
               "properties": {
-                "<exact supported field from this operation/read result>": "<value of that field's documented type>"
+                "Name": "ExampleTransferUpdated"
               }
             }
           },
@@ -5044,7 +5044,9 @@
               "action": "createMappingRule",
               "ruleIndex": -1,
               "properties": {
-                "<exact supported field from this operation/read result>": "<value of that field's documented type>"
+                "Begin": 0,
+                "End": 1,
+                "Offset": 0
               }
             }
           },
@@ -5053,7 +5055,7 @@
               "action": "updateMappingRule",
               "ruleIndex": 0,
               "properties": {
-                "<exact supported field from this operation/read result>": "<value of that field's documented type>"
+                "Offset": 1
               }
             }
           },
@@ -16147,7 +16149,10 @@
           "show": {
             "arguments": {
               "action": "show",
-              "revision": "HEAD"
+              "revision": "HEAD",
+              "files": [
+                "PLC_1/FC_Ready.scl"
+              ]
             }
           },
           "stage": {
@@ -16161,7 +16166,10 @@
           "commit": {
             "arguments": {
               "action": "commit",
-              "message": "<message from this operation's target or user input>"
+              "message": "<message from this operation's target or user input>",
+              "files": [
+                "PLC_1/FC_Ready.scl"
+              ]
             }
           }
         },
@@ -18597,6 +18605,11 @@
             "arguments": {
               "source": "write"
             }
+          },
+          "read": {
+            "arguments": {
+              "source": "read"
+            }
           }
         },
         "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN.",
@@ -18651,7 +18664,7 @@
             "arguments": {
               "action": "write",
               "value": {
-                "bicoSource": "<exact source parameter name from this drive>"
+                "bicoSource": "r2050[1]"
               }
             }
           }
@@ -19765,7 +19778,17 @@
         },
         "operations": {
           "read": {
-            "arguments": {}
+            "arguments": {
+              "dryRun": true,
+              "action": "read",
+              "devicePath": [
+                "<exact drive device>"
+              ],
+              "itemPath": [
+                "<exact drive/control unit item>"
+              ]
+            },
+            "argumentsMode": "complete"
           },
           "import": {
             "arguments": {
@@ -30573,7 +30596,17 @@
         },
         "operations": {
           "read": {
-            "arguments": {}
+            "arguments": {
+              "dryRun": true,
+              "action": "read",
+              "devicePath": [
+                "<exact drive device>"
+              ],
+              "itemPath": [
+                "<exact drive/control unit item>"
+              ]
+            },
+            "argumentsMode": "complete"
           },
           "import": {
             "arguments": {
@@ -32216,7 +32249,7 @@
             "arguments": {
               "action": "update",
               "properties": {
-                "<exact supported field from this operation/read result>": "<value of that field's documented type>"
+                "Name": "ExampleIOUpdated"
               }
             }
           },
@@ -32936,7 +32969,7 @@
             "arguments": {
               "action": "update",
               "properties": {
-                "<exact supported field from this operation/read result>": "<value of that field's documented type>"
+                "Name": "ExampleSyncDomainUpdated"
               }
             }
           },
@@ -33805,7 +33838,10 @@
           "show": {
             "arguments": {
               "action": "show",
-              "revision": "HEAD"
+              "revision": "HEAD",
+              "files": [
+                "PLC_1/FC_Ready.scl"
+              ]
             }
           },
           "stage": {
@@ -33819,7 +33855,10 @@
           "commit": {
             "arguments": {
               "action": "commit",
-              "message": "<message from this operation's target or user input>"
+              "message": "<message from this operation's target or user input>",
+              "files": [
+                "PLC_1/FC_Ready.scl"
+              ]
             }
           }
         },
@@ -35683,7 +35722,7 @@
             "arguments": {
               "action": "write",
               "value": {
-                "bicoSource": "<exact source parameter name from this drive>"
+                "bicoSource": "r2050[1]"
               }
             }
           }
@@ -36452,7 +36491,7 @@
             "arguments": {
               "action": "update",
               "properties": {
-                "<exact supported field from this operation/read result>": "<value of that field's documented type>"
+                "Name": "ExampleTransferUpdated"
               }
             }
           },
@@ -36461,7 +36500,9 @@
               "action": "createMappingRule",
               "ruleIndex": -1,
               "properties": {
-                "<exact supported field from this operation/read result>": "<value of that field's documented type>"
+                "Begin": 0,
+                "End": 1,
+                "Offset": 0
               }
             }
           },
@@ -36470,7 +36511,7 @@
               "action": "updateMappingRule",
               "ruleIndex": 0,
               "properties": {
-                "<exact supported field from this operation/read result>": "<value of that field's documented type>"
+                "Offset": 1
               }
             }
           },
@@ -38436,6 +38477,11 @@
           "write": {
             "arguments": {
               "source": "write"
+            }
+          },
+          "read": {
+            "arguments": {
+              "source": "read"
             }
           }
         },
