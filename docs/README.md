@@ -7,6 +7,7 @@
 ## 开始使用
 
 - [新手使用指南](getting-started/beginners.zh-CN.md)：安装准备、本机或虚拟机连接、选择 PLC、工作台操作和首次 SCL 导入编译。
+- [中文任务指南](guides/task-guide.zh-CN.md)：从装好后的只读自检开始，按任务给出可复制的提示词、成功标志和常见错误对照。
 - [配置指南](getting-started/configuration.md)：客户端、连接方式、升级和排错。
 - [Claude Code 插件安装](getting-started/plugin.md)：安装插件、共用工作台交付包和选择 TIA 版本。
 - [从 3.3 迁移到 4.0](guides/migrate-3.3-to-4.0.md)：并排安装、客户端和插件配置、数据位置、写入审批、工具改名和回退。

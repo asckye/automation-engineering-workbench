@@ -206,6 +206,7 @@ V14 SP1 的生成 API 不返回生成对象列表，因此应查看导入前后�
 
 完成第一次练习后，按需要继续阅读：
 
+- 想排查编译错误、追踪信号或核对硬件地址时，可以直接使用[中文任务指南](../guides/task-guide.zh-CN.md)中的提示词。
 - [配置指南](configuration.md)：两种连接模式、客户端配置、升级和故障处理。
 - [逐版本工具](../reference/version-tools.md)：所选版本实际提供的工具及差异。
 - [统一工具示例说明](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/manuals/real-machine-testing.md)：让 AI 使用 `GetToolUsage` 获取参数、语言示例、调用序列和结果解释。
