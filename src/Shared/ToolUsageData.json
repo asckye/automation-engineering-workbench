@@ -83265,6 +83265,9 @@
     ]
   },
   "toolNotes": {
+    "RunToolTransaction": {
+      "result": "committed=true only when the transaction was committed and closed. rollbackCompleted=true means the transaction was closed without a commit request and TIA reported no error on close; Openness offers no call that confirms the rollback itself, so read the affected objects back when it matters. committed=false with rollbackCompleted=false means the outcome is unknown: inspect the project, do not replay."
+    },
     "ManageCfcChartProtection": {
       "input": "V18–V21 cannot safely enumerate native chart protection. Every action returns UNSUPPORTED_CAPABILITY before dispatch, including read and skipChartPreflight.",
       "releaseKeys": []

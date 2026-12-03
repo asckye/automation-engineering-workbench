@@ -471,7 +471,8 @@ internal sealed class FoundationV4Tool : McpServerTool
                             return await Recorded(new CallToolResult { IsError = true, StructuredContent = marked,
                                 Content = new[] { new TextContentBlock { Text = marked.ToJsonString() } } });
                         }
-                        if (FoundationV4Result.PreviewHasNoEffect(refusal.StructuredContent)) return await Recorded(refusal);
+                        if (FoundationV4Result.PreviewHasNoEffect(refusal.StructuredContent))
+                            return await Recorded(DeclaredHost.NoEffectPrecheckResult(refusal));
                         cancellationToken.ThrowIfCancellationRequested();
                     }
                 }

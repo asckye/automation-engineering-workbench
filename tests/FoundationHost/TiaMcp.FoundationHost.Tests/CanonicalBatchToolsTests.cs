@@ -11,6 +11,27 @@ using Xunit;
 
 public sealed class CanonicalBatchToolsTests
 {
+    [Fact]
+    public async Task Empty_directory_execution_reports_no_attempt_before_approval_or_worker_calls()
+    {
+        using var files = new Files();
+        var target = new Target("ImportPlcTagTable");
+        var batch = Batch("ImportPlcTagTablesFromDirectory", target);
+        var args = files.Arguments();
+        args["dir"] = Directory.CreateDirectory(Path.Combine(files.Directory, "empty")).FullName;
+        int cards = 0;
+        batch.Approve = (pending, _, _) => { cards++; return Task.FromResult(new ApprovalOutcome(pending, false, "denied")); };
+        var preview = await batch.InvokeAsync(Request(batch.ProtocolTool.Name, args));
+        Apply(args, preview.StructuredContent!["data"]!.AsObject());
+        var result = (await batch.InvokeAsync(Request(batch.ProtocolTool.Name, args))).StructuredContent!;
+        Assert.True((bool?)result["ok"], result.ToJsonString());
+        Assert.Empty(result["data"]!["items"]!.AsArray());
+        Assert.False((bool?)result["data"]?["canApply"]);
+        Assert.False((bool?)result["data"]?["executed"]);
+        Assert.Equal(0, cards);
+        Assert.Equal(0, target.Calls);
+        Assert.False((bool?)result["data"]?["attempted"]);
+    }
 
     [Fact]
     public async Task Import_with_no_matching_xml_cannot_apply()

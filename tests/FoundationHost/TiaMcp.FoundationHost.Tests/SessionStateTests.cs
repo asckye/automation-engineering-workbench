@@ -14,6 +14,7 @@ using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
 using GenerationSession = toolpipeline::TiaMcpServer.ModelContextProtocol.GenerationExecutionSession;
 using Session = foundationhost::TiaMcp.FoundationHost.HostSession;
 using SessionTests = OperatorSessionTestsPlc;
+using ApprovalSettings = TiaOpenness.Shared.ApprovalSettings;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class SessionStateTests
@@ -242,6 +243,76 @@ public sealed class SessionStateTests
             }
         }
         finally
+        {
+            if (previous == null) File.Delete(path);
+            else File.WriteAllBytes(path, previous);
+        }
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task Attaching_an_open_project_preserves_the_approval_switch_and_settings_file(bool enabled)
+    {
+        using var settings = new SettingsFile($"enabled={enabled.ToString().ToLowerInvariant()}\ntimeoutSeconds=1\n");
+        const string project = "C:/fixture.ap21";
+        string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
+        TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.21.dll"), "offline session fixture");
+        using var worker = new WorkerClient("21", exe, AppContext.BaseDirectory, true) { Bundled = false, SharedSession = true };
+        await worker.Call("Attach", new() { ["processId"] = 123 }, CancellationToken.None);
+        await worker.Call("FixtureNoProject", new(), CancellationToken.None);
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21", worker: worker);
+        async Task<JsonNode> State()
+        {
+            var reply = (await fixture.Call("GetSessionState", new { })).StructuredContent!;
+            Assert.True((bool?)reply["ok"], reply.ToJsonString());
+            var data = reply["data"]!;
+            Assert.Equal(enabled, (bool?)data["sessionState"]?["switches"]?["approval"]?["enabled"]);
+            Assert.Equal(settings.Bytes, File.ReadAllBytes(ApprovalSettings.SettingsPath));
+            return data;
+        }
+
+        Assert.Null((await State())["projectFile"]);
+        var attach = (await fixture.Call("AttachOpenProject", new { projectName = "fixture", expectedProjectFile = project })).StructuredContent!;
+        Assert.True((bool?)attach["ok"], attach.ToJsonString());
+        Assert.Equal(project, (string?)(await State())["projectFile"]);
+    }
+
+    [Fact]
+    public async Task Malformed_approval_settings_default_to_enabled_and_a_write_waits_for_a_decision()
+    {
+        using var settings = new SettingsFile("invalid approval settings\n");
+        Assert.True(ApprovalSettings.Load(ApprovalSettings.SettingsPath).Enabled);
+        const string name = "CreatePlcTag";
+        const string project = "C:/Test.ap19";
+        var cards = new List<string>();
+        using var worker = new RecordingWorker("19", project);
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("19", worker: worker, approvalWait: (pending, loaded, _) => {
+            Assert.True(loaded.Enabled);
+            cards.Add(pending.Tool);
+            return Task.FromResult(new TiaOpenness.Shared.ApprovalOutcome(pending, false, "denied"));
+        });
+        var reply = (await fixture.Call(name, new { plc = "PLC_1", table = "T", name = "Ready", dataType = "Bool",
+            address = "%M0.0", dryRun = false, confirm = true, expectedProjectFile = project })).StructuredContent!;
+        Assert.Equal(new[] { name }, cards);
+        Assert.Equal("CONFIRMATION_REQUIRED", (string?)reply["error"]?["code"]);
+        Assert.Equal("denied", (string?)reply["error"]?["details"]?["reason"]);
+        Assert.DoesNotContain(worker.Calls, call => call.NativeWrite);
+    }
+
+    private sealed class SettingsFile : IDisposable
+    {
+        private readonly string path = ApprovalSettings.SettingsPath;
+        private readonly byte[]? previous;
+        internal byte[] Bytes { get; }
+
+        internal SettingsFile(string contents)
+        {
+            previous = File.Exists(path) ? File.ReadAllBytes(path) : null;
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            Bytes = System.Text.Encoding.UTF8.GetBytes(contents);
+            File.WriteAllBytes(path, Bytes);
+        }
+
+        public void Dispose()
         {
             if (previous == null) File.Delete(path);
             else File.WriteAllBytes(path, previous);

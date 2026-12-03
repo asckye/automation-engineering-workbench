@@ -14,6 +14,19 @@ using Xunit;
 
 public sealed class B6TransactionRoutingTests
 {
+    [Theory, MemberData(nameof(B3HostPortsTests.Releases), MemberType = typeof(B3HostPortsTests))]
+    public async Task Transaction_usage_explains_commit_rollback_and_unknown_outcomes(string release)
+    {
+        using var fixture = new DiscoveryFixture(release);
+        var usage = await fixture.Call("GetToolUsage", new { toolName = "RunToolTransaction" });
+        Assert.True((bool?)usage["ok"], usage.ToJsonString());
+        Assert.Equal("committed=true only when the transaction was committed and closed. " +
+            "rollbackCompleted=true means the transaction was closed without a commit request and TIA reported no error on close; " +
+            "Openness offers no call that confirms the rollback itself, so read the affected objects back when it matters. " +
+            "committed=false with rollbackCompleted=false means the outcome is unknown: inspect the project, do not replay.",
+            (string?)usage["data"]?["interpretation"]?["result"]);
+    }
+
     [Fact]
     public async Task Ported_PLC_hardware_and_engine_Unified_children_reuse_the_transaction_worker_lane()
     {

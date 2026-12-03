@@ -160,6 +160,8 @@ namespace TiaMcp.Logic.V4
             bool hasDryRun, bool defaultPreview)
         {
             // A present non-boolean value fails closed as a write. Only an absent value follows the schema default.
+            if (tool == "RestartOpennessWorker" && (!args.TryGetPropertyValue("confirmRestart", out var restart)
+                || restart is JsonValue flag && flag.TryGetValue<bool>(out var confirmed) && !confirmed)) return null;
             if (tool == "ManageTestSuiteCase" && args["action"] is JsonValue editorAction
                 && editorAction.TryGetValue<string>(out var editorOperation) && editorOperation == "showInEditor") return null;
             if (hasDryRun && IsPreview(args, defaultPreview)) return null;

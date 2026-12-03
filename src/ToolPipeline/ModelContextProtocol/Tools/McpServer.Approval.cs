@@ -126,7 +126,13 @@ namespace TiaMcpServer.ModelContextProtocol
             WriteApprovalOperation? candidate;
             try
             {
-                try { ApprovalOutputTargets.ValidateWhitespace(name, args); }
+                try
+                {
+                    ApprovalOutputTargets.ValidateWhitespace(name, args);
+                    if (name == "CallTool" && args["name"] is JsonValue target && target.TryGetValue<string>(out var tool)
+                        && tool == "SaveExportContent" && args["arguments"] is JsonObject export)
+                        ApprovalOutputTargets.ValidateWhitespace(tool, export);
+                }
                 catch (ArgumentException)
                 {
                     if (ReviewedApplyRefusal(name, arguments) is { } whitespaceReplay) return whitespaceReplay;
@@ -187,12 +193,23 @@ namespace TiaMcpServer.ModelContextProtocol
             var blocked = HostBehavior.PreviewApplyRefusal(ResultBody(result));
             blocked ??= HostBehavior.BatchPreviewRefusal(name, JsonNode.Parse(arguments)!.AsObject(), ResultBody(result));
             if (blocked != null) result = V4Reject(name, blocked);
-            if (ResultSucceeded(ResultBody(result)) == true) return PreviewHasNoEffect(ResultBody(result)) ? result : null;
+            if (ResultSucceeded(ResultBody(result)) == true) return PreviewHasNoEffect(ResultBody(result)) ? NoEffectPrecheckResult(result) : null;
             var body = ApprovalPrecheck.Mark(ResultBody(result)!, AuditInvocation.CurrentRequestId);
             return new CallToolResult { IsError = true, StructuredContent = body, Content = new[] { new TextContentBlock { Text = body.ToJsonString() } } };
         }
         internal static bool PreviewHasNoEffect(JsonNode? body)
             => HostBehavior.PreviewHasNoEffect(body);
+        internal static CallToolResult NoEffectPrecheckResult(CallToolResult preview)
+        {
+            var body = ResultBody(preview)!;
+            var data = body["data"]!.AsObject();
+            if (data.ContainsKey("attempted") && data.ContainsKey("executed")) return preview;
+            data["attempted"] ??= false;
+            data["executed"] ??= false;
+            preview.StructuredContent = body;
+            preview.Content = new[] { new TextContentBlock { Text = body.ToJsonString() } };
+            return preview;
+        }
         internal static bool ApprovalDisabled(string tool, string arguments)
             => ApprovalResultCandidate(tool, arguments) is { } candidate && !EffectiveApprovalSettings(tool, arguments, candidate).Enabled;
 

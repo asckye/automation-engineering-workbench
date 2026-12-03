@@ -110,7 +110,11 @@ internal static class CanonicalBatchTools
                     LateCalls.IdentifyWrite(batchDigest);
                 }
                 plan = await Preview(args, binding, request, filter, cancellationToken);
-                if (dry || !(bool)plan["canApply"]!) return Result(plan, false, id);
+                if (dry || !(bool)plan["canApply"]!)
+                {
+                    if (!dry && plan["items"] is JsonArray { Count: 0 }) plan["attempted"] = false;
+                    return Result(plan, false, id);
+                }
                 string hash = (string)plan["planHash"]!;
                 if ((string?)args["expectedPlanHash"] != hash)
                     return Reject(new Error("This batch plan no longer matches the preview: its items, their input files or the TIA binding differ. "

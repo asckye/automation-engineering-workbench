@@ -228,6 +228,8 @@ public sealed class GenerationExecutionTests : IDisposable
             new[] { empty }, false);
         Assert.Equal(false, (bool?)result.StructuredContent!["data"]!["dryRun"]);
         Assert.Equal(false, (bool?)result.StructuredContent!["data"]!["wouldChange"]);
+        Assert.Equal(false, (bool?)result.StructuredContent!["data"]!["attempted"]);
+        Assert.Equal(false, (bool?)result.StructuredContent!["data"]!["executed"]);
         Assert.Equal(0, writes);
         Assert.Equal(0, approvals);
     }

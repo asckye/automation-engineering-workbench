@@ -18,38 +18,20 @@ public sealed class CatalogExampleTests(Xunit.Abstractions.ITestOutputHelper out
         ["14sp1"] = 392, ["15.1"] = 483, ["16"] = 564, ["17"] = 657,
         ["18"] = 759, ["19"] = 897, ["20"] = 932, ["21"] = 1011
     };
-    private static readonly Dictionary<string, Expected> KnownExampleDefects = Defects();
+    private static readonly Dictionary<string, Expected> KnownExampleDefects = new() {
+        ["GetPlcSimAdvancedTags/(default)"] = new(All, "NativeWrite runtime-channels.ExecutePlcSimAdvanced",
+            "The simulator tag read dispatches without a nested preview flag."),
+        ["ListPlcSimAdvancedInstances/(default)"] = new(All, "NativeWrite runtime-channels.ExecutePlcSimAdvanced",
+            "The simulator instance read dispatches without a nested preview flag."),
+        ["AnalyzePlcCrossReferences/(default)"] = new(All, "NativeWrite ExportBlocks",
+            "Cross-reference analysis executes an export after the export preview.")
+    };
     private static readonly Dictionary<string, Expected> OfflineHarnessLimits = new() {
         ["CheckProductUpdate/(default)"] = new(All, "RESOURCE_UNAVAILABLE delivery.json",
             "The offline fixture has no delivery bundle for the external update check."),
         ["SetDeviceItemChannel/(default)"] = new(All, "INVALID_ARGUMENT /attributes",
             "Selecting a writable channel attribute requires the target device's channel metadata.")
     };
-
-    private static Dictionary<string, Expected> Defects()
-    {
-        var rows = new Dictionary<string, Expected>();
-        void Add(Expected expected, string tool, params string[] operations)
-        {
-            foreach (var operation in operations) rows.Add(tool + "/" + operation, expected);
-        }
-        var simulation = new Expected(All, "NativeWrite runtime-channels.ExecutePlcSimAdvanced",
-            "PLCSIM Advanced read and preview requests omit the outer dryRun flag checked at dispatch.");
-        Add(simulation, "ManagePlcSimAdvancedInstance", "(default)", "register", "powerOn", "run", "stop", "powerOff", "memoryReset", "unregister");
-        foreach (string tool in new[] { "GetPlcSimAdvancedTags", "ListPlcSimAdvancedInstances", "RunPlcSimAdvancedTestScenario", "WritePlcSimAdvancedTags" })
-            Add(simulation, tool, "(default)");
-        Add(new("17 18 19 20 21", "NativeWrite project-lifecycle.ExecuteMultiuserSession", "Multiuser reads and previews dispatch without an outer dryRun."),
-            "ManageMultiuserSession", "(default)", "read", "listServerProjects", "readLockState", "listLocalSessions", "connectServer", "disconnectServer",
-                "commit");
-        Add(new("15.1 16 17 18 19 20 21", "NativeWrite project-lifecycle.RetrieveProjectArchive",
-                    "Archive retrieval preview dispatches without an outer dryRun."),
-            "RetrieveProjectArchive", "(default)");
-        Add(new(All, "NativeWrite ExportBlocks", "Cross-reference analysis executes an export after the export preview."),
-            "AnalyzePlcCrossReferences", "(default)");
-        Add(new(All, "CONFIRMATION_REQUIRED", "The restart approval gate also intercepts confirmRestart=false."),
-            "RestartOpennessWorker", "(default)");
-        return rows;
-    }
 
     [Theory, MemberData(nameof(Releases))]
     public async Task Maintained_examples_pass_the_real_wrapper(string release)
@@ -83,6 +65,11 @@ public sealed class CatalogExampleTests(Xunit.Abstractions.ITestOutputHelper out
                         output.WriteLine($"{key} [{result.Signature}] {result.Problem}");
                     }
                     if (result.BrokenFixture) failedReplies.Add(key + " " + result.Problem);
+                    if (name == "RestartOpennessWorker")
+                    {
+                        Assert.False((bool?)args["confirmRestart"]);
+                        Assert.Null(result.Code);
+                    }
                     if (name == "RunOnlineMonitoringSafetySelfTest")
                     {
                         Assert.Null(result.Code);

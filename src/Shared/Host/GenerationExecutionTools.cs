@@ -421,9 +421,17 @@ namespace TiaMcpServer.ModelContextProtocol
                 throw new ArgumentException("Select every dependency phase.", nameof(phases));
             Check(stored, fresh: true);
             VerifyArtifacts(stored);
-            if (preview || steps.Length == 0) return McpServer
-                .V4Result("ApplyGenerationPlan", new JsonObject { ["dryRun"] = preview, ["plan"] = JsonNode.Parse(stored.Result.CanonicalPlan),
-                ["selectedSteps"] = JsonSerializer.SerializeToNode(steps.Select(s => s.Id)), ["wouldChange"] = steps.Length > 0 });
+            if (preview || steps.Length == 0)
+            {
+                var selection = new JsonObject { ["dryRun"] = preview, ["plan"] = JsonNode.Parse(stored.Result.CanonicalPlan),
+                    ["selectedSteps"] = JsonSerializer.SerializeToNode(steps.Select(s => s.Id)), ["wouldChange"] = steps.Length > 0 };
+                if (!preview)
+                {
+                    selection["attempted"] = false;
+                    selection["executed"] = false;
+                }
+                return McpServer.V4Result("ApplyGenerationPlan", selection);
+            }
             string applyDigest = TiaMcp.FoundationHost.WriteDigest.Latest("ApplyGenerationPlan")
                 ?? McpServer.PrepareWriteDigest("ApplyGenerationPlan", new JsonObject { ["planId"] = planId, ["expectedPlanHash"] = hash,
                     ["expectedProjectFile"] = expectedProject, ["phases"] = JsonSerializer.SerializeToNode(phases), ["dryRun"] = false });
