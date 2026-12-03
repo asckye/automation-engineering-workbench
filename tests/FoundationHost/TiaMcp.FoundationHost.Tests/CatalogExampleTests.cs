@@ -3,6 +3,7 @@ using System.Diagnostics;
 using TiaOpenness.Shared;
 using Xunit;
 using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
+using InvocationJournal = toolpipeline::TiaMcpServer.ModelContextProtocol.InvocationJournal;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class CatalogExampleTests(Xunit.Abstractions.ITestOutputHelper output)
@@ -46,6 +47,7 @@ public sealed class CatalogExampleTests(Xunit.Abstractions.ITestOutputHelper out
                 string name = tool.ProtocolTool.Name;
                 await foreach (var (operation, args) in fixture.Bind(tool))
                 {
+                    using var journal = InvocationJournal.BeginNativeCallScope();
                     var result = await fixture.CheckExample(tool, args);
                     invoked++;
                     if (result.ReachedWorker) reached++;
@@ -56,6 +58,7 @@ public sealed class CatalogExampleTests(Xunit.Abstractions.ITestOutputHelper out
                         tracked.Add(key);
                         var read = Assert.Single(fixture.Worker.Calls, call => call.Operation == "runtime-channels.ExecutePlcSimAdvanced");
                         Assert.False(read.NativeWrite);
+                        Assert.False(journal.NativeCallIssued, key + " recorded a native write in the host journal.");
                         Assert.Equal(name == "GetPlcSimAdvancedTags" ? "ReadPlcSimAdvancedTags" : "ReadPlcSimAdvancedInstances",
                             (string?)read.Arguments["request"]?["operation"]);
                     }

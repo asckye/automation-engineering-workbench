@@ -297,8 +297,11 @@ internal sealed class RecordingWorker(string release, string project, Action<Jso
 
     public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
     {
-        // Classify recorded calls independently of the host dispatch decision.
-        bool nativeWrite = !WorkerOperations.IsReadOnly(operation) && (bool?)arguments["dryRun"] != true
+        // Classify recorded calls independently of the host dispatch decision; simulator reads are judged by their request.
+        bool readOnly = operation == "runtime-channels.ExecutePlcSimAdvanced"
+            ? (arguments["request"] as JsonObject)?["operation"]?.ToString() is "ReadPlcSimAdvancedTags" or "ReadPlcSimAdvancedInstances"
+            : WorkerOperations.IsReadOnly(operation);
+        bool nativeWrite = !readOnly && (bool?)arguments["dryRun"] != true
             && !PlcCrossReferenceAnalysis.IsAnalysisExport(operation, arguments);
         return Task.FromResult(Reply(operation, arguments, nativeWrite));
     }
