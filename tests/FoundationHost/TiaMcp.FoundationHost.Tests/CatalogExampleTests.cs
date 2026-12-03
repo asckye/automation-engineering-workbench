@@ -39,8 +39,10 @@ public sealed class CatalogExampleTests(Xunit.Abstractions.ITestOutputHelper out
         foreach (string tool in new[] { "GetPlcSimAdvancedTags", "ListPlcSimAdvancedInstances", "RunPlcSimAdvancedTestScenario", "WritePlcSimAdvancedTags" })
             Add(simulation, tool, "(default)");
         Add(new("17 18 19 20 21", "NativeWrite project-lifecycle.ExecuteMultiuserSession", "Multiuser reads and previews dispatch without an outer dryRun."),
-            "ManageMultiuserSession", "(default)", "read", "listServerProjects", "readLockState", "listLocalSessions", "connectServer", "disconnectServer", "commit");
-        Add(new("15.1 16 17 18 19 20 21", "NativeWrite project-lifecycle.RetrieveProjectArchive", "Archive retrieval preview dispatches without an outer dryRun."),
+            "ManageMultiuserSession", "(default)", "read", "listServerProjects", "readLockState", "listLocalSessions", "connectServer", "disconnectServer",
+                "commit");
+        Add(new("15.1 16 17 18 19 20 21", "NativeWrite project-lifecycle.RetrieveProjectArchive",
+                    "Archive retrieval preview dispatches without an outer dryRun."),
             "RetrieveProjectArchive", "(default)");
         Add(new(All, "NativeWrite ExportBlocks", "Cross-reference analysis executes an export after the export preview."),
             "AnalyzePlcCrossReferences", "(default)");

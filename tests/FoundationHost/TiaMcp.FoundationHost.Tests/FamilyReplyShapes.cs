@@ -44,7 +44,8 @@ internal static class FamilyReplyShapes
     {
         string element = typeName;
         bool list = false;
-        foreach (string wrapper in new[] { "System.Collections.Generic.List<", "System.Collections.Generic.IReadOnlyList<", "System.Collections.Generic.IEnumerable<" })
+        foreach (string wrapper in new[] {
+                "System.Collections.Generic.List<", "System.Collections.Generic.IReadOnlyList<", "System.Collections.Generic.IEnumerable<" })
             if (typeName.StartsWith(wrapper, StringComparison.Ordinal)) { element = typeName[wrapper.Length..^1]; list = true; }
         if (element.EndsWith("[]", StringComparison.Ordinal)) { element = element[..^2]; list = true; }
         var type = typeof(PortedFamilies).Assembly.GetType(element, false);
@@ -56,7 +57,8 @@ internal static class FamilyReplyShapes
 
     internal static object Populate(object instance)
     {
-        foreach (var property in instance.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.CanRead && p.CanWrite && p.GetIndexParameters().Length == 0))
+        foreach (var property in instance.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.CanRead && p.CanWrite && p.GetIndexParameters().Length == 0))
         {
             if (property.PropertyType == typeof(string) && property.GetValue(instance) == null) property.SetValue(instance, "");
             if (property.Name == "Meta" && typeof(IDictionary).IsAssignableFrom(property.PropertyType))
@@ -86,17 +88,21 @@ internal static class FamilyReplyShapes
             case "hardware-devices.HardwareCreateCatalogDevice" or "hardware-devices.HardwareCreateGsdDevice":
                 return new[]
                 {
-                    (NoArguments, Parse("{\"Device\":{\"Name\":\"PLC_1\"},\"Candidate\":{\"TypeIdentifier\":\"t\"},\"Candidates\":[{\"TypeIdentifier\":\"t\"}],\"Attempts\":[\"t\"],\"Error\":null}")),
+                    (NoArguments,
+                            Parse("{\"Device\":{\"Name\":\"PLC_1\"},\"Candidate\":{\"TypeIdentifier\":\"t\"},\"Candidates\":[{\"TypeIdentifier\":\"t\"}]," +
+                                "\"Attempts\":[\"t\"],\"Error\":null}")),
                     (NoArguments, Parse("{\"Device\":null,\"Candidate\":null,\"Candidates\":[],\"Attempts\":[],\"Error\":\"e\"}")),
                 };
             case "hardware-devices.HardwareCreateDeviceFallback":
                 return new[]
                 {
-                    (NoArguments, Parse("{\"Device\":{\"Name\":\"PLC_1\"},\"MlfbUsed\":\"6ES7\",\"VersionUsed\":\"V3.0\",\"Attempts\":[\"6ES7\"],\"Error\":null}")),
+                    (NoArguments,
+                            Parse("{\"Device\":{\"Name\":\"PLC_1\"},\"MlfbUsed\":\"6ES7\",\"VersionUsed\":\"V3.0\",\"Attempts\":[\"6ES7\"],\"Error\":null}")),
                     (NoArguments, Parse("{\"Device\":null,\"MlfbUsed\":null,\"VersionUsed\":null,\"Attempts\":[],\"Error\":\"e\"}")),
                 };
             case "hardware-devices.HardwareLegacyDumpDeviceAttributes": return One(Parse("{\"found\":false}"));
-            case "hardware-devices.HardwareReadPlugLocations": return new[] { (NoArguments, Parse("{\"free\":[],\"occupied\":[]}")), (NoArguments, (JsonNode?)null) };
+            case "hardware-devices.HardwareReadPlugLocations": return new[] {
+                (NoArguments, Parse("{\"free\":[],\"occupied\":[]}")), (NoArguments, (JsonNode?)null) };
             case "hardware-network.HardwareGetProjectTopology":
                 return new[] { (NoArguments, Parse("{\"deviceCount\":0,\"devices\":[]}")), (NoArguments, Parse("{\"failureCode\":\"NO_PROJECT\"}")) };
             case "hardware-network.HardwareGetDeviceItemNetworkInfo":
@@ -116,23 +122,42 @@ internal static class FamilyReplyShapes
                 {
                     (Request("Operation", "GetPlcPutGetAccess"), Parse("{\"found\":false,\"message\":\"No project open.\"}")),
                     (Request("Operation", "GetPlcPutGetAccess"), Parse("{\"found\":false,\"device\":\"PLC_1\",\"message\":\"m\"}")),
-                    (Request("Operation", "GetPlcPutGetAccess"), Parse("{\"found\":true,\"device\":\"PLC_1\",\"deviceItem\":\"CPU\",\"attributeName\":\"a\",\"enabled\":true,\"rawValue\":\"True\"}")),
+                    (Request("Operation", "GetPlcPutGetAccess"),
+                            Parse("{\"found\":true,\"device\":\"PLC_1\",\"deviceItem\":\"CPU\",\"attributeName\":\"a\",\"enabled\":true," +
+                                "\"rawValue\":\"True\"}")),
                     (Request("Operation", "SetPlcPutGetAccess"), Parse("{\"ok\":false,\"failureCode\":\"PROJECT_NOT_BOUND\",\"message\":\"m\"}")),
                     (Request("Operation", "SetPlcPutGetAccess"), Parse("{\"ok\":false,\"failureCode\":\"NOT_FOUND\",\"device\":\"PLC_1\",\"message\":\"m\"}")),
-                    (Request("Operation", "SetPlcPutGetAccess"), Parse("{\"ok\":false,\"mayHaveChanged\":true,\"writeOutcomeKnown\":false,\"device\":\"PLC_1\",\"attributeName\":\"a\",\"message\":\"m\"}")),
-                    (Request("Operation", "SetPlcPutGetAccess"), Parse("{\"ok\":true,\"mayHaveChanged\":true,\"writeOutcomeKnown\":true,\"device\":\"PLC_1\",\"deviceItem\":\"CPU\",\"attributeName\":\"a\",\"before\":\"False\",\"after\":\"True\",\"note\":\"n\"}")),
-                    (Request("Operation", "ManagePlcProtection"), (JsonNode?)Step(new SecurityResult { Message = "fixture", Meta = new() { ["success"] = true } })),
-                    (Request("Operation", "ManageWatchForceTableWebAccess"), (JsonNode?)Step(new SecurityResult { Message = "fixture", Meta = new() { ["success"] = true } })),
+                    (Request("Operation", "SetPlcPutGetAccess"),
+                            Parse("{\"ok\":false,\"mayHaveChanged\":true,\"writeOutcomeKnown\":false,\"device\":\"PLC_1\",\"attributeName\":\"a\"," +
+                                "\"message\":\"m\"}")),
+                    (Request("Operation", "SetPlcPutGetAccess"),
+                            Parse("{\"ok\":true,\"mayHaveChanged\":true,\"writeOutcomeKnown\":true,\"device\":\"PLC_1\",\"deviceItem\":\"CPU\"," +
+                                "\"attributeName\":\"a\",\"before\":\"False\",\"after\":\"True\",\"note\":\"n\"}")),
+                    (Request("Operation", "ManagePlcProtection"),
+                            (JsonNode?)Step(new SecurityResult { Message = "fixture", Meta = new() { ["success"] = true } })),
+                    (Request("Operation", "ManageWatchForceTableWebAccess"),
+                            (JsonNode?)Step(new SecurityResult { Message = "fixture", Meta = new() { ["success"] = true } })),
                 };
             // PlcWorker/WorkerProjectScaffold.cs Execute, per primitive kind.
             case "project-lifecycle.ExecuteProjectScaffoldPrimitive":
                 var rows = new List<(JsonObject, JsonNode?)>();
                 foreach (string kind in new[] { "connect", "createProject", "save", "lad", "sclImport", "sclGenerate" })
                     rows.Add((Request("Kind", kind), Parse("{\"Message\":\"m\",\"Meta\":{\"success\":true}}")));
-                rows.Add((Request("Kind", "addDevice"), Parse("{\"Ok\":true,\"DeviceName\":\"PLC_1\",\"Family\":\"S7-1500\",\"MlfbUsed\":\"6ES7\",\"VersionUsed\":\"V3.0\",\"Attempts\":[\"6ES7\"],\"Error\":null,\"Message\":\"m\",\"Meta\":{\"success\":true}}")));
-                rows.Add((Request("Kind", "compile"), Parse("{\"State\":\"Success\",\"ErrorCount\":0,\"WarningCount\":0,\"Errors\":[],\"Warnings\":[],\"Info\":[],\"RawMessages\":[],\"Message\":\"m\",\"Meta\":{\"success\":true}}")));
-                rows.Add((Request("Kind", "hmiInfo"), Parse("{\"Name\":\"HMI_RT_1\",\"ProgramType\":\"Unified\",\"Screens\":[],\"Message\":\"m\",\"Meta\":{\"success\":true}}")));
-                rows.Add((Request("Kind", "hmiConnect"), Parse("{\"Meta\":{\"success\":true},\"Message\":\"m\",\"ObjectKind\":null,\"ObjectPath\":null,\"TypeName\":null,\"Members\":null}")));
+                rows
+                    .Add((Request("Kind", "addDevice"),
+                            Parse("{\"Ok\":true,\"DeviceName\":\"PLC_1\",\"Family\":\"S7-1500\",\"MlfbUsed\":\"6ES7\",\"VersionUsed\":\"V3.0\"," +
+                                "\"Attempts\":[\"6ES7\"],\"Error\":null,\"Message\":\"m\",\"Meta\":{\"success\":true}}")));
+                rows
+                    .Add((Request("Kind", "compile"),
+                            Parse("{\"State\":\"Success\",\"ErrorCount\":0,\"WarningCount\":0,\"Errors\":[],\"Warnings\":[],\"Info\":[]," +
+                                "\"RawMessages\":[],\"Message\":\"m\",\"Meta\":{\"success\":true}}")));
+                rows
+                    .Add((Request("Kind", "hmiInfo"),
+                            Parse("{\"Name\":\"HMI_RT_1\",\"ProgramType\":\"Unified\",\"Screens\":[],\"Message\":\"m\",\"Meta\":{\"success\":true}}")));
+                rows
+                    .Add((Request("Kind", "hmiConnect"),
+                            Parse("{\"Meta\":{\"success\":true},\"Message\":\"m\",\"ObjectKind\":null,\"ObjectPath\":null,\"TypeName\":null," +
+                                "\"Members\":null}")));
                 foreach (string kind in new[] { "hmiScreen", "hmiDesign", "hmiTag" })
                     rows.Add((Request("Kind", kind), Parse("{\"Message\":\"m\",\"Meta\":{\"success\":true}}")));
                 return rows;

@@ -116,7 +116,8 @@ namespace TiaMcpServer.ModelContextProtocol
             ["deviceName"] = "deviceName: station name in the project (for creation, choose a name not already listed by GetProjectTree).",
             ["externalSourceName"] = "externalSourceName: exact source name from ListPlcExternalSources or the result of ImportPlcExternalSource.",
             ["fileNameWithoutExtension"] = "fileNameWithoutExtension: basename of the .s7dcl file in importPath, without its extension.",
-            ["fileNamesWithoutExtension"] = "fileNamesWithoutExtension: 1 to 16 distinct .s7dcl basenames from importPath, without extensions, in import order.",
+            ["fileNamesWithoutExtension"] =
+                "fileNamesWithoutExtension: 1 to 16 distinct .s7dcl basenames from importPath, without extensions, in import order.",
             ["importOrder"] = "importOrder: copy every relative file path in order from data.importOrder in this tool's preview.",
             ["maxBlocks"] = "maxBlocks: maximum number of blocks to export for cross-reference analysis (1 to 256).",
             ["overwrite"] = "overwrite: set true to allow replacement of existing targets during this operation.",

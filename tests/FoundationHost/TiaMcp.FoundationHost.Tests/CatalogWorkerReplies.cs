@@ -57,12 +57,15 @@ internal static class CatalogWorkerReplies
             "Attach" => new PlcConnectionResult { AttemptedPids = [(int)args["processId"]!] },
             "ReadBlockInfo" => new PlcBlockDetails { Name = Path.GetFileName(Text("blockPath")), Path = Text("blockPath"), TypeName = "FC",
                 ProgrammingLanguage = "LAD", Attributes = [], IsConsistent = true },
-            "ReadTypeInfo" => new PlcTypeDetails { Name = Path.GetFileName(Text("typePath")), Path = Text("typePath"), TypeName = "PlcStruct", Attributes = [] },
+            "ReadTypeInfo" => new PlcTypeDetails { Name = Path.GetFileName(Text("typePath")), Path = Text("typePath"), TypeName = "PlcStruct", Attributes = []
+            },
             "ReadSoftwareInfo" => new PlcSoftwareDetails { Name = software, Meta = new { softwarePath = software, scope = "software" } },
             "ReadSoftwareTree" => new PlcSoftwareTreeDetails { Tree = software, Meta = new { softwarePath = software, scope = "software",
-                paths = new[] { new { name = "Blocks", kind = "block-group", path = software + "/blocks", objectPath = "", selectorParameter = "groupPath" } } } },
+                paths = new[] { new { name = "Blocks", kind = "block-group", path = software + "/blocks", objectPath = "", selectorParameter = "groupPath" } }
+                } },
             "ReadWatchTableNames" or "ReadTechnologyObjects" => new PlcSupplementaryReadResult { SoftwarePath = software, ReleaseKey = release,
-                Scope = operation == "ReadTechnologyObjects" ? PlcSupplementaryReadPolicy.TechnologyReadScope(release) : PlcSupplementaryReadPolicy.WatchScope },
+                Scope = operation == "ReadTechnologyObjects" ? PlcSupplementaryReadPolicy.TechnologyReadScope(release) : PlcSupplementaryReadPolicy.WatchScope
+                },
             "ExportBlocks" or "ExportTypes" or "ExportTagTables" => new PlcBatchExportResult { Executed = !dryRun, ProjectFile = project,
                 SoftwarePath = ObjectPathEncoding.NormalizePath(software), GroupPath = ObjectPathEncoding.NormalizePath(Text("groupPath")),
                 Recursive = (bool?)args["recursive"] == true, InventoryHash = PlcBatchExportPolicy.Hash(software + "\n" + Text("groupPath")) },
@@ -70,25 +73,33 @@ internal static class CatalogWorkerReplies
             "AddDeviceWithFallback" => Device(args, release, project),
             "ExportPlcWatchTable" or "ExportTechnologyObject" => PlcSpecialExportPolicy.Run(
                 operation == "ExportPlcWatchTable" ? "watch-table" : "technology-object", release, project, software,
-                Text(operation == "ExportPlcWatchTable" ? "watchTableName" : "toName"), Text("exportPath"), true, dryRun, "", () => {}, _ => throw new InvalidOperationException()),
+                Text(operation == "ExportPlcWatchTable" ? "watchTableName" : "toName"), Text("exportPath"), true, dryRun, "", () => {}, _ =>
+                    throw new InvalidOperationException()),
             "DeletePlcExternalSource" => PlcExternalSourceDeletePolicy.Run(new() { Release = release, Project = project, ProcessId = 123,
-                Software = software, Group = Text("groupPath"), Name = Text("externalSourceName"), RootIdentity = software }, () => [], () => {}, _ => {}, _ => throw new InvalidOperationException()),
+                Software = software, Group = Text("groupPath"), Name = Text("externalSourceName"), RootIdentity = software }, () => [], () => {}, _ => {}, _ =>
+                    throw new InvalidOperationException()),
             "PlanPlcExternalSourceImport" => PlcExternalSourceImportPolicy.Plan(new() { Release = release, Project = project, ProcessId = 123,
                 Software = software, Group = Text("groupPath"), File = Text("filePath"), AllowedFile = Text("filePath") }, File.OpenRead, () => [], () => {}),
             "ImportPlcExternalSource" => ImportSource(Text("filePath"), release, project, software),
-            "GenerateBlocksFromExternalSource" => PlcExternalSourceWorkflowPolicy.Generate(new() { Operation = operation, Release = release, ProjectFile = project,
+            "GenerateBlocksFromExternalSource" => PlcExternalSourceWorkflowPolicy
+                .Generate(new() { Operation = operation, Release = release, ProjectFile = project,
                 ProcessId = 123, SoftwarePath = software, SourceName = Text("externalSourceName"), SourceIdentity = "source-1" },
                 dryRun, "", false, "", () => [], () => {}, () => throw new InvalidOperationException(), () => [], _ => false),
             "ImportBlocksFromDirectory" or "ImportPlcProgramFromDirectory" => PlcBatchImportPolicy.Run(new PlcBatchImportRequest {
-                Release = release, Project = project, ProcessId = 123, Software = software, Directory = Text(operation == "ImportBlocksFromDirectory" ? "dir" : "sourceDir"),
-                BlockGroup = Text(operation == "ImportBlocksFromDirectory" ? "groupPath" : "blockGroupPath"), Program = operation == "ImportPlcProgramFromDirectory",
-                Regex = Text("regexName"), Order = args["importOrder"]?.AsArray().Select(v => (string)v!).ToArray() ?? [] }, [], () => {}, (_, _) => throw new InvalidOperationException()),
+                Release = release, Project = project, ProcessId = 123, Software = software, Directory =
+                    Text(operation == "ImportBlocksFromDirectory" ? "dir" : "sourceDir"),
+                BlockGroup = Text(operation == "ImportBlocksFromDirectory" ? "groupPath" : "blockGroupPath"), Program =
+                    operation == "ImportPlcProgramFromDirectory",
+                Regex = Text("regexName"), Order = args["importOrder"]?.AsArray().Select(v => (string)v!).ToArray() ?? [] }, [], () => {}, (_, _) =>
+                    throw new InvalidOperationException()),
             "ExportAsDocuments" => PlcDocumentExportPolicy.Run(release, project, software, Text("blockPath"), Text("exportPath"), "LAD", true,
                 dryRun, "", () => {}, (_, _) => throw new InvalidOperationException()),
             "ExportBlocksAsDocuments" => PlcBatchDocumentExportPolicy.Run(release, project, software, Text("groupPath"), (bool?)args["recursive"] == true,
-                Text("exportPath"), (int?)args["maxItems"] ?? 128, dryRun, "", [new() { Path = Text("groupPath").TrimEnd('/') + "/Main", Language = "LAD", Consistent = true }], () => {}),
+                Text("exportPath"), (int?)args["maxItems"] ?? 128, dryRun, "",
+                    [new() { Path = Text("groupPath").TrimEnd('/') + "/Main", Language = "LAD", Consistent = true }], () => {}),
             "ImportFromDocuments" => Document(Text("fileNameWithoutExtension")).Run(),
-            "ImportBlocksFromDocuments" => PlcBatchDocumentImportPolicy.Run(args["fileNamesWithoutExtension"]!.AsArray().Select(v => Document((string)v!)).ToArray(), dryRun, "", false, ""),
+            "ImportBlocksFromDocuments" => PlcBatchDocumentImportPolicy
+                .Run(args["fileNamesWithoutExtension"]!.AsArray().Select(v => Document((string)v!)).ToArray(), dryRun, "", false, ""),
             WorkerOperations.BlockPage => new PlcBlockPage(),
             _ when AdapterTypes.TryGetValue(operation, out var type) => type == typeof(PlcMutationResult)
                 ? new PlcMutationResult { ProjectFile = project, Executed = !dryRun, Operation = operation,
@@ -170,11 +181,13 @@ internal static class CatalogWorkerReplies
                     break;
                 case OpennessReflectionReply reflection: reflection.Observation = new() { Message = "Fixture", Meta = meta }; break;
                 case PlcSoftwareReply plc:
-                    plc.Found = true; plc.Queried = true; plc.Names = []; plc.References = []; plc.Data = new(); plc.Report = new() { Ok = true, Data = new(), Meta = meta };
+                    plc.Found = true; plc.Queried = true; plc.Names = []; plc.References = []; plc.Data = new(); plc.Report = new() {
+                        Ok = true, Data = new(), Meta = meta };
                     if (action == "DescribePlcBlockLogic")
                     {
                         string folder = (string)args["request"]!["FilePath"]!;
-                        if (Path.GetDirectoryName(folder) != TiaOpenness.Shared.DataLocations.Current.TempDirectory) throw new InvalidDataException("Unexpected block export directory.");
+                        if (Path.GetDirectoryName(folder) != TiaOpenness.Shared.DataLocations.Current.TempDirectory)
+                            throw new InvalidDataException("Unexpected block export directory.");
                         File.Copy(CatalogExampleFiles.BlockXml, Path.Combine(folder, "Block.xml"));
                         plc.Data = new() { ["Name"] = "MCP_RC_FC", ["ProgrammingLanguage"] = "LAD", ["Warnings"] = Array.Empty<string>() };
                     }
@@ -205,7 +218,8 @@ internal static class CatalogWorkerReplies
         };
         // For resolves the documented untyped producers by name. System.Object supplies no DTO shape.
         var alternatives = FamilyReplyShapes.For(operation, (other ?? typeof(object)).FullName!);
-        foreach (var (request, reply) in alternatives.OrderByDescending(row => row.Item2 is JsonObject data && ((bool?)data["ok"] == true || (bool?)data["found"] == true)))
+        foreach (var (request, reply) in alternatives
+                .OrderByDescending(row => row.Item2 is JsonObject data && ((bool?)data["ok"] == true || (bool?)data["found"] == true)))
         {
             if (request["request"] is JsonObject selectors && !selectors.All(p => JsonNode.DeepEquals(args["request"]?[p.Key], p.Value))) continue;
             var sample = reply?.DeepClone();

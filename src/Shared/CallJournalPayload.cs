@@ -81,7 +81,8 @@ namespace TiaOpenness.Shared
                 }
                 return result;
             }
-            if (node is JsonArray array) return new JsonArray(array.Select(item => TransformArguments(item, secret, sensitive, guard, approvalDepth + 1)).ToArray());
+            if (node is JsonArray array)
+                return new JsonArray(array.Select(item => TransformArguments(item, secret, sensitive, guard, approvalDepth + 1)).ToArray());
             if (node is JsonValue value && value.TryGetValue<string>(out var text))
             {
                 if (approvalDepth > ReviewDepthLimit) return secret(value);
@@ -220,7 +221,9 @@ namespace TiaOpenness.Shared
                 foreach (var pair in obj)
                     if (MaskField(pair.Key, sensitive, argumentObject) || named && pair.Key.Equals("value", StringComparison.OrdinalIgnoreCase))
                         Values(pair.Value, secrets, boundedText, named && pair.Key.Equals("value", StringComparison.OrdinalIgnoreCase));
-                    else Collect(pair.Value, secrets, depth + 1, boundedText, sensitive, argumentObject: pair.Key.Equals("arguments", StringComparison.OrdinalIgnoreCase));
+                    else
+                        Collect(pair.Value, secrets, depth + 1, boundedText, sensitive, argumentObject: pair.Key
+                            .Equals("arguments", StringComparison.OrdinalIgnoreCase));
             }
             else if (node is JsonArray array) foreach (var child in array) Collect(child, secrets, depth + 1, boundedText, sensitive);
             else if (node is JsonValue value && value.TryGetValue<string>(out var text))
@@ -269,7 +272,9 @@ namespace TiaOpenness.Shared
                     else if (obj[key] is JsonValue value && value.TryGetValue<string>(out var text))
                         obj[key] = Text(text, secrets, depth, boundedText, sensitive);
                     else if (depth >= ReviewDepthLimit) obj[key] = Hidden;
-                    else Scrub(obj[key], secrets, depth + 1, boundedText, sensitive, argumentObject: key.Equals("arguments", StringComparison.OrdinalIgnoreCase));
+                    else
+                        Scrub(obj[key], secrets, depth + 1, boundedText, sensitive, argumentObject: key
+                            .Equals("arguments", StringComparison.OrdinalIgnoreCase));
                 }
             }
             else if (node is JsonArray array)

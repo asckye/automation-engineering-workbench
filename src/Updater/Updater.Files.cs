@@ -51,7 +51,8 @@ namespace TiaMcp.Updater
             string previousRoot = Combine(root, ".previous");
             bool createdPreviousRoot = !DirectoryExists(previousRoot);
             using var active = LockSwitch(root);
-            if ((HasSwitchJournal(root) && !ReadSwitchJournal(root).Committed) || ReadJson<DeliveryManifest>(DeliveryFilePath(root))?.Package != installed.Package)
+            if ((HasSwitchJournal(root) && !ReadSwitchJournal(root).Committed) || ReadJson<DeliveryManifest>(DeliveryFilePath(root))?.Package != installed
+                    .Package)
                 throw new IOException("The installation changed during staging. Run the updater again.");
 
             string stage = CheckedPath(root, ".staged");
@@ -81,7 +82,8 @@ namespace TiaMcp.Updater
                 SwitchUnits(root, backup, stagedNew, units, options.BeforeSwitchStep);
                 RetryLocked(() => Directory.SetLastWriteTimeUtc(Prefix(backup), DateTime.UtcNow));
                 var now = ReadJson<DeliveryManifest>(DeliveryFilePath(root)) ?? throw new InvalidDataException("Missing installed delivery manifest.");
-                say(UpdaterText.Bilingual("UpdateDone", "DONE") + ": " + installed.Release + " -> " + now.Release + "; -Rollback restores " + installed.Package + ".");
+                say(UpdaterText.Bilingual("UpdateDone", "DONE") + ": " + installed.Release + " -> " + now.Release + "; -Rollback restores " + installed.Package
+                        + ".");
                 journal.Committed = true;
                 WriteSwitchJournal(root, journal);
             }

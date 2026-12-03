@@ -118,7 +118,8 @@ internal sealed class CatalogCallHarness : IDisposable
             case "DownloadPlc" when ((string?)args["targetIpAddress"])?.StartsWith('<') == true:
                 args["targetIpAddress"] = DownloadTarget;
                 break;
-            case "ManageGenerationArtifacts" when (string?)args["action"] == "cleanup" && System.Text.RegularExpressions.Regex.IsMatch((string?)args["artifactId"] ?? "", @"\Agen-[0-9a-f]{64}\z"):
+            case "ManageGenerationArtifacts" when (string?)args["action"] == "cleanup" && System.Text.RegularExpressions.Regex
+                .IsMatch((string?)args["artifactId"] ?? "", @"\Agen-[0-9a-f]{64}\z"):
                 Directory.CreateDirectory(Path.Combine(DataLocations.Current.Root, "generation/artifacts/staging", (string)args["artifactId"]!));
                 break;
             case "ManageStandardPackage" when (string?)args["action"] == "remove":
@@ -170,7 +171,8 @@ internal sealed class CatalogCallHarness : IDisposable
             }
             finally { Environment.SetEnvironmentVariable(variable, previousPython); }
         }
-        if (tool.ProtocolTool.Name is not ("CheckProductUpdate" or "CleanupStagedImportFiles" or "ListStagedImportFiles" or "StageImportFiles")) return await Check(tool, args, Worker);
+        if (tool.ProtocolTool.Name is not ("CheckProductUpdate" or "CleanupStagedImportFiles" or "ListStagedImportFiles" or "StageImportFiles"))
+            return await Check(tool, args, Worker);
         // A selected package without delivery.json refuses the update check before its GitHub HTTP request.
         const string selection = "TiaOpenness.Shared.BundleLayout.v4";
         var previous = AppDomain.CurrentDomain.GetData(selection);
@@ -250,7 +252,8 @@ internal sealed class CatalogCallHarness : IDisposable
 
 internal sealed class NoFixtureReply(string operation) : Exception("No fixture reply for " + operation);
 
-internal sealed class RecordingWorker(string release, string project, Action<JsonNode?>? changeReply = null) : IFoundationSessionWorker, Engine.IEngineWorker, Host.IHostToolServices
+internal sealed class RecordingWorker(string release, string project, Action<JsonNode?>? changeReply = null) : IFoundationSessionWorker, Engine.IEngineWorker,
+    Host.IHostToolServices
 {
     internal sealed record Dispatch(string Operation, JsonObject Arguments, bool NativeWrite)
     {
@@ -285,7 +288,8 @@ internal sealed class RecordingWorker(string release, string project, Action<Jso
     public Task<JsonNode?> Observe(string operation, JsonObject arguments, CancellationToken token)
     {
         // The roster and assembly list come from the host. WorkerClient sends native facts via HostObserve.
-        if (operation is "tool-names" or "assemblies" || !Engine.ReleaseCatalogData.Releases[release].NativeObservations && operation != "session.ValidateAutomationContext")
+        if (operation is "tool-names" or "assemblies" || !Engine.ReleaseCatalogData.Releases[release].NativeObservations
+                && operation != "session.ValidateAutomationContext")
             return Observations.Observe(operation, arguments, token);
         var request = new JsonObject { ["operation"] = operation, ["arguments"] = arguments.DeepClone() };
         return Task.FromResult(Reply("HostObserve", request, false));

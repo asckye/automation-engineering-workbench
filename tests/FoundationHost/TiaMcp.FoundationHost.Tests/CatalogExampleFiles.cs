@@ -40,7 +40,9 @@ internal sealed class CatalogExampleFiles(string release, string fixtureRoot, st
                 if (name.StartsWith('<')) files[i] = name = "Tags.xml";
                 var path = PathUnder((string)args["inputRoot"]!, name);
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                File.WriteAllText(path, $"<Document><Engineering version='{Version}'/><SW.Tags.PlcTagTable><ObjectList><SW.Tags.PlcTag><AttributeList><Name>Ready</Name><DataTypeName>Bool</DataTypeName><LogicalAddress>%M0.0</LogicalAddress></AttributeList></SW.Tags.PlcTag></ObjectList></SW.Tags.PlcTagTable></Document>");
+                File
+                    .WriteAllText(path,
+                        $"<Document><Engineering version='{Version}'/><SW.Tags.PlcTagTable><ObjectList><SW.Tags.PlcTag><AttributeList><Name>Ready</Name><DataTypeName>Bool</DataTypeName><LogicalAddress>%M0.0</LogicalAddress></AttributeList></SW.Tags.PlcTag></ObjectList></SW.Tags.PlcTagTable></Document>");
             }
         }
         if (tool == "InstantiatePlcTemplates")
@@ -81,7 +83,8 @@ internal sealed class CatalogExampleFiles(string release, string fixtureRoot, st
         {
             if (node is JsonObject child)
             {
-                string innerTool = key == "arguments" && args["name"] is JsonValue selected && selected.TryGetValue<string>(out var innerName) ? innerName : tool;
+                string innerTool = key == "arguments" && args["name"] is JsonValue selected && selected.TryGetValue<string>(out var innerName) ? innerName
+                    : tool;
                 BindObject(innerTool, child, root, ApprovalOutputTargets.Arguments(innerTool, child).Select(p => p.Key).ToHashSet());
                 continue;
             }
@@ -176,7 +179,9 @@ internal sealed class CatalogExampleFiles(string release, string fixtureRoot, st
                     var block = XDocument.Load(BlockXml);
                     block.Descendants("SW.Blocks.FC").Single().Element("AttributeList")!.Element("Name")!.Value = "FB_Pump";
                     block.Save(Path.Combine(path, "FB_Pump.xml"));
-                    File.WriteAllText(Path.Combine(path, "Main.xml"), $"<Document><Engineering version='{Version}'/><SW.Blocks.OB ID='0'><AttributeList><Name>Main</Name><ProgrammingLanguage>LAD</ProgrammingLanguage></AttributeList></SW.Blocks.OB></Document>");
+                    File
+                        .WriteAllText(Path.Combine(path, "Main.xml"),
+                            $"<Document><Engineering version='{Version}'/><SW.Blocks.OB ID='0'><AttributeList><Name>Main</Name><ProgrammingLanguage>LAD</ProgrammingLanguage></AttributeList></SW.Blocks.OB></Document>");
                     break;
                 case ("ValidateClassicHmiMinimalPackageFiles" or "ValidateClassicHmiMinimalPackagePlcSync", "path"):
                     TiaMcpServer.ModelContextProtocol.ClassicHmiMinimalPackageBuilder.WriteFiles("""
@@ -188,10 +193,14 @@ internal sealed class CatalogExampleFiles(string release, string fixtureRoot, st
                 case ("ManageUnifiedCwcPackage", "sourceDirectory" or "directory"):
                     Directory.CreateDirectory(Path.Combine(path, "control"));
                     File.WriteAllText(Path.Combine(path, "control/index.html"), "<html><body></body></html>");
-                    File.WriteAllText(Path.Combine(path, "manifest.json"), """{"mver":"1.0.0","control":{"identity":{"name":"Fixture","version":"1.0.0","displayname":"Fixture","type":"guid://12345678-1234-1234-1234-123456789abc"}}}""");
+                    File
+                        .WriteAllText(Path.Combine(path, "manifest.json"),
+                            """{"mver":"1.0.0","control":{"identity":{"name":"Fixture","version":"1.0.0","displayname":"Fixture","type":"guid://12345678-1234-1234-1234-123456789abc"}}}""");
                     break;
                 case ("ValidatePlcDocumentSchemas", "schemaDirectory"):
-                    File.WriteAllText(Path.Combine(path, "interface.xsd"), """<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.siemens.com/automation/Openness/SW/Interface/v5"><xs:element name="Sections" type="xs:anyType"/></xs:schema>""");
+                    File
+                        .WriteAllText(Path.Combine(path, "interface.xsd"),
+                            """<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.siemens.com/automation/Openness/SW/Interface/v5"><xs:element name="Sections" type="xs:anyType"/></xs:schema>""");
                     break;
                 case ("ManageMachineDescription", "inputPath"):
                     var package = StandardPackageStore.Create().Load("tiamcp.basic", "1.0.0");
@@ -202,7 +211,9 @@ internal sealed class CatalogExampleFiles(string release, string fixtureRoot, st
                     WriteXml(tool, Path.Combine(path, "Axis.xml"));
                     break;
                 case ("ImportPlcProgramFromDirectory" or "ImportPlcBlocksFromDirectory", "sourceDirectory" or "dir" or "sourceDir"):
-                    File.WriteAllText(Path.Combine(path, "Main.xml"), $"<Document><Engineering version='{Version}'/><SW.Blocks.FC ID='0'><AttributeList><Name>Main</Name><Number>1</Number><ProgrammingLanguage>LAD</ProgrammingLanguage></AttributeList></SW.Blocks.FC></Document>");
+                    File
+                        .WriteAllText(Path.Combine(path, "Main.xml"),
+                            $"<Document><Engineering version='{Version}'/><SW.Blocks.FC ID='0'><AttributeList><Name>Main</Name><Number>1</Number><ProgrammingLanguage>LAD</ProgrammingLanguage></AttributeList></SW.Blocks.FC></Document>");
                     break;
             }
             return path;
@@ -225,7 +236,9 @@ internal sealed class CatalogExampleFiles(string release, string fixtureRoot, st
                 {"Type":"Text","Name":"StatusText","Left":20,"Top":20,"Width":160,"Height":40,"Text":"Ready"}]}
                 """);
         else if (key == "offlineReleaseSuiteJsonPath")
-            File.WriteAllText(path, """{"mode":"tia-mcp-offline-release-validation-suite","ok":true,"offlineOnly":true,"items":[{"name":"fixture","ok":true}]}""");
+            File
+                .WriteAllText(path,
+                    """{"mode":"tia-mcp-offline-release-validation-suite","ok":true,"offlineOnly":true,"items":[{"name":"fixture","ok":true}]}""");
         else if (Path.GetExtension(path).Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
             File.WriteAllBytes(path, TableFile.WriteXlsx(PlcTagTableExchange.ToTable(XDocument.Load(Tags)), "Tags"));
         else if (key == "sourcePath" && tool is "ManageStandardPackage" or "ValidateStandardPackage")
@@ -265,9 +278,13 @@ internal sealed class CatalogExampleFiles(string release, string fixtureRoot, st
             block.Save(path);
         }
         else if (tool == "ImportHmiConnection")
-            File.WriteAllText(path, $"<Document><Engineering version='{Version}'/><Hmi.Communication.Connection ID='0'><AttributeList><Name>PLC connection</Name></AttributeList></Hmi.Communication.Connection></Document>");
+            File
+                .WriteAllText(path,
+                    $"<Document><Engineering version='{Version}'/><Hmi.Communication.Connection ID='0'><AttributeList><Name>PLC connection</Name></AttributeList></Hmi.Communication.Connection></Document>");
         else if (tool is "ImportTechnologyObject" or "ImportTechnologyObjectsFromDirectory")
-            File.WriteAllText(path, $"<Document><Engineering version='{Version}'/><SW.TechnologicalObjects.TechnologicalInstanceDB ID='0'><AttributeList><Name>Axis</Name></AttributeList></SW.TechnologicalObjects.TechnologicalInstanceDB></Document>");
+            File
+                .WriteAllText(path,
+                    $"<Document><Engineering version='{Version}'/><SW.TechnologicalObjects.TechnologicalInstanceDB ID='0'><AttributeList><Name>Axis</Name></AttributeList></SW.TechnologicalObjects.TechnologicalInstanceDB></Document>");
         else if (tool == "ConvertEngineeringTable" || tool.Contains("TagTable", StringComparison.Ordinal)) File.Copy(Tags, path, true);
         else if (tool == "PatchPlcBlockDocument") File.WriteAllText(path, """
             <Document><Engineering version="V17"/><SW.Blocks.GlobalDB ID="0"><AttributeList><Name>MotorDB</Name>

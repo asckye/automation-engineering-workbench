@@ -27,7 +27,8 @@ public sealed class WorkbenchControlHostTests
         internal string Project = "C:/Projects/Fixture.ap21";
         internal bool EngineIdentity;
         internal JsonObject? CachedIdentity;
-        public string ApprovalIdentity => CachedIdentity?.ToJsonString() ?? (EngineIdentity ? JsonSerializer.Serialize(new { identity = new { projectPath = Project } })
+        public string ApprovalIdentity => CachedIdentity?.ToJsonString()
+            ?? (EngineIdentity ? JsonSerializer.Serialize(new { identity = new { projectPath = Project } })
             : JsonSerializer.Serialize(new { ProjectFile = Project }));
         public bool Poisoned => true;
         public bool Faulted => false;
@@ -37,7 +38,9 @@ public sealed class WorkbenchControlHostTests
         public Task<JsonObject> Status(CancellationToken token) => throw new Exception("Worker status is forbidden.");
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new Exception("Worker restart is forbidden.");
         public Task<IDisposable> Acquire(CancellationToken token) => throw new Exception("Worker lane is forbidden.");
-        public Task<toolpipeline::TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token) => throw new Exception("Engine dispatch is forbidden.");
+        public Task<toolpipeline::TiaMcp.FoundationHost
+            .EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token) =>
+            throw new Exception("Engine dispatch is forbidden.");
         public bool Bundled => true;
         public bool SharedSession => false;
         public TiaMcp.Logic.ModelContextProtocol.ImportStagingSession? StagingOwner => null;
@@ -60,7 +63,9 @@ public sealed class WorkbenchControlHostTests
         => new(DispatchProxy.Create<IMcpServer, ApprovalPrecheckTests.ServerProxy>()) { Params = new() { Name = name,
             Arguments = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(arguments.ToJsonString()) } };
     private static FoundationV4Tool Tool(int index, Worker worker, WorkbenchControlClient client)
-        => new(WorkbenchControlTools.Create(worker, "21", client).ElementAt(index), "21", () => throw new Exception("Approval settings are forbidden."), (_, _, _) => throw new Exception("Approval wait is forbidden."),
+        =>
+            new(WorkbenchControlTools.Create(worker, "21", client).ElementAt(index), "21", () => throw new Exception("Approval settings are forbidden."),
+                (_, _, _) => throw new Exception("Approval wait is forbidden."),
             () => throw new Exception("Readiness probe is forbidden."));
     public static IEnumerable<object[]> Operations() => Enumerable.Range(0, 8).Select(index => new object[] { index });
     public static IEnumerable<object[]> Refusals() => Enum.GetValues<WorkbenchControlError>().SelectMany(code => new[] {
@@ -169,8 +174,10 @@ public sealed class WorkbenchControlHostTests
         internal Exception? ConnectError;
         private MemoryStream? response;
         public Stream Stream => this;
-        public Task Connect(CancellationToken token) { Written.SetLength(0); response = null; return ConnectError == null ? Task.CompletedTask : Task.FromException(ConnectError); }
-        public bool MatchesServer(string sid, string image) { Assert.Equal("fixture-sid", sid); Assert.Equal("C:/bundle/runtime/studio/TiaOpenness.exe", image); Verified = Identity; return Identity; }
+        public Task Connect(CancellationToken token) {
+            Written.SetLength(0); response = null; return ConnectError == null ? Task.CompletedTask : Task.FromException(ConnectError); }
+        public bool MatchesServer(string sid, string image) {
+            Assert.Equal("fixture-sid", sid); Assert.Equal("C:/bundle/runtime/studio/TiaOpenness.exe", image); Verified = Identity; return Identity; }
         public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken token)
         {
             if (Hang) await Task.Delay(Timeout.Infinite, token);
@@ -205,7 +212,8 @@ public sealed class WorkbenchControlHostTests
         public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
         public override void SetLength(long value) => throw new NotSupportedException();
     }
-    internal static WorkbenchControlClient Client(FakeServer server) => new(() => server, () => "fixture-sid", () => "C:/bundle/runtime/studio/TiaOpenness.exe");
+    internal static WorkbenchControlClient Client(FakeServer server) =>
+        new(() => server, () => "fixture-sid", () => "C:/bundle/runtime/studio/TiaOpenness.exe");
 
     [Theory, MemberData(nameof(Operations))]
     public async Task Every_operation_uses_closed_frames_and_bypasses_approval_audit_worker_and_lane(int index)
@@ -301,9 +309,11 @@ public sealed class WorkbenchControlHostTests
     {
         using var server = new FakeServer { Hang = true };
         var request = new WorkbenchControlRequest { RequestId = new string('a', 32), Operation = (WorkbenchControlOperation)index,
-            DeadlineUtc = DateTimeOffset.UtcNow.AddMilliseconds(40), Arguments = index == 0 ? new WorkbenchDisplayPageArguments() : new WorkbenchReadStateArguments(),
+            DeadlineUtc = DateTimeOffset.UtcNow.AddMilliseconds(40), Arguments = index == 0 ? new WorkbenchDisplayPageArguments()
+                : new WorkbenchReadStateArguments(),
             Origin = new() { ReleaseKey = "21", HostProcessId = Environment.ProcessId, McpSession = new string('a', 16) } };
-        var result = WorkbenchControlTool.Map(await Client(server).Send(request, default), "21", WorkbenchControlTools.Names[index], request.RequestId, request.Operation);
+        var result = WorkbenchControlTool
+            .Map(await Client(server).Send(request, default), "21", WorkbenchControlTools.Names[index], request.RequestId, request.Operation);
         Assert.Equal("TIMEOUT", (string?)result.StructuredContent?["error"]?["code"]);
         Assert.Equal(index == 0 ? "workbench-ui" : "workbench-read", (string?)result.StructuredContent?["error"]?["details"]?["stage"]);
     }
@@ -338,7 +348,8 @@ public sealed class WorkbenchControlHostTests
                 ["fields"] = mode == "set" ? fields.DeepClone() : new JsonObject() }));
             Assert.True((bool?)result.StructuredContent?["ok"]);
         }
-        var invalid = await Tool(7, worker, Client(server)).InvokeAsync(Request("PrefillWorkbenchForm", new() { ["form"] = form, ["mode"] = "set", ["fields"] = new JsonObject { ["execute"] = true } }));
+        var invalid = await Tool(7, worker, Client(server))
+            .InvokeAsync(Request("PrefillWorkbenchForm", new() { ["form"] = form, ["mode"] = "set", ["fields"] = new JsonObject { ["execute"] = true } }));
         Assert.Equal("INVALID_ARGUMENT", (string?)invalid.StructuredContent?["error"]?["code"]);
     }
     [Theory, InlineData("connectProject"), InlineData("exportBlocks"), InlineData("importBlocks")]
@@ -384,7 +395,8 @@ public sealed class WorkbenchControlHostTests
         Assert.Equal("not-started", (string?)result.StructuredContent?["meta"]?["execution"]);
     }
 
-    [Theory, InlineData("14sp1"), InlineData("15.1"), InlineData("16"), InlineData("17"), InlineData("18"), InlineData("19"), InlineData("20"), InlineData("21")]
+    [Theory, InlineData("14sp1"), InlineData("15.1"), InlineData("16"), InlineData("17"), InlineData("18"), InlineData("19"), InlineData("20"),
+            InlineData("21")]
     public void All_releases_and_both_host_catalogs_publish_the_eight_classified_tools(string release)
     {
         PublishesEightClassifiedTools(release);
@@ -406,7 +418,8 @@ public sealed class WorkbenchControlHostTests
             Assert.Contains(catalog.Lite, tool => tool.Name == name);
             Assert.Equal("foundation", catalog.All[name].Execution);
             Assert.Equal("Workbench", catalog.All[name].Classification.Domain);
-            if (!name.StartsWith("Get")) { Assert.False(catalog.All[name].Classification.BatchRead); Assert.False(catalog.All[name].Classification.BatchWrite); }
+            if (!name.StartsWith("Get")) { Assert.False(catalog.All[name].Classification.BatchRead); Assert.False(catalog.All[name].Classification.BatchWrite);
+            }
         }
     }
     [Fact]
@@ -415,11 +428,17 @@ public sealed class WorkbenchControlHostTests
         string root = FindRoot();
         Assert.Equal(Path.Combine(root, "src", "Studio", "Gui", "bin", "Release", "net10.0-windows", "TiaOpenness.exe"),
             BundleLayout.WorkbenchControlImagePath(root, Path.Combine(root, "src", "FoundationHost", "bin", "Release", "net10.0")));
-        Assert.Equal(Path.Combine(root, "runtime", "studio", "TiaOpenness.exe"), BundleLayout.WorkbenchControlImagePath(root, Path.Combine(root, "runtime", "v21")));
+        Assert
+            .Equal(Path.Combine(root, "runtime", "studio", "TiaOpenness.exe"), BundleLayout
+                .WorkbenchControlImagePath(root, Path.Combine(root, "runtime", "v21")));
     }
-    private static string FindRoot() { for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent) if (File.Exists(Path.Combine(dir.FullName, "AGENTS.md"))) return dir.FullName; throw new Exception("Missing root."); }
+    private static string FindRoot() {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent) if (File.Exists(Path.Combine(dir.FullName, "AGENTS.md")))
+            return dir.FullName; throw new Exception("Missing root.");
+    }
 
-    [Theory, InlineData(0), InlineData(1), InlineData(2), InlineData(3), InlineData(4), InlineData(5), InlineData(6), InlineData(7), InlineData(8), InlineData(9)]
+    [Theory, InlineData(0), InlineData(1), InlineData(2), InlineData(3), InlineData(4), InlineData(5), InlineData(6), InlineData(7), InlineData(8),
+            InlineData(9)]
     public void Render_registry_checks_session_project_exact_target_kind_provenance_and_file_identity(int scenario)
     {
         string directory = Path.Combine(Path.GetTempPath(), "tia-workbench-control-artifacts-" + Guid.NewGuid().ToString("N"));
@@ -428,12 +447,15 @@ public sealed class WorkbenchControlHostTests
         var registry = WorkbenchControlSession.For(worker);
         using var actor = ActorScope.EnterCall("owner");
         string input = Path.Combine(directory, "Main.xml"), output = Path.Combine(directory, "Main.html"), id = new string('a', 32);
-        File.WriteAllText(input, "<Document><SW.Blocks.FC><AttributeList><Name>Main</Name><Number>1</Number><ProgrammingLanguage>SCL</ProgrammingLanguage></AttributeList></SW.Blocks.FC></Document>");
+        File
+            .WriteAllText(input,
+                "<Document><SW.Blocks.FC><AttributeList><Name>Main</Name><Number>1</Number><ProgrammingLanguage>SCL</ProgrammingLanguage></AttributeList></SW.Blocks.FC></Document>");
         try
         {
             if (scenario != 9) registry.Observe("ExportPlcBlock", new Dictionary<string, JsonElement> {
                 ["exportPath"] = JsonSerializer.SerializeToElement(input), ["softwarePath"] = JsonSerializer.SerializeToElement("PLC"),
-                ["blockPath"] = JsonSerializer.SerializeToElement("Motion/Main") }, JsonNode.Parse("{\"ok\":true,\"meta\":{\"execution\":\"completed\"},\"data\":{}}"));
+                ["blockPath"] = JsonSerializer.SerializeToElement("Motion/Main") }, JsonNode
+                    .Parse("{\"ok\":true,\"meta\":{\"execution\":\"completed\"},\"data\":{}}"));
             var rendered = TiaMcpServer.ModelContextProtocol.PlcProgramRenderer.Write(input, output, false, "21", id);
             Assert.True(rendered.Ok);
             registry.Observe("RenderPlcBlock", new Dictionary<string, JsonElement>(), JsonNode.Parse(V4Json.Serialize(rendered)));
@@ -464,21 +486,30 @@ public sealed class WorkbenchControlHostTests
         using var worker = new Worker();
         var tools = WorkbenchControlTools.Create(worker, "21").ToArray();
         var catalog = new toolpipeline::TiaMcp.FoundationHost.SharedToolCatalog(new EmptyCatalog(), tools, WorkbenchControlTools.Names.ToHashSet());
-        using var engine = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.Enter(new toolpipeline::TiaMcp.FoundationHost.EngineSessionContext(worker));
+        using var engine = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration
+            .Enter(new toolpipeline::TiaMcp.FoundationHost.EngineSessionContext(worker));
         toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
         toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.ConfigureToolBridge(catalog, new NeverInvoker(), () => false, new HashSet<string>());
         var error = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.ValidateBatch(new[] {
-            new TiaMcp.Logic.V4.Inputs.ToolCall(WorkbenchControlTools.Names[index], new TiaMcp.Logic.V4.Inputs.ToolArguments(JsonSerializer.SerializeToElement(Arguments(index)))) }, preview, out _);
+            new TiaMcp.Logic.V4.Inputs
+                .ToolCall(WorkbenchControlTools.Names[index], new TiaMcp.Logic.V4.Inputs.ToolArguments(JsonSerializer.SerializeToElement(Arguments(index)))) },
+                preview, out _);
         Assert.Equal(ErrorCode.UnsupportedCapability, error!.Code);
         Assert.Equal("workbench-ui-batch", ((UnsupportedCapabilityDetails)error.Details).Capability);
     }
     private sealed class NeverInvoker : toolpipeline::TiaMcpServer.ModelContextProtocol.IToolInvoker
     {
-        public Error? Bind(string name, TiaMcp.Logic.V4.Inputs.ToolArguments arguments, out toolpipeline::TiaMcpServer.ModelContextProtocol.IBoundToolCall? invocation)
+        public Error
+            ? Bind(string name, TiaMcp.Logic.V4.Inputs.ToolArguments arguments, out toolpipeline::TiaMcpServer.ModelContextProtocol.IBoundToolCall? invocation)
             => throw new Exception("Batch binding is forbidden.");
-        public toolpipeline::TiaMcpServer.ModelContextProtocol.ToolInvocationResult Invoke(string name, TiaMcp.Logic.V4.Inputs.ToolArguments arguments, bool preview) => throw new Exception("Batch dispatch is forbidden.");
-        public Task<toolpipeline::TiaMcpServer.ModelContextProtocol.ToolInvocationResult> InvokeAsync(string name, TiaMcp.Logic.V4.Inputs.ToolArguments arguments, bool preview) => throw new Exception("Batch dispatch is forbidden.");
-        public Error? ValidateArguments(Descriptor tool, JsonElement arguments, JsonElement schema, bool typedFamiliesOnly = false) => throw new Exception("Batch validation is forbidden.");
+        public toolpipeline::TiaMcpServer.ModelContextProtocol
+            .ToolInvocationResult Invoke(string name, TiaMcp.Logic.V4.Inputs.ToolArguments arguments, bool preview) =>
+            throw new Exception("Batch dispatch is forbidden.");
+        public Task<toolpipeline::TiaMcpServer.ModelContextProtocol
+            .ToolInvocationResult> InvokeAsync(string name, TiaMcp.Logic.V4.Inputs.ToolArguments arguments, bool preview) =>
+            throw new Exception("Batch dispatch is forbidden.");
+        public Error? ValidateArguments(Descriptor tool, JsonElement arguments, JsonElement schema, bool typedFamiliesOnly = false) =>
+            throw new Exception("Batch validation is forbidden.");
         public McpServerTool CreateTool(Descriptor descriptor) => throw new Exception("Batch factory is forbidden.");
     }
 
