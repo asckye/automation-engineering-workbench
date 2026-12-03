@@ -11317,6 +11317,26 @@
           "arguments": {
             "action": "references"
           }
+        },
+        "accesses": {
+          "arguments": {
+            "action": "accesses",
+            "target": "\"Motor\".\"Run\""
+          }
+        },
+        "writeOnly": {
+          "argumentsMode": "complete",
+          "arguments": {
+            "sourceDirectory": "C:\\Temp\\exports",
+            "action": "writeOnly"
+          }
+        },
+        "unresolved": {
+          "argumentsMode": "complete",
+          "arguments": {
+            "sourceDirectory": "C:\\Temp\\exports",
+            "action": "unresolved"
+          }
         }
       },
       "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN.",
@@ -37030,11 +37050,34 @@
               "arguments": {
                 "action": "references"
               }
+            },
+            "accesses": {
+              "arguments": {
+                "action": "accesses",
+                "target": "\"Motor\".\"Run\""
+              }
+            },
+            "writeOnly": {
+              "argumentsMode": "complete",
+              "arguments": {
+                "sourceDirectory": "C:\\Temp\\exports",
+                "action": "writeOnly"
+              }
+            },
+            "unresolved": {
+              "argumentsMode": "complete",
+              "arguments": {
+                "sourceDirectory": "C:\\Temp\\exports",
+                "action": "unresolved"
+              }
             }
           },
           "validation": "Schema/managed fixture checks only. Newly enabled release behaviorPolicy=current / NOT RUN; VM acceptance pending.",
           "inline": true,
           "resultReading": [
+            "For accesses, readCount and writeCount both include ReadWrite sites. Inspect unknownCount and coverage.notRead for gaps.",
+            "For writeOnly, each row is a symbol written with no observed read in the supplied exports. Symbols with unknown access are counted in excludedForUnknownAccess.",
+            "For unresolved, kind distinguishes call and symbol rows. Without a tag-table export, symbolCheck is notRead and only calls are checked.",
             "This release retains its full catalog. Discovery and CallTool reach only this exact release's registered tools. Native block-path analysis is unsupported before V20; supply exported file paths. Unified offline artifacts require V19 or later and do not establish native import compatibility."
           ]
         },
@@ -53384,10 +53427,35 @@
               "arguments": {
                 "action": "references"
               }
+            },
+            "accesses": {
+              "arguments": {
+                "action": "accesses",
+                "target": "\"Motor\".\"Run\""
+              }
+            },
+            "writeOnly": {
+              "argumentsMode": "complete",
+              "arguments": {
+                "sourceDirectory": "C:\\Temp\\exports",
+                "action": "writeOnly"
+              }
+            },
+            "unresolved": {
+              "argumentsMode": "complete",
+              "arguments": {
+                "sourceDirectory": "C:\\Temp\\exports",
+                "action": "unresolved"
+              }
             }
           },
           "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN.",
-          "inline": true
+          "inline": true,
+          "resultReading": [
+            "For accesses, readCount and writeCount both include ReadWrite sites. Inspect unknownCount and coverage.notRead for gaps.",
+            "For writeOnly, each row is a symbol written with no observed read in the supplied exports. Symbols with unknown access are counted in excludedForUnknownAccess.",
+            "For unresolved, kind distinguishes call and symbol rows. Without a tag-table export, symbolCheck is notRead and only calls are checked."
+          ]
         },
         "AnalyzeUnifiedHmiTemplateLayout": {
           "arguments": {
