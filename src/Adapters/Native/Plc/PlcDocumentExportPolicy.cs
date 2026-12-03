@@ -49,7 +49,7 @@ namespace TiaMcp.Adapters
         internal static void RequireLanguage(string release, string language)
         {
             if (OpennessApi.PlcDocumentLanguageAdmitted(release, language)) return;
-            throw new AdapterPreconditionException(release == "20"
+            throw new AdapterPreconditionException(!OpennessApi.PlcDocumentFbdScl.Includes(release)
                 ? "On V20 SIMATIC SD document export admits LAD and DB blocks; FBD and SCL SD export needs V21."
                 : $"SIMATIC SD document export admits LAD, FBD, SCL and DB blocks on V21; {language} is outside this route.", "export-plan", false);
         }

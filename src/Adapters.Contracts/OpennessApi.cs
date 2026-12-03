@@ -72,6 +72,8 @@ public sealed partial class OpennessApi
     public static readonly OpennessApi MotionAxisMappings = new(21);
     // SW.OpcUa.ServerInterfaceGroup.AccessControl
     public static readonly OpennessApi OpcUaAccessControl = new(21);
+    // SIMATIC SD export (ExportAsDocuments) of FBD and SCL blocks
+    public static readonly OpennessApi PlcDocumentFbdScl = new(21);
     // SW.PlcDocumentComposition.CreateFrom
     public static readonly OpennessApi PlcDocumentCreation = new(21);
     // HW.CommunicationConnections.ConnectionComposition
@@ -106,10 +108,10 @@ public sealed partial class OpennessApi
 
     public bool Includes(string? release) => Array.IndexOf(releases, release) >= 0;
 
-    public static bool PlcDocumentLanguageAdmitted(string release, string language) => release switch
+    public static bool PlcDocumentLanguageAdmitted(string release, string language) => language switch
     {
-        "20" => language is "LAD" or "DB",
-        "21" => language is "LAD" or "DB" or "FBD" or "SCL",
+        "LAD" or "DB" => PlcDocuments.Includes(release),
+        "FBD" or "SCL" => PlcDocumentFbdScl.Includes(release),
         _ => false
     };
 }
