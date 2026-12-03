@@ -2749,6 +2749,13 @@
       "sourceReleaseEvidence": "Pinned snippet source fixtures use .zap21; upstream README still says V20. Guides are reference patterns with no per-release acceptance. V14 SP1-V19 require the selected foundation contract; no newer-API compatibility claim.",
       "manualReferences": []
     },
+    "AnalyzePlcIoList": {
+      "relationship": "no-direct-official-example",
+      "explanation": "This project-defined/composed or uncovered API tool has no matching direct example in the pinned official sources. Use the project contract/template; do not invent an official equivalent.",
+      "documents": [],
+      "sourceReleaseEvidence": "Pinned snippet source fixtures use .zap21; upstream README still says V20. Guides are reference patterns with no per-release acceptance. V14 SP1-V19 require the selected foundation contract; no newer-API compatibility claim.",
+      "manualReferences": []
+    },
     "AnalyzePlcReferences": {
       "relationship": "no-direct-official-example",
       "explanation": "This project-defined/composed or uncovered API tool has no matching direct example in the pinned official sources. Use the project contract/template; do not invent an official equivalent.",
@@ -30422,6 +30429,21 @@
     },
     "scope": "Examples for every registered tool in both profiles. Target-dependent bindings and operation parameters accompany the call. A sample value is not evidence that an object exists or an API operation is supported by that device. Ported examples are offered only for tools registered on the selected release, using PortedFamilies.ToolReleases; partial tools keep their action and format refusals.",
     "releaseArguments": {
+      "AnalyzePlcIoList": [
+        {
+          "releases": [
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21"
+          ],
+          "arguments": {
+            "unitName": ""
+          }
+        }
+      ],
       "CreatePlcInstanceDb": [
         {
           "releases": [
@@ -34340,7 +34362,8 @@
           "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN.",
           "resultReading": [
             "Read the schemaVersion=4 envelope first: ok, error.code/message/details and meta.outcome, execution and completeness. Then inspect the operation-specific fields in data and meta.warnings. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs. Continue pages only from meta.paging within the same release/session/binding/query snapshot; meta.paging.complete=true means this snapshot is paged to its end, not that the engineering project was completely observed. Batch data.items preserve each result envelope and order.",
-            "Read ok and meta.outcome/execution/completeness; data.evidence retains native verdicts and readback. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs."
+            "Read ok and meta.outcome/execution/completeness; data.evidence retains native verdicts and readback. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs.",
+            "For each registered address inspect ownerPath, ownerPositionNumber, ownerTypeIdentifier, ownerOrderNumber and ownerTypeName. Null fields and ownerNotRead identify owner attributes that could not be read."
           ]
         },
         "GetDeviceIpAddress": {
@@ -52852,6 +52875,81 @@
           "operations": {},
           "validation": "Project-wide multilingual graphics: project.Graphics on V14 SP1-V20, project.GetService<GraphicsProvider>().Graphics on V21. softwarePath is retained for compatibility and does not select a graphics owner. Native acceptance NOT RUN."
         },
+        "AnalyzePlcIoList": {
+          "arguments": {
+            "softwarePath": "devices/Station/CPU",
+            "devicePath": [
+              "Station"
+            ],
+            "itemPath": [
+              "CPU"
+            ],
+            "groupPath": "",
+            "recursive": true,
+            "maxTables": 128,
+            "commentCulture": "",
+            "fileLanguage": "zh-CN"
+          },
+          "parameters": {
+            "softwarePath": {
+              "exampleValue": "devices/Station/CPU",
+              "meaning": "Copy the exact PLC software path from GetProjectTree, preserving escaped path segments.",
+              "requiresBinding": true,
+              "tools": [
+                "GetProjectTree"
+              ]
+            },
+            "devicePath": {
+              "exampleValue": [
+                "Station"
+              ],
+              "meaning": "Copy the exact station path as device group and device name segments from GetProjectTree.",
+              "requiresBinding": true,
+              "tools": [
+                "GetProjectTree"
+              ]
+            },
+            "itemPath": {
+              "exampleValue": [
+                "CPU"
+              ],
+              "meaning": "Copy the exact item names from the station to the CPU with AddressController. GetDeviceAddressing reports isAddressController for the selected item.",
+              "requiresBinding": true,
+              "tools": [
+                "GetProjectTree"
+              ]
+            },
+            "groupPath": {
+              "exampleValue": "",
+              "meaning": "Use an exact tag-table group relative to the selected root, or leave empty for the root."
+            },
+            "recursive": {
+              "exampleValue": true,
+              "meaning": "Include child groups. Use false for just this group."
+            },
+            "maxTables": {
+              "exampleValue": 128,
+              "meaning": "Inventory bound from 1 to 256. Narrow the group if it exceeds the bound."
+            },
+            "commentCulture": {
+              "exampleValue": "",
+              "meaning": "Choose an exported comment culture. Empty selects the first culture in ordinal order."
+            },
+            "fileLanguage": {
+              "exampleValue": "zh-CN",
+              "meaning": "Use en for English headers and unread cells, or zh-CN for Chinese (default)."
+            }
+          },
+          "operations": {},
+          "inline": true,
+          "validation": "Read-only composition on all eight releases. Native acceptance NOT RUN.",
+          "note": "Bind the PLC software and CPU paths to the intended project before calling. Report files use a fresh session directory. On V16–V21 unitName defaults to the PLC root. To select a standard unit, bind its exact name from GetSoftwareTree, for example Unit1.",
+          "resultReading": [
+            "Open the four paths in data.files. io-list.xlsx contains every row, while data.rows contains the first 500. Check rowsTruncated, counts and commentCulture.",
+            "Inspect addressConflicts for overlapping tags or modules, tagsWithoutHardware for unmatched I/Q tags, and hardwareWithoutTags for uncovered ranges. Review aliases against the design.",
+            "On a partial outcome inspect notRead for each failed export, unreadable attribute or address. Scope covers this controller and selected tag-table group. An empty list is not proof that wiring is complete."
+          ]
+        },
         "AnalyzePlcCrossReferences": {
           "arguments": {
             "softwarePath": "devices/PLC_1/PLC_1",
@@ -68969,7 +69067,8 @@
           "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN.",
           "resultReading": [
             "Read the schemaVersion=4 envelope first: ok, error.code/message/details and meta.outcome, execution and completeness. Then inspect the operation-specific fields in data and meta.warnings. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs. Continue pages only from meta.paging within the same release/session/binding/query snapshot; meta.paging.complete=true means this snapshot is paged to its end, not that the engineering project was completely observed. Batch data.items preserve each result envelope and order.",
-            "Read ok and meta.outcome/execution/completeness; data.evidence retains native verdicts and readback. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs."
+            "Read ok and meta.outcome/execution/completeness; data.evidence retains native verdicts and readback. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs.",
+            "For each registered address inspect ownerPath, ownerPositionNumber, ownerTypeIdentifier, ownerOrderNumber and ownerTypeName. Null fields and ownerNotRead identify owner attributes that could not be read."
           ]
         },
         "ListDeviceItemChannels": {
@@ -76327,6 +76426,81 @@
           "validation": "Offline retention and stale-file refusal; no native calls.",
           "resultReading": [
             "Inspect data.items and their run references. Only an exact reviewed framework staging directory can be cleaned."
+          ]
+        },
+        "AnalyzePlcIoList": {
+          "arguments": {
+            "softwarePath": "devices/Station/CPU",
+            "devicePath": [
+              "Station"
+            ],
+            "itemPath": [
+              "CPU"
+            ],
+            "groupPath": "",
+            "recursive": true,
+            "maxTables": 128,
+            "commentCulture": "",
+            "fileLanguage": "zh-CN"
+          },
+          "parameters": {
+            "softwarePath": {
+              "exampleValue": "devices/Station/CPU",
+              "meaning": "Copy the exact PLC software path from GetProjectTree, preserving escaped path segments.",
+              "requiresBinding": true,
+              "tools": [
+                "GetProjectTree"
+              ]
+            },
+            "devicePath": {
+              "exampleValue": [
+                "Station"
+              ],
+              "meaning": "Copy the exact station path as device group and device name segments from GetProjectTree.",
+              "requiresBinding": true,
+              "tools": [
+                "GetProjectTree"
+              ]
+            },
+            "itemPath": {
+              "exampleValue": [
+                "CPU"
+              ],
+              "meaning": "Copy the exact item names from the station to the CPU with AddressController. GetDeviceAddressing reports isAddressController for the selected item.",
+              "requiresBinding": true,
+              "tools": [
+                "GetProjectTree"
+              ]
+            },
+            "groupPath": {
+              "exampleValue": "",
+              "meaning": "Use an exact tag-table group relative to the selected root, or leave empty for the root."
+            },
+            "recursive": {
+              "exampleValue": true,
+              "meaning": "Include child groups. Use false for just this group."
+            },
+            "maxTables": {
+              "exampleValue": 128,
+              "meaning": "Inventory bound from 1 to 256. Narrow the group if it exceeds the bound."
+            },
+            "commentCulture": {
+              "exampleValue": "",
+              "meaning": "Choose an exported comment culture. Empty selects the first culture in ordinal order."
+            },
+            "fileLanguage": {
+              "exampleValue": "zh-CN",
+              "meaning": "Use en for English headers and unread cells, or zh-CN for Chinese (default)."
+            }
+          },
+          "operations": {},
+          "inline": true,
+          "validation": "Read-only composition on all eight releases. Native acceptance NOT RUN.",
+          "note": "Bind the PLC software and CPU paths to the intended project before calling. Report files use a fresh session directory. On V16–V21 unitName defaults to the PLC root. To select a standard unit, bind its exact name from GetSoftwareTree, for example Unit1.",
+          "resultReading": [
+            "Open the four paths in data.files. io-list.xlsx contains every row, while data.rows contains the first 500. Check rowsTruncated, counts and commentCulture.",
+            "Inspect addressConflicts for overlapping tags or modules, tagsWithoutHardware for unmatched I/Q tags, and hardwareWithoutTags for uncovered ranges. Review aliases against the design.",
+            "On a partial outcome inspect notRead for each failed export, unreadable attribute or address. Scope covers this controller and selected tag-table group. An empty list is not proof that wiring is complete."
           ]
         },
         "AnalyzePlcCrossReferences": {
@@ -83847,6 +84021,9 @@
     "EnsureUnifiedHmiConnection": {
       "input": "Verifies a preconfigured connection using documented readback properties. Unknown driver strings, InitialAddress syntax and read-only Partner/Station/Node are not guessed. Use ManageUnifiedEngineeringObject with verified explicit values or configure in TIA.",
       "profile": "full-engine"
+    },
+    "AnalyzePlcIoList": {
+      "input": "READ. Select the PLC software and the address-controller CPU from GetProjectTree. The four report files are retained in the session output directory. Inspect scope, counts, the three discrepancy lists and notRead before using the workbook."
     },
     "AnalyzePlcCrossReferences": {
       "input": "READ; existing XML export plus offline reference engine. Retained session exports, bounded ordinary software/group scope. No native CrossReferenceService, compile or save. Always partial; inspect export and indexing failures. Blocks not exported are not analysed."

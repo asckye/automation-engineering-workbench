@@ -18,6 +18,8 @@
 - Canonical batch audit end records now carry the batch’s actual outcome, including `rejected-before-operation` when the plan changes during approval.
   规范批处理的审计结束记录现在保存批处理的实际结果。审批期间计划发生变化时，记录为 `rejected-before-operation`。
 - `GetToolUsage` explains the commit and rollback flags for `RunToolTransaction` and when to inspect the project before taking further action.
+- `AnalyzePlcIoList` aligns PLC tags with a CPU's registered hardware addresses. It writes an XLSX with station, slot, address, signal, data type, comment, type name and order number, plus three CSVs for conflicts, tags without hardware and hardware without tags. The result identifies unreadable items.
+- `GetDeviceAddressing` reports the owner's slot, type identifier, order number and type name for each registered address, with unreadable attributes listed in `ownerNotRead`.
 - Added a [Chinese task guide](docs/guides/task-guide.zh-CN.md) with prompts, success criteria, and troubleshooting tables for each task. It includes a read-only check after installation and shows how to diagnose a problem before approving changes in Workbench.
 - `AnalyzePlcReferences` adds `accesses`, `writeOnly` and `unresolved` across all eight releases. It indexes tags and top-level global DB members
   from the supplied exports. Global symbol sites identify the block, one-based network number and access direction (`Read`, `Write`, `ReadWrite` or `Unknown`).

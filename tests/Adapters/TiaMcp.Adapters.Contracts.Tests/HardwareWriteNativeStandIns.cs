@@ -403,8 +403,9 @@ namespace Siemens.Engineering.HW
     }
     public enum SysLogTransportProtocolType { None, TLSServerAndClientAuthentication, TLSOnlyServerAuthentication, UDP }
     public sealed class Device : HardwareObject { }
-    public sealed class Address : Siemens.Engineering.IEngineeringObject
+    public sealed class Address : Siemens.Engineering.IEngineeringObject, Siemens.Engineering.IEngineeringInstance
     {
+        public object? Parent { get; set; }
         internal Action<int>? SettingStart;
         internal Func<int>? ReadingStart;
         private int start;

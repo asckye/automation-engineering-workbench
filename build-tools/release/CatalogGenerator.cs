@@ -236,6 +236,7 @@ internal static class CatalogGenerator
             if (offlineFoundation.Contains(Text(entries[index]!["entry"]))) entries.RemoveAt(index);
         var nativeFoundation = Set(data.Definitions.Keys.Except(offlineFoundation));
         nativeFoundation.Add(Matches(Source(root, "src/FoundationHost/PlcCrossReferenceAnalysis.cs"), "new\\(\"([^\"]+)\"").Single());
+        nativeFoundation.Add(Matches(Source(root, "src/FoundationHost/PlcIoListAnalysis.cs"), "new\\(\"([^\"]+)\"").Single());
         foreach (var key in Keys)
         {
             policies.Add(new JsonObject { ["releaseKey"] = key, ["family"] = "FOUNDATION", ["state"] = "current", ["l5"] = "NOT RUN" });

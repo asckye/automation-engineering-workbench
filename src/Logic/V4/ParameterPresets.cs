@@ -18,6 +18,7 @@ namespace TiaMcp.Logic.V4
         // Every software selector in the eight contracts has a reviewed entry, including explicit HMI exclusions.
         public static IReadOnlyDictionary<string, string> SoftwareParameters { get; } = new Dictionary<string, string>(StringComparer.Ordinal) {
             ["AnalyzePlcCrossReferences.softwarePath"] = "PLC",
+            ["AnalyzePlcIoList.softwarePath"] = "PLC",
             ["BuildAndImportPlcArtifact.softwarePath"] = "PLC",
             ["CheckDownloadReadiness.softwarePath"] = "PLC",
             ["ComparePlcBlockDocuments.softwarePath"] = "PLC",

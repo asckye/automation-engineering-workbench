@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Siemens.Engineering.HW;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
 using TiaMcp.PlcWorker;
@@ -8,6 +9,39 @@ namespace TiaMcp.Adapters.Contracts.Tests;
 
 public sealed class HardwareAddressingTests
 {
+    [Fact]
+    public void Registered_address_preserves_its_owner_when_one_attribute_cannot_be_read()
+    {
+        var engine = new PlcFoundationEngine("21");
+        engine.ConfigureFixture();
+        engine.ProjectConnectionCreated!(new Siemens.Engineering.TiaPortal());
+        var project = engine.NewProject("Fixture");
+        engine.ProjectRetrieved!(project);
+        var station = new Device { Name = "Station" };
+        project.Devices.Add(station);
+        var cpu = new DeviceItem { Name = "CPU", Parent = station };
+        station.DeviceItems.Add(cpu);
+        var reads = new List<string>();
+        var module = new DeviceItem { Name = "DI", Parent = station, AttributeReader = name => {
+            reads.Add(name);
+            return name switch { "PositionNumber" => 3, "TypeIdentifier" => "OrderNumber:123", "TypeName" => "Digital input",
+                _ => throw new NotSupportedException(name) };
+        } };
+        var controller = new AddressController();
+        cpu.Services[typeof(AddressController)] = controller;
+        controller.RegisteredAddresses.Add(new Address { Parent = module, StartAddress = 4, Length = 8 });
+
+        var reply = engine.ReadHardwareAddressing(["Station"], ["CPU"]);
+        var row = Assert.Single(Assert.IsType<Dictionary<string, object?>[]>(reply.Meta["registeredAddresses"]));
+        Assert.Equal(new[] { "Station", "DI" }, Assert.IsType<string[]>(row["ownerPath"]));
+        Assert.Equal(3, row["ownerPositionNumber"]);
+        Assert.Equal("OrderNumber:123", row["ownerTypeIdentifier"]);
+        Assert.Null(row["ownerOrderNumber"]);
+        Assert.Equal("Digital input", row["ownerTypeName"]);
+        Assert.Equal(new[] { "OrderNumber" }, Assert.IsType<string[]>(row["ownerNotRead"]));
+        Assert.Equal(new[] { "PositionNumber", "TypeIdentifier", "OrderNumber", "TypeName" }, reads);
+    }
+
     [Fact]
     public void Io_write_native_reason_survives_the_worker_round_trip()
     {

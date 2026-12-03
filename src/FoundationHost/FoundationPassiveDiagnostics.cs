@@ -318,6 +318,7 @@ internal static class LegacyHostToolRegistry
         tools.RemoveAll(t => TiaMcp.Adapters.Contracts.PortedFamilies.Contains(t.ProtocolTool.Name)
             && !TiaMcp.Adapters.Contracts.PortedFamilies.Available(releaseKey, t.ProtocolTool.Name));
         tools.Add(PlcCrossReferenceAnalysis.Create(worker, releaseKey));
+        tools.Add(PlcIoListAnalysis.Create(worker, releaseKey));
         tools.Add(new ImportOrderTool());
         tools.AddRange(WorkbenchControlTools.Create(worker, releaseKey));
         tools.AddRange(GenerationTool.Create(releaseKey));

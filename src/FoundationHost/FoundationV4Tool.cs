@@ -611,7 +611,7 @@ internal sealed class FoundationV4Tool : McpServerTool
     {
         bool import = PlcSoftwareUnitSchema.IsImport(tool);
         bool scoped = import || PlcSoftwareUnitSchema.IsExport(tool)
-            || tool is "ListPlcTags" or "ListPlcUserConstants" or "ListPlcSystemConstants" or "AnalyzePlcCrossReferences";
+            || tool is "ListPlcTags" or "ListPlcUserConstants" or "ListPlcSystemConstants" or "AnalyzePlcCrossReferences" or "AnalyzePlcIoList";
         if (!scoped) return null;
         string unit = args.TryGetValue("unitName", out var selected) ? selected.GetString() ?? "" : "";
         if (args.TryGetValue("includeUnits", out var all) && all.GetBoolean())

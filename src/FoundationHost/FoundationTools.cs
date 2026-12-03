@@ -253,6 +253,7 @@ internal sealed partial class FoundationTool : McpServerTool
             properties[p.Name] = schema;
         }
         if (definition.ResponseMember == "Compile") properties["scope"]!["enum"] = new JsonArray("software", "block", "group", "unit");
+        if (definition.ResponseMember == "IoListAnalysis") properties["fileLanguage"]!["enum"] = new JsonArray("zh-CN", "en");
         if (definition.Name == "OpenProject" && properties.ContainsKey("openMode"))
             properties["openMode"]!["enum"] = new JsonArray("primary", "secondary");
         var schemaRoot=new JsonObject { ["type"]="object", ["properties"]=properties, ["additionalProperties"]=false, ["required"]=new JsonArray(definition.Arguments.Where(p=>p.Required).Select(p=>(JsonNode?)JsonValue.Create(p.Name)).ToArray()) };
@@ -415,6 +416,12 @@ internal sealed partial class FoundationTool : McpServerTool
             {
                 var report = await PlcCrossReferenceAnalysis.Run(worker, values, cancellationToken).ConfigureAwait(false);
                 return FoundationV4Result.DeviceCandidate(PlcCrossReferenceAnalysis.Result(release, id ?? Guid.NewGuid().ToString("N"), report));
+            }
+            if (definition.ResponseMember == "IoListAnalysis")
+            {
+                var envelope = await PlcIoListAnalysis.Run(worker, values, release, id ?? Guid.NewGuid().ToString("N"), cancellationToken)
+                    .ConfigureAwait(false);
+                return FoundationV4Result.DeviceCandidate(envelope);
             }
             if (definition.ResponseMember == "SpecialExport" && CanonicalBatchTools.CurrentExportRoot.Value is string exportRoot)
                 values["plannedExportRoot"] = exportRoot;

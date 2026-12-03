@@ -28,6 +28,11 @@ namespace TiaMcp.Logic.Exchange
                 var document = PlcTagTableExchange.Parse(xml);
                 return (Name: PlcTagTableExchange.Name(document), Data: PlcTagTableExchange.ToTable(document));
             }).ToArray();
+            return BuildFromTables(hardware, tables, commentCulture);
+        }
+
+        internal static IoList BuildFromTables(IoHardwareRange[] hardware, IReadOnlyList<(string Name, TableData Data)> tables, string commentCulture)
+        {
             if (commentCulture.Length == 0)
                 commentCulture = tables.SelectMany(t => t.Data.Columns).Where(PlcTagTableExchange.CommentColumn)
                     .Select(PlcTagTableExchange.Language).OrderBy(c => c, StringComparer.Ordinal).FirstOrDefault() ?? "";

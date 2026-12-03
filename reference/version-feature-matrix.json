@@ -3896,6 +3896,7 @@
         "l5": "NOT RUN",
         "entries": [
           "AnalyzePlcCrossReferences",
+          "AnalyzePlcIoList",
           "AttachOpenProject",
           "CloseProject",
           "CompilePlcDiagnostics",
@@ -4506,6 +4507,7 @@
         "l5": "NOT RUN",
         "entries": [
           "AnalyzePlcCrossReferences",
+          "AnalyzePlcIoList",
           "AttachOpenProject",
           "CloseProject",
           "CompilePlcDiagnostics",
@@ -5157,6 +5159,7 @@
         "l5": "NOT RUN",
         "entries": [
           "AnalyzePlcCrossReferences",
+          "AnalyzePlcIoList",
           "AttachOpenProject",
           "CloseProject",
           "CompilePlcDiagnostics",
@@ -5831,6 +5834,7 @@
         "l5": "NOT RUN",
         "entries": [
           "AnalyzePlcCrossReferences",
+          "AnalyzePlcIoList",
           "AttachOpenProject",
           "CloseProject",
           "CompilePlcDiagnostics",
@@ -6540,6 +6544,7 @@
         "l5": "NOT RUN",
         "entries": [
           "AnalyzePlcCrossReferences",
+          "AnalyzePlcIoList",
           "AttachOpenProject",
           "CloseProject",
           "CompilePlcDiagnostics",
@@ -7349,6 +7354,7 @@
         "l5": "NOT RUN",
         "entries": [
           "AnalyzePlcCrossReferences",
+          "AnalyzePlcIoList",
           "AttachOpenProject",
           "CloseProject",
           "CompilePlcDiagnostics",
@@ -8182,6 +8188,7 @@
         "l5": "NOT RUN",
         "entries": [
           "AnalyzePlcCrossReferences",
+          "AnalyzePlcIoList",
           "AttachOpenProject",
           "CloseProject",
           "CompilePlcDiagnostics",
@@ -9035,6 +9042,7 @@
         "l5": "NOT RUN",
         "entries": [
           "AnalyzePlcCrossReferences",
+          "AnalyzePlcIoList",
           "AttachOpenProject",
           "CloseProject",
           "CompilePlcDiagnostics",

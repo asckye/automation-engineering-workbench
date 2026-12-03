@@ -5,11 +5,12 @@
   "releases": {
     "14sp1": {
       "profile": "plc-foundation",
-      "toolCount": 287,
+      "toolCount": 288,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
         "AnalyzePlcCrossReferences",
+        "AnalyzePlcIoList",
         "AnalyzePlcReferences",
         "AnalyzePlcSclSource",
         "ApplyGenerationPlan",
@@ -298,11 +299,12 @@
     },
     "15.1": {
       "profile": "plc-foundation",
-      "toolCount": 328,
+      "toolCount": 329,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
         "AnalyzePlcCrossReferences",
+        "AnalyzePlcIoList",
         "AnalyzePlcReferences",
         "AnalyzePlcSclSource",
         "ApplyGenerationPlan",
@@ -632,11 +634,12 @@
     },
     "16": {
       "profile": "plc-foundation",
-      "toolCount": 354,
+      "toolCount": 355,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
         "AnalyzePlcCrossReferences",
+        "AnalyzePlcIoList",
         "AnalyzePlcReferences",
         "AnalyzePlcSclSource",
         "ApplyGenerationPlan",
@@ -992,11 +995,12 @@
     },
     "17": {
       "profile": "plc-foundation",
-      "toolCount": 377,
+      "toolCount": 378,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
         "AnalyzePlcCrossReferences",
+        "AnalyzePlcIoList",
         "AnalyzePlcReferences",
         "AnalyzePlcSclSource",
         "ApplyGenerationPlan",
@@ -1375,11 +1379,12 @@
     },
     "18": {
       "profile": "plc-foundation",
-      "toolCount": 402,
+      "toolCount": 403,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
         "AnalyzePlcCrossReferences",
+        "AnalyzePlcIoList",
         "AnalyzePlcReferences",
         "AnalyzePlcSclSource",
         "ApplyGenerationPlan",
@@ -1783,11 +1788,12 @@
     },
     "19": {
       "profile": "plc-foundation",
-      "toolCount": 478,
+      "toolCount": 479,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
         "AnalyzePlcCrossReferences",
+        "AnalyzePlcIoList",
         "AnalyzePlcReferences",
         "AnalyzePlcSclSource",
         "AnalyzeUnifiedHmiTemplateLayout",
@@ -2267,11 +2273,12 @@
     },
     "20": {
       "profile": "plc-foundation",
-      "toolCount": 499,
+      "toolCount": 500,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
         "AnalyzePlcCrossReferences",
+        "AnalyzePlcIoList",
         "AnalyzePlcReferences",
         "AnalyzePlcSclSource",
         "AnalyzeUnifiedHmiTemplateLayout",
@@ -2772,11 +2779,12 @@
     },
     "21": {
       "profile": "plc-foundation",
-      "toolCount": 518,
+      "toolCount": 519,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
         "AnalyzePlcCrossReferences",
+        "AnalyzePlcIoList",
         "AnalyzePlcReferences",
         "AnalyzePlcSclSource",
         "AnalyzeUnifiedHmiTemplateLayout",
@@ -3296,7 +3304,7 @@
     }
   },
   "groupCounts": {
-    "all-releases": 286,
+    "all-releases": 287,
     "shared-subset": 213,
     "release-only": 24
   },
@@ -3333,6 +3341,21 @@
     },
     {
       "name": "AnalyzePlcCrossReferences",
+      "releases": [
+        "14sp1",
+        "15.1",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21"
+      ],
+      "group": "all-releases",
+      "contract": "consult selected host schema; equal names do not guarantee equal contracts"
+    },
+    {
+      "name": "AnalyzePlcIoList",
       "releases": [
         "14sp1",
         "15.1",

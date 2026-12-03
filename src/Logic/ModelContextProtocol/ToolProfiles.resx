@@ -36123,6 +36123,25 @@
     },
     {
       "releaseKey": "14sp1",
+      "entry": "AnalyzePlcIoList",
+      "family": "FOUNDATION",
+      "example": {
+        "softwarePath": "devices/Station/CPU",
+        "devicePath": [
+          "Station"
+        ],
+        "itemPath": [
+          "CPU"
+        ],
+        "groupPath": "",
+        "recursive": true,
+        "maxTables": 128,
+        "commentCulture": "",
+        "fileLanguage": "zh-CN"
+      }
+    },
+    {
+      "releaseKey": "14sp1",
       "entry": "AttachOpenProject",
       "family": "FOUNDATION",
       "example": {
@@ -36611,6 +36630,25 @@
         "groupPath": "",
         "recursive": true,
         "maxBlocks": 128
+      }
+    },
+    {
+      "releaseKey": "15.1",
+      "entry": "AnalyzePlcIoList",
+      "family": "FOUNDATION",
+      "example": {
+        "softwarePath": "devices/Station/CPU",
+        "devicePath": [
+          "Station"
+        ],
+        "itemPath": [
+          "CPU"
+        ],
+        "groupPath": "",
+        "recursive": true,
+        "maxTables": 128,
+        "commentCulture": "",
+        "fileLanguage": "zh-CN"
       }
     },
     {
@@ -37123,6 +37161,25 @@
         "groupPath": "",
         "recursive": true,
         "maxBlocks": 128
+      }
+    },
+    {
+      "releaseKey": "16",
+      "entry": "AnalyzePlcIoList",
+      "family": "FOUNDATION",
+      "example": {
+        "softwarePath": "devices/Station/CPU",
+        "devicePath": [
+          "Station"
+        ],
+        "itemPath": [
+          "CPU"
+        ],
+        "groupPath": "",
+        "recursive": true,
+        "maxTables": 128,
+        "commentCulture": "",
+        "fileLanguage": "zh-CN"
       }
     },
     {
@@ -37635,6 +37692,25 @@
         "groupPath": "",
         "recursive": true,
         "maxBlocks": 128
+      }
+    },
+    {
+      "releaseKey": "17",
+      "entry": "AnalyzePlcIoList",
+      "family": "FOUNDATION",
+      "example": {
+        "softwarePath": "devices/Station/CPU",
+        "devicePath": [
+          "Station"
+        ],
+        "itemPath": [
+          "CPU"
+        ],
+        "groupPath": "",
+        "recursive": true,
+        "maxTables": 128,
+        "commentCulture": "",
+        "fileLanguage": "zh-CN"
       }
     },
     {
@@ -38147,6 +38223,25 @@
         "groupPath": "",
         "recursive": true,
         "maxBlocks": 128
+      }
+    },
+    {
+      "releaseKey": "18",
+      "entry": "AnalyzePlcIoList",
+      "family": "FOUNDATION",
+      "example": {
+        "softwarePath": "devices/Station/CPU",
+        "devicePath": [
+          "Station"
+        ],
+        "itemPath": [
+          "CPU"
+        ],
+        "groupPath": "",
+        "recursive": true,
+        "maxTables": 128,
+        "commentCulture": "",
+        "fileLanguage": "zh-CN"
       }
     },
     {
@@ -38680,6 +38775,25 @@
         "groupPath": "",
         "recursive": true,
         "maxBlocks": 128
+      }
+    },
+    {
+      "releaseKey": "19",
+      "entry": "AnalyzePlcIoList",
+      "family": "FOUNDATION",
+      "example": {
+        "softwarePath": "devices/Station/CPU",
+        "devicePath": [
+          "Station"
+        ],
+        "itemPath": [
+          "CPU"
+        ],
+        "groupPath": "",
+        "recursive": true,
+        "maxTables": 128,
+        "commentCulture": "",
+        "fileLanguage": "zh-CN"
       }
     },
     {
@@ -39213,6 +39327,25 @@
         "groupPath": "",
         "recursive": true,
         "maxBlocks": 128
+      }
+    },
+    {
+      "releaseKey": "20",
+      "entry": "AnalyzePlcIoList",
+      "family": "FOUNDATION",
+      "example": {
+        "softwarePath": "devices/Station/CPU",
+        "devicePath": [
+          "Station"
+        ],
+        "itemPath": [
+          "CPU"
+        ],
+        "groupPath": "",
+        "recursive": true,
+        "maxTables": 128,
+        "commentCulture": "",
+        "fileLanguage": "zh-CN"
       }
     },
     {
@@ -39799,6 +39932,25 @@
         "groupPath": "",
         "recursive": true,
         "maxBlocks": 128
+      }
+    },
+    {
+      "releaseKey": "21",
+      "entry": "AnalyzePlcIoList",
+      "family": "FOUNDATION",
+      "example": {
+        "softwarePath": "devices/Station/CPU",
+        "devicePath": [
+          "Station"
+        ],
+        "itemPath": [
+          "CPU"
+        ],
+        "groupPath": "",
+        "recursive": true,
+        "maxTables": 128,
+        "commentCulture": "",
+        "fileLanguage": "zh-CN"
       }
     },
     {
@@ -40422,6 +40574,31 @@
           "groupPath": "",
           "recursive": true,
           "maxBlocks": 128
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
+      },
+      {
+        "name": "AnalyzePlcIoList",
+        "currentName": "AnalyzePlcIoList",
+        "sourceName": "AnalyzePlcIoList",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "softwarePath": "devices/Station/CPU",
+          "devicePath": [
+            "Station"
+          ],
+          "itemPath": [
+            "CPU"
+          ],
+          "groupPath": "",
+          "recursive": true,
+          "maxTables": 128,
+          "commentCulture": "",
+          "fileLanguage": "zh-CN"
         },
         "envelopeVersion": 4,
         "exampleSource": "plc-foundation"
@@ -49889,6 +50066,31 @@
           "groupPath": "",
           "recursive": true,
           "maxBlocks": 128
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
+      },
+      {
+        "name": "AnalyzePlcIoList",
+        "currentName": "AnalyzePlcIoList",
+        "sourceName": "AnalyzePlcIoList",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "softwarePath": "devices/Station/CPU",
+          "devicePath": [
+            "Station"
+          ],
+          "itemPath": [
+            "CPU"
+          ],
+          "groupPath": "",
+          "recursive": true,
+          "maxTables": 128,
+          "commentCulture": "",
+          "fileLanguage": "zh-CN"
         },
         "envelopeVersion": 4,
         "exampleSource": "plc-foundation"
@@ -59809,6 +60011,31 @@
         "exampleSource": "plc-foundation"
       },
       {
+        "name": "AnalyzePlcIoList",
+        "currentName": "AnalyzePlcIoList",
+        "sourceName": "AnalyzePlcIoList",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "softwarePath": "devices/Station/CPU",
+          "devicePath": [
+            "Station"
+          ],
+          "itemPath": [
+            "CPU"
+          ],
+          "groupPath": "",
+          "recursive": true,
+          "maxTables": 128,
+          "commentCulture": "",
+          "fileLanguage": "zh-CN"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
+      },
+      {
         "name": "AnalyzePlcReferences",
         "currentName": "AnalyzePlcReferences",
         "sourceName": "AnalyzePlcReferences",
@@ -65234,6 +65461,31 @@
           "groupPath": "",
           "recursive": true,
           "maxBlocks": 128
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
+      },
+      {
+        "name": "AnalyzePlcIoList",
+        "currentName": "AnalyzePlcIoList",
+        "sourceName": "AnalyzePlcIoList",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "softwarePath": "devices/Station/CPU",
+          "devicePath": [
+            "Station"
+          ],
+          "itemPath": [
+            "CPU"
+          ],
+          "groupPath": "",
+          "recursive": true,
+          "maxTables": 128,
+          "commentCulture": "",
+          "fileLanguage": "zh-CN"
         },
         "envelopeVersion": 4,
         "exampleSource": "plc-foundation"
@@ -71376,6 +71628,31 @@
           "groupPath": "",
           "recursive": true,
           "maxBlocks": 128
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
+      },
+      {
+        "name": "AnalyzePlcIoList",
+        "currentName": "AnalyzePlcIoList",
+        "sourceName": "AnalyzePlcIoList",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "softwarePath": "devices/Station/CPU",
+          "devicePath": [
+            "Station"
+          ],
+          "itemPath": [
+            "CPU"
+          ],
+          "groupPath": "",
+          "recursive": true,
+          "maxTables": 128,
+          "commentCulture": "",
+          "fileLanguage": "zh-CN"
         },
         "envelopeVersion": 4,
         "exampleSource": "plc-foundation"
@@ -77982,6 +78259,31 @@
           "groupPath": "",
           "recursive": true,
           "maxBlocks": 128
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
+      },
+      {
+        "name": "AnalyzePlcIoList",
+        "currentName": "AnalyzePlcIoList",
+        "sourceName": "AnalyzePlcIoList",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "softwarePath": "devices/Station/CPU",
+          "devicePath": [
+            "Station"
+          ],
+          "itemPath": [
+            "CPU"
+          ],
+          "groupPath": "",
+          "recursive": true,
+          "maxTables": 128,
+          "commentCulture": "",
+          "fileLanguage": "zh-CN"
         },
         "envelopeVersion": 4,
         "exampleSource": "plc-foundation"
@@ -84963,6 +85265,31 @@
           "groupPath": "",
           "recursive": true,
           "maxBlocks": 128
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
+      },
+      {
+        "name": "AnalyzePlcIoList",
+        "currentName": "AnalyzePlcIoList",
+        "sourceName": "AnalyzePlcIoList",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "softwarePath": "devices/Station/CPU",
+          "devicePath": [
+            "Station"
+          ],
+          "itemPath": [
+            "CPU"
+          ],
+          "groupPath": "",
+          "recursive": true,
+          "maxTables": 128,
+          "commentCulture": "",
+          "fileLanguage": "zh-CN"
         },
         "envelopeVersion": 4,
         "exampleSource": "plc-foundation"
@@ -92425,6 +92752,31 @@
           "groupPath": "",
           "recursive": true,
           "maxBlocks": 128
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
+      },
+      {
+        "name": "AnalyzePlcIoList",
+        "currentName": "AnalyzePlcIoList",
+        "sourceName": "AnalyzePlcIoList",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "softwarePath": "devices/Station/CPU",
+          "devicePath": [
+            "Station"
+          ],
+          "itemPath": [
+            "CPU"
+          ],
+          "groupPath": "",
+          "recursive": true,
+          "maxTables": 128,
+          "commentCulture": "",
+          "fileLanguage": "zh-CN"
         },
         "envelopeVersion": 4,
         "exampleSource": "plc-foundation"

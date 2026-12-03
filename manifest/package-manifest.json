@@ -106,9 +106,9 @@
     }
   },
   "capabilities": {
-    "mcpToolCount": 523,
+    "mcpToolCount": 524,
     "mcpToolLayers": {
-      "L2": 429,
+      "L2": 430,
       "L1": 74,
       "L0": 20
     },

@@ -88,6 +88,12 @@ internal sealed class CatalogData
         CatalogJson.Require(xref.Keys.SequenceEqual(new[] { "AnalyzePlcCrossReferences" }) &&
             CatalogJson.Source(root, "src/FoundationHost/PlcCrossReferenceAnalysis.cs").Contains("new(\"AnalyzePlcCrossReferences\"", StringComparison.Ordinal), "Closed XREF roster differs");
         foreach (var p in xref) HostOnly.Add(p.Key, p.Value);
+        var ioList = Additions.Where(p => CatalogJson.Text(p.Value!["owner"]) == "IOLIST")
+            .ToDictionary(p => p.Key, p => CatalogJson.Text(p.Value!["operation"]));
+        CatalogJson.Require(ioList.Keys.SequenceEqual(new[] { "AnalyzePlcIoList" }) &&
+            CatalogJson.Source(root, "src/FoundationHost/PlcIoListAnalysis.cs").Contains("new(\"AnalyzePlcIoList\"", StringComparison.Ordinal),
+            "Closed IOLIST roster differs");
+        foreach (var p in ioList) HostOnly.Add(p.Key, p.Value);
         HostOnly.Add("GetCallResult", "READ");
         HostOnly.Add("GetApprovalStatus", "READ");
         CatalogJson.Require(metadata.Contains("[\"GetApprovalStatus\"] = new Classification(\"L0\", \"Diagnostics\", \"READ\",",
@@ -187,7 +193,8 @@ internal sealed class CatalogData
             ["StageImportFiles"] = ("P6-67", "FILE"), ["ListStagedImportFiles"] = ("P6-67", "READ"), ["CleanupStagedImportFiles"] = ("P6-67", "FILE"),
             ["ListStandardPackages"] = ("P8-31d", "READ"), ["ManageStandardPackage"] = ("P8-31d", "FILE"), ["ValidateStandardPackage"] = ("P8-31d", "OFFLINE"), ["DescribeStandardPackage"] = ("P8-31d", "READ"), ["ManageMachineDescription"] = ("P8-31d", "FILE"),
             ["PlanProjectGeneration"] = ("P8-31e", "READ"), ["ApplyGenerationPlan"] = ("P8-31e", "WRITE"), ["GetGenerationRun"] = ("P8-31e", "READ"),
-            ["AnalyzePlcCrossReferences"] = ("XREF", "READ")
+            ["AnalyzePlcCrossReferences"] = ("XREF", "READ"),
+            ["AnalyzePlcIoList"] = ("IOLIST", "READ")
         };
         foreach (var (name, node) in additions)
         {

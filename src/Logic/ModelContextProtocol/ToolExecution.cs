@@ -19,6 +19,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 ["AnalyzeGlobalLibraryPackage"] = "host",
                 ["AnalyzeHmiTemplateReference"] = "host",
                 ["AnalyzePlcCrossReferences"] = "foundation",
+                ["AnalyzePlcIoList"] = "foundation",
                 ["AnalyzePlcReferences"] = "host",
                 ["AnalyzePlcSclSource"] = "host",
                 ["AnalyzeUnifiedHmiTemplateLayout"] = "host",

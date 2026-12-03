@@ -16,7 +16,7 @@ namespace TiaMcp.Logic.V4
         {
             bool import = IsImport(tool) && !tool.EndsWith("Documents", StringComparison.Ordinal);
             bool scoped = import || IsExport(tool) && !tool.EndsWith("Documents", StringComparison.Ordinal)
-                || tool == "ListPlcTags" || tool == "ListPlcUserConstants" || tool == "ListPlcSystemConstants" || tool == "AnalyzePlcCrossReferences";
+                || tool is "ListPlcTags" or "ListPlcUserConstants" or "ListPlcSystemConstants" or "AnalyzePlcCrossReferences" or "AnalyzePlcIoList";
             if (!scoped) return true;
             if (parameter == "unitName" || parameter == "includeUnits")
                 return OpennessApi.PlcUnits.Includes(release);

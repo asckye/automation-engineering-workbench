@@ -91,6 +91,22 @@ namespace TiaMcp.Adapters.Hardware
             Attributes = DynamicAttributes(address, HardwareAddressingPolicy.AddressAttributes.ToArray())
         }.ToEvidence();
 
+        private static readonly string[] OwnerAttributes = { "PositionNumber", "TypeIdentifier", "OrderNumber", "TypeName" };
+
+        internal static Dictionary<string, object?> RegisteredAddressRow(Address address)
+        {
+            var row = AddressRow(address);
+            row["ownerPath"] = HardwareOwnerPath(address);
+            var owner = (address as IEngineeringInstance)?.Parent as IEngineeringObject;
+            var attributes = owner == null ? null : DynamicAttributes(owner, OwnerAttributes);
+            var values = attributes?["values"] as Dictionary<string, object?>;
+            foreach (var name in OwnerAttributes)
+                row["owner" + name] = values != null && values.TryGetValue(name, out var value) ? value : null;
+            row["ownerNotRead"] = attributes == null ? OwnerAttributes.ToArray()
+                : ((object[])attributes["failures"]!).Cast<Dictionary<string, object?>>().Select(f => (string)f["attribute"]!).ToArray();
+            return row;
+        }
+
         public static Dictionary<string, object?> HwIdentifierRow(HwIdentifier id) => new Dictionary<string, object?>
         {
             ["identifier"] = id.Identifier,

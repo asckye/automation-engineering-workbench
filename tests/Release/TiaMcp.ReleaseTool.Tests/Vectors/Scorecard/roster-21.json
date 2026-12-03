@@ -10,6 +10,9 @@
       "name": "AnalyzePlcCrossReferences"
     },
     {
+      "name": "AnalyzePlcIoList"
+    },
+    {
       "name": "AnalyzePlcReferences"
     },
     {

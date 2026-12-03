@@ -98,6 +98,7 @@ public sealed class GeneratorTests
             Assert.Contains(entries, row => Text(row!["family"]) == "P6-FALLBACK" && Text(row["entry"]) == "CompilePlcSoftware");
             Assert.Contains(entries, row => Text(row!["family"]) == "FOUNDATION" && Text(row["entry"]) == "GetSoftwareInfo");
             Assert.Contains(entries, row => Text(row!["family"]) == "FOUNDATION" && Text(row["entry"]) == "AnalyzePlcCrossReferences");
+            Assert.Contains(entries, row => Text(row!["family"]) == "FOUNDATION" && Text(row["entry"]) == "AnalyzePlcIoList");
             Assert.DoesNotContain(entries, row => Text(row!["entry"]) is "StageImportFiles" or "RenderPlcBlock" or "BuildPlcTagTable");
             Assert.All(entries, entry => Assert.IsType<JsonObject>(entry!["example"]));
             Assert.Equal(policies.Length, policies.Select(row => Text(row!["family"])).Distinct(StringComparer.Ordinal).Count());
