@@ -95,8 +95,11 @@ namespace TiaMcp.Adapters
                     var hwController = ((IEngineeringServiceProvider)item).GetService<HwIdentifierController>();
                     meta["isAddressController"] = addressController != null; meta["isHwIdentifierController"] = hwController != null;
                     if (addressController != null)
+                    {
+                        var reads = new HardwareItemReads();
                         meta["registeredAddresses"] = Items(addressController.RegisteredAddresses).Cast<Address>()
-                            .Select(RegisteredAddressRow).ToArray();
+                            .Select(address => RegisteredAddressRow(address, reads)).ToArray();
+                    }
                     if (hwController != null)
                         meta["registeredHwIdentifiers"] = Items(hwController.RegisteredHwIdentifiers).Cast<HwIdentifier>()
                             .Select(h => { var r = HwIdentifierRow(h); r["ownerPath"] = HardwareOwnerPath(h); return r; }).ToArray();

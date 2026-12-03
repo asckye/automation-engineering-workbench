@@ -3,6 +3,7 @@ using System.Xml.Linq;
 using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.Exchange;
+using TiaOpenness.Shared;
 using Xunit;
 
 public sealed class PlcIoListAnalysisTests
@@ -50,6 +51,24 @@ public sealed class PlcIoListAnalysisTests
         Assert.True((bool?)second["ok"], second.ToJsonString());
         Assert.NotEqual((string?)data["exportDirectory"], (string?)second["data"]!["exportDirectory"]);
         Assert.Equal(bytes, File.ReadAllBytes(retained));
+    }
+
+    [Fact]
+    public async Task Source_checkout_reads_exported_tables_without_a_configured_data_directory()
+    {
+        string checkout = TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string temp = Path.GetTempPath();
+        var previous = DataLocations.OverrideForTests.Value;
+        try
+        {
+            DataLocations.OverrideForTests.Value = DataLocations.Resolve(checkout, null!, temp, temp);
+            using var worker = new Worker();
+            var body = await Invoke(worker);
+            Assert.True((bool?)body["ok"], body.ToJsonString());
+            Assert.Equal(1, (int?)body["data"]?["counts"]?["readTables"]);
+            Assert.Equal(Path.Combine(checkout, "bin-build", "data"), DataLocations.Current.Root);
+        }
+        finally { DataLocations.OverrideForTests.Value = previous; }
     }
 
     [Fact]
@@ -137,6 +156,76 @@ public sealed class PlcIoListAnalysisTests
         Assert.Equal("existing file", File.ReadAllText(Path.Combine(worker.Directories.Single(), "io-list.xlsx")));
     }
 
+    [Fact]
+    public async Task Rows_take_slot_type_and_order_number_from_the_slot_item()
+    {
+        using var worker = new Worker { ConfigureAddress = row => {
+            row["ownerPath"] = new JsonArray("Remote", "DI", "DI_1");
+            row["ownerPositionNumber"] = 1;
+            row["ownerOrderNumber"] = "";
+            row["ownerTypeName"] = null;
+            row["ownerNotRead"] = new JsonArray("TypeName");
+            row["slotSource"] = "ancestor";
+            row["slotDepth"] = 1;
+            row["slotPositionNumber"] = 3;
+            row["slotTypeIdentifier"] = "OrderNumber:6ES7 131-6BF01-0BA0";
+            row["slotTypeName"] = "DI 8x24VDC ST";
+            row["slotOrderNumber"] = "6ES7 131-6BF01-0BA0";
+        } };
+        var body = await Invoke(worker);
+        var data = body["data"]!;
+        var row = data["rows"]![0]!;
+        Assert.Equal(3, (int?)row["slot"]);
+        Assert.Equal("DI 8x24VDC ST", (string?)row["typeName"]);
+        Assert.Equal("6ES7 131-6BF01-0BA0", (string?)row["orderNumber"]);
+        Assert.True(JsonNode.DeepEquals(new JsonArray("Remote", "DI"), row["slotPath"]));
+        Assert.True(JsonNode.DeepEquals(new JsonArray("Remote", "DI", "DI_1"), row["ownerPath"]));
+        var sheet = TableFile.ReadXlsx(File.ReadAllBytes((string)data["files"]!["io-list.xlsx"]!), "IO");
+        Assert.Equal("3", sheet.Rows[0][1]);
+        Assert.Equal("succeeded", (string?)body["meta"]?["outcome"]);
+    }
+
+    [Fact]
+    public async Task Slot_not_found_is_reported_as_not_read()
+    {
+        using var worker = new Worker { ConfigureAddress = row => {
+            row["ownerOrderNumber"] = "";
+            row["ownerTypeIdentifier"] = "Submodule:DI";
+            row["slotSource"] = "not-found";
+            row["slotDepth"] = row["slotPath"] = row["slotPositionNumber"] = null;
+            row["slotTypeIdentifier"] = row["slotOrderNumber"] = row["slotTypeName"] = null;
+        } };
+        var body = await Invoke(worker);
+        var data = body["data"]!;
+        Assert.Null(data["rows"]![0]!["slot"]);
+        Assert.True(JsonNode.DeepEquals(new JsonArray(), data["rows"]![0]!["slotPath"]));
+        var sheet = TableFile.ReadXlsx(File.ReadAllBytes((string)data["files"]!["io-list.xlsx"]!), "IO");
+        var labels = Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "src/Logic/Exchange/IoListText.json");
+        string notRead = (string)JsonNode.Parse(File.ReadAllBytes(labels))!["zh-CN"]!["notRead"]!;
+        Assert.Equal(notRead, sheet.Rows[0][1]);
+        Assert.Equal(notRead, sheet.Rows[0][6]);
+        Assert.Equal("slot not read", (string?)Assert.Single(data["notRead"]!.AsArray())!["reason"]);
+        Assert.Equal("partial", (string?)body["meta"]?["outcome"]);
+    }
+
+    [Theory]
+    [InlineData("slotSource")]
+    [InlineData("slotNotRead")]
+    public async Task Missing_slot_evidence_is_a_malformed_reply(string missingField)
+    {
+        using var worker = new Worker { ConfigureAddress = row => row.Remove(missingField) };
+        var body = await Invoke(worker);
+        Assert.False((bool?)body["ok"]);
+        Assert.Equal("NATIVE_OPERATION_FAILED", (string?)body["error"]!["code"]);
+        Assert.Equal(new[] { Read }, worker.Calls);
+
+        var args = new JsonObject { ["devicePath"] = new JsonArray("Station"), ["itemPath"] = new JsonArray("CPU"),
+            ["softwarePath"] = Software, ["fileLanguage"] = "en", ["maxTables"] = 128 };
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => PlcIoListAnalysis.Run(worker, args, "21", "fixture", CancellationToken.None));
+        Assert.Equal("Missing slot evidence.", error.Message);
+        Assert.Equal(new[] { Read, Read }, worker.Calls);
+    }
+
     private sealed class Worker : IFoundationWorker
     {
         internal bool Controller = true, FailedTable, UnreadOwner, ManyRows, Collision, PreviewFails, FirstTableFails;
@@ -144,6 +233,7 @@ public sealed class PlcIoListAnalysisTests
         internal readonly List<string> Calls = new();
         internal readonly List<string> Directories = new();
         internal JsonObject? Preview;
+        internal Action<JsonObject>? ConfigureAddress;
         public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
         {
             if (operation == Read)
@@ -151,13 +241,19 @@ public sealed class PlcIoListAnalysisTests
                 Calls.Add(operation);
                 Assert.Equal("Station", (string?)arguments["devicePath"]![0]);
                 Assert.Equal("CPU", (string?)arguments["itemPath"]![0]);
+                var row = new JsonObject {
+                    ["ownerPath"] = new JsonArray("Remote", "DI"), ["ioType"] = "Input", ["startAddress"] = 0, ["length"] = ManyRows ? 501 : 8,
+                    ["ownerPositionNumber"] = 4, ["ownerTypeName"] = "DI8", ["ownerOrderNumber"] = UnreadOwner ? null : "123",
+                    ["ownerTypeIdentifier"] = "OrderNumber:123", ["ownerNotRead"] = UnreadOwner ? new JsonArray("OrderNumber") : new JsonArray(),
+                    ["slotSource"] = UnreadOwner ? "not-read" : "owner", ["slotDepth"] = 0, ["slotPath"] = new JsonArray("Remote", "DI"),
+                    ["slotPositionNumber"] = UnreadOwner ? null : 4, ["slotTypeName"] = UnreadOwner ? null : "DI8",
+                    ["slotOrderNumber"] = UnreadOwner ? null : "123", ["slotTypeIdentifier"] = UnreadOwner ? null : "OrderNumber:123",
+                    ["slotNotRead"] = UnreadOwner ? new JsonArray("OrderNumber") : new JsonArray()
+                };
+                ConfigureAddress?.Invoke(row);
                 return Task.FromResult<JsonNode?>(new JsonObject { ["Message"] = "Addressing read.", ["OutcomeUnknown"] = false,
                     ["Meta"] = new JsonObject { ["tool"] = "GetDeviceAddressing", ["success"] = true, ["ownerPath"] = new JsonArray("Station", "CPU"),
-                        ["isAddressController"] = Controller, ["registeredAddresses"] = new JsonArray(new JsonObject {
-                            ["ownerPath"] = new JsonArray("Remote", "DI"), ["ioType"] = "Input", ["startAddress"] = 0, ["length"] = ManyRows ? 501 : 8,
-                            ["ownerPositionNumber"] = 4, ["ownerTypeName"] = "DI8", ["ownerOrderNumber"] = UnreadOwner ? null : "123",
-                            ["ownerTypeIdentifier"] = "OrderNumber:123", ["ownerNotRead"] = UnreadOwner ? new JsonArray("OrderNumber") : new JsonArray()
-                        }) } });
+                        ["isAddressController"] = Controller, ["registeredAddresses"] = new JsonArray(row) } });
             }
             Assert.Equal("ExportTagTables", operation);
             bool preview = (bool)arguments["dryRun"]!;

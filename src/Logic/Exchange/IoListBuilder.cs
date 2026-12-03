@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using TiaMcp.Logic.Generation;
 
 namespace TiaMcp.Logic.Exchange
@@ -226,10 +227,11 @@ namespace TiaMcp.Logic.Exchange
     public sealed class IoHardwareRange
     {
         public IoHardwareRange(string station, string[] ownerPath, int? slot, string ioType, int startByte,
-            int lengthBits, string? typeName, string? orderNumber, string? typeIdentifier, string[] notRead)
+            int lengthBits, string? typeName, string? orderNumber, string? typeIdentifier, string[] notRead, string[]? slotPath = null)
         {
             Station = station;
             OwnerPath = ownerPath;
+            SlotPath = slotPath ?? Array.Empty<string>();
             Slot = slot;
             IoType = ioType;
             StartByte = startByte;
@@ -242,6 +244,9 @@ namespace TiaMcp.Logic.Exchange
 
         public string Station { get; }
         public string[] OwnerPath { get; }
+        // The wire exposes this path on IO list rows. Hardware ranges also appear inside gap reports.
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWriting)]
+        public string[] SlotPath { get; }
         public int? Slot { get; }
         public string IoType { get; }
         public int StartByte { get; }
@@ -291,6 +296,7 @@ namespace TiaMcp.Logic.Exchange
         public string TypeName => Hardware == null ? "ambiguous" : Hardware.TypeName ?? "notRead";
         public string OrderNumber => Hardware == null ? "ambiguous" : Hardware.OrderNumber ?? "notRead";
         public string[] OwnerPath => Hardware?.OwnerPath ?? Array.Empty<string>();
+        public string[] SlotPath => Hardware?.SlotPath ?? Array.Empty<string>();
     }
 
     public sealed class IoBitRange

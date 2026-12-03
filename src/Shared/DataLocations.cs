@@ -107,7 +107,9 @@ namespace TiaOpenness.Shared
 #endif
                 if (bundle != null)
                 {
-                    primary = Path.Combine(bundle, File.Exists(Path.Combine(bundle, "TiaPortalOpenness.slnx")) ? "bin-build/data" : "data");
+                    primary = File.Exists(Path.Combine(bundle, "TiaPortalOpenness.slnx"))
+                        ? Path.Combine(bundle, "bin-build", "data")
+                        : Path.Combine(bundle, "data");
                     if (CanWrite(primary)) root = primary;
                 }
             }

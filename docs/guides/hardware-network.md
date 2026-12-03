@@ -6,6 +6,8 @@ Hardware and network tools use the Foundation adapters on releases with the requ
 
 To deliver an IO list, take the exact PLC `softwarePath`, station `devicePath` and address-controller CPU `itemPath` from `GetProjectTree` and call `AnalyzePlcIoList`. Select the tag-table `groupPath` and, on V16–V21, an optional `unitName`. Open `io-list.xlsx` and the three CSVs in `data.files` to review overlapping addresses, tags without hardware and hardware without tags. JSON shows the first 500 rows. The workbook contains the full table. `notRead` identifies missing evidence, and `commentCulture` identifies the tag comment language. Set `fileLanguage` to `en` for English headings (default `zh-CN`). The read covers addresses registered at that CPU within the selected tag-table scope. An empty discrepancy list cannot establish wiring completeness.
 
+In each JSON row, `ownerPath` names the address owner, and `slotPath` names the item that supplies the slot, type name and order number (the owner or its nearest ancestor with an order number).
+
 1. Connect to the intended project and use `GetProjectTree` / `GetDeviceItemTree` to obtain actual device-item paths.
 2. Read `GetDeviceItemNetworkInfo` for interfaces, nodes and current attributes.
 3. Read `GetToolUsage(toolName="PlanHardwareNetworkConfiguration")` and prepare a plan using those paths.

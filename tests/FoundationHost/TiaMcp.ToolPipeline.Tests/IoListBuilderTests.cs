@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.Logic.Exchange;
@@ -27,6 +29,24 @@ public sealed class IoListBuilderTests
         => new("Rack", ["Rack", name], slot, ioType, startByte, lengthBits, "ET 200SP", orderNumber, "Module:123",
             orderNumber == null ? ["OrderNumber"] : []);
     private static IoTag Tag(string name, string address, string comment = "") => new("Signals", name, "Bool", address, comment);
+
+    [Fact]
+    public void Rows_carry_the_slot_path_of_their_hardware_range()
+    {
+        var options = JsonSerializerOptions.Web;
+        var input = JsonSerializer.SerializeToNode(Module("DI_1", "Input", 0, 16), options)!;
+        input["slotPath"] = new JsonArray("Rack", "DI");
+        var list = IoListBuilder.Build([input.Deserialize<IoHardwareRange>(options)!, Module("DO", "Output", 0, 8)],
+            [Tag("Switch", "%I0.0"), Tag("Lamp", "%Q0.0")]);
+        var rows = JsonSerializer.SerializeToNode(list.Rows, options)!.AsArray();
+        Assert.Equal(2, rows.Count);
+        Assert.True(JsonNode.DeepEquals(new JsonArray("Rack", "DI"), rows[0]!["slotPath"]));
+        Assert.True(JsonNode.DeepEquals(new JsonArray(), rows[1]!["slotPath"]));
+        var gap = JsonSerializer.SerializeToNode(Assert.Single(list.HardwareWithoutTags), options)!;
+        Assert.False(gap["hardware"]!.AsObject().ContainsKey("slotPath"));
+        var sheet = TableFile.ReadXlsx(list.WriteFiles("en")["io-list.xlsx"], "IO");
+        Assert.Equal(new[] { "Station", "Slot", "Address", "Signal", "Type", "Comment", "Type name", "Order number" }, sheet.Columns);
+    }
 
     [Fact]
     public void Aligns_all_address_widths_and_orders_rows_by_input_output_byte_and_bit()

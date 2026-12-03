@@ -15,6 +15,8 @@ beta.6 V21 M4 记录勘误：`ImportHmiTagTable` 的测试调用把 JSON 路径�
 ## 未发布改动的验收边界
 
 FEAT-IOLIST（4.1）：**NOT RUN**。在 V14 SP1、V17、V21 的 CPU、本地模块、ET 200SP 子模块和 GSD 设备上，对照 TIA 地址视图核实 `Address.Length` 的单位（当前按位处理），并逐项核实所有者通过 `GetAttribute` 读取的 `PositionNumber`、`TypeIdentifier`、`OrderNumber`、`TypeName`。对 S7-1200 板载 DI/DQ 子项及 S7-1500、GSD 子模块，对照机架视图核实槽号是机架槽位还是子项位置；按设备类型记录 `ownerNotRead` 非空的地址数、总地址数及缺失属性（特别是 `OrderNumber` 和 `TypeIdentifier`）。检查 CPU 的 `RegisteredAddresses` 是否包含其 PROFINET IO 系统的分布式 IO，分别核对 F-I/O、ET 200SP 紧凑地址和跨模块信号。用德语助记符工程确认标签表 XML 中是否保留 `%E`、`%A`，对照工作簿、三份 CSV 和 `notRead` 逐项记录。
+在上述三个版本上，对照设备视图逐一核实 S7-1200 板载 DI/DQ、带通道子项的 S7-1500 模块、ET 200SP 子模块和 GSD 子模块的 `slotPath` 与 `slotPositionNumber`。按设备类型分别记录 `slotSource` 为 `owner`、`ancestor`、`not-found`、`not-read` 的地址数及对应的 `slotDepth`。确认机架的 `OrderNumber` 为空，并检查 GSD 模块是否自带订货号，缺少时核对是否显示头模块的槽位。核实同一模块的输入和输出注册地址在一次调用中共用一次所有者属性读取。
+对带独立订货号的 S7-1200 信号板或通信板，核实 `slotPath` 是否指向该板，`slotPositionNumber` 是否为板在 CPU 内的槽位。若通道子项与模块的订货号相同，记录查找是否停在通道子项，并将返回的槽号与设备视图中的通道位置及模块机架槽号逐项对照。
 
 VMFIX-16（2026-11-20）：`rc-full-v16/results-C.jsonl` 第 158 行、`results-C2.jsonl` 第 208 行及 `results-D.jsonl` 第 118、120、122、249 行记录了本次修复所依据的库和版本控制问题。把分组内的全局 DB、无软件单元的 PLC 根下的全局 DB 或一致的 FC 创建为项目库主副本时，`MasterCopyComposition.Create` 导致 TIA Portal V16 退出。V15.1 与 V21 创建成功。V16 对项目库和全局库均在派发前拒绝块来源；类型、设备和画面来源的真机验收为 **NOT RUN**。修复后的 V16 拒绝、工作区创建预览、映射计数及同步异常后的文件与状态回读，均待真机复验。
 

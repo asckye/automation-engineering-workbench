@@ -92,20 +92,86 @@ namespace TiaMcp.Adapters.Hardware
         }.ToEvidence();
 
         private static readonly string[] OwnerAttributes = { "PositionNumber", "TypeIdentifier", "OrderNumber", "TypeName" };
+        // Number of DeviceItem levels examined, including the address owner.
+        private const int MaxSlotWalkDepth = 8;
 
-        internal static Dictionary<string, object?> RegisteredAddressRow(Address address)
+        internal sealed class HardwareItemReads
+        {
+            private readonly Dictionary<object, Dictionary<string, object?>> attributes = new();
+            private readonly Dictionary<object, string[]> paths = new();
+
+            internal Dictionary<string, object?> Attributes(IEngineeringObject item)
+            {
+                if (!attributes.TryGetValue(item, out var result))
+                    attributes[item] = result = DynamicAttributes(item, OwnerAttributes);
+                return result;
+            }
+
+            internal string[] Path(object item)
+            {
+                if (!paths.TryGetValue(item, out var result))
+                    paths[item] = result = HardwareOwnerPath(item);
+                return result;
+            }
+        }
+
+        internal static Dictionary<string, object?> RegisteredAddressRow(Address address, HardwareItemReads reads)
         {
             var row = AddressRow(address);
             row["ownerPath"] = HardwareOwnerPath(address);
             var owner = (address as IEngineeringInstance)?.Parent as IEngineeringObject;
-            var attributes = owner == null ? null : DynamicAttributes(owner, OwnerAttributes);
-            var values = attributes?["values"] as Dictionary<string, object?>;
-            foreach (var name in OwnerAttributes)
-                row["owner" + name] = values != null && values.TryGetValue(name, out var value) ? value : null;
-            row["ownerNotRead"] = attributes == null ? OwnerAttributes.ToArray()
-                : ((object[])attributes["failures"]!).Cast<Dictionary<string, object?>>().Select(f => (string)f["attribute"]!).ToArray();
+            var attributes = owner == null ? null : reads.Attributes(owner);
+            AddItemValues(row, "owner", attributes?["values"] as Dictionary<string, object?>);
+            row["ownerNotRead"] = attributes == null ? OwnerAttributes.ToArray() : FailedAttributeNames(attributes);
+            AddSlot(row, owner, reads);
             return row;
         }
+
+        private static void AddSlot(Dictionary<string, object?> row, object? owner, HardwareItemReads reads)
+        {
+            string source = "not-found";
+            int? slotDepth = null;
+            string[]? path = null;
+            Dictionary<string, object?>? slotValues = null;
+            string[] notRead = Array.Empty<string>();
+            object? current = owner;
+            for (int depth = 0; depth < MaxSlotWalkDepth && current is DeviceItem item; depth++)
+            {
+                var attributes = reads.Attributes(item);
+                var values = (Dictionary<string, object?>)attributes["values"]!;
+                // DynamicAttributes omits a key only when its read failed. A readable empty value permits another hop.
+                if (!values.TryGetValue("OrderNumber", out var orderNumber))
+                    source = "not-read";
+                else if (!string.IsNullOrWhiteSpace(orderNumber as string))
+                {
+                    source = depth == 0 ? "owner" : "ancestor";
+                    slotValues = values;
+                }
+                else
+                {
+                    if (depth + 1 < MaxSlotWalkDepth) current = item.Parent;
+                    continue;
+                }
+                slotDepth = depth;
+                path = reads.Path(item);
+                notRead = FailedAttributeNames(attributes);
+                break;
+            }
+            row["slotSource"] = source;
+            row["slotDepth"] = slotDepth;
+            row["slotPath"] = path;
+            AddItemValues(row, "slot", slotValues);
+            row["slotNotRead"] = notRead;
+        }
+
+        private static void AddItemValues(Dictionary<string, object?> row, string prefix, Dictionary<string, object?>? values)
+        {
+            foreach (var name in OwnerAttributes)
+                row[prefix + name] = values != null && values.TryGetValue(name, out var value) ? value : null;
+        }
+
+        private static string[] FailedAttributeNames(Dictionary<string, object?> attributes) =>
+            ((object[])attributes["failures"]!).Cast<Dictionary<string, object?>>().Select(f => (string)f["attribute"]!).ToArray();
 
         public static Dictionary<string, object?> HwIdentifierRow(HwIdentifier id) => new Dictionary<string, object?>
         {

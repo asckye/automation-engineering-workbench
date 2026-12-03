@@ -148,15 +148,20 @@ internal static class PlcIoListAnalysis
 
     private static IoHardwareRange HardwareRange(JsonNode row)
     {
+        string source = (string?)row["slotSource"] ?? throw new InvalidDataException("Missing slot evidence.");
         var path = row["ownerPath"]!.Deserialize<string[]>()!;
-        return new IoHardwareRange(path.FirstOrDefault() ?? "", path, (int?)row["ownerPositionNumber"], (string)row["ioType"]!,
-            (int)row["startAddress"]!, (int)row["length"]!, (string?)row["ownerTypeName"], (string?)row["ownerOrderNumber"],
-            (string?)row["ownerTypeIdentifier"], row["ownerNotRead"]!.Deserialize<string[]>()!);
+        var notRead = row["slotNotRead"]?.Deserialize<string[]>() ?? throw new InvalidDataException("Missing slot evidence.");
+        if (source == "not-found") notRead = [.. notRead, "slot"];
+        return new IoHardwareRange(path.FirstOrDefault() ?? "", path, (int?)row["slotPositionNumber"], (string)row["ioType"]!,
+            (int)row["startAddress"]!, (int)row["length"]!, (string?)row["slotTypeName"], (string?)row["slotOrderNumber"],
+            (string?)row["slotTypeIdentifier"], notRead, row["slotPath"]?.Deserialize<string[]>());
     }
 
     private static List<(string Name, TableData Data)> ReadTables(JsonArray items, string directory, List<IoNotRead> notRead, CancellationToken token)
     {
         var tables = new List<(string, TableData)>();
+        string exportDirectory = Path.GetFullPath(directory);
+        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         foreach (var item in items)
         {
             token.ThrowIfCancellationRequested();
@@ -168,7 +173,7 @@ internal static class PlcIoListAnalysis
                 continue;
             }
             var file = new FileInfo((string)item["OutputFile"]!);
-            if (!string.Equals(file.DirectoryName, directory, StringComparison.OrdinalIgnoreCase))
+            if (file.DirectoryName is not string parent || !string.Equals(Path.GetFullPath(parent), exportDirectory, comparison))
                 throw new InvalidDataException("Exported file lies outside the session export directory.");
             try
             {

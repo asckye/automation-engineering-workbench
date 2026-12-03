@@ -63,6 +63,11 @@
 - The environment page checks the Openness AllowList only for installed TIA Portal releases and recognizes the bundled MCP service
   when it owns the configured port. Copied summaries include evidence under each check that did not pass.
 - 环境页仅检查已安装 TIA Portal 版本的 Openness 允许列表，并能识别配置端口上的随包 MCP 服务。复制的摘要会在每个未通过的检查项下列出证据。
+- `AnalyzePlcIoList` and `GetDeviceAddressing` take the slot, type name and order number from the nearest hardware item
+  with an order number above the address, so onboard IO, ET 200SP and GSD submodules show the rack slot of their module.
+  Each registered address names that item and how it was found.
+- `AnalyzePlcIoList` 和 `GetDeviceAddressing` 从地址所属对象向上找到最近一个带订货号的硬件项，取它的槽号、型号和订货号。
+  板载 IO、ET 200SP 和 GSD 子模块因此显示所在模块的机架槽位，每个注册地址注明取值的硬件项和查找结果。
 - An unknown ConnectOnlinePlc or DisconnectOnlinePlc result is settled from one read of the PLC's online state: Online after connect or Offline after disconnect settles as applied, a stable state showing that the transition did not happen settles as not-applied, and the settlement reports the state observed at that time. The host never repeats the transition; R/H targets and calls followed by another online call stay unsettled.
 - `ConnectOnlinePlc` 或 `DisconnectOnlinePlc` 结果未知时，宿主读取一次 PLC 在线状态来结算：连接后为 Online、断开后为 Offline 记为已生效，稳定状态表明切换没有发生记为未生效，结算写明当时观察到的状态。宿主从不重发切换；R/H 目标和之后又有在线调用的记录保持未结算。
 - If a `ConnectOnlinePlc` or `DisconnectOnlinePlc` call is unsettled or has settled as `applied`, the host now refuses an identical call with `same-call-unsettled` until the caller reads the earlier result with `GetCallResult`.

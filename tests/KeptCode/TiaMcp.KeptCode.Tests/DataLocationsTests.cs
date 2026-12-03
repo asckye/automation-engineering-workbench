@@ -197,7 +197,7 @@ namespace TiaOpenness.Shared.Tests
         {
             File.WriteAllText(Path.Combine(Bundle, "TiaPortalOpenness.slnx"), "<Solution />");
             var locations = Resolve();
-            Assert.Equal(Path.Combine(Bundle, "bin-build/data"), locations.Root);
+            Assert.Equal(Path.Combine(Bundle, "bin-build", "data"), locations.Root);
             Assert.True(Directory.Exists(locations.Root));
             Assert.False(Directory.Exists(Path.Combine(Bundle, "data")));
         }
