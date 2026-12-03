@@ -262,5 +262,128 @@ public sealed class ConvertEngineeringTableToolTests
         Assert.Equal(new[] { "Name", "Address" }, result["data"]!["columns"]!.AsArray().Select(c => (string)c!));
     }
 
+    private static string LayoutFixture(string name) => Path.Combine(CatalogExampleFiles.Repository,
+        "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/Fixtures/TableExchange", name);
+
+    [Theory]
+    [InlineData("xlsx")]
+    [InlineData("csv")]
+    public async Task Data_block_layout_previews_then_writes_xlsx_and_csv(string format)
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        string output = Path.Combine(fixture.Root, "layout." + format);
+        var args = new JsonObject { ["kind"] = "dataBlockLayout", ["direction"] = "toTable", ["inputPath"] = LayoutFixture("db-layout.xml"),
+            ["templatePath"] = LayoutFixture("udt-motortype.xml"), ["format"] = format, ["exportFile"] = output };
+        var preview = Body(await fixture.Call("ConvertEngineeringTable", args));
+        Assert.True((bool?)preview["ok"], preview.ToJsonString()); Assert.False(File.Exists(output));
+        var columns = new[] { "SymbolPath", "S7Address", "ByteOffset", "BitOffset", "SizeBits", "DataType", "StartValue", "Comment" };
+        Assert.Equal(columns, preview["data"]!["columns"]!.AsArray().Select(c => (string?)c));
+        Assert.Equal(39, (int?)preview["data"]?["rowCount"]); Assert.Equal("DB10.DBX0.0", (string?)preview["data"]?["rows"]?[0]?["S7Address"]);
+        args["dryRun"] = false;
+        var result = Body(await fixture.Call("ConvertEngineeringTable", args));
+        Assert.True((bool?)result["ok"], result.ToJsonString());
+        Assert.Equal(output, (string?)result["data"]?["output"]?["path"]);
+        var bytes = File.ReadAllBytes(output);
+        var table = format == "csv" ? TableFile.ReadCsv(bytes) : TableFile.ReadXlsx(bytes, "DataBlockLayout");
+        Assert.Equal(39, table.Rows.Count); Assert.Equal(columns, table.Columns); Assert.Equal("DB10.DBX98.0", table.Rows[^1][1]);
+        if (format == "xlsx")
+        {
+            using var archive = System.IO.Compression.ZipFile.OpenRead(output);
+            using var workbook = archive.GetEntry("xl/workbook.xml")!.Open();
+            var sheet = System.Xml.Linq.XDocument.Load(workbook).Descendants().Single(e => e.Name.LocalName == "sheet");
+            Assert.Equal("DataBlockLayout", (string?)sheet.Attribute("name"));
+        }
+        Assert.False((bool?)Body(await fixture.Call("ConvertEngineeringTable", args))["ok"]); Assert.Equal(bytes, File.ReadAllBytes(output));
+    }
+
+    [Fact]
+    public async Task Data_block_layout_refuses_fromTable()
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        using var session = fixture.EnterSession();
+        var result = Body(await fixture.Call("ConvertEngineeringTable", new { kind = "dataBlockLayout", direction = "fromTable" }));
+        Assert.Equal("INVALID_ARGUMENT", (string?)result["error"]?["code"]);
+        Assert.Equal("/direction", (string?)result["error"]?["details"]?["parameter"]);
+        Assert.Contains("toTable", (string?)result["data"]?["reason"]);
+    }
+
+    [Fact]
+    public async Task Data_block_layout_default_name_uses_the_db_name()
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        using var session = fixture.EnterSession();
+        string input = Path.Combine(fixture.Root, "input.xml");
+        File.WriteAllText(input, File.ReadAllText(LayoutFixture("db-layout.xml")).Replace("DB_Layout", "DB/Line"));
+        File.Copy(LayoutFixture("udt-motortype.xml"), Path.Combine(fixture.Root, "motor.xml"));
+        var result = Body(await fixture.Call("ConvertEngineeringTable", new { kind = "dataBlockLayout", direction = "toTable", inputPath = input }));
+        Assert.True((bool?)result["ok"], result.ToJsonString());
+        string output = (string)result["data"]!["exportFile"]!;
+        Assert.Equal("ConvertEngineeringTable." + ObjectFileNameEncoding.Encode("DB/Line") + ".Layout.xlsx", Path.GetFileName(output));
+        Assert.False(File.Exists(output));
+    }
+
+    [Theory, MemberData(nameof(Releases))]
+    public async Task Layout_example_is_selectable_and_runs_on_each_release(string release)
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture(release);
+        using var discovery = new DiscoveryFixture(release);
+        var usage = await discovery.Call("GetToolUsage", new { toolName = "ConvertEngineeringTable", operation = "dbLayoutToTable" });
+        Assert.True((bool?)usage["ok"], usage.ToJsonString());
+        var args = usage["data"]!["example"]!["request"]!["params"]!["arguments"]!.DeepClone().AsObject();
+        Assert.Equal("dataBlockLayout", (string?)args["kind"]); Assert.Equal("toTable", (string?)args["direction"]);
+        new CatalogExampleFiles(release, fixture.Root, "").Bind("ConvertEngineeringTable", args, fixture.Root);
+        var result = Body(await fixture.Call("ConvertEngineeringTable", args));
+        Assert.True((bool?)result["ok"], result.ToJsonString());
+        Assert.Equal("DB_HMI_Interface", (string?)result["data"]?["layout"]?["dbName"]);
+    }
+
+    [Fact]
+    public async Task Data_block_layout_finds_udts_in_a_templatePath_directory()
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        string directory = Directory.CreateDirectory(Path.Combine(fixture.Root, "types")).FullName;
+        string nested = Directory.CreateDirectory(Path.Combine(directory, "sub")).FullName;
+        File.Copy(LayoutFixture("udt-motortype.xml"), Path.Combine(nested, "arbitrary.XML"));
+        var result = Body(await fixture.Call("ConvertEngineeringTable", new { kind = "dataBlockLayout", direction = "toTable",
+            inputPath = LayoutFixture("db-v21.xml"), templatePath = directory, exportFile = Path.Combine(fixture.Root, "db.xlsx") }));
+        Assert.True((bool?)result["ok"], result.ToJsonString());
+        Assert.Equal("MotorType", (string?)Assert.Single(result["data"]!["layout"]!["udtsUsed"]!.AsArray()));
+        Assert.Empty(result["data"]!["notRead"]!.AsArray());
+    }
+
+    [Theory]
+    [InlineData("db-layout-missing-udt.xml", "notRead")]
+    [InlineData("db-layout-variant.xml", "unsupportedType")]
+    [InlineData("db-layout-optimized.xml", "reason")]
+    public async Task Data_block_layout_refusals_preserve_evidence_and_write_nothing(string name, string evidence)
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        var result = Body(await fixture.Call("ConvertEngineeringTable", new { kind = "dataBlockLayout", direction = "toTable",
+            inputPath = LayoutFixture(name), templatePath = fixture.Root, dryRun = false, exportFile = Path.Combine(fixture.Root, "db.xlsx") }));
+        Assert.Equal("INVALID_ARGUMENT", (string?)result["error"]?["code"]);
+        Assert.NotNull(result["data"]?[evidence]); Assert.False(string.IsNullOrWhiteSpace((string?)result["data"]?["reason"]));
+        Assert.Empty(Directory.GetFiles(fixture.Root));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Data_block_layout_reports_a_bounded_udt_search(bool byteLimit)
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        if (byteLimit)
+        {
+            using var file = File.Create(Path.Combine(fixture.Root, "large.xml"));
+            file.SetLength(64 * 1024 * 1024 + 1);
+        }
+        else
+            for (int i = 0; i < 2001; i++) File.WriteAllText(Path.Combine(fixture.Root, i + ".xml"), "<Document/>");
+        var result = Body(await fixture.Call("ConvertEngineeringTable", new { kind = "dataBlockLayout", direction = "toTable",
+            inputPath = LayoutFixture("db-layout.xml"), templatePath = fixture.Root, exportFile = Path.Combine(fixture.Root, "db.xlsx") }));
+        Assert.Equal("INVALID_ARGUMENT", (string?)result["error"]?["code"]);
+        Assert.Contains(result["data"]!["notRead"]!.AsArray(), item => (string?)item!["reason"] == "search limit");
+        Assert.False(File.Exists(Path.Combine(fixture.Root, "db.xlsx")));
+    }
+
     private static JsonObject Body(ModelContextProtocol.Protocol.CallToolResult result) => result.StructuredContent!.AsObject();
 }

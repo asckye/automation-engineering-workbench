@@ -389,16 +389,20 @@ namespace TiaOpenness.Shared
             if (choices.Count == 0 && call?["operations"] is JsonObject examples)
                 choices = new JsonArray(examples.Select(example => (JsonNode?)JsonValue.Create(example.Key)).ToArray());
             choices = new JsonArray(choices.Where(c => !string.IsNullOrEmpty((string?)c)).Select(c => c!.DeepClone()).ToArray());
-            if (operation.Length > 0 && !choices.Any(c => string.Equals((string?)c, operation, StringComparison.OrdinalIgnoreCase)))
+            // A named recipe may bind a real selector such as direction=toTable under its own lookup name.
+            var named = (call?["operations"] as JsonObject)?.Where(p => (bool?)p.Value?["namedExample"] == true).Select(p => p.Key).ToArray()
+                ?? Array.Empty<string>();
+            var names = choices.Select(c => (string)c!).Concat(named).ToArray();
+            if (operation.Length > 0 && !names.Contains(operation, StringComparer.OrdinalIgnoreCase))
             {
-                string message = choices.Count == 0 ? name + " has no selectable operations or named examples."
-                    : "Unknown operation for " + name + ". Valid choices: " + string.Join(", ", choices.Select(choice => (string?)choice)) + ".";
+                string message = names.Length == 0 ? name + " has no selectable operations or named examples."
+                    : "Unknown operation for " + name + ". Valid choices: " + string.Join(", ", names) + ".";
                 // Only publish choices from a registered schema. Standalone catalog callers supply their own schema and receive an argument error.
                 if (schemaFor != null && JsonNode.DeepEquals(schemaFor(name), schema))
                     throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException(message, "operation");
                 throw new ArgumentException(message, nameof(operation));
             }
-            if (operation.Length > 0) operation = (string)choices.First(c => string.Equals((string?)c, operation, StringComparison.OrdinalIgnoreCase))!;
+            if (operation.Length > 0) operation = names.First(c => string.Equals(c, operation, StringComparison.OrdinalIgnoreCase));
             var curated = curatedArguments == null ? null : (JsonObject)JsonNode.Parse(curatedArguments)!;
             bool matches = curated != null && (operation.Length == 0 || (string?)(curated[selector] ?? properties[selector]?["default"]) == operation);
             JsonNode? callArguments = call?["arguments"]?.DeepClone();
@@ -426,7 +430,7 @@ namespace TiaOpenness.Shared
             // Show the initial operation explicitly, even when optional in the signature.
             foreach (var key in new[] { "action", "operation", "dryRun", "confirm" })
                 if (properties[key] is JsonObject prop && !args.ContainsKey(key)) args[key] = ExampleValue(key, prop);
-            if (operation.Length > 0 && selector.Length > 0) args[selector] = operation;
+            if (operation.Length > 0 && selector.Length > 0 && !named.Contains(operation)) args[selector] = operation;
             if (properties.ContainsKey("dryRun"))
                 args["dryRun"] = name == "ManageTestSuiteCase" && (string?)args["action"] == "showInEditor" ? JsonValue.Create(false)
                     : TiaMcpServer.ModelContextProtocol.ToolMetadata.Find(name)?.Operation == "UI"
@@ -542,6 +546,7 @@ namespace TiaOpenness.Shared
                 ["examples"] = Examples(release, profile, available, toolName: name, schemaFor: schemaFor)["examples"]!.DeepClone()
             };
             if (selector.Length == 0 && choices.Count > 0) response["namedExamples"] = choices;
+            if (named.Length > 0) response["namedExamples"] = new JsonArray(named.Select(n => (JsonNode)JsonValue.Create(n)!).ToArray());
             var execution = call?["operations"]?[operation]?["execution"] ?? call?["execution"];
             if (execution != null) response["example"]!["execution"] = execution.DeepClone();
             if (call?["executionTest"] != null) response["example"]!["executionTest"] = call["executionTest"]!.DeepClone();

@@ -30,6 +30,11 @@
   without exit). Findings carry block, network, line and symbol. Default output is unchanged.
 - `AuditEngineeringExports` 新增可选输入 `semanticRules`：`stateful-on-temp`（错误：定时器、计数器、边沿检测实例或边沿存储位放在
   Temp 中）和 `state-machine-deadend`（CASE 跳到未定义状态为警告，状态没有出口为提示）。结果带块、网络、行和符号位置。默认输出不变。
+- `ConvertEngineeringTable` kind `dataBlockLayout` writes the absolute address table (`DB10.DBX0.1`, `DB10.DBW2`, ...) of a
+  standard-access global DB from its export and UDT exports, offline. Optimized DBs and types whose layout is not certain are refused;
+  missing UDTs are listed.
+  `ConvertEngineeringTable` 新增 kind `dataBlockLayout`：离线从标准访问全局 DB 的导出及其 UDT 导出生成绝对地址表（`DB10.DBX0.1`、`DB10.DBW2` 等）。
+  优化访问 DB 和布局不确定的类型会被拒绝；缺少的 UDT 会列出。
 - Added a [Chinese task guide](docs/guides/task-guide.zh-CN.md) with prompts, success criteria, and troubleshooting tables for each task. It includes a read-only check after installation and shows how to diagnose a problem before approving changes in Workbench.
 - `AnalyzePlcReferences` adds `accesses`, `writeOnly` and `unresolved` across all eight releases. It indexes tags and top-level global DB members
   from the supplied exports. Global symbol sites identify the block, one-based network number and access direction (`Read`, `Write`, `ReadWrite` or `Unknown`).

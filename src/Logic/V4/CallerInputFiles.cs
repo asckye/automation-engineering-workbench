@@ -208,6 +208,8 @@ namespace TiaMcp.Logic.V4
                 }
                 else yield return (pair.Key, path,
                     pair.Key is "dir" or "directoryPath" or "directory" or "sourceDir" or "referenceDir" or "templateDirectory" or "schemaDirectory"
+                    || pair.Key == "templatePath" && tool == "ConvertEngineeringTable" && TextArgument(arguments, "kind") == "dataBlockLayout"
+                        && classifyDirectories && Directory.Exists(path)
                     || pair
                         .Key is "inputPath" or "path" or "libraryPath" or "plcXmlPath" or "referenceGlobalLibraryPath" or "referenceProjectPath" or "apiPath"
                         && classifyDirectories && Directory.Exists(path) || tool.Contains("Documents") && pair.Key == "importPath");

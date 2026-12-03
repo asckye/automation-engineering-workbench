@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using TiaMcpServer.ModelContextProtocol;
 
 namespace TiaMcp.Logic.V4
 {
@@ -140,7 +141,7 @@ namespace TiaMcp.Logic.V4
 
         public static bool NeedsDefault(string tool, JsonObject input, IEnumerable<string> required)
             => HasCanonicalOutput(tool) ? !input.ContainsKey("exportFile")
-                && !((string?)input["kind"] == "rows" && (string?)input["direction"] == "fromTable")
+                && !((string?)input["kind"] is "rows" or "dataBlockLayout" && (string?)input["direction"] == "fromTable")
                 : DefaultTargets(tool, input, required).Any();
 
         public static JsonObject WithDefaults(string tool, JsonObject input, IEnumerable<string> required, string directory)
@@ -151,7 +152,8 @@ namespace TiaMcp.Logic.V4
                 if (NeedsDefault(tool, input, required))
                 {
                     string name = "Rows";
-                    if ((string?)input["kind"] is "plcTagTable" or "dataBlockStartValues")
+                    bool layout = (string?)input["kind"] == "dataBlockLayout";
+                    if (layout || (string?)input["kind"] is "plcTagTable" or "dataBlockStartValues")
                     {
                         string parameter = (string?)input["direction"] == "fromTable" ? "templatePath" : "inputPath";
                         string path = (string?)input[parameter] ?? "";
@@ -161,16 +163,23 @@ namespace TiaMcp.Logic.V4
                             if (!Path.IsPathRooted(path) || !file.Exists || file.Length > Exchange.TableFile.MaximumBytes)
                                 throw Exchange.TableFile.Error(path, 1, 1, "Absolute XML input at most 16 MiB required.");
                             string xml = File.ReadAllText(path);
-                            name = (string?)input["kind"] == "dataBlockStartValues"
-                                ? TiaMcpServer.ModelContextProtocol.PlcDocumentEditing.Name(Exchange.DataBlockStartValueExchange.Parse(xml))
-                                : Exchange.PlcTagTableExchange.Name(Exchange.PlcTagTableExchange.Parse(xml));
+                            name = (string?)input["kind"] switch {
+                                "dataBlockLayout" => PlcDocumentEditing.Name(Exchange.DataBlockLayoutExchange.Parse(xml)),
+                                "dataBlockStartValues" => PlcDocumentEditing.Name(Exchange.DataBlockStartValueExchange.Parse(xml)),
+                                _ => Exchange.PlcTagTableExchange.Name(Exchange.PlcTagTableExchange.Parse(xml))
+                            };
                         }
                         catch (Exception error) when (error is ArgumentException || error is InvalidOperationException || error is System.Xml.XmlException)
-                        { throw new ArgumentException(Exchange.TableFile.Error(Path.GetFileName(path), 1, 1,
-                            error.Data["tableReason"] as string ?? error.Message).Message, parameter); }
+                        {
+                            // Let the layout reader report its structured refusal before an output path is needed.
+                            if (layout) return effective;
+                            throw new ArgumentException(Exchange.TableFile.Error(Path.GetFileName(path), 1, 1,
+                                error.Data["tableReason"] as string ?? error.Message).Message, parameter);
+                        }
                     }
+                    string extension = (string?)input["direction"] == "fromTable" ? ".xml" : (string?)input["format"] == "csv" ? ".csv" : ".xlsx";
                     effective["exportFile"] = Path.Combine(directory, tool + "." + Adapters.Contracts.ObjectFileNameEncoding.Encode(name)
-                        + ((string?)input["direction"] == "fromTable" ? ".xml" : (string?)input["format"] == "csv" ? ".csv" : ".xlsx"));
+                        + (layout ? ".Layout" : "") + extension);
                 }
                 return effective;
             }

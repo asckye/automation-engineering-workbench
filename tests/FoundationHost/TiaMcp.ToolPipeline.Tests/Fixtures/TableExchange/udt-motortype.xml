@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Source shape: FoundationHost.Tests/Fixtures/V14Sp1/compiled-udt-declaration.xml. -->
+<Document>
+  <Engineering version="V14 SP1" />
+  <SW.Types.PlcStruct ID="0">
+    <AttributeList>
+      <Interface>
+        <Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v2">
+          <Section Name="None">
+            <Member Name="Run" Datatype="Bool" />
+            <Member Name="Speed" Datatype="Int" />
+          </Section>
+        </Sections>
+      </Interface>
+      <Name>MotorType</Name>
+    </AttributeList>
+  </SW.Types.PlcStruct>
+</Document>

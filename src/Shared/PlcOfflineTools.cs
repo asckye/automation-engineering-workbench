@@ -9,6 +9,8 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using System.Xml;
+using System.Xml.Linq;
 using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
@@ -127,7 +129,8 @@ namespace TiaMcpServer.ModelContextProtocol
             });
 
         [McpServerTool(Name = "ConvertEngineeringTable"),
-            Description("[L2][PLC-Builders][FILE] Offline conversion: kind plcTagTable, dataBlockStartValues or rows; direction toTable or fromTable. " +
+            Description("[L2][PLC-Builders][FILE] Offline conversion of plcTagTable, dataBlockStartValues, dataBlockLayout or rows. " +
+                "dataBlockLayout writes absolute S7 addresses for a standard global DB using its export and UDT declarations (toTable only). " +
                 "plcTagTable uses one exported SimaticML table; fromTable requires its templatePath. Fixed columns Kind, Name, DataType, Address, " +
                 "Value, then template scalar attributes in first-seen order and Comment[culture] ordered by culture. Culture syntax " +
                 "^[a-zA-Z]{2}(-[a-zA-Z]{4})?-[a-zA-Z]{2}$. Kind is Tag, Constant or read-only SystemConstant; (Kind,Name) is an exact key, " +
@@ -152,7 +155,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 "Trailing empty styled XLSX cells are ignored. CSV export adds one apostrophe before = + - @, tab or CR, including when preceded " +
                 "by leading apostrophes; import removes exactly one such prefix. XLSX preserves apostrophes unchanged without a formula guard. " +
                 "Use XLSX when Excel's locale uses semicolon separators. " +
-                "XLSX uses one sheet PlcTagTable/DataBlockStartValues/Rows, all inline text cells; reads that sheet or the only sheet, shared/inline " +
+                "XLSX uses one sheet PlcTagTable/DataBlockStartValues/DataBlockLayout/Rows, all inline text cells; " +
+                "reads that sheet or the only sheet, shared/inline " +
                     "strings, raw numbers, "
                     +
                 "booleans and formula cached values; refuses formulas without cache, errors, ambiguous sheets, .xls/.xlsm and encrypted files. " +
@@ -160,7 +164,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 "Limits: 16 MiB uncompressed, 10000 data rows, 1024 columns, 65536 CSV/32767 XLSX characters per cell, 64 Mi logical XLSX characters. " +
                 "Default dryRun=true validates and previews columns/counts, changes (first 50 old/new rows) and planned exportFile without writing. " +
                 "false creates a new file, never overwrites; returns path, bytes and SHA-256. Omitted exportFile uses the session output directory, " +
-                "with stable name ConvertEngineeringTable.<encoded source table/block name>.<ext> (Rows for rows), identical in preview and execution. " +
+                "with stable name ConvertEngineeringTable.<encoded source table/block name>.<ext> (Rows for rows, .Layout before the layout extension). " +
                 "If it exists, pass exportFile with a new file path; no automatic suffix or overwrite. " +
                 "Output extension must match format (xlsx default/csv), or xml for XML fromTable. For dataBlockStartValues use ImportPlcBlockVerified " +
                     "preview with evidenceDirectory, then execute with its "
@@ -169,10 +173,12 @@ namespace TiaMcpServer.ModelContextProtocol
                 "overwrite=true after preview/approval, binding folderPath to the original table folder; then ListPlcTags readback and compile " +
                 "affected blocks. No TIA calls, imports or compilation.")]
         public CallToolResult ConvertEngineeringTableV4(
-            [Description("plcTagTable | dataBlockStartValues | rows.")] string kind,
-            [Description("toTable | fromTable.")] string direction,
-            [Description("Absolute input XML for plcTagTable/dataBlockStartValues toTable, or .csv/.xlsx for fromTable.")] string inputPath = "",
-            [Description("Original exported tag table/global DB XML; required for XML fromTable.")] string templatePath = "",
+            [Description("plcTagTable | dataBlockStartValues | dataBlockLayout | rows.")] string kind,
+            [Description("toTable | fromTable. dataBlockLayout requires toTable; offset and limit page its preview.")] string direction,
+            [Description("Exported XML for toTable (standard-access global DB for dataBlockLayout), or .csv/.xlsx for fromTable. Use an absolute path.")]
+                string inputPath = "",
+            [Description("Original exported XML for fromTable. For dataBlockLayout, optional UDT XML file or recursive export directory " +
+                "(default: inputPath directory, maximum 2000 XML files and 64 MiB).")] string templatePath = "",
             [Description("1..1000 flat scalar objects for rows toTable; numbers use invariant text, booleans true/false, null empty.")]
                 JsonElement[]? rows = null,
             [Description("Optional unique column order for rows toTable; must include every supplied property.")] string[]? columns = null,
@@ -195,8 +201,15 @@ namespace TiaMcpServer.ModelContextProtocol
             bool dryRun = true)
             => OfflineToolExecution.RunOfflineAnalysisTool("ConvertEngineeringTable", meta => {
                 meta["mayHaveChanged"] = false;
-                if (kind != "plcTagTable" && kind != "dataBlockStartValues" && kind != "rows")
-                    throw new ArgumentException("Expected plcTagTable, dataBlockStartValues or rows.", nameof(kind));
+                bool layout = kind == "dataBlockLayout";
+                if (!layout && kind != "plcTagTable" && kind != "dataBlockStartValues" && kind != "rows")
+                    throw new ArgumentException("Expected plcTagTable, dataBlockStartValues, dataBlockLayout or rows.", nameof(kind));
+                if (layout && direction != "toTable")
+                {
+                    const string reason = "dataBlockLayout requires direction toTable.";
+                    meta["data"] = new JsonObject { ["kind"] = kind, ["direction"] = direction, ["reason"] = reason };
+                    throw new ArgumentException(reason, nameof(direction));
+                }
                 if (direction != "toTable" && direction != "fromTable") throw new ArgumentException("Expected toTable or fromTable.", nameof(direction));
                 T Checked<T>(string file, string parameter, Func<T> action)
                 {
@@ -207,8 +220,11 @@ namespace TiaMcpServer.ModelContextProtocol
                         int row = error.Data["tableRow"] is int r ? r : 1, column = error.Data["tableColumn"] is int c ? c : 1;
                         string message = TableFile.Error(Path.GetFileName(file), row, column,
                             error.Data["tableReason"] as string ?? error.Message).Message;
-                        if (meta["data"] is JsonObject evidence) evidence["location"] = new JsonObject {
-                            ["file"] = file, ["row"] = row, ["column"] = column };
+                        if (meta["data"] is JsonObject evidence)
+                        {
+                            evidence["location"] = new JsonObject { ["file"] = file, ["row"] = row, ["column"] = column };
+                            if (layout) evidence["reason"] = error.Data["tableReason"] as string ?? error.Message;
+                        }
                         meta["nativeMessage"] = message;
                         string? sourceParameter = (error as ArgumentException)?.ParamName;
                         throw new ArgumentException(message, sourceParameter is "rows" or "columns" or "inputPath" or "templatePath" or "exportFile"
@@ -227,7 +243,9 @@ namespace TiaMcpServer.ModelContextProtocol
                     => kind == "dataBlockStartValues"
                         ? DataBlockStartValueExchange.Parse(Encoding.UTF8.GetString(Read(path, parameter)).TrimStart('\ufeff'))
                         : PlcTagTableExchange.Parse(Encoding.UTF8.GetString(Read(path, parameter)).TrimStart('\ufeff'));
-                string sheet = kind == "plcTagTable" ? "PlcTagTable" : kind == "dataBlockStartValues" ? "DataBlockStartValues" : "Rows";
+                string sheet = kind switch {
+                    "plcTagTable" => "PlcTagTable", "dataBlockStartValues" => "DataBlockStartValues", "dataBlockLayout" => "DataBlockLayout", _ => "Rows"
+                };
                 TableData table;
                 byte[]? outputBytes = null;
                 var data = new JsonObject { ["kind"] = kind, ["direction"] = direction, ["dryRun"] = dryRun };
@@ -237,12 +255,21 @@ namespace TiaMcpServer.ModelContextProtocol
                     if (format != "xlsx" && format != "csv") throw new ArgumentException("Expected xlsx or csv.", nameof(format));
                     if (kind == "rows") table = Checked(exportFile, nameof(rows), () => ScalarTable(rows, columns));
                     else table = Checked(inputPath, nameof(inputPath), () => {
+                        if (layout)
+                        {
+                            if (!Path.GetExtension(inputPath).Equals(".xml", StringComparison.OrdinalIgnoreCase))
+                                throw new ArgumentException("A global DB XML export is required.", nameof(inputPath));
+                            var db = DataBlockLayoutExchange.Parse(Encoding.UTF8.GetString(Read(inputPath, nameof(inputPath))).TrimStart('\ufeff'));
+                            string root = string.IsNullOrEmpty(templatePath) ? Path.GetDirectoryName(inputPath)! : templatePath;
+                            return DataBlockLayoutExchange.ToTable(db, () => LayoutTypeExports(root, data), data);
+                        }
                         var document = Xml(inputPath, nameof(inputPath));
                         if (kind == "plcTagTable") return PlcTagTableExchange.ToTable(document);
                         var reasons = DataBlockStartValueExchange.NotEditableReasons(document);
                         data["notEditable"] = reasons.Count; data["notEditableReasons"] = reasons;
                         return DataBlockStartValueExchange.ToTable(document);
                     });
+                    if (layout) PreviewRows(table, data, offset, limit);
                     outputBytes = Checked(exportFile, nameof(exportFile), () => format == "csv"
                         ? TableFile.WriteCsv(table, exportFile) : TableFile.WriteXlsx(table, sheet, exportFile));
                 }
@@ -255,14 +282,7 @@ namespace TiaMcpServer.ModelContextProtocol
                         return extension.Equals(".csv", StringComparison.OrdinalIgnoreCase)
                             ? TableFile.ReadCsv(input, inputPath, emptyRows: emptyRows) : TableFile.ReadXlsx(input, sheet, inputPath, emptyRows);
                     });
-                    if (kind == "rows")
-                    {
-                        if (offset < 0 || offset > table.Rows.Count) throw new ArgumentException("Offset must be within the table.", nameof(offset));
-                        if (limit < 1 || limit > 200) throw new ArgumentException("Limit must be 1..200.", nameof(limit));
-                        data["offset"] = offset; data["limit"] = limit; data["total"] = table.Rows.Count;
-                        data["rows"] = new JsonArray(table.Rows.Skip(offset).Take(limit).Select(row => (JsonNode)new JsonObject(
-                            table.Columns.Select((column, i) => new KeyValuePair<string, JsonNode?>(column, JsonValue.Create(row[i]))))).ToArray());
-                    }
+                    if (kind == "rows") PreviewRows(table, data, offset, limit);
                     else
                     {
                         var template = Checked(templatePath, nameof(templatePath), () => {
@@ -325,6 +345,41 @@ namespace TiaMcpServer.ModelContextProtocol
                 }
                 return dryRun ? "Table conversion preview validated; no file written." : "Offline table conversion completed; native import unverified.";
             });
+
+        private static void PreviewRows(TableData table, JsonObject data, int offset, int limit)
+        {
+            if (offset < 0 || offset > table.Rows.Count) throw new ArgumentException("Offset must be within the table.", nameof(offset));
+            if (limit < 1 || limit > 200) throw new ArgumentException("Limit must be 1..200.", nameof(limit));
+            data["offset"] = offset; data["limit"] = limit; data["total"] = table.Rows.Count;
+            data["rows"] = new JsonArray(table.Rows.Skip(offset).Take(limit).Select(row => (JsonNode)new JsonObject(
+                table.Columns.Select((column, i) => new KeyValuePair<string, JsonNode?>(column, JsonValue.Create(row[i]))))).ToArray());
+        }
+
+        private static IEnumerable<XDocument> LayoutTypeExports(string templatePath, JsonObject data)
+        {
+            const long maximumBytes = 64L * 1024 * 1024;
+            const int maximumFiles = 2000;
+            if (!Path.IsPathRooted(templatePath)) throw new ArgumentException("Absolute UDT export path required.", nameof(templatePath));
+            var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = false, AttributesToSkip = FileAttributes.ReparsePoint };
+            var files = Directory.Exists(templatePath)
+                ? Directory.EnumerateFiles(templatePath, "*", options).Where(p => Path.GetExtension(p).Equals(".xml", StringComparison.OrdinalIgnoreCase))
+                : new[] { templatePath };
+            long bytes = 0;
+            int count = 0;
+            foreach (string file in files)
+            {
+                if (!Path.GetExtension(file).Equals(".xml", StringComparison.OrdinalIgnoreCase))
+                    throw new ArgumentException("The UDT export must be an XML file or directory.", nameof(templatePath));
+                if (++count > maximumFiles) { SearchLimit(); yield break; }
+                using var stream = File.OpenRead(file);
+                if (stream.Length > maximumBytes - bytes) { SearchLimit(); yield break; }
+                bytes += stream.Length;
+                using var reader = XmlReader.Create(stream, new XmlReaderSettings {
+                    DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = maximumBytes });
+                yield return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
+            }
+            void SearchLimit() => data["notRead"]!.AsArray().Add(new JsonObject { ["name"] = templatePath, ["reason"] = "search limit" });
+        }
 
         private static TableData ScalarTable(JsonElement[]? rows, string[]? columns)
         {

@@ -99,6 +99,16 @@ internal sealed class CatalogExampleFiles(string release, string fixtureRoot, st
                 continue;
             }
             if (node is not JsonValue scalar || !scalar.TryGetValue<string>(out var value) || value.Length == 0) continue;
+            if (tool == "ConvertEngineeringTable" && (string?)args["kind"] == "dataBlockLayout" && key is "inputPath" or "templatePath")
+            {
+                string path = PathUnder(root, value, key);
+                string source = key == "inputPath" ? "db-v21.xml" : "udt-motortype.xml";
+                string target = key == "inputPath" ? path : Path.Combine(path, source);
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                File.Copy(Path.Combine(Tables, source), target, true);
+                args[key] = path;
+                continue;
+            }
             if (key == "spec" && value.TrimStart().StartsWith('{') && JsonNode.Parse(value) is JsonObject spec)
             {
                 BindObject(tool, spec, root, []);
