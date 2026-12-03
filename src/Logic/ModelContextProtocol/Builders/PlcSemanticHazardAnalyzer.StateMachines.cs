@@ -149,6 +149,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 offset += tokens.Count;
             }
             var byVariable = cases.ToLookup(c => c.Variable, StringComparer.OrdinalIgnoreCase);
+            bool allSelectorsArePlainVariables = !byVariable.Contains(string.Empty);
             string DisplaySymbol(string variable)
             {
                 // Text SCL aliases are already merged. A separate SimaticML group can own the bare spelling.
@@ -167,7 +168,7 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 string symbol = DisplaySymbol(group.Key);
                 var evaluated = group.Where(c => c.SkipReason.Length == 0 && c.Branches.Count > 0);
-                if (group.All(c => c.SkipReason.Length == 0))
+                if (allSelectorsArePlainVariables && group.All(c => c.SkipReason.Length == 0))
                 {
                     foreach (var finding in UndefinedTargets(block, symbol, evaluated)) yield return finding;
                 }

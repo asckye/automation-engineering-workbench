@@ -352,15 +352,49 @@ public sealed class EngineeringQualityAuditSemanticTests : IDisposable
     [InlineData("#states[#i]")]
     [InlineData("(#state)")]
     [InlineData("GetState(#i)")]
+    [InlineData("(state)")]
+    [InlineData("INT_TO_DINT(state)")]
     public void A_non_variable_selector_is_reported_and_its_nested_case_is_still_evaluated(string selector)
     {
-        var report = WithBody($"CASE {selector} OF\n    0: CASE #inner OF 0: #inner := 99; END_CASE;\nEND_CASE;");
+        var report = WithBody($"""
+            CASE {selector} OF
+                0: CASE #inner OF 0: #inner := 99; 1: ; END_CASE;
+            END_CASE;
+            CASE state OF 0: state := 80; END_CASE;
+            """);
         var skipped = Assert.Single(report["semanticScope"]!["skipped"]!.AsArray())!;
         Assert.Equal("FB_Text", (string?)skipped["blockName"]);
         Assert.Equal(1, (int?)skipped["network"]);
         Assert.Equal(16, (int?)skipped["line"]);
         Assert.Contains("selector", (string)skipped["reason"]!, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(Semantic(report), f => (string?)f["rule"] == Deadend && (string?)f["severity"] == "warning");
         Assert.Equal("inner", (string?)Assert.Single(Semantic(report), f => (string?)f["rule"] == Deadend)["symbol"]);
+        var info = Assert.Single(Semantic(report), f => (string?)f["severity"] == "info");
+        Assert.Equal("CASE branch 1 does not assign inner and has no observed exit.", (string?)info["message"]);
+        Assert.Equal(17, (int?)info["line"]);
+    }
+
+    [Fact]
+    public void A_non_variable_selector_in_a_later_network_suppresses_warnings_only_in_its_block()
+    {
+        string path = Copy("FB_Case.xml");
+        var file = XDocument.Load(path);
+        var unit = file.Descendants("SW.Blocks.CompileUnit").Single();
+        var later = new XElement(unit.Name, new XAttribute("ID", "A"), unit.Attribute("CompositionName"), unit.Element("AttributeList"));
+        var selector = later.Descendants().First(e => e.Name.LocalName == "Access");
+        XName token = selector.Name.Namespace + "Token";
+        selector.AddBeforeSelf(new XElement(token, new XAttribute("Text", "("), new XAttribute("UId", "100")));
+        selector.AddAfterSelf(new XElement(token, new XAttribute("Text", ")"), new XAttribute("UId", "101")));
+        unit.AddAfterSelf(later);
+        file.Save(path);
+
+        var report = Audit("FB_Text.scl");
+        var skipped = Assert.Single(report["semanticScope"]!["skipped"]!.AsArray())!;
+        Assert.Equal("FB_Case", (string?)skipped["blockName"]);
+        Assert.Equal(2, (int?)skipped["network"]);
+        var warning = Assert.Single(Semantic(report), f => (string?)f["severity"] == "warning");
+        Assert.Equal("FB_Text", (string?)warning["blockName"]);
+        Assert.Equal("Assignment to state jumps to undefined state 30.", (string?)warning["message"]);
     }
 
     [Fact]
