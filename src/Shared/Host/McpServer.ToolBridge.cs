@@ -468,6 +468,12 @@ namespace TiaMcpServer.ModelContextProtocol
                     new InvalidArgumentDetails("subnetType", TiaMcp.Adapters.Hardware.SubnetTypePolicy.AllowedValues,
                         expected: "Industrial Ethernet/PROFINET subnet type"));
         }
+        private static CallToolResult? LayoutSearchLimitRefusal(string tool, AdapterPreconditionException error)
+            => error.Data["layoutSearchRoot"] is string root
+                ? V4Reject(tool, InvalidInput("templatePath"), new JsonObject { ["reason"] = error.Message,
+                    ["notRead"] = new JsonArray(new JsonObject { ["name"] = root, ["reason"] = "search limit" }) })
+                : null;
+
         private static CallToolResult? PrepareWritePreview(string tool, bool dryRun, object arguments, string expectedPlanHash,
             bool writing, out JsonObject plan, Func<JsonArray>? plannedFiles = null)
         {
@@ -479,6 +485,7 @@ namespace TiaMcpServer.ModelContextProtocol
             { return TargetFailure(tool, error, false); }
             catch (TiaMcp.Adapters.Contracts.AdapterPreconditionException error)
             {
+                if (LayoutSearchLimitRefusal(tool, error) is { } limit) return limit;
                 return !dryRun && expectedPlanHash.Length > 0
                     ? V4Reject(tool,
                             new Error("Input file changed or became unreadable; preview again.", new PlanStaleDetails(expectedPlanHash, "input-changed")))

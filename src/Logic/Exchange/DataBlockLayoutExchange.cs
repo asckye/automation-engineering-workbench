@@ -35,7 +35,8 @@ namespace TiaMcp.Logic.Exchange
                 throw new ArgumentException("A numeric DB Number is required.");
             string culture = attributes.Descendants().Where(e => e.Name.LocalName == "MultiLanguageText" && e.Parent?.Name.LocalName == "Comment")
                 .Select(e => (string?)e.Attribute("Lang")).Where(c => !string.IsNullOrEmpty(c)).OrderBy(c => c, StringComparer.Ordinal).FirstOrDefault() ?? "";
-            var builder = new Builder(number, culture, data);
+            bool v14Sp1 = (string?)document.Root.Element("Engineering")?.Attribute("version") == "V14 SP1";
+            var builder = new Builder(number, culture, v14Sp1, data);
             return builder.Build(name, InterfaceSection(attributes, "Static"), udtExports());
         }
 
@@ -70,7 +71,8 @@ namespace TiaMcp.Logic.Exchange
             .Concat(parent.Elements().Where(e => e.Name.LocalName == "Sections").SelectMany(e => e.Elements().Where(s => s.Name.LocalName == "Section"))
                 .SelectMany(s => s.Elements().Where(e => e.Name.LocalName == "Member")));
 
-        private sealed class Field(string path, string type, XElement shape, XElement? values, string? index, bool arrayElement = false)
+        private sealed class Field(string path, string type, XElement shape, XElement? values, string? index,
+            bool arrayElement = false, bool nestedArrayElement = false)
         {
             internal string Path { get; } = path;
             internal string Type { get; } = type;
@@ -78,9 +80,10 @@ namespace TiaMcp.Logic.Exchange
             internal XElement? Values { get; } = values;
             internal string? Index { get; } = index;
             internal bool ArrayElement { get; } = arrayElement;
+            internal bool NestedArrayElement { get; } = nestedArrayElement;
         }
 
-        private sealed class Builder(int dbNumber, string culture, JsonObject data)
+        private sealed class Builder(int dbNumber, string culture, bool v14Sp1, JsonObject data)
         {
             private readonly TableData table = new TableData(Columns, Array.Empty<string[]>());
             private readonly Stack<(IEnumerator<Field> Fields, Action? Finish)> frames = new();
@@ -88,10 +91,11 @@ namespace TiaMcp.Logic.Exchange
             private readonly SortedSet<string> used = new(StringComparer.Ordinal);
             private readonly HashSet<string> missing = new(StringComparer.Ordinal);
             private readonly JsonArray notRead = new();
-            private readonly Dictionary<string, XElement> types = new(StringComparer.Ordinal);
+            private readonly Dictionary<string, XElement?> types = new(StringComparer.Ordinal);
             private readonly Dictionary<string, string> blockKinds = new(StringComparer.Ordinal);
             private readonly Dictionary<XElement, Dictionary<string, XElement>> indexedValues = new();
             private readonly Dictionary<XElement, string> compiledOffsets = new();
+            private readonly HashSet<XElement> nestedOffsetMembers = new();
             private long cursor;
 
             internal TableData Build(string name, XElement section, IEnumerable<XDocument> exports)
@@ -102,6 +106,7 @@ namespace TiaMcp.Logic.Exchange
                     && e.Parent?.Name.LocalName == "AttributeList" && e.Parent.Parent?.Name.LocalName is "Member" or "Subelement"))
                     compiledOffsets.Add(offset.Parent!.Parent!, offset.Value);
                 IndexExports(exports);
+                bool searchIncomplete = notRead.Count != 0;
                 frames.Push((Fields(section, Quote(name), null).GetEnumerator(), null));
                 // Each frame completes its container after the last child, independently of the CLR call stack.
                 while (frames.Count != 0)
@@ -110,7 +115,7 @@ namespace TiaMcp.Logic.Exchange
                     if (fields.MoveNext()) Place(fields.Current);
                     else { frames.Pop(); fields.Dispose(); finish?.Invoke(); }
                 }
-                if (notRead.Count != 0) throw new ArgumentException("Required UDT exports could not be resolved.");
+                if (searchIncomplete || missing.Count != 0) throw new ArgumentException("Required UDT exports could not be resolved.");
                 if (compiledOffsets.Count != 0)
                 {
                     var unmatched = compiledOffsets.First();
@@ -143,7 +148,7 @@ namespace TiaMcp.Logic.Exchange
                 return wide ? 4 + 2 * capacity : 2 + capacity;
             }
 
-            private IEnumerable<Field> Fields(XElement parent, string path, XElement? overrides, string? index = null)
+            private IEnumerable<Field> Fields(XElement parent, string path, XElement? overrides, string? index = null, bool nestedArrayElement = false)
             {
                 var byName = overrides == null ? null : Children(overrides).ToDictionary(e => (string)e.Attribute("Name")!, StringComparer.Ordinal);
                 Field? precedingOddString = null;
@@ -156,7 +161,8 @@ namespace TiaMcp.Logic.Exchange
                         throw Unsupported(precedingOddString, "Padding before the following Bool or byte-sized member is unconfirmed.");
                     XElement? values = null;
                     byName?.TryGetValue(name, out values);
-                    var field = new Field(path + "." + (Identifier.IsMatch(name) ? name : Quote(name)), type, member, values, index);
+                    var field = new Field(path + "." + (Identifier.IsMatch(name) ? name : Quote(name)), type, member, values, index,
+                        nestedArrayElement: nestedArrayElement);
                     StringBytes(field, type, out bool oddString);
                     precedingOddString = oddString ? field : null;
                     yield return field;
@@ -174,15 +180,25 @@ namespace TiaMcp.Logic.Exchange
                 int scalar = ScalarBits(field.Type);
                 if (scalar == 64) throw Unsupported(field, "Eight-byte type alignment is unconfirmed.");
                 long start = StartBit(cursor, scalar);
-                var actual = IndexedValue(field.Values, field.Index);
-                var fallback = IndexedValue(field.Shape, field.Index);
+                var array = ArrayType.Match(field.Type);
+                // A nested array's Subelement paths cannot be assigned to rows using either the outer or the inner index alone.
+                bool indexUnconfirmed = field.NestedArrayElement || array.Success && field.Index != null;
+                var actual = indexUnconfirmed ? null : IndexedValue(field.Values, field.Index);
+                var fallback = indexUnconfirmed ? null : IndexedValue(field.Shape, field.Index);
+                if (indexUnconfirmed && v14Sp1 && compiledOffsets.Count != 0)
+                {
+                    IgnoreNestedSubelementOffsets(field.Shape);
+                    IgnoreNestedSubelementOffsets(field.Values);
+                }
+                if (field.NestedArrayElement)
+                    notRead.Add(new JsonObject { ["name"] = field.Path, ["reason"] = "nested array index format unconfirmed" });
                 CheckOffset(field.Values ?? field.Shape, field.Path, start / 8);
                 CheckOffset(actual ?? fallback, field.Path, start / 8);
                 string Text(Func<XElement?, string?> read) => read(actual) ?? (field.ArrayElement ? null : read(field.Values))
                     ?? read(fallback) ?? (field.ArrayElement ? null : read(field.Shape)) ?? "";
                 cursor = start;
                 var row = new[] { field.Path, "", Number(start / 8), scalar == 1 ? Number(start % 8) : "", "", field.Type,
-                    Text(StartValue), Text(Comment) };
+                    indexUnconfirmed ? "" : Text(StartValue), Text(Comment) };
                 table.Rows.Add(row);
                 long bits = scalar != 0 ? scalar : 8 * StringBytes(field, field.Type, out _);
                 if (bits != 0)
@@ -196,10 +212,9 @@ namespace TiaMcp.Logic.Exchange
                 string? udt = null;
                 var elementOverride = actual ?? fallback;
                 var overrides = elementOverride != null && Children(elementOverride).Any() ? elementOverride : field.Values;
-                var array = ArrayType.Match(field.Type);
                 if (array.Success) children = Elements(field, array);
                 else if (field.Type.Equals("Struct", StringComparison.OrdinalIgnoreCase))
-                    children = Fields(field.Shape, field.Path, overrides, field.Index);
+                    children = Fields(field.Shape, field.Path, overrides, field.Index, field.NestedArrayElement);
                 else if (field.Type.Length > 2 && field.Type[0] == '"' && field.Type[field.Type.Length - 1] == '"')
                 {
                     udt = field.Type.Substring(1, field.Type.Length - 2).Replace("\"\"", "\"");
@@ -208,7 +223,7 @@ namespace TiaMcp.Logic.Exchange
                     if (!active.Add(udt)) throw Unsupported(field, "UDT cycle at " + udt + ".");
                     used.Add(udt);
                     children = Fields(InterfaceSection(PlcDocumentEditing.Child(definition, "AttributeList"), "None"),
-                        field.Path, overrides ?? field.Shape, field.Index);
+                        field.Path, overrides ?? field.Shape, field.Index, field.NestedArrayElement);
                 }
                 else throw Unsupported(field, "No confirmed standard-access layout for this type.");
                 frames.Push((children.GetEnumerator(), () => {
@@ -238,6 +253,12 @@ namespace TiaMcp.Logic.Exchange
                 compiledOffsets.Remove(member);
             }
 
+            private void IgnoreNestedSubelementOffsets(XElement? member)
+            {
+                if (member == null || !nestedOffsetMembers.Add(member)) return;
+                foreach (var element in member.Elements().Where(e => e.Name.LocalName == "Subelement")) compiledOffsets.Remove(element);
+            }
+
             private XElement? IndexedValue(XElement? member, string? index)
             {
                 if (member == null || index == null) return null;
@@ -259,10 +280,7 @@ namespace TiaMcp.Logic.Exchange
                     if (kind != "SW.Types.PlcStruct" && !kind.StartsWith("SW.Blocks.", StringComparison.Ordinal)) continue;
                     string name = PlcDocumentEditing.Value(PlcDocumentEditing.Child(item, "AttributeList"), "Name");
                     if (kind is "SW.Types.PlcStruct" or "SW.Blocks.FB")
-                    {
-                        if (types.ContainsKey(name)) throw new ArgumentException("Duplicate type export for " + name + ".");
-                        types.Add(name, item);
-                    }
+                        types[name] = types.ContainsKey(name) ? null : item;
                     else blockKinds[name] = kind;
                 }
             }
@@ -272,6 +290,7 @@ namespace TiaMcp.Logic.Exchange
                 blockKinds.TryGetValue(name, out var kind);
                 if (types.TryGetValue(name, out var result))
                 {
+                    if (result == null) throw new ArgumentException("Duplicate type export for " + name + ".");
                     kind = result.Name.LocalName;
                     if (kind == "SW.Types.PlcStruct") return result;
                 }
@@ -313,7 +332,8 @@ namespace TiaMcp.Logic.Exchange
                         ordinal /= lengths[d];
                     }
                     string index = string.Join(",", indices);
-                    yield return new Field(field.Path + "[" + index + "]", type, field.Shape, field.Values, index, arrayElement: true);
+                    yield return new Field(field.Path + "[" + index + "]", type, field.Shape, field.Values, index,
+                        arrayElement: true, nestedArrayElement: field.Index != null);
                 }
             }
         }

@@ -119,7 +119,8 @@ namespace TiaMcp.Logic.V4
                         : Path.GetFileName(full);
                     if (layout && input.Parameter == "templatePath")
                     {
-                        var xml = DataBlockLayoutFiles.Read(full, (path, stream) => SnapshotEntry(Name(path), stream),
+                        bool recursive = TextArgument(arguments, "templatePath").Length != 0;
+                        var xml = DataBlockLayoutFiles.Read(full, recursive, (path, stream) => SnapshotEntry(Name(path), stream),
                             () => throw new AdapterPreconditionException("UDT export search limit exceeded.", input.Parameter)
                                 { Data = { ["layoutSearchRoot"] = full } });
                         return new JsonArray(xml.OrderBy(entry => (string?)entry["name"], StringComparer.Ordinal).ToArray());

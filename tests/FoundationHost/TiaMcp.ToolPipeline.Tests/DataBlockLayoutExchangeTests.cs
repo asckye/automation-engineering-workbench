@@ -22,6 +22,71 @@ public sealed class DataBlockLayoutExchangeTests
     }
 
     [Fact]
+    public void Nested_array_values_are_reported_unread_with_computed_v14sp1_offsets()
+    {
+        var db = Fixture("db-layout-nested-v14sp1.xml");
+        var rows = Build(db).Rows.ToDictionary(r => r[0]);
+        var expectedPaths = new List<string>();
+        for (int outer = 1; outer <= 2; outer++)
+        {
+            string record = $"\"Nested\".Arr[{outer}]";
+            Assert.Equal(outer == 1 ? "7" : "8", rows[record + ".Count"][6]);
+            Assert.Equal("", rows[record + ".Inner"][6]);
+            for (int inner = 2; inner <= 3; inner++)
+            {
+                string path = record + $".Inner[{inner}]";
+                int offset = 6 * (outer - 1) + 2 * (inner - 1);
+                expectedPaths.Add(path);
+                Assert.Equal($"DB5.DBW{offset}", rows[path][1]);
+                Assert.Equal("", rows[path][6]);
+            }
+        }
+        var gaps = data["notRead"]!.AsArray();
+        Assert.Equal(expectedPaths, gaps.Select(item => (string?)item!["name"]));
+        Assert.All(gaps, item => Assert.Equal("nested array index format unconfirmed", (string?)item!["reason"]));
+        Assert.Equal("DB5.DBW12", rows["\"Nested\".Tail"][1]);
+        Assert.Equal(14, (int?)data["layout"]?["sizeBytes"]);
+        var count = Members(db).Single(e => (string?)e.Attribute("Name") == "Count");
+        count.Descendants().First(e => (string?)e.Attribute("Name") == "Offset").Value = "99";
+        Assert.Contains("compiled Offset 99", Assert.Throws<ArgumentException>(() => Build(db)).Message);
+    }
+
+    [Theory]
+    [InlineData(FileAttributes.ReparsePoint | FileAttributes.Offline, false)]
+    [InlineData(FileAttributes.Directory | FileAttributes.ReparsePoint, true)]
+    [InlineData(FileAttributes.Directory, false)]
+    public void Search_excludes_reparse_directories_and_admits_placeholder_files(FileAttributes attributes, bool excluded)
+        => Assert.Equal(excluded, DataBlockLayoutFiles.IsReparseDirectory(attributes));
+
+    [Fact]
+    public void Nested_array_of_udt_does_not_inherit_a_leaf_start_value()
+    {
+        var db = OneMember("Array[1..1] of Struct");
+        var outer = Members(db).Single();
+        outer.Add(new XElement(outer.Name, new XAttribute("Name", "Inner"), new XAttribute("Datatype", "Array[2..2] of \"MotorType\"")));
+        var udt = Fixture("udt-motortype.xml");
+        var speed = Members(udt).Single(e => (string?)e.Attribute("Name") == "Speed");
+        speed.Add(new XElement(speed.Name.Namespace + "StartValue", "42"));
+        var rows = Build(db, udt).Rows;
+        var leaf = Assert.Single(rows, r => r[0].EndsWith(".Inner[2].Speed", StringComparison.Ordinal));
+        Assert.Equal("DB10.DBW2", leaf[1]);
+        Assert.Equal("", leaf[6]);
+        Assert.Contains(data["notRead"]!.AsArray(), gap => (string?)gap!["name"] == leaf[0]
+            && (string?)gap["reason"] == "nested array index format unconfirmed");
+    }
+
+    [Fact]
+    public void Unreferenced_duplicate_types_do_not_refuse_a_table_and_case_remains_significant()
+    {
+        var udt = Fixture("udt-motortype.xml");
+        Assert.Single(Build(OneMember("Int"), udt, udt).Rows);
+        Assert.Throws<ArgumentException>(() => Build(OneMember("\"motortype\""), udt, udt));
+        var gap = Assert.Single(data["notRead"]!.AsArray());
+        Assert.Equal("motortype", (string?)gap!["name"]);
+        Assert.Equal("UDT export missing", (string?)gap["reason"]);
+    }
+
+    [Fact]
     public void Standard_db_offsets_match_the_hand_computed_table()
     {
         var db = Fixture("db-layout.xml");

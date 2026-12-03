@@ -134,6 +134,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 "64-bit scalar types (including LInt, ULInt, LWord, LReal, LTime, LTOD, LDT and DT) return unsupportedType " +
                 "until the VM offset table confirms their alignment. " +
                 "One malformed XML file in the UDT search folder or a compiled DB Offset that differs from the computed byte offset refuses the table. " +
+                "Nested array element addresses are computed. Their start values are listed in notRead because the index format is unconfirmed. " +
+                "V14 SP1 skips the compiled Subelement offset comparison for those elements. " +
                 "plcTagTable uses one exported SimaticML table; fromTable requires its templatePath. Fixed columns Kind, Name, DataType, Address, " +
                 "Value, then template scalar attributes in first-seen order and Comment[culture] ordered by culture. Culture syntax " +
                 "^[a-zA-Z]{2}(-[a-zA-Z]{4})?-[a-zA-Z]{2}$. Kind is Tag, Constant or read-only SystemConstant; (Kind,Name) is an exact key, " +
@@ -181,7 +183,8 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("Exported XML for toTable (standard-access global DB for dataBlockLayout), or .csv/.xlsx for fromTable. Use an absolute path.")]
                 string inputPath = "",
             [Description("Original exported XML for fromTable. For dataBlockLayout, optional UDT XML file or recursive export directory " +
-                "(default: inputPath directory, maximum 2000 XML files and 64 MiB).")] string templatePath = "",
+                "(default: top level of the inputPath folder only). Limits: 256 directories, 4096 entries, 2000 XML files and 64 MiB.")]
+                string templatePath = "",
             [Description("1..1000 flat scalar objects for rows toTable; numbers use invariant text, booleans true/false, null empty.")]
                 JsonElement[]? rows = null,
             [Description("Optional unique column order for rows toTable; must include every supplied property.")] string[]? columns = null,
@@ -221,6 +224,12 @@ namespace TiaMcpServer.ModelContextProtocol
                         || error is OverflowException || error is System.Xml.XmlException)
                     {
                         int row = error.Data["tableRow"] is int r ? r : 1, column = error.Data["tableColumn"] is int c ? c : 1;
+                        if (layout && error is XmlException xml && Uri.TryCreate(xml.SourceUri, UriKind.Absolute, out var source) && source.IsFile)
+                        {
+                            file = source.LocalPath;
+                            parameter = nameof(templatePath);
+                            row = Math.Max(1, xml.LineNumber); column = Math.Max(1, xml.LinePosition);
+                        }
                         string message = TableFile.Error(Path.GetFileName(file), row, column,
                             error.Data["tableReason"] as string ?? error.Message).Message;
                         if (meta["data"] is JsonObject evidence)
@@ -264,7 +273,7 @@ namespace TiaMcpServer.ModelContextProtocol
                                 throw new ArgumentException("A global DB XML export is required.", nameof(inputPath));
                             var db = DataBlockLayoutExchange.Parse(Encoding.UTF8.GetString(Read(inputPath, nameof(inputPath))).TrimStart('\ufeff'));
                             string root = DataBlockLayoutFiles.SearchRoot(inputPath, templatePath);
-                            return DataBlockLayoutExchange.ToTable(db, () => LayoutTypeExports(root, data), data);
+                            return DataBlockLayoutExchange.ToTable(db, () => LayoutTypeExports(root, !string.IsNullOrEmpty(templatePath), data), data);
                         }
                         var document = Xml(inputPath, nameof(inputPath));
                         if (kind == "plcTagTable") return PlcTagTableExchange.ToTable(document);
@@ -358,10 +367,11 @@ namespace TiaMcpServer.ModelContextProtocol
                 table.Columns.Select((column, i) => new KeyValuePair<string, JsonNode?>(column, JsonValue.Create(row[i]))))).ToArray());
         }
 
-        private static IEnumerable<XDocument> LayoutTypeExports(string templatePath, JsonObject data)
-            => DataBlockLayoutFiles.Read(templatePath, (_, stream) => {
+        private static IEnumerable<XDocument> LayoutTypeExports(string templatePath, bool recursive, JsonObject data)
+            => DataBlockLayoutFiles.Read(templatePath, recursive, (path, stream) => {
                 using var reader = XmlReader.Create(stream, new XmlReaderSettings {
-                    DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = DataBlockLayoutFiles.MaximumBytes });
+                    DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = DataBlockLayoutFiles.MaximumBytes },
+                    new Uri(path).AbsoluteUri);
                 return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
             }, () => data["notRead"]!.AsArray().Add(new JsonObject { ["name"] = templatePath, ["reason"] = "search limit" }));
 

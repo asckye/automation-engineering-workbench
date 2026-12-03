@@ -8,15 +8,18 @@ namespace TiaMcp.Logic.Exchange
     {
         internal const long MaximumBytes = 64L * 1024 * 1024;
         private const int MaximumFiles = 2000;
+        private const int MaximumDirectories = 256;
+        private const int MaximumEntries = 4096;
 
         internal static string SearchRoot(string inputPath, string templatePath)
             => string.IsNullOrEmpty(templatePath) && !string.IsNullOrEmpty(inputPath) ? Path.GetDirectoryName(inputPath) ?? "" : templatePath;
 
         // The reader and the approval snapshot consume exactly the same bounded set of streams.
-        internal static IEnumerable<T> Read<T>(string templatePath, Func<string, Stream, T> read, Action searchLimit)
+        internal static IEnumerable<T> Read<T>(string templatePath, bool recursive, Func<string, Stream, T> read, Action searchLimit)
         {
             if (!Path.IsPathRooted(templatePath)) throw new ArgumentException("Absolute UDT export path required.", nameof(templatePath));
-            IEnumerable<string> files = Directory.Exists(templatePath) ? XmlFiles(new DirectoryInfo(templatePath)) : new[] { templatePath };
+            IEnumerable<string> files = Directory.Exists(templatePath)
+                ? XmlFiles(new DirectoryInfo(templatePath), recursive, searchLimit) : new[] { templatePath };
             long bytes = 0;
             int count = 0;
             foreach (string path in files)
@@ -32,16 +35,30 @@ namespace TiaMcp.Logic.Exchange
 
         private static bool IsXml(string path) => Path.GetExtension(path).Equals(".xml", StringComparison.OrdinalIgnoreCase);
 
-        private static IEnumerable<string> XmlFiles(DirectoryInfo root)
+        internal static bool IsReparseDirectory(FileAttributes attributes)
         {
+            const FileAttributes mask = FileAttributes.Directory | FileAttributes.ReparsePoint;
+            return (attributes & mask) == mask;
+        }
+
+        private static IEnumerable<string> XmlFiles(DirectoryInfo root, bool recursive, Action searchLimit)
+        {
+            if (IsReparseDirectory(root.Attributes)) yield break;
+            int directoryCount = 1, entryCount = 0;
             var directories = new Stack<DirectoryInfo>();
             directories.Push(root);
             while (directories.Count != 0)
             {
                 foreach (var entry in directories.Pop().EnumerateFileSystemInfos())
                 {
-                    if ((entry.Attributes & FileAttributes.ReparsePoint) != 0) continue;
-                    if (entry is DirectoryInfo child) directories.Push(child);
+                    if (++entryCount > MaximumEntries) { searchLimit(); yield break; }
+                    if (IsReparseDirectory(entry.Attributes)) continue;
+                    if (entry is DirectoryInfo child)
+                    {
+                        if (!recursive) continue;
+                        if (++directoryCount > MaximumDirectories) { searchLimit(); yield break; }
+                        directories.Push(child);
+                    }
                     else if (IsXml(entry.Name)) yield return entry.FullName;
                 }
             }

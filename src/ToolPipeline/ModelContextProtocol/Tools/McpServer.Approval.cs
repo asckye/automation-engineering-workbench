@@ -170,10 +170,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 }
                 catch (TiaMcp.Adapters.Contracts.AdapterPreconditionException error)
                 {
-                    if (error.Data["layoutSearchRoot"] is string root)
-                        return V4Reject(name, InvalidInput("templatePath"), new JsonObject { ["reason"] = error.Message,
-                            ["notRead"] = new JsonArray(new JsonObject { ["name"] = root, ["reason"] = "search limit" }) });
-                    return TargetFailure(name, error, false);
+                    return LayoutSearchLimitRefusal(name, error) ?? TargetFailure(name, error, false);
                 }
             }
             if (HostBehavior.LegacyBatchImport(name, args)) return null;

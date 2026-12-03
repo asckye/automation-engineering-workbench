@@ -32,6 +32,7 @@ public sealed class ConvertEngineeringTableToolTests
         Assert.True((bool?)found["ok"], found.ToJsonString()); Assert.Contains("ConvertEngineeringTable", found.ToJsonString());
         var descriptor = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.AllToolDescriptors()["ConvertEngineeringTable"];
         Assert.Contains("64-bit scalar types", descriptor.Tool.Description); Assert.Contains("malformed XML", descriptor.Tool.Description);
+        Assert.False(descriptor.Tool.InputSchema.GetProperty("properties").TryGetProperty("expectedPlanHash", out _));
         var described = TiaOpenness.Shared.ToolUsageCatalog.Describe("ConvertEngineeringTable", release, "full-engine", descriptor.Tool.Description!,
             JsonNode.Parse(descriptor.Tool.InputSchema.GetRawText())!.AsObject(), operation: "fromTable");
         Assert.Equal("fromTable", (string?)described["example"]?["request"]?["params"]?["arguments"]?["direction"]);
@@ -299,41 +300,42 @@ public sealed class ConvertEngineeringTableToolTests
     }
 
     [Fact]
-    public void Applying_a_reviewed_layout_hash_after_a_udt_edit_refuses_before_execution()
+    public async Task Registered_layout_apply_rejects_a_caller_supplied_plan_hash()
     {
-        using var files = new VersionControlAdmissionTests.FileToolFixture("21");
-        string db = Path.Combine(files.Root, "db.xml"), udt = Path.Combine(files.Root, "motor.xml");
-        File.Copy(LayoutFixture("db-layout.xml"), db); File.Copy(LayoutFixture("udt-motortype.xml"), udt);
-        using var worker = new WritePreviewCoverageTests.PlanWorker();
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
-        using var session = pipeline.EnterSession();
-        const string tool = "ConvertEngineeringTable";
-        var args = new { kind = "dataBlockLayout", direction = "toTable", inputPath = db, format = "csv",
-            exportFile = Path.Combine(files.Root, "db.csv") };
-        CallToolResult Execute() => throw new InvalidOperationException("A stale layout must not execute.");
-        var preview = Body(Host.RunWritePreview(tool, true, args, Execute));
-        Assert.True((bool?)preview["ok"], preview.ToJsonString());
-        string hash = (string)preview["data"]!["planHash"]!;
-        File.AppendAllText(udt, "<!-- revised export -->");
-        var result = Body(Host.RunWritePreview(tool, false, args, Execute, hash, "C:/Projects/original.ap21"));
-        Assert.Equal("PLAN_STALE", (string?)result["error"]?["code"]);
-        Assert.Equal("not-started", (string?)result["meta"]?["execution"]);
-        Assert.False(File.Exists(args.exportFile));
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        string target = Path.Combine(fixture.Root, "layout.csv");
+        var result = Body(await fixture.Call("ConvertEngineeringTable", new { kind = "dataBlockLayout", direction = "toTable",
+            inputPath = LayoutFixture("db-v21.xml"), templatePath = LayoutFixture("udt-motortype.xml"),
+            exportFile = target, format = "csv", dryRun = false, expectedPlanHash = new string('a', 64) }));
+        Assert.Equal("INVALID_ARGUMENT", (string?)result["error"]?["code"]);
+        Assert.Contains("Unknown parameter", (string?)result["error"]?["message"]);
+        Assert.DoesNotContain("expectedPlanHash", result["error"]!.ToJsonString());
+        Assert.False(File.Exists(target));
     }
 
+    [Fact]
+    public Task Applying_a_reviewed_layout_after_an_explicit_udt_file_edit_refuses_before_execution()
+        => CheckLayoutApproval("motor.XML", true, "motor.XML");
+
     [Theory]
-    [InlineData("motor.XML", true)]
-    [InlineData("notes.txt", false)]
-    public async Task Layout_approval_binds_only_xml_in_the_default_search_root(string changedFile, bool stale)
+    [InlineData("motor.XML", true, null)]
+    [InlineData("notes.txt", false, null)]
+    [InlineData("nested/unused.xml", false, null)]
+    [InlineData("nested/unused.xml", true, "")]
+    public Task Layout_approval_binds_xml_within_the_effective_search_scope(string changedFile, bool stale, string? template)
+        => CheckLayoutApproval(changedFile, stale, template);
+
+    private static async Task CheckLayoutApproval(string changedFile, bool stale, string? template)
     {
         string target = Path.Combine(Path.GetDirectoryName(TiaOpenness.Shared.DataLocations.Current.OutputRoot)!,
             "reviewed-layout-" + Guid.NewGuid().ToString("N") + ".csv");
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
-        string nested = Directory.CreateDirectory(Path.Combine(fixture.Root, "nested")).FullName;
+        Directory.CreateDirectory(Path.Combine(fixture.Root, "nested"));
+        File.WriteAllText(Path.Combine(fixture.Root, "nested", "unused.xml"), "<Document/>");
         string db = Path.Combine(fixture.Root, "db.xml");
         File.Copy(LayoutFixture("db-layout.xml"), db);
-        File.Copy(LayoutFixture("udt-motortype.xml"), Path.Combine(nested, "motor.XML"));
-        var previous = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests;
+        File.Copy(LayoutFixture("udt-motortype.xml"), Path.Combine(fixture.Root, "motor.XML"));
+        var previous = Host.ApprovalWaitOverrideForTests;
         string settingsPath = TiaOpenness.Shared.ApprovalSettings.SettingsPath;
         byte[]? saved = File.Exists(settingsPath) ? File.ReadAllBytes(settingsPath) : null;
         int approvals = 0;
@@ -343,13 +345,15 @@ public sealed class ConvertEngineeringTableToolTests
             new TiaOpenness.Shared.ApprovalSettings(true, 1).Save(settingsPath);
             var args = new JsonObject { ["kind"] = "dataBlockLayout", ["direction"] = "toTable", ["inputPath"] = db,
                 ["format"] = "csv", ["exportFile"] = target };
+            if (template != null) args["templatePath"] = Path.Combine(fixture.Root, template);
             var preview = Body(await fixture.Call("ConvertEngineeringTable", args));
-            Assert.True((bool?)preview["ok"], preview.ToJsonString());
-            toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests = (card, settings, _) => {
+            Assert.True((bool?)preview["ok"], preview.ToJsonString()); Assert.False(File.Exists(target));
+            Host.ApprovalWaitOverrideForTests = (card, settings, _) => {
                 Assert.True(settings.Enabled);
                 reviewedHash = card.PlanHash;
+                Assert.False(string.IsNullOrWhiteSpace(reviewedHash));
                 approvals++;
-                File.AppendAllText(Path.Combine(nested, changedFile), "<!-- changed after preview -->");
+                File.AppendAllText(Path.Combine(fixture.Root, changedFile), "<!-- changed after preview -->");
                 return Task.FromResult(new TiaOpenness.Shared.ApprovalOutcome(card, false, null, delegated: true));
             };
             args["dryRun"] = false;
@@ -366,10 +370,26 @@ public sealed class ConvertEngineeringTableToolTests
         }
         finally
         {
-            toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests = previous;
+            Host.ApprovalWaitOverrideForTests = previous;
             if (saved == null) File.Delete(settingsPath); else File.WriteAllBytes(settingsPath, saved);
             File.Delete(target);
         }
+    }
+
+    [Fact]
+    public async Task Nested_v14sp1_array_writes_addresses_and_reports_the_unread_start_values()
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("14sp1");
+        string input = Path.Combine(fixture.Root, "db.xml"), output = Path.Combine(fixture.Root, "layout.csv");
+        File.Copy(LayoutFixture("db-layout-nested-v14sp1.xml"), input);
+        var result = Body(await fixture.Call("ConvertEngineeringTable", new { kind = "dataBlockLayout", direction = "toTable",
+            inputPath = input, exportFile = output, format = "csv", dryRun = false }));
+        Assert.True((bool?)result["ok"], result.ToJsonString());
+        var gaps = result["data"]!["notRead"]!.AsArray();
+        Assert.Equal(4, gaps.Count);
+        Assert.All(gaps, item => Assert.Equal("nested array index format unconfirmed", (string?)item!["reason"]));
+        var row = Assert.Single(TableFile.ReadCsv(File.ReadAllBytes(output)).Rows, r => r[0] == "\"Nested\".Arr[2].Inner[3]");
+        Assert.Equal("DB5.DBW10", row[1]); Assert.Equal("", row[6]);
     }
 
     [Fact]
@@ -398,6 +418,8 @@ public sealed class ConvertEngineeringTableToolTests
         var result = Body(await fixture.Call("ConvertEngineeringTable", new { kind = "dataBlockLayout", direction = "toTable",
             inputPath = input, exportFile = output, format = "csv", dryRun = false }));
         Assert.Equal("INVALID_ARGUMENT", (string?)result["error"]?["code"]);
+        Assert.Equal(Path.Combine(fixture.Root, "other.xml"), (string?)result["data"]?["location"]?["file"]);
+        Assert.Contains("other.xml", (string?)result["error"]?["message"]);
         Assert.False(File.Exists(output));
     }
 
@@ -449,8 +471,14 @@ public sealed class ConvertEngineeringTableToolTests
         string directory = Directory.CreateDirectory(Path.Combine(fixture.Root, "types")).FullName;
         string nested = Directory.CreateDirectory(Path.Combine(directory, "sub")).FullName;
         File.Copy(LayoutFixture("udt-motortype.xml"), Path.Combine(nested, "arbitrary.XML"));
+        string db = Path.Combine(directory, "db.xml");
+        File.Copy(LayoutFixture("db-v21.xml"), db);
+        var shallow = Body(await fixture.Call("ConvertEngineeringTable", new { kind = "dataBlockLayout", direction = "toTable",
+            inputPath = db, exportFile = Path.Combine(fixture.Root, "db.xlsx") }));
+        Assert.Equal("INVALID_ARGUMENT", (string?)shallow["error"]?["code"]);
+        Assert.Contains(shallow["data"]!["notRead"]!.AsArray(), row => (string?)row!["reason"] == "UDT export missing");
         var result = Body(await fixture.Call("ConvertEngineeringTable", new { kind = "dataBlockLayout", direction = "toTable",
-            inputPath = LayoutFixture("db-v21.xml"), templatePath = directory, exportFile = Path.Combine(fixture.Root, "db.xlsx") }));
+            inputPath = db, templatePath = directory, exportFile = Path.Combine(fixture.Root, "db.xlsx") }));
         Assert.True((bool?)result["ok"], result.ToJsonString());
         Assert.Equal("MotorType", (string?)Assert.Single(result["data"]!["layout"]!["udtsUsed"]!.AsArray()));
         Assert.Empty(result["data"]!["notRead"]!.AsArray());
@@ -492,6 +520,69 @@ public sealed class ConvertEngineeringTableToolTests
         var refused = Assert.Throws<AdapterPreconditionException>(() => TiaMcp.Logic.V4.CallerInputFiles.Snapshot("ConvertEngineeringTable", inputs));
         Assert.Contains("search limit", refused.Message);
         Assert.False(File.Exists(Path.Combine(fixture.Root, "db.xlsx")));
+    }
+
+    [Fact]
+    public async Task Approval_precheck_returns_the_same_search_limit_detail_as_layout_preview()
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        string outside = Path.GetDirectoryName(TiaOpenness.Shared.DataLocations.Current.OutputRoot)!;
+        string output = Path.Combine(outside, "limited-layout-" + Guid.NewGuid().ToString("N") + ".csv");
+        var args = new JsonObject { ["kind"] = "dataBlockLayout", ["direction"] = "toTable", ["inputPath"] = LayoutFixture("db-v21.xml"),
+            ["templatePath"] = fixture.Root, ["exportFile"] = output, ["format"] = "csv" };
+        using (var file = File.Create(Path.Combine(fixture.Root, "large.xml"))) file.SetLength(64 * 1024 * 1024 + 1);
+        string settingsPath = TiaOpenness.Shared.ApprovalSettings.SettingsPath;
+        byte[]? saved = File.Exists(settingsPath) ? File.ReadAllBytes(settingsPath) : null;
+        var previous = Host.ApprovalWaitOverrideForTests;
+        try
+        {
+            new TiaOpenness.Shared.ApprovalSettings(true, 1).Save(settingsPath);
+            Host.ApprovalWaitOverrideForTests = (_, _, _) => throw new InvalidOperationException("A limited search must refuse before approval.");
+            var preview = Body(await fixture.Call("ConvertEngineeringTable", args));
+            Assert.Equal("INVALID_ARGUMENT", (string?)preview["error"]?["code"]);
+            var limit = Assert.Single(preview["data"]!["notRead"]!.AsArray(), gap => (string?)gap!["reason"] == "search limit");
+            args["dryRun"] = false;
+            var apply = Body(await fixture.Call("ConvertEngineeringTable", args));
+            Assert.Equal("INVALID_ARGUMENT", (string?)apply["error"]?["code"]);
+            Assert.True(JsonNode.DeepEquals(limit, Assert.Single(apply["data"]!["notRead"]!.AsArray())));
+            Assert.Equal("not-started", (string?)apply["meta"]?["execution"]); Assert.False(File.Exists(output));
+        }
+        finally
+        {
+            Host.ApprovalWaitOverrideForTests = previous;
+            if (saved == null) File.Delete(settingsPath); else File.WriteAllBytes(settingsPath, saved);
+            File.Delete(output);
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Layout_search_limits_count_directories_and_all_entries(bool directoryLimit)
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        string search = Directory.CreateDirectory(Path.Combine(fixture.Root, "search")).FullName;
+        File.Copy(LayoutFixture("udt-motortype.xml"), Path.Combine(search, "motor.xml"));
+        // The root counts as one directory; the UDT file counts as one entry.
+        int limit = directoryLimit ? 256 : 4096;
+        void Add(int i)
+        {
+            string path = Path.Combine(search, i.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (directoryLimit) Directory.CreateDirectory(path); else File.WriteAllText(path, "");
+        }
+        for (int i = 1; i < limit; i++) Add(i);
+        var args = new JsonObject { ["kind"] = "dataBlockLayout", ["direction"] = "toTable", ["inputPath"] = LayoutFixture("db-v21.xml"),
+            ["templatePath"] = search, ["exportFile"] = Path.Combine(fixture.Root, "db.xlsx") };
+        var accepted = Body(await fixture.Call("ConvertEngineeringTable", args));
+        Assert.True((bool?)accepted["ok"], accepted.ToJsonString());
+        Add(limit);
+        var refused = Body(await fixture.Call("ConvertEngineeringTable", args));
+        Assert.Equal("INVALID_ARGUMENT", (string?)refused["error"]?["code"]);
+        Assert.Contains(refused["data"]!["notRead"]!.AsArray(),
+            gap => (string?)gap!["name"] == search && (string?)gap["reason"] == "search limit");
+        var error = Assert.Throws<AdapterPreconditionException>(() => TiaMcp.Logic.V4.CallerInputFiles.Snapshot("ConvertEngineeringTable", args));
+        Assert.Equal(search, error.Data["layoutSearchRoot"]);
+        Assert.False(File.Exists((string)args["exportFile"]!));
     }
 
     private static JsonObject Body(ModelContextProtocol.Protocol.CallToolResult result) => result.StructuredContent!.AsObject();
