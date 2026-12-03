@@ -219,6 +219,63 @@ public sealed class EngineeringQualityAuditSemanticTests : IDisposable
     }
 
     [Fact]
+    public void Skipped_cases_cannot_supply_targets_or_report_their_own_labels()
+    {
+        var report = WithBody("""
+            CASE #state OF 0: state := 11; 1: state := 20; END_CASE;
+            CASE state OF 10..12: ; #Named: ; END_CASE;
+            CASE state OF 20: ; 21: state := #next; END_CASE;
+            """);
+        var findings = Semantic(report).Where(f => (string?)f["rule"] == Deadend).ToArray();
+        Assert.Collection(findings,
+            f => { Assert.Equal("warning", (string?)f["severity"]); Assert.Contains("undefined state 11", (string)f["message"]!); },
+            f => { Assert.Equal("warning", (string?)f["severity"]); Assert.Contains("undefined state 20", (string)f["message"]!); });
+        Assert.All(findings, f => Assert.Equal(16, (int?)f["line"]));
+        Assert.Equal(2, report["semanticScope"]!["skipped"]!.AsArray().Count);
+    }
+
+    [Fact]
+    public void Repeated_undefined_targets_are_attributed_to_the_first_assignment_per_variable()
+    {
+        var report = WithBody("""
+            CASE #state OF 0: state := 99; END_CASE;
+            CASE state OF 1: #state := 99; 2: state := 99; END_CASE;
+            CASE other OF 0: other := 99; END_CASE;
+            """);
+        var findings = Semantic(report).Where(f => (string?)f["rule"] == Deadend).ToArray();
+        Assert.Equal(new[] { "state", "other" }, findings.Select(f => (string?)f["symbol"]));
+        Assert.Equal(new[] { 16, 18 }, findings.Select(f => (int)f["line"]!));
+        Assert.All(findings, f => Assert.Equal("warning", (string?)f["severity"]));
+    }
+
+    [Fact]
+    public void Overlapping_no_exit_labels_are_attributed_to_the_first_evaluated_branch()
+    {
+        var report = WithBody("""
+            CASE state OF 0: ; 10..14: ; #Named: ; END_CASE;
+            CASE state OF 0: ; 10..12: ; END_CASE;
+            CASE #state OF 0: ; 11..14: ; 14: ; END_CASE;
+            """);
+        var findings = Semantic(report).Where(f => (string?)f["rule"] == Deadend).ToArray();
+        Assert.Collection(findings,
+            f => { Assert.Equal(17, (int?)f["line"]); Assert.Contains("branch 10..12 ", (string)f["message"]!); },
+            f => { Assert.Equal(18, (int?)f["line"]); Assert.Contains("branch 13..14 ", (string)f["message"]!); });
+        Assert.All(findings, f => Assert.Equal("info", (string?)f["severity"]));
+        Assert.Single(report["semanticScope"]!["skipped"]!.AsArray());
+    }
+
+    [Fact]
+    public void Text_and_SimaticML_CASE_messages_use_bare_names()
+    {
+        Copy("FB_Text.scl");
+        Copy("FB_Case.xml");
+        var findings = Semantic(Audit()).Where(f => (string?)f["rule"] == Deadend).ToArray();
+        foreach (string block in new[] { "FB_Text", "FB_Case" })
+            Assert.Equal(new[] { "Assignment to state jumps to undefined state 30.", "CASE branch 20 does not assign state and has no observed exit." },
+                findings.Where(f => (string?)f["blockName"] == block).Select(f => (string?)f["message"]));
+    }
+
+    [Fact]
     public void Text_selectors_assignments_and_resets_accept_both_local_variable_spellings()
     {
         var report = WithBody("""
@@ -256,6 +313,7 @@ public sealed class EngineeringQualityAuditSemanticTests : IDisposable
         Assert.Equal(new[] { "outer", "inner" }, skipped.Select(row => (string?)row!["symbol"]));
         Assert.Equal(new[] { 16, 17 }, skipped.Select(row => (int)row!["line"]!));
         Assert.All(skipped, row => Assert.Contains("END_CASE", (string)row!["reason"]!));
+        Assert.All(skipped, row => Assert.Contains("line " + (int)row!["line"]!, (string)row["reason"]!));
     }
 
     [Fact]

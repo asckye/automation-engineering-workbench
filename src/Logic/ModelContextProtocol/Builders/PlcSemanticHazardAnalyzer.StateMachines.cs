@@ -86,7 +86,7 @@ namespace TiaMcpServer.ModelContextProtocol
         private sealed class Branch
         {
             internal readonly List<(decimal Low, decimal High)> Labels = new List<(decimal, decimal)>();
-            internal int Line;
+            internal int Line, Position;
             internal string Text = "";
             internal bool AssignsState;
         }
@@ -94,7 +94,7 @@ namespace TiaMcpServer.ModelContextProtocol
         private sealed class StateCase
         {
             internal readonly List<Branch> Branches = new List<Branch>();
-            internal readonly List<(decimal Target, int Line)> Jumps = new List<(decimal, int)>();
+            internal readonly List<(decimal Target, int Line, int Position)> Jumps = new List<(decimal, int, int)>();
             internal string Variable = "", SkipReason = "";
             internal int Network, Line, Start, End = -1, LabelStart, IfDepth;
             internal bool HasElse;
@@ -103,7 +103,7 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 int i = LabelStart;
                 if (i < 0 || i >= colon) return;
-                var branch = new Branch { Line = tokens[i].Line, Text = string.Concat(tokens.GetRange(i, colon - i).Select(t => t.Text)) };
+                var branch = new Branch { Line = tokens[i].Line, Position = i, Text = string.Concat(tokens.GetRange(i, colon - i).Select(t => t.Text)) };
                 while (i < colon)
                 {
                     if (!Integer(tokens, ref i, colon, out decimal low)) break;
@@ -125,42 +125,15 @@ namespace TiaMcpServer.ModelContextProtocol
                 int i = lhs + 2;
                 if (!Integer(tokens, ref i, tokens.Count, out decimal target) || i >= tokens.Count || !tokens[i].Is(";"))
                     SkipReason = "Assignment to the CASE variable has a non-literal target.";
-                else Jumps.Add((target, tokens[lhs].Line));
+                else Jumps.Add((target, tokens[lhs].Line, lhs));
                 if (Branches.Count > 0 && !HasElse) Branches[Branches.Count - 1].AssignsState = true;
             }
 
-            internal IEnumerable<JsonObject> Findings(BlockDocument block, bool outsideWrite, (decimal Low, decimal High)[] labels, JsonArray skipped)
+            internal IEnumerable<Branch> NoExitBranches(Dictionary<string, (int First, int Last)> writes)
             {
-                if (SkipReason.Length != 0)
-                {
-                    var row = new JsonObject { ["blockName"] = block.BlockName, ["network"] = Network, ["line"] = Line, ["reason"] = SkipReason };
-                    if (Variable.Length != 0) row["symbol"] = Variable.TrimStart('#');
-                    skipped.Add(row);
-                    yield break;
-                }
-                if (Branches.Count == 0) yield break;
-                if (!HasElse)
-                {
-                    // Compare ordered targets with label intervals without expanding a range into its individual states.
-                    var undefined = new HashSet<decimal>();
-                    int label = 0;
-                    foreach (decimal target in Jumps.Select(j => j.Target).Distinct().OrderBy(n => n))
-                    {
-                        while (label < labels.Length && labels[label].High < target) label++;
-                        if (label == labels.Length || target < labels[label].Low) undefined.Add(target);
-                    }
-                    foreach (var jump in Jumps.Where(j => undefined.Contains(j.Target)))
-                        yield return Finding(block, Deadend, "warning", Variable,
-                            "Assignment to " + Variable + " jumps to undefined state " + jump.Target.ToString(CultureInfo.InvariantCulture) + ".",
-                            Network, jump.Line);
-                }
-                if (!outsideWrite)
-                {
-                    decimal idle = Branches.Min(b => b.Labels.Min(l => l.Low));
-                    foreach (var branch in Branches.Where(b => !b.AssignsState && b.Labels.All(l => l.Low != idle)))
-                        yield return Finding(block, Deadend, "info", Variable,
-                            "CASE branch " + branch.Text + " does not assign " + Variable + " and has no observed exit.", Network, branch.Line);
-                }
+                if (writes.TryGetValue(Variable, out var span) && (span.First < Start || span.Last > End)) yield break;
+                decimal idle = Branches.Min(b => b.Labels.Min(l => l.Low));
+                foreach (var branch in Branches.Where(b => !b.AssignsState && b.Labels.All(l => l.Low != idle))) yield return branch;
             }
         }
 
@@ -176,14 +149,74 @@ namespace TiaMcpServer.ModelContextProtocol
                 ReadCases(tokens, network.Index, offset, block.Format != "SimaticML", cases, writes);
                 offset += tokens.Count;
             }
-            var labelsByVariable = cases.GroupBy(c => c.Variable, StringComparer.OrdinalIgnoreCase)
-                .ToDictionary(g => g.Key, g => g.Where(c => c.End >= 0).SelectMany(c => c.Branches).SelectMany(b => b.Labels)
-                    .OrderBy(l => l.Low).ToArray(), StringComparer.OrdinalIgnoreCase);
-            foreach (var machine in cases)
+            foreach (var machine in cases.Where(c => c.SkipReason.Length != 0))
             {
-                bool outside = writes.TryGetValue(machine.Variable, out var span) && (span.First < machine.Start || span.Last > machine.End);
-                foreach (var finding in machine.Findings(block, outside, labelsByVariable[machine.Variable], skipped)) yield return finding;
+                var row = new JsonObject { ["blockName"] = block.BlockName, ["network"] = machine.Network, ["line"] = machine.Line,
+                    ["reason"] = machine.SkipReason };
+                if (machine.Variable.Length != 0) row["symbol"] = machine.Variable.TrimStart('#');
+                skipped.Add(row);
             }
+            var evaluated = cases.Where(c => c.SkipReason.Length == 0 && c.Branches.Count > 0);
+            foreach (var group in evaluated.GroupBy(c => c.Variable, StringComparer.OrdinalIgnoreCase))
+            {
+                string symbol = group.Key.TrimStart('#');
+                foreach (var finding in UndefinedTargets(block, symbol, group)) yield return finding;
+                foreach (var finding in BranchesWithoutExit(block, symbol, group, writes)) yield return finding;
+            }
+        }
+
+        private static IEnumerable<JsonObject> UndefinedTargets(BlockDocument block, string symbol, IEnumerable<StateCase> cases)
+        {
+            var labels = cases.SelectMany(c => c.Branches).SelectMany(b => b.Labels).OrderBy(l => l.Low).ToArray();
+            var firstJumps = cases.Where(c => !c.HasElse).SelectMany(c => c.Jumps.Select(j => (c.Network, j.Position, j.Line, j.Target)))
+                .OrderBy(j => j.Network).ThenBy(j => j.Position).GroupBy(j => j.Target).Select(g => g.First()).ToArray();
+            var undefined = new HashSet<decimal>();
+            int label = 0;
+            foreach (decimal target in firstJumps.Select(j => j.Target).OrderBy(n => n))
+            {
+                while (label < labels.Length && labels[label].High < target) label++;
+                if (label == labels.Length || target < labels[label].Low) undefined.Add(target);
+            }
+            foreach (var jump in firstJumps.Where(j => undefined.Contains(j.Target)))
+                yield return Finding(block, Deadend, "warning", symbol,
+                    "Assignment to " + symbol + " jumps to undefined state " + jump.Target.ToString(CultureInfo.InvariantCulture) + ".",
+                    jump.Network, jump.Line);
+        }
+
+        private static IEnumerable<JsonObject> BranchesWithoutExit(BlockDocument block, string symbol, IEnumerable<StateCase> cases,
+            Dictionary<string, (int First, int Last)> writes)
+        {
+            var branches = cases.SelectMany(c => c.NoExitBranches(writes).Select(b => (c.Network, Branch: b)))
+                .OrderBy(b => b.Network).ThenBy(b => b.Branch.Position).ToArray();
+            // Split only at label boundaries. Even a full-width integer range takes one interval until another label overlaps it.
+            var boundaries = branches.SelectMany(b => b.Branch.Labels).SelectMany(l => new[] { l.Low, l.High + 1 }).Distinct().OrderBy(n => n).ToArray();
+            var remaining = new SortedSet<(decimal Low, decimal High)>(boundaries.Zip(boundaries.Skip(1), (low, next) => (low, next - 1)));
+            foreach (var entry in branches)
+            {
+                string text = TakeUnreportedLabels(entry.Branch, remaining);
+                if (text.Length == 0) continue;
+                yield return Finding(block, Deadend, "info", symbol,
+                    "CASE branch " + text + " does not assign " + symbol + " and has no observed exit.", entry.Network, entry.Branch.Line);
+            }
+        }
+
+        private static string TakeUnreportedLabels(Branch branch, SortedSet<(decimal Low, decimal High)> remaining)
+        {
+            var parts = new List<(decimal Low, decimal High)>();
+            foreach (var label in branch.Labels.OrderBy(l => l.Low))
+            {
+                var covered = remaining.GetViewBetween((label.Low, decimal.MinValue), (label.High, decimal.MaxValue));
+                foreach (var part in covered.ToArray())
+                {
+                    remaining.Remove(part);
+                    int last = parts.Count - 1;
+                    if (last >= 0 && parts[last].High + 1 == part.Low) parts[last] = (parts[last].Low, part.High);
+                    else parts.Add(part);
+                }
+            }
+            if (parts.Sum(l => l.High - l.Low + 1) == branch.Labels.Sum(l => l.High - l.Low + 1)) return branch.Text;
+            return string.Join(",", parts.Select(l => l.Low == l.High
+                ? l.Low.ToString(CultureInfo.InvariantCulture) : FormattableString.Invariant($"{l.Low}..{l.High}")));
         }
 
         private static void ReadCases(List<Token> tokens, int network, int offset, bool textSource, List<StateCase> cases,
@@ -239,7 +272,7 @@ namespace TiaMcpServer.ModelContextProtocol
             }
             foreach (var unfinished in stack)
             {
-                unfinished.SkipReason = "CASE is missing END_CASE.";
+                unfinished.SkipReason = FormattableString.Invariant($"CASE starting on line {unfinished.Line} is missing END_CASE.");
                 cases.Add(unfinished);
             }
         }

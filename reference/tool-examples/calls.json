@@ -6652,7 +6652,7 @@
           },
           "semanticRules": {
             "exampleValue": true,
-            "description": "Enable block-local semantic hazard rules."
+            "description": "Enable block-local semantic hazard rules. CASE branches on the same variable share labels. Each dead end is reported once at the first branch that names it."
           }
         },
         "operations": {
@@ -6667,7 +6667,7 @@
         "validation": "Schema/managed fixture checks only. Newly enabled release behaviorPolicy=current / NOT RUN; VM acceptance pending.",
         "resultReading": [
           "stateful-on-temp is an error. Inspect the Temp instance or the edge-memory operand on the indicated bit pin.",
-          "state-machine-deadend is a warning for a CASE jump to an undefined state and info for a branch without an exit.",
+          "state-machine-deadend is a warning for a CASE jump to an undefined state and info for a branch without an exit. Labels are merged across evaluated CASE branches on the same variable in a block. A dead end is reported once at the first branch that names it.",
           "blockName and symbol locate each semantic finding. Network numbers start at one. CASE line numbers point to the original .scl file or the rendered SimaticML network, starting at one.",
           "When semanticRules is true, semanticScope.skipped lists each CASE that could not be evaluated, its location and the reason.",
           "This release retains its full catalog. Discovery and CallTool reach only this exact release's registered tools. Native block-path analysis is unsupported before V20; supply exported file paths. Unified offline artifacts require V19 or later and do not establish native import compatibility."
@@ -23404,7 +23404,7 @@
           },
           "semanticRules": {
             "exampleValue": true,
-            "description": "Enable block-local semantic hazard rules."
+            "description": "Enable block-local semantic hazard rules. CASE branches on the same variable share labels. Each dead end is reported once at the first branch that names it."
           }
         },
         "operations": {
@@ -23419,7 +23419,7 @@
         "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN.",
         "resultReading": [
           "stateful-on-temp is an error. Inspect the Temp instance or the edge-memory operand on the indicated bit pin.",
-          "state-machine-deadend is a warning for a CASE jump to an undefined state and info for a branch without an exit.",
+          "state-machine-deadend is a warning for a CASE jump to an undefined state and info for a branch without an exit. Labels are merged across evaluated CASE branches on the same variable in a block. A dead end is reported once at the first branch that names it.",
           "blockName and symbol locate each semantic finding. Network numbers start at one. CASE line numbers point to the original .scl file or the rendered SimaticML network, starting at one.",
           "When semanticRules is true, semanticScope.skipped lists each CASE that could not be evaluated, its location and the reason."
         ]
