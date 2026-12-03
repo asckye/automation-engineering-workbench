@@ -4,7 +4,17 @@ using TiaMcp.Adapters;
 using TiaMcp.FoundationHost;
 internal static class ExternalSourcePlanTests
 {
-    internal static JsonObject Payload(JsonObject? args=null)=>JsonSerializer.SerializeToNode(new PlcExternalSourceImportPlan {Release="21",ProjectFile=@"C:\Projects\Demo.ap21",ProcessId=123,SoftwarePath=args?["softwarePath"]?.GetValue<string>()??"Device/PLC",FilePath=args?["filePath"]?.GetValue<string>()??@"C:\Sources\Pump.scl",SourceName="Pump.scl",Extension=".scl",ByteCount=1,InputSha256=new string('a',64),PlanHash=new string('b',64)})!.AsObject();
+    internal static JsonObject Payload(JsonObject? args = null)
+    {
+        string file = ((string?)args?["filePath"] ?? @"C:\Sources\Pump.scl").Replace('/', '\\');
+        return TiaMcp.FoundationHost.Tests.FamilyReplyShapes.Serialize(new PlcExternalSourceImportPlan {
+            Release = "21", ProcessId = 123,
+            ProjectFile = (string?)args?["expectedProjectFile"] is { Length: > 0 } project ? project : @"C:\Projects\Demo.ap21",
+            SoftwarePath = TiaMcp.Adapters.Contracts.ObjectPathEncoding.NormalizePath((string?)args?["softwarePath"] ?? "Device/PLC"),
+            FilePath = file, SourceName = file.Split('\\').Last(), Extension = Path.GetExtension(file).ToLowerInvariant(), ByteCount = 1,
+            InputSha256 = new string('a', 64), PlanHash = new string('b', 64)
+        });
+    }
     internal static void Run(Action<bool,string> check)
     {
         JsonObject Args()=>new(){["softwarePath"]="Device/PLC",["groupPath"]="",["filePath"]=@"C:\Sources\Pump.scl",["allowedFilePath"]=@"C:\Sources\Pump.scl",["dryRun"]=true};

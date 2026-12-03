@@ -22,7 +22,7 @@ internal static class FamilyReplyShapes
         string name = operation[(operation.IndexOf('.') + 1)..];
         if (Untyped(operation) is { } untyped) return untyped;
         if (name is "ReadHardwareAddressing" or "UpdateHardwareAddress")
-            return One(Step(new HardwareAddressingReply { Message = "fixture", Meta = new() {
+            return One(Serialize(new HardwareAddressingReply { Message = "fixture", Meta = new() {
                 ["tool"] = name == "ReadHardwareAddressing" ? "GetDeviceAddressing" : "SetDeviceAddress", ["success"] = true } }));
         return returnType switch
         {
@@ -36,7 +36,7 @@ internal static class FamilyReplyShapes
 
     private static IReadOnlyList<(JsonObject, JsonNode?)> One(JsonNode? reply) => new[] { (NoArguments, reply) };
 
-    private static JsonObject Step(object reply) => JsonNode.Parse(WorkerJson.Serialize(reply))!.AsObject();
+    internal static JsonObject Serialize(object reply) => JsonNode.Parse(WorkerJson.Serialize(reply))!.AsObject();
 
     // A contract type instantiated with its defaults; a null string member becomes "" and an empty Meta dictionary gets the
     // positive legacy success sample. Collections of contract types get one such element.
@@ -134,9 +134,9 @@ internal static class FamilyReplyShapes
                             Parse("{\"ok\":true,\"mayHaveChanged\":true,\"writeOutcomeKnown\":true,\"device\":\"PLC_1\",\"deviceItem\":\"CPU\"," +
                                 "\"attributeName\":\"a\",\"before\":\"False\",\"after\":\"True\",\"note\":\"n\"}")),
                     (Request("Operation", "ManagePlcProtection"),
-                            (JsonNode?)Step(new SecurityResult { Message = "fixture", Meta = new() { ["success"] = true } })),
+                            (JsonNode?)Serialize(new SecurityResult { Message = "fixture", Meta = new() { ["success"] = true } })),
                     (Request("Operation", "ManageWatchForceTableWebAccess"),
-                            (JsonNode?)Step(new SecurityResult { Message = "fixture", Meta = new() { ["success"] = true } })),
+                            (JsonNode?)Serialize(new SecurityResult { Message = "fixture", Meta = new() { ["success"] = true } })),
                 };
             // PlcWorker/WorkerProjectScaffold.cs Execute, per primitive kind.
             case "project-lifecycle.ExecuteProjectScaffoldPrimitive":

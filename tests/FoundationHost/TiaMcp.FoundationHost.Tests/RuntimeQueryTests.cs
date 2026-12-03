@@ -9,15 +9,15 @@ using TiaMcp.PlcWorker;
 
 internal static class RuntimeQueryTests
 {
-    internal static JsonNode Payload(string op)
+    internal static JsonNode Payload(string op, int? processId = null)
     {
         object value=op switch {
             "ReadState"=>new PlcRuntimeState {ReleaseKey="17"},
             "ReadPortalProcessProjects"=>new PlcProcessQuery {ReleaseKey="17",Processes=new[]{Row()}},
-            "ReadPortalConnectReadiness"=>PlcRuntimeQueryPolicy.Diagnose(new PlcProcessQuery {ReleaseKey="17",Processes=new[]{Row()}},123),
+            "ReadPortalConnectReadiness"=>PlcRuntimeQueryPolicy.Diagnose(new PlcProcessQuery {ReleaseKey="17",Processes=new[]{Row()}},processId ?? 123),
             _=>throw new Exception("Unknown query")
         };
-        return JsonNode.Parse(Newtonsoft.Json.JsonConvert.SerializeObject(value))!;
+        return TiaMcp.FoundationHost.Tests.FamilyReplyShapes.Serialize(value);
     }
     private static PlcProcessSnapshot Row()=>new(){ProcessId=123,SnapshotAcquisitionTime="2026-10-02T10:20:30.0000000",ProjectPath=@"C:\Projects\Example.ap17"};
     private sealed class Reader(JsonNode? payload,Exception? failure=null):IFoundationWorker

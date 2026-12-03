@@ -6,12 +6,16 @@ internal static class DocumentExportTests
 {
     internal static JsonNode Payload(JsonObject args)
     {
-        var block=args["blockPath"]!.GetValue<string>(); var name=Uri.UnescapeDataString(block.Split('/').Last());
-        return JsonSerializer.SerializeToNode(new PlcDocumentExportResult {
-            ReleaseKey="20", ProjectFile="C:/Projects/Example.ap20", SoftwarePath=args["softwarePath"]!.GetValue<string>(),
-            BlockPath=block, OutputDirectory=args["exportPath"]!.GetValue<string>(), Language="LAD",PlanHash=new string('a',64),
-            Files=new[]{name+".s7dcl",name+".s7res"}
-        })!;
+        bool execute = (bool?)args["dryRun"] == false;
+        string block = TiaMcp.Adapters.Contracts.ObjectPathEncoding.NormalizePath((string)args["blockPath"]!);
+        string name = Uri.UnescapeDataString(block.Split('/').Last());
+        return TiaMcp.FoundationHost.Tests.FamilyReplyShapes.Serialize(new PlcDocumentExportResult {
+            Executed = execute, Status = execute ? "exported" : "planned", ReleaseKey = "20",
+            ProjectFile = execute ? (string)args["expectedProjectFile"]! : "C:/Projects/Example.ap20",
+            SoftwarePath = TiaMcp.Adapters.Contracts.ObjectPathEncoding.NormalizePath((string)args["softwarePath"]!),
+            BlockPath = block, OutputDirectory = (string)args["exportPath"]!, Language = "LAD",
+            PlanHash = execute ? (string)args["expectedPlanHash"]! : new string('a', 64), Files = [name + ".s7dcl", name + ".s7res"]
+        });
     }
 
     private sealed class PreviewWorker(JsonObject result):IFoundationWorker

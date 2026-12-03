@@ -4,7 +4,18 @@ using TiaMcp.Adapters;
 using TiaMcp.FoundationHost;
 internal static class ExternalSourceDeleteTests
 {
-    internal static JsonObject Payload(JsonObject? args=null)=>JsonSerializer.SerializeToNode(new PlcExternalSourceDeleteResult {Release="21",ProjectFile=@"C:\Projects\Demo.ap21",ProcessId=123,SoftwarePath=args?["softwarePath"]?.GetValue<string>()??"Device/PLC",SourceName=args?["externalSourceName"]?.GetValue<string>()??"Pump.scl",RootIdentity="root",TargetIdentity="source",PlanHash=new string('b',64),Inventory=new[]{args?["externalSourceName"]?.GetValue<string>()??"Pump.scl"}})!.AsObject();
+    internal static JsonObject Payload(JsonObject? args = null)
+    {
+        bool execute = (bool?)args?["dryRun"] == false;
+        string source = (string?)args?["externalSourceName"] ?? "Pump.scl";
+        return TiaMcp.FoundationHost.Tests.FamilyReplyShapes.Serialize(new PlcExternalSourceDeleteResult {
+            Release = "21", ProjectFile = execute ? (string)args!["expectedProjectFile"]! : @"C:\Projects\Demo.ap21", ProcessId = 123,
+            SoftwarePath = TiaMcp.Adapters.Contracts.ObjectPathEncoding.NormalizePath((string?)args?["softwarePath"] ?? "Device/PLC"),
+            SourceName = source, RootIdentity = "root", TargetIdentity = "source", Inventory = [source],
+            PlanHash = execute ? (string)args!["expectedPlanHash"]! : new string('b', 64),
+            Attempted = execute, Executed = execute, Deleted = execute, Status = execute ? "deleted-verified" : "planned"
+        });
+    }
     internal static void Run(Action<bool,string> check)
     {
         JsonObject Args()=>new(){["softwarePath"]="Device/PLC",["groupPath"]="",["externalSourceName"]="Pump.scl",["dryRun"]=true};

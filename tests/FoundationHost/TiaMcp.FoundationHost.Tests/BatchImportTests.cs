@@ -5,7 +5,25 @@ using TiaMcp.Adapters;
 
 internal static class BatchImportTests
 {
-    internal static JsonObject Payload(bool program)=>JsonSerializer.SerializeToNode(new PlcBatchImportResult {ProjectFile="C:/Projects/project.ap17",SoftwarePath="exact/path",Release="17",PlanHash=new string('a',64),Recursive=program,Items=new[]{new PlcBatchImportItem {RelativePath="a.xml",InputSha256=new string('b',64),Planned=new PlcBatchImportObject {Name="A",Kind="FC",GroupPath=program ? "" : "exact/path"}}}})!.AsObject();
+    internal static JsonObject Payload(bool program, JsonObject args)
+    {
+        bool execute = (bool?)args["dryRun"] == false;
+        string group = TiaMcp.Adapters.Contracts.ObjectPathEncoding.NormalizePath((string?)args[program ? "blockGroupPath" : "groupPath"] ?? "");
+        var item = new PlcBatchImportItem {
+            RelativePath = "a.xml", InputSha256 = new string('b', 64), Planned = new PlcBatchImportObject { Name = "A", Kind = "FC", GroupPath = group }
+        };
+        if (execute)
+        {
+            item.Status = "imported";
+            item.Attempted = true;
+            item.ReturnedObjects = [new PlcBatchImportObject { Name = "A", Kind = "FC", GroupPath = group, Number = 1 }];
+        }
+        return TiaMcp.FoundationHost.Tests.FamilyReplyShapes.Serialize(new PlcBatchImportResult {
+            ProjectFile = execute ? (string)args["expectedProjectFile"]! : "C:/Projects/project.ap17",
+            SoftwarePath = TiaMcp.Adapters.Contracts.ObjectPathEncoding.NormalizePath((string)args["softwarePath"]!), Release = "17",
+            PlanHash = execute ? (string)args["expectedPlanHash"]! : new string('a', 64), Executed = execute, Recursive = program, Items = [item]
+        });
+    }
     internal static string Xml(string name,string kind="FC",int? number=null,string extra="",string producer="V17",string language="LAD")=>$"<Document><Engineering version=\"{producer}\"/><{(kind=="UDT" ? "SW.Types.PlcStruct" : kind=="TagTable" ? "SW.Tags.PlcTagTable" : "SW.Blocks."+kind)}><AttributeList><Name>{name}</Name><ProgrammingLanguage>{language}</ProgrammingLanguage>{(number.HasValue ? $"<Number>{number}</Number>" : "")}</AttributeList>{extra}</{(kind=="UDT" ? "SW.Types.PlcStruct" : kind=="TagTable" ? "SW.Tags.PlcTagTable" : "SW.Blocks."+kind)}></Document>";
     internal static void Run(Action<bool,string> check,Action<string> skip)
     {

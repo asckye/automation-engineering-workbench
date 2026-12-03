@@ -6,10 +6,20 @@ internal static class BatchDocumentExportTests
 {
     internal static JsonNode Payload(JsonObject args)
     {
-        var group=args["groupPath"]!.GetValue<string>();var block=group+"/Block";var output=args["exportPath"]!.GetValue<string>();
-        var result=new PlcBatchDocumentExportResult {ReleaseKey="20",ProjectFile="C:/Projects/Example.ap20",SoftwarePath=args["softwarePath"]!.GetValue<string>(),GroupPath=group,OutputDirectory=output,MaxItems=args["maxItems"]?.GetValue<int>()??128,Recursive=args["recursive"]?.GetValue<bool>()??false,
-            Items=new[]{new PlcBatchDocumentExportItem{BlockPath=block,OutputDirectory=Path.Combine(output,"block-"+PlcDocumentExportPolicy.Hash(block)),Language="LAD",Consistent=true,Files=new[]{"Block.s7dcl","Block.s7res"}}}};
-        result.PlanHash=PlcBatchDocumentExportPolicy.PlanHash(result);return JsonSerializer.SerializeToNode(result)!;
+        bool execute = (bool?)args["dryRun"] == false;
+        string group = TiaMcp.Adapters.Contracts.ObjectPathEncoding.NormalizePath((string)args["groupPath"]!);
+        string block = group.Length == 0 ? "Block" : group + "/Block";
+        string output = (string)args["exportPath"]!;
+        string status = execute ? "exported" : "planned";
+        var result = new PlcBatchDocumentExportResult {
+            Executed = execute, Status = status, ReleaseKey = "20", ProjectFile = execute ? (string)args["expectedProjectFile"]! : "C:/Projects/Example.ap20",
+            SoftwarePath = TiaMcp.Adapters.Contracts.ObjectPathEncoding.NormalizePath((string)args["softwarePath"]!), GroupPath = group,
+            OutputDirectory = output, MaxItems = (int?)args["maxItems"] ?? 128, Recursive = (bool?)args["recursive"] ?? false,
+            Items = [new PlcBatchDocumentExportItem { BlockPath = block, OutputDirectory = Path.Combine(output, "block-" + PlcDocumentExportPolicy.Hash(block)),
+                Language = "LAD", Consistent = true, Status = status, Files = ["Block.s7dcl", "Block.s7res"] }]
+        };
+        result.PlanHash = PlcBatchDocumentExportPolicy.PlanHash(result);
+        return TiaMcp.FoundationHost.Tests.FamilyReplyShapes.Serialize(result);
     }
     private sealed class PreviewWorker(JsonObject result):IFoundationWorker
     {

@@ -17,16 +17,35 @@ internal static class ExternalSourceWorkflowTests
     private static PlcExternalSourceObject Block(string name,string kind="block",int day=1)=>new() {Kind=kind,Path="Program/"+name,Name=name,TypeName=kind=="block"?"PlcBlock":"PlcType",ProgrammingLanguage=kind=="block"?"SCL":"",IsConsistent=true,ModifiedDate=new DateTime(2026,1,day)};
     internal static JsonObject Payload(string operation,JsonObject args)
     {
+        bool execute = (bool?)args["dryRun"] == false;
         PlcExternalSourceWorkflowResult result;
-        if(operation=="ImportPlcExternalSource")
+        if (operation == "ImportPlcExternalSource")
         {
-            var import=ImportResult(); import.FilePath=args["filePath"]!.GetValue<string>();
-            import.InputSha256=new string('a',64); import.ByteCount=32; import.SourceName=import.RequestedSourceName;
-            result=import;
+            var import = ImportResult();
+            import.FilePath = (string)args["filePath"]!;
+            import.SourceName = import.RequestedSourceName = Path.GetFileName(import.FilePath.Replace('\\', '/'));
+            import.InputSha256 = new string('a', 64);
+            import.ByteCount = 32;
+            if (execute) import.SourceNamesAfter = [import.SourceName];
+            result = import;
         }
-        else { var generation=GenerationResult();generation.SourceName=args["externalSourceName"]!.GetValue<string>();generation.GenerationOption="None";generation.ResultBasis="native-returned-objects-with-path-readback";result=generation; }
-        result.SoftwarePath=args["softwarePath"]!.GetValue<string>();result.PlanHash=new string('b',64);
-        return JsonSerializer.SerializeToNode(result,result.GetType())!.AsObject();
+        else
+        {
+            var generation = GenerationResult();
+            generation.SourceName = (string)args["externalSourceName"]!;
+            generation.GenerationOption = "None";
+            generation.ResultBasis = "native-returned-objects-with-path-readback";
+            result = generation;
+        }
+        result.SoftwarePath = TiaMcp.Adapters.Contracts.ObjectPathEncoding.NormalizePath((string)args["softwarePath"]!);
+        result.PlanHash = execute ? (string)args["expectedPlanHash"]! : new string('b', 64);
+        if (execute)
+        {
+            result.ProjectFile = (string)args["expectedProjectFile"]!;
+            result.Attempted = result.Executed = true;
+            result.Status = "completed";
+        }
+        return TiaMcp.FoundationHost.Tests.FamilyReplyShapes.Serialize(result);
     }
     internal static async Task Run(IMcpServer server,Action<bool,string> check)
     {

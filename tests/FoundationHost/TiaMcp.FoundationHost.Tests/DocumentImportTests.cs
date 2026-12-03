@@ -8,15 +8,27 @@ using System.Text.Json.Nodes;
 internal static class DocumentImportTests
 {
     private static readonly string FixtureRoot=Path.Combine(Path.GetTempPath(),"tia-document-import-tests");
-    internal static JsonNode Payload(JsonObject args) {
-        var result=JsonSerializer
-            .SerializeToNode(new PlcDocumentImportResult {
-                Release="21",ProjectFile=Path.Combine(FixtureRoot,"Example.ap21"),ProcessId=123,TargetIdentity="session/project/plc/group",SoftwarePath=
-                    args["softwarePath"]!.GetValue<string>(),GroupPath=args["groupPath"]!.GetValue<string>(),InputDirectory=args["importPath"]!
-                    .GetValue<string>(),DeclaredName=args["fileNameWithoutExtension"]!.GetValue<string>(),CodeSha256=new string('a',64),PlanHash=
-                    new string('b',64)
-            })!
-            .AsObject();result["PlanHash"]=DocumentImportContract.PlanHash(result);return result;
+    internal static JsonNode Payload(JsonObject args, bool execute = false) =>
+        TiaMcp.FoundationHost.Tests.FamilyReplyShapes.Serialize(Result(args, (string)args["fileNameWithoutExtension"]!, execute));
+
+    internal static PlcDocumentImportResult Result(JsonObject args, string name, bool execute, string[]? inventory = null)
+    {
+        string group = TiaMcp.Adapters.Contracts.ObjectPathEncoding.NormalizePath((string)args["groupPath"]!);
+        var result = new PlcDocumentImportResult {
+            Release = "21", ProjectFile = (string?)args["expectedProjectFile"] is { Length: > 0 } project ? project : Path.Combine(FixtureRoot, "Example.ap21"),
+            ProcessId = 123, TargetIdentity = "session/project/plc/group",
+            SoftwarePath = TiaMcp.Adapters.Contracts.ObjectPathEncoding.NormalizePath((string)args["softwarePath"]!), GroupPath = group,
+            InputDirectory = (string)args["importPath"]!, DeclaredName = name, CodeSha256 = new string('a', 64), Inventory = inventory ?? []
+        };
+        result.PlanHash = DocumentImportContract.PlanHash(TiaMcp.FoundationHost.Tests.FamilyReplyShapes.Serialize(result));
+        if (execute)
+        {
+            result.Executed = result.Attempted = result.MayHaveChanged = result.ExistsVerified = true;
+            result.Status = "imported";
+            result.NativeState = "Success";
+            result.ImportedIdentities = [PlcDocumentImportPolicy.InventoryItem(group, name, "GlobalDB", "returned")];
+        }
+        return result;
     }
     private sealed class DisposeFailureStream(byte[] bytes):MemoryStream(bytes,false)
     { protected override void Dispose(bool disposing) {base.Dispose(disposing);if(disposing)throw new IOException("Injected cleanup failure.");} }

@@ -7,8 +7,25 @@ internal static class BatchDocumentImportTests
 {
  internal static JsonNode Payload(JsonObject args)
  {
-  var items=new JsonArray();foreach(var name in args["fileNamesWithoutExtension"]!.AsArray()) {var single=(JsonObject)args.DeepClone();single["fileNameWithoutExtension"]=name!.DeepClone();items.Add(new JsonObject{["Name"]=name.DeepClone(),["Status"]="not-attempted",["Preview"]=DocumentImportTests.Payload(single),["Outcome"]=null,["PostInventory"]=new JsonArray()});}
-  return new JsonObject{["Policy"]="batch-document-global-db-v1",["PlanHash"]=BatchDocumentImportContract.PlanHash(items),["Status"]="planned",["Attempted"]=false,["MayHaveChanged"]=false,["OutcomeUnknown"]=false,["Error"]="",["Items"]=items};
+     bool execute = (bool?)args["dryRun"] == false;
+     var items = new List<PlcBatchDocumentImportItem>();
+     var inventory = new SortedSet<string>(StringComparer.Ordinal);
+     foreach (var node in args["fileNamesWithoutExtension"]!.AsArray())
+     {
+         string name = (string)node!;
+         var item = new PlcBatchDocumentImportItem { Name = name, Preview = DocumentImportTests.Result(args, name, false) };
+         if (execute)
+         {
+             item.Status = "succeeded";
+             item.Outcome = DocumentImportTests.Result(args, name, true, inventory.ToArray());
+             inventory.Add(PlcDocumentImportPolicy.InventoryItem(item.Preview.GroupPath, name, "GlobalDB", name + "-id"));
+             item.PostInventory = inventory.ToArray();
+         }
+         items.Add(item);
+     }
+     return TiaMcp.FoundationHost.Tests.FamilyReplyShapes.Serialize(new PlcBatchDocumentImportResult {
+         Attempted = execute, Status = execute ? "imported" : "planned", PlanHash = PlcBatchDocumentImportPolicy.PlanHash(items), Items = items.ToArray()
+     });
  }
  internal static void Run(Action<bool,string> Check)
  {

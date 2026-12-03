@@ -20,7 +20,7 @@ internal static class CatalogWorkerReplies
     {
         string Text(string key) => (string?)args[key] ?? "";
         string software = Text("softwarePath");
-        bool dryRun = (bool?)args["dryRun"] != false;
+        bool dryRun = (bool?)args["dryRun"] ?? operation != "BindProject";
         if (operation == "HostObserve")
         {
             // Mirror the native WorkerObservations projections, including the nullable reflection guard result.
