@@ -306,8 +306,14 @@ internal sealed class RecordingWorker(string release, string project, Action<Jso
         bool readOnly = operation == "runtime-channels.ExecutePlcSimAdvanced"
             ? (arguments["request"] as JsonObject)?["operation"]?.ToString() is "ReadPlcSimAdvancedTags" or "ReadPlcSimAdvancedInstances"
             : WorkerOperations.IsReadOnly(operation);
-        bool nativeWrite = !readOnly && (bool?)arguments["dryRun"] != true
-            && !PlcCrossReferenceAnalysis.IsAnalysisExport(operation, arguments);
+        // A preview flag may sit on the dispatch or inside the port request; either one makes the call a preview.
+        var nestedDryRun = operation switch {
+            "runtime-channels.ExecutePlcSimAdvanced" => arguments["request"]?["arguments"]?["dryRun"],
+            "project-lifecycle.ExecuteMultiuserSession" or "project-lifecycle.RetrieveProjectArchive" => arguments["request"]?["DryRun"],
+            _ => null
+        };
+        bool preview = (bool?)arguments["dryRun"] == true || (bool?)nestedDryRun == true;
+        bool nativeWrite = !readOnly && !preview && !PlcCrossReferenceAnalysis.IsAnalysisExport(operation, arguments);
         return Task.FromResult(Reply(operation, arguments, nativeWrite));
     }
 

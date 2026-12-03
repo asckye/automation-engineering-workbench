@@ -19,7 +19,7 @@ namespace TiaMcpServer.ModelContextProtocol
             }
             catch
             {
-                // swallow(parse-fallback): Unreadable XML remains unknown to the batch import.
+                /* swallow(parse-fallback): Unreadable XML remains unknown to the batch import. */
                 subKind = "";
                 objectName = fallbackName;
                 return "unknown";
