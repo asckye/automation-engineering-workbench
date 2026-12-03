@@ -60,6 +60,9 @@ public sealed class ServedFileOperationTests : IDisposable
         string fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures", "TableExchange");
         File.Copy(Path.Combine(fixtures, "tags-v21.xml"), Path.Combine(root, "Tags.xml"));
         File.Copy(Path.Combine(fixtures, "db-v21.xml"), Path.Combine(root, "DB_HMI_Interface.xml"));
+        // The dataBlockLayout example names the UDT export directory; it holds the MotorType UDT the DB uses.
+        Directory.CreateDirectory(Path.Combine(root, "exports"));
+        File.Copy(Path.Combine(fixtures, "udt-motortype.xml"), Path.Combine(root, "exports", "MotorType.xml"));
         var tools = new toolpipeline::TiaMcpServer.ModelContextProtocol.PlcOfflineTools();
         var requests = new ServedToolOperations(release).For("ConvertEngineeringTable").ToArray();
         Assert.NotEmpty(requests);

@@ -67,9 +67,11 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
                     }
                     var changes = ChangedOutputs(before, Snapshot(fixture.Root), message => output.WriteLine($"{key}: {message}"));
                     // Maintainer decision 2026-12-03 (DEF-41): ManageMultiuserSession read actions run as reads without a card.
-                    if (name == "ManageMultiuserSession" && (string?)execution["action"] is "read" or "listServerProjects" or "readLockState" or "listLocalSessions")
+                    if (name == "ManageMultiuserSession"
+                        && (string?)execution["action"] is "read" or "listServerProjects" or "readLockState" or "listLocalSessions")
                     {
-                        string calls = string.Join(", ", fixture.Worker.Calls.Select(call => call.Operation + (call.NativeWrite ? " (NativeWrite)" : " (read)")));
+                        string calls = string.Join(", ",
+                            fixture.Worker.Calls.Select(call => call.Operation + (call.NativeWrite ? " (NativeWrite)" : " (read)")));
                         Assert.True(decisions.Count == 0, $"{label}: a multiuser read raised a card.");
                         Assert.True((bool?)reply["ok"], $"{label}: {reply}");
                         Assert.Equal("read-only", (string?)reply["meta"]?["execution"]);
