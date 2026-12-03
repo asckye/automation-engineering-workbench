@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using TiaOpenness.Core.Environment;
@@ -43,6 +45,9 @@ public partial class App : Application
         {
             // The elevated network helper never opens the workbench: no StartupUri is set on this path
             // (WPF on .NET 10 rejects assigning null to it, which used to crash this helper).
+            Loc.Current.Language = UiSettings.Load().Language;
+            if (Environment.GetEnvironmentVariable("TIA_OPENNESS_NETWORK_NO_DIALOG") == "1")
+                Console.OutputEncoding = new UTF8Encoding(false);
             Shutdown(RunNetworkConfiguration(args));
             return;
         }
@@ -104,10 +109,17 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            if (Environment.GetEnvironmentVariable("TIA_OPENNESS_NETWORK_NO_DIALOG") == "1") Console.Error.WriteLine(ex.Message);
-            else MessageBox.Show(ex.Message, Localization.Loc.Current["Common.PortalName"], MessageBoxButton.OK, MessageBoxImage.Error);
+            var message = Loc.Current.T("Config.FirewallRuleFailed", FormatNetworkError(ex));
+            if (Environment.GetEnvironmentVariable("TIA_OPENNESS_NETWORK_NO_DIALOG") == "1") Console.Error.WriteLine(message);
+            else MessageBox.Show(message, Loc.Current["App.Title"], MessageBoxButton.OK, MessageBoxImage.Error);
             return 1;
         }
+    }
+
+    internal static string FormatNetworkError(Exception error)
+    {
+        var cause = error.GetBaseException();
+        return cause is COMException || cause.HResult != 0 ? $"{cause.Message} (0x{cause.HResult:X8})" : cause.Message;
     }
 
     /// <summary>

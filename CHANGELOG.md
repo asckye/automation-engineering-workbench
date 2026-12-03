@@ -45,6 +45,9 @@
 - `ConnectOnlinePlc` 或 `DisconnectOnlinePlc` 结果未知时，宿主读取一次 PLC 在线状态来结算：连接后为 Online、断开后为 Offline 记为已生效，稳定状态表明切换没有发生记为未生效，结算写明当时观察到的状态。宿主从不重发切换；R/H 目标和之后又有在线调用的记录保持未结算。
 - If a `ConnectOnlinePlc` or `DisconnectOnlinePlc` call is unsettled or has settled as `applied`, the host now refuses an identical call with `same-call-unsettled` until the caller reads the earlier result with `GetCallResult`.
   若先前的 `ConnectOnlinePlc` 或 `DisconnectOnlinePlc` 尚未结算或已结算为 `applied`，宿主现会以 `same-call-unsettled` 拒绝相同调用，直到调用者用 `GetCallResult` 读取先前的结果。
+- Workbench network setup now creates the Windows Firewall rule for the selected address and port. If setup fails, the Workbench shows the underlying error
+  and its HRESULT when available.
+  工作台配置网络权限时，现在可为所选地址和端口创建 Windows 防火墙规则。配置失败时，工作台会显示具体错误，并在有 HRESULT 时显示其十六进制值。
 - `ConnectOnlinePlc` reports a definite failure when the state after GoOnline settles at Offline, NotReachable, Incompatible, or Protected. `DisconnectOnlinePlc` reports a missing online service as a refusal and a refused GoOffline with an unchanged stable state as a failure.
   `ConnectOnlinePlc` 在 GoOnline 后读回 Offline、NotReachable、Incompatible 或 Protected 稳定状态时报确定失败。`DisconnectOnlinePlc` 缺少在线服务时报拒绝，GoOffline 被拒且读回的稳定状态与调用前相同时报失败。
 - Read tools and `GetSessionState` retain earlier unsettled-call evidence when the cached project path is invalid. Writes and write previews still require a valid path.

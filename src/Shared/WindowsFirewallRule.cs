@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Reflection;
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 
 namespace TiaOpenness.Shared
@@ -48,30 +50,53 @@ namespace TiaOpenness.Shared
 
         public static void Configure(string name, string displayName, string address, int port)
         {
-            object? policy = null, rules = null, rule = null;
+            object? policy = null, rules = null;
             try
             {
                 policy = Create("HNetCfg.FwPolicy2");
                 rules = Get(policy, "Rules");
-                rule = Find(rules, name, LegacyDisplayName(port), address);
-                bool exists = rule != null;
-                rule = rule ?? Create("HNetCfg.FWRule");
-                Set(rule, "Name", name);
-                Set(rule, "Description", displayName);
-                Set(rule, "ApplicationName", "");
-                Set(rule, "ServiceName", "");
-                Set(rule, "Protocol", 6); // NET_FW_IP_PROTOCOL_TCP
-                Set(rule, "LocalPorts", port.ToString(System.Globalization.CultureInfo.InvariantCulture));
-                Set(rule, "LocalAddresses", address);
-                Set(rule, "RemoteAddresses", "LocalSubnet");
-                Set(rule, "Direction", 1); // NET_FW_RULE_DIR_IN
-                Set(rule, "Profiles", -1); // NET_FW_PROFILE2_ALL
-                Set(rule, "Action", 1); // NET_FW_ACTION_ALLOW
-                Set(rule, "Enabled", true);
-                if (!exists) Invoke(rules, "Add", rule);
+                Configure(rules!, name, displayName, address, port, () => Create("HNetCfg.FWRule"));
             }
-            finally { Release(rule); Release(rules); Release(policy); }
+            finally { Release(rules); Release(policy); }
         }
+
+        internal static void Configure(object rules, string name, string displayName, string address, int port, Func<object> createRule)
+        {
+            object? existing = null, fresh = null;
+            try
+            {
+                existing = Find(rules, name, LegacyDisplayName(port), address);
+                // Windows rejects empty application and service names. Only an unscoped rule can be updated in place.
+                if (existing == null || !string.IsNullOrEmpty((string?)Get(existing, "ApplicationName")) ||
+                    !string.IsNullOrEmpty((string?)Get(existing, "ServiceName")))
+                    fresh = createRule();
+
+                var rule = fresh ?? existing!;
+                foreach (var (property, value) in Settings(name, displayName, address, port))
+                    Set(rule, property, value);
+                if (fresh != null)
+                {
+                    if (existing != null) Invoke(rules, "Remove", Get(existing, "Name")!);
+                    Invoke(rules, "Add", fresh);
+                }
+            }
+            finally { Release(fresh); Release(existing); }
+        }
+
+        internal static IReadOnlyList<(string Property, object Value)> Settings(string name, string displayName, string address, int port)
+            => new (string, object)[]
+            {
+                ("Name", name),
+                ("Description", displayName),
+                ("Protocol", 6), // NET_FW_IP_PROTOCOL_TCP
+                ("LocalPorts", port.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                ("LocalAddresses", address),
+                ("RemoteAddresses", "LocalSubnet"),
+                ("Direction", 1), // NET_FW_RULE_DIR_IN
+                ("Profiles", 0x7FFFFFFF), // NET_FW_PROFILE2_ALL
+                ("Action", 1), // NET_FW_ACTION_ALLOW
+                ("Enabled", true),
+            };
 
         private static object Create(string progId)
         {
@@ -96,14 +121,21 @@ namespace TiaOpenness.Shared
             return null;
         }
 
-        private static object? Get(object target, string property) => target.GetType().InvokeMember(property,
-            BindingFlags.GetProperty | BindingFlags.Public | BindingFlags.Instance, null, target, null);
+        private static object? Get(object target, string property) => InvokeMember(target, property, BindingFlags.GetProperty, null);
 
-        private static void Set(object target, string property, object value) => target.GetType().InvokeMember(property,
-            BindingFlags.SetProperty | BindingFlags.Public | BindingFlags.Instance, null, target, new[] { value });
+        private static void Set(object target, string property, object value) => InvokeMember(target, property, BindingFlags.SetProperty, new[] { value });
 
-        private static object? Invoke(object target, string method, params object[] values) => target.GetType().InvokeMember(method,
-            BindingFlags.InvokeMethod | BindingFlags.Public | BindingFlags.Instance, null, target, values);
+        private static object? Invoke(object target, string method, params object[] values) => InvokeMember(target, method, BindingFlags.InvokeMethod, values);
+
+        private static object? InvokeMember(object target, string member, BindingFlags operation, object[]? values)
+        {
+            try { return target.GetType().InvokeMember(member, operation | BindingFlags.Public | BindingFlags.Instance, null, target, values); }
+            catch (TargetInvocationException ex) when (ex.InnerException != null)
+            {
+                ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
+                throw;
+            }
+        }
 
         private static bool ContainsExact(string list, string value)
         {

@@ -1,6 +1,11 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading.Tasks;
+using TiaOpenness.Gui.Localization;
 using Xunit;
 
 namespace TiaOpenness.Gui.Tests;
@@ -11,7 +16,24 @@ namespace TiaOpenness.Gui.Tests;
 public sealed class NetworkHelperTests
 {
     [Fact]
-    public void Network_helper_reports_bad_arguments_and_exits_without_crashing()
+    public void Network_error_shows_the_inner_COM_message_and_hresult()
+    {
+        var error = new TargetInvocationException(new COMException("Invalid firewall rule.", unchecked((int)0x80070057)));
+        Assert.Equal("Invalid firewall rule. (0x80070057)", App.FormatNetworkError(error));
+    }
+
+    [Theory]
+    [InlineData(0, "Cannot configure the network.")]
+    [InlineData(unchecked((int)0x80070005), "Cannot configure the network. (0x80070005)")]
+    public void Network_error_includes_a_non_COM_hresult_only_when_nonzero(int hresult, string expected)
+    {
+        var cause = new ExternalException("Cannot configure the network.", hresult);
+        var error = new TargetInvocationException(new InvalidOperationException("Network setup failed.", cause));
+        Assert.Equal(expected, App.FormatNetworkError(error));
+    }
+
+    [Fact]
+    public async Task Network_helper_reports_bad_arguments_and_exits_without_crashing()
     {
         var app = typeof(App).Assembly.Location;
         Assert.True(File.Exists(app), app);
@@ -19,6 +41,7 @@ public sealed class NetworkHelperTests
         {
             UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardOutput = true, RedirectStandardError = true,
+            StandardErrorEncoding = Encoding.UTF8,
         };
         info.ArgumentList.Add(app);
         info.ArgumentList.Add("--network");
@@ -26,14 +49,24 @@ public sealed class NetworkHelperTests
         info.ArgumentList.Add("not-a-port");
         info.ArgumentList.Add("S-1-5-18");
         info.Environment["TIA_OPENNESS_NETWORK_NO_DIALOG"] = "1";
-        using var process = Process.Start(info)!;
-        var stderr = process.StandardError.ReadToEndAsync();
-        var stdout = process.StandardOutput.ReadToEndAsync();
-        if (!process.WaitForExit(60_000)) { process.Kill(true); Assert.Fail("The network helper did not exit."); }
-        // 1 = handled failure; an unhandled .NET exception would be 0xE0434352 (-532462766).
-        Assert.Equal(1, process.ExitCode);
-        Assert.False(string.IsNullOrWhiteSpace(stderr.Result), "The helper must report why it failed.");
-        Assert.Equal(string.Empty, stdout.Result.Trim());
+        var data = Directory.CreateTempSubdirectory("network-helper-");
+        try
+        {
+            File.WriteAllText(Path.Combine(data.CreateSubdirectory("ui").FullName, "ui.settings"), "language=Chinese\n");
+            info.Environment["TIA_MCP_DATA_DIRECTORY"] = data.FullName;
+            using var process = Process.Start(info)!;
+            var stderr = process.StandardError.ReadToEndAsync();
+            var stdout = process.StandardOutput.ReadToEndAsync();
+            if (!process.WaitForExit(60_000)) { process.Kill(true); Assert.Fail("The network helper did not exit."); }
+            // 1 = handled failure; an unhandled .NET exception would be 0xE0434352 (-532462766).
+            Assert.Equal(1, process.ExitCode);
+            var error = await stderr;
+            Assert.StartsWith(string.Format(Strings.Chinese["Config.FirewallRuleFailed"], ""), error);
+            Assert.Contains($"(0x{new FormatException().HResult:X8})", error);
+            Assert.False(string.IsNullOrWhiteSpace(stderr.Result), "The helper must report why it failed.");
+            Assert.Equal(string.Empty, stdout.Result.Trim());
+        }
+        finally { data.Delete(true); }
     }
 
     [Fact]

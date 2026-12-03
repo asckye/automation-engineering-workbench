@@ -328,6 +328,7 @@ internal static partial class Strings
                 "permission next. Continue?",
                 "为当前用户授权此 HTTP 地址，并放行本地子网到此端口。\n接下来会出现 Windows 管理员权限提示，继续？"),
         ("Config.NetworkIncomplete", "Network configuration did not finish. Check the errors in the administrator window.", "网络配置未完成，请查看管理员窗口中的错误信息。"),
+        ("Config.FirewallRuleFailed", "Could not configure the Windows Firewall rule: {0}", "未能配置 Windows 防火墙规则：{0}"),
         ("Config.NetworkReady", "Network permissions configured. You can now start the service.", "网络权限配置完成。现在可以启动服务。"),
         ("Config.ServiceAlreadyStarted", "This window has already started MCP.", "此窗口已经启动 MCP。"),
         ("Config.ServiceExited", "MCP exited with code: {0}", "MCP 已退出，退出码：{0}"),

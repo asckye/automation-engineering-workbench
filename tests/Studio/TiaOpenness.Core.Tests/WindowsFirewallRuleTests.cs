@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices;
 using TiaOpenness.Shared;
 using Xunit;
 
@@ -30,5 +33,80 @@ public sealed class WindowsFirewallRuleTests
         Assert.True(WindowsFirewallRule.IsSameRule("TIA MCP TCP 8765", "192.168.1.10", name, legacy, "192.168.1.10"));
         Assert.False(WindowsFirewallRule.IsSameRule("TIA MCP TCP 8765", "192.168.1.11", name, legacy, "192.168.1.10"));
         Assert.False(WindowsFirewallRule.IsSameRule("TIA MCP TCP 8766", "192.168.1.10", name, legacy, "192.168.1.10"));
+    }
+
+    private const string Address = "192.168.1.10";
+    private const int Port = 8765;
+    private const string Name = "TIA-MCP-192.168.1.10-8765";
+    private const string DisplayName = "TIA MCP TCP 8765";
+
+    [Fact]
+    public void Settings_allow_inbound_subnet_tcp_on_the_requested_endpoint_without_application_or_service_properties()
+    {
+        var settings = WindowsFirewallRule.Settings(Name, DisplayName, Address, Port).ToDictionary(s => s.Property, s => s.Value);
+        Assert.DoesNotContain("ApplicationName", settings.Keys);
+        Assert.DoesNotContain("ServiceName", settings.Keys);
+        Assert.Equal(0x7FFFFFFF, settings["Profiles"]);
+        Assert.Equal(6, settings["Protocol"]);
+        Assert.Equal(1, settings["Direction"]);
+        Assert.Equal(1, settings["Action"]);
+        Assert.Equal("LocalSubnet", settings["RemoteAddresses"]);
+        Assert.Equal(Address, settings["LocalAddresses"]);
+        Assert.Equal("8765", settings["LocalPorts"]);
+        Assert.Equal(Name, settings["Name"]);
+        Assert.Equal(DisplayName, settings["Description"]);
+        Assert.Equal(true, settings["Enabled"]);
+    }
+
+    [Theory]
+    [InlineData(Name, @"C:\Workbench\app.exe", null, true)]
+    [InlineData(DisplayName, null, "ExampleService", true)]
+    [InlineData(DisplayName, "", null, false)]
+    public void Configure_replaces_only_matched_rules_scoped_to_an_application_or_service(
+        string originalName, string? application, string? service, bool replace)
+    {
+        var original = new Rule { Name = originalName, LocalAddresses = Address, ApplicationName = application, ServiceName = service };
+        var rules = new Rules { original };
+        WindowsFirewallRule.Configure(rules, Name, DisplayName, Address, Port, () => new Rule());
+
+        var configured = Assert.Single(rules);
+        Assert.Equal(replace, !ReferenceEquals(original, configured));
+        Assert.Equal(Name, configured.Name);
+        Assert.True(configured.Enabled);
+    }
+
+    [Fact]
+    public void Configure_propagates_the_original_error_from_a_rule_property()
+    {
+        var failure = new COMException("Cannot read the firewall rule.");
+        var rules = new[] { new UnreadableRule(failure) };
+        var thrown = Assert.Throws<COMException>(() => WindowsFirewallRule.Configure(rules, Name, DisplayName, Address, Port, () => new Rule()));
+        Assert.Same(failure, thrown);
+    }
+
+    private sealed class UnreadableRule(COMException failure)
+    {
+        public string Name => throw failure;
+    }
+
+    private sealed class Rules : List<Rule>
+    {
+        public void Remove(string name) => Remove(this.Single(rule => rule.Name == name));
+    }
+
+    private sealed class Rule
+    {
+        public string? Name { get; set; }
+        public string? Description { get; set; }
+        public string? ApplicationName { get; set; }
+        public string? ServiceName { get; set; }
+        public int Protocol { get; set; }
+        public string? LocalPorts { get; set; }
+        public string? LocalAddresses { get; set; }
+        public string? RemoteAddresses { get; set; }
+        public int Direction { get; set; }
+        public int Profiles { get; set; }
+        public int Action { get; set; }
+        public bool Enabled { get; set; }
     }
 }
