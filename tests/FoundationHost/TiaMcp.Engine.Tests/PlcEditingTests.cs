@@ -101,6 +101,39 @@ namespace TiaMcp.Engine.Tests
                 check(Fails(() => Query("callers", "Helper")), "Duplicate name requires exact file ID");
                 check(Query("summary")["unresolvedCalls"]!.AsArray().Count > 0, "Ambiguous call edges are unresolved, not arbitrarily selected");
 
+                var sites = Query("references", "\"Motor\".\"Run\"")["rows"]!.AsArray();
+                check(sites.All(s => (string?)s!["accessKind"] == "Read" && (int?)s["network"] == 1 && (string?)s["networkTitle"] == "Original"),
+                    "Offline references report classified direction and the displayed network");
+                string repository = Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+                string tagTable = Path.Combine(repository, "templates/mcp-full-e2e-verify/import/MCP_E2E_Tags.xml");
+                File.Copy(tagTable, Path.Combine(exports, "tags.xml"));
+                File.WriteAllText(Path.Combine(exports, "Motors.xml"), MemberXml);
+                File.WriteAllText(Path.Combine(exports, "TagUser.xml"), Xml.Replace("<Name>Main", "<Name>TagUser").Replace("Name='Other'", "Name='StartPB'")
+                    .Replace("Name='Motor'/><Component Name='Run'", "Name='Motors'/><Component Name='Motor'"));
+                File.WriteAllText(Path.Combine(exports, "MissingMember.xml"), Xml.Replace("<Name>Main", "<Name>MissingMember")
+                    .Replace("Name='Motor'/><Component Name='Run'", "Name='Motors'/><Component Name='Speed'"));
+                var unresolved = Query("unresolved");
+                check(unresolved["failures"]!.AsArray().Count == 1 && (string?)unresolved["failures"]![0]!["file"] == "Partial.scl",
+                    "Only the text SCL export remains a failure after adding tag and DB definitions");
+                check(unresolved["rows"]!.AsArray().Any(r => (string?)r!["symbol"] == "\"Other\"")
+                    && !unresolved["rows"]!.AsArray().Any(r => (string?)r!["symbol"] is "\"StartPB\"" or "\"Motors\".\"Motor\""),
+                    "Tag-table tags and top-level GlobalDB members resolve at their code sites");
+                check(unresolved["rows"]!.AsArray().Any(r => (string?)r!["block"] == "MissingMember.xml" && (string?)r["symbol"] == "\"Motors\".\"Speed\""),
+                    "A nested member does not resolve as a top-level GlobalDB member");
+                File.Copy(Path.Combine(repository, "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/V14Sp1/compiled-udt-declaration.xml"),
+                    Path.Combine(exports, "type.xml"));
+                var withUdt = Query("summary");
+                bool IsUdtRefusal(JsonNode? row) => (string?)row?["file"] == "type.xml"
+                    && (string?)row["reason"] == "Exactly one supported PLC block per XML file is required.";
+                check(!withUdt["rows"]!.AsArray().Any(r => (string?)r!["id"] == "type.xml")
+                    && withUdt["failures"]!.AsArray().Any(IsUdtRefusal) && withUdt["coverage"]!["notRead"]!.AsArray().Any(IsUdtRefusal),
+                    "Offline references report the unindexed UDT and its reason in failures and coverage.notRead");
+                string onlyTags = Directory.CreateDirectory(Path.Combine(folder, "tags")).FullName;
+                File.Copy(tagTable, Path.Combine(onlyTags, "tags.xml"));
+                var tagSummary = PlcOfflineReferences.Analyze(onlyTags, "summary", "", 10, 0, 100);
+                check((int?)tagSummary["indexedBlocks"] == 0 && (bool?)tagSummary["inputParsedCompletely"] == true,
+                    "A tag-table-only directory is a parsed export set with zero blocks");
+
                 string current = Xml; var calls = new List<string>();
                 void Export(string path) { calls.Add("export"); File.WriteAllText(path, current); }
                 void Import(string path) { calls.Add("import"); current = File.ReadAllText(path); }

@@ -272,7 +272,7 @@ namespace TiaMcpServer.ModelContextProtocol
             return traits.ToString();
         }
 
-        private static string MultilingualTextValue(XElement multilingualText)
+        internal static string MultilingualTextValue(XElement multilingualText)
         {
             var texts = multilingualText.Descendants().Where(e => Local(e) == "Text").Select(e => e.Value.Trim()).Where(t => t.Length > 0).ToList();
             return string.Join(" | ", texts);

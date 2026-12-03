@@ -304,6 +304,7 @@ public sealed class PlcCrossReferenceAnalysisTests
             Assert.True((bool)report["exportComplete"]!);
             var analysis = report["analysis"]!;
             Assert.Equal(2, (int)analysis["indexedBlocks"]!);
+            Assert.Equal(2, (int)analysis["coverage"]!["classifiedNetworks"]!);
             Assert.Empty(analysis["failures"]!.AsArray());
             Assert.Empty(analysis["unresolvedCalls"]!.AsArray());
             var row = analysis["rows"]!.AsArray().Single(n => (string?)n!["name"] == "Caller")!;
@@ -312,6 +313,11 @@ public sealed class PlcCrossReferenceAnalysisTests
             Assert.Equal(new[] { "\"Motor.Run\"", "\"Motor\".\"Run\"" },
                 row["referenceSites"]!.AsArray().Select(site => (string?)site!["symbol"]));
             Assert.All(row["referenceSites"]!.AsArray(), site => Assert.Equal(1, (int)site!["networkIndex"]!));
+            Assert.All(row["referenceSites"]!.AsArray(), site => {
+                Assert.Equal("Unknown", (string?)site!["accessKind"]);
+                Assert.Equal(2, (int)site["network"]!);
+                Assert.Equal("LAD", (string?)site["language"]);
+            });
             Assert.False((bool)report["coverageComplete"]!);
             Assert.False((bool)report["nativeCrossReferencesQueried"]!);
             Assert.False((bool)analysis["safeToDelete"]!);

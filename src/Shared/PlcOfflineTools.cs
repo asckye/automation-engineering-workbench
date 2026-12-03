@@ -28,17 +28,19 @@ namespace TiaMcpServer.ModelContextProtocol
         internal Func<FileInfo, JsonObject> VerifyOutput { get; set; } = NativeFileOutput.Verify;
 
         [McpServerTool(Name = "AnalyzePlcReferences"),
-                Description("[L2][Validation][OFFLINE] Query supplied exports without native CrossReferenceService. action " +
-                "summary/callers/callees/callPaths/unreachable/references. Recursively indexes single-block SimaticML XML (max 2000 files / 64 MiB); " +
-                "SCL/S7DCL and invalid files are reported unindexed. target is exact block name or relative file ID; references takes a quoted component " +
-                "path e.g. \"Motor\".\"Run\". Uses explicit CallInfo and global Symbol nodes only. Reports missing/ambiguous callees, cycles, truncation and " +
-                "failures; coverageComplete and safeToDelete are always false. An empty result is not proof of no references. No TIA calls or writes.")]
+                Description("[L2][Validation][OFFLINE] Recursively query SimaticML block and tag-table exports (max 2000 files / 64 MiB). Actions: " +
+                "summary, callers, callees, callPaths, unreachable, references, accesses, writeOnly, unresolved. Block target: exact block name or relative " +
+                "file ID. Uses explicit CallInfo and global Symbol nodes only. Sites include access direction and network location. " +
+                "Reports missing or ambiguous callees, failures, cycles and truncation. coverage.notRead lists gaps including UDTs and text SCL/S7DCL. " +
+                "coverageComplete and safeToDelete are always false. " +
+                "An empty result is not proof of no references. No TIA calls or writes.")]
         public CallToolResult AnalyzePlcReferencesV4(
             [Description("Absolute directory of exports from one PLC/scope, scanned recursively.")] string directory,
-            [Description("summary | callers | callees | callPaths | unreachable | references. summary, callers, callees, callPaths, unreachable or " +
-                "references.")] string action =
-                "summary",
-            [Description("Exact block name or relative file ID; references uses quoted symbol components.")] string target = "",
+            [Description("summary | callers | callees | callPaths | unreachable | references | accesses | writeOnly | unresolved")]
+            string action = "summary",
+            [Description("Exact block name or relative file ID. For quoted symbol paths such as \"Motor\".\"Run\", " +
+                "references matches exactly and accesses also lists members.")]
+            string target = "",
             [Description("Maximum call-path edge depth, 1..50.")] int maxDepth = 10,
             [Description("Zero-based result offset.")] int offset = 0,
             [Description("Page size, 1..500.")] int limit = 100)

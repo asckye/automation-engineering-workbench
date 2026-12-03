@@ -7,6 +7,9 @@
 ### Added
 
 - Added a [Chinese task guide](docs/guides/task-guide.zh-CN.md) with prompts, success criteria, and troubleshooting tables for each task. It includes a read-only check after installation and shows how to diagnose a problem before approving changes in Workbench.
+- `AnalyzePlcReferences` adds `accesses`, `writeOnly` and `unresolved` across all eight releases. It indexes tags and top-level global DB members
+  from the supplied exports. Global symbol sites identify the block, one-based network number and access direction (`Read`, `Write`, `ReadWrite` or `Unknown`).
+- `AnalyzePlcCrossReferences` includes the same classified `referenceSites` and `coverage.notRead` in its embedded `analysis`.
 
 ### Fixed
 

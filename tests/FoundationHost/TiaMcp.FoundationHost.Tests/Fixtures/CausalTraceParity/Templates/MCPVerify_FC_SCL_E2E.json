@@ -1,0 +1,635 @@
+[
+  {
+    "block": "MCPVerify_FC_SCL_E2E",
+    "tag": "Enable",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "MCPVerify_FC_SCL_E2E",
+    "tag": "InInt",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "MCPVerify_FC_SCL_E2E",
+    "tag": "InReal",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "MCPVerify_FC_SCL_E2E",
+    "tag": "Mode",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "MCPVerify_FC_SCL_E2E",
+    "tag": "OutBool",
+    "writeSites": [
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText",
+        "writeKind": ":=",
+        "target": "#OutBool",
+        "statement": "#OutBool := #Enable AND ( #InInt \u003E= 0 ) OR ( #Mode = 2 );",
+        "directRhsOperands": [
+          "#Enable",
+          "#InInt",
+          "#Mode"
+        ],
+        "networkConditions": [
+          "#Enable",
+          "#InInt",
+          "#Mode",
+          "#OutInt",
+          "#OutDInt",
+          "#OutReal",
+          "#InReal",
+          "#OutWord",
+          "#acc",
+          "#i"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "#acc",
+      "#Enable",
+      "#i",
+      "#InInt",
+      "#InReal",
+      "#Mode",
+      "#OutDInt",
+      "#OutInt",
+      "#OutReal",
+      "#OutWord"
+    ]
+  },
+  {
+    "block": "MCPVerify_FC_SCL_E2E",
+    "tag": "OutDInt",
+    "writeSites": [
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText",
+        "writeKind": ":=",
+        "target": "#OutDInt",
+        "statement": "#OutDInt := 0;",
+        "directRhsOperands": [],
+        "networkConditions": [
+          "#OutBool",
+          "#Enable",
+          "#InInt",
+          "#Mode",
+          "#OutInt",
+          "#OutReal",
+          "#InReal",
+          "#OutWord",
+          "#acc",
+          "#i"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "#acc",
+      "#Enable",
+      "#i",
+      "#InInt",
+      "#InReal",
+      "#Mode",
+      "#OutBool",
+      "#OutInt",
+      "#OutReal",
+      "#OutWord"
+    ]
+  },
+  {
+    "block": "MCPVerify_FC_SCL_E2E",
+    "tag": "OutInt",
+    "writeSites": [
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText",
+        "writeKind": ":=",
+        "target": "#OutInt",
+        "statement": "#OutInt := #InInt \u002B 1;",
+        "directRhsOperands": [
+          "#InInt"
+        ],
+        "networkConditions": [
+          "#OutBool",
+          "#Enable",
+          "#InInt",
+          "#Mode",
+          "#OutDInt",
+          "#OutReal",
+          "#InReal",
+          "#OutWord",
+          "#acc",
+          "#i"
+        ]
+      },
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText",
+        "writeKind": ":=",
+        "target": "#OutInt",
+        "statement": "IF NOT #Enable THEN #OutInt := 0;",
+        "directRhsOperands": [],
+        "networkConditions": [
+          "#OutBool",
+          "#Enable",
+          "#InInt",
+          "#Mode",
+          "#OutDInt",
+          "#OutReal",
+          "#InReal",
+          "#OutWord",
+          "#acc",
+          "#i"
+        ]
+      },
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText",
+        "writeKind": ":=",
+        "target": "#OutInt",
+        "statement": "ELSIF #Mode = 1 THEN #OutInt := #OutInt \u002B 10;",
+        "directRhsOperands": [
+          "#OutInt"
+        ],
+        "networkConditions": [
+          "#OutBool",
+          "#Enable",
+          "#InInt",
+          "#Mode",
+          "#OutDInt",
+          "#OutReal",
+          "#InReal",
+          "#OutWord",
+          "#acc",
+          "#i"
+        ]
+      },
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText",
+        "writeKind": ":=",
+        "target": "#OutInt",
+        "statement": "ELSE #OutInt := #OutInt \u002B 20;",
+        "directRhsOperands": [
+          "#OutInt"
+        ],
+        "networkConditions": [
+          "#OutBool",
+          "#Enable",
+          "#InInt",
+          "#Mode",
+          "#OutDInt",
+          "#OutReal",
+          "#InReal",
+          "#OutWord",
+          "#acc",
+          "#i"
+        ]
+      },
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText",
+        "writeKind": ":=",
+        "target": "#OutInt",
+        "statement": "CASE #Mode OF 0 : #OutInt := 0;",
+        "directRhsOperands": [],
+        "networkConditions": [
+          "#OutBool",
+          "#Enable",
+          "#InInt",
+          "#Mode",
+          "#OutDInt",
+          "#OutReal",
+          "#InReal",
+          "#OutWord",
+          "#acc",
+          "#i"
+        ]
+      },
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText",
+        "writeKind": ":=",
+        "target": "#OutInt",
+        "statement": "1 , 2 : #OutInt := #OutInt \u002B 1;",
+        "directRhsOperands": [
+          "#OutInt"
+        ],
+        "networkConditions": [
+          "#OutBool",
+          "#Enable",
+          "#InInt",
+          "#Mode",
+          "#OutDInt",
+          "#OutReal",
+          "#InReal",
+          "#OutWord",
+          "#acc",
+          "#i"
+        ]
+      },
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText",
+        "writeKind": ":=",
+        "target": "#OutInt",
+        "statement": "3 .. 5 : #OutInt := #OutInt \u002B 3;",
+        "directRhsOperands": [
+          "#OutInt"
+        ],
+        "networkConditions": [
+          "#OutBool",
+          "#Enable",
+          "#InInt",
+          "#Mode",
+          "#OutDInt",
+          "#OutReal",
+          "#InReal",
+          "#OutWord",
+          "#acc",
+          "#i"
+        ]
+      },
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText",
+        "writeKind": ":=",
+        "target": "#OutInt",
+        "statement": "ELSE #OutInt := -1;",
+        "directRhsOperands": [],
+        "networkConditions": [
+          "#OutBool",
+          "#Enable",
+          "#InInt",
+          "#Mode",
+          "#OutDInt",
+          "#OutReal",
+          "#InReal",
+          "#OutWord",
+          "#acc",
+          "#i"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "#acc",
+      "#Enable",
+      "#i",
+      "#InInt",
+      "#InReal",
+      "#Mode",
+      "#OutBool",
+      "#OutDInt",
+      "#OutReal",
+      "#OutWord"
+    ]
+  },
+  {
+    "block": "MCPVerify_FC_SCL_E2E",
+    "tag": "OutReal",
+    "writeSites": [
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText",
+        "writeKind": ":=",
+        "target": "#OutReal",
+        "statement": "#OutReal := #InReal;",
+        "directRhsOperands": [
+          "#InReal"
+        ],
+        "networkConditions": [
+          "#OutBool",
+          "#Enable",
+          "#InInt",
+          "#Mode",
+          "#OutInt",
+          "#OutDInt",
+          "#InReal",
+          "#OutWord",
+          "#acc",
+          "#i"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "#acc",
+      "#Enable",
+      "#i",
+      "#InInt",
+      "#InReal",
+      "#Mode",
+      "#OutBool",
+      "#OutDInt",
+      "#OutInt",
+      "#OutWord"
+    ]
+  },
+  {
+    "block": "MCPVerify_FC_SCL_E2E",
+    "tag": "OutWord",
+    "writeSites": [
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText",
+        "writeKind": ":=",
+        "target": "#OutWord",
+        "statement": "#OutWord := 16#0000;",
+        "directRhsOperands": [],
+        "networkConditions": [
+          "#OutBool",
+          "#Enable",
+          "#InInt",
+          "#Mode",
+          "#OutInt",
+          "#OutDInt",
+          "#OutReal",
+          "#InReal",
+          "#acc",
+          "#i"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "#acc",
+      "#Enable",
+      "#i",
+      "#InInt",
+      "#InReal",
+      "#Mode",
+      "#OutBool",
+      "#OutDInt",
+      "#OutInt",
+      "#OutReal"
+    ]
+  },
+  {
+    "block": "MCPVerify_FC_SCL_E2E",
+    "tag": "acc",
+    "writeSites": [
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText",
+        "writeKind": ":=",
+        "target": "#acc",
+        "statement": "#acc := 0;",
+        "directRhsOperands": [],
+        "networkConditions": [
+          "#OutBool",
+          "#Enable",
+          "#InInt",
+          "#Mode",
+          "#OutInt",
+          "#OutDInt",
+          "#OutReal",
+          "#InReal",
+          "#OutWord",
+          "#i"
+        ]
+      },
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText",
+        "writeKind": ":=",
+        "target": "#acc",
+        "statement": "WHILE #i \u003C 3 DO #acc := #acc \u002B #i;",
+        "directRhsOperands": [
+          "#acc",
+          "#i"
+        ],
+        "networkConditions": [
+          "#OutBool",
+          "#Enable",
+          "#InInt",
+          "#Mode",
+          "#OutInt",
+          "#OutDInt",
+          "#OutReal",
+          "#InReal",
+          "#OutWord",
+          "#i"
+        ]
+      },
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText",
+        "writeKind": ":=",
+        "target": "#acc",
+        "statement": "REPEAT #acc := #acc - 1;",
+        "directRhsOperands": [
+          "#acc"
+        ],
+        "networkConditions": [
+          "#OutBool",
+          "#Enable",
+          "#InInt",
+          "#Mode",
+          "#OutInt",
+          "#OutDInt",
+          "#OutReal",
+          "#InReal",
+          "#OutWord",
+          "#i"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "#Enable",
+      "#i",
+      "#InInt",
+      "#InReal",
+      "#Mode",
+      "#OutBool",
+      "#OutDInt",
+      "#OutInt",
+      "#OutReal",
+      "#OutWord"
+    ]
+  },
+  {
+    "block": "MCPVerify_FC_SCL_E2E",
+    "tag": "i",
+    "writeSites": [
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText",
+        "writeKind": ":=",
+        "target": "#i",
+        "statement": "FOR #i := 0 TO 9 DO #acc := #acc \u002B #i;",
+        "directRhsOperands": [
+          "#acc",
+          "#i"
+        ],
+        "networkConditions": [
+          "#OutBool",
+          "#Enable",
+          "#InInt",
+          "#Mode",
+          "#OutInt",
+          "#OutDInt",
+          "#OutReal",
+          "#InReal",
+          "#OutWord",
+          "#acc"
+        ]
+      },
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText",
+        "writeKind": ":=",
+        "target": "#i",
+        "statement": "#i := 0;",
+        "directRhsOperands": [],
+        "networkConditions": [
+          "#OutBool",
+          "#Enable",
+          "#InInt",
+          "#Mode",
+          "#OutInt",
+          "#OutDInt",
+          "#OutReal",
+          "#InReal",
+          "#OutWord",
+          "#acc"
+        ]
+      },
+      {
+        "block": "MCPVerify_FC_SCL_E2E",
+        "blockPath": "MCPVerify_FC_SCL_E2E",
+        "network": 1,
+        "title": "",
+        "language": "StructuredText",
+        "writeKind": ":=",
+        "target": "#i",
+        "statement": "#i := #i \u002B 1;",
+        "directRhsOperands": [
+          "#i"
+        ],
+        "networkConditions": [
+          "#OutBool",
+          "#Enable",
+          "#InInt",
+          "#Mode",
+          "#OutInt",
+          "#OutDInt",
+          "#OutReal",
+          "#InReal",
+          "#OutWord",
+          "#acc"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "#acc",
+      "#Enable",
+      "#InInt",
+      "#InReal",
+      "#Mode",
+      "#OutBool",
+      "#OutDInt",
+      "#OutInt",
+      "#OutReal",
+      "#OutWord"
+    ]
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "block": "FC_Rung",
+    "tag": "DB.Values.Value",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "FC_Rung",
+    "tag": "Local",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  }
+]

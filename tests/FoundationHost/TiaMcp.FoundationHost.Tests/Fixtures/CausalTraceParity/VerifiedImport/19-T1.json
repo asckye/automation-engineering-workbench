@@ -1,0 +1,9 @@
+[
+  {
+    "block": "MCP_RC_DB3",
+    "tag": "Probe",
+    "writeSites": [],
+    "readSites": [],
+    "gatingConditions": []
+  }
+]

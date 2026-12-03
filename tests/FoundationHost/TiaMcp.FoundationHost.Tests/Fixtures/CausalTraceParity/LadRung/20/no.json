@@ -1,0 +1,39 @@
+[
+  {
+    "block": "FC_Rung",
+    "tag": "A",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "FC_Rung",
+    "tag": "Q",
+    "writeSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD",
+        "writeKind": "= (assign)",
+        "target": "Q",
+        "networkConditions": [
+          "A"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "A"
+    ]
+  }
+]

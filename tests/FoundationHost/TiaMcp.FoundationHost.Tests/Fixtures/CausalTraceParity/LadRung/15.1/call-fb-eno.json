@@ -1,0 +1,90 @@
+[
+  {
+    "block": "FC_Rung",
+    "tag": "CommandValue",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "FC_Rung",
+    "tag": "Enable",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "FC_Rung",
+    "tag": "Ready",
+    "writeSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD",
+        "writeKind": "= (assign)",
+        "target": "Ready",
+        "networkConditions": [
+          "Enable",
+          "CommandValue",
+          "ResultValue",
+          "StateValue"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "CommandValue",
+      "Enable",
+      "ResultValue",
+      "StateValue"
+    ]
+  },
+  {
+    "block": "FC_Rung",
+    "tag": "ResultValue",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "FC_Rung",
+    "tag": "StateValue",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  }
+]

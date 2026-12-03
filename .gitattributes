@@ -21,6 +21,9 @@ tests/FoundationHost/TiaMcp.Engine.Tests/Fixtures/PlcRender/** -text
 # LAD candidate goldens compare the existing composer's exact output bytes.
 tests/FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/LadRung/**/*.xml -text
 
+# Causal trace parity tests compare the original parser's JSON bytes on every checkout.
+tests/FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/CausalTraceParity/**/*.json text eol=lf
+
 # Release-tool vectors keep their original bytes, including LF review subjects.
 tests/Release/TiaMcp.ReleaseTool.Tests/Vectors/** -text
 

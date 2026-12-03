@@ -1,0 +1,56 @@
+[
+  {
+    "block": "FC_Rung",
+    "tag": "Elapsed",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "FC_Rung",
+    "tag": "Enable",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "FC_Rung",
+    "tag": "Ready",
+    "writeSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD",
+        "writeKind": "= (assign)",
+        "target": "Ready",
+        "networkConditions": [
+          "Enable",
+          "Elapsed"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "Elapsed",
+      "Enable"
+    ]
+  }
+]

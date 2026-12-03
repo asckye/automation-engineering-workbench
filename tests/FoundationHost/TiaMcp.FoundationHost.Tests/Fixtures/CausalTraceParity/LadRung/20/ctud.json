@@ -1,0 +1,141 @@
+[
+  {
+    "block": "FC_Rung",
+    "tag": "Count",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "FC_Rung",
+    "tag": "Down",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "FC_Rung",
+    "tag": "Empty",
+    "writeSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD",
+        "writeKind": "= (assign)",
+        "target": "Empty",
+        "networkConditions": [
+          "Enable",
+          "Reset",
+          "Load",
+          "Down",
+          "Count",
+          "Ready"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "Count",
+      "Down",
+      "Enable",
+      "Load",
+      "Ready",
+      "Reset"
+    ]
+  },
+  {
+    "block": "FC_Rung",
+    "tag": "Enable",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "FC_Rung",
+    "tag": "Load",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "FC_Rung",
+    "tag": "Ready",
+    "writeSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD",
+        "writeKind": "= (assign)",
+        "target": "Ready",
+        "networkConditions": [
+          "Enable",
+          "Reset",
+          "Load",
+          "Down",
+          "Count",
+          "Empty"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "Count",
+      "Down",
+      "Empty",
+      "Enable",
+      "Load",
+      "Reset"
+    ]
+  },
+  {
+    "block": "FC_Rung",
+    "tag": "Reset",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  }
+]

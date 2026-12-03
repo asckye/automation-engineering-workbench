@@ -1,0 +1,56 @@
+[
+  {
+    "block": "MCPVerify_FC_LAD_v3",
+    "tag": "CmpA",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "MCPVerify_FC_LAD_v3",
+        "blockPath": "MCPVerify_FC_LAD_v3",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "MCPVerify_FC_LAD_v3",
+    "tag": "CmpB",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "MCPVerify_FC_LAD_v3",
+        "blockPath": "MCPVerify_FC_LAD_v3",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "MCPVerify_FC_LAD_v3",
+    "tag": "OutLt",
+    "writeSites": [
+      {
+        "block": "MCPVerify_FC_LAD_v3",
+        "blockPath": "MCPVerify_FC_LAD_v3",
+        "network": 1,
+        "title": "",
+        "language": "LAD",
+        "writeKind": "= (assign)",
+        "target": "#OutLt",
+        "networkConditions": [
+          "#CmpA",
+          "#CmpB"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "#CmpA",
+      "#CmpB"
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "block": "FC_Rung",
+    "tag": "Q",
+    "writeSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD",
+        "writeKind": "R (reset)",
+        "target": "Q",
+        "networkConditions": []
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": []
+  }
+]

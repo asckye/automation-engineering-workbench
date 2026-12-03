@@ -61,52 +61,31 @@ namespace TiaMcp.Adapters.Contracts
         private static void AnalyzeStructuredText(XElement st, string blockName, string blockPath, int netIndex, string title,
             string normTag, string displayTag, List<object?> writeSites, List<object?> readSites, HashSet<string> allConditions)
         {
-            var tokens = new List<(string kind, string text, bool isLiteral)>();
-            foreach (var child in st.Elements())
-            {
-                switch (child.Name.LocalName)
-                {
-                    case "Access":
-                        bool lit;
-                        string op = ResolveOperand(child, out lit) ?? "";
-                        tokens.Add(("OPERAND", op, lit));
-                        break;
-                    case "Token":
-                        tokens.Add(("OP", child.Attribute("Text")?.Value ?? "", false));
-                        break;
-                }
-            }
-
-            var allOperandsInNet = tokens.Where(t => t.kind == "OPERAND" && !t.isLiteral).Select(t => t.text).Where(s => s.Length > 0).ToList();
+            var statements = PlcNetworkAccess.Statements(st).ToList();
+            var allOperandsInNet = statements.SelectMany(statement => statement)
+                .Where(t => t.Name.LocalName == "Access").Select(t => PlcNetworkAccess.ResolveOperand(t, out bool lit) is string op && !lit ? op : "")
+                .Where(op => op.Length > 0).ToList();
             bool netReferencesTag = allOperandsInNet.Any(o => OperandMatches(o, normTag));
 
-            var statement = new List<(string kind, string text, bool isLiteral)>();
-            foreach (var t in tokens)
-            {
-                if (t.kind == "OP" && t.text == ";")
-                {
-                    HandleStatement(statement, blockName, blockPath, netIndex, title, normTag, allOperandsInNet, writeSites, allConditions);
-                    statement.Clear();
-                }
-                else statement.Add(t);
-            }
-            if (statement.Count > 0)
+            foreach (var statement in statements)
                 HandleStatement(statement, blockName, blockPath, netIndex, title, normTag, allOperandsInNet, writeSites, allConditions);
 
             if (netReferencesTag && !TagIsWrittenInList(writeSites, blockName, netIndex))
                 AddReadSite(readSites, blockName, blockPath, netIndex, title, "StructuredText");
         }
 
-        private static void HandleStatement(List<(string kind, string text, bool isLiteral)> stmt, string blockName, string blockPath,
+        private static void HandleStatement(List<XElement> stmt, string blockName, string blockPath,
             int netIndex, string title, string normTag, List<string> allOperandsInNet, List<object?> writeSites, HashSet<string> allConditions)
         {
-            int assignIdx = stmt.FindIndex(t => t.kind == "OP" && t.text == ":=");
-            if (assignIdx <= 0) return;
-            var lhs = stmt.Take(assignIdx).LastOrDefault(t => t.kind == "OPERAND");
-            if (lhs.kind != "OPERAND" || lhs.isLiteral) return;
-            if (!OperandMatches(lhs.text, normTag)) return;
+            // The legacy tracer sees only direct statement tokens, including the first flat :=.
+            var assignment = PlcNetworkAccess.Assignment(stmt, statementLevelOnly: false);
+            if (assignment.Target == null) return;
+            string lhs = PlcNetworkAccess.ResolveOperand(assignment.Target, out bool literal) ?? "";
+            if (literal || !OperandMatches(lhs, normTag)) return;
 
-            var rhs = stmt.Skip(assignIdx + 1).Where(t => t.kind == "OPERAND" && !t.isLiteral).Select(t => t.text).Distinct().ToList();
+            var rhs = stmt.Skip(assignment.Operator + 1).Where(t => t.Name.LocalName == "Access")
+                .Select(t => (Operand: PlcNetworkAccess.ResolveOperand(t, out bool lit) ?? "", Literal: lit))
+                .Where(t => !t.Literal).Select(t => t.Operand).Distinct().ToList();
             string stmtText = ReconstructStatement(stmt);
 
             var conds = new List<object?>();
@@ -124,21 +103,21 @@ namespace TiaMcp.Adapters.Contracts
                 ["network"] = netIndex,
                 ["title"] = title,
                 ["language"] = "StructuredText",
-                ["writeKind"] = ":=",
-                ["target"] = lhs.text,
+                ["writeKind"] = TraceWriteKinds["stAssign"],
+                ["target"] = lhs,
                 ["statement"] = stmtText,
                 ["directRhsOperands"] = new List<object?>(rhs.Select(x => x).ToArray()),
                 ["networkConditions"] = conds
             });
         }
 
-        private static string ReconstructStatement(List<(string kind, string text, bool isLiteral)> stmt)
+        private static string ReconstructStatement(List<XElement> stmt)
         {
             var sb = new StringBuilder();
             foreach (var t in stmt)
             {
                 if (sb.Length > 0) sb.Append(' ');
-                sb.Append(t.text);
+                sb.Append(t.Name.LocalName == "Access" ? PlcNetworkAccess.ResolveOperand(t, out _) : (string?)t.Attribute("Text"));
             }
             sb.Append(';');
             return sb.ToString();
@@ -149,7 +128,6 @@ namespace TiaMcp.Adapters.Contracts
             string normTag, string displayTag, List<object?> writeSites, List<object?> readSites, HashSet<string> allConditions)
         {
             var parts = flg.Elements().FirstOrDefault(e => e.Name.LocalName == "Parts");
-            var wires = flg.Elements().FirstOrDefault(e => e.Name.LocalName == "Wires");
             if (parts == null) return;
 
             var accessByUid = new Dictionary<string, string>();
@@ -158,27 +136,17 @@ namespace TiaMcp.Adapters.Contracts
             {
                 string uid = acc.Attribute("UId")?.Value ?? "";
                 bool lit;
-                string op = ResolveOperand(acc, out lit) ?? "";
+                string op = PlcNetworkAccess.ResolveOperand(acc, out lit) ?? "";
                 if (uid.Length > 0) accessByUid[uid] = op;
                 if (!lit && op.Length > 0) allOperands.Add(op);
             }
 
-            var coilTypes = new HashSet<string> { "Coil", "SCoil", "RCoil" };
-            var coils = parts.Elements()
-                .Where(e => e.Name.LocalName == "Part" && coilTypes.Contains(e.Attribute("Name")?.Value ?? ""))
-                .ToList();
-
             bool wroteTagHere = false;
-            foreach (var coil in coils)
+            foreach (var coil in PlcNetworkAccess.CoilOperands(flg))
             {
-                string coilUid = coil.Attribute("UId")?.Value ?? "";
-                string coilType = coil.Attribute("Name")?.Value ?? "Coil";
-                string? operandUid = FindCoilOperandUid(wires, coilUid);
-                if (operandUid == null || !accessByUid.TryGetValue(operandUid, out var coilOperand)) continue;
-                if (!OperandMatches(coilOperand, normTag)) continue;
-
+                if (!accessByUid.TryGetValue(coil.OperandId, out var coilOperand) || !OperandMatches(coilOperand, normTag)) continue;
                 wroteTagHere = true;
-                string writeKind = coilType == "SCoil" ? "S (set)" : coilType == "RCoil" ? "R (reset)" : "= (assign)";
+                string writeKind = TraceWriteKinds[coil.WriteKind];
 
                 var conds = new List<object?>();
                 foreach (var op in allOperands.Distinct())
@@ -205,54 +173,11 @@ namespace TiaMcp.Adapters.Contracts
                 AddReadSite(readSites, blockName, blockPath, netIndex, title, "LAD");
         }
 
-        private static string? FindCoilOperandUid(XElement? wires, string coilUid)
-        {
-            if (wires == null || coilUid.Length == 0) return null;
-            foreach (var wire in wires.Elements().Where(e => e.Name.LocalName == "Wire"))
-            {
-                bool touchesCoilOperand = wire.Elements().Any(c =>
-                    c.Name.LocalName == "NameCon" &&
-                    (c.Attribute("UId")?.Value == coilUid) &&
-                    (c.Attribute("Name")?.Value == "operand"));
-                if (!touchesCoilOperand) continue;
-                var ident = wire.Elements().FirstOrDefault(c => c.Name.LocalName == "IdentCon");
-                var uid = ident?.Attribute("UId")?.Value;
-                if (!string.IsNullOrEmpty(uid)) return uid;
-            }
-            return null;
-        }
+        private static readonly Dictionary<string, string> TraceWriteKinds = new Dictionary<string, string> {
+            ["assign"] = "= (assign)", ["set"] = "S (set)", ["reset"] = "R (reset)", ["stAssign"] = ":="
+        };
 
         // ── Operand resolution & matching ─────────────────────────────────────────
-        private static string? ResolveOperand(XElement access, out bool isLiteral)
-        {
-            isLiteral = false;
-            string scope = access.Attribute("Scope")?.Value ?? "";
-            if (scope == "LiteralConstant" || scope == "TypedConstant")
-            {
-                isLiteral = true;
-                return access.Descendants().FirstOrDefault(e => e.Name.LocalName == "ConstantValue")?.Value ?? "";
-            }
-
-            var symbol = access.Elements().FirstOrDefault(e => e.Name.LocalName == "Symbol");
-            if (symbol == null) return null;
-
-            var sb = new StringBuilder();
-            foreach (var comp in symbol.Elements().Where(e => e.Name.LocalName == "Component"))
-            {
-                if (sb.Length > 0) sb.Append('.');
-                sb.Append(comp.Attribute("Name")?.Value ?? "");
-                var idx = comp.Elements().FirstOrDefault(e => e.Name.LocalName == "Access");
-                if (idx != null)
-                {
-                    var iv = idx.Descendants().FirstOrDefault(e => e.Name.LocalName == "ConstantValue")?.Value;
-                    if (iv != null) sb.Append('[').Append(iv).Append(']');
-                }
-            }
-            string result = sb.ToString();
-            if (scope == "LocalVariable") result = "#" + result;
-            return result;
-        }
-
         public static string NormalizeOperand(string s)
         {
             if (string.IsNullOrEmpty(s)) return "";

@@ -1,0 +1,84 @@
+[
+  {
+    "block": "FC_Rung",
+    "tag": "A",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "FC_Rung",
+    "tag": "B",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "FC_Rung",
+    "tag": "OtherQ",
+    "writeSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD",
+        "writeKind": "R (reset)",
+        "target": "OtherQ",
+        "networkConditions": [
+          "A",
+          "Q",
+          "B"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "A",
+      "B",
+      "Q"
+    ]
+  },
+  {
+    "block": "FC_Rung",
+    "tag": "Q",
+    "writeSites": [
+      {
+        "block": "FC_Rung",
+        "blockPath": "FC_Rung",
+        "network": 1,
+        "title": "",
+        "language": "LAD",
+        "writeKind": "= (assign)",
+        "target": "Q",
+        "networkConditions": [
+          "A",
+          "B",
+          "OtherQ"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "A",
+      "B",
+      "OtherQ"
+    ]
+  }
+]

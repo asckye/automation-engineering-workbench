@@ -1,0 +1,22 @@
+<FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v5">
+  <Parts>
+    <Access Scope="GlobalVariable" UId="21">
+      <Symbol>
+        <Component Name="DB" />
+        <Component Name="Values" AccessModifier="Array">
+          <Access Scope="LocalVariable"><Symbol><Component Name="i" /></Symbol></Access>
+          <Access Scope="GlobalVariable"><Symbol><Component Name="Column" /></Symbol></Access>
+        </Component>
+      </Symbol>
+    </Access>
+    <Call UId="22">
+      <CallInfo Name="FC_Read" BlockType="FC">
+        <Parameter Name="RET_VAL" Section="Return" Type="Int" />
+      </CallInfo>
+    </Call>
+  </Parts>
+  <Wires>
+    <Wire UId="23"><Powerrail /><NameCon UId="22" Name="en" /></Wire>
+    <Wire UId="24"><NameCon UId="22" Name="RET_VAL" /><IdentCon UId="21" /></Wire>
+  </Wires>
+</FlgNet>

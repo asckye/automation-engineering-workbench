@@ -1,0 +1,184 @@
+[
+  {
+    "block": "MCPVerify_FB_LAD_v3",
+    "tag": "CmpA",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "MCPVerify_FB_LAD_v3",
+        "blockPath": "MCPVerify_FB_LAD_v3",
+        "network": 4,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "MCPVerify_FB_LAD_v3",
+    "tag": "CmpB",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "MCPVerify_FB_LAD_v3",
+        "blockPath": "MCPVerify_FB_LAD_v3",
+        "network": 4,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "MCPVerify_FB_LAD_v3",
+    "tag": "NegIn",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "MCPVerify_FB_LAD_v3",
+        "blockPath": "MCPVerify_FB_LAD_v3",
+        "network": 3,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "MCPVerify_FB_LAD_v3",
+    "tag": "OutLt",
+    "writeSites": [
+      {
+        "block": "MCPVerify_FB_LAD_v3",
+        "blockPath": "MCPVerify_FB_LAD_v3",
+        "network": 4,
+        "title": "",
+        "language": "LAD",
+        "writeKind": "= (assign)",
+        "target": "#OutLt",
+        "networkConditions": [
+          "#CmpA",
+          "#CmpB"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "#CmpA",
+      "#CmpB"
+    ]
+  },
+  {
+    "block": "MCPVerify_FB_LAD_v3",
+    "tag": "OutNot",
+    "writeSites": [
+      {
+        "block": "MCPVerify_FB_LAD_v3",
+        "blockPath": "MCPVerify_FB_LAD_v3",
+        "network": 3,
+        "title": "",
+        "language": "LAD",
+        "writeKind": "= (assign)",
+        "target": "#OutNot",
+        "networkConditions": [
+          "#NegIn"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "#NegIn"
+    ]
+  },
+  {
+    "block": "MCPVerify_FB_LAD_v3",
+    "tag": "OutPulse",
+    "writeSites": [
+      {
+        "block": "MCPVerify_FB_LAD_v3",
+        "blockPath": "MCPVerify_FB_LAD_v3",
+        "network": 2,
+        "title": "",
+        "language": "LAD",
+        "writeKind": "= (assign)",
+        "target": "#OutPulse",
+        "networkConditions": [
+          "#PulseBit",
+          "#PulseWork"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "#PulseBit",
+      "#PulseWork"
+    ]
+  },
+  {
+    "block": "MCPVerify_FB_LAD_v3",
+    "tag": "OutTonQ",
+    "writeSites": [
+      {
+        "block": "MCPVerify_FB_LAD_v3",
+        "blockPath": "MCPVerify_FB_LAD_v3",
+        "network": 1,
+        "title": "",
+        "language": "LAD",
+        "writeKind": "= (assign)",
+        "target": "#OutTonQ",
+        "networkConditions": [
+          "#Trig"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "#Trig"
+    ]
+  },
+  {
+    "block": "MCPVerify_FB_LAD_v3",
+    "tag": "PulseBit",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "MCPVerify_FB_LAD_v3",
+        "blockPath": "MCPVerify_FB_LAD_v3",
+        "network": 2,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "MCPVerify_FB_LAD_v3",
+    "tag": "PulseWork",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "MCPVerify_FB_LAD_v3",
+        "blockPath": "MCPVerify_FB_LAD_v3",
+        "network": 2,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "MCPVerify_FB_LAD_v3",
+    "tag": "Trig",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "MCPVerify_FB_LAD_v3",
+        "blockPath": "MCPVerify_FB_LAD_v3",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  }
+]

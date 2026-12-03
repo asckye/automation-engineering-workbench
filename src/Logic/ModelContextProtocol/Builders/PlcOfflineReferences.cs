@@ -3,11 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
-using System.Xml.Linq;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
-    public static class PlcOfflineReferences
+    public static partial class PlcOfflineReferences
     {
         internal sealed class AmbiguousTarget : ArgumentException
         {
@@ -26,13 +25,15 @@ namespace TiaMcpServer.ModelContextProtocol
             public string Id = "", Name = "", Kind = "";
             public string InstanceOf = "";
             public List<(string Name, int Network, string? Instance, bool Global)> Calls = new List<(string, int, string?, bool)>();
-            public List<(string Name, int Network, string Scope)> Symbols = new List<(string, int, string)>();
+            public List<Site> Symbols = new List<Site>();
+            public HashSet<string> Members = new HashSet<string>(StringComparer.Ordinal);
         }
         public static JsonObject Analyze(string directory, string action, string target, int maxDepth, int offset, int limit, IReadOnlyList<string>
                 ? exportedFiles = null)
         {
             if (!Path.IsPathRooted(directory) || !Directory.Exists(directory)) throw new ArgumentException("Existing absolute export directory required.");
-            if (!new[] { "summary", "callers", "callees", "callPaths", "unreachable", "references", "blocks" }.Contains(action))
+            if (!new[] { "summary", "callers", "callees", "callPaths", "unreachable", "references", "blocks", "accesses", "writeOnly", "unresolved" }
+                .Contains(action))
                 throw new ArgumentException("Unknown reference action.");
             OfflineAnalysisLogic.ValidatePage(offset, limit);
             if (maxDepth < 1 || maxDepth > 50) throw new ArgumentException("maxDepth must be 1..50.");
@@ -68,54 +69,34 @@ namespace TiaMcpServer.ModelContextProtocol
                     pending.Push(sub); if (pending.Count > 2000) throw new ArgumentException("Directory traversal limit exceeded."); }
             }
             if (files.Count == 0) throw new ArgumentException("No exported PLC documents found; no references were queried.");
-            var entries = new List<Entry>(); var failures = new JsonArray(); var warnings = new JsonArray(); long bytes = 0;
+            var index = new ReferenceIndex();
+            var entries = index.Entries;
+            long bytes = 0;
             foreach (var path in files.OrderBy(p => p, StringComparer.Ordinal))
             {
                 bytes += new FileInfo(path).Length;
                 if (bytes > 64L * 1024 * 1024) throw new ArgumentException("Export set exceeds 64 MiB.");
                 var id = path.Substring(prefix.Length).Replace('\\', '/');
-                try
-                {
-                    if (!path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))
-                        throw new NotSupportedException("Text-only SCL/S7DCL is not indexed by this structural query. Export SimaticML for explicit CallInfo " +
-                        "and Symbol records.");
-                    var d = PlcDocumentEditing.Parse(PlcDocumentEditing.Read(path));
-                    var entry = new Entry { Id = id, Name = PlcDocumentEditing.Name(d), Kind = PlcDocumentEditing.Block(d).Name.LocalName };
-                    if (entry.Kind == "SW.Blocks.InstanceDB")
-                        entry.InstanceOf = OfflineAnalysisLogic.InstanceOfName(PlcDocumentEditing.Child(PlcDocumentEditing.Block(d), "AttributeList"));
-                    var networkIndex = 0;
-                    foreach (var n in PlcDocumentEditing.Networks(d))
-                    {
-                        foreach (var call in n.Descendants().Where(e => e.Name.LocalName == "CallInfo"))
-                        {
-                            var targetCall = OfflineAnalysisLogic.ReadCall(call);
-                            if (targetCall.Callee.Length > 0 || targetCall.InstancePath != null)
-                                entry.Calls.Add((targetCall.Callee, networkIndex, targetCall.InstancePath,
-                                    (string?)targetCall.Selector?.Attribute("Scope") == "GlobalVariable"));
-                            else warnings.Add(id + ": unnamed CallInfo in network " + networkIndex);
-                        }
-                        foreach (var access in n.Descendants().Where(e => e.Name.LocalName == "Access"))
-                        {
-                            var scope = (string?)access.Attribute("Scope") ?? "";
-                            if (scope != "GlobalVariable" && scope != "GlobalConstant") continue;
-                            var symbol = access.Elements().SingleOrDefault(e => e.Name.LocalName == "Symbol");
-                            if (symbol == null) continue;
-                            // Keep quoted components separate: tag "A.B" differs from member "A"."B".
-                            var name = string
-                                .Join(".", symbol.Elements().Where(e => e.Name.LocalName == "Component")
-                                    .Select(e => "\"" + ((string?)e.Attribute("Name") ?? "").Replace("\"", "\"\"") + "\""));
-                            if (name.Length > 0) entry.Symbols.Add((name, networkIndex, scope));
-                        }
-                        networkIndex++;
-                    }
-                    entries.Add(entry);
-                }
-                catch (Exception ex) { failures.Add(new JsonObject { ["file"] = id, ["reason"] = ex.Message }); }
+                index.Read(path, id);
             }
-            if (entries.Count == 0) throw new ArgumentException("No supported single-block SimaticML files could be indexed.");
+            if (entries.Count == 0 && index.Tags.Count == 0) throw new ArgumentException("No supported single-block SimaticML files could be indexed.");
+            if (entries.Count == 0) index.NotRead.Add(new JsonObject { ["file"] = "", ["reason"] = "No block exports in the directory" });
             var names = entries.GroupBy(e => e.Name, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.ToArray(), StringComparer.Ordinal);
             var byId = entries.ToDictionary(e => e.Id, StringComparer.Ordinal);
+            JsonObject AtCall(string caller, int network, JsonObject row, string? reason = null)
+            {
+                row["networkIndex"] = network;
+                if (reason != null) row["reason"] = reason;
+                row["block"] = caller;
+                row["blockName"] = byId[caller].Name;
+                row["network"] = network + 1;
+                return row;
+            }
             var edges = new List<(string From, string To, string Name, int Network)>(); var unresolved = new JsonArray();
+            void UnresolvedCall(Entry caller, string? name, int network, string reason)
+            {
+                unresolved.Add(AtCall(caller.Id, network, new JsonObject { ["caller"] = caller.Id, ["name"] = name }, reason));
+            }
             foreach (var e in entries)
                 foreach (var call in e.Calls)
                 {
@@ -125,16 +106,14 @@ namespace TiaMcpServer.ModelContextProtocol
                         callee = db[0].InstanceOf;
                     if (callee.Length == 0)
                     {
-                        unresolved.Add(new JsonObject { ["caller"] = e.Id, ["name"] = call.Instance, ["networkIndex"] = call.Network,
-                            ["reason"] = call.Global ? "A unique instance DB export with its declared FB type is required"
-                                : "The declared FB type of the multi-instance is required" });
+                        UnresolvedCall(e, call.Instance, call.Network, call.Global ? "A unique instance DB export with its declared FB type is required"
+                            : "The declared FB type of the multi-instance is required");
                         continue;
                     }
                     if (names.TryGetValue(callee, out var found) && found.Length == 1 && (call.Instance == null || found[0].Kind == "SW.Blocks.FB"))
                         edges.Add((e.Id, found[0].Id, callee, call.Network));
-                    else unresolved.Add(new JsonObject { ["caller"] = e.Id, ["name"] = callee, ["networkIndex"] = call.Network,
-                        ["reason"] = found == null ? "Not in supplied exports (may be a system instruction or missing block)"
-                            : found.Length != 1 ? "Ambiguous name across supplied exports/scopes" : "Declared instance type is not an FB" });
+                    else UnresolvedCall(e, callee, call.Network, found == null ? "Not in supplied exports (may be a system instruction or missing block)"
+                        : found.Length != 1 ? "Ambiguous name across supplied exports/scopes" : "Declared instance type is not an FB");
                 }
             string Resolve()
             {
@@ -143,6 +122,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (found != null) throw new AmbiguousTarget(target, found.Select(entry => entry.Id).ToArray());
                 throw new ArgumentException("Target not found. Use an exact file identifier from summary.", nameof(target));
             }
+            var fields = new JsonObject();
             var rows = new JsonArray(); var truncated = false; var cycles = 0;
             if (action == "blocks")
             {
@@ -155,15 +135,12 @@ namespace TiaMcpServer.ModelContextProtocol
                     rows.Add(new JsonObject { ["id"] = e.Id, ["name"] = e.Name, ["kind"] = e.Kind,
                         ["callers"] =
                             new JsonArray(callers.Take(2000)
-                                .Select(edge => (JsonNode)new JsonObject { ["caller"] = edge.From, ["networkIndex"] = edge.Network }).ToArray()),
+                                .Select(edge => AtCall(edge.From, edge.Network, new JsonObject { ["caller"] = edge.From })).ToArray()),
                         ["callees"] =
-                            new JsonArray(callees.Take(2000).Select(edge => (JsonNode)new JsonObject { ["callee"] = edge.To, ["networkIndex"] = edge.Network })
-                                .ToArray()),
+                            new JsonArray(callees.Take(2000)
+                                .Select(edge => AtCall(edge.From, edge.Network, new JsonObject { ["callee"] = edge.To })).ToArray()),
                         ["referenceSites"] =
-                            new JsonArray(e.Symbols.Take(2000)
-                                .Select(site => (JsonNode)new JsonObject {
-                                    ["symbol"] = site.Name, ["networkIndex"] = site.Network, ["scope"] = site.Scope, ["accessKind"] = "Unknown" })
-                                .ToArray()),
+                            new JsonArray(e.Symbols.Take(2000).Select(site => site.Row("blocks")).ToArray()),
                         ["truncated"] = limited });
                 }
             }
@@ -171,21 +148,21 @@ namespace TiaMcpServer.ModelContextProtocol
                 foreach (var e in entries) rows
                     .Add(new JsonObject {
                         ["id"] = e.Id, ["name"] = e.Name, ["kind"] = e.Kind, ["explicitCalls"] = e.Calls.Count, ["globalSymbolAccesses"] = e.Symbols.Count });
-            else if (action == "references")
-            {
-                if (string.IsNullOrWhiteSpace(target)) throw new ArgumentException("Exact quoted component path required, e.g. \"Motor\".\"Run\".");
-                foreach (var e in entries) foreach (var symbol in e.Symbols.Where(s => s.Name == target)) rows.Add(new JsonObject {
-                    ["block"] = e.Id, ["symbol"] = symbol.Name, ["networkIndex"] = symbol.Network, ["scope"] = symbol.Scope,
-                    ["accessKind"] = "Unknown", ["note"] = "Read/write direction is not inferred from pin names." });
-            }
+            else if (action is "references" or "accesses")
+                AddAccessRows(entries, target, action, rows, fields);
+            else if (action == "writeOnly")
+                AddWriteOnlyRows(entries, rows, fields);
+            else if (action == "unresolved")
+                AddUnresolvedRows(index, unresolved, names, rows, fields);
             else if (action == "callers" || action == "callees")
             {
                 var id = Resolve();
                 foreach (var e in edges.Where(e => action == "callers" ? e.To == id : e.From == id)) rows
-                    .Add(new JsonObject { ["caller"] = e.From, ["callee"] = e.To, ["networkIndex"] = e.Network });
+                    .Add(AtCall(e.From, e.Network, new JsonObject { ["caller"] = e.From, ["callee"] = e.To }));
             }
             else
             {
+                if (action == "callPaths" && entries.Count == 0) Resolve();
                 var roots = entries.Where(e => e.Kind == "SW.Blocks.OB").Select(e => e.Id).ToArray();
                 if (roots.Length == 0) throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException(
                     "No OB roots in supplied exports; reachability cannot be evaluated.", nameof(directory));
@@ -214,15 +191,17 @@ namespace TiaMcpServer.ModelContextProtocol
                 }
             }
             var page = new JsonArray(rows.Skip(offset).Take(limit).Select(n => n!.DeepClone()).ToArray());
-            return new JsonObject { ["action"] = action, ["fileCount"] = files.Count, ["indexedBlocks"] = entries.Count,
-                ["failures"] = failures, ["warnings"] = warnings, ["unresolvedCalls"] = unresolved, ["rowCount"] = rows.Count,
+            var result = new JsonObject { ["action"] = action, ["fileCount"] = files.Count, ["indexedBlocks"] = entries.Count,
+                ["failures"] = index.Failures, ["warnings"] = index.Warnings, ["unresolvedCalls"] = unresolved, ["rowCount"] = rows.Count,
                 ["offset"] = offset, ["rows"] = page, ["hasMore"] = offset + page.Count < rows.Count, ["truncated"] = truncated, ["cyclesStopped"] = cycles,
-                ["inputParsedCompletely"] = failures.Count == 0, ["coverageComplete"] = false, ["dataComplete"] = false,
+                ["inputParsedCompletely"] = index.Failures.Count == 0, ["coverage"] = index.Coverage(), ["coverageComplete"] = false, ["dataComplete"] = false,
                 ["nativeCrossReferencesQueried"] = false, ["safeToDelete"] = false,
                 ["scope"] =
                     "Only explicit SimaticML CallInfo and global Symbol nodes in supplied files. Indirect/dynamic calls, HMI references, external clients " +
                     "and omitted exports are not covered. No destructive decision may be inferred from an empty result."
                 };
+            foreach (var field in fields) result.Add(field.Key, field.Value?.DeepClone());
+            return result;
         }
     }
 }

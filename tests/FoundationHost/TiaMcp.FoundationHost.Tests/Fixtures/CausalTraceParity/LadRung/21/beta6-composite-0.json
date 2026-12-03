@@ -1,0 +1,56 @@
+[
+  {
+    "block": "MCP_B6_LadFc",
+    "tag": "MCP_B6_LadDb.Active",
+    "writeSites": [
+      {
+        "block": "MCP_B6_LadFc",
+        "blockPath": "MCP_B6_LadFc",
+        "network": 1,
+        "title": "",
+        "language": "LAD",
+        "writeKind": "S (set)",
+        "target": "MCP_B6_LadDb.Active",
+        "networkConditions": [
+          "MCP_B6_LadDb.Start",
+          "MCP_B6_LadDb.Stop"
+        ]
+      }
+    ],
+    "readSites": [],
+    "gatingConditions": [
+      "MCP_B6_LadDb.Start",
+      "MCP_B6_LadDb.Stop"
+    ]
+  },
+  {
+    "block": "MCP_B6_LadFc",
+    "tag": "MCP_B6_LadDb.Start",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "MCP_B6_LadFc",
+        "blockPath": "MCP_B6_LadFc",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  },
+  {
+    "block": "MCP_B6_LadFc",
+    "tag": "MCP_B6_LadDb.Stop",
+    "writeSites": [],
+    "readSites": [
+      {
+        "block": "MCP_B6_LadFc",
+        "blockPath": "MCP_B6_LadFc",
+        "network": 1,
+        "title": "",
+        "language": "LAD"
+      }
+    ],
+    "gatingConditions": []
+  }
+]

@@ -30,8 +30,13 @@ namespace TiaMcp.Logic.Exchange
             if (Encoding.UTF8.GetByteCount(xml) > TableFile.MaximumBytes) throw new ArgumentException("XML exceeds 16 MiB.", nameof(xml));
             using var reader = XmlReader.Create(new StringReader(xml), new XmlReaderSettings {
                 DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = TableFile.MaximumBytes });
-            var document = XDocument.Load(reader, LoadOptions.PreserveWhitespace);
-            Table(document); return document;
+            return Parse(XDocument.Load(reader, LoadOptions.PreserveWhitespace));
+        }
+
+        internal static XDocument Parse(XDocument document)
+        {
+            Table(document);
+            return document;
         }
 
         private static XElement Table(XDocument document)
