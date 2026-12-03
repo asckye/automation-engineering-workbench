@@ -8841,8 +8841,9 @@
         },
         "ip": {
           "type": "string",
-          "default": null,
-          "description": "ip: CPU IP address for the live read, e.g. '192.168.0.32'."
+          "default": "\"\"",
+          "description": "ip: CPU IP address, e.g. '192.168.0.32'. Required for s7. Must be empty for plcsimAdvanced.",
+          "value": ""
         },
         "rack": {
           "type": "int",
@@ -8866,6 +8867,18 @@
           "type": "string",
           "default": "\"\"",
           "description": "expectModuleContains: optional identity guard substring (e.g. '1211C').",
+          "value": ""
+        },
+        "channel": {
+          "type": "string",
+          "default": "\"s7\"",
+          "description": "channel: s7 (default) reads by absolute address using ip. plcsimAdvanced reads by symbol using instanceName.",
+          "value": "s7"
+        },
+        "instanceName": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "instanceName: registered, powered-on PLCSIM Advanced instance. Required for plcsimAdvanced. Must be empty for s7.",
           "value": ""
         }
       },
@@ -18169,6 +18182,12 @@
           "default": "\"\"",
           "description": "Optional new absolute .html/.pdf report path; empty returns JSON only.",
           "value": ""
+        },
+        "semanticRules": {
+          "type": "bool",
+          "default": "false",
+          "description": "true adds semantic hazard rules: stateful-on-temp (timers, counters, edge detectors or edge memory in Temp) and state-machine-deadend (CASE jumps to an undefined state, or a state without exit). Opt-in; default output is unchanged.",
+          "value": false
         }
       }
     },

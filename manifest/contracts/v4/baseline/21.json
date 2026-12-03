@@ -2769,7 +2769,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "1d645910ec9af3d46873c559a8b898daa99b71a42567d1eb352e669fa273c14f",
+      "descriptionSha256": "19d0807713b8ddd931c85287142a1fba4bdf4ec8b0b7432651dff8e374d4d4a5",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2844,6 +2844,11 @@
             "maxItems": 50,
             "minItems": 0,
             "type": "array"
+          },
+          "semanticRules": {
+            "default": false,
+            "description": "true adds semantic hazard rules: stateful-on-temp (timers, counters, edge detectors or edge memory in Temp) and state-machine-deadend (CASE jumps to an undefined state, or a state without exit). Opt-in; default output is unchanged.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -15295,7 +15300,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "15bb17ca4a8d503142c358b810764128d58b687b3298c2b4651a73caf69e011f",
+      "descriptionSha256": "06173e9ca5db09492d139393ca3472ee417142fc559ad45bdc7ecf31e0d9d2aa",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -15307,7 +15312,7 @@
             "type": "array"
           },
           "direction": {
-            "description": "toTable | fromTable.",
+            "description": "toTable | fromTable. dataBlockLayout requires toTable; offset and limit page its preview.",
             "enum": [
               "toTable",
               "fromTable"
@@ -15335,14 +15340,15 @@
           },
           "inputPath": {
             "default": "",
-            "description": "Absolute input XML for plcTagTable/dataBlockStartValues toTable, or .csv/.xlsx for fromTable.",
+            "description": "Exported XML for toTable (standard-access global DB for dataBlockLayout), or .csv/.xlsx for fromTable. Use an absolute path.",
             "type": "string"
           },
           "kind": {
-            "description": "plcTagTable | dataBlockStartValues | rows.",
+            "description": "plcTagTable | dataBlockStartValues | dataBlockLayout | rows.",
             "enum": [
               "plcTagTable",
               "dataBlockStartValues",
+              "dataBlockLayout",
               "rows"
             ],
             "type": "string"
@@ -15365,7 +15371,7 @@
           },
           "templatePath": {
             "default": "",
-            "description": "Original exported tag table/global DB XML; required for XML fromTable.",
+            "description": "Original exported XML for fromTable. For dataBlockLayout, optional UDT XML file or recursive export directory (default: top level of the inputPath folder only). Limits: 256 directories, 4096 entries, 2000 XML files and 64 MiB.",
             "type": "string"
           }
         },
@@ -42909,7 +42915,7 @@
         "openWorldHint": true,
         "readOnlyHint": true
       },
-      "descriptionSha256": "9cfd49a3471fb4cdcdcfe5f33c3a9c639f12bb5a69e1a76718c05123dc03e136",
+      "descriptionSha256": "6cf31371f5c4275a197cc592279a2c6a231fca4ab2c47137aea6038cabb03a9d",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -42918,23 +42924,38 @@
             "description": "blockScope: optional regex to limit scanned code blocks by name. Empty scans all.",
             "type": "string"
           },
+          "channel": {
+            "default": "s7",
+            "description": "channel: s7 (default) reads by absolute address using ip. plcsimAdvanced reads by symbol using instanceName.",
+            "enum": [
+              "s7",
+              "plcsimAdvanced"
+            ],
+            "type": "string"
+          },
           "expectModuleContains": {
             "default": "",
-            "description": "expectModuleContains: optional identity guard substring (e.g. '1211C').",
+            "description": "expectModuleContains: optional S7 identity guard substring (e.g. '1211C'). Must be empty for plcsimAdvanced.",
+            "type": "string"
+          },
+          "instanceName": {
+            "default": "",
+            "description": "instanceName: registered, powered-on PLCSIM Advanced instance. Required for plcsimAdvanced. Must be empty for s7.",
             "type": "string"
           },
           "ip": {
-            "description": "ip: CPU IP address for the live read, e.g. '192.168.0.32'.",
+            "default": "",
+            "description": "ip: CPU IP address, e.g. '192.168.0.32'. Required for s7. Must be empty for plcsimAdvanced.",
             "type": "string"
           },
           "rack": {
             "default": 0,
-            "description": "rack: hardware rack. S7-1200/1500 = 0.",
+            "description": "rack: S7 hardware rack (0 for S7-1200/1500). Ignored for plcsimAdvanced.",
             "type": "integer"
           },
           "slot": {
             "default": 1,
-            "description": "slot: hardware slot. S7-1200/1500 = 1.",
+            "description": "slot: S7 hardware slot (1 for S7-1200/1500). Ignored for plcsimAdvanced.",
             "type": "integer"
           },
           "softwarePath": {
@@ -42948,8 +42969,7 @@
         },
         "required": [
           "softwarePath",
-          "tag",
-          "ip"
+          "tag"
         ],
         "type": "object"
       },
