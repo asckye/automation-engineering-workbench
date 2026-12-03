@@ -49,9 +49,10 @@
   and its HRESULT when available.
   工作台配置网络权限时，现在可为所选地址和端口创建 Windows 防火墙规则。配置失败时，工作台会显示具体错误，并在有 HRESULT 时显示其十六进制值。
 - Workbench network setup now creates the Windows Firewall rule for the selected address and port. The status check recognizes a single IPv4 address even
-  when Windows includes its host mask. If setup fails, the Workbench shows the underlying error and its HRESULT when available.
+  when Windows includes its host mask. Replacing a rule scoped to an application or service preserves other rules with the same name. If Windows rejects the
+  replacement, the original rule keeps its name and settings. Setup errors show the underlying message and include the HRESULT for native errors.
   工作台配置网络权限时，现在可为所选地址和端口创建 Windows 防火墙规则。即使 Windows 返回的 IPv4 地址带有主机掩码，工作台也能识别该规则。
-  配置失败时，工作台会显示具体错误，并在有 HRESULT 时显示其十六进制值。
+  替换限定应用程序或服务的规则时，其他同名规则会保留。如果 Windows 拒绝添加新规则，原规则会保留原名称和设置。配置失败时，工作台会显示具体错误，并为原生错误附上十六进制 HRESULT。
 - `ConnectOnlinePlc` reports a definite failure when the state after GoOnline settles at Offline, NotReachable, Incompatible, or Protected. `DisconnectOnlinePlc` reports a missing online service as a refusal and a refused GoOffline with an unchanged stable state as a failure.
   `ConnectOnlinePlc` 在 GoOnline 后读回 Offline、NotReachable、Incompatible 或 Protected 稳定状态时报确定失败。`DisconnectOnlinePlc` 缺少在线服务时报拒绝，GoOffline 被拒且读回的稳定状态与调用前相同时报失败。
 - Read tools and `GetSessionState` retain earlier unsettled-call evidence when the cached project path is invalid. Writes and write previews still require a valid path.

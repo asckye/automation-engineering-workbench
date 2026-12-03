@@ -77,13 +77,26 @@ namespace TiaOpenness.Shared
                 var rule = fresh ?? existing!;
                 foreach (var (property, value) in Settings(name, displayName, address, port))
                     Set(rule, property, value);
-                if (fresh != null)
-                {
-                    if (existing != null) Invoke(rules, "Remove", Get(existing, "Name")!);
-                    Invoke(rules, "Add", fresh);
-                }
+                if (fresh == null) return;
+                if (existing == null) Invoke(rules, "Add", fresh);
+                else ReplaceScopedRule(rules, existing, fresh, name);
             }
             finally { Release(fresh); Release(existing); }
+        }
+
+        private static void ReplaceScopedRule(object rules, object existing, object fresh, string name)
+        {
+            // Remove acts on every rule with the given name. Isolate this object before adding its replacement.
+            var originalName = (string)Get(existing, "Name")!;
+            string temporaryName = name + "-" + Guid.NewGuid().ToString("N");
+            Set(existing, "Name", temporaryName);
+            try { Invoke(rules, "Add", fresh); }
+            catch
+            {
+                Set(existing, "Name", originalName);
+                throw;
+            }
+            Invoke(rules, "Remove", temporaryName);
         }
 
         internal static IReadOnlyList<(string Property, object Value)> Settings(string name, string displayName, string address, int port)

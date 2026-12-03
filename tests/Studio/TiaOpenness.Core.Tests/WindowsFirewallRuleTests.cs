@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -100,6 +101,46 @@ public sealed class WindowsFirewallRuleTests
     }
 
     [Fact]
+    public void Replacing_a_scoped_legacy_rule_preserves_other_rules_with_its_display_name()
+    {
+        var original = new Rule { Name = DisplayName, LocalAddresses = Address, ServiceName = "Service" };
+        var other = new Rule { Name = DisplayName, LocalAddresses = "192.168.1.11" };
+        var rules = new Rules { other, original };
+        var fresh = new Rule();
+
+        WindowsFirewallRule.Configure(rules, Name, DisplayName, Address, Port, () => fresh);
+
+        Assert.Equal(2, rules.Count);
+        Assert.Same(fresh, Assert.Single(rules, rule => rule.Name == Name));
+        Assert.Same(other, Assert.Single(rules, rule => rule.Name == DisplayName));
+        string removed = Assert.Single(rules.RemovedNames);
+        Assert.StartsWith(Name, removed);
+        Assert.NotEqual(Name, removed);
+    }
+
+    [Theory]
+    [InlineData(Name)]
+    [InlineData(DisplayName)]
+    public void A_failed_add_restores_the_original_scoped_rule(string originalName)
+    {
+        var original = new Rule { Name = originalName, LocalAddresses = Address, ServiceName = "Service" };
+        var rules = new Rules { original };
+        var failure = new COMException("Cannot add rule.");
+        string? nameDuringAdd = null;
+        rules.BeforeAdd = () => { nameDuringAdd = original.Name; throw failure; };
+
+        var thrown = Assert.Throws<COMException>(() => WindowsFirewallRule.Configure(rules, Name, DisplayName, Address, Port, () => new Rule()));
+
+        Assert.Same(failure, thrown);
+        Assert.Same(original, Assert.Single(rules));
+        Assert.Equal(originalName, original.Name);
+        Assert.Equal("Service", original.ServiceName);
+        Assert.Empty(rules.RemovedNames);
+        Assert.StartsWith(Name, nameDuringAdd);
+        Assert.NotEqual(Name, nameDuringAdd);
+    }
+
+    [Fact]
     public void Configure_propagates_the_original_error_from_a_rule_property()
     {
         var failure = new COMException("Cannot read the firewall rule.");
@@ -115,7 +156,20 @@ public sealed class WindowsFirewallRuleTests
 
     private sealed class Rules : List<Rule>
     {
-        public void Remove(string name) => Remove(this.Single(rule => rule.Name == name));
+        public List<string> RemovedNames { get; } = new();
+        public Action? BeforeAdd { get; set; }
+
+        public new void Add(Rule rule)
+        {
+            BeforeAdd?.Invoke();
+            base.Add(rule);
+        }
+
+        public void Remove(string name)
+        {
+            RemovedNames.Add(name);
+            RemoveAll(rule => string.Equals(rule.Name, name, StringComparison.OrdinalIgnoreCase));
+        }
     }
 
     private sealed class Rule

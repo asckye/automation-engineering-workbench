@@ -22,14 +22,34 @@ public sealed class NetworkHelperTests
         Assert.Equal("Invalid firewall rule. (0x80070057)", App.FormatNetworkError(error));
     }
 
+    [Fact]
+    public void Only_errors_from_the_firewall_step_use_the_firewall_message()
+    {
+        var cause = new COMException("Access denied.", unchecked((int)0x80070005));
+        const string detail = "Access denied. (0x80070005)";
+        Assert.Equal(Loc.Current.T("Config.NetworkFailed", detail), App.NetworkConfigurationErrorMessage(cause));
+        var firewallError = new TiaMcpConfigurator.FirewallRuleConfigurationException(cause);
+        Assert.Equal(Loc.Current.T("Config.FirewallRuleFailed", detail), App.NetworkConfigurationErrorMessage(firewallError));
+    }
+
     [Theory]
     [InlineData(0, "Cannot configure the network.")]
+    [InlineData(unchecked((int)0x80131537), "Cannot configure the network.")]
     [InlineData(unchecked((int)0x80070005), "Cannot configure the network. (0x80070005)")]
-    public void Network_error_includes_a_non_COM_hresult_only_when_nonzero(int hresult, string expected)
+    public void Managed_network_error_shows_only_nonzero_hresult_outside_the_CLR_facility(int hresult, string expected)
     {
-        var cause = new ExternalException("Cannot configure the network.", hresult);
+        var cause = new Exception("Cannot configure the network.") { HResult = hresult };
         var error = new TargetInvocationException(new InvalidOperationException("Network setup failed.", cause));
         Assert.Equal(expected, App.FormatNetworkError(error));
+    }
+
+    [Theory]
+    [InlineData(0, "External failure. (0x00000000)")]
+    [InlineData(unchecked((int)0x80131537), "External failure. (0x80131537)")]
+    [InlineData(unchecked((int)0x80070005), "External failure. (0x80070005)")]
+    public void External_errors_always_include_the_hresult(int hresult, string expected)
+    {
+        Assert.Equal(expected, App.FormatNetworkError(new ExternalException("External failure.", hresult)));
     }
 
     [Fact]
@@ -61,8 +81,9 @@ public sealed class NetworkHelperTests
             // 1 = handled failure; an unhandled .NET exception would be 0xE0434352 (-532462766).
             Assert.Equal(1, process.ExitCode);
             var error = await stderr;
-            Assert.StartsWith(string.Format(Strings.Chinese["Config.FirewallRuleFailed"], ""), error);
-            Assert.Contains($"(0x{new FormatException().HResult:X8})", error);
+            Assert.StartsWith(string.Format(Strings.Chinese["Config.NetworkFailed"], ""), error);
+            Assert.Contains("not-a-port", error);
+            Assert.DoesNotContain($"(0x{new FormatException().HResult:X8})", error);
             Assert.False(string.IsNullOrWhiteSpace(stderr.Result), "The helper must report why it failed.");
             Assert.Equal(string.Empty, stdout.Result.Trim());
         }

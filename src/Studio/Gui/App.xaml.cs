@@ -46,8 +46,6 @@ public partial class App : Application
             // The elevated network helper never opens the workbench: no StartupUri is set on this path
             // (WPF on .NET 10 rejects assigning null to it, which used to crash this helper).
             Loc.Current.Language = UiSettings.Load().Language;
-            if (Environment.GetEnvironmentVariable("TIA_OPENNESS_NETWORK_NO_DIALOG") == "1")
-                Console.OutputEncoding = new UTF8Encoding(false);
             Shutdown(RunNetworkConfiguration(args));
             return;
         }
@@ -109,17 +107,28 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            var message = Loc.Current.T("Config.FirewallRuleFailed", FormatNetworkError(ex));
-            if (Environment.GetEnvironmentVariable("TIA_OPENNESS_NETWORK_NO_DIALOG") == "1") Console.Error.WriteLine(message);
+            var message = NetworkConfigurationErrorMessage(ex);
+            if (Environment.GetEnvironmentVariable("TIA_OPENNESS_NETWORK_NO_DIALOG") == "1")
+            {
+                using var stderr = new StreamWriter(Console.OpenStandardError(), new UTF8Encoding(false));
+                stderr.WriteLine(message);
+            }
             else MessageBox.Show(message, Loc.Current["App.Title"], MessageBoxButton.OK, MessageBoxImage.Error);
             return 1;
         }
     }
 
+    internal static string NetworkConfigurationErrorMessage(Exception error)
+    {
+        var key = error is TiaMcpConfigurator.FirewallRuleConfigurationException ? "Config.FirewallRuleFailed" : "Config.NetworkFailed";
+        return Loc.Current.T(key, FormatNetworkError(error));
+    }
+
     internal static string FormatNetworkError(Exception error)
     {
         var cause = error.GetBaseException();
-        return cause is COMException || cause.HResult != 0 ? $"{cause.Message} (0x{cause.HResult:X8})" : cause.Message;
+        bool showCode = cause is ExternalException || (cause.HResult != 0 && (uint)cause.HResult >> 16 != 0x8013);
+        return showCode ? $"{cause.Message} (0x{cause.HResult:X8})" : cause.Message;
     }
 
     /// <summary>

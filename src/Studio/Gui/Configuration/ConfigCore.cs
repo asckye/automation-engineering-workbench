@@ -17,6 +17,8 @@ using TiaOpenness.Gui.Localization;
 
 namespace TiaMcpConfigurator
 {
+    internal sealed class FirewallRuleConfigurationException(Exception cause) : Exception(cause.Message, cause) { }
+
     public sealed class ServerSettings
     {
         public int Version { get; set; }
@@ -299,7 +301,8 @@ namespace TiaMcpConfigurator
             if (!existing.Contains(sddl))
                 RunChecked(netsh, "http add urlacl " + Quote("url=" + prefix) + " " + Quote("sddl=" + sddl));
             string rule = "TIA-MCP-" + address + "-" + port;
-            TiaOpenness.Shared.WindowsFirewallRule.Configure(rule, "TIA MCP TCP " + port, address, port);
+            try { TiaOpenness.Shared.WindowsFirewallRule.Configure(rule, "TIA MCP TCP " + port, address, port); }
+            catch (Exception ex) { throw new FirewallRuleConfigurationException(ex); }
         }
 
         private static Encoding ChildConsoleEncoding()
