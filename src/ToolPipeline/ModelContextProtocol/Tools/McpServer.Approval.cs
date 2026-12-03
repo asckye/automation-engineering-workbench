@@ -115,7 +115,7 @@ namespace TiaMcpServer.ModelContextProtocol
         { public void Dispose() => McpDispatchCancellation.Value = previous; }
         internal static bool IsReadOnlyApprovalPreview => ApprovalPreviewDepth.Value > 0;
         internal static async Task<CallToolResult?> PrecheckBeforeApproval(string name, string arguments,
-            Func<string, Task<CallToolResult>> previewCall, CancellationToken token)
+            Func<string, Task<CallToolResult>> previewCall, CancellationToken token, Action<PendingApproval>? reviewLayout = null)
         {
             var input = JsonSerializer.Deserialize<JsonElement>(arguments);
             if ((HostBehavior.RemovedVaultReference(name, input)
@@ -160,19 +160,34 @@ namespace TiaMcpServer.ModelContextProtocol
             var settings = EffectiveApprovalSettings(name, arguments, candidate);
             // A write that will wait for approval refuses a missing or unreadable caller file first, so no approval is
             // requested. Other calls validate inside their journaled lane (isolated host/child journals stay correlated).
+            JsonArray? layoutInputs = null;
             if (settings.Enabled && ApprovalWrite(name, arguments))
             {
-                try { ValidateCallerInputFiles(name, arguments); }
-                catch (TiaMcp.Adapters.Contracts.AdapterPreconditionException error) { return TargetFailure(name, error, false); }
+                try
+                {
+                    ValidateCallerInputFiles(name, arguments);
+                    if (CallerInputFiles.IsDataBlockLayout(name, args)) layoutInputs = CallerInputFiles.Snapshot(name, args);
+                }
+                catch (TiaMcp.Adapters.Contracts.AdapterPreconditionException error)
+                {
+                    if (error.Data["layoutSearchRoot"] is string root)
+                        return V4Reject(name, InvalidInput("templatePath"), new JsonObject { ["reason"] = error.Message,
+                            ["notRead"] = new JsonArray(new JsonObject { ["name"] = root, ["reason"] = "search limit" }) });
+                    return TargetFailure(name, error, false);
+                }
             }
             if (HostBehavior.LegacyBatchImport(name, args)) return null;
             if (!HostBehavior.NeedsPrecheck(ApprovalPreviewDepth.Value > 0, ApprovalWrite(name, arguments), settings.Enabled,
                 TryDryRunDefault(name, out _) || HostBehavior.IsSingleXmlImport(name))) return null;
             string? identity = await BridgeWait.On(BridgeApprovalIdentityAsync()).ConfigureAwait(false);
-            AuditInvocation
-                .RecordCurrentRequest(PendingApproval
-                    .Create(McpServer.InvocationHostTag, ReleaseKey, name, arguments, identity, settings.TimeoutSeconds, AuditInvocation.CurrentRequestId)
-                    .PlanHash);
+            var pending = PendingApproval.Create(InvocationHostTag, ReleaseKey, name, arguments, identity, settings.TimeoutSeconds,
+                AuditInvocation.CurrentRequestId);
+            if (layoutInputs != null)
+            {
+                pending.PlanHash = LayoutPlanHash(pending, layoutInputs);
+                reviewLayout?.Invoke(pending);
+            }
+            AuditInvocation.RecordCurrentRequest(pending.PlanHash);
             CallToolResult? result = null;
             var batchRefusal = HostBehavior.BatchApplyRefusal(name, args);
             if (batchRefusal != null) result = V4Reject(name, batchRefusal);
@@ -254,7 +269,10 @@ namespace TiaMcpServer.ModelContextProtocol
                 && AllToolDescriptors(includeUnavailable: true).ContainsKey(target)
                 ? ApprovalWriteCandidate(target, args["arguments"] as JsonObject ?? new JsonObject()) : null;
         }
-        internal static async Task<ApprovalOutcome?> WaitForApproval(string tool, string arguments, CancellationToken token)
+        private static string LayoutPlanHash(PendingApproval pending, JsonArray inputs)
+            => PendingApproval.Hash(pending.ArgumentDigest + inputs.ToJsonString());
+
+        internal static async Task<ApprovalOutcome?> WaitForApproval(string tool, string arguments, CancellationToken token, PendingApproval? reviewed = null)
         {
             if (tool == "SaveExportContent" && JsonNode.Parse(arguments)?["outputPath"] is JsonValue output
                 && output.TryGetValue<string>(out var path) && ApprovalSettings.IsAdministrativeTarget(path))
@@ -269,10 +287,12 @@ namespace TiaMcpServer.ModelContextProtocol
             if (!candidate.HasValue || tool == "ApplyToolBatch"
                 || ApprovalPreviewDepth.Value > 0 || AuditInvocation.IsReadOnlyPreview) return null;
             var settings = EffectiveApprovalSettings(tool, arguments, candidate);
-            string? identity = await BridgeWait.On(BridgeApprovalIdentityAsync()).ConfigureAwait(false);
-            var pending = PendingApproval
-                .Create(McpServer.InvocationHostTag, ReleaseKey, tool, arguments, identity, settings.TimeoutSeconds, TiaOpenness.Shared.AuditInvocation
-                    .CurrentRequestId);
+            var pending = reviewed ?? PendingApproval.Create(InvocationHostTag, ReleaseKey, tool, arguments,
+                await BridgeWait.On(BridgeApprovalIdentityAsync()).ConfigureAwait(false),
+                settings.TimeoutSeconds, AuditInvocation.CurrentRequestId);
+            if (reviewed != null) pending.Deadline = DateTimeOffset.UtcNow.AddSeconds(pending.TimeoutSeconds);
+            else if (settings.Enabled && CallerInputFiles.IsDataBlockLayout(tool, args))
+                pending.PlanHash = LayoutPlanHash(pending, CallerInputFiles.Snapshot(tool, args));
             TiaOpenness.Shared.AuditInvocation.RecordCurrentRequest(pending.PlanHash);
             if (settings.Enabled) ApprovalWaitSignal("begin", settings.TimeoutSeconds);
             var overrideWait = ApprovalWaitOverride.Value;
@@ -311,6 +331,12 @@ namespace TiaMcpServer.ModelContextProtocol
         internal static async Task<CallToolResult> ChangedApprovalRefusalAsync(ApprovalOutcome approval)
         {
             await BridgeWait.On(ApprovalClient.Complete(approval, "rejected-before-operation")).ConfigureAwait(false);
+            if (approval.Request.Tool == "ConvertEngineeringTable" && approval.Request.PlanHash != approval.Request.ArgumentDigest)
+            {
+                var stale = V4Reject(approval.Request.Tool, new Error("The inputs or target of the reviewed DB layout changed. Preview again.",
+                    new PlanStaleDetails(approval.Request.PlanHash, "arguments-or-target")));
+                return await BridgeWait.On(FinishApprovalAsync(stale, new ApprovalOutcome(approval.Request, false, "denied"))).ConfigureAwait(false);
+            }
             return await BridgeWait.On(ApprovalRefusalAsync(new ApprovalOutcome(approval.Request, false, "denied"))).ConfigureAwait(false);
         }
         internal static CallToolResult FinishApproval(CallToolResult result, ApprovalOutcome? approval, bool disabled = false, string? completion = null)
@@ -347,12 +373,14 @@ namespace TiaMcpServer.ModelContextProtocol
             // check and audit start belong inside that lane, immediately before dispatch.
             bool approvalContext = CatalogView.Find(name)?.Execution != "foundation"
                 && McpApprovalContext.Value;
+            PendingApproval? reviewed = null;
             var refusal = approvalContext ? await BridgeWait.On(PrecheckBeforeApproval(name, arguments, previewArgs => CallToolCoreAsync(name,
-                new TiaMcp.Logic.V4.Inputs.ToolArguments(JsonSerializer.Deserialize<JsonElement>(previewArgs))), McpDispatchCancellation.Value))
+                new TiaMcp.Logic.V4.Inputs.ToolArguments(JsonSerializer.Deserialize<JsonElement>(previewArgs))), McpDispatchCancellation.Value,
+                plan => reviewed = plan))
                     .ConfigureAwait(false) : null;
             if (refusal != null) return refusal;
             var approval = approvalContext && ApprovalPreviewDepth.Value == 0
-                ? await BridgeWait.On(WaitForApproval(name, arguments, McpDispatchCancellation.Value)).ConfigureAwait(false) : null;
+                ? await BridgeWait.On(WaitForApproval(name, arguments, McpDispatchCancellation.Value, reviewed)).ConfigureAwait(false) : null;
             if (approval?.Reason != null) return await BridgeWait.On(ApprovalRefusalAsync(approval)).ConfigureAwait(false);
             using var dispatchLane = await BridgeWait.On(BridgeTargetLaneAsync(beforeDispatch == null ? name : "GetSessionState", arguments))
                 .ConfigureAwait(false);
@@ -411,8 +439,13 @@ namespace TiaMcpServer.ModelContextProtocol
             try
             {
                 string? identity = await BridgeWait.On(BridgeApprovalIdentityAsync()).ConfigureAwait(false);
-                return PendingApproval.Create(McpServer.InvocationHostTag, ReleaseKey, approval.Request.Tool, arguments, identity,
-                    approval.Request.TimeoutSeconds).ArgumentDigest == approval.Request.ArgumentDigest;
+                var current = PendingApproval.Create(InvocationHostTag, ReleaseKey, approval.Request.Tool, arguments, identity,
+                    approval.Request.TimeoutSeconds);
+                if (current.ArgumentDigest != approval.Request.ArgumentDigest) return false;
+                if (current.Tool != "ConvertEngineeringTable") return true;
+                var args = JsonNode.Parse(arguments)!.AsObject();
+                return !CallerInputFiles.IsDataBlockLayout(current.Tool, args)
+                    || LayoutPlanHash(current, CallerInputFiles.Snapshot(current.Tool, args)) == approval.Request.PlanHash;
             }
             catch (Exception) /* swallow(fail-open-guard): an unreadable identity refuses the write before execution */ { return false; }
         }

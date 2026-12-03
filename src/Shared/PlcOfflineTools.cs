@@ -131,6 +131,9 @@ namespace TiaMcpServer.ModelContextProtocol
         [McpServerTool(Name = "ConvertEngineeringTable"),
             Description("[L2][PLC-Builders][FILE] Offline conversion of plcTagTable, dataBlockStartValues, dataBlockLayout or rows. " +
                 "dataBlockLayout writes absolute S7 addresses for a standard global DB using its export and UDT declarations (toTable only). " +
+                "64-bit scalar types (including LInt, ULInt, LWord, LReal, LTime, LTOD, LDT and DT) return unsupportedType " +
+                "until the VM offset table confirms their alignment. " +
+                "One malformed XML file in the UDT search folder or a compiled DB Offset that differs from the computed byte offset refuses the table. " +
                 "plcTagTable uses one exported SimaticML table; fromTable requires its templatePath. Fixed columns Kind, Name, DataType, Address, " +
                 "Value, then template scalar attributes in first-seen order and Comment[culture] ordered by culture. Culture syntax " +
                 "^[a-zA-Z]{2}(-[a-zA-Z]{4})?-[a-zA-Z]{2}$. Kind is Tag, Constant or read-only SystemConstant; (Kind,Name) is an exact key, " +
@@ -260,7 +263,7 @@ namespace TiaMcpServer.ModelContextProtocol
                             if (!Path.GetExtension(inputPath).Equals(".xml", StringComparison.OrdinalIgnoreCase))
                                 throw new ArgumentException("A global DB XML export is required.", nameof(inputPath));
                             var db = DataBlockLayoutExchange.Parse(Encoding.UTF8.GetString(Read(inputPath, nameof(inputPath))).TrimStart('\ufeff'));
-                            string root = string.IsNullOrEmpty(templatePath) ? Path.GetDirectoryName(inputPath)! : templatePath;
+                            string root = DataBlockLayoutFiles.SearchRoot(inputPath, templatePath);
                             return DataBlockLayoutExchange.ToTable(db, () => LayoutTypeExports(root, data), data);
                         }
                         var document = Xml(inputPath, nameof(inputPath));
@@ -356,30 +359,11 @@ namespace TiaMcpServer.ModelContextProtocol
         }
 
         private static IEnumerable<XDocument> LayoutTypeExports(string templatePath, JsonObject data)
-        {
-            const long maximumBytes = 64L * 1024 * 1024;
-            const int maximumFiles = 2000;
-            if (!Path.IsPathRooted(templatePath)) throw new ArgumentException("Absolute UDT export path required.", nameof(templatePath));
-            var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = false, AttributesToSkip = FileAttributes.ReparsePoint };
-            var files = Directory.Exists(templatePath)
-                ? Directory.EnumerateFiles(templatePath, "*", options).Where(p => Path.GetExtension(p).Equals(".xml", StringComparison.OrdinalIgnoreCase))
-                : new[] { templatePath };
-            long bytes = 0;
-            int count = 0;
-            foreach (string file in files)
-            {
-                if (!Path.GetExtension(file).Equals(".xml", StringComparison.OrdinalIgnoreCase))
-                    throw new ArgumentException("The UDT export must be an XML file or directory.", nameof(templatePath));
-                if (++count > maximumFiles) { SearchLimit(); yield break; }
-                using var stream = File.OpenRead(file);
-                if (stream.Length > maximumBytes - bytes) { SearchLimit(); yield break; }
-                bytes += stream.Length;
+            => DataBlockLayoutFiles.Read(templatePath, (_, stream) => {
                 using var reader = XmlReader.Create(stream, new XmlReaderSettings {
-                    DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = maximumBytes });
-                yield return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
-            }
-            void SearchLimit() => data["notRead"]!.AsArray().Add(new JsonObject { ["name"] = templatePath, ["reason"] = "search limit" });
-        }
+                    DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = DataBlockLayoutFiles.MaximumBytes });
+                return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
+            }, () => data["notRead"]!.AsArray().Add(new JsonObject { ["name"] = templatePath, ["reason"] = "search limit" }));
 
         private static TableData ScalarTable(JsonElement[]? rows, string[]? columns)
         {

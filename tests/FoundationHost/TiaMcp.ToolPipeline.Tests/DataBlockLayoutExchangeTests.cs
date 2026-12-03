@@ -41,20 +41,20 @@ public sealed class DataBlockLayoutExchangeTests
         for (int i = 0; i < 4; i++)
         {
             int start = 32 + 4 * i;
-            Row($"Arr[{i}]", start, "", 32, $"DB10.DBD{start}");
+            Row($"Arr[{i}]", start, "", 32, $"P#DB10.DBX{start}.0 BYTE 4");
             Row($"Arr[{i}].Flag", start, "0", 1, $"DB10.DBX{start}.0");
             Row($"Arr[{i}].Val", start + 2, "", 16, $"DB10.DBW{start + 2}");
         }
-        Row("Bits", 48, "", 16, "DB10.DBW48");
+        Row("Bits", 48, "", 16, "P#DB10.DBX48.0 BYTE 2");
         for (int i = 0; i < 10; i++)
             Row($"Bits[{i}]", 48 + i / 8, (i % 8).ToString(CultureInfo.InvariantCulture), 1, $"DB10.DBX{48 + i / 8}.{i % 8}");
-        Row("M", 50, "", 32, "DB10.DBD50"); Row("M.Run", 50, "0", 1, "DB10.DBX50.0"); Row("M.Speed", 52, "", 16, "DB10.DBW52");
+        Row("M", 50, "", 32, "P#DB10.DBX50.0 BYTE 4"); Row("M.Run", 50, "0", 1, "DB10.DBX50.0"); Row("M.Speed", 52, "", 16, "DB10.DBW52");
         Row("T", 54, "", 96, "P#DB10.DBX54.0 BYTE 12"); Row("W", 66, "", 192, "P#DB10.DBX66.0 BYTE 24");
-        Row("L", 90, "", 64, "P#DB10.DBX90.0 BYTE 8"); Row("Tail", 98, "0", 1, "DB10.DBX98.0");
+        Row("D", 90, "", 32, "DB10.DBD90"); Row("Tail", 94, "0", 1, "DB10.DBX94.0");
         Assert.Equal(39, rows.Count);
         Assert.Equal("true", table.Rows[0][6]); Assert.Equal("First bit", table.Rows[0][7]);
         Assert.Equal("en-US", (string?)data["commentCulture"]);
-        Assert.Equal(100, (int?)data["layout"]?["sizeBytes"]); Assert.Equal(10, (int?)data["layout"]?["dbNumber"]);
+        Assert.Equal(96, (int?)data["layout"]?["sizeBytes"]); Assert.Equal(10, (int?)data["layout"]?["dbNumber"]);
         Assert.Equal("DB_Layout", (string?)data["layout"]?["dbName"]); Assert.Equal("Standard", (string?)data["layout"]?["memoryLayout"]);
         Assert.Equal("MotorType", (string?)Assert.Single(data["layout"]!["udtsUsed"]!.AsArray()));
         Assert.Empty(data["notRead"]!.AsArray());
@@ -76,6 +76,90 @@ public sealed class DataBlockLayoutExchangeTests
         }
         foreach (var member in Members(udt))
             Assert.Equal(Offset(member) + 2, int.Parse(rows["\"MCP_RC_DB\".Motor." + (string?)member.Attribute("Name")][2], CultureInfo.InvariantCulture));
+    }
+
+    [Fact]
+    public void Conflicting_compiled_byte_offset_refuses_the_v14sp1_table()
+    {
+        var db = Fixture("compiled-udt-db.xml");
+        var speed = Members(db).Single(e => (string?)e.Attribute("Name") == "Speed");
+        speed.Descendants().Single(e => (string?)e.Attribute("Name") == "Offset").Value = "5";
+        var error = Assert.Throws<ArgumentException>(() => Build(db, Fixture("compiled-udt-declaration.xml")));
+        Assert.Contains("\"MCP_RC_DB\".Motor.Speed", error.Message);
+        Assert.Contains("Offset 5", error.Message); Assert.Contains("byte 4", error.Message);
+        Assert.Null(data["layout"]);
+    }
+
+    [Theory]
+    [InlineData("LInt")]
+    [InlineData("ULInt")]
+    [InlineData("LWord")]
+    [InlineData("LReal")]
+    [InlineData("LTime")]
+    [InlineData("LTime_Of_Day")]
+    [InlineData("LTOD")]
+    [InlineData("LDT")]
+    [InlineData("LDate_And_Time")]
+    [InlineData("DT")]
+    [InlineData("Date_And_Time")]
+    public void Eight_byte_types_refuse_until_alignment_is_confirmed(string type)
+    {
+        Assert.Throws<ArgumentException>(() => Build(OneMember(type)));
+        Assert.Equal("\"DB_Layout\".Value", (string?)data["unsupportedType"]?["member"]);
+        Assert.Equal(type, (string?)data["unsupportedType"]?["dataType"]);
+        Assert.Contains("alignment", (string?)data["unsupportedType"]?["reason"]);
+    }
+
+    [Theory]
+    [InlineData("String[0]", "1..254")]
+    [InlineData("String[255]", "1..254")]
+    [InlineData("String[-1]", "1..254")]
+    [InlineData("WString[0]", "1..16382")]
+    [InlineData("WString[16383]", "1..16382")]
+    [InlineData("Array[1..2] of WString[2147483648]", "1..16382")]
+    public void Invalid_string_capacity_names_the_supported_range(string type, string range)
+    {
+        Assert.Throws<ArgumentException>(() => Build(OneMember(type)));
+        Assert.Contains(range, (string?)data["unsupportedType"]?["reason"]);
+    }
+
+    [Theory]
+    [InlineData("String[1]", 3)]
+    [InlineData("String[2]", 4)]
+    [InlineData("String[254]", 256)]
+    [InlineData("WString[1]", 6)]
+    [InlineData("WString[16382]", 32768)]
+    public void Legal_string_capacities_use_byte_ranges(string type, int bytes)
+        => Assert.Equal("P#DB10.DBX0.0 BYTE " + bytes, Assert.Single(Build(OneMember(type)).Rows)[1]);
+
+    [Theory]
+    [InlineData("SW.Blocks.FB")]
+    [InlineData("SW.Blocks.FC")]
+    [InlineData("SW.Blocks.GlobalDB")]
+    public void Quoted_block_export_identifies_the_non_udt_kind(string kind)
+    {
+        var block = Fixture("udt-motortype.xml");
+        block.Root!.Element("SW.Types.PlcStruct")!.Name = kind;
+        Assert.Throws<ArgumentException>(() => Build(OneMember("\"MotorType\""), block));
+        Assert.Contains(kind, (string?)data["unsupportedType"]?["reason"]);
+        Assert.Empty(data["notRead"]!.AsArray());
+    }
+
+    [Theory]
+    [InlineData("Struct")]
+    [InlineData("\"MotorType\"")]
+    public void Array_of_records_reads_indexed_start_values_from_each_leaf(string type)
+    {
+        var db = OneMember("Array[-1..1] of " + type);
+        var field = Members(db).Single();
+        var ns = field.Name.Namespace;
+        XElement At(int i, int value) => new XElement(ns + "Subelement", new XAttribute("Path", i), new XElement(ns + "StartValue", value));
+        var leaf = new XElement(ns + "Member", new XAttribute("Name", "Speed"), new XAttribute("Datatype", "Int"), At(-1, 7), At(1, 9));
+        field.Add(leaf);
+        var udt = Fixture("udt-motortype.xml");
+        Members(udt).Single(e => (string?)e.Attribute("Name") == "Speed").Add(At(0, 3));
+        var rows = Build(db, udt).Rows.Where(r => r[0].EndsWith(".Speed", StringComparison.Ordinal));
+        Assert.Equal(new[] { "7", type == "Struct" ? "" : "3", "9" }, rows.Select(r => r[6]));
     }
 
     [Fact]
@@ -166,7 +250,6 @@ public sealed class DataBlockLayoutExchangeTests
     [InlineData("Char Byte SInt USInt", 1)]
     [InlineData("Int UInt Word Date S5Time WChar", 2)]
     [InlineData("DInt UDInt DWord Real Time Time_Of_Day", 4)]
-    [InlineData("LInt ULInt LWord LReal LTime LTime_Of_Day LDT Date_And_Time", 8)]
     [InlineData("String", 256)]
     [InlineData("WString", 512)]
     public void Elementary_sizes_and_alignment(string types, int bytes)

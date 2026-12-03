@@ -10,6 +10,7 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Logic.Exchange;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
 
 public sealed class ConvertEngineeringTableToolTests
 {
@@ -30,6 +31,7 @@ public sealed class ConvertEngineeringTableToolTests
         var found = Body(await Call("FindTools", new { query = "ConvertEngineeringTable", limit = 1 }));
         Assert.True((bool?)found["ok"], found.ToJsonString()); Assert.Contains("ConvertEngineeringTable", found.ToJsonString());
         var descriptor = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.AllToolDescriptors()["ConvertEngineeringTable"];
+        Assert.Contains("64-bit scalar types", descriptor.Tool.Description); Assert.Contains("malformed XML", descriptor.Tool.Description);
         var described = TiaOpenness.Shared.ToolUsageCatalog.Describe("ConvertEngineeringTable", release, "full-engine", descriptor.Tool.Description!,
             JsonNode.Parse(descriptor.Tool.InputSchema.GetRawText())!.AsObject(), operation: "fromTable");
         Assert.Equal("fromTable", (string?)described["example"]?["request"]?["params"]?["arguments"]?["direction"]);
@@ -285,7 +287,7 @@ public sealed class ConvertEngineeringTableToolTests
         Assert.Equal(output, (string?)result["data"]?["output"]?["path"]);
         var bytes = File.ReadAllBytes(output);
         var table = format == "csv" ? TableFile.ReadCsv(bytes) : TableFile.ReadXlsx(bytes, "DataBlockLayout");
-        Assert.Equal(39, table.Rows.Count); Assert.Equal(columns, table.Columns); Assert.Equal("DB10.DBX98.0", table.Rows[^1][1]);
+        Assert.Equal(39, table.Rows.Count); Assert.Equal(columns, table.Columns); Assert.Equal("DB10.DBX94.0", table.Rows[^1][1]);
         if (format == "xlsx")
         {
             using var archive = System.IO.Compression.ZipFile.OpenRead(output);
@@ -294,6 +296,109 @@ public sealed class ConvertEngineeringTableToolTests
             Assert.Equal("DataBlockLayout", (string?)sheet.Attribute("name"));
         }
         Assert.False((bool?)Body(await fixture.Call("ConvertEngineeringTable", args))["ok"]); Assert.Equal(bytes, File.ReadAllBytes(output));
+    }
+
+    [Fact]
+    public void Applying_a_reviewed_layout_hash_after_a_udt_edit_refuses_before_execution()
+    {
+        using var files = new VersionControlAdmissionTests.FileToolFixture("21");
+        string db = Path.Combine(files.Root, "db.xml"), udt = Path.Combine(files.Root, "motor.xml");
+        File.Copy(LayoutFixture("db-layout.xml"), db); File.Copy(LayoutFixture("udt-motortype.xml"), udt);
+        using var worker = new WritePreviewCoverageTests.PlanWorker();
+        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var session = pipeline.EnterSession();
+        const string tool = "ConvertEngineeringTable";
+        var args = new { kind = "dataBlockLayout", direction = "toTable", inputPath = db, format = "csv",
+            exportFile = Path.Combine(files.Root, "db.csv") };
+        CallToolResult Execute() => throw new InvalidOperationException("A stale layout must not execute.");
+        var preview = Body(Host.RunWritePreview(tool, true, args, Execute));
+        Assert.True((bool?)preview["ok"], preview.ToJsonString());
+        string hash = (string)preview["data"]!["planHash"]!;
+        File.AppendAllText(udt, "<!-- revised export -->");
+        var result = Body(Host.RunWritePreview(tool, false, args, Execute, hash, "C:/Projects/original.ap21"));
+        Assert.Equal("PLAN_STALE", (string?)result["error"]?["code"]);
+        Assert.Equal("not-started", (string?)result["meta"]?["execution"]);
+        Assert.False(File.Exists(args.exportFile));
+    }
+
+    [Theory]
+    [InlineData("motor.XML", true)]
+    [InlineData("notes.txt", false)]
+    public async Task Layout_approval_binds_only_xml_in_the_default_search_root(string changedFile, bool stale)
+    {
+        string target = Path.Combine(Path.GetDirectoryName(TiaOpenness.Shared.DataLocations.Current.OutputRoot)!,
+            "reviewed-layout-" + Guid.NewGuid().ToString("N") + ".csv");
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        string nested = Directory.CreateDirectory(Path.Combine(fixture.Root, "nested")).FullName;
+        string db = Path.Combine(fixture.Root, "db.xml");
+        File.Copy(LayoutFixture("db-layout.xml"), db);
+        File.Copy(LayoutFixture("udt-motortype.xml"), Path.Combine(nested, "motor.XML"));
+        var previous = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests;
+        string settingsPath = TiaOpenness.Shared.ApprovalSettings.SettingsPath;
+        byte[]? saved = File.Exists(settingsPath) ? File.ReadAllBytes(settingsPath) : null;
+        int approvals = 0;
+        string? reviewedHash = null;
+        try
+        {
+            new TiaOpenness.Shared.ApprovalSettings(true, 1).Save(settingsPath);
+            var args = new JsonObject { ["kind"] = "dataBlockLayout", ["direction"] = "toTable", ["inputPath"] = db,
+                ["format"] = "csv", ["exportFile"] = target };
+            var preview = Body(await fixture.Call("ConvertEngineeringTable", args));
+            Assert.True((bool?)preview["ok"], preview.ToJsonString());
+            toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests = (card, settings, _) => {
+                Assert.True(settings.Enabled);
+                reviewedHash = card.PlanHash;
+                approvals++;
+                File.AppendAllText(Path.Combine(nested, changedFile), "<!-- changed after preview -->");
+                return Task.FromResult(new TiaOpenness.Shared.ApprovalOutcome(card, false, null, delegated: true));
+            };
+            args["dryRun"] = false;
+            var result = Body(await fixture.Call("ConvertEngineeringTable", args));
+            Assert.Equal(1, approvals);
+            if (stale)
+            {
+                Assert.Equal("PLAN_STALE", (string?)result["error"]?["code"]);
+                Assert.Equal(reviewedHash, (string?)result["error"]?["details"]?["planHash"]);
+                Assert.Equal("not-started", (string?)result["meta"]?["execution"]);
+            }
+            else Assert.True((bool?)result["ok"], result.ToJsonString());
+            Assert.Equal(!stale, File.Exists(target));
+        }
+        finally
+        {
+            toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests = previous;
+            if (saved == null) File.Delete(settingsPath); else File.WriteAllBytes(settingsPath, saved);
+            File.Delete(target);
+        }
+    }
+
+    [Fact]
+    public async Task Compiled_db_offset_mismatch_reports_the_member_and_writes_nothing()
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("14sp1");
+        var db = System.Xml.Linq.XDocument.Load(LayoutFixture("compiled-udt-db.xml"));
+        var speed = db.Descendants().Single(e => e.Name.LocalName == "Member" && (string?)e.Attribute("Name") == "Speed");
+        speed.Descendants().Single(e => (string?)e.Attribute("Name") == "Offset").Value = "5";
+        string input = Path.Combine(fixture.Root, "compiled.xml"), output = Path.Combine(fixture.Root, "layout.csv");
+        db.Save(input);
+        var result = Body(await fixture.Call("ConvertEngineeringTable", new { kind = "dataBlockLayout", direction = "toTable", inputPath = input,
+            templatePath = LayoutFixture("compiled-udt-declaration.xml"), exportFile = output, format = "csv", dryRun = false }));
+        Assert.Equal("INVALID_ARGUMENT", (string?)result["error"]?["code"]);
+        Assert.Contains("\"MCP_RC_DB\".Motor.Speed", (string?)result["data"]?["reason"]);
+        Assert.False(File.Exists(output));
+    }
+
+    [Fact]
+    public async Task One_malformed_xml_refuses_the_layout_even_when_no_udt_is_referenced()
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        string input = Path.Combine(fixture.Root, "db.xml"), output = Path.Combine(fixture.Root, "layout.csv");
+        File.WriteAllText(input, File.ReadAllText(LayoutFixture("db-layout-variant.xml")).Replace("Variant", "Int"));
+        File.WriteAllText(Path.Combine(fixture.Root, "other.xml"), "<Document>");
+        var result = Body(await fixture.Call("ConvertEngineeringTable", new { kind = "dataBlockLayout", direction = "toTable",
+            inputPath = input, exportFile = output, format = "csv", dryRun = false }));
+        Assert.Equal("INVALID_ARGUMENT", (string?)result["error"]?["code"]);
+        Assert.False(File.Exists(output));
     }
 
     [Fact]
@@ -382,6 +487,10 @@ public sealed class ConvertEngineeringTableToolTests
             inputPath = LayoutFixture("db-layout.xml"), templatePath = fixture.Root, exportFile = Path.Combine(fixture.Root, "db.xlsx") }));
         Assert.Equal("INVALID_ARGUMENT", (string?)result["error"]?["code"]);
         Assert.Contains(result["data"]!["notRead"]!.AsArray(), item => (string?)item!["reason"] == "search limit");
+        var inputs = new JsonObject { ["kind"] = "dataBlockLayout", ["direction"] = "toTable",
+            ["inputPath"] = LayoutFixture("db-layout.xml"), ["templatePath"] = fixture.Root };
+        var refused = Assert.Throws<AdapterPreconditionException>(() => TiaMcp.Logic.V4.CallerInputFiles.Snapshot("ConvertEngineeringTable", inputs));
+        Assert.Contains("search limit", refused.Message);
         Assert.False(File.Exists(Path.Combine(fixture.Root, "db.xlsx")));
     }
 

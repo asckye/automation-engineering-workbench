@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Text.RegularExpressions;
 using TiaMcp.Adapters.Contracts;
+using TiaMcp.Logic.Exchange;
 using TiaOpenness.Shared;
 
 namespace TiaMcp.Logic.V4
@@ -90,11 +91,22 @@ namespace TiaMcp.Logic.V4
                 NativeInputPolicy.RequireExists(project, projectParameter);
         }
 
+        internal static bool IsDataBlockLayout(string tool, JsonObject arguments)
+            => tool == "ConvertEngineeringTable" && TextArgument(arguments, "kind") == "dataBlockLayout";
+
+        private static JsonObject SnapshotEntry(string name, Stream stream)
+        {
+            using var sha = SHA256.Create();
+            string hash = BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+            return new JsonObject { ["name"] = name, ["sha256"] = hash };
+        }
+
         internal static JsonArray Snapshot(string tool, JsonObject arguments)
         {
             RequireLocalInputs(tool, arguments);
             RefuseHumanSettingsTargets(arguments);
             var technologyFilter = TechnologyImportFilter(tool, arguments);
+            bool layout = IsDataBlockLayout(tool, arguments);
             var inputs = new JsonArray();
             foreach (var input in Inputs(tool, arguments).OrderBy(item => item.Parameter, StringComparer.Ordinal)
                 .ThenBy(item => item.Path, StringComparer.Ordinal))
@@ -102,6 +114,16 @@ namespace TiaMcp.Logic.V4
                 var files = NativeInputPolicy.Read(input.Parameter, () =>
                 {
                     string full = NativeInputPolicy.FullPath(input.Path);
+                    string Name(string path) => input.Directory
+                        ? path.Substring(full.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Length + 1).Replace('\\', '/')
+                        : Path.GetFileName(full);
+                    if (layout && input.Parameter == "templatePath")
+                    {
+                        var xml = DataBlockLayoutFiles.Read(full, (path, stream) => SnapshotEntry(Name(path), stream),
+                            () => throw new AdapterPreconditionException("UDT export search limit exceeded.", input.Parameter)
+                                { Data = { ["layoutSearchRoot"] = full } });
+                        return new JsonArray(xml.OrderBy(entry => (string?)entry["name"], StringComparer.Ordinal).ToArray());
+                    }
                     var entries = new JsonArray();
                     bool technologyDirectory = tool == "ImportTechnologyObjectsFromDirectory" && input.Parameter == "dir";
                     bool matched = false;
@@ -109,9 +131,10 @@ namespace TiaMcp.Logic.V4
                         .OrderBy(path => path, StringComparer.Ordinal) : new[] { full }.AsEnumerable();
                     foreach (string path in paths)
                     {
-                        string name = input.Directory ? path.Substring(full.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Length + 1)
-                            .Replace('\\', '/') : Path.GetFileName(full);
+                        string name = Name(path);
                         using var stream = NativeInputPolicy.OpenRead(path, input.Parameter);
+                        if (layout && input.Parameter == "inputPath" && stream.Length > TableFile.MaximumBytes)
+                            throw new AdapterPreconditionException("DB XML export exceeds 16 MiB.", input.Parameter);
                         if (tool == "ImportTechnologyObject" && input.Parameter == "importPath"
                             || technologyDirectory && !name.Contains("/")
                             && string.Equals(Path.GetExtension(path), ".xml", StringComparison.OrdinalIgnoreCase)
@@ -121,9 +144,7 @@ namespace TiaMcp.Logic.V4
                             matched = true;
                             stream.Position = 0;
                         }
-                        using var sha = SHA256.Create();
-                        string hash = BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
-                        entries.Add(new JsonObject { ["name"] = name, ["sha256"] = hash });
+                        entries.Add(SnapshotEntry(name, stream));
                     }
                     if (technologyDirectory && !matched)
                         throw new AdapterPreconditionException("No technology object XML files match the selection.", input.Parameter);
@@ -169,6 +190,7 @@ namespace TiaMcp.Logic.V4
         private static IEnumerable<(string Parameter, string Path, bool Directory)> Inputs(string tool, JsonObject arguments, bool classifyDirectories = true)
         {
             string? action = arguments["action"] is JsonValue actionValue && actionValue.TryGetValue<string>(out var actionText) ? actionText : null;
+            bool layout = IsDataBlockLayout(tool, arguments);
             bool import = tool.StartsWith("Import", StringComparison.Ordinal) || tool == "PlanPlcExternalSourceImport"
                 || tool == "RepairAndReimportPlcBlock"
                 || action != null
@@ -206,13 +228,19 @@ namespace TiaMcp.Logic.V4
                     NativeInputPolicy.RequireLocal(fileName, "fileName");
                     yield return ("fileName", Path.Combine(path, fileName), false);
                 }
+                else if (layout && pair.Key == "inputPath") yield return (pair.Key, path, false);
                 else yield return (pair.Key, path,
                     pair.Key is "dir" or "directoryPath" or "directory" or "sourceDir" or "referenceDir" or "templateDirectory" or "schemaDirectory"
-                    || pair.Key == "templatePath" && tool == "ConvertEngineeringTable" && TextArgument(arguments, "kind") == "dataBlockLayout"
+                    || pair.Key == "templatePath" && layout
                         && classifyDirectories && Directory.Exists(path)
                     || pair
                         .Key is "inputPath" or "path" or "libraryPath" or "plcXmlPath" or "referenceGlobalLibraryPath" or "referenceProjectPath" or "apiPath"
                         && classifyDirectories && Directory.Exists(path) || tool.Contains("Documents") && pair.Key == "importPath");
+            }
+            if (layout && TextArgument(arguments, "templatePath").Length == 0)
+            {
+                string root = DataBlockLayoutFiles.SearchRoot(TextArgument(arguments, "inputPath"), "");
+                if (root.Length != 0) yield return ("templatePath", root, true);
             }
             if ((import || tool == "BuildPlcSymbolManifestFromPath") && arguments["files"] is JsonArray files)
                 foreach (var file in files)

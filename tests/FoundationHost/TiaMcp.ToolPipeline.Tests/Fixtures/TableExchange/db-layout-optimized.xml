@@ -26,7 +26,7 @@
             <Member Name="M" Datatype="&quot;MotorType&quot;" />
             <Member Name="T" Datatype="DTL" />
             <Member Name="W" Datatype="WString[10]" />
-            <Member Name="L" Datatype="LReal" />
+            <Member Name="D" Datatype="DWord" />
             <Member Name="Tail" Datatype="Bool" />
           </Section>
         </Sections>

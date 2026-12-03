@@ -14,7 +14,7 @@ namespace TiaMcp.Logic.Exchange
         private static readonly string[] Columns = { "SymbolPath", "S7Address", "ByteOffset", "BitOffset", "SizeBits", "DataType", "StartValue", "Comment" };
         private static readonly Regex Identifier = new Regex(@"\A[A-Za-z_][A-Za-z_0-9]*\z", RegexOptions.CultureInvariant);
         private const RegexOptions TypeOptions = RegexOptions.CultureInvariant | RegexOptions.IgnoreCase;
-        private static readonly Regex StringType = new Regex(@"\A(W?String)(?:\s*\[\s*(\d+)\s*\])?\z", TypeOptions);
+        private static readonly Regex StringType = new Regex(@"\A(W?String)(?:\s*\[\s*([+-]?\d+)\s*\])?\z", TypeOptions);
         private static readonly Regex ArrayType = new Regex(@"\AArray\s*\[([^\]]+)\]\s+of\s+(.+)\z", TypeOptions);
         private static readonly Regex Range = new Regex(@"\A\s*([+-]?[0-9]+)\s*\.\.\s*([+-]?[0-9]+)\s*\z", RegexOptions.CultureInvariant);
         private const string RowLimit = "layout has more than 10000 rows; export the DB in parts";
@@ -35,8 +35,8 @@ namespace TiaMcp.Logic.Exchange
                 throw new ArgumentException("A numeric DB Number is required.");
             string culture = attributes.Descendants().Where(e => e.Name.LocalName == "MultiLanguageText" && e.Parent?.Name.LocalName == "Comment")
                 .Select(e => (string?)e.Attribute("Lang")).Where(c => !string.IsNullOrEmpty(c)).OrderBy(c => c, StringComparer.Ordinal).FirstOrDefault() ?? "";
-            var builder = new Builder(number, culture, udtExports, data);
-            return builder.Build(name, InterfaceSection(attributes, "Static"));
+            var builder = new Builder(number, culture, data);
+            return builder.Build(name, InterfaceSection(attributes, "Static"), udtExports());
         }
 
         private static XElement InterfaceSection(XElement attributes, string name)
@@ -54,7 +54,7 @@ namespace TiaMcp.Logic.Exchange
             "BYTE" or "CHAR" or "SINT" or "USINT" => 8,
             "INT" or "UINT" or "WORD" or "DATE" or "S5TIME" or "WCHAR" => 16,
             "DINT" or "UDINT" or "DWORD" or "REAL" or "TIME" or "TIME_OF_DAY" => 32,
-            "LINT" or "ULINT" or "LWORD" or "LREAL" or "LTIME" or "LTIME_OF_DAY" or "LDT" or "DATE_AND_TIME" => 64,
+            "LINT" or "ULINT" or "LWORD" or "LREAL" or "LTIME" or "LTIME_OF_DAY" or "LTOD" or "LDT" or "LDATE_AND_TIME" or "DT" or "DATE_AND_TIME" => 64,
             "DTL" => 96, _ => 0
         };
 
@@ -66,33 +66,21 @@ namespace TiaMcp.Logic.Exchange
         // Structs, UDTs, arrays and the DB end at an even byte boundary.
         private static long EvenByte(long bits) => (bits + 15) / 16 * 16;
 
-        // String uses a two-byte header and one byte per character. WString uses four and two respectively.
-        private static long StringBytes(string type, out bool oddString)
-        {
-            oddString = false;
-            var match = StringType.Match(type);
-            if (!match.Success) return 0;
-            bool wide = match.Groups[1].Value.StartsWith("W", StringComparison.OrdinalIgnoreCase);
-            int capacity = 254;
-            if (match.Groups[2].Success && !int.TryParse(match.Groups[2].Value, NumberStyles.None, CultureInfo.InvariantCulture, out capacity)) return 0;
-            oddString = !wide && capacity % 2 != 0;
-            return wide ? 2L * capacity + 4 : capacity + 2L;
-        }
-
         private static IEnumerable<XElement> Children(XElement parent) => parent.Elements().Where(e => e.Name.LocalName == "Member")
             .Concat(parent.Elements().Where(e => e.Name.LocalName == "Sections").SelectMany(e => e.Elements().Where(s => s.Name.LocalName == "Section"))
                 .SelectMany(s => s.Elements().Where(e => e.Name.LocalName == "Member")));
 
-        private sealed class Field(string path, string type, XElement shape, XElement? values, XElement? defaults)
+        private sealed class Field(string path, string type, XElement shape, XElement? values, string? index, bool arrayElement = false)
         {
             internal string Path { get; } = path;
             internal string Type { get; } = type;
             internal XElement Shape { get; } = shape;
             internal XElement? Values { get; } = values;
-            internal XElement? Defaults { get; } = defaults;
+            internal string? Index { get; } = index;
+            internal bool ArrayElement { get; } = arrayElement;
         }
 
-        private sealed class Builder(int dbNumber, string culture, Func<IEnumerable<XDocument>> udtExports, JsonObject data)
+        private sealed class Builder(int dbNumber, string culture, JsonObject data)
         {
             private readonly TableData table = new TableData(Columns, Array.Empty<string[]>());
             private readonly Stack<(IEnumerator<Field> Fields, Action? Finish)> frames = new();
@@ -100,13 +88,20 @@ namespace TiaMcp.Logic.Exchange
             private readonly SortedSet<string> used = new(StringComparer.Ordinal);
             private readonly HashSet<string> missing = new(StringComparer.Ordinal);
             private readonly JsonArray notRead = new();
-            private Dictionary<string, XElement>? types;
+            private readonly Dictionary<string, XElement> types = new(StringComparer.Ordinal);
+            private readonly Dictionary<string, string> blockKinds = new(StringComparer.Ordinal);
+            private readonly Dictionary<XElement, Dictionary<string, XElement>> indexedValues = new();
+            private readonly Dictionary<XElement, string> compiledOffsets = new();
             private long cursor;
 
-            internal TableData Build(string name, XElement section)
+            internal TableData Build(string name, XElement section, IEnumerable<XDocument> exports)
             {
                 data["notRead"] = notRead;
                 data["commentCulture"] = culture;
+                foreach (var offset in section.Descendants().Where(e => e.Name.LocalName == "IntegerAttribute" && (string?)e.Attribute("Name") == "Offset"
+                    && e.Parent?.Name.LocalName == "AttributeList" && e.Parent.Parent?.Name.LocalName is "Member" or "Subelement"))
+                    compiledOffsets.Add(offset.Parent!.Parent!, offset.Value);
+                IndexExports(exports);
                 frames.Push((Fields(section, Quote(name), null).GetEnumerator(), null));
                 // Each frame completes its container after the last child, independently of the CLR call stack.
                 while (frames.Count != 0)
@@ -116,6 +111,12 @@ namespace TiaMcp.Logic.Exchange
                     else { frames.Pop(); fields.Dispose(); finish?.Invoke(); }
                 }
                 if (notRead.Count != 0) throw new ArgumentException("Required UDT exports could not be resolved.");
+                if (compiledOffsets.Count != 0)
+                {
+                    var unmatched = compiledOffsets.First();
+                    throw new ArgumentException("No computed row for compiled Offset " + unmatched.Value + " on " +
+                        (string?)(unmatched.Key.Attribute("Name") ?? unmatched.Key.Attribute("Path")) + ".");
+                }
                 data["layout"] = new JsonObject {
                     ["dbName"] = name, ["dbNumber"] = dbNumber, ["memoryLayout"] = "Standard", ["sizeBytes"] = checked((int)(EvenByte(cursor) / 8)),
                     ["udtsUsed"] = new JsonArray(used.Select(n => (JsonNode)JsonValue.Create(n)!).ToArray()) };
@@ -128,7 +129,21 @@ namespace TiaMcp.Logic.Exchange
                 return new ArgumentException(field.Path + " (" + field.Type + "): " + reason);
             }
 
-            private IEnumerable<Field> Fields(XElement parent, string path, XElement? overrides)
+            private long StringBytes(Field field, string type, out bool odd)
+            {
+                odd = false;
+                var match = StringType.Match(type);
+                if (!match.Success) return 0;
+                bool wide = match.Groups[1].Value.StartsWith("W", StringComparison.OrdinalIgnoreCase);
+                int capacity = 254, max = wide ? 16382 : 254;
+                if (match.Groups[2].Success && (!int.TryParse(match.Groups[2].Value, NumberStyles.AllowLeadingSign,
+                    CultureInfo.InvariantCulture, out capacity) || capacity < 1 || capacity > max))
+                    throw Unsupported(field, (wide ? "WString" : "String") + " length must be in 1.." + Number(max) + ".");
+                odd = !wide && capacity % 2 != 0;
+                return wide ? 4 + 2 * capacity : 2 + capacity;
+            }
+
+            private IEnumerable<Field> Fields(XElement parent, string path, XElement? overrides, string? index = null)
             {
                 var byName = overrides == null ? null : Children(overrides).ToDictionary(e => (string)e.Attribute("Name")!, StringComparer.Ordinal);
                 Field? precedingOddString = null;
@@ -141,8 +156,8 @@ namespace TiaMcp.Logic.Exchange
                         throw Unsupported(precedingOddString, "Padding before the following Bool or byte-sized member is unconfirmed.");
                     XElement? values = null;
                     byName?.TryGetValue(name, out values);
-                    var field = new Field(path + "." + (Identifier.IsMatch(name) ? name : Quote(name)), type, member, values, member);
-                    StringBytes(type, out bool oddString);
+                    var field = new Field(path + "." + (Identifier.IsMatch(name) ? name : Quote(name)), type, member, values, index);
+                    StringBytes(field, type, out bool oddString);
                     precedingOddString = oddString ? field : null;
                     yield return field;
                 }
@@ -157,33 +172,43 @@ namespace TiaMcp.Logic.Exchange
             {
                 if (table.Rows.Count == TableFile.MaximumRows) throw new ArgumentException(RowLimit);
                 int scalar = ScalarBits(field.Type);
+                if (scalar == 64) throw Unsupported(field, "Eight-byte type alignment is unconfirmed.");
                 long start = StartBit(cursor, scalar);
+                var actual = IndexedValue(field.Values, field.Index);
+                var fallback = IndexedValue(field.Shape, field.Index);
+                CheckOffset(field.Values ?? field.Shape, field.Path, start / 8);
+                CheckOffset(actual ?? fallback, field.Path, start / 8);
+                string Text(Func<XElement?, string?> read) => read(actual) ?? (field.ArrayElement ? null : read(field.Values))
+                    ?? read(fallback) ?? (field.ArrayElement ? null : read(field.Shape)) ?? "";
                 cursor = start;
                 var row = new[] { field.Path, "", Number(start / 8), scalar == 1 ? Number(start % 8) : "", "", field.Type,
-                    StartValue(field.Values) ?? StartValue(field.Defaults) ?? "", Comment(field.Values) ?? Comment(field.Defaults) ?? "" };
+                    Text(StartValue), Text(Comment) };
                 table.Rows.Add(row);
-                long bits = scalar != 0 ? scalar : 8 * StringBytes(field.Type, out _);
+                long bits = scalar != 0 ? scalar : 8 * StringBytes(field, field.Type, out _);
                 if (bits != 0)
                 {
                     cursor += bits;
-                    SetSizeAndAddress(row, start, bits);
+                    SetSizeAndAddress(row, start, bits, scalar);
                     return;
                 }
 
                 IEnumerable<Field> children;
                 string? udt = null;
+                var elementOverride = actual ?? fallback;
+                var overrides = elementOverride != null && Children(elementOverride).Any() ? elementOverride : field.Values;
                 var array = ArrayType.Match(field.Type);
                 if (array.Success) children = Elements(field, array);
-                else if (field.Type.Equals("Struct", StringComparison.OrdinalIgnoreCase)) children = Fields(field.Shape, field.Path, field.Values);
+                else if (field.Type.Equals("Struct", StringComparison.OrdinalIgnoreCase))
+                    children = Fields(field.Shape, field.Path, overrides, field.Index);
                 else if (field.Type.Length > 2 && field.Type[0] == '"' && field.Type[field.Type.Length - 1] == '"')
                 {
                     udt = field.Type.Substring(1, field.Type.Length - 2).Replace("\"\"", "\"");
-                    var definition = Resolve(udt);
+                    var definition = Resolve(field, udt);
                     if (definition == null) return; // Collect other missing declarations before refusing the whole table.
-                    if (definition.Name.LocalName != "SW.Types.PlcStruct") throw Unsupported(field, "FB instance layout is unsupported.");
                     if (!active.Add(udt)) throw Unsupported(field, "UDT cycle at " + udt + ".");
                     used.Add(udt);
-                    children = Fields(InterfaceSection(PlcDocumentEditing.Child(definition, "AttributeList"), "None"), field.Path, field.Values ?? field.Shape);
+                    children = Fields(InterfaceSection(PlcDocumentEditing.Child(definition, "AttributeList"), "None"),
+                        field.Path, overrides ?? field.Shape, field.Index);
                 }
                 else throw Unsupported(field, "No confirmed standard-access layout for this type.");
                 frames.Push((children.GetEnumerator(), () => {
@@ -193,32 +218,65 @@ namespace TiaMcp.Logic.Exchange
                 }));
             }
 
-            private void SetSizeAndAddress(string[] row, long start, long bits)
+            private void SetSizeAndAddress(string[] row, long start, long bits, int scalar = 0)
             {
                 string prefix = "DB" + Number(dbNumber) + ".DB", offset = Number(start / 8);
                 row[4] = Number(bits);
-                row[1] = bits switch {
+                row[1] = scalar switch {
                     1 => prefix + "X" + offset + "." + Number(start % 8), 8 => prefix + "B" + offset,
                     16 => prefix + "W" + offset, 32 => prefix + "D" + offset,
                     _ => "P#" + prefix + "X" + offset + ".0 BYTE " + Number(bits / 8)
                 };
             }
 
-            private XElement? Resolve(string name)
+            private void CheckOffset(XElement? member, string path, long offset)
             {
-                if (types == null)
+                if (member == null || !compiledOffsets.TryGetValue(member, out var compiled)) return;
+                if (!long.TryParse(compiled, NumberStyles.Integer, CultureInfo.InvariantCulture, out long value) || value != offset)
+                    throw new ArgumentException(path + ": compiled Offset " + compiled + " differs from computed byte " + Number(offset) + ".");
+                // An array leaf declaration describes its first element. Indexed Subelements have their own offsets.
+                compiledOffsets.Remove(member);
+            }
+
+            private XElement? IndexedValue(XElement? member, string? index)
+            {
+                if (member == null || index == null) return null;
+                if (!indexedValues.TryGetValue(member, out var values))
                 {
-                    types = new Dictionary<string, XElement>(StringComparer.Ordinal);
-                    foreach (var document in udtExports())
-                    foreach (var type in document.Root?.Elements().Where(e => e.Name.LocalName is "SW.Types.PlcStruct" or "SW.Blocks.FB")
-                        ?? Enumerable.Empty<XElement>())
-                    {
-                        string declared = PlcDocumentEditing.Value(PlcDocumentEditing.Child(type, "AttributeList"), "Name");
-                        if (types.ContainsKey(declared)) throw new ArgumentException("Duplicate type export for " + declared + ".");
-                        types.Add(declared, type);
-                    }
+                    values = member.Elements().Where(e => e.Name.LocalName == "Subelement")
+                        .ToDictionary(e => ((string?)e.Attribute("Path") ?? "").Trim('[', ']').Replace(" ", ""), StringComparer.Ordinal);
+                    indexedValues.Add(member, values);
                 }
-                if (types.TryGetValue(name, out var result)) return result;
+                return values.TryGetValue(index, out var value) ? value : null;
+            }
+
+            private void IndexExports(IEnumerable<XDocument> exports)
+            {
+                foreach (var document in exports)
+                foreach (var item in document.Root?.Elements() ?? Enumerable.Empty<XElement>())
+                {
+                    string kind = item.Name.LocalName;
+                    if (kind != "SW.Types.PlcStruct" && !kind.StartsWith("SW.Blocks.", StringComparison.Ordinal)) continue;
+                    string name = PlcDocumentEditing.Value(PlcDocumentEditing.Child(item, "AttributeList"), "Name");
+                    if (kind is "SW.Types.PlcStruct" or "SW.Blocks.FB")
+                    {
+                        if (types.ContainsKey(name)) throw new ArgumentException("Duplicate type export for " + name + ".");
+                        types.Add(name, item);
+                    }
+                    else blockKinds[name] = kind;
+                }
+            }
+
+            private XElement? Resolve(Field field, string name)
+            {
+                blockKinds.TryGetValue(name, out var kind);
+                if (types.TryGetValue(name, out var result))
+                {
+                    kind = result.Name.LocalName;
+                    if (kind == "SW.Types.PlcStruct") return result;
+                }
+                if (kind != null)
+                    throw Unsupported(field, name + " resolves to a " + kind + " export. A PLC data type declaration is required.");
                 if (missing.Add(name)) notRead.Add(new JsonObject { ["name"] = name, ["reason"] = "UDT export missing" });
                 return null;
             }
@@ -228,7 +286,7 @@ namespace TiaMcp.Logic.Exchange
             {
                 string type = array.Groups[2].Value.Trim();
                 var dimensions = array.Groups[1].Value.Split(',');
-                StringBytes(type, out bool oddString);
+                StringBytes(field, type, out bool oddString);
                 if (oddString) throw Unsupported(field, "Array element padding for odd String lengths is unconfirmed.");
                 if (dimensions.Length > 1 && ScalarBits(type) == 1) throw Unsupported(field, "Multi-dimensional Bool array packing is unconfirmed.");
                 var lower = new int[dimensions.Length];
@@ -245,10 +303,6 @@ namespace TiaMcp.Logic.Exchange
                     lengths[d] = (int)length;
                     count *= lengths[d];
                 }
-                static Dictionary<string, XElement>? Values(XElement? member) => member?.Elements().Where(e => e.Name.LocalName == "Subelement")
-                    .ToDictionary(e => ((string?)e.Attribute("Path") ?? "").Trim('[', ']').Replace(" ", ""), StringComparer.Ordinal);
-                var values = Values(field.Values);
-                var defaults = Values(field.Shape);
                 var indices = new string[dimensions.Length];
                 for (int i = 0; i < count; i++)
                 {
@@ -259,10 +313,7 @@ namespace TiaMcp.Logic.Exchange
                         ordinal /= lengths[d];
                     }
                     string index = string.Join(",", indices);
-                    XElement? actual = null, fallback = null;
-                    values?.TryGetValue(index, out actual);
-                    defaults?.TryGetValue(index, out fallback);
-                    yield return new Field(field.Path + "[" + index + "]", type, field.Shape, actual ?? fallback, fallback);
+                    yield return new Field(field.Path + "[" + index + "]", type, field.Shape, field.Values, index, arrayElement: true);
                 }
             }
         }

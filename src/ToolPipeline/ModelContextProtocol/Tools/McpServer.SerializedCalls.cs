@@ -239,6 +239,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 journal.Complete(() => System.Text.Json.JsonSerializer.Serialize(result, global::ModelContextProtocol.McpJsonUtilities.DefaultOptions));
                 return result;
             }
+            TiaOpenness.Shared.PendingApproval? reviewed = null;
             var precheck = await McpServer.PrecheckBeforeApproval(ProtocolTool.Name, arguments, async previewArguments =>
             {
                 var previewLane = await Dispatch.ToolDispatchLanes.Acquire(ProtocolTool.Name, cancellationToken).ConfigureAwait(false);
@@ -261,7 +262,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 }
                 catch { InvocationJournal.Write(id, ProtocolTool.Name, "THREW"); throw; }
                 finally { request.Params = original; }
-            }, cancellationToken).ConfigureAwait(false);
+            }, cancellationToken, plan => reviewed = plan).ConfigureAwait(false);
             if (precheck != null)
             {
                 journal.Complete(() => System.Text.Json.JsonSerializer.Serialize(precheck, global::ModelContextProtocol.McpJsonUtilities.DefaultOptions));
@@ -269,7 +270,7 @@ namespace TiaMcpServer.ModelContextProtocol
             }
             var approval = await McpServer.WaitForApproval(ProtocolTool.Name,
                 System.Text.Json.JsonSerializer.Serialize(request?.Params?.Arguments ?? new Dictionary<string, System.Text.Json.JsonElement>()),
-                    cancellationToken).ConfigureAwait(false);
+                    cancellationToken, reviewed).ConfigureAwait(false);
             if (approval?.Reason != null)
             {
                 var rejection = await McpServer.ApprovalRefusalAsync(approval).ConfigureAwait(false); journal
