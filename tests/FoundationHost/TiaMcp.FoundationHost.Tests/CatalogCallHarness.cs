@@ -24,8 +24,6 @@ internal sealed class CatalogCallHarness : IDisposable
     private readonly DiscoveryFixture fixture;
     private readonly WorkbenchControlHostTests.FakeServer workbench = new();
     internal RecordingWorker Worker { get; }
-    internal string Root => root;
-    internal IDisposable EnterSession() => fixture.EnterSession();
     internal IReadOnlyList<McpServerTool> Tools => fixture.Tools;
     private readonly string release;
     private int exampleIndex;
@@ -62,7 +60,7 @@ internal sealed class CatalogCallHarness : IDisposable
         });
     }
 
-    internal async IAsyncEnumerable<(string Operation, JsonObject Arguments)> Bind(McpServerTool tool, bool allOperations = false)
+    internal async IAsyncEnumerable<(string Operation, JsonObject Arguments)> Bind(McpServerTool tool)
     {
         string name = tool.ProtocolTool.Name;
         var fields = tool.ProtocolTool.InputSchema.GetProperty("properties");
@@ -71,7 +69,7 @@ internal sealed class CatalogCallHarness : IDisposable
             && value.ToString() == "preview" || mode.TryGetProperty("enum", out var choices) && choices.EnumerateArray().Any(v => v.ToString() == "preview"));
         var classification = TiaMcpServer.ModelContextProtocol.ToolMetadata.Find(name)?.Operation;
         bool read = tool.ProtocolTool.Annotations?.ReadOnlyHint == true || classification is "READ" or "OFFLINE";
-        var select = allOperations || dryRun || previewMode || read ? static (JsonObject _) => true : ReadOrPreviewSelector(name);
+        var select = dryRun || previewMode || read ? static (JsonObject _) => true : ReadOrPreviewSelector(name);
         if (select == null) yield break;
         var usage = await fixture.Call("GetToolUsage", new { toolName = name });
         var data = usage["data"]!;
@@ -153,15 +151,12 @@ internal sealed class CatalogCallHarness : IDisposable
     }
 
     internal sealed record Finding(bool ReachedWorker, string? Problem, string? Code, string Signature, bool BrokenFixture);
-    internal Task<Finding> CheckExample(McpServerTool tool, JsonObject args)
-        => WithExampleContext(tool, args, () => Check(tool, args, Worker));
-
-    internal async Task<T> WithExampleContext<T>(McpServerTool tool, JsonObject args, Func<Task<T>> invoke)
+    internal async Task<Finding> CheckExample(McpServerTool tool, JsonObject args)
     {
         if (tool.ProtocolTool.Name == "DownloadPlc" && (string?)args["targetIpAddress"] == DownloadTarget)
         {
             using var listed = new OnlineTargetSettingsScope("target=" + DownloadTarget);
-            return await invoke();
+            return await Check(tool, args, Worker);
         }
         if (tool.ProtocolTool.Name == "RunPlcCompanionTool")
         {
@@ -172,12 +167,12 @@ internal sealed class CatalogCallHarness : IDisposable
                 string marker = Path.Combine(root, "companion-fixture");
                 File.WriteAllText(marker, "");
                 Environment.SetEnvironmentVariable(variable, marker);
-                return await invoke();
+                return await Check(tool, args, Worker);
             }
             finally { Environment.SetEnvironmentVariable(variable, previousPython); }
         }
         if (tool.ProtocolTool.Name is not ("CheckProductUpdate" or "CleanupStagedImportFiles" or "ListStagedImportFiles" or "StageImportFiles"))
-            return await invoke();
+            return await Check(tool, args, Worker);
         // A selected package without delivery.json refuses the update check before its GitHub HTTP request.
         const string selection = "TiaOpenness.Shared.BundleLayout.v4";
         var previous = AppDomain.CurrentDomain.GetData(selection);
@@ -188,7 +183,7 @@ internal sealed class CatalogCallHarness : IDisposable
             File.WriteAllText(Path.Combine(root, "manifest", "package-manifest.json"), "{}");
             Host.McpServer.HostBaseDirectory = Path.Combine(root, "runtime", TiaVersionCatalog.Get(Engine.EngineHostConfiguration.ReleaseKey).RuntimeDirectory);
             AppDomain.CurrentDomain.SetData(selection, root);
-            return await invoke();
+            return await Check(tool, args, Worker);
         }
         finally
         {
@@ -301,14 +296,7 @@ internal sealed class RecordingWorker(string release, string project, Action<Jso
     }
 
     public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
-    {
-        var dryRun = operation switch {
-            "runtime-channels.ExecutePlcSimAdvanced" => arguments["request"]?["arguments"]?["dryRun"],
-            "project-lifecycle.ExecuteMultiuserSession" or "project-lifecycle.RetrieveProjectArchive" => arguments["request"]?["DryRun"],
-            _ => arguments["dryRun"]
-        };
-        return Task.FromResult(Reply(operation, arguments, !WorkerOperations.IsReadOnly(operation) && (bool?)dryRun != true));
-    }
+        => Task.FromResult(Reply(operation, arguments, !FoundationWorkerRequest.IsReadOnly(operation, arguments)));
 
     public Task<Engine.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
     {

@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
@@ -47,9 +46,11 @@ internal sealed class ProjectLifecyclePortService
     {
         // Validated before dispatch; the credentials go to the worker in memory only.
         TiaMcp.Adapters.Contracts.EngineeringCredentialRules.ValidateUmacCredentials(umacUserName, umacPassword, umacUserType);
-        return Invoke<ResponseMessage>("RetrieveProjectArchive", new JsonObject { ["request"] = JsonSerializer.SerializeToNode(new ProjectRetrieveRequest {
+        var request = new ProjectRetrieveRequest {
             ArchivePath = archivePath, DestinationDirectory = destinationDirectory, Upgrade = upgrade, DryRun = dryRun,
-            UmacUserName = umacUserName, UmacPassword = umacPassword, UmacUserType = umacUserType }) });
+            UmacUserName = umacUserName, UmacPassword = umacPassword, UmacUserType = umacUserType };
+        return Invoke<ResponseMessage>("RetrieveProjectArchive", new JsonObject {
+            ["dryRun"] = request.DryRun, ["request"] = JsonSerializer.SerializeToNode(request) });
     }
     internal ResponseMessage ReadPortalInfo(bool includeProcesses, bool includeSessions, bool includeProducts)
         =>
@@ -76,7 +77,9 @@ internal sealed class ProjectLifecyclePortService
         Capture("action", () => ProjectSecurityLogic
                 .ValidateMultiuser(action, serverName, projectName, protocol, host, port, commitComment, confirmChange, dryRun));
         Capture("page", () => ProjectSecurityLogic.ValidatePage(offset, limit));
-        return Invoke<ResponseMessage>("ExecuteMultiuserSession", new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request) });
+        return Invoke<ResponseMessage>("ExecuteMultiuserSession", new JsonObject {
+            ["dryRun"] = request.DryRun || TiaMcp.Logic.V4.HostBehavior.IsMultiuserRead(request.Action),
+            ["request"] = JsonSerializer.SerializeToNode(request) });
     }
     // Every primitive uses the existing family service in the same worker. Only
     // the offline builder runs here, with its unchanged validation and plans.

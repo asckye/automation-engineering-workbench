@@ -63,6 +63,19 @@ internal static class FoundationWorkerRequest
     internal static string? ToolName => Current.Value?.Name ?? TiaMcpServer.ModelContextProtocol.InvocationJournal.CurrentTool;
     internal static Scope Use(string id, string name) => Current.Value = new Scope(id, name, Current.Value);
 
+    internal static bool IsReadOnly(string operation, JsonObject arguments)
+        => WorkerOperations.IsReadOnly(operation) || (bool?)arguments["dryRun"] == true
+            || PlcCrossReferenceAnalysis.IsAnalysisExport(operation, arguments);
+
+    internal static string WireArguments(string operation, JsonObject arguments)
+    {
+        // These facades bind only the nested request. The outer dryRun belongs to host dispatch.
+        if (operation is "runtime-channels.ExecutePlcSimAdvanced" or "project-lifecycle.ExecuteMultiuserSession" or "project-lifecycle.RetrieveProjectArchive"
+            && arguments.Count == 2 && arguments["request"] is JsonObject request && arguments.ContainsKey("dryRun"))
+            return JsonSerializer.Serialize(new { request });
+        return arguments.ToJsonString();
+    }
+
     internal sealed class Scope(string id, string name, Scope? previous) : IDisposable
     {
         internal string Id => id;
@@ -448,11 +461,11 @@ internal sealed partial class WorkerClient(string releaseKey, string workerExe, 
                     .CallToolAsync("adapter." + operation, arguments.ToJsonString(), BindingChange.None, true, timeouts.For("status"), false,
                         activeRequestId, FoundationWorkerRequest.ToolName, false, CancellationToken.None);
                 else
-                response=await FoundationWorkerRequest.Dispatch(channel, "adapter."+operation,arguments.ToJsonString(),change,
-                    managed || WorkerOperations.IsReadOnly(operation) || arguments["dryRun"] is JsonValue preview && preview.TryGetValue<bool>(out var dryRun)
-                        && dryRun, settling ? UnknownSettlement.ReadBudget : timeouts.ForPlc(operation, arguments, firstAttach), firstAttach,
-                    settling ? SettlementRunning : recovering ? RecoveryRunning : SetRunning, recovering ? null : dialog,
-                    settling ? token : CancellationToken.None, settling ? RetainSettlementDrain : recovering ? RetainRecoveryDrain : null);
+                    response = await FoundationWorkerRequest.Dispatch(channel, "adapter." + operation,
+                        FoundationWorkerRequest.WireArguments(operation, arguments), change, managed || FoundationWorkerRequest.IsReadOnly(operation, arguments),
+                        settling ? UnknownSettlement.ReadBudget : timeouts.ForPlc(operation, arguments, firstAttach), firstAttach,
+                        settling ? SettlementRunning : recovering ? RecoveryRunning : SetRunning, recovering ? null : dialog,
+                        settling ? token : CancellationToken.None, settling ? RetainSettlementDrain : recovering ? RetainRecoveryDrain : null);
                 sent=true;
             }
             catch(ChannelFailureException failure)

@@ -54,6 +54,7 @@ internal static class FoundationHostPorts
         {
             if (worker is IEngineWorker engine) return await engine.ReadSimulatorInstances(token).ConfigureAwait(false);
             return await worker.Call("runtime-channels.ExecutePlcSimAdvanced", new JsonObject {
+                ["dryRun"] = true,
                 ["request"] = new JsonObject { ["operation"] = "ReadPlcSimAdvancedInstances",
                     ["arguments"] = new JsonObject { ["includeState"] = true } } }, token).ConfigureAwait(false) as JsonObject;
         }

@@ -225,9 +225,12 @@ namespace TiaMcpServer.ModelContextProtocol
             // The call projection starts at the transport boundary. The tool's BEFORE row is written inside its lane,
             // after approval, so journal BEFORE/terminal pairs never overlap on the Openness lane.
             string id = InvocationJournal.NewId(correlation ?? TiaOpenness.Shared.AuditInvocation.CurrentRequestId);
-            string arguments = System.Text.Json.JsonSerializer.Serialize(request?.Params?.Arguments ?? new Dictionary<string, System.Text.Json.JsonElement>());
+            var input = System.Text.Json.JsonSerializer.SerializeToElement(
+                request?.Params?.Arguments ?? new Dictionary<string, System.Text.Json.JsonElement>());
+            string arguments = input.GetRawText();
             bool isWrite = ProtocolTool.Name == "CallTool"
-                ? McpServer.ApprovalResultWrite(ProtocolTool.Name, arguments) : McpServer.IsWriteTool(ProtocolTool.Name);
+                ? McpServer.ApprovalResultWrite(ProtocolTool.Name, arguments)
+                : McpServer.IsWriteTool(ProtocolTool.Name) && !TiaMcp.Logic.V4.HostBehavior.IsReadOnlyInvocation(ProtocolTool.Name, input);
             using var journal = InvocationJournal.Observe(id, ProtocolTool.Name, McpServer.InvocationHostTag, McpServer.ReleaseKey,
                 isWrite,
                 () => System.Text.Json.JsonSerializer.Serialize(request.Params?.Arguments, global::ModelContextProtocol.McpJsonUtilities.DefaultOptions));

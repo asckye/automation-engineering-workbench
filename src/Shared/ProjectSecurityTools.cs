@@ -30,7 +30,6 @@ internal sealed class ProjectSecurityTools
                 "Read actions remain read-only.")] bool dryRun=
                 true)
             => SecurityToolContract
-                .Invoke("ManageMultiuserSession", dryRun || action == "read" || action == "listServerProjects" || action == "readLockState"
-                    || action == "listLocalSessions", action == "commit",
+                .Invoke("ManageMultiuserSession", dryRun || TiaMcp.Logic.V4.HostBehavior.IsMultiuserRead(action), action == "commit",
                 () => _service.ManageMultiuserSession(action,serverName,projectName,protocol,host,port,commitComment,offset,limit,confirmChange,dryRun));
 }

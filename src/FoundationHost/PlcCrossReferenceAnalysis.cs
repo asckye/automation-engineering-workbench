@@ -25,12 +25,26 @@ internal static class PlcCrossReferenceAnalysis
             "cross-references", Guid.NewGuid().ToString("N"));
     }
     private static readonly ConditionalWeakTable<IFoundationWorker, OutputRoot> Roots = new();
+    // Only the exact apply request issued by this analysis can export as a project read.
+    private static readonly ConditionalWeakTable<JsonObject, string> AnalysisExports = new();
+
+    internal static bool IsAnalysisExport(string operation, JsonObject arguments)
+    {
+        if (operation != "ExportBlocks" || !AnalysisExports.TryGetValue(arguments, out var directory)) return false;
+        if ((string?)arguments["exportPath"] != directory
+            || !CallerInputFiles.IsInsideOutputRoot(directory, TiaOpenness.Shared.DataLocations.Current.ReportsDirectory))
+            throw new IOException("The analysis export must remain in its session output directory.");
+        return true;
+    }
 
     internal static async Task<JsonObject> Run(IFoundationWorker worker, JsonObject values, CancellationToken token)
     {
         int maximum = (int)values["maxBlocks"]!;
         ValidateMaximum(maximum);
         string directory = Path.Combine(Roots.GetValue(worker, _ => new OutputRoot()).Path, Guid.NewGuid().ToString("N"));
+        string reports = TiaOpenness.Shared.DataLocations.Current.ReportsDirectory;
+        Directory.CreateDirectory(reports);
+        if (!CallerInputFiles.IsInsideOutputRoot(directory, reports)) throw new IOException("The analysis output directory must be under reports.");
         Directory.CreateDirectory(directory);
         var previewArguments = new JsonObject {
             ["unitName"] = values["unitName"]?.DeepClone() ?? JsonValue.Create(""), ["softwarePath"] = values["softwarePath"]!.DeepClone(),
@@ -44,7 +58,10 @@ internal static class PlcCrossReferenceAnalysis
         export["confirm"] = true;
         export["expectedProjectFile"] = preview!["ProjectFile"]?.DeepClone();
         token.ThrowIfCancellationRequested();
-        var result = await worker.Call("ExportBlocks", export, token).ConfigureAwait(false);
+        AnalysisExports.Add(export, directory);
+        JsonNode? result;
+        try { result = await worker.Call("ExportBlocks", export, token).ConfigureAwait(false); }
+        finally { AnalysisExports.Remove(export); }
         BatchExportContract.Validate(result, false);
         var report = Report((string)export["softwarePath"]!, directory, result!.AsObject());
         report["unitName"] = values["unitName"]?.DeepClone() ?? JsonValue.Create("");

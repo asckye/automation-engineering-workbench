@@ -147,7 +147,7 @@ public sealed class BatchSoftwarePathTests
         Assert.Equal(new[] { "ReadSoftwareInfo", "ExportBlocks", "HostObserve", "FixtureWriteCount", "HostObserve" }, fixture.Methods);
     }
 
-    private sealed class Fixture : IDisposable
+    internal sealed class Fixture : IDisposable
     {
         internal readonly string Root = Directory.CreateTempSubdirectory("tia-batch-alias-").FullName;
         internal readonly WorkerClient Worker;
@@ -159,14 +159,16 @@ public sealed class BatchSoftwarePathTests
                 softwarePath = Exact, scope = "ordinary PLC software engineering attributes", unreadableAttributes = Array.Empty<string>() } }),
             ["blockXml"] = "<Document><SW.Blocks.FC><AttributeList><Name>Main</Name></AttributeList></SW.Blocks.FC></Document>"
         };
-        internal Fixture(string release, bool gate = false)
+        internal Fixture(string release, bool gate = false, bool gateExport = false)
         {
             this.release = release;
             string exe = TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
             Assert.True(File.Exists(exe), exe);
             TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter." + release + ".dll"), "offline fixture identity");
-            Worker = new WorkerClient(release, exe, Root, true) { Bundled = false, SharedSession = gate };
+            Worker = new WorkerClient(release, exe, Root, true, timeoutConfig: gateExport ? """{"importExport":1}""" : null)
+                { Bundled = false, SharedSession = gate };
             script["gate"] = gate;
+            script["gateExport"] = gateExport;
             Save();
             DataLocations.OverrideForTests.Value = DataLocations.Resolve(Root, Root, Root, Root);
         }

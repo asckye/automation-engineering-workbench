@@ -368,6 +368,7 @@ internal static class Program
         if (request.Method == "adapter.ExportBlocks" && batchReplies["blockXml"] is JsonValue xml)
         {
             bool preview = (bool?)arguments["dryRun"] ?? true;
+            if (!preview && (bool?)batchReplies["gateExport"] == true) waitForRelease(options.ApiDirectory);
             string file = Path.Combine((string)arguments["exportPath"]!, "Main.xml");
             if (!preview) File.WriteAllText(file, (string)xml!);
             return ChannelResponse.Success(WorkerJson.Serialize(new {

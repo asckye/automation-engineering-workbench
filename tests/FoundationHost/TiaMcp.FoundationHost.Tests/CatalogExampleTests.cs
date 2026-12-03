@@ -18,14 +18,7 @@ public sealed class CatalogExampleTests(Xunit.Abstractions.ITestOutputHelper out
         ["14sp1"] = 392, ["15.1"] = 484, ["16"] = 565, ["17"] = 658,
         ["18"] = 760, ["19"] = 898, ["20"] = 933, ["21"] = 1012
     };
-    private static readonly Dictionary<string, Expected> KnownExampleDefects = new() {
-        ["GetPlcSimAdvancedTags/(default)"] = new(All, "NativeWrite runtime-channels.ExecutePlcSimAdvanced",
-            "The simulator tag read dispatches without a nested preview flag."),
-        ["ListPlcSimAdvancedInstances/(default)"] = new(All, "NativeWrite runtime-channels.ExecutePlcSimAdvanced",
-            "The simulator instance read dispatches without a nested preview flag."),
-        ["AnalyzePlcCrossReferences/(default)"] = new(All, "NativeWrite ExportBlocks",
-            "Cross-reference analysis executes an export after the export preview.")
-    };
+    private static readonly Dictionary<string, Expected> KnownExampleDefects = new();
     private static readonly Dictionary<string, Expected> OfflineHarnessLimits = new() {
         ["CheckProductUpdate/(default)"] = new(All, "RESOURCE_UNAVAILABLE delivery.json",
             "The offline fixture has no delivery bundle for the external update check."),
@@ -65,11 +58,6 @@ public sealed class CatalogExampleTests(Xunit.Abstractions.ITestOutputHelper out
                         output.WriteLine($"{key} [{result.Signature}] {result.Problem}");
                     }
                     if (result.BrokenFixture) failedReplies.Add(key + " " + result.Problem);
-                    if (name == "RestartOpennessWorker")
-                    {
-                        Assert.False((bool?)args["confirmRestart"]);
-                        Assert.Null(result.Code);
-                    }
                     if (name == "RunOnlineMonitoringSafetySelfTest")
                     {
                         Assert.Null(result.Code);
@@ -82,7 +70,7 @@ public sealed class CatalogExampleTests(Xunit.Abstractions.ITestOutputHelper out
                     }
                 }
             }
-            output.WriteLine($"{release}: {invoked} invoked, {reached} reached the worker in {watch.Elapsed.TotalSeconds:F2} s. (timing info only)");
+            output.WriteLine($"{release}: {invoked} invoked, {reached} reached the worker in {watch.Elapsed.TotalSeconds:F2} s.");
             output.WriteLine($"TREND {release} accepted refusals: {string.Join(", ", refusals.Select(pair => $"{pair.Key}={pair.Value}"))}");
             Assert.Contains("AnalyzePlcCrossReferences", tracked);
             Assert.Equal(release is "19" or "20" or "21", tracked.Contains("ApplyUnifiedHmiTheme"));

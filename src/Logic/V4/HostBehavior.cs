@@ -156,6 +156,22 @@ namespace TiaMcp.Logic.V4
             bool hasDryRun, bool defaultPreview)
             => ApprovalWriteCandidate(tool, args, classifiedWrite, hasDryRun, defaultPreview).HasValue;
 
+        internal static bool IsMultiuserRead(string? action)
+            => action is "read" or "listServerProjects" or "readLockState" or "listLocalSessions";
+
+        // The declaration describes the tool's write capability. Its call journal records the requested action.
+        internal static bool IsReadOnlyInvocation(string tool, JsonElement args)
+        {
+            if (args.ValueKind != JsonValueKind.Object) return false;
+            if (tool == "RestartOpennessWorker")
+                return !args.TryGetProperty("confirmRestart", out var restart) || restart.ValueKind != JsonValueKind.True;
+            if (tool == "ManageMultiuserSession" && (!args.TryGetProperty("action", out var action)
+                || action.ValueKind == JsonValueKind.String && IsMultiuserRead(action.GetString()))) return true;
+            return tool is "ManagePlcSimAdvancedInstance" or "WritePlcSimAdvancedTags" or "RunPlcSimAdvancedTestScenario"
+                or "ManageMultiuserSession" or "RetrieveProjectArchive"
+                && (!args.TryGetProperty("dryRun", out var dryRun) || dryRun.ValueKind == JsonValueKind.True);
+        }
+
         internal static WriteApprovalOperation? ApprovalWriteCandidate(string tool, JsonObject args, bool classifiedWrite,
             bool hasDryRun, bool defaultPreview)
         {
@@ -165,6 +181,8 @@ namespace TiaMcp.Logic.V4
             if (tool == "ManageTestSuiteCase" && args["action"] is JsonValue editorAction
                 && editorAction.TryGetValue<string>(out var editorOperation) && editorOperation == "showInEditor") return null;
             if (hasDryRun && IsPreview(args, defaultPreview)) return null;
+            if (tool is "RestartOpennessWorker" or "ManageMultiuserSession" && IsReadOnlyInvocation(tool, JsonSerializer.SerializeToElement(args)))
+                return null;
             if (PendingApproval.HasCompilePassword(tool, args)) return WriteApprovalOperation.CompileWithSafetyPassword;
             if (tool == "CloseProject" && args["secondaryProjectFile"] is JsonValue secondary
                 && secondary.TryGetValue<string>(out var secondaryFile) && !string.IsNullOrWhiteSpace(secondaryFile)) return null;

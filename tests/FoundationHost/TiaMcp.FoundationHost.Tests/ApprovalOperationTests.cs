@@ -8,6 +8,16 @@ using Xunit;
 
 public sealed class ApprovalOperationTests
 {
+    [Theory, InlineData(null), InlineData(false), InlineData(true)]
+    public void RestartOpennessWorker_requires_approval_only_for_a_confirmed_restart(bool? confirm)
+    {
+        var args = new JsonObject();
+        if (confirm.HasValue) args["confirmRestart"] = confirm.Value;
+        var candidate = HostBehavior.ApprovalWriteCandidate("RestartOpennessWorker", args, McpServer.IsWriteTool("RestartOpennessWorker"),
+            hasDryRun: false, defaultPreview: false);
+        Assert.Equal(confirm == true, candidate.HasValue);
+    }
+
     [Fact]
     public void Every_settings_category_has_an_applied_call_and_the_expected_confirmation_policy()
     {

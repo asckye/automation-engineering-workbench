@@ -81,7 +81,7 @@ internal static class PortedToolContract
             failedWriteMayHaveChanged = false;
             LastFailure = null;
             LastReply = null;
-            bool mayWrite = !TiaMcp.PlcWorker.WorkerOperations.IsReadOnly(operation) && (bool?)input["dryRun"] != true;
+            bool mayWrite = !FoundationWorkerRequest.IsReadOnly(operation, input);
             if (mayWrite) lastCaughtFailure = null;
             try
             {
@@ -588,7 +588,8 @@ internal sealed partial class FoundationTool
     private async ValueTask<CallToolResult> InvokePortedAsync(RequestContext<CallToolRequestParams> request, CancellationToken token)
     {
         var arguments = request.Params?.Arguments ?? new Dictionary<string, JsonElement>();
-        using var diagnostics = NativeFailureDiagnostics.Begin(InvocationJournal.CorrelationId, JsonSerializer.SerializeToElement(arguments));
+        var inputArguments = JsonSerializer.SerializeToElement(arguments);
+        using var diagnostics = NativeFailureDiagnostics.Begin(InvocationJournal.CorrelationId, inputArguments);
         using var release = HardwareContract.UseRelease(portedRelease!);
         if (RefusePortedCapability(arguments) is { } refusal) return refusal;
         // ReadState is managed lifecycle data, never an Openness lookup. Keep it in
@@ -707,6 +708,10 @@ internal sealed partial class FoundationTool
                 // The plan hashes the effective family but displays only a caller-supplied label.
                 : tool.Name == "CreateDevice" && p.Name == "family" ? null : p.DefaultValue).ToArray();
         using var nativeCalls = InvocationJournal.BeginNativeCallScope();
+        bool mutation = portedDescriptor!.Classification?.Operation is not ("READ" or "OFFLINE")
+            && !(portedDescriptor.DryRun.Present && (arguments.TryGetValue("dryRun", out var preview)
+                ? preview.ValueKind == JsonValueKind.True : portedDescriptor.DryRun.Default))
+            && !HostBehavior.IsReadOnlyInvocation(tool.Name, inputArguments);
         try
         {
             var invocation = portedMethod.Invoke(target, values)!;
@@ -720,9 +725,6 @@ internal sealed partial class FoundationTool
                 return McpServer.V4Result(tool.Name, result.StructuredContent?["data"] is JsonObject data ? (JsonObject)data.DeepClone() : null,
                     new Error(TiaOpenness.Shared.SessionBehavior.PortalRequired, new PreconditionFailedDetails("ConnectPortal", null)),
                     Outcome.RejectedBeforeOperation, Execution.NotStarted, Completeness.None, current: true);
-            bool mutation = portedDescriptor!.Classification?.Operation is not ("READ" or "OFFLINE")
-                && !(portedDescriptor.DryRun.Present && (arguments.TryGetValue("dryRun", out var preview)
-                    ? preview.ValueKind == JsonValueKind.True : portedDescriptor.DryRun.Default));
             bool claimsNotStarted = (string?)result.StructuredContent?["meta"]?["outcome"] == "rejected-before-operation"
                 || (string?)result.StructuredContent?["meta"]?["execution"] is "not-started" or "read-only";
             if (claimsNotStarted && dispatch.LastFailure != null && dispatch.MayHaveChanged)
@@ -763,9 +765,6 @@ internal sealed partial class FoundationTool
                     dispatch.Diagnostics);
             }
             var cause = dispatch.LastFailure ?? error.InnerException;
-            bool mutation = portedDescriptor!.Classification?.Operation is not ("READ" or "OFFLINE")
-                && !(portedDescriptor.DryRun.Present && (arguments.TryGetValue("dryRun", out var dry)
-                    ? dry.ValueKind == JsonValueKind.True : portedDescriptor.DryRun.Default));
             if (dispatch.LastFailure == null && dispatch.LastReply?["Failure"] is JsonObject failure)
             {
                 string code = (string?)failure["Code"] ?? cause.GetType().Name;

@@ -276,10 +276,12 @@ internal sealed class FoundationV4Tool : McpServerTool
     {
         var args = request.Params?.Arguments ?? new Dictionary<string, JsonElement>();
         var arguments = JsonSerializer.SerializeToNode(args)!.AsObject();
+        var argumentsInput = JsonSerializer.SerializeToElement(args);
         using var correlation = TiaMcpServer.ModelContextProtocol.InvocationJournal.UseCorrelation(id);
         using var journal = internalPrecheck ? null : TiaMcpServer.ModelContextProtocol.InvocationJournal
             .Observe(id, tool.Name, InvocationHost.InvocationHostTag, release,
-            inner is FoundationTool { JournalIsWrite: true }, () => JsonSerializer.Serialize(args));
+            inner is FoundationTool { JournalIsWrite: true } && !HostBehavior.IsReadOnlyInvocation(tool.Name, argumentsInput),
+            () => argumentsInput.GetRawText());
         using var workerRequest = FoundationWorkerRequest.Use(id, tool.Name);
         JsonArray? unsettledBeforeSave = null;
         TiaOpenness.Shared.ApprovalOutcome? approval = null;
@@ -344,7 +346,6 @@ internal sealed class FoundationV4Tool : McpServerTool
         IDisposable? lane = null;
         try
         {
-            var argumentsInput = JsonSerializer.SerializeToElement(args);
             if ((HostBehavior.RemovedVaultReference(tool.Name, argumentsInput)
                 ?? HostBehavior.CompilePasswordRefusal(release, tool.Name, argumentsInput)
                 ?? HostBehavior.MissingRuntimeWriteConfirmation(tool.Name, argumentsInput)) is { } admissionError)
