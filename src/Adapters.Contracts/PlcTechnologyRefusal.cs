@@ -20,6 +20,7 @@ public static class PlcTechnologyRefusal
             || !meta.TryGetValue("nativeMessage", out var native) || native is not string text) return false;
         string diagnostic = $"The type or version of the library element \"{typeIdentifier}.{version}\" does not exist or is not a valid technology object";
         if (text.IndexOf(diagnostic, StringComparison.OrdinalIgnoreCase) < 0) return false;
+        meta["mayHaveChanged"] = false;
         meta["status"] = "PreconditionFailed";
         meta["precondition"] = "technology-type-version-unavailable";
         meta["nothingCreated"] = true;

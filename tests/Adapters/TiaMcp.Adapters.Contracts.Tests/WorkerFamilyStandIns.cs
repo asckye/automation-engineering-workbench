@@ -53,6 +53,9 @@ namespace Siemens.Engineering.HW
     public enum DeviceItemClassifications { None, CPU }
     public sealed class DeviceItem : HardwareObject
     {
+        public int PositionNumber { get; set; }
+        public bool IsPlugged { get; set; }
+        public bool IsBuiltIn { get; set; }
         public DeviceItemClassifications Classification { get; set; }
         public string TypeIdentifier { get; set; } = "";
         public List<Address> Addresses { get; } = new();

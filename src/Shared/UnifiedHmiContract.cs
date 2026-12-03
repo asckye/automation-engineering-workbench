@@ -1,3 +1,5 @@
+using TiaOpenness.Shared;
+using TiaMcpServer.Siemens;
 using TiaMcp.Logic.V4.Domain;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Logic.V4;
@@ -48,6 +50,19 @@ namespace TiaMcpServer.ModelContextProtocol
                         refusal.ParamName, HostBehavior.FailureEvidence(refusal.GetType().Name), HostBehavior.SafeDiagnostic(refusal.Message),
                             condition: refusal.Condition, resolveMissingTarget: field => McpServer.MissingTargetDetails(tool, field)),
                         Outcome.RejectedBeforeOperation, Completeness.None, writes, current);
+                if (writes && HostFailurePolicy.KnownNoMutation(error) && !HostFailurePolicy.PriorMutation(error)
+                    && !HostFailurePolicy.WorkerOutcomeUnknown(error))
+                {
+                    var cause = HostFailurePolicy.Unwrap(error);
+                    var status = HostBehavior.HmiRefusalStatus(cause);
+                    var parameter = HostFailurePolicy.Parameter(cause);
+                    ErrorDetails details = status == "NativeCrashRiskBlocked" ? new AccessDeniedDetails("reflection", null)
+                        : HostBehavior.HmiRefusalDetails(status, HardwareContract.ReleaseKey, tool,
+                            () => McpServer.ArgumentDetails(tool, parameter), () => McpServer.MissingTargetDetails(tool, parameter))
+                            ?? new PreconditionFailedDetails("hmi-before-write", null);
+                    return Result(tool, null, new Error(HostBehavior.SafeDiagnostic(cause.Message) ?? "The HMI request was refused.", details),
+                        Outcome.RejectedBeforeOperation, Completeness.None, writes, current);
+                }
                 return Result(tool, null, writes ? Unknown(new JsonObject()) : NativeFailureDiagnostics.FromException(NativeFailure(new JsonObject()), error),
                     writes ? Outcome.Unknown : Outcome.ReadFailed, Completeness.Unknown, writes, current);
             }

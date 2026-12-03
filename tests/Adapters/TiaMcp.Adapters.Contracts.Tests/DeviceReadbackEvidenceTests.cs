@@ -1,0 +1,156 @@
+using Siemens.Engineering.HW;
+using Siemens.Engineering.HW.Features;
+using TiaMcp.Adapters.Native.Hardware;
+using TiaMcp.Adapters.Native.Security;
+using TiaMcp.Adapters.Native.Optional;
+using TiaMcp.Adapters.Reflection;
+using Xunit;
+
+namespace TiaMcp.Adapters.Contracts.Tests;
+
+public sealed class DeviceReadbackEvidenceTests
+{
+    private static PlcSoftwareException Ambiguity()
+    {
+        var matches = new[] { new Device { Name = "PLC" }, new Device { Name = "PLC" } };
+        return Assert.Throws<PlcSoftwareException>(() => ProjectDeviceWalk.ResolveDevice(matches, null, null, ["PLC"], legacyText: false));
+    }
+
+    [Fact]
+    public void PlugNew_marks_only_the_lookup_after_insertion()
+    {
+        var fixture = HardwareWriteFailureTests.NativeFixture();
+        var device = fixture.Project.Devices.Single();
+        var error = Ambiguity();
+        bool inserted = false;
+        device.Plugging = () => { inserted = true; return new DeviceItem { Name = "Module" }; };
+        fixture.Engine.ResolveEngineeringDevice = _ => inserted ? throw error : device;
+        Assert.Same(error, Assert.Throws<PlcSoftwareException>(() =>
+            fixture.Engine.HardwarePlugModule("PLC", "OrderNumber:Module/V1", "", 1, "Module", false, plugOnDevice: true)));
+        Assert.Equal(true, error.Data["mayHaveChanged"]);
+    }
+
+    [Theory, InlineData("deleteDevice"), InlineData("changeType"), InlineData("certificate"), InlineData("transferArea")]
+    public void Readback_after_a_returned_hardware_write_preserves_prior_mutation(string action)
+    {
+        var fixture = HardwareWriteFailureTests.NativeFixture();
+        var error = Ambiguity();
+        void Written() => fixture.Engine.DeviceInventoryFailure = error;
+        switch (action)
+        {
+            case "deleteDevice":
+                fixture.Project.Devices.Single().Deleting = Written;
+                fixture.Engine.HardwareManageHardwareObject(["PLC"], action, [], dryRun: false);
+                break;
+            case "changeType":
+                const string identifier = "OrderNumber:6ES7 513-1AM03-0AB0/V3.0";
+                fixture.Portal.HardwareCatalog.Entries.Add(new() { TypeIdentifier = identifier });
+                fixture.Cpu.ChangingType = _ => Written();
+                fixture.Engine.HardwareManageHardwareObject(["PLC"], action, ["CPU"], dryRun: false, typeIdentifier: identifier);
+                break;
+            case "certificate":
+                var configuration = new CertificateManagementConfiguration();
+                configuration.CertificateSupportedServices.Add(new() { Id = 1, Deleting = Written });
+                fixture.Cpu.Services[typeof(CertificateManagementConfiguration)] = configuration;
+                fixture.Engine.HardwareManageDeviceServiceObjects(["PLC"], ["CPU"], "certificateServices", "deleteService", "1", confirmChange: true,
+                    dryRun: false);
+                break;
+            case "transferArea":
+                var network = new NetworkInterface();
+                network.MulticastableTransferAreas.Add(new() { Name = "Area", Deleting = Written });
+                fixture.Cpu.Services[typeof(NetworkInterface)] = network;
+                fixture.Engine.HardwareManageTransferArea(["PLC"], ["CPU"], "delete", "multicast", "Area", confirmDelete: true, dryRun: false);
+                break;
+        }
+        Assert.Same(error, fixture.Engine.DeviceInventoryFailure);
+        Assert.Equal(true, error.Data["mayHaveChanged"]);
+    }
+
+    [Fact]
+    public void Missing_device_during_change_type_verification_retains_prior_write()
+    {
+        var fixture = HardwareWriteFailureTests.NativeFixture();
+        var error = ProjectDeviceWalk.MissingDevice([], null, null, ["PLC"]);
+        const string identifier = "OrderNumber:6ES7 513-1AM03-0AB0/V3.0";
+        fixture.Portal.HardwareCatalog.Entries.Add(new() { TypeIdentifier = identifier });
+        fixture.Cpu.ChangingType = _ => fixture.Engine.DeviceInventoryFailure = error;
+        var reply = fixture.Engine.HardwareManageHardwareObject(["PLC"], "changeType", ["CPU"], dryRun: false, typeIdentifier: identifier);
+        Assert.Equal(true, error.Data["mayHaveChanged"]);
+        Assert.True(reply.MayHaveChanged);
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public void Port_fingerprint_marks_a_refused_source_or_partner_readback(bool partnerMissing)
+    {
+        var fixture = HardwareWriteFailureTests.NativeFixture();
+        var device = fixture.Project.Devices.Single();
+        var partnerDevice = new Device { Name = "Other" };
+        var partner = new DeviceItem { Name = "P2", Parent = partnerDevice };
+        fixture.Project.Devices.Add(partnerDevice); partnerDevice.DeviceItems.Add(partner);
+        var sourcePort = new NetworkPort { OwnedBy = fixture.Cpu };
+        var partnerPort = new NetworkPort { OwnedBy = partner };
+        fixture.Cpu.Services[typeof(NetworkPort)] = sourcePort;
+        partner.Services[typeof(NetworkPort)] = partnerPort;
+        var error = Ambiguity();
+        int lookups = 0;
+        sourcePort.Connecting = _ => {
+            fixture.Project.OnReadDevices = () => {
+                if (++lookups == (partnerMissing ? 2 : 1)) throw error;
+            };
+            throw new InvalidOperationException("Connection refused.");
+        };
+        var reply = fixture.Engine.HardwareManagePortInterconnection([device.Name], ["CPU"], "connect", [partnerDevice.Name], ["P2"], dryRun: false);
+        Assert.True(reply.OutcomeUnknown);
+        Assert.Equal(partnerMissing ? 2 : 1, lookups);
+        Assert.Equal(true, error.Data["mayHaveChanged"]);
+    }
+
+    [Theory, InlineData("create", false), InlineData("create", true), InlineData("setPermissions", false), InlineData("setPermissions", true)]
+    public void Device_user_verification_after_create_or_set_retains_prior_write(string action, bool returned)
+    {
+        var fixture = HardwareWriteFailureTests.NativeFixture("16");
+        var users = new WebserverUserComposition();
+        var error = Ambiguity();
+        void Write()
+        {
+            fixture.Engine.DeviceInventoryFailure = error;
+            if (!returned) throw new InvalidOperationException("Write refused.");
+        }
+        users.Creating = Write;
+        if (action == "setPermissions") users.Add(new WebserverUser { UserName = "Operator", Set = _ => Write() });
+        fixture.Cpu.Services[typeof(WebserverUserManagement)] = new WebserverUserManagement { ReadUsers = () => users };
+        var request = new DeviceUserRequest { Permissions = ["ReadFiles"] };
+        var service = new DeviceUsersAdapter(new SecuritySession(fixture.Engine, request.Faults), request);
+        service.ManageDeviceUsers(["PLC"], ["CPU"], "webserver", action, "Operator", dryRun: false);
+        Assert.Equal(true, error.Data["mayHaveChanged"]);
+    }
+
+    [Fact]
+    public void Legacy_drive_telegram_readback_marks_the_resolution_after_the_write()
+    {
+        var error = Ambiguity();
+        object Resolve() => throw error;
+        Assert.Same(error, Assert.Throws<PlcSoftwareException>(() => OptionalNativeOperations.ResolveTelegrams(Resolve, afterWrite: false)));
+        Assert.Equal(false, error.Data["mayHaveChanged"]);
+        Assert.Same(error, Assert.Throws<PlcSoftwareException>(() => OptionalNativeOperations.ResolveTelegrams(Resolve, afterWrite: true)));
+        Assert.Equal(true, error.Data["mayHaveChanged"]);
+    }
+
+    private sealed class AttributeTarget : Siemens.Engineering.IEngineeringObject
+    {
+        public object GetAttribute(string name) => "original";
+        public void SetAttribute(string name, object? value) => throw new InvalidOperationException("Attribute refused.");
+        public object[] GetAttributeInfos() => [new { Name = "HeaderAuthor", AccessMode = "ReadWrite" }];
+    }
+
+    [Fact]
+    public void Reflection_marks_a_failed_post_SetAttribute_device_lookup()
+    {
+        var error = Ambiguity();
+        var session = new ReflectionSession((_, _, _, _) => new AttributeTarget(), () => null, (_, _, _, _) => throw error);
+        var reply = new OpennessReflection(session).InvokeObject("Device", "PLC", "SetAttribute",
+            [new HardwareScalar { Kind = "string", Text = "HeaderAuthor" }, new HardwareScalar { Kind = "string", Text = "new" }], allowWrite: true);
+        Assert.Equal(true, reply.Meta["writeOutcomeUnknown"]);
+        Assert.Equal(true, error.Data["mayHaveChanged"]);
+    }
+}

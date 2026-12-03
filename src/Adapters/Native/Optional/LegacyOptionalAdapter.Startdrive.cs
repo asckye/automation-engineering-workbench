@@ -242,7 +242,7 @@ internal sealed partial class LegacyOptionalAdapter
             _request.OutputSize, _request.Direction, _request.Size, _request.KeepOriginalAddress, _request.SoftwarePath, _request.ObjectPath,
             _request.InterfaceKind, _request.SensorIndex, _request.ConnectOption, _request.DryRun);
         using var access = Edit(plan.Writes);
-        var composition = Get(Drive(), "Telegrams");
+        var composition = OptionalNativeOperations.ResolveTelegrams(Drive, afterWrite: false);
         var all = Items(composition);
         meta["before"] = new HmiArray(all.Select(v => (object?)Row(v)).ToArray());
         if (_request.Action == "read") return "Drive telegrams read; no change.";
@@ -315,7 +315,7 @@ internal sealed partial class LegacyOptionalAdapter
                 }
             }
         }
-        meta["after"] = new HmiArray(Items(Get(Drive(), "Telegrams")).Select(v => (object?)Row(v)).ToArray());
+        meta["after"] = new HmiArray(Items(OptionalNativeOperations.ResolveTelegrams(Drive, afterWrite: true)).Select(v => (object?)Row(v)).ToArray());
         return "Drive telegram action returned and read back; no download.";
     }
 

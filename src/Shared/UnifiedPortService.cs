@@ -19,13 +19,21 @@ namespace TiaMcpServer.Siemens.Services
 
         protected ResponseMessage Invoke(UnifiedRequest request, bool dryRun)
         {
-            ValidateInputs(request);
-            DecodeInputs(request);
-            EngineeringInputValidation.Request(request);
-            if (UnifiedCapabilities.InvalidRuntimeSettings(request) is string invalidSettings)
-                throw new ArgumentException(invalidSettings, request.Operation == "GetUnifiedRuntimeSettings" ? "fields" : "changes");
-            var unavailable = UnifiedCapabilities.Unsupported(HardwareContract.ReleaseKey, request);
-            if (unavailable != null) throw new PortalException(PortalErrorCode.NotSupportedOnVersion, unavailable);
+            try
+            {
+                ValidateInputs(request);
+                DecodeInputs(request);
+                EngineeringInputValidation.Request(request);
+                if (UnifiedCapabilities.InvalidRuntimeSettings(request) is string invalidSettings)
+                    throw new ArgumentException(invalidSettings, request.Operation == "GetUnifiedRuntimeSettings" ? "fields" : "changes");
+                var unavailable = UnifiedCapabilities.Unsupported(HardwareContract.ReleaseKey, request);
+                if (unavailable != null) throw new PortalException(PortalErrorCode.NotSupportedOnVersion, unavailable);
+            }
+            catch (Exception error)
+            {
+                error.Data["foundationKnownNoMutation"] = true;
+                throw;
+            }
             return Dispatch(request, dryRun);
         }
 
@@ -186,10 +194,13 @@ namespace TiaMcpServer.Siemens.Services
             {
                 var code = (string?)failure["Code"] ?? "";
                 var message = (string?)failure["Message"] ?? "Unified operation failed.";
-                if (Enum.TryParse<PortalErrorCode>(code, out var native)) throw new PortalException(native, message);
-                if (code == nameof(ArgumentException)) throw new ArgumentException(message);
-                if (code == nameof(NotSupportedException)) throw new NotSupportedException(message);
-                throw new InvalidOperationException(message);
+                if (!HostBehavior.HmiWorkerReplyUnchanged(reply))
+                    throw new HostBehavior.UncertainWorkerFailure(message, reply);
+                Exception error = Enum.TryParse<PortalErrorCode>(code, out var native) ? new PortalException(native, message)
+                    : code == nameof(ArgumentException) ? new ArgumentException(message)
+                    : code == nameof(NotSupportedException) ? new NotSupportedException(message) : new InvalidOperationException(message);
+                error.Data["foundationKnownNoMutation"] = true;
+                throw error;
             }
             return JsonSerializer.Deserialize<ResponseMessage>(reply["Value"]!.ToJsonString())!;
         }

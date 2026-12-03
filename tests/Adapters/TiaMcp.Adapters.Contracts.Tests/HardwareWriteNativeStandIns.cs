@@ -43,7 +43,12 @@ namespace Siemens.Engineering
         private readonly List<HW.Device> devices = new();
         internal Exception? DeviceReadFailure;
         public List<HW.Device> Devices => ReadDevices();
-        private List<HW.Device> ReadDevices() => DeviceReadFailure == null ? devices : throw DeviceReadFailure;
+        internal Action? OnReadDevices;
+        private List<HW.Device> ReadDevices()
+        {
+            OnReadDevices?.Invoke();
+            return DeviceReadFailure == null ? devices : throw DeviceReadFailure;
+        }
         public List<HW.DeviceUserGroup> DeviceGroups { get; } = new();
         public HW.DeviceGroup UngroupedDevicesGroup { get; } = new();
         public HW.SubnetComposition Subnets { get; } = new();
@@ -70,6 +75,10 @@ namespace Siemens.Engineering.HW
         internal Action? Deleting;
         internal int DeleteCalls;
         public virtual void Delete() { DeleteCalls++; Deleting?.Invoke(); }
+        internal Func<DeviceItem>? Plugging;
+        public HardwarePlugLocation[] GetPlugLocations() => [];
+        public bool CanPlugNew(string type, string name, int position) => Plugging != null;
+        public DeviceItem PlugNew(string type, string name, int position) => Plugging!();
         public bool CanPlugMove(DeviceItem item, int position) => throw new NotSupportedException();
         public bool CanPlugCopy(DeviceItem item, int position) => throw new NotSupportedException();
         public DeviceItem PlugMove(DeviceItem item, int position) => throw new NotSupportedException();
@@ -223,7 +232,9 @@ namespace Siemens.Engineering.HW.Features
         public List<Siemens.Engineering.HW.IoController> IoControllers { get; } = new();
         public List<object> Nodes { get; } = new();
         public string InterfaceType => FailScalarRead ? throw new InvalidOperationException("Interface type read failed.") : "Ethernet";
-        public string InterfaceOperatingMode => "IoController";
+        public Siemens.Engineering.HW.InterfaceOperatingModes InterfaceOperatingMode => Siemens.Engineering.HW.InterfaceOperatingModes.IoController;
+        public Siemens.Engineering.HW.TransferAreaComposition TransferAreas { get; } = new();
+        public Siemens.Engineering.HW.MulticastableTransferAreaComposition MulticastableTransferAreas { get; } = new();
     }
     public sealed class WebserverUserManagement : IEngineeringService
     {

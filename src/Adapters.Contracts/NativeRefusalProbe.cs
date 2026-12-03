@@ -18,6 +18,17 @@ namespace TiaMcp.Adapters.Contracts
                 .Any(name => error.Message.IndexOf("disposed object of type '" + name + "'", StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
+        // A fresh lookup after a write describes only that lookup, never the preceding mutation.
+        public static T ReadAfterWrite<T>(Func<T> read)
+        {
+            try { return read(); }
+            catch (Exception error) when (error.Data["mayHaveChanged"] is false && error.Data["target"] is string)
+            {
+                error.Data["mayHaveChanged"] = true;
+                throw;
+            }
+        }
+
         // Fingerprints contain detached scalar values only. A missing snapshot cannot prove a refusal.
         public static void Run(IDictionary<string, object?> meta, Func<object?[]?> fingerprint, Action call)
             => Run(meta, fingerprint, call, null);
@@ -40,7 +51,7 @@ namespace TiaMcp.Adapters.Contracts
                 if (UncertainConnection(error)) meta["connectionUnavailable"] = true;
                 else if (before != null && (canProveRefusal == null || canProveRefusal(error)))
                 {
-                    try { unchanged = fingerprint() is { } after && before.SequenceEqual(after); }
+                    try { unchanged = ReadAfterWrite(fingerprint) is { } after && before.SequenceEqual(after); }
                     catch (Exception readError)
                     {
                         if (UncertainConnection(readError)) meta["connectionUnavailable"] = true;

@@ -57,6 +57,7 @@ namespace TiaMcp.Adapters.Native.Security
                 };
                 Func<object> fresh = action is "create" or "setPermissions"
                     ? () => Composition(_session.ExactEngineeringHardware(devicePathJson, itemPathJson)) : () => Composition(owner);
+                object Readback() => NativeRefusalProbe.ReadAfterWrite(fresh);
                 object composition = Composition(owner);
                 var users = HardwareGroupOperations.Items(composition).ToArray(); meta["countBefore"] = users.Length;
                 if (action == "read")
@@ -104,7 +105,7 @@ namespace TiaMcp.Adapters.Native.Security
                             else NativeRefusalProbe.Run(meta, Fingerprint, () => user = ((OpcUaUserComposition)composition).Create(userName, secure));
                         }
                         meta["createdName"] = user!.GetType().GetProperty("UserName")?.GetValue(user)?.ToString();
-                        if (_session.CountOnFresh(fresh, meta, "countAfter") is int grown && grown != users.Length + 1)
+                        if (_session.CountOnFresh(Readback, meta, "countAfter") is int grown && grown != users.Length + 1)
                             throw new InvalidOperationException("Create returned but the refreshed user count did not grow by one.");
                         break;
                     case "delete":
@@ -124,7 +125,7 @@ namespace TiaMcp.Adapters.Native.Security
                         break;
                     case "setPermissions":
                         EngineeringWriteJournal.Property(user!, user!.GetType().GetProperty("Permissions")!,
-                            () => HardwareGroupOperations.Items(fresh()).Single(u =>
+                            () => HardwareGroupOperations.Items(Readback()).Single(u =>
                                 string.Equals((string?)u.GetType().GetProperty("UserName")?.GetValue(u), userName, StringComparison.Ordinal)));
                         if (user is WebserverUser web)
                         {
@@ -153,7 +154,7 @@ namespace TiaMcp.Adapters.Native.Security
                         break;
 #endif
                 }
-                meta["after"] = UserRow(user!); if (meta["countAfter"] == null) _session.CountOnFresh(fresh, meta, "countAfter");
+                meta["after"] = UserRow(user!); if (meta["countAfter"] == null) _session.CountOnFresh(Readback, meta, "countAfter");
                 return "Device user operation completed and read back (password never echoed). No save/compile/download.";
             });
 

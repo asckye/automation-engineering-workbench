@@ -46,6 +46,7 @@
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareGroupOperations.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareGroupCreation.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwarePath.cs" />
+    <Compile Include="../../../src/Adapters/Native/Hardware/ProjectDeviceWalk.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareAddressingPolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareAddressing.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareLegacyWrites.Scalars.cs" />

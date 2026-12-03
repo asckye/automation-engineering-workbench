@@ -42,6 +42,9 @@
   PLC 批量导入和导出、程序块文档批处理、交叉引用分析、监视表和强制表导出、工艺对象导入和导出，以及通过 `SeedProjectFromReference` 从目录导入程序块，均支持唯一的 PLC 短名称。同名时需要提供精确路径。
 - Large `GetToolUsage` entries index their examples and point to the output schema in `tools/list` as needed. If the usage payload still reaches 38,000 characters, it keeps the full input schema, callable example, parameter sources, example IDs and required metadata. Use `GetToolUsage(toolName, exampleId)` to read a full entry. Only `CompareUnifiedGraphicSelections` on V19–V21 exceeds the limit with those fields alone.
   较大的 `GetToolUsage` 条目使用示例索引，并按需提示从 `tools/list` 获取输出架构。如果用法数据仍达到 38,000 字符，条目保留完整的输入架构、可调用的示例、参数来源、示例 ID 和必要的元数据。使用 `GetToolUsage(toolName, exampleId)` 可读取完整条目。仅 V19 至 V21 的 `CompareUnifiedGraphicSelections` 保留这些字段后仍超过该限制。
+- Unified HMI writes refused before dispatch or by an unchanged worker reply are reported as refusals, not unknown outcomes.
+  Unified HMI 写入在分派前被拒绝，或工作进程回复证明没有变化时，报拒绝而不是结果未知。
+
 - On V16–V19, synchronization advises recompiling an inconsistent block when the initial comparison is incomplete and both final
   exports are refused. If synchronization is refused after an incomplete comparison, the object message includes both errors.
   An incomplete final comparison also reports its first export refusal.

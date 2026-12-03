@@ -113,6 +113,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     && toolName == "ConvertEngineeringTable")
                 {
                     ResponseMeta.Failed(meta);
+                    meta["mayHaveChanged"] = false;
                     meta["status"] = "PreconditionFailed"; meta["precondition"] = missing.Condition;
                     meta["parameter"] = missing.ParamName;
                     const string reason = "The parent directory for exportFile does not exist. Select an existing output directory.";

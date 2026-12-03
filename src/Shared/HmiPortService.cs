@@ -18,7 +18,7 @@ namespace TiaMcpServer.Siemens.Services
         protected T Invoke<T>(HmiRequest request)
         {
             var unavailable = HmiCapabilities.Unsupported(HardwareContract.ReleaseKey, request.Operation);
-            if (unavailable != null) throw new NotSupportedException(unavailable);
+            if (unavailable != null) throw new NotSupportedException(unavailable) { Data = { ["foundationKnownNoMutation"] = true } };
             if (request.AttributesJson.Length > 0)
             {
                 try
@@ -46,8 +46,8 @@ namespace TiaMcpServer.Siemens.Services
             if (reply["Failure"] is JsonObject failure)
             {
                 string code = (string?)failure["Code"] ?? "", message = (string?)failure["Message"] ?? "HMI operation failed.";
-                bool unchanged = (bool?)reply["MayHaveChanged"] == false && (bool?)reply["OutcomeUnknown"] == false;
-                if (!unchanged) throw new TiaMcp.Logic.V4.HostBehavior.UncertainWorkerFailure(message, reply);
+                if (!TiaMcp.Logic.V4.HostBehavior.HmiWorkerReplyUnchanged(reply))
+                    throw new TiaMcp.Logic.V4.HostBehavior.UncertainWorkerFailure(message, reply);
                 var evidence = failure["Evidence"];
                 string? parameter = (string?)evidence?["parameter"];
                 Exception error = (string?)evidence?["v4FailureCode"] switch {
@@ -61,8 +61,7 @@ namespace TiaMcpServer.Siemens.Services
                     _ when code == nameof(NotSupportedException) => new NotSupportedException(message),
                     _ => throw new TiaMcp.Logic.V4.HostBehavior.UncertainWorkerFailure(message, reply)
                 };
-                if (error is AdapterPreconditionException or ArgumentException or NotSupportedException || code == "NotFound")
-                    error.Data["foundationKnownNoMutation"] = true;
+                error.Data["foundationKnownNoMutation"] = true;
                 throw error;
             }
             return reply["Value"] == null ? default! : JsonSerializer.Deserialize<T>(reply["Value"]!.ToJsonString())!;

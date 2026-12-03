@@ -195,6 +195,7 @@ namespace TiaMcp.Adapters.Native.Hardware
             var candidates = distinct.Take(20).Select(DevicePath).ToArray();
             var error = new PlcSoftwareException("Ambiguous",
                 "Device path " + target + " matches more than one device: " + string.Join("; ", candidates) + ".", candidates);
+            error.Data["mayHaveChanged"] = false;
             error.Data["target"] = target;
             error.Data["candidates"] = candidates;
             throw error;
@@ -208,6 +209,7 @@ namespace TiaMcp.Adapters.Native.Hardware
             var error = new HardwareAddressingException("NotFound",
                 "Device not found: " + target + ". Candidates: " + (candidates.Length == 0 ? "none" : string.Join("; ", candidates)) + ".");
             error.Data["missingDeviceTarget"] = target;
+            error.Data["mayHaveChanged"] = false;
             error.Data["target"] = target;
             error.Data["candidates"] = candidates;
             return error;

@@ -45,7 +45,7 @@ namespace TiaMcp.Adapters.Native.Hmi
             return item;
         }
     }
-    internal sealed class DynSession
+    internal class DynSession
     {
         public DynCollection Dynamizations { get; } = new();
         public HmiObject Meta { get; } = new();
@@ -62,6 +62,10 @@ namespace TiaMcp.Adapters.Native.Hmi
         private readonly DynSession _session;
         public UnifiedUiModelAdapter(DynSession session) => _session = session;
     }
-    internal static class HmiExactAccess { internal static HmiObject EventDto(object handler) => throw new NotSupportedException(); }
+    internal static class HmiExactAccess
+    {
+        internal static Func<string, Dictionary<string, object?>, string>? ContentToken;
+        internal static HmiObject EventDto(object handler) => throw new NotSupportedException();
+    }
     internal static class UnifiedMultilingualText { internal static object Read(object value) => throw new NotSupportedException(); }
 }

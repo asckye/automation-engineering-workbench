@@ -498,7 +498,7 @@ namespace TiaMcp.Adapters
                                 bool StillPresent()
                                 {
                                     configuration = HardwareRequireHardwareService<CertificateManagementConfiguration>(
-                                        ExactHardware(devicePathJson, itemPathJson), "itemPathJson");
+                                        NativeRefusalProbe.ReadAfterWrite(() => ExactHardware(devicePathJson, itemPathJson)), "itemPathJson");
                                     return configuration.CertificateSupportedServices.Find(deletedId) != null;
                                 }
                                 if (!VerifyHardwareDelete(StillPresent, "the certificate service", meta)) return ReadbackStep.Message;
@@ -676,7 +676,8 @@ namespace TiaMcp.Adapters
                     {
                         meta["mayHaveChanged"] = true; device.Delete();
                         try {
-                            ExactHardware(devicePathJson, Array.Empty<string>()); throw new InvalidOperationException("Device is still present after Delete.");
+                            NativeRefusalProbe.ReadAfterWrite(() => ExactHardware(devicePathJson, Array.Empty<string>()));
+                            throw new InvalidOperationException("Device is still present after Delete.");
                         }
                         catch (HardwareAddressingException ex) when (ex.Status == "NotFound"
                             && (ex.Message == "Exact unique device not found." || ex.Message == "Device not found."
@@ -721,7 +722,7 @@ namespace TiaMcp.Adapters
                             item.ChangeType(typeIdentifier);
                             try
                             {
-                                var fresh = ExactHardware(devicePathJson, itemPathJson);
+                                var fresh = NativeRefusalProbe.ReadAfterWrite(() => ExactHardware(devicePathJson, itemPathJson));
                                 meta["after"] = HardwareScalarEvidence.Read(fresh);
                                 var actual = ((IEngineeringObject)fresh).GetAttribute("TypeIdentifier");
                                 meta["readbackTypeIdentifier"] = actual;

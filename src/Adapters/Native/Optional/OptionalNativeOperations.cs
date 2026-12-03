@@ -123,6 +123,9 @@ internal static class OptionalNativeOperations
         if (allowed is not true) throw new PlcSoftwareException("InvalidState", "The native Can* check refused this telegram operation; nothing changed.");
     }
 
+    internal static object ResolveTelegrams(Func<object> resolveDrive, bool afterWrite) =>
+        PlcGroupOperations.Get(afterWrite ? NativeRefusalProbe.ReadAfterWrite(resolveDrive) : resolveDrive(), "Telegrams");
+
     internal static void ChangeTelegramNumber(object telegram, int number, bool execute, Action beforeWrite)
     {
         RequireCanChange(Call(telegram, "CanChangeTelegram", number));

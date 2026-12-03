@@ -34,10 +34,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 var evidence = new JsonObject { ["exceptionType"] = cause.GetType().Name };
                 var rejection = HostBehavior.KnownMissingTarget(ex)
                     ? Rejection(tool, "NotFound", cause.Message, parameter: TiaOpenness.Shared.HostFailurePolicy.Parameter(ex))
-                    : cause is PortalException portal ? Rejection(tool, portal.Code.ToString(), portal.Message,
-                        parameter: TiaOpenness.Shared.HostFailurePolicy.Parameter(portal))
-                    : cause is NotSupportedException ? Rejection(tool, "NotSupportedOnVersion", cause.Message)
-                    : cause is ArgumentException argument ? Rejection(tool, "InvalidParams", argument.Message, parameter: argument.ParamName)
+                    : HostBehavior.HmiRefusalStatus(cause) is string status
+                        ? Rejection(tool, status, cause.Message, parameter: TiaOpenness.Shared.HostFailurePolicy.Parameter(cause))
                     : HostBehavior.KnownAdapterRefusal(ex);
                 var outcome = rejection != null ? Outcome.RejectedBeforeOperation : writes ? Outcome.Unknown : Outcome.ReadFailed;
                 if (cause is TiaMcp.Adapters.Contracts.AdapterPreconditionException && rejection?.Details is PreconditionFailedDetails)
@@ -55,11 +53,9 @@ namespace TiaMcpServer.ModelContextProtocol
             ErrorDetails? details = status == "InvalidState" && message?.StartsWith("HMI import target already exists:", StringComparison.Ordinal) == true
                 ? new PreconditionFailedDetails(message, null)
                 : status == "ImportNotStarted" ? new PreconditionFailedDetails("hmi-import", null)
-                : status == "InvalidState" ? new ProjectNotBoundDetails()
-                : status == "InvalidParams" ? McpServer.ArgumentDetails(tool, parameter, evidence)
                 : status == "ImportTargetExists" ? new PreconditionFailedDetails("HMI import target already exists; set overwrite=true explicitly.", null)
-                : status == "NotFound" ? McpServer.MissingTargetDetails(tool, parameter, evidence)
-                : status == "NotSupportedOnVersion" ? new UnsupportedCapabilityDetails(HardwareContract.ReleaseKey, "HMI exchange", null) : null;
+                : HostBehavior.HmiRefusalDetails(status, HardwareContract.ReleaseKey, "HMI exchange",
+                    () => McpServer.ArgumentDetails(tool, parameter, evidence), () => McpServer.MissingTargetDetails(tool, parameter, evidence));
             return details == null ? null
                 : new Error(HostBehavior.SafeDiagnostic(message ?? evidence?["nativeMessage"]?.ToString()) ?? "The HMI request could not start.", details);
         }

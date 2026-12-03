@@ -5,7 +5,7 @@
   <PropertyGroup>
     <!-- Exercise both current-release callback registrations against managed Siemens stand-ins. -->
     <DefineConstants>$(DefineConstants);WORKER_SESSION_LIFECYCLE</DefineConstants>
-    <DefineConstants>$(DefineConstants);PLC_HARDWARE_CHANGE_TYPE</DefineConstants>
+    <DefineConstants>$(DefineConstants);PLC_HARDWARE_CHANGE_TYPE;PLC_HARDWARE_CERTIFICATES;PLC_HARDWARE_TRANSFER_AREAS;PLC_HARDWARE_TRANSFER_MULTICAST;PLC_HARDWARE_TRANSFER_MULTICAST_V19</DefineConstants>
     <DefineConstants>$(DefineConstants);PROJECT_UMAC</DefineConstants>
     <DefineConstants>$(DefineConstants);HMI_UNIFIED</DefineConstants>
   </PropertyGroup>
@@ -66,6 +66,9 @@
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareOfficialService.cs" Link="Hardware/HardwareOfficialService.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareServiceObjectPolicy.cs" Link="Hardware/HardwareServiceObjectPolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareUtilityPolicy.cs" Link="Hardware/HardwareUtilityPolicy.cs" />
+    <Compile Include="../../../src/Adapters/Native/Hardware/HardwareModules.cs" />
+    <Compile Include="../../../src/Adapters/Native/Hardware/HardwareNetwork.TransferAreas.cs" />
+    <Compile Include="../../../src/Adapters/Native/Hardware/HardwareNetwork.MappingRules.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareNetwork.cs" Link="Hardware/HardwareNetwork.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwarePublicType.cs" Link="Hardware/HardwarePublicType.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareNetworkPrimitives.cs" Link="Hardware/HardwareNetworkPrimitives.cs" />

@@ -842,7 +842,11 @@
     "targetFramework": "net10.0",
     "defineConstants": [
       "HMI_UNIFIED",
+      "PLC_HARDWARE_CERTIFICATES",
       "PLC_HARDWARE_CHANGE_TYPE",
+      "PLC_HARDWARE_TRANSFER_AREAS",
+      "PLC_HARDWARE_TRANSFER_MULTICAST",
+      "PLC_HARDWARE_TRANSFER_MULTICAST_V19",
       "PLC_SAFETY_UNITS",
       "PLC_UNITS",
       "PLC_WATCH_READ",

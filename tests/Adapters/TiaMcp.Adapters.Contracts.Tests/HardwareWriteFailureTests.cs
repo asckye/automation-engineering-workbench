@@ -294,7 +294,8 @@ public sealed class HardwareWriteFailureTests
         Assert.Equal(0, fixture.Portal.ExclusiveCalls);
         var meta = security?.Meta ?? hardware!.Meta;
         Assert.Equal("InvalidState", meta["status"]);
-        Assert.False(meta.ContainsKey("mayHaveChanged"));
+        Assert.True(meta.TryGetValue("mayHaveChanged", out var changed));
+        Assert.False(Assert.IsType<bool>(changed));
         return System.Text.Json.JsonSerializer.Serialize(new { message = security?.Message ?? hardware!.Message, meta });
     }
 

@@ -18,6 +18,26 @@ internal static class RefusalFixture
         var parts = scenario.Split('/');
         switch (parts[0])
         {
+            case "unbound-step":
+                return new TiaMcp.Adapters.PlcFoundationEngine { Bound = false }.RunHmiStep("SetDeviceAddress",
+                    _ => throw new InvalidOperationException("Unexpected native write."), requiresProject: true);
+            case "device-lookup":
+                var devices = new[] { new Siemens.Engineering.HW.Device { Name = "PLC" }, new Siemens.Engineering.HW.Device { Name = "PLC" } };
+                object? lookupMayHaveChanged = null;
+                var wire = new TiaMcp.Adapters.PlcFoundationEngine().RunHmiStep("SetDeviceAddress", _ => {
+                    try
+                    {
+                        var device = TiaMcp.Adapters.Native.Hardware.ProjectDeviceWalk.FindDevice(devices, null, null, parts[1])
+                            ?? throw TiaMcp.Adapters.Native.Hardware.ProjectDeviceWalk.MissingDevice(devices, null, null, new[] { parts[1] });
+                        return device.Name;
+                    }
+                    catch (Exception lookup) when (lookup is HardwareAddressingException or PlcSoftwareException)
+                    {
+                        lookupMayHaveChanged = lookup.Data["mayHaveChanged"];
+                        throw;
+                    }
+                }, requiresProject: true);
+                return new { Reply = wire, LookupMayHaveChanged = lookupMayHaveChanged };
             case "ManagePlcSoftwareUnit":
                 var session = new plcpathfixture::TiaMcp.Adapters.PlcFoundationEngine("17");
                 var steps = new TiaMcp.Adapters.PlcFoundationEngine();

@@ -151,8 +151,8 @@ namespace TiaMcp.Adapters
                         if (dryRun) return "Multicast transfer area delete preview; nothing changed.";
                         meta["mayHaveChanged"] = true; target.Delete();
                         meta["writeReturned"] = true;
-                        object ResolveAreas() => HardwareRequireNetworkInterface(ExactHardware(devicePathJson, itemPathJson),
-                            "itemPathJson").MulticastableTransferAreas;
+                        object ResolveAreas() => HardwareRequireNetworkInterface(
+                            NativeRefusalProbe.ReadAfterWrite(() => ExactHardware(devicePathJson, itemPathJson)), "itemPathJson").MulticastableTransferAreas;
                         if (!VerifyHardwareDelete(() => HardwareGroupOperations.Find(ResolveAreas(), name) != null, "the transfer area", meta))
                             return ReadbackStep.Message;
                         HardwareCountOnFresh(ResolveAreas, meta, "countAfter");

@@ -7,6 +7,14 @@ namespace TiaMcp.SourceContracts.Tests;
 public sealed class HonestWriteSources
 {
     [Fact]
+    public void Legacy_drive_telegram_action_resolves_the_after_snapshot_as_a_post_write_read()
+    {
+        string source = Read("src/Adapters/Native/Optional/LegacyOptionalAdapter.Startdrive.cs");
+        Assert.Contains("meta[\"after\"] = new HmiArray(Items(OptionalNativeOperations.ResolveTelegrams(Drive, afterWrite: true))", source,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Project_text_import_records_and_classifies_the_returned_state_enum()
     {
         string source = Read("src/Adapters/Native/Engineering/EngineeringServices.cs");
@@ -164,7 +172,8 @@ public sealed class HonestWriteSources
         Assert.DoesNotContain("meta[\"mayHaveChanged\"] = true;", source[..acquire], StringComparison.Ordinal);
         string boundary = Read("src/Adapters/Native/Hardware/HardwareAddressingSteps.cs");
         boundary = boundary[boundary.IndexOf("private HardwareAddressingReply RunHardwareAddressStep", StringComparison.Ordinal)..];
-        Assert.Equal(2, boundary.Split("meta[\"mayHaveChanged\"] = false;", StringSplitOptions.None).Length - 1);
+        Assert.Equal(3, boundary.Split("meta[\"mayHaveChanged\"] = false;", StringSplitOptions.None).Length - 1);
+        Assert.Contains("if (requiresProject && HardwareProjectMissing()) { meta[\"mayHaveChanged\"] = false;", boundary, StringComparison.Ordinal);
         Assert.Contains("meta[\"mayHaveChanged\"] = false; return action(meta);", boundary, StringComparison.Ordinal);
         Assert.Contains("meta[\"mayHaveChanged\"] = false; reply.Message = action(meta);", boundary, StringComparison.Ordinal);
         string callbacks = Read("src/Adapters/Native/Engineering/WorkerFamilyCallbacks.cs");

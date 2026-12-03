@@ -14,6 +14,7 @@ namespace TiaMcp.Adapters.Native.Hmi
             this.engine = engine;
             hmi = new HmiSession(engine, engine.UnifiedPlcSession, new HmiRequest { DryRun = readOnly });
         }
+        internal bool MayHaveChanged => hmi.MayHaveChanged;
         public object? CurrentProject => engine.UnifiedPlcSession.CurrentProject;
         public object ResolveHmiSoftwareOrThrow(string path) => hmi.ResolveHmiSoftwareOrThrow(path);
         public object ExactUnifiedRoot(string path) => hmi.ExactUnifiedRoot(path);

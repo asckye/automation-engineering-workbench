@@ -116,6 +116,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/HmiAccessPrimitives.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/HmiExactAccess.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/HmiExchangeAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/HmiExchangeAdapter.Batch.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/HmiExchangePolicy.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/HmiInspectionPortAdapter.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/HmiReadSafety.cs" />
@@ -388,6 +389,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/UnifiedUiModelAdapter.Dynamization.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/UnifiedRequestValues.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/UnifiedWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/UnifiedWorker.Dispatch.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="@(AdapterSource);@(TiaSharedNativePrimitive)" Link="NativeShared/%(Filename)%(Extension)" />

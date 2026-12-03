@@ -411,7 +411,7 @@ public sealed class FamilyPlainReplyTests
     private static Func<string, JsonObject, JsonNode?> Call(WorkerClient worker)
         => (operation, arguments) => worker.Call(operation, arguments, CancellationToken.None).GetAwaiter().GetResult();
 
-    private static WorkerClient Worker(string release)
+    internal static WorkerClient Worker(string release)
     {
         Assert.True(File.Exists(Fixture), Fixture);
         TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(Fixture)!, "TiaMcp.Adapter." + release + ".dll"), "offline fixture identity");

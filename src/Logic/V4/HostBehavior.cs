@@ -99,6 +99,25 @@ namespace TiaMcp.Logic.V4
             return null;
         }
 
+        internal static bool HmiWorkerReplyUnchanged(JsonObject reply)
+            => (bool?)reply["MayHaveChanged"] == false && (bool?)reply["OutcomeUnknown"] == false;
+
+        internal static string? HmiRefusalStatus(Exception cause) => cause switch {
+            TiaMcpServer.Siemens.PortalException portal => portal.Code.ToString(),
+            NotSupportedException => "NotSupportedOnVersion",
+            ArgumentException => "InvalidParams",
+            _ => null
+        };
+
+        internal static ErrorDetails? HmiRefusalDetails(string? status, string release, string capability,
+            Func<ErrorDetails> argument, Func<ErrorDetails> missing) => status switch {
+                "NotSupportedOnVersion" => new UnsupportedCapabilityDetails(release, capability, null),
+                "InvalidParams" => argument(),
+                "NotFound" => missing(),
+                "InvalidState" => new ProjectNotBoundDetails(),
+                _ => null
+            };
+
         internal static bool KnownMissingTarget(Exception error)
             => HostFailurePolicy.KnownNoMutation(error) && !HostFailurePolicy.PriorMutation(error) && !HostFailurePolicy.WorkerOutcomeUnknown(error)
                 && TiaMcp.Adapters.Contracts.MutationEvidence.FailureCode(error) == "NOT_FOUND";

@@ -11,7 +11,7 @@ using Services = toolpipeline::TiaMcpServer.Siemens.Services;
 
 public sealed class NativeRefusalEnvelopeTests
 {
-    private static async Task<JsonObject> Reply(string scenario)
+    internal static async Task<JsonObject> Reply(string scenario)
     {
         string file = Path.Combine(AppContext.BaseDirectory, "verified-net48", "TiaMcp.VerifiedImport.Net48.Tests.exe");
         using var process = Process.Start(new ProcessStartInfo(file, "--worker-reply " + scenario) {

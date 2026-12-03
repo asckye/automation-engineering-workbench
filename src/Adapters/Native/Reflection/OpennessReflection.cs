@@ -235,7 +235,7 @@ namespace TiaMcp.Adapters.Reflection
                 bool allowWrite, Func<object?>? resolve = null)
         {
             var hardDenyReason = GetHardDeniedReflectionReason(instance, resultKind, resultPath, methodName, args?.Length ?? 0);
-            if (!string.IsNullOrWhiteSpace(hardDenyReason))
+            if (hardDenyReason != null && !string.IsNullOrWhiteSpace(hardDenyReason))
             {
                 return new OpennessObservation
                 {
@@ -296,7 +296,7 @@ namespace TiaMcp.Adapters.Reflection
                     return new OpennessObservation
                     {
                         Message = "Method not found (signature mismatch)",
-                    Meta = ReflectionSession.Meta(false, ("v4Rejection", "NOT_FOUND")),
+                        Meta = ReflectionSession.Meta(false, ("v4Rejection", "NOT_FOUND"), ("mayHaveChanged", false)),
                         ObjectKind = resultKind,
                         ObjectPath = resultPath
                     };
@@ -350,7 +350,7 @@ namespace TiaMcp.Adapters.Reflection
                 var meta = ReflectionSession.Meta(false, ("invocationAttempted", invocationAttempted), ("nativeMessage", reason),
                     ("phase", phase), ("v4Rejection", invocationAttempted ? null
                         : phase == "GetAttributeInfos" ? "NATIVE_OPERATION_FAILED" : "INVALID_ARGUMENT"));
-                if (phase == "GetAttributeInfos") meta["mayHaveChanged"] = false;
+                if (!invocationAttempted) meta["mayHaveChanged"] = false;
                 foreach (var pair in proof) meta[pair.Key] = pair.Value;
                 var message = error is TargetInvocationException ? reason : NativeFailureText.Compose(error.Message, null, Array.Empty<string>());
                 return new OpennessObservation { Message = message, Meta = meta, ObjectKind = resultKind, ObjectPath = resultPath };

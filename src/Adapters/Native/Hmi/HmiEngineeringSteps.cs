@@ -43,6 +43,7 @@ namespace TiaMcp.Adapters
             {
                 if (requiresProject && EngineeringPlcSession.IsProjectNull())
                 {
+                    meta["mayHaveChanged"] = false;
                     meta["error"] = "Project is null"; meta["status"] = "InvalidState"; meta["operationSuccess"] = false;
                     reply.Message = "Project is null"; return reply;
                 }

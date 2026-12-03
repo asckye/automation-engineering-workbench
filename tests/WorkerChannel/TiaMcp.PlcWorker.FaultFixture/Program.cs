@@ -131,6 +131,9 @@ internal static class Program
             if (request.Method == "adapter.engineering-services.ReadEngineeringTransaction") return ChannelResponse.Success("true");
             if (request.Method is "adapter.engineering-services.CommitEngineeringTransaction" or "adapter.engineering-services.DisposeEngineeringTransaction")
                 return ChannelResponse.Success("null");
+            if (request.ArgumentsJson.Contains("\"refusalFixture\"")
+                && JsonNode.Parse(request.ArgumentsJson)?["refusalFixture"] is JsonObject script)
+                return ChannelResponse.Success(RefusalStampFixture.Reply(request.Method, script, request.ArgumentsJson));
             if (FamilyReply(request.Method, request.ArgumentsJson) is { } familyReply)
             {
                 if (request.Method == "adapter.project-lifecycle.ExecuteProjectScaffoldPrimitive"

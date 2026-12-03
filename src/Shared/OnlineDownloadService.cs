@@ -21,13 +21,14 @@ internal sealed class OnlineDownloadService
     private T Invoke<T>(OnlineRequest request)
     {
         string? unsupported = OnlineCapabilities.Unsupported(HardwareContract.ReleaseKey, request);
-        if (unsupported != null) throw new NotSupportedException(unsupported);
+        if (unsupported != null) throw new NotSupportedException(unsupported) { Data = { ["foundationKnownNoMutation"] = true } };
         try { request.PromptAnswers = DownloadPromptPolicy.ParseExplicitAnswers(request.PromptAnswersJson); }
         catch (ArgumentException error) { request.PromptAnswersError = error.Message; }
         // A prompt that widens a download is answered only by its own request parameter; refused before any dispatch.
         foreach (var key in request.PromptAnswers.Keys)
             if (DownloadPromptPolicy.OptInParameter(key) is string parameter)
-                throw new ArgumentException($"promptAnswers[{key}] refused: this prompt is answered only by the request parameter {parameter}=true.");
+                throw new ArgumentException($"promptAnswers[{key}] refused: this prompt is answered only by the request parameter {parameter}=true.")
+                    { Data = { ["foundationKnownNoMutation"] = true } };
         var arguments = new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request), ["dryRun"] = request.DryRun };
         if (!request.DryRun) { arguments["confirm"] = true; arguments["expectedProjectFile"] = _identity(); }
         var reply = _call("plc-online.ExecuteOnline", arguments) as JsonObject ?? throw new InvalidOperationException("Missing online worker reply.");
