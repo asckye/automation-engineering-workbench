@@ -372,7 +372,9 @@ namespace TiaMcpServer.ModelContextProtocol
                 return "Tag path is empty.";
             }
 
-            if (Regex.IsMatch(tagPath, @"^%?(?:P?[IQEA]|[MLTCZ]|DB|DI|FB|FC|OB|UDT|SFB|SFC)[XBWD]?\d+(?:\.\d+)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+            if (Regex
+                    .IsMatch(tagPath, @"^%?(?:P?[IQEA]|[MLTCZ]|DB|DI|FB|FC|OB|UDT|SFB|SFC)[XBWD]?\d+(?:\.\d+)?$", RegexOptions.IgnoreCase | RegexOptions
+                        .CultureInvariant))
             {
                 return "Absolute addresses are not accepted for HMI/online planning. Use a declared PLC symbol or DB member read back from the project. "
                     + "A quoted symbol name is accepted.";

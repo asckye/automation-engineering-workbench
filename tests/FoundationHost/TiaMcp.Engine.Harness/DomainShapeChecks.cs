@@ -20,10 +20,14 @@ internal static class DomainShapeChecks
             && simulationAssembly.GetType("TiaMcpServer.Runtime.PlcSimAdvancedChannel") != null,
             "PlcSimAdvancedChannel belongs to the worker's net48 protocol assembly");
         var simulation = simulationAssembly.GetType("TiaMcp.PlcWorker.Runtime.PlcSimAdvancedAdapter", true)!;
-        foreach (var member in new[] { "ReadPlcSimAdvancedInstances", "ManagePlcSimAdvancedInstance", "ReadPlcSimAdvancedTags", "WritePlcSimAdvancedTags", "RunPlcSimAdvancedTestScenario" })
+        foreach (var member in new[] {
+                "ReadPlcSimAdvancedInstances", "ManagePlcSimAdvancedInstance", "ReadPlcSimAdvancedTags", "WritePlcSimAdvancedTags",
+                    "RunPlcSimAdvancedTestScenario"
+            })
             check(simulation.GetMethod(member) != null, "net48 PLCSIM Advanced adapter retains " + member);
         check(!runtime.GetReferencedAssemblies().Any(reference => reference.Name!.StartsWith("Siemens.Engineering", StringComparison.Ordinal)
-            || reference.Name.StartsWith("Siemens.Simatic.Simulation", StringComparison.Ordinal) || reference.Name.StartsWith("TiaMcp.Engine.", StringComparison.Ordinal)),
+            || reference.Name.StartsWith("Siemens.Simatic.Simulation", StringComparison.Ordinal) || reference.Name
+                .StartsWith("TiaMcp.Engine.", StringComparison.Ordinal)),
             "Runtime assembly has no engineering dependency");
         check(!runtime.GetTypes().Any(type => type.FullName!.Contains("NativeCall")), "Runtime assembly is not woven");
         var surface = EngineSurface.ForAdapter(server);
@@ -96,7 +100,8 @@ internal static class DomainShapeChecks
             var serviceName = domain.Name switch {
                 "TestSuite" => "TiaMcp.Shared.TestSuitePortService",
                 "V20Options" => "TiaMcp.Shared.OptionalProductsPortService",
-                _ => "TiaMcpServer.Siemens.Services." + domain.Name + (domain.Name is "Library" or "VersionControl" or "Teamcenter" ? "PortService" : "Service") };
+                _ => "TiaMcpServer.Siemens.Services." + domain.Name
+                    + (domain.Name is "Library" or "VersionControl" or "Teamcenter" ? "PortService" : "Service") };
             var service = server.GetType(serviceName, true)!;
             var tools = server.GetType("TiaMcpServer.ModelContextProtocol." + domain.Name + "Tools", true)!;
             foreach (var type in new[] { service, tools })
@@ -116,7 +121,8 @@ internal static class DomainShapeChecks
                     .GetMethod("Available")!.Invoke(null, new object[] { release, name })!)
                 {
                     var withheldMethod = service.GetMethod(name, all)!;
-                    bool callsPort = EngineSurface.MethodFamily(tool).Where(callback => callback.Name.StartsWith("<" + tool.Name + ">", StringComparison.Ordinal))
+                    bool callsPort = EngineSurface.MethodFamily(tool)
+                        .Where(callback => callback.Name.StartsWith("<" + tool.Name + ">", StringComparison.Ordinal))
                         .Any(callback => { var body = callback.GetMethodBody()!.GetILAsByteArray()!;
                             return Enumerable.Range(0, Math.Max(0, body.Length - 4)).Any(index =>
                                 (body[index] == 0x28 || body[index] == 0x6f) && BitConverter.ToInt32(body, index + 1) == withheldMethod.MetadataToken); });
@@ -134,7 +140,8 @@ internal static class DomainShapeChecks
                 var driveContract = domain.Name == "Dcc" || domain.Name == "Startdrive" || domain.Name == "Teamcenter";
                 if (driveContract)
                     check(tool.ReturnType.Name == "CallToolResult", name + " exposes the V4 envelope boundary");
-                if (domain.Name == "SoftwareUnitDeep" || domain.Name == "Library" || domain.Name == "Sivarc" || domain.Name == "VersionControl" || domain.Name == "OnlineDownload")
+                if (domain.Name == "SoftwareUnitDeep" || domain.Name == "Library" || domain.Name == "Sivarc" || domain.Name == "VersionControl" || domain
+                        .Name == "OnlineDownload")
                 {
                     check(tool.Name.EndsWith("V4", StringComparison.Ordinal) && tool.ReturnType.Name == "CallToolResult",
                         name + " exposes the V4 envelope boundary");
@@ -214,7 +221,9 @@ internal static class DomainShapeChecks
 
     internal static void RunHostDomains(Assembly worker, Action<bool, string> check, string mode = "--domain-shape")
     {
-        RunHostChecks(worker, check, mode, document => check(document.RootElement.GetArrayLength() == (mode == "--domain-shape" ? 50 : 16), "Moved host domain receipt has the exact reviewed result count"));
+        RunHostChecks(worker, check, mode, document =>
+                check(document.RootElement.GetArrayLength() == (mode == "--domain-shape" ? 50 : 16),
+                    "Moved host domain receipt has the exact reviewed result count"));
     }
 
     internal static void RunReleaseChecks(Assembly worker, Action<bool, string> check, string mode)
@@ -228,8 +237,10 @@ internal static class DomainShapeChecks
         using (var stream = System.IO.File.OpenRead(binary))
             if (!string.Equals(BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", ""), expectedHash, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Moved host domain binary differs from this build's pinned helper.");
-        var start = new System.Diagnostics.ProcessStartInfo("dotnet", "\"" + binary + "\" " + mode + " --bundle-directory \"" + Program.HostDirectory(worker) + "\"") {
-            WorkingDirectory = System.IO.Path.GetDirectoryName(binary)!, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
+        var start = new System.Diagnostics
+            .ProcessStartInfo("dotnet", "\"" + binary + "\" " + mode + " --bundle-directory \"" + Program.HostDirectory(worker) + "\"") {
+            WorkingDirectory = System.IO.Path.GetDirectoryName(binary)!, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true,
+                RedirectStandardError = true
         };
         using var process = System.Diagnostics.Process.Start(start)!;
         var output = process.StandardOutput.ReadToEndAsync();
@@ -239,7 +250,9 @@ internal static class DomainShapeChecks
         var lines = output.GetAwaiter().GetResult();
         var receipt = lines.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
             .SingleOrDefault(line => line.StartsWith("HOST-DOMAIN:", StringComparison.Ordinal));
-        if (receipt == null) throw new InvalidOperationException("Moved host domain process produced no receipt; exit " + process.ExitCode + ": " + lines + errors.GetAwaiter().GetResult());
+        if (receipt == null)
+            throw new InvalidOperationException("Moved host domain process produced no receipt; exit " + process.ExitCode + ": " + lines + errors.GetAwaiter()
+                .GetResult());
         using var document = System.Text.Json.JsonDocument.Parse(receipt.Substring("HOST-DOMAIN:".Length));
         if (verifyCount == null && document.RootElement.GetArrayLength() == 0)
             throw new InvalidOperationException("Host check process returned an empty receipt for " + mode);
@@ -273,7 +286,8 @@ internal static class DomainShapeChecks
                 if (declaring == owner && HmiCallsService(target, service, owner, seen)) return true;
             }
             i += op.OperandType == OperandType.InlineNone ? 0
-                : op.OperandType == OperandType.ShortInlineBrTarget || op.OperandType == OperandType.ShortInlineI || op.OperandType == OperandType.ShortInlineVar ? 1
+                : op.OperandType == OperandType.ShortInlineBrTarget || op.OperandType == OperandType.ShortInlineI || op.OperandType == OperandType
+                    .ShortInlineVar ? 1
                 : op.OperandType == OperandType.InlineVar ? 2
                 : op.OperandType == OperandType.InlineI8 || op.OperandType == OperandType.InlineR ? 8
                 : op.OperandType == OperandType.InlineSwitch ? 4 + 4 * BitConverter.ToInt32(il, i) : 4;

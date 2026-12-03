@@ -57,7 +57,8 @@ public sealed class ServedToolUsageBudgetTests
             ["parameterSources"] = new JsonObject { ["name"] = new JsonObject { ["exampleValue"] = "Main" } },
             ["releaseKey"] = "21", ["profile"] = "plc-foundation", ["available"] = true,
             ["operations"] = new JsonArray(), ["resultContract"] = new JsonObject { ["schemaVersion"] = 4 },
-            ["officialReference"] = new JsonObject { ["relationship"] = "related-api-patterns", ["documents"] = new JsonArray("doc"), ["explanation"] = "details" },
+            ["officialReference"] = new JsonObject {
+                ["relationship"] = "related-api-patterns", ["documents"] = new JsonArray("doc"), ["explanation"] = "details" },
             ["resultReading"] = new JsonArray(new string('x', ToolUsageCatalog.UsageCharacterLimit)),
             ["examples"] = JsonNode.Parse("""[{"id":"second","title":"Two","kind":"sequence"},{"id":"first","title":"One","language":"scl"}]""")
         };

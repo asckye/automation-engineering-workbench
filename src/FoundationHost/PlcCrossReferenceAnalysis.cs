@@ -34,7 +34,8 @@ internal static class PlcCrossReferenceAnalysis
         Directory.CreateDirectory(directory);
         var previewArguments = new JsonObject {
             ["unitName"] = values["unitName"]?.DeepClone() ?? JsonValue.Create(""), ["softwarePath"] = values["softwarePath"]!.DeepClone(),
-            ["groupPath"] = values["groupPath"]!.DeepClone(), ["recursive"] = values["recursive"]!.DeepClone(), ["exportPath"] = directory, ["maxItems"] = maximum,
+            ["groupPath"] = values["groupPath"]!.DeepClone(), ["recursive"] = values["recursive"]!.DeepClone(), ["exportPath"] = directory, ["maxItems"] =
+                maximum,
             ["dryRun"] = true, ["expectedInventoryHash"] = "" };
         var (preview, export) = await worker.CallWithResolvedArguments("ExportBlocks", previewArguments, token).ConfigureAwait(false);
         BatchExportContract.Validate(preview, true);

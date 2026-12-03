@@ -85,7 +85,9 @@ internal static partial class Program
             if(args.Length > 1 && args[1] == "worker-supervisor-only") return FoundationHostChecks.Suites("worker-robustness");
             if(args.Length >= 3 && (args[1] == "engineering-api-only" || args[1] == "hardware-contracts-only")) {
                 if(args[1] == "hardware-contracts-only") {
-                    DomainShapeChecks.RunReleaseChecks(Server, (ok, message) => { Check(ok, message); Passed++; Console.WriteLine("PASS " + message); }, "--hardware-contracts");
+                    DomainShapeChecks
+                        .RunReleaseChecks(Server, (ok, message) => { Check(ok, message); Passed++; Console.WriteLine("PASS " + message); },
+                            "--hardware-contracts");
                     Console.WriteLine("COMPLETE: " + Passed + " hardware contract checks passed");
                     return 0;
                 }

@@ -3062,20 +3062,23 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "descriptionSha256": "d4f4aeeee5730bf04da799a4ceb9f995b4dcc82a18df8a8724a4d109a5cfd2ac",
+      "descriptionSha256": "99218a905e4cb1423d7dc41b08d097af07f4b060df5695042f5f208655bd4655",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "action": {
             "default": "summary",
-            "description": "summary | callers | callees | callPaths | unreachable | references. summary, callers, callees, callPaths, unreachable or references.",
+            "description": "summary | callers | callees | callPaths | unreachable | references | accesses | writeOnly | unresolved",
             "enum": [
               "summary",
               "callers",
               "callees",
               "callPaths",
               "unreachable",
-              "references"
+              "references",
+              "accesses",
+              "writeOnly",
+              "unresolved"
             ],
             "examples": [
               "callers"
@@ -3117,7 +3120,7 @@
           },
           "target": {
             "default": "",
-            "description": "Exact block name or relative file ID; references uses quoted symbol components.",
+            "description": "Exact block name or relative file ID. For quoted symbol paths such as \"Motor\".\"Run\", references matches exactly and accesses also lists members.",
             "examples": [
               "FB_Pump"
             ],
