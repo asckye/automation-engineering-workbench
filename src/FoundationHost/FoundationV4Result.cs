@@ -19,6 +19,14 @@ namespace TiaMcp.FoundationHost;
 
 internal static class FoundationV4Result
 {
+    internal static CallToolResult WithWriteStages(CallToolResult result)
+    {
+        if (result.StructuredContent is not JsonObject body) return result;
+        var stamped = WriteStages.Stamp(body);
+        return ReferenceEquals(body, stamped) ? result : new CallToolResult { IsError = result.IsError,
+            StructuredContent = stamped, Content = new[] { new TextContentBlock { Text = stamped.ToJsonString() } } };
+    }
+
     internal static CallToolResult RestrictArguments(CallToolResult result, JsonElement schema, JsonElement arguments)
     {
         if (result.StructuredContent is not JsonObject body || (string?)body["error"]?["code"] != "INVALID_ARGUMENT") return result;

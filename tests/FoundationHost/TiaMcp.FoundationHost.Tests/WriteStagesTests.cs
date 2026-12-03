@@ -275,16 +275,52 @@ public sealed class WriteStagesTests
             var text = Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text;
             Assert.True(text.Length <= 20000, $"Download page has {text.Length} characters.");
             Assert.True(JsonNode.DeepEquals(result.StructuredContent, JsonNode.Parse(text)));
+            var page = result.StructuredContent!;
+            var full = new System.Text.StringBuilder((string?)page["data"]!["text"]);
+            string exportId = (string)page["data"]!["export"]!["id"]!;
+            while ((int?)page["meta"]!["paging"]!["nextOffset"] is int offset)
+            {
+                Assert.Equal(full.Length, offset);
+                page = (await fixture.Call("GetExportContent", new { exportId, offset, limit = 8000 })).StructuredContent!;
+                Assert.True((bool?)page["ok"], page.ToJsonString());
+                full.Append((string)page["data"]!["text"]!);
+            }
+            var parked = JsonNode.Parse(full.ToString())!;
+            Assert.True(JsonNode.DeepEquals(result.StructuredContent!["meta"]!["stages"], parked["meta"]!["stages"]));
+            var deliveredMeta = result.StructuredContent!["meta"]!.DeepClone();
+            Assert.Null(parked["meta"]!["paging"]);
+            deliveredMeta["paging"] = null;
+            Assert.True(JsonNode.DeepEquals(parked["meta"], deliveredMeta), $"Parked {parked["meta"]}, delivered {deliveredMeta}");
         }
     }
 
     [Theory, InlineData("14sp1", true, false), InlineData("14sp1", true, true), InlineData("14sp1", false, false)]
     [InlineData("21", true, false), InlineData("21", true, true), InlineData("21", false, false)]
-    public async Task Repair_and_reimport_reports_write_and_compile_from_their_items(string release, bool compileAfter, bool errors)
+    public Task Repair_and_reimport_reports_write_and_compile_from_their_items(string release, bool compileAfter, bool errors)
+        => Repair(release, compileAfter, errors);
+
+    [Theory, InlineData("14sp1"), InlineData("21")]
+    public Task Unknown_repair_retains_the_aggregate_for_GetCallResult_and_audit(string release) => Repair(release, true, false, lostCompile: true);
+
+    [Fact]
+    public void Unknown_repair_with_only_an_unsettled_record_reports_no_completed_stage()
+    {
+        using var worker = new Worker("21");
+        using var context = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(worker));
+        const string id = "repair-summary";
+        worker.Unsettled.Record(id, "RepairAndReimportPlcBlock", null, DateTimeOffset.UtcNow);
+        var result = Host.GetCallResult(id);
+        Expect(result.StructuredContent!, "unknown", write: "unknown");
+        Assert.True(JsonNode.DeepEquals(result.StructuredContent, JsonNode.Parse(Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text)));
+    }
+
+    private static async Task Repair(string release, bool compileAfter, bool errors, bool lostCompile = false)
     {
         const string name = "RepairAndReimportPlcBlock";
         using var worker = new Worker(release);
         worker.Reply = (op, args) => {
+            if (lostCompile && op == "CompileSoftware" && (bool?)args["dryRun"] == false)
+                throw new WorkerOperationException("Reply lost.", -32603, "unknown");
             var reply = CatalogWorkerReplies.Create(op, args, release, worker.Project);
             if (errors && op == "CompileSoftware" && (bool?)args["dryRun"] == false) { reply!["ErrorCount"] = 1; reply["State"] = "Error"; }
             return reply;
@@ -295,6 +331,8 @@ public sealed class WriteStagesTests
             new ApprovalSettings(false, 1).Save(ApprovalSettings.SettingsPath);
             using var fixture = new VersionControlAdmissionTests.FileToolFixture(release, worker: worker);
             using var session = fixture.EnterSession();
+            var audit = new AuditLog(fixture.Root);
+            using var auditScope = AuditInvocation.UseLog(audit);
             var args = new JsonObject { ["softwarePath"] = "PLC", ["importPath"] = CatalogExampleFiles.BlockXml, ["compileAfter"] = compileAfter };
             var preview = (await fixture.Call(name, args)).StructuredContent!;
             Assert.True((bool?)preview["ok"], preview.ToJsonString());
@@ -304,8 +342,19 @@ public sealed class WriteStagesTests
             args["dryRun"] = false;
             args["confirm"] = true;
             var body = (await fixture.Call(name, args)).StructuredContent!;
-            Expect(body, errors ? "partial" : "succeeded", write: "done", compile: compileAfter ? errors ? "failed" : "done" : Pending);
+            if (lostCompile)
+            {
+                Expect(body, "unknown", write: "done", compile: "unknown");
+                var retained = Host.GetCallResult((string)body["meta"]!["requestId"]!).StructuredContent!;
+                Assert.Equal(name, (string?)retained["meta"]?["tool"]);
+                Assert.True(JsonNode.DeepEquals(body["meta"]!["stages"], retained["meta"]!["stages"]), retained.ToJsonString());
+                Assert.True(JsonNode.DeepEquals(body["data"]!["items"], retained["data"]!["items"]));
+            }
+            else Expect(body, errors ? "partial" : "succeeded", write: "done", compile: compileAfter ? errors ? "failed" : "done" : Pending);
             Assert.All(body["data"]!["items"]!.AsArray(), item => Assert.False(item!["result"]!["meta"]!.AsObject().ContainsKey("stages")));
+            var end = Assert.Single(audit.Read().Where(row => row.Event == "end" && row.Tool == name && row.RequestId == (string?)body["meta"]!["requestId"]));
+            Assert.True(JsonNode.DeepEquals(body["meta"]!["stages"], JsonNode.Parse(AuditLog.Canonical(end))!["stages"]));
+            Assert.True(audit.Verify().Passed);
         }
         finally { before.Save(ApprovalSettings.SettingsPath); }
     }

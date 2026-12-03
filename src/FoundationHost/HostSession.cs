@@ -4,6 +4,7 @@ using LateCalls = toolpipeline::TiaMcp.FoundationHost.LateCalls;
 using UnsettledCalls = toolpipeline::TiaMcp.FoundationHost.UnsettledCalls;
 #endif
 using System.Diagnostics;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
@@ -289,6 +290,9 @@ internal sealed class HostSession : IHostSession
                 {
                     var failure = FoundationV4Result.LateFailure(release, inner.ProtocolTool.Name,
                         (string?)LateResults.Running?["requestId"] ?? Guid.NewGuid().ToString("N"));
+                    var arguments = JsonSerializer.SerializeToNode(request.Params?.Arguments)?.AsObject() ?? new JsonObject();
+                    if (!TiaMcp.Logic.V4.HostBehavior.IsPreview(arguments, FoundationV4Tool.PreviewPolicy(inner.ProtocolTool).DefaultPreview))
+                        failure = FoundationV4Result.WithWriteStages(failure);
                     call.Complete(HostSessionCall.Stamp(failure), unsettled);
                 }
                 throw;

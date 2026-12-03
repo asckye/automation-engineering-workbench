@@ -186,11 +186,16 @@ internal sealed class FoundationV4Tool : McpServerTool
         return HostBehavior.ApprovalWriteCandidate(tool.Name, args,
             inner is FoundationTool { IsWrite: true } || inner is GenerationTool generation && generation.ApprovalWrite(args), hasDryRun, defaultPreview);
     }
+    internal static (bool HasDryRun, bool DefaultPreview) PreviewPolicy(Tool declaration)
+    {
+        if (declaration.InputSchema.ValueKind == JsonValueKind.Object && declaration.InputSchema.TryGetProperty("properties", out var properties)
+            && properties.TryGetProperty("dryRun", out var dryRun))
+            return (true, !dryRun.TryGetProperty("default", out var value) || value.ValueKind != JsonValueKind.False);
+        return (false, false);
+    }
     private bool IsNonPreviewMutation(JsonObject arguments, bool write)
     {
-        var properties = tool.InputSchema.GetProperty("properties");
-        bool hasDryRun = properties.TryGetProperty("dryRun", out var dryRun);
-        bool defaultPreview = hasDryRun && (!dryRun.TryGetProperty("default", out var defaultValue) || defaultValue.ValueKind != JsonValueKind.False);
+        var (hasDryRun, defaultPreview) = PreviewPolicy(tool);
         if (HostBehavior.IsPreview(arguments, defaultPreview)) return false;
         string operation = TiaMcpServer.ModelContextProtocol.ToolTaxonomy.OperationOf(tool.Name, null).Operation;
         if (write || operation is "FILE" or "EXECUTE" || tool.Name is "ConnectOnlinePlc" or "DisconnectOnlinePlc") return true;
@@ -201,19 +206,10 @@ internal sealed class FoundationV4Tool : McpServerTool
     {
         var inputArguments = request.Params?.Arguments ?? new Dictionary<string, JsonElement>();
         var arguments = JsonSerializer.SerializeToNode(inputArguments) as JsonObject ?? new JsonObject();
-        CallToolResult Stamp(CallToolResult result, JsonNode? body, bool write)
-        {
-            if (body is not JsonObject envelope || (string?)envelope["meta"]?["tool"] is not string name
-                || WriteStages.For(name, envelope) is not { } stages || !IsNonPreviewMutation(arguments, write)) return result;
-            var stamped = EnvelopeMutation.WithStages(body, stages);
-            return ReferenceEquals(stamped, body) ? result : new CallToolResult { IsError = result.IsError,
-                StructuredContent = stamped, Content = new[] { new TextContentBlock { Text = stamped.ToJsonString() } } };
-        }
-
         if (inner is VersionPolicyTool)
         {
             var batch = await inner.InvokeAsync(request, cancellationToken);
-            return Stamp(batch, batch.StructuredContent, false);
+            return IsNonPreviewMutation(arguments, false) ? FoundationV4Result.WithWriteStages(batch) : batch;
         }
         using var digestScope = WriteDigest.Enter();
         using var heartbeat = ProgressHeartbeat.Begin(request);
@@ -256,15 +252,8 @@ internal sealed class FoundationV4Tool : McpServerTool
             tool.Name == "CallTool" ? TiaMcp.Logic.ModelContextProtocol.RecoveryHints.ForwardedTool(inputArguments) : null))
             result = new CallToolResult { IsError = result.IsError, StructuredContent = body,
                 Content = new[] { new TextContentBlock { Text = body!.ToJsonString() } } };
-        if (body != null && (approval != null || write && !settings.Enabled))
-        {
-            body = TiaOpenness.Shared.ApprovalResult.Decorate(body, write && !settings.Enabled, approval?.Request.RequestId);
-            result = new CallToolResult {
-                IsError = result.IsError, StructuredContent = body, Content = new[] { new TextContentBlock { Text = body.ToJsonString() } } };
-            if (approval != null) await TiaOpenness.Shared.ApprovalClient.Complete(approval,
-                (string?)body["error"]?["code"] == "CANCELLED" ? "unknown" : (string?)body["meta"]?["outcome"] ?? "unknown");
-        }
-        result = Stamp(result, body, write);
+        if (body != null && approval != null) await TiaOpenness.Shared.ApprovalClient.Complete(approval,
+            (string?)body["error"]?["code"] == "CANCELLED" ? "unknown" : (string?)body["meta"]?["outcome"] ?? "unknown");
         if (audit != null) audit.Complete(result.StructuredContent?.ToJsonString() ?? (result.Content.FirstOrDefault() as TextContentBlock)?.Text);
         if (inner is FoundationTool producingTool) result = producingTool.ParkWorkerResult(result, tool.Name);
         if (result.StructuredContent is { } final && UnsettledCalls.HasUnknownOutcome(final) && inner is FoundationTool completedTool
@@ -279,15 +268,16 @@ internal sealed class FoundationV4Tool : McpServerTool
         string id, TiaOpenness.Shared.AuditInvocation? audit, bool write, bool internalPrecheck = false)
     {
         var args = request.Params?.Arguments ?? new Dictionary<string, JsonElement>();
+        var arguments = JsonSerializer.SerializeToNode(args)!.AsObject();
         using var correlation = TiaMcpServer.ModelContextProtocol.InvocationJournal.UseCorrelation(id);
         using var journal = internalPrecheck ? null : TiaMcpServer.ModelContextProtocol.InvocationJournal
             .Observe(id, tool.Name, InvocationHost.InvocationHostTag, release,
             inner is FoundationTool { JournalIsWrite: true }, () => JsonSerializer.Serialize(args));
         using var workerRequest = FoundationWorkerRequest.Use(id, tool.Name);
         JsonArray? unsettledBeforeSave = null;
+        TiaOpenness.Shared.ApprovalOutcome? approval = null;
         CallToolResult? ReplayRefusal()
         {
-            var arguments = JsonSerializer.SerializeToNode(args)!.AsObject();
             var properties = tool.InputSchema.GetProperty("properties");
             bool preview = HostBehavior.IsPreview(arguments, properties.TryGetProperty("dryRun", out var dryRun)
                 && (!dryRun.TryGetProperty("default", out var defaultValue) || defaultValue.ValueKind != JsonValueKind.False));
@@ -309,12 +299,10 @@ internal sealed class FoundationV4Tool : McpServerTool
         {
             if ((bool?)result.StructuredContent?["ok"] == true && PresetProjectGuard.AfterBinding(tool.Name) is { } bindingRefusal)
                 result = FoundationV4Result.Reject(release, tool.Name, id, bindingRefusal);
-            if (guardResponse)
-            {
-                int reserve = WriteStages.ReservedJsonChars(tool.Name);
-                if (reserve != 0 && !IsNonPreviewMutation(JsonSerializer.SerializeToNode(args)!.AsObject(), write)) reserve = 0;
-                result = DeclaredHost.ToolResult(ResponseGuard.Guard(result, tool.Name, args, reserve));
-            }
+            if (!internalPrecheck && IsNonPreviewMutation(arguments, write)) result = FoundationV4Result.WithWriteStages(result);
+            bool pageAfterDecoration = guardResponse && result.StructuredContent?["meta"]?["stages"] != null;
+            CallToolResult Guard(CallToolResult full) => DeclaredHost.ToolResult(ResponseGuard.Guard(full, tool.Name, args));
+            if (guardResponse && !pageAfterDecoration) result = Guard(result);
             if (inner is FoundationTool { Ported: true })
                 result = DeclaredHost.DiscloseTargets(result, tool.Name, JsonSerializer.SerializeToElement(args));
             result = FoundationV4Result.RestrictArguments(result, tool.InputSchema, JsonSerializer.SerializeToElement(args));
@@ -323,7 +311,6 @@ internal sealed class FoundationV4Tool : McpServerTool
                     .Observe(tool.Name, request.Params?.Arguments ?? new Dictionary<string, JsonElement>(), result.StructuredContent);
             if (result.StructuredContent is { } body && inner is FoundationTool sessionTool)
             {
-                var arguments = JsonSerializer.SerializeToNode(args)!.AsObject();
                 sessionTool.Unsettled.ObserveProject(sessionTool.BoundProjectFile);
                 if (UnsettledCalls.HasUnknownOutcome(body) && IsNonPreviewMutation(arguments, write) && !BatchOwnsExportOutcome)
                     sessionTool.Unsettled.Record((string?)body["meta"]?["requestId"] ?? id, tool.Name,
@@ -334,6 +321,13 @@ internal sealed class FoundationV4Tool : McpServerTool
                     Content = new[] { new TextContentBlock { Text = body.ToJsonString() } } };
             }
             if (workerRequest.StatusUnavailable) result = FoundationV4Result.WarnStatusUnavailable(result);
+            if (!internalPrecheck && (approval != null || write && !settings.Enabled) && result.StructuredContent is { } original)
+            {
+                var decorated = TiaOpenness.Shared.ApprovalResult.Decorate(original, write && !settings.Enabled, approval?.Request.RequestId);
+                result = new CallToolResult { IsError = result.IsError, StructuredContent = decorated,
+                    Content = new[] { new TextContentBlock { Text = decorated.ToJsonString() } } };
+            }
+            if (pageAfterDecoration) result = Guard(result);
             journal?.Complete(() => JsonSerializer.Serialize(result, McpJsonUtilities.DefaultOptions));
             return result;
         }
@@ -421,7 +415,6 @@ internal sealed class FoundationV4Tool : McpServerTool
             if (declaredPortInputAndPaging && write && settings.Enabled)
                 CallerInputFiles.Validate(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject());
             TiaOpenness.Shared.PendingApproval? pending = null;
-            TiaOpenness.Shared.ApprovalOutcome? approval = null;
             if (write && inner is not GenerationTool { OwnsApproval: true })
             {
                 pending = TiaOpenness.Shared.PendingApproval

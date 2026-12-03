@@ -26,10 +26,12 @@ namespace TiaMcp.Logic.V4
 
         internal static IEnumerable<string> Tools => Profiles.Keys;
 
-        // The longest wire value is "not-applicable". Some declared ports fit a text page before final decoration.
-        private static readonly int MaximumJsonChars = ",\"stages\":".Length
-            + V4Json.Serialize(new Stages(NotApplicable, NotApplicable, NotApplicable, NotApplicable, NotApplicable, NotApplicable)).Length;
-        internal static int ReservedJsonChars(string tool) => Profiles.ContainsKey(tool) ? MaximumJsonChars : 0;
+        public static JsonNode Stamp(JsonObject envelope)
+        {
+            if (envelope["meta"] is JsonObject meta && meta["stages"] == null && (string?)meta["tool"] is string tool && For(tool, envelope) is { } stages)
+                return EnvelopeMutation.WithStages(envelope, stages);
+            return envelope;
+        }
 
         public static Stages? For(string tool, JsonObject envelope)
         {

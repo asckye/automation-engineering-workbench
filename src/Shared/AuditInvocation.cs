@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using System.Threading;
+using TiaMcp.Logic.V4;
 
 namespace TiaOpenness.Shared
 {
@@ -84,6 +85,7 @@ namespace TiaOpenness.Shared
         internal void Complete(string? json)
         {
             string outcome = "unknown";
+            Stages? stages = null;
             try
             {
                 if (json != null)
@@ -92,25 +94,32 @@ namespace TiaOpenness.Shared
                         var root = document.RootElement;
                         if (root.TryGetProperty("schemaVersion", out var schema) && schema.GetInt32() == 4 && root.TryGetProperty("meta", out var meta)
                             && meta.TryGetProperty("outcome", out var value) && value.ValueKind == JsonValueKind.String)
+                        {
                             outcome = value.GetString()!;
+                            if (meta.TryGetProperty("stages", out var evidence)) stages = V4Json.Deserialize<Stages>(evidence.GetRawText());
+                        }
                     }
             }
-            catch (Exception ex) when (ex is JsonException || ex is InvalidOperationException || ex is FormatException)
+            catch (Exception ex) when (ex is JsonException || ex is InvalidOperationException || ex is FormatException || ex is ArgumentException)
             { Trace.TraceInformation("Audit result has no readable V4 outcome: " + ex.GetType().Name); }
             if (outcome != "succeeded" && outcome != "rejected-before-operation" && outcome != "failed" && outcome != "read-failed" && outcome != "partial"
                     && outcome != "unknown")
                 outcome = "unknown";
-            RecordRequest(); End(outcome);
+            RecordRequest(); End(outcome, stages);
         }
-        internal void End(string outcome) { if (completed) return; RecordRequest(); completed = true; Emit("end", outcome); }
-        private void Emit(string kind, string? outcome = null, string? planHash = null)
+        internal void End(string outcome, Stages? stages = null)
+        {
+            if (completed) return;
+            RecordRequest(); completed = true; Emit("end", outcome, stages: stages);
+        }
+        private void Emit(string kind, string? outcome = null, string? planHash = null, Stages? stages = null)
         {
             try
             {
                 var generation = Generation.Value;
                 string? recordedHash = generation == null ? planHash : kind == "request" && generation[4].Length != 0 ? generation[4] : null;
                 (log ??= AuditLog.Current).Append(kind, requestId, host, release, tool, outcome, recordedHash, actor: actor,
-                    planId: generation?[0], stepId: generation?[1], runId: generation?[2], parentRequestId: generation?[3]);
+                    planId: generation?[0], stepId: generation?[1], runId: generation?[2], parentRequestId: generation?[3], stages: stages);
             }
             catch (Exception ex)
             {

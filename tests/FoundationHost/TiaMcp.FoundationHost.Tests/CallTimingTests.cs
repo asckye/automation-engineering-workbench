@@ -1,6 +1,7 @@
 extern alias foundationhost;
 extern alias toolpipeline;
 using System.Reflection;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
@@ -64,9 +65,10 @@ public sealed class CallTimingTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task GetCallResult_preserves_the_original_detached_calls_timing(bool lateFailure)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task GetCallResult_preserves_the_original_detached_calls_timing(bool lateFailure, bool preview)
     {
         const string name = "SaveProject", id = "original-request";
         var clock = new FixtureSessionClock();
@@ -89,7 +91,7 @@ public sealed class CallTimingTests
         var lookup = new FixtureTool(() => Task.FromResult(toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.GetCallResult(id)), "GetCallResult");
         using var session = new Session("19", "", true, [], [original, lookup], () => new JsonObject(), () => { },
             lateResults: late, unsettled: worker.Unsettled, clock: clock);
-        var interim = await InvokeTool(session, name);
+        var interim = await InvokeTool(session, name, preview ? true : null);
         Assert.Equal("in-progress", (string?)interim.StructuredContent?["meta"]?["outcome"]);
         Assert.Equal(12, (long?)interim.StructuredContent?["meta"]?["elapsedMs"]);
         var polling = await InvokeTool(session, "GetCallResult");
@@ -102,6 +104,14 @@ public sealed class CallTimingTests
         var read = await InvokeTool(session, "GetCallResult");
         var body = read.StructuredContent!;
         Assert.Equal(lateFailure, read.IsError);
+        if (preview) Assert.Null(body["meta"]!["stages"]);
+        else if (lateFailure)
+        {
+            var stages = Assert.IsType<JsonObject>(body["meta"]!["stages"]);
+            Assert.Equal("unknown", (string?)stages["save"]);
+            Assert.All(stages.Where(field => field.Key != "save"), field => Assert.Equal("not-applicable", (string?)field.Value));
+        }
+        Assert.Null(interim.StructuredContent!["meta"]!["stages"]);
         Assert.Equal(name, (string?)body["meta"]?["tool"]);
         Assert.Equal(id, (string?)body["meta"]?["requestId"]);
         Assert.Equal(83, (long?)body["meta"]?["elapsedMs"]);
@@ -274,10 +284,11 @@ public sealed class CallTimingTests
         return await InvokeTool(session, tool.ProtocolTool.Name);
     }
 
-    private static async Task<CallToolResult> InvokeTool(Session session, string name)
+    private static async Task<CallToolResult> InvokeTool(Session session, string name, bool? preview = null)
     {
         var request = new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, ServerProxy>()) {
-            Params = new CallToolRequestParams { Name = name } };
+            Params = new CallToolRequestParams { Name = name, Arguments = preview.HasValue
+                ? new Dictionary<string, JsonElement> { ["dryRun"] = JsonSerializer.SerializeToElement(preview.Value) } : null } };
         return await session.OperatorTools.Single(tool => tool.ProtocolTool.Name == name).InvokeAsync(request);
     }
 

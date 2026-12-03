@@ -11,6 +11,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
+using TiaMcp.Logic.V4;
 
 namespace TiaOpenness.Shared
 {
@@ -24,6 +25,7 @@ namespace TiaOpenness.Shared
         internal string Release { get; set; } = "";
         internal string Tool { get; set; } = "";
         internal string? Outcome { get; set; }
+        internal Stages? Stages { get; set; }
         internal string? PlanHash { get; set; }
         internal bool? ApprovalEnabled { get; set; }
         internal int ProcessId { get; set; }
@@ -71,7 +73,7 @@ namespace TiaOpenness.Shared
 
         internal AuditRecord Append(string kind, string requestId, string host, string release, string tool,
             string? outcome = null, string? planHash = null, bool? approvalEnabled = null, string? actor = null,
-            string? planId = null, string? stepId = null, string? runId = null, string? parentRequestId = null)
+            string? planId = null, string? stepId = null, string? runId = null, string? parentRequestId = null, Stages? stages = null)
         {
             if (!Events.Contains(kind)) throw new ArgumentException("Unknown audit event.", nameof(kind));
             if (actor != null && !ActorScope.IsValid(actor)) throw new ArgumentException("Invalid audit actor.", nameof(actor));
@@ -102,7 +104,7 @@ namespace TiaOpenness.Shared
                 }
                 var row = new AuditRecord { Index = checked(previousIndex + 1),
                     Utc = DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture), Event = kind,
-                    RequestId = requestId, Host = host, Release = release, Tool = tool, Outcome = outcome,
+                    RequestId = requestId, Host = host, Release = release, Tool = tool, Outcome = outcome, Stages = stages,
                     PlanHash = planHash, ApprovalEnabled = approvalEnabled, ProcessId = Process.GetCurrentProcess().Id,
                     RemoteAddress = ActorScope.RemoteAddress,
                     PreviousHash = previousHash, Actor = actor, PlanId = planId, StepId = stepId, RunId = runId, ParentRequestId = parentRequestId };
@@ -176,7 +178,7 @@ namespace TiaOpenness.Shared
                                 AuditRecord row;
                                 try { row = Parse(line); }
                                 catch (Exception ex) when (ex is JsonException || ex is FormatException || ex is InvalidDataException
-                                        || ex is OverflowException)
+                                        || ex is OverflowException || ex is ArgumentException)
                                 { return Broken(report, index, file, "invalid-record"); }
                                 if (row.Index != index) return Broken(report, index, file, "index");
                                 if (row.PreviousHash != previous) return Broken(report, index, file, "previous-hash");
@@ -207,7 +209,8 @@ namespace TiaOpenness.Shared
                     foreach (string line in File.ReadLines(file))
                     {
                         try { rows.Add(Parse(line)); }
-                        catch (Exception ex) when (ex is JsonException || ex is FormatException || ex is InvalidDataException || ex is OverflowException)
+                        catch (Exception ex) when (ex is JsonException || ex is FormatException || ex is InvalidDataException
+                            || ex is OverflowException || ex is ArgumentException)
                         {
                             // Keep an addressable row so the Workbench can jump to a malformed record.
                             rows
@@ -252,6 +255,11 @@ namespace TiaOpenness.Shared
                         .WriteString("previousHash", row.PreviousHash);
                     writer.WriteNumber("processId", row.ProcessId); writer.WriteString("release", row.Release); writer.WriteString("requestId", row.RequestId);
                     if (row.RemoteAddress != null) writer.WriteString("remoteAddress", row.RemoteAddress);
+                    if (row.Stages != null)
+                    {
+                        writer.WritePropertyName("stages");
+                        writer.WriteRawValue(V4Json.Serialize(row.Stages));
+                    }
                     writer.WriteString("tool", row.Tool); writer.WriteString("utc", row.Utc);
                     writer.WriteEndObject(); writer.Flush();
                 }
@@ -268,7 +276,8 @@ namespace TiaOpenness.Shared
                 bool generation = root.TryGetProperty("planId", out _);
                 bool hasActor = root.TryGetProperty("actor", out _);
                 bool hasPeer = root.TryGetProperty("remoteAddress", out _);
-                if (count != 12 + (generation ? 4 : 0) + (hasActor ? 1 : 0) + (hasPeer ? 1 : 0)
+                bool hasStages = root.TryGetProperty("stages", out var stages);
+                if (count != 12 + (generation ? 4 : 0) + (hasActor ? 1 : 0) + (hasPeer ? 1 : 0) + (hasStages ? 1 : 0)
                     || root.EnumerateObject().Select(p => p.Name).Distinct(StringComparer.Ordinal).Count() != count)
                     throw new InvalidDataException("Invalid audit record fields.");
                 string Required(string key) => root.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String
@@ -284,6 +293,7 @@ namespace TiaOpenness.Shared
                         || !(enabled.ValueKind == JsonValueKind.Null || enabled.ValueKind == JsonValueKind.True || enabled.ValueKind == JsonValueKind.False))
                     throw new InvalidDataException("Invalid audit number or switch.");
                 string utc = Required("utc"), kind = Required("event"), hash = Required("previousHash");
+                if (hasStages && kind != "end") throw new InvalidDataException("Only completed audit events carry stages.");
                 if (!DateTimeOffset.TryParseExact(utc, "O", CultureInfo.InvariantCulture, DateTimeStyles.None, out _) || !Events.Contains(kind)
                     || hash.Length != 64 || hash.Any(c => !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f')))
                     throw new InvalidDataException("Invalid audit metadata.");
@@ -291,6 +301,7 @@ namespace TiaOpenness.Shared
                     Release = Required("release"), Tool = Required("tool"), Outcome = Optional("outcome"), PlanHash = Optional("planHash"),
                     ApprovalEnabled = enabled.ValueKind == JsonValueKind.Null ? (bool?)null : enabled.GetBoolean(), ProcessId = pid, PreviousHash = hash,
                     Actor = actor, RemoteAddress = hasPeer ? Required("remoteAddress") : null,
+                    Stages = hasStages ? V4Json.Deserialize<Stages>(stages.GetRawText()) : null,
                     PlanId = generation ? Required("planId") : null, StepId = generation ? Required("stepId") : null,
                     RunId = generation ? Required("runId") : null, ParentRequestId = generation ? Required("parentRequestId") : null };
             }

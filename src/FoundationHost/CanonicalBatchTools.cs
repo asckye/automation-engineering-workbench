@@ -77,6 +77,7 @@ internal static class CanonicalBatchTools
         {
             var args = JsonSerializer.SerializeToNode(request.Params?.Arguments ?? new Dictionary<string, JsonElement>(StringComparer.Ordinal))!.AsObject();
             string id = NativeFailureDiagnostics.RequestId ?? Guid.NewGuid().ToString("N");
+            AuditInvocation? audit = null;
             var invalid = schema.Validate(JsonSerializer.SerializeToElement(args), "arguments");
             if (invalid != null) return Reject(invalid);
             bool dry = (bool?)args["dryRun"] ?? true;
@@ -119,7 +120,7 @@ internal static class CanonicalBatchTools
                 var approvalArguments = args.DeepClone().AsObject(); approvalArguments["batchPlan"] = plan.DeepClone();
                 var pending = PendingApproval.Create(InvocationHost.InvocationHostTag, release, tool.Name,
                     approvalArguments.ToJsonString(), BatchPlanStore.Stable(binding), settings.TimeoutSeconds, id);
-                using var audit = AuditInvocation.Begin(true, InvocationHost.InvocationHostTag, release, tool.Name, id);
+                audit = AuditInvocation.Begin(true, InvocationHost.InvocationHostTag, release, tool.Name, id);
                 audit?.RecordRequest(pending.PlanHash);
                 var approved = await Approve(pending, settings, cancellationToken);
                 if (approved.Reason != null)
@@ -183,8 +184,7 @@ internal static class CanonicalBatchTools
                         : FoundationV4Result.Failure(release, tool.Name, id, false, false, plan, admissionFailure);
                     if (batchDigest != null && (string?)final.StructuredContent?["meta"]?["outcome"] == "unknown")
                         unsettled?.Record(id, tool.Name, batchDigest, DateTimeOffset.UtcNow, args);
-                    audit?.Complete(final.StructuredContent?.ToJsonString());
-                    return final;
+                    return Complete(final);
                 }
                 finally { await CompleteApproval(approved, (string?)final?.StructuredContent?["meta"]?["outcome"] ?? "unknown"); }
             }
@@ -199,10 +199,18 @@ internal static class CanonicalBatchTools
                     error.Data["foundationPriorMutation"] = true;
                     if (batchDigest != null) unsettled?.Record(id, tool.Name, batchDigest, DateTimeOffset.UtcNow, args);
                 }
-                return FoundationV4Result.Failure(release, tool.Name, id, mayHaveChanged, mayHaveChanged, plan, error);
+                return Complete(FoundationV4Result.Failure(release, tool.Name, id, mayHaveChanged, mayHaveChanged, plan, error));
             }
+            finally { audit?.Dispose(); }
 
-            CallToolResult Reject(Error error) => FoundationV4Result.Reject(release, tool.Name, id, error, true);
+            CallToolResult Reject(Error error) => Complete(FoundationV4Result.Reject(release, tool.Name, id, error, true));
+            CallToolResult Complete(CallToolResult result)
+            {
+                if (audit == null) return result;
+                result = FoundationV4Result.WithWriteStages(result);
+                audit.Complete(result.StructuredContent?.ToJsonString());
+                return result;
+            }
         }
 
         private async Task<JsonObject> Preview(JsonObject args, JsonObject binding, RequestContext<CallToolRequestParams> request, Regex? filter,

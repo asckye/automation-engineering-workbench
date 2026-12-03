@@ -105,7 +105,7 @@ namespace TiaMcpServer.ModelContextProtocol
             return Guard(result, ProtocolTool?.Name ?? "(unknown)", request?.Params?.Arguments);
         }
 
-        internal static CallToolResult Guard(CallToolResult result, string name, IReadOnlyDictionary<string, JsonElement>? arguments, int reservedChars = 0)
+        internal static CallToolResult Guard(CallToolResult result, string name, IReadOnlyDictionary<string, JsonElement>? arguments)
         {
             try
             {
@@ -116,7 +116,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
                 string target = DescribeTarget(arguments);
                 if (forwarded != null) target = ("→" + forwarded + " " + target).Trim();
-                return Shrink(result, forwarded ?? name, target, reservedChars: reservedChars);
+                return Shrink(result, forwarded ?? name, target);
             }
             catch /* swallow(fail-open-guard): failure to store or shrink a large response must preserve the original tool result */
             {
@@ -188,12 +188,11 @@ namespace TiaMcpServer.ModelContextProtocol
 
         // JSON escaping and envelope metadata also consume the client's text budget.
         // Keep offsets in source UTF-16 units while fitting the serialized page.
-        internal static CallToolResult FitTextPage(ExportSlice maximum, Func<int, ExportSlice> slice, Func<ExportSlice, CallToolResult> render,
-            int reservedChars = 0)
+        internal static CallToolResult FitTextPage(ExportSlice maximum, Func<int, ExportSlice> slice, Func<ExportSlice, CallToolResult> render)
         {
             var result = render(maximum);
             int WireLength(CallToolResult value) => ((TextContentBlock)value.Content[0]).Text.Length;
-            int budget = McpServer.DefaultMaxResponseChars - ToolCallTiming.ReservedJsonChars - reservedChars;
+            int budget = McpServer.DefaultMaxResponseChars - ToolCallTiming.ReservedJsonChars;
             if (maximum.Returned < 2 || WireLength(result) <= budget) return result;
             var best = render(slice(1));
             int low = 2, high = maximum.Returned - 1;
@@ -208,7 +207,7 @@ namespace TiaMcpServer.ModelContextProtocol
         }
 
         /// <summary>超阈值就寄存并只回头部；其余情况原样返回同一个对象。</summary>
-        internal static CallToolResult Shrink(CallToolResult? result, string toolName, string target, bool force = false, int reservedChars = 0)
+        internal static CallToolResult Shrink(CallToolResult? result, string toolName, string target, bool force = false)
         {
             // Item cursor paging is the tool's continuation contract. Never replace
             // it with text-offset paging, including when invoked through CallTool.
@@ -237,7 +236,7 @@ namespace TiaMcpServer.ModelContextProtocol
             // 反向哨兵：没超阈值就在这里原样返回**同一个对象引用**，
             // 未超阈值的响应因此一字不变（含 StructuredContent、Meta、块类型）。
             int timingChars = ToolCallTiming.Meta(result.StructuredContent) != null ? ToolCallTiming.ReservedJsonChars : 0;
-            if (!force && full.Length <= limit - timingChars - reservedChars) return result;
+            if (!force && full.Length <= limit - timingChars) return result;
 
             // 原子：寄存 + 取头部在同一把锁里完成。分成两步的话，中间别的线程 Put 时
             // 的淘汰可能把我们刚存的挤掉，Slice 就拿到 Error != null、Text=""，
@@ -272,7 +271,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     return new CallToolResult { IsError = mapped.IsError, StructuredContent = JsonNode.Parse(mapped.StructuredContent.GetRawText()),
                         Content = new[] { new TextContentBlock { Text = mapped.Content[0].Text } } };
                 }
-                return FitTextPage(head, length => ResponseExports.SliceRetained(entry, 0, length), Render, reservedChars);
+                return FitTextPage(head, length => ResponseExports.SliceRetained(entry, 0, length), Render);
             }
 
             var meta = new JsonObject

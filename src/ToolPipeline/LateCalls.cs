@@ -89,7 +89,20 @@ public sealed class LateCalls
         if (Current.Value is { } call && ReferenceEquals(call.owner, this)) return;
         lock (gate)
         {
-            if (entries.ContainsKey(id)) return;
+            if (entries.TryGetValue(id, out var retained))
+            {
+                // A canonical batch and its child can share a request ID. Publish the enclosing result once it arrives.
+                string? child = (string?)retained.Running["tool"];
+                if (retained.Summary != null && child != tool && result.StructuredContent?["data"] is JsonObject data && data["items"] is JsonArray items
+                    && items.OfType<JsonObject>().Select(item => (item["result"] as JsonObject)?["meta"]).OfType<JsonObject>()
+                        .Any(meta => (string?)meta["tool"] == child && (string?)meta["requestId"] == id))
+                {
+                    retained.Running["tool"] = tool;
+                    if (retained.Result != null) retained.Result = result;
+                    retained.Summary = OutcomeSummary(result, retained.Running);
+                }
+                return;
+            }
             var entry = new Entry(new JsonObject { ["requestId"] = id, ["tool"] = tool,
                 ["sinceUtc"] = DateTimeOffset.UtcNow.ToString("O") }, digest);
             entry.Result = result;
@@ -142,7 +155,7 @@ public sealed class LateCalls
                 var body = JsonNode.Parse(V4Json.Serialize(Envelope.Create(data,
                     new Error("The call has an unknown outcome. Inspect its target before repeating it.",
                         new OutcomeUnknownDetails("tool-call", new Dictionary<string, System.Text.Json.JsonElement>())), meta)))!.AsObject();
-                var result = new CallToolResult { StructuredContent = body };
+                var result = new CallToolResult { StructuredContent = WriteStages.Stamp(body) };
                 unsettled.MarkRead(id);
                 var summary = OutcomeSummary(result, new JsonObject { ["sinceUtc"] = utc.ToString("O") });
                 if (unknown?.FromPreviousOwner == true)
