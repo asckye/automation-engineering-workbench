@@ -2,17 +2,21 @@ internal static class CatalogApprovalBaselines
 {
     internal sealed record Measurement(int DeniedPairs, int EditorPairs, double ExecutionSeconds, double PreviewSeconds);
 
-    // Elapsed times are full-sweep observations for comparison with future runs.
+    // Timings are informational only. Pass conditions use the measured counts and sets.
     internal static readonly Dictionary<string, Measurement> Releases = new(StringComparer.Ordinal) {
-        ["14sp1"] = new(213, 0, 11.31, 6.18),
-        ["15.1"] = new(278, 0, 15.85, 9.49),
-        ["16"] = new(346, 0, 16.46, 11.03),
-        ["17"] = new(426, 1, 24.06, 13.40),
-        ["18"] = new(524, 1, 31.02, 16.20),
-        ["19"] = new(627, 1, 28.61, 21.53),
-        ["20"] = new(662, 1, 47.33, 21.75),
-        ["21"] = new(739, 1, 31.24, 23.91),
+        ["14sp1"] = new(213, 0, 11.56, 6.79),
+        ["15.1"] = new(278, 0, 15.35, 9.65),
+        ["16"] = new(346, 0, 20.37, 12.77),
+        ["17"] = new(426, 1, 21.26, 12.83),
+        ["18"] = new(524, 1, 28.23, 14.44),
+        ["19"] = new(627, 1, 39.23, 25.99),
+        ["20"] = new(662, 1, 34.70, 21.88),
+        ["21"] = new(739, 1, 35.48, 25.63),
     };
+
+    internal static readonly string[] NoWritePairs = [
+        "DeletePlcExternalSource/(default)", "ImportPlcTagTablesFromDirectory/(default)", "ManagePlcExternalSources/delete"
+    ];
 
     internal static Dictionary<string, string> PreCardRefusals(string release)
     {

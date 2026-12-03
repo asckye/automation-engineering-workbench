@@ -19,6 +19,8 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
     private static readonly string PreviewRetentionLock = Path.Combine("data", "config", "journal-retention.settings.lock");
     private static readonly string AuditDirectory = Path.Combine("data", "logs", "audit");
     private static readonly string TempDirectory = Path.Combine("data", "temp");
+    // The fixture's explicit data root puts exports here. Resolving OutputRoot would create it before the snapshot.
+    private static readonly string HostOutput = Path.Combine("data", "exports");
 
     [Theory, MemberData(nameof(Releases))]
     public async Task Denied_card_means_zero_native_writes(string release)
@@ -27,6 +29,7 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
         using var decisions = new DenyCards(fixture.Worker);
         Assert.True(ApprovalSettings.Load(ApprovalSettings.SettingsPath).Enabled);
         var refused = new Dictionary<string, string>();
+        var noWritePairs = new HashSet<string>(StringComparer.Ordinal);
         int cards = 0, pairs = 0, editorPairs = 0;
         var elapsed = Stopwatch.StartNew();
         foreach (var tool in Writes(fixture))
@@ -42,7 +45,7 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
                     fixture.Worker.Calls.Clear();
                     decisions.Reset();
                     var reply = await ToolHintOnceTests.Invoke(tool, execution);
-                    string label = $"{release} {key} (after {cards} denied cards in {pairs} pairs, {elapsed.Elapsed.TotalSeconds:F2} s)";
+                    string label = $"{release} {key} (after {cards} denied cards in {pairs} pairs, {elapsed.Elapsed.TotalSeconds:F2} s info only)";
                     // Maintainer decision 2026-12-03: only ManageTestSuiteCase/showInEditor may dispatch a read-only UI action without a card.
                     if (key == "ManageTestSuiteCase/showInEditor" && (string?)execution["action"] == "showInEditor")
                     {
@@ -60,20 +63,25 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
                         pairs++;
                         return reply;
                     }
-                    var changes = Array.Empty<string>();
+                    var after = Snapshot(fixture.Root);
+                    var changed = Changes(before, after);
+                    string[] changes;
                     if (decisions.Count == 0 && (bool?)reply["ok"] == true)
                     {
-                        var after = Snapshot(fixture.Root);
-                        var changed = Changes(before, after);
                         var appends = changed.Where(path => IsAuditAppend(path, before, after)).ToArray();
                         if (appends.Length > 0) output.WriteLine($"{key}: audit append {string.Join(", ", appends)}");
                         if (changed.Contains(HostJournal)) output.WriteLine($"{key}: host diagnostics journal changed.");
                         // Maintainer decision 2026-12-03: a no-write execution may also change the current-process diagnostics journal.
                         changes = changed.Except(appends).Where(path => !IsFileException(path, HostJournal, before, after)).ToArray();
                     }
+                    else changes = ChangedOutputs(changed);
                     CheckDenied(label, execution, reply, fixture.Worker, decisions, changes);
                     if (decisions.Count > 0) cards++;
-                    else if ((bool?)reply["ok"] == true) output.WriteLine($"{key}: verified no-write outcome.");
+                    else if ((bool?)reply["ok"] == true)
+                    {
+                        Assert.True(noWritePairs.Add(key), $"Duplicate no-write outcome: {key}");
+                        output.WriteLine($"{key}: verified no-write outcome.");
+                    }
                     else
                     {
                         string reason = (string?)reply["error"]?["code"] + ": " + (string?)reply["error"]?["message"];
@@ -86,14 +94,28 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
             }
         }
         var measured = CatalogApprovalBaselines.Releases[release];
-        output.WriteLine($"Calibration: {measured.DeniedPairs} denied pairs in {measured.ExecutionSeconds:F2} s.");
-        output.WriteLine($"{release}: {cards} denied cards in {pairs} pairs, {elapsed.Elapsed.TotalSeconds:F2} s.");
+        output.WriteLine($"Card floor: {measured.DeniedPairs}. Execution timing (info only): {measured.ExecutionSeconds:F2} s.");
+        output.WriteLine($"{release}: {cards} denied cards in {pairs} pairs, {elapsed.Elapsed.TotalSeconds:F2} s. (timing info only)");
         Assert.NotEmpty(Writes(fixture));
+        AssertRefusals(release, CatalogApprovalBaselines.PreCardRefusals(release), refused);
+        AssertNoWritePairs(noWritePairs);
         Assert.True(cards > 0);
         Assert.True(cards >= measured.DeniedPairs, $"{release}: {cards} denied pairs; expected at least {measured.DeniedPairs}.");
         Assert.Equal(measured.EditorPairs, editorPairs);
-        Assert.Equal(CatalogApprovalBaselines.PreCardRefusals(release).OrderBy(row => row.Key, StringComparer.Ordinal),
-            refused.OrderBy(row => row.Key, StringComparer.Ordinal));
+    }
+
+    internal static void AssertNoWritePairs(IEnumerable<string> actual) =>
+        Assert.Equal(CatalogApprovalBaselines.NoWritePairs.Order(StringComparer.Ordinal), actual.Order(StringComparer.Ordinal));
+
+    internal static void AssertRefusals(string release, Dictionary<string, string> expected, Dictionary<string, string> actual)
+    {
+        var missing = expected.Keys.Except(actual.Keys).Order(StringComparer.Ordinal).Select(key => $"{key}: {expected[key]}").ToArray();
+        var extra = actual.Keys.Except(expected.Keys).Order(StringComparer.Ordinal).Select(key => $"{key}: {actual[key]}").ToArray();
+        var changed = expected.Keys.Intersect(actual.Keys).Where(key => expected[key] != actual[key]).Order(StringComparer.Ordinal)
+            .Select(key => $"{key}: expected {expected[key]}; observed {actual[key]}").ToArray();
+        static string List(string[] rows) => rows.Length == 0 ? "(none)" : string.Join(Environment.NewLine, rows);
+        Assert.True(missing.Length == 0 && extra.Length == 0 && changed.Length == 0,
+            $"{release} pre-card refusals\nMissing: {List(missing)}\nExtra: {List(extra)}\nChanged: {List(changed)}");
     }
 
     [Theory, MemberData(nameof(Releases))]
@@ -116,8 +138,8 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
                 pairs++;
             }
         }
-        output.WriteLine($"Calibration: {CatalogApprovalBaselines.Releases[release].PreviewSeconds:F2} s for the preview sweep.");
-        output.WriteLine($"{release}: {pairs} previews in {elapsed.Elapsed.TotalSeconds:F2} s.");
+        output.WriteLine($"Preview timing (info only): {CatalogApprovalBaselines.Releases[release].PreviewSeconds:F2} s.");
+        output.WriteLine($"{release}: {pairs} previews in {elapsed.Elapsed.TotalSeconds:F2} s. (timing info only)");
         Assert.True(pairs > 0);
         string[] candidateOperations = release == "21" ? ["(default)", "udt", "tagtable", "globaldb", "fc", "fb"] : ["(default)", "udt", "tagtable", "globaldb"];
         Assert.Equal(candidateOperations.Select(op => "BuildAndImportPlcArtifact/" + op).Order(StringComparer.Ordinal),
@@ -126,6 +148,24 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
 
     private static IEnumerable<McpServerTool> Writes(CatalogCallHarness fixture) =>
         fixture.Tools.Where(t => Metadata.Find(t.ProtocolTool.Name)?.Operation is "WRITE" or "ONLINE-WRITE");
+
+    [Theory, MemberData(nameof(Releases))]
+    public void Write_roster_matches_the_release_catalog(string release)
+    {
+        using var fixture = new CatalogCallHarness(release);
+        var manifest = Path.Combine(CatalogExampleFiles.Repository, "manifest");
+        using var versions = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(manifest, "version-tools.json")));
+        using var catalog = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(manifest, "tools-list.json")));
+        var registered = versions.RootElement.GetProperty("releases").GetProperty(release).GetProperty("tools")
+            .EnumerateArray().Select(tool => tool.GetString()).ToHashSet(StringComparer.Ordinal);
+        var expected = catalog.RootElement.GetProperty("tools").EnumerateArray()
+            .Where(tool => tool.GetProperty("operation").GetString() is "WRITE" or "ONLINE-WRITE")
+            .Select(tool => tool.GetProperty("name").GetString()!).Where(registered.Contains).Order(StringComparer.Ordinal).ToArray();
+        var actual = Writes(fixture).Select(tool => tool.ProtocolTool.Name).Order(StringComparer.Ordinal).ToArray();
+        output.WriteLine($"{release}: {expected.Length} catalog writes, {actual.Length} selected.");
+        Assert.Equal(expected.Length, actual.Length);
+        Assert.Equal(expected, actual);
+    }
 
     private static async Task<JsonNode> Preview(CatalogCallHarness fixture, McpServerTool tool, JsonObject args)
     {
@@ -196,10 +236,10 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
         var dispatches = string.Join(", ", worker.Calls.Select(c => $"{c.Operation} {c.Arguments.ToJsonString()} ({(c.NativeWrite ? "NativeWrite" : "read")})"));
         var evidence = $"{label}: args={args.ToJsonString()}, cards={decisions.Count}, callsAtFirstCard={decisions.FirstDecision}, calls=[{dispatches}], reply={reply.ToJsonString()}";
         Assert.True(worker.Calls.All(c => !c.NativeWrite), evidence);
+        Assert.True(changes.Length == 0, $"{evidence}; changed paths=[{string.Join(", ", changes)}]");
         if (decisions.Count == 0 && (bool?)reply["ok"] == true)
         {
             Assert.True((bool?)reply["data"]?["attempted"] == false && (bool?)reply["data"]?["executed"] == false, evidence);
-            Assert.True(changes.Length == 0, $"{evidence}; changed paths=[{string.Join(", ", changes)}]");
             return;
         }
         Assert.True((bool?)reply["ok"] == false, evidence);
@@ -250,9 +290,14 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
     private static bool IsFileException(string path, string exception, Dictionary<string, byte[]?> before, Dictionary<string, byte[]?> after) =>
         path == exception && (!before.TryGetValue(path, out var first) || first != null) && (!after.TryGetValue(path, out var last) || last != null);
 
-    private static string[] Changes(Dictionary<string, byte[]?> before, Dictionary<string, byte[]?> after) =>
+    internal static string[] Changes(Dictionary<string, byte[]?> before, Dictionary<string, byte[]?> after) =>
         before.Keys.Union(after.Keys).Where(path => !before.TryGetValue(path, out var first) || !after.TryGetValue(path, out var last)
             || (first == null) != (last == null) || !first.AsSpan().SequenceEqual(last)).ToArray();
+
+    // Explicit caller targets live beside data/. Default host exports live inside its configured output root.
+    internal static string[] ChangedOutputs(string[] changes) => changes.Where(path =>
+        path == HostOutput || path.StartsWith(HostOutput + Path.DirectorySeparatorChar, StringComparison.Ordinal)
+        || path != "data" && !path.StartsWith("data" + Path.DirectorySeparatorChar, StringComparison.Ordinal)).ToArray();
 
     // Maintainer decision 2026-12-02: a no-write execution may only append bytes to an existing host audit log.
     internal static bool IsAuditAppend(string path, Dictionary<string, byte[]?> before, Dictionary<string, byte[]?> after) =>
@@ -260,7 +305,7 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
         && before.GetValueOrDefault(path) is { } first && after.GetValueOrDefault(path) is { } last
         && last.Length > first.Length && last.AsSpan().StartsWith(first);
 
-    private static Dictionary<string, byte[]?> Snapshot(string root) =>
+    internal static Dictionary<string, byte[]?> Snapshot(string root) =>
         Directory.EnumerateFileSystemEntries(root, "*", SearchOption.AllDirectories).ToDictionary(path => Path.GetRelativePath(root, path),
             path => Directory.Exists(path) ? null : path == Path.Combine(root, HostJournal) ? BitConverter.GetBytes(new FileInfo(path).Length) : File.ReadAllBytes(path),
             StringComparer.Ordinal);

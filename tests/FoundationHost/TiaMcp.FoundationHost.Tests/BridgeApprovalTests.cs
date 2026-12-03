@@ -179,6 +179,22 @@ public sealed class BridgeApprovalTests
     }
 
     [Fact]
+    public async Task CallTool_rejects_whitespace_in_target_specific_filesystem_arguments_before_approval()
+    {
+        using var fixture = new CatalogCallHarness("21");
+        using var decisions = new CatalogApprovalSafetyTests.DenyCards(fixture.Worker);
+        var bridge = fixture.Tools.Single(tool => tool.ProtocolTool.Name == "CallTool");
+        fixture.Worker.Calls.Clear();
+        var reply = await ToolHintOnceTests.Invoke(bridge, new { name = "CreateVersionControlWorkspace", arguments = new {
+            workspaceName = "Example", folderPath = Path.Combine(fixture.Root, "workspace") + " ", dryRun = false } });
+        Assert.Equal("INVALID_ARGUMENT", (string?)reply["error"]?["code"]);
+        Assert.Equal("/folderPath", (string?)reply["error"]?["details"]?["parameter"]);
+        Assert.Equal("not-started", (string?)reply["meta"]?["execution"]);
+        Assert.Equal(0, decisions.Count);
+        Assert.Empty(fixture.Worker.Calls);
+    }
+
+    [Fact]
     public async Task Switch_persists_and_warning_retains_the_original_result()
     {
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
@@ -310,7 +326,9 @@ public sealed class BridgeApprovalTests
     public async Task Absent_and_timeout_are_not_started_and_audited(string reason)
     {
         using var scope = new ProbeSession(true);
-        var audit = new AuditLog(Path.Combine(scope.Root, "bridge-audit"));
+        string directory = Path.Combine(scope.Root, "bridge-audit");
+        // The audit chain uses numbered segments. Force rollover so request, decision and end span different files.
+        var audit = new AuditLog(directory, maxBytes: 1);
         using var log = AuditInvocation.UseLog(audit);
         string pipe = "t3-41-" + Guid.NewGuid().ToString("N");
         using var server = reason == "timeout" ? ApprovalPipe.CreateServer(pipe, ApprovalPipe.CurrentSid, true) : null;
@@ -332,6 +350,7 @@ public sealed class BridgeApprovalTests
             Assert.Equal("not-started", (string?)reply["meta"]?["execution"]);
             Assert.NotNull(id);
             Assert.Equal(id, (string?)reply["meta"]?["requestId"]);
+            Assert.True(Directory.GetFiles(directory, "audit-*.jsonl").Length >= 3);
             var rows = audit.Read().Where(r => r.RequestId == id);
             Assert.Equal(new[] { "request", reason == "timeout" ? "approval-timeout" : "approval-denied", "end" }, rows.Select(r => r.Event));
             Assert.Empty(scope.Worker.Writes);

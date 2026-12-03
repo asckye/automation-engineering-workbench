@@ -12,6 +12,53 @@ using Safety = CatalogApprovalSafetyTests;
 [Collection(BundleSelectionCollection.Name)]
 public sealed class CatalogSafetySelfTests
 {
+    [Fact]
+    public void Equal_counts_cannot_hide_a_substituted_no_write_pair()
+    {
+        var observed = CatalogApprovalBaselines.NoWritePairs.ToArray();
+        observed[0] = "FixtureUnexpected/(default)";
+        Assert.Throws<EqualException>(() => Safety.AssertNoWritePairs(observed));
+    }
+
+    [Fact]
+    public void Refusal_mismatch_names_missing_extra_and_changed_reasons()
+    {
+        var expected = new Dictionary<string, string> { ["MissingPair"] = "old", ["ChangedPair"] = "before" };
+        var actual = new Dictionary<string, string> { ["ExtraPair"] = "new", ["ChangedPair"] = "after" };
+        var failure = Assert.Throws<TrueException>(() => Safety.AssertRefusals("fixture", expected, actual));
+        Assert.Contains("Missing: MissingPair: old", failure.Message);
+        Assert.Contains("Extra: ExtraPair: new", failure.Message);
+        Assert.Contains("Changed: ChangedPair: expected before; observed after", failure.Message);
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task Refusal_and_denial_detect_output_file_changes_without_native_calls(bool deny)
+    {
+        using var fixture = new CatalogCallHarness("21");
+        using var session = fixture.EnterSession();
+        using var decisions = new Safety.DenyCards(fixture.Worker);
+        var args = new JsonObject { ["dryRun"] = false };
+        fixture.Worker.Calls.Clear();
+        var pending = PendingApproval.Create("fixture", "21", "FixtureOutput", args.ToJsonString(), null, 1);
+        if (deny) await Host.ApprovalWaitOverrideForTests!(pending, new ApprovalSettings(), CancellationToken.None);
+        TiaMcp.Logic.V4.ErrorDetails reason = deny ? new TiaMcp.Logic.V4.ConfirmationRequiredDetails("denied", pending.PlanHash, pending.RequestId)
+            : new TiaMcp.Logic.V4.InvalidArgumentDetails("filePath", []);
+        var reply = Host.V4Reject("FixtureOutput", new TiaMcp.Logic.V4.Error("Fixture refusal.", reason)).StructuredContent!;
+        Safety.CheckDenied("FixtureOutput", args, reply, fixture.Worker, decisions, []);
+        string output = DataLocations.Current.OutputRoot;
+        string existing = Path.Combine(output, "existing.xml"), removed = Path.Combine(output, "removed.xml");
+        File.WriteAllText(existing, "old");
+        File.WriteAllText(removed, "remove");
+        var before = Safety.Snapshot(fixture.Root);
+        File.WriteAllText(existing, "new");
+        File.Delete(removed);
+        File.WriteAllText(Path.Combine(fixture.Root, "explicit.xml"), "created");
+        var changed = Safety.Changes(before, Safety.Snapshot(fixture.Root));
+        var outputs = Safety.ChangedOutputs(changed);
+        var failure = Assert.Throws<TrueException>(() => Safety.CheckDenied("FixtureOutput", args, reply, fixture.Worker, decisions, outputs));
+        foreach (string file in new[] { "existing.xml", "removed.xml", "explicit.xml" }) Assert.Contains(file, failure.Message);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

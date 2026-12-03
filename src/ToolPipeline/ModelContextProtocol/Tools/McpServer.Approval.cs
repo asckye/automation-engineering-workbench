@@ -130,8 +130,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 {
                     ApprovalOutputTargets.ValidateWhitespace(name, args);
                     if (name == "CallTool" && args["name"] is JsonValue target && target.TryGetValue<string>(out var tool)
-                        && tool == "SaveExportContent" && args["arguments"] is JsonObject export)
-                        ApprovalOutputTargets.ValidateWhitespace(tool, export);
+                        && args["arguments"] is JsonObject targetArguments)
+                        ApprovalOutputTargets.ValidateWhitespace(tool, targetArguments);
                 }
                 catch (ArgumentException)
                 {

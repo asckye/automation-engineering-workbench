@@ -15,8 +15,8 @@ public sealed class CatalogExampleTests(Xunit.Abstractions.ITestOutputHelper out
     }
 
     private static readonly Dictionary<string, int> MinimumWorkerCases = new() {
-        ["14sp1"] = 392, ["15.1"] = 483, ["16"] = 564, ["17"] = 657,
-        ["18"] = 759, ["19"] = 897, ["20"] = 932, ["21"] = 1011
+        ["14sp1"] = 392, ["15.1"] = 484, ["16"] = 565, ["17"] = 658,
+        ["18"] = 760, ["19"] = 898, ["20"] = 933, ["21"] = 1012
     };
     private static readonly Dictionary<string, Expected> KnownExampleDefects = new() {
         ["GetPlcSimAdvancedTags/(default)"] = new(All, "NativeWrite runtime-channels.ExecutePlcSimAdvanced",
@@ -82,7 +82,7 @@ public sealed class CatalogExampleTests(Xunit.Abstractions.ITestOutputHelper out
                     }
                 }
             }
-            output.WriteLine($"{release}: {invoked} invoked, {reached} reached the worker in {watch.Elapsed.TotalSeconds:F2} s.");
+            output.WriteLine($"{release}: {invoked} invoked, {reached} reached the worker in {watch.Elapsed.TotalSeconds:F2} s. (timing info only)");
             output.WriteLine($"TREND {release} accepted refusals: {string.Join(", ", refusals.Select(pair => $"{pair.Key}={pair.Value}"))}");
             Assert.Contains("AnalyzePlcCrossReferences", tracked);
             Assert.Equal(release is "19" or "20" or "21", tracked.Contains("ApplyUnifiedHmiTheme"));
