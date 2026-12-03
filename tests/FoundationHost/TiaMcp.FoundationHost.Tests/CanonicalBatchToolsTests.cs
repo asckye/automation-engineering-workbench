@@ -277,6 +277,32 @@ public sealed class CanonicalBatchToolsTests
     private static readonly JsonObject Binding = new() {
         ["projectPath"] = "C:/Project.ap21", ["projectName"] = "Project", ["processId"] = 42, ["generation"] = 1 };
 
+    [Fact]
+    public async Task Technology_export_plan_changed_during_approval_audits_rejected_before_operation()
+    {
+        using var files = new Files();
+        var log = new AuditLog(Path.Combine(files.Directory, "audit"));
+        using var audit = AuditInvocation.UseLog(log);
+        const string name = "ExportTechnologyObjectsToDirectory";
+        var inventory = new Target(name, "20") { HashInEvidence = true };
+        var export = new Target("ExportTechnologyObject", "20");
+        var batch = new CanonicalBatchTools.BatchTool(Declaration(name), new Dictionary<string, McpServerTool> {
+            [name] = inventory, [export.ProtocolTool.Name] = export }, "20", () => Binding.DeepClone().AsObject()) {
+            Approve = (pending, _, _) => {
+                inventory.TechnologyPaths = new[] { "ChangedAxis" };
+                return Task.FromResult(new ApprovalOutcome(pending, false, null));
+            }, CompleteApproval = (_, _) => Task.CompletedTask };
+        var args = new JsonObject { ["softwarePath"] = "PLC", ["exportDir"] = files.Directory };
+        var preview = await batch.InvokeAsync(Request(name, args));
+        Apply(args, preview.StructuredContent!["data"]!.AsObject());
+        var body = (await batch.InvokeAsync(Request(name, args))).StructuredContent!;
+        Assert.Equal("PLAN_STALE", (string?)body["error"]?["code"]);
+        Assert.Equal("rejected-before-operation", (string?)body["meta"]?["outcome"]);
+        var end = Assert.Single(log.Read(), row => row.Event == "end" && row.Tool == name && row.RequestId == (string?)body["meta"]!["requestId"]);
+        Assert.Equal((string?)body["meta"]!["outcome"], end.Outcome);
+        Assert.Empty(export.Writes);
+    }
+
     [Theory, InlineData("20", false), InlineData("21", false), InlineData("20", true), InlineData("21", true)]
     public async Task Canonical_batch_failure_keeps_the_item_diagnostic_id(string release, bool omitChildId)
     {

@@ -279,6 +279,20 @@ public sealed class ApprovalHostTests
         Assert.True(worker.Calls > 0);
     }
 
+    [Fact]
+    public async Task Rejected_write_lists_recovery_guidance_before_disabled_approval()
+    {
+        var worker = new Worker();
+        var definition = FoundationTools.Definitions.Single(d => d.Name == "SaveProject");
+        var tool = new FoundationV4Tool(new FoundationTool(definition, worker), "19", () => new ApprovalSettings(false, 1));
+        var result = await tool.InvokeAsync(Request("SaveProject", """{"dryRun":false,"unexpected":true}"""));
+        var body = result.StructuredContent!;
+        Assert.Equal("INVALID_ARGUMENT", (string?)body["error"]?["code"]);
+        var codes = body["meta"]!["warnings"]!.AsArray().Select(w => (string?)w!["code"]);
+        Assert.Equal(new[] { "RECOVERY_GUIDANCE", "APPROVAL_DISABLED" }, codes.Where(code => code is "RECOVERY_GUIDANCE" or "APPROVAL_DISABLED"));
+        Assert.True(JsonNode.DeepEquals(body, JsonNode.Parse(Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text)));
+    }
+
     [Theory]
     [InlineData("granted")]
     [InlineData("denied")]

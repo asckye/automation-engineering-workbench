@@ -237,6 +237,20 @@ internal sealed class FoundationV4Tool : McpServerTool
         using var audit = TiaOpenness.Shared.AuditInvocation.Begin(write, InvocationHost.InvocationHostTag, release, tool.Name, id);
         var result = await InvokeCoreAsync(request, cancellationToken, settings, value => approval = value, id, audit, write);
         var body = result.StructuredContent ?? JsonNode.Parse((result.Content.FirstOrDefault() as TextContentBlock)?.Text ?? "null");
+        if (body != null && approval != null) await TiaOpenness.Shared.ApprovalClient.Complete(approval,
+            (string?)body["error"]?["code"] == "CANCELLED" ? "unknown" : (string?)body["meta"]?["outcome"] ?? "unknown");
+        if (audit != null) audit.Complete(result.StructuredContent?.ToJsonString() ?? (result.Content.FirstOrDefault() as TextContentBlock)?.Text);
+        if (inner is FoundationTool producingTool) result = producingTool.ParkWorkerResult(result, tool.Name);
+        if (result.StructuredContent is { } final && UnsettledCalls.HasUnknownOutcome(final) && inner is FoundationTool completedTool
+            && IsNonPreviewMutation(arguments, write) && !BatchOwnsExportOutcome)
+            completedTool.LateResults.RecordUnknown((string?)final["meta"]?["requestId"] ?? id, tool.Name,
+                WriteDigest.ForOutcome(tool.Name, arguments, completedTool.BoundProjectFile), result);
+        return result;
+    }
+
+    private CallToolResult WithRecovery(CallToolResult result, IReadOnlyDictionary<string, JsonElement> arguments)
+    {
+        var body = result.StructuredContent ?? JsonNode.Parse((result.Content.FirstOrDefault() as TextContentBlock)?.Text ?? "null");
         if (TiaMcp.Logic.ModelContextProtocol.RecoveryHints.Attach(body, (name, key, operation) =>
         {
             var target = name == tool.Name ? tool : EngineHostConfiguration.CurrentOrNull?.Catalog?.Find(name)?.Tool;
@@ -249,17 +263,9 @@ internal sealed class FoundationV4Tool : McpServerTool
                 .Describe(name, key, "plc-foundation", target.Description ?? "", schema, operation: operation)["example"] as JsonObject;
         }, name => sharedSession ? EngineHostConfiguration.CurrentOrNull?.Catalog?.All.ContainsKey(name) == true
             : TiaOpenness.Shared.ToolUsageCatalog.IsRegistered(name, release),
-            tool.Name == "CallTool" ? TiaMcp.Logic.ModelContextProtocol.RecoveryHints.ForwardedTool(inputArguments) : null))
-            result = new CallToolResult { IsError = result.IsError, StructuredContent = body,
+            tool.Name == "CallTool" ? TiaMcp.Logic.ModelContextProtocol.RecoveryHints.ForwardedTool(arguments) : null))
+            return new CallToolResult { IsError = result.IsError, StructuredContent = body,
                 Content = new[] { new TextContentBlock { Text = body!.ToJsonString() } } };
-        if (body != null && approval != null) await TiaOpenness.Shared.ApprovalClient.Complete(approval,
-            (string?)body["error"]?["code"] == "CANCELLED" ? "unknown" : (string?)body["meta"]?["outcome"] ?? "unknown");
-        if (audit != null) audit.Complete(result.StructuredContent?.ToJsonString() ?? (result.Content.FirstOrDefault() as TextContentBlock)?.Text);
-        if (inner is FoundationTool producingTool) result = producingTool.ParkWorkerResult(result, tool.Name);
-        if (result.StructuredContent is { } final && UnsettledCalls.HasUnknownOutcome(final) && inner is FoundationTool completedTool
-            && IsNonPreviewMutation(arguments, write) && !BatchOwnsExportOutcome)
-            completedTool.LateResults.RecordUnknown((string?)final["meta"]?["requestId"] ?? id, tool.Name,
-                WriteDigest.ForOutcome(tool.Name, arguments, completedTool.BoundProjectFile), result);
         return result;
     }
 
@@ -321,6 +327,7 @@ internal sealed class FoundationV4Tool : McpServerTool
                     Content = new[] { new TextContentBlock { Text = body.ToJsonString() } } };
             }
             if (workerRequest.StatusUnavailable) result = FoundationV4Result.WarnStatusUnavailable(result);
+            if (!internalPrecheck) result = WithRecovery(result, args);
             if (!internalPrecheck && (approval != null || write && !settings.Enabled) && result.StructuredContent is { } original)
             {
                 var decorated = TiaOpenness.Shared.ApprovalResult.Decorate(original, write && !settings.Enabled, approval?.Request.RequestId);
