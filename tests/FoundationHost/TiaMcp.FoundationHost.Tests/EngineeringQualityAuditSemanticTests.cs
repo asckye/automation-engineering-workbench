@@ -218,20 +218,36 @@ public sealed class EngineeringQualityAuditSemanticTests : IDisposable
         Assert.Empty(report["semanticScope"]!["skipped"]!.AsArray());
     }
 
-    [Fact]
-    public void Skipped_cases_cannot_supply_targets_or_report_their_own_labels()
+    [Theory]
+    [InlineData("CASE state OF 20: ; 21: state := #next; END_CASE;")]
+    [InlineData("CASE state OF 10..12: ; #Named: ; END_CASE;")]
+    public void Skipped_cases_cannot_supply_targets_or_report_their_own_labels(string skippedCase)
     {
-        var report = WithBody("""
+        var report = WithBody($"""
             CASE #state OF 0: state := 11; 1: state := 20; END_CASE;
-            CASE state OF 10..12: ; #Named: ; END_CASE;
-            CASE state OF 20: ; 21: state := #next; END_CASE;
+            {skippedCase}
+            CASE state OF 2: #state := 20; END_CASE;
+            CASE other OF 0: other := 99; END_CASE;
+            CASE spare OF 0: ; 40: ; #Named: ; END_CASE;
             """);
-        var findings = Semantic(report).Where(f => (string?)f["rule"] == Deadend).ToArray();
+        var incomplete = Semantic(report).Where(f => (string?)f["rule"] == Deadend).ToArray();
+        Assert.DoesNotContain(incomplete, f => (string?)f["severity"] == "warning" && (string?)f["symbol"] == "state");
+        Assert.DoesNotContain(incomplete, f => (string?)f["severity"] == "info");
+        var warning = Assert.Single(incomplete);
+        Assert.Equal("Assignment to other jumps to undefined state 99.", (string?)warning["message"]);
+        Assert.Equal("warning", (string?)warning["severity"]);
+        Assert.Equal(19, (int?)warning["line"]);
+        Assert.Equal(2, report["semanticScope"]!["skipped"]!.AsArray().Count);
+        Assert.Equal(new[] { 17, 20 }, report["semanticScope"]!["skipped"]!.AsArray().Select(s => (int)s!["line"]!));
+
+        // With the skipped CASE removed, both targets can be proven undefined for state.
+        string path = Path.Combine(root, "FB_Text.scl");
+        File.WriteAllText(path, File.ReadAllText(path).Replace(skippedCase, ""));
+        var findings = Semantic(Audit()).Where(f => (string?)f["rule"] == Deadend && (string?)f["symbol"] == "state").ToArray();
         Assert.Collection(findings,
             f => { Assert.Equal("warning", (string?)f["severity"]); Assert.Contains("undefined state 11", (string)f["message"]!); },
             f => { Assert.Equal("warning", (string?)f["severity"]); Assert.Contains("undefined state 20", (string)f["message"]!); });
         Assert.All(findings, f => Assert.Equal(16, (int?)f["line"]));
-        Assert.Equal(2, report["semanticScope"]!["skipped"]!.AsArray().Count);
     }
 
     [Fact]
@@ -265,6 +281,19 @@ public sealed class EngineeringQualityAuditSemanticTests : IDisposable
     }
 
     [Fact]
+    public void Branch_messages_render_full_and_partial_label_coverage_as_merged_decimal_ranges()
+    {
+        var report = WithBody("""
+            CASE state OF 0: ; 10, 10: ; 1..5, 3..4: ; DINT#19, 2#10001..16#12, 16: ; END_CASE;
+            CASE state OF 0: ; 16#09..16#0C, 11..14: ; END_CASE;
+            """);
+        var findings = Semantic(report).Where(f => (string?)f["rule"] == Deadend).ToArray();
+        Assert.Equal(new[] { "10", "1..5", "16..19", "9,11..14" }.Select(s => $"CASE branch {s} does not assign state and has no observed exit."),
+            findings.Select(f => (string?)f["message"]));
+        Assert.Empty(report["semanticScope"]!["skipped"]!.AsArray());
+    }
+
+    [Fact]
     public void Text_and_SimaticML_CASE_messages_use_bare_names()
     {
         Copy("FB_Text.scl");
@@ -273,6 +302,36 @@ public sealed class EngineeringQualityAuditSemanticTests : IDisposable
         foreach (string block in new[] { "FB_Text", "FB_Case" })
             Assert.Equal(new[] { "Assignment to state jumps to undefined state 30.", "CASE branch 20 does not assign state and has no observed exit." },
                 findings.Where(f => (string?)f["blockName"] == block).Select(f => (string?)f["message"]));
+    }
+
+    [Fact]
+    public void SimaticML_distinguishes_local_and_bare_CASE_symbols_in_findings_and_skips()
+    {
+        string path = Copy("FB_Case.xml");
+        var file = XDocument.Load(path);
+        var local = file.Descendants("SW.Blocks.CompileUnit").Single();
+        var bare = new XElement(local);
+        foreach (var component in bare.Descendants().Where(e => e.Name.LocalName == "Component" && (string?)e.Attribute("Name") == "state").ToArray())
+        {
+            var access = component.Parent!.Parent!;
+            access.ReplaceWith(new XElement(access.Name.Namespace + "Token", access.Attribute("UId"), new XAttribute("Text", "state")));
+        }
+        local.AddAfterSelf(bare);
+        file.Save(path);
+
+        var findings = Semantic(Audit()).Where(f => (string?)f["rule"] == Deadend).ToArray();
+        Assert.Equal(new[] { "#state", "#state", "state", "state" }, findings.Select(f => (string?)f["symbol"]));
+        foreach (var finding in findings)
+            Assert.Contains(" " + (string)finding["symbol"]! + " ", (string)finding["message"]!);
+
+        var named = XDocument.Load(Path.Combine(Fixtures, "SemanticAudit", "FB_CaseNamed.xml"));
+        bare.AddAfterSelf(named.Descendants("SW.Blocks.CompileUnit").Single());
+        file.Save(path);
+        var report = Audit();
+        Assert.Equal("#state", (string?)Assert.Single(report["semanticScope"]!["skipped"]!.AsArray())!["symbol"]);
+        var warning = Assert.Single(Semantic(report), f => (string?)f["severity"] == "warning");
+        Assert.Equal("state", (string?)warning["symbol"]);
+        Assert.Equal(2, (int?)warning["network"]);
     }
 
     [Fact]

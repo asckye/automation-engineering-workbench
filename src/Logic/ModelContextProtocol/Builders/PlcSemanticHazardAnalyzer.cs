@@ -29,7 +29,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 bool quoted = type.Length >= 2 && type[0] == '"' && type[type.Length - 1] == '"';
                 string name = quoted ? type.Substring(1, type.Length - 2) : type;
                 if (StatefulType.IsMatch(name) || quoted && fbNames.Contains(name))
-                    yield return Finding(block, Stateful, "error", member.Path, member.Path + " is an instance of " + member.Datatype
+                    yield return Finding(block, Stateful, "error", member.Path.TrimStart('#'), member.Path + " is an instance of " + member.Datatype
                         + " in Temp; Temp is not kept between calls — move it to Static or a multi-instance.");
             }
 
@@ -67,7 +67,7 @@ namespace TiaMcpServer.ModelContextProtocol
             foreach (var part in edges[(string?)pin.Attribute("UId")])
             foreach (var ident in wire.Elements(ns + "IdentCon"))
             foreach (var access in operands[(string?)ident.Attribute("UId")])
-                yield return Finding(block, Stateful, "error", access.Operand, (string?)part.Attribute("Name") + " uses " + access.Operand
+                yield return Finding(block, Stateful, "error", access.Operand.TrimStart('#'), (string?)part.Attribute("Name") + " uses " + access.Operand
                     + " in Temp for its bit pin; edge memory must be kept between calls.", network);
         }
 
@@ -75,7 +75,7 @@ namespace TiaMcpServer.ModelContextProtocol
             int? network = null, int? line = null)
         {
             var result = new JsonObject { ["file"] = block.SourcePath, ["rule"] = rule, ["severity"] = severity, ["message"] = message,
-                ["blockName"] = block.BlockName, ["symbol"] = symbol.TrimStart('#') };
+                ["blockName"] = block.BlockName, ["symbol"] = symbol };
             if (network.HasValue) result["network"] = network.Value;
             if (line.HasValue) result["line"] = line.Value;
             return result;

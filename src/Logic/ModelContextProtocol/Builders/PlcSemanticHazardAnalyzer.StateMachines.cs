@@ -87,7 +87,6 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             internal readonly List<(decimal Low, decimal High)> Labels = new List<(decimal, decimal)>();
             internal int Line, Position;
-            internal string Text = "";
             internal bool AssignsState;
         }
 
@@ -103,7 +102,7 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 int i = LabelStart;
                 if (i < 0 || i >= colon) return;
-                var branch = new Branch { Line = tokens[i].Line, Position = i, Text = string.Concat(tokens.GetRange(i, colon - i).Select(t => t.Text)) };
+                var branch = new Branch { Line = tokens[i].Line, Position = i };
                 while (i < colon)
                 {
                     if (!Integer(tokens, ref i, colon, out decimal low)) break;
@@ -149,19 +148,30 @@ namespace TiaMcpServer.ModelContextProtocol
                 ReadCases(tokens, network.Index, offset, block.Format != "SimaticML", cases, writes);
                 offset += tokens.Count;
             }
+            var byVariable = cases.ToLookup(c => c.Variable, StringComparer.OrdinalIgnoreCase);
+            string DisplaySymbol(string variable)
+            {
+                // Text SCL aliases are already merged. A separate SimaticML group can own the bare spelling.
+                string bare = variable.TrimStart('#');
+                return byVariable.Contains(bare) ? variable : bare;
+            }
+
             foreach (var machine in cases.Where(c => c.SkipReason.Length != 0))
             {
                 var row = new JsonObject { ["blockName"] = block.BlockName, ["network"] = machine.Network, ["line"] = machine.Line,
                     ["reason"] = machine.SkipReason };
-                if (machine.Variable.Length != 0) row["symbol"] = machine.Variable.TrimStart('#');
+                if (machine.Variable.Length != 0) row["symbol"] = DisplaySymbol(machine.Variable);
                 skipped.Add(row);
             }
-            var evaluated = cases.Where(c => c.SkipReason.Length == 0 && c.Branches.Count > 0);
-            foreach (var group in evaluated.GroupBy(c => c.Variable, StringComparer.OrdinalIgnoreCase))
+            foreach (var group in byVariable)
             {
-                string symbol = group.Key.TrimStart('#');
-                foreach (var finding in UndefinedTargets(block, symbol, group)) yield return finding;
-                foreach (var finding in BranchesWithoutExit(block, symbol, group, writes)) yield return finding;
+                string symbol = DisplaySymbol(group.Key);
+                var evaluated = group.Where(c => c.SkipReason.Length == 0 && c.Branches.Count > 0);
+                if (group.All(c => c.SkipReason.Length == 0))
+                {
+                    foreach (var finding in UndefinedTargets(block, symbol, evaluated)) yield return finding;
+                }
+                foreach (var finding in BranchesWithoutExit(block, symbol, evaluated, writes)) yield return finding;
             }
         }
 
@@ -203,6 +213,7 @@ namespace TiaMcpServer.ModelContextProtocol
         private static string TakeUnreportedLabels(Branch branch, SortedSet<(decimal Low, decimal High)> remaining)
         {
             var parts = new List<(decimal Low, decimal High)>();
+            // Claim each interval once, including when several labels in this branch cover the same values.
             foreach (var label in branch.Labels.OrderBy(l => l.Low))
             {
                 var covered = remaining.GetViewBetween((label.Low, decimal.MinValue), (label.High, decimal.MaxValue));
@@ -214,7 +225,6 @@ namespace TiaMcpServer.ModelContextProtocol
                     else parts.Add(part);
                 }
             }
-            if (parts.Sum(l => l.High - l.Low + 1) == branch.Labels.Sum(l => l.High - l.Low + 1)) return branch.Text;
             return string.Join(",", parts.Select(l => l.Low == l.High
                 ? l.Low.ToString(CultureInfo.InvariantCulture) : FormattableString.Invariant($"{l.Low}..{l.High}")));
         }
