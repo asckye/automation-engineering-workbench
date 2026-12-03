@@ -156,6 +156,7 @@ public sealed class RefusalEvidenceStampTests
     [Fact]
     public void An_unstamped_Unified_write_exception_stays_unknown()
     {
+        using var scope = Host.HardwareContract.UseRelease("21");
         var failure = new TiaMcpServer.Siemens.PortalException(TiaMcpServer.Siemens.PortalErrorCode.InvalidState, "Worker error.");
         Outcome(UnifiedWrite(new Services.UnifiedUiModelService((_, _) => throw failure, Project)), "OUTCOME_UNKNOWN");
     }
