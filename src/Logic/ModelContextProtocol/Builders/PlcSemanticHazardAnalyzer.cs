@@ -75,7 +75,7 @@ namespace TiaMcpServer.ModelContextProtocol
             int? network = null, int? line = null)
         {
             var result = new JsonObject { ["file"] = block.SourcePath, ["rule"] = rule, ["severity"] = severity, ["message"] = message,
-                ["blockName"] = block.BlockName, ["symbol"] = symbol };
+                ["blockName"] = block.BlockName, ["symbol"] = symbol.TrimStart('#') };
             if (network.HasValue) result["network"] = network.Value;
             if (line.HasValue) result["line"] = line.Value;
             return result;

@@ -30,6 +30,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 Number = match.Groups["number"].Success;
             }
             internal bool Is(string text) => Text.Equals(text, StringComparison.OrdinalIgnoreCase);
+            internal string VariableName(bool textSource) => textSource ? Text.TrimStart('#') : Text;
         }
 
         private static List<Token> Tokens(NetworkInfo network)
@@ -44,7 +45,7 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 if (match.Groups["comment"].Success) continue;
                 while (match.Index > end) end += 1 + lines[++line].Length;
-                tokens.Add(new Token(match, line + 1));
+                tokens.Add(new Token(match, network.FileLineNumbers?[line] ?? line + 1));
             }
             return tokens;
         }
@@ -95,7 +96,7 @@ namespace TiaMcpServer.ModelContextProtocol
             internal readonly List<Branch> Branches = new List<Branch>();
             internal readonly List<(decimal Target, int Line)> Jumps = new List<(decimal, int)>();
             internal string Variable = "", SkipReason = "";
-            internal int Network, Line, Start, End, LabelStart, IfDepth;
+            internal int Network, Line, Start, End = -1, LabelStart, IfDepth;
             internal bool HasElse;
 
             internal void Label(List<Token> tokens, int colon)
@@ -128,17 +129,16 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (Branches.Count > 0 && !HasElse) Branches[Branches.Count - 1].AssignsState = true;
             }
 
-            internal IEnumerable<JsonObject> Findings(BlockDocument block, bool outsideWrite, JsonArray skipped)
+            internal IEnumerable<JsonObject> Findings(BlockDocument block, bool outsideWrite, (decimal Low, decimal High)[] labels, JsonArray skipped)
             {
-                string symbol = Variable.TrimStart('#');
                 if (SkipReason.Length != 0)
                 {
-                    skipped.Add(new JsonObject { ["blockName"] = block.BlockName, ["network"] = Network, ["line"] = Line,
-                        ["symbol"] = symbol, ["reason"] = SkipReason });
+                    var row = new JsonObject { ["blockName"] = block.BlockName, ["network"] = Network, ["line"] = Line, ["reason"] = SkipReason };
+                    if (Variable.Length != 0) row["symbol"] = Variable.TrimStart('#');
+                    skipped.Add(row);
                     yield break;
                 }
                 if (Branches.Count == 0) yield break;
-                var labels = Branches.SelectMany(b => b.Labels).OrderBy(l => l.Low).ToArray();
                 if (!HasElse)
                 {
                     // Compare ordered targets with label intervals without expanding a range into its individual states.
@@ -150,15 +150,17 @@ namespace TiaMcpServer.ModelContextProtocol
                         if (label == labels.Length || target < labels[label].Low) undefined.Add(target);
                     }
                     foreach (var jump in Jumps.Where(j => undefined.Contains(j.Target)))
-                        yield return Finding(block, Deadend, "warning", symbol,
+                        yield return Finding(block, Deadend, "warning", Variable,
                             "Assignment to " + Variable + " jumps to undefined state " + jump.Target.ToString(CultureInfo.InvariantCulture) + ".",
                             Network, jump.Line);
                 }
-                decimal idle = labels[0].Low;
                 if (!outsideWrite)
+                {
+                    decimal idle = Branches.Min(b => b.Labels.Min(l => l.Low));
                     foreach (var branch in Branches.Where(b => !b.AssignsState && b.Labels.All(l => l.Low != idle)))
-                        yield return Finding(block, Deadend, "info", symbol,
+                        yield return Finding(block, Deadend, "info", Variable,
                             "CASE branch " + branch.Text + " does not assign " + Variable + " and has no observed exit.", Network, branch.Line);
+                }
             }
         }
 
@@ -171,17 +173,20 @@ namespace TiaMcpServer.ModelContextProtocol
             foreach (var network in networks)
             {
                 var tokens = Tokens(network);
-                ReadCases(tokens, network.Index, offset, cases, writes);
+                ReadCases(tokens, network.Index, offset, block.Format != "SimaticML", cases, writes);
                 offset += tokens.Count;
             }
+            var labelsByVariable = cases.GroupBy(c => c.Variable, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.Where(c => c.End >= 0).SelectMany(c => c.Branches).SelectMany(b => b.Labels)
+                    .OrderBy(l => l.Low).ToArray(), StringComparer.OrdinalIgnoreCase);
             foreach (var machine in cases)
             {
                 bool outside = writes.TryGetValue(machine.Variable, out var span) && (span.First < machine.Start || span.Last > machine.End);
-                foreach (var finding in machine.Findings(block, outside, skipped)) yield return finding;
+                foreach (var finding in machine.Findings(block, outside, labelsByVariable[machine.Variable], skipped)) yield return finding;
             }
         }
 
-        private static void ReadCases(List<Token> tokens, int network, int offset, List<StateCase> cases,
+        private static void ReadCases(List<Token> tokens, int network, int offset, bool textSource, List<StateCase> cases,
             Dictionary<string, (int First, int Last)> writes)
         {
             var stack = new Stack<StateCase>();
@@ -197,19 +202,20 @@ namespace TiaMcpServer.ModelContextProtocol
                     var machine = new StateCase { Start = offset + i, Line = token.Line, Network = network, LabelStart = -1 };
                     if (i + 2 < tokens.Count && tokens[i + 1].Name && tokens[i + 2].Is("OF"))
                     {
-                        machine.Variable = tokens[i + 1].Text;
+                        machine.Variable = tokens[i + 1].VariableName(textSource);
                         i += 2;
                         machine.LabelStart = i + 1;
                     }
+                    else machine.SkipReason = "CASE selector is not a plain variable.";
                     stack.Push(machine); // Even an unrecognized selector owns its labels and ELSE.
                     continue;
                 }
                 if (token.Is(":=") && i > 0 && tokens[i - 1].Name)
                 {
-                    string variable = tokens[i - 1].Text;
+                    string variable = tokens[i - 1].VariableName(textSource);
                     int position = offset + i - 1;
                     writes[variable] = (writes.TryGetValue(variable, out var span) ? span.First : position, position);
-                    foreach (var owner in stack.Where(c => tokens[i - 1].Is(c.Variable))) owner.Assignment(tokens, i - 1);
+                    foreach (var owner in stack.Where(c => c.Variable.Equals(variable, StringComparison.OrdinalIgnoreCase))) owner.Assignment(tokens, i - 1);
                     if (stack.Count != 0) stack.Peek().LabelStart = -1;
                 }
                 if (stack.Count == 0) continue;
@@ -219,17 +225,22 @@ namespace TiaMcpServer.ModelContextProtocol
                     case "END_CASE":
                         stack.Pop();
                         current.End = offset + i;
-                        if (current.Variable.Length != 0) cases.Add(current);
+                        cases.Add(current);
                         break;
                     case "IF": current.IfDepth++; break;
                     case "END_IF": current.IfDepth--; break;
                     case "ELSE" when current.IfDepth == 0: current.HasElse = true; break;
-                    case ":" when current.LabelStart >= 0 && current.IfDepth == 0 && !current.HasElse:
+                    case ":" when current.Variable.Length != 0 && current.LabelStart >= 0 && current.IfDepth == 0 && !current.HasElse:
                         current.Label(tokens, i);
                         current.LabelStart = i + 1;
                         break;
                     case ";": current.LabelStart = i + 1; break;
                 }
+            }
+            foreach (var unfinished in stack)
+            {
+                unfinished.SkipReason = "CASE is missing END_CASE.";
+                cases.Add(unfinished);
             }
         }
     }

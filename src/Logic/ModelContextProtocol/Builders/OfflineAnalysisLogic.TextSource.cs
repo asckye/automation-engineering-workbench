@@ -64,6 +64,7 @@ namespace TiaMcpServer.ModelContextProtocol
                                     .StartsWith("END_DATA_BLOCK", StringComparison.OrdinalIgnoreCase))))
                     {
                         current.SourceLines.Add(raw.Trim());
+                        if (format == "SCL") (current.FileLineNumbers ??= new List<int>()).Add(i + 1);
                         doc.SourceLines++;
                         if (hasComment) doc.CommentLines++;
                         if (codeTrim.Length > 0 && !codeTrim.StartsWith("{", StringComparison.Ordinal)) codeLines.Add(codeTrim);

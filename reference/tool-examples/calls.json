@@ -6668,8 +6668,8 @@
         "resultReading": [
           "stateful-on-temp is an error. Inspect the Temp instance or the edge-memory operand on the indicated bit pin.",
           "state-machine-deadend is a warning for a CASE jump to an undefined state and info for a branch without an exit.",
-          "blockName and symbol locate every semantic finding. Network findings add a one-based network. CASE findings also add a one-based line within that network.",
-          "Read scope.semanticSkipped for CASE blocks that could not be evaluated and the reason for each.",
+          "blockName and symbol locate each semantic finding. Network numbers start at one. CASE line numbers point to the original .scl file or the rendered SimaticML network, starting at one.",
+          "When semanticRules is true, semanticScope.skipped lists each CASE that could not be evaluated, its location and the reason.",
           "This release retains its full catalog. Discovery and CallTool reach only this exact release's registered tools. Native block-path analysis is unsupported before V20; supply exported file paths. Unified offline artifacts require V19 or later and do not establish native import compatibility."
         ]
       },
@@ -23420,8 +23420,8 @@
         "resultReading": [
           "stateful-on-temp is an error. Inspect the Temp instance or the edge-memory operand on the indicated bit pin.",
           "state-machine-deadend is a warning for a CASE jump to an undefined state and info for a branch without an exit.",
-          "blockName and symbol locate every semantic finding. Network findings add a one-based network. CASE findings also add a one-based line within that network.",
-          "Read scope.semanticSkipped for CASE blocks that could not be evaluated and the reason for each."
+          "blockName and symbol locate each semantic finding. Network numbers start at one. CASE line numbers point to the original .scl file or the rendered SimaticML network, starting at one.",
+          "When semanticRules is true, semanticScope.skipped lists each CASE that could not be evaluated, its location and the reason."
         ]
       },
       "BindUnifiedHmiButtonPressedTag": {

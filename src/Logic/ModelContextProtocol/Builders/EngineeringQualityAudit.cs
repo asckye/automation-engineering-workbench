@@ -172,8 +172,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     "check or complete project/reference analysis. Unmatched custom rules are not evaluated, not passed."
                 };
             if (semanticRules)
-                report["scope"] = new JsonObject { ["description"] = report["scope"]!.GetValue<string>(),
-                    ["semanticRules"] = true, ["semanticSkipped"] = skipped };
+                report["semanticScope"] = new JsonObject { ["semanticRules"] = true, ["skipped"] = skipped };
             return report;
         }
         private static Regex Pattern(string value) => new Regex(value, RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(250));

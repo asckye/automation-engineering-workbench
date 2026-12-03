@@ -91,6 +91,7 @@ namespace TiaMcpServer.ModelContextProtocol
             public string Comment = "";
             public string Language = "";
             public List<string> SourceLines = new List<string>();
+            internal List<int>? FileLineNumbers;
             // Text exports omit delimiter-only lines from SourceLines. Preserve their effect at the next retained line.
             internal Dictionary<int, string>? OmittedCommentDelimiters;
         }

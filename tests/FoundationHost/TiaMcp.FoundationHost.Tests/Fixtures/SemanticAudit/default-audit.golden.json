@@ -1,0 +1,250 @@
+{
+  "SimaticMl/17": {
+    "filesFound": 2,
+    "filesInspected": 2,
+    "blocksInspected": 2,
+    "findings": [
+      {
+        "file": "MCP_RC_FB.xml",
+        "rule": "block-comment",
+        "severity": "warning",
+        "message": "No block title/comment or source comment found."
+      },
+      {
+        "file": "MCP_RC_FB.xml",
+        "rule": "network-comment",
+        "severity": "info",
+        "message": "Network 1 has no title/comment."
+      },
+      {
+        "file": "MCP_RC_FB.xml",
+        "rule": "metadata-Author",
+        "severity": "info",
+        "message": "Export does not contain Author."
+      },
+      {
+        "file": "MCP_RC_FB.xml",
+        "rule": "metadata-Family",
+        "severity": "info",
+        "message": "Export does not contain Family."
+      },
+      {
+        "file": "MCP_RC_FB.xml",
+        "rule": "metadata-Version",
+        "severity": "info",
+        "message": "Export does not contain Version."
+      },
+      {
+        "file": "MCP_RC_FC.xml",
+        "rule": "block-comment",
+        "severity": "warning",
+        "message": "No block title/comment or source comment found."
+      },
+      {
+        "file": "MCP_RC_FC.xml",
+        "rule": "metadata-Author",
+        "severity": "info",
+        "message": "Export does not contain Author."
+      },
+      {
+        "file": "MCP_RC_FC.xml",
+        "rule": "metadata-Family",
+        "severity": "info",
+        "message": "Export does not contain Family."
+      },
+      {
+        "file": "MCP_RC_FC.xml",
+        "rule": "metadata-Version",
+        "severity": "info",
+        "message": "Export does not contain Version."
+      }
+    ],
+    "totalFindings": 9,
+    "failures": [],
+    "rules": [],
+    "dataComplete": true,
+    "qualityPassed": false,
+    "scope": "Only supplied export documents and selected policies. Not a Siemens style-guide certification, native compilation, hardware safety check or complete project/reference analysis. Unmatched custom rules are not evaluated, not passed."
+  },
+  "SemanticAudit": {
+    "filesFound": 6,
+    "filesInspected": 6,
+    "blocksInspected": 6,
+    "findings": [
+      {
+        "file": "FB_Case.xml",
+        "rule": "network-comment",
+        "severity": "info",
+        "message": "Network 1 has no title/comment."
+      },
+      {
+        "file": "FB_Case.xml",
+        "rule": "metadata-Author",
+        "severity": "info",
+        "message": "Export does not contain Author."
+      },
+      {
+        "file": "FB_Case.xml",
+        "rule": "metadata-Family",
+        "severity": "info",
+        "message": "Export does not contain Family."
+      },
+      {
+        "file": "FB_Case.xml",
+        "rule": "metadata-Version",
+        "severity": "info",
+        "message": "Export does not contain Version."
+      },
+      {
+        "file": "FB_CaseGood.xml",
+        "rule": "network-comment",
+        "severity": "info",
+        "message": "Network 1 has no title/comment."
+      },
+      {
+        "file": "FB_CaseGood.xml",
+        "rule": "metadata-Author",
+        "severity": "info",
+        "message": "Export does not contain Author."
+      },
+      {
+        "file": "FB_CaseGood.xml",
+        "rule": "metadata-Family",
+        "severity": "info",
+        "message": "Export does not contain Family."
+      },
+      {
+        "file": "FB_CaseGood.xml",
+        "rule": "metadata-Version",
+        "severity": "info",
+        "message": "Export does not contain Version."
+      },
+      {
+        "file": "FB_CaseNamed.xml",
+        "rule": "network-comment",
+        "severity": "info",
+        "message": "Network 1 has no title/comment."
+      },
+      {
+        "file": "FB_CaseNamed.xml",
+        "rule": "metadata-Author",
+        "severity": "info",
+        "message": "Export does not contain Author."
+      },
+      {
+        "file": "FB_CaseNamed.xml",
+        "rule": "metadata-Family",
+        "severity": "info",
+        "message": "Export does not contain Family."
+      },
+      {
+        "file": "FB_CaseNamed.xml",
+        "rule": "metadata-Version",
+        "severity": "info",
+        "message": "Export does not contain Version."
+      },
+      {
+        "file": "FB_TempEdge.xml",
+        "rule": "block-comment",
+        "severity": "warning",
+        "message": "No block title/comment or source comment found."
+      },
+      {
+        "file": "FB_TempEdge.xml",
+        "rule": "network-comment",
+        "severity": "info",
+        "message": "Network 1 has no title/comment."
+      },
+      {
+        "file": "FB_TempEdge.xml",
+        "rule": "network-comment",
+        "severity": "info",
+        "message": "Network 2 has no title/comment."
+      },
+      {
+        "file": "FB_TempEdge.xml",
+        "rule": "metadata-Author",
+        "severity": "info",
+        "message": "Export does not contain Author."
+      },
+      {
+        "file": "FB_TempEdge.xml",
+        "rule": "metadata-Family",
+        "severity": "info",
+        "message": "Export does not contain Family."
+      },
+      {
+        "file": "FB_TempEdge.xml",
+        "rule": "metadata-Version",
+        "severity": "info",
+        "message": "Export does not contain Version."
+      },
+      {
+        "file": "FB_TempTimer.xml",
+        "rule": "block-comment",
+        "severity": "warning",
+        "message": "No block title/comment or source comment found."
+      },
+      {
+        "file": "FB_TempTimer.xml",
+        "rule": "network-comment",
+        "severity": "info",
+        "message": "Network 1 has no title/comment."
+      },
+      {
+        "file": "FB_TempTimer.xml",
+        "rule": "metadata-Author",
+        "severity": "info",
+        "message": "Export does not contain Author."
+      },
+      {
+        "file": "FB_TempTimer.xml",
+        "rule": "metadata-Family",
+        "severity": "info",
+        "message": "Export does not contain Family."
+      },
+      {
+        "file": "FB_TempTimer.xml",
+        "rule": "metadata-Version",
+        "severity": "info",
+        "message": "Export does not contain Version."
+      },
+      {
+        "file": "FB_Text.scl",
+        "rule": "block-comment",
+        "severity": "warning",
+        "message": "No block title/comment or source comment found."
+      },
+      {
+        "file": "FB_Text.scl",
+        "rule": "network-comment",
+        "severity": "info",
+        "message": "Network 1 has no title/comment."
+      },
+      {
+        "file": "FB_Text.scl",
+        "rule": "metadata-Author",
+        "severity": "info",
+        "message": "Export does not contain Author."
+      },
+      {
+        "file": "FB_Text.scl",
+        "rule": "metadata-Family",
+        "severity": "info",
+        "message": "Export does not contain Family."
+      },
+      {
+        "file": "FB_Text.scl",
+        "rule": "metadata-Version",
+        "severity": "info",
+        "message": "Export does not contain Version."
+      }
+    ],
+    "totalFindings": 28,
+    "failures": [],
+    "rules": [],
+    "dataComplete": true,
+    "qualityPassed": false,
+    "scope": "Only supplied export documents and selected policies. Not a Siemens style-guide certification, native compilation, hardware safety check or complete project/reference analysis. Unmatched custom rules are not evaluated, not passed."
+  }
+}

@@ -26,7 +26,7 @@ public sealed class EngineeringQualityAuditSemanticTests : IDisposable
         if (fixture != null) Copy(fixture);
         var report = EngineeringQualityAudit.Audit(root, "[]", "", 100, semanticRules: true);
         Assert.Empty(report["failures"]!.AsArray());
-        Assert.True((bool)report["scope"]!["semanticRules"]!);
+        Assert.True((bool)report["semanticScope"]!["semanticRules"]!);
         return report;
     }
 
@@ -55,7 +55,7 @@ public sealed class EngineeringQualityAuditSemanticTests : IDisposable
         Assert.Equal("error", (string?)f["severity"]);
         Assert.Equal("FB_TempEdge", (string?)f["blockName"]);
         Assert.Equal(1, (int?)f["network"]);
-        Assert.Equal("#edgeMem", (string?)f["symbol"]);
+        Assert.Equal("edgeMem", (string?)f["symbol"]);
         Assert.Contains("PContact", (string)f["message"]!);
         Assert.False(f.ContainsKey("line"));
     }
@@ -88,7 +88,7 @@ public sealed class EngineeringQualityAuditSemanticTests : IDisposable
     {
         var report = Audit("FB_CaseGood.xml");
         Assert.Empty(Semantic(report));
-        Assert.Empty(report["scope"]!["semanticSkipped"]!.AsArray());
+        Assert.Empty(report["semanticScope"]!["skipped"]!.AsArray());
         Assert.True((bool)report["qualityPassed"]!);
     }
 
@@ -97,7 +97,7 @@ public sealed class EngineeringQualityAuditSemanticTests : IDisposable
     {
         var report = Audit("FB_CaseNamed.xml");
         Assert.Empty(Semantic(report));
-        var skipped = Assert.Single(report["scope"]!["semanticSkipped"]!.AsArray());
+        var skipped = Assert.Single(report["semanticScope"]!["skipped"]!.AsArray());
         Assert.Equal("FB_CaseNamed", (string?)skipped!["blockName"]);
         Assert.Contains("label", (string)skipped["reason"]!, StringComparison.OrdinalIgnoreCase);
     }
@@ -108,8 +108,8 @@ public sealed class EngineeringQualityAuditSemanticTests : IDisposable
         var findings = Semantic(Audit("FB_Text.scl"));
         Assert.Collection(findings,
             f => { Assert.Equal(Stateful, (string?)f["rule"]); Assert.Equal("t", (string?)f["symbol"]); },
-            f => { Assert.Equal("warning", (string?)f["severity"]); Assert.Equal(4, (int?)f["line"]); },
-            f => { Assert.Equal("info", (string?)f["severity"]); Assert.Equal(6, (int?)f["line"]); });
+            f => { Assert.Equal("warning", (string?)f["severity"]); Assert.Equal(19, (int?)f["line"]); },
+            f => { Assert.Equal("info", (string?)f["severity"]); Assert.Equal(21, (int?)f["line"]); });
     }
 
     [Theory]
@@ -117,8 +117,14 @@ public sealed class EngineeringQualityAuditSemanticTests : IDisposable
     [InlineData("SemanticAudit")]
     public void Default_output_is_byte_identical_without_semanticRules(string directory)
     {
-        string path = Path.Combine(Fixtures, directory);
+        string path = Path.GetFullPath(Path.Combine(Fixtures, directory));
+        var golden = JsonNode.Parse(File.ReadAllText(Path.Combine(Fixtures, "SemanticAudit", "default-audit.golden.json")))![directory]!;
+        foreach (var finding in golden["findings"]!.AsArray())
+            finding!["file"] = Path.Combine(path, (string)finding["file"]!);
+
         var report = EngineeringQualityAudit.Audit(path, "[]", "", 100);
+        Assert.Equal(golden.ToJsonString(), report.ToJsonString());
+        Assert.False(report.ContainsKey("semanticScope"));
         Assert.Equal(report.ToJsonString(), EngineeringQualityAudit.Audit(path, "[]", "", 100, semanticRules: false).ToJsonString());
         Assert.Empty(Semantic(report));
         Assert.Equal(System.Text.Json.JsonValueKind.String, report["scope"]!.GetValueKind());
@@ -133,7 +139,9 @@ public sealed class EngineeringQualityAuditSemanticTests : IDisposable
         Copy("FB_Case.xml");
         var body = new Host.QualityAuditTools().AuditEngineeringExportsV4(root, semanticRules: true).StructuredContent!;
         Assert.True((bool)body["ok"]!);
-        Assert.True((bool)body["data"]!["scope"]!["semanticRules"]!);
+        Assert.True((bool)body["data"]!["semanticScope"]!["semanticRules"]!);
+        Assert.Equal(EngineeringQualityAudit.Audit(root, "[]", "", 100)["scope"]!.GetValue<string>(), (string?)body["data"]!["scope"]);
+        Assert.Empty(body["data"]!["semanticScope"]!["skipped"]!.AsArray());
         Assert.Equal(2, Semantic(body["data"]!).Length);
     }
 
@@ -160,8 +168,8 @@ public sealed class EngineeringQualityAuditSemanticTests : IDisposable
         var f = Assert.Single(Semantic(report), f => (string?)f["rule"] == Deadend);
         Assert.Equal("other", (string?)f["symbol"]);
         Assert.Equal("info", (string?)f["severity"]);
-        Assert.Equal(4, (int?)f["line"]);
-        Assert.Empty(report["scope"]!["semanticSkipped"]!.AsArray());
+        Assert.Equal(19, (int?)f["line"]);
+        Assert.Empty(report["semanticScope"]!["skipped"]!.AsArray());
     }
 
     [Theory]
@@ -171,26 +179,83 @@ public sealed class EngineeringQualityAuditSemanticTests : IDisposable
     {
         var report = WithBody("CASE #state OF " + branches + " END_CASE;");
         Assert.DoesNotContain(Semantic(report), f => (string?)f["rule"] == Deadend);
-        Assert.Single(report["scope"]!["semanticSkipped"]!.AsArray());
+        Assert.Single(report["semanticScope"]!["skipped"]!.AsArray());
     }
 
     [Fact]
-    public void Multiline_comments_keep_the_original_network_line_numbers()
+    public void Text_findings_point_to_original_file_lines_across_blank_lines_and_comment_delimiters()
     {
         var report = WithBody("""
             (*
             CASE #fake OF 0: #fake := 99; END_CASE;
             *)
+
             CASE #state OF
                 0: ;
                 10: #time := TOD#12:30:00; IF #go THEN #state := 0; ELSE #state := 30; END_IF;
+
                 20: ;
             END_CASE;
             """);
         var findings = Semantic(report).Where(f => (string?)f["rule"] == Deadend);
         Assert.Collection(findings,
-            f => { Assert.Equal("warning", (string?)f["severity"]); Assert.Equal(4, (int?)f["line"]); },
-            f => { Assert.Equal("info", (string?)f["severity"]); Assert.Equal(5, (int?)f["line"]); });
+            f => { Assert.Equal("warning", (string?)f["severity"]); Assert.Equal(22, (int?)f["line"]); },
+            f => { Assert.Equal("info", (string?)f["severity"]); Assert.Equal(24, (int?)f["line"]); });
+    }
+
+    [Fact]
+    public void Split_state_machines_resolve_literal_targets_against_labels_in_the_same_block()
+    {
+        var report = WithBody("""
+            CASE #state OF 0: #state := 11; 1: #state := 31; END_CASE;
+            CASE state OF 10..12, 30: #state := 1; END_CASE;
+            CASE #other OF 31: ; END_CASE;
+            """);
+        var warning = Assert.Single(Semantic(report), f => (string?)f["rule"] == Deadend);
+        Assert.Equal("state", (string?)warning["symbol"]);
+        Assert.Equal("warning", (string?)warning["severity"]);
+        Assert.Contains("31", (string)warning["message"]!);
+        Assert.Empty(report["semanticScope"]!["skipped"]!.AsArray());
+    }
+
+    [Fact]
+    public void Text_selectors_assignments_and_resets_accept_both_local_variable_spellings()
+    {
+        var report = WithBody("""
+            CASE #state OF 0: ; 10: STATE := 19; 20: ; END_CASE;
+            state := 0;
+            CASE other OF 0: #OTHER := 20; END_CASE;
+            """);
+        var findings = Semantic(report).Where(f => (string?)f["rule"] == Deadend).ToArray();
+        Assert.Equal(new[] { "state", "other" }, findings.Select(f => (string?)f["symbol"]));
+        Assert.All(findings, f => Assert.Equal("warning", (string?)f["severity"]));
+        Assert.Empty(report["semanticScope"]!["skipped"]!.AsArray());
+    }
+
+    [Theory]
+    [InlineData("#states[#i]")]
+    [InlineData("(#state)")]
+    [InlineData("GetState(#i)")]
+    public void A_non_variable_selector_is_reported_and_its_nested_case_is_still_evaluated(string selector)
+    {
+        var report = WithBody($"CASE {selector} OF\n    0: CASE #inner OF 0: #inner := 99; END_CASE;\nEND_CASE;");
+        var skipped = Assert.Single(report["semanticScope"]!["skipped"]!.AsArray())!;
+        Assert.Equal("FB_Text", (string?)skipped["blockName"]);
+        Assert.Equal(1, (int?)skipped["network"]);
+        Assert.Equal(16, (int?)skipped["line"]);
+        Assert.Contains("selector", (string)skipped["reason"]!, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("inner", (string?)Assert.Single(Semantic(report), f => (string?)f["rule"] == Deadend)["symbol"]);
+    }
+
+    [Fact]
+    public void Each_unterminated_case_is_reported_at_its_opening_line()
+    {
+        var report = WithBody("CASE #outer OF\n  0: CASE #inner OF\n      0: #inner := 99;");
+        Assert.DoesNotContain(Semantic(report), f => (string?)f["rule"] == Deadend);
+        var skipped = report["semanticScope"]!["skipped"]!.AsArray().OrderBy(row => (int)row!["line"]!).ToArray();
+        Assert.Equal(new[] { "outer", "inner" }, skipped.Select(row => (string?)row!["symbol"]));
+        Assert.Equal(new[] { 16, 17 }, skipped.Select(row => (int)row!["line"]!));
+        Assert.All(skipped, row => Assert.Contains("END_CASE", (string)row!["reason"]!));
     }
 
     [Fact]
