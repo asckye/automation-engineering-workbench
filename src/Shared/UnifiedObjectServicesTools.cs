@@ -23,6 +23,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 "plantPath lists views. Live pagination, scalar fields and schema only; no implicit recursive completeness claim.")]
         public CallToolResult ReadUnifiedPlantObjectV4(
             [Description("plantPath: plant-object path inside the HMI plant hierarchy, e.g. 'Plant/Line1/Pump'.")] string plantPath="",
+            [Description("Property steps from the view or node at plantPath to a CPM interface or member. [] reads the selected plant scope.")]
             PropertyStep[] objectPath = null!,
             int offset=0,
             int limit=100)
@@ -45,6 +46,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("plantPath: plant-object path inside the HMI plant hierarchy, e.g. 'Plant/Line1/Pump'.")] string plantPath,
             [Description("action: the operation to perform - create | update | delete.")] string action,
             [Description("plantObjectType: exact plant object type name.")] string plantObjectType="",
+            [Description("Writable scalar fields for the plant view or node to create or update. Its name comes from plantPath.")]
             AttributeMap<Scalar> properties = null!,
             bool dryRun=true)
             => HmiInspectionContract
@@ -65,7 +67,9 @@ namespace TiaMcpServer.ModelContextProtocol
                 "Default preview, checks readback, no implicit save/compile/download. Native behaviorPolicy=current; V4 native acceptance is pending.")]
         public CallToolResult UpdateUnifiedPlantObjectV4(
             [Description("plantPath: plant-object path inside the HMI plant hierarchy, e.g. 'Plant/Line1/Pump'.")] string plantPath,
+            [Description("Property steps inspected with GetUnifiedPlantObject from the node at plantPath to the CPM object to edit.")]
             PropertyStep[] objectPath,
+            [Description("New scalar values keyed by writable field names from GetUnifiedPlantObject for the selected CPM object.")]
             AttributeMap<Scalar> properties,
             bool dryRun=true)
             => HmiInspectionContract
@@ -84,7 +88,10 @@ namespace TiaMcpServer.ModelContextProtocol
                 "[{property:TagTables,name:Table},{property:Tags,name:Tag}]. Exact names; no Parent/backlinks. Returns scalar values and schema, excludes " +
                 "complex values, live pagination. System collections and logging tags supported by actual property availability. For runtime settings " +
                 "use GetUnifiedRuntimeSettings and SetUnifiedRuntimeSettings.")]
-        public CallToolResult ReadUnifiedObjectPropertiesV4(string softwarePath, PropertyStep[] objectPath = null!, int offset=0, int limit=100)
+        public CallToolResult ReadUnifiedObjectPropertiesV4(string softwarePath,
+            [Description("Steps from Unified software, for example TagTables then Tags with an exact name at each step. [] reads the software root.")]
+            PropertyStep[] objectPath = null!,
+            int offset=0, int limit=100)
             => HmiInspectionContract
                 .Run("GetUnifiedObjectProperties", false, false, () =>
                     ReadUnifiedObjectProperties(softwarePath, V4Json.Serialize(objectPath ?? Array.Empty<PropertyStep>()), offset, limit), offset: offset,
@@ -99,7 +106,12 @@ namespace TiaMcpServer.ModelContextProtocol
                 "dryRun=true; no renaming, parent traversal, save/compile/download. " +
                 "TimeSpan uses invariant c string. Partial changes " +
                 "reported; readback checked. Native behaviorPolicy=current; V4 native acceptance is pending.")]
-        public CallToolResult UpdateUnifiedObjectPropertiesV4(string softwarePath, PropertyStep[] objectPath, AttributeMap<Scalar> properties, bool dryRun=true)
+        public CallToolResult UpdateUnifiedObjectPropertiesV4(string softwarePath,
+            [Description("Property and name steps used with GetUnifiedObjectProperties to select the Unified object to edit.")]
+            PropertyStep[] objectPath,
+            [Description("New scalar values keyed by writable field name from GetUnifiedObjectProperties. Supply TimeSpan values in invariant c format.")]
+            AttributeMap<Scalar> properties,
+            bool dryRun=true)
             => HmiInspectionContract
                 .Run("SetUnifiedObjectProperties", !dryRun, true, () =>
                     UpdateUnifiedObjectProperties(softwarePath, V4Json.Serialize(objectPath), V4Json.Serialize(properties), dryRun));
@@ -115,6 +127,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 "native acceptance is pending.")]
         public CallToolResult UpdateUnifiedMultilingualPropertyV4(
             string softwarePath,
+            [Description("Property steps from Unified software to the object that owns the multilingual text field identified by property.")]
             PropertyStep[] objectPath,
             [Description("property: exact property name.")] string property,
             string culture,
@@ -136,7 +149,9 @@ namespace TiaMcpServer.ModelContextProtocol
         [McpServerTool(Name="ValidateUnifiedObject"),
                 Description("[L2][HMI-Unified][READ] Call native parameterless Validate on one exact Unified object. Returns errors/warnings; apiCallSuccess " +
                 "and validationPassed differ. No compile, script SyntaxCheck or project edit.")]
-        public CallToolResult ValidateUnifiedObjectV4(string softwarePath, PropertyStep[] objectPath)
+        public CallToolResult ValidateUnifiedObjectV4(string softwarePath,
+            [Description("Property steps from Unified software to the object to validate, using name to select collection members.")]
+            PropertyStep[] objectPath)
             => HmiInspectionContract.Run("ValidateUnifiedObject", false, false, () => ValidateUnifiedObject(softwarePath, V4Json.Serialize(objectPath)));
 
         public ResponseMessage ValidateUnifiedObject(string softwarePath, string objectPathJson)
@@ -149,6 +164,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 "automatic retry after TIA exit. No complete offline replacement for Unified references is established. Native acceptance pending.")]
         public CallToolResult GetUnifiedCrossReferencesV4(
             string softwarePath,
+            [Description("Steps from Unified software to the object to query for cross references, each with a property and optional name.")]
             PropertyStep[] objectPath,
             [Description("filter: filter text ('' = all).")] string filter="AllObjects")
             => HmiInspectionContract
@@ -181,6 +197,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("tagPath: up to 24 {property,name?} steps identifying the logging tag.")] PropertyStep[] tagPath,
             [Description("action: the operation to perform - read | create | update | delete.")] string action="read",
             string name="",
+            [Description("Writable fields on the logging tag, keyed by property name. DataLog takes the exact name of an existing Unified data log.")]
             AttributeMap<Scalar> properties = null!,
             bool dryRun=true)
             => HmiInspectionContract.Run("ManageUnifiedLoggingTag", action != "read" && !dryRun, true,

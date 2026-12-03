@@ -19,7 +19,10 @@ namespace TiaMcpServer.ModelContextProtocol
         [McpServerTool(Name="ListSivarcRules"),
                 Description("[L2][HMI][READ] Exact SiVArc rule category and property-only path; live scalar pagination with schema, complex values excluded. " +
                 "Native behaviorPolicy=current; V4 native acceptance is pending. No generation.")]
-        public CallToolResult ListSivarcRules(string category, PropertyStep[] objectPath = null!, int offset=0, int limit=100)
+        public CallToolResult ListSivarcRules(string category,
+            [Description("Property steps from the SiVArc root for category. Use name to select a collection member, or [] to read the category root.")]
+            PropertyStep[] objectPath = null!,
+            int offset=0, int limit=100)
         {
             if (Array.IndexOf(SivarcLogic.Categories, category) < 0)
                 return McpServer.V4TargetReject("ListSivarcRules", new Error("Select a declared SiVArc rule category.",
@@ -40,6 +43,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("Exact property/name steps to the rule collection; index selection is not supported.")] PropertyStep[] collectionPath,
             string name,
             [Description("create | update | delete. ")] string action,
+            [Description("Writable scalar fields from the ListSivarcRules property schema for the rule, folder or table to create or update.")]
             AttributeMap<Scalar> properties = null!,
             bool dryRun=true)
             => OptionalPackageContract.Run("ManageSivarcRule", !dryRun, () =>

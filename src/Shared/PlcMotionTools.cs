@@ -50,6 +50,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("aspect: which aspect of the axis to manage (see the tool description).")] string aspect="",
             string name="",
             [Description("target: Object naming the target (see the tool description).")] MotionTarget target = null!,
+            [Description("Interpreter mapping fields for createMapping or updateMapping. TechnologicalObject takes an exact path for toMapping.")]
             AttributeMap<Scalar> properties = null!,
             int sensorIndex=0,
             bool confirmDelete=false,

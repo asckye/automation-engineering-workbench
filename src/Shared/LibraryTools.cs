@@ -95,6 +95,7 @@ namespace TiaMcpServer.ModelContextProtocol
             string typePath,
             [Description("action: the operation to perform - update | delete | updateLibrary | updateProject.")] string action,
             string libraryName="",
+            [Description("New values for Name, DoNotUse or SetForUpdate where the selected library permits them.")]
             AttributeMap<Scalar> properties = null!,
             string targetLibraryName="",
             [Description("scopeSoftwarePaths: JSON array of software paths that limit the update scope (required for updateProject / harmonizeProject; an " +

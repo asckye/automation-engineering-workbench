@@ -30,7 +30,9 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("scope: project | plc.")] string scope="project",
             [Description("read | create | update | delete | assignModule | unassignModule | createServer | deleteServer. ")] string action="read",
             string name="",
+            [Description("Fields for the selected scope, such as Port on a project server or EnableSystemLogging on the PLC.")]
             AttributeMap<Scalar> properties=null!,
+            [Description("Dynamic PLC syslog attributes. The supported set is currently empty, so omit this field or pass {}.")]
             AttributeMap<Scalar> attributes=null!,
             string[] devicePath=null!,
             string[] itemPath=null!,
@@ -54,6 +56,7 @@ namespace TiaMcpServer.ModelContextProtocol
         public CallToolResult ManagePasswordPolicy(
             [Description("action: the operation to perform - read | update.")] string action="read",
             [Description("target: umac | plc | legacyPlc.")] string target="",
+            [Description("Password policy fields from a read of the selected target, such as MinimumLength or PasswordPolicyEnabled.")]
             AttributeMap<Scalar> properties=null!,
             bool confirmChange=false,
             bool dryRun=true)

@@ -39,6 +39,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("read | export | import | delete | createFolder | deleteFolder | setAttributes. ")] string action,
             string filePath="",
             string importOptions="None",
+            [Description("Writable attributes of the VB script at scriptPath, keyed by the attribute names advertised by read.")]
             AttributeMap<Scalar> attributes = null!,
             bool confirmDelete=false,
             bool dryRun=true,
@@ -58,6 +59,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("cycleName: exact cycle name.")] string cycleName="",
             string filePath="",
             string importOptions="None",
+            [Description("New scalar values keyed by the writable attributes advertised when reading the named cycle.")]
             AttributeMap<Scalar> attributes = null!,
             int offset=0,
             int limit=100,
@@ -83,6 +85,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("typeName: exact type name of the entry to create.")] string typeName="",
             string filePath="",
             string importOptions="None",
+            [Description("List attributes for setAttributes, or initial attributes of the entry type named by typeName for createEntry.")]
             AttributeMap<Scalar> attributes = null!,
             int offset=0,
             int limit=100,

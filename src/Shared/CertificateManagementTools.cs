@@ -32,6 +32,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("certificateId: certificate id from the read action.")] string certificateId="",
             string filePath="",
             [Description("usage: Tls | WebServer | OpcUaServer | OpcUaClient | OpcUaClientServer.")] string usage="",
+            [Description("Certificate fields for create, such as SubjectCommonName, Signature, ValidFrom and ValidUntil, with defaults from template.")]
             AttributeMap<Scalar> properties=null!,
             [Description("assignment: assignment kind as the read action lists it.")] string assignment="",
             bool dryRun=true,

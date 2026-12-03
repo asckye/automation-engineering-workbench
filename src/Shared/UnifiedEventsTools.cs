@@ -24,6 +24,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 "behaviorPolicy=current; V4 native acceptance is pending.")]
         public CallToolResult ManageUnifiedEventV4(
             string softwarePath,
+            [Description("Property steps from Unified software to the event's screen or control, using the path inspected with GetUnifiedObjectEvents.")]
             PropertyStep[] objectPath,
             string eventType,
             [Description("action: the operation to perform - read | create | update | delete.")] string action="read",

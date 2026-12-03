@@ -152,6 +152,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("family: webApplications | telecontrolDataPoints | certificateServices.")] string family,
             [Description("read | setDefault | update | delete | export | import | setServiceGroupName | createService | deleteService. ")] string action="read",
             string name="",
+            [Description("Service-specific fields such as DataPointIndex on a telecontrol point or ServiceGroupName on a certificate service.")]
             AttributeMap<Scalar> properties = null!,
             string filePath="",
             bool confirmChange=false,

@@ -108,6 +108,7 @@ namespace TiaMcpServer.ModelContextProtocol
             string[] groupPath=null!,
             string name="",
             [Description("sourceName: exact name of the source object to copy from.")] string sourceName="",
+            [Description("Test fields such as testName and description for create or update, or trace settings such as isTraced for setTrace.")]
             AttributeMap<Scalar> properties=null!,
             string filePath="",
             [Description("exportOptions: Openness export option name for the export action ('' = default).")] string exportOptions="",
@@ -147,6 +148,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("deviceName: exact device name.")] string deviceName="",
             [Description("signalUsage: OperatingMode | InputCondition | Response.")] string signalUsage="",
             [Description("signalName: exact signal name.")] string signalName="",
+            [Description("Condition fields such as comment or signalName. Set initialInput, executedInput or response according to signalUsage.")]
             AttributeMap<Scalar> properties=null!,
             bool dryRun=true)
             => SecurityToolContract.Invoke("ManageSafetyFunctionCondition", dryRun || action == "read" || action == "checkValidity", false,

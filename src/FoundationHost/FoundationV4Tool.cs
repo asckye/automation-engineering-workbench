@@ -89,12 +89,26 @@ internal sealed class FoundationV4Tool : McpServerTool
             properties["offset"]!["minimum"] = 0;
             properties["offset"]!["maximum"] = 10000;
         }
-        JsonElement? typedSchema = null;
-        void Construction<T>(string key) where T : ConstructionSpec
+        void ReplaceJsonParameter(string key, JsonElement typedSchema, string inputDescription)
         {
             parameter = key;
+            properties.Remove(key + "Json");
+            var valueSchema = JsonNode.Parse(typedSchema.GetRawText())!.AsObject();
+            valueSchema["description"] = inputDescription;
+            if (valueSchema["$defs"] is JsonNode definitions)
+            {
+                valueSchema.Remove("$defs");
+                schema["$defs"] = definitions;
+            }
+            properties[key] = valueSchema;
+            var required = schema["required"]!.AsArray();
+            for (int i = 0; i < required.Count; i++)
+                if (required[i]!.GetValue<string>() == key + "Json") required[i] = key;
+        }
+        void Construction<T>(string key, string inputDescription) where T : ConstructionSpec
+        {
             var contract = new ConstructionInput<T>(ConstructionProfile.Foundation);
-            typedSchema = contract.Schema;
+            ReplaceJsonParameter(key, contract.Schema, inputDescription);
             convert = value =>
             {
                 var input = contract.Read(value, key);
@@ -104,35 +118,37 @@ internal sealed class FoundationV4Tool : McpServerTool
         }
         switch (source.Name)
         {
-            case "BuildPlcUdt": Construction<UdtSpec>("udt"); break;
-            case "BuildPlcTagTable": Construction<PlcTagTableSpec>("tagTable"); break;
-            case "BuildPlcGlobalDb": Construction<GlobalDbSpec>("globalDb"); break;
-            case "BuildStructuredText": Construction<StructuredTextSpec>("structuredText"); break;
-            case "BuildFlgNetCall": Construction<FlgNetCallSpec>("flgNet"); break;
-            case "BuildPlcFcBlock": Construction<FcBlockSpec>("fcBlock"); break;
-            case "BuildPlcFbBlock": Construction<FbBlockSpec>("fbBlock"); break;
-            case "BuildPlcLadFcBlock": Construction<LadFcBlockSpec>("ladFcBlock"); break;
+            case "BuildPlcUdt":
+                Construction<UdtSpec>("udt", "PLC data type name and ordered members, each with its name and datatype.");
+                break;
+            case "BuildPlcTagTable":
+                Construction<PlcTagTableSpec>("tagTable", "Table name and tags to emit, each with its name, dataTypeName and logicalAddress.");
+                break;
+            case "BuildPlcGlobalDb":
+                Construction<GlobalDbSpec>("globalDb", "DB name, number and ordered staticMembers, each with a name, datatype and optional startValue.");
+                break;
+            case "BuildStructuredText":
+                Construction<StructuredTextSpec>("structuredText", "Ordered operations to emit as StructuredText XML, with an optional starting UID.");
+                break;
+            case "BuildFlgNetCall":
+                Construction<FlgNetCallSpec>("flgNet", "Call name and typed input/output ports to wire to global symbol paths or constant inputs.");
+                break;
+            case "BuildPlcFcBlock":
+                Construction<FcBlockSpec>("fcBlock", "FC name, number, input and output declarations, and the structuredText operations for its body.");
+                break;
+            case "BuildPlcFbBlock":
+                Construction<FbBlockSpec>("fbBlock", "FB name, number, interface declarations, static members and structuredText operations for its body.");
+                break;
+            case "BuildPlcLadFcBlock":
+                Construction<LadFcBlockSpec>("ladFcBlock", "Ladder FC name, number, interface declarations and ordered networks for its body.");
+                break;
             case "PlanArtifactImportOrder":
-                parameter = "artifacts";
                 var contract = DomainValidation.Contract<Artifact[]>();
-                typedSchema = contract.Schema;
+                ReplaceJsonParameter("artifacts", contract.Schema,
+                    "Artifacts to order, each with a unique id and its prerequisite ids in dependencies.");
                 convert = value => { var input = contract.Read(value, "artifacts"); return input.Error != null
                     ? (null, input.Error) : (V4Json.Serialize(input.Value), null); };
                 break;
-        }
-        if (parameter != null)
-        {
-            properties.Remove(parameter + "Json");
-            var valueSchema = JsonNode.Parse(typedSchema!.Value.GetRawText())!.AsObject();
-            if (valueSchema["$defs"] is JsonNode definitions)
-            {
-                valueSchema.Remove("$defs");
-                schema["$defs"] = definitions;
-            }
-            properties[parameter] = valueSchema;
-            var required = schema["required"]!.AsArray();
-            for (int i = 0; i < required.Count; i++)
-                if (required[i]!.GetValue<string>() == parameter + "Json") required[i] = parameter;
         }
         string description = source.Description ?? "";
         if (parameter != null) description = description.Replace(parameter + "Json", parameter)

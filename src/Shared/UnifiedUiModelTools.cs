@@ -20,7 +20,10 @@ namespace TiaMcpServer.ModelContextProtocol
                 Description("[L2][HMI-Unified][READ] Enumerate every EventHandlers and PropertyEventHandlers entry (event type, property name, raw script " +
                 "fields) of one exact Unified screen or screen item addressed by object JSON path [{property:Screens,name:X},{property:ScreenItems,name:Y}]. " +
                 "Also lists the event types the native composition can create. Live offset/limit pagination; no script execution, SyntaxCheck or write.")]
-        public CallToolResult ReadUnifiedObjectEventsV4(string softwarePath,PropertyStep[] objectPath,int offset=0,int limit=100)
+        public CallToolResult ReadUnifiedObjectEventsV4(string softwarePath,
+            [Description("Property steps from Unified software to the event owner, for example Screens and then ScreenItems, each with an exact name.")]
+            PropertyStep[] objectPath,
+            int offset=0,int limit=100)
             => UnifiedHmiContract
                 .Run("GetUnifiedObjectEvents", false, false, () => ReadUnifiedObjectEvents(softwarePath, V4Json.Serialize(objectPath), offset, limit), offset,
                     limit);
@@ -37,12 +40,14 @@ namespace TiaMcpServer.ModelContextProtocol
                 "safety behavior is not yet accepted.")]
         public CallToolResult ManageUnifiedObjectPartsV4(
             string softwarePath,
+            [Description("Property steps from Unified software to the owner of collectionProperty, using name to select a screen or item.")]
             PropertyStep[] objectPath,
             [Description("action: the operation to perform - read | create | update | delete.")] string action="read",
             [Description("collectionProperty: name of the collection property that holds the parts.")] string collectionProperty="",
             [Description("partName: exact name of the part.")] string partName="",
             [Description("partIndex: 0-based index of the part (-1 = by name).")] int partIndex=-1,
             [Description("partKind: kind of part (see the tool description).")] string partKind="",
+            [Description("Writable fields of the part selected in collectionProperty, keyed by property name. Supply colors as #AARRGGBB.")]
             AttributeMap<Scalar>? properties = null,
             bool confirmDelete=false,
             bool dryRun=true)
@@ -73,10 +78,12 @@ namespace TiaMcpServer.ModelContextProtocol
                 "semantics not validated; no save/compile/download. Current native policy; V4 safety behavior is not yet accepted.")]
         public CallToolResult ManageUnifiedDynamizationV4(
             string softwarePath,
+            [Description("Property steps from Unified software to the screen or item that owns propertyName, using name to select collection members.")]
             PropertyStep[] objectPath,
             string propertyName,
             [Description("action: the operation to perform - read | create | update | delete.")] string action="read",
             [Description("dynamizationKind: dynamization kind (see the tool description).")] string dynamizationKind="",
+            [Description("Writable scalar fields on the selected dynamization, keyed by native property name. Supply colors as #AARRGGBB.")]
             AttributeMap<Scalar>? properties = null,
             [Description("mappingEntries: JSON array of mapping entries.")] DynamizationMapping[]? mappingEntries = null,
             bool confirmDelete=false,
@@ -109,9 +116,10 @@ namespace TiaMcpServer.ModelContextProtocol
                 "Current native policy; V4 safety behavior is not yet accepted.")]
         public CallToolResult ManageUnifiedScreenLayoutV4(
             string softwarePath,
-            PropertyStep[] objectPath,
+            [Description("Property steps from Unified software to a named screen, or to its Screens collection for create.")] PropertyStep[] objectPath,
             [Description("action: the operation to perform - read | create | rename | update | resize | delete.")] string action="read",
             string name="",
+            [Description("Writable scalar or color fields on the selected Unified screen, such as its background color. Use #AARRGGBB for colors.")]
             AttributeMap<Scalar>? properties = null,
             bool confirmDelete=false,
             bool dryRun=true)

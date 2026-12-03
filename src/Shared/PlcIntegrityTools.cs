@@ -119,6 +119,7 @@ namespace TiaMcpServer.ModelContextProtocol
             string name="",
             [Description("relatedUnit: exact name of the related software unit.")] string relatedUnit="",
             [Description("relationType: SoftwareUnit | NonUnitDB | TODB.")] string relationType="",
+            [Description("Author or NamespacePreset to update on the selected software unit. Supply localized comments separately in comments.")]
             AttributeMap<Scalar> properties = null!,
             bool dryRun=true,
             [Description("unitKind: which unit collection unitName refers to - unit | safety.")] string unitKind="unit",

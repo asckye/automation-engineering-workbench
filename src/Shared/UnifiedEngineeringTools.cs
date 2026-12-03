@@ -70,7 +70,10 @@ namespace TiaMcpServer.ModelContextProtocol
                 "No save/compile/download. Delete impact on references is not analyzed. Native " +
                 "behaviorPolicy=current; V4 native acceptance is pending.")]
         public CallToolResult ManageUnifiedEngineeringObjectV4(string softwarePath,string category,string name,
-                [Description("create | update | delete. ")] string action,AttributeMap<Scalar> properties = null!,bool dryRun=true,
+                [Description("create | update | delete. ")] string action,
+                [Description("Writable scalar fields of the selected Unified object for create or update. Use texts for localized alarm messages.")]
+                AttributeMap<Scalar> properties = null!,
+                bool dryRun=true,
                 [Description("Alarm text property to culture-to-text map. Empty text clears that culture; omitted cultures stay unchanged.")]
                 AttributeMap<AttributeMap<string>> texts = null!, string expectedPlanHash = "", string expectedProjectFile = "")
             => McpServer.RunNativeWritePreview("ManageUnifiedEngineeringObject", dryRun,

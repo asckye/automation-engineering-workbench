@@ -36,6 +36,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("entryName: exact name of the entry inside the composition.")] string entryName="",
             [Description("typeName: exact type name of the entry to create.")] string typeName="",
             string filePath="",
+            [Description("Advertised provider attributes and values for setAttributes, or creation attributes for the selected composition entry type.")]
             AttributeMap<Scalar> attributes = null!,
             int offset=0,
             int limit=100,

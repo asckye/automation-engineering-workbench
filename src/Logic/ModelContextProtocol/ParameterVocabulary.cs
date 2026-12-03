@@ -32,6 +32,10 @@ namespace TiaMcpServer.ModelContextProtocol
             ["expectedProject"] =
                 "expectedProject: the name of the project this call must run in (GetProjectInfo); the call is refused when another project is bound.",
             ["previewToken"] = "previewToken: the token a preceding dryRun=true call returned; passing it proves the same change is being applied.",
+            ["devicePath"] = "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
+            ["itemPath"] = "Exact device-item names within the station, from parent to child; [] selects the station itself.",
+            ["partnerDevicePath"] = "Array naming the partner station, in the same form as devicePath.",
+            ["partnerItemPath"] = "Exact device-item names on the partner, in order from parent to child.",
             ["devicePathJson"] =
                 "devicePathJson: JSON array naming the station - [group, ..., station] or the unique station name alone, e.g. [\"PLC_1\"] (the array itself " +
                 "or its JSON text).",
@@ -56,6 +60,8 @@ namespace TiaMcpServer.ModelContextProtocol
             ["filePath"] = "filePath: full path of the file on the TIA machine (engine host), e.g. 'C:\\Temp\\file.xml'.",
             ["importPath"] = "importPath: full path of the file (or folder where the tool says so) on the TIA machine to import from.",
             ["exportPath"] = "exportPath: full path on the TIA machine to write to; the response reports what was written.",
+            ["exportId"] = "Opaque handle for this session's parked response, returned with the response or by ListExportHandles.",
+            ["olderThanHours"] = "Minimum age in hours of the parked responses to delete. Zero clears every handle in this session.",
             ["outputPath"] = "outputPath: full file path on the TIA machine to write.",
             ["directory"] = "directory: folder on the TIA machine.",
             ["destinationDirectory"] = "destinationDirectory: folder on the TIA machine that receives the output.",

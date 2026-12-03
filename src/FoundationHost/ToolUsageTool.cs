@@ -48,9 +48,12 @@ internal sealed class ToolUsageTool(string releaseKey, Func<IReadOnlyList<McpSer
                     ["type"] = "string", ["default"] = "", ["description"] = "Programming language/format from the library, e.g. scl or udt." },
                 ["exampleId"] = new JsonObject {
                     ["type"] = "string", ["default"] = "", ["description"] = "Exact example ID; reads complete files or steps with release requirements." },
-                ["exampleKind"] = new JsonObject { ["type"] = "string", ["enum"] = new JsonArray("all", "sequence", "language"), ["default"] = "all" },
-                ["offset"] = new JsonObject { ["type"] = "integer", ["default"] = 0, ["minimum"] = 0 },
-                ["limit"] = new JsonObject { ["type"] = "integer", ["default"] = 80, ["minimum"] = 1, ["maximum"] = 200 }
+                ["exampleKind"] = new JsonObject { ["type"] = "string", ["enum"] = new JsonArray("all", "sequence", "language"), ["default"] = "all",
+                    ["description"] = "Filter examples to ordered tool-call sequences, programming-language examples, or both (all)." },
+                ["offset"] = new JsonObject { ["type"] = "integer", ["default"] = 0, ["minimum"] = 0,
+                    ["description"] = "Zero-based position in the tool list, reference results or lines of the selected document." },
+                ["limit"] = new JsonObject { ["type"] = "integer", ["default"] = 80, ["minimum"] = 1, ["maximum"] = 200,
+                    ["description"] = "Maximum number of tools, reference results or document lines to return in one page." }
             } }) };
     public override Tool ProtocolTool => tool;
     public override ValueTask<CallToolResult> InvokeAsync(RequestContext<CallToolRequestParams> request, CancellationToken cancellationToken = default)

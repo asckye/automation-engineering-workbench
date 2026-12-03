@@ -50,6 +50,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("action: the operation to perform - read | list | create | update | delete.")] string action="read",
             string itemName="",
             string itemType="",
+            [Description("Screen-item fields for create or update. Use nested objects for parts such as Font and culture keys for multilingual Text.")]
             CompositeAttributeMap? properties=null,
             [Description("depth: how deep to describe nested items (0 = the item itself).")] int depth=2,
             bool confirmDelete=false,

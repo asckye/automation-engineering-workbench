@@ -302,7 +302,9 @@ namespace TiaMcpServer.ModelContextProtocol
             string[] itemPath,
             [Description("ioType: None | Input | Output | Substitute | Diagnosis.")] string ioType,
             [Description("startAddress: current byte offset of the address to edit. Set properties.StartAddress to the new offset.")] int startAddress,
+            [Description("New StartAddress or Length for the address selected by ioType and its current startAddress.")]
             AttributeMap<Scalar>? properties = null,
+            [Description("Address attributes to change by name, such as ProcessImage, IsochronousMode or InterruptObNumber.")]
             AttributeMap<Scalar>? attributes = null,
             string softwarePath="",
             [Description("processImageObName: exact name of the OB the process image partition is assigned to ('' = automatic).")] string processImageObName="",

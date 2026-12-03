@@ -44,8 +44,14 @@ namespace TiaMcpServer.ModelContextProtocol
             if (name == "CallTool" || name == "PreviewToolCall")
                 properties["arguments"] = new JsonObject { ["type"] = "object", ["description"] = "Arguments validated against the named tool's inputSchema." };
             if (name == "RunReadOnlyToolBatch" || name == "PreviewToolBatch")
-                properties["operations"] = JsonNode
-                    .Parse("{\"type\":\"array\",\"minItems\":1,\"maxItems\":50,\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"name\",\"arguments\"],\"properties\":{\"name\":{\"type\":\"string\"},\"arguments\":{\"type\":\"object\"}}}}");
+            {
+                var operations = JsonNode.Parse("""
+                    {"type":"array","minItems":1,"maxItems":50,"items":{"type":"object","additionalProperties":false,
+                     "required":["name","arguments"],"properties":{"name":{"type":"string"},"arguments":{"type":"object"}}}}
+                    """)!.AsObject();
+                operations["description"] = properties["operations"]!["description"]!.DeepClone();
+                properties["operations"] = operations;
+            }
             if (properties["offset"] is JsonObject offset) offset["minimum"] = 0;
             if (properties["limit"] is JsonObject limit)
             {

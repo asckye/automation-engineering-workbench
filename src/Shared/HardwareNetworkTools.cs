@@ -53,8 +53,8 @@ namespace TiaMcpServer.ModelContextProtocol
             string name="",
             string subnetName="",
             [Description("ioSystemName: exact IO system name.")] string ioSystemName="",
-            AttributeMap<Scalar> properties = null!,
-            AttributeMap<Scalar> attributes = null!,
+            [Description("New Name or Number for the IO system on the selected interface.")] AttributeMap<Scalar> properties = null!,
+            [Description("Dynamic attribute names and new scalar values for the IO system selected on the interface.")] AttributeMap<Scalar> attributes = null!,
             bool confirmDelete=false,
             bool dryRun=true)
             => HardwareToolContract.Invoke("ManageIoSystem", dryRun, true, () =>
@@ -86,13 +86,21 @@ namespace TiaMcpServer.ModelContextProtocol
             });
 
         [McpServerTool(Name="ManageNetworkDomain"),
-                Description("[L2][Hardware][WRITE] kind=sync/mrp on one exact subnet: create (SyncDomainComposition/MrpDomainComposition.Create(name)), delete (needs confirmDelete), update (properties Name/IsDefault + attributes dynamic attributes, read back) and addParticipant (DomainParticipants.Add of the NetworkInterface at participantDevicePath/participantItemPath; the API exposes no removal). Default dryRun=true; no save/compile/download. Native behaviorPolicy=current; V4 native acceptance is pending.")]
+                Description("[L2][Hardware][WRITE] kind=sync/mrp on one exact subnet: " +
+                "create (SyncDomainComposition/MrpDomainComposition.Create(name)), delete (needs confirmDelete), " +
+                "update (properties.Name for either domain, properties.IsDefault for sync, attributes.IsDefault for MRP; " +
+                "properties and dynamic attributes are read back) " +
+                "and addParticipant (DomainParticipants.Add of the NetworkInterface at participantDevicePath/participantItemPath; " +
+                "the API exposes no removal). Default dryRun=true; no save/compile/download. " +
+                "Native behaviorPolicy=current; V4 native acceptance is pending.")]
         public CallToolResult ManageNetworkDomain(
             string subnetName,
             [Description("kind: sync | mrp.")] string kind,
             [Description("action: the operation to perform - create | delete | update | addParticipant.")] string action,
             string name,
+            [Description("New Name for the domain, or IsDefault on a sync domain; on an MRP domain set IsDefault through attributes.")]
             AttributeMap<Scalar> properties = null!,
+            [Description("Dynamic attribute names and new scalar values for the sync or MRP domain selected by subnet and name.")]
             AttributeMap<Scalar> attributes = null!,
             [Description("participantDevicePath: array naming the station to add to the domain.")] string[] participantDevicePath = null!,
             [Description("participantItemPath: array of device-item names of the participant's interface.")] string[] participantItemPath = null!,
@@ -153,8 +161,9 @@ namespace TiaMcpServer.ModelContextProtocol
             string[] partnerItemPath = null!,
             [Description("senderName: exact name of the sending transfer area.")] string senderName="",
             [Description("length: length in bytes.")] int length=-1,
+            [Description("Area settings such as LocalToPartnerLength or multicast DataLength. Mapping rules take Begin, End, IoType or Offset.")]
             AttributeMap<Scalar> properties = null!,
-            AttributeMap<Scalar> attributes = null!,
+            [Description("Dynamic attribute names and new scalar values on the selected transfer area for update.")] AttributeMap<Scalar> attributes = null!,
             [Description("ruleIndex: 0-based index of the mapping rule.")] int ruleIndex=-1,
             [Description("targetDevicePath: array naming the target station.")] string[] targetDevicePath = null!,
             [Description("targetItemPath: array of device-item names on the target.")] string[] targetItemPath = null!,
@@ -216,6 +225,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("channelType: None | Analog | Digital | Technology.")] string channelType,
             [Description("channelIoType: None | Input | Output | Complex.")] string channelIoType,
             [Description("channelNumber: 0-based channel number.")] int channelNumber,
+            [Description("New dynamic channel attribute values matching the types read from the selected device-item channel.")]
             AttributeMap<Scalar> attributes,
             bool dryRun=true)
             => HardwareToolContract.Invoke("SetDeviceItemChannel", dryRun, true, () =>

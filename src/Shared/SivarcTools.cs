@@ -106,6 +106,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("rulePath: 'Table/Group/Rule' path of the rule.")] string rulePath="",
             [Description("kind: rule | group.")] string kind="rule",
             [Description("action: the operation to perform - read | create | createFromMasterCopy | update | delete.")] string action="read",
+            [Description("Scalar fields supported by the selected rule or group's category, such as Comment or Condition.")]
             AttributeMap<Scalar> properties = null!,
             [Description("references: JSON object of library references for the rule (see the tool description).")] Dictionary<string, SivarcReference
                 ?> references = null!,
@@ -191,6 +192,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("kind: tagDefinition | textDefinition | tagMemberSettings | commonParameters | blockParameter.")] string kind,
             string name="",
             [Description("action: the operation to perform - read | create | update | delete.")] string action="read",
+            [Description("Fields for the selected SiVArc definition kind, such as Value on a tagDefinition or Expression on a textDefinition.")]
             AttributeMap<Scalar> properties = null!,
             [Description("texts: JSON object language tag -> text.")] AttributeMap<string> texts = null!,
             bool confirmDelete=false,

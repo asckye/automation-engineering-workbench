@@ -32,6 +32,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 "cleanSystemGeneratedObjects | generateBaseId | login | logoff | setPassword | revokePassword. ")] string action=
                 "read",
             [Description("runtimeGroup: exact name of the F-runtime group.")] string runtimeGroup="",
+            [Description("Fields for updateRuntimeGroup or updateSettings, such as FOBNumber or AssignmentOfBlockNumbers.FromFB; " +
+                "read the target for its keys.")]
             AttributeMap<Scalar> properties=null!,
             bool dryRun=true,
             string password="",
@@ -48,8 +50,10 @@ namespace TiaMcpServer.ModelContextProtocol
                 "read/update SafetyModificationsPossible, GenerationOfDefaultFailsafeProgram, ManagementOfFailsafeInSoftwareUnitsEnvironment, " +
                 "UsernameForFChangeHistory (<=256 chars; empty resets). properties holds only those four names. dryRun=true default; update reads every " +
                 "value back. SafetyModificationsPossible=false locks all F-program changes in TIA regardless of login.")]
-        public CallToolResult ManageSafetyGlobalSettings([Description("read | update. ")] string action="read",AttributeMap<Scalar> properties=null!,
-                bool dryRun=true)
+        public CallToolResult ManageSafetyGlobalSettings([Description("read | update. ")] string action="read",
+            [Description("Portal-wide safety settings by exact name from read, such as GenerationOfDefaultFailsafeProgram.")]
+            AttributeMap<Scalar> properties=null!,
+            bool dryRun=true)
             => SecurityToolContract.Invoke("ManageSafetyGlobalSettings", dryRun || action == "read", false,
                 () => _service.ManageSafetyGlobalSettings(action,SecurityToolContract.Map(properties),dryRun));
         [McpServerTool(Name="GetSafetyBlockSignatures"),

@@ -28,7 +28,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 "External edits can occur; this is not a consistent native snapshot.")]
         [AsyncDispatch(nameof(ReadToolBatchAsync))]
         public static CallToolResult ReadToolBatch(
-            [Description("Ordered calls with name and an arguments object; 1..50 operations.")] ToolCall[] operations,
+            [Description("One to 50 read-only calls in execution order, each with an admitted tool name and its arguments object.")] ToolCall[] operations,
             [Description("Optional exact bound project name.")] string expectedProject = "")
             => ReadToolBatchAsync(operations, expectedProject).GetAwaiter().GetResult();
 
@@ -69,7 +69,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 "calls, connection identity and previews. No writes, atomic rollback or complete native state coverage.")]
         [AsyncDispatch(nameof(PreviewToolBatchAsync))]
         public static CallToolResult PreviewToolBatch(
-            [Description("Ordered calls with name and an arguments object; 1..50 operations.")] ToolCall[] operations,
+            [Description("One to 50 write calls in preview order, each with an admitted tool name and its arguments object.")] ToolCall[] operations,
             [Description("Exact bound project name.")] string expectedProject)
             => PreviewToolBatchAsync(operations, expectedProject).GetAwaiter().GetResult();
 

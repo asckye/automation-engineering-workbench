@@ -73,6 +73,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 "read",
             string filePath="",
             string importOptions="",
+            [Description("Chart fields to set by name, such as Comment or HorizontalSheets. Partition names a partition in the parent chart.")]
             AttributeMap<Scalar> properties = null!,
             bool dryRun=true,
             int driveObjectIndex=-1,
@@ -107,6 +108,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("action: the operation to perform - read | create | update | delete | setAsPredecessor.")] string action="read",
             [Description("blockType: DCB block type identifier ('Library/Type') to create.")] string blockType="",
             string libraryName="",
+            [Description("DCC block fields to set by name, such as PositionX, PositionY or GenericInputsNumber. Partition selects a chart partition.")]
             AttributeMap<Scalar> properties = null!,
             ushort driveObjectNumber=0,
             int driveObjectIndex=-1,
@@ -144,6 +146,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("pinName: exact pin name on the block.")] string pinName,
             [Description("action: the operation to perform - read | update | connect | disconnect | publish | unpublish | updateParameter.")] string action=
                 "read",
+            [Description("Pin fields such as Value and Unit for update, or published parameter fields such as Number and ParameterText for updateParameter.")]
             AttributeMap<Scalar> properties = null!,
             [Description("partner: Partner {block, pin} or {chartInterface}; only for connect / disconnect.")] DccPartnerSpec partner = null!,
             [Description("setAsSignal: true publishes the pin as a signal.")] bool setAsSignal=false,
@@ -184,6 +187,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("action: the operation to perform - read | create | update | delete.")] string action="read",
             [Description("sourceBlock: exact name of the block whose pin feeds the interface.")] string sourceBlock="",
             [Description("sourcePin: exact pin name on sourceBlock.")] string sourcePin="",
+            [Description("Chart interface fields to update: Comment, Value, Unit, Invisible and ForTest.")]
             AttributeMap<Scalar> properties = null!,
             ushort driveObjectNumber=0,
             int driveObjectIndex=-1,
@@ -213,7 +217,7 @@ namespace TiaMcpServer.ModelContextProtocol
             string chartPath,
             [Description("partitionName: exact partition name.")] string partitionName="",
             [Description("action: the operation to perform - read | create | update | delete.")] string action="read",
-            AttributeMap<Scalar> properties = null!,
+            [Description("New Name or Comment for the partition selected by partitionName.")] AttributeMap<Scalar> properties = null!,
             ushort driveObjectNumber=0,
             int driveObjectIndex=-1,
             bool confirmDelete=false,
@@ -261,8 +265,10 @@ namespace TiaMcpServer.ModelContextProtocol
                 "DriveControlChartContainer) with bounded scalar pagination; the typed views are ListDccCharts[[ManageDccBlock,ManageDccPin| / " +
                 "ManageDccBlock / ManageDccPin]]. Complex " +
                 "properties excluded explicitly; no complete internal binding guarantee.")]
-        public CallToolResult ReadDccObject(string[] devicePath, string[] itemPath, PropertyStep[] objectPath = null!, int offset=0, int limit=100,
-                int driveObjectIndex=-1, ushort driveObjectNumber=0)
+        public CallToolResult ReadDccObject(string[] devicePath, string[] itemPath,
+            [Description("Steps from the drive's DriveControlChartContainer, each naming a property and optionally an exact collection member.")]
+            PropertyStep[] objectPath = null!,
+            int offset=0, int limit=100, int driveObjectIndex=-1, ushort driveObjectNumber=0)
             => DriveToolContract.Run("GetDccObject", false, false, () =>
             {
                 string devicePathJson = DriveToolContract.Path(devicePath, "devicePath", optional: false);

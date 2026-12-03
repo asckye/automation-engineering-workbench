@@ -60,7 +60,10 @@ namespace TiaMcpServer.ModelContextProtocol
         [McpServerTool(Name = "ListExportHandles"),
                 Description("[L1][Exports][READ] List this service session's parked responses with content identity and SHA-256. Empty is a complete result. " +
                 "limit caps the returned handles.")]
-        public CallToolResult ListExports(string? tool = null, int limit = 20,
+        public CallToolResult ListExports(
+            [Description("Case-insensitive substring of the tool name that produced the parked response. Omit to list handles from all tools.")]
+            string? tool = null,
+            int limit = 20,
             [Description("Zero-based offset into the matching in-memory export handles.")] int offset = 0)
         {
             if (limit < 1 || offset < 0) return PlcExchangeContract.Reject("ListExportHandles", InvalidInput(limit < 1 ? "limit" : "offset"), current: false);
@@ -77,7 +80,9 @@ namespace TiaMcpServer.ModelContextProtocol
         [McpServerTool(Name = "SaveExportContent"),
                 Description("[L1][Exports][FILE] Save a parked response as UTF-8 with BOM. raw=true preserves its full text; otherwise write its payload. " +
                 "Existing files require overwrite=true. A failed write can leave partial file content. V4 envelope; export behavior remains current.")]
-        public CallToolResult SaveExport(string exportId, string outputPath, bool raw = false, bool overwrite = false)
+        public CallToolResult SaveExport(string exportId, string outputPath,
+            [Description("Set true to save the full parked response text. The default extracts its payload when available.")] bool raw = false,
+            bool overwrite = false)
         {
             const string tool = "SaveExportContent";
             var entry = ResponseExports.Get(exportId);

@@ -237,6 +237,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("namespaceUri: OPC UA namespace URI.")] string namespaceUri="",
             [Description("permission: Browse | Read | Write | Call | ReceiveEvents | ReadRolePermissions.")] string permission="",
             [Description("enabled: true enables, false disables.")] bool enabled=false,
+            [Description("Namespace restriction fields for setRestriction, such as SigningRequired and EncryptionRequired, keyed by property name.")]
             AttributeMap<Scalar> properties = null!,
             bool confirmChange=false,
             bool dryRun=true)
