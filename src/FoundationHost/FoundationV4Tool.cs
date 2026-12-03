@@ -10,6 +10,7 @@ using ReleaseCatalogData = toolpipeline::TiaMcp.FoundationHost.ReleaseCatalogDat
 using EngineHostConfiguration = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration;
 using InvocationHost = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
 using UnsettledCalls = toolpipeline::TiaMcp.FoundationHost.UnsettledCalls;
+using UnknownSettlement = toolpipeline::TiaMcp.FoundationHost.UnknownSettlement;
 using LateCalls = toolpipeline::TiaMcp.FoundationHost.LateCalls;
 using WriteDigest = toolpipeline::TiaMcp.FoundationHost.WriteDigest;
 using UnifiedInputAdmission = toolpipeline::TiaMcpServer.Siemens.Services.UnifiedPortService;
@@ -284,11 +285,7 @@ internal sealed class FoundationV4Tool : McpServerTool
         TiaOpenness.Shared.ApprovalOutcome? approval = null;
         CallToolResult? ReplayRefusal()
         {
-            var properties = tool.InputSchema.GetProperty("properties");
-            bool preview = HostBehavior.IsPreview(arguments, properties.TryGetProperty("dryRun", out var dryRun)
-                && (!dryRun.TryGetProperty("default", out var defaultValue) || defaultValue.ValueKind != JsonValueKind.False));
-            bool mutation = write || TiaMcpServer.ModelContextProtocol.ToolTaxonomy.OperationOf(tool.Name, null).Operation is "FILE" or "EXECUTE";
-            if (!internalPrecheck && !preview && mutation && inner is FoundationTool reviewedTool)
+            if (!internalPrecheck && inner is FoundationTool reviewedTool && IsNonPreviewMutation(arguments, write))
             {
                 string digest = WriteDigest.Capture(tool.Name, arguments, reviewedTool.BoundProjectFile);
                 string? priorId = reviewedTool.LateResults.FindUnread(digest) ?? reviewedTool.Unsettled.FindWrite(digest)?.RequestId;
@@ -318,9 +315,12 @@ internal sealed class FoundationV4Tool : McpServerTool
             if (result.StructuredContent is { } body && inner is FoundationTool sessionTool)
             {
                 sessionTool.Unsettled.ObserveProject(sessionTool.BoundProjectFile);
+                if ((string?)body["meta"]?["execution"] != "not-started" && UnknownSettlement.ChangesOnlineState((string?)body["meta"]?["tool"])
+                    && !HostBehavior.IsPreview(arguments, PreviewPolicy(tool).DefaultPreview))
+                    sessionTool.Unsettled.ObserveOnlineCall();
                 if (UnsettledCalls.HasUnknownOutcome(body) && IsNonPreviewMutation(arguments, write) && !BatchOwnsExportOutcome)
                     sessionTool.Unsettled.Record((string?)body["meta"]?["requestId"] ?? id, tool.Name,
-                        WriteDigest.ForOutcome(tool.Name, arguments, sessionTool.BoundProjectFile), DateTimeOffset.UtcNow, arguments);
+                        WriteDigest.ForOutcome(tool.Name, arguments, sessionTool.BoundProjectFile), DateTimeOffset.UtcNow, arguments, body);
                 if (UnsettledCalls.HasUnknownOutcome(body)) body = await sessionTool.SettleUnknown(body).ConfigureAwait(false);
                 body = sessionTool.Unsettled.WarnOnSave(tool.Name, body, unsettledBeforeSave);
                 result = new CallToolResult { IsError = result.IsError, StructuredContent = body,

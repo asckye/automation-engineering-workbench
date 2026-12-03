@@ -17909,7 +17909,8 @@
         "operations": {},
         "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN.",
         "inline": true,
-        "notes": "The PLCSIM PG/PC interface value selects a route; its name does not establish that the destination is a simulator. Verify the explicit IP and local adapter subnets before downloading."
+        "note": "After OUTCOME_UNKNOWN the host reads GetOnlineState for the same softwarePath once after the call ends or after worker rebind (5-second budget) and never repeats GoOnline or GoOffline. data.settlement reports the state observed at that time, not proof of which call caused it. A later online call in the project, rhTarget, or a Connecting/Disconnecting/Unknown state leaves the call unsettled.",
+        "notes": "The PLCSIM PG/PC interface value selects a route; its name does not establish that the destination is a simulator. Verify the explicit IP and local adapter subnets before downloading. After OUTCOME_UNKNOWN the host reads GetOnlineState for the same softwarePath once after the call ends or after worker rebind (5-second budget) and never repeats GoOnline or GoOffline. data.settlement reports the state observed at that time, not proof of which call caused it. A later online call in the project, rhTarget, or a Connecting/Disconnecting/Unknown state leaves the call unsettled."
       },
       "DisconnectOnlinePlc": {
         "arguments": {
@@ -17918,7 +17919,8 @@
         "parameters": {},
         "operations": {},
         "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN.",
-        "inline": true
+        "inline": true,
+        "note": "After OUTCOME_UNKNOWN the host reads GetOnlineState for the same softwarePath once after the call ends or after worker rebind (5-second budget) and never repeats GoOnline or GoOffline. data.settlement reports the state observed at that time, not proof of which call caused it. A later online call in the project or a Connecting/Disconnecting/Unknown state leaves the call unsettled."
       },
       "DisconnectOnlinePlcs": {
         "arguments": {},
@@ -28268,7 +28270,8 @@
         "parameters": {},
         "operations": {},
         "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN.",
-        "inline": true
+        "inline": true,
+        "note": "After OUTCOME_UNKNOWN the host reads GetOnlineState for the same softwarePath once after the call ends or after worker rebind (5-second budget) and never repeats GoOnline or GoOffline. data.settlement reports the state observed at that time, not proof of which call caused it. A later online call in the project or a Connecting/Disconnecting/Unknown state leaves the call unsettled."
       },
       "DisconnectOnlinePlcs": {
         "arguments": {},
@@ -28322,7 +28325,8 @@
         "operations": {},
         "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN.",
         "inline": true,
-        "notes": "The PLCSIM PG/PC interface value selects a route; its name does not establish that the destination is a simulator. Verify the explicit IP and local adapter subnets before downloading."
+        "note": "After OUTCOME_UNKNOWN the host reads GetOnlineState for the same softwarePath once after the call ends or after worker rebind (5-second budget) and never repeats GoOnline or GoOffline. data.settlement reports the state observed at that time, not proof of which call caused it. A later online call in the project, rhTarget, or a Connecting/Disconnecting/Unknown state leaves the call unsettled.",
+        "notes": "The PLCSIM PG/PC interface value selects a route; its name does not establish that the destination is a simulator. Verify the explicit IP and local adapter subnets before downloading. After OUTCOME_UNKNOWN the host reads GetOnlineState for the same softwarePath once after the call ends or after worker rebind (5-second budget) and never repeats GoOnline or GoOffline. data.settlement reports the state observed at that time, not proof of which call caused it. A later online call in the project, rhTarget, or a Connecting/Disconnecting/Unknown state leaves the call unsettled."
       },
       "ImportAlarmClasses": {
         "arguments": {

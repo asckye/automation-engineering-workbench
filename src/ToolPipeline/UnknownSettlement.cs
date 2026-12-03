@@ -4,24 +4,35 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace TiaMcp.FoundationHost;
 
-// Only target identity is retained: never an import document, source text or a complete argument object.
+// Keep only the target and its comparison evidence, never a complete argument object.
 public sealed record SettlementTarget(string? ReadOperation, string Scope, string Name, string? Table = null,
-    string? DataType = null, string? Value = null);
+    string? DataType = null, string? Value = null, string? StateBefore = null)
+{
+    internal bool IsOnline => ReadOperation == UnknownSettlement.OnlineOperation;
+}
 
-public sealed record CallSettlement(string RequestId, string Tool, string Outcome, DateTimeOffset Utc)
+public sealed record CallSettlement(string RequestId, string Tool, string Outcome, DateTimeOffset Utc, string? ObservedState = null)
 {
     public const string ProcessExited = "process-exited";
     public JsonObject ToJson()
     {
-        var row = new JsonObject { ["requestId"] = RequestId, ["tool"] = Tool, ["outcome"] = Outcome, ["utc"] = V4Json.Timestamp(Utc) };
+        string utc = V4Json.Timestamp(Utc);
+        var row = new JsonObject { ["requestId"] = RequestId, ["tool"] = Tool, ["outcome"] = Outcome, ["utc"] = utc };
         if (Outcome == ProcessExited)
             row["message"] = "The TIA process exited. The effect of the write is still unknown. Inspect the project before saving or repeating the write.";
+        if (ObservedState != null)
+        {
+            row["observedState"] = ObservedState;
+            row["message"] = $"Online state of the target read at {utc}: {ObservedState}. "
+                + "This is the state observed at that time; it does not prove that this call caused it.";
+        }
         return row;
     }
 }
@@ -31,14 +42,23 @@ public static class UnknownSettlement
     // One optional read adds at most five seconds to the caller's existing operation budget.
     public static readonly TimeSpan ReadBudget = TimeSpan.FromSeconds(5);
     public const int RecoveryLimit = 1;
+    internal const string OnlineOperation = "plc-online.ExecuteOnline";
+    private static readonly HashSet<string> OnlineChanges = PortedFamilies.ForTool("ConnectOnlinePlc").Tools
+        .Where(tool => tool is not ("GetOnlineState" or "CompareSoftwareToOnline" or "CheckDownloadReadiness" or "ListTransferRoutes"
+            or "GeneratePlcLoadableFile" or "DownloadPlcToFolder"))
+        .Append("ManagePlcSimAdvancedInstance").ToHashSet(StringComparer.Ordinal);
 
-    public static SettlementTarget? Capture(string tool, JsonObject arguments)
+    public static bool ChangesOnlineState(string? tool) => tool != null && OnlineChanges.Contains(tool);
+
+    public static SettlementTarget? Capture(string tool, JsonObject arguments, JsonNode? result = null)
     {
         string Text(string key) => (string?)arguments[key] ?? "";
         try
         {
             return tool switch
             {
+                "ConnectOnlinePlc" when Text("rhTarget") == "" => new(OnlineOperation, Text("softwarePath"), ""),
+                "DisconnectOnlinePlc" => new(OnlineOperation, Text("softwarePath"), "", StateBefore: (string?)result?["data"]?["before"]),
                 // ReadTagTableNames sees the root only. A grouped creation has no definite read-back row.
                 "CreatePlcTagTable" when Text("group") == "" => new("ReadTagTableNames", Text("plc"), Text("name")),
                 "CreatePlcTag" => new("ListTags", Text("plc"), Text("name"), Text("table"), Text("dataType"), Text("address")),
@@ -80,13 +100,22 @@ public static class UnknownSettlement
     public static async Task<CallSettlement?> Run(UnsettledCalls calls, LateCalls results, string requestId,
         Func<string, JsonObject, Task<JsonNode?>> read, CancellationToken cancellationToken = default)
     {
-        var call = calls.Snapshot().FirstOrDefault(item => item.RequestId == requestId);
+        var call = calls.FindForReadBack(requestId);
         if (call?.Target is not { } target) return calls.Settlement(requestId);
         string? outcome;
+        string? observedState = null;
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (target.ReadOperation == null) outcome = FileOutcome(target.Scope, call.Tool);
+            else if (target.IsOnline)
+            {
+                var request = new OnlineRequest { Operation = "GetOnlineState", SoftwarePath = target.Scope };
+                var arguments = new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request), ["dryRun"] = true };
+                var reply = await read(target.ReadOperation, arguments).ConfigureAwait(false);
+                cancellationToken.ThrowIfCancellationRequested();
+                outcome = DecideOnline(call.Tool, target.StateBefore, reply, out observedState);
+            }
             else
             {
                 var arguments = target.Table == null ? new JsonObject { ["softwarePath"] = target.Scope }
@@ -100,7 +129,7 @@ public static class UnknownSettlement
         catch (Exception) /* swallow(probe-optional): a failed read supplies no evidence and must leave the call unknown */
         { return null; }
         if (outcome == null) return null;
-        var settlement = calls.SettleByReadBack(requestId, outcome);
+        var settlement = calls.SettleByReadBack(requestId, outcome, observedState);
         if (settlement != null) results.ObserveSettlement(settlement);
         return settlement;
     }
@@ -116,6 +145,17 @@ public static class UnknownSettlement
         { return "not-applied"; }
         catch (DirectoryNotFoundException) /* swallow(env-probe): a missing parent proves the export target is absent */
         { return "not-applied"; }
+    }
+
+    private static string? DecideOnline(string tool, string? before, JsonNode? observed, out string? state)
+    {
+        state = null;
+        if (observed is not JsonObject reply || reply["Failure"] != null || (bool?)reply["OutcomeUnknown"] == true
+            || reply["Value"] is not JsonObject value || value["State"] is not JsonValue field || !field.TryGetValue(out state)) return null;
+        if (tool == "ConnectOnlinePlc")
+            return state == "Online" ? "applied" : OnlineTransitionPolicy.IsStableNonOnline(state) ? "not-applied" : null;
+        if (state == "Offline") return "applied";
+        return state == before && (state == "Online" || OnlineTransitionPolicy.IsStableNonOnline(state)) ? "not-applied" : null;
     }
 
     private static string? Decide(string tool, SettlementTarget target, JsonNode? observed)

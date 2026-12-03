@@ -144,6 +144,10 @@ internal static class RefusalFixture
         var parts = scenario.Split('/');
         switch (parts[0])
         {
+            case "online-state":
+                if (parts[1] == "no-provider") session.Failure = "provider";
+                else provider.ReadSequence(State(parts[1]));
+                return OnlineCompletionPolicy.Complete(new OnlineRequest { Operation = "GetOnlineState" }, adapter.GetOnlineState("PLC"), true);
             case "multi-interface":
                 provider.ReadSequence(OnlineState.Offline, OnlineState.Online);
                 interfaces[0].TargetInterfaces[0].Addresses.FindUnavailable = true;

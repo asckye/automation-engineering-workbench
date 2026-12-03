@@ -13,6 +13,7 @@ public sealed record UnsettledCall(string RequestId, string Tool, string? Digest
     SettlementTarget? Target = null)
 {
     internal long? OriginalElapsedMs { get; init; }
+    internal long? OnlineSequence { get; init; }
     internal (int? Id, string? StartUtc) Process { get; init; }
 }
 
@@ -28,16 +29,33 @@ public sealed class UnsettledCalls
     private readonly Dictionary<string, UnsettledCall> guardedWrites = new(StringComparer.Ordinal);
     private string? projectFile;
     private string? lastRecoverySettlement;
+    private long onlineSequence;
     private (int? Id, string? StartUtc) process;
     public static UnsettledCalls For(object worker) => Stores.GetValue(worker, _ => new UnsettledCalls());
 
-    public void Record(string requestId, string tool, string? digest, DateTimeOffset utc, JsonObject? arguments = null)
+    public void ObserveOnlineCall()
+    {
+        lock (gate) onlineSequence++;
+    }
+
+    private bool IsSuperseded(UnsettledCall call) => call.OnlineSequence < onlineSequence;
+
+    internal UnsettledCall? FindForReadBack(string requestId)
+    {
+        lock (gate) return calls.FirstOrDefault(call => call.RequestId == requestId && !IsSuperseded(call));
+    }
+
+    public void Record(string requestId, string tool, string? digest, DateTimeOffset utc, JsonObject? arguments = null, JsonNode? result = null)
     {
         lock (gate)
         {
             if (settled.ContainsKey(requestId)) return;
-            if (ids.Add(requestId)) calls.Add(new UnsettledCall(requestId, tool, digest, utc.ToUniversalTime(),
-                Target: arguments == null ? null : UnknownSettlement.Capture(tool, arguments)) { Process = process });
+            if (ids.Add(requestId))
+            {
+                var target = arguments == null ? null : UnknownSettlement.Capture(tool, arguments, result);
+                calls.Add(new UnsettledCall(requestId, tool, digest, utc.ToUniversalTime(), Target: target) {
+                    Process = process, OnlineSequence = target?.IsOnline == true ? onlineSequence : null });
+            }
         }
         LateCalls.ObserveUnsettled(requestId);
     }
@@ -51,7 +69,7 @@ public sealed class UnsettledCalls
     {
         lock (gate)
         {
-            var eligible = calls.Where(call => call.Target != null).ToList();
+            var eligible = calls.Where(call => call.Target != null && !IsSuperseded(call)).ToList();
             int start = eligible.FindIndex(call => call.RequestId == lastRecoverySettlement) + 1;
             var selected = eligible.Skip(start).Concat(eligible.Take(start)).Take(limit).ToArray();
             if (selected.Length > 0) lastRecoverySettlement = selected.Last().RequestId;
@@ -171,18 +189,19 @@ public sealed class UnsettledCalls
     { lock (gate) return new JsonArray(settled.Values.Select(value => (JsonNode)value.ToJson()).ToArray()); }
     public CallSettlement? Settlement(string requestId)
     { lock (gate) return settled.GetValueOrDefault(requestId); }
-    public CallSettlement? SettleByReadBack(string requestId, string outcome)
+    public CallSettlement? SettleByReadBack(string requestId, string outcome, string? observedState = null)
     {
         lock (gate)
         {
             var call = calls.FirstOrDefault(item => item.RequestId == requestId);
-            return call == null ? settled.GetValueOrDefault(requestId) : SettleCall(call, outcome);
+            if (call == null) return settled.GetValueOrDefault(requestId);
+            return IsSuperseded(call) ? null : SettleCall(call, outcome, observedState);
         }
     }
 
-    private CallSettlement SettleCall(UnsettledCall call, string outcome)
+    private CallSettlement SettleCall(UnsettledCall call, string outcome, string? observedState = null)
     {
-        var result = new CallSettlement(call.RequestId, call.Tool, outcome, DateTimeOffset.UtcNow);
+        var result = new CallSettlement(call.RequestId, call.Tool, outcome, DateTimeOffset.UtcNow, observedState);
         calls.Remove(call);
         settled[call.RequestId] = result;
         if (outcome is "applied" or CallSettlement.ProcessExited) guardedWrites[call.RequestId] = call;
