@@ -188,7 +188,7 @@ namespace TiaMcp.FoundationHost
             Instructions = catalog.Instructions;
             BehaviorCapabilities = catalog.BehaviorCapabilities;
             McpServer.ConfigureToolBridge(catalog, new WorkerToolInvoker(catalog, worker, stagingLifetime, sharedTools),
-                () => false, new HashSet<string>(StringComparer.Ordinal));
+                () => false, new HashSet<string>(catalog.Lite.Select(t => t.Name), StringComparer.Ordinal));
             InvocationJournal.BindingSnapshot = () => EngineHostConfiguration.Worker.Binding as JsonObject;
             // Sparse in-process fixtures can inspect native contracts without implementations.
             // The public runtime constructor above still requires complete Foundation coverage.

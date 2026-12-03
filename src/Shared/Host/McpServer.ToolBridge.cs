@@ -99,7 +99,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 "and examples. Use CallTool with an arguments object to invoke a match.")]
         public static CallToolResult FindToolsV4(
             [Description("All capability words must match. Single words also match descriptions, ranked below tool names and aliases. Empty browses the " +
-                "catalog.")] string query =
+                "catalog. Common Chinese engineering terms are mapped to these words.")] string query =
                 "",
             [Description("Positive page size; default 12.")] int limit = 12,
             [Description("Optional category key from ListToolCategories.")] string category = "",

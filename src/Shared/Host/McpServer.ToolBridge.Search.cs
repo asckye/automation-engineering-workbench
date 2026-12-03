@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4;
@@ -15,6 +16,41 @@ namespace TiaMcpServer.ModelContextProtocol
 {
     public static partial class McpServer
     {
+        // Split at a lower-to-upper transition or before the last capital of an acronym followed by a word.
+        private static readonly Regex NameTokenBoundary = new Regex(@"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])");
+
+        private static int SearchWeight(string term, string name, string[] tokens, string aliases, string description)
+        {
+            if (!name.Contains(term)) return aliases.Contains(term) ? 12 : description.Contains(term) ? 3 : 0;
+            if (tokens.Contains(term, StringComparer.OrdinalIgnoreCase)) return 30;
+            if (term.Length >= 3 && tokens.Any(token => token.StartsWith(term, StringComparison.OrdinalIgnoreCase))) return 25;
+            return 20;
+        }
+
+        private static int SearchScore(ToolDescriptor tool, string? query, string[] terms, out int tokenCount)
+        {
+            tokenCount = 0;
+            if (terms.Length == 0) return 1;
+            if (string.Equals(tool.Name, query?.Trim(), StringComparison.OrdinalIgnoreCase)) return int.MaxValue;
+
+            var tokens = NameTokenBoundary.Split(tool.Name);
+            tokenCount = tokens.Length;
+            string name = tool.Name.ToLowerInvariant();
+            string aliases = ToolMetadata.SearchAliases(tool.Name).ToLowerInvariant();
+            string description = ToolDescription(tool).ToLowerInvariant();
+            int score = 0;
+            bool capabilityHit = false;
+            foreach (string term in terms)
+            {
+                int weight = SearchWeight(term, name, tokens, aliases, description);
+                if (weight == 0) return 0;
+                score += weight;
+                if (weight >= 12) capabilityHit = true;
+            }
+            // Single words retain description recall. Multi-word queries also need a name or alias hit.
+            if (terms.Length == 1) return score >= 3 ? score : 0;
+            return capabilityHit && score >= 6 ? score : 0;
+        }
 
         [Description(
             "[L0][Meta][READ] The tool taxonomy: 7 categories (session, project, plc, plc-online, hardware, hmi, runtime), " +
@@ -122,52 +158,32 @@ namespace TiaMcpServer.ModelContextProtocol
                     all = filtered;
                 }
 
-                var terms = (query ?? "")
-                    .Split(new[] { ' ', ',', ';', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
-                    .Select(t => t.Trim().ToLowerInvariant())
-                    .Where(t => t.Length > 0)
-                    .ToArray();
-
-                var scored = new List<KeyValuePair<int, string>>();
+                var terms = ToolSearchTerms.Expand(query, out bool containsCjk);
+                var liteNames = BridgeLiteToolNames;
+                var scored = new List<(int Score, bool Lite, int TokenCount, string Name)>();
                 foreach (var kv in all)
                 {
-                    string lname = kv.Key.ToLowerInvariant();
-                    string desc = (ToolDescription(kv.Value) + " " + ToolMetadata.SearchAliases(kv.Key)).ToLowerInvariant();
-                    int score = terms.Length == 0 ? 1 : 0;
-                    int matched = 0;
-                    bool capabilityHit = false;
-                    string aliases = ToolMetadata.SearchAliases(kv.Key).ToLowerInvariant();
-                    foreach (var t in terms)
-                    {
-                        int weight = lname.Contains(t) ? 20 : aliases.Contains(t) ? 12 : desc.Contains(t) ? 3 : 0;
-                        score += weight;
-                        if (weight > 0) matched++;
-                        if (weight >= 12) capabilityHit = true;
-                    }
-                    // Single words retain description recall; multi-word queries require
-                    // every word and a name/alias hit. Exact registered names always win.
-                    bool exact = string.Equals(kv.Key, query?.Trim(), StringComparison.OrdinalIgnoreCase);
-                    if (exact) score = int.MaxValue;
-                    if (terms.Length == 0 || exact || matched == terms.Length && score >= (terms.Length == 1 ? 3 : 6)
-                        && (terms.Length == 1 || capabilityHit))
-                        scored.Add(new KeyValuePair<int, string>(score, kv.Key));
+                    int score = SearchScore(kv.Value, query, terms, out int tokenCount);
+                    if (score > 0) scored.Add((score, terms.Length > 0 && liteNames.Contains(kv.Key), tokenCount, kv.Key));
                 }
 
                 var hits = scored
-                    .OrderByDescending(x => x.Key).ThenBy(x => x.Value, StringComparer.Ordinal)
+                    .OrderByDescending(hit => hit.Score).ThenByDescending(hit => hit.Lite)
+                    .ThenBy(hit => hit.TokenCount).ThenBy(hit => terms.Length == 0 ? 0 : hit.Name.Length)
+                    .ThenBy(hit => hit.Name, StringComparer.Ordinal)
                     .Skip(offset).Take(limit).ToList();
 
                 bool lite = BridgeIsLiteProfile();
                 var lines = new List<string>();
                 foreach (var h in hits)
                 {
-                    var m = all[h.Value];
-                    bool listed = !lite || BridgeLiteToolNames.Contains(h.Value);
+                    var m = all[h.Name];
+                    bool listed = !lite || liteNames.Contains(h.Name);
                     lines.Add(m.Signature
                               + (listed ? "  [already listed - call it directly]" : "  [call via CallTool]"));
                     lines.Add("    " + ToolDescription(m));
                     // A worked call next to the signature is what stops the guess-and-retry loop.
-                    lines.Add("    " + ToolExamples.Render(ToolExamples.FindOrDerive(h.Value, SpecsOf(m), ReleaseKey)));
+                    lines.Add("    " + ToolExamples.Render(ToolExamples.FindOrDerive(h.Name, SpecsOf(m), ReleaseKey)));
                 }
 
                 var message = (hits.Count == 0 ? "0" : "Showing " + (offset + 1) + "-" + (offset + hits.Count))
@@ -178,6 +194,8 @@ namespace TiaMcpServer.ModelContextProtocol
                     message += " No tool matches '" + query + "'. Try fewer or more general words "
                         + "(e.g. 'watch table' instead of 'ExportPlcWatchTableToCsv'), "
                         + "or call FindTools with an empty query to list everything.";
+                if (scored.Count == 0 && containsCjk)
+                    message += " Chinese words are matched through a fixed vocabulary; try English capability words such as 'block' or 'tag table'.";
                 return new ResponseStringList
                 {
                     Message = message,

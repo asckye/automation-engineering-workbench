@@ -10,6 +10,11 @@
 - `AnalyzePlcReferences` adds `accesses`, `writeOnly` and `unresolved` across all eight releases. It indexes tags and top-level global DB members
   from the supplied exports. Global symbol sites identify the block, one-based network number and access direction (`Read`, `Write`, `ReadWrite` or `Unknown`).
 - `AnalyzePlcCrossReferences` includes the same classified `referenceSites` and `coverage.notRead` in its embedded `analysis`.
+### Changed
+
+- FindTools ranks tools whose name contains the search word as a whole word, and core tools, first,
+  and accepts common Chinese engineering terms such as 程序块, 编译 and 变量表.
+- FindTools 优先列出名称含整词的工具和常用核心工具，并支持 程序块、编译、变量表 等常用中文工程词。
 
 ### Fixed
 
