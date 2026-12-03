@@ -296,7 +296,12 @@ internal sealed class RecordingWorker(string release, string project, Action<Jso
     }
 
     public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
-        => Task.FromResult(Reply(operation, arguments, !FoundationWorkerRequest.IsReadOnly(operation, arguments)));
+    {
+        // Classify recorded calls independently of the host dispatch decision.
+        bool nativeWrite = !WorkerOperations.IsReadOnly(operation) && (bool?)arguments["dryRun"] != true
+            && !PlcCrossReferenceAnalysis.IsAnalysisExport(operation, arguments);
+        return Task.FromResult(Reply(operation, arguments, nativeWrite));
+    }
 
     public Task<Engine.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
     {

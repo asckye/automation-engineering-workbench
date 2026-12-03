@@ -56,6 +56,8 @@
   替换限定应用程序或服务的规则时，其他同名规则会保留。如果 Windows 拒绝添加新规则，工作台会尝试恢复原名称；即使恢复失败，也会显示添加规则时的错误。
   重新配置同一地址和端口时，工作台会清理上次遗留的临时规则。配置失败时，工作台会显示具体错误，并为原生错误附上十六进制 HRESULT。
 - PLCSIM Advanced and multiuser reads and previews, archive retrieval previews, PLC cross-reference analysis, and worker restart previews are no longer recorded as possible project changes. PLCSIM Advanced 和多用户会话的读取与预览、归档恢复预览、PLC 交叉引用分析和工作进程重启预览不再被记录为可能的项目更改。
+- PLCSIM Advanced and multiuser reads and previews, archive retrieval previews, PLC cross-reference analysis, and worker restart previews are no longer recorded as possible project changes.
+  PLCSIM Advanced 和多用户会话的读取与预览、归档恢复预览、PLC 交叉引用分析和工作进程重启预览不再被记录为可能的项目更改。
 - `ConnectOnlinePlc` reports a definite failure when the state after GoOnline settles at Offline, NotReachable, Incompatible, or Protected. `DisconnectOnlinePlc` reports a missing online service as a refusal and a refused GoOffline with an unchanged stable state as a failure.
   `ConnectOnlinePlc` 在 GoOnline 后读回 Offline、NotReachable、Incompatible 或 Protected 稳定状态时报确定失败。`DisconnectOnlinePlc` 缺少在线服务时报拒绝，GoOffline 被拒且读回的稳定状态与调用前相同时报失败。
 - Read tools and `GetSessionState` retain earlier unsettled-call evidence when the cached project path is invalid. Writes and write previews still require a valid path.

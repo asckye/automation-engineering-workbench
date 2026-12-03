@@ -164,9 +164,11 @@ namespace TiaMcp.Logic.V4
         {
             if (args.ValueKind != JsonValueKind.Object) return false;
             if (tool == "RestartOpennessWorker")
-                return !args.TryGetProperty("confirmRestart", out var restart) || restart.ValueKind != JsonValueKind.True;
+                return !args.TryGetProperty("confirmRestart", out var restart) || restart.ValueKind == JsonValueKind.False;
             if (tool == "ManageMultiuserSession" && (!args.TryGetProperty("action", out var action)
                 || action.ValueKind == JsonValueKind.String && IsMultiuserRead(action.GetString()))) return true;
+            // PLCSIM dryRun=false requests a write for approval, journaling and result classification.
+            // Without the per-tool confirmation the worker refuses the change, so native dispatch is read-only.
             return tool is "ManagePlcSimAdvancedInstance" or "WritePlcSimAdvancedTags" or "RunPlcSimAdvancedTestScenario"
                 or "ManageMultiuserSession" or "RetrieveProjectArchive"
                 && (!args.TryGetProperty("dryRun", out var dryRun) || dryRun.ValueKind == JsonValueKind.True);

@@ -1,5 +1,6 @@
 extern alias toolpipeline;
 
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
@@ -16,6 +17,15 @@ public sealed class ApprovalOperationTests
         var candidate = HostBehavior.ApprovalWriteCandidate("RestartOpennessWorker", args, McpServer.IsWriteTool("RestartOpennessWorker"),
             hasDryRun: false, defaultPreview: false);
         Assert.Equal(confirm == true, candidate.HasValue);
+    }
+
+    [Theory, InlineData("true"), InlineData(1), InlineData(null)]
+    public void RestartOpennessWorker_requires_offline_write_approval_for_non_boolean_confirmation(object? confirm)
+    {
+        var args = new JsonObject { ["confirmRestart"] = JsonSerializer.SerializeToNode(confirm) };
+        var candidate = HostBehavior.ApprovalWriteCandidate("RestartOpennessWorker", args, McpServer.IsWriteTool("RestartOpennessWorker"),
+            hasDryRun: false, defaultPreview: false);
+        Assert.Equal(WriteApprovalOperation.OfflineWrite, candidate);
     }
 
     [Fact]
