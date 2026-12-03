@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -13,6 +14,7 @@ namespace TiaOpenness.Gui.Views;
 
 public partial class ApprovalsDrawer : UserControl
 {
+    private readonly Dictionary<string, PasswordBox> entries = new(StringComparer.Ordinal);
     private ApprovalRow? _row, _confirming;
     private ModalPane? _confirmationFocus;
     private Window? _owner;
@@ -27,7 +29,11 @@ public partial class ApprovalsDrawer : UserControl
         DataContextChanged += OnModelChanged;
         Unloaded += OnUnloaded;
         Loaded += OnLoaded;
-        IsVisibleChanged += (_, e) => { if ((bool)e.NewValue) DecisionChanged(); else CloseConfirmation(); };
+        IsVisibleChanged += (_, e) =>
+        {
+            if ((bool)e.NewValue) { DecisionChanged(); ShowCredentialFields(); }
+            else { CloseConfirmation(); ClearCredentialFields(); }
+        };
         foreach (var button in new[] { ApproveRequest, DenyRequest, ConfirmDestructive })
         {
             button.PreviewMouseLeftButtonDown += (_, _) => mouseVersion = PressVersion;
@@ -86,8 +92,8 @@ public partial class ApprovalsDrawer : UserControl
     private bool GuardedByTime => DecisionGuard.ClickGuardActive || (Window.GetWindow(this) as MainWindow)?.ControlGuard.ClickGuardActive == true;
     private void OnApprove(object sender, RoutedEventArgs e)
     {
-        if (Guarded || _row is not { CanDecide: true } row) return;
-        if (!row.Destructive) { Model.Decide(row, true); return; }
+        if (Guarded || !CredentialGate.IsEnabled || _row is not { CanDecide: true } row) return;
+        if (!row.Destructive) { Approve(row); return; }
         _confirming = row;
         ConfirmationSheet.Visibility = Visibility.Visible;
         _confirmationFocus = new ModalPane(ConfirmationSheet, CancelDestructive, CloseConfirmation);
@@ -98,8 +104,60 @@ public partial class ApprovalsDrawer : UserControl
         if (Guarded) return;
         var row = _confirming;
         CloseConfirmation();
-        if (row is { CanDecide: true } && ReferenceEquals(row, _row)) Model.Decide(row, true);
+        if (row is { CanDecide: true } && ReferenceEquals(row, _row) && CredentialGate.IsEnabled) Approve(row);
     }
+    private void ClearCredentialFields()
+    {
+        foreach (var box in entries.Values) box.Clear();
+        entries.Clear();
+        CredentialFields.Children.Clear();
+        CredentialSection.Visibility = Visibility.Collapsed;
+        RememberCredentials.IsChecked = false;
+    }
+
+    private void ShowCredentialFields()
+    {
+        ClearCredentialFields();
+        if (_row is { Pending: true } row && IsVisible && row.Request.CredentialReferences.Count > 0)
+        {
+            var template = (DataTemplate)FindResource("CredentialField");
+            foreach (string name in row.Request.CredentialReferences)
+            {
+                var field = (FrameworkElement)template.LoadContent();
+                field.DataContext = name;
+                var box = (PasswordBox)field.FindName("Entry");
+                var saved = (TextBlock)field.FindName("Saved");
+                saved.Visibility = Model.Approvals.Credentials.Contains(name) ? Visibility.Visible : Visibility.Collapsed;
+                entries.Add(name, box);
+                CredentialFields.Children.Add(field);
+            }
+            CredentialSection.Visibility = Visibility.Visible;
+        }
+        UpdateCredentialGate();
+    }
+
+    private void UpdateCredentialGate()
+    {
+        CredentialGate.IsEnabled = _row == null || _row.Request.CredentialReferences.All(name =>
+            entries.TryGetValue(name, out var box) && (HasPassword(box) || Model.Approvals.Credentials.Contains(name)));
+    }
+
+    private static bool HasPassword(PasswordBox box)
+    {
+        using var value = box.SecurePassword;
+        return value.Length > 0;
+    }
+
+    private void OnPasswordChanged(object sender, RoutedEventArgs e) => UpdateCredentialGate();
+
+    private void Approve(ApprovalRow row)
+    {
+        if (entries.Count == 0) { Model.Decide(row, true); return; }
+        var typed = entries.Where(entry => HasPassword(entry.Value)).ToDictionary(entry => entry.Key, entry => entry.Value.Password);
+        try { Model.Decide(row, true, typed, RememberCredentials.IsChecked == true); }
+        finally { typed.Clear(); ShowCredentialFields(); }
+    }
+
     private void OnCancelDestructive(object sender, RoutedEventArgs e) => CloseConfirmation();
     private void CloseConfirmation()
     {
@@ -153,13 +211,17 @@ public partial class ApprovalsDrawer : UserControl
         CloseConfirmation();
         if (_row != null) { _row.CountdownThreshold -= OnCountdownThreshold; _row.PropertyChanged -= OnRowChanged; }
         _row = next;
+        ShowCredentialFields();
         CountdownCaption.ClearValue(System.Windows.Automation.AutomationProperties.NameProperty);
         System.Windows.Automation.AutomationProperties.SetLiveSetting(CountdownCaption, System.Windows.Automation.AutomationLiveSetting.Off);
         if (_row != null) { _row.CountdownThreshold += OnCountdownThreshold; _row.PropertyChanged += OnRowChanged; }
         DetailScroll?.ScrollToTop();
     }
     private void OnRowChanged(object? sender, PropertyChangedEventArgs e)
-    { if (e.PropertyName == nameof(ApprovalRow.CanDecide) && _confirming is { CanDecide: false }) CloseConfirmation(); }
+    {
+        if (e.PropertyName == nameof(ApprovalRow.Request) && _row?.Pending != true) ClearCredentialFields();
+        if (e.PropertyName == nameof(ApprovalRow.CanDecide) && _confirming is { CanDecide: false }) CloseConfirmation();
+    }
     private void OnCountdownThreshold(object? sender, int seconds)
     {
         if (!IsVisible || _row?.Pending != true) return;
@@ -193,6 +255,7 @@ public partial class ApprovalsDrawer : UserControl
     {
         if (_owner != null) _owner.KeyDown -= OnEscape;
         _owner = null;
+        ClearCredentialFields();
         CloseConfirmation();
         if (_row != null) { _row.CountdownThreshold -= OnCountdownThreshold; _row.PropertyChanged -= OnRowChanged; _row = null; }
     }

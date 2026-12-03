@@ -15,6 +15,89 @@ using Xunit;
 public sealed partial class PipelineTests
 {
     [Fact]
+    public async Task Credential_only_read_waits_with_approval_off_and_preserves_forwarded_read_classification()
+    {
+        using var fixture = new Fixture(all: true);
+        new ApprovalSettings(false, 1).Save(ApprovalSettings.SettingsPath);
+        const string args = """{"password":"workbench:admin"}""";
+        const string call = """{"name":"GetPlcWebVars","arguments":{"password":"workbench:admin"}}""";
+        int waits = 0;
+        fixture.Wait = (pending, settings, _) =>
+        {
+            Assert.True(settings.Enabled);
+            Assert.Equal(new[] { "admin" }, pending.CredentialReferences);
+            waits++;
+            return Task.FromResult(new ApprovalOutcome(pending, false, "denied"));
+        };
+        Assert.Null(await McpServer.PrecheckBeforeApproval("GetPlcWebVars", args,
+            _ => throw new InvalidOperationException("A read must not run the write precheck."), default));
+        Assert.Equal("denied", (await McpServer.WaitForApproval("GetPlcWebVars", args, default))?.Reason);
+        Assert.False(McpServer.ApprovalWrite("GetPlcWebVars", args));
+        Assert.False(McpServer.ApprovalResultWrite("CallTool", call));
+        Assert.False(McpServer.ApprovalDisabled("CallTool", call));
+        Assert.Null(await McpServer.WaitForApproval("PreviewToolCall", call, default));
+        Assert.Equal(1, waits);
+        Assert.Empty(fixture.Worker.Calls);
+    }
+
+    [Theory, InlineData(true), InlineData(false)]
+    public async Task Granted_worker_credential_never_reaches_dispatch(bool enabled)
+    {
+        using var fixture = new Fixture(all: true, workerTool: "GetPlcWebVars");
+        new ApprovalSettings(enabled, 30).Save(ApprovalSettings.SettingsPath);
+        int grants = 0;
+        fixture.Wait = (pending, settings, _) =>
+        {
+            Assert.True(settings.Enabled);
+            Assert.Equal(new[] { "admin" }, pending.CredentialReferences);
+            grants++;
+            return Task.FromResult(new ApprovalOutcome(pending, false, null, credentials: new() { ["admin"] = "fixture-value" }));
+        };
+        var args = new { host = "127.0.0.1:8443", username = "fixture", password = "workbench:admin", vars = new[] { "Tag_1" } };
+        foreach (bool forwarded in new[] { false, true })
+        {
+            var result = forwarded ? await fixture.Call("CallTool", JsonSerializer.Serialize(new { name = "GetPlcWebVars", arguments = args }))
+                : await fixture.Call("GetPlcWebVars", JsonSerializer.Serialize(args));
+            Assert.Equal("PRECONDITION_FAILED", (string?)result.StructuredContent?["error"]?["code"]);
+            Assert.Equal("Workbench credential substitution is not available in this build.", (string?)result.StructuredContent?["error"]?["message"]);
+            Assert.Empty(fixture.Worker.Calls);
+        }
+        Assert.Equal(2, grants);
+    }
+
+    [Theory, InlineData(true), InlineData(false)]
+    public async Task Worker_preview_refuses_the_reference_without_dispatch(bool dryRun)
+    {
+        using var fixture = new Fixture(all: true, workerTool: "GetPlcBlockFingerprints");
+        using var scope = dryRun ? null : McpServer.BeginReadOnlyApprovalPreview();
+        var args = JsonSerializer.SerializeToElement(new { softwarePath = "PLC", targetIpAddress = "127.0.0.1", password = "workbench:admin", dryRun });
+        var result = await McpServer.ToolInvoker.InvokeAsync("GetPlcBlockFingerprints", new ToolArguments(args), preview: !dryRun);
+        Assert.False(result.NativeCallIssued);
+        Assert.Equal("PRECONDITION_FAILED", (string?)result.Result.StructuredContent?["error"]?["code"]);
+        Assert.Equal("Workbench credential substitution is not available in this build.", (string?)result.Result.StructuredContent?["error"]?["message"]);
+        Assert.Empty(fixture.Worker.Calls);
+    }
+
+    [Fact]
+    public async Task Credential_precheck_refuses_before_the_preview_callback()
+    {
+        using var fixture = new Fixture(all: true);
+        const string args = """
+            {"host":"127.0.0.1","username":"fixture","password":"workbench:admin","writes":[{"name":"Tag","value":1}],"confirmWrite":true,"dryRun":false}
+            """;
+        int previews = 0;
+        var result = await McpServer.PrecheckBeforeApproval("WritePlcWebVars", args, _ =>
+        {
+            previews++;
+            throw new InvalidOperationException("A credential reference reached the preview callback.");
+        }, default);
+        Assert.Equal("PRECONDITION_FAILED", (string?)result?.StructuredContent?["error"]?["code"]);
+        Assert.Equal("Workbench credential substitution is not available in this build.", (string?)result?.StructuredContent?["error"]?["message"]);
+        Assert.Equal(0, previews);
+        Assert.Empty(fixture.Worker.Calls);
+    }
+
+    [Fact]
     public async Task Invalid_bound_project_path_is_refused_before_dispatch()
     {
         using var fixture = new Fixture();

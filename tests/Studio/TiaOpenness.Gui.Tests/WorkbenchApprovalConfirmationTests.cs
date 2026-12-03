@@ -117,6 +117,63 @@ public sealed class WorkbenchApprovalConfirmationTests(WpfContext wpf)
         });
     }
 
+    [Fact]
+    public void Credential_card_requires_every_password_before_approve_and_clears_the_inputs()
+    {
+        wpf.Run(() =>
+        {
+            var window = CreateWindow();
+            try
+            {
+                WpfContext.ShowWindow(window);
+                window.Navigate("Approvals");
+                var service = (ApprovalServiceStub)window.Approvals;
+                service.Receive(FeaturePageFixtures.Request() with { Deadline = System.DateTimeOffset.UtcNow.AddMinutes(2),
+                    CredentialReferences = ["first", "second"] });
+                WpfContext.Drain();
+                var drawer = window.ApprovalsContent;
+                Assert.False(drawer.ApproveRequest.IsEnabled);
+                Assert.False(drawer.RememberCredentials.IsChecked);
+                Assert.True(drawer.DenyRequest.IsEnabled);
+                var boxes = System.Linq.Enumerable.ToArray(DesktopCapture.Descendants<PasswordBox>(drawer));
+                Assert.Equal(2, boxes.Length);
+                boxes[0].Password = System.Guid.NewGuid().ToString("N");
+                Assert.False(drawer.ApproveRequest.IsEnabled);
+                boxes[1].Password = System.Guid.NewGuid().ToString("N");
+                Assert.True(drawer.ApproveRequest.IsEnabled);
+                WpfContext.WaitForDecisionGuard(drawer);
+                UnifiedDesktopTests.ClickControl(drawer.ApproveRequest);
+                WpfContext.Drain();
+                Assert.Equal(Services.ApprovalState.Approved, Assert.Single(service.Requests).State);
+                Assert.All(boxes, box => Assert.True(box.Password.Length == 0));
+                Assert.Empty(service.Credentials.Names);
+
+                service.Credentials.Remember("first", System.Guid.NewGuid().ToString("N"));
+                service.Credentials.Remember("second", System.Guid.NewGuid().ToString("N"));
+                window.Navigate("Settings");
+                var settings = window.SettingsContent;
+                settings.ShowSection("AI");
+                WpfContext.Complete(settings.LoadSafetyAsync());
+                WpfContext.Drain();
+                Assert.Equal(new[] { "first", "second" }, System.Linq.Enumerable.Cast<string>(settings.RememberedCredentials.Items));
+                var remove = Assert.Single(DesktopCapture.Descendants<Button>(settings.RememberedCredentials), button => Equals(button.DataContext, "first"));
+                Assert.Contains("first", System.Windows.Automation.AutomationProperties.GetName(remove));
+                WpfContext.Complete(System.Threading.Tasks.Task.Run(() => service.Credentials.Remember("third", "fixture-value")));
+                WpfContext.Drain();
+                Assert.Equal(new[] { "first", "second", "third" }, System.Linq.Enumerable.Cast<string>(settings.RememberedCredentials.Items));
+                service.Credentials.Remove("third");
+                WpfContext.Drain();
+                remove = Assert.Single(DesktopCapture.Descendants<Button>(settings.RememberedCredentials), button => Equals(button.DataContext, "first"));
+                UnifiedDesktopTests.ClickControl(remove);
+                Assert.Equal(new[] { "second" }, service.Credentials.Names);
+                UnifiedDesktopTests.ClickControl(settings.ClearCredentials);
+                Assert.Empty(settings.RememberedCredentials.Items);
+                Assert.Empty(service.Credentials.Names);
+            }
+            finally { window.Close(); }
+        });
+    }
+
     private static MainWindow CreateWindow() => new(new MainViewModel(new FakeProjectClient(), new FakeDialogService()),
         false, approvals: new ApprovalServiceStub());
 }

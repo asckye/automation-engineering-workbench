@@ -55,11 +55,14 @@ public static class FeatureJson
         return false;
     }
 
-    private static bool DeclaredCredential(ReadOnlySpan<char> name) => name is
-        "key" or "keys" or "accesskey" or "privatekey" or "protectedkey" or "apikey" or "xapikey" or "token" or "accesstoken" or "refreshtoken"
-        or "apikeys" or "accesskeys" or "privatekeys"
-        or "password" or "passwd" or "pwd" or "passphrase" or "secret" or "clientsecret"
-        or "credential" or "credentials" or "authorization" or "proxyauthorization" or "cookie"
-        or "moduleaccesspassword" or "blockbindingpassword" or "mastersecretpassword" or "umacpassword"
-        or "currentpassword" or "newpassword" or "serverpassword";
+    private static readonly string[] CredentialFields = TiaOpenness.Shared.CredentialParameters.Names.Select(field => field.ToLowerInvariant()).ToArray();
+
+    private static bool DeclaredCredential(ReadOnlySpan<char> name)
+    {
+        foreach (string field in CredentialFields)
+            if (name.SequenceEqual(field)) return true;
+        return name is "key" or "keys" or "accesskey" or "privatekey" or "protectedkey" or "apikey" or "xapikey" or "token" or "accesstoken" or "refreshtoken"
+            or "apikeys" or "accesskeys" or "privatekeys" or "passwd" or "pwd" or "passphrase" or "secret" or "clientsecret"
+            or "credential" or "credentials" or "authorization" or "proxyauthorization" or "cookie";
+    }
 }

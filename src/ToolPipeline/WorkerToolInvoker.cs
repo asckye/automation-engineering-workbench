@@ -258,6 +258,12 @@ namespace TiaMcp.FoundationHost
                     bool write = HostBehavior.ApprovalWrite(tool.Name, input, classifiedWrite, tool.DryRun.Present, tool.DryRun.Default);
                     bool dispatchWrite = !preview && (write || operation is "FILE" or "EXECUTE"
                         && !HostBehavior.IsPreview(input, tool.DryRun.Present && tool.DryRun.Default));
+                    if (TiaOpenness.Shared.CredentialParameters.AcceptsReferences(tool.Name)
+                        && HostBehavior.CredentialDispatchRefusal(tool.Name, JsonSerializer.SerializeToElement(input)) is { } credentialError)
+                    {
+                        phase = "RETURNED";
+                        return new ToolInvocationResult(McpServer.V4Reject(tool.Name, credentialError), false);
+                    }
                     var pending = dispatchWrite ? worker.DispatchWrite(id, tool.Name, input, InvocationJournal.NativeCallStarted, token)
                         : worker.Invoke(id, tool.Name, input, preview, token);
                     var reply = await pending.ConfigureAwait(false);

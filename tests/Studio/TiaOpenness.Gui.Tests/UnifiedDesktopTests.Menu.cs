@@ -741,6 +741,8 @@ public sealed partial class UnifiedDesktopTests
         public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged { add => inner.PropertyChanged += value; remove => inner.PropertyChanged -= value; }
         public event EventHandler<ApprovalRequest>? NewRequest { add => inner.NewRequest += value; remove => inner.NewRequest -= value; }
         public bool CanDecide(string requestId) => inner.CanDecide(requestId);
+        public CredentialStore Credentials => inner.Credentials;
+        public bool Approve(string requestId, IReadOnlyDictionary<string, string> values, bool remember) => inner.Approve(requestId, values, remember);
         public bool Approve(string requestId) => inner.Approve(requestId);
         public bool Deny(string requestId) => inner.Deny(requestId);
         public void Refresh() => inner.Refresh();

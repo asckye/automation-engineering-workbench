@@ -5,6 +5,7 @@ using EnvelopeMutation = PlcRendering::TiaMcp.Logic.V4.EnvelopeMutation;
 using EnvelopeMutation = TiaMcp.Logic.V4.EnvelopeMutation;
 #endif
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
@@ -39,15 +40,19 @@ namespace TiaOpenness.Shared
             => LocalPipeSecurity.ServerIsCurrentUser(pipe, sid);
     }
 
-    internal sealed class ApprovalOutcome
+    internal sealed class ApprovalOutcome : IDisposable
     {
         internal PendingApproval Request { get; }
+        internal Dictionary<string, string>? Credentials { get; private set; }
+        internal void ClearCredentials() { Credentials?.Clear(); Credentials = null; }
+        public void Dispose() => ClearCredentials();
         internal bool Disabled { get; }
         internal string? Reason { get; }
         internal bool Delegated { get; }
         internal bool Administrative { get; }
-        internal ApprovalOutcome(PendingApproval request, bool disabled, string? reason, bool delegated = false, bool administrative = false)
-        { Request = request; Disabled = disabled; Reason = reason; Delegated = delegated; Administrative = administrative; }
+        internal ApprovalOutcome(PendingApproval request, bool disabled, string? reason, bool delegated = false, bool administrative = false,
+            Dictionary<string, string>? credentials = null)
+        { Request = request; Disabled = disabled; Reason = reason; Delegated = delegated; Administrative = administrative; Credentials = credentials; }
     }
 
     internal static class ApprovalClient
@@ -82,8 +87,10 @@ namespace TiaOpenness.Shared
         internal static async Task<ApprovalOutcome> Wait(PendingApproval request, ApprovalSettings settings,
             CancellationToken cancellation, string? pipeName = null, AuditLog? audit = null)
         {
-            if (GenerationStepApproval.Match(request) is { } granted) return granted;
-            if (!settings.Enabled) return new ApprovalOutcome(request, true, null);
+            bool needsCredentials = request.CredentialReferences is { Length: > 0 };
+            if (GenerationStepApproval.Match(request) is { } delegated && (delegated.Reason != null || !needsCredentials)) return delegated;
+            if (!settings.Enabled && !needsCredentials) return new ApprovalOutcome(request, true, null);
+            Dictionary<string, string>? credentials = null;
             string? reason = "workbench-unavailable";
             AuditLog Log() => audit ?? AuditInvocation.CurrentLog ?? AuditLog.Current;
             bool connected = false;
@@ -108,23 +115,24 @@ namespace TiaOpenness.Shared
                         await pipe.ConnectAsync(250, limit.Token).ConfigureAwait(false);
                         connected = true;
                         if (!ApprovalPipe.ServerIsCurrentUser(pipe, ApprovalPipe.CurrentSid)) throw new IOException("Unexpected pipe owner.");
-                        reason = await RequestDecision(pipe, request, limit.Token).ConfigureAwait(false);
+                        reason = await RequestDecision(pipe, request, limit.Token, values => credentials = values).ConfigureAwait(false);
                     }
                 }
                 catch (OperationCanceledException) /* swallow(privacy): cancellation before execution becomes a bounded approval refusal */ { reason = cancellation.IsCancellationRequested ? "cancelled" : connected ? "timeout" : "workbench-unavailable"; }
                 catch (Exception ex)
                 {
-                    Trace.TraceInformation("Approval channel unavailable: " + ex.GetType().Name + ": " + ex.Message); reason = DateTimeOffset.UtcNow >= request
+                    Trace.TraceInformation("Approval channel unavailable: " + ex.GetType().Name); reason = DateTimeOffset.UtcNow >= request
                         .Deadline ? "timeout" : "workbench-unavailable";
                 }
             }
             try { Log().Approval(request.RequestId, request.Host, request.ReleaseKey, request.Tool,
                 reason == null ? "granted" : reason == "timeout" ? "timeout" : "denied", request.PlanHash, request.EffectiveActor); }
             catch (Exception ex) { Trace.TraceWarning("Approval decision audit unavailable: " + ex.GetType().Name); }
-            return new ApprovalOutcome(request, false, reason);
+            return new ApprovalOutcome(request, false, reason, credentials: reason == null ? credentials : null);
         }
 
-        internal static async Task<string?> RequestDecision(Stream pipe, PendingApproval request, CancellationToken token)
+        internal static async Task<string?> RequestDecision(Stream pipe, PendingApproval request, CancellationToken token,
+            Action<Dictionary<string, string>>? receiveCredentials = null)
         {
             request.Validate();
             ApprovalDecision decision;
@@ -134,8 +142,10 @@ namespace TiaOpenness.Shared
                 decision = await ApprovalFrames.Read<ApprovalDecision>(pipe, token).ConfigureAwait(false);
             }
             // A mismatched, late, duplicate or malformed decision cannot release this call.
-            return request.Deadline <= DateTimeOffset.UtcNow ? "timeout"
-                : !token.IsCancellationRequested && decision.Matches(request) ? decision.Decision == "granted" ? null : "denied" : "denied";
+            if (request.Deadline <= DateTimeOffset.UtcNow) return "timeout";
+            if (token.IsCancellationRequested || !decision.Matches(request) || decision.Decision != "granted") return "denied";
+            if (decision.Credentials != null) receiveCredentials?.Invoke(decision.Credentials);
+            return null;
         }
     }
 }

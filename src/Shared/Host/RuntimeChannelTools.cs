@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcpServer.Runtime;
 
@@ -73,6 +74,8 @@ namespace TiaMcpServer.ModelContextProtocol
         public ResponseJsonReport ReadPlcWebVars(string host, string username, string password, string varsJson, bool ignoreCertificateErrors = false,
                 int timeoutMs = 5000)
         {
+            if (HostBehavior.CredentialDispatchRefusal("GetPlcWebVars", JsonSerializer.SerializeToElement(new { password })) is { } refusal)
+                throw new RuntimeToolContract.InputFailureException(refusal);
             try
             {
                 string h; List<string> vars;
@@ -146,6 +149,8 @@ namespace TiaMcpServer.ModelContextProtocol
         public ResponseJsonReport WritePlcWebVars(string host, string username, string password, string writesJson, bool ignoreCertificateErrors = false,
                 int timeoutMs = 5000, bool confirmWrite = false, bool dryRun = true)
         {
+            if (HostBehavior.CredentialDispatchRefusal("WritePlcWebVars", JsonSerializer.SerializeToElement(new { password })) is { } refusal)
+                throw new RuntimeToolContract.InputFailureException(refusal);
             try
             {
                 string h; List<RuntimeWriteItem> writes;
@@ -237,6 +242,8 @@ namespace TiaMcpServer.ModelContextProtocol
         public ResponseJsonReport ReadPlcWebDiagnostics(string host, string username, string password, bool ignoreCertificateErrors = false, int timeoutMs =
                 5000)
         {
+            if (HostBehavior.CredentialDispatchRefusal("GetPlcWebDiagnostics", JsonSerializer.SerializeToElement(new { password })) is { } refusal)
+                throw new RuntimeToolContract.InputFailureException(refusal);
             try
             {
                 string h;
@@ -313,6 +320,8 @@ namespace TiaMcpServer.ModelContextProtocol
         public ResponseJsonReport SetPlcWebOperatingMode(string host, string username, string password, string mode, bool ignoreCertificateErrors = false,
                 int timeoutMs = 5000, bool confirmModeChange = false, bool dryRun = true)
         {
+            if (HostBehavior.CredentialDispatchRefusal("SetPlcWebOperatingMode", JsonSerializer.SerializeToElement(new { password })) is { } refusal)
+                throw new RuntimeToolContract.InputFailureException(refusal);
             try
             {
                 string h, m;

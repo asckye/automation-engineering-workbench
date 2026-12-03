@@ -1,0 +1,168 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using TiaMcp.Logic.V4;
+using TiaOpenness.Shared;
+using Xunit;
+
+public sealed class CredentialParametersTests
+{
+    [Fact]
+    public void Table_contains_the_reviewed_pairs_and_all_eight_field_names()
+    {
+        var expected = new Dictionary<string, string[]>
+        {
+            ["password"] = ["CompilePlcDiagnostics", "CompilePlcSoftware", "ConnectOnlinePlc", "DownloadPlc", "GetPlcBlockFingerprints",
+                "UploadStationFromPlc", "UploadDeviceParameters", "ManagePlcBlockProtection", "ManagePlcBlockWriteProtection", "ManagePlcCertificate",
+                "ManagePlcProtection", "ManageDeviceUsers", "ManageProjectUserManagement", "ManagePlcSafety", "ManageHardwareUtilities",
+                "ManageDriveSecurity", "ManageTeamcenterConnection", "ManageSinumerikArchive", "GetPlcWebVars", "WritePlcWebVars",
+                "GetPlcWebDiagnostics", "SetPlcWebOperatingMode"],
+            ["moduleAccessPassword"] = ["DownloadPlc"], ["blockBindingPassword"] = ["DownloadPlc"], ["masterSecretPassword"] = ["DownloadPlc"],
+            ["umacPassword"] = ["OpenProject", "RetrieveProjectArchive"], ["currentPassword"] = ["ManageCfcChartProtection"],
+            ["newPassword"] = ["ManagePlcBlockWriteProtection", "ManagePlcProtection"], ["serverPassword"] = ["ManageUmcUsers"]
+        };
+        Assert.Equal(expected.SelectMany(field => field.Value.Select(tool => (tool, field.Key))).Order(), CredentialParameters.Pairs.Order());
+        Assert.Equal(expected.Keys.Order(), CredentialParameters.Names.Order());
+        foreach (var tool in expected.Values.SelectMany(tools => tools).Distinct().Append("OtherTool"))
+            foreach (var field in expected.Keys.Append("otherField"))
+                Assert.Equal(expected.TryGetValue(field, out var tools) && tools.Contains(tool), CredentialParameters.IsCredential(tool, field));
+    }
+
+    [Theory, InlineData("CallTool"), InlineData("PreviewToolCall")]
+    public void Forwarded_names_keep_the_field_pointer_and_ignore_ordinary_data(string wrapper)
+    {
+        string name = "0_." + new string('a', 60) + "-";
+        var args = JsonSerializer.SerializeToElement(new { name = "GetPlcWebVars", arguments = new { password = "workbench:" + name, text = "workbench:?" } });
+        Assert.Equal(("/arguments/password", name), Assert.Single(CredentialParameters.References(wrapper, args)));
+    }
+
+    [Theory, InlineData(""), InlineData(".abc"), InlineData("x/y"), InlineData("x\n"), InlineData("密码"), InlineData("too-long")]
+    public void Malformed_reference_refuses_only_a_credential_field(string name)
+    {
+        if (name == "too-long") name = new string('x', 65);
+        var args = JsonSerializer.SerializeToElement(new { password = "workbench:" + name });
+        var error = Assert.Throws<ArgumentException>(() => CredentialParameters.References("DownloadPlc", args));
+        Assert.Equal("/password", error.ParamName);
+        Assert.Empty(CredentialParameters.References("OtherTool", args));
+    }
+
+    [Theory, InlineData("PreviewToolBatch"), InlineData("RunReadOnlyToolBatch")]
+    public async Task Batch_refuses_at_the_original_operation_pointer(string batch)
+    {
+        var args = JsonSerializer.SerializeToElement(new { operations = new[] {
+            new { name = "OtherTool", arguments = new { password = "workbench:admin" } },
+            new { name = "DownloadPlc", arguments = new { password = "workbench:admin" } } } });
+        var error = Assert.Throws<ArgumentException>(() => CredentialParameters.References(batch, args));
+        Assert.Equal("/operations/1/arguments/password", error.ParamName);
+        Assert.Contains("call the tool directly", error.Message);
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21", approvalWait: (_, _, _) =>
+            throw new InvalidOperationException("Batch admission must precede credential approval."));
+        var body = (await fixture.Call(batch, args)).StructuredContent!;
+        Assert.Equal("INVALID_ARGUMENT", (string?)body["error"]?["code"]);
+        Assert.Equal("/operations/1/arguments/password", (string?)body["error"]?["details"]?["parameter"]);
+        Assert.Equal(0, fixture.Worker.Calls);
+        var vault = HostBehavior.RemovedVaultReference("DownloadPlc", JsonSerializer.SerializeToElement(new { password = "vault:old" }));
+        Assert.Equal("vault references were removed (ADR 0035); pass the credential directly", vault?.Message);
+    }
+
+    [Fact]
+    public async Task Approval_pipe_frames_bind_requested_names_and_keep_values_off_the_request()
+    {
+        var request = PendingApproval.Create("host", "21", "DownloadPlc",
+            """{"password":"workbench:admin","moduleAccessPassword":"workbench:admin","masterSecretPassword":"workbench:other"}""", null, 120);
+        using var stream = new MemoryStream();
+        await ApprovalFrames.Write(stream, request, default);
+        stream.Position = 0;
+        var read = await ApprovalFrames.Read<PendingApproval>(stream, default);
+        read.Validate();
+        Assert.Equal(new[] { "admin", "other" }, read.CredentialReferences);
+        var decision = new ApprovalDecision { RequestId = read.RequestId, PlanHash = read.PlanHash,
+            ArgumentDigest = read.ArgumentDigest, Decision = "granted" };
+        Assert.False(decision.Matches(read));
+        decision.Credentials = new() { ["admin"] = "a", ["wrong"] = "b" };
+        Assert.False(decision.Matches(read));
+        decision.Credentials.Remove("wrong");
+        Assert.False(decision.Matches(read));
+        decision.Credentials["other"] = new string('b', 1025);
+        Assert.False(decision.Matches(read));
+        decision.Credentials["other"] = "";
+        Assert.False(decision.Matches(read));
+        decision.Credentials["other"] = new string('b', 1024);
+        stream.SetLength(0);
+        await ApprovalFrames.Write(stream, decision, default);
+        stream.Position = 0;
+        Assert.True((await ApprovalFrames.Read<ApprovalDecision>(stream, default)).Matches(read));
+        decision.Credentials["extra"] = "c";
+        Assert.False(decision.Matches(read));
+        decision.Credentials.Remove("extra");
+        decision.Decision = "denied";
+        Assert.False(decision.Matches(read));
+        read.CredentialReferences = null;
+        Assert.False(decision.Matches(read));
+        decision.Decision = "granted";
+        Assert.False(decision.Matches(read));
+        decision.Credentials = null;
+        Assert.True(decision.Matches(read));
+    }
+
+    [Theory, InlineData("duplicate"), InlineData("32"), InlineData("invalid")]
+    public void Request_refuses_invalid_reference_lists(string kind)
+    {
+        var request = PendingApproval.Create("host", "21", "GetPlcWebVars", "{}", null, 120);
+        request.CredentialReferences = kind switch { "duplicate" => ["x", "x"], "32" => Enumerable.Range(0, 32).Select(i => i.ToString()).ToArray(),
+            _ => ["bad!"] };
+        Assert.Throws<InvalidDataException>(request.Validate);
+    }
+
+    [Fact]
+    public async Task Duplicate_credential_keys_in_a_granted_decision_are_refused()
+    {
+        using var json = JsonDocument.Parse("""
+            {"Version":1,"RequestId":"request","PlanHash":"plan","ArgumentDigest":"digest","Decision":"granted","Credentials":{"x":"one","x":"two"}}
+            """);
+        using var stream = new MemoryStream();
+        await ApprovalFrames.Write(stream, json.RootElement, default);
+        stream.Position = 0;
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => ApprovalFrames.Read<ApprovalDecision>(stream, default));
+        Assert.Equal("Duplicate Workbench credential name.", error.Message);
+    }
+
+    [System.Text.Json.Serialization.JsonUnmappedMemberHandling(System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow)]
+    private sealed record LegacyRequest(int Version, string Kind, string? Outcome, string RequestId, string Host, string ReleaseKey,
+        string Tool, string Risk, string RiskAction, bool OverwritesExisting, string PlanHash, string ArgumentDigest, string ProjectIdentity,
+        string ParametersJson, ApprovalAction[] Operations, int TimeoutSeconds, DateTimeOffset Deadline, string? PlanJson, string? Actor,
+        string? OperatorCallId);
+
+    [Fact]
+    public async Task A_reader_without_credential_references_accepts_ordinary_requests_and_refuses_reference_requests()
+    {
+        using var stream = new MemoryStream();
+        var plain = PendingApproval.Create("host", "21", "GetPlcWebVars", "{}", null, 120);
+        await ApprovalFrames.Write(stream, plain, default);
+        stream.Position = 0;
+        Assert.Equal(plain.RequestId, (await ApprovalFrames.Read<LegacyRequest>(stream, default)).RequestId);
+        var withReference = PendingApproval.Create("host", "21", "GetPlcWebVars", """{"password":"workbench:x"}""", null, 120);
+        stream.SetLength(0);
+        await ApprovalFrames.Write(stream, withReference, default);
+        stream.Position = 0;
+        var error = await Assert.ThrowsAsync<JsonException>(() => ApprovalFrames.Read<LegacyRequest>(stream, default));
+        Assert.Contains("CredentialReferences", error.Message);
+    }
+
+    [Fact]
+    public async Task Optional_members_do_not_admit_unknown_fields_on_either_frame()
+    {
+        var request = PendingApproval.Create("host", "21", "GetPlcWebVars", """{"password":"workbench:x"}""", null, 120);
+        Assert.NotNull(request.CredentialReferences);
+        async Task Refuses<T>(T frame)
+        {
+            var json = JsonSerializer.SerializeToNode(frame)!.AsObject();
+            json["Unexpected"] = true;
+            using var stream = new MemoryStream();
+            await ApprovalFrames.Write(stream, json, default);
+            stream.Position = 0;
+            await Assert.ThrowsAsync<JsonException>(() => ApprovalFrames.Read<T>(stream, default));
+        }
+        await Refuses(request);
+        await Refuses(new ApprovalDecision());
+    }
+}

@@ -182,6 +182,13 @@ namespace TiaMcpServer.ModelContextProtocol
                 meta["versionAvailable"] = false;
                 return new ResponseStringList { Message = versionProblem, Meta = meta };
             }
+            if (HostBehavior.CredentialDispatchRefusal(canonical, JsonSerializer.SerializeToElement(args)) is { } credentialError)
+            {
+                meta["ok"] = false;
+                meta["success"] = false;
+                meta["validationError"] = JsonNode.Parse(V4Json.Serialize(credentialError));
+                return new ResponseStringList { Message = credentialError.Message, Meta = meta };
+            }
             var report = PreflightLogic.Analyze(specs, args, discloseUnknownNames: false);
             if (canonical == "PrefillWorkbenchForm" && args["form"] is JsonValue form && form.TryGetValue<string>(out var formName)
                 && args["mode"] is JsonValue mode && mode.TryGetValue<string>(out var modeName) && args["fields"] is JsonObject fields)

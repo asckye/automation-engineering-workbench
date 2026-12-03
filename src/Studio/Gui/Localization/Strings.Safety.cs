@@ -22,6 +22,12 @@ internal static partial class Strings
         ("Settings.StorageSubtitle", "Log retention, diagnostics and data paths", "日志保留、脱敏诊断包与数据目录"),
         ("Settings.ApprovalRule", "Require approval for MCP writes", "普通写操作默认工作台人工审批"),
         ApprovalRuleHint(),
+        ("Approval.WorkbenchCredential", "Workbench credential", "工作台凭据"),
+        ("Approval.CredentialSaved", "Saved", "已保存"),
+        ("Approval.RememberCredentials", "Remember for this Workbench session", "在本次工作台运行期间记住"),
+        ("Settings.WorkbenchCredentials", "Workbench credentials", "工作台凭据"),
+        ("Settings.RemoveCredential", "Remove", "移除"),
+        ("Settings.ClearCredentials", "Clear all", "全部清除"),
         ("Settings.ExpiryHint", "Auto-deny on expiry", "倒计时归零自动拒绝"),
         ("Settings.PlanHint", "Expired plans require a new preview", "过期后须重新预检"),
         ("Settings.DurationCustom", "Custom", "自定义"),
@@ -35,9 +41,10 @@ internal static partial class Strings
         ("Settings.AddAndSave", "Add & save", "添加并保存"),
         ("Settings.PolicyDetails", "Approval policy details", "查看审批策略详情"),
         ("Settings.AlwaysConfirmed", "Even with approval off, the Workbench requires confirmation to execute CloseProject with discardChanges=true " +
-            "or to write to a physical online target. ManagePlcDataBlockSnapshot read/exportSnapshot and InvokeUnifiedOpenPipe read/browse messages " +
+            "or to write to a physical online target, and for every use of a Workbench credential. " +
+            "ManagePlcDataBlockSnapshot read/exportSnapshot and InvokeUnifiedOpenPipe read/browse messages " +
             "can proceed. The createSnapshot action, verified PLCSIM downloads and the three PLCSIM-only tools follow the ordinary approval switch.",
-            "关闭普通审批后，执行 CloseProject 且 discardChanges=true 或向真实设备在线写入，仍须工作台人工确认。" +
+            "关闭普通审批后，执行 CloseProject 且 discardChanges=true、向真实设备在线写入或使用工作台凭据，仍须工作台人工确认。" +
             "ManagePlcDataBlockSnapshot 的 read、exportSnapshot 及 InvokeUnifiedOpenPipe 的读取、浏览消息可直接执行。" +
             "创建快照、已验证的 PLCSIM 下载和三个 PLCSIM 专用工具沿用普通审批开关。"),
         ("Settings.DownloadSafety", "Download safety", "下载安全"),
@@ -108,6 +115,7 @@ internal static partial class Strings
         WriteApprovalOperation.GitStageOrCommit => ("Git staging and commits", "暂存或提交 Git 更改"),
         WriteApprovalOperation.OpennessGroupChange => ("Windows Openness group changes", "更改 Windows 的 Openness 用户组"),
         WriteApprovalOperation.CompileWithSafetyPassword => ("compiling with a safety password", "使用安全密码编译"),
+        WriteApprovalOperation.WorkbenchCredential => ("using a Workbench credential", "使用工作台凭据"),
         WriteApprovalOperation.EnvironmentRepair => ("environment repairs", "修复环境"),
         WriteApprovalOperation.SimulatorWrite => ("PLCSIM operations and verified simulator downloads", "PLCSIM 专用操作和已验证的仿真下载"),
         WriteApprovalOperation.SnapshotReadExportOrCapture => ("snapshot reads, exports and captures", "读取、导出或创建快照"),

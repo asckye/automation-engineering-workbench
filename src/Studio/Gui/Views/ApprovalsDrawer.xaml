@@ -1,6 +1,18 @@
 <UserControl xmlns:ux="clr-namespace:TiaOpenness.Gui.Controls" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:TiaOpenness.Gui.Localization" x:Class="TiaOpenness.Gui.Views.ApprovalsDrawer"
   PreviewKeyDown="OnDecisionKeyDown" AutomationProperties.ItemStatus="{Binding DecisionStatus}">
+  <UserControl.Resources>
+    <DataTemplate x:Key="CredentialField">
+      <StackPanel Margin="0,0,0,8">
+        <Label Target="{Binding ElementName=Entry}" Style="{StaticResource Primer.FormLabel}">
+          <TextBlock x:Name="CredentialLabel"><Run Text="{l:Tr Approval.WorkbenchCredential}"/> <Run Text="{Binding Mode=OneWay}"/></TextBlock>
+        </Label>
+        <TextBlock x:Name="Saved" Text="{l:Tr Approval.CredentialSaved}" Style="{StaticResource Primer.Muted}"/>
+        <PasswordBox x:Name="Entry" AutomationProperties.LabeledBy="{Binding ElementName=CredentialLabel}" MaxLength="1024"
+          Style="{StaticResource Primer.SecretInput}" PasswordChanged="OnPasswordChanged"/>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
   <Grid>
     <Grid x:Name="ApprovalBackdrop">
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
@@ -151,6 +163,11 @@
                             </DataTemplate></ItemsControl.ItemTemplate>
                         </ItemsControl>
                       </StackPanel>
+                      <StackPanel x:Name="CredentialSection" Visibility="Collapsed" Margin="16,8">
+                        <StackPanel x:Name="CredentialFields"/>
+                        <CheckBox x:Name="RememberCredentials" Content="{l:Tr Approval.RememberCredentials}"
+                          AutomationProperties.Name="{l:Tr Approval.RememberCredentials}"/>
+                      </StackPanel>
                       <TextBlock Text="{l:Tr Approval.DownloadChecklist}" Style="{StaticResource Primer.ContainerTitle}" Margin="16,8"
                         Visibility="{Binding PhysicalDownload, Converter={StaticResource BoolToVisibility}}"/>
                       <ItemsControl ItemsSource="{Binding DestructiveFields}" Margin="16,0" ItemTemplate="{StaticResource Approval.FieldRow}"/>
@@ -235,9 +252,11 @@
                   <Button x:Name="DenyRequest" MaxWidth="200" Grid.Column="1" AutomationProperties.Name="{Binding DenyLabel}" Content="{Binding DenyLabel}"
                     Style="{StaticResource Primer.DenyRequest}" MinHeight="32" IsDefault="{Binding Destructive}" IsCancel="False"
                     IsEnabled="{Binding CanDecide}" Click="OnDeny"/>
-                  <Button x:Name="ApproveRequest" MaxWidth="212" Grid.Column="2" Margin="8,0,0,0" AutomationProperties.Name="{Binding ApproveLabel}"
+                  <Border x:Name="CredentialGate" Grid.Column="2" Margin="8,0,0,0">
+                    <Button x:Name="ApproveRequest" MaxWidth="212" AutomationProperties.Name="{Binding ApproveLabel}"
                     Content="{Binding ApproveLabel}" Style="{StaticResource Primer.ApproveRequest}" MinHeight="32" IsDefault="False" IsCancel="False"
                     IsEnabled="{Binding CanDecide}" Click="OnApprove"/>
+                  </Border>
                 </Grid>
               </Border>
             </Grid>

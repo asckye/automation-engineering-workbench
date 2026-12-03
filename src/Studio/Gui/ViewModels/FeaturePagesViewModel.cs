@@ -244,9 +244,10 @@ public sealed partial class FeaturePagesViewModel : ObservableObject, IDisposabl
         return true;
     }
 
-    public void Decide(ApprovalRow row, bool approve) => RunFeedback(() =>
+    public void Decide(ApprovalRow row, bool approve, IReadOnlyDictionary<string, string>? values = null, bool remember = false) => RunFeedback(() =>
     {
-        bool accepted = approve ? Approvals.Approve(row.Request.Id) : Approvals.Deny(row.Request.Id);
+        bool accepted = !approve ? Approvals.Deny(row.Request.Id) : values == null ? Approvals.Approve(row.Request.Id)
+            : Approvals.Approve(row.Request.Id, values, remember);
         if (!accepted) return new(LocalizedText.Key("Approval.NoLongerPending"), ToastKind.Warning);
         return new(LocalizedText.Key(approve ? "Approval.ApprovedRequest" : "Approval.RejectedRequest", row.Request.Id));
     }, decisionRow: row);

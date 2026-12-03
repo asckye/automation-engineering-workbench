@@ -150,6 +150,82 @@ public sealed class ApprovalServiceTests
         { Assert.False(service.Enabled); Assert.Equal(300, service.TimeoutSeconds); service.Enabled = true; }
         Assert.Equal(2, audit.Read().Count(r => r.Event == "approval-switch"));
     }
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task Credential_decision_returns_only_requested_values_and_remembers_only_on_opt_in(bool remember)
+    {
+        string root = Scratch(), pipe = "tia-gui-credential-" + Guid.NewGuid().ToString("N");
+        string value = Guid.NewGuid().ToString("N");
+        using var traceText = new StringWriter();
+        using var listener = new System.Diagnostics.TextWriterTraceListener(traceText);
+        System.Diagnostics.Trace.Listeners.Add(listener);
+        try
+        {
+            var audit = new AuditLog(Path.Combine(root, "audit"));
+            using var service = new ApprovalService(Path.Combine(root, "approval.settings"), pipe, audit);
+            var arrived = new TaskCompletionSource<ApprovalRequest>(TaskCreationOptions.RunContinuationsAsynchronously);
+            service.NewRequest += (_, row) => arrived.TrySetResult(row);
+            var request = PendingApproval.Create("foundation", "21", "GetPlcWebVars", """{"password":"workbench:admin"}""", null, 120);
+            var call = ApprovalClient.Wait(request, new ApprovalSettings(true, 120), CancellationToken.None, pipe, audit);
+            var row = await arrived.Task.WaitAsync(TestDeadlines.Hang);
+            Assert.Equal(new[] { "admin" }, row.CredentialReferences);
+            Assert.False(service.Approve(row.Id));
+            Assert.True(service.Approve(row.Id, new System.Collections.Generic.Dictionary<string, string> { ["admin"] = value }, remember));
+            var result = await call.WaitAsync(TestDeadlines.Hang);
+            Assert.Null(result.Reason);
+            Assert.True(result.Credentials?.Count == 1 && result.Credentials["admin"] == value);
+            result.ClearCredentials();
+            Assert.Null(result.Credentials);
+            Assert.Equal(remember, service.Credentials.TryGet("admin", out var saved));
+            if (remember) Assert.True(saved == value);
+            listener.Flush();
+            foreach (string projection in new[] { System.Text.Json.JsonSerializer.Serialize(service.Requests), request.ParametersJson, traceText.ToString() })
+            {
+                bool disclosed = projection.Contains(value, StringComparison.Ordinal);
+                Assert.False(disclosed, "A credential appeared outside the granted decision.");
+            }
+            await ApprovalClient.Complete(result, "succeeded", pipe);
+            await Eventually(service, () => service.Requests.Single().State == ApprovalState.Completed);
+            var nextRow = new TaskCompletionSource<ApprovalRequest>(TaskCreationOptions.RunContinuationsAsynchronously);
+            service.NewRequest += (_, next) => nextRow.TrySetResult(next);
+            var nextRequest = PendingApproval.Create("foundation", "21", "GetPlcWebVars", """{"password":"workbench:admin"}""", null, 120);
+            var nextCall = ApprovalClient.Wait(nextRequest, new ApprovalSettings(false, 120), CancellationToken.None, pipe, audit);
+            var nextId = (await nextRow.Task.WaitAsync(TestDeadlines.Hang)).Id;
+            Assert.False(nextCall.IsCompleted);
+            Assert.Equal(remember, service.Approve(nextId));
+            if (!remember) Assert.True(service.Deny(nextId));
+            using var nextResult = await nextCall.WaitAsync(TestDeadlines.Hang);
+            Assert.False(nextResult.Disabled);
+            if (remember) Assert.True(nextResult.Reason == null && nextResult.Credentials?["admin"] == value);
+            else { Assert.Equal("denied", nextResult.Reason); Assert.Null(nextResult.Credentials); }
+            service.Dispose();
+            Assert.Empty(service.Credentials.Names);
+            Assert.False(service.Credentials.TryGet("admin", out _));
+        }
+        finally { System.Diagnostics.Trace.Listeners.Remove(listener); }
+    }
+
+    [Fact]
+    public async Task Disconnect_before_delivery_does_not_remember_an_approved_credential()
+    {
+        string root = Scratch(), pipe = "tia-gui-credential-" + Guid.NewGuid().ToString("N");
+        using var service = new ApprovalService(Path.Combine(root, "approval.settings"), pipe);
+        using var client = new System.IO.Pipes.NamedPipeClientStream(".", pipe, System.IO.Pipes.PipeDirection.InOut,
+            System.IO.Pipes.PipeOptions.Asynchronous);
+        var granted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        service.NewRequest += (_, row) =>
+        {
+            client.Dispose();
+            granted.SetResult(service.Approve(row.Id, new System.Collections.Generic.Dictionary<string, string> { ["test"] = "fixture-value" }, true));
+        };
+        using var timeout = new CancellationTokenSource(TestDeadlines.Hang);
+        await client.ConnectAsync(timeout.Token);
+        await ApprovalFrames.Write(client, PendingApproval.Create("foundation", "21", "GetPlcWebVars",
+            """{"password":"workbench:test"}""", null, 120), timeout.Token);
+        Assert.True(await granted.Task.WaitAsync(TestDeadlines.Hang));
+        await Eventually(service, () => service.Requests.SingleOrDefault()?.State == ApprovalState.Disconnected);
+        Assert.Empty(service.Credentials.Names);
+    }
+
     private static async Task Eventually(ApprovalService service, Func<bool> check)
     {
         var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

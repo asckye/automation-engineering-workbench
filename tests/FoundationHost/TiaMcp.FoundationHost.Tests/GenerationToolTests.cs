@@ -32,9 +32,19 @@ public sealed class GenerationToolTests : IDisposable
         const string name = "ApplyGenerationPlan";
         var args = new JsonObject { ["planId"] = "fixture", ["expectedPlanHash"] = new string('a', 64),
             ["expectedProjectFile"] = Path.Combine(root, "Fixture.ap21"), ["dryRun"] = false };
-        var result = await Tool(name, "21").InvokeAsync(Request(name, args));
+        int outerWaits = 0;
+        var result = await Tool(name, "21", _ => outerWaits++).InvokeAsync(Request(name, args));
+        Assert.Equal(0, outerWaits);
         Assert.Equal("INVALID_ARGUMENT", (string?)result.StructuredContent?["error"]?["code"]);
         Assert.Equal("not-started", (string?)result.StructuredContent?["meta"]?["execution"]);
+    }
+
+    [Fact]
+    public void Generation_tools_have_no_credential_fields_and_only_apply_owns_approval()
+    {
+        var tools = GenerationTool.Create("21").Cast<GenerationTool>().ToArray();
+        Assert.Equal("ApplyGenerationPlan", Assert.Single(tools, tool => tool.OwnsApproval).ProtocolTool.Name);
+        Assert.All(tools, tool => Assert.False(CredentialParameters.AcceptsReferences(tool.ProtocolTool.Name)));
     }
 
     [Theory]

@@ -41,7 +41,10 @@ public partial class SettingsView : UserControl
 
     internal void Initialize(IApprovalService approvals, McpSessionPanel? session = null)
     {
+        DetachApprovals();
         _approvals = approvals;
+        approvals.Credentials.NamesChanged += OnCredentialNamesChanged;
+        RefreshCredentialNames();
         approvals.PropertyChanged += OnApprovalChanged;
         UpdateApproval();
         ControlEnabled.IsChecked = App.Settings.WorkbenchControlEnabled;
@@ -140,7 +143,15 @@ public partial class SettingsView : UserControl
     internal void Dispose()
     {
         SetFeatures(null);
-        if (_approvals != null) _approvals.PropertyChanged -= OnApprovalChanged; _approvals = null;
+        DetachApprovals();
+    }
+
+    private void DetachApprovals()
+    {
+        if (_approvals == null) return;
+        _approvals.PropertyChanged -= OnApprovalChanged;
+        _approvals.Credentials.NamesChanged -= OnCredentialNamesChanged;
+        _approvals = null;
     }
 
     private void OnApprovalChanged(object? sender, PropertyChangedEventArgs e)

@@ -182,6 +182,8 @@ public sealed class ResponsivenessHarness(WpfContext wpf)
         public IReadOnlyList<ApprovalRequest> Requests => _rows;
         public event EventHandler<ApprovalRequest>? NewRequest;
         public bool CanDecide(string id) => _rows.Any(r => r.Id == id && r.State == ApprovalState.Pending);
+        public CredentialStore Credentials => _real.Credentials;
+        public bool Approve(string id, IReadOnlyDictionary<string, string> values, bool remember) => false;
         public bool Approve(string id) => false;
         public bool Deny(string id) => false;
         public void Refresh() => _real.Refresh();

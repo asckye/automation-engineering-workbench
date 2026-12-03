@@ -176,16 +176,19 @@ internal sealed class FoundationV4Tool : McpServerTool
     internal static JsonObject RecoverySchema(string name, JsonElement input)
         => JsonNode.Parse(CanonicalToolParameters.Schema(name, input).GetRawText())!.AsObject();
     // The admission tests also exercise this predicate directly with malformed dryRun values.
-    private bool IsApprovalWrite(JsonObject args) => ApprovalWriteCandidate(args).HasValue;
+    private bool IsApprovalWrite(JsonObject args)
+    {
+        var (hasDryRun, defaultPreview) = PreviewPolicy(inner.ProtocolTool);
+        return HostBehavior.ApprovalWrite(tool.Name, args, ClassifiedWrite(args), hasDryRun, defaultPreview);
+    }
+
+    private bool ClassifiedWrite(JsonObject args)
+        => inner is FoundationTool { IsWrite: true } || inner is GenerationTool generation && generation.ApprovalWrite(args);
 
     private WriteApprovalOperation? ApprovalWriteCandidate(JsonObject args)
     {
-        var properties = inner.ProtocolTool.InputSchema.GetProperty("properties");
-        bool hasDryRun = properties.TryGetProperty("dryRun", out var schema);
-        bool defaultPreview = !hasDryRun || !schema.TryGetProperty("default", out var defaultValue)
-            || defaultValue.ValueKind != JsonValueKind.False;
-        return HostBehavior.ApprovalWriteCandidate(tool.Name, args,
-            inner is FoundationTool { IsWrite: true } || inner is GenerationTool generation && generation.ApprovalWrite(args), hasDryRun, defaultPreview);
+        var (hasDryRun, defaultPreview) = PreviewPolicy(inner.ProtocolTool);
+        return HostBehavior.ApprovalWriteCandidate(tool.Name, args, ClassifiedWrite(args), hasDryRun, defaultPreview);
     }
     internal static (bool HasDryRun, bool DefaultPreview) PreviewPolicy(Tool declaration)
         => DeclaredHost.PreviewPolicy(declaration);
@@ -222,10 +225,8 @@ internal sealed class FoundationV4Tool : McpServerTool
         }
         using var sharedStagingSession = (inner as FoundationTool)?.EnterSharedRequest(request);
         using var stagingSession = (inner as FoundationTool)?.EnterStagingRequest();
-        var candidate = ApprovalWriteCandidate(arguments);
-        bool write = candidate.HasValue;
+        bool write = IsApprovalWrite(arguments);
         var settings = approvalSettings?.Invoke() ?? TiaOpenness.Shared.ApprovalSettings.Load(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
-        settings = settings.WithRequiredApproval(HostBehavior.ApprovalRequired(settings.Enabled, tool.Name, arguments, candidate));
         TiaOpenness.Shared.ApprovalOutcome? approval = null;
         string id = Meta.Correlate(TiaOpenness.Shared.AuditInvocation.CurrentRequestId
             ?? (sharedSession
@@ -272,6 +273,10 @@ internal sealed class FoundationV4Tool : McpServerTool
         var args = request.Params?.Arguments ?? new Dictionary<string, JsonElement>();
         var arguments = JsonSerializer.SerializeToNode(args)!.AsObject();
         var argumentsInput = JsonSerializer.SerializeToElement(args);
+        var candidate = internalPrecheck ? null : ApprovalWriteCandidate(arguments);
+        settings = settings.WithRequiredApproval(HostBehavior.ApprovalRequired(settings.Enabled, tool.Name, arguments, candidate));
+        bool requestApproval = candidate.HasValue && (candidate != WriteApprovalOperation.WorkbenchCredential
+            || !DeclaredHost.IsReadOnlyApprovalPreview && !TiaOpenness.Shared.AuditInvocation.IsReadOnlyPreview);
         using var correlation = TiaMcpServer.ModelContextProtocol.InvocationJournal.UseCorrelation(id);
         using var journal = internalPrecheck ? null : TiaMcpServer.ModelContextProtocol.InvocationJournal
             .Observe(id, tool.Name, InvocationHost.InvocationHostTag, release,
@@ -342,7 +347,7 @@ internal sealed class FoundationV4Tool : McpServerTool
         IDisposable? lane = null;
         try
         {
-            if ((HostBehavior.RemovedVaultReference(tool.Name, argumentsInput)
+            if ((HostBehavior.CredentialArgumentRefusal(tool.Name, argumentsInput)
                 ?? HostBehavior.CompilePasswordRefusal(release, tool.Name, argumentsInput)
                 ?? HostBehavior.MissingRuntimeWriteConfirmation(tool.Name, argumentsInput)) is { } admissionError)
                 return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, admissionError));
@@ -419,7 +424,7 @@ internal sealed class FoundationV4Tool : McpServerTool
             if (declaredPortInputAndPaging && write && settings.Enabled)
                 CallerInputFiles.Validate(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject());
             TiaOpenness.Shared.PendingApproval? pending = null;
-            if (write && inner is not GenerationTool { OwnsApproval: true })
+            if (requestApproval && inner is not GenerationTool { OwnsApproval: true })
             {
                 pending = TiaOpenness.Shared.PendingApproval
                     .Create(InvocationHost.InvocationHostTag, release, tool.Name, JsonSerializer.Serialize(args),
@@ -454,7 +459,7 @@ internal sealed class FoundationV4Tool : McpServerTool
                             {
                                 using var onlinePreview = DeclaredHost.BeginReadOnlyApprovalPreview();
                                 using var readOnlyAudit = TiaOpenness.Shared.AuditInvocation.ReadOnlyPreview();
-                                refusal = await InvokeCoreAsync(request, cancellationToken, settings, _ => { }, id, null, false, true);
+                                refusal = await InvokeCoreAsync(request, cancellationToken, settings, _ => { }, id, null, write: false, internalPrecheck: true);
                             }
                             finally { request.Params = originalRequest; }
                         }
@@ -525,6 +530,9 @@ internal sealed class FoundationV4Tool : McpServerTool
                 adapted.Remove(parameter);
                 adapted[parameter + "Json"] = JsonSerializer.SerializeToElement(input.Json);
             }
+            if (TiaOpenness.Shared.CredentialParameters.AcceptsReferences(tool.Name)
+                && HostBehavior.CredentialDispatchRefusal(tool.Name, JsonSerializer.SerializeToElement(adapted)) is { } credentialError)
+                return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, credentialError));
             var original = request.Params;
             request.Params = new CallToolRequestParams { Name = inner.ProtocolTool.Name, Arguments = adapted };
             try
@@ -588,7 +596,7 @@ internal sealed class FoundationV4Tool : McpServerTool
             FoundationV4Result.Invalid((ex as ArgumentException)?.ParamName ?? ""))); }
         catch (Exception) /* swallow(privacy): return a value-free V4 failure; implementation details are not protocol data */
         { return await Recorded(FoundationV4Result.HostFailure(release, tool.Name, id, dispatch != null)); }
-        finally { dispatch?.Dispose(); lane?.Dispose(); }
+        finally { approval?.ClearCredentials(); dispatch?.Dispose(); lane?.Dispose(); }
     }
 
     internal CallToolResult? ReadinessRefusal(string id)

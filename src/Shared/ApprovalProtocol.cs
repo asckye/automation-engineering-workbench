@@ -35,6 +35,8 @@ namespace TiaOpenness.Shared
         public string PlanHash { get; set; } = "";
         public string ArgumentDigest { get; set; } = "";
         public string ProjectIdentity { get; set; } = "{}";
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string[]? CredentialReferences { get; set; }
         public string ParametersJson { get; set; } = "{}";
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string? PlanJson { get; set; }
@@ -56,6 +58,8 @@ namespace TiaOpenness.Shared
             string? identity, int seconds, string? requestId = null)
         {
             var original = JsonNode.Parse(arguments)!.AsObject();
+            var references = CredentialParameters.References(tool, JsonSerializer.SerializeToElement(original)).Select(field => field.Name)
+                .Distinct(StringComparer.Ordinal).ToArray();
             var outputs = ApprovalOutputTargets.Normalize(tool, original);
             var args = ReviewArguments(tool, original);
             var target = JsonNode.Parse(identity ?? "{}")!.AsObject();
@@ -85,6 +89,7 @@ namespace TiaOpenness.Shared
                 Tool = tool, Risk = risk, RiskAction = risk == "write" ? "execute" : Deletes(tool, original) ? "delete" : "online",
                 OverwritesExisting = Flag(original, "overwrite"), PlanHash = plan ?? digest, ArgumentDigest = digest, ProjectIdentity =
                     Display(target, "identity").ToJsonString(),
+                CredentialReferences = references.Length == 0 ? null : references,
                 ParametersJson = display.ToJsonString(), TimeoutSeconds = seconds,
                 BatchPlan = original["batchPlan"]?.DeepClone() as JsonObject,
                 InvocationArgumentsDigest = Hash(Canonical(args)),
@@ -194,6 +199,9 @@ namespace TiaOpenness.Shared
         internal void Validate()
         {
             ValidateAttribution();
+            if (CredentialReferences is { } names && (names.Length > 31 || names.Any(name => !CredentialParameters.IsValidName(name))
+                || names.Distinct(StringComparer.Ordinal).Count() != names.Length))
+                throw new InvalidDataException("Invalid Workbench credential references.");
             if (string.IsNullOrWhiteSpace(RequestId) || string.IsNullOrWhiteSpace(Host)
                 || string.IsNullOrWhiteSpace(ReleaseKey) || string.IsNullOrWhiteSpace(Tool)
                 || !IsHash(PlanHash) || !IsHash(ArgumentDigest) || Risk is not ("write" or "destructive")
@@ -509,9 +517,15 @@ namespace TiaOpenness.Shared
         public string RequestId { get; set; } = "";
         public string PlanHash { get; set; } = "";
         public string ArgumentDigest { get; set; } = "";
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public Dictionary<string, string>? Credentials { get; set; }
         public string Decision { get; set; } = "denied";
         internal bool Matches(PendingApproval request) => Version == 1 && RequestId == request.RequestId
-            && PlanHash == request.PlanHash && ArgumentDigest == request.ArgumentDigest && (Decision == "granted" || Decision == "denied");
+            && PlanHash == request.PlanHash && ArgumentDigest == request.ArgumentDigest && Decision is "granted" or "denied"
+            && (request.CredentialReferences is { Length: > 0 } names
+                ? Decision == "granted" && Credentials != null && Credentials.Count == names.Length
+                    && Credentials.All(pair => names.Contains(pair.Key, StringComparer.Ordinal) && pair.Value is { Length: >= 1 and <= 1024 })
+                : Credentials == null);
     }
     // Length-prefixed UTF-8, bounded independently of tool/worker transports.
     internal static class ApprovalFrames
@@ -544,6 +558,13 @@ namespace TiaOpenness.Shared
                             "Operations", "TimeoutSeconds", "Deadline"
                     };
                 if (required.Any(field => !fields.Contains(field))) throw new InvalidDataException("Missing approval field.");
+                if (typeof(T) == typeof(ApprovalDecision) && doc.RootElement.TryGetProperty("Credentials", out var credentials)
+                    && credentials.ValueKind == JsonValueKind.Object)
+                {
+                    var names = new HashSet<string>(StringComparer.Ordinal);
+                    foreach (var field in credentials.EnumerateObject())
+                        if (!names.Add(field.Name)) throw new InvalidDataException("Duplicate Workbench credential name.");
+                }
                 if (typeof(T) == typeof(PendingApproval))
                 {
                     int version = doc.RootElement.GetProperty("Version").GetInt32();

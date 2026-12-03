@@ -22,6 +22,7 @@ public sealed record ApprovalRequest(string Id, string Client, string Transport,
     public string ProjectIdentity { get; init; } = "";
     public string Actor { get; init; } = "mcp";
     public string? OperatorCallId { get; init; }
+    public IReadOnlyList<string> CredentialReferences { get; init; } = [];
     public string? GenerationPlan { get; init; }
 }
 

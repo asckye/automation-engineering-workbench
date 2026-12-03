@@ -16,14 +16,15 @@ namespace TiaMcp.Logic.V4
         DiscardOnClose,
         OnlineWrite,
         CompileWithSafetyPassword,
-        EnvironmentRepair
+        EnvironmentRepair,
+        WorkbenchCredential
     }
 
     public static class WriteApprovalPolicy
     {
         public static bool AlwaysConfirmed(this WriteApprovalOperation operation) => operation switch
         {
-            WriteApprovalOperation.DiscardOnClose or WriteApprovalOperation.OnlineWrite => true,
+            WriteApprovalOperation.DiscardOnClose or WriteApprovalOperation.OnlineWrite or WriteApprovalOperation.WorkbenchCredential => true,
             WriteApprovalOperation.OfflineWrite or WriteApprovalOperation.SaveOrCloseProject or WriteApprovalOperation.ImportStaging
                 or WriteApprovalOperation.OutsideOutputFolder or WriteApprovalOperation.GitStageOrCommit or WriteApprovalOperation.OpennessGroupChange
                 or WriteApprovalOperation.SimulatorWrite or WriteApprovalOperation.SnapshotReadExportOrCapture or WriteApprovalOperation.OpenPipeRead

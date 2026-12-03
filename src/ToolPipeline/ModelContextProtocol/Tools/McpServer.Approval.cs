@@ -118,7 +118,7 @@ namespace TiaMcpServer.ModelContextProtocol
             Func<string, Task<CallToolResult>> previewCall, CancellationToken token, Action<PendingApproval>? reviewLayout = null)
         {
             var input = JsonSerializer.Deserialize<JsonElement>(arguments);
-            if ((HostBehavior.RemovedVaultReference(name, input)
+            if ((HostBehavior.CredentialArgumentRefusal(name, input)
                 ?? HostBehavior.CompilePasswordRefusal(ReleaseKey, name, input)
                 ?? HostBehavior.MissingRuntimeWriteConfirmation(name, input)) is { } admissionError) return V4Reject(name, admissionError);
             if (ApprovalPreviewDepth.Value > 0) return null;
@@ -161,7 +161,7 @@ namespace TiaMcpServer.ModelContextProtocol
             // A write that will wait for approval refuses a missing or unreadable caller file first, so no approval is
             // requested. Other calls validate inside their journaled lane (isolated host/child journals stay correlated).
             JsonArray? layoutInputs = null;
-            if (settings.Enabled && ApprovalWrite(name, arguments))
+            if (settings.Enabled && candidate.HasValue)
             {
                 try
                 {
@@ -194,8 +194,10 @@ namespace TiaMcpServer.ModelContextProtocol
                 using var preview = BeginReadOnlyApprovalPreview();
                 using var audit = AuditInvocation.ReadOnlyPreview();
                 try {
-                    token.ThrowIfCancellationRequested(); result = await BridgeWait.On(previewCall(args.ToJsonString())).ConfigureAwait(false); token
-                        .ThrowIfCancellationRequested();
+                    token.ThrowIfCancellationRequested();
+                    result = HostBehavior.CredentialDispatchRefusal(name, JsonSerializer.SerializeToElement(args)) is { } credentialError
+                        ? V4Reject(name, credentialError) : await BridgeWait.On(previewCall(args.ToJsonString())).ConfigureAwait(false);
+                    token.ThrowIfCancellationRequested();
                 }
                 catch (OperationCanceledException) /* swallow(privacy): cancellation in the read-only precheck has no issued write */
                 { result = V4Reject(name, new Error("The approval precheck was cancelled.", new CancelledDetails("approval-precheck"))); }
@@ -226,7 +228,13 @@ namespace TiaMcpServer.ModelContextProtocol
             => ApprovalResultCandidate(tool, arguments) is { } candidate && !EffectiveApprovalSettings(tool, arguments, candidate).Enabled;
 
         internal static bool ApprovalWrite(string tool, string arguments)
-            => ApprovalWriteCandidate(tool, JsonNode.Parse(arguments)!.AsObject()).HasValue;
+            => ApprovalWrite(tool, JsonNode.Parse(arguments)!.AsObject());
+
+        private static bool ApprovalWrite(string tool, JsonObject args)
+        {
+            bool hasDryRun = TryDryRunDefault(tool, out var defaultPreview);
+            return HostBehavior.ApprovalWrite(tool, args, IsWriteTool(tool), hasDryRun, defaultPreview);
+        }
 
         private static WriteApprovalOperation? ApprovalWriteCandidate(string tool, JsonObject args)
         {
@@ -247,24 +255,32 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             var settings = ApprovalSettings.Load(ApprovalSettings.SettingsPath);
             var args = JsonNode.Parse(arguments)!.AsObject();
-            if (tool == "CallTool" && args["name"] is JsonValue name && name.TryGetValue<string>(out var target))
+            if (tool == "CallTool" && ForwardedApprovalTarget(args) is string target)
             {
                 tool = target;
                 args = args["arguments"] as JsonObject ?? new JsonObject();
+                candidate = ApprovalWriteCandidate(tool, args);
             }
             return settings.WithRequiredApproval(HostBehavior.ApprovalRequired(settings.Enabled, tool, args, candidate));
         }
         internal static bool ApprovalResultWrite(string tool, string arguments)
-            => ApprovalResultCandidate(tool, arguments).HasValue;
+        {
+            var args = JsonNode.Parse(arguments)!.AsObject();
+            if (!string.Equals(tool, "CallTool", StringComparison.OrdinalIgnoreCase)) return ApprovalWrite(tool, args);
+            return ForwardedApprovalTarget(args) is string target && ApprovalWrite(target, args["arguments"] as JsonObject ?? new JsonObject());
+        }
+
+        private static string? ForwardedApprovalTarget(JsonObject args)
+            => args["name"] is JsonValue name && name.TryGetValue<string>(out var target)
+                && !string.Equals(target, "CallTool", StringComparison.OrdinalIgnoreCase) && AllToolDescriptors(includeUnavailable: true).ContainsKey(target)
+                ? target : null;
 
         private static WriteApprovalOperation? ApprovalResultCandidate(string tool, string arguments)
         {
             var args = JsonNode.Parse(arguments)!.AsObject();
+            if (tool == "PreviewToolCall") return null;
             if (!string.Equals(tool, "CallTool", StringComparison.OrdinalIgnoreCase)) return ApprovalWriteCandidate(tool, args);
-            return args["name"] is JsonValue name && name.TryGetValue<string>(out var target)
-                && !string.Equals(target, "CallTool", StringComparison.OrdinalIgnoreCase)
-                && AllToolDescriptors(includeUnavailable: true).ContainsKey(target)
-                ? ApprovalWriteCandidate(target, args["arguments"] as JsonObject ?? new JsonObject()) : null;
+            return ForwardedApprovalTarget(args) is string target ? ApprovalWriteCandidate(target, args["arguments"] as JsonObject ?? new JsonObject()) : null;
         }
         private static string LayoutPlanHash(PendingApproval pending, JsonArray inputs)
             => PendingApproval.Hash(pending.ArgumentDigest + inputs.ToJsonString());
@@ -280,6 +296,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 return ApprovalClient.RejectAdministrativeWrite(rejected);
             }
             var args = JsonNode.Parse(arguments)!.AsObject();
+            // CallTool waits at its target, so the card and its decision belong to exactly one invocation.
             var candidate = ApprovalWriteCandidate(tool, args);
             if (!candidate.HasValue || tool == "ApplyToolBatch"
                 || ApprovalPreviewDepth.Value > 0 || AuditInvocation.IsReadOnlyPreview) return null;
@@ -376,7 +393,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 plan => reviewed = plan))
                     .ConfigureAwait(false) : null;
             if (refusal != null) return refusal;
-            var approval = approvalContext && ApprovalPreviewDepth.Value == 0
+            using var approval = approvalContext && ApprovalPreviewDepth.Value == 0
                 ? await BridgeWait.On(WaitForApproval(name, arguments, McpDispatchCancellation.Value, reviewed)).ConfigureAwait(false) : null;
             if (approval?.Reason != null) return await BridgeWait.On(ApprovalRefusalAsync(approval)).ConfigureAwait(false);
             using var dispatchLane = await BridgeWait.On(BridgeTargetLaneAsync(beforeDispatch == null ? name : "GetSessionState", arguments))

@@ -227,7 +227,7 @@ namespace TiaMcpServer.ModelContextProtocol
             // Removed access-control tools have no argument contract on this release.
             // Otherwise keep the order: typed families, the argument budget,
             // then BindV4Call (duplicates, release, typed contract, binding).
-            if (HostBehavior.RemovedVaultReference(name, arguments) is { } credentialError) return V4Reject(name, credentialError);
+            if (HostBehavior.CredentialArgumentRefusal(name, arguments) is { } credentialError) return V4Reject(name, credentialError);
 #if TIA_ENGINE_HOST
             var validationArguments = TiaMcp.FoundationHost.CanonicalParameterTool.PublicRequestArguments(method, request, arguments);
 #else

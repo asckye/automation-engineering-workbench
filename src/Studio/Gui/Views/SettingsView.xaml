@@ -354,6 +354,31 @@
             </DockPanel>
             </StackPanel>
           </Border>
+          <Border Style="{StaticResource Primer.Container}" Padding="20" Margin="0,16,0,0">
+            <StackPanel>
+              <DockPanel>
+                <Button x:Name="ClearCredentials" DockPanel.Dock="Right" HorizontalAlignment="Right" Content="{l:Tr Settings.ClearCredentials}"
+                  Style="{StaticResource Primer.Button.Ghost.Small}" Click="OnClearCredentials"/>
+                <TextBlock Text="{l:Tr Settings.WorkbenchCredentials}" Style="{StaticResource Primer.ContainerTitle}" AutomationProperties.HeadingLevel="Level3"/>
+              </DockPanel>
+              <ItemsControl x:Name="RememberedCredentials" AutomationProperties.Name="{l:Tr Settings.WorkbenchCredentials}">
+                <ItemsControl.ItemTemplate><DataTemplate>
+                  <DockPanel Margin="0,4">
+                    <Button DockPanel.Dock="Right" Content="{l:Tr Settings.RemoveCredential}" Style="{StaticResource Primer.Button.Ghost.Small}"
+                      Click="OnRemoveCredential">
+                      <AutomationProperties.Name>
+                        <MultiBinding StringFormat="{}{0} {1}">
+                          <Binding Path="Content" RelativeSource="{RelativeSource Self}"/>
+                          <Binding/>
+                        </MultiBinding>
+                      </AutomationProperties.Name>
+                    </Button>
+                    <TextBlock Text="{Binding}" Style="{StaticResource Primer.Mono.text}" VerticalAlignment="Center"/>
+                  </DockPanel>
+                </DataTemplate></ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
           <Border Style="{StaticResource Primer.Container}" Padding="20" Margin="0,16,0,0"><StackPanel x:Name="SafetyEditors">
             <DockPanel Margin="0,0,0,8">
               <Button x:Name="SaveTargetChanges" Content="{l:Tr Settings.SaveTargets}" AutomationProperties.Name="{l:Tr Settings.SaveTargets}"

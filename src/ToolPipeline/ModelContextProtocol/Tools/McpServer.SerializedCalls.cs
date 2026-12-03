@@ -268,7 +268,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 journal.Complete(() => System.Text.Json.JsonSerializer.Serialize(precheck, global::ModelContextProtocol.McpJsonUtilities.DefaultOptions));
                 return precheck;
             }
-            var approval = await McpServer.WaitForApproval(ProtocolTool.Name,
+            using var approval = await McpServer.WaitForApproval(ProtocolTool.Name,
                 System.Text.Json.JsonSerializer.Serialize(request?.Params?.Arguments ?? new Dictionary<string, System.Text.Json.JsonElement>()),
                     cancellationToken, reviewed).ConfigureAwait(false);
             if (approval?.Reason != null)

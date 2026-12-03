@@ -26,12 +26,33 @@ public partial class SettingsView
         OnlineTargets.ItemsSource = targets;
     }
 
+    private void OnCredentialNamesChanged()
+    {
+        if (Dispatcher.CheckAccess()) RefreshCredentialNames();
+        else Dispatcher.BeginInvoke(RefreshCredentialNames);
+    }
+
+    private void RefreshCredentialNames()
+    {
+        var names = _approvals?.Credentials.Names;
+        RememberedCredentials.ItemsSource = names;
+        ClearCredentials.IsEnabled = names is { Count: > 0 };
+    }
+
+    private void OnRemoveCredential(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: string name }) _approvals?.Credentials.Remove(name);
+    }
+
+    private void OnClearCredentials(object sender, RoutedEventArgs e) => _approvals?.Credentials.Clear();
+
     internal void SetSafetyService(SafetySettingsService service) => safety = service;
 
     internal Task LoadSafetyAsync() => loadingTargets is { IsCompleted: false } ? loadingTargets : loadingTargets = LoadSafetyCoreAsync();
 
     private async Task LoadSafetyCoreAsync()
     {
+        RefreshCredentialNames();
         if (safetyBusy) return;
         SetSafetyBusy(true);
         try

@@ -62,41 +62,26 @@ namespace TiaMcp.Logic.V4
         // Only the top-level credential fields that formerly resolved vault references reserve this prefix.
         internal static Error? RemovedVaultReference(string tool, JsonElement arguments, string path = "")
         {
-            if (arguments.ValueKind != JsonValueKind.Object) return null;
-            Error? Forwarded(JsonElement call, string prefix)
-                => call.ValueKind == JsonValueKind.Object && call.TryGetProperty("name", out var target) && target.ValueKind == JsonValueKind.String
-                    && call.TryGetProperty("arguments", out var nested) ? RemovedVaultReference(target.GetString()!, nested, prefix) : null;
-            if (tool is "CallTool" or "PreviewToolCall") return Forwarded(arguments, path + "/arguments");
-            if (tool is "PreviewToolBatch" or "RunReadOnlyToolBatch" && arguments.TryGetProperty("operations", out var operations)
-                && operations.ValueKind == JsonValueKind.Array)
-            {
-                int i = 0;
-                foreach (var operation in operations.EnumerateArray())
-                    if (Forwarded(operation, path + "/operations/" + i++ + "/arguments") is { } error) return error;
-                return null;
-            }
-            foreach (var field in arguments.EnumerateObject())
-            {
-                bool credential = field.Name switch
-                {
-                    "password" => tool is "CompilePlcDiagnostics" or "CompilePlcSoftware" or "ConnectOnlinePlc" or "DownloadPlc"
-                        or "GetPlcBlockFingerprints" or "UploadStationFromPlc" or "UploadDeviceParameters" or "ManagePlcBlockProtection"
-                        or "ManagePlcBlockWriteProtection" or "ManagePlcCertificate" or "ManagePlcProtection" or "ManageDeviceUsers"
-                        or "ManageProjectUserManagement" or "ManagePlcSafety" or "ManageHardwareUtilities" or "ManageDriveSecurity"
-                        or "ManageTeamcenterConnection" or "ManageSinumerikArchive" or "GetPlcWebVars" or "WritePlcWebVars"
-                        or "GetPlcWebDiagnostics" or "SetPlcWebOperatingMode",
-                    "moduleAccessPassword" or "blockBindingPassword" or "masterSecretPassword" => tool == "DownloadPlc",
-                    "umacPassword" => tool is "OpenProject" or "RetrieveProjectArchive",
-                    "currentPassword" => tool == "ManageCfcChartProtection",
-                    "newPassword" => tool is "ManagePlcBlockWriteProtection" or "ManagePlcProtection",
-                    "serverPassword" => tool == "ManageUmcUsers",
-                    _ => false
-                };
-                if (credential && field.Value.ValueKind == JsonValueKind.String && field.Value.GetString()!.StartsWith("vault:", StringComparison.Ordinal))
-                    return new Error("vault references were removed (ADR 0035); pass the credential directly",
-                        new InvalidArgumentDetails(path + "/" + field.Name, Array.Empty<string>()));
-            }
-            return null;
+            return CredentialParameters.VaultPointer(tool, arguments, path) is string pointer
+                ? new Error("vault references were removed (ADR 0035); pass the credential directly",
+                    new InvalidArgumentDetails(pointer, Array.Empty<string>()))
+                : null;
+        }
+
+        internal static Error? CredentialArgumentRefusal(string tool, JsonElement arguments)
+        {
+            if (RemovedVaultReference(tool, arguments) is { } removed) return removed;
+            CredentialParameters.ReadReferences(tool, arguments, "", out var error);
+            return error == null ? null : new Error(error.Message, new InvalidArgumentDetails(error.ParamName!, Array.Empty<string>()));
+        }
+
+        // Until substitution is available, a reference cannot enter an execution or preview frame.
+        internal static Error? CredentialDispatchRefusal(string tool, JsonElement arguments)
+        {
+            var references = CredentialParameters.ReadReferences(tool, arguments, "", out var invalid);
+            if (invalid != null) return new Error(invalid.Message, new InvalidArgumentDetails(invalid.ParamName!, Array.Empty<string>()));
+            return references.Length == 0 ? null : new Error("Workbench credential substitution is not available in this build.",
+                new PreconditionFailedDetails("workbench-credential-substitution-unavailable", null));
         }
 
         internal static bool HmiWorkerReplyUnchanged(JsonObject reply)
@@ -154,7 +139,7 @@ namespace TiaMcp.Logic.V4
 
         internal static bool ApprovalWrite(string tool, JsonObject args, bool classifiedWrite,
             bool hasDryRun, bool defaultPreview)
-            => ApprovalWriteCandidate(tool, args, classifiedWrite, hasDryRun, defaultPreview).HasValue;
+            => WriteCandidate(tool, args, classifiedWrite, hasDryRun, defaultPreview).HasValue;
 
         internal static bool IsMultiuserRead(string? action)
             => action is "read" or "listServerProjects" or "readLockState" or "listLocalSessions";
@@ -176,6 +161,16 @@ namespace TiaMcp.Logic.V4
 
         internal static WriteApprovalOperation? ApprovalWriteCandidate(string tool, JsonObject args, bool classifiedWrite,
             bool hasDryRun, bool defaultPreview)
+        {
+            if (!(hasDryRun && IsPreview(args, defaultPreview)) && HasCredentialReference(tool, args))
+                return WriteApprovalOperation.WorkbenchCredential;
+            return WriteCandidate(tool, args, classifiedWrite, hasDryRun, defaultPreview);
+        }
+
+        private static bool HasCredentialReference(string tool, JsonObject args) => CredentialParameters.AcceptsReferences(tool)
+            && CredentialParameters.ReadReferences(tool, JsonSerializer.SerializeToElement(args), "", out _).Length > 0;
+
+        private static WriteApprovalOperation? WriteCandidate(string tool, JsonObject args, bool classifiedWrite, bool hasDryRun, bool defaultPreview)
         {
             // A present non-boolean value fails closed as a write. Only an absent value follows the schema default.
             if (tool == "RestartOpennessWorker" && (!args.TryGetPropertyValue("confirmRestart", out var restart)
@@ -207,11 +202,14 @@ namespace TiaMcp.Logic.V4
             => TiaMcpServer.Siemens.DownloadTargetPolicy.OnlineTargetKind(targetIpAddress, pgPcInterface);
 
         internal static bool ApprovalRequired(bool switchEnabled, string tool, JsonObject arguments, WriteApprovalOperation? candidate = null)
-            => switchEnabled || !IsPreview(arguments, true) && AppliedWriteOperation(tool, arguments, candidate)?.AlwaysConfirmed() == true;
+            => switchEnabled || candidate == WriteApprovalOperation.WorkbenchCredential
+                || !IsPreview(arguments, true) && AppliedWriteOperation(tool, arguments, candidate)?.AlwaysConfirmed() == true;
 
         // Resolve the target and action only when deciding whether an applied write still needs approval.
         internal static WriteApprovalOperation? AppliedWriteOperation(string tool, JsonObject arguments, WriteApprovalOperation? candidate)
         {
+            if (candidate == WriteApprovalOperation.WorkbenchCredential || HasCredentialReference(tool, arguments))
+                return WriteApprovalOperation.WorkbenchCredential;
             if (tool == "CloseProject" && arguments["discardChanges"] is JsonValue discard && discard.TryGetValue<bool>(out var requested) && requested)
                 return WriteApprovalOperation.DiscardOnClose;
             if (TiaMcpServer.ModelContextProtocol.ToolTaxonomy.OperationOf(tool, null).Operation != "ONLINE-WRITE")

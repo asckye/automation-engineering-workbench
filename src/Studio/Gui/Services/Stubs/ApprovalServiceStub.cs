@@ -6,7 +6,7 @@ using TiaOpenness.Gui.Common;
 namespace TiaOpenness.Gui.Services.Stubs;
 
 // Stub until P6-44: settings are memory-only; no host approval or execution is connected.
-public sealed class ApprovalServiceStub : ObservableObject, IApprovalService
+public sealed class ApprovalServiceStub : ObservableObject, IApprovalService, IDisposable
 {
     private readonly List<ApprovalRequest> _requests = [];
     private readonly Func<DateTimeOffset> _now;
@@ -53,7 +53,17 @@ public sealed class ApprovalServiceStub : ObservableObject, IApprovalService
     public bool CanDecide(string requestId) => !_requests.Any(r => r.State is ApprovalState.Approved or ApprovalState.Executing)
         && _requests.FirstOrDefault(r => r.State == ApprovalState.Pending)?.Id == requestId;
 
-    public bool Approve(string requestId) => Decide(requestId, ApprovalState.Approved);
+    public CredentialStore Credentials { get; } = new();
+    public bool Approve(string requestId) => Approve(requestId, new Dictionary<string, string>(), false);
+    public bool Approve(string requestId, IReadOnlyDictionary<string, string> values, bool remember)
+    {
+        if (_requests.FirstOrDefault(row => row.Id == requestId) is not { } row) return false;
+        var selected = Credentials.ForDecision(row.CredentialReferences, values);
+        if (selected == null || !Decide(requestId, ApprovalState.Approved)) return false;
+        if (remember) foreach (var pair in selected) Credentials.Remember(pair.Key, pair.Value);
+        return true;
+    }
+    public void Dispose() => Credentials.Dispose();
     public bool Deny(string requestId) => Decide(requestId, ApprovalState.Rejected);
     private bool Decide(string requestId, ApprovalState state)
     {

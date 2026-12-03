@@ -14,6 +14,8 @@ public interface IApprovalService : INotifyPropertyChanged
     public event EventHandler<ApprovalRequest>? NewRequest;
     public bool CanDecide(string requestId);
     public bool Approve(string requestId);
+    public CredentialStore Credentials { get; }
+    public bool Approve(string requestId, IReadOnlyDictionary<string, string> values, bool remember);
     public bool Deny(string requestId);
     public void Refresh();
 }

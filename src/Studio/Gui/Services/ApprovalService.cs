@@ -15,7 +15,10 @@ namespace TiaOpenness.Gui.Services;
 
 public sealed class ApprovalService : ObservableObject, IApprovalService, IDisposable
 {
-    private sealed record Pending(PendingApproval Request, TaskCompletionSource<ApprovalDecision> Decision);
+    private sealed record Pending(PendingApproval Request, TaskCompletionSource<ApprovalDecision> Decision)
+    {
+        internal bool Remember { get; set; }
+    }
     private readonly object sync = new();
     private readonly object saveSync = new();
     private readonly Timer expiry;
@@ -79,20 +82,32 @@ public sealed class ApprovalService : ObservableObject, IApprovalService, IDispo
     public int PendingCount { get { lock (sync) return pendingCount; } }
     public IReadOnlyList<ApprovalRequest> Requests { get { lock (sync) return published; } }
     public event EventHandler<ApprovalRequest>? NewRequest;
-    public bool CanDecide(string id) {
-        lock (sync) return ChannelAvailable && pending.TryGetValue(id, out var item) && !item.Decision.Task.IsCompleted && item.Request.Deadline > now()
-        && !requests.Any(r => r.State is ApprovalState.Approved or ApprovalState.Executing)
-        && requests.FirstOrDefault(r => r.State == ApprovalState.Pending)?.Id == id; }
+    public bool CanDecide(string id)
+    {
+        lock (sync) return !disposed && ChannelAvailable && pending.TryGetValue(id, out var item)
+            && !item.Decision.Task.IsCompleted && item.Request.Deadline > now()
+            && !requests.Any(r => r.State is ApprovalState.Approved or ApprovalState.Executing)
+            && requests.FirstOrDefault(r => r.State == ApprovalState.Pending)?.Id == id;
+    }
+    public CredentialStore Credentials { get; } = new();
+    public bool Approve(string id, IReadOnlyDictionary<string, string> values, bool remember) => Decide(id, true, values, remember);
     public bool Approve(string id) => Decide(id, true);
     public bool Deny(string id) => Decide(id, false);
-    private bool Decide(string id, bool approve)
+    private bool Decide(string id, bool approve, IReadOnlyDictionary<string, string>? typed = null, bool remember = false)
     {
         lock (sync)
         {
             if (!CanDecide(id)) return false;
             var item = pending[id];
+            Dictionary<string, string>? values = null;
+            if (approve && item.Request.CredentialReferences is { Length: > 0 } names)
+            {
+                values = Credentials.ForDecision(names, typed);
+                if (values == null) return false;
+            }
             if (!item.Decision.TrySetResult(new ApprovalDecision { RequestId = id, PlanHash = item.Request.PlanHash,
-                ArgumentDigest = item.Request.ArgumentDigest, Decision = approve ? "granted" : "denied" })) return false;
+                ArgumentDigest = item.Request.ArgumentDigest, Decision = approve ? "granted" : "denied", Credentials = values })) return false;
+            item.Remember = remember;
             SetState(id, approve ? ApprovalState.Approved : ApprovalState.Rejected);
         }
         Changed(); return true;
@@ -144,12 +159,14 @@ public sealed class ApprovalService : ObservableObject, IApprovalService, IDispo
                     Changed(); return;
                 }
                 if (item.Kind != "request" && item.Kind != "plan") throw new InvalidDataException("Only host requests are accepted.");
-                item.Validate(); id = item.RequestId;
+                item.Validate();
                 var decision = new TaskCompletionSource<ApprovalDecision>(TaskCreationOptions.RunContinuationsAsynchronously);
                 ApprovalRequest row;
                 lock (sync)
                 {
-                    if (disposed || seen.ContainsKey(id) || pending.Count >= 50) throw new InvalidDataException("Duplicate or excess approval request.");
+                    if (disposed || seen.ContainsKey(item.RequestId) || pending.Count >= 50)
+                        throw new InvalidDataException("Duplicate or excess approval request.");
+                    id = item.RequestId;
                     seen.Add(id, item.ArgumentDigest);
                     row = new ApprovalRequest(id, item.EffectiveActor == ActorScope.Workbench ? "Workbench" : "MCP", "MCP", item.Host, item.ReleaseKey,
                         DisplayField(item.ProjectIdentity, "projectPath", "projectFile", "projectName", "requested:projectFile", "requested:projectPath"),
@@ -160,7 +177,8 @@ public sealed class ApprovalService : ObservableObject, IApprovalService, IDispo
                     {
                         Risk = item.Risk == "destructive" ? ApprovalRisk.Destructive : ApprovalRisk.Write, RiskAction = item.RiskAction, ProjectIdentity = item
                             .ProjectIdentity,
-                        Actor = item.EffectiveActor, OperatorCallId = item.OperatorCallId, GenerationPlan = item.PlanJson };
+                        Actor = item.EffectiveActor, OperatorCallId = item.OperatorCallId, GenerationPlan = item.PlanJson,
+                        CredentialReferences = Array.AsReadOnly(item.CredentialReferences ?? []) };
                     pending.Add(id, new Pending(item, decision)); requests.Add(row);
                     while (requests.Count > 1024 && requests[0].State != ApprovalState.Pending) requests.RemoveAt(0);
                 }
@@ -171,12 +189,29 @@ public sealed class ApprovalService : ObservableObject, IApprovalService, IDispo
                 var disconnected = pipe.ReadAsync(new byte[1], 0, 1, limit.Token);
                 var done = await Task.WhenAny(decision.Task, disconnected).ConfigureAwait(false);
                 if (done != decision.Task) { await disconnected.ConfigureAwait(false); SetStateSafe(id, ApprovalState.Disconnected); return; }
-                await ApprovalFrames.Write(pipe, await decision.Task.ConfigureAwait(false), limit.Token).ConfigureAwait(false);
+                var answer = await decision.Task.ConfigureAwait(false);
+                await ApprovalFrames.Write(pipe, answer, limit.Token).ConfigureAwait(false);
+                lock (sync)
+                    if (!disposed && pending[id].Remember && answer.Credentials != null)
+                        foreach (var pair in answer.Credentials) Credentials.Remember(pair.Key, pair.Value);
             }
             catch (OperationCanceledException) /* swallow(privacy): expired or disconnected approval requests cannot execute */ { if (id != null) SetStateSafe(id, stop.IsCancellationRequested ? ApprovalState.Disconnected : ApprovalState.TimedOut); }
             catch (Exception ex) {
                 if (id != null) SetStateSafe(id, ApprovalState.Disconnected); Trace.TraceInformation("Approval connection ended: " + ex.GetType().Name); }
-            finally { if (id != null) { lock (sync) pending.Remove(id); Changed(); } }
+            finally
+            {
+                if (id != null)
+                {
+                    lock (sync)
+                        if (pending.Remove(id, out var entry) && entry.Decision.Task.IsCompletedSuccessfully)
+                        {
+                            var answer = entry.Decision.Task.Result;
+                            answer.Credentials?.Clear();
+                            answer.Credentials = null;
+                        }
+                    Changed();
+                }
+            }
         }
     }
     private void SetState(string id, ApprovalState state)
@@ -228,7 +263,7 @@ public sealed class ApprovalService : ObservableObject, IApprovalService, IDispo
     {
         lock (sync)
         {
-            if (disposed) return; disposed = true; expiry.Dispose(); stop.Cancel(); listener?.Dispose();
+            if (disposed) return; disposed = true; Credentials.Dispose(); expiry.Dispose(); stop.Cancel(); listener?.Dispose();
             foreach (var row in requests.Where(r => r.State is ApprovalState.Pending or ApprovalState.Approved).ToArray())
                 SetState(row.Id, row.State == ApprovalState.Pending ? ApprovalState.Disconnected : ApprovalState.Unknown);
         }

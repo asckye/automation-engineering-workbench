@@ -1,0 +1,89 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace TiaOpenness.Shared;
+
+internal static class CredentialParameters
+{
+    private static readonly Dictionary<string, string[]> ToolsByField = new(StringComparer.Ordinal)
+    {
+        ["password"] = ["CompilePlcDiagnostics", "CompilePlcSoftware", "ConnectOnlinePlc", "DownloadPlc", "GetPlcBlockFingerprints",
+            "UploadStationFromPlc", "UploadDeviceParameters", "ManagePlcBlockProtection", "ManagePlcBlockWriteProtection", "ManagePlcCertificate",
+            "ManagePlcProtection", "ManageDeviceUsers", "ManageProjectUserManagement", "ManagePlcSafety", "ManageHardwareUtilities",
+            "ManageDriveSecurity", "ManageTeamcenterConnection", "ManageSinumerikArchive", "GetPlcWebVars", "WritePlcWebVars",
+            "GetPlcWebDiagnostics", "SetPlcWebOperatingMode"],
+        ["moduleAccessPassword"] = ["DownloadPlc"],
+        ["blockBindingPassword"] = ["DownloadPlc"],
+        ["masterSecretPassword"] = ["DownloadPlc"],
+        ["umacPassword"] = ["OpenProject", "RetrieveProjectArchive"],
+        ["currentPassword"] = ["ManageCfcChartProtection"],
+        ["newPassword"] = ["ManagePlcBlockWriteProtection", "ManagePlcProtection"],
+        ["serverPassword"] = ["ManageUmcUsers"]
+    };
+    internal static IEnumerable<(string Tool, string Field)> Pairs => ToolsByField.SelectMany(entry =>
+        entry.Value.Select(tool => (tool, entry.Key)));
+    private static readonly HashSet<string> Tools = new(Pairs.Select(pair => pair.Tool), StringComparer.Ordinal);
+    private static readonly Regex NamePattern = new(@"\A[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\z", RegexOptions.CultureInvariant);
+    internal static IReadOnlyCollection<string> Names => ToolsByField.Keys;
+    internal static bool IsCredential(string tool, string field) => ToolsByField.TryGetValue(field, out var tools) && tools.Contains(tool);
+    internal static bool IsValidName(string? name) => name != null && NamePattern.IsMatch(name);
+    internal static bool AcceptsReferences(string tool) => Tools.Contains(tool);
+
+    private static IEnumerable<(string Pointer, string Value, bool Batch)> Fields(string tool, JsonElement args, string path, bool batch = false)
+    {
+        if (args.ValueKind != JsonValueKind.Object) yield break;
+        IEnumerable<(string, string, bool)> Forward(JsonElement call, string prefix, bool inBatch)
+            => call.ValueKind == JsonValueKind.Object && call.TryGetProperty("name", out var target) && target.ValueKind == JsonValueKind.String
+                && call.TryGetProperty("arguments", out var nested) ? Fields(target.GetString()!, nested, prefix + "/arguments", inBatch) : [];
+        if (tool is "CallTool" or "PreviewToolCall")
+        {
+            foreach (var field in Forward(args, path, batch)) yield return field;
+        }
+        else if (tool is "PreviewToolBatch" or "RunReadOnlyToolBatch")
+        {
+            if (!args.TryGetProperty("operations", out var operations) || operations.ValueKind != JsonValueKind.Array) yield break;
+            int index = 0;
+            foreach (var operation in operations.EnumerateArray())
+                foreach (var field in Forward(operation, path + "/operations/" + index++, true)) yield return field;
+        }
+        else if (AcceptsReferences(tool))
+        {
+            foreach (var field in args.EnumerateObject())
+                if (IsCredential(tool, field.Name) && field.Value.ValueKind == JsonValueKind.String)
+                    yield return (path + "/" + field.Name, field.Value.GetString()!, batch);
+        }
+    }
+
+    internal static string? VaultPointer(string tool, JsonElement args, string path) =>
+        Fields(tool, args, path).FirstOrDefault(field => field.Value.StartsWith("vault:", StringComparison.Ordinal)).Pointer;
+
+    internal static (string Pointer, string Name)[] References(string tool, JsonElement args, string path = "")
+    {
+        var references = ReadReferences(tool, args, path, out var error);
+        if (error != null) throw error;
+        return references;
+    }
+
+    internal static (string Pointer, string Name)[] ReadReferences(string tool, JsonElement args, string path, out ArgumentException? error)
+    {
+        const string prefix = "workbench:";
+        List<(string, string)>? references = null;
+        error = null;
+        foreach (var field in Fields(tool, args, path))
+        {
+            if (!field.Value.StartsWith(prefix, StringComparison.Ordinal)) continue;
+            string name = field.Value.Substring(prefix.Length);
+            if (!IsValidName(name) || field.Batch)
+            {
+                error = new ArgumentException(field.Batch ? "Workbench credentials require individual approval; call the tool directly."
+                    : "Invalid Workbench credential reference name.", field.Pointer);
+                return [];
+            }
+            (references ??= []).Add((field.Pointer, name));
+        }
+        return references?.ToArray() ?? [];
+    }
+}
