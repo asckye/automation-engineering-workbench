@@ -26,6 +26,7 @@ namespace TiaMcp.Logic.V4
             };
             options.Converters.Add(new ClosedEnumConverter<Outcome>(JsonNamingPolicy.KebabCaseLower));
             options.Converters.Add(new ClosedEnumConverter<Execution>(JsonNamingPolicy.KebabCaseLower));
+            options.Converters.Add(new ClosedEnumConverter<StageState>(JsonNamingPolicy.KebabCaseLower));
             options.Converters.Add(new ClosedEnumConverter<Completeness>(JsonNamingPolicy.CamelCase));
             options.Converters.Add(new ClosedEnumConverter<BehaviorPolicy>(JsonNamingPolicy.KebabCaseLower));
             options.Converters.Add(new ClosedEnumConverter<PagingMode>(JsonNamingPolicy.CamelCase));

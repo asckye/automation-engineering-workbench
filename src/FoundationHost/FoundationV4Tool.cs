@@ -5,6 +5,7 @@ using DispatchJournal = toolpipeline::TiaMcpServer.ModelContextProtocol.Invocati
 using DeclaredHost = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
 using DeclaredToolMetadata = toolpipeline::TiaMcpServer.ModelContextProtocol.DeclaredToolMetadata;
 using ProgressHeartbeat = toolpipeline::TiaMcpServer.ModelContextProtocol.ProgressHeartbeat;
+using VersionPolicyTool = toolpipeline::TiaMcpServer.ModelContextProtocol.VersionPolicyTool;
 using ReleaseCatalogData = toolpipeline::TiaMcp.FoundationHost.ReleaseCatalogData;
 using EngineHostConfiguration = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration;
 using InvocationHost = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
@@ -20,6 +21,7 @@ using DeclaredHost = TiaMcpServer.ModelContextProtocol.McpServer;
 using InvocationHost = TiaMcpServer.ModelContextProtocol.McpServer;
 using DeclaredToolMetadata = TiaMcpServer.ModelContextProtocol.DeclaredToolMetadata;
 using ProgressHeartbeat = TiaMcpServer.ModelContextProtocol.ProgressHeartbeat;
+using VersionPolicyTool = TiaMcpServer.ModelContextProtocol.VersionPolicyTool;
 using UnifiedInputAdmission = TiaMcpServer.Siemens.Services.UnifiedPortService;
 #endif
 using SchemaHintsLogic = TiaMcpServer.ModelContextProtocol.SchemaHintsLogic;
@@ -51,6 +53,14 @@ internal sealed class FoundationV4Tool : McpServerTool
     private bool BatchOwnsExportOutcome => tool.Name == "ExportTechnologyObject" && CanonicalBatchTools.CurrentExportRoot.Value != null;
     private string? parameter;
     private Func<JsonElement, (string? Json, Error? Error)>? convert;
+
+    // Canonical batches already own admission, approval and V4 result construction.
+    internal FoundationV4Tool(CanonicalBatchTools.BatchTool batch, string release)
+    {
+        inner = new VersionPolicyTool(batch);
+        tool = inner.ProtocolTool;
+        this.release = release;
+    }
 
     internal FoundationV4Tool(McpServerTool inner, string release,
         Func<TiaOpenness.Shared.ApprovalSettings>? approvalSettings = null,
@@ -161,7 +171,7 @@ internal sealed class FoundationV4Tool : McpServerTool
             InputSchema = JsonSerializer.SerializeToElement(schema), OutputSchema = FoundationV4Result.Schema };
     }
 
-    public override Tool ProtocolTool => DeclaredToolMetadata.V4(tool, foundation: true);
+    public override Tool ProtocolTool => inner is VersionPolicyTool ? tool : DeclaredToolMetadata.V4(tool, foundation: true);
     internal static JsonObject RecoverySchema(string name, JsonElement input)
         => JsonNode.Parse(CanonicalToolParameters.Schema(name, input).GetRawText())!.AsObject();
     // The admission tests also exercise this predicate directly with malformed dryRun values.
@@ -189,6 +199,22 @@ internal sealed class FoundationV4Tool : McpServerTool
     }
     public override async ValueTask<CallToolResult> InvokeAsync(RequestContext<CallToolRequestParams> request, CancellationToken cancellationToken = default)
     {
+        var inputArguments = request.Params?.Arguments ?? new Dictionary<string, JsonElement>();
+        var arguments = JsonSerializer.SerializeToNode(inputArguments) as JsonObject ?? new JsonObject();
+        CallToolResult Stamp(CallToolResult result, JsonNode? body, bool write)
+        {
+            if (body is not JsonObject envelope || (string?)envelope["meta"]?["tool"] is not string name
+                || WriteStages.For(name, envelope) is not { } stages || !IsNonPreviewMutation(arguments, write)) return result;
+            var stamped = EnvelopeMutation.WithStages(body, stages);
+            return ReferenceEquals(stamped, body) ? result : new CallToolResult { IsError = result.IsError,
+                StructuredContent = stamped, Content = new[] { new TextContentBlock { Text = stamped.ToJsonString() } } };
+        }
+
+        if (inner is VersionPolicyTool)
+        {
+            var batch = await inner.InvokeAsync(request, cancellationToken);
+            return Stamp(batch, batch.StructuredContent, false);
+        }
         using var digestScope = WriteDigest.Enter();
         using var heartbeat = ProgressHeartbeat.Begin(request);
         using var actor = TiaOpenness.Shared.ActorScope.EnterCall(request.Server?.SessionId, request.Server);
@@ -204,8 +230,6 @@ internal sealed class FoundationV4Tool : McpServerTool
         }
         using var sharedStagingSession = (inner as FoundationTool)?.EnterSharedRequest(request);
         using var stagingSession = (inner as FoundationTool)?.EnterStagingRequest();
-        var inputArguments = request.Params?.Arguments ?? new Dictionary<string, JsonElement>();
-        var arguments = JsonSerializer.SerializeToNode(inputArguments) as JsonObject ?? new JsonObject();
         var candidate = ApprovalWriteCandidate(arguments);
         bool write = candidate.HasValue;
         var settings = approvalSettings?.Invoke() ?? TiaOpenness.Shared.ApprovalSettings.Load(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
@@ -240,6 +264,7 @@ internal sealed class FoundationV4Tool : McpServerTool
             if (approval != null) await TiaOpenness.Shared.ApprovalClient.Complete(approval,
                 (string?)body["error"]?["code"] == "CANCELLED" ? "unknown" : (string?)body["meta"]?["outcome"] ?? "unknown");
         }
+        result = Stamp(result, body, write);
         if (audit != null) audit.Complete(result.StructuredContent?.ToJsonString() ?? (result.Content.FirstOrDefault() as TextContentBlock)?.Text);
         if (inner is FoundationTool producingTool) result = producingTool.ParkWorkerResult(result, tool.Name);
         if (result.StructuredContent is { } final && UnsettledCalls.HasUnknownOutcome(final) && inner is FoundationTool completedTool
@@ -284,7 +309,12 @@ internal sealed class FoundationV4Tool : McpServerTool
         {
             if ((bool?)result.StructuredContent?["ok"] == true && PresetProjectGuard.AfterBinding(tool.Name) is { } bindingRefusal)
                 result = FoundationV4Result.Reject(release, tool.Name, id, bindingRefusal);
-            if (guardResponse) result = DeclaredHost.ToolResult(ResponseGuard.Guard(result, tool.Name, args));
+            if (guardResponse)
+            {
+                int reserve = WriteStages.ReservedJsonChars(tool.Name);
+                if (reserve != 0 && !IsNonPreviewMutation(JsonSerializer.SerializeToNode(args)!.AsObject(), write)) reserve = 0;
+                result = DeclaredHost.ToolResult(ResponseGuard.Guard(result, tool.Name, args, reserve));
+            }
             if (inner is FoundationTool { Ported: true })
                 result = DeclaredHost.DiscloseTargets(result, tool.Name, JsonSerializer.SerializeToElement(args));
             result = FoundationV4Result.RestrictArguments(result, tool.InputSchema, JsonSerializer.SerializeToElement(args));

@@ -7,6 +7,7 @@ namespace TiaMcp.Logic.V4
 {
     public enum Outcome { Succeeded, RejectedBeforeOperation, ReadFailed, Failed, Partial, Unknown, InProgress }
     public enum Execution { NotStarted, ReadOnly, Completed, Partial, Unknown }
+    public enum StageState { Done, Failed, Partial, Unknown, NotDone, NotApplicable }
     public enum Completeness { Complete, Partial, None, Unknown }
     public enum BehaviorPolicy { NotApplicable, Current, SafeV4 }
     public enum WarningCode
@@ -52,6 +53,27 @@ namespace TiaMcp.Logic.V4
         }
     }
 
+    public sealed class Stages
+    {
+        public StageState Write { get; }
+        public StageState Readback { get; }
+        public StageState Compile { get; }
+        public StageState Save { get; }
+        public StageState Download { get; }
+        public StageState Behavior { get; }
+
+        [JsonConstructor]
+        public Stages(StageState write, StageState readback, StageState compile, StageState save, StageState download, StageState behavior)
+        {
+            Write = write;
+            Readback = readback;
+            Compile = compile;
+            Save = save;
+            Download = download;
+            Behavior = behavior;
+        }
+    }
+
     public sealed class Meta
     {
         [JsonPropertyOrder(0)] public DateTimeOffset Timestamp { get; }
@@ -60,6 +82,7 @@ namespace TiaMcp.Logic.V4
         [JsonPropertyOrder(3)] public string RequestId { get; }
         [JsonPropertyOrder(4)] public Outcome Outcome { get; }
         [JsonPropertyOrder(5)] public Execution Execution { get; }
+        [JsonPropertyOrder(6), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Stages? Stages { get; }
         [JsonPropertyOrder(7)] public BehaviorPolicy BehaviorPolicy { get; }
         [JsonPropertyOrder(8)] public Completeness Completeness { get; }
         [JsonPropertyOrder(9)] public Paging? Paging { get; }
@@ -70,13 +93,13 @@ namespace TiaMcp.Logic.V4
 
         public Meta(DateTimeOffset timestamp, string? releaseKey, string tool, string requestId, Outcome outcome, Execution execution,
             BehaviorPolicy behaviorPolicy, Completeness completeness, Paging? paging, IReadOnlyList<Warning> warnings)
-            : this(timestamp, releaseKey, tool, requestId, outcome, execution, behaviorPolicy, completeness, paging, warnings, null, null, null) { }
+            : this(timestamp, releaseKey, tool, requestId, outcome, execution, behaviorPolicy, completeness, paging, warnings, null, null, null, null) { }
 
         [JsonConstructor]
         public Meta(DateTimeOffset timestamp, string? releaseKey, string tool, string requestId,
             Outcome outcome, Execution execution, BehaviorPolicy behaviorPolicy,
             Completeness completeness, Paging? paging, IReadOnlyList<Warning> warnings,
-            long? elapsedMs = null, long? approvalWaitMs = null, long? workerElapsedMs = null)
+            long? elapsedMs = null, long? approvalWaitMs = null, long? workerElapsedMs = null, Stages? stages = null)
         {
             Timestamp = timestamp.ToUniversalTime();
             ReleaseKey = releaseKey;
@@ -84,6 +107,7 @@ namespace TiaMcp.Logic.V4
             RequestId = requestId;
             Outcome = outcome;
             Execution = execution;
+            Stages = stages;
             BehaviorPolicy = behaviorPolicy;
             Completeness = completeness;
             Paging = paging;

@@ -6,6 +6,13 @@
 
 ### Added
 
+- Write results of `ImportPlcBlock`, `ImportPlcType`, `ImportPlcTagTable`, the directory imports, `RepairAndReimportPlcBlock`,
+  `CompilePlcSoftware`, `CompilePlcDiagnostics`, `SaveProject` and `DownloadPlc` report `meta.stages`: write, readback, compile,
+  save, download and behavior, each as done, failed, partial, unknown, not-done or not-applicable. A stage is done only
+  when that call did it, so a successful import still shows compile, save and download as not done.
+  `ImportPlcBlock`、`ImportPlcType`、`ImportPlcTagTable`、目录导入、`RepairAndReimportPlcBlock`、`CompilePlcSoftware`、
+  `CompilePlcDiagnostics`、`SaveProject` 和 `DownloadPlc` 的写入结果新增 `meta.stages`，分列写入、读回、编译、保存、下载、行为
+  各阶段：已做、失败、部分、未知、未做或不适用。只有本次调用做了的阶段才算已做；导入成功时编译、保存和下载仍显示未做。
 - Added a [Chinese task guide](docs/guides/task-guide.zh-CN.md) with prompts, success criteria, and troubleshooting tables for each task. It includes a read-only check after installation and shows how to diagnose a problem before approving changes in Workbench.
 - `AnalyzePlcReferences` adds `accesses`, `writeOnly` and `unresolved` across all eight releases. It indexes tags and top-level global DB members
   from the supplied exports. Global symbol sites identify the block, one-based network number and access direction (`Read`, `Write`, `ReadWrite` or `Unknown`).

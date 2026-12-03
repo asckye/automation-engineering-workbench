@@ -1,0 +1,346 @@
+extern alias toolpipeline;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using ModelContextProtocol.Protocol;
+using ModelContextProtocol.Server;
+using TiaMcp.Adapters;
+using TiaMcp.FoundationHost;
+using TiaOpenness.Shared;
+using Xunit;
+using Engine = toolpipeline::TiaMcp.FoundationHost;
+using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
+
+public sealed class WriteStagesTests
+{
+    private const string Pending = "not-done", Outside = "not-applicable";
+    private static readonly string[] Keys = ["write", "readback", "compile", "save", "download", "behavior"];
+
+    private static void Expect(JsonNode body, string outcome, string write = Pending, string readback = Pending,
+        string compile = Pending, string save = Pending, string download = Pending, string behavior = Pending)
+    {
+        Assert.True((string?)body["meta"]?["outcome"] == outcome, body.ToJsonString());
+        var stages = Assert.IsType<JsonObject>(body["meta"]!["stages"]);
+        Assert.Equal(Keys.Order(), stages.Select(field => field.Key).Order());
+        Assert.Equal(new[] { write, readback, compile, save, download, behavior }, Keys.Select(k => (string?)stages[k]));
+    }
+
+    private sealed class Worker(string release) : IFoundationSessionWorker, Engine.IEngineWorker
+    {
+        internal string Project => "C:/fixture.ap" + release;
+        internal Func<string, JsonObject, JsonNode?>? Reply;
+        internal int Calls, Writes;
+        public bool Faulted => false;
+        public bool Bundled => false;
+        public bool SharedSession => false;
+        public object SessionKey { get; } = new();
+        public string ApprovalIdentity => Binding.ToJsonString();
+        public JsonNode Binding => new JsonObject { ["identity"] = new JsonObject { ["projectPath"] = Project, ["processId"] = 42 } };
+        public Engine.UnsettledCalls Unsettled { get; } = new();
+        public Engine.LateCalls LateResults { get; } = new();
+        public TiaMcp.Logic.ModelContextProtocol.ImportStagingSession? StagingOwner => null;
+        public IDisposable? EnterRequest(RequestContext<CallToolRequestParams> request) => null;
+        public Task<IDisposable?> AcquireLane(CancellationToken token) => Task.FromResult<IDisposable?>(null);
+        public void ActivateLane(IDisposable? lane) { }
+        public Task<IDisposable> Acquire(CancellationToken token) => Task.FromResult<IDisposable>(this);
+        public JsonObject Snapshot() => new() { ["readiness"] = new JsonObject { ["ready"] = true } };
+        public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
+        public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException();
+        public Task<Engine.EngineReply> Invoke(string id, string name, JsonObject args, bool preview, CancellationToken token)
+            => throw new InvalidOperationException("Unexpected engine dispatch: " + name);
+        public Task<JsonObject?> ReadSimulatorInstances(CancellationToken token)
+            => Task.FromResult<JsonObject?>(DownloadSafetyPolicyTests.RunningInstance("192.0.2.10"));
+        public Task<JsonNode?> Call(string operation, JsonObject args, CancellationToken token)
+        {
+            Calls++;
+            if ((bool?)args["dryRun"] == false) Writes++;
+            return Task.FromResult(Reply != null ? Reply(operation, args) : CatalogWorkerReplies.Create(operation, args, release, Project));
+        }
+        public void Dispose() { }
+    }
+
+    private static JsonObject Apply(Worker worker) => new() { ["dryRun"] = false, ["confirm"] = true, ["expectedProjectFile"] = worker.Project };
+
+    private static JsonObject Import(Worker worker, string name = "ImportPlcBlock")
+    {
+        var args = Apply(worker);
+        args["softwarePath"] = "PLC";
+        args[name == "ImportPlcTagTable" ? "folderPath" : "groupPath"] = "";
+        args["importPath"] = CatalogExampleFiles.BlockXml;
+        return args;
+    }
+
+    private static FoundationV4Tool Tool(string release, string name, Worker worker, bool approval = false,
+        Func<PendingApproval, ApprovalSettings, CancellationToken, Task<ApprovalOutcome>>? wait = null)
+    {
+        var definition = FoundationTools.ForRelease(FoundationTools.Definitions.Single(d => d.Name == name), release);
+        return new(new FoundationTool(definition, worker), release, () => new(approval, 1),
+            wait ?? ((pending, settings, _) => Task.FromResult(new ApprovalOutcome(pending, !settings.Enabled, null))));
+    }
+
+    private static async Task<JsonNode> Call(McpServerTool tool, JsonObject args)
+    {
+        var result = await tool.InvokeAsync(SharedPipelineTests.Scope.Request(tool.ProtocolTool.Name, args));
+        var body = result.StructuredContent!;
+        Assert.True(JsonNode.DeepEquals(body, JsonNode.Parse(Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text)));
+        return body;
+    }
+
+    [Theory, InlineData("14sp1", "ImportPlcBlock"), InlineData("14sp1", "ImportPlcType"), InlineData("14sp1", "ImportPlcTagTable")]
+    [InlineData("21", "ImportPlcBlock"), InlineData("21", "ImportPlcType"), InlineData("21", "ImportPlcTagTable")]
+    public async Task Import_success_reports_write_done_and_later_stages_not_done(string release, string name)
+    {
+        using var worker = new Worker(release);
+        var args = Import(worker, name);
+        var input = Directory.CreateTempSubdirectory();
+        try
+        {
+            if (name == "ImportPlcTagTable")
+                args["importPath"] = Path.Combine(CatalogExampleFiles.Repository, "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/Fixtures/TableExchange",
+                    release == "14sp1" ? "tags-v14sp1.xml" : "tags-v21.xml");
+            else
+            {
+                string file = Path.Combine(input.FullName, "Part.xml");
+                bool block = name == "ImportPlcBlock";
+                File.WriteAllText(file, BatchImportTests.Xml("Part", block ? "FC" : "UDT", block ? 1 : null, producer: release == "14sp1" ? "V14 SP1" : "V21"));
+                args["importPath"] = file;
+            }
+            Expect(await Call(Tool(release, name, worker), args), "succeeded", write: "done");
+        }
+        finally { input.Delete(true); }
+    }
+
+    [Theory, InlineData("14sp1"), InlineData("21")]
+    public async Task Import_preview_has_no_stages(string release)
+    {
+        using var worker = new Worker(release);
+        var args = Import(worker);
+        args["dryRun"] = true;
+        var body = await Call(Tool(release, "ImportPlcBlock", worker), args);
+        Assert.True((bool?)body["ok"], body.ToJsonString());
+        Assert.False(body["meta"]!.AsObject().ContainsKey("stages"));
+    }
+
+    [Theory, InlineData("14sp1"), InlineData("21")]
+    public async Task Read_tool_has_no_stages(string release)
+    {
+        using var worker = new Worker(release);
+        var body = await Call(Tool(release, "ListPlcBlocks", worker), new JsonObject { ["softwarePath"] = "PLC" });
+        Assert.True((bool?)body["ok"], body.ToJsonString());
+        Assert.False(body["meta"]!.AsObject().ContainsKey("stages"));
+    }
+
+    [Theory, InlineData("14sp1"), InlineData("21")]
+    public async Task Unprofiled_write_has_no_stages(string release)
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture(release);
+        using var session = fixture.EnterSession();
+        var result = await fixture.Call("DeletePlcBlock", new { dryRun = false, confirm = false, softwarePath = "PLC", blockPath = "Main" });
+        Assert.Equal("rejected-before-operation", (string?)result.StructuredContent?["meta"]?["outcome"]);
+        Assert.False(result.StructuredContent!["meta"]!.AsObject().ContainsKey("stages"));
+    }
+
+    [Theory, InlineData("14sp1"), InlineData("21")]
+    public async Task Import_refused_before_dispatch_reports_every_stage_not_done(string release)
+    {
+        using var worker = new Worker(release);
+        var args = Import(worker);
+        args.Remove("expectedProjectFile");
+        var body = await Call(Tool(release, "ImportPlcBlock", worker, true), args);
+        Assert.Equal(0, worker.Calls);
+        Assert.Contains(body["meta"]!["warnings"]!.AsArray(), w => (string?)w?["details"]?["stage"] == "approval-precheck");
+        Expect(body, "rejected-before-operation");
+    }
+
+    [Theory, InlineData("14sp1"), InlineData("21")]
+    public async Task Import_failure_proven_absent_reports_write_failed_and_readback_done(string release)
+    {
+        using var worker = new Worker(release) { Reply = (_, _) => throw new WorkerOperationException("Import refused.", -32603,
+            "rejected-before-operation", """{"phase":"import","verifiedAbsent":true,"mayHaveChanged":false,"exceptionType":"IOException"}""") };
+        Expect(await Call(Tool(release, "ImportPlcBlock", worker), Import(worker)), "failed", write: "failed", readback: "done");
+    }
+
+    [Theory, InlineData("14sp1"), InlineData("21")]
+    public async Task Import_unknown_reports_write_unknown_and_later_stages_not_done(string release)
+    {
+        using var worker = new Worker(release) { Reply = (_, _) => throw new WorkerOperationException("Reply lost.", -32603, "unknown") };
+        Expect(await Call(Tool(release, "ImportPlcBlock", worker), Import(worker)), "unknown", write: "unknown");
+    }
+
+    [Theory, InlineData("14sp1"), InlineData("21")]
+    public async Task Batch_import_partial_reports_write_partial(string release)
+    {
+        using var worker = new Worker(release);
+        var input = Directory.CreateTempSubdirectory();
+        try
+        {
+            foreach (var (name, number) in new[] { ("First", 1), ("Second", 2) })
+                File.WriteAllText(Path.Combine(input.FullName, name + ".xml"),
+                    BatchImportTests.Xml(name, "FC", number, producer: release == "14sp1" ? "V14 SP1" : "V21"));
+            worker.Reply = (_, args) => JsonSerializer.SerializeToNode(PlcBatchImportPolicy.Run(new PlcBatchImportRequest {
+                Release = release, Project = worker.Project, Software = "PLC", Directory = input.FullName, DryRun = (bool)args["dryRun"]!,
+                ExpectedProject = (string?)args["expectedProjectFile"] ?? "", Confirm = (bool?)args["confirm"] == true,
+                ExpectedHash = (string?)args["expectedPlanHash"] ?? "", Order = args["importOrder"]!.AsArray().Select(x => (string)x!).ToArray()
+            }, [], () => { }, (_, item) => item.Name == "Second"
+                ? throw new PlcBatchImportKnownFailureException("Import refused.") {
+                    Data = { ["verifiedAbsent"] = true, ["nativeMessage"] = "Import refused." } }
+                : [item]));
+            var tool = Tool(release, "ImportPlcBlocksFromDirectory", worker);
+            var args = new JsonObject { ["softwarePath"] = "PLC", ["groupPath"] = "", ["dir"] = input.FullName };
+            var preview = await Call(tool, args);
+            Assert.True((bool?)preview["ok"], preview.ToJsonString());
+            args["dryRun"] = false;
+            args["confirm"] = true;
+            args["expectedProjectFile"] = worker.Project;
+            args["expectedPlanHash"] = (string?)preview["data"]?["planHash"];
+            args["importOrder"] = new JsonArray("First.xml", "Second.xml");
+            Expect(await Call(tool, args), "partial", write: "partial");
+        }
+        finally { input.Delete(true); }
+    }
+
+    [Theory, InlineData("14sp1"), InlineData("21")]
+    public Task Compile_success_reports_compile_done_and_save_download_behavior_not_done(string release) => Compile(release, "Success", false);
+
+    [Theory, InlineData("14sp1"), InlineData("21")]
+    public Task Compile_warning_state_reports_compile_done(string release) => Compile(release, "Warning", false);
+
+    [Theory, InlineData("14sp1"), InlineData("21")]
+    public Task Compile_errors_report_compile_failed(string release) => Compile(release, "Error", false);
+
+    [Theory, InlineData("14sp1"), InlineData("21")]
+    public Task Compile_scope_mismatch_reports_compile_failed(string release) => Compile(release, "Success", true);
+
+    private static async Task Compile(string release, string state, bool mismatch)
+    {
+        foreach (string name in new[] { "CompilePlcSoftware", "CompilePlcDiagnostics" })
+        {
+            using var worker = new Worker(release);
+            worker.Reply = (op, args) => {
+                var reply = CatalogWorkerReplies.Create(op, args, release, worker.Project)!;
+                reply["State"] = state;
+                reply["ErrorCount"] = state == "Error" ? 1 : 0;
+                reply["WarningCount"] = state == "Warning" ? 1 : 0;
+                if (mismatch) { reply["ScopeMismatch"] = true; reply["CompiledRoots"] = new JsonArray("OtherPLC"); }
+                return reply;
+            };
+            var args = Apply(worker);
+            args["softwarePath"] = "PLC";
+            if (mismatch) { args["scope"] = "block"; args["scopePath"] = "Main"; }
+            bool failed = mismatch || state == "Error";
+            var body = await Call(Tool(release, name, worker), args);
+            if (mismatch) Assert.Equal("compile-scope-mismatch", (string?)body["error"]?["details"]?["condition"]);
+            Expect(body, failed ? "failed" : "succeeded", Outside, Outside, failed ? "failed" : "done");
+        }
+    }
+
+    [Theory, InlineData("14sp1"), InlineData("21")]
+    public async Task Save_reports_only_the_save_stage(string release)
+    {
+        using var worker = new Worker(release);
+        Expect(await Call(Tool(release, "SaveProject", worker), Apply(worker)), "succeeded", Outside, Outside, Outside, "done", Outside, Outside);
+    }
+
+    [Fact]
+    public Task Download_success_reports_download_done_and_readback_behavior_not_done() => Download("Success");
+
+    [Fact]
+    public Task Download_error_state_reports_download_failed() => Download("Error");
+
+    [Fact]
+    public Task Paged_download_includes_stages_within_the_final_text_budget() => Download("Success", paged: true);
+
+    private static async Task Download(string state, bool paged = false)
+    {
+        using var targets = new OnlineTargetSettingsScope(null);
+        using var worker = new Worker("21");
+        var evidence = new JsonObject { ["mayHaveChanged"] = true, ["writeOutcomeKnown"] = true };
+        if (paged) evidence["observations"] = new string('"', 24000);
+        worker.Reply = (op, args) => op == "ReadState" ? CatalogWorkerReplies.Create(op, args, "21", worker.Project)
+            : new JsonObject { ["Value"] = new JsonObject { ["Ok"] = state == "Success", ["State"] = state,
+                ["Message"] = "Fixture download", ["Meta"] = evidence.DeepClone() } };
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21", worker: worker,
+            approvalWait: (card, settings, _) => Task.FromResult(new ApprovalOutcome(card, !settings.Enabled, null)));
+        using var session = fixture.EnterSession();
+        var args = new JsonObject { ["softwarePath"] = "PLC", ["targetIpAddress"] = "192.0.2.10", ["pgPcInterface"] = "PLCSIM", ["dryRun"] = true };
+        var preview = (await fixture.Call("DownloadPlc", args)).StructuredContent!;
+        Assert.True((bool?)preview["ok"], preview.ToJsonString());
+        args["dryRun"] = false;
+        args["expectedPlanHash"] = (string?)preview["data"]?["planHash"];
+        args["expectedProjectFile"] = worker.Project;
+        var result = await fixture.Call("DownloadPlc", args);
+        Expect(result.StructuredContent!, state == "Error" ? "failed" : "succeeded", Outside, Pending, Outside, Outside, state == "Error" ? "failed" : "done");
+        if (paged)
+        {
+            Assert.Equal("GetExportContent", (string?)result.StructuredContent?["data"]?["continuation"]?["name"]);
+            var text = Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text;
+            Assert.True(text.Length <= 20000, $"Download page has {text.Length} characters.");
+            Assert.True(JsonNode.DeepEquals(result.StructuredContent, JsonNode.Parse(text)));
+        }
+    }
+
+    [Theory, InlineData("14sp1", true, false), InlineData("14sp1", true, true), InlineData("14sp1", false, false)]
+    [InlineData("21", true, false), InlineData("21", true, true), InlineData("21", false, false)]
+    public async Task Repair_and_reimport_reports_write_and_compile_from_their_items(string release, bool compileAfter, bool errors)
+    {
+        const string name = "RepairAndReimportPlcBlock";
+        using var worker = new Worker(release);
+        worker.Reply = (op, args) => {
+            var reply = CatalogWorkerReplies.Create(op, args, release, worker.Project);
+            if (errors && op == "CompileSoftware" && (bool?)args["dryRun"] == false) { reply!["ErrorCount"] = 1; reply["State"] = "Error"; }
+            return reply;
+        };
+        var before = ApprovalSettings.Load(ApprovalSettings.SettingsPath);
+        try
+        {
+            new ApprovalSettings(false, 1).Save(ApprovalSettings.SettingsPath);
+            using var fixture = new VersionControlAdmissionTests.FileToolFixture(release, worker: worker);
+            using var session = fixture.EnterSession();
+            var args = new JsonObject { ["softwarePath"] = "PLC", ["importPath"] = CatalogExampleFiles.BlockXml, ["compileAfter"] = compileAfter };
+            var preview = (await fixture.Call(name, args)).StructuredContent!;
+            Assert.True((bool?)preview["ok"], preview.ToJsonString());
+            Assert.False(preview["meta"]!.AsObject().ContainsKey("stages"));
+            args["expectedPlanHash"] = (string?)preview["data"]?["planHash"];
+            args["expectedProjectFile"] = worker.Project;
+            args["dryRun"] = false;
+            args["confirm"] = true;
+            var body = (await fixture.Call(name, args)).StructuredContent!;
+            Expect(body, errors ? "partial" : "succeeded", write: "done", compile: compileAfter ? errors ? "failed" : "done" : Pending);
+            Assert.All(body["data"]!["items"]!.AsArray(), item => Assert.False(item!["result"]!["meta"]!.AsObject().ContainsKey("stages")));
+        }
+        finally { before.Save(ApprovalSettings.SettingsPath); }
+    }
+
+    [Theory, InlineData("14sp1"), InlineData("21")]
+    public async Task Stages_survive_approval_decoration_and_GetCallResult(string release)
+    {
+        using var worker = new Worker(release);
+        using var context = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(worker));
+        string? granted = null;
+        var tool = Tool(release, "ImportPlcBlock", worker, true, (card, _, _) => {
+            granted = card.RequestId;
+            return Task.FromResult(new ApprovalOutcome(card, false, null));
+        });
+        worker.Reply = (op, args) => (bool?)args["dryRun"] == true ? CatalogWorkerReplies.Create(op, args, release, worker.Project)
+            : throw new WorkerOperationException("Reply lost.", -32603, "unknown");
+        var body = await Call(tool, Import(worker));
+        Assert.NotNull(granted);
+        Assert.Equal(granted, (string?)body["meta"]?["requestId"]);
+        Expect(body, "unknown", write: "unknown");
+        var retained = Host.GetCallResult(granted!).StructuredContent!;
+        Assert.True(JsonNode.DeepEquals(body["meta"]!["stages"], retained["meta"]!["stages"]));
+    }
+
+    [Theory, InlineData("14sp1"), InlineData("21")]
+    public async Task Stamping_is_idempotent_through_CallTool(string release)
+    {
+        using var worker = new Worker(release);
+        var target = Tool(release, "SaveProject", worker);
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture(release, worker: worker, replacementTool: target);
+        using var session = fixture.EnterSession();
+        var direct = await fixture.Call("SaveProject", Apply(worker));
+        var nested = await fixture.Call("CallTool", new { name = "SaveProject", arguments = Apply(worker) });
+        Expect(nested.StructuredContent!, "succeeded", Outside, Outside, Outside, "done", Outside, Outside);
+        Assert.True(JsonNode.DeepEquals(direct.StructuredContent!["meta"]!["stages"], nested.StructuredContent!["meta"]!["stages"]));
+        Assert.Equal(2, worker.Writes);
+    }
+}

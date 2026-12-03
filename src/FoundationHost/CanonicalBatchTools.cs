@@ -1,7 +1,6 @@
 #if TIA_FOUNDATION_TEST_HOST
 extern alias toolpipeline;
 using AuditCallTool = toolpipeline::TiaMcpServer.ModelContextProtocol.AuditCallTool;
-using VersionPolicyTool = toolpipeline::TiaMcpServer.ModelContextProtocol.VersionPolicyTool;
 using BatchPlanStore = TiaMcpServer.ModelContextProtocol.BatchPlanStore;
 using InvocationHost = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
 using UnsettledCalls = toolpipeline::TiaMcp.FoundationHost.UnsettledCalls;
@@ -9,7 +8,6 @@ using LateCalls = toolpipeline::TiaMcp.FoundationHost.LateCalls;
 #else
 using InvocationHost = TiaMcpServer.ModelContextProtocol.McpServer;
 using AuditCallTool = TiaMcpServer.ModelContextProtocol.AuditCallTool;
-using VersionPolicyTool = TiaMcpServer.ModelContextProtocol.VersionPolicyTool;
 using BatchPlanStore = TiaMcpServer.ModelContextProtocol.BatchPlanStore;
 #endif
 using System.Security.Cryptography;
@@ -36,7 +34,10 @@ internal static class CanonicalBatchTools
         var roster = tools.ToDictionary(t => t.ProtocolTool.Name, StringComparer.Ordinal);
         for (int i = 0; i < tools.Count; i++)
             if (Names.Contains(tools[i].ProtocolTool.Name, StringComparer.Ordinal))
-                tools[i] = new AuditCallTool(new VersionPolicyTool(new BatchTool(tools[i].ProtocolTool, roster, release, identity, unsettled)));
+            {
+                var batch = new BatchTool(tools[i].ProtocolTool, roster, release, identity, unsettled);
+                tools[i] = new AuditCallTool(new FoundationV4Tool(batch, release));
+            }
     }
 
     internal sealed class BatchTool : McpServerTool
@@ -163,7 +164,10 @@ internal static class CanonicalBatchTools
                             itemStarted = childStarted = true;
                             mayHaveChanged = true;
                             var child = await Invoke(target, values, request, cancellationToken, ExportRoot(args));
-                            item["result"] = Body(child); stopped = child.IsError == true || (bool?)item["result"]?["ok"] != true;
+                            var childBody = Body(child);
+                            // The aggregate reports stage evidence. Keep embedded item envelopes at their existing contract.
+                            (childBody["meta"] as JsonObject)?.Remove("stages");
+                            item["result"] = childBody; stopped = child.IsError == true || (bool?)item["result"]?["ok"] != true;
                             item["status"] = stopped ? "failed" : "completed";
                         }
                         catch (Exception error)

@@ -50,6 +50,10 @@ namespace TiaMcp.Logic.V4
                 ("paging", paging), ("warnings", new JsonObject { ["type"] = "array", ["items"] = warning }));
             foreach (string name in new[] { "elapsedMs", "approvalWaitMs", "workerElapsedMs" })
                 meta["properties"]![name] = Describe(typeof(long));
+            var stages = Object(new[] { "write", "readback", "compile", "save", "download", "behavior" }
+                .Select(name => (name, (JsonNode)Choices("done", "failed", "partial", "unknown", "not-done", "not-applicable"))).ToArray());
+            stages["additionalProperties"] = false;
+            meta["properties"]!["stages"] = stages;
             var root = Object(("schemaVersion", new JsonObject { ["type"] = "integer", ["const"] = 4 }),
                 ("ok", new JsonObject { ["type"] = "boolean" }), ("data", new JsonObject { ["type"] = new JsonArray("object", "null") }),
                 ("error", new JsonObject { ["oneOf"] = errors }), ("meta", meta));

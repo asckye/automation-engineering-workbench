@@ -37,12 +37,20 @@ namespace TiaMcp.Logic.V4
             return Replace(value, value.Meta.Warnings.Concat(new[] { warning }).ToArray(), null);
         }
 
+        public static JsonNode WithStages(JsonNode body, Stages stages)
+        {
+            if (body["meta"]?["stages"] != null) return body;
+            var value = V4Json.Deserialize<Envelope>(body.ToJsonString());
+            return Replace(value, value.Meta.Warnings, null, stages: stages);
+        }
+
         private static JsonNode Replace(Envelope value, IReadOnlyList<Warning> warnings, string? requestId,
-            Outcome? outcome = null, Execution? execution = null, Completeness? completeness = null)
+            Outcome? outcome = null, Execution? execution = null, Completeness? completeness = null, Stages? stages = null)
         {
             var m = value.Meta;
             var meta = new Meta(m.Timestamp, m.ReleaseKey, m.Tool, requestId ?? m.RequestId, outcome ?? m.Outcome, execution ?? m.Execution,
-                m.BehaviorPolicy, completeness ?? m.Completeness, m.Paging, warnings, m.ElapsedMs, m.ApprovalWaitMs, m.WorkerElapsedMs);
+                m.BehaviorPolicy, completeness ?? m.Completeness, m.Paging, warnings, m.ElapsedMs, m.ApprovalWaitMs, m.WorkerElapsedMs,
+                stages ?? (outcome == null || outcome == m.Outcome ? m.Stages : null));
             return JsonNode.Parse(V4Json.Serialize(new Envelope(4, meta.Outcome == Outcome.Succeeded, value.Data, value.Error, meta)))!;
         }
     }

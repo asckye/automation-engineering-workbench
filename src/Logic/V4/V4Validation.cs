@@ -122,6 +122,18 @@ namespace TiaMcp.Logic.V4
             Defined(value.Execution);
             Defined(value.BehaviorPolicy);
             Defined(value.Completeness);
+            if (value.Stages is { } stages)
+            {
+                var states = new[] { stages.Write, stages.Readback, stages.Compile, stages.Save, stages.Download, stages.Behavior };
+                foreach (var state in states) Defined(state);
+                Require(value.Outcome switch {
+                    Outcome.RejectedBeforeOperation => states.All(s => s is StageState.NotDone or StageState.NotApplicable),
+                    Outcome.Succeeded => states.All(s => s is StageState.Done or StageState.NotDone or StageState.NotApplicable),
+                    Outcome.Unknown => states.Contains(StageState.Unknown),
+                    Outcome.InProgress => false,
+                    _ => true
+                }, "stages must agree with outcome.");
+            }
             var expected = value.Outcome switch
             {
                 Outcome.RejectedBeforeOperation => Execution.NotStarted,

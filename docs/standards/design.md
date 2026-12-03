@@ -392,7 +392,7 @@ V4 协议是全部 MCP 工具结果的形状，也被 CLI、批次、worker 通�
 编码规则：
 
 - 无 BOM 的 UTF-8、无缩进，属性名 camelCase，按 `JsonPropertyOrder` 固定顺序输出（`schemaVersion, ok, data, error, meta`）。数字是有限值；同一对象不得有重复属性名；数组 MUST 存在（无值为 `[]`），元素不得为 null。
-- 信封、`meta` 和 `details` 中未知或不适用的字段 MUST 输出 `null`（API-05）。第 4.4 节的可选耗时字段仅在有对应测量时输出。
+- 信封、`meta` 和 `details` 中未知或不适用的字段 MUST 输出 `null`（API-05）。第 4.4 节的可选耗时字段仅在有对应测量时输出，`stages` 仅在该节规定的写入结果中输出。
 - 协议层时间（`meta.timestamp`、`data.timestamp`、`createdUtc`、`expiresUtc` 等）MUST 是 UTC RFC 3339，固定七位小数并以 `Z` 结尾；读取方兼容 0–7 位小数；未指定时区的时间拒绝序列化。原生证据和数值 ticks 保持原有精度。
 - 枚举拼写：`outcome`、`execution`、`behaviorPolicy` 和状态词用 kebab-case；`completeness` 与 `paging.mode` 是单个小写单词；错误码和警告码用 UPPER_SNAKE；工具输入的选择值用 camelCase；Siemens 原生名称保持原样（API-34）。
 - 生产者由 `V4Validation` 按闭集校验每个发出的信封，包括审批、恢复提示等后加的装饰；`V4Json` 的严格读取端拒绝未知成员。跨版本的消费者用 `V4Json.DeserializeConsumer`，保留未知字段和诊断码。
@@ -416,11 +416,18 @@ V4 协议是全部 MCP 工具结果的形状，也被 CLI、批次、worker 通�
 | `tool` | 实际执行的工具名（`CallTool` 规则见第 4.2 节） |
 | `requestId` | 服务器生成的关联 ID：审计调用 ID → 调用日志关联 ID → 新的 32 位小写 GUID；审批过的调用使用审批请求的 ID；批次为每个子项生成新 ID；不采用客户端提供的 ID |
 | `outcome`、`execution`、`completeness` | 第 4.5 节 |
+| `stages` | 已定义阶段配置的写类工具在非预览调用的最终结果中返回。对象必须同时包含 `write`（写入）、`readback`（读回）、`compile`（编译）、`save`（保存）、`download`（下载）、`behavior`（行为验证）。只读调用、预览、`in-progress` 和未配置的工具省略此字段。 |
 | `behaviorPolicy` | `not-applicable`（纯宿主工具或不属于 D1 行为族）、`current`（沿用既有原生行为，未经真机验收）、`safe-v4`（已验收的新行为；发布配置中没有选用） |
 | `paging` | 第 4.8 节；不分页时为 null |
 | `warnings` | 第 4.7 节；按发出顺序，装饰类警告追加在末尾 |
 
 `meta` 位于 `structuredContent` 内部，是应用层元数据，不占用 MCP 的 `_meta`，也不读取 `traceparent`（MCP-12）。
+
+阶段取值为 `done`（本次调用有证据表明已完成）、`failed`（已执行且确定失败）、`partial`（仅限批量写入，有成功项和失败或未执行项，且没有未知项）、`unknown`（已发出，结果无法确认）、`not-done`（适用但本次未做）或 `not-applicable`（不属于本次变更的操作链）。
+
+- `rejected-before-operation` 只允许 `not-done` 和 `not-applicable`。`succeeded` 只允许 `done`、`not-done` 和 `not-applicable`。`unknown` 至少有一个阶段为 `unknown`。`in-progress` 省略整个对象。
+- 每个阶段只记录本次调用的动作。下载前检查的编译一致性或保存状态保留在 `data` 中。后续 `GetCallResult` 返回的 `data.settlement` 不改写原调用的阶段。
+- `meta.stages` 给出六个阶段的结论。`OUTCOME_UNKNOWN` 的 `details.stage` 和警告的 `stage: approval-precheck` 分别指出故障或审批预检的位置。
 
 ### 4.5 outcome、execution 与 completeness
 
@@ -434,6 +441,7 @@ V4 协议是全部 MCP 工具结果的形状，也被 CLI、批次、worker 通�
 | `unknown` | 已发出的写入、传输或通道操作无法确认结果 | `unknown` | `unknown` | 5 |
 | `in-progress` | 调用仍在执行，通过 `GetCallResult(requestId)` 取回最终结果 | `unknown` | `unknown` | MCP 响应 |
 
+- 消费者 MUST NOT 因前一阶段已完成而把后续阶段视为 `done`。例如导入成功后，应分别读取编译、保存和下载的结论。
 - 聚合优先级 `unknown` > `partial` > `failed`。副作用以证据判断，MUST NOT 根据异常文本推测；原生结果状态 `PartialSuccess`、`None` 或不在预期内时一律为 `unknown`。
 - `completeness` 描述本页数据是否完整交付，与 `paging.complete`（是否已到末页）是两回事；有后续页本身不意味着本页 partial。字段受版本限制、截断或有不可读属性时为 `partial`，宿主自动加 `INCOMPLETE_DATA`。
 - 消费者 MUST 以 `meta.outcome` 为准；`data` 中残留的 `ok`、`success`、`operationSuccess`、`status`、`error` 等字段只是证据，不得用来推翻 outcome（API-29），新代码不得在 `data` 中加入这些字段。消费者 MUST NOT 把 `completeness: partial` 的成功当作完整结果，MUST NOT 根据警告推断 outcome；`rejected-before-operation` 表示什么都没执行，修正后 MAY 重新调用；`unknown` 时 MUST NOT 自动重放。
