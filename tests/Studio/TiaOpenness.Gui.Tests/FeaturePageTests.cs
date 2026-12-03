@@ -231,6 +231,56 @@ public sealed class FeaturePageTests(WpfContext wpf)
     }
 
     [Fact]
+    public void Copied_environment_summary_indents_evidence_under_each_nonpassing_row()
+    {
+        wpf.Run(() =>
+        {
+            var environment = new FeaturePageFixtures.Environment();
+            var failed = EnvironmentCheckCatalogue.Row(new("openness-allowlist", Core.Environment.EnvironmentFindingStatus.Fail, "Fail",
+                "worker.exe: no AllowList entry\r\nregistry entry missing"));
+            var passed = EnvironmentCheckCatalogue.Row(new("port", Core.Environment.EnvironmentFindingStatus.Pass, "OwnService", "healthy listener PID=12"));
+            var unknown = EnvironmentCheckCatalogue.Row(new("runtime", Core.Environment.EnvironmentFindingStatus.Unknown, "Unknown", "probe unavailable"));
+            environment.Replace([new(LocalizedText.Literal("Environment"), [failed, passed, unknown])]);
+            using var model = Model(environment: environment);
+            string? copied = null;
+            model.CopyText = text => copied = text;
+            model.CopyEnvironmentSummary();
+            string Line(EnvironmentCheck check) => check.Name.Resolve() + " · " + check.Result.Resolve();
+            Assert.EndsWith(string.Join("\n", Line(failed), "  worker.exe: no AllowList entry", "  registry entry missing",
+                Line(passed), Line(unknown), "  probe unavailable"), copied);
+            Assert.DoesNotContain("healthy listener", copied);
+        });
+    }
+
+    [Theory]
+    [InlineData(AppLanguage.English)]
+    [InlineData(AppLanguage.Chinese)]
+    public void Own_service_result_names_the_MCP_service_in_each_language(AppLanguage language) =>
+        wpf.RunWithLanguage(language, () =>
+        {
+            var row = EnvironmentCheckCatalogue.Row(new("port", Core.Environment.EnvironmentFindingStatus.Pass, "OwnService"));
+            Assert.Equal(Loc.Current["Env.OwnService"], row.Result.Resolve());
+            Assert.Contains("MCP", row.Result.Resolve());
+            Assert.Null(row.Issue);
+        });
+
+    [Fact]
+    public void Chinese_port_banner_lists_the_owners_and_keeps_path_details_in_the_evidence()
+    {
+        wpf.RunWithLanguage(AppLanguage.Chinese, () =>
+        {
+            var hidden = new Core.Environment.PortOwner("127.0.0.1:8765", 42, "service", null);
+            var visible = new Core.Environment.PortOwner("[::1]:8765", 43, "host (x86)", @"C:\Apps (x86)\host (x86).exe");
+            string evidence = $"http://127.0.0.1:8765/\nconfig.json\n{hidden}\n{visible}";
+            var row = EnvironmentCheckCatalogue.Row(new("port", Core.Environment.EnvironmentFindingStatus.Fail, "PortUsed", evidence));
+            Assert.Equal(Loc.Current.T("Shell.PortOwners", "127.0.0.1:8765 PID=42 service, [::1]:8765 PID=43 host (x86)", 8765),
+                row.Issue!.Description.Resolve());
+            Assert.Contains("path unavailable", row.Evidence);
+            Assert.Contains(visible.ExecutablePath, row.Evidence);
+        });
+    }
+
+    [Fact]
     public void Environment_summary_and_bundle_states_follow_service_changes()
     {
         wpf.RunWithLanguage(AppLanguage.Chinese, () =>

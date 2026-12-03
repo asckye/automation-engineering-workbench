@@ -334,7 +334,7 @@ public static class EnvironmentCheckCatalogue
         };
         return new(finding.Id, status, Name(finding.Id), result, action ?? LocalizedText.Empty,
             LocalizedText.Key("Env.CheckDetail", result, Fix(finding.Id, finding.Result == "NewLogon"), evidence))
-            { Issue = issue, CanRepair = allowFix && action.HasValue };
+            { Evidence = evidence, Issue = issue, CanRepair = allowFix && action.HasValue };
     }
 
     private static EnvironmentIssue? BannerIssue(EnvironmentFinding finding)
@@ -348,8 +348,9 @@ public static class EnvironmentCheckCatalogue
         var lines = (finding.Evidence ?? "").Split('\n');
         if (!Uri.TryCreate(lines[0].Trim(), UriKind.Absolute, out var endpoint) || endpoint.Port <= 0) return null;
         bool port = finding.Id == "port";
+        var ownerLabels = lines.Skip(2).Select(line => line.Split(PortOwner.EvidenceSeparator, 2)[0]);
         var description = port && lines.Length > 2
-            ? LocalizedText.Key("Shell.PortOwners", new DiagnosticRedactor().Redact(string.Join(", ", lines.Skip(2))).Text, endpoint.Port)
+            ? LocalizedText.Key("Shell.PortOwners", new DiagnosticRedactor().Redact(string.Join(", ", ownerLabels)).Text, endpoint.Port)
             : LocalizedText.Key(port ? "Shell.PortHelp" : "Shell.FirewallHelp");
         return new(finding.Id, endpoint, LocalizedText.Key(port ? "Shell.PortUsed" : "Shell.FirewallBlocked", endpoint.Port),
             description, LocalizedText.Key(port ? "Shell.ChangePort" : "Env.ConfigureNetworkPermission"));
@@ -374,6 +375,7 @@ public static class EnvironmentCheckCatalogue
         },
         "Unknown" => "Env.Unknown", "NewLogon" => "Env.NewLogon",
         "NotReady" => "Env.NotReady",
+        "OwnService" => "Env.OwnService",
         "ProxyCaptured" => "Env.ProxyCaptured",
         "FixFailed" => "Env.FixFailed",
         "Fallback" => "Env.Fallback", "PortUsed" => "Env.PortUsed", "NoEndpoint" => "Env.NoEndpoint", _ => "Env.Guidance",

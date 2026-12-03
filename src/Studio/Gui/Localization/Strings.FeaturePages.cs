@@ -300,6 +300,7 @@ internal static partial class Strings
         ("Env.NewLogon", "Group membership takes effect after you sign out and sign back in.", "账户已加入用户组，注销并重新登录后权限才会生效。"),
         ("Env.Fallback", "User data directory in use", "正在使用用户数据目录"),
         ("Env.PortUsed", "Port is in use", "端口已被占用"),
+        ("Env.OwnService", "This workbench’s MCP service is listening on the configured TCP port.", "本工作台的 MCP 服务正在监听配置的 TCP 端口。"),
         ("Env.NoEndpoint", "No saved local HTTP endpoint", "没有已保存的本机 HTTP 地址"),
         ("Env.Guidance", "TIA Portal may ask you to confirm access the first time this application connects.", "本应用首次连接时，TIA Portal 可能要求确认 Openness 访问权限。"),
         ("Env.CheckUnknown", "The local check could not verify {0}.", "本机检查未能确认“{0}”。"),

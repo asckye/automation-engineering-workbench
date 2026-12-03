@@ -7,7 +7,9 @@ using System.Net;
 using System.Runtime.InteropServices;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using System.Text;
 using System.Text.RegularExpressions;
+using Microsoft.Win32.SafeHandles;
 using TiaOpenness.Shared;
 
 namespace TiaOpenness.Core.Environment
@@ -22,6 +24,7 @@ namespace TiaOpenness.Core.Environment
             Directories = directory => Directory.Exists(directory) ? Directory.GetDirectories(directory) : Array.Empty<string>(),
             Writable = Writable,
             PortOwners = PortOwners,
+            ResolveFinalPath = ResolveFinalPath,
             UrlReserved = UrlReserved,
             FirewallAllowed = FirewallAllowed,
             AllowListEntry = ReadAllowListEntry,
@@ -87,15 +90,15 @@ namespace TiaOpenness.Core.Environment
             }
         }
 
-        private static string[] PortOwners(int port)
+        private static PortOwner[] PortOwners(int port)
         {
-            var owners = new System.Collections.Generic.List<string>();
+            var owners = new System.Collections.Generic.List<PortOwner>();
             ReadTcpTable(2, port, owners);
             ReadTcpTable(23, port, owners);
             return owners.Distinct().ToArray();
         }
 
-        private static void ReadTcpTable(int addressFamily, int requestedPort, System.Collections.Generic.List<string> owners)
+        private static void ReadTcpTable(int addressFamily, int requestedPort, System.Collections.Generic.List<PortOwner> owners)
         {
             int size = 0;
             int status = GetExtendedTcpTable(IntPtr.Zero, ref size, true, addressFamily, 3, 0);
@@ -124,15 +127,46 @@ namespace TiaOpenness.Core.Environment
                         long scope = unchecked((uint)Marshal.ReadInt32(row, 16));
                         address = new IPAddress(bytes, scope);
                     }
-                    string processName = "";
-                    try { using (var process = Process.GetProcessById(pid)) processName = process.ProcessName; }
-                    catch (ArgumentException) /* swallow(probe-optional): process exit or PID reuse leaves this listener name unavailable */ { }
-                    catch (InvalidOperationException) /* swallow(probe-optional): a changing process has no stable listener name to report */ { }
-                    owners.Add(address + ":" + localPort.ToString(System.Globalization.CultureInfo.InvariantCulture) +
-                        " PID=" + pid.ToString(System.Globalization.CultureInfo.InvariantCulture) + " " + processName);
+                    string executablePath = ProcessImagePath(pid);
+                    string processName = executablePath == null ? ProcessName(pid) : Path.GetFileNameWithoutExtension(executablePath);
+                    owners.Add(new PortOwner(new IPEndPoint(address, localPort).ToString(), pid, processName, executablePath));
                 }
             }
             finally { Marshal.FreeHGlobal(table); }
+        }
+
+        private static string ProcessImagePath(int pid)
+        {
+            const uint queryLimitedInformation = 0x1000;
+            using var process = OpenProcess(queryLimitedInformation, false, pid);
+            if (process.IsInvalid) return null;
+            var image = new StringBuilder(32768);
+            uint size = (uint)image.Capacity;
+            return QueryFullProcessImageName(process, 0, image, ref size) ? image.ToString() : null;
+        }
+
+        private static string ProcessName(int pid)
+        {
+            try { using var process = Process.GetProcessById(pid); return process.ProcessName; }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Win32Exception or UnauthorizedAccessException)
+            {
+                /* swallow(probe-optional): retain the listener's PID even when its process name is unavailable. */
+                return "";
+            }
+        }
+
+        private static string ResolveFinalPath(string path)
+        {
+            const uint backupSemantics = 0x02000000; // Allows a directory handle for the bundle root.
+            if (path.Length > Path.GetPathRoot(path).Length) path = path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            using var handle = CreateFile(path, 0, FileShare.ReadWrite | FileShare.Delete, IntPtr.Zero, FileMode.Open, backupSemantics, IntPtr.Zero);
+            if (handle.IsInvalid) return null;
+            var final = new StringBuilder(32768);
+            uint count = GetFinalPathNameByHandle(handle, final, (uint)final.Capacity, 0);
+            if (count == 0 || count >= final.Capacity) return null;
+            string name = final.ToString();
+            if (name.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase)) return @"\\" + name.Substring(8);
+            return name.StartsWith(@"\\?\", StringComparison.Ordinal) ? name.Substring(4) : name;
         }
 
         private static bool? UrlReserved(string prefix)
@@ -182,6 +216,22 @@ namespace TiaOpenness.Core.Environment
 
         [DllImport("Netapi32.dll")]
         private static extern int NetApiBufferFree(IntPtr buffer);
+
+        [DllImport("kernel32.dll", ExactSpelling = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        private static extern SafeProcessHandle OpenProcess(uint access, bool inherit, int pid);
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        private static extern bool QueryFullProcessImageName(SafeProcessHandle process, uint flags, StringBuilder path, ref uint size);
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        private static extern SafeFileHandle CreateFile(string path, uint access, FileShare share, IntPtr security, FileMode mode, uint flags, IntPtr template);
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        private static extern uint GetFinalPathNameByHandle(SafeFileHandle file, StringBuilder path, uint size, uint flags);
 
         [DllImport("iphlpapi.dll", SetLastError = true)]
         private static extern int GetExtendedTcpTable(IntPtr table, ref int size, bool order, int addressFamily, int tableClass, int reserved);

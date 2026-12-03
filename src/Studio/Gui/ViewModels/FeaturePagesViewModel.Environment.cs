@@ -36,8 +36,13 @@ public sealed partial class FeaturePagesViewModel
     public void CopyEnvironmentSummary()
     {
         var lines = new[] { EnvironmentSummary, LastEnvironmentCheck }
-            .Concat(EnvironmentSnapshot.Select(row => row.Key + " · " + row.Value))
-            .Concat(EnvironmentRows.Select(row => row.Name + " · " + row.Result));
+            .Concat(EnvironmentSnapshot.Select(row => row.Key + " · " + row.Value)).ToList();
+        foreach (var row in EnvironmentRows)
+        {
+            lines.Add(row.Name + " · " + row.Result);
+            if (!row.Passed && row.Check.Evidence.Length > 0)
+                lines.AddRange(row.Check.Evidence.ReplaceLineEndings("\n").Split('\n').Select(line => "  " + line));
+        }
         Copy(new DiagnosticRedactor().Redact(string.Join("\n", lines)).Text);
     }
 }

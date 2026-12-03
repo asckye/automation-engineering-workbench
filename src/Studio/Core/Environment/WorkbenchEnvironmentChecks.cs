@@ -88,6 +88,16 @@ namespace TiaOpenness.Core.Environment
         public string[] RemoteEndpoints { get; set; } = Array.Empty<string>();
     }
 
+    public readonly struct PortOwner(string endpoint, int processId, string processName, string executablePath)
+    {
+        // A tab separates the banner label from the diagnostic path. Windows filenames cannot contain tabs.
+        public const char EvidenceSeparator = '\t';
+        public int ProcessId { get; } = processId;
+        public string ExecutablePath { get; } = executablePath;
+        public override string ToString() => FormattableString.Invariant(
+            $"{endpoint} PID={ProcessId} {processName}{EvidenceSeparator}({ExecutablePath ?? "path unavailable"})");
+    }
+
     // The same policies run with Windows sources and isolated offline fakes.
     public sealed class EnvironmentProbeSources
     {
@@ -96,7 +106,8 @@ namespace TiaOpenness.Core.Environment
         public Func<string, bool> FileExists { get; set; }
         public Func<string, IEnumerable<string>> Directories { get; set; }
         public Func<string, bool> Writable { get; set; }
-        public Func<int, string[]> PortOwners { get; set; }
+        public Func<int, PortOwner[]> PortOwners { get; set; }
+        public Func<string, string> ResolveFinalPath { get; set; }
         public Func<string, bool?> UrlReserved { get; set; }
         public Func<string, bool?> FirewallAllowed { get; set; }
         // Openness firewall AllowList (read only): the entry for one application name, null when absent.
@@ -137,7 +148,7 @@ namespace TiaOpenness.Core.Environment
                 if (id == "confirmation") return Finding(EnvironmentFindingStatus.Guidance, "Guidance");
                 if (id == "proxy-remote") return sources.ProxyConnection?.Invoke(context.RemoteEndpoints)
                     ?? Finding(EnvironmentFindingStatus.Unknown, "Unknown");
-                if (id == "openness-allowlist") return AllowList(Finding);
+                if (id == "openness-allowlist") return AllowList(doctor, doctorError, Finding);
                 if (id == "openness-readiness")
                 {
                     if (doctor == null) return Finding(EnvironmentFindingStatus.Unknown, "Unknown", doctorError);
@@ -196,9 +207,12 @@ namespace TiaOpenness.Core.Environment
                 if (id == "port")
                 {
                     var owners = sources.PortOwners(prefix.Port);
-                    return owners.Length == 0 ? Known(true, context.HttpPrefix + "\n" + context.HttpConfigurationPath)
-                        : Finding(EnvironmentFindingStatus.Fail, "PortUsed", context.HttpPrefix + "\n" + context.HttpConfigurationPath + "\n" + string
-                                .Join("\n", owners));
+                    string evidence = context.HttpPrefix + "\n" + context.HttpConfigurationPath;
+                    if (owners.Length == 0) return Known(true, evidence);
+                    evidence += "\n" + string.Join("\n", owners);
+                    bool ownService = owners.All(owner => IsBundleExecutable(owner.ExecutablePath));
+                    return ownService ? Finding(EnvironmentFindingStatus.Pass, "OwnService", evidence)
+                        : Finding(EnvironmentFindingStatus.Fail, "PortUsed", evidence);
                 }
                 bool? present = id == "url" ? sources.UrlReserved(context.HttpPrefix) : sources.FirewallAllowed(context.HttpPrefix);
                 return present.HasValue ? Known(present.Value, context.HttpPrefix + "\n" + context.HttpConfigurationPath)
@@ -207,16 +221,43 @@ namespace TiaOpenness.Core.Environment
             catch (Exception ex) { return Finding(EnvironmentFindingStatus.Unknown, "Unknown", ex.Message); }
         }
 
-        // Every shipped worker executable must be on the Openness AllowList with its current path, date and hash; a rebuilt or
-        // updated worker is a new application for the firewall. Never writes the registry.
-        private EnvironmentFinding AllowList(Func<EnvironmentFindingStatus, string, string, EnvironmentFinding> finding)
+        private bool IsBundleExecutable(string executablePath)
         {
-            if (string.IsNullOrEmpty(context.BundleRoot)) return finding(EnvironmentFindingStatus.Unknown, "Unknown", "");
+            if (string.IsNullOrEmpty(context.BundleRoot) || string.IsNullOrEmpty(executablePath)) return false;
+            static bool Under(string root, string path) => path.StartsWith(
+                root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+
+            try
+            {
+                string root = Path.GetFullPath(context.BundleRoot);
+                string path = Path.GetFullPath(executablePath);
+                if (Under(root, path)) return true;
+                var resolve = sources.ResolveFinalPath;
+                if (resolve == null) return false;
+                string finalRoot = resolve(root);
+                return !string.IsNullOrEmpty(finalRoot) && resolve(path) is string finalPath && Under(finalRoot, finalPath);
+            }
+            catch (Exception) /* swallow(probe-optional): an unreadable path or unresolved alias is not the workbench's own service. */
+            { return false; }
+        }
+
+        // Openness checks the current path, date and hash of the worker used by each installed release. Never writes the registry.
+        private EnvironmentFinding AllowList(DoctorReport doctor, string doctorError,
+            Func<EnvironmentFindingStatus, string, string, EnvironmentFinding> finding)
+        {
+            if (doctor == null) return finding(EnvironmentFindingStatus.Unknown, "Unknown",
+                string.IsNullOrEmpty(doctorError) ? "No environment doctor report is available." : doctorError);
+            var installed = new HashSet<string>(doctor.Installations.Select(i => TiaVersionCatalog.FromApiVersion(i.Version).Key));
+            var skipped = TiaVersionCatalog.Runnable.Where(v => !installed.Contains(v.Key)).Select(v => v.DisplayName).ToArray();
+            string skippedLine = skipped.Length == 0 ? "" : "\nNot checked (not installed): " + string.Join(", ", skipped);
+            EnvironmentFinding Unknown(string reason) => finding(EnvironmentFindingStatus.Unknown, "Unknown", reason + skippedLine);
+            if (installed.Count == 0) return Unknown("The environment doctor found no TIA Portal installations.");
+            if (string.IsNullOrEmpty(context.BundleRoot)) return Unknown("The bundle root is unavailable.");
             if (sources.AllowListEntry == null || sources.FileIdentity == null)
-                return finding(EnvironmentFindingStatus.Unknown, "Unknown", "The Openness AllowList cannot be read on this platform.");
-            var workers = TiaVersionCatalog.Runnable.Select(v => Path.GetFullPath(TiaOpenness.Shared.BundleLayout.WorkerPath(context.BundleRoot, v.Key)))
-                .Distinct(StringComparer.OrdinalIgnoreCase).Where(sources.FileExists).ToArray();
-            if (workers.Length == 0) return finding(EnvironmentFindingStatus.Unknown, "Unknown", "No bundled worker executable is present.");
+                return Unknown("The Openness AllowList cannot be read on this platform.");
+            var workers = TiaVersionCatalog.Runnable.Where(v => installed.Contains(v.Key))
+                .Select(v => Path.GetFullPath(TiaOpenness.Shared.BundleLayout.WorkerPath(context.BundleRoot, v.Key))).Where(sources.FileExists).ToArray();
+            if (workers.Length == 0) return Unknown("No bundled worker executable is present for the installed releases.");
             var lines = new List<string>();
             var missing = new List<KeyValuePair<string, AllowListEntry>>();
             foreach (var worker in workers)
@@ -228,8 +269,9 @@ namespace TiaOpenness.Core.Environment
                 lines.Add(name + ": " + (state == "match" ? "allowed" : state == "missing" ? "no AllowList entry" : "AllowList entry differs (" + state + ")"));
                 if (state != "match") missing.Add(new KeyValuePair<string, AllowListEntry>(name, expected));
             }
-            if (missing.Count == 0) return finding(EnvironmentFindingStatus.Pass, "Pass", string.Join("\n", lines));
-            return finding(EnvironmentFindingStatus.Fail, "Fail", string.Join("\n", lines) + "\n" + OpennessAllowList.AdministratorSteps(missing));
+            string evidence = string.Join("\n", lines) + skippedLine;
+            if (missing.Count == 0) return finding(EnvironmentFindingStatus.Pass, "Pass", evidence);
+            return finding(EnvironmentFindingStatus.Fail, "Fail", evidence + "\n" + OpennessAllowList.AdministratorSteps(missing));
         }
     }
 }

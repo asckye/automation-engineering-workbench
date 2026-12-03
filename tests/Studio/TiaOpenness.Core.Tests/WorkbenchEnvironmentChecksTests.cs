@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using TiaMcp.Versioning;
 using TiaOpenness.Contracts.Models;
 using TiaOpenness.Core.Environment;
 using Xunit;
@@ -67,7 +68,7 @@ public sealed class WorkbenchEnvironmentChecksTests
         else if (id is "membership" or "framework" or "openness-readiness") fixture.Report.Checks.Single(c => c.Id == (id == "membership" ? "TIA-GROUP" : id == "framework" ? "ENV-NETFX" : "TIA-INSTALL")).Status = CheckStatus.Fail;
         else if (id == "runtime" || id.StartsWith("engine-")) fixture.Sources.FileExists = _ => false;
         else if (id == "data") fixture.Sources.Writable = _ => false;
-        else if (id == "port") fixture.Sources.PortOwners = _ => ["127.0.0.1:8765 PID=12 expected-host"];
+        else if (id == "port") fixture.Sources.PortOwners = _ => [new("127.0.0.1:8765", 12, "expected-host", null)];
         else if (id == "url") fixture.Sources.UrlReserved = _ => false;
         else if (id == "firewall") fixture.Sources.FirewallAllowed = _ => false;
         else if (id == "proxy-remote") fixture.Sources.ProxyConnection = _ => new(id, EnvironmentFindingStatus.Fail, "Fail");
@@ -109,6 +110,7 @@ public sealed class WorkbenchEnvironmentChecksTests
     public void AllowList_check_names_each_worker_and_the_administrator_steps(string state)
     {
         var fixture = new ProbeFixture();
+        fixture.Report.Installations = TiaVersionCatalog.Runnable.Select(v => new OpennessInstallation { Version = v.ApiVersion }).ToList();
         string target = Path.GetFileName(fixture.Workers()[0]);
         var allowed = fixture.Sources.AllowListEntry;
         fixture.Sources.AllowListEntry = name =>
@@ -135,6 +137,48 @@ public sealed class WorkbenchEnvironmentChecksTests
         Assert.Contains("\"Path\"=\"" + fixture.Workers()[0].Replace("\\", "\\\\") + "\"", finding.Evidence);
         // Only the differing worker needs new values.
         Assert.DoesNotContain("AllowList\\" + Path.GetFileName(fixture.Workers()[1]) + "\\Entry]", finding.Evidence);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AllowList_checks_only_the_V21_worker_when_only_V21_is_installed(bool registered)
+    {
+        var fixture = new ProbeFixture();
+        string worker = EnvironmentBundleFiles.WorkerExecutable("21");
+        var allowed = fixture.Sources.AllowListEntry;
+        var queried = new List<string>();
+        fixture.Sources.AllowListEntry = name => { queried.Add(name); return registered && name == worker ? allowed(name) : null; };
+        var finding = fixture.Check("openness-allowlist");
+        Assert.Equal(registered ? EnvironmentFindingStatus.Pass : EnvironmentFindingStatus.Fail, finding.Status);
+        Assert.Equal(new[] { worker }, queried);
+        Assert.Contains(worker + (registered ? ": allowed" : ": no AllowList entry"), finding.Evidence);
+        if (registered) Assert.DoesNotContain("Windows Registry Editor", finding.Evidence);
+        else Assert.Contains(@"AllowList\" + worker + @"\Entry]", finding.Evidence);
+        var skipped = Assert.Single(finding.Evidence.Split('\n'), line => line.Contains("not installed", StringComparison.OrdinalIgnoreCase));
+        foreach (var release in TiaVersionCatalog.Runnable.Where(v => v.Key != "21"))
+        {
+            Assert.Contains(release.DisplayName, skipped);
+            Assert.DoesNotContain(EnvironmentBundleFiles.WorkerExecutable(release.Key), finding.Evidence);
+        }
+        Assert.DoesNotContain("V21", skipped);
+    }
+
+    [Theory]
+    [InlineData("empty")]
+    [InlineData("null")]
+    [InlineData("error")]
+    public void AllowList_explains_why_no_installations_can_be_checked(string report)
+    {
+        var fixture = new ProbeFixture();
+        fixture.Report.Installations.Clear();
+        if (report == "null") fixture.Sources.Doctor = () => null;
+        if (report == "error") fixture.Sources.Doctor = () => throw new UnauthorizedAccessException("fixture denied");
+        var finding = fixture.Check("openness-allowlist");
+        Assert.Equal(EnvironmentFindingStatus.Unknown, finding.Status);
+        string reason = report == "empty" ? "installation" : report == "error" ? "fixture denied" : "doctor";
+        Assert.Contains(reason, finding.Evidence, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(".exe", finding.Evidence);
     }
 
     [Fact]
@@ -218,7 +262,7 @@ public sealed class WorkbenchEnvironmentChecksTests
     public void Port_conflicts_include_pid_and_process_and_foundation_requires_exact_release_worker()
     {
         var fixture = new ProbeFixture();
-        fixture.Sources.PortOwners = port => ["PID=42 host port=" + port];
+        fixture.Sources.PortOwners = port => [new("127.0.0.1:" + port, 42, "host port=" + port, null)];
         Assert.Contains("PID=42 host port=8765", fixture.Check("port").Evidence);
         foreach (var key in new[] { "14sp1", "15.1", "16", "17", "18", "19" })
         {
@@ -239,6 +283,83 @@ public sealed class WorkbenchEnvironmentChecksTests
         var fixture = new ProbeFixture(); fixture.Sources.FileExists = path => Path.GetFileName(path) != missing;
         Assert.Equal(EnvironmentFindingStatus.Fail, fixture.Check(id).Status);
         Assert.Contains(missing, fixture.Check(id).Evidence);
+    }
+
+    [Theory]
+    [InlineData("own", "OwnService")]
+    [InlineData("foreign", "PortUsed")]
+    [InlineData("mixed", "PortUsed")]
+    [InlineData("unavailable", "PortUsed")]
+    [InlineData("sibling", "PortUsed")]
+    [InlineData("parent", "PortUsed")]
+    public void Port_ownership_uses_the_full_path_of_every_listener(string scenario, string expected)
+    {
+        var fixture = new ProbeFixture();
+        string root = fixture.Context.BundleRoot;
+        string own = EnvironmentBundleFiles.Host(root.ToUpperInvariant(), "21");
+        string foreign = EnvironmentBundleFiles.Host(Path.GetFullPath("other-bundle"), "21");
+        string path = scenario switch
+        {
+            "foreign" => foreign,
+            "unavailable" => null,
+            "sibling" => EnvironmentBundleFiles.Host(root + "-copy", "21"),
+            "parent" => Path.Combine(root, "..", "other-bundle", "host.exe"),
+            _ => own,
+        };
+        var listener = new PortOwner("127.0.0.1:8765", 12, "host", path);
+        fixture.Sources.PortOwners = _ => scenario == "mixed" ? [listener, new("[::1]:8765", 34, "second", foreign)] : [listener];
+        var finding = fixture.Check("port");
+        Assert.Equal(expected, finding.Result);
+        Assert.Equal(expected == "OwnService" ? EnvironmentFindingStatus.Pass : EnvironmentFindingStatus.Fail, finding.Status);
+        Assert.Contains("127.0.0.1:8765 PID=12 host", finding.Evidence);
+        Assert.Contains(path ?? "path unavailable", finding.Evidence);
+        if (scenario == "mixed") Assert.Contains("[::1]:8765 PID=34 second", finding.Evidence);
+    }
+
+    [Theory]
+    [InlineData("alias", "OwnService")]
+    [InlineData("sibling", "PortUsed")]
+    [InlineData("root unavailable", "PortUsed")]
+    [InlineData("owner unavailable", "PortUsed")]
+    [InlineData("access denied", "PortUsed")]
+    public void Port_ownership_retries_with_the_final_paths_of_both_root_and_owner(string scenario, string expected)
+    {
+        var fixture = new ProbeFixture();
+        const string root = @"S:\Workbench";
+        const string image = @"C:\SUITE~1\host.exe";
+        fixture.Context.BundleRoot = root;
+        fixture.Sources.PortOwners = _ => [new("127.0.0.1:8765", 12, "host", image)];
+        var resolved = new List<string>();
+        fixture.Sources.ResolveFinalPath = path =>
+        {
+            resolved.Add(path);
+            if (path == root) return scenario == "root unavailable" ? null : @"C:\Suite\Workbench";
+            if (path != image) throw new ArgumentException("Unexpected fixture path");
+            return scenario switch
+            {
+                "owner unavailable" => null,
+                "access denied" => throw new UnauthorizedAccessException(),
+                "sibling" => @"C:\Suite\Workbench-old\host.exe",
+                _ => @"C:\SUITE\WORKBENCH\runtime\host.exe",
+            };
+        };
+        var finding = fixture.Check("port");
+        Assert.Equal(expected, finding.Result);
+        Assert.Contains(root, resolved);
+        if (scenario != "root unavailable") Assert.Contains(image, resolved);
+        Assert.Contains(image, finding.Evidence);
+    }
+
+    [Fact]
+    public void Port_ownership_accepts_a_plain_match_without_resolving_any_handles()
+    {
+        var fixture = new ProbeFixture();
+        string image = Path.Combine(fixture.Context.BundleRoot, "runtime", "host.exe");
+        fixture.Sources.PortOwners = _ => [new("127.0.0.1:8765", 12, "host", image)];
+        int calls = 0;
+        fixture.Sources.ResolveFinalPath = _ => { calls++; return null; };
+        Assert.Equal("OwnService", fixture.Check("port").Result);
+        Assert.Equal(0, calls);
     }
 
     private sealed class ProbeFixture
