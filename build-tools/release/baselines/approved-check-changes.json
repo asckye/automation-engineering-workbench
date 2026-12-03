@@ -10251,6 +10251,43 @@
           "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):ef3266d25805b800d26264afdcb7140295eb86ffa112a64729481e0ea9fd93aa:1"
         }
       ]
+    },
+    {
+      "task": "B41-6",
+      "maintainerDate": "2026-12-03",
+      "reason": "Standing approval 2026-12-03 (maintainer: apply recommended options incl. check changes that follow intended behaviour): SDX-41 V21 FBD/SCL wording pins, IOLIST-SLOT checkout data path now built from separate segments, STAGED-41b1 decision B5 (maintainer yes 2026-12-03)",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ServedExamplesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ServedExamplesTests/Both_maintained_profiles_keep_the_corrected_sample_values( ):59939740b14f26c11e08402c5a0887a906be8bfad9abf3edfebe28dc7de16b15:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ServedExamplesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ServedExamplesTests/Maintained_data_corrects_the_reported_bindings( string release ):59939740b14f26c11e08402c5a0887a906be8bfad9abf3edfebe28dc7de16b15:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/DataLocationsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Shared.Tests.DataLocationsTests/Development_checkout_keeps_data_under_bin_build( ):3150f8858ae7da41f1901153ad7207a2314d11f7e76e6f40c3360eb3b454d3ee:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/MetaStagesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.MetaStagesTests/WriteStages_profiles_name_registered_tools( ):8ee07429016dcb1ffe1b3483e2e6912a69fbec47166a5c3adb0020ac30a8395e:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/MetaStagesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.MetaStagesTests/WriteStages_profiles_name_registered_tools( ):9540761c098c7df0d367a3e13e7bc2ac9ff04ead40d9d84367d8d236ff2dd72d:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/MetaStagesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.MetaStagesTests/WriteStages_profiles_name_registered_tools( ):dd072fd231c640d5bc822ab9f5497eace2027444834e099c09a9c1b4ff3bcb0a:1"
+        }
+      ]
     }
   ]
 }
