@@ -10194,6 +10194,63 @@
           "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):8ce6cd7253765ef548abe0fc0cf59edd6e4ae6487b13b674998888ed517aa61b:1"
         }
       ]
+    },
+    {
+      "task": "S41-BATCH4B",
+      "maintainerDate": "2026-12-03",
+      "reason": "AnalyzePlcIoList raises the plc search counts and the matrix count by one; canonical batch tools gain a FoundationV4Tool layer for meta.stages and the route test checks both layers",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/PortedCallRouteTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PortedCallRouteTests/Registered_ports_share_the_foundation_boundary( string release ):b3135111e678aab716fd928f710c04c6f5e93c5ecc2a3086057ebeecd6db33cc:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ServedToolUsageBudgetTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ServedToolUsageBudgetTests/Reviewed_examples_are_served_on_every_registered_release( string release ):37ea4884fabd7695db34b8fd70694920a9b0f03e108c428b59f0b9bb0db67c4c:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):0a1229c386e9fe7091944246f3f06b822284ea0f029fce111d0de442afa8d96b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):14d32fb3edd3e595f794642bf4a6fd4239a285e6f977a34aa972243840480b14:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):5aa8a271967d57045de1db98fe5dfd52ae200d9fed82547dd6804946f2ab04d7:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):6d44173e01165cc421b1fed730224dc4f704da99698ab7902a929f5fc45f1692:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):8d3324f0051d22f068be552dea845dc5bfbfc5c4e79a3a93c1718c86e0bc6200:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):a1a7f937b3a50845562f7e94c1d8fa78864feb9451c9a5748650374cdbf8b236:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):d6a91f7704b404a7168fb793af914975e8ad694326ce5e21af3bdfe905df3025:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):ef3266d25805b800d26264afdcb7140295eb86ffa112a64729481e0ea9fd93aa:1"
+        }
+      ]
     }
   ]
 }
