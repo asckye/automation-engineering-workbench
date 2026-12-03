@@ -13,7 +13,7 @@ namespace TiaMcpServer.ModelContextProtocol
             ["AnalyzeHmiTemplateReference.referenceGlobalLibraryPath"] = new ParameterHint("\"\\u003CFolder/Name\\u003E\""),
             ["AnalyzePlcReferences.directory"] = new ParameterHint("\"C:\\\\Temp\\\\AnalyzePlcReferences\""),
             ["AnalyzePlcReferences.action"] = new ParameterHint("\"summary\"", "summary", "callers", "callees", "callPaths", "unreachable",
-                "references", "accesses", "writeOnly", "unresolved"),
+                "references", "accesses", "writeOnly", "unresolved", "trace", "impact"),
             ["AnalyzePlcReferences.target"] = new ParameterHint("\"\\u003Ctarget\\u003E\""),
             ["AnalyzePlcSclSource.sourceText"] = new ParameterHint("\"\\u003CsourceText\\u003E\""),
             ["AnalyzePlcSclSource.filePath"] = new ParameterHint("\"C:\\\\Temp\\\\AnalyzePlcSclSource\""),

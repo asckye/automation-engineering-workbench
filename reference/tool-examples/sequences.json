@@ -6375,5 +6375,102 @@
         "expect": "Read all nextCursor pages and compare approved names, types, connections and PLC bindings after each batch. Then read the next table page and build a separate reviewed batch; 60 rows require 50 and 10."
       }
     ]
+  },
+  {
+    "id": "sequence/plc-tag-writers-and-trace",
+    "topic": "plc-tag-writers-and-trace",
+    "purpose": "Find who writes a tag, then trace which symbols its readers write.",
+    "preconditions": "Bind one PLC and replace the sample target with its exact quoted symbol path. Prepare a fresh graph directory with empty blocks and tags subdirectories for the same PLC scope.",
+    "notes": "Inspect the result of each export before querying the parent directory. A network can contain independent statements. Unclassified networks and omitted exports limit every conclusion.",
+    "releaseKeys": [
+      "14sp1",
+      "15.1",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21"
+    ],
+    "profile": "plc-foundation",
+    "kind": "call-sequence",
+    "validation": "Offline queries tested on real-format SimaticML fixtures. Native execution of this sequence NOT RUN.",
+    "steps": [
+      {
+        "tool": "ExportPlcBlocks",
+        "arguments": {
+          "softwarePath": "<exact softwarePath from GetProjectTree>",
+          "groupPath": "",
+          "exportDirectory": "C:\\Examples\\graph\\blocks",
+          "recursive": true,
+          "maxItems": 128,
+          "dryRun": true,
+          "confirm": false
+        },
+        "expect": "Review the block inventory, planned files and data.inventoryHash for this PLC scope."
+      },
+      {
+        "tool": "ExportPlcBlocks",
+        "arguments": {
+          "softwarePath": "<exact softwarePath from GetProjectTree>",
+          "groupPath": "",
+          "exportDirectory": "C:\\Examples\\graph\\blocks",
+          "recursive": true,
+          "maxItems": 128,
+          "dryRun": false,
+          "confirm": true,
+          "expectedProjectFile": "<exact projectPath from selected ListPortalProcessProjects row; verify GetSessionState data.projectFile>",
+          "expectedInventoryHash": "<data.inventoryHash from the block preview>"
+        },
+        "expect": "Verify the per-item results and exported XML files in the blocks directory. Record any missing exports."
+      },
+      {
+        "tool": "ExportPlcTagTables",
+        "arguments": {
+          "softwarePath": "<exact softwarePath from GetProjectTree>",
+          "groupPath": "",
+          "exportDirectory": "C:\\Examples\\graph\\tags",
+          "recursive": true,
+          "maxItems": 128,
+          "dryRun": true,
+          "confirm": false
+        },
+        "expect": "Review the tag-table inventory, planned files and data.inventoryHash for this PLC scope."
+      },
+      {
+        "tool": "ExportPlcTagTables",
+        "arguments": {
+          "softwarePath": "<exact softwarePath from GetProjectTree>",
+          "groupPath": "",
+          "exportDirectory": "C:\\Examples\\graph\\tags",
+          "recursive": true,
+          "maxItems": 128,
+          "dryRun": false,
+          "confirm": true,
+          "expectedProjectFile": "<exact projectPath from selected ListPortalProcessProjects row; verify GetSessionState data.projectFile>",
+          "expectedInventoryHash": "<data.inventoryHash from the tag-table preview>"
+        },
+        "expect": "Verify the per-item results and exported XML files in the tags directory. Record any missing exports."
+      },
+      {
+        "tool": "AnalyzePlcReferences",
+        "arguments": {
+          "sourceDirectory": "C:\\Examples\\graph",
+          "action": "accesses",
+          "target": "\"Motor\".\"Run\""
+        },
+        "expect": "Inspect Write and ReadWrite rows for the block and one-based network of each writer. ReadWrite also counts as a read. Inspect unknownCount and coverage.notRead."
+      },
+      {
+        "tool": "AnalyzePlcReferences",
+        "arguments": {
+          "sourceDirectory": "C:\\Examples\\graph",
+          "action": "trace",
+          "target": "\"Motor\".\"Run\"",
+          "maxDepth": 3
+        },
+        "expect": "Follow from, to and viaWriteKind at each depth. Each hop links accesses in the same network. Review cyclesStopped, truncated and coverage.notRead, and use offset and limit for further rows."
+      }
+    ]
   }
 ]

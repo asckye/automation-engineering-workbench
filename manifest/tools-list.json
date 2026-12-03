@@ -1,11 +1,11 @@
 {
   "package": "TIA MCP tool catalog",
   "profile": "plc-foundation",
-  "generatedAt": "2026-12-03T03:22:34.6361064+00:00",
+  "generatedAt": "2026-12-03T09:42:06.1618963+00:00",
   "source": "FoundationHost V21 full product catalog and declared V20-only registrations; shared Foundation implementations and engine-only tools; no worker or TIA started",
   "fileVersion": "4.0.1.0",
   "exeSha256": "5beeab52c9ea8dd512bd057b5b4b2fe8987310ec9c6465816a3c3ab44662c522",
-  "workerSha256": "17e37f016865b02f9ebfe5095cc03a9f587efe438a11b9f497d083719eb8e23d",
+  "workerSha256": "f9ebc42067f54222c8c0d44bbbd12fe866c127aeb7e31c575112b47d921d5ef8",
   "toolCount": 523,
   "note": "Full product roster. Lite advertises the unified proposal, shared Foundation tools, F00, discovery bridge and host-only tools intersected with this release. Withdrawn lifecycle tools are absent. Runtime tools/list is authoritative.",
   "callDiscipline": {
@@ -17,7 +17,7 @@
     "enumHints": 270,
     "defaultHints": 1684,
     "examplesCurated": 523,
-    "recipes": 54
+    "recipes": 55
   },
   "categories": [
     {
@@ -7209,7 +7209,7 @@
         "limit",
         "sourceDirectory"
       ],
-      "description": "[L2][Validation][OFFLINE] Recursively query SimaticML block and tag-table exports (max 2000 files / 64 MiB). Actions: summary, callers, callees, callPaths, unreachable, references, accesses, writeOnly, unresolved. Block target: exact block name or relative file ID. Uses explicit CallInfo and global Symbol nodes only. Sites include access direction and network location. Reports missing or ambiguous callees, failures, cycles and truncation. coverage.notRead lists gaps including UDTs and text SCL/S7DCL. coverageComplete and safeToDelete are always false. An empty result is not proof of no references. No TIA calls or writes. Example: {\"sourceDirectory\":\"C:\\\\Temp\\\\exports\",\"action\":\"callers\",\"target\":\"FB_Pump\"} (Sample targets require binding; GetToolUsage explains this release's parameters and results.). Examples: GetToolUsage(toolName: \"AnalyzePlcReferences\"), optionally operation or language. directory and sourceDirectory are mutually exclusive parameter alternatives. Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "description": "[L2][Validation][OFFLINE] Recursively query SimaticML block and tag-table exports (max 2000 files / 64 MiB). Actions: summary, callers, callees, callPaths, unreachable, references, accesses, writeOnly, unresolved, trace, impact. Trace follows reads to writes in the same network. Impact lists readers and transitive callers. Uses explicit CallInfo and global Symbol nodes only. Sites include access direction and network location. Reports missing or ambiguous callees, failures, cycles and truncation. coverage.notRead lists gaps including UDTs and text SCL/S7DCL. coverageComplete and safeToDelete are always false. An empty result is not proof of no references. No TIA calls or writes. Example: {\"sourceDirectory\":\"C:\\\\Temp\\\\exports\",\"action\":\"callers\",\"target\":\"FB_Pump\"} (Sample targets require binding; GetToolUsage explains this release's parameters and results.). Examples: GetToolUsage(toolName: \"AnalyzePlcReferences\"), optionally operation or language. directory and sourceDirectory are mutually exclusive parameter alternatives. Native behaviorPolicy=current; V4 native acceptance is pending.",
       "example": "{\"sourceDirectory\":\"C:\\\\Temp\\\\exports\",\"action\":\"callers\",\"target\":\"FB_Pump\"}"
     },
     {

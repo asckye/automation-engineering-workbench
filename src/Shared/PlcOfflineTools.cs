@@ -29,19 +29,21 @@ namespace TiaMcpServer.ModelContextProtocol
 
         [McpServerTool(Name = "AnalyzePlcReferences"),
                 Description("[L2][Validation][OFFLINE] Recursively query SimaticML block and tag-table exports (max 2000 files / 64 MiB). Actions: " +
-                "summary, callers, callees, callPaths, unreachable, references, accesses, writeOnly, unresolved. Block target: exact block name or relative " +
-                "file ID. Uses explicit CallInfo and global Symbol nodes only. Sites include access direction and network location. " +
+                "summary, callers, callees, callPaths, unreachable, references, accesses, writeOnly, unresolved, trace, impact. " +
+                "Trace follows reads to writes in the same network. Impact lists readers and transitive callers. Uses explicit CallInfo and global Symbol " +
+                "nodes only. Sites include access direction and network location. " +
                 "Reports missing or ambiguous callees, failures, cycles and truncation. coverage.notRead lists gaps including UDTs and text SCL/S7DCL. " +
                 "coverageComplete and safeToDelete are always false. " +
                 "An empty result is not proof of no references. No TIA calls or writes.")]
         public CallToolResult AnalyzePlcReferencesV4(
             [Description("Absolute directory of exports from one PLC/scope, scanned recursively.")] string directory,
-            [Description("summary | callers | callees | callPaths | unreachable | references | accesses | writeOnly | unresolved")]
+            [Description("summary | callers | callees | callPaths | unreachable | references | accesses | writeOnly | unresolved | trace | impact")]
             string action = "summary",
             [Description("Exact block name or relative file ID. For quoted symbol paths such as \"Motor\".\"Run\", " +
-                "references matches exactly and accesses also lists members.")]
+                "references matches exactly, accesses also lists members, and trace and impact include reads of whole parents and members.")]
             string target = "",
-            [Description("Maximum call-path edge depth, 1..50.")] int maxDepth = 10,
+            [Description("Maximum hop depth for callPaths, trace or impact, 1..50. Direct readers and direct callers are one hop from the target.")]
+            int maxDepth = 10,
             [Description("Zero-based result offset.")] int offset = 0,
             [Description("Page size, 1..500.")] int limit = 100)
             => PlcToolContract.Run("AnalyzePlcReferences", false, false, () => AnalyzePlcReferences(directory, action, target, maxDepth, offset, limit));

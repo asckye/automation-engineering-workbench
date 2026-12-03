@@ -6571,6 +6571,23 @@
               "sourceDirectory": "C:\\Temp\\exports",
               "action": "unresolved"
             }
+          },
+          "trace": {
+            "argumentsMode": "complete",
+            "arguments": {
+              "sourceDirectory": "C:\\Temp\\exports",
+              "action": "trace",
+              "target": "\"Motor\".\"Run\"",
+              "maxDepth": 3
+            }
+          },
+          "impact": {
+            "argumentsMode": "complete",
+            "arguments": {
+              "sourceDirectory": "C:\\Temp\\exports",
+              "action": "impact",
+              "target": "FB_Pump"
+            }
           }
         },
         "validation": "Schema/managed fixture checks only. Newly enabled release behaviorPolicy=current / NOT RUN; VM acceptance pending.",
@@ -6579,6 +6596,8 @@
           "For accesses, readCount and writeCount both include ReadWrite sites. Inspect unknownCount and coverage.notRead for gaps.",
           "For writeOnly, each row is a symbol written with no observed read in the supplied exports. Symbols with unknown access are counted in excludedForUnknownAccess.",
           "For unresolved, kind distinguishes call and symbol rows. Without a tag-table export, symbolCheck is notRead and only calls are checked.",
+          "In data.evidence.data, trace depth counts network hops from the quoted symbol. Reads of a whole parent or a member overlap on component boundaries. A hop needs separate read and write occurrences in the same network. Rows group repeated writes by from, to, block, network and viaWriteKind, so distinct write kinds retain separate rows. cyclesStopped counts cycle-closing symbol pairs.",
+          "For impact, kind=reader identifies a network reading the symbol, a parent or a member. A block target lists readers of its writes in other blocks. kind=caller identifies a calling network. Follow path from the target to the site. Direct readers and direct callers of a block are at depth 1. For trace and impact, truncated marks omitted traversal at maxDepth, 2000 rows or 10000 visits. hasMore refers to paging the reported rows. Inspect coverage.notRead for missing exports or networks.",
           "This release retains its full catalog. Discovery and CallTool reach only this exact release's registered tools. Native block-path analysis is unsupported before V20; supply exported file paths. Unified offline artifacts require V19 or later and do not establish native import compatibility."
         ]
       },
@@ -22950,6 +22969,23 @@
               "sourceDirectory": "C:\\Temp\\exports",
               "action": "unresolved"
             }
+          },
+          "trace": {
+            "argumentsMode": "complete",
+            "arguments": {
+              "sourceDirectory": "C:\\Temp\\exports",
+              "action": "trace",
+              "target": "\"Motor\".\"Run\"",
+              "maxDepth": 3
+            }
+          },
+          "impact": {
+            "argumentsMode": "complete",
+            "arguments": {
+              "sourceDirectory": "C:\\Temp\\exports",
+              "action": "impact",
+              "target": "FB_Pump"
+            }
           }
         },
         "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN.",
@@ -22957,7 +22993,9 @@
         "resultReading": [
           "For accesses, readCount and writeCount both include ReadWrite sites. Inspect unknownCount and coverage.notRead for gaps.",
           "For writeOnly, each row is a symbol written with no observed read in the supplied exports. Symbols with unknown access are counted in excludedForUnknownAccess.",
-          "For unresolved, kind distinguishes call and symbol rows. Without a tag-table export, symbolCheck is notRead and only calls are checked."
+          "For unresolved, kind distinguishes call and symbol rows. Without a tag-table export, symbolCheck is notRead and only calls are checked.",
+          "In data.evidence.data, trace depth counts network hops from the quoted symbol. Reads of a whole parent or a member overlap on component boundaries. A hop needs separate read and write occurrences in the same network. Rows group repeated writes by from, to, block, network and viaWriteKind, so distinct write kinds retain separate rows. cyclesStopped counts cycle-closing symbol pairs.",
+          "For impact, kind=reader identifies a network reading the symbol, a parent or a member. A block target lists readers of its writes in other blocks. kind=caller identifies a calling network. Follow path from the target to the site. Direct readers and direct callers of a block are at depth 1. For trace and impact, truncated marks omitted traversal at maxDepth, 2000 rows or 10000 visits. hasMore refers to paging the reported rows. Inspect coverage.notRead for missing exports or networks."
         ]
       },
       "AnalyzeUnifiedHmiTemplateLayout": {

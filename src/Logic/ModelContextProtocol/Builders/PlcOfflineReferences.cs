@@ -32,8 +32,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 ? exportedFiles = null)
         {
             if (!Path.IsPathRooted(directory) || !Directory.Exists(directory)) throw new ArgumentException("Existing absolute export directory required.");
-            if (!new[] { "summary", "callers", "callees", "callPaths", "unreachable", "references", "blocks", "accesses", "writeOnly", "unresolved" }
-                .Contains(action))
+            if (!new[] { "summary", "callers", "callees", "callPaths", "unreachable", "references", "blocks", "accesses", "writeOnly", "unresolved",
+                "trace", "impact" }.Contains(action))
                 throw new ArgumentException("Unknown reference action.");
             OfflineAnalysisLogic.ValidatePage(offset, limit);
             if (maxDepth < 1 || maxDepth > 50) throw new ArgumentException("maxDepth must be 1..50.");
@@ -124,6 +124,7 @@ namespace TiaMcpServer.ModelContextProtocol
             }
             var fields = new JsonObject();
             var rows = new JsonArray(); var truncated = false; var cycles = 0;
+            int? graphCount = null;
             if (action == "blocks")
             {
                 foreach (var e in entries)
@@ -154,6 +155,15 @@ namespace TiaMcpServer.ModelContextProtocol
                 AddWriteOnlyRows(entries, rows, fields);
             else if (action == "unresolved")
                 AddUnresolvedRows(index, unresolved, names, rows, fields);
+            else if (action is "trace" or "impact")
+            {
+                var graph = new GraphTraversal(rows, maxDepth, offset, limit);
+                if (action == "trace") graph.Trace(entries, target);
+                else graph.Impact(byId, edges, target, target.StartsWith("\"", StringComparison.Ordinal) ? null : byId[Resolve()]);
+                graphCount = graph.RowCount;
+                cycles = graph.CountCycles();
+                truncated = graph.Truncated;
+            }
             else if (action == "callers" || action == "callees")
             {
                 var id = Resolve();
@@ -178,28 +188,31 @@ namespace TiaMcpServer.ModelContextProtocol
                     var wanted = Resolve(); int visits = 0;
                     void Walk(string id, List<string> path)
                     {
-                        if (++visits > 10000 || rows.Count >= 2000) { truncated = true; return; }
+                        if (++visits > MaxGraphVisits || rows.Count >= MaxGraphRows) { truncated = true; return; }
                         if (path.Contains(id)) { cycles++; return; }
                         var next = new List<string>(path) { id };
                         if (id == wanted) {
                             rows.Add(new JsonObject { ["path"] = new JsonArray(next.Select(s => (JsonNode)JsonValue.Create(s)!).ToArray()) }); return; }
                         if (!adjacency.TryGetValue(id, out var children)) return;
                         if (next.Count - 1 >= maxDepth) { truncated = true; return; }
-                        foreach (var child in children) { if (truncated && visits > 10000) break; Walk(child, next); }
+                        foreach (var child in children) { if (truncated && visits > MaxGraphVisits) break; Walk(child, next); }
                     }
                     foreach (var root in roots) Walk(root, new List<string>());
                 }
             }
-            var page = new JsonArray(rows.Skip(offset).Take(limit).Select(n => n!.DeepClone()).ToArray());
+            int rowCount = graphCount ?? rows.Count;
+            var page = graphCount.HasValue ? rows : new JsonArray(rows.Skip(offset).Take(limit).Select(n => n!.DeepClone()).ToArray());
             var result = new JsonObject { ["action"] = action, ["fileCount"] = files.Count, ["indexedBlocks"] = entries.Count,
-                ["failures"] = index.Failures, ["warnings"] = index.Warnings, ["unresolvedCalls"] = unresolved, ["rowCount"] = rows.Count,
-                ["offset"] = offset, ["rows"] = page, ["hasMore"] = offset + page.Count < rows.Count, ["truncated"] = truncated, ["cyclesStopped"] = cycles,
+                ["failures"] = index.Failures, ["warnings"] = index.Warnings, ["unresolvedCalls"] = unresolved, ["rowCount"] = rowCount,
+                ["offset"] = offset, ["rows"] = page, ["hasMore"] = offset + page.Count < rowCount, ["truncated"] = truncated, ["cyclesStopped"] = cycles,
                 ["inputParsedCompletely"] = index.Failures.Count == 0, ["coverage"] = index.Coverage(), ["coverageComplete"] = false, ["dataComplete"] = false,
                 ["nativeCrossReferencesQueried"] = false, ["safeToDelete"] = false,
                 ["scope"] =
                     "Only explicit SimaticML CallInfo and global Symbol nodes in supplied files. Indirect/dynamic calls, HMI references, external clients " +
                     "and omitted exports are not covered. No destructive decision may be inferred from an empty result."
                 };
+            if (action == "trace")
+                result["scope"] = (string?)result["scope"] + " A hop links a read to a write in the same network. Statement-level data flow is not evaluated.";
             foreach (var field in fields) result.Add(field.Key, field.Value?.DeepClone());
             return result;
         }

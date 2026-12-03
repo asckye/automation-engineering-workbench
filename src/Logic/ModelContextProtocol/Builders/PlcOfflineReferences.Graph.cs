@@ -1,0 +1,192 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json.Nodes;
+
+namespace TiaMcpServer.ModelContextProtocol
+{
+    public static partial class PlcOfflineReferences
+    {
+        private const int MaxGraphRows = 2000;
+        private const int MaxGraphVisits = 10000;
+
+        private sealed class GraphReaders
+        {
+            private readonly ILookup<string, Site> readers;
+            private readonly string[] names;
+
+            internal GraphReaders(IEnumerable<Entry> entries)
+            {
+                readers = entries.SelectMany(e => e.Symbols).Where(s => s.AccessKind is "Read" or "ReadWrite")
+                    .ToLookup(s => s.Name, StringComparer.Ordinal);
+                names = readers.Select(group => group.Key).OrderBy(name => name, StringComparer.Ordinal).ToArray();
+            }
+
+            internal IEnumerable<Site> Overlapping(string path)
+            {
+                if (!path.StartsWith("\"", StringComparison.Ordinal) || !path.EndsWith("\"", StringComparison.Ordinal)) yield break;
+                bool quoted = false;
+                for (int i = 0; i < path.Length; i++)
+                {
+                    // Doubled quotes toggle twice. Only a dot outside a quoted component separates ancestors.
+                    if (path[i] == '"') quoted = !quoted;
+                    else if (path[i] == '.' && !quoted)
+                        foreach (var site in readers[path.Substring(0, i)]) yield return site;
+                }
+                foreach (var site in readers[path]) yield return site;
+                string prefix = path + ".";
+                int start = Array.BinarySearch(names, prefix, StringComparer.Ordinal);
+                for (int i = start < 0 ? ~start : start; i < names.Length && names[i].StartsWith(prefix, StringComparison.Ordinal); i++)
+                    foreach (var site in readers[names[i]]) yield return site;
+            }
+        }
+
+        private sealed class GraphTraversal
+        {
+            private readonly JsonArray page;
+            private readonly int maxDepth, offset, limit;
+            private int visits, rowCount;
+            internal int RowCount => rowCount;
+            internal bool Truncated { get; private set; }
+            private bool OnPage => rowCount > offset && page.Count < limit;
+            private readonly HashSet<(string From, string To)> links = new HashSet<(string, string)>();
+
+            internal GraphTraversal(JsonArray page, int maxDepth, int offset, int limit)
+            {
+                this.page = page;
+                this.maxDepth = maxDepth;
+                this.offset = offset;
+                this.limit = limit;
+            }
+
+            private bool Take(ref int count, int maximum)
+            {
+                if (count < maximum) { count++; return true; }
+                Truncated = true;
+                return false;
+            }
+
+            private static bool IsWrite(Site site) => site.AccessKind is "Write" or "ReadWrite";
+
+            internal void Trace(List<Entry> entries, string target)
+            {
+                if (string.IsNullOrWhiteSpace(target)) throw new ArgumentException("Exact quoted component path required.", nameof(target));
+                var writes = entries.SelectMany(e => e.Symbols).Where(IsWrite).ToLookup(s => (s.Block, s.NetworkIndex));
+                var readers = new GraphReaders(entries);
+                var pending = new Queue<(string Symbol, int Depth)>();
+                pending.Enqueue((target, 0));
+                var reached = new HashSet<string>(StringComparer.Ordinal) { target };
+                while (pending.Count > 0)
+                {
+                    var (from, depth) = pending.Dequeue();
+                    var reported = new HashSet<(Entry Block, int Network, string Name, string? WriteKind)>();
+                    foreach (var read in readers.Overlapping(from))
+                    {
+                        if (!Take(ref visits, MaxGraphVisits)) return;
+                        foreach (var write in writes[(read.Block, read.NetworkIndex)])
+                        {
+                            if (!Take(ref visits, MaxGraphVisits)) return;
+                            if (read == write || !reported.Add((write.Block, write.NetworkIndex, write.Name, write.WriteKind))) continue;
+                            if (depth == maxDepth) { Truncated = true; break; }
+                            if (!Take(ref rowCount, MaxGraphRows)) return;
+                            if (OnPage)
+                                page.Add(new JsonObject {
+                                    ["depth"] = depth + 1, ["from"] = from, ["to"] = write.Name, ["block"] = write.Block.Id,
+                                    ["blockName"] = write.Block.Name, ["network"] = write.NetworkIndex + 1, ["networkIndex"] = write.NetworkIndex,
+                                    ["viaWriteKind"] = write.WriteKind
+                                });
+                            links.Add((from, write.Name));
+                            if (reached.Add(write.Name)) pending.Enqueue((write.Name, depth + 1));
+                        }
+                    }
+                }
+            }
+
+            internal void Impact(Dictionary<string, Entry> byId, List<(string From, string To, string Name, int Network)> edges, string target, Entry? block)
+            {
+                var pending = new Queue<(string Id, int Depth)>();
+                var parents = new Dictionary<string, string?>(StringComparer.Ordinal);
+                void Follow(string id, string? parent, int depth)
+                {
+                    if (parents.ContainsKey(id)) return;
+                    parents.Add(id, parent);
+                    pending.Enqueue((id, depth));
+                }
+                if (block != null) Follow(block.Id, null, 0);
+                var readers = new GraphReaders(byId.Values.Where(entry => entry != block));
+                var symbols = block == null ? new[] { target } : block.Symbols.Where(IsWrite).Select(s => s.Name).Distinct(StringComparer.Ordinal);
+                foreach (string symbol in symbols)
+                {
+                    if (!Take(ref visits, MaxGraphVisits)) return;
+                    var reported = new HashSet<(Entry Block, int Network)>();
+                    foreach (var read in readers.Overlapping(symbol))
+                    {
+                        if (!Take(ref visits, MaxGraphVisits)) return;
+                        if (!reported.Add((read.Block, read.NetworkIndex))) continue;
+                        if (!Take(ref rowCount, MaxGraphRows)) return;
+                        if (OnPage)
+                            ImpactSite("reader", read.Block, read.NetworkIndex, block == null
+                                ? new[] { symbol, read.Block.Id } : new[] { block.Id, symbol, read.Block.Id });
+                        if (block == null) Follow(read.Block.Id, null, 1);
+                    }
+                }
+
+                var callers = edges.Distinct().ToLookup(e => e.To, StringComparer.Ordinal);
+                while (pending.Count > 0)
+                {
+                    var (callee, depth) = pending.Dequeue();
+                    foreach (var call in callers[callee])
+                    {
+                        if (!Take(ref visits, MaxGraphVisits)) return;
+                        if (depth == maxDepth) { Truncated = true; break; }
+                        if (!Take(ref rowCount, MaxGraphRows)) return;
+                        if (OnPage)
+                        {
+                            var path = new Stack<string>();
+                            path.Push(call.From);
+                            for (string? id = callee; id != null; id = parents[id]) path.Push(id);
+                            if (block == null) path.Push(target);
+                            ImpactSite("caller", byId[call.From], call.Network, path);
+                        }
+                        links.Add((callee, call.From));
+                        Follow(call.From, callee, depth + 1);
+                    }
+                }
+            }
+
+            private void ImpactSite(string kind, Entry block, int networkIndex, IEnumerable<string> path) =>
+                page.Add(new JsonObject {
+                    ["kind"] = kind, ["block"] = block.Id, ["blockName"] = block.Name, ["network"] = networkIndex + 1, ["networkIndex"] = networkIndex,
+                    ["path"] = new JsonArray(path.Select(id => (JsonNode)JsonValue.Create(id)!).ToArray())
+                });
+
+            // BFS gives shortest depths. Count back edges separately so converging paths and repeated sites do not inflate cyclesStopped.
+            internal int CountCycles()
+            {
+                var children = links.ToLookup(edge => edge.From, edge => edge.To, StringComparer.Ordinal);
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                var active = new HashSet<string>(StringComparer.Ordinal);
+                var stack = new Stack<(string Symbol, bool Leaving)>();
+                int cycles = 0;
+                foreach (var root in children)
+                {
+                    if (seen.Contains(root.Key)) continue;
+                    stack.Push((root.Key, false));
+                    while (stack.Count > 0)
+                    {
+                        var (symbol, leaving) = stack.Pop();
+                        if (leaving) active.Remove(symbol);
+                        else if (active.Contains(symbol)) cycles++;
+                        else if (seen.Add(symbol))
+                        {
+                            active.Add(symbol);
+                            stack.Push((symbol, true));
+                            foreach (var child in children[symbol]) stack.Push((child, false));
+                        }
+                    }
+                }
+                return cycles;
+            }
+        }
+    }
+}
