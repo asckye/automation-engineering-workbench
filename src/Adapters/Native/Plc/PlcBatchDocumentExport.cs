@@ -35,13 +35,14 @@ namespace TiaMcp.Adapters
                     var result=Documents.Export(block,stage,name);
                     var state=result==null ? (object?)null : Documents.State(result);
                     if(!TiaMcp.Adapters.Contracts.NativeResultStates.Succeeded(state))
-                        throw new TiaMcp.Adapters.Contracts.NativeResultException(TiaMcp.Adapters.Contracts.NativeResultStates.Documents,state);
+                        throw PlcDocumentExportPolicy.FailedResult(state, () => Documents.Messages(result?.Messages));
                     return result.ExportedDocuments.Select(file=>file.FullName).Take(3).ToArray();
                 }
             }));
             return PlcBatchDocumentExportPolicy
                 .Run(ReleaseKey,Project().Path.FullName,softwarePath,path,recursive,exportPath,maxItems,dryRun,expectedPlanHash,sources,()=>
-                    RequireTargetOffline(selected));
+                    RequireTargetOffline(selected), exportDiagnostic: error => error is Siemens.Engineering.EngineeringTargetInvocationException
+                        ? TiaMcp.Adapters.Contracts.NativeFailureText.BoundedDiagnostic(error) : null);
 #else
             throw new TiaMcp.Adapters.Contracts
                 .AdapterPreconditionException("Exact document SDK support is not compiled for this release.","export-plan",false);

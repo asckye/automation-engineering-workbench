@@ -13,8 +13,9 @@ internal static class BatchDocumentExportContract
     internal static JsonObject Validate(JsonNode? payload,JsonObject request)
     {
         if(payload is not JsonObject result) throw new InvalidDataException("Missing batch document result.");
-        void Shape(JsonObject obj,string[] keys) {
-            if(obj.Count!=keys.Length || obj.Any(p=>!keys.Contains(p.Key))) throw new InvalidDataException("Unexpected batch document shape.");}
+        void Shape(JsonObject obj,string[] keys,string? optional=null) {
+            if(keys.Any(key=>!obj.ContainsKey(key)) || obj.Any(p=>p.Key!=optional && !keys.Contains(p.Key)))
+                throw new InvalidDataException("Unexpected batch document shape.");}
         string Text(JsonObject obj,string key)=>obj[key] is JsonValue value && value.TryGetValue<string>(out var text)?text
             :throw new InvalidDataException("Invalid batch document text.");
         bool Flag(JsonObject obj,string key)=>obj[key] is JsonValue value && value.TryGetValue<bool>(out var flag)?flag
@@ -22,7 +23,7 @@ internal static class BatchDocumentExportContract
         Shape(result,new[]{
                 "Executed","ReleaseKey","ProjectFile","SoftwarePath","GroupPath","Recursive","MaxItems","OutputDirectory","PlanHash","InventoryComplete",
                     "Status","OutcomeUnknown","NativeResult","RecoveryDirectory","Options","Evidence","Items"
-            });
+            }, "NativeMessage");
         var dry=request["dryRun"]?.GetValue<bool>()??true;
         var release=Text(result,"ReleaseKey");var status=Text(result,"Status");var output=Text(result,"OutputDirectory");var group=Text(result,"GroupPath");
         var recursive=Flag(result,"Recursive");
@@ -67,7 +68,7 @@ internal static class BatchDocumentExportContract
                     || (!recursive && block.Substring(group==""?0:group.Length+1).Contains('/')))
                 throw new InvalidDataException("Unordered or out-of-scope batch document inventory.");
             previous=block; inconsistent|=!consistent;
-            if(language is not ("LAD" or "DB") || directory!=Path.Combine(output,"block-"+Hash(block)) || !outputs.Add(directory))
+            if(!OpennessApi.PlcDocumentLanguageAdmitted(release, language) || directory!=Path.Combine(output,"block-"+Hash(block)) || !outputs.Add(directory))
                 throw new InvalidDataException("Batch document output/language conflict.");
             if(dry) { if(state!=(consistent?"planned":"inconsistent")) throw new InvalidDataException("Preview eligibility conflict."); }
             else
@@ -91,6 +92,8 @@ internal static class BatchDocumentExportContract
                 throw new InvalidDataException("Batch document file set conflicts.");
             fields.AddRange(new[]{block,directory,language,consistent.ToString(),name+".s7dcl",name+".s7res"});
         }
+        if(result["NativeMessage"] != null && (!failed || Text(result, "NativeMessage").Length is 0 or >4096))
+            throw new InvalidDataException("Invalid batch document export diagnostic.");
         if(dry && status!=(inconsistent?"inconsistent":"planned")) throw new InvalidDataException("Batch eligibility summary conflict.");
         var hash=Text(result,"PlanHash");if(hash!=Hash(fields.ToArray()) || (!dry && hash!=request["expectedPlanHash"]?.GetValue<string>()))
             throw new InvalidDataException("Batch document hash mismatch.");

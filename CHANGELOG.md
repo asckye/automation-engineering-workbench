@@ -6,6 +6,10 @@
 
 ### Added
 
+- `ExportPlcBlockDocuments` and `ExportPlcBlocksDocuments` now export FBD and SCL blocks, including OBs, as SIMATIC SD on V21.
+  V20 accepts LAD blocks and DBs (global and instance). Failed batch exports can include TIA's diagnostic in `data.nativeMessage`.
+  `ExportPlcBlockDocuments` 和 `ExportPlcBlocksDocuments` 在 V21 可将 FBD 和 SCL 块（含 OB）导出为 SIMATIC SD。
+  V20 支持 LAD 块和 DB（全局和实例）。批量导出失败时，`data.nativeMessage` 可返回 TIA 的诊断消息。
 - Write results of `ImportPlcBlock`, `ImportPlcType`, `ImportPlcTagTable`, the directory imports, `RepairAndReimportPlcBlock`,
   `CompilePlcSoftware`, `CompilePlcDiagnostics`, `SaveProject` and `DownloadPlc` report `meta.stages`: write, readback, compile,
   save, download and behavior, each as done, failed, partial, unknown, not-done or not-applicable. A stage is done only

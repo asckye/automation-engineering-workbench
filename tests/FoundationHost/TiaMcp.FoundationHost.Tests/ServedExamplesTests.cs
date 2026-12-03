@@ -385,7 +385,7 @@ public sealed class ServedExamplesTests(Xunit.Abstractions.ITestOutputHelper out
         Assert.Equal("PROFINET", (string?)Args("EnsureSubnet")["subnetType"]);
         Assert.Equal("DB_Flags", (string?)Args("ImportPlcBlockDocuments")["fileNameWithoutExtension"]);
         Assert.False((bool?)Args("ImportPlcBlockDocuments")["overwrite"]);
-        Assert.Contains("intended LAD or DB blocks", (string?)Args("ExportPlcBlocksDocuments")["groupPath"]);
+        Assert.Contains("LAD or DB blocks; on V21 also FBD and SCL", (string?)Args("ExportPlcBlocksDocuments")["groupPath"]);
         foreach (string name in new[] { "GetClassicHmiScreenTree", "ManageClassicHmiScreenObject", "ManageClassicHmiFolder",
             "ListClassicHmiScripts", "ManageClassicHmiScript", "ManageClassicHmiCycle", "ManageClassicHmiTextGraphicList", "ManageClassicHmiGraphic" })
             Assert.Equal("<exact Classic HMI softwarePath from GetProjectTree>", (string?)Args(name)["softwarePath"]);
@@ -423,7 +423,7 @@ public sealed class ServedExamplesTests(Xunit.Abstractions.ITestOutputHelper out
             Assert.Equal("PROFINET", (string?)Args("EnsureSubnet")["subnetType"]);
             Assert.Equal("DB_Flags", (string?)Args("ImportPlcBlockDocuments")["fileNameWithoutExtension"]);
             Assert.False((bool?)Args("ImportPlcBlockDocuments")["overwrite"]);
-            Assert.Contains("intended LAD or DB blocks", (string?)Args("ExportPlcBlocksDocuments")["groupPath"]);
+            Assert.Contains("LAD or DB blocks; on V21 also FBD and SCL", (string?)Args("ExportPlcBlocksDocuments")["groupPath"]);
             foreach (string name in new[] { "GetClassicHmiScreenTree", "ManageClassicHmiScreenObject", "ManageClassicHmiFolder",
                 "ListClassicHmiScripts", "ManageClassicHmiScript", "ManageClassicHmiCycle", "ManageClassicHmiTextGraphicList", "ManageClassicHmiGraphic" })
                 Assert.Equal("<exact Classic HMI softwarePath from GetProjectTree>", (string?)Args(name)["softwarePath"]);

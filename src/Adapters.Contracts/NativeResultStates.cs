@@ -14,14 +14,20 @@ namespace TiaMcp.Adapters.Contracts
     public sealed class NativeResultException : InvalidOperationException
     {
         public NativeResultEvidence Evidence { get; }
+        public bool HasNativeMessages { get; }
         public NativeResultException(string enumType, object? state)
-            : base("Native operation returned " + (state?.ToString() ?? "no state") + ".")
-        { Evidence = new NativeResultEvidence { EnumType = enumType, State = state?.ToString() }; }
+            : this(enumType, state, "") { }
 
         // API audit 2026-10-19 F10: DocumentResult.Messages travel with the failure (at most 8 messages of 512 characters).
         public NativeResultException(string enumType, object? state, System.Collections.Generic.IEnumerable<string?>? messages)
-            : base("Native operation returned " + (state?.ToString() ?? "no state") + "." + BoundedMessages(messages))
-        { Evidence = new NativeResultEvidence { EnumType = enumType, State = state?.ToString() }; }
+            : this(enumType, state, BoundedMessages(messages)) { }
+
+        private NativeResultException(string enumType, object? state, string details)
+            : base("Native operation returned " + (state?.ToString() ?? "no state") + "." + details)
+        {
+            Evidence = new NativeResultEvidence { EnumType = enumType, State = state?.ToString() };
+            HasNativeMessages = details.Length != 0;
+        }
 
         public static string BoundedMessages(System.Collections.Generic.IEnumerable<string?>? messages)
         {

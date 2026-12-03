@@ -26,7 +26,10 @@ internal static class V17MutationEnvelope
             foreach(var name in new[]{"UnitName","SwImportOptions","ImportOptions"}) if(result[name]!=null) meta[Wire(name)]=result[name]!.DeepClone();
         }
         else if((string?)result["UnitName"] is { Length: > 0 } unit) meta[Wire("UnitName")]=unit;
-        var response=new JsonObject { [Wire("Message")]=executed ? tool+" completed" : tool+" preview validated; no operation executed",[Wire("Meta")]=meta };
+        var message = executed ? tool+" completed" : tool+" preview validated; no operation executed";
+        if (tool == "SaveProject" && dryRun)
+            message = "Nothing was saved. Call SaveProject with dryRun:false, confirm:true and the exact expectedProjectFile to save the bound project.";
+        var response=new JsonObject { [Wire("Message")]=message,[Wire("Meta")]=meta };
         if(shape=="ExportFile") response[Wire("ExportPath")]=result["OutputFile"]?.DeepClone()
             ?? throw new InvalidDataException("Export result lacks an output path.");
         return response;

@@ -495,8 +495,6 @@ internal static class FoundationV4Result
                 == TiaMcp.Adapters.Contracts.NativeStateKind.Unexpected)
             outcome = Outcome.Failed;
         if (outcome == Outcome.Unknown) error = Unknown();
-        else if (outcome == Outcome.Failed && definition.ResponseMember == "DocumentExport" && Text(data, "nativeMessage") is string exportMessage)
-            error = NativeFailure(data, HostBehavior.SafeDiagnostic(exportMessage));
         else if (outcome == Outcome.Failed && definition.Operation == "GenerateBlocksFromExternalSource" && Text(data, "error") is string compilerError)
             error = GenerationFailure(data, compilerError, NativeFailureDiagnostics.RedactSecrets);
         else if (outcome is Outcome.Failed or Outcome.RejectedBeforeOperation) error = definition.ResponseMember == "Compile" ? CompileResultMapping
@@ -513,6 +511,9 @@ internal static class FoundationV4Result
                 error = nativeOutcome == Outcome.Unknown ? NativeFailure(evidence) : nativeError;
             }
         }
+        if (definition.ResponseMember is "DocumentExport" or "BatchDocumentExport" && error?.Details is NativeOperationFailedDetails documentFailure
+            && HostBehavior.SafeDiagnostic(Text(data, "nativeMessage")) is string diagnostic)
+            error = new Error(diagnostic, new NativeOperationFailedDetails(documentFailure.NativeCode, diagnostic, documentFailure.Evidence));
         // Preserve the void API's observations without inventing a native return value.
         if (definition.Operation == "GenerateBlocksFromExternalSource" && release == "14sp1")
         {
@@ -530,6 +531,7 @@ internal static class FoundationV4Result
                 ["observedChanges"] = data["observedChanges"]?.DeepClone() };
         }
         var validationData = Object(validated);
+        if (name == "SaveProject" && preview) data["summary"] = validationData["summary"]?.DeepClone();
         bool incomplete = Incomplete(data) || Flag(data["meta"] as JsonObject, "complete") == false
             || validationData["meta"]?["unavailableAttributes"] is JsonArray { Count: > 0 }
             || definition.ResponseMember == "RuntimeQuery" || data["unavailableAttributes"] is JsonArray { Count: > 0 };

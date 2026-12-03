@@ -1,11 +1,11 @@
 {
   "package": "TIA MCP tool catalog",
   "profile": "plc-foundation",
-  "generatedAt": "2026-12-03T18:49:49.9662099+00:00",
+  "generatedAt": "2026-12-03T20:19:26.8139969+00:00",
   "source": "FoundationHost V21 full product catalog and declared V20-only registrations; shared Foundation implementations and engine-only tools; no worker or TIA started",
   "fileVersion": "4.0.1.0",
   "exeSha256": "5beeab52c9ea8dd512bd057b5b4b2fe8987310ec9c6465816a3c3ab44662c522",
-  "workerSha256": "acd61059f9254a1e5525426b9c344ed427dff84744984f36f8c0d4fa556fe51c",
+  "workerSha256": "0f170d444c99d23b76c489b86aa50fb493f24d85acb07bf9665f98657d1227e0",
   "toolCount": 524,
   "note": "Full product roster. Lite advertises the unified proposal, shared Foundation tools, F00, discovery bridge and host-only tools intersected with this release. Withdrawn lifecycle tools are absent. Runtime tools/list is authoritative.",
   "callDiscipline": {
@@ -9616,8 +9616,8 @@
         "expectedProjectFile",
         "exportDirectory"
       ],
-      "description": "[PLC foundation; native unverified][FILE] [batch-document-export-candidate] Exact V20/V21 ordinary LAD/DB groups only. Complete bounded inventory; recursive opt-in; unsupported/protected members refuse entire batch. exportPath MUST be a NEW tree under an existing parent, with path-hashed block directories. Files include .s7dcl and .s7res when produced. Preview then exact project/hash confirmation. preservePath=true refused. One non-overwrite tree publication, retain partial staging and stop on failure; no replay. SDK/native acceptance pending. SIMATIC SD here covers LAD blocks and global DBs on V20 and V21; V21's FBD, SCL and mixed-language SD support is not used. Examples: GetToolUsage(toolName: \"ExportPlcBlocksDocuments\"), optionally operation or language. exportPath and exportDirectory are mutually exclusive parameter alternatives. Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"softwarePath\":\"\\u003Cexact softwarePath from GetProjectTree\\u003E\",\"exportDirectory\":\"C:\\\\Examples\\\\exports\",\"dryRun\":true,\"confirm\":false,\"groupPath\":\"\\u003Cexact caller-selected block group containing the intended LAD or DB blocks\\u003E\"}"
+      "description": "[PLC foundation; native unverified][FILE] [batch-document-export-candidate] Exact V20/V21 block groups only. Complete bounded inventory; recursive opt-in; unsupported/protected members refuse entire batch. exportPath MUST be a NEW tree under an existing parent, with path-hashed block directories. Files include .s7dcl and .s7res when produced. Preview then exact project/hash confirmation. preservePath=true refused. One non-overwrite tree publication, retain partial staging and stop on failure; no replay. SDK/native acceptance pending. V20: LAD blocks and DBs (global and instance); V21: LAD, FBD and SCL blocks (including OBs) and DBs (global and instance); Safety, STL, GRAPH and protected blocks are refused. Examples: GetToolUsage(toolName: \"ExportPlcBlocksDocuments\"), optionally operation or language. exportPath and exportDirectory are mutually exclusive parameter alternatives. Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"softwarePath\":\"\\u003Cexact softwarePath from GetProjectTree\\u003E\",\"exportDirectory\":\"C:\\\\Examples\\\\exports\",\"dryRun\":true,\"confirm\":false,\"groupPath\":\"\\u003Cexact caller-selected block group containing LAD or DB blocks; on V21 also FBD and SCL\\u003E\"}"
     },
     {
       "name": "ExportPlcBlocks",
@@ -9665,7 +9665,7 @@
         "expectedProjectFile",
         "exportDirectory"
       ],
-      "description": "[PLC foundation; native unverified][FILE] [document-export-candidate] Exact V20/V21 only; ordinary LAD/DB single block. exportPath MUST be a NEW directory under an existing parent; publishes .s7dcl and .s7res when produced, together without overwrite. preservePath=true refused. Native default two-argument overload; no language override, cross-version roundtrip or full-format claim. Preview first, exact project/plan hash and confirmation for apply. Exact SDK/native acceptance pending. SIMATIC SD here covers LAD blocks and global DBs on V20 and V21; V21's FBD, SCL and mixed-language SD support is not used. Examples: GetToolUsage(toolName: \"ExportPlcBlockDocuments\"), optionally operation or language. exportPath and exportDirectory are mutually exclusive parameter alternatives. Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "description": "[PLC foundation; native unverified][FILE] [document-export-candidate] Exact V20/V21 only; single block. exportPath MUST be a NEW directory under an existing parent; publishes .s7dcl and .s7res when produced, together without overwrite. preservePath=true refused. Native default two-argument overload; no language override, cross-version roundtrip or full-format claim. Preview first, exact project/plan hash and confirmation for apply. Exact SDK/native acceptance pending. V20: LAD blocks and DBs (global and instance); V21: LAD, FBD and SCL blocks (including OBs) and DBs (global and instance); Safety, STL, GRAPH and protected blocks are refused. Examples: GetToolUsage(toolName: \"ExportPlcBlockDocuments\"), optionally operation or language. exportPath and exportDirectory are mutually exclusive parameter alternatives. Native behaviorPolicy=current; V4 native acceptance is pending.",
       "example": "{\"softwarePath\":\"PLC_1\",\"blockPath\":\"Main\",\"exportDirectory\":\"C:\\\\Examples\\\\exports\",\"dryRun\":true,\"confirm\":false}"
     },
     {

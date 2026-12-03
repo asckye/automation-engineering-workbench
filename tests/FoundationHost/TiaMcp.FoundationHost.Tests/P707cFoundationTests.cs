@@ -7,6 +7,89 @@ using Xunit;
 
 public sealed class P707cFoundationTests
 {
+    [Theory]
+    [InlineData(false, "format-timeout")]
+    [InlineData(true, "format-timeout")]
+    [InlineData(false, "native-messages")]
+    [InlineData(true, "native-messages")]
+    [InlineData(false, "getter-failure")]
+    [InlineData(true, "getter-failure")]
+    [InlineData(false, "enumeration-failure")]
+    [InlineData(true, "enumeration-failure")]
+    public void Document_export_keeps_recovery_and_safe_diagnostics(bool batch, string failure)
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            string output = Path.Combine(root.FullName, "out");
+            const string reason = "Block needs compilation.";
+            IEnumerable<string> Messages()
+            {
+                yield return reason + @" password=private-value; C:\Private\Block.s7dcl";
+                if (failure == "enumeration-failure") throw new InvalidOperationException("Enumeration interrupted");
+                foreach (var message in Enumerable.Repeat(new string('界', 512), 7)) yield return message;
+            }
+            string[] Export(DirectoryInfo stage, string name)
+            {
+                if (failure == "format-timeout") throw new InvalidOperationException("password=private-value");
+                throw PlcDocumentExportPolicy.FailedResult("Failure",
+                    () => failure == "getter-failure" ? throw new InvalidOperationException("Messages unavailable") : Messages());
+            }
+            string? Format(Exception error) => throw new System.Text.RegularExpressions.RegexMatchTimeoutException();
+            JsonNode Run(bool preview, string hash = "")
+            {
+                if (batch)
+                {
+                    var source = new PlcBatchDocumentExportSource { Path = "Block", Language = "LAD", Consistent = true, Export = Export };
+                    return JsonSerializer.SerializeToNode(PlcBatchDocumentExportPolicy.Run("21", "C:/Project.ap21", "PLC_1", "", false,
+                        output, 1, preview, hash, new[] { source }, () => { }, exportDiagnostic: Format))!;
+                }
+                return JsonSerializer.SerializeToNode(PlcDocumentExportPolicy.Run("21", "C:/Project.ap21", "PLC_1", "Block",
+                    output, "LAD", true, preview, hash, () => { }, Export, exportDiagnostic: Format))!;
+            }
+            var plan = Run(true);
+            var failed = Run(false, (string)plan["PlanHash"]!);
+            var args = new JsonObject { ["dryRun"] = false, ["softwarePath"] = "PLC_1", [batch ? "groupPath" : "blockPath"] = batch ? "" : "Block",
+                ["exportPath"] = output, ["maxItems"] = 1, ["expectedPlanHash"] = (string?)plan["PlanHash"], ["expectedProjectFile"] = "C:/Project.ap21" };
+            WorkerProtocol.ValidateExchangeResult(batch ? "ExportBlocksAsDocuments" : "ExportAsDocuments", args, failed);
+            Assert.Equal("failed", (string?)failed["Status"]);
+            Assert.True(Directory.Exists((string?)failed["RecoveryDirectory"]));
+            Assert.False(Directory.Exists(output));
+            if (batch) Assert.Equal("failed", (string?)failed["Items"]?[0]?["Status"]);
+            if (failure != "format-timeout")
+            {
+                Assert.Equal(NativeResultStates.Documents, (string?)failed["NativeResult"]?["EnumType"]);
+                Assert.Equal("Failure", (string?)failed["NativeResult"]?["State"]);
+            }
+            if (failure is "getter-failure" or "enumeration-failure")
+            {
+                Assert.Null(failed["NativeMessage"]);
+                return;
+            }
+            string diagnostic = Assert.IsType<string>((string?)failed["NativeMessage"]);
+            Assert.DoesNotContain("private-value", diagnostic);
+            Assert.DoesNotContain(@"C:\Private", diagnostic);
+            Assert.InRange(System.Text.Encoding.UTF8.GetByteCount(diagnostic), 1, 4096);
+            if (failure == "format-timeout")
+                Assert.Equal("Native export diagnostic unavailable.", diagnostic);
+            else
+            {
+                Assert.Contains(reason, diagnostic);
+                var entry = FoundationTools.Definitions.Single(d => d.Name == (batch ? "ExportPlcBlocksDocuments" : "ExportPlcBlockDocuments"));
+                var wire = FoundationV4Result.Worker("21", entry, "document-export", args, failed, failed).StructuredContent!;
+                Assert.Contains(reason, (string?)wire["error"]?["details"]?["nativeMessage"]);
+                Assert.Equal("Failure", (string?)wire["error"]?["details"]?["evidence"]?["nativeState"]);
+                string operation = batch ? "ExportBlocksAsDocuments" : "ExportAsDocuments";
+                var malformed = failed.DeepClone();
+                malformed["NativeResult"]!["State"] = new JsonObject();
+                Assert.Throws<InvalidDataException>(() => WorkerProtocol.ValidateExchangeResult(operation, args, malformed));
+                malformed["NativeResult"] = "Failure";
+                Assert.Throws<InvalidDataException>(() => WorkerProtocol.ValidateExchangeResult(operation, args, malformed));
+            }
+        }
+        finally { root.Delete(true); }
+    }
+
     [Fact]
     public void Single_SD_export_warns_on_inconsistency_and_retains_a_thrown_native_reason()
     {
@@ -84,6 +167,7 @@ public sealed class P707cFoundationTests
             var batch = Batch(false, batchPlan.PlanHash);
             Assert.Equal(reset, batch.OutcomeUnknown);
             Assert.Equal(state, batch.NativeResult!.State);
+            Assert.Null(batch.NativeMessage);
             var request = new JsonObject { ["softwarePath"] = "PLC_1", ["groupPath"] = "", ["exportPath"] = batchPath,
                 ["dryRun"] = false, ["expectedPlanHash"] = batchPlan.PlanHash, ["expectedProjectFile"] = "C:/Example.ap21" };
             BatchDocumentExportContract.Validate(JsonSerializer.SerializeToNode(batch), request);

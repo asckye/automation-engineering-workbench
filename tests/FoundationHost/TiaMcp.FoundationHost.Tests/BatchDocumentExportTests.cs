@@ -71,8 +71,29 @@ internal static class BatchDocumentExportTests
             File.WriteAllText(output,"original");Reject(()=>Run(output),"Batch document existing file refused");File.Delete(output);
             if(!OperatingSystem.IsWindows())Reject(()=>Run(output,dry:false,hash:plan.PlanHash),"Batch document production non-Windows refused before calls");
             check(native==0 && offline==0,"Batch document all preflight failures make no native/offline calls");
+            var mixedPath = Path.Combine(root, "mixed");
+            var languages = new[] { "LAD", "FBD", "SCL", "DB" };
+            var mixed = languages.Select(lang => Source("group/" + lang, lang)).ToArray();
+            var withStl = mixed.Append(Source("group/STL", "STL"));
+            var refusal = Xunit.Record.Exception(() => Run(mixedPath, withStl, release: "21"));
+            check(refusal is TiaMcp.Adapters.Contracts.AdapterPreconditionException { ParamName: "export-plan", IsArgument: false }
+                && refusal.Message.Contains("STL is outside this route.") && native == 0 && offline == 0 && !Directory.Exists(mixedPath),
+                "One STL block refuses the complete V21 batch before any export");
+            var v20Fbd = Run(output);
+            v20Fbd.Items[0].Language = "FBD";
+            v20Fbd.PlanHash = PlcBatchDocumentExportPolicy.PlanHash(v20Fbd);
+            check(Xunit.Record.Exception(() => Validate(v20Fbd)) is InvalidDataException, "V20 batch wire rejects a correctly hashed FBD inventory");
             var success=Run(output,dry:false,hash:plan.PlanHash,move:(from,to)=>Directory.Move(from.FullName,to.FullName));Validate(success,false);
             check(success.Status=="exported" && success.Items.All(x=>x.Status=="exported") && Directory.GetDirectories(output).Length==2 && native==2,"Batch document entire validated tree publishes once");
+            var mixedPlan = Run(mixedPath, mixed, release: "21");
+            Validate(mixedPlan);
+            check(mixedPlan.Status == "planned" && mixedPlan.Items.All(item => item.Status == "planned")
+                && mixedPlan.Items.Select(item => item.Language).SequenceEqual(languages.Order(StringComparer.Ordinal)),
+                "V21 batch previews every LAD, FBD, SCL and DB block");
+            var mixedExport = Run(mixedPath, mixed, false, mixedPlan.PlanHash, release: "21", move: (from, to) => Directory.Move(from.FullName, to.FullName));
+            Validate(mixedExport, false);
+            check(mixedExport.Status == "exported" && mixedExport.Items.Length == 4 && mixedExport.Items.All(item => item.Status == "exported"
+                && item.Files.All(file => File.Exists(Path.Combine(item.OutputDirectory, file)))), "V21 publishes the complete four-language batch");
             Reject(()=>Run(output,dry:false,hash:plan.PlanHash,move:(from,to)=>Directory.Move(from.FullName,to.FullName)),"Batch document replay cannot overwrite published tree");
             var codeDirectory = Path.Combine(root, "code-only");
             var codeOnly = new[] { Source("group/A", callback: (directory, name) => {
@@ -153,6 +174,37 @@ internal static class BatchDocumentExportTests
                 Run(partialPath,partialSources,false,partialPlan.PlanHash,move:(from,to)=>Directory.Move(from.FullName,to.FullName));
             check(!partialResult.OutcomeUnknown && partialResult.Items[0].Status=="staged" && partialResult.Items[1].Status=="failed",
                     "Batch document policy refusal after native export retains staging evidence and keeps file evidence without unknown project writes");
+            foreach (bool returned in new[] { true, false })
+            {
+                const string reason = "SIMATIC SD export failed. See SimaticSdEnabler (ID: 109994073).";
+                var destination = Path.Combine(root, returned ? "native-state" : "native-throw");
+                var sources = new[] { Source("group/A"), Source("group/B", callback: (_, _) => throw (returned
+                    ? new TiaMcp.Adapters.Contracts.NativeResultException(TiaMcp.Adapters.Contracts.NativeResultStates.Documents, "Failure", new[] { reason })
+                    : new InvalidOperationException(reason))), Source("group/C") };
+                var preview = Run(destination, sources);
+                var previewWire = JsonNode.Parse(TiaMcp.PlcWorker.WorkerJson.Serialize(preview))!.AsObject();
+                BatchDocumentExportContract.Validate(previewWire, Request(preview));
+                check(!previewWire.ContainsKey("NativeMessage"), "Batch preview omits the optional native diagnostic");
+                previewWire["NativeMessage"] = reason;
+                Reject(() => BatchDocumentExportContract.Validate(previewWire, Request(preview)), "Batch preview refuses a forged native diagnostic");
+                var failed = PlcBatchDocumentExportPolicy.Run("20", preview.ProjectFile, preview.SoftwarePath, preview.GroupPath, false,
+                    destination, preview.MaxItems, false, preview.PlanHash, sources, () => { }, move: (from, to) => Directory.Move(from.FullName, to.FullName),
+                    exportDiagnostic: TiaMcp.Adapters.Contracts.NativeFailureText.BoundedDiagnostic);
+                var raw = JsonNode.Parse(TiaMcp.PlcWorker.WorkerJson.Serialize(failed))!;
+                var args = Request(failed, false);
+                WorkerProtocol.ValidateExchangeResult("ExportBlocksAsDocuments", args, raw);
+                var definition = FoundationTools.Definitions.Single(d => d.Name == "ExportPlcBlocksDocuments");
+                var body = FoundationV4Result.Worker("20", definition, "batch-failure", args, raw, raw).StructuredContent!;
+                check((string?)body["error"]?["code"] == "NATIVE_OPERATION_FAILED"
+                    && ((string?)body["error"]?["details"]?["nativeMessage"])?.Contains(reason) == true
+                    && ((string?)body["data"]?["nativeMessage"])?.Contains(reason) == true
+                    && failed.Items.Select(item => item.Status).SequenceEqual(new[] { "staged", "failed", "not-attempted" }),
+                    "Batch export retains the second block's native diagnostic and stops after " + (returned ? "a failed result" : "an exception"));
+                var malformedReason = raw.DeepClone();
+                malformedReason["NativeMessage"] = new string('x', 4097);
+                check(Xunit.Record.Exception(() => BatchDocumentExportContract.Validate(malformedReason, args)) is InvalidDataException,
+                    "Batch wire rejects an oversized native diagnostic");
+            }
         }
         finally {Directory.Delete(root,true);}
     }

@@ -46,6 +46,13 @@ namespace TiaMcp.Adapters
                         && "123456789¹²³".Contains(stem[3])))
                 throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("Reserved device filename.");
         }
+        internal static void RequireLanguage(string release, string language)
+        {
+            if (OpennessApi.PlcDocumentLanguageAdmitted(release, language)) return;
+            throw new AdapterPreconditionException(release == "20"
+                ? "On V20 SIMATIC SD document export admits LAD and DB blocks; FBD and SCL SD export needs V21."
+                : $"SIMATIC SD document export admits LAD, FBD, SCL and DB blocks on V21; {language} is outside this route.", "export-plan", false);
+        }
         internal static DirectoryInfo Destination(string path)
         {
             path=TiaOpenness.Shared.NativeInputPolicy.NormalizeSeparators(path);
@@ -59,6 +66,30 @@ namespace TiaMcp.Adapters
                 if((parent.Attributes & FileAttributes.ReparsePoint)!=0) throw new TiaMcp.Adapters.Contracts
                     .AdapterPreconditionException("Output ancestors cannot be links/reparse points.");
             return directory;
+        }
+        internal static NativeResultException FailedResult(object? state, Func<IEnumerable<string>> readMessages)
+        {
+            List<string> messages;
+            try { messages = readMessages().ToList(); }
+            catch (Exception) /* swallow(native-fallback): the SDK may fail to read diagnostics after returning the document state */
+            {
+                return new NativeResultException(NativeResultStates.Documents, state);
+            }
+            return new NativeResultException(NativeResultStates.Documents, state, messages);
+        }
+        internal static string? FailureDiagnostic(Exception error, Func<Exception, string?>? format)
+        {
+            try
+            {
+                if (error is NativeResultException native)
+                    return native.HasNativeMessages ? NativeFailureText.BoundedDiagnostic(native) : null;
+                return format?.Invoke(error);
+            }
+            catch (System.Text.RegularExpressions.RegexMatchTimeoutException)
+            {
+                /* swallow(privacy): retain the failed export without exposing the unsanitized diagnostic */
+                return "Native export diagnostic unavailable.";
+            }
         }
         internal static string Hash(params string[] fields)
         {
@@ -74,9 +105,7 @@ namespace TiaMcp.Adapters
             block = PlcExchangePolicy.ObjectPath(block,false,"blockPath");
             if(string.IsNullOrWhiteSpace(project) || string.IsNullOrWhiteSpace(software) || PlcExchangePolicy.ObjectPath(block)!=block) throw new TiaMcp
                 .Adapters.Contracts.AdapterPreconditionException("Exact project/software/canonical block identity required.");
-            if(language!="LAD" && language!="DB") throw new TiaMcp.Adapters.Contracts
-                .AdapterPreconditionException("Bounded document route admits LAD and DB only; other language and mixed-language semantics are unresolved here.",
-                    "export-plan",false);
+            RequireLanguage(release, language);
             output=TiaOpenness.Shared.NativeInputPolicy.NormalizeSeparators(output);
             var destination=Destination(output); var name=Uri.UnescapeDataString(block.Split('/').Last()); Name(name);
             var files=new[]{name+".s7dcl",name+".s7res"};
@@ -109,15 +138,11 @@ namespace TiaMcp.Adapters
                 result.Files=published; result.Status="exported";
             }
             catch(TiaMcp.Adapters.Contracts.AdapterPreconditionException) when(!exportReturned) { throw; }
-            catch(TiaMcp.Adapters.Contracts.NativeResultException ex)
-            {
-                result.Status="failed"; result.NativeResult=ex.Evidence; result.RecoveryDirectory=stage.FullName;
-                result.OutcomeUnknown=false;
-            }
             catch(Exception error) /* swallow(native-fallback): failed export or publication returns failed status and retains staging evidence */
             {
                 result.Status="failed"; result.OutcomeUnknown=false; result.RecoveryDirectory=stage.FullName;
-                if (!exportReturned) result.NativeMessage = exportDiagnostic?.Invoke(error);
+                result.NativeResult = (error as NativeResultException)?.Evidence;
+                if (!exportReturned) result.NativeMessage = FailureDiagnostic(error, exportDiagnostic);
             }
             return result;
         }

@@ -378,10 +378,14 @@ with `UnitAccessType.Published` / `Unpublished`, default preview, Workbench appr
 for the root and all standard units. `AnalyzePlcCrossReferences` can export a selected unit's blocks;
 its scope identifies selected units and still disclaims completeness and safe deletion.
 
-Official APIs in this family that no 4.0 tool uses:
+For SIMATIC SD export, `ExportPlcBlockDocuments` and `ExportPlcBlocksDocuments` accept LAD blocks and DBs (global and instance) on V20.
+V21 also accepts FBD and SCL blocks, including OBs. Both tools use the block's `ProgrammingLanguage` to select it.
+They export blocks only.
 
-- SIMATIC SD for FBD, F-FBD, SCL and mixed-language blocks on V21 (V21 "What's new"). The SD document tools accept LAD and DB blocks
-  (and UDTs) on V20 and V21; V20 documents exactly that set.
+Official APIs in this family with remaining gaps:
+
+- V21 SIMATIC SD supports F-FBD and mixed-language networks (V21 "What's new"). The export tools refuse Safety blocks
+  and do not inspect or select languages at the network level.
 - `PlcBlock.Export(FileInfo, ExportOptions, DocumentInfoOptions)` (18-21) and `ExportOptions.WithReadOnly` outside
   ImportPlcBlockVerified.
 - `GenerateOptions.WithDependencies` for `PlcExternalSourceSystemGroup.GenerateSource`. GeneratePlcSourceFromBlocks does not pre-check

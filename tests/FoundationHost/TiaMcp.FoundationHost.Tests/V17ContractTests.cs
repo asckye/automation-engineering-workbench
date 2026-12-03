@@ -37,6 +37,13 @@ internal static class V17ContractTests
     }
     internal static async Task Run(IMcpServer server,Action<bool,string> check)
     {
+        var save = new FoundationTool(FoundationTools.Definitions.Single(d => d.Name == "SaveProject"), new FakeWorker());
+        var saveRequest = new RequestContext<CallToolRequestParams>(server) { Params = new() { Name = "SaveProject" } };
+        var savePreview = (await save.InvokeV4Async(saveRequest, "21", "save-preview", CancellationToken.None)).StructuredContent!;
+        string? summary = (string?)savePreview["data"]?["summary"];
+        check((bool?)savePreview["ok"] == true && (bool?)savePreview["data"]?["executed"] == false
+            && summary?.Contains("nothing was saved", StringComparison.OrdinalIgnoreCase) == true && summary.Contains("dryRun:false"),
+            "SaveProject default preview explains that nothing was saved and how to save");
         foreach(var pair in new[]{("GetPlcBlockInfo","BlockInfo","blockPath"),("GetPlcTypeInfo","TypeInfo","typePath")})
         {
             var definition=FoundationTools.Definitions.Single(d=>d.Name==pair.Item1);

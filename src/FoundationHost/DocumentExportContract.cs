@@ -5,9 +5,10 @@ internal static class DocumentExportContract
 {
     internal static bool RequiresReset(JsonObject result)
     {
-        if(result["NativeResult"] is not JsonObject native) return false;
-        if(native.Count!=2 || native["EnumType"]?.ToString()!=TiaMcp.Adapters.Contracts.NativeResultStates.Documents
-            || !native.ContainsKey("State") || native["State"] is JsonValue value && (!value.TryGetValue<string>(out var state) || state.Length>128)
+        if(result["NativeResult"] == null) return false;
+        if(result["NativeResult"] is not JsonObject native || native.Count!=2 || native["EnumType"]?.ToString()!=NativeResultStates.Documents
+            || !native.TryGetPropertyValue("State", out var node)
+            || node != null && (node is not JsonValue value || !value.TryGetValue<string>(out var state) || state.Length>128)
             || result["Status"]?.ToString()!="failed") throw new InvalidDataException("Invalid native document result evidence.");
         return false;
     }
@@ -25,13 +26,13 @@ internal static class DocumentExportContract
         bool Flag(string key)=>result[key] is JsonValue v && v.TryGetValue<bool>(out var b)?b:throw new InvalidDataException("Invalid document flag: "+key);
         foreach(var key in new[]{"ProjectFile","SoftwarePath","BlockPath","OutputDirectory"}) if(string.IsNullOrWhiteSpace(Text(key)) || Text(key).Length>4096)
             throw new InvalidDataException("Missing document identity.");
-        if(!OpennessApi.PlcDocuments.Includes(Text("ReleaseKey")) || Text("Language") is not ("LAD" or "DB")
+        if(!OpennessApi.PlcDocumentLanguageAdmitted(Text("ReleaseKey"), Text("Language"))
             || Text("Options")!="native-default-two-argument-overload"
                 || Text("Evidence")!="official-manual-source-candidate; exact-sdk-build/native-acceptance-pending; no-cross-version-roundtrip-claim")
             throw new InvalidDataException("Unverified document scope.");
         var hash=Text("PlanHash"); if(hash.Length!=64 || hash.Any(c=>!"0123456789abcdef".Contains(c))) throw new InvalidDataException("Invalid document hash.");
         var status=Text("Status");
-        if(result["NativeMessage"] != null && (status!="failed" || result["NativeResult"]!=null || Text("NativeMessage").Length is 0 or >4096))
+        if(result["NativeMessage"] != null && (status!="failed" || Text("NativeMessage").Length is 0 or >4096))
             throw new InvalidDataException("Invalid document export diagnostic.");
         if(Flag("Executed")==dryRun || (dryRun?status is not ("planned" or "inconsistent"):status is not ("exported" or "failed"))
                 || Flag("OutcomeUnknown")!=RequiresReset(result)

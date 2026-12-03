@@ -30,7 +30,7 @@ namespace TiaMcp.Adapters
         }
         internal static PlcBatchDocumentExportResult Run(string release,string project,string software,string group,bool recursive,string output,int maxItems,
                 bool dryRun,string expectedHash,IEnumerable<PlcBatchDocumentExportSource> inventory,Action requireOffline,Action<DirectoryInfo,DirectoryInfo>
-                ? move=null)
+                ? move=null, Func<Exception,string?>? exportDiagnostic=null)
         {
             PlcDocumentExportPolicy.RequireRelease(release);
             if(string.IsNullOrWhiteSpace(project) || string.IsNullOrWhiteSpace(software) || PlcExchangePolicy.ObjectPath(group,true)!=group) throw new TiaMcp
@@ -53,8 +53,7 @@ namespace TiaMcp.Adapters
                     throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("Block is outside the exact requested group scope.");
                 if(source.Protected) throw new TiaMcp.Adapters.Contracts
                     .AdapterPreconditionException("Protected blocks are outside document export scope.","export-plan",false);
-                if(source.Language!="LAD" && source.Language!="DB") throw new TiaMcp.Adapters.Contracts
-                    .AdapterPreconditionException("Entire inventory must contain LAD/DB blocks only.","export-plan",false);
+                PlcDocumentExportPolicy.RequireLanguage(release, source.Language);
                 var name=Uri.UnescapeDataString(source.Path.Split('/').Last()); PlcDocumentExportPolicy.Name(name);
                 var directory=System.IO.Path.Combine(output,"block-"+PlcDocumentExportPolicy.Hash(source.Path));
                 var stagedPath=System.IO.Path
@@ -81,6 +80,7 @@ namespace TiaMcp.Adapters
                 new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy
                     .FullPath(System.IO.Path.Combine(destination.Parent!.FullName,".tia-batch-documents-"+Guid.NewGuid().ToString("N"))));
             result.Executed=true; bool exportReturned=false; foreach(var item in result.Items) item.Status="not-attempted";
+            bool exporting = false;
             try
             {
                 stage.Create();
@@ -95,7 +95,10 @@ namespace TiaMcp.Adapters
                     directory.Create();
                     if((directory.Attributes & FileAttributes.ReparsePoint)!=0) throw new IOException("Staging directory cannot be a link.");
                     var name=Uri.UnescapeDataString(item.BlockPath.Split('/').Last());
-                    var reported=sources[i].Export(directory,name); exportReturned=true;
+                    exporting = true;
+                    var reported=sources[i].Export(directory,name);
+                    exporting = false;
+                    exportReturned=true;
                     item.Files=PlcDocumentExportPolicy.ValidatePair(directory,item.Files,reported,resourceOptional:true);
                     item.Status="staged";
                 }
@@ -125,14 +128,11 @@ namespace TiaMcp.Adapters
                 result.Status="exported";
             }
             catch(TiaMcp.Adapters.Contracts.AdapterPreconditionException) when(!exportReturned) { throw; }
-            catch(TiaMcp.Adapters.Contracts.NativeResultException ex)
-            {
-                result.Status="failed"; result.NativeResult=ex.Evidence; result.RecoveryDirectory=stage.FullName;
-                result.OutcomeUnknown=false;
-            }
-            catch(Exception) /* swallow(native-fallback): export or publication failure returns failed status and the retained staging path */
+            catch(Exception error) /* swallow(native-fallback): export or publication failure returns failed status and the retained staging path */
             {
                 result.Status="failed";result.OutcomeUnknown=false;result.RecoveryDirectory=stage.FullName;
+                result.NativeResult = (error as TiaMcp.Adapters.Contracts.NativeResultException)?.Evidence;
+                if (exporting) result.NativeMessage = PlcDocumentExportPolicy.FailureDiagnostic(error, exportDiagnostic);
             }
             return result;
         }

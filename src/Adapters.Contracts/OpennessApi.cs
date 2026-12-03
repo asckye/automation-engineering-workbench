@@ -105,4 +105,11 @@ public sealed partial class OpennessApi
     }
 
     public bool Includes(string? release) => Array.IndexOf(releases, release) >= 0;
+
+    public static bool PlcDocumentLanguageAdmitted(string release, string language) => release switch
+    {
+        "20" => language is "LAD" or "DB",
+        "21" => language is "LAD" or "DB" or "FBD" or "SCL",
+        _ => false
+    };
 }

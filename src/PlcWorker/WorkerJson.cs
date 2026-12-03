@@ -33,6 +33,9 @@ namespace TiaMcp.PlcWorker
                         .ShouldSerialize = (_, reason) => reason != null;
                 if (type.Type == typeof(IoAddressWriteReply))
                     type.Properties.Single(p => p.Name == nameof(IoAddressWriteReply.NativeMessage)).ShouldSerialize = (_, reason) => reason != null;
+                if (type.Type == typeof(Adapters.PlcBatchDocumentExportResult))
+                    type.Properties.Single(p => p.Name == nameof(Adapters.PlcBatchDocumentExportResult.NativeMessage))
+                        .ShouldSerialize = (_, message) => message != null;
             });
             var options = new JsonSerializerOptions
             {

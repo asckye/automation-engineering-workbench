@@ -3722,7 +3722,7 @@
           "exportDirectory": "C:\\Examples\\exports",
           "dryRun": true,
           "confirm": false,
-          "groupPath": "<exact caller-selected block group containing the intended LAD or DB blocks>"
+          "groupPath": "<exact caller-selected block group containing LAD or DB blocks; on V21 also FBD and SCL>"
         },
         "parameters": {
           "preservePath": {
@@ -3736,7 +3736,7 @@
             "meaning": "Legacy spelling. Use exportDirectory as described in this schema. Supply only one spelling for the same path."
           },
           "maxItems": {
-            "meaning": "Cap the inventory of LAD or DB blocks in the selected group before previewing the batch."
+            "meaning": "Cap the selected group's inventory before previewing the batch (LAD or DB blocks; on V21 also FBD and SCL)."
           },
           "recursive": {
             "meaning": "Include child groups in the selected block group inventory. The default scans only the selected group."
@@ -41839,7 +41839,7 @@
           "exportDirectory": "C:\\Examples\\exports",
           "dryRun": true,
           "confirm": false,
-          "groupPath": "<exact caller-selected block group containing the intended LAD or DB blocks>"
+          "groupPath": "<exact caller-selected block group containing LAD or DB blocks; on V21 also FBD and SCL>"
         },
         "parameters": {
           "preservePath": {
@@ -41853,7 +41853,7 @@
             "meaning": "Legacy spelling. Use exportDirectory as described in this schema. Supply only one spelling for the same path."
           },
           "maxItems": {
-            "meaning": "Cap the inventory of LAD or DB blocks in the selected group before previewing the batch."
+            "meaning": "Cap the selected group's inventory before previewing the batch (LAD or DB blocks; on V21 also FBD and SCL)."
           },
           "recursive": {
             "meaning": "Include child groups in the selected block group inventory. The default scans only the selected group."

@@ -106,6 +106,25 @@ internal static class DocumentExportTests
             var request=new JsonObject { ["dryRun"]=true,["softwarePath"]="device/PLC",["blockPath"]="group/Block",["exportPath"]=plan.OutputDirectory,["preservePath"]=false };
             DocumentExportContract.ValidateRequest(request,Wire(plan));
             var bad=Wire(plan);bad["Language"]="SCL";Reject(()=>DocumentExportContract.Validate(bad,true),"Document forged language rejected");
+            foreach (string language in new[] { "FBD", "SCL" })
+            {
+                var destination = Path.Combine(root, language);
+                var error = Xunit.Record.Exception(() => Run(destination, release: "20", language: language));
+                check(error is TiaMcp.Adapters.Contracts.AdapterPreconditionException { ParamName: "export-plan", IsArgument: false }
+                    && error.Message.StartsWith("On V20 SIMATIC SD document export admits LAD and DB blocks; FBD and SCL SD export needs V21.",
+                        StringComparison.Ordinal), "V20 document refusal explains the V21 requirement for " + language);
+                var admitted = Run(destination, release: "21", language: language);
+                check(admitted.Status == "planned", "V21 document preview admits " + language);
+                var reply = DocumentExportContract.Validate(Wire(admitted), true);
+                check((string?)reply["Language"] == language, "V21 document wire accepts " + language);
+            }
+            foreach (string language in new[] { "STL", "GRAPH", "F_FBD", "F_LAD", "F_DB", "CEM", "ProDiag", "unknown", "fbd", "scl" })
+            {
+                var error = Xunit.Record.Exception(() => Run(Path.Combine(root, "refused"), release: "21", language: language));
+                check(error is TiaMcp.Adapters.Contracts.AdapterPreconditionException { ParamName: "export-plan", IsArgument: false }
+                    && error.Message.StartsWith($"SIMATIC SD document export admits LAD, FBD, SCL and DB blocks on V21; {language} is outside this route.",
+                        StringComparison.Ordinal), "V21 document refusal names " + language);
+            }
             bad=Wire(plan);bad["Executed"]=true;Reject(()=>DocumentExportContract.Validate(bad,true),"Document forged execution rejected");
             request["blockPath"]="different";Reject(()=>DocumentExportContract.ValidateRequest(request,Wire(plan)),"Document wrong response identity rejected");
             var definition=FoundationTools.Definitions.Single(d=>d.Name=="ExportPlcBlockDocuments");
