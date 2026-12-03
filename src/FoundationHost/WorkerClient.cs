@@ -64,7 +64,7 @@ internal static class FoundationWorkerRequest
     internal static Scope Use(string id, string name) => Current.Value = new Scope(id, name, Current.Value);
 
     internal static bool IsReadOnly(string operation, JsonObject arguments)
-        => WorkerOperations.IsReadOnly(operation) || (bool?)arguments["dryRun"] == true
+        => WorkerOperations.IsReadOnly(operation, arguments) || (bool?)arguments["dryRun"] == true
             || PlcCrossReferenceAnalysis.IsAnalysisExport(operation, arguments);
 
     internal static string WireArguments(string operation, JsonObject arguments)
@@ -394,7 +394,7 @@ internal sealed partial class WorkerClient(string releaseKey, string workerExe, 
                 bool selectSession = operation is "Attach" or "ConnectPortal" or "project-lifecycle.ConnectIsolatedPortal"
                     || operation == "project-lifecycle.ExecuteProjectScaffoldPrimitive"
                         && (string?)arguments["request"]?["Kind"] is "connect" or "createProject";
-                bool independentRead = !WorkerOperations.RequiresPortal(operation) && WorkerOperations.IsReadOnly(operation);
+                bool independentRead = !WorkerOperations.RequiresPortal(operation) && WorkerOperations.IsReadOnly(operation, arguments);
                 if (!independentRead || Faulted) await RecoverLostWorker(!selectSession && !independentRead, token);
             }
             if (Faulted && (managed || WorkerOperations.IsIndependentRuntime(operation)

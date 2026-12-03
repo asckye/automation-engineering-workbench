@@ -1,12 +1,19 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Nodes;
 
 namespace TiaMcp.PlcWorker
 {
     internal static class WorkerOperations
     {
-    internal static bool IsIndependentRuntime(string operation) => operation == "runtime-channels.ExecutePlcSimAdvanced";
+        internal static bool IsIndependentRuntime(string operation) => operation == "runtime-channels.ExecutePlcSimAdvanced";
+        internal static bool IsSimulatorRead(JsonObject? request) => request?["operation"] is JsonValue value && value.TryGetValue<string>(out var operation)
+            && operation is "ReadPlcSimAdvancedTags" or "ReadPlcSimAdvancedInstances";
+        internal static bool IsSimulatorRead(string name, JsonObject? arguments) =>
+            IsIndependentRuntime(name) && IsSimulatorRead(arguments?["request"] as JsonObject);
+        internal static bool IsReadOnly(string name, JsonObject? arguments) =>
+            IsSimulatorRead(name, arguments) || IsReadOnly(name);
         internal static string[] FamilyTools(TiaMcp.Adapters.Contracts.PortedFamilies.Family family)
             => TiaMcp.Adapters.Contracts.PortedFamilies.WorkerTools(family);
         internal static string[] FamilyNames(string family) => family == "F04" ? new[] { "ExecutePlcSimAdvanced" } : family == "F22" ? new[] { "ExecuteOnline"

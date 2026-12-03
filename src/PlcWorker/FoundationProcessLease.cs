@@ -66,9 +66,11 @@ namespace TiaMcp.PlcWorker
             if (_detached()) { _clear(); return response; }
             string operation = request.Method.Substring("adapter.".Length);
             bool observation = operation is "ReadState" or "HostObserve";
-            bool write = !observation && !WorkerOperations.IsReadOnly(operation)
-                && !(JsonNode.Parse(request.ArgumentsJson) is JsonObject args && args["dryRun"] is JsonValue dryRun
-                    && dryRun.TryGetValue<bool>(out var preview) && preview);
+            bool mayWrite = !observation && !WorkerOperations.IsReadOnly(operation);
+            var args = mayWrite ? JsonNode.Parse(request.ArgumentsJson) as JsonObject : null;
+            bool simulatorRead = WorkerOperations.IsSimulatorRead(operation, args);
+            bool write = mayWrite && !simulatorRead
+                && !(args?["dryRun"] is JsonValue dryRun && dryRun.TryGetValue<bool>(out var preview) && preview);
             var failure = response.Failure;
             bool confirmedLoss = !observation && ProcessLossPolicy.IsConfirmedLoss(portalLost);
             if (confirmedLoss)
@@ -76,6 +78,8 @@ namespace TiaMcp.PlcWorker
                 failure = new ChannelFailureException("The TIA process exited during this call. The session is lost.", failure?.Code ?? -32603,
                     write ? ChannelOutcome.Unknown : ChannelOutcome.ReadFailed, failure == null ? response.ResultJson : failure.EvidenceJson);
             }
+            else if (failure?.Outcome == ChannelOutcome.Unknown && simulatorRead)
+                failure = new ChannelFailureException(failure.Message, failure.Code, ChannelOutcome.ReadFailed, failure.EvidenceJson);
             else if (failure == null && _outcome.Revision != revisionAtEntry && write)
                 failure = new ChannelFailureException("The write outcome is unknown.", -32603, ChannelOutcome.Unknown, response.ResultJson);
             if (failure?.Outcome == ChannelOutcome.Unknown && write) _outcome.MarkUncertain();

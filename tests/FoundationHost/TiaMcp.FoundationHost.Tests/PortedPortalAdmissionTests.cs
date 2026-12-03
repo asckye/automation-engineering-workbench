@@ -392,6 +392,19 @@ public sealed class PortedPortalAdmissionTests
             select new object[] { release, name, combined },
             row => (string)row[1] + ":" + row[2], row => (string)row[0]);
 
+    [Fact]
+    public async Task Simulator_trace_requires_the_same_portal()
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        using var session = fixture.EnterSession();
+        var args = new { softwarePath = "PLC_1", tag = "Ready", channel = "plcsimAdvanced", instanceName = "MCP_SIM" };
+        var body = (await fixture.Call("TraceTagCauseLive", args)).StructuredContent!;
+        Assert.Equal("PRECONDITION_FAILED", (string?)body["error"]?["code"]);
+        Assert.Equal("connect-portal", (string?)body["error"]?["details"]?["condition"]);
+        Assert.Equal("not-started", (string?)body["meta"]?["execution"]);
+        Assert.Equal(1, fixture.Worker.Calls);
+    }
+
     [Theory, MemberData(nameof(Cases))]
     public async Task Missing_portal_never_turns_an_unstarted_port_into_an_unknown_write(string release, string name, bool combined)
     {
@@ -658,6 +671,7 @@ public sealed class PortedPortalAdmissionTests
     }
 
     private static JsonObject Overrides(string name) => JsonNode.Parse(name switch {
+        "TraceTagCauseLive" => "{\"ip\":\"192.0.2.10\"}",
         "CompareUnifiedGraphicSelections" => ComparisonArguments(),
         "SetUnifiedRuntimeSettings" => "{\"changes\":{\"StartScreen\":\"/Main\"}}",
         // The technology-input fixture replaces this legacy field with its real directory after Arguments returns.

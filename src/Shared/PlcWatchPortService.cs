@@ -141,15 +141,11 @@ namespace TiaMcpServer.Siemens.Services
             string softwarePath, string tag, string ip = "", int rack = 0, int slot = 1,
             string blockScope = "", string expectModuleContains = "", string channel = "s7", string instanceName = "")
         {
-            if (channel == "s7" && string.IsNullOrWhiteSpace(ip))
-                return new ResponseJsonReport
-                {
-                    Ok = false,
-                    Message = "ip is required for live tracing. For the offline-only trace, use TraceTagCause."
-                };
-
-            if (channel == "plcsimAdvanced") instanceName = PlcSimAdvancedLogic.RequireInstanceName(instanceName);
-            else if (channel != "s7") throw new ArgumentException("Expected s7 or plcsimAdvanced.", nameof(channel));
+            string Text(string name) => name switch { "ip" => ip, "instanceName" => instanceName, "expectModuleContains" => expectModuleContains,
+                _ => throw new ArgumentOutOfRangeException(nameof(name)) };
+            if (McpServer.TraceChannelInputError("TraceTagCauseLive", channel ?? "", Text) is { } error)
+                throw new RuntimeToolContract.InputFailureException(error);
+            if (channel == "plcsimAdvanced") instanceName = instanceName.Trim();
             var trace = TraceTagCause(softwarePath, tag, blockScope);
             if (trace.Ok != true || trace.Data == null) return trace;
 
@@ -271,7 +267,12 @@ namespace TiaMcpServer.Siemens.Services
             {
                 string json = JsonSerializer.Serialize(batch);
                 timer.Start();
-                var read = SimulatorRead(instanceName, json);
+                ResponseJsonReport read;
+                try { read = SimulatorRead(instanceName, json); }
+                catch (Exception failure) when (failure is IWorkerFailureEvidence or TimeoutException)
+                {
+                    read = new ResponseJsonReport { Ok = false, Message = failure.Message };
+                }
                 timer.Stop();
                 if (read.Ok != true)
                 {

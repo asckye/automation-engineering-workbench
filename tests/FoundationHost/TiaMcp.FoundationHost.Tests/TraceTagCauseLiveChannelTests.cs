@@ -1,6 +1,9 @@
 extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using TiaMcp.FoundationHost;
+using TiaMcp.PlcWorker;
+using TiaMcp.WorkerChannel;
 using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.Runtime;
@@ -237,6 +240,119 @@ public sealed class TraceTagCauseLiveChannelTests
         Assert.All(rows, row => Assert.True((bool?)row!["resolved"]));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_throwing_second_batch_keeps_the_offline_trace(bool timeout)
+    {
+        using var release = Host.HardwareContract.UseRelease("21");
+        var operands = Enumerable.Range(0, 1001).Select(i => "Tag" + i).ToArray();
+        var fixture = new TraceFixture(operands);
+        var success = fixture.Reply;
+        Exception failure = timeout ? new TimeoutException("Simulator read timed out.")
+            : new WorkerOperationException("Simulator read failed.", -32603, "read-failed");
+        fixture.Reply = names => fixture.Reads.Count == 1 ? success(names) : throw failure;
+        var result = new Host.PlcCausalTraceTools(fixture.Service).TraceTagCauseLiveV4("PLC_1", "Ready", channel: "plcsimAdvanced", instanceName: Instance);
+        var body = result.StructuredContent!;
+        Assert.True((bool?)body["ok"], body.ToJsonString());
+        Assert.Null(body["error"]);
+        Assert.Equal("partial", (string?)body["meta"]?["completeness"]);
+        var data = body["data"]!;
+        Assert.Equal(failure.Message, (string?)data["liveReadError"]);
+        Assert.Equal(operands, data["gatingConditions"]!.Deserialize<string[]>());
+        var rows = data["liveGatingConditions"]!.AsArray();
+        Assert.Equal(operands, rows.Select(row => (string?)row!["operand"]));
+        Assert.All(rows, row => Assert.False((bool?)row!["resolved"]));
+        Assert.Equal(new[] { 500, 500 }, fixture.Reads.Select(batch => batch.Length));
+    }
+
+    [Theory]
+    [InlineData("ReadPlcSimAdvancedTags", false)]
+    [InlineData("ReadPlcSimAdvancedInstances", false)]
+    [InlineData("WritePlcSimAdvancedTags", true)]
+    [InlineData("ManagePlcSimAdvancedInstance", true)]
+    [InlineData("RunPlcSimAdvancedTestScenario", true)]
+    [InlineData("Unknown", true)]
+    public void Simulator_worker_loss_only_marks_mutations_uncertain(string operation, bool write)
+    {
+        const string module = "runtime-channels.ExecutePlcSimAdvanced";
+        var args = new JsonObject { ["request"] = new JsonObject { ["operation"] = operation, ["arguments"] = new JsonObject() } };
+        using var worker = new TimedOutWorker();
+        var dispatch = new PortedToolContract.WorkerDispatch(worker, CancellationToken.None);
+        using var journal = Host.InvocationJournal.BeginNativeCallScope();
+        Assert.Throws<TimeoutException>(() => dispatch.Call(module, args));
+        Assert.Equal(write, journal.NativeCallIssued);
+
+        var state = new WorkerSessionOutcomeState();
+        var recovery = new WorkerSessionRecovery(state, () => false, () => { }, () => { }, () => { }, () => { });
+        var request = new ChannelRequest(1, "adapter." + module, args.ToJsonString(), (_, _) => { });
+        var reply = recovery.Dispatch(request, _ => {
+            recovery.ObserveProcessExit();
+            return ChannelResponse.Success("{}");
+        });
+        Assert.Equal(write ? ChannelOutcome.Unknown : ChannelOutcome.ReadFailed, recovery.Synchronize(request, reply).Failure?.Outcome);
+        Assert.Equal(write, state.Uncertain);
+        var unanswered = recovery.Dispatch(request, _ => ChannelResponse.Error(new ChannelFailureException("Lost reply.", -32603, ChannelOutcome.Unknown)));
+        Assert.Equal(write ? ChannelOutcome.Unknown : ChannelOutcome.ReadFailed, recovery.Synchronize(request, unanswered).Failure?.Outcome);
+        Assert.Equal(write, state.Uncertain);
+    }
+
+    private sealed class TimedOutWorker : IFoundationWorker
+    {
+        public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token) => throw new TimeoutException();
+        public void Dispose() { }
+    }
+
+    [Theory]
+    [InlineData(Tool, true)]
+    [InlineData(Tool, false)]
+    [InlineData("GetPlcSimAdvancedTags", true)]
+    [InlineData("ListPlcSimAdvancedInstances", false)]
+    public async Task A_simulator_read_failure_never_requests_write_settlement(string tool, bool timeout)
+    {
+        using var worker = new FailedSimulatorWorker(timeout);
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21", worker: worker);
+        using var session = fixture.EnterSession();
+        var args = new JsonObject();
+        if (tool != "ListPlcSimAdvancedInstances") args["instanceName"] = Instance;
+        if (tool == Tool)
+        {
+            args["softwarePath"] = "PLC_1";
+            args["tag"] = "Ready";
+            args["channel"] = "plcsimAdvanced";
+        }
+        var body = (await fixture.Call(tool, args)).StructuredContent!;
+        if (tool == Tool)
+        {
+            Assert.True((bool?)body["ok"], body.ToJsonString());
+            Assert.Equal("Simulator read failed.", (string?)body["data"]?["liveReadError"]);
+            Assert.Equal("partial", (string?)body["meta"]?["completeness"]);
+        }
+        else Assert.Equal("read-failed", (string?)body["meta"]?["outcome"]);
+        Assert.Equal(tool == Tool ? new[] { "ReadState", "plc-watch.ExecutePlcOrganisation", "runtime-channels.ExecutePlcSimAdvanced" }
+            : new[] { "runtime-channels.ExecutePlcSimAdvanced" }, worker.Calls);
+    }
+
+    private sealed class FailedSimulatorWorker(bool timeout) : IFoundationWorker
+    {
+        internal List<string> Calls { get; } = new();
+        public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
+        {
+            Calls.Add(operation);
+            if (operation == "ReadState") return Task.FromResult<JsonNode?>(new JsonObject { ["ProjectFile"] = "C:/fixture/P.ap21", ["IsAttached"] = true });
+            if (operation == "plc-watch.ExecutePlcOrganisation") return Task.FromResult<JsonNode?>(new JsonObject {
+                ["Report"] = new JsonObject { ["Ok"] = true, ["Data"] = new JsonObject { ["gatingConditions"] = new JsonArray("Start") } } });
+            Assert.Equal("runtime-channels.ExecutePlcSimAdvanced", operation);
+            Exception failure = timeout ? new ChannelFaultException("Simulator read failed.", true, new TimeoutException())
+                : new WorkerOperationException("Simulator read failed.", -32603, "read-failed");
+            failure.Data["foundationRequestSent"] = true;
+            if (timeout) failure.Data["workerOutcomeUnknown"] = true;
+            else if (Calls.Contains("plc-watch.ExecutePlcOrganisation")) failure.Data["workerPortalLost"] = "tia-process-exited";
+            throw failure;
+        }
+        public void Dispose() { }
+    }
+
     [Fact]
     public void Missing_or_mismatched_items_do_not_supply_another_operands_value()
     {
@@ -316,6 +432,23 @@ public sealed class TraceTagCauseLiveChannelTests
         Assert.Equal("/" + problem, (string?)body["error"]?["details"]?["parameter"]);
         var error = Host.McpServer.ToolInvoker.Bind(Tool, new ToolArguments(JsonSerializer.SerializeToElement(input)), out var call);
         Assert.Equal("/" + problem, Assert.IsType<InvalidArgumentDetails>(error?.Details).Parameter);
+        var details = body["error"]!["details"]!;
+        Assert.False(string.IsNullOrWhiteSpace((string?)details["expected"]));
+        if (channel == "plcsimAdvanced" && problem is "ip" or "expectModuleContains") Assert.Equal("empty for plcsimAdvanced", (string?)details["expected"]);
+        if (channel == "s7" && problem == "instanceName") Assert.Equal("empty for s7", (string?)details["expected"]);
+        Assert.Equal((string?)details["expected"], ((InvalidArgumentDetails)error!.Details).Expected);
+        var trace = new TraceFixture();
+        var wrapper = new Host.PlcCausalTraceTools(trace.Service);
+        var direct = wrapper.TraceTagCauseLiveV4("PLC_1", "Start", ip, expectModuleContains: module, channel: channel, instanceName: instance);
+        var service = Host.RuntimeToolContract.Run(Tool, true, true,
+            () => trace.Service.TraceTagCauseLive("PLC_1", "Start", ip, expectModuleContains: module, channel: channel, instanceName: instance));
+        foreach (var result in new[] { direct, service })
+        {
+            Assert.Equal("INVALID_ARGUMENT", (string?)result.StructuredContent?["error"]?["code"]);
+            Assert.True(JsonNode.DeepEquals(details, result.StructuredContent?["error"]?["details"]), result.StructuredContent?.ToJsonString());
+        }
+        Assert.Empty(trace.Operations);
+        Assert.Empty(trace.Reads);
         Assert.Null(call);
         Assert.Equal(0, fixture.Worker.Calls);
         Assert.Equal(0, approval.Calls);

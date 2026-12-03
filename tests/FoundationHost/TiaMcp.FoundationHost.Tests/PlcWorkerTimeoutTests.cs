@@ -819,6 +819,21 @@ public sealed class PlcWorkerRobustnessTests
             ["fixtureDelayMilliseconds"] = delay, ["fixtureReply"] = reply };
     }
 
+    [Fact]
+    public async Task Simulator_read_failures_cross_the_worker_channel_without_faulting_it()
+    {
+        using var scope = new PlcTimeoutScope("21", "{}");
+        Environment.SetEnvironmentVariable("TIA_FIXTURE_FAULT", "read-failed");
+        foreach (string operation in new[] { "ReadPlcSimAdvancedTags", "ReadPlcSimAdvancedInstances" })
+        {
+            var args = new JsonObject { ["request"] = new JsonObject { ["operation"] = operation, ["arguments"] = new JsonObject() } };
+            var failure = await Assert.ThrowsAsync<Foundation.WorkerOperationException>(
+                () => scope.Worker.Call("runtime-channels.ExecutePlcSimAdvanced", args, CancellationToken.None));
+            Assert.Equal("read-failed", failure.Outcome);
+            Assert.False(scope.Worker.Faulted);
+        }
+    }
+
     [Theory]
     [InlineData("14sp1")][InlineData("15.1")][InlineData("16")][InlineData("17")][InlineData("18")][InlineData("19")]
     public async Task Plc_long_compile_and_import_complete_with_scaled_production_budgets(string release)

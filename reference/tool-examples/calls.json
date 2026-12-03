@@ -10618,7 +10618,7 @@
           },
           "channel": {
             "exampleValue": "s7",
-            "meaning": "Select s7 for absolute addresses or plcsimAdvanced for global symbols."
+            "meaning": "Select plcsimAdvanced to read gating conditions by global symbol and leave ip empty. The default s7 reads absolute addresses using ip."
           },
           "instanceName": {
             "exampleValue": "MCP_SIM",
@@ -10626,7 +10626,7 @@
             "tools": [
               "ListPlcSimAdvancedInstances"
             ],
-            "meaning": "Registered, powered-on PLCSIM Advanced instance from ListPlcSimAdvancedInstances; it must run the program of this project."
+            "meaning": "For plcsimAdvanced, supply the registered name from ListPlcSimAdvancedInstances of the powered-on instance running this project. Leave instanceName empty for s7."
           }
         },
         "operations": {
@@ -41075,7 +41075,7 @@
           },
           "channel": {
             "exampleValue": "s7",
-            "meaning": "Select s7 for absolute addresses or plcsimAdvanced for global symbols."
+            "meaning": "Select plcsimAdvanced to read gating conditions by global symbol and leave ip empty. The default s7 reads absolute addresses using ip."
           },
           "instanceName": {
             "exampleValue": "MCP_SIM",
@@ -41083,7 +41083,7 @@
             "tools": [
               "ListPlcSimAdvancedInstances"
             ],
-            "meaning": "Registered, powered-on PLCSIM Advanced instance from ListPlcSimAdvancedInstances; it must run the program of this project."
+            "meaning": "For plcsimAdvanced, supply the registered name from ListPlcSimAdvancedInstances of the powered-on instance running this project. Leave instanceName empty for s7."
           }
         },
         "operations": {

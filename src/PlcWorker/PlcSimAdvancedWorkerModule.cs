@@ -23,8 +23,7 @@ internal static class PlcSimAdvancedWorkerModule
             var method = typeof(plcsim::TiaMcp.PlcWorker.Runtime.PlcSimAdvancedAdapter).GetMethod("ExecutePlcSimAdvanced")!;
             var arguments = WorkerJson.Arguments(method.GetParameters(), values);
             var input = (JsonObject)arguments[0]!;
-            readOnly = (string?)input["operation"] is "ReadPlcSimAdvancedInstances" or "ReadPlcSimAdvancedTags"
-                || (bool?)input["arguments"]?["dryRun"] == true;
+            readOnly = WorkerOperations.IsSimulatorRead(input) || (bool?)input["arguments"]?["dryRun"] == true;
             entered = true;
             return ChannelResponse.Success(WorkerJson.Serialize(Adapter.ExecutePlcSimAdvanced(input)));
         }

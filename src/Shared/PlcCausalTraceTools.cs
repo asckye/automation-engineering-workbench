@@ -80,7 +80,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 result.Meta = ResponseMeta.Basic(DateTime.Now, result.Ok == true);
                 return result;
             }
-            catch (Exception ex) when (ex is not McpException)
+            catch (Exception ex) when (ex is not McpException and not RuntimeToolContract.InputFailureException)
             {
                 throw new McpException($"TraceTagCauseLive failed: {ex.Message}{McpHints.Recovery(ex)}", ex, McpErrorCode.InternalError);
             }

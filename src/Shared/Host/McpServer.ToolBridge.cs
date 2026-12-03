@@ -307,6 +307,10 @@ namespace TiaMcpServer.ModelContextProtocol
         internal static Error InvalidInput(string parameter, string expected, params string[] allowedValues) =>
             new Error("Input does not satisfy the declared contract.",
                 new InvalidArgumentDetails(parameter, allowedValues, expected: expected));
+        internal static Error? TraceChannelInputError(string tool, string? channel, Func<string, string> text) =>
+            TiaMcp.Adapters.Contracts.OnlineTargetPolicy.ChannelInputRefusal(tool, channel, text) is { } problem
+                ? InvalidInput(problem.Parameter, problem.Expected, problem.Parameter == "channel" ? new[] { "s7", "plcsimAdvanced" } : Array.Empty<string>())
+                : null;
         internal static InvalidArgumentDetails ArgumentDetails(string tool, string? parameter, JsonObject? evidence = null)
         {
             string? Text(JsonNode? value) => value is JsonValue scalar && scalar.TryGetValue<string>(out var text) ? text : null;

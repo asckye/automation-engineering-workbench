@@ -101,6 +101,14 @@ internal static class PortedToolContract
             }
             catch (Exception error)
             {
+                if (error is TiaMcp.WorkerChannel.ChannelFaultException && TiaMcp.PlcWorker.WorkerOperations.IsSimulatorRead(operation, input))
+                {
+                    // A lost transport can leave the read unanswered, but the simulator received no mutation.
+                    var readFailure = new WorkerOperationException(error.Message, -32603, "read-failed");
+                    if (error.Data["foundationRequestSent"] is bool sent) readFailure.Data["foundationRequestSent"] = sent;
+                    RecordFailure(readFailure, false);
+                    throw readFailure;
+                }
                 RecordFailure(error, mayWrite);
                 throw;
             }
@@ -474,9 +482,9 @@ internal sealed partial class FoundationTool
         string Text(string name) => arguments.TryGetValue(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString()! : "";
         string TextPath(string name) => arguments.TryGetValue(name, out var value) && value.ValueKind == JsonValueKind.Array
             ? string.Join("/", value.EnumerateArray().Select(segment => segment.GetString())) : Text(name);
-        string channel = Text("channel");
-        if (OnlineTargetPolicy.ChannelInputProblem(tool.Name, channel, Text) is string channelProblem)
-            return McpServer.V4TargetReject(tool.Name, McpServer.InvalidInput(channelProblem), current: true);
+        string? channel = arguments.ContainsKey("channel") ? Text("channel") : null;
+        if (McpServer.TraceChannelInputError(tool.Name, channel, Text) is { } channelError)
+            return McpServer.V4TargetReject(tool.Name, channelError, current: true);
         string? addressParameter = OnlineTargetPolicy.AddressParameter(tool.Name, channel);
         if (addressParameter is "ip" or "host" or "endpointUrl"
             && TiaOpenness.Shared.OnlineTargetSettings.RuntimeRefusal(tool.Name, Text(addressParameter)) is { } runtimeTarget)
@@ -722,6 +730,10 @@ internal sealed partial class FoundationTool
         {
             var invocation = portedMethod.Invoke(target, values)!;
             var result = invocation is Task<CallToolResult> pending ? pending.GetAwaiter().GetResult() : (CallToolResult)invocation;
+            // The trace has already recorded the failed observation alongside its completed offline evidence.
+            if (tool.Name == "TraceTagCauseLive" && dispatch.LastFailure != null && !dispatch.MayHaveChanged
+                && result.IsError != true && result.StructuredContent?["data"]?["liveReadError"] != null)
+                return FoundationV4Result.ReconcileWorker(result, dispatch.Diagnostics, tool.Name);
             // Preserve typed refusals and offline previews. A missing session can
             // make legacy write wrappers report unknown even though no operation
             // started; use the retired engine's no-native-call projection for all ports.

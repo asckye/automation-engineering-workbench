@@ -51,6 +51,14 @@ public sealed class CatalogExampleTests(Xunit.Abstractions.ITestOutputHelper out
                     if (result.ReachedWorker) reached++;
                     if (result.Code != null && refusals.ContainsKey(result.Code)) refusals[result.Code]++;
                     var key = name + "/" + operation;
+                    if (name is "GetPlcSimAdvancedTags" or "ListPlcSimAdvancedInstances")
+                    {
+                        tracked.Add(key);
+                        var read = Assert.Single(fixture.Worker.Calls, call => call.Operation == "runtime-channels.ExecutePlcSimAdvanced");
+                        Assert.False(read.NativeWrite);
+                        Assert.Equal(name == "GetPlcSimAdvancedTags" ? "ReadPlcSimAdvancedTags" : "ReadPlcSimAdvancedInstances",
+                            (string?)read.Arguments["request"]?["operation"]);
+                    }
                     if (result.Problem != null)
                     {
                         var findings = OfflineHarnessLimits.ContainsKey(key) ? limits : defects;
@@ -73,6 +81,8 @@ public sealed class CatalogExampleTests(Xunit.Abstractions.ITestOutputHelper out
             output.WriteLine($"{release}: {invoked} invoked, {reached} reached the worker in {watch.Elapsed.TotalSeconds:F2} s.");
             output.WriteLine($"TREND {release} accepted refusals: {string.Join(", ", refusals.Select(pair => $"{pair.Key}={pair.Value}"))}");
             Assert.Contains("AnalyzePlcCrossReferences", tracked);
+            Assert.Contains("GetPlcSimAdvancedTags/(default)", tracked);
+            Assert.Contains("ListPlcSimAdvancedInstances/(default)", tracked);
             Assert.Equal(release is "19" or "20" or "21", tracked.Contains("ApplyUnifiedHmiTheme"));
             Assert.True(failedReplies.Count == 0, string.Join(Environment.NewLine, failedReplies));
             AssertExact(release, KnownExampleDefects, defects);

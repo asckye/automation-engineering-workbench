@@ -71,17 +71,22 @@ public static class OnlineTargetPolicy
     public static string? AddressParameter(string operation, string? channel) =>
         operation == "TraceTagCauseLive" && channel == "plcsimAdvanced" ? null : AddressParameter(operation);
 
-    public static string? ChannelInputProblem(string operation, string? channel, Func<string, string> text)
+    public static string? ChannelInputProblem(string operation, string? channel, Func<string, string> text) =>
+        ChannelInputRefusal(operation, channel, text)?.Parameter;
+
+    public static (string Parameter, string Expected)? ChannelInputRefusal(string operation, string? channel, Func<string, string> text)
     {
         if (operation != "TraceTagCauseLive") return null;
         if (channel == "plcsimAdvanced")
         {
-            if (PlcSimInstanceName.Problem(text("instanceName")) != null) return "instanceName";
-            if (text("ip").Length != 0) return "ip";
-            return text("expectModuleContains").Length == 0 ? null : "expectModuleContains";
+            if (PlcSimInstanceName.Problem(text("instanceName")) != null)
+                return ("instanceName", "1..64 characters without path separators or wildcard characters for plcsimAdvanced");
+            if (text("ip") != "") return ("ip", "empty for plcsimAdvanced");
+            return text("expectModuleContains") == "" ? null : ("expectModuleContains", "empty for plcsimAdvanced");
         }
-        if (string.IsNullOrWhiteSpace(text("ip"))) return "ip";
-        return text("instanceName").Length == 0 ? null : "instanceName";
+        if (channel != null && channel != "s7") return ("channel", "one of the allowed values");
+        if (string.IsNullOrWhiteSpace(text("ip"))) return ("ip", "a non-empty PLC address for s7");
+        return text("instanceName") == "" ? null : ("instanceName", "empty for s7");
     }
 
     public static (string Parameter, string? Condition, string Message)? RuntimeRefusal(

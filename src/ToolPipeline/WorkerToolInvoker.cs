@@ -93,8 +93,8 @@ namespace TiaMcp.FoundationHost
             {
                 string Text(string key) => arguments.Json.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String
                     ? value.GetString()! : "";
-                string channel = Text("channel");
-                if (OnlineTargetPolicy.ChannelInputProblem(name, channel, Text) is string channelProblem) return McpServer.InvalidInput(channelProblem);
+                string? channel = arguments.Json.TryGetProperty("channel", out _) ? Text("channel") : null;
+                if (McpServer.TraceChannelInputError(name, channel, Text) is { } channelError) return channelError;
                 string? parameter = OnlineTargetPolicy.AddressParameter(name, channel);
                 if (parameter is "ip" or "host" or "endpointUrl"
                     && TiaOpenness.Shared.OnlineTargetSettings.RuntimeRefusal(name, Text(parameter)) is { } refusal)

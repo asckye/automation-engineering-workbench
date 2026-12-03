@@ -6,10 +6,10 @@ namespace TiaMcpServer.ModelContextProtocol
 {
     internal static partial class RuntimeToolContract
     {
-        private sealed class InputFailureException : Exception
+        internal sealed class InputFailureException : Exception
         {
             internal Error Error { get; }
-            internal InputFailureException(Error error) => Error = error;
+            internal InputFailureException(Error error) : base(error.Message) => Error = error;
         }
 
         internal static string Json<T>(T value, string parameter, InputContract<T> contract)
