@@ -33,6 +33,7 @@ internal static class EnvelopeSchemaValidator
                 case "oneOf": case "anyOf":
                     foreach (var branch in keyword.Value.EnumerateArray()) CheckSchema(branch);
                     break;
+                case "additionalProperties" when keyword.Value.ValueKind is JsonValueKind.True or JsonValueKind.False or JsonValueKind.Object:
                 case "items": case "not": case "if": case "then": case "else":
                     CheckSchema(keyword.Value);
                     break;
@@ -75,6 +76,16 @@ internal static class EnvelopeSchemaValidator
                     foreach (var field in expected.EnumerateObject())
                         if (value.TryGetProperty(field.Name, out var child)
                             && CheckValue(field.Value, child, path + "/" + field.Name) is { } failure) return failure;
+                    break;
+                case "additionalProperties" when value.ValueKind == JsonValueKind.Object && expected.ValueKind != JsonValueKind.True:
+                    bool hasProperties = schema.TryGetProperty("properties", out var properties);
+                    foreach (var field in value.EnumerateObject())
+                    {
+                        if (hasProperties && properties.TryGetProperty(field.Name, out _)) continue;
+                        string fieldPath = path + "/" + field.Name;
+                        if (expected.ValueKind == JsonValueKind.False) return $"{fieldPath}: property is not allowed";
+                        if (CheckValue(expected, field.Value, fieldPath) is { } extraFailure) return extraFailure;
+                    }
                     break;
                 case "items" when value.ValueKind == JsonValueKind.Array:
                     int index = 0;
@@ -132,6 +143,19 @@ public sealed class EnvelopeSchemaValidatorTests
         using var definition = JsonDocument.Parse(schema);
         using var reply = JsonDocument.Parse(value);
         Assert.Equal(valid, EnvelopeSchemaValidator.Validate(definition.RootElement, reply.RootElement) == null);
+    }
+
+    [Theory]
+    [InlineData("""{"properties":{"write":{}},"additionalProperties":false}""", """{"write":"done","extra":1}""", "$/extra: property is not allowed")]
+    [InlineData("""{"additionalProperties":false,"properties":{"write":{}}}""", """{"write":"done"}""", null)]
+    [InlineData("""{"properties":{"write":{}},"additionalProperties":{"type":"integer"}}""", """{"write":"done","extra":1}""", null)]
+    [InlineData("""{"additionalProperties":{"type":"integer"}}""", """{"x":1,"y":true}""", """$/y: expected type "integer", got true""")]
+    [InlineData("""{"additionalProperties":true}""", """{"extra":{"nested":1}}""", null)]
+    public void Validates_additional_properties(string schema, string value, string? expectedFailure)
+    {
+        using var definition = JsonDocument.Parse(schema);
+        using var reply = JsonDocument.Parse(value);
+        Assert.Equal(expectedFailure, EnvelopeSchemaValidator.Validate(definition.RootElement, reply.RootElement));
     }
 
     [Fact]
