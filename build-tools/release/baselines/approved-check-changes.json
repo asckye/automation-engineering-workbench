@@ -8701,6 +8701,83 @@
           "identifier": "TiaOpenness.Gui.Tests.WorkbenchControlLoadTests/Default_width_docks_the_AI_call_detail_without_a_modal_blocker_or_focus_trap( ):77982b9d044bf70174b65a443c80dab01088aa4290caf82b15f1b02cecba916b:1"
         }
       ]
+    },
+    {
+      "task": "S41-APPROVAL-UPDATER",
+      "maintainerDate": "2026-12-02",
+      "reason": "Maintainer approved on 2026-12-02: S41-APPROVAL digest and masking assertions (ApprovalTests.cs:184,195,196,200,239 and the listed rename; SessionAuditHostTests.cs:235-237,276 and rename; ImportStagingTests.cs:105; CredentialNameTests.cs:46,61) and S41-UPDATER locked-install assertions listed in S41-UPDATER.md (StagedReplacementTests.cs:148-150,159)",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/SessionAuditHostTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "SensitiveArgumentDigestTests/Every_sensitive_tool_argument_is_excluded_from_approval_and_audit_digests( string release ):0809e94b131a8d202ab5ece3f59876eb136b990d0064ba23470a39dc32392ab3:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/SessionAuditHostTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "SensitiveArgumentDigestTests/Every_sensitive_tool_argument_is_excluded_from_approval_and_audit_digests( string release ):3ee8504e0580ed91215a91fdc466a2cfcd602dc5e8565b15de89c6b88a477886:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/SessionAuditHostTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "SensitiveArgumentDigestTests/Every_sensitive_tool_argument_is_excluded_from_approval_and_audit_digests( string release ):b2e31f10ced5f0b6dda44c307e903069df455f316ffaa3c62484c97b44f19050:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/SessionAuditHostTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "SensitiveArgumentDigestTests/Nested_maps_embedded_json_and_unbounded_arguments_use_the_journal_sensitive_definition( ):eea5ced9723535b300752d66c840b59a1d0977e6b414d98334727ce7e8d4b056:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.ApprovalTests/Approval_masks_nested_credentials_and_preserves_both_escaped_display_keys( ):da0731f02d6bd030955f0bc2952ca5d6cdd408264d4d64c02a3d11c075d582dc:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.ApprovalTests/Digest_binds_identity_and_redacted_arguments_and_redacts_display_only( ):2d0f7b12b0c48f27a25f05e0776d0f59838a45e7972bdd379a874f429aa565e1:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.Engine.Tests.ApprovalTests/Approval_redacts_sensitive_tag_values_and_credentials_from_the_card_and_digest( string name ):2e577e8e2e2474764f9c460ed524753e9e27ed4ec5695b0e2f1e66e862b73b56"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/CredentialNameTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.CredentialNameTests/Audit_note_masking_preserves_approval_digest_and_display( string note , string approved ):4a4b55c7dbfe6be48014ac7c0d712312d07ccb4d75125f45bc5c0b3df9081345:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/CredentialNameTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.CredentialNameTests/Guard_pair_extensions_preserve_the_existing_approval_digest_and_card( ):17c0784f7a81cc322d7c5f5605a81d82f89c19263051f57bd666434e586a9a9c:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/ImportStagingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.ImportStagingTests/Password_and_named_secret_values_have_no_size_exemption_from_argument_redaction( int length ):ca1ba9d7a0b416b3aa54fd1125c71bc8f7feb220f452166a231b0e850672f9bb:1"
+        },
+        {
+          "path": "tests/Updater/TiaMcp.Updater.Tests/StagedReplacementTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Updater.Tests.StagedReplacementTests/Damaged_staged_bytes_or_a_locked_install_file_leave_the_original_install( bool locked ):0e91856391d03733aa6cd46bc5a0fd8db4b2a432e793bb324825f37e69ceefd2:1"
+        },
+        {
+          "path": "tests/Updater/TiaMcp.Updater.Tests/StagedReplacementTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Updater.Tests.StagedReplacementTests/Damaged_staged_bytes_or_a_locked_install_file_leave_the_original_install( bool locked ):23b5ab18b8037cf0de0cf3c792899b1fd1fa8856665a4c4306e48e5d1675cb33:1"
+        },
+        {
+          "path": "tests/Updater/TiaMcp.Updater.Tests/StagedReplacementTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Updater.Tests.StagedReplacementTests/Damaged_staged_bytes_or_a_locked_install_file_leave_the_original_install( bool locked ):8bde677d1026acb799905bde515f8f4fccd8ceafc292d5dafce7bb2d19734acc:1"
+        },
+        {
+          "path": "tests/Updater/TiaMcp.Updater.Tests/StagedReplacementTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Updater.Tests.StagedReplacementTests/Damaged_staged_bytes_or_a_locked_install_file_leave_the_original_install( bool locked ):a00b9896cff02ac9de178cb16d4fe18c104ebeb56445a9a2eb536d8b34049c26:1"
+        }
+      ]
     }
   ]
 }
