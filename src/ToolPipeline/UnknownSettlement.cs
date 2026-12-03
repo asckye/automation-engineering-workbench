@@ -58,7 +58,8 @@ public static class UnknownSettlement
             return tool switch
             {
                 "ConnectOnlinePlc" when Text("rhTarget") == "" => new(OnlineOperation, Text("softwarePath"), ""),
-                "DisconnectOnlinePlc" => new(OnlineOperation, Text("softwarePath"), "", StateBefore: (string?)result?["data"]?["before"]),
+                "DisconnectOnlinePlc" => new(OnlineOperation, Text("softwarePath"), "",
+                    StateBefore: result?["data"]?["before"] is JsonValue before && before.TryGetValue<string>(out var state) ? state : null),
                 // ReadTagTableNames sees the root only. A grouped creation has no definite read-back row.
                 "CreatePlcTagTable" when Text("group") == "" => new("ReadTagTableNames", Text("plc"), Text("name")),
                 "CreatePlcTag" => new("ListTags", Text("plc"), Text("name"), Text("table"), Text("dataType"), Text("address")),

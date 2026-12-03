@@ -20,7 +20,7 @@ public sealed class OnlineTransitionSettlementTests
 
     private static JsonObject StateReply(string state) => new() { ["Value"] = new JsonObject { ["State"] = state } };
 
-    private static UnsettledCalls Record(string tool, string? before = null, JsonObject? arguments = null)
+    private static UnsettledCalls Record(string tool, JsonNode? before = null, JsonObject? arguments = null)
     {
         var calls = new UnsettledCalls();
         var result = before == null ? null : new JsonObject { ["data"] = new JsonObject { ["before"] = before } };
@@ -28,7 +28,7 @@ public sealed class OnlineTransitionSettlementTests
         return calls;
     }
 
-    private static async Task CheckState(string tool, string? before, string state, string? expected)
+    private static async Task CheckState(string tool, JsonNode? before, string state, string? expected)
     {
         var calls = Record(tool, before);
         int reads = 0;
@@ -73,6 +73,13 @@ public sealed class OnlineTransitionSettlementTests
     [InlineData("Online", "Disconnecting", null)]
     public Task Disconnect_settles_from_the_observed_state_and_the_state_before(string? before, string state, string? expected)
         => CheckState(Disconnect, before, state, expected);
+
+    [Theory]
+    [InlineData("42", "Offline", "applied")]
+    [InlineData("{}", "Offline", "applied")]
+    [InlineData("42", "Online", null)]
+    public Task Disconnect_with_non_string_before_uses_only_the_observed_state(string beforeJson, string state, string? expected)
+        => CheckState(Disconnect, JsonNode.Parse(beforeJson), state, expected);
 
     [Fact]
     public async Task The_read_is_GetOnlineState_on_the_same_target()
