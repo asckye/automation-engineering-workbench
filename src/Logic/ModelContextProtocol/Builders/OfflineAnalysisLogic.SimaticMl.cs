@@ -17,7 +17,11 @@ namespace TiaMcpServer.ModelContextProtocol
 
         private static string Local(XElement e) => e.Name.LocalName;
 
-        private static XElement? Child(XElement? e, string local) => e?.Elements().FirstOrDefault(x => Local(x) == local);
+        internal static XElement? Child(XElement? e, string local) => e?.Elements().FirstOrDefault(x => Local(x) == local);
+
+        internal static XElement? SimaticBlock(XElement root) =>
+            root.Elements().FirstOrDefault(e => Local(e).StartsWith("SW.", StringComparison.Ordinal))
+            ?? (Local(root).StartsWith("SW.", StringComparison.Ordinal) ? root : null);
 
         internal static string CallTarget(XElement call) => CallTarget(call, out _);
 
@@ -98,8 +102,7 @@ namespace TiaMcpServer.ModelContextProtocol
             var doc = new BlockDocument { Format = "SimaticML" };
             var xdoc = XDocument.Parse(xml, LoadOptions.None);
             var root = xdoc.Root ?? throw new InvalidDataException("Empty XML document.");
-            var block = root.Elements().FirstOrDefault(e => Local(e).StartsWith("SW.", StringComparison.Ordinal))
-                        ?? (Local(root).StartsWith("SW.", StringComparison.Ordinal) ? root : null);
+            var block = SimaticBlock(root);
             if (block == null)
             {
                 doc.Warnings.Add("No SW.* element found; document treated as generic XML (no interface/network structure).");
@@ -243,7 +246,7 @@ namespace TiaMcpServer.ModelContextProtocol
         }
 
         // An unquoted Base denotes inheritance. A literal identifier containing a path separator or a quote also needs quoting.
-        private static string MemberPathSegment(string name) => name == "Base" || name.Contains(".") || name.Contains("\"")
+        internal static string MemberPathSegment(string name) => name == "Base" || name.Contains(".") || name.Contains("\"")
             ? "\"" + name.Replace("\"", "\"\"") + "\"" : name;
 
         private static string MemberTraits(XElement member)

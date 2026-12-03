@@ -1,0 +1,240 @@
+extern alias toolpipeline;
+using System.Text.Json.Nodes;
+using System.Xml.Linq;
+using TiaMcpServer.ModelContextProtocol;
+using Xunit;
+using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+
+[Collection(BundleSelectionCollection.Name)]
+public sealed class EngineeringQualityAuditSemanticTests : IDisposable
+{
+    private const string Stateful = "stateful-on-temp";
+    private const string Deadend = "state-machine-deadend";
+    private readonly string root = Directory.CreateTempSubdirectory("semantic-audit-").FullName;
+    private static string Fixtures => Path.Combine(AppContext.BaseDirectory, "Fixtures");
+    public void Dispose() => Directory.Delete(root, true);
+
+    private string Copy(string file)
+    {
+        string path = Path.Combine(root, file);
+        File.Copy(Path.Combine(Fixtures, "SemanticAudit", file), path);
+        return path;
+    }
+
+    private JsonObject Audit(string? fixture = null)
+    {
+        if (fixture != null) Copy(fixture);
+        var report = EngineeringQualityAudit.Audit(root, "[]", "", 100, semanticRules: true);
+        Assert.Empty(report["failures"]!.AsArray());
+        Assert.True((bool)report["scope"]!["semanticRules"]!);
+        return report;
+    }
+
+    private static JsonObject[] Semantic(JsonNode report) => report["findings"]!.AsArray().OfType<JsonObject>()
+        .Where(f => (string?)f["rule"] is Stateful or Deadend).ToArray();
+
+    [Fact]
+    public void Timer_and_trigger_instances_in_Temp_are_errors()
+    {
+        var findings = Semantic(Audit("FB_TempTimer.xml"));
+        Assert.Equal(new[] { "tDelay", "edges" }, findings.Select(f => (string?)f["symbol"]));
+        Assert.All(findings, f =>
+        {
+            Assert.Equal(Stateful, (string?)f["rule"]);
+            Assert.Equal("error", (string?)f["severity"]);
+            Assert.Equal("FB_TempTimer", (string?)f["blockName"]);
+            Assert.False(f.ContainsKey("network") || f.ContainsKey("line"));
+        });
+    }
+
+    [Fact]
+    public void Edge_memory_on_a_Temp_bit_is_an_error()
+    {
+        var f = Assert.Single(Semantic(Audit("FB_TempEdge.xml")));
+        Assert.Equal(Stateful, (string?)f["rule"]);
+        Assert.Equal("error", (string?)f["severity"]);
+        Assert.Equal("FB_TempEdge", (string?)f["blockName"]);
+        Assert.Equal(1, (int?)f["network"]);
+        Assert.Equal("#edgeMem", (string?)f["symbol"]);
+        Assert.Contains("PContact", (string)f["message"]!);
+        Assert.False(f.ContainsKey("line"));
+    }
+
+    [Fact]
+    public void Case_jump_to_an_undefined_state_is_a_warning()
+    {
+        var report = Audit("FB_Case.xml");
+        var f = Assert.Single(Semantic(report), f => (string?)f["severity"] == "warning");
+        Assert.Equal(Deadend, (string?)f["rule"]);
+        Assert.Equal("FB_Case", (string?)f["blockName"]);
+        Assert.Equal("state", (string?)f["symbol"]);
+        Assert.Equal(1, (int?)f["network"]);
+        Assert.Equal(4, (int?)f["line"]);
+        Assert.Contains("30", (string)f["message"]!);
+        Assert.False((bool)report["qualityPassed"]!);
+    }
+
+    [Fact]
+    public void Case_branch_without_exit_is_info_and_idle_state_is_exempt()
+    {
+        var f = Assert.Single(Semantic(Audit("FB_Case.xml")), f => (string?)f["severity"] == "info");
+        Assert.Equal(Deadend, (string?)f["rule"]);
+        Assert.Equal(6, (int?)f["line"]);
+        Assert.Contains("20", (string)f["message"]!);
+    }
+
+    [Fact]
+    public void Complete_state_machine_has_no_semantic_findings()
+    {
+        var report = Audit("FB_CaseGood.xml");
+        Assert.Empty(Semantic(report));
+        Assert.Empty(report["scope"]!["semanticSkipped"]!.AsArray());
+        Assert.True((bool)report["qualityPassed"]!);
+    }
+
+    [Fact]
+    public void Named_case_labels_are_reported_as_not_evaluated()
+    {
+        var report = Audit("FB_CaseNamed.xml");
+        Assert.Empty(Semantic(report));
+        var skipped = Assert.Single(report["scope"]!["semanticSkipped"]!.AsArray());
+        Assert.Equal("FB_CaseNamed", (string?)skipped!["blockName"]);
+        Assert.Contains("label", (string)skipped["reason"]!, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Text_scl_input_gets_the_same_rules()
+    {
+        var findings = Semantic(Audit("FB_Text.scl"));
+        Assert.Collection(findings,
+            f => { Assert.Equal(Stateful, (string?)f["rule"]); Assert.Equal("t", (string?)f["symbol"]); },
+            f => { Assert.Equal("warning", (string?)f["severity"]); Assert.Equal(4, (int?)f["line"]); },
+            f => { Assert.Equal("info", (string?)f["severity"]); Assert.Equal(6, (int?)f["line"]); });
+    }
+
+    [Theory]
+    [InlineData("SimaticMl/17")]
+    [InlineData("SemanticAudit")]
+    public void Default_output_is_byte_identical_without_semanticRules(string directory)
+    {
+        string path = Path.Combine(Fixtures, directory);
+        var report = EngineeringQualityAudit.Audit(path, "[]", "", 100);
+        Assert.Equal(report.ToJsonString(), EngineeringQualityAudit.Audit(path, "[]", "", 100, semanticRules: false).ToJsonString());
+        Assert.Empty(Semantic(report));
+        Assert.Equal(System.Text.Json.JsonValueKind.String, report["scope"]!.GetValueKind());
+        Assert.All(report["findings"]!.AsArray(), f =>
+            Assert.Equal(new[] { "file", "rule", "severity", "message" }, f!.AsObject().Select(kv => kv.Key)));
+    }
+
+    [Theory, MemberData(nameof(OfflineToolRefusalTests.Releases), MemberType = typeof(OfflineToolRefusalTests))]
+    public void Tool_wrapper_passes_semanticRules(string releaseKey)
+    {
+        using var release = Host.HardwareContract.UseRelease(releaseKey);
+        Copy("FB_Case.xml");
+        var body = new Host.QualityAuditTools().AuditEngineeringExportsV4(root, semanticRules: true).StructuredContent!;
+        Assert.True((bool)body["ok"]!);
+        Assert.True((bool)body["data"]!["scope"]!["semanticRules"]!);
+        Assert.Equal(2, Semantic(body["data"]!).Length);
+    }
+
+    private JsonObject WithBody(string body)
+    {
+        string path = Copy("FB_Text.scl");
+        string source = File.ReadAllText(path);
+        File.WriteAllText(path, source.Substring(0, source.IndexOf("BEGIN", StringComparison.Ordinal)) + "BEGIN\n" + body + "\nEND_FUNCTION_BLOCK");
+        return Audit();
+    }
+
+    [Fact]
+    public void Ranges_lists_nested_controls_and_outside_reset_are_scoped_to_their_case()
+    {
+        var report = WithBody("""
+            case #state of
+                5, 10..12: IF #go THEN #state := 11; ELSE #state := -1; END_IF;
+                -1: ; // idle
+                20: CASE #other OF 0: ; 1: ; ELSE #other := 3; END_CASE;
+                30: #msg := 'CASE #state OF 40: #state := 90; END_CASE'; (* #state := 9; *)
+            end_case;
+            #state := 0;
+            """);
+        var f = Assert.Single(Semantic(report), f => (string?)f["rule"] == Deadend);
+        Assert.Equal("other", (string?)f["symbol"]);
+        Assert.Equal("info", (string?)f["severity"]);
+        Assert.Equal(4, (int?)f["line"]);
+        Assert.Empty(report["scope"]!["semanticSkipped"]!.AsArray());
+    }
+
+    [Theory]
+    [InlineData("0: #state := 19; 10: #state := 1 + 9;")]
+    [InlineData("0: #state := 19; 10 + 1: ;")]
+    public void A_nonliteral_invalidates_the_whole_case(string branches)
+    {
+        var report = WithBody("CASE #state OF " + branches + " END_CASE;");
+        Assert.DoesNotContain(Semantic(report), f => (string?)f["rule"] == Deadend);
+        Assert.Single(report["scope"]!["semanticSkipped"]!.AsArray());
+    }
+
+    [Fact]
+    public void Multiline_comments_keep_the_original_network_line_numbers()
+    {
+        var report = WithBody("""
+            (*
+            CASE #fake OF 0: #fake := 99; END_CASE;
+            *)
+            CASE #state OF
+                0: ;
+                10: #time := TOD#12:30:00; IF #go THEN #state := 0; ELSE #state := 30; END_IF;
+                20: ;
+            END_CASE;
+            """);
+        var findings = Semantic(report).Where(f => (string?)f["rule"] == Deadend);
+        Assert.Collection(findings,
+            f => { Assert.Equal("warning", (string?)f["severity"]); Assert.Equal(4, (int?)f["line"]); },
+            f => { Assert.Equal("info", (string?)f["severity"]); Assert.Equal(5, (int?)f["line"]); });
+    }
+
+    [Fact]
+    public void A_write_in_another_network_exempts_no_exit_but_not_an_undefined_target()
+    {
+        string path = Copy("FB_Case.xml");
+        var file = XDocument.Load(path);
+        var other = XDocument.Load(Path.Combine(Fixtures, "SemanticAudit", "FB_CaseGood.xml"));
+        var unit = file.Descendants("SW.Blocks.CompileUnit").Single();
+        unit.AddAfterSelf(other.Descendants("SW.Blocks.CompileUnit").Single());
+        file.Save(path);
+        var finding = Assert.Single(Semantic(Audit()));
+        Assert.Equal("warning", (string?)finding["severity"]);
+        Assert.Equal(1, (int?)finding["network"]);
+        Assert.Contains("30", (string)finding["message"]!);
+    }
+
+    [Fact]
+    public void Semantic_errors_share_the_report_cap_and_keep_the_total_count()
+    {
+        string path = Copy("FB_Text.scl");
+        string timers = string.Join("\n", Enumerable.Range(0, 2001).Select(i => "    timer" + i + " : TON;"));
+        File.WriteAllText(path, File.ReadAllText(path).Replace("    t : TON;", timers));
+        var baseline = EngineeringQualityAudit.Audit(root, "[]", "", 100);
+        var report = Audit();
+        Assert.Equal(2000, report["findings"]!.AsArray().Count);
+        Assert.Equal((int)baseline["totalFindings"]! + 2001 + 2, (int)report["totalFindings"]!);
+        Assert.False((bool)report["dataComplete"]!);
+        Assert.False((bool)report["qualityPassed"]!);
+    }
+
+    [Fact]
+    public void Quoted_FB_instances_are_resolved_from_other_exports()
+    {
+        string path = Copy("FB_CaseGood.xml");
+        File.WriteAllText(path, File.ReadAllText(path).Replace("<Section Name=\"Temp\" />", """
+            <Section Name="Temp"><Member Name="group" Datatype="Struct">
+              <Member Name="child" Datatype="Array[0..2] of &quot;FB_Text&quot;" />
+              <Member Name="udt" Datatype="&quot;OtherType&quot;" />
+            </Member></Section>
+            """));
+        Copy("FB_Text.scl");
+        var f = Assert.Single(Semantic(Audit()), f => (string?)f["blockName"] == "FB_CaseGood");
+        Assert.Equal("group.child", (string?)f["symbol"]);
+        Assert.Equal(Stateful, (string?)f["rule"]);
+    }
+}

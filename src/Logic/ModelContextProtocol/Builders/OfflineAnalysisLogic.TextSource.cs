@@ -41,9 +41,16 @@ namespace TiaMcpServer.ModelContextProtocol
             for (var i = 0; i < lines.Length; i++)
             {
                 var raw = lines[i].TrimEnd();
+                bool wasInBlockComment = inBlockComment;
                 var code = StripComments(raw, ref inBlockComment, out var comment);
                 var codeTrim = code.Trim();
                 var hasComment = comment.Trim().Length > 0;
+                if (current != null && !hasComment && codeTrim.Length == 0 && wasInBlockComment != inBlockComment)
+                {
+                    var delimiters = current.OmittedCommentDelimiters ??= new Dictionary<int, string>();
+                    int nextLine = current.SourceLines.Count;
+                    if (!delimiters.Remove(nextLine)) delimiters[nextLine] = inBlockComment ? "(*" : "*)";
+                }
 
                 var canonicalLine = MlcRegex.Replace(raw.Trim(), m => resources.TryGetValue(m.Value, out var r) ? "\"" + r + "\"" : "<mlc>");
                 if (canonicalLine.Length > 0) canonical.Add(Mask(canonicalLine));

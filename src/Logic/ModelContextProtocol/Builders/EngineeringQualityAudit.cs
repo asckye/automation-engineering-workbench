@@ -16,7 +16,7 @@ namespace TiaMcpServer.ModelContextProtocol
     /// <summary>Independent rule implementation; no tia-linter/TiaUtilities GPL source used.</summary>
     public static class EngineeringQualityAudit
     {
-        public static JsonObject Audit(string directory, string rulesJson, string blockNamePattern, int maxNetworks)
+        public static JsonObject Audit(string directory, string rulesJson, string blockNamePattern, int maxNetworks, bool semanticRules = false)
         {
             if (!Path.IsPathRooted(directory) || !Directory.Exists(directory))
                 throw new AdapterPreconditionException("Supply an existing absolute export directory.", "directoryPath");
@@ -62,12 +62,24 @@ namespace TiaMcpServer.ModelContextProtocol
             var files = OfflineAnalysisLogic.EnumerateDocuments(directory, true, new[] { ".xml", ".scl", ".s7dcl", ".aml" });
             var findings = new JsonArray(); var failures = new JsonArray(); var blocks = new Dictionary<string, string>(StringComparer.Ordinal);
             int totalFindings = 0;
+            bool KeepNextFinding()
+            {
+                totalFindings++;
+                return findings.Count < 2000;
+            }
             void Finding(string file, string rule, string severity, string detail)
             {
-                totalFindings++; if (findings.Count < 2000) findings
+                if (KeepNextFinding()) findings
                     .Add(new JsonObject { ["file"] = file, ["rule"] = rule, ["severity"] = severity, ["message"] = detail });
             }
-            foreach (string file in files.Take(1000))
+            var fbNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var skipped = new JsonArray();
+            var failedFiles = new HashSet<string>(StringComparer.Ordinal);
+            if (semanticRules)
+                foreach (string file in files.Take(1000)) Inspect(file, indexNames: true);
+            foreach (string file in files.Take(1000)) Inspect(file, indexNames: false);
+
+            void Inspect(string file, bool indexNames)
             {
                 try
                 {
@@ -80,6 +92,16 @@ namespace TiaMcpServer.ModelContextProtocol
                                 .Create(file, new XmlReaderSettings {
                                     DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 16 * 1024 * 1024 }))
                             xml = XDocument.Load(reader);
+                        if (indexNames)
+                        {
+                            var block = OfflineAnalysisLogic.SimaticBlock(xml.Root!);
+                            if (block?.Name.LocalName == "SW.Blocks.FB")
+                            {
+                                string? name = OfflineAnalysisLogic.Child(OfflineAnalysisLogic.Child(block, "AttributeList"), "Name")?.Value.Trim();
+                                if (!string.IsNullOrEmpty(name)) fbNames.Add(name!);
+                            }
+                            return;
+                        }
                         foreach (var rule in rules.OfType<JsonObject>())
                         {
                             if (!Pattern(rule["files"]?.GetValue<string>() ?? ".*").IsMatch(file)) continue;
@@ -99,11 +121,16 @@ namespace TiaMcpServer.ModelContextProtocol
                         // Hardware, library and metadata exports use the explicit XML rules above.
                         if (!xml.Descendants()
                                 .Any(e => e.Name.LocalName.StartsWith("SW.Blocks.", StringComparison.Ordinal) && e.Name.LocalName != "SW.Blocks.CompileUnit"))
-                            continue;
+                            return;
                     }
                     var doc = OfflineAnalysisLogic.ParseFile(file);
+                    if (indexNames)
+                    {
+                        if (doc.BlockType == "FB" && doc.BlockName.Length != 0) fbNames.Add(doc.BlockName);
+                        return;
+                    }
                     foreach (var warning in doc.Warnings) Finding(file, "parser-scope", "info", warning);
-                    if (doc.BlockName.Length == 0) { Finding(file, "block-name-missing", "warning", "No block declaration/name found."); continue; }
+                    if (doc.BlockName.Length == 0) { Finding(file, "block-name-missing", "warning", "No block declaration/name found."); return; }
                     if (names != null && !names.IsMatch(doc.BlockName))
                         Finding(file, "block-name-policy", "warning", "Name does not match configured policy: " + doc.BlockName);
                     if (blocks.TryGetValue(doc.BlockName, out var prior))
@@ -119,8 +146,14 @@ namespace TiaMcpServer.ModelContextProtocol
                     foreach (var metadata in new[] { "Author", "Family", "Version" })
                         if (!doc.Attributes.TryGetValue(metadata, out var value) || string.IsNullOrWhiteSpace(value))
                             Finding(file, "metadata-" + metadata, "info", "Export does not contain " + metadata + ".");
+                    if (semanticRules)
+                        foreach (var finding in PlcSemanticHazardAnalyzer.Analyze(doc, xml, fbNames, skipped))
+                            if (KeepNextFinding()) findings.Add(finding);
                 }
-                catch (Exception ex) { failures.Add(new JsonObject { ["file"] = file, ["error"] = ex.Message }); }
+                catch (Exception ex)
+                {
+                    if (failedFiles.Add(file)) failures.Add(new JsonObject { ["file"] = file, ["error"] = ex.Message });
+                }
             }
             var rulesReport =
                 new JsonArray(evaluated
@@ -129,7 +162,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     .ToArray());
             bool complete = files.Count > 0 && (blocks.Count > 0 || evaluated.Values.Any(v => v > 0)) && failures.Count == 0 && files.Count <= 1000
                 && totalFindings <= findings.Count && evaluated.Values.All(v => v > 0);
-            return new JsonObject {
+            var report = new JsonObject {
                 ["filesFound"] = files.Count, ["filesInspected"] = Math.Min(files.Count, 1000), ["blocksInspected"] = blocks.Count, ["findings"] = findings,
                     ["totalFindings"] = totalFindings,
                 ["failures"] = failures, ["rules"] = rulesReport, ["dataComplete"] = complete, ["qualityPassed"] = complete && !findings.OfType<JsonObject>()
@@ -138,6 +171,10 @@ namespace TiaMcpServer.ModelContextProtocol
                     "Only supplied export documents and selected policies. Not a Siemens style-guide certification, native compilation, hardware safety " +
                     "check or complete project/reference analysis. Unmatched custom rules are not evaluated, not passed."
                 };
+            if (semanticRules)
+                report["scope"] = new JsonObject { ["description"] = report["scope"]!.GetValue<string>(),
+                    ["semanticRules"] = true, ["semanticSkipped"] = skipped };
+            return report;
         }
         private static Regex Pattern(string value) => new Regex(value, RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(250));
         public static string Html(JsonObject report) =>

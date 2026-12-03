@@ -41,6 +41,7 @@ namespace TiaMcpServer.ModelContextProtocol
             ["AuditEngineeringExports.directoryPath"] = new ParameterHint("\"C:\\\\Temp\\\\AuditEngineeringExports\""),
             ["AuditEngineeringExports.rules"] = new ParameterHint("\"\\u003Crules\\u003E\""),
             ["AuditEngineeringExports.blockNamePattern"] = new ParameterHint("\"\\u003CblockNamePattern\\u003E\""),
+            ["AuditEngineeringExports.semanticRules"] = new ParameterHint("true"),
             ["AuditEngineeringExports.reportPath"] = new ParameterHint("\"\\u003CFolder/Name\\u003E\""),
             ["BindUnifiedHmiButtonPressedTag.hmiSoftwarePath"] = new ParameterHint("\"HMI_RT_1\""),
             ["BindUnifiedHmiButtonPressedTag.screenName"] = new ParameterHint("\"\\u003CscreenName\\u003E\""),

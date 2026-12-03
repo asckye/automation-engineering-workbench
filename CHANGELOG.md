@@ -25,6 +25,11 @@
   physical PLC. `ip` is required only for `s7`; the online-target list applies only to `s7`.
   `TraceTagCauseLive` 新增输入 `channel`：`s7`（默认，行为不变）或 `plcsimAdvanced`，后者按符号从运行中的 S7-PLCSIM Advanced 实例
   （`instanceName`）读取门控条件，包括优化 DB 的成员，不需要 IP，也不接触实体 PLC。`ip` 只在 `s7` 时必填；在线目标名单只对 `s7` 生效。
+- `AuditEngineeringExports` has an opt-in `semanticRules` input: `stateful-on-temp` (error: timer, counter or edge-detector
+  instances or edge memory in Temp) and `state-machine-deadend` (warning for a CASE jump to an undefined state, info for a state
+  without exit). Findings carry block, network, line and symbol. Default output is unchanged.
+- `AuditEngineeringExports` 新增可选输入 `semanticRules`：`stateful-on-temp`（错误：定时器、计数器、边沿检测实例或边沿存储位放在
+  Temp 中）和 `state-machine-deadend`（CASE 跳到未定义状态为警告，状态没有出口为提示）。结果带块、网络、行和符号位置。默认输出不变。
 - Added a [Chinese task guide](docs/guides/task-guide.zh-CN.md) with prompts, success criteria, and troubleshooting tables for each task. It includes a read-only check after installation and shows how to diagnose a problem before approving changes in Workbench.
 - `AnalyzePlcReferences` adds `accesses`, `writeOnly` and `unresolved` across all eight releases. It indexes tags and top-level global DB members
   from the supplied exports. Global symbol sites identify the block, one-based network number and access direction (`Read`, `Write`, `ReadWrite` or `Unknown`).

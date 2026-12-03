@@ -1,0 +1,23 @@
+// Text adaptation of SimaticMl/17/MCP_RC_FB.xml using the FB_DelayPulse.scl declaration layout.
+// Replaced the interface and SCL network with a Temp timer and a CASE with an undefined target and an empty branch.
+FUNCTION_BLOCK "FB_Text"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+VAR_INPUT
+    go : Bool;
+END_VAR
+VAR
+    state : Int;
+END_VAR
+VAR_TEMP
+    t : TON;
+END_VAR
+BEGIN
+CASE #state OF
+    0: #state := 10;
+    10: IF #go THEN
+            #state := 30;
+        END_IF;
+    20: ;
+END_CASE;
+END_FUNCTION_BLOCK
