@@ -20,6 +20,46 @@ public sealed class BridgeApprovalTests
     private static string BridgeArguments(string arguments) =>
         JsonSerializer.Serialize(new { name = Write, arguments = JsonNode.Parse(arguments) });
 
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task Build_import_precheck_leaves_the_candidate_for_execution_to_generate(bool approve)
+    {
+        using var fixture = new CatalogCallHarness("15.1");
+        var tool = fixture.Tools.Single(t => t.ProtocolTool.Name == "BuildAndImportPlcArtifact");
+        var args = new { softwarePath = "PLC_1", kind = "udt", spec = new { name = "Drive", members = new[] { new { name = "Speed", datatype = "Real" } } },
+            dryRun = false, compileAfter = false };
+        string temp = Path.Combine(fixture.Root, "data", "temp");
+        string[] Entries() => Directory.Exists(temp) ? Directory.GetFileSystemEntries(temp, "*", SearchOption.AllDirectories) : [];
+        var before = Entries();
+        var previous = Host.ApprovalWaitOverrideForTests;
+        string[]? atCard = null;
+        Host.ApprovalWaitOverrideForTests = (card, _, _) => {
+            atCard = Entries();
+            return Task.FromResult(new ApprovalOutcome(card, approve, approve ? null : "denied"));
+        };
+        try
+        {
+            var reply = await ToolHintOnceTests.Invoke(tool, args);
+            Assert.NotNull(atCard);
+            Assert.Equal(before, atCard);
+            if (approve)
+            {
+                Assert.True((bool?)reply["ok"], reply.ToJsonString());
+                string file = Assert.Single(reply["data"]!["writtenFiles"]!.AsArray()).GetValue<string>();
+                Assert.Equal("Drive.xml", Path.GetFileName(file));
+                Assert.True(File.Exists(file));
+                Assert.Contains(fixture.Worker.Calls, call => call.NativeWrite);
+            }
+            else
+            {
+                Assert.Equal("denied", (string?)reply["error"]?["details"]?["reason"]);
+                Assert.Equal("not-started", (string?)reply["meta"]?["execution"]);
+                Assert.Equal(before, Entries());
+                Assert.DoesNotContain(fixture.Worker.Calls, call => call.NativeWrite);
+            }
+        }
+        finally { Host.ApprovalWaitOverrideForTests = previous; }
+    }
+
     [Theory]
     [InlineData("""{"plan":{"operations":[]}}""")]
     [InlineData("""{"inventoryComplete":true,"items":[]}""")]
@@ -192,6 +232,23 @@ public sealed class BridgeApprovalTests
         Assert.Equal("not-started", (string?)reply["meta"]?["execution"]);
         Assert.Equal(0, decisions.Count);
         Assert.Empty(fixture.Worker.Calls);
+    }
+
+    [Theory, InlineData(""), InlineData(" ")]
+    public async Task CallTool_rejects_itself_before_approval(string suffix)
+    {
+        using var fixture = new CatalogCallHarness("21");
+        using var decisions = new CatalogApprovalSafetyTests.DenyCards(fixture.Worker);
+        var bridge = fixture.Tools.Single(tool => tool.ProtocolTool.Name == "CallTool");
+        fixture.Worker.Calls.Clear();
+        var reply = await ToolHintOnceTests.Invoke(bridge, new { name = "CallTool", arguments = new {
+            name = "CreateVersionControlWorkspace", arguments = new {
+                workspaceName = "Example", folderPath = Path.Combine(fixture.Root, "workspace") + suffix, dryRun = false } } });
+        Assert.Equal(0, decisions.Count);
+        Assert.Empty(fixture.Worker.Calls);
+        Assert.Equal("INVALID_ARGUMENT", (string?)reply["error"]?["code"]);
+        Assert.Equal("/name", (string?)reply["error"]?["details"]?["parameter"]);
+        Assert.Equal("not-started", (string?)reply["meta"]?["execution"]);
     }
 
     [Fact]

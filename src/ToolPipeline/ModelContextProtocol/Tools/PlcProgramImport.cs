@@ -12,34 +12,34 @@ namespace TiaMcpServer.ModelContextProtocol
     {
         internal static string ClassifyPlcXml(string file, out string subKind, out string objectName)
         {
-            subKind = "";
-            objectName = Path.GetFileNameWithoutExtension(file);
+            var fallbackName = Path.GetFileNameWithoutExtension(file);
             try
             {
-                var doc = TiaMcp.Adapters.Contracts.SafeXml.Load(file);
-                var obj = doc.Root?.Elements().FirstOrDefault(e =>
-                    e.Name.LocalName.StartsWith("SW.Types.", StringComparison.OrdinalIgnoreCase) ||
-                    e.Name.LocalName.StartsWith("SW.Tags.", StringComparison.OrdinalIgnoreCase) ||
-                    e.Name.LocalName.StartsWith("SW.Blocks.", StringComparison.OrdinalIgnoreCase) ||
-                    e.Name.LocalName.StartsWith("SW.TechnologicalObjects.", StringComparison.OrdinalIgnoreCase));
-
-                var local = obj?.Name.LocalName ?? "";
-                subKind = local;
-                var name = obj?.Element("AttributeList")?.Element("Name")?.Value;
-                if (!string.IsNullOrWhiteSpace(name))
-                {
-                    objectName = name!.Trim();
-                }
-                if (local.StartsWith("SW.Types.", StringComparison.OrdinalIgnoreCase)) return "type";
-                if (string.Equals(local, "SW.Tags.PlcTagTable", StringComparison.OrdinalIgnoreCase)) return "tagtable";
-                if (local.StartsWith("SW.Blocks.", StringComparison.OrdinalIgnoreCase)) return "block";
-                if (local.StartsWith("SW.TechnologicalObjects.", StringComparison.OrdinalIgnoreCase)) return "technology";
+                return ClassifyPlcXml(TiaMcp.Adapters.Contracts.SafeXml.Load(file), fallbackName, out subKind, out objectName);
             }
             catch
             {
- /* swallow(parse-fallback): Unreadable XML remains unknown so the batch import reports or skips it using its existing classification policy. */                subKind = "";
+                // swallow(parse-fallback): Unreadable XML remains unknown to the batch import.
+                subKind = "";
+                objectName = fallbackName;
+                return "unknown";
             }
+        }
 
+        internal static string ClassifyPlcXml(XDocument doc, string fallbackName, out string subKind, out string objectName)
+        {
+            var obj = doc.Root?.Elements().FirstOrDefault(e =>
+                e.Name.LocalName.StartsWith("SW.Types.", StringComparison.OrdinalIgnoreCase) ||
+                e.Name.LocalName.StartsWith("SW.Tags.", StringComparison.OrdinalIgnoreCase) ||
+                e.Name.LocalName.StartsWith("SW.Blocks.", StringComparison.OrdinalIgnoreCase) ||
+                e.Name.LocalName.StartsWith("SW.TechnologicalObjects.", StringComparison.OrdinalIgnoreCase));
+            subKind = obj?.Name.LocalName ?? "";
+            var name = obj?.Element("AttributeList")?.Element("Name")?.Value;
+            objectName = string.IsNullOrWhiteSpace(name) ? fallbackName : name!.Trim();
+            if (subKind.StartsWith("SW.Types.", StringComparison.OrdinalIgnoreCase)) return "type";
+            if (string.Equals(subKind, "SW.Tags.PlcTagTable", StringComparison.OrdinalIgnoreCase)) return "tagtable";
+            if (subKind.StartsWith("SW.Blocks.", StringComparison.OrdinalIgnoreCase)) return "block";
+            if (subKind.StartsWith("SW.TechnologicalObjects.", StringComparison.OrdinalIgnoreCase)) return "technology";
             return "unknown";
         }
 

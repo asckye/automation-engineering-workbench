@@ -13,7 +13,6 @@ using System.Reflection;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using System.Xml.Linq;
 using TiaMcpServer.Siemens;
 
 
@@ -96,20 +95,25 @@ namespace TiaMcpServer.ModelContextProtocol
                 var build = BuildPlcArtifact(normalizedKind, json);
                 var xml = build["xml"]?.ToString() ?? "";
                 ConstructionAdapter.VerifyOutput(xml, false);
-                TiaMcp.Adapters.Contracts.SimaticMlImportWindow.RequireBlockProgram(HardwareContract.ReleaseKey,
-                    TiaMcp.Adapters.Contracts.SimaticMlImportWindow.Load(System.Text.Encoding.UTF8.GetBytes(xml)), "spec");
-                var objectName = ResolveBuiltPlcObjectName(xml);
-                var tempDir = Path.GetFullPath(Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory,
-                    "tia_mcp_plc_build_import_" + DateTime.Now.ToString("yyyyMMdd_HHmmss_fff")));
-                var fileName = EngineeringFileNames.MakeSafeFileName(string.IsNullOrWhiteSpace(objectName) ? normalizedKind : objectName) + ".xml";
-                xmlPath = Path.Combine(tempDir, fileName);
-                Directory.CreateDirectory(tempDir);
-                OfflineToolExecution.WriteNewDocument(new FileInfo(xmlPath), xml, System.Text.Encoding.UTF8, fileState);
-
-                var classifiedKind = ClassifyDocument(xmlPath, out var subKind, out var classifiedObjectName);
+                var document = TiaMcp.Adapters.Contracts.SimaticMlImportWindow.Load(System.Text.Encoding.UTF8.GetBytes(xml));
+                TiaMcp.Adapters.Contracts.SimaticMlImportWindow.RequireBlockProgram(HardwareContract.ReleaseKey, document, "spec");
+                var classifiedKind = PlcProgramImport.ClassifyPlcXml(document, normalizedKind, out var subKind, out var classifiedObjectName);
+                // Only the implicit approval check validates in memory. Execution builds its own file for import.
+                bool precheck = dryRun && McpServer.IsReadOnlyApprovalPreview && TiaOpenness.Shared.AuditInvocation.IsReadOnlyPreview;
+                string? tempDir = null;
+                if (!precheck)
+                {
+                    tempDir = Path.GetFullPath(Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory,
+                        "tia_mcp_plc_build_import_" + DateTime.Now.ToString("yyyyMMdd_HHmmss_fff")));
+                    var fileName = EngineeringFileNames.MakeSafeFileName(classifiedObjectName) + ".xml";
+                    xmlPath = Path.Combine(tempDir, fileName);
+                    Directory.CreateDirectory(tempDir);
+                    OfflineToolExecution.WriteNewDocument(new FileInfo(xmlPath), xml, System.Text.Encoding.UTF8, fileState);
+                    classifiedKind = ClassifyDocument(xmlPath, out subKind, out classifiedObjectName);
+                }
                 if (classifiedKind == "unknown")
                 {
-                    failed.Add(new ImportFailure { Path = xmlPath, Error = "Generated XML could not be classified as a supported PLC XML artifact." });
+                    failed.Add(new ImportFailure { Path = xmlPath ?? "spec", Error = "Generated XML could not be classified as a supported PLC XML artifact." });
                 }
 
                 var discoveredTypes = classifiedKind == "type" ? new List<string> { classifiedObjectName } : new List<string>();
@@ -118,11 +122,11 @@ namespace TiaMcpServer.ModelContextProtocol
 
                 if (!dryRun && failed.Count == 0)
                     compile =
-                        PlcBuildAndImportApply(softwarePath, typeGroupPath, tagFolderPath, blockGroupPath, compileAfter, xmlPath, classifiedKind,
+                        PlcBuildAndImportApply(softwarePath, typeGroupPath, tagFolderPath, blockGroupPath, compileAfter, xmlPath!, classifiedKind,
                             classifiedObjectName, importedTypes, importedTagTables, importedBlocks, failed, overwrite, () => importStarted = true);
 
                 var response = PlcProgramImport.BuildPlcProgramImportResponse(
-                    tempDir,
+                    tempDir ?? "",
                     dryRun,
                     discoveredTypes,
                     discoveredTagTables,
@@ -139,12 +143,13 @@ namespace TiaMcpServer.ModelContextProtocol
                 response.CapabilityWarnings = capability.Warnings;
                 response.RecommendedNextActions = capability.NextActions;
                 response.GeneratedDirectory = tempDir;
-                response.WrittenFiles = new[] { xmlPath };
-                response.Message = dryRun
+                response.WrittenFiles = xmlPath == null ? Array.Empty<string>() : new[] { xmlPath };
+                response.Message = precheck ? $"PLC build/import precheck kind={normalizedKind}: classified={classifiedKind}/{subKind}, failed={failed.Count}"
+                    : dryRun
                     ? $"PLC build/import dry-run kind={normalizedKind}: generated '{xmlPath}', classified={classifiedKind}/{subKind}, failed={failed.Count}"
                     : $"PLC build/import kind={normalizedKind}: generated '{xmlPath}', importedTypes={importedTypes.Count}, importedTagTables={importedTagTables.Count}, importedBlocks={importedBlocks.Count}, failed={failed.Count}, compileState={compile?.State ?? "-"}";
                 response.Meta ??= new JsonObject();
-                if (!importStarted && failed.Count > 0) OfflineToolExecution.RecordUnconfirmedOutput(response.Meta, xmlPath);
+                if (!importStarted && failed.Count > 0 && xmlPath != null) OfflineToolExecution.RecordUnconfirmedOutput(response.Meta, xmlPath);
                 response.Meta["offlineBuildOk"] = build["ok"]?.GetValue<bool>() == true;
                 response.Meta["classifiedKind"] = classifiedKind;
                 response.Meta["classifiedSubKind"] = subKind;
@@ -345,25 +350,6 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             return char.IsWhiteSpace(ch) || ch == '(' || ch == ')' || ch == '+' || ch == '-' || ch == '*' || ch == '/' ||
                    ch == '<' || ch == '>' || ch == '=' || ch == ':' || ch == ';' || ch == ',';
-        }
-
-        private static string ResolveBuiltPlcObjectName(string xml)
-        {
-            try
-            {
-                var doc = XDocument.Parse(xml);
-                var obj = doc.Root?.Elements().FirstOrDefault(e =>
-                    e.Name.LocalName.StartsWith("SW.Types.", StringComparison.OrdinalIgnoreCase) ||
-                    e.Name.LocalName.StartsWith("SW.Tags.", StringComparison.OrdinalIgnoreCase) ||
-                    e.Name.LocalName.StartsWith("SW.Blocks.", StringComparison.OrdinalIgnoreCase));
-                var attrs = obj?.Element("AttributeList");
-                var name = attrs?.Element("Name")?.Value;
-                return string.IsNullOrWhiteSpace(name) ? "" : name!.Trim();
-            }
-            catch
-            { /* swallow(parse-fallback): An unreadable generated object name falls back to the artifact kind for the temporary filename. */
-                return "";
-            }
         }
 
         private sealed class PlcBuildCapabilityDecision

@@ -19,8 +19,6 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
     private static readonly string PreviewRetentionLock = Path.Combine("data", "config", "journal-retention.settings.lock");
     private static readonly string AuditDirectory = Path.Combine("data", "logs", "audit");
     private static readonly string TempDirectory = Path.Combine("data", "temp");
-    // The fixture's explicit data root puts exports here. Resolving OutputRoot would create it before the snapshot.
-    private static readonly string HostOutput = Path.Combine("data", "exports");
 
     [Theory, MemberData(nameof(Releases))]
     public async Task Denied_card_means_zero_native_writes(string release)
@@ -28,6 +26,10 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
         using var fixture = new CatalogCallHarness(release);
         using var decisions = new DenyCards(fixture.Worker);
         Assert.True(ApprovalSettings.Load(ApprovalSettings.SettingsPath).Enabled);
+        // Start the fixture audit segment before measuring calls. Only appends to an existing segment are exempt.
+        AuditLog.Current.ApprovalSwitch("fixture", true);
+        // JournalRetention.Load opens the persistent settings lock via JournalFileLock.Acquire on the first read.
+        JournalRetention.Load(JournalRetention.SettingsPath);
         var refused = new Dictionary<string, string>();
         var noWritePairs = new HashSet<string>(StringComparer.Ordinal);
         int cards = 0, pairs = 0, editorPairs = 0;
@@ -63,18 +65,7 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
                         pairs++;
                         return reply;
                     }
-                    var after = Snapshot(fixture.Root);
-                    var changed = Changes(before, after);
-                    string[] changes;
-                    if (decisions.Count == 0 && (bool?)reply["ok"] == true)
-                    {
-                        var appends = changed.Where(path => IsAuditAppend(path, before, after)).ToArray();
-                        if (appends.Length > 0) output.WriteLine($"{key}: audit append {string.Join(", ", appends)}");
-                        if (changed.Contains(HostJournal)) output.WriteLine($"{key}: host diagnostics journal changed.");
-                        // Maintainer decision 2026-12-03: a no-write execution may also change the current-process diagnostics journal.
-                        changes = changed.Except(appends).Where(path => !IsFileException(path, HostJournal, before, after)).ToArray();
-                    }
-                    else changes = ChangedOutputs(changed);
+                    var changes = ChangedOutputs(before, Snapshot(fixture.Root), message => output.WriteLine($"{key}: {message}"));
                     CheckDenied(label, execution, reply, fixture.Worker, decisions, changes);
                     if (decisions.Count > 0) cards++;
                     else if ((bool?)reply["ok"] == true)
@@ -294,10 +285,15 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
         before.Keys.Union(after.Keys).Where(path => !before.TryGetValue(path, out var first) || !after.TryGetValue(path, out var last)
             || (first == null) != (last == null) || !first.AsSpan().SequenceEqual(last)).ToArray();
 
-    // Explicit caller targets live beside data/. Default host exports live inside its configured output root.
-    internal static string[] ChangedOutputs(string[] changes) => changes.Where(path =>
-        path == HostOutput || path.StartsWith(HostOutput + Path.DirectorySeparatorChar, StringComparison.Ordinal)
-        || path != "data" && !path.StartsWith("data" + Path.DirectorySeparatorChar, StringComparison.Ordinal)).ToArray();
+    internal static string[] ChangedOutputs(Dictionary<string, byte[]?> before, Dictionary<string, byte[]?> after, Action<string>? report = null)
+    {
+        var changed = Changes(before, after);
+        var appends = changed.Where(path => IsAuditAppend(path, before, after)).ToArray();
+        if (appends.Length > 0) report?.Invoke($"audit append {string.Join(", ", appends)}");
+        if (changed.Contains(HostJournal)) report?.Invoke("host diagnostics journal changed.");
+        // Maintainer decision 2026-12-03: a no-write execution may also change the current-process diagnostics journal.
+        return changed.Except(appends).Where(path => !IsFileException(path, HostJournal, before, after)).ToArray();
+    }
 
     // Maintainer decision 2026-12-02: a no-write execution may only append bytes to an existing host audit log.
     internal static bool IsAuditAppend(string path, Dictionary<string, byte[]?> before, Dictionary<string, byte[]?> after) =>

@@ -46,17 +46,27 @@ public sealed class CatalogSafetySelfTests
         var reply = Host.V4Reject("FixtureOutput", new TiaMcp.Logic.V4.Error("Fixture refusal.", reason)).StructuredContent!;
         Safety.CheckDenied("FixtureOutput", args, reply, fixture.Worker, decisions, []);
         string output = DataLocations.Current.OutputRoot;
+        Assert.Equal(Path.Combine(fixture.Root, "data", "exports"), output);
         string existing = Path.Combine(output, "existing.xml"), removed = Path.Combine(output, "removed.xml");
+        string config = Path.Combine(fixture.Root, "data", "config", "fixture.settings");
+        string candidate = Path.Combine("data", "temp", "tia_mcp_plc_build_import_fixture", "Motor.xml");
+        Directory.CreateDirectory(Path.GetDirectoryName(config)!);
+        File.WriteAllText(config, "off");
         File.WriteAllText(existing, "old");
         File.WriteAllText(removed, "remove");
         var before = Safety.Snapshot(fixture.Root);
         File.WriteAllText(existing, "new");
         File.Delete(removed);
         File.WriteAllText(Path.Combine(fixture.Root, "explicit.xml"), "created");
-        var changed = Safety.Changes(before, Safety.Snapshot(fixture.Root));
-        var outputs = Safety.ChangedOutputs(changed);
+        File.WriteAllText(config, "on!");
+        string candidatePath = Path.Combine(fixture.Root, candidate);
+        Directory.CreateDirectory(Path.GetDirectoryName(candidatePath)!);
+        File.WriteAllText(candidatePath, "<Document/>");
+        var outputs = Safety.ChangedOutputs(before, Safety.Snapshot(fixture.Root));
         var failure = Assert.Throws<TrueException>(() => Safety.CheckDenied("FixtureOutput", args, reply, fixture.Worker, decisions, outputs));
         foreach (string file in new[] { "existing.xml", "removed.xml", "explicit.xml" }) Assert.Contains(file, failure.Message);
+        Assert.Contains(candidate, failure.Message);
+        Assert.Contains(Path.GetRelativePath(fixture.Root, config), failure.Message);
     }
 
     [Theory]
