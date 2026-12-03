@@ -113,24 +113,29 @@ namespace Siemens.Engineering.Download
 }
 namespace Siemens.Engineering.Online
 {
-    internal enum OnlineState { Offline, Online, Connecting }
+    internal enum OnlineState { Offline, Online, Connecting, NotReachable, Incompatible, Protected, Disconnecting }
     internal sealed class RHOnlineProvider
     {
         internal readonly ConnectionConfiguration Configuration = new();
         internal OnlineState PrimaryState { get; set; }
         internal OnlineState BackupState { get; set; }
         internal string Issued = "";
-        private OnlineState Refuse(string target) { Issued = target; throw new InvalidOperationException("R/H transition refused"); }
-        internal OnlineState GoOnlineToPrimary() => Refuse("primary");
-        internal OnlineState GoOnlineToBackup() => Refuse("backup");
+        internal Func<OnlineState> Connect = () => throw new InvalidOperationException("R/H transition refused");
+        internal OnlineState GoOnlineToPrimary() { Issued = "primary"; return Connect(); }
+        internal OnlineState GoOnlineToBackup() { Issued = "backup"; return Connect(); }
     }
     internal sealed class OnlineProvider
     {
-        internal string State => Read();
+        private Func<OnlineState> read = () => OnlineState.Online;
+        internal OnlineState State => read();
         internal readonly ConnectionConfiguration Configuration = new();
         internal Func<OnlineState> Connect = () => OnlineState.Online;
         internal OnlineState GoOnline() => Connect();
-        internal Func<string> Read = () => "Online";
+        internal void ReadSequence(params OnlineState?[] states)
+        {
+            int index = 0;
+            read = () => states[Math.Min(index++, states.Length - 1)] ?? throw new IOException("State unreadable.");
+        }
         internal Action Disconnect = () => throw new InvalidOperationException("Transition refused");
         internal void GoOffline() => Disconnect();
     }
@@ -140,6 +145,8 @@ namespace TiaMcp.Adapters.Native.Online
     internal sealed class OnlineSession
     {
         internal OnlineSession Log => this;
+        internal int PollMilliseconds { get; private set; }
+        internal void PollSleep(int milliseconds) => PollMilliseconds += milliseconds;
         internal OnlineSession CurrentProject => this;
         internal bool IsModified => false;
         internal string Failure = "";

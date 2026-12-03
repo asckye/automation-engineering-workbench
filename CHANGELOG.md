@@ -18,6 +18,8 @@
 
 ### Fixed
 
+- `ConnectOnlinePlc` reports a definite failure when the state after GoOnline settles at Offline, NotReachable, Incompatible, or Protected. `DisconnectOnlinePlc` reports a missing online service as a refusal and a refused GoOffline with an unchanged stable state as a failure.
+  `ConnectOnlinePlc` 在 GoOnline 后读回 Offline、NotReachable、Incompatible 或 Protected 稳定状态时报确定失败。`DisconnectOnlinePlc` 缺少在线服务时报拒绝，GoOffline 被拒且读回的稳定状态与调用前相同时报失败。
 - Read tools and `GetSessionState` retain earlier unsettled-call evidence when the cached project path is invalid. Writes and write previews still require a valid path.
 - A busy worker names a timed-out request only while it is still running.
 - TIA dialog reports preserve at least 64 Chinese caption characters within the 2048-byte stderr limit.

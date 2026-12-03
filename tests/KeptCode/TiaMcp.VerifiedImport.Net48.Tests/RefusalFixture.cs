@@ -1,6 +1,7 @@
 extern alias plcpathfixture;
 using Siemens.Engineering;
 using Siemens.Engineering.Connection;
+using Siemens.Engineering.Online;
 using Siemens.Engineering.SW.Blocks;
 using Siemens.Engineering.SW.Tags;
 using TiaMcp.Adapters.Contracts;
@@ -136,19 +137,21 @@ internal static class RefusalFixture
         var adapter = new OnlineDownloadAdapter();
         var session = adapter.FixtureSession;
         var provider = session.Online;
-        provider.Read = () => "Offline";
+        provider.ReadSequence(OnlineState.Offline);
         var interfaces = provider.Configuration.Modes[0].PcInterfaces;
         string target = "";
         const string ip = "192.0.2.3";
-        switch (scenario)
+        var parts = scenario.Split('/');
+        switch (parts[0])
         {
             case "multi-interface":
+                provider.ReadSequence(OnlineState.Offline, OnlineState.Online);
                 interfaces[0].TargetInterfaces[0].Addresses.FindUnavailable = true;
                 interfaces.Add(new ConfigurationPcInterface("Second LAN"));
                 break;
             case "missing-rh":
                 session.Failure = "no-rh";
-                provider.Read = () => "Online";
+                provider.ReadSequence(OnlineState.Online);
                 target = "primary";
                 break;
             case "non-rh-plc":
@@ -156,6 +159,7 @@ internal static class RefusalFixture
                 target = "backup";
                 break;
             case "standard-plc":
+                provider.ReadSequence(OnlineState.Offline, OnlineState.Online);
                 session.Failure = "no-rh";
                 break;
             case "apply-false":
@@ -167,11 +171,52 @@ internal static class RefusalFixture
             case "disconnect-refused":
                 provider.Disconnect = () => throw new InvalidOperationException("Offline transition refused.");
                 break;
+            case "connect-return":
+                var result = (OnlineState)Enum.Parse(typeof(OnlineState), parts[1]);
+                provider.Connect = () => result;
+                provider.ReadSequence(new OnlineState?[] { OnlineState.Offline }.Concat(parts.Skip(2).Select(State)).ToArray());
+                break;
+            case "rh-primary":
+            case "rh-backup":
+            case "rh-primary-refused":
+                target = parts[0] == "rh-backup" ? "backup" : "primary";
+                session.Redundant.Configuration.Modes[0].PcInterfaces[0].TargetInterfaces[0].Addresses.Create(ip);
+                if (parts[0] != "rh-primary-refused")
+                {
+                    var returned = (OnlineState)Enum.Parse(typeof(OnlineState), parts[1]);
+                    var observed = (OnlineState)Enum.Parse(typeof(OnlineState), parts[2]);
+                    session.Redundant.PrimaryState = target == "primary" ? observed : returned;
+                    session.Redundant.BackupState = target == "backup" ? observed : returned;
+                    session.Redundant.Connect = () => returned;
+                }
+                break;
+            case "connect-throw":
+                provider.Connect = () => throw new InvalidOperationException("Online transition refused.");
+                provider.ReadSequence(OnlineState.Offline, State(parts[1]));
+                break;
+            case "disconnect-missing":
+                session.Failure = "provider";
+                break;
+            case "disconnect-read-before":
+                provider.ReadSequence(null, OnlineState.Online);
+                break;
+            case "disconnect-return":
+                provider.Disconnect = () => { };
+                provider.ReadSequence(parts.Skip(1).Select(State).ToArray());
+                break;
+            case "disconnect-throw":
+                provider.Disconnect = () => throw new InvalidOperationException("Offline transition refused.");
+                provider.ReadSequence(parts.Skip(1).Select(State).ToArray());
+                break;
             default: throw new ArgumentOutOfRangeException(nameof(scenario));
         }
         bool disconnect = scenario.StartsWith("disconnect", StringComparison.Ordinal);
         var request = new OnlineRequest { Operation = disconnect ? "DisconnectOnlinePlc" : "ConnectOnlinePlc", DryRun = false };
         object value = disconnect ? (object)adapter.GoOffline("PLC") : adapter.GoOnline("PLC", ip, null, null, null, target, null, false);
+        if (scenario == "disconnect-return/Online/Online/Offline" && session.PollMilliseconds != OnlineTransitionPolicy.ConnectPollMilliseconds)
+            throw new InvalidOperationException("GoOffline must wait one poll interval before re-reading Online.");
         return OnlineCompletionPolicy.Complete(request, value, true);
     }
+
+    private static OnlineState? State(string name) => name == "unreadable" ? null : (OnlineState)Enum.Parse(typeof(OnlineState), name);
 }

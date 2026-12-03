@@ -182,7 +182,7 @@ internal sealed class FoundationV4Tool : McpServerTool
         bool defaultPreview = hasDryRun && (!dryRun.TryGetProperty("default", out var defaultValue) || defaultValue.ValueKind != JsonValueKind.False);
         if (HostBehavior.IsPreview(arguments, defaultPreview)) return false;
         string operation = TiaMcpServer.ModelContextProtocol.ToolTaxonomy.OperationOf(tool.Name, null).Operation;
-        if (write || operation is "FILE" or "EXECUTE") return true;
+        if (write || operation is "FILE" or "EXECUTE" || tool.Name is "ConnectOnlinePlc" or "DisconnectOnlinePlc") return true;
         return inner is not (FoundationTool or GenerationTool) && operation is ("WRITE" or "ONLINE-WRITE")
             && HostBehavior.ApprovalWrite(tool.Name, arguments, classifiedWrite: true, hasDryRun, defaultPreview);
     }

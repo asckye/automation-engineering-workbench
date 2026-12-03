@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Text.Json.Nodes;
+using TiaMcp.Adapters.Contracts;
 using TiaMcpServer.Runtime;
 
 namespace TiaMcpServer.ModelContextProtocol
@@ -164,6 +165,15 @@ namespace TiaMcpServer.ModelContextProtocol
             bool issued = Flag(data, "mayHaveChanged") == true || Flag(data, "mayHaveWrittenFiles") == true || Flag(data, "writeAttempted") == true;
             bool knownFailure = Flag(data, "writeOutcomeKnown") == true || status == "ReadbackMismatch"
                 || (tool == "DownloadPlc" || tool == "DownloadPlcToFolder") && state == "Error";
+            if (tool == "ConnectOnlinePlc" && Flag(data, "writeAttempted") == true)
+                knownFailure |= OnlineTransitionPolicy.IsStableNonOnline((string?)data["onlineStateAfter"]);
+            if (tool == "DisconnectOnlinePlc" && Flag(data, "transitionIssued") == true)
+            {
+                issued = true;
+                string? after = (string?)data["after"];
+                knownFailure |= success == false && after == (string?)data["before"]
+                    && (after == "Online" || OnlineTransitionPolicy.IsStableNonOnline(after));
+            }
             if (status == "ReadbackMismatch") success = false;
             if (tool == "SetUnifiedRuntimeSettings" && status == "ReadbackMismatch" && data["readback"] is JsonObject settings
                     && data["proposed"] is JsonObject proposed)
@@ -231,6 +241,12 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 outcome = Outcome.RejectedBeforeOperation;
                 error = new Error("The runtime target could not be reached.", prerequisite);
+            }
+            else if (tool == "DisconnectOnlinePlc" && Flag(data, "transitionIssued") == false && Flag(data, "mayHaveChanged") == false
+                && HostBehavior.DocumentedRefusal(data) is { } refusal)
+            {
+                outcome = Outcome.RejectedBeforeOperation;
+                error = new Error(HostBehavior.SafeDiagnostic((string?)raw["message"]) ?? refusal.Message, refusal.Details);
             }
             else if (success == true) outcome = Outcome.Succeeded;
             else if (readOnly) { outcome = Outcome.ReadFailed; error = Failure(false, data); }

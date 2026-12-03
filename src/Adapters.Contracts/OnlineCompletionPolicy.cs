@@ -19,8 +19,10 @@ public static class OnlineCompletionPolicy
             if (meta.TryGetValue("writeAttempted", out var phase) && phase is bool) nativeCallIssued = changed;
             unknownDownload = !succeeded && meta.TryGetValue("writeOutcomeKnown", out var known) && known is false;
         }
+        bool connectFailed = request.Operation == "ConnectOnlinePlc" && attempted && meta!.TryGetValue("onlineStateAfter", out var after)
+            && OnlineTransitionPolicy.IsStableNonOnline(after as string);
         return new OnlineReply { Value = value, MayHaveChanged = changed,
-            OutcomeUnknown = unknownDownload || OutcomeUnknown(request, succeeded, nativeCallIssued, changed, files, rejected, state) };
+            OutcomeUnknown = unknownDownload || !connectFailed && OutcomeUnknown(request, succeeded, nativeCallIssued, changed, files, rejected, state) };
     }
 
     public static bool OutcomeUnknown(OnlineRequest request, bool success, bool nativeCallIssued,

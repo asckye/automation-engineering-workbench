@@ -107,7 +107,7 @@ public sealed class NativeRefusalEnvelopeTests
     [InlineData("non-rh-plc", "Offline", "rejected-before-operation", "RHOnlineProvider service not available")]
     [InlineData("apply-false", "Offline", "rejected-before-operation", "ApplyConfiguration returned false")]
     [InlineData("disconnect", null, "succeeded", "already offline")]
-    [InlineData("disconnect-refused", null, "unknown", "Offline transition refused")]
+    [InlineData("disconnect-refused", null, "failed", "Offline transition refused")]
     public async Task Online_transition_keeps_its_native_state_message_and_public_outcome(string scenario, string? state, string outcome, string message)
     {
         using var release = Host.HardwareContract.UseRelease("20");
@@ -129,6 +129,89 @@ public sealed class NativeRefusalEnvelopeTests
                 null, false)).StructuredContent!;
         Assert.Equal(state, (string?)body["data"]?["state"]);
         Assert.Equal(outcome, (string?)body["meta"]?["outcome"]);
+    }
+
+    [Theory]
+    [InlineData("connect-return/Offline/Online", "succeeded", "Online")]
+    [InlineData("connect-return/Online/Offline", "failed", "Offline")]
+    [InlineData("connect-return/Online/NotReachable", "failed", "NotReachable")]
+    [InlineData("connect-return/Online/Incompatible", "failed", "Incompatible")]
+    [InlineData("connect-return/Online/Protected", "failed", "Protected")]
+    [InlineData("connect-return/Connecting/Connecting", "unknown", "Connecting")]
+    [InlineData("connect-return/Online/Connecting/Online", "succeeded", "Online")]
+    [InlineData("rh-primary/Online/NotReachable", "failed", "NotReachable")]
+    [InlineData("rh-primary/Offline/Online", "succeeded", "Online")]
+    [InlineData("rh-backup/Online/NotReachable", "failed", "NotReachable")]
+    [InlineData("rh-primary-refused", "unknown", null)]
+    [InlineData("connect-throw/Incompatible", "failed", "Incompatible")]
+    [InlineData("connect-throw/Online", "unknown", "Online")]
+    [InlineData("connect-throw/unreadable", "unknown", null)]
+    [InlineData("disconnect-missing", "rejected-before-operation", null)]
+    [InlineData("disconnect-read-before", "rejected-before-operation", null)]
+    [InlineData("disconnect-return/Online/Disconnecting/Offline", "succeeded", "Offline")]
+    [InlineData("disconnect-return/Online/unreadable/Offline", "succeeded", "Offline")]
+    [InlineData("disconnect-return/Online/Disconnecting", "unknown", "Disconnecting")]
+    [InlineData("disconnect-return/Online/Online/Online", "failed", "Online")]
+    [InlineData("disconnect-return/Online/Online/Offline", "succeeded", "Offline")]
+    [InlineData("disconnect-return/Online/Online/Disconnecting/Offline", "succeeded", "Offline")]
+    [InlineData("disconnect-return/Protected/Online/Protected", "unknown", "Protected")]
+    [InlineData("disconnect-return/Online/unreadable/Online/Offline", "succeeded", "Offline")]
+    [InlineData("disconnect-throw/Online/Online", "failed", "Online")]
+    [InlineData("disconnect-throw/Offline/Offline", "failed", "Offline")]
+    [InlineData("disconnect-throw/Online/Offline", "unknown", "Offline")]
+    [InlineData("disconnect-throw/Online/unreadable", "unknown", null)]
+    public async Task Online_transition_readback_reaches_the_client_and_unsettled_registry(string scenario, string outcome, string? after)
+    {
+        const string release = "20";
+        const string ip = "192.0.2.3";
+        bool connect = !scenario.StartsWith("disconnect", StringComparison.Ordinal);
+        string tool = connect ? "ConnectOnlinePlc" : "DisconnectOnlinePlc";
+        var wire = await Reply(scenario);
+        var channel = new WorkerReplyFixture();
+        int calls = 0;
+        using var worker = new DirectoryImportRegressionTests.Worker((operation, input) => {
+            Assert.Equal("plc-online.ExecuteOnline", operation);
+            Assert.Equal(tool, (string?)input["request"]?["Operation"]);
+            calls++;
+            return channel.Accept(operation, input, wire);
+        });
+        var raw = PortedToolContract.Create(worker, release).Single(t => t.ProtocolTool.Name == tool);
+        var entry = new FoundationV4Tool(raw, release, () => new TiaOpenness.Shared.ApprovalSettings(false, 5));
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture(release, worker: worker, replacementTool: entry);
+        using var session = fixture.EnterSession();
+        using var settings = new OnlineTargetSettingsScope("target=" + ip);
+        var args = new JsonObject { ["softwarePath"] = "PLC" };
+        if (connect) args["ipAddress"] = ip;
+        if (scenario.StartsWith("rh-primary", StringComparison.Ordinal)) args["rhTarget"] = "primary";
+        if (scenario.StartsWith("rh-backup", StringComparison.Ordinal)) args["rhTarget"] = "backup";
+        var service = new Services.OnlineDownloadService((_, _) => wire, () => "Fixture.ap20");
+        var direct = Host.RuntimeToolContract.Run(tool, false, true, () => connect
+            ? (object)service.GoOnline("PLC", ip, null, null, null, (string?)args["rhTarget"] ?? "", null, false)
+            : service.GoOffline("PLC")).StructuredContent!;
+        Assert.Equal(outcome, (string?)direct["meta"]?["outcome"]);
+        var body = (await fixture.Call(tool, args)).StructuredContent!;
+        Assert.Equal(1, calls);
+        Assert.Equal(outcome, (string?)body["meta"]?["outcome"]);
+        Assert.Equal(outcome switch { "unknown" => "unknown", "rejected-before-operation" => "not-started", _ => "completed" },
+            (string?)body["meta"]?["execution"]);
+        Assert.Equal(outcome switch { "failed" => "NATIVE_OPERATION_FAILED", "unknown" => "OUTCOME_UNKNOWN",
+            "rejected-before-operation" => "PRECONDITION_FAILED", _ => null }, (string?)body["error"]?["code"]);
+        Assert.Equal(connect, (bool?)wire["MayHaveChanged"]);
+        Assert.Equal(connect && outcome == "unknown", (bool?)wire["OutcomeUnknown"]);
+        var meta = wire["Value"]!["Meta"]!;
+        Assert.Equal(after, (string?)meta[connect ? "onlineStateAfter" : "after"]);
+        if (connect && outcome == "failed") Assert.Equal(after, (string?)body["data"]?["state"]);
+        if (!connect)
+        {
+            bool issued = outcome != "rejected-before-operation";
+            Assert.Equal(issued, (bool?)meta["transitionIssued"]);
+            if (issued) Assert.Equal(scenario.Split('/')[1], (string?)meta["before"]);
+            else Assert.False((bool?)meta["mayHaveChanged"]);
+            if (scenario.Contains("throw", StringComparison.Ordinal)) Assert.Contains("Offline transition refused", (string?)meta["nativeMessage"]);
+            if (scenario == "disconnect-missing") Assert.Equal("online-provider", (string?)body["error"]?["details"]?["condition"]);
+        }
+        var unsettled = toolpipeline::TiaMcp.FoundationHost.UnsettledCalls.For(worker).Snapshot();
+        if (outcome == "unknown") Assert.Single(unsettled); else Assert.Empty(unsettled);
     }
 
     [Theory]

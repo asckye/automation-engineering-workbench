@@ -8,7 +8,6 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Net;
 using System.Reflection;
-using System.Threading;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
 using TiaMcp.Adapters.Native.Plc;
@@ -154,13 +153,15 @@ namespace TiaMcp.Adapters.Native.Online
                     meta["writeAttempted"] = true;
                     OnlineState rhState = rhTarget == "primary" ? rh.GoOnlineToPrimary(rhAddress) : rh.GoOnlineToBackup(rhAddress);
 #endif
-                    var rhName = OnlineTransitionPolicy.WaitWhileConnecting(rhState.ToString(),
-                        () => (rhTarget == "primary" ? rh.PrimaryState : rh.BackupState).ToString(), Thread.Sleep);
+                    var rhName = OnlineTransitionPolicy.ReadAfterGoOnline(rhState.ToString(),
+                        () => (rhTarget == "primary" ? rh.PrimaryState : rh.BackupState).ToString(), _session.PollSleep);
                     // envelope: legacy-single-verdict
                     meta["success"] = rhName == "Online";
+                    var rhMessage = BuildOnlineStateMessage(rhName, softwarePath)
+                        + $" (R/H {rhTarget}; primary={rh.PrimaryState}, backup={rh.BackupState})";
+                    meta["onlineStateAfter"] = rhName;
                     return new OnlineStateResult { State = rhName, IsOnline = rhName == "Online", IsReachable = rhName == "Online" || rhName == "Protected",
-                        Message = BuildOnlineStateMessage(rhName, softwarePath) + $" (R/H {rhTarget}; primary={rh.PrimaryState}, backup={rh.BackupState})",
-                            Meta = meta };
+                        Message = rhMessage, Meta = meta };
                 }
 #endif
                 var provider = _session.ResolvePlcService<OnlineProvider>(softwarePath, plcSoftware);
@@ -227,8 +228,8 @@ namespace TiaMcp.Adapters.Native.Online
                 resultState = provider.GoOnline(address);
 #endif
 
-                // GoOnline returns before the connection is established; poll while it reads Connecting.
-                var stateName = OnlineTransitionPolicy.WaitWhileConnecting(resultState.ToString(), () => provider.State.ToString(), Thread.Sleep);
+                var stateName = OnlineTransitionPolicy.ReadAfterGoOnline(resultState.ToString(), () => provider.State.ToString(), _session.PollSleep);
+                meta["onlineStateAfter"] = stateName;
                 bool isOnline = stateName == "Online";
                 meta["success"] = isOnline;
                 return new OnlineStateResult
@@ -253,7 +254,9 @@ namespace TiaMcp.Adapters.Native.Online
                 meta["success"] = false; meta["error"] = string.Join(" <- ", chain);
                 meta["nativeMessage"] = meta["error"];
                 meta["phase"] = meta["writeAttempted"] is true ? "goOnline" : "routeSelection";
-                if (stateNow.Length > 0) meta["onlineStateAfter"] = stateNow;
+                // The standard provider in this probe cannot confirm the selected R/H CPU's state.
+                if (stateNow.Length > 0)
+                    meta[rhTarget.Length > 0 && meta["writeAttempted"] is true ? "providerStateAfter" : "onlineStateAfter"] = stateNow;
                 var hint = stateNow == "Incompatible"
                     ? " TIA reports the connection as Incompatible (device / firmware / program mismatch): download first (DownloadPlc), then go online." : "";
                 return new OnlineStateResult {
@@ -307,9 +310,14 @@ namespace TiaMcp.Adapters.Native.Online
                     + _session.AvailablePlcPathsSuffix());
             }
 
+            OnlineProvider? provider = null;
+            string? before = null;
+            bool transitionIssued = false;
+            bool returned = false;
+            Exception? readError = null;
             try
             {
-                var provider = _session.ResolvePlcService<OnlineProvider>(softwarePath, plcSoftware);
+                provider = _session.ResolvePlcService<OnlineProvider>(softwarePath, plcSoftware);
                 if (provider == null)
                 {
                     throw new PortalException(PortalErrorCode.OpennessError,
@@ -318,17 +326,50 @@ namespace TiaMcp.Adapters.Native.Online
                         + "disconnect it in the TIA Portal UI before compiling or exporting.");
                 }
 
-                var before = provider.State.ToString();
+                before = provider.State.ToString();
+                transitionIssued = true;
                 provider.GoOffline();
-                // GoOffline returns void: the state read back decides the result, as DisconnectOnlinePlcs does.
-                var after = provider.State.ToString();
+                returned = true;
+                string ReadState()
+                {
+                    try { return provider.State.ToString(); }
+                    catch (Exception ex) when (readError == null)
+                    {
+                        readError = ex;
+                        _session.Log.Error(ex, "GoOffline state read failed for {SoftwarePath}", softwarePath);
+                        return provider.State.ToString();
+                    }
+                }
+                var (after, uncertain) = OnlineTransitionPolicy.ReadAfterGoOffline(ReadState, _session.PollSleep);
                 var outcome = OnlineTransitionPolicy.GoOfflineOutcome(softwarePath, before, after);
-                return new HmiMessage { Message = outcome.Message, Meta = HmiMeta.Basic(outcome.Success, ("before", before), ("after", after)) };
+                var meta = HmiMeta.Basic(outcome.Success, ("transitionIssued", true), ("before", before), ("after", after));
+                if (uncertain) meta["outcomeUnknown"] = true;
+                if (readError != null) meta["nativeMessage"] = readError.Message;
+                return new HmiMessage { Message = outcome.Message, Meta = meta };
             }
             catch (Exception ex)
             {
                 _session.Log.Error(ex, "GoOffline failed for {SoftwarePath}", softwarePath);
-                return new HmiMessage { Message = $"GoOffline error: {ex.Message}" };
+                string nativeMessage = (readError ?? ex).Message;
+                var meta = HmiMeta.Basic(false, ("transitionIssued", transitionIssued), ("nativeMessage", nativeMessage));
+                string message = $"GoOffline error: {nativeMessage}";
+                if (transitionIssued)
+                {
+                    meta["before"] = before;
+                    if (returned) meta["stateReadError"] = ex.Message;
+                    else
+                    {
+                        try { meta["after"] = provider!.State.ToString(); }
+                        catch (Exception probeError) { meta["stateReadError"] = probeError.Message; }
+                    }
+                }
+                else
+                {
+                    meta["status"] = "PreconditionFailed";
+                    meta["precondition"] = provider == null ? "online-provider" : "online-state";
+                    meta["mayHaveChanged"] = false;
+                }
+                return new HmiMessage { Message = message, Meta = meta };
             }
         }
 

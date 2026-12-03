@@ -11,14 +11,38 @@ public static class OnlineTransitionPolicy
     public const int ConnectWaitMilliseconds = 10000;
     public const int ConnectPollMilliseconds = 250;
 
+    public static bool IsStableNonOnline(string? state) => state is "Offline" or "NotReachable" or "Incompatible" or "Protected";
+
     // OnlineProvider.GoOnline returns before the connection is established (Siemens online-and-download skill: poll State until
     // Online). The state is polled while it reads Connecting, bounded by timeoutMs; the last observed state is returned.
     public static string WaitWhileConnecting(string state, Func<string> readState, Action<int> sleep,
         int timeoutMs = ConnectWaitMilliseconds, int pollMs = ConnectPollMilliseconds)
+        => WaitWhile("Connecting", state, readState, sleep, timeoutMs, pollMs);
+
+    public static string ReadAfterGoOnline(string returned, Func<string> readState, Action<int> sleep)
+        => WaitWhileConnecting(returned == "Connecting" ? returned : readState(), readState, sleep);
+
+    public static (string State, bool Uncertain) ReadAfterGoOffline(Func<string> readState, Action<int> sleep)
+    {
+        string state = readState();
+        bool leftOnline = false;
+        for (int waited = 0; waited < ConnectWaitMilliseconds && (state is "Online" or "Disconnecting"); waited += ConnectPollMilliseconds)
+        {
+            bool confirmingOnline = state == "Online";
+            sleep(ConnectPollMilliseconds);
+            state = readState();
+            if (confirmingOnline && state == "Online") return (state, false);
+            leftOnline |= confirmingOnline;
+        }
+        // At the deadline a first Online sample is unconfirmed. A change away from Online can only prove success at Offline.
+        return (state, state == "Online" || leftOnline && state != "Offline");
+    }
+
+    private static string WaitWhile(string pending, string state, Func<string> readState, Action<int> sleep, int timeoutMs, int pollMs)
     {
         if (pollMs < 1) throw new ArgumentOutOfRangeException(nameof(pollMs));
         int waited = 0;
-        while (string.Equals(state, "Connecting", StringComparison.Ordinal) && waited < timeoutMs)
+        while (string.Equals(state, pending, StringComparison.Ordinal) && waited < timeoutMs)
         {
             sleep(pollMs);
             waited += pollMs;
