@@ -72,8 +72,6 @@ public sealed partial class OpennessApi
     public static readonly OpennessApi MotionAxisMappings = new(21);
     // SW.OpcUa.ServerInterfaceGroup.AccessControl
     public static readonly OpennessApi OpcUaAccessControl = new(21);
-    // SIMATIC SD export (ExportAsDocuments) of FBD and SCL blocks
-    public static readonly OpennessApi PlcDocumentFbdScl = new(21);
     // SW.PlcDocumentComposition.CreateFrom
     public static readonly OpennessApi PlcDocumentCreation = new(21);
     // HW.CommunicationConnections.ConnectionComposition
@@ -108,10 +106,16 @@ public sealed partial class OpennessApi
 
     public bool Includes(string? release) => Array.IndexOf(releases, release) >= 0;
 
+    // ExportAsDocuments exists from V20, but TIA admits FBD and SCL blocks only from V21 (no SDK member marks this).
+    public const string PlcDocumentFbdSclRelease = "21";
+
+    public static bool PlcDocumentFbdSclAdmitted(string release)
+        => Array.IndexOf(ReleaseRange.Since(PlcDocumentFbdSclRelease), release) >= 0;
+
     public static bool PlcDocumentLanguageAdmitted(string release, string language) => language switch
     {
         "LAD" or "DB" => PlcDocuments.Includes(release),
-        "FBD" or "SCL" => PlcDocumentFbdScl.Includes(release),
+        "FBD" or "SCL" => PlcDocumentFbdSclAdmitted(release),
         _ => false
     };
 }
