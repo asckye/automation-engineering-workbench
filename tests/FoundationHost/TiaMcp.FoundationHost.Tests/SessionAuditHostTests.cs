@@ -20,21 +20,31 @@ public sealed class SessionAuditHostTests
     [Theory]
     [InlineData("14sp1")] [InlineData("15.1")] [InlineData("16")] [InlineData("17")]
     [InlineData("18")] [InlineData("19")] [InlineData("20")] [InlineData("21")]
-    public async Task Changed_key_like_tag_value_changes_the_foundation_digest(string release)
+    public Task Changed_key_like_tag_value_changes_the_foundation_digest(string release)
+        => AssertTagWriteRefusedAfterChange(release, "Door_Key", 41, 42);
+
+    [Theory]
+    [InlineData("password=first", "password=second")]
+    [InlineData("note token: first", "note token: second")]
+    [InlineData("{broken:first", "{broken:second")]
+    public Task Changed_masked_text_is_refused_before_worker_dispatch(string approved, string changed)
+        => AssertTagWriteRefusedAfterChange("21", "OperatorNote", approved, changed);
+
+    private static async Task AssertTagWriteRefusedAfterChange<T>(string release, string tag, T approved, T changed)
     {
         const string name = "WritePlcSimAdvancedTags";
         using var engine = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var session = new HardwareAddressingAdmissionTests.SessionFixture(engine, release);
         using var worker = new TagWriteWorker();
-        static JsonElement Values(int value) => JsonSerializer.SerializeToElement(new[] { new { name = "Door_Key", value } });
+        JsonElement Values(T value) => JsonSerializer.SerializeToElement(new[] { new { name = tag, value } });
         var arguments = new Dictionary<string, JsonElement> { ["instanceName"] = JsonSerializer.SerializeToElement("Fixture"),
-            ["values"] = Values(41), ["dryRun"] = JsonSerializer.SerializeToElement(false), ["confirmWrite"] = JsonSerializer.SerializeToElement(true) };
+            ["values"] = Values(approved), ["dryRun"] = JsonSerializer.SerializeToElement(false), ["confirmWrite"] = JsonSerializer.SerializeToElement(true) };
         var inner = PortedToolContract.Create(worker, release).Single(tool => tool.ProtocolTool.Name == name);
         int approvals = 0;
         var tool = new FoundationV4Tool(inner, release, () => new ApprovalSettings(true, 30), (pending, _, _) =>
         {
             approvals++;
-            arguments["values"] = Values(42);
+            arguments["values"] = Values(changed);
             return Task.FromResult(new ApprovalOutcome(pending, false, null));
         });
         var request = new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, VersionControlAdmissionTests.ServerProxy>())

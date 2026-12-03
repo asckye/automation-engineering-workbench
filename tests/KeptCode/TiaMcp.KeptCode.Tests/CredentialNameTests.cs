@@ -41,10 +41,12 @@ public sealed class CredentialNameTests
         var raw = new JsonObject { ["note"] = note };
         var reviewed = new JsonObject { ["note"] = note.Replace("epsilon", CallJournalPayload.Hidden) };
         var card = PendingApproval.Create("engine", "21", "WriteFixture", raw.ToJsonString(), "{}", 120);
+        var credential = PendingApproval.DigestArguments(new JsonObject { ["password"] = "epsilon" });
+        var digestArguments = new JsonObject { ["note"] = note.Replace("epsilon", credential["password"]!.GetValue<string>()) };
         var expected = new JsonObject { ["releaseKey"] = "21", ["tool"] = "WriteFixture",
-            ["identity"] = new JsonObject(), ["arguments"] = reviewed.DeepClone() };
+            ["identity"] = new JsonObject(), ["arguments"] = digestArguments };
         Assert.Equal(PendingApproval.Hash(PendingApproval.Canonical(expected)), card.ArgumentDigest);
-        Assert.Equal(PendingApproval.Hash(PendingApproval.Canonical(reviewed)), card.InvocationArgumentsDigest);
+        Assert.Equal(PendingApproval.Hash(PendingApproval.Canonical(digestArguments)), card.InvocationArgumentsDigest);
         Assert.True(JsonNode.DeepEquals(reviewed, JsonNode.Parse(card.ParametersJson)));
     }
 
@@ -57,9 +59,11 @@ public sealed class CredentialNameTests
         var arguments = new JsonObject { ["note"] = note };
         var card = PendingApproval.Create("engine", "21", "WriteFixture", arguments.ToJsonString(), "{}", 120);
         var expected = new JsonObject { ["note"] = approved };
-        var review = new JsonObject { ["releaseKey"] = "21", ["tool"] = "WriteFixture", ["identity"] = new JsonObject(), ["arguments"] = expected.DeepClone() };
+        var credential = PendingApproval.DigestArguments(new JsonObject { ["password"] = "ab" });
+        var digestArguments = new JsonObject { ["note"] = approved.Replace(CallJournalPayload.Hidden, credential["password"]!.GetValue<string>()) };
+        var review = new JsonObject { ["releaseKey"] = "21", ["tool"] = "WriteFixture", ["identity"] = new JsonObject(), ["arguments"] = digestArguments };
         Assert.Equal(PendingApproval.Hash(PendingApproval.Canonical(review)), card.ArgumentDigest);
-        Assert.Equal(PendingApproval.Hash(PendingApproval.Canonical(expected)), card.InvocationArgumentsDigest);
+        Assert.Equal(PendingApproval.Hash(PendingApproval.Canonical(digestArguments)), card.InvocationArgumentsDigest);
         Assert.True(JsonNode.DeepEquals(expected, JsonNode.Parse(card.ParametersJson)));
     }
 

@@ -20,9 +20,10 @@ namespace TiaOpenness.Shared
     {
         public const int Limit = 4096;
         // Digest/display text scans are limited to 4096 UTF-16 code units per string.
-        // Larger free text is retained verbatim for hashing (and summarized by Display).
+        // Approval HMACs larger free text as a whole. Display summarizes it without scanning.
         // Sensitive keys, including keys in embedded JSON, have no size exemption.
         internal const int ArgumentTextLimit = 4096;
+        private const int ReviewDepthLimit = 16;
         public const string Hidden = "••••";
         public const string Truncated = "\n… [truncated]";
         private static readonly string[] PairMarkers = { "password", "passwd", "pwd", "secret", "token", "key", "credential" };
@@ -48,10 +49,9 @@ namespace TiaOpenness.Shared
             using (var random = RandomNumberGenerator.Create()) random.GetBytes(key);
             return key;
         }
-        internal static JsonNode? ProtectPlanArguments(JsonNode? node) => TransformArguments(node, SecretDigest, Sensitive,
-            protectText: match => SecretDigest(JsonValue.Create(match)).GetValue<string>());
-        // Approval binds structured values, including in embedded JSON. Free-text credentials retain their review placeholder.
-        public static JsonObject ProtectApprovalArguments(JsonObject arguments) => TransformArguments(arguments, SecretDigest, Sensitive)!.AsObject();
+        internal static JsonNode? ProtectPlanArguments(JsonNode? node) => TransformArguments(node, SecretDigest, Sensitive);
+        public static JsonObject ProtectApprovalArguments(JsonObject arguments)
+            => TransformArguments(arguments, SecretDigest, Sensitive, approvalDepth: 0)!.AsObject();
         internal static string PlanHostLifetime => SecretDigest(JsonValue.Create("host-lifetime")).GetValue<string>();
         private static JsonNode SecretDigest(JsonNode? node)
         {
@@ -66,8 +66,8 @@ namespace TiaOpenness.Shared
         private static string RedactGuardText(string prefix, bool truncated)
             => LooksLikeJson(prefix) ? "<redacted>" : RedactFreeText(prefix, _ => "<redacted>", linearPairs: true, guard: true, truncated: truncated);
 
-        private static JsonNode? TransformArguments(JsonNode? node, Func<JsonNode?, JsonNode?> secret, Func<string, bool> sensitive,
-            bool guard = false, Func<string, string>? protectText = null)
+        private static JsonNode? TransformArguments(JsonNode? node, Func<JsonNode?, JsonNode> secret, Func<string, bool> sensitive,
+            bool guard = false, int? approvalDepth = null)
         {
             if (node is JsonObject obj)
             {
@@ -77,22 +77,25 @@ namespace TiaOpenness.Shared
                 {
                     bool namedValue = named && pair.Key.Equals("value", StringComparison.OrdinalIgnoreCase);
                     result[pair.Key] = sensitive(pair.Key) || namedValue ? secret(pair.Value)
-                        : TransformArguments(pair.Value, secret, sensitive, guard, protectText);
+                        : TransformArguments(pair.Value, secret, sensitive, guard, approvalDepth + 1);
                 }
                 return result;
             }
-            if (node is JsonArray array) return new JsonArray(array.Select(item => TransformArguments(item, secret, sensitive, guard, protectText)).ToArray());
+            if (node is JsonArray array) return new JsonArray(array.Select(item => TransformArguments(item, secret, sensitive, guard, approvalDepth + 1)).ToArray());
             if (node is JsonValue value && value.TryGetValue<string>(out var text))
             {
+                if (approvalDepth > ReviewDepthLimit) return secret(value);
                 if (guard && text.Length > ArgumentTextLimit)
                     return JsonValue.Create(RedactGuardText(text.Substring(0, ArgumentTextLimit), truncated: true) + "...");
                 if (Embedded(text, out var embedded))
                 {
-                    var transformed = TransformArguments(embedded, secret, sensitive, guard, protectText);
+                    var transformed = TransformArguments(embedded, secret, sensitive, guard, approvalDepth);
                     return JsonNode.DeepEquals(embedded, transformed) ? node.DeepClone() : JsonValue.Create(transformed?.ToJsonString());
                 }
-                return JsonValue.Create(guard ? RedactGuardText(text, truncated: false)
-                    : Text(text, new HashSet<string>(StringComparer.Ordinal), 0, boundedText: true, sensitive, protectText));
+                if (guard) return JsonValue.Create(RedactGuardText(text, truncated: false));
+                if (text.Length > ArgumentTextLimit) return approvalDepth.HasValue ? secret(value) : value.DeepClone();
+                if (LooksLikeJson(text)) return secret(value);
+                return JsonValue.Create(RedactFreeText(text, span => secret(JsonValue.Create(span)).GetValue<string>(), linearPairs: true));
             }
             return node?.DeepClone();
         }
@@ -202,22 +205,22 @@ namespace TiaOpenness.Shared
             (p.Key.Equals("name", StringComparison.OrdinalIgnoreCase) || p.Key.Equals("key", StringComparison.OrdinalIgnoreCase))
             && p.Value is JsonValue value && value.TryGetValue<string>(out var name) && sensitive(name));
 
-        // A tool's argument object (also nested under "arguments" in batches) uses the journal rule for string parameters.
+        // A tool's argument object (also nested under "arguments" in batches) uses the journal rule for all parameters.
         // Inside an engineering record, "name" and "key" identify the datum whose value the operator reviews.
-        private static bool MaskField(string key, JsonNode? value, Func<string, bool> sensitive, bool argumentObject)
-            => sensitive(key) || argumentObject && Sensitive(key) && value is JsonValue scalar && scalar.TryGetValue<string>(out _);
+        private static bool MaskField(string key, Func<string, bool> sensitive, bool argumentObject)
+            => sensitive(key) || argumentObject && Sensitive(key);
 
         private static void Collect(JsonNode? node, HashSet<string> secrets, int depth, bool boundedText, Func<string, bool> sensitive,
             bool argumentObject = false)
         {
-            if (depth > 16) return;
+            if (depth > ReviewDepthLimit) return;
             if (node is JsonObject obj)
             {
                 bool named = NamedSecret(obj, sensitive);
                 foreach (var pair in obj)
-                    if (MaskField(pair.Key, pair.Value, sensitive, argumentObject) || named && pair.Key.Equals("value", StringComparison.OrdinalIgnoreCase))
+                    if (MaskField(pair.Key, sensitive, argumentObject) || named && pair.Key.Equals("value", StringComparison.OrdinalIgnoreCase))
                         Values(pair.Value, secrets, boundedText, named && pair.Key.Equals("value", StringComparison.OrdinalIgnoreCase));
-                    else Collect(pair.Value, secrets, depth + 1, boundedText, sensitive, argumentObject: pair.Key == "arguments");
+                    else Collect(pair.Value, secrets, depth + 1, boundedText, sensitive, argumentObject: pair.Key.Equals("arguments", StringComparison.OrdinalIgnoreCase));
             }
             else if (node is JsonArray array) foreach (var child in array) Collect(child, secrets, depth + 1, boundedText, sensitive);
             else if (node is JsonValue value && value.TryGetValue<string>(out var text))
@@ -261,18 +264,18 @@ namespace TiaOpenness.Shared
                 bool named = NamedSecret(obj, sensitive);
                 foreach (string key in obj.Select(p => p.Key).ToArray())
                 {
-                    if (MaskField(key, obj[key], sensitive, argumentObject) || named && key.Equals("value", StringComparison.OrdinalIgnoreCase))
+                    if (MaskField(key, sensitive, argumentObject) || named && key.Equals("value", StringComparison.OrdinalIgnoreCase))
                         obj[key] = key.EndsWith("Authorization", StringComparison.OrdinalIgnoreCase) ? "Bearer " + Hidden : Hidden;
                     else if (obj[key] is JsonValue value && value.TryGetValue<string>(out var text))
                         obj[key] = Text(text, secrets, depth, boundedText, sensitive);
-                    else if (depth >= 16) obj[key] = Hidden;
-                    else Scrub(obj[key], secrets, depth + 1, boundedText, sensitive, argumentObject: key == "arguments");
+                    else if (depth >= ReviewDepthLimit) obj[key] = Hidden;
+                    else Scrub(obj[key], secrets, depth + 1, boundedText, sensitive, argumentObject: key.Equals("arguments", StringComparison.OrdinalIgnoreCase));
                 }
             }
             else if (node is JsonArray array)
                 for (int i = 0; i < array.Count; i++)
                     if (array[i] is JsonValue value && value.TryGetValue<string>(out var text)) array[i] = Text(text, secrets, depth, boundedText, sensitive);
-                    else if (depth >= 16) array[i] = Hidden;
+                    else if (depth >= ReviewDepthLimit) array[i] = Hidden;
                     else Scrub(array[i], secrets, depth + 1, boundedText, sensitive);
         }
 
@@ -291,18 +294,17 @@ namespace TiaOpenness.Shared
             catch (JsonException) /* swallow(privacy): malformed embedded JSON is hidden by the text boundary */ { return false; }
         }
 
-        private static string Text(string text, HashSet<string> secrets, int depth, bool boundedText, Func<string, bool> sensitive,
-            Func<string, string>? replaceSecret = null)
+        private static string Text(string text, HashSet<string> secrets, int depth, bool boundedText, Func<string, bool> sensitive)
         {
             if (boundedText && text.Length > ArgumentTextLimit) return text;
             if (LooksLikeJson(text))
             {
-                if (depth >= 16 || !Embedded(text, out var embedded)) return replaceSecret == null ? Hidden : replaceSecret(text);
+                if (depth >= ReviewDepthLimit || !Embedded(text, out var embedded)) return Hidden;
                 Scrub(embedded, secrets, depth + 1, boundedText, sensitive);
                 text = embedded?.ToJsonString(DisplayOptions) ?? "null";
             }
             foreach (var secret in secrets.OrderByDescending(s => s.Length)) text = text.Replace(secret, Hidden);
-            return RedactFreeText(text, replaceSecret ?? (_ => Hidden), boundedText);
+            return RedactFreeText(text, _ => Hidden, boundedText);
         }
 
         private static string RedactFreeText(string text, Func<string, string> replaceSecret, bool linearPairs,

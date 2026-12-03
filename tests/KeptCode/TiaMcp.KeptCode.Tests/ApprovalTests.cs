@@ -245,6 +245,77 @@ namespace TiaMcp.Engine.Tests
             Assert.DoesNotContain("fixture-identity", JsonSerializer.Serialize(card));
         }
 
+        [Theory]
+        [InlineData(null)]
+        [InlineData("arguments")]
+        [InlineData("ArGuMeNtS")]
+        public void Card_masks_sensitive_arguments_of_each_shape(string? argumentKey)
+        {
+            var fields = new JsonObject { ["apiKeys"] = new JsonArray("array-secret"), ["authToken"] = new JsonObject { ["id"] = "object-secret" },
+                ["xxxKey"] = 1234, ["description"] = "array-secret object-secret 1234", ["instanceName"] = "Fixture" };
+            var args = argumentKey == null ? fields : new JsonObject {
+                ["operations"] = new JsonArray(new JsonObject { ["name"] = "WriteFixture", [argumentKey] = fields }) };
+            var card = PendingApproval.Create("fixture", "21", argumentKey == null ? "WriteFixture" : "PreviewToolBatch", args.ToJsonString(), null, 30);
+            var shown = JsonNode.Parse(card.ParametersJson)!;
+            if (argumentKey != null) shown = shown["operations"]![0]![argumentKey]!;
+            foreach (string field in new[] { "apiKeys", "authToken", "xxxKey" })
+                Assert.Equal(CallJournalPayload.Hidden, (string?)shown[field]);
+            Assert.Equal(string.Join(" ", Enumerable.Repeat(CallJournalPayload.Hidden, 3)), (string?)shown["description"]);
+            Assert.Equal("Fixture", (string?)shown["instanceName"]);
+        }
+
+        [Theory]
+        [InlineData("note password=", "")]
+        [InlineData("note token: ", "")]
+        [InlineData("", "{broken:")]
+        public void Masked_text_changes_all_approval_digests(string prefix, string fragment)
+        {
+            string Note(string value) => prefix + fragment + value;
+            var args = new JsonObject { ["note"] = Note("first") };
+            PendingApproval Card() => PendingApproval.Create("fixture", "21", "WriteFixture", args.ToJsonString(), null, 30);
+            var approved = Card();
+            var protectedSpan = PendingApproval.DigestArguments(new JsonObject { ["password"] = fragment + "first" });
+            Assert.Equal(prefix + (string?)protectedSpan["password"], (string?)PendingApproval.DigestArguments(args)["note"]);
+            Assert.Equal(prefix + CallJournalPayload.Hidden, (string?)JsonNode.Parse(approved.ParametersJson)!["note"]);
+            args["note"] = Note("second");
+            var changed = Card();
+            Assert.Equal(approved.ParametersJson, changed.ParametersJson);
+            Assert.NotEqual(approved.ArgumentDigest, changed.ArgumentDigest);
+            Assert.NotEqual(approved.InvocationArgumentsDigest, changed.InvocationArgumentsDigest);
+            Assert.NotEqual(approved.PlanHash, changed.PlanHash);
+        }
+
+        [Theory]
+        [InlineData("deep note")]
+        [InlineData("{\"note\":\"deep note\"}")]
+        public void Text_beyond_card_review_depth_is_bound_as_a_whole(string note)
+        {
+            var value = new JsonObject { ["note"] = note };
+            JsonNode nested = value;
+            for (int i = 0; i < 17; i++) nested = new JsonArray(nested);
+            var args = new JsonObject { ["data"] = nested };
+            var expected = PendingApproval.DigestArguments(new JsonObject { ["password"] = note });
+            var protectedValue = PendingApproval.DigestArguments(args)["data"]!;
+            for (int i = 0; i < 17; i++) protectedValue = protectedValue[0]!;
+            Assert.Equal((string?)expected["password"], (string?)protectedValue["note"]);
+            var card = PendingApproval.Create("fixture", "21", "WriteFixture", args.ToJsonString(), null, 30);
+            Assert.DoesNotContain("deep note", card.ParametersJson);
+            value["note"] = note + "changed";
+            Assert.NotEqual(card.ArgumentDigest, PendingApproval.Create("fixture", "21", "WriteFixture", args.ToJsonString(), null, 30).ArgumentDigest);
+        }
+
+        [Fact]
+        public void Approval_binds_credentials_beyond_the_text_scan_limit()
+        {
+            string note = new string('x', CallJournalPayload.ArgumentTextLimit) + " password=first";
+            var args = new JsonObject { ["note"] = note };
+            var protectedNote = PendingApproval.DigestArguments(args);
+            var expected = PendingApproval.DigestArguments(new JsonObject { ["password"] = note });
+            Assert.Equal((string?)expected["password"], (string?)protectedNote["note"]);
+            args["note"] = note.Replace("first", "second");
+            Assert.NotEqual((string?)protectedNote["note"], (string?)PendingApproval.DigestArguments(args)["note"]);
+        }
+
         [Fact]
         public void Grant_refuses_a_changed_credential_after_approval()
         {
