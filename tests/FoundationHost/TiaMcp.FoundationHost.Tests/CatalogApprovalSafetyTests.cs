@@ -291,7 +291,8 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
         var appends = changed.Where(path => IsAuditAppend(path, before, after)).ToArray();
         if (appends.Length > 0) report?.Invoke($"audit append {string.Join(", ", appends)}");
         if (changed.Contains(HostJournal)) report?.Invoke("host diagnostics journal changed.");
-        // Maintainer decision 2026-12-03: a no-write execution may also change the current-process diagnostics journal.
+        // Maintainer decisions 2026-12-02 and 2026-12-03 (audit append, current-process diagnostics journal) apply to no-write
+        // executions; denied and refused paths use the same two exceptions, which is stricter than the former data/ exemption.
         return changed.Except(appends).Where(path => !IsFileException(path, HostJournal, before, after)).ToArray();
     }
 
