@@ -126,7 +126,9 @@ public partial class App : Application
 
     internal static string FormatNetworkError(Exception error)
     {
-        var cause = error.GetBaseException();
+        // AggregateException.InnerException is the first failure, including when rollback also failed.
+        var cause = error;
+        while (cause.InnerException is { } inner) cause = inner;
         bool showCode = cause is ExternalException || (cause.HResult != 0 && (uint)cause.HResult >> 16 != 0x8013);
         return showCode ? $"{cause.Message} (0x{cause.HResult:X8})" : cause.Message;
     }

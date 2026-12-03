@@ -141,6 +141,57 @@ public sealed class WindowsFirewallRuleTests
     }
 
     [Fact]
+    public void A_failed_add_and_failed_rename_back_preserve_both_exceptions_in_order()
+    {
+        var original = new Rule { Name = DisplayName, LocalAddresses = Address, ServiceName = "Service" };
+        var rules = new Rules { original };
+        var addError = new COMException("Cannot add rule.");
+        var renameError = new COMException("Cannot restore rule name.");
+        rules.BeforeAdd = () => { original.RenameError = renameError; throw addError; };
+
+        var thrown = Assert.Throws<AggregateException>(() => WindowsFirewallRule.Configure(rules, Name, DisplayName, Address, Port, () => new Rule()));
+
+        Assert.Collection(thrown.InnerExceptions, first => Assert.Same(addError, first), second => Assert.Same(renameError, second));
+        Assert.Same(original, Assert.Single(rules));
+
+        rules.BeforeAdd = null;
+        var fresh = new Rule();
+        WindowsFirewallRule.Configure(rules, Name, DisplayName, Address, Port, () =>
+        {
+            Assert.Empty(rules);
+            return fresh;
+        });
+        Assert.Same(fresh, Assert.Single(rules));
+    }
+
+    [Fact]
+    public void Retrying_after_a_failed_remove_cleans_up_only_this_rules_temporary_names()
+    {
+        const string hex = "0123456789ABCDEF0123456789ABCDEF";
+        var original = new Rule { Name = Name, LocalAddresses = Address, ServiceName = "Service" };
+        var fresh = new Rule();
+        var rules = new Rules { original };
+        var removeError = new COMException("Cannot remove temporary rule.");
+        rules.RemoveError = removeError;
+        Assert.Same(removeError, Assert.Throws<COMException>(() => WindowsFirewallRule.Configure(rules, Name, DisplayName, Address, Port, () => fresh)));
+        Assert.Contains(original, rules);
+        Assert.Contains(fresh, rules);
+
+        rules.RemoveError = null;
+        var anotherTemporary = new Rule { Name = Name + "-" + hex };
+        rules.Add(anotherTemporary);
+        var neighbors = new[] { Name + "-manual", Name + "-" + hex[..31], Name + "-" + hex + "0", Name + "-" + hex[..31] + "G",
+            Name + hex, "TIA-MCP-192.168.1.11-8765-" + hex }.Select(n => new Rule { Name = n }).ToArray();
+        rules.AddRange(neighbors);
+        WindowsFirewallRule.Configure(rules, Name, DisplayName, Address, Port, () => new Rule());
+
+        Assert.DoesNotContain(original, rules);
+        Assert.DoesNotContain(anotherTemporary, rules);
+        Assert.Same(fresh, Assert.Single(rules, rule => rule.Name == Name));
+        Assert.All(neighbors, neighbor => Assert.Contains(neighbor, rules));
+    }
+
+    [Fact]
     public void Configure_propagates_the_original_error_from_a_rule_property()
     {
         var failure = new COMException("Cannot read the firewall rule.");
@@ -158,6 +209,7 @@ public sealed class WindowsFirewallRuleTests
     {
         public List<string> RemovedNames { get; } = new();
         public Action? BeforeAdd { get; set; }
+        public COMException? RemoveError { get; set; }
 
         public new void Add(Rule rule)
         {
@@ -168,13 +220,23 @@ public sealed class WindowsFirewallRuleTests
         public void Remove(string name)
         {
             RemovedNames.Add(name);
+            if (RemoveError != null) throw RemoveError;
             RemoveAll(rule => string.Equals(rule.Name, name, StringComparison.OrdinalIgnoreCase));
         }
     }
 
     private sealed class Rule
     {
-        public string? Name { get; set; }
+        public COMException? RenameError { get; set; }
+        public string? Name
+        {
+            get;
+            set
+            {
+                if (RenameError != null) throw RenameError;
+                field = value;
+            }
+        }
         public string? Description { get; set; }
         public string? ApplicationName { get; set; }
         public string? ServiceName { get; set; }

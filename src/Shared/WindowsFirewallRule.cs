@@ -7,6 +7,7 @@ using System.Net.Sockets;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace TiaOpenness.Shared
 {
@@ -53,6 +54,14 @@ namespace TiaOpenness.Shared
 
         public static void Configure(string name, string displayName, string address, int port)
         {
+            // Another elevated helper must finish renaming and replacing its rule before we sweep the shared COM collection.
+            using var update = new Mutex(false, @"Global\TiaOpenness.Workbench.FirewallRule.Configure");
+            try
+            {
+                if (!update.WaitOne(TimeSpan.FromSeconds(30)))
+                    throw new TimeoutException("Another Workbench firewall configuration is still in progress.");
+            }
+            catch (AbandonedMutexException) /* swallow(cleanup): ownership transferred to this helper; the sweep recovers interrupted replacements */ { }
             object? policy = null, rules = null;
             try
             {
@@ -60,7 +69,11 @@ namespace TiaOpenness.Shared
                 rules = Get(policy, "Rules");
                 Configure(rules!, name, displayName, address, port, () => Create("HNetCfg.FWRule"));
             }
-            finally { Release(rules); Release(policy); }
+            finally
+            {
+                try { Release(rules); Release(policy); }
+                finally { update.ReleaseMutex(); }
+            }
         }
 
         internal static void Configure(object rules, string name, string displayName, string address, int port, Func<object> createRule)
@@ -68,6 +81,7 @@ namespace TiaOpenness.Shared
             object? existing = null, fresh = null;
             try
             {
+                RemoveTemporaryRules(rules, name);
                 existing = Find(rules, name, LegacyDisplayName(port), address);
                 // Windows rejects empty application and service names. Only an unscoped rule can be updated in place.
                 if (existing == null || !string.IsNullOrEmpty((string?)Get(existing, "ApplicationName")) ||
@@ -91,12 +105,31 @@ namespace TiaOpenness.Shared
             string temporaryName = name + "-" + Guid.NewGuid().ToString("N");
             Set(existing, "Name", temporaryName);
             try { Invoke(rules, "Add", fresh); }
-            catch
+            catch (Exception addError)
             {
-                Set(existing, "Name", originalName);
+                try { Set(existing, "Name", originalName); }
+                catch (Exception renameError) { throw new AggregateException(addError, renameError); }
                 throw;
             }
             Invoke(rules, "Remove", temporaryName);
+        }
+
+        private static void RemoveTemporaryRules(object rules, string name)
+        {
+            string prefix = name + "-";
+            var temporaryNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (object candidate in (IEnumerable)rules)
+            {
+                try
+                {
+                    if (Get(candidate, "Name") is string ruleName && ruleName.Length == prefix.Length + 32 &&
+                        ruleName.StartsWith(prefix, StringComparison.Ordinal) && ruleName.Skip(prefix.Length).All(Uri.IsHexDigit))
+                        temporaryNames.Add(ruleName);
+                }
+                finally { Release(candidate); }
+            }
+            // Remove by name only after the COM collection has finished enumerating.
+            foreach (string temporaryName in temporaryNames) Invoke(rules, "Remove", temporaryName);
         }
 
         internal static IReadOnlyList<(string Property, object Value)> Settings(string name, string displayName, string address, int port)

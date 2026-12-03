@@ -23,6 +23,18 @@ public sealed class NetworkHelperTests
     }
 
     [Fact]
+    public void A_rollback_failure_reports_the_first_underlying_cause_and_its_hresult()
+    {
+        var add = new COMException("Cannot add rule.", unchecked((int)0x80070057));
+        var restore = new COMException("Cannot restore name.", unchecked((int)0x80070005));
+        var errors = new AggregateException(new TargetInvocationException(add), restore);
+        const string detail = "Cannot add rule. (0x80070057)";
+        Assert.Equal(detail, App.FormatNetworkError(errors));
+        var firewallError = new TiaMcpConfigurator.FirewallRuleConfigurationException(errors);
+        Assert.Equal(Loc.Current.T("Config.FirewallRuleFailed", detail), App.NetworkConfigurationErrorMessage(firewallError));
+    }
+
+    [Fact]
     public void Only_errors_from_the_firewall_step_use_the_firewall_message()
     {
         var cause = new COMException("Access denied.", unchecked((int)0x80070005));
