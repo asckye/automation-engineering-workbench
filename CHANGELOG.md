@@ -10,6 +10,12 @@
   V20 accepts LAD blocks and DBs (global and instance). Failed batch exports can include TIA's diagnostic in `data.nativeMessage`.
   `ExportPlcBlockDocuments` 和 `ExportPlcBlocksDocuments` 在 V21 可将 FBD 和 SCL 块（含 OB）导出为 SIMATIC SD。
   V20 支持 LAD 块和 DB（全局和实例）。批量导出失败时，`data.nativeMessage` 可返回 TIA 的诊断消息。
+- `AuditEngineeringExports` `semanticRules` also checks `multi-assign-coil` (the same output driven by two `=` coils in LAD/FBD) and
+  `cross-ob-shared-write` (overlapping global accesses when either call tree writes). Only `ProgramCycle` and `CyclicInterrupt` OB call trees
+  are compared. `Startup` and `PullOrPlugOfModules` are excluded. The remaining OB classes, including error OBs, appear in `semanticScope.semanticNotCovered`.
+- `AuditEngineeringExports` 的 `semanticRules` 新增 `multi-assign-coil`（LAD/FBD 中同一输出被两个 `=` 线圈驱动）和
+  `cross-ob-shared-write`（两个调用树访问重叠的全局操作数，且至少一方写入）。仅比较 `ProgramCycle` 与 `CyclicInterrupt` OB 的调用树。
+  `Startup` 和 `PullOrPlugOfModules` 不参与分析，其余 OB 类别（包括错误 OB）列入 `semanticScope.semanticNotCovered`。
 - Write results of `ImportPlcBlock`, `ImportPlcType`, `ImportPlcTagTable`, the directory imports, `RepairAndReimportPlcBlock`,
   `CompilePlcSoftware`, `CompilePlcDiagnostics`, `SaveProject` and `DownloadPlc` report `meta.stages`: write, readback, compile,
   save, download and behavior, each as done, failed, partial, unknown, not-done or not-applicable. A stage is done only

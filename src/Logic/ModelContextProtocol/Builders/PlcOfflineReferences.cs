@@ -20,14 +20,56 @@ namespace TiaMcpServer.ModelContextProtocol
             }
         }
 
-        private sealed class Entry
+        internal sealed class Entry
         {
-            public string Id = "", Name = "", Kind = "";
-            public string InstanceOf = "";
+            public string Id = "", Name = "", Kind = "", FilePath = "";
+            public string InstanceOf = "", SecondaryType = "", Language = "";
             public List<(string Name, int Network, string? Instance, bool Global)> Calls = new List<(string, int, string?, bool)>();
             public List<Site> Symbols = new List<Site>();
             public HashSet<string> Members = new HashSet<string>(StringComparer.Ordinal);
         }
+        internal static List<(string From, string To, string Name, int Network)> CallEdges(
+            List<Entry> entries, Dictionary<string, Entry[]> names, Action<Entry, string?, int, string>? unresolvedCall = null)
+        {
+            var edges = new List<(string From, string To, string Name, int Network)>();
+            foreach (var e in entries)
+                foreach (var call in e.Calls)
+                {
+                    string callee = call.Name;
+                    if (callee.Length == 0 && call.Global && names.TryGetValue(call.Instance!, out var db)
+                        && db.Length == 1 && db[0].Kind == "SW.Blocks.InstanceDB")
+                        callee = db[0].InstanceOf;
+                    if (callee.Length == 0)
+                    {
+                        unresolvedCall?.Invoke(e, call.Instance, call.Network, call.Global ? "A unique instance DB export with its declared FB type is required"
+                            : "The declared FB type of the multi-instance is required");
+                        continue;
+                    }
+                    if (names.TryGetValue(callee, out var found) && found.Length == 1 && (call.Instance == null || found[0].Kind == "SW.Blocks.FB"))
+                        edges.Add((e.Id, found[0].Id, callee, call.Network));
+                    else unresolvedCall?.Invoke(e, callee, call.Network,
+                        found == null ? "Not in supplied exports (may be a system instruction or missing block)"
+                        : found.Length != 1 ? "Ambiguous name across supplied exports/scopes" : "Declared instance type is not an FB");
+                }
+            return edges;
+        }
+
+        internal static Dictionary<string, string[]> Adjacency(List<(string From, string To, string Name, int Network)> edges) =>
+            edges.GroupBy(e => e.From).ToDictionary(g => g.Key, g => g.Select(e => e.To).Distinct().ToArray());
+
+        internal static HashSet<string> Reachable(Dictionary<string, string[]> adjacency, string[] roots)
+        {
+            var reached = new HashSet<string>(roots);
+            var queue = new Queue<string>(roots);
+            while (queue.Count > 0)
+            {
+                if (!adjacency.TryGetValue(queue.Dequeue(), out var children)) continue;
+                foreach (string child in children)
+                    if (reached.Add(child)) queue.Enqueue(child);
+            }
+            return reached;
+        }
+
         public static JsonObject Analyze(string directory, string action, string target, int maxDepth, int offset, int limit, IReadOnlyList<string>
                 ? exportedFiles = null)
         {
@@ -81,7 +123,7 @@ namespace TiaMcpServer.ModelContextProtocol
             }
             if (entries.Count == 0 && index.Tags.Count == 0) throw new ArgumentException("No supported single-block SimaticML files could be indexed.");
             if (entries.Count == 0) index.NotRead.Add(new JsonObject { ["file"] = "", ["reason"] = "No block exports in the directory" });
-            var names = entries.GroupBy(e => e.Name, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.ToArray(), StringComparer.Ordinal);
+            var names = index.ByName();
             var byId = entries.ToDictionary(e => e.Id, StringComparer.Ordinal);
             JsonObject AtCall(string caller, int network, JsonObject row, string? reason = null)
             {
@@ -92,29 +134,12 @@ namespace TiaMcpServer.ModelContextProtocol
                 row["network"] = network + 1;
                 return row;
             }
-            var edges = new List<(string From, string To, string Name, int Network)>(); var unresolved = new JsonArray();
+            var unresolved = new JsonArray();
             void UnresolvedCall(Entry caller, string? name, int network, string reason)
             {
                 unresolved.Add(AtCall(caller.Id, network, new JsonObject { ["caller"] = caller.Id, ["name"] = name }, reason));
             }
-            foreach (var e in entries)
-                foreach (var call in e.Calls)
-                {
-                    string callee = call.Name;
-                    if (callee.Length == 0 && call.Global && names.TryGetValue(call.Instance!, out var db)
-                        && db.Length == 1 && db[0].Kind == "SW.Blocks.InstanceDB")
-                        callee = db[0].InstanceOf;
-                    if (callee.Length == 0)
-                    {
-                        UnresolvedCall(e, call.Instance, call.Network, call.Global ? "A unique instance DB export with its declared FB type is required"
-                            : "The declared FB type of the multi-instance is required");
-                        continue;
-                    }
-                    if (names.TryGetValue(callee, out var found) && found.Length == 1 && (call.Instance == null || found[0].Kind == "SW.Blocks.FB"))
-                        edges.Add((e.Id, found[0].Id, callee, call.Network));
-                    else UnresolvedCall(e, callee, call.Network, found == null ? "Not in supplied exports (may be a system instruction or missing block)"
-                        : found.Length != 1 ? "Ambiguous name across supplied exports/scopes" : "Declared instance type is not an FB");
-                }
+            var edges = CallEdges(entries, names, UnresolvedCall);
             string Resolve()
             {
                 if (byId.ContainsKey(target)) return target;
@@ -176,10 +201,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 var roots = entries.Where(e => e.Kind == "SW.Blocks.OB").Select(e => e.Id).ToArray();
                 if (roots.Length == 0) throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException(
                     "No OB roots in supplied exports; reachability cannot be evaluated.", nameof(directory));
-                var adjacency = edges.GroupBy(e => e.From).ToDictionary(g => g.Key, g => g.Select(e => e.To).Distinct().ToArray());
-                var reached = new HashSet<string>(roots); var queue = new Queue<string>(roots);
-                while (queue.Count > 0) {
-                    var from = queue.Dequeue(); if (adjacency.TryGetValue(from, out var tos)) foreach (var to in tos) if (reached.Add(to)) queue.Enqueue(to); }
+                var adjacency = Adjacency(edges);
+                var reached = Reachable(adjacency, roots);
                 if (action == "unreachable")
                     foreach (var e in entries.Where(e => !reached.Contains(e.Id) && (e.Kind == "SW.Blocks.FC" || e.Kind == "SW.Blocks.FB"))) rows
                         .Add(new JsonObject { ["id"] = e.Id, ["classification"] = "No explicit call path from supplied OBs; not proof of unused code" });

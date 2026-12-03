@@ -16,6 +16,20 @@ using OperatorConnection = foundationhost::TiaMcp.FoundationHost.OperatorConnect
 public sealed class PlcCrossReferenceAnalysisTests
 {
     [Theory]
+    [InlineData("17")]
+    [InlineData("21")]
+    public void Extracted_call_graph_keeps_AnalyzePlcReferences_output(string release)
+    {
+        string fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures", "SimaticMl");
+        var expected = JsonNode.Parse(File.ReadAllText(Path.Combine(fixtures, "21", "references.golden.json")))![release]!.AsObject();
+        foreach (var (action, json) in expected)
+        {
+            var result = PlcOfflineReferences.Analyze(Path.Combine(fixtures, release), action, action == "callPaths" ? "FB_Cyclic" : "", 10, 0, 500);
+            Assert.Equal(json!.ToJsonString(), result.ToJsonString());
+        }
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task Every_release_refuses_consent_file_targets_before_approval_or_inner_dispatch(bool approvalEnabled)

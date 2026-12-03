@@ -37202,7 +37202,7 @@
             },
             "semanticRules": {
               "exampleValue": true,
-              "description": "Enable block-local semantic hazard rules. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it."
+              "description": "Enable block-local and cross-block semantic hazard rules. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it."
             }
           },
           "operations": {
@@ -37218,6 +37218,9 @@
           "resultReading": [
             "stateful-on-temp is an error. Inspect the Temp instance or the edge-memory operand on the indicated bit pin.",
             "state-machine-deadend is a warning for a CASE jump to an undefined state and info for a branch without an exit. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it.",
+            "multi-assign-coil checks global operands (DB members and PLC tags) only. It warns once per extra LAD/FBD assign coil on the same element or slice, including tag aliases at a %Q/%M address. The message lists the coil sites. Variable or expression indices, set/reset coils, SCL assignments and call or part outputs are excluded.",
+            "cross-ob-shared-write compares only ProgramCycle and CyclicInterrupt OB call trees. It reports an overlapping global symbol when either context writes. The location points to a writer. Interrupt-to-interrupt comparisons and unknown access directions are excluded.",
+            "Supply exports from one PLC per directory. Duplicate block names can indicate multiple PLCs or units and results may mix programs. Startup and PullOrPlugOfModules are excluded. semanticScope.semanticNotCovered lists the remaining OB classes, including error OBs. It also lists this directory-level gap, text sources, and unresolved calls or unread networks reachable from a classified OB.",
             "blockName and symbol locate each semantic finding. Network numbers start at one. CASE line numbers point to the original .scl file or the rendered SimaticML network, starting at one.",
             "When semanticRules is true, semanticScope.skipped lists each CASE that could not be evaluated, its location and the reason. A skipped CASE suppresses undefined-target warnings for its variable in that block. If its selector is not a plain variable, it suppresses those warnings for every variable in the block.",
             "This release retains its full catalog. Discovery and CallTool reach only this exact release's registered tools. Native block-path analysis is unsupported before V20; supply exported file paths. Unified offline artifacts require V19 or later and do not establish native import compatibility."
@@ -53972,7 +53975,7 @@
             },
             "semanticRules": {
               "exampleValue": true,
-              "description": "Enable block-local semantic hazard rules. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it."
+              "description": "Enable block-local and cross-block semantic hazard rules. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it."
             }
           },
           "operations": {
@@ -53988,6 +53991,9 @@
           "resultReading": [
             "stateful-on-temp is an error. Inspect the Temp instance or the edge-memory operand on the indicated bit pin.",
             "state-machine-deadend is a warning for a CASE jump to an undefined state and info for a branch without an exit. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it.",
+            "multi-assign-coil checks global operands (DB members and PLC tags) only. It warns once per extra LAD/FBD assign coil on the same element or slice, including tag aliases at a %Q/%M address. The message lists the coil sites. Variable or expression indices, set/reset coils, SCL assignments and call or part outputs are excluded.",
+            "cross-ob-shared-write compares only ProgramCycle and CyclicInterrupt OB call trees. It reports an overlapping global symbol when either context writes. The location points to a writer. Interrupt-to-interrupt comparisons and unknown access directions are excluded.",
+            "Supply exports from one PLC per directory. Duplicate block names can indicate multiple PLCs or units and results may mix programs. Startup and PullOrPlugOfModules are excluded. semanticScope.semanticNotCovered lists the remaining OB classes, including error OBs. It also lists this directory-level gap, text sources, and unresolved calls or unread networks reachable from a classified OB.",
             "blockName and symbol locate each semantic finding. Network numbers start at one. CASE line numbers point to the original .scl file or the rendered SimaticML network, starting at one.",
             "When semanticRules is true, semanticScope.skipped lists each CASE that could not be evaluated, its location and the reason. A skipped CASE suppresses undefined-target warnings for its variable in that block. If its selector is not a plain variable, it suppresses those warnings for every variable in the block."
           ]

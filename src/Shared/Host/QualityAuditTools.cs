@@ -14,9 +14,16 @@ namespace TiaMcpServer.ModelContextProtocol
     [McpServerToolType]
     internal sealed class QualityAuditTools
     {
+        private const string CrossBlockRulesDescription =
+            "Supply exports from one PLC per directory. multi-assign-coil checks global operands (DB members and PLC tags) only. It warns on " +
+            "repeated LAD/FBD assign coils on the same element or slice. It excludes variable or expression indices, set/reset coils, " +
+            "SCL assignments (statement nesting is not tracked), and call or part outputs. cross-ob-shared-write compares only ProgramCycle " +
+            "and CyclicInterrupt OB call trees. It warns when both access overlapping global operands and either writes. It excludes unknown " +
+            "access directions and interrupt-to-interrupt comparisons. Startup and PullOrPlugOfModules are excluded. " +
+            "semanticScope.semanticNotCovered lists the remaining OB classes, including error OBs.";
         private const string SemanticRulesDescription =
             "true adds semantic hazard rules: stateful-on-temp (timers, counters, edge detectors or edge memory in Temp) and state-machine-deadend " +
-            "(CASE jumps to an undefined state, or a state without exit). Opt-in; default output is unchanged.";
+            "(CASE jumps to an undefined state, or a state without exit). Opt-in; default output is unchanged. " + CrossBlockRulesDescription;
 
         [McpServerTool(Name = "AuditEngineeringExports"),
                 Description("[L2][Validation][FILE] Independent offline engineering quality checks: block names (optional regex policy), duplicate names, " +
@@ -25,7 +32,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 "local-name() in XPath for namespaced XML. Unmatched rules are explicitly notEvaluated. Bounded 1000 files/2000 findings; failures and " +
                 "truncation mark dataComplete=false. Optional NEW absolute .html or .pdf report; PDF requires the companion Python environment (ReportLab). " +
                 "success means the audit executed; qualityPassed is the policy verdict. Does not query native cross references, connect to TIA, certify " +
-                "hardware or compile. Enable semanticRules to check for stateful instances or edge memory in Temp and CASE state-machine dead ends.")]
+                "hardware or compile. Enable semanticRules to check for stateful instances or edge memory in Temp and CASE state-machine dead ends. " +
+                CrossBlockRulesDescription)]
         public CallToolResult AuditEngineeringExportsV4(
             [Description("Existing absolute directory of exported XML/SCL/S7DCL/AML files.")] string directoryPath,
             [Description("rules: XPathRule[]. Supply the structured value directly; exact camelCase fields, no null or JSON string encoding.")] XPathRule[]

@@ -1,0 +1,187 @@
+{
+  "filesFound": 8,
+  "filesInspected": 8,
+  "blocksInspected": 8,
+  "findings": [
+    {
+      "file": "FB_Cyclic.xml",
+      "rule": "network-comment",
+      "severity": "info",
+      "message": "Network 1 has no title/comment."
+    },
+    {
+      "file": "FB_Cyclic.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "FB_Cyclic.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "FB_Cyclic.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "FB_Main.xml",
+      "rule": "network-comment",
+      "severity": "info",
+      "message": "Network 1 has no title/comment."
+    },
+    {
+      "file": "FB_Main.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "FB_Main.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "FB_Main.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "FC_CoilA.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "FC_CoilA.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "FC_CoilA.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "FC_CoilB.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "FC_CoilB.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "FC_CoilB.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "FC_Latch.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "FC_Latch.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "FC_Latch.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "OB_Cyclic.xml",
+      "rule": "network-comment",
+      "severity": "info",
+      "message": "Network 1 has no title/comment."
+    },
+    {
+      "file": "OB_Cyclic.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "OB_Cyclic.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "OB_Cyclic.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "OB_Main.xml",
+      "rule": "network-comment",
+      "severity": "info",
+      "message": "Network 1 has no title/comment."
+    },
+    {
+      "file": "OB_Main.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "OB_Main.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "OB_Main.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "OB_Unknown.xml",
+      "rule": "network-comment",
+      "severity": "info",
+      "message": "Network 1 has no title/comment."
+    },
+    {
+      "file": "OB_Unknown.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "OB_Unknown.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "OB_Unknown.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    }
+  ],
+  "totalFindings": 29,
+  "failures": [],
+  "rules": [],
+  "dataComplete": true,
+  "qualityPassed": true,
+  "scope": "Only supplied export documents and selected policies. Not a Siemens style-guide certification, native compilation, hardware safety check or complete project/reference analysis. Unmatched custom rules are not evaluated, not passed."
+}

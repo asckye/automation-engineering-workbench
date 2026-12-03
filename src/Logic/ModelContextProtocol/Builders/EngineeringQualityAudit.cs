@@ -74,10 +74,22 @@ namespace TiaMcpServer.ModelContextProtocol
             }
             var fbNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var skipped = new JsonArray();
+            var notCovered = new JsonArray();
+            var duplicateNames = new SortedSet<string>(StringComparer.Ordinal);
+            var index = semanticRules ? new PlcOfflineReferences.ReferenceIndex() : null;
+            string root = Path.GetFullPath(directory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
             var failedFiles = new HashSet<string>(StringComparer.Ordinal);
             if (semanticRules)
                 foreach (string file in files.Take(1000)) Inspect(file, indexNames: true);
             foreach (string file in files.Take(1000)) Inspect(file, indexNames: false);
+            if (index != null)
+            {
+                if (duplicateNames.Count > 0)
+                    notCovered.Add(new JsonObject { ["block"] = ".", ["reason"] = "Duplicate block names (" + string.Join(", ", duplicateNames)
+                        + ") suggest more than one PLC or unit in this directory. Cross-block results may mix programs." });
+                foreach (var finding in PlcCrossBlockHazardAnalyzer.Analyze(index, notCovered))
+                    if (KeepNextFinding()) findings.Add(finding);
+            }
 
             void Inspect(string file, bool indexNames)
             {
@@ -92,6 +104,11 @@ namespace TiaMcpServer.ModelContextProtocol
                                 .Create(file, new XmlReaderSettings {
                                     DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 16 * 1024 * 1024 }))
                             xml = XDocument.Load(reader);
+                    }
+                    if (indexNames && extension != ".aml")
+                        index!.Read(file, Path.GetFullPath(file).Substring(root.Length).Replace('\\', '/'), xml);
+                    if (xml != null)
+                    {
                         if (indexNames)
                         {
                             var block = OfflineAnalysisLogic.SimaticBlock(xml.Root!);
@@ -134,8 +151,11 @@ namespace TiaMcpServer.ModelContextProtocol
                     if (names != null && !names.IsMatch(doc.BlockName))
                         Finding(file, "block-name-policy", "warning", "Name does not match configured policy: " + doc.BlockName);
                     if (blocks.TryGetValue(doc.BlockName, out var prior))
+                    {
+                        if (semanticRules) duplicateNames.Add(doc.BlockName);
                         Finding(file, "duplicate-block-name", "warning", "Also present in " + prior
                             + "; inspect PLC/unit namespaces before treating as a collision.");
+                    }
                     else blocks[doc.BlockName] = file;
                     if (doc.Comment.Length == 0 && doc.Title.Length == 0 && doc.CommentLines == 0)
                         Finding(file, "block-comment", "warning", "No block title/comment or source comment found.");
@@ -172,7 +192,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     "check or complete project/reference analysis. Unmatched custom rules are not evaluated, not passed."
                 };
             if (semanticRules)
-                report["semanticScope"] = new JsonObject { ["semanticRules"] = true, ["skipped"] = skipped };
+                report["semanticScope"] = new JsonObject { ["semanticRules"] = true, ["skipped"] = skipped, ["semanticNotCovered"] = notCovered };
             return report;
         }
         private static Regex Pattern(string value) => new Regex(value, RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(250));

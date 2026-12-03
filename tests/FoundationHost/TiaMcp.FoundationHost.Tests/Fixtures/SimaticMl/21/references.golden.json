@@ -1,0 +1,618 @@
+{
+  "17": {
+    "blocks": {
+      "action": "blocks",
+      "fileCount": 2,
+      "indexedBlocks": 2,
+      "failures": [],
+      "warnings": [],
+      "unresolvedCalls": [],
+      "rowCount": 2,
+      "offset": 0,
+      "rows": [
+        {
+          "id": "MCP_RC_FB.xml",
+          "name": "MCP_RC_FB",
+          "kind": "SW.Blocks.FB",
+          "callers": [],
+          "callees": [
+            {
+              "callee": "MCP_RC_FC.xml",
+              "networkIndex": 0,
+              "block": "MCP_RC_FB.xml",
+              "blockName": "MCP_RC_FB",
+              "network": 1
+            }
+          ],
+          "referenceSites": [
+            {
+              "symbol": "\u0022MCP_RC_DB\u0022.\u0022Status\u0022.\u0022Ready\u0022",
+              "networkIndex": 0,
+              "scope": "GlobalVariable",
+              "accessKind": "Read",
+              "block": "MCP_RC_FB.xml",
+              "writeKind": null,
+              "blockName": "MCP_RC_FB",
+              "network": 1,
+              "networkTitle": "",
+              "language": "SCL"
+            },
+            {
+              "symbol": "\u0022MCP_RC_DB\u0022.\u0022Count\u0022",
+              "networkIndex": 0,
+              "scope": "GlobalVariable",
+              "accessKind": "Read",
+              "block": "MCP_RC_FB.xml",
+              "writeKind": null,
+              "blockName": "MCP_RC_FB",
+              "network": 1,
+              "networkTitle": "",
+              "language": "SCL"
+            }
+          ],
+          "truncated": false
+        },
+        {
+          "id": "MCP_RC_FC.xml",
+          "name": "MCP_RC_FC",
+          "kind": "SW.Blocks.FC",
+          "callers": [
+            {
+              "caller": "MCP_RC_FB.xml",
+              "networkIndex": 0,
+              "block": "MCP_RC_FB.xml",
+              "blockName": "MCP_RC_FB",
+              "network": 1
+            }
+          ],
+          "callees": [],
+          "referenceSites": [],
+          "truncated": false
+        }
+      ],
+      "hasMore": false,
+      "truncated": false,
+      "cyclesStopped": 0,
+      "inputParsedCompletely": true,
+      "coverage": {
+        "indexedBlocks": 2,
+        "tagTables": 0,
+        "globalDbs": 0,
+        "classifiedNetworks": 1,
+        "notRead": [],
+        "notCovered": [
+          "indirect/dynamic calls",
+          "HMI",
+          "external clients",
+          "text SCL",
+          "STL",
+          "GRAPH",
+          "unexported objects"
+        ]
+      },
+      "coverageComplete": false,
+      "dataComplete": false,
+      "nativeCrossReferencesQueried": false,
+      "safeToDelete": false,
+      "scope": "Only explicit SimaticML CallInfo and global Symbol nodes in supplied files. Indirect/dynamic calls, HMI references, external clients and omitted exports are not covered. No destructive decision may be inferred from an empty result."
+    },
+    "unresolved": {
+      "action": "unresolved",
+      "fileCount": 2,
+      "indexedBlocks": 2,
+      "failures": [],
+      "warnings": [],
+      "unresolvedCalls": [],
+      "rowCount": 0,
+      "offset": 0,
+      "rows": [],
+      "hasMore": false,
+      "truncated": false,
+      "cyclesStopped": 0,
+      "inputParsedCompletely": true,
+      "coverage": {
+        "indexedBlocks": 2,
+        "tagTables": 0,
+        "globalDbs": 0,
+        "classifiedNetworks": 1,
+        "notRead": [
+          {
+            "file": "",
+            "reason": "No tag table export in the directory"
+          }
+        ],
+        "notCovered": [
+          "indirect/dynamic calls",
+          "HMI",
+          "external clients",
+          "text SCL",
+          "STL",
+          "GRAPH",
+          "unexported objects"
+        ]
+      },
+      "coverageComplete": false,
+      "dataComplete": false,
+      "nativeCrossReferencesQueried": false,
+      "safeToDelete": false,
+      "scope": "Only explicit SimaticML CallInfo and global Symbol nodes in supplied files. Indirect/dynamic calls, HMI references, external clients and omitted exports are not covered. No destructive decision may be inferred from an empty result.",
+      "symbolCheck": "notRead",
+      "reason": "No tag table export in the directory"
+    }
+  },
+  "21": {
+    "blocks": {
+      "action": "blocks",
+      "fileCount": 8,
+      "indexedBlocks": 8,
+      "failures": [],
+      "warnings": [],
+      "unresolvedCalls": [],
+      "rowCount": 8,
+      "offset": 0,
+      "rows": [
+        {
+          "id": "FB_Cyclic.xml",
+          "name": "FB_Cyclic",
+          "kind": "SW.Blocks.FB",
+          "callers": [
+            {
+              "caller": "OB_Cyclic.xml",
+              "networkIndex": 0,
+              "block": "OB_Cyclic.xml",
+              "blockName": "OB_Cyclic",
+              "network": 1
+            },
+            {
+              "caller": "OB_Unknown.xml",
+              "networkIndex": 0,
+              "block": "OB_Unknown.xml",
+              "blockName": "OB_Unknown",
+              "network": 1
+            }
+          ],
+          "callees": [],
+          "referenceSites": [
+            {
+              "symbol": "\u0022DB_Shared\u0022.\u0022Value\u0022",
+              "networkIndex": 0,
+              "scope": "GlobalVariable",
+              "accessKind": "Write",
+              "block": "FB_Cyclic.xml",
+              "writeKind": "stAssign",
+              "blockName": "FB_Cyclic",
+              "network": 1,
+              "networkTitle": "",
+              "language": "SCL"
+            },
+            {
+              "symbol": "\u0022DB_Shared\u0022.\u0022Replacement\u0022",
+              "networkIndex": 0,
+              "scope": "GlobalVariable",
+              "accessKind": "Read",
+              "block": "FB_Cyclic.xml",
+              "writeKind": null,
+              "blockName": "FB_Cyclic",
+              "network": 1,
+              "networkTitle": "",
+              "language": "SCL"
+            },
+            {
+              "symbol": "\u0022DB_Shared\u0022.\u0022ValueX\u0022",
+              "networkIndex": 0,
+              "scope": "GlobalVariable",
+              "accessKind": "Write",
+              "block": "FB_Cyclic.xml",
+              "writeKind": "stAssign",
+              "blockName": "FB_Cyclic",
+              "network": 1,
+              "networkTitle": "",
+              "language": "SCL"
+            },
+            {
+              "symbol": "\u0022DB_Shared\u0022.\u0022ReadOnly\u0022",
+              "networkIndex": 0,
+              "scope": "GlobalVariable",
+              "accessKind": "Read",
+              "block": "FB_Cyclic.xml",
+              "writeKind": null,
+              "blockName": "FB_Cyclic",
+              "network": 1,
+              "networkTitle": "",
+              "language": "SCL"
+            },
+            {
+              "symbol": "\u0022DB_Shared\u0022.\u0022ValueX\u0022",
+              "networkIndex": 0,
+              "scope": "GlobalVariable",
+              "accessKind": "Write",
+              "block": "FB_Cyclic.xml",
+              "writeKind": "stAssign",
+              "blockName": "FB_Cyclic",
+              "network": 1,
+              "networkTitle": "",
+              "language": "SCL"
+            }
+          ],
+          "truncated": false
+        },
+        {
+          "id": "FB_Main.xml",
+          "name": "FB_Main",
+          "kind": "SW.Blocks.FB",
+          "callers": [
+            {
+              "caller": "OB_Main.xml",
+              "networkIndex": 0,
+              "block": "OB_Main.xml",
+              "blockName": "OB_S42_Cyclic",
+              "network": 1
+            }
+          ],
+          "callees": [],
+          "referenceSites": [
+            {
+              "symbol": "\u0022DB_Shared\u0022.\u0022Value\u0022.\u0022Hi\u0022",
+              "networkIndex": 0,
+              "scope": "GlobalVariable",
+              "accessKind": "Read",
+              "block": "FB_Main.xml",
+              "writeKind": null,
+              "blockName": "FB_Main",
+              "network": 1,
+              "networkTitle": "",
+              "language": "SCL"
+            },
+            {
+              "symbol": "\u0022DB_Shared\u0022.\u0022ReadOnly\u0022",
+              "networkIndex": 0,
+              "scope": "GlobalVariable",
+              "accessKind": "Read",
+              "block": "FB_Main.xml",
+              "writeKind": null,
+              "blockName": "FB_Main",
+              "network": 1,
+              "networkTitle": "",
+              "language": "SCL"
+            }
+          ],
+          "truncated": false
+        },
+        {
+          "id": "FC_CoilA.xml",
+          "name": "FC_CoilA",
+          "kind": "SW.Blocks.FC",
+          "callers": [],
+          "callees": [],
+          "referenceSites": [
+            {
+              "symbol": "\u0022DB_Out\u0022.\u0022Lamp\u0022",
+              "networkIndex": 0,
+              "scope": "GlobalVariable",
+              "accessKind": "Write",
+              "block": "FC_CoilA.xml",
+              "writeKind": "assign",
+              "blockName": "FC_CoilA",
+              "network": 1,
+              "networkTitle": "AND logic | \u4E0E\u903B\u8F91",
+              "language": "LAD"
+            }
+          ],
+          "truncated": false
+        },
+        {
+          "id": "FC_CoilB.xml",
+          "name": "FC_CoilB",
+          "kind": "SW.Blocks.FC",
+          "callers": [],
+          "callees": [],
+          "referenceSites": [
+            {
+              "symbol": "\u0022DB_Out\u0022.\u0022Lamp\u0022",
+              "networkIndex": 0,
+              "scope": "GlobalVariable",
+              "accessKind": "Write",
+              "block": "FC_CoilB.xml",
+              "writeKind": "assign",
+              "blockName": "FC_CoilB",
+              "network": 1,
+              "networkTitle": "AND logic | \u4E0E\u903B\u8F91",
+              "language": "LAD"
+            }
+          ],
+          "truncated": false
+        },
+        {
+          "id": "FC_Latch.xml",
+          "name": "FC_Latch",
+          "kind": "SW.Blocks.FC",
+          "callers": [],
+          "callees": [],
+          "referenceSites": [
+            {
+              "symbol": "\u0022DB_Out\u0022.\u0022Latched\u0022",
+              "networkIndex": 0,
+              "scope": "GlobalVariable",
+              "accessKind": "Write",
+              "block": "FC_Latch.xml",
+              "writeKind": "set",
+              "blockName": "FC_Latch",
+              "network": 1,
+              "networkTitle": "AND logic | \u4E0E\u903B\u8F91",
+              "language": "LAD"
+            },
+            {
+              "symbol": "\u0022DB_Out\u0022.\u0022Latched\u0022",
+              "networkIndex": 1,
+              "scope": "GlobalVariable",
+              "accessKind": "Write",
+              "block": "FC_Latch.xml",
+              "writeKind": "reset",
+              "blockName": "FC_Latch",
+              "network": 2,
+              "networkTitle": "Pass-through | \u76F4\u901A",
+              "language": "LAD"
+            }
+          ],
+          "truncated": false
+        },
+        {
+          "id": "OB_Cyclic.xml",
+          "name": "OB_Cyclic",
+          "kind": "SW.Blocks.OB",
+          "callers": [],
+          "callees": [
+            {
+              "callee": "FB_Cyclic.xml",
+              "networkIndex": 0,
+              "block": "OB_Cyclic.xml",
+              "blockName": "OB_Cyclic",
+              "network": 1
+            }
+          ],
+          "referenceSites": [
+            {
+              "symbol": "\u0022DB_S42_Data\u0022.\u0022Run\u0022",
+              "networkIndex": 0,
+              "scope": "GlobalVariable",
+              "accessKind": "Read",
+              "block": "OB_Cyclic.xml",
+              "writeKind": null,
+              "blockName": "OB_Cyclic",
+              "network": 1,
+              "networkTitle": "",
+              "language": "SCL"
+            }
+          ],
+          "truncated": false
+        },
+        {
+          "id": "OB_Main.xml",
+          "name": "OB_S42_Cyclic",
+          "kind": "SW.Blocks.OB",
+          "callers": [],
+          "callees": [
+            {
+              "callee": "FB_Main.xml",
+              "networkIndex": 0,
+              "block": "OB_Main.xml",
+              "blockName": "OB_S42_Cyclic",
+              "network": 1
+            }
+          ],
+          "referenceSites": [
+            {
+              "symbol": "\u0022DB_S42_Data\u0022.\u0022Run\u0022",
+              "networkIndex": 0,
+              "scope": "GlobalVariable",
+              "accessKind": "Read",
+              "block": "OB_Main.xml",
+              "writeKind": null,
+              "blockName": "OB_S42_Cyclic",
+              "network": 1,
+              "networkTitle": "",
+              "language": "SCL"
+            }
+          ],
+          "truncated": false
+        },
+        {
+          "id": "OB_Unknown.xml",
+          "name": "OB_Unknown",
+          "kind": "SW.Blocks.OB",
+          "callers": [],
+          "callees": [
+            {
+              "callee": "FB_Cyclic.xml",
+              "networkIndex": 0,
+              "block": "OB_Unknown.xml",
+              "blockName": "OB_Unknown",
+              "network": 1
+            }
+          ],
+          "referenceSites": [
+            {
+              "symbol": "\u0022DB_S42_Data\u0022.\u0022Run\u0022",
+              "networkIndex": 0,
+              "scope": "GlobalVariable",
+              "accessKind": "Read",
+              "block": "OB_Unknown.xml",
+              "writeKind": null,
+              "blockName": "OB_Unknown",
+              "network": 1,
+              "networkTitle": "",
+              "language": "SCL"
+            }
+          ],
+          "truncated": false
+        }
+      ],
+      "hasMore": false,
+      "truncated": false,
+      "cyclesStopped": 0,
+      "inputParsedCompletely": true,
+      "coverage": {
+        "indexedBlocks": 8,
+        "tagTables": 0,
+        "globalDbs": 0,
+        "classifiedNetworks": 9,
+        "notRead": [],
+        "notCovered": [
+          "indirect/dynamic calls",
+          "HMI",
+          "external clients",
+          "text SCL",
+          "STL",
+          "GRAPH",
+          "unexported objects"
+        ]
+      },
+      "coverageComplete": false,
+      "dataComplete": false,
+      "nativeCrossReferencesQueried": false,
+      "safeToDelete": false,
+      "scope": "Only explicit SimaticML CallInfo and global Symbol nodes in supplied files. Indirect/dynamic calls, HMI references, external clients and omitted exports are not covered. No destructive decision may be inferred from an empty result."
+    },
+    "unresolved": {
+      "action": "unresolved",
+      "fileCount": 8,
+      "indexedBlocks": 8,
+      "failures": [],
+      "warnings": [],
+      "unresolvedCalls": [],
+      "rowCount": 0,
+      "offset": 0,
+      "rows": [],
+      "hasMore": false,
+      "truncated": false,
+      "cyclesStopped": 0,
+      "inputParsedCompletely": true,
+      "coverage": {
+        "indexedBlocks": 8,
+        "tagTables": 0,
+        "globalDbs": 0,
+        "classifiedNetworks": 9,
+        "notRead": [
+          {
+            "file": "",
+            "reason": "No tag table export in the directory"
+          }
+        ],
+        "notCovered": [
+          "indirect/dynamic calls",
+          "HMI",
+          "external clients",
+          "text SCL",
+          "STL",
+          "GRAPH",
+          "unexported objects"
+        ]
+      },
+      "coverageComplete": false,
+      "dataComplete": false,
+      "nativeCrossReferencesQueried": false,
+      "safeToDelete": false,
+      "scope": "Only explicit SimaticML CallInfo and global Symbol nodes in supplied files. Indirect/dynamic calls, HMI references, external clients and omitted exports are not covered. No destructive decision may be inferred from an empty result.",
+      "symbolCheck": "notRead",
+      "reason": "No tag table export in the directory"
+    },
+    "unreachable": {
+      "action": "unreachable",
+      "fileCount": 8,
+      "indexedBlocks": 8,
+      "failures": [],
+      "warnings": [],
+      "unresolvedCalls": [],
+      "rowCount": 3,
+      "offset": 0,
+      "rows": [
+        {
+          "id": "FC_CoilA.xml",
+          "classification": "No explicit call path from supplied OBs; not proof of unused code"
+        },
+        {
+          "id": "FC_CoilB.xml",
+          "classification": "No explicit call path from supplied OBs; not proof of unused code"
+        },
+        {
+          "id": "FC_Latch.xml",
+          "classification": "No explicit call path from supplied OBs; not proof of unused code"
+        }
+      ],
+      "hasMore": false,
+      "truncated": false,
+      "cyclesStopped": 0,
+      "inputParsedCompletely": true,
+      "coverage": {
+        "indexedBlocks": 8,
+        "tagTables": 0,
+        "globalDbs": 0,
+        "classifiedNetworks": 9,
+        "notRead": [],
+        "notCovered": [
+          "indirect/dynamic calls",
+          "HMI",
+          "external clients",
+          "text SCL",
+          "STL",
+          "GRAPH",
+          "unexported objects"
+        ]
+      },
+      "coverageComplete": false,
+      "dataComplete": false,
+      "nativeCrossReferencesQueried": false,
+      "safeToDelete": false,
+      "scope": "Only explicit SimaticML CallInfo and global Symbol nodes in supplied files. Indirect/dynamic calls, HMI references, external clients and omitted exports are not covered. No destructive decision may be inferred from an empty result."
+    },
+    "callPaths": {
+      "action": "callPaths",
+      "fileCount": 8,
+      "indexedBlocks": 8,
+      "failures": [],
+      "warnings": [],
+      "unresolvedCalls": [],
+      "rowCount": 2,
+      "offset": 0,
+      "rows": [
+        {
+          "path": [
+            "OB_Cyclic.xml",
+            "FB_Cyclic.xml"
+          ]
+        },
+        {
+          "path": [
+            "OB_Unknown.xml",
+            "FB_Cyclic.xml"
+          ]
+        }
+      ],
+      "hasMore": false,
+      "truncated": false,
+      "cyclesStopped": 0,
+      "inputParsedCompletely": true,
+      "coverage": {
+        "indexedBlocks": 8,
+        "tagTables": 0,
+        "globalDbs": 0,
+        "classifiedNetworks": 9,
+        "notRead": [],
+        "notCovered": [
+          "indirect/dynamic calls",
+          "HMI",
+          "external clients",
+          "text SCL",
+          "STL",
+          "GRAPH",
+          "unexported objects"
+        ]
+      },
+      "coverageComplete": false,
+      "dataComplete": false,
+      "nativeCrossReferencesQueried": false,
+      "safeToDelete": false,
+      "scope": "Only explicit SimaticML CallInfo and global Symbol nodes in supplied files. Indirect/dynamic calls, HMI references, external clients and omitted exports are not covered. No destructive decision may be inferred from an empty result."
+    }
+  }
+}
