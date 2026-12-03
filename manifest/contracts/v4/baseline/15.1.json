@@ -713,7 +713,7 @@
   "profile": "plc-foundation",
   "release": "15.1",
   "schemas": {
-    "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464": {
+    "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400": {
       "properties": {
         "data": {
           "type": [
@@ -727,1740 +727,9 @@
               "type": "null"
             },
             {
-              "properties": {
-                "code": {
-                  "const": "ACCESS_DENIED"
-                },
-                "details": {
-                  "properties": {
-                    "operation": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "target": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "operation",
-                    "target"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "ALREADY_EXISTS"
-                },
-                "details": {
-                  "properties": {
-                    "target": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "target"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "AUTHENTICATION_REQUIRED"
-                },
-                "details": {
-                  "properties": {
-                    "capability": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "capability"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "CANCELLED"
-                },
-                "details": {
-                  "properties": {
-                    "stage": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "stage"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "COMPILE_ERRORS"
-                },
-                "details": {
-                  "properties": {
-                    "errorCount": {
-                      "minimum": 0,
-                      "type": "integer"
-                    },
-                    "errors": {
-                      "items": {
-                        "properties": {
-                          "description": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "path": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "path",
-                          "description"
-                        ],
-                        "type": "object"
-                      },
-                      "type": "array"
-                    },
-                    "warningCount": {
-                      "minimum": 0,
-                      "type": "integer"
-                    }
-                  },
-                  "required": [
-                    "errorCount",
-                    "warningCount",
-                    "errors"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "CONFIRMATION_REQUIRED"
-                },
-                "details": {
-                  "properties": {
-                    "planHash": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "reason": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "requestId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "reason",
-                    "planHash",
-                    "requestId"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "IDENTITY_MISMATCH"
-                },
-                "details": {
-                  "properties": {
-                    "actual": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "expected": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "target": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "target",
-                    "expected",
-                    "actual"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "INTERNAL_ERROR"
-                },
-                "details": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "INVALID_ARGUMENT"
-                },
-                "details": {
-                  "properties": {
-                    "allowedValues": {
-                      "items": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "type": "array"
-                    },
-                    "expected": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "parameter": {
-                      "type": "string"
-                    },
-                    "parameters": {
-                      "items": {
-                        "type": "string"
-                      },
-                      "type": "array"
-                    }
-                  },
-                  "required": [
-                    "parameter",
-                    "allowedValues",
-                    "parameters",
-                    "expected"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "IO_FAILED"
-                },
-                "details": {
-                  "properties": {
-                    "operation": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "path": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "operation",
-                    "path"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "LIMIT_EXCEEDED"
-                },
-                "details": {
-                  "properties": {
-                    "actual": {
-                      "anyOf": [
-                        {
-                          "minimum": 0,
-                          "type": "integer"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "limit": {
-                      "anyOf": [
-                        {
-                          "minimum": 0,
-                          "type": "integer"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "parameter": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "parameter",
-                    "limit",
-                    "actual"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "NATIVE_OPERATION_FAILED"
-                },
-                "details": {
-                  "properties": {
-                    "evidence": {
-                      "type": "object"
-                    },
-                    "nativeCode": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "nativeMessage": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "nativeCode",
-                    "nativeMessage",
-                    "evidence"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "NOT_EXECUTED"
-                },
-                "details": {
-                  "properties": {
-                    "causeIndex": {
-                      "anyOf": [
-                        {
-                          "minimum": 0,
-                          "type": "integer"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "causeIndex"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "NOT_FOUND"
-                },
-                "details": {
-                  "properties": {
-                    "target": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "target"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "OFFLINE_REQUIRED"
-                },
-                "details": {
-                  "properties": {
-                    "targets": {
-                      "items": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "type": "array"
-                    }
-                  },
-                  "required": [
-                    "targets"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "OPERATION_IN_PROGRESS"
-                },
-                "details": {
-                  "properties": {
-                    "requestId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "requestId"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "OUTCOME_UNKNOWN"
-                },
-                "details": {
-                  "properties": {
-                    "evidence": {
-                      "type": "object"
-                    },
-                    "reason": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "stage": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "stage",
-                    "evidence",
-                    "reason"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "PARTIAL_FAILURE"
-                },
-                "details": {
-                  "properties": {
-                    "failed": {
-                      "minimum": 0,
-                      "type": "integer"
-                    },
-                    "notExecuted": {
-                      "minimum": 0,
-                      "type": "integer"
-                    },
-                    "succeeded": {
-                      "minimum": 0,
-                      "type": "integer"
-                    }
-                  },
-                  "required": [
-                    "succeeded",
-                    "failed",
-                    "notExecuted"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "PLAN_STALE"
-                },
-                "details": {
-                  "properties": {
-                    "planHash": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "previewToken": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "reason": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "planHash",
-                    "reason",
-                    "previewToken"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "PRECONDITION_FAILED"
-                },
-                "details": {
-                  "properties": {
-                    "condition": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "parameter": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "target": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "condition",
-                    "target",
-                    "parameter"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "PROJECT_NOT_BOUND"
-                },
-                "details": {
-                  "properties": {},
-                  "required": [],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "RESOURCE_UNAVAILABLE"
-                },
-                "details": {
-                  "properties": {
-                    "resource": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "resource"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "TARGET_AMBIGUOUS"
-                },
-                "details": {
-                  "properties": {
-                    "candidates": {
-                      "items": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "type": "array"
-                    },
-                    "target": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "target",
-                    "candidates"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "TIMEOUT"
-                },
-                "details": {
-                  "properties": {
-                    "stage": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "stage"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "TOOL_NOT_FOUND"
-                },
-                "details": {
-                  "properties": {
-                    "tool": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "tool"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "const": "UNSUPPORTED_CAPABILITY"
-                },
-                "details": {
-                  "properties": {
-                    "action": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "capability": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "releaseKey": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "releaseKey",
-                    "capability",
-                    "action"
-                  ],
-                  "type": "object"
-                },
-                "innererror": {
-                  "properties": {
-                    "diagnosticId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "exceptionType": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "hResult": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "exceptionType",
-                    "hResult",
-                    "diagnosticId"
-                  ],
-                  "type": "object"
-                },
-                "message": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "code",
-                "message",
-                "details"
-              ],
-              "type": "object"
-            },
-            {
-              "properties": {
-                "code": {
-                  "minLength": 1,
-                  "not": {
+              "if": {
+                "properties": {
+                  "code": {
                     "enum": [
                       "ACCESS_DENIED",
                       "ALREADY_EXISTS",
@@ -2488,8 +757,15 @@
                       "TIMEOUT",
                       "TOOL_NOT_FOUND",
                       "UNSUPPORTED_CAPABILITY"
-                    ]
-                  },
+                    ],
+                    "type": "string"
+                  }
+                }
+              },
+              "properties": {
+                "code": {
+                  "description": "Known error codes: ACCESS_DENIED, ALREADY_EXISTS, AUTHENTICATION_REQUIRED, CANCELLED, COMPILE_ERRORS, CONFIRMATION_REQUIRED, IDENTITY_MISMATCH, INTERNAL_ERROR, INVALID_ARGUMENT, IO_FAILED, LIMIT_EXCEEDED, NATIVE_OPERATION_FAILED, NOT_EXECUTED, NOT_FOUND, OFFLINE_REQUIRED, OPERATION_IN_PROGRESS, OUTCOME_UNKNOWN, PARTIAL_FAILURE, PLAN_STALE, PRECONDITION_FAILED, PROJECT_NOT_BOUND, RESOURCE_UNAVAILABLE, TARGET_AMBIGUOUS, TIMEOUT, TOOL_NOT_FOUND, UNSUPPORTED_CAPABILITY. GetToolUsage() returns each code's details schema in errorDetails.",
+                  "minLength": 1,
                   "type": "string"
                 },
                 "details": {
@@ -2505,6 +781,38 @@
                 "message",
                 "details"
               ],
+              "then": {
+                "properties": {
+                  "innererror": {
+                    "properties": {
+                      "diagnosticId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "exceptionType": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "hResult": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "exceptionType",
+                      "hResult",
+                      "diagnosticId"
+                    ],
+                    "type": "object"
+                  }
+                }
+              },
               "type": "object"
             }
           ]
@@ -2745,7 +1053,7 @@
         "type": "object"
       },
       "name": "AnalyzeGlobalLibraryPackage",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -2779,7 +1087,7 @@
         "type": "object"
       },
       "name": "AnalyzeHmiTemplateReference",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -2818,7 +1126,7 @@
         "type": "object"
       },
       "name": "AnalyzePlcCrossReferences",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -2896,7 +1204,7 @@
         "type": "object"
       },
       "name": "AnalyzePlcReferences",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -2964,7 +1272,7 @@
         "type": "object"
       },
       "name": "AnalyzePlcSclSource",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -3010,7 +1318,7 @@
         "type": "object"
       },
       "name": "ApplyGenerationPlan",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -3034,7 +1342,7 @@
         "type": "object"
       },
       "name": "ApplyToolBatch",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -3063,7 +1371,7 @@
         "type": "object"
       },
       "name": "ArchiveSavedProject",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -3117,7 +1425,7 @@
         "type": "object"
       },
       "name": "AttachDeviceNodeToSubnet",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -3146,7 +1454,7 @@
         "type": "object"
       },
       "name": "AttachOpenProject",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -3238,7 +1546,7 @@
         "type": "object"
       },
       "name": "AuditEngineeringExports",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -4854,7 +3162,7 @@
         "type": "object"
       },
       "name": "BuildAndImportPlcArtifact",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5067,7 +3375,7 @@
         "type": "object"
       },
       "name": "BuildDeviceAmlDocument",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5082,6 +3390,7 @@
         "properties": {
           "globalDb": {
             "additionalProperties": false,
+            "description": "DB name, number and ordered staticMembers, each with a name, datatype and optional startValue.",
             "minProperties": 0,
             "properties": {
               "dbName": {
@@ -5205,7 +3514,7 @@
         "type": "object"
       },
       "name": "BuildPlcGlobalDb",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5249,7 +3558,7 @@
         "type": "object"
       },
       "name": "BuildPlcSymbolManifestFromPath",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5278,6 +3587,7 @@
           },
           "udt": {
             "additionalProperties": false,
+            "description": "PLC data type name and ordered members, each with its name and datatype.",
             "minProperties": 0,
             "properties": {
               "members": {
@@ -5369,7 +3679,7 @@
         "type": "object"
       },
       "name": "BuildPlcUdt",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5404,7 +3714,7 @@
         "type": "object"
       },
       "name": "BuildProjectScaffold",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5428,7 +3738,7 @@
         "type": "object"
       },
       "name": "BuildReleaseDiagnosticReport",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5462,7 +3772,7 @@
         "type": "object"
       },
       "name": "BuildReleaseHandoffArtifacts",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5486,7 +3796,7 @@
         "type": "object"
       },
       "name": "BuildReleaseManifest",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5510,7 +3820,7 @@
         "type": "object"
       },
       "name": "BuildReleaseRunbook",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5541,7 +3851,7 @@
         "type": "object"
       },
       "name": "CallTool",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5568,7 +3878,7 @@
         "type": "object"
       },
       "name": "CheckDownloadReadiness",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5604,7 +3914,7 @@
         "type": "object"
       },
       "name": "CheckLibraryUpdates",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5631,7 +3941,7 @@
         "type": "object"
       },
       "name": "CheckProductUpdate",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5660,7 +3970,7 @@
         "type": "object"
       },
       "name": "CleanupStagedImportFiles",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5675,6 +3985,7 @@
         "properties": {
           "olderThanHours": {
             "default": 24,
+            "description": "Minimum age in hours of the parked responses to delete. Zero clears every handle in this session.",
             "examples": [
               0
             ],
@@ -5684,7 +3995,7 @@
         "type": "object"
       },
       "name": "ClearExportHandles",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5732,7 +4043,7 @@
         "type": "object"
       },
       "name": "CloseProject",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5791,7 +4102,7 @@
         "type": "object"
       },
       "name": "ComparePlcBlockDocuments",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5805,6 +4116,7 @@
         "additionalProperties": false,
         "properties": {
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "items": {
               "type": "string"
             },
@@ -5816,6 +4128,7 @@
             "type": "boolean"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "items": {
               "type": "string"
             },
@@ -5888,7 +4201,7 @@
         "type": "object"
       },
       "name": "CompareProjects",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5928,7 +4241,7 @@
         "type": "object"
       },
       "name": "CompareSoftwareToOnline",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -5985,7 +4298,7 @@
         "type": "object"
       },
       "name": "CompileDevice",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6012,7 +4325,7 @@
         "type": "object"
       },
       "name": "CompileHmiDiagnostics",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6077,7 +4390,7 @@
         "type": "object"
       },
       "name": "CompilePlcDiagnostics",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6142,7 +4455,7 @@
         "type": "object"
       },
       "name": "CompilePlcSoftware",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6216,7 +4529,7 @@
         "type": "object"
       },
       "name": "ConfigureMotionHardwareConnection",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6277,7 +4590,7 @@
         "type": "object"
       },
       "name": "ConnectDeviceNodesToProfinetSubnet",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6293,7 +4606,7 @@
         "type": "object"
       },
       "name": "ConnectIsolatedPortal",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6366,7 +4679,7 @@
         "type": "object"
       },
       "name": "ConnectOnlinePlc",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6395,7 +4708,7 @@
         "type": "object"
       },
       "name": "ConnectPortal",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6485,7 +4798,7 @@
         "type": "object"
       },
       "name": "ConvertEngineeringTable",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6556,7 +4869,7 @@
         "type": "object"
       },
       "name": "CreateDevice",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6611,7 +4924,7 @@
         "type": "object"
       },
       "name": "CreateLibraryMasterCopy",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6645,7 +4958,7 @@
         "type": "object"
       },
       "name": "CreatePlcBlockGroup",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6699,7 +5012,7 @@
         "type": "object"
       },
       "name": "CreatePlcInstanceDb",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6758,7 +5071,7 @@
         "type": "object"
       },
       "name": "CreatePlcTag",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6807,7 +5120,7 @@
         "type": "object"
       },
       "name": "CreatePlcTagTable",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6841,7 +5154,7 @@
         "type": "object"
       },
       "name": "CreatePlcTypeGroup",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6900,7 +5213,7 @@
         "type": "object"
       },
       "name": "CreatePlcUserConstant",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6944,7 +5257,7 @@
         "type": "object"
       },
       "name": "CreateProject",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6978,7 +5291,7 @@
         "type": "object"
       },
       "name": "DeleteEmptyPlcBlockGroup",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -6992,6 +5305,7 @@
         "additionalProperties": false,
         "properties": {
           "exportId": {
+            "description": "Opaque handle for this session's parked response, returned with the response or by ListExportHandles.",
             "examples": [
               "<exportId from response>"
             ],
@@ -7004,7 +5318,7 @@
         "type": "object"
       },
       "name": "DeleteExportHandle",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7049,7 +5363,7 @@
         "type": "object"
       },
       "name": "DeleteHmiTag",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7098,7 +5412,7 @@
         "type": "object"
       },
       "name": "DeletePlcBlock",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7152,7 +5466,7 @@
         "type": "object"
       },
       "name": "DeletePlcExternalSource",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7201,7 +5515,7 @@
         "type": "object"
       },
       "name": "DeletePlcTagTable",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7250,7 +5564,7 @@
         "type": "object"
       },
       "name": "DeletePlcType",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7284,7 +5598,7 @@
         "type": "object"
       },
       "name": "DescribeHmiScreen",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7313,7 +5627,7 @@
         "type": "object"
       },
       "name": "DescribeHmiSoftware",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7352,7 +5666,7 @@
         "type": "object"
       },
       "name": "DescribeHmiTag",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7386,7 +5700,7 @@
         "type": "object"
       },
       "name": "DescribeHmiTagTable",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7440,7 +5754,7 @@
         "type": "object"
       },
       "name": "DescribeObject",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7493,7 +5807,7 @@
         "type": "object"
       },
       "name": "DescribeObjectProperty",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7528,7 +5842,7 @@
         "type": "object"
       },
       "name": "DescribePlcBlockLogic",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7583,7 +5897,7 @@
         "type": "object"
       },
       "name": "DescribeService",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7612,7 +5926,7 @@
         "type": "object"
       },
       "name": "DescribeStandardPackage",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7639,7 +5953,7 @@
         "type": "object"
       },
       "name": "DisconnectOnlinePlc",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7655,7 +5969,7 @@
         "type": "object"
       },
       "name": "DisconnectOnlinePlcs",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7672,7 +5986,7 @@
         "type": "object"
       },
       "name": "DisconnectPortal",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7836,7 +6150,7 @@
         "type": "object"
       },
       "name": "DownloadPlc",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7852,7 +6166,7 @@
         "type": "object"
       },
       "name": "EnsureOpennessUserGroup",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7901,7 +6215,7 @@
         "type": "object"
       },
       "name": "EnsureSubnet",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -7978,7 +6292,7 @@
         "type": "object"
       },
       "name": "ExchangeMotionCamData",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -8031,7 +6345,7 @@
         "type": "object"
       },
       "name": "ExportDeviceAml",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -8080,7 +6394,7 @@
         "type": "object"
       },
       "name": "ExportHmiConnection",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -8134,7 +6448,7 @@
         "type": "object"
       },
       "name": "ExportHmiProgram",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -8198,7 +6512,7 @@
         "type": "object"
       },
       "name": "ExportHmiScreen",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -8247,7 +6561,7 @@
         "type": "object"
       },
       "name": "ExportHmiTagTable",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -8291,7 +6605,7 @@
         "type": "object"
       },
       "name": "ExportOpcUaInterface",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -8355,7 +6669,7 @@
         "type": "object"
       },
       "name": "ExportPlcBlock",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -8429,7 +6743,7 @@
         "type": "object"
       },
       "name": "ExportPlcBlocks",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -8488,7 +6802,7 @@
         "type": "object"
       },
       "name": "ExportPlcTagTable",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -8562,7 +6876,7 @@
         "type": "object"
       },
       "name": "ExportPlcTagTables",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -8600,7 +6914,7 @@
         "type": "object"
       },
       "name": "ExportPlcTestReport",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -8664,7 +6978,7 @@
         "type": "object"
       },
       "name": "ExportPlcType",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -8752,7 +7066,7 @@
         "type": "object"
       },
       "name": "ExportPlcTypes",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -8811,7 +7125,7 @@
         "type": "object"
       },
       "name": "ExportPlcWatchTable",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -8879,7 +7193,7 @@
         "type": "object"
       },
       "name": "ExportPlcWatchTablesToDirectory",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -8918,7 +7232,7 @@
         "type": "object"
       },
       "name": "ExportProjectTexts",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -8977,7 +7291,7 @@
         "type": "object"
       },
       "name": "ExportTechnologyObject",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9036,7 +7350,7 @@
         "type": "object"
       },
       "name": "ExportTechnologyObjectsToDirectory",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9084,7 +7398,7 @@
         "type": "object"
       },
       "name": "ExtractPlcBlockMetrics",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9127,7 +7441,7 @@
           },
           "query": {
             "default": "",
-            "description": "All capability words must match. Single words also match descriptions, ranked below tool names and aliases. Empty browses the catalog.",
+            "description": "All capability words must match. Single words also match descriptions, ranked below tool names and aliases. Empty browses the catalog. Common Chinese engineering terms are mapped to these words.",
             "examples": [
               "watch table"
             ],
@@ -9137,7 +7451,7 @@
         "type": "object"
       },
       "name": "FindTools",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9194,7 +7508,7 @@
         "type": "object"
       },
       "name": "GenerateAcceptanceReport",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9243,7 +7557,7 @@
         "type": "object"
       },
       "name": "GenerateBlocksFromExternalSource",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9316,7 +7630,7 @@
         "type": "object"
       },
       "name": "GenerateErrorReport",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9389,7 +7703,7 @@
         "type": "object"
       },
       "name": "GenerateOpcUaModelledInterface",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9449,7 +7763,7 @@
         "type": "object"
       },
       "name": "GeneratePlcDocumentation",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9491,7 +7805,7 @@
         "type": "object"
       },
       "name": "GeneratePlcSourceFromBlocks",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9540,7 +7854,7 @@
         "type": "object"
       },
       "name": "GenerateSivarc",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9556,7 +7870,7 @@
         "type": "object"
       },
       "name": "GetApprovalStatus",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9580,7 +7894,7 @@
         "type": "object"
       },
       "name": "GetCallResult",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9616,7 +7930,7 @@
         "type": "object"
       },
       "name": "GetClassicHmiGlobalization",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9662,7 +7976,7 @@
         "type": "object"
       },
       "name": "GetClassicHmiScreenTree",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9676,12 +7990,14 @@
         "additionalProperties": false,
         "properties": {
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "items": {
               "type": "string"
             },
             "type": "array"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "items": {
               "type": "string"
             },
@@ -9706,7 +8022,7 @@
         "type": "object"
       },
       "name": "GetDeviceAddressing",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9747,7 +8063,7 @@
         "type": "object"
       },
       "name": "GetDeviceAttributes",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9784,7 +8100,7 @@
         "type": "object"
       },
       "name": "GetDeviceInfo",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9821,7 +8137,7 @@
         "type": "object"
       },
       "name": "GetDeviceIpAddress",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9845,7 +8161,7 @@
         "type": "object"
       },
       "name": "GetDeviceItemInfo",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9869,7 +8185,7 @@
         "type": "object"
       },
       "name": "GetDeviceItemIoAddresses",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9893,7 +8209,7 @@
         "type": "object"
       },
       "name": "GetDeviceItemNetworkInfo",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9922,7 +8238,7 @@
         "type": "object"
       },
       "name": "GetDeviceItemTree",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9951,7 +8267,7 @@
         "type": "object"
       },
       "name": "GetDevicePlugLocations",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -9965,6 +8281,7 @@
         "additionalProperties": false,
         "properties": {
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "examples": [
               [
                 "<exact drive device>"
@@ -10016,6 +8333,7 @@
             "type": "boolean"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "examples": [
               [
                 "<exact drive/control unit item>"
@@ -10096,7 +8414,7 @@
         "type": "object"
       },
       "name": "GetDriveParameters",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10121,7 +8439,7 @@
         "type": "object"
       },
       "name": "GetEnvironmentDiagnostics",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10163,7 +8481,7 @@
         "type": "object"
       },
       "name": "GetExportContent",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10187,7 +8505,7 @@
         "type": "object"
       },
       "name": "GetGenerationRun",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10201,12 +8519,14 @@
         "additionalProperties": false,
         "properties": {
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "items": {
               "type": "string"
             },
             "type": "array"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "items": {
               "type": "string"
             },
@@ -10231,7 +8551,7 @@
         "type": "object"
       },
       "name": "GetHardwareFeatures",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10255,7 +8575,7 @@
         "type": "object"
       },
       "name": "GetHmiProgramInfo",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10294,7 +8614,7 @@
         "type": "object"
       },
       "name": "GetHmiScreenSnapshot",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10336,7 +8656,7 @@
         "type": "object"
       },
       "name": "GetLibraryOverview",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10380,7 +8700,7 @@
         "type": "object"
       },
       "name": "GetLibraryType",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10426,7 +8746,7 @@
         "type": "object"
       },
       "name": "GetMotionAxisConfiguration",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10472,7 +8792,7 @@
         "type": "object"
       },
       "name": "GetNativeInvocationLog",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10526,7 +8846,7 @@
         "type": "object"
       },
       "name": "GetObjectProperty",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10540,6 +8860,7 @@
         "additionalProperties": false,
         "properties": {
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "items": {
               "type": "string"
             },
@@ -10571,6 +8892,7 @@
             "type": "boolean"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "items": {
               "type": "string"
             },
@@ -10629,7 +8951,7 @@
         "type": "object"
       },
       "name": "GetOnlineDriveParameters",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10656,7 +8978,7 @@
         "type": "object"
       },
       "name": "GetOnlineState",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10672,7 +8994,7 @@
         "type": "object"
       },
       "name": "GetOpennessCompatibility",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10711,7 +9033,7 @@
         "type": "object"
       },
       "name": "GetOpennessGuidance",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10727,7 +9049,7 @@
         "type": "object"
       },
       "name": "GetOpennessWorkerStatus",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10762,7 +9084,7 @@
         "type": "object"
       },
       "name": "GetPlcBlockEditCapabilities",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10786,7 +9108,7 @@
         "type": "object"
       },
       "name": "GetPlcBlockHierarchy",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10815,7 +9137,7 @@
         "type": "object"
       },
       "name": "GetPlcBlockInfo",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10851,7 +9173,7 @@
         "type": "object"
       },
       "name": "GetPlcBlockScopes",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10875,7 +9197,7 @@
         "type": "object"
       },
       "name": "GetPlcChecksums",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10912,7 +9234,7 @@
         "type": "object"
       },
       "name": "GetPlcLiveValuesOpcUa",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -10977,7 +9299,7 @@
         "type": "object"
       },
       "name": "GetPlcLiveValuesS7",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11029,7 +9351,7 @@
         "type": "object"
       },
       "name": "GetPlcObjectFingerprints",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11053,7 +9375,7 @@
         "type": "object"
       },
       "name": "GetPlcOpcUaConfiguration",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11097,7 +9419,7 @@
         "type": "object"
       },
       "name": "GetPlcPutGetAccess",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11141,7 +9463,7 @@
         "type": "object"
       },
       "name": "GetPlcRunStateS7",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11208,7 +9530,7 @@
         "type": "object"
       },
       "name": "GetPlcSimAdvancedTags",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11273,7 +9595,7 @@
         "type": "object"
       },
       "name": "GetPlcTagTableConstants",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11302,7 +9624,7 @@
         "type": "object"
       },
       "name": "GetPlcTypeInfo",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11336,7 +9658,7 @@
         "type": "object"
       },
       "name": "GetPlcWatchTableCurrentValuesReadOnly",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11380,7 +9702,7 @@
         "type": "object"
       },
       "name": "GetPlcWebDiagnostics",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11432,7 +9754,7 @@
         "type": "object"
       },
       "name": "GetPlcWebVars",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11456,7 +9778,7 @@
         "type": "object"
       },
       "name": "GetPortalConnectionReadiness",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11497,7 +9819,7 @@
         "type": "object"
       },
       "name": "GetPortalInfo",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11514,7 +9836,7 @@
         "type": "object"
       },
       "name": "GetProjectInfo",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11530,7 +9852,7 @@
         "type": "object"
       },
       "name": "GetProjectProtection",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11569,7 +9891,7 @@
         "type": "object"
       },
       "name": "GetProjectSettings",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11585,7 +9907,7 @@
         "type": "object"
       },
       "name": "GetProjectTopology",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11602,7 +9924,7 @@
         "type": "object"
       },
       "name": "GetProjectTree",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11619,7 +9941,7 @@
         "type": "object"
       },
       "name": "GetSessionState",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11683,7 +10005,7 @@
         "type": "object"
       },
       "name": "GetSivarcRuleTree",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11707,7 +10029,7 @@
         "type": "object"
       },
       "name": "GetSoftwareInfo",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11731,7 +10053,7 @@
         "type": "object"
       },
       "name": "GetSoftwareTree",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11775,7 +10097,7 @@
         "type": "object"
       },
       "name": "GetTechnologyObjectTree",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11800,6 +10122,7 @@
           },
           "exampleKind": {
             "default": "all",
+            "description": "Filter examples to ordered tool-call sequences, programming-language examples, or both (all).",
             "enum": [
               "all",
               "sequence",
@@ -11814,12 +10137,14 @@
           },
           "limit": {
             "default": 80,
+            "description": "Maximum number of tools, reference results or document lines to return in one page.",
             "maximum": 200,
             "minimum": 1,
             "type": "integer"
           },
           "offset": {
             "default": 0,
+            "description": "Zero-based position in the tool list, reference results or lines of the selected document.",
             "minimum": 0,
             "type": "integer"
           },
@@ -11842,7 +10167,7 @@
         "type": "object"
       },
       "name": "GetToolUsage",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11891,7 +10216,7 @@
         "type": "object"
       },
       "name": "GetUnifiedRuntimeAlarms",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11928,7 +10253,7 @@
         "type": "object"
       },
       "name": "GetUnifiedRuntimeTags",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11967,7 +10292,7 @@
         "type": "object"
       },
       "name": "GetV21EcosystemCatalog",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -11999,7 +10324,7 @@
         "type": "object"
       },
       "name": "GetWorkbenchSelection",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -12016,7 +10341,7 @@
         "type": "object"
       },
       "name": "GetWorkbenchState",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -12065,7 +10390,7 @@
         "type": "object"
       },
       "name": "ImportDeviceAml",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -12114,7 +10439,7 @@
         "type": "object"
       },
       "name": "ImportHmiConnection",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -12180,7 +10505,7 @@
         "type": "object"
       },
       "name": "ImportHmiScreen",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -12244,7 +10569,7 @@
         "type": "object"
       },
       "name": "ImportHmiScreensFromDirectory",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -12310,7 +10635,7 @@
         "type": "object"
       },
       "name": "ImportHmiTagTable",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -12374,7 +10699,7 @@
         "type": "object"
       },
       "name": "ImportHmiTagTablesFromDirectory",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -12423,7 +10748,7 @@
         "type": "object"
       },
       "name": "ImportOpcUaInterface",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -12485,7 +10810,7 @@
         "type": "object"
       },
       "name": "ImportPlcBlock",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -12557,7 +10882,7 @@
         "type": "object"
       },
       "name": "ImportPlcBlockVerified",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -12647,7 +10972,7 @@
         "type": "object"
       },
       "name": "ImportPlcBlocksFromDirectory",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -12701,7 +11026,7 @@
         "type": "object"
       },
       "name": "ImportPlcExternalSource",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -12811,7 +11136,7 @@
         "type": "object"
       },
       "name": "ImportPlcProgramFromDirectory",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -12865,7 +11190,7 @@
         "type": "object"
       },
       "name": "ImportPlcTagTable",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -12934,7 +11259,7 @@
         "type": "object"
       },
       "name": "ImportPlcTagTablesFromDirectory",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -12996,7 +11321,7 @@
         "type": "object"
       },
       "name": "ImportPlcType",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -13054,7 +11379,7 @@
         "type": "object"
       },
       "name": "ImportPlcWatchTableOffline",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -13088,7 +11413,7 @@
         "type": "object"
       },
       "name": "ImportProjectTexts",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -13119,7 +11444,7 @@
         "type": "object"
       },
       "name": "InitializeEnvironment",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -13141,7 +11466,7 @@
         "type": "object"
       },
       "name": "InitializeSimotionScripting",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -13210,7 +11535,7 @@
         "type": "object"
       },
       "name": "InstantiatePlcTemplates",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -13358,7 +11683,7 @@
         "type": "object"
       },
       "name": "InvokeObject",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -13507,7 +11832,7 @@
         "type": "object"
       },
       "name": "InvokeService",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -13912,7 +12237,7 @@
         "type": "object"
       },
       "name": "InvokeUnifiedOpenPipe",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -13962,7 +12287,7 @@
         "type": "object"
       },
       "name": "ListClassicHmiFaceplates",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14003,7 +12328,7 @@
         "type": "object"
       },
       "name": "ListClassicHmiScripts",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14053,6 +12378,7 @@
             "type": "string"
           },
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "items": {
               "type": "string"
             },
@@ -14064,6 +12390,7 @@
             "type": "boolean"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "items": {
               "type": "string"
             },
@@ -14089,7 +12416,7 @@
         "type": "object"
       },
       "name": "ListDeviceItemChannels",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14111,7 +12438,7 @@
         "type": "object"
       },
       "name": "ListDevices",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14125,6 +12452,7 @@
         "additionalProperties": false,
         "properties": {
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "examples": [
               [
                 "<exact drive device>"
@@ -14168,6 +12496,7 @@
             "type": "boolean"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "examples": [
               [
                 "<exact drive/control unit item>"
@@ -14186,7 +12515,7 @@
         "type": "object"
       },
       "name": "ListDriveObjects",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14215,6 +12544,7 @@
             "type": "integer"
           },
           "tool": {
+            "description": "Case-insensitive substring of the tool name that produced the parked response. Omit to list handles from all tools.",
             "examples": [
               "ListPlcBlocks"
             ],
@@ -14224,7 +12554,7 @@
         "type": "object"
       },
       "name": "ListExportHandles",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14248,7 +12578,7 @@
         "type": "object"
       },
       "name": "ListHmiConnections",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14284,7 +12614,7 @@
         "type": "object"
       },
       "name": "ListHmiScreenPaths",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14308,7 +12638,7 @@
         "type": "object"
       },
       "name": "ListHmiScreens",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14335,7 +12665,7 @@
         "type": "object"
       },
       "name": "ListHmiTagTables",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14364,7 +12694,7 @@
         "type": "object"
       },
       "name": "ListHmiTags",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14378,12 +12708,14 @@
         "additionalProperties": false,
         "properties": {
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "items": {
               "type": "string"
             },
             "type": "array"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "items": {
               "type": "string"
             },
@@ -14410,7 +12742,7 @@
         "type": "object"
       },
       "name": "ListIoSystems",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14470,7 +12802,7 @@
         "type": "object"
       },
       "name": "ListObjectChildren",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14509,7 +12841,7 @@
         "type": "object"
       },
       "name": "ListPlcBlocks",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14533,7 +12865,7 @@
         "type": "object"
       },
       "name": "ListPlcExternalSources",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14557,7 +12889,7 @@
         "type": "object"
       },
       "name": "ListPlcForceTables",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14592,7 +12924,7 @@
         "type": "object"
       },
       "name": "ListPlcSimAdvancedInstances",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14621,7 +12953,7 @@
         "type": "object"
       },
       "name": "ListPlcSystemConstants",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14669,7 +13001,7 @@
         "type": "object"
       },
       "name": "ListPlcSystemGroups",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14693,7 +13025,7 @@
         "type": "object"
       },
       "name": "ListPlcTagTables",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14722,7 +13054,7 @@
         "type": "object"
       },
       "name": "ListPlcTags",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14751,7 +13083,7 @@
         "type": "object"
       },
       "name": "ListPlcTypes",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14780,7 +13112,7 @@
         "type": "object"
       },
       "name": "ListPlcUserConstants",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14804,7 +13136,7 @@
         "type": "object"
       },
       "name": "ListPlcWatchTables",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14821,7 +13153,7 @@
         "type": "object"
       },
       "name": "ListPortalProcessProjects",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14845,6 +13177,7 @@
             "type": "integer"
           },
           "objectPath": {
+            "description": "Property steps from the SiVArc root for category. Use name to select a collection member, or [] to read the category root.",
             "items": {
               "additionalProperties": false,
               "not": {
@@ -14897,7 +13230,7 @@
         "type": "object"
       },
       "name": "ListSivarcRules",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14914,7 +13247,7 @@
         "type": "object"
       },
       "name": "ListStagedImportFiles",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14930,7 +13263,7 @@
         "type": "object"
       },
       "name": "ListStandardPackages",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14954,7 +13287,7 @@
         "type": "object"
       },
       "name": "ListTechnologyObjects",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14970,7 +13303,7 @@
         "type": "object"
       },
       "name": "ListToolCategories",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -14984,6 +13317,7 @@
         "additionalProperties": false,
         "properties": {
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "items": {
               "type": "string"
             },
@@ -14995,6 +13329,7 @@
             "type": "integer"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "items": {
               "type": "string"
             },
@@ -15025,7 +13360,7 @@
         "type": "object"
       },
       "name": "ListTransferAreas",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -15057,7 +13392,7 @@
         "type": "object"
       },
       "name": "ListTransferRoutes",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -15099,6 +13434,7 @@
                 }
               ]
             },
+            "description": "New scalar values keyed by the writable attributes advertised when reading the named cycle.",
             "type": "object"
           },
           "confirmDelete": {
@@ -15160,7 +13496,7 @@
         "type": "object"
       },
       "name": "ManageClassicHmiCycle",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -15226,7 +13562,7 @@
         "type": "object"
       },
       "name": "ManageClassicHmiFolder",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -15301,7 +13637,7 @@
         "type": "object"
       },
       "name": "ManageClassicHmiGraphic",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -15387,7 +13723,7 @@
         "type": "object"
       },
       "name": "ManageClassicHmiScreenObject",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -15431,6 +13767,7 @@
                 }
               ]
             },
+            "description": "Writable attributes of the VB script at scriptPath, keyed by the attribute names advertised by read.",
             "type": "object"
           },
           "confirmDelete": {
@@ -15480,7 +13817,7 @@
         "type": "object"
       },
       "name": "ManageClassicHmiScript",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -15525,6 +13862,7 @@
                 }
               ]
             },
+            "description": "List attributes for setAttributes, or initial attributes of the entry type named by typeName for createEntry.",
             "type": "object"
           },
           "compositionName": {
@@ -15610,7 +13948,7 @@
         "type": "object"
       },
       "name": "ManageClassicHmiTextGraphicList",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -15653,7 +13991,7 @@
         "type": "object"
       },
       "name": "ManageDeviceUserGroup",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -15726,6 +14064,7 @@
             "type": "string"
           },
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "items": {
               "type": "string"
             },
@@ -15747,6 +14086,7 @@
             "type": "boolean"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "items": {
               "type": "string"
             },
@@ -15796,7 +14136,7 @@
         "type": "object"
       },
       "name": "ManageDriveFunctions",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -15834,6 +14174,7 @@
             "type": "string"
           },
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "items": {
               "type": "string"
             },
@@ -15882,6 +14223,7 @@
             "type": "string"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "items": {
               "type": "string"
             },
@@ -15944,7 +14286,7 @@
         "type": "object"
       },
       "name": "ManageDriveTelegrams",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -15987,7 +14329,7 @@
         "type": "object"
       },
       "name": "ManageGenerationArtifacts",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -16069,7 +14411,7 @@
         "type": "object"
       },
       "name": "ManageGlobalLibrary",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -16171,7 +14513,7 @@
         "type": "object"
       },
       "name": "ManageHardwareObject",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -16198,6 +14540,7 @@
             "type": "string"
           },
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "items": {
               "type": "string"
             },
@@ -16214,6 +14557,7 @@
             "type": "string"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "items": {
               "type": "string"
             },
@@ -16233,7 +14577,7 @@
         "type": "object"
       },
       "name": "ManageHardwareUtilities",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -16275,6 +14619,7 @@
                 }
               ]
             },
+            "description": "Dynamic attribute names and new scalar values for the IO system selected on the interface.",
             "type": "object"
           },
           "confirmDelete": {
@@ -16283,6 +14628,7 @@
             "type": "boolean"
           },
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "items": {
               "type": "string"
             },
@@ -16299,6 +14645,7 @@
             "type": "string"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "items": {
               "type": "string"
             },
@@ -16327,6 +14674,7 @@
                 }
               ]
             },
+            "description": "New Name or Number for the IO system on the selected interface.",
             "type": "object"
           },
           "subnetName": {
@@ -16343,7 +14691,7 @@
         "type": "object"
       },
       "name": "ManageIoSystem",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -16402,7 +14750,7 @@
         "type": "object"
       },
       "name": "ManageLibraryFolder",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -16504,7 +14852,7 @@
         "type": "object"
       },
       "name": "ManageLibraryMasterCopy",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -16579,6 +14927,7 @@
                 }
               ]
             },
+            "description": "New values for Name, DoNotUse or SetForUpdate where the selected library permits them.",
             "type": "object"
           },
           "scopeSoftwarePaths": {
@@ -16615,7 +14964,7 @@
         "type": "object"
       },
       "name": "ManageLibraryType",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -16721,7 +15070,7 @@
         "type": "object"
       },
       "name": "ManageLibraryTypeVersion",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -16806,7 +15155,7 @@
         "type": "object"
       },
       "name": "ManageMachineDescription",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -16876,6 +15225,7 @@
                 }
               ]
             },
+            "description": "Interpreter mapping fields for createMapping or updateMapping. TechnologicalObject takes an exact path for toMapping.",
             "type": "object"
           },
           "sensorIndex": {
@@ -17121,7 +15471,7 @@
         "type": "object"
       },
       "name": "ManageMotionAxis",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -17162,6 +15512,7 @@
             "type": "boolean"
           },
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "items": {
               "type": "string"
             },
@@ -17193,6 +15544,7 @@
             "type": "string"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "items": {
               "type": "string"
             },
@@ -17216,7 +15568,7 @@
         "type": "object"
       },
       "name": "ManageOnlineDriveFunctions",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -17286,7 +15638,7 @@
         "type": "object"
       },
       "name": "ManageOpcUaInterface",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -17340,7 +15692,7 @@
         "type": "object"
       },
       "name": "ManagePlcBlockProtection",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -17396,7 +15748,7 @@
         "type": "object"
       },
       "name": "ManagePlcDataBlockSnapshot",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -17548,7 +15900,7 @@
         "type": "object"
       },
       "name": "ManagePlcExternalSources",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -17613,7 +15965,7 @@
         "type": "object"
       },
       "name": "ManagePlcGitRepository",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -17711,7 +16063,7 @@
         "type": "object"
       },
       "name": "ManagePlcProtection",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -17797,7 +16149,7 @@
         "type": "object"
       },
       "name": "ManagePlcSimAdvancedInstance",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -17902,7 +16254,7 @@
         "type": "object"
       },
       "name": "ManagePlcTableEntries",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -18031,7 +16383,7 @@
         "type": "object"
       },
       "name": "ManagePlcTagDefinition",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -18306,7 +16658,7 @@
         "type": "object"
       },
       "name": "ManagePlcTestLibrary",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -18368,7 +16720,7 @@
         "type": "object"
       },
       "name": "ManagePlcUserGroup",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -18392,6 +16744,7 @@
             "type": "string"
           },
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "items": {
               "type": "string"
             },
@@ -18403,18 +16756,21 @@
             "type": "boolean"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "items": {
               "type": "string"
             },
             "type": "array"
           },
           "partnerDevicePath": {
+            "description": "Array naming the partner station, in the same form as devicePath.",
             "items": {
               "type": "string"
             },
             "type": "array"
           },
           "partnerItemPath": {
+            "description": "Exact device-item names on the partner, in order from parent to child.",
             "items": {
               "type": "string"
             },
@@ -18428,7 +16784,7 @@
         "type": "object"
       },
       "name": "ManagePortInterconnection",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -18467,7 +16823,7 @@
         "type": "object"
       },
       "name": "ManageProjectLanguage",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -18561,6 +16917,7 @@
                 }
               ]
             },
+            "description": "Writable scalar fields from the ListSivarcRules property schema for the rule, folder or table to create or update.",
             "type": "object"
           }
         },
@@ -18573,7 +16930,7 @@
         "type": "object"
       },
       "name": "ManageSivarcRule",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -18650,7 +17007,7 @@
         "type": "object"
       },
       "name": "ManageStandardPackage",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -18711,6 +17068,7 @@
             "type": "string"
           },
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "examples": [
               [
                 "<exact drive device>"
@@ -18745,6 +17103,7 @@
             "type": "boolean"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "examples": [
               [
                 "<exact drive/control unit item>"
@@ -18808,7 +17167,7 @@
         "type": "object"
       },
       "name": "ManageStartdriveParameter",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -18949,7 +17308,7 @@
         "type": "object"
       },
       "name": "ManageTechnologyObject",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -18993,6 +17352,7 @@
                 }
               ]
             },
+            "description": "Dynamic attribute names and new scalar values on the selected transfer area for update.",
             "type": "object"
           },
           "confirmDelete": {
@@ -19001,6 +17361,7 @@
             "type": "boolean"
           },
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "items": {
               "type": "string"
             },
@@ -19017,6 +17378,7 @@
             "type": "integer"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "items": {
               "type": "string"
             },
@@ -19042,12 +17404,14 @@
             "type": "string"
           },
           "partnerDevicePath": {
+            "description": "Array naming the partner station, in the same form as devicePath.",
             "items": {
               "type": "string"
             },
             "type": "array"
           },
           "partnerItemPath": {
+            "description": "Exact device-item names on the partner, in order from parent to child.",
             "items": {
               "type": "string"
             },
@@ -19076,6 +17440,7 @@
                 }
               ]
             },
+            "description": "Area settings such as LocalToPartnerLength or multicast DataLength. Mapping rules take Begin, End, IoType or Offset.",
             "type": "object"
           },
           "ruleIndex": {
@@ -19149,7 +17514,7 @@
         "type": "object"
       },
       "name": "ManageTransferArea",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -19198,7 +17563,7 @@
         "type": "object"
       },
       "name": "MonitorPlcWatchTableS7",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -19257,7 +17622,7 @@
         "type": "object"
       },
       "name": "MovePlcBlockToGroup",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -19320,7 +17685,7 @@
         "type": "object"
       },
       "name": "OpenProject",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -19543,7 +17908,7 @@
         "type": "object"
       },
       "name": "PatchPlcBlockDocument",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -19557,6 +17922,7 @@
         "additionalProperties": false,
         "properties": {
           "artifacts": {
+            "description": "Artifacts to order, each with a unique id and its prerequisite ids in dependencies.",
             "items": {
               "additionalProperties": false,
               "minProperties": 0,
@@ -19601,7 +17967,7 @@
         "type": "object"
       },
       "name": "PlanArtifactImportOrder",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -19650,7 +18016,7 @@
         "type": "object"
       },
       "name": "PlanGlobalLibraryTemplateReuse",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -19836,7 +18202,7 @@
         "type": "object"
       },
       "name": "PlanHardwareNetworkConfiguration",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -19891,7 +18257,7 @@
         "type": "object"
       },
       "name": "PlanOnlineReadOnlyDataProvider",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -19928,7 +18294,7 @@
         "type": "object"
       },
       "name": "PlanOnlineReadOnlyMonitoring",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -19987,7 +18353,7 @@
         "type": "object"
       },
       "name": "PlanPlcExternalSourceImport",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20030,7 +18396,7 @@
         "type": "object"
       },
       "name": "PlanProjectGeneration",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20099,7 +18465,7 @@
         "type": "object"
       },
       "name": "PlugDeviceItem",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20209,7 +18575,7 @@
         "type": "object"
       },
       "name": "PrefillWorkbenchForm",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20227,6 +18593,7 @@
             "type": "string"
           },
           "operations": {
+            "description": "One to 50 write calls in preview order, each with an admitted tool name and its arguments object.",
             "items": {
               "additionalProperties": false,
               "properties": {
@@ -20255,7 +18622,7 @@
         "type": "object"
       },
       "name": "PreviewToolBatch",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20286,7 +18653,7 @@
         "type": "object"
       },
       "name": "PreviewToolCall",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20315,7 +18682,7 @@
         "type": "object"
       },
       "name": "ProbeGlobalLibrary",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20349,7 +18716,7 @@
         "type": "object"
       },
       "name": "ProbeHardwareHmiConnectionOwnerCandidates",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20383,7 +18750,7 @@
         "type": "object"
       },
       "name": "ProbeHardwareHmiConnectionWhitelistedServices",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20407,7 +18774,7 @@
         "type": "object"
       },
       "name": "ProbePlcMonitorOnlineCapabilities",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20441,7 +18808,7 @@
         "type": "object"
       },
       "name": "ProbeS7CpuIdentity",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20485,7 +18852,7 @@
         "type": "object"
       },
       "name": "PublishGenerationRecord",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20519,7 +18886,7 @@
         "type": "object"
       },
       "name": "RenderPlcBlock",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20572,7 +18939,7 @@
         "type": "object"
       },
       "name": "RenderPlcBlockDocument",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20606,7 +18973,7 @@
         "type": "object"
       },
       "name": "RenderPlcProgramAtlas",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20645,7 +19012,7 @@
         "type": "object"
       },
       "name": "RenderPlcVisualDiff",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20709,7 +19076,7 @@
         "type": "object"
       },
       "name": "RepairAndReimportPlcBlock",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20731,7 +19098,7 @@
         "type": "object"
       },
       "name": "RestartOpennessWorker",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20785,7 +19152,7 @@
         "type": "object"
       },
       "name": "RetrieveProjectArchive",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20840,7 +19207,7 @@
         "type": "object"
       },
       "name": "RunCapabilitySelfTest",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20869,7 +19236,7 @@
         "type": "object"
       },
       "name": "RunOfflineReleaseValidationSuite",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20885,7 +19252,7 @@
         "type": "object"
       },
       "name": "RunOnlineMonitoringSafetySelfTest",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -20931,7 +19298,7 @@
         "type": "object"
       },
       "name": "RunPlcCompanionTool",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -21091,7 +19458,7 @@
         "type": "object"
       },
       "name": "RunPlcSimAdvancedTestScenario",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -21137,7 +19504,7 @@
         "type": "object"
       },
       "name": "RunPlcTestLibrary",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -21156,6 +19523,7 @@
             "type": "string"
           },
           "operations": {
+            "description": "One to 50 read-only calls in execution order, each with an admitted tool name and its arguments object.",
             "items": {
               "additionalProperties": false,
               "properties": {
@@ -21183,7 +19551,7 @@
         "type": "object"
       },
       "name": "RunReadOnlyToolBatch",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -21235,7 +19603,7 @@
         "type": "object"
       },
       "name": "RunToolTransaction",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -21297,7 +19665,7 @@
         "type": "object"
       },
       "name": "SamplePlcLiveValuesS7",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -21320,6 +19688,7 @@
             "type": "string"
           },
           "exportId": {
+            "description": "Opaque handle for this session's parked response, returned with the response or by ListExportHandles.",
             "examples": [
               "<exportId from response>"
             ],
@@ -21339,6 +19708,7 @@
           },
           "raw": {
             "default": false,
+            "description": "Set true to save the full parked response text. The default extracts its payload when available.",
             "type": "boolean"
           }
         },
@@ -21348,7 +19718,7 @@
         "type": "object"
       },
       "name": "SaveExportContent",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -21381,7 +19751,7 @@
         "type": "object"
       },
       "name": "SaveProject",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -21405,7 +19775,7 @@
         "type": "object"
       },
       "name": "SaveProjectCopy",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -21469,7 +19839,7 @@
         "type": "object"
       },
       "name": "ScanPlcSourceAnnotations",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -21499,7 +19869,7 @@
         "type": "object"
       },
       "name": "SearchInstalledGsdDevices",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -21557,7 +19927,7 @@
         "type": "object"
       },
       "name": "SeedProjectFromReference",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -21588,9 +19958,11 @@
                 }
               ]
             },
+            "description": "Address attributes to change by name, such as ProcessImage, IsochronousMode or InterruptObNumber.",
             "type": "object"
           },
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "items": {
               "type": "string"
             },
@@ -21613,6 +19985,7 @@
             "type": "string"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "items": {
               "type": "string"
             },
@@ -21641,6 +20014,7 @@
                 }
               ]
             },
+            "description": "New StartAddress or Length for the address selected by ioType and its current startAddress.",
             "type": "object"
           },
           "softwarePath": {
@@ -21662,7 +20036,7 @@
         "type": "object"
       },
       "name": "SetDeviceAddress",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -21711,7 +20085,7 @@
         "type": "object"
       },
       "name": "SetDeviceItemAttribute",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -21742,6 +20116,7 @@
                 }
               ]
             },
+            "description": "New dynamic channel attribute values matching the types read from the selected device-item channel.",
             "type": "object"
           },
           "channelIoType": {
@@ -21769,6 +20144,7 @@
             "type": "string"
           },
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "items": {
               "type": "string"
             },
@@ -21780,6 +20156,7 @@
             "type": "boolean"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "items": {
               "type": "string"
             },
@@ -21797,7 +20174,7 @@
         "type": "object"
       },
       "name": "SetDeviceItemChannel",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -21846,7 +20223,7 @@
         "type": "object"
       },
       "name": "SetDeviceItemIoAddress",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -21900,7 +20277,7 @@
         "type": "object"
       },
       "name": "SetOpcUaInterfaceEnabled",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -21972,7 +20349,7 @@
         "type": "object"
       },
       "name": "SetPlcCpuSettings",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -22026,7 +20403,7 @@
         "type": "object"
       },
       "name": "SetPlcPutGetAccess",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -22085,7 +20462,7 @@
         "type": "object"
       },
       "name": "SetPlcWebOperatingMode",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -22099,6 +20476,7 @@
         "additionalProperties": false,
         "properties": {
           "devicePath": {
+            "description": "Exact device path segments: [\"Station\"], [\"Group\",\"Station\"] or [\"$ungrouped\",\"Station\"] from GetProjectTree.",
             "items": {
               "type": "string"
             },
@@ -22110,6 +20488,7 @@
             "type": "boolean"
           },
           "itemPath": {
+            "description": "Exact device-item names within the station, from parent to child; [] selects the station itself.",
             "items": {
               "type": "string"
             },
@@ -22154,7 +20533,7 @@
         "type": "object"
       },
       "name": "ShowObjectInEditor",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -22177,7 +20556,7 @@
         "type": "object"
       },
       "name": "ShowWorkbenchAtlas",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -22210,7 +20589,7 @@
         "type": "object"
       },
       "name": "ShowWorkbenchBlock",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -22235,7 +20614,7 @@
         "type": "object"
       },
       "name": "ShowWorkbenchCall",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -22273,7 +20652,7 @@
         "type": "object"
       },
       "name": "ShowWorkbenchLadder",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -22306,7 +20685,7 @@
         "type": "object"
       },
       "name": "ShowWorkbenchPage",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -22369,7 +20748,7 @@
         "type": "object"
       },
       "name": "StageImportFiles",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -22510,7 +20889,7 @@
         "type": "object"
       },
       "name": "SynchronizeLibrary",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -22544,7 +20923,7 @@
         "type": "object"
       },
       "name": "TraceTagCause",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -22598,7 +20977,7 @@
         "type": "object"
       },
       "name": "TraceTagCauseLive",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -22672,7 +21051,7 @@
         "type": "object"
       },
       "name": "UploadStationFromPlc",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -22705,7 +21084,7 @@
         "type": "object"
       },
       "name": "ValidateAutomationContext",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -22734,7 +21113,7 @@
         "type": "object"
       },
       "name": "ValidatePlcDocumentSchemas",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -22766,7 +21145,7 @@
         "type": "object"
       },
       "name": "ValidateStandardPackage",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -22810,7 +21189,7 @@
         "type": "object"
       },
       "name": "WritePlcSclSourceFile",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -22894,7 +21273,7 @@
         "type": "object"
       },
       "name": "WritePlcSimAdvancedTags",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -22984,7 +21363,7 @@
         "type": "object"
       },
       "name": "WritePlcWebVars",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     },
     {
       "annotations": {
@@ -23059,7 +21438,7 @@
         "type": "object"
       },
       "name": "WriteUnifiedRuntimeTags",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
+      "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
     }
   ]
 }
