@@ -619,7 +619,6 @@
     {
       "entries": [
         "AnalyzePlcCrossReferences",
-        "AnalyzePlcIoList",
         "AttachOpenProject",
         "CloseProject",
         "CompilePlcDiagnostics",
@@ -1195,82 +1194,6 @@
       },
       "name": "AnalyzePlcCrossReferences",
       "outputSchemaSha256": "53b52d75a0bf792a66285ed4bee5cdc3211916b8ca6e9190a1460c91d6b42400"
-    },
-    {
-      "annotations": {
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false,
-        "readOnlyHint": true
-      },
-      "descriptionSha256": "62094c532c3b2b285cacc764ee76afe8bd3f42b7da0c3f657f7d5f88bd2ccbca",
-      "inputSchema": {
-        "additionalProperties": false,
-        "properties": {
-          "commentCulture": {
-            "default": "",
-            "description": "Tag comment culture. Empty selects the first exported culture in ordinal order.",
-            "type": "string"
-          },
-          "devicePath": {
-            "description": "Exact device name segments from GetProjectTree for the CPU station.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "fileLanguage": {
-            "default": "zh-CN",
-            "description": "Workbook and CSV header language (zh-CN or en).",
-            "enum": [
-              "zh-CN",
-              "en"
-            ],
-            "type": "string"
-          },
-          "groupPath": {
-            "default": "",
-            "description": "Exact tag-table group path relative to the selected PLC or software unit root.",
-            "type": "string"
-          },
-          "itemPath": {
-            "description": "Exact item name segments from the device to the address-controller CPU.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "maxTables": {
-            "default": 128,
-            "description": "Maximum number of tag tables in the export inventory (1..256).",
-            "maximum": 256,
-            "minimum": 1,
-            "type": "integer"
-          },
-          "recursive": {
-            "default": true,
-            "description": "Include tag tables in subgroups.",
-            "type": "boolean"
-          },
-          "softwarePath": {
-            "description": "softwarePath: copy the full PLC softwarePath from GetProjectTree, including the device and software segments.",
-            "type": "string"
-          },
-          "unitName": {
-            "default": "",
-            "description": "Exact standard software unit from V16 onward. Empty selects the PLC root.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "softwarePath",
-          "devicePath",
-          "itemPath"
-        ],
-        "type": "object"
-      },
-      "name": "AnalyzePlcIoList",
-      "outputSchemaSha256": "bdb806480fd874285783070e82f1081361c23d82a247c73d890f893c92e2d464"
     },
     {
       "annotations": {
