@@ -8778,6 +8778,1328 @@
           "identifier": "TiaMcp.Updater.Tests.StagedReplacementTests/Damaged_staged_bytes_or_a_locked_install_file_leave_the_original_install( bool locked ):a00b9896cff02ac9de178cb16d4fe18c104ebeb56445a9a2eb536d8b34049c26:1"
         }
       ]
+    },
+    {
+      "task": "S41-HARNESS-HOST",
+      "maintainerDate": "2026-12-02",
+      "reason": "Maintainer approvals of 2026-12-02: S41-HARNESS checks of types deleted from src (287bbac2, 84c4e966), CheckHostRetirement and offline-contracts-only mode, response-golden modes, ToolCatalogExport step, EnvironmentDoctor ownership in ToolPipeline; S41-HOST V151BatchRegressionTests monitoring-plan rename and asserts, OnlinePlanTagRulesTests expectation",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/AdapterIntegrationChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "AdapterIntegrationChecks/Surface( Assembly engine , EngineSurface surface , Action \u003C bool , string \u003E check ):8a61fbfccc54cf876675986998c1b252bbb37b78053c33b4f5c0243fc548ca1d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/BindingAndTagShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "BindingAndTagShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):d1cc8370f6b1c50bcd3b4fb0b3b3aa74e87f233fd5ce17b2f2c9eb3b727eb7b7:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/CfcShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "CfcShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):0057a731a74be60bc858b94068916f062203320cfa1640d6ab0606a59da990bc:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/CfcShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "CfcShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):0d8c527a1e503f281b87faa9f2fc90189ca860010cd2b1cf708a1936344b2e79:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/CfcShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "CfcShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):77c32dde30e979b68289bd49d4e360296529c3a9bf9b4a193651c19d7d1bebb4:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/CfcShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "CfcShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):8bea638d339a1238c2be6e55af337f79f8fd537f13633c35763a1f53c5bc8585:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/CfcShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "CfcShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):a59dbc6f4337095136f7bb76d433731b54e4592dca9a255244a6f904a9933ef4:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/CfcShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "CfcShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):a827bb3647f1352a4cf24fb93ffab63707e6e47132f22f8944d98903169b4897:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/CfcShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "CfcShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):aab77b7a786292bb4c6395f4cc452a5d1f39f80b1b99d9ae372912705526da24:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/CfcShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "CfcShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):b7621e94e656782c91ac533569be1037dae48451ad27896afeb1089221b3d033:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DccShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DccShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):4d35333531e4c80f5322937880ca41c30aea876328da60c3e87b963ebda244ff:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DccShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DccShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):b5041f2871d7146faa97de8398415c84fe8de4c7c9a9b1a6d463535126ed1eda:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DeveloperChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DeveloperChecks/GenerateToolsList( Assembly server , string publicApiDirectory , string outputPath , string packageName , string foundationHost , string bundleRoot ):1cb201fe368a47d6ddaecbb5b9e7562cfea8e6a0bc38936671e38c5888c9f268:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DeveloperChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DeveloperChecks/GenerateToolsList( Assembly server , string publicApiDirectory , string outputPath , string packageName , string foundationHost , string bundleRoot ):a590958fe1a82e482e20cd9d63c0ddab9f7e8557c00b165d2fc3d70abe30e4c8:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DeveloperChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DeveloperChecks/GenerateToolsList( Assembly server , string publicApiDirectory , string outputPath , string packageName , string foundationHost , string bundleRoot ):c75f0085f18ced01225a1e7385b72797fc6593cc6e48384acd5c8b5b0c7d32b8:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DeveloperChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DeveloperChecks/GenerateToolsList( Assembly server , string publicApiDirectory , string outputPath , string packageName , string foundationHost , string bundleRoot ):ece96699336e19f8a12b5e2eaf601dd7de43f32011875dad195f518709fe65e3:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):02f1959fcc665a902599908949722f0675b386dc4229ccee3712e2f04b57a47e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):074442acb2c919ecccfed9df8bf581f15f858de9d35182d91823d5226e719d2e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):080df1c7b112b6278c1e1325eb0982e9b5776e83814c549ab74920ebe6486e5f:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):08f1c68ae8488afc5fc2d501fa0169cd6174c036bf82baa5f9511d6c1873c5c2:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):0ccbd1be56e499f4c4b3681eeed82385880514730c20348c6f9cf6fa9604a06d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):14ff935d41cebb58081ff17ac2bce5298d5c05751424fdb9637f55833abcd122:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):17fbccf263a35cc18f0b3afb39f924e4e2869ec1e9dec068d89123d53b03a7d9:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):1b67da5e32678c97b017293d7f292d2ca0e5c7e327c0083e19c30a4cb1fe070d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):1ce7aaeb913913cf33b8b2ce4ca5c8bfdaedf68086226699ac55adc3735e166f:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):2b6b710cfd6d2e2add038b9b7438e323075d8851d4fc618a4446c33877ed9659:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):2f98e78c0398f025bdbd8e99a42fe7373e34a62e2abcc005b8858693afd8ee30:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):312e0c79e1abc673f8b046dc80084d58177bea39a28872f43bee49d89619fe0c:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):324c68066f7d6c7ba9407b079dbf9f58e2ae2906fa221b56ab4a19832b924fb0:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):379d4306bddf5d5f5677d02690dc834eb639c5c748e4d6d4b93e6f53197b5150:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):3c1c93867d3ea6fd173c797a9286fd3dfa691b932e79f99e3273df1ba65860b2:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):3f1c86b3f461b5d5cb00a9908bd11df5ce2324259c6b2ed281167504bce49809:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):40dba2f16f7fac8da59cfa9f099df45589735b922e841dac1207fbbacc964b2e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):4232833ddad3875f9ccc4ecfc207ab0baba01e30ee43d6de0aa6136301e33e0d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):428822ceaa20d1bfa1aa23586220d07660d861234dd7c3537de516d8cf38ba37:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):4d8a2a14475146cb3cd9796fa44ef0229291a213a28948359727e6534bd31eb1:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):50d4927db4d3d6df8ca4b3713019a9ef8c71a50389930f5d64af307468077e5d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):577130758a1d1e0bab9aea4dce29b77aadaad9da6fe4874e036b458d1938637d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):5b9e703ad88499b281fc1aa2507c59a8a479d2a40ce45ef3783a27bbc87911f6:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):5df82ac9f5496cecd3ce49bbed8472304f39c88e3f64766dafc8dca7a1aa5063:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):60cbb0e781e1368faa652a299315c582bf9c88985774a664b1ef8898a31c4159:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):62fdff34d00bf8ca0baba531c34c7e5f40619272a07ac7bbb9cf4ea5a4d9f635:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):697c8da4b081d35756eb425a9788aa5eb4043d5bb4c38f26193e4203dc29fd5f:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):70bd6e9500604719f2614da17b5b6a9d325c3efe58c16f6db818dc9eb3ec1c6b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):77fc2d880ad29d0d3b5796f179503a4cfe69c7c587c53100f2c1a8872fcec894:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):7800ea219616073a5930a20448f0919472a17b7133573384f706e680e1f64ca0:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):832b85f55ab41f3145c1f2fca7c1983611552c3bda9502711b25193835aa5868:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):832b85f55ab41f3145c1f2fca7c1983611552c3bda9502711b25193835aa5868:2"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):893e9e6cfa6de2070d9d175e837e85de667eeed8624f57b798fa2943561ebcf6:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):8b49360cc035bfa31b32e54b4da3caafa65f43aade6d86a6533571067478bc65:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):90ba29f6fe8a52043717c5a549bc257bfcb480f4e074cc0cf14524f20132b6e4:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):9bb547bc8182f5d75efbc773ee38d26c04fe3dd3b1cfc718738f73b51867d1a9:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):9cd24b9349e8f690b3cc51b013dfbeee7882353991cc6cd7821af772d9ff43fe:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):a4331b6a3d27ded3607e5f1c932771fd3772431acec1f872c1781b89eb1d5222:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):a89a4811314c1a01cf3a1be527e2b9c1dd250a9c872781b2274f34f2bc709338:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):a89a4811314c1a01cf3a1be527e2b9c1dd250a9c872781b2274f34f2bc709338:2"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):aaebc6a16c70f46e7b9716112ebf19d4174954968fc9f0ce75aa836bc77f80df:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):ae896448d852e5b072d9b32793ffd407ac381822d065168b31dad004c22ade16:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):b04e2f74fb9064b1e04310e9dd3ce0a7a7135bf46fc6e337db0553710f33f969:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):b0ba86afe23b5134b57f50c9c70a2f04fd67373c57dbd184421fa69276a8efce:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):ba3b201d9f13094903a85bdb8dcf2afee96d50c0c8e05fe5725637a495cf0c9b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):bca86483a62ab6011317c37721860009b910720d48d54218a17ad727ee3a84aa:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):c0a8dc7fb6bf2c2204648fa282fe74bcc245ae7d438023b14d74fdfcd6d4859c:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):c1f9ef3f61c799baa6dfe392188f08a6d86161aa07faa104f8d7e1ea6be82184:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):c698b0fceb400c8b48e0a6385177d37c160a8d1ab12e190905bfe6755e15d29b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):c99bbc7d71c7f519284a4ac034fd48ab310ffd044e5175402ab8c89818ef53e5:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):ca3642c061a1d2c6bb4c2a3176bc3d779c60412afd4e73b556d91dcb049f27a5:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):d31bc9c54c8ddb138768920a1b7fdec0b16ca50b7b75aa55993c78b3eaacd600:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):d848abd144e356093b0464ef1e78fab7a5ca727adce6a3bd9e77d7fa8e560cb7:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):d971f2140c72104aab3dc90f519a3e84d7d3e2602e55882fb002ea1da3bbe734:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):dbe4735390bcaf1fc3db30ade3238cf35e9374caca6cbe4e67e06e2d0279e74b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):dfb0e0379515feefb0d47e294958d901f12810a952835ad68e543d062c412754:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):e10099f566213911dc0017e3f3fbc8000b8a42df0fe1317b63c44bb667cad3e0:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):e5369acf4b523aa6ce4de0539cb691e7e1635f216a4590d43b26123a3a41810b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):e8c7b2c6eff4875040ea524e294daa3ed5a0c97d92ff94ec832b28d24b0db19d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):ea3b853437785dd601f3835d031bf242856b74371010f2ef5f454534c2f3399a:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):f4b1231ab3cf6c724cefefa92ecee0ec74e7221de8387795dc3f6f842c80dc58:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):f6209be8ed2698e96b4f02e2a481446b23ab2229a5257ab10ba359f8b0442b3c:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):fbe6ec166799ddaf2bb8ce0daee557b9400ff08534f68b4f1aa3e8c3c6b614ce:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):fc2722c06c1340eea0a4ff3d7bd10db2bf48639f2201ef62a41c3c51e766c6ec:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/RunHostDomains( Action \u003C bool , string \u003E check , string mode = \u0022--domain-shape\u0022 ):3fa7a3408c729428a602ce00446250409c06ebe938e78911d44d90fe277f2641:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/RunHostDomains( Action \u003C bool , string \u003E check , string mode = \u0022--domain-shape\u0022 ):e599994a7dda1e59e5bdca72f4a361dcc14afc7a274ad4c1f3184028abc40467:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurface.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurface/CheckHostRetirement( Assembly engine , Action \u003C bool , string \u003E check ):244f6742cf55b3f41173685d3f9a9c220c5ecbf2528ac6aa9d5e3f94affb1ac9:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurface.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurface/CheckHostRetirement( Assembly engine , Action \u003C bool , string \u003E check ):75d0c1c9d3e3641cb8d8e0679f9a8885d5a51193dc91493be4055c849745f6b1:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurface.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurface/CheckHostRetirement( Assembly engine , Action \u003C bool , string \u003E check ):e55204f5d929793f78cb9719da6731a9c6cb4ef0548c95bb039866a6c0ef7edd:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurface.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurface/CheckPortedHardwareRetirement( Assembly engine , Action \u003C bool , string \u003E check ):90a6b6853d72ced55e974fcfc1a59e3cff76c85cc1c5640460cf592d04da4050:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurface.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurface/CheckPortedHardwareRetirement( Assembly engine , Action \u003C bool , string \u003E check ):940a72dc5ae0d40399c0a4d3229b4a25ee8fb80ea5eae504a9ff74b350709cb2:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurface.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurface/CheckPortedHardwareRetirement( Assembly engine , Action \u003C bool , string \u003E check ):a11036bf370084f640607e63c907370e6edab4e923da929dd3fe729ab029267a:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurface.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurface/CheckPortedHardwareRetirement( Assembly engine , Action \u003C bool , string \u003E check ):b7f789e6954f89e399c1a61e8408a1d4bdd850bb15fe204982d98631471a4ff6:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurface.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurface/CheckPortedHardwareRetirement( Assembly engine , Action \u003C bool , string \u003E check ):c515c6f5b88db2ada77e49d9949ab736c8c11e400d717a4ecff04466ad27be52:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurface.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurface/CheckPortedHardwareRetirement( Assembly engine , Action \u003C bool , string \u003E check ):e40e10550876f7c2ef71879a8a5e1888ac26426d1c3f0184eaaf8f2629472222:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurface.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurface/CheckPortedHardwareRetirement( Assembly engine , Action \u003C bool , string \u003E check ):eeed068a60adf1a47b91cb4434196b1351303b0bc34eec58566da91b4099bc70:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurfaceChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurfaceChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):05fd7d01b0b85e8566639a77772b7ab88d414fc6d19bbe647bec37e6fc37ee1d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurfaceChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurfaceChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):0891aef9177e45e9be7b5102e9d8bf29cb3c428a7a3d2618f5cefa737a1e5150:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurfaceChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurfaceChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):092fff8f0aef93d90e47fca80dfa2191a6197a27ea35135abca01b66ef4cff86:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurfaceChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurfaceChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):291c08ccfcac8030493d8cb9972cdbc057ec485a5e799aec2ea6309383e2950c:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurfaceChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurfaceChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):41d9d5d543c6eadfd1cddbdf92ea7d58ce1ac27cae9bd53b3d7ab7d5ee28f19b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurfaceChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurfaceChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):472d46033728243a10787f328473c8c7dce7c4580ae8cb00e99da77b93df599e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurfaceChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurfaceChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):68c6f28a0e0e3fc3ef45a2e106961dab3c18f38003a9806d4b597432d2306257:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurfaceChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurfaceChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):a1bf51edc5c7a7b38edef9e02a51a3d4211d980330b0dcdced9e3ec968a1fc18:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurfaceChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurfaceChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):cda5eb64b6c39218a1d7dd3a2e7a762401286765e6d4da0c836e38a11efa396b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurfaceChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurfaceChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):d7df8448a48d6e3b5fb702b4baed6d67960fc3f12af693eaf9a776caf2324006:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineSurfaceChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineSurfaceChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):df3f8c8b6066c40191bd448e97de4284e9f57e1a07cd6467f69989eb1b917ea5:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineeringApiShapeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringApiShapeTests/Run( Assembly server , Action \u003C bool , string \u003E check ):5c1b08dff4318ab24493ffbf81ae04b3bc2811408fd5096e2c95834a6feac49a:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineeringApiShapeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringApiShapeTests/Run( Assembly server , Action \u003C bool , string \u003E check ):5c1b08dff4318ab24493ffbf81ae04b3bc2811408fd5096e2c95834a6feac49a:2"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineeringApiShapeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringApiShapeTests/Run( Assembly server , Action \u003C bool , string \u003E check ):804bbc31d8b7c7cbea850cab33f82ceba650180fd7c569d373863d95bef68e5d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineeringApiShapeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringApiShapeTests/Run( Assembly server , Action \u003C bool , string \u003E check ):89585252be9e4976e30563bb959098b946a1790292988fc7a6c713f969be75be:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineeringApiShapeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringApiShapeTests/Run( Assembly server , Action \u003C bool , string \u003E check ):c04be555ebd081d1084bb608caf21c8ae0849f45d10e7db930191c7b3c61c6a8:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineeringApiShapeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringApiShapeTests/Run( Assembly server , Action \u003C bool , string \u003E check ):db43dfbeac66707ffcba8ee0d23e19b0194f728aa32f1855982a4a6c897bf2e4:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineeringApiShapeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringApiShapeTests/Run( Assembly server , Action \u003C bool , string \u003E check ):f373e2c6e39af60e0aa51b8cfe1864406e9c4a4966e6a4867606e2ea838d5a84:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineeringAuditRuntimeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringAuditRuntimeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):2e48d18133e44efd48db2ae17abdda24e5e9493ac4f432bfb14f9d24ed6613fa:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineeringAuditRuntimeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringAuditRuntimeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):762f74cff18f2a5e7401dd8da81bf448202a83f20e152247fbed6c6768a76e88:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineeringAuditRuntimeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringAuditRuntimeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):81ef752db15e46cb236efde9d827ce358d2ee96f39fdeb7a2a31771771054261:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineeringAuditRuntimeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringAuditRuntimeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):a23cc32ad10ef56a5c2925335f59ada2a1591669c4684dc073807374e4c9226d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineeringAuditRuntimeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringAuditRuntimeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):c8b320d2fec323c5b4afbfbeaae18abf8278b3e2f7160e9f9154b09d5e76f1ac:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/EngineeringAuditRuntimeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringAuditRuntimeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):cf7fbde899b10f741e21111046e029448c3ae99bf45597d82a72c75edfac29a2:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareContractsTests/Run( Assembly server , Action \u003C bool , string \u003E check ):03c318285550f3fc2c740589d55552cb1f0ae8429f091c24b5fa94efcf683063:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareContractsTests/Run( Assembly server , Action \u003C bool , string \u003E check ):07d436dde7ec3727a0f5313eeae6bbc8dbe2b8c988e8c3409e4272c108229d0e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareContractsTests/Run( Assembly server , Action \u003C bool , string \u003E check ):21f86e7ae583c16ef458f540a2979628340e11315509772e913d6a8036c0ede8:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareContractsTests/Run( Assembly server , Action \u003C bool , string \u003E check ):228621bef1bef2194df1647e2a8005d64c9f8e94d15aca989e67aa773249b737:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareContractsTests/Run( Assembly server , Action \u003C bool , string \u003E check ):51ddf90252397c5f84e21ac7abc5eb161c7cd536ae0c258df3872a5ec316ce55:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareContractsTests/Run( Assembly server , Action \u003C bool , string \u003E check ):5b90532e5e9ca624ff086e6c7f76d053e910b20baeb89e4cced7a9ac21e170c6:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareContractsTests/Run( Assembly server , Action \u003C bool , string \u003E check ):8f25e4c70b54c879bba728cfc6b70fb4b5e8363e7f1381f084320eda994b5b29:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareContractsTests/Run( Assembly server , Action \u003C bool , string \u003E check ):c6abf3ac9d53eda59d8a1bff2c30bdd1752ced50e8c6746612ac19a0886c19c3:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareContractsTests/Run( Assembly server , Action \u003C bool , string \u003E check ):d5ff0ac4bbed6e093f2096601e4ba6d6f9094eba62e3f38d6ea914c197c6a166:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareContractsTests/Run( Assembly server , Action \u003C bool , string \u003E check ):f14a823bb308443045f98ecba46a1129490c9f08031a7a40d18d80e4aa2e40bf:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareNetworkShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareNetworkShapeChecks/CheckDomain( Assembly server , Action \u003C bool , string \u003E check , string domain , string [  ] names ):13f4f5a05eeccbd7e954c92094465f01c92f4762e1b925bdc57d51f6befc5685:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareNetworkShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareNetworkShapeChecks/CheckDomain( Assembly server , Action \u003C bool , string \u003E check , string domain , string [  ] names ):b8f1a8f0496226a8fdc9412e544abce5a5e3bab2e255ce36cd8d8222e62873b3:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareNetworkShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareNetworkShapeChecks/CheckDomain( Assembly server , Action \u003C bool , string \u003E check , string domain , string [  ] names ):b95354305dfdee4195b6f9d746525755458b39260c5b4e163e25239ac764fc00:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareNetworkShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareNetworkShapeChecks/CheckDomain( Assembly server , Action \u003C bool , string \u003E check , string domain , string [  ] names ):cd59a6e295f1d231b77c78a3381b09994ddff61f901f80a3f5f90554a5df5cb6:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareNetworkShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareNetworkShapeChecks/CheckDomain( Assembly server , Action \u003C bool , string \u003E check , string domain , string [  ] names ):ff3fb25538817cee4f4c6ba96048e2fa2b5a7b394c9009ed0e71ffbfcd5f97c1:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareNetworkShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareNetworkShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):76a2d99de7e1450908972164dd036255111caf31ccbad106f5e164c56cce1f8a:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareServicesShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareServicesShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):1f7e9271a0737c239e6aac4be5b4b7a3ec9d54f1cc9aff8763785f32782a4596:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareServicesShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareServicesShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):2fdf675efe6ba881e73f8eab319805f007e0edf89294a7c180287c633ccd9b99:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareServicesShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareServicesShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):6250f448c3ea878ec4f2dd44a712917a94c98c44bdac7076f635ca7e6430e61d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareServicesShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareServicesShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):943fb0fb5554451624915c75c4eba0ccbf2e5f0adaa75e13a7b63c16b182c064:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareServicesShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareServicesShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):eb098a1261da08af423a46bf4c268c131e51abf15817dcdc5965a8c5b02b8444:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareServicesShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareServicesShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):ef5a827adff6e8547d30f216b68b80a047b85ded4be208c6af2aa8997d615a18:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/LibraryDeepShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "LibraryDeepShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):0bc8537ec88e7fe8fe0fccd8bebda365b299d21a8dbf946294263ec5aa066ac7:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/LibraryDeepShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "LibraryDeepShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):778acfca51c30ed8c338d6dd5ded3f93c8425a29f6c95252821178e5586b4f7b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/LibraryDeepShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "LibraryDeepShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):ad565d8572d3477acdf23a837774df9d8457fcbf51e5da07045ddbc8dcf32496:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "MotionProDiagClassicHmiShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):023c25f776e28b573010d55f0e91663977d5b93678ff49bb4eeb102b7e4429cf:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "MotionProDiagClassicHmiShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):0d6a79e480c9dcc8ee8305be1c28d1b2d63c7d920b0f2d76029f4482481b2391:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "MotionProDiagClassicHmiShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):165b754396afa7e1da1d4a2f3626c9d9bb392956fab97596706b1a94acc3a4a6:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "MotionProDiagClassicHmiShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):16f43ede6fcbac35fb7ed99dbbb26a383e58059c31ae5c811b2bf1213a53014e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "MotionProDiagClassicHmiShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):1ac1a9f7092336a7b93c54a2a0a24c9e5b02d43c6ae9d8d154f8688cbb7dc0cb:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "MotionProDiagClassicHmiShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):1b307f59dad712fb1bb7d7376cecde04f75ce5fd9f5dc6e8ad710056fda4e4c0:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "MotionProDiagClassicHmiShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):37b681aebc848c1d62362a2083715849fa773ea79e32ad026805eb8102f34261:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "MotionProDiagClassicHmiShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):412bcda014dd5fb38c20f6254b3e2336e9e55c07d12bf63122616f8ea69bda56:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "MotionProDiagClassicHmiShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):58dfa378d8bb5352cd6546dea3df605f7b349236f1101555c35d02322a69a823:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "MotionProDiagClassicHmiShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):5d9205ddfe417620c82d9445d97ecaab9aecfbeb896b64e3a9836adec60fdc94:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "MotionProDiagClassicHmiShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):a5b273b00b2864a6e91a0534dcc986e3e8fddd6ea3312d8dfc30ff941b9f9c94:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "MotionProDiagClassicHmiShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):d37652d6c03b342f3af788f41017e34b04f43d7c18aa694bc6447a3d5be34c0c:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "MotionProDiagClassicHmiShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):db85acfba659c94c8002a26b6344a83be74a0b36343908ffb9599ecbc606b9fe:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "MotionProDiagClassicHmiShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):e3f6fe354eabf3936e3d60ac5ee0e174cda280b78c2cccd4b798c5df06ee365a:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "MotionProDiagClassicHmiShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):e4d0792dd1d4fd6fc8a1fc1d247f863d5d1637dcea7edace60643ec2eae3c78e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "MotionProDiagClassicHmiShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):e5d5806e845e7ae801c64e2e5bb88e271588bd2c11066bd70ece1312d1730a9f:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "MotionProDiagClassicHmiShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):ef5bb431f4d610142a86096be885efee80ee3b86f65720f1a423a5b7ccf33dea:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "MotionProDiagClassicHmiShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):f930edf6c37b3212bb6621840ab8c5e9819543509301ccd754221ef501d07dc9:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/OfflineContractsTests.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:3d7a01c90ad9cb50cb5c567eba9279e4ba6856cc2a181ce74bf327b9a02b4a60"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/PilotToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "PilotToolChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):349d1a294ff875c8758305910b04206a32775e81e728dbcd49c13bb94abfea54:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/PilotToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "PilotToolChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):86f1ce1921d4875e8f6b8d54abb462376e0ac0913633cc01639f265c7e22af64:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/PilotToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "PilotToolChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):b2d5c5351f139e813874e4386004e1042cbef97aa9bd6f2327e9b41725c8b3c2:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/PilotToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "PilotToolChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):d1bffa3941b7192f916d23cda35b32cc8ecf04f2a5f460d2f3c51fdaeea7d8ec:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/PilotToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "PilotToolChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):f0422692ae5776364beda9fe487972dbe8333899696834af4a484e9f81dd4bac:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/PilotToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "PilotToolChecks/UsageServesEveryMigratedExampleAgainstItsActualSchema( Assembly server , Action \u003C bool , string \u003E check ):1902dfb1132ad0cf0e352a0cf96014d72bfa8db10953db0529283d1646c83a71:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/PilotToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "PilotToolChecks/UsageServesEveryMigratedExampleAgainstItsActualSchema( Assembly server , Action \u003C bool , string \u003E check ):71b76983ae3bc9a8a493ad2f2e0a9e4cebbdb3bbb1071515af9a466d39bfe59f:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/PilotToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "PilotToolChecks/UsageServesEveryMigratedExampleAgainstItsActualSchema( Assembly server , Action \u003C bool , string \u003E check ):a2fde0c1c41d27cca3f3b77789291839cbd89fbcdbab036d87937d5e1a905095:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/PilotToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "PilotToolChecks/UsageServesEveryMigratedExampleAgainstItsActualSchema( Assembly server , Action \u003C bool , string \u003E check ):c8fd2fea55b6ad873aa6b40875965979b8845ed9cfddb50bb6ad47c9d4632518:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/PilotToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "PilotToolChecks/UsageServesEveryMigratedExampleAgainstItsActualSchema( Assembly server , Action \u003C bool , string \u003E check ):cc8b584bbdb913f119d7889b3bef5d74c77de8460db0d254567e622a7f3aaa0f:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/PilotToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "PilotToolChecks/UsageServesEveryMigratedExampleAgainstItsActualSchema( Assembly server , Action \u003C bool , string \u003E check ):e9e08bf8cb4711bd1812a18a0c4d01df56f98882695b42840162a7d52ea6a494:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/PlcBlockServicesShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcBlockServicesShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):21558c822646393d920a5f69553d58a192d10b80726c070180cfe9b734090527:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/PlcBlockServicesShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcBlockServicesShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):2a3b51110d1a9adce3476defc4fb43101a76d18cdf858e47aa48d8274cfacf71:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/PlcBlockServicesShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcBlockServicesShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):639fe7287028c08c01e68e4a855fab218bd4d3eb6bcd7eca3d6e46dc6966ea1d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/PlcBlockServicesShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcBlockServicesShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):6bf5843c3a82b5776dad06c462e23d2a4b3afe6f98dbca8a1154b22c004c4efa:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/PlcBlockServicesShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcBlockServicesShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):6f8b16fa8190a1fd02f3f823b79ca369659ca8153fe54ccfd1e4dc11a70c057e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/PlcBlockServicesShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcBlockServicesShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):955ad46f37d444676fa9e82396466653b62ccf635b24b3d0e345eb059f359bec:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/PlcBlockServicesShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcBlockServicesShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):9d4ea7293ed4c9b988f355cb614027f2d11852aa1a8005594c8ec653876672e0:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/PlcBlockServicesShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcBlockServicesShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):b53b0b6b078069cb790690156dacf2663d6ffdec9309de36e5faa032a093c14d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "Program/Run( string [  ] args ):299f11dbf036037308957d2e4c43b9f85066e8a44e7651f41e9569932a8095bc:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "Program/Run( string [  ] args ):b5c5fcccb8de72e3547512cdf29e21ddc17eaf52505ec154df05bf8a20534b67:4"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "Program/Run( string [  ] args ):b5c5fcccb8de72e3547512cdf29e21ddc17eaf52505ec154df05bf8a20534b67:5"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/ProjectSecurityShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "ProjectSecurityShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):01a65e571d8816c79e18ea8066e9de36898dfae41a59f2062b3c8abd6e986ff6:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/ProjectSecurityShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "ProjectSecurityShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):4d8c0479ce12bd6213f8f3706826cab754f262af30d984bd056a3e004772ee17:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/ProjectSecurityShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "ProjectSecurityShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):5c1b08dff4318ab24493ffbf81ae04b3bc2811408fd5096e2c95834a6feac49a:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/ProjectSecurityShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "ProjectSecurityShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):6b6b651f84ea47b55edd16d6889558ea7fd89fb7ee9d68105dc3d8e112cef318:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/ProjectSecurityShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "ProjectSecurityShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):912fb2988c676122c704db65429476f00d25c29fbcd46ef383920fdfe70825f4:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/ProjectSecurityShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "ProjectSecurityShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):dd928c3084ee3da45c1614185aeda3381a0056250fe92e7ecf755907d16a651a:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/ResponseGoldenTests.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:69f0ac0e526ba436a9e1a9373ffbbc4fae395382f128731a55e6404fd11a259b"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SafetyShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SafetyShapeChecks/CheckDomain( Assembly server , Action \u003C bool , string \u003E check , string domain , string [  ] names ):0d01e5b75d9c8040153487ef77fe49dc07357b564b6359129fd8c17239c1bd74:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SafetyShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SafetyShapeChecks/CheckDomain( Assembly server , Action \u003C bool , string \u003E check , string domain , string [  ] names ):43013238941dbc32ccc5502aa86714247da47929029fdcfeaa3691dd0d548428:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SafetyShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SafetyShapeChecks/CheckDomain( Assembly server , Action \u003C bool , string \u003E check , string domain , string [  ] names ):4a055039e359668bb127a0dbcd9894f8f183e0208e575496ce41d96b669d0c5e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SafetyShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SafetyShapeChecks/CheckDomain( Assembly server , Action \u003C bool , string \u003E check , string domain , string [  ] names ):5d8709d9b567589a0b9e3d08ee67cbc7efe5cd98276a77a9e1e41882c6395c29:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SafetyShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SafetyShapeChecks/CheckDomain( Assembly server , Action \u003C bool , string \u003E check , string domain , string [  ] names ):ab611c59cd8d4e82136e174b796eaeb3baa0277716b4d881f3157ff378ed3da8:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SafetyShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SafetyShapeChecks/CheckDomain( Assembly server , Action \u003C bool , string \u003E check , string domain , string [  ] names ):c9591e9fda4e3bf99d91201a3b37e3268eabbdac9fa0b9684e238e75b906f0d1:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SafetyShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SafetyShapeChecks/CheckDomain( Assembly server , Action \u003C bool , string \u003E check , string domain , string [  ] names ):f5b1b44fa68279295b2586916157a35e3f4694ee294e6d15268975ff02cbf9a8:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SafetyShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SafetyShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):2a3b51110d1a9adce3476defc4fb43101a76d18cdf858e47aa48d8274cfacf71:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SafetyShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SafetyShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):6b7e2a2e05ff3ae1302efae41a4bb7c78797dbc5c3dd1921066ef02d1e4f97d3:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SafetyShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SafetyShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):9a99e895d9acb835835e267068da6d7c1ebbd18b0b124a9aaf378e27a5f11a36:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SafetyShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SafetyShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):b79996d4c4a0e18a0784cf59189135434ee328a11e4b2d6fc23839d81e48570c:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SafetyValidationShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SafetyValidationShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):1472fac7605f52168da3e5ae73095a38ae368427604a1265ce386398d91748ce:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SafetyValidationShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SafetyValidationShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):d43ff4a739a9534e4521e3ea18db34e9751410bb73988f48d57c870cbaaee307:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SecurityContractChecks.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:8a91d54f46c2463a0b9f036d75ce16154ed33686967aba999a409bacfcbf95ea"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SessionToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SessionToolChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):1bec385370256113525883a2b02e6d8dc4dc4c1e10c51ae0ba00740832d5cffa:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SessionToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SessionToolChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):832b85f55ab41f3145c1f2fca7c1983611552c3bda9502711b25193835aa5868:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SessionToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SessionToolChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):869fe326340bf81a2a11a4da47a14732f5a2d21d767b74c86221584efcab0d43:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SessionToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SessionToolChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):a60988cc777129476da54cfcdac49e7f22f43a768d64c2b738cea6f85e8f3318:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SessionToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SessionToolChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):b57401fd6d000f3d1594e6f40f7e3f99b7248cdb2d57674cf274607371c6089c:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SessionToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SessionToolChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):cb668cd7beb1195bbfa95c51e5f8970ec421070c8bafd4c0c9b3eedc7112d7c1:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SessionToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SessionToolChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):d55269f5e86bea1168ef184ff4b036e820c20b7a26165843760a213547597cdb:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SessionToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SessionToolChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):d94c3e616ffda9bc4b5c906c57588d6adf3d784a3bb369d868d9c4a2bf34312f:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SessionToolChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SessionToolChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):f636b66e61b820a9dd263b5913f6d2e913e8f51966f9b23ba7397c83cfb8a5b6:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SimulationDocumentationShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SimulationDocumentationShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):01bcb3990e4b031a7eae30f383840de9796106e53a21bd9daa4392d341179327:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SimulationDocumentationShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SimulationDocumentationShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):03c8cb47a8ae4bf34e5ca4caf5e7e03789d9594beebec1e10066592018d1786b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SimulationDocumentationShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SimulationDocumentationShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):559d14bbdb055d24ddc597535350d9d12e4f8961a0261a4190b34ec61f4327ee:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SimulationDocumentationShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SimulationDocumentationShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):8ad9122cffa5e3df9bd3521770ee70457b7d0b26b89fe1b53dc8799a26248869:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SimulationDocumentationShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SimulationDocumentationShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):aa0c6bdf60820a47190a1477a6e8f5408bbb0e0a95de80c51c8607a7da600185:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SimulationDocumentationShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SimulationDocumentationShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):b6a7acb0958eff79f15b6b0dca93910a4abdf68b12387ad310d0741e31f2b7b4:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SimulationDocumentationShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SimulationDocumentationShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):be34fdf56d61b7edd629f71463aea5e50bc0818c9f26ade273a2e7c9de96ace0:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SimulationDocumentationShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SimulationDocumentationShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):d3bb13c76b49926ceb1dad7d879deb32f6365ee45b6077eacc97ddfd3d23dfa1:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SivarcShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SivarcShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):0566e8f8cc55f3c7c8ea847fc0264ca071e83aff5aa61855c3d98c1443ce1f93:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SivarcShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SivarcShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):2b16d47e4116a938e24f59b3bd5733b34e0624ed3fdbb940f8edcb4bba6f993e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SivarcShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SivarcShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):bdccf6ca074219752cab0931ac152c80643f1483cc5f25288abb8e8e70ee0126:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SivarcShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SivarcShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):bf9ea275976fd0c3f81e0d9dadfe82e2ac98bdfaa545020c41e18c6da930c23c:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SivarcShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SivarcShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):fef361b4a6f593831e0ef59c6411d6309f6f002d65510f76c5b7b3b2984c9258:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/StartdriveShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "StartdriveShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):0c4cbaeb1eef5294fd0a2504cebaad9833293ad5fac3d062f2bc2b0d84a1445e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/StartdriveShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "StartdriveShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):87dbec124480a81eb63a46f9ec841b661ca2b114b9ba3c9d372166bdeb5b71cc:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/StartdriveShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "StartdriveShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):b5041f2871d7146faa97de8398415c84fe8de4c7c9a9b1a6d463535126ed1eda:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/StartdriveShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "StartdriveShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):be1b7b2770c84c22b8afc0547fd6336e232c10d0f9369227020f3cac15ec6f9d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/StartdriveShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "StartdriveShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):c003461faade1c8871a1ede0750118d41074084b58dd98a1542226eb63a09f97:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/TeamcenterShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "TeamcenterShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):83177f56fe43799fba1f0d7ad81202f186c5c72667160fc24b7495c000281124:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/TeamcenterShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "TeamcenterShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):b5041f2871d7146faa97de8398415c84fe8de4c7c9a9b1a6d463535126ed1eda:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/TechnologyMappingShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "TechnologyMappingShapeChecks/CheckDomainServices( Assembly server , Action \u003C bool , string \u003E check ):433fce3b16a81417c9de8b1878f6081c2b7c07df880f39969b8524bea5bd59f1:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/TechnologyMappingShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "TechnologyMappingShapeChecks/CheckDomainServices( Assembly server , Action \u003C bool , string \u003E check ):50941e821d946f5ec307d4e72b539565d6e14043bab07c84993a74a897bc03b8:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/TechnologyMappingShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "TechnologyMappingShapeChecks/CheckDomainServices( Assembly server , Action \u003C bool , string \u003E check ):577130758a1d1e0bab9aea4dce29b77aadaad9da6fe4874e036b458d1938637d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/TechnologyMappingShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "TechnologyMappingShapeChecks/CheckDomainServices( Assembly server , Action \u003C bool , string \u003E check ):5e0b8c3a4e4ec6a2efcf44f5c8456a4fb6763015522a68572a845b50e707fa0b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/TechnologyMappingShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "TechnologyMappingShapeChecks/CheckDomainServices( Assembly server , Action \u003C bool , string \u003E check ):c1a4b5a10ee29aaacdbe60ab0be4bb495be899ec51b14a2ff8a5a0c0fbf08552:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/TechnologyMappingShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "TechnologyMappingShapeChecks/CheckDomainServices( Assembly server , Action \u003C bool , string \u003E check ):d4a0a917b0da28c09b5904ba975f9f45812599d47e919a48000a2dd1c1068655:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/TestSuiteShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "TestSuiteShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):2c7dd6dc32183c905d9e9aac7f6f74f69d27df29bc2356c775f7a7584cbca170:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/TestSuiteShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "TestSuiteShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):53fb2f494c38c926493aa0e957de6ea990ff5f50ab2e5f707e9ea014af87da06:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedExchangeShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedExchangeShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):0bcf8eaaa1e5c85341e0de47081aac0d2f3d3baa9f0b02a3730a6e4c5cbd472a:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedExchangeShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedExchangeShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):2a3b51110d1a9adce3476defc4fb43101a76d18cdf858e47aa48d8274cfacf71:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedExchangeShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedExchangeShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):343165bcfd395cd9f4c72ba6d9f53ede605cd660dfc70875c964f0a5e3e8de80:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedExchangeShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedExchangeShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):783592f50fe9870000081741b620456b3240432c0f83138a0fa1c672dc9de678:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedExchangeShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedExchangeShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):c94a3d2d05b58b4a6bac4f19d9ac918aac30d666bdc9d7940c907eaf99160516:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedHmiDomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedHmiDomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):064305ee4fa1778bd0a757e9301a0c2e64c9d25a465c6eff5920e20dba99b394:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedHmiDomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedHmiDomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):55b49ba0da44092f20b0ff0798e4fa1cc53032edc0e963520d431339455078c5:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedHmiDomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedHmiDomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):8afeb8085fe5a7ba1511a0a462f9a44da6f35b9d581b7c024ce9b46b00946def:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedHmiDomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedHmiDomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):9a09785ea2a1aacfa99e5c469b1415ecb33c04176e11971991f174c057ce893b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedHmiDomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedHmiDomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):bf79504a8b4180b8a2f87c01d0f0341ee39f836f02e9f601d77a7af4203867e1:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedHmiDomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedHmiDomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):cb58533e4d7be7d5d78788efbaeda19d196de3ea3525be95939c13c031be4681:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedHmiDomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedHmiDomainShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):ef875ae409d4b1fec1d8675695fd8cd6cfab37897099cb942a4ae5e8efb34624:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedScreenItemShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedScreenItemShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):43837f04c935aabe2010cea0e2711320176e82e604d07840732dd979a30d8c0d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedScreenItemShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedScreenItemShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):97728e5712926e708fb813a170d5c76fb6e0b101756a8ea14bee9b27783c3165:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedScreenItemShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedScreenItemShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):9a9472cf4eb953f31d37d923f0d259dd17f1ca1f81c8eafc98697af5751641ec:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedScreenItemShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedScreenItemShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):a9fbceef635a3f2b0301002cdb79d8dae95b132f93a9a78a656f7d3a6f75f51b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedScreenItemShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedScreenItemShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):bd19177d5a09c790a66e810656757b5c4930e8882877b91666741752d9727e7b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedScreenItemShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedScreenItemShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):c0e213ce97971e427d0952ded44883498e6b4a45976d633546f471c482aab6f9:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedScreenItemShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedScreenItemShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):d74296e83d6ddd28d81bb472e4d08bc0d6775ff9a277847af91e7157ad49fc16:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedUiModelShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedUiModelShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):1b305c789c11c547a1e0899e4b1d1ba0cf96db1cae9e4e8370e27d90838a263e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedUiModelShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedUiModelShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):2a76498f9b7f857bddb1c7e746b9c0f02e671decc6b38d2c1ae69ad5c01bc08f:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/UnifiedUiModelShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedUiModelShapeChecks/Run( Assembly server , Action \u003C bool , string \u003E check ):5c1b08dff4318ab24493ffbf81ae04b3bc2811408fd5096e2c95834a6feac49a:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/V151BatchRegressionTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.V151BatchRegressionTests/Monitoring_plan_explains_the_DB_member_requirement_for_a_bare_symbol( string symbol ):139b0b282eb490e4ec1cbb7751510f49b6370cf7fc1591b97fc20c801cd3f73c"
+        }
+      ]
     }
   ]
 }
