@@ -60,6 +60,19 @@ public sealed class WorkerRobustnessTests
         using (var scope = new Scope("")) Assert.NotEqual(first, scope.SpillsDirectory);
     }
 
+    [Fact]
+    public void Plc_scope_uses_a_short_temporary_data_root_and_removes_it()
+    {
+        string root;
+        using (var scope = new Scope(""))
+        {
+            root = Environment.GetEnvironmentVariable("TIA_MCP_DATA_DIRECTORY")!;
+            Assert.Equal(Path.TrimEndingDirectorySeparator(Path.GetTempPath()), Path.GetDirectoryName(root));
+            Assert.InRange(root.Length, 1, 148);
+        }
+        Assert.False(Directory.Exists(root));
+    }
+
     [Theory]
     [InlineData("20")]
     [InlineData("21")]
@@ -118,8 +131,8 @@ public sealed class WorkerRobustnessTests
             faultVariable = "TIA_MCP_PLC_WORKER_FAULT";
             previousFault = Environment.GetEnvironmentVariable(faultVariable);
             Environment.SetEnvironmentVariable(faultVariable, mode);
-            // Parallel shard processes share this output directory; each scope owns its data location.
-            dataDirectory = Path.Combine(AppContext.BaseDirectory, "worker-fixture-data", "plc-" + Guid.NewGuid().ToString("N"));
+            // Each scope owns a short data root, independent of the checkout and test output paths.
+            dataDirectory = Directory.CreateTempSubdirectory("plc-").FullName;
             Environment.SetEnvironmentVariable("TIA_MCP_DATA_DIRECTORY", dataDirectory);
             gate = Path.Combine(dataDirectory, "gate");
             Directory.CreateDirectory(gate);
