@@ -19550,6 +19550,7 @@
   ],
   "presetDescriptions": {
     "AnalyzePlcCrossReferences": "Preset by the server: softwarePath. Equal normalized values are accepted; different values are refused.",
+    "AnalyzePlcIoList": "Preset by the server: softwarePath. Equal normalized values are accepted; different values are refused.",
     "ApplyGenerationPlan": "Preset by the server: expectedProjectFile. Equal normalized values are accepted; different values are refused.",
     "AttachDeviceNodeToSubnet": "Preset by the server: expectedProjectFile. Equal normalized values are accepted; different values are refused.",
     "AttachOpenProject": "Preset by the server: expectedProjectFile. Equal normalized values are accepted; different values are refused.",

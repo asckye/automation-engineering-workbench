@@ -30,8 +30,7 @@ namespace TiaMcp.Logic.V4
         {
             var knownCodes = ErrorDetails.EnumerateObject().Select(field => field.Name).ToArray();
             var code = Text();
-            code["description"] = "Known error codes: " + string.Join(", ", knownCodes)
-                + ". GetToolUsage() returns each code's details schema in errorDetails.";
+            code["description"] = "GetToolUsage().data.errorDetails: " + string.Join(" ", knownCodes);
             var error = Object(("code", code), ("message", Text()), ("details", new JsonObject { ["type"] = "object" }));
             // The previous fallback allowed future codes to supply their own innererror shape.
             error["if"] = new JsonObject { ["properties"] = new JsonObject { ["code"] = Choices(knownCodes) } };
@@ -39,7 +38,9 @@ namespace TiaMcp.Logic.V4
                 ("hResult", new JsonObject { ["type"] = new JsonArray("integer", "null") }), ("diagnosticId", NullableText())) } };
             var errors = new JsonArray(new JsonObject { ["type"] = "null" }, error);
             var warning = Object(("code", Text()), ("message", Text()), ("details", new JsonObject { ["type"] = "object" }));
-            var paging = Describe(typeof(Paging));
+            var paging = DescribeObject(typeof(Paging), type => type == typeof(int?)
+                ? new JsonObject { ["type"] = new JsonArray("integer", "null"), ["minimum"] = 0 }
+                : Describe(type));
             paging["type"] = new JsonArray("object", "null");
             var meta = Object(("timestamp", new JsonObject { ["type"] = "string", ["format"] = "date-time" }),
                 ("releaseKey", NullableText()), ("tool", Text()), ("requestId", Text()),
@@ -74,8 +75,7 @@ namespace TiaMcp.Logic.V4
                 return new JsonObject { ["type"] = "object" };
             if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IReadOnlyList<>))
                 return new JsonObject { ["type"] = "array", ["items"] = Describe(type.GetGenericArguments()[0]) };
-            var result = Object(type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                .Select(p => (JsonNamingPolicy.CamelCase.ConvertName(p.Name), (JsonNode)Describe(p.PropertyType))).ToArray());
+            var result = DescribeObject(type, Describe);
             if (type == typeof(InvalidArgumentDetails))
             {
                 result["properties"]!["parameter"] = new JsonObject { ["type"] = "string" };
@@ -83,6 +83,10 @@ namespace TiaMcp.Logic.V4
             }
             return result;
         }
+
+        private static JsonObject DescribeObject(Type type, Func<Type, JsonObject> describeField) =>
+            Object(type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Select(p => (JsonNamingPolicy.CamelCase.ConvertName(p.Name), (JsonNode)describeField(p.PropertyType))).ToArray());
 
         private static JsonObject Object(params (string Name, JsonNode Schema)[] fields)
         {
@@ -93,7 +97,7 @@ namespace TiaMcp.Logic.V4
         }
         private static JsonObject Text() => new JsonObject { ["type"] = "string", ["minLength"] = 1 };
         private static JsonObject NullableText() => new JsonObject { ["type"] = new JsonArray("string", "null") };
-        private static JsonObject Choices(params string[] values) => new JsonObject { ["type"] = "string",
+        private static JsonObject Choices(params string[] values) => new JsonObject {
             ["enum"] = new JsonArray(values.Select(v => (JsonNode)JsonValue.Create(v)!).ToArray()) };
     }
 }
