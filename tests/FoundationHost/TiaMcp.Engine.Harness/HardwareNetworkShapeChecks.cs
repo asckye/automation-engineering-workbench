@@ -2,9 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Reflection.Emit;
 using System.Collections.Generic;
-using ModelContextProtocol.Server;
 
 // Native members used by the hardware-network family (HardwareNetworkService.cs and the shared Portal.HardwareNetwork.cs kernel): IO systems, sync/MRP domains,
 // transfer areas, channels, addressing, device user groups, device users and port interconnections, verified against
@@ -139,11 +137,10 @@ internal static class HardwareNetworkShapeChecks
         Property(features+"NetworkPort","ConnectedPorts","NetworkPortAssociation",false); Property(features+"NetworkPort","Interface","NetworkInterface",false); Property(features+"NetworkPort","OwnedBy","DeviceItem",false);
         Method(features+"NetworkPort","ConnectToPort",new[]{T(features+"NetworkPort")},"Void"); Method(features+"NetworkPort","DisconnectFromPort",new[]{T(features+"NetworkPort")},"Void");
         check(serviceProvider.IsAssignableFrom(T(hw+"DeviceItem")),"DeviceItem is a service provider (NetworkInterface/NetworkPort/MrpInstancesOwner/AddressController/user managements)");
-        // Engine surface
-        var portal=EngineSurface.For(server);
-        foreach(var tool in new[]{"ReadIoSystems","ManageIoSystem","ReadNetworkDomains","ManageNetworkDomain","ReadTransferAreas","ManageTransferArea","ReadDeviceItemChannels","UpdateDeviceItemChannel","ManageDeviceUserGroup","ManageDeviceUsers","ManagePortInterconnection"})
-            check(portal.Method(tool)!=null,"Portal."+tool+" present");
+    }
 
+    internal static void RunHost(Assembly server, Action<bool, string> check)
+    {
         CheckDomain(server, check, "HardwareNetwork", new[] { "ReadIoSystems", "ManageIoSystem", "ReadNetworkDomains",
             "ManageNetworkDomain", "ReadTransferAreas", "ManageTransferArea", "ReadDeviceItemChannels",
             "UpdateDeviceItemChannel", "ManageDeviceUserGroup", "ManageDeviceUsers", "ManagePortInterconnection",
@@ -153,98 +150,20 @@ internal static class HardwareNetworkShapeChecks
         CheckDomain(server, check, "HardwareServices", new[] { "ReadCommunicationConnections", "ManageCommunicationConnection",
             "ManageWatchForceTableWebAccess", "ExchangeSystemDiagnosticsSettings", "ReadHardwareFeatures", "ManageDeviceServiceObjects",
             "ManagePlcProtection", "CompileDevice", "GetPutGetAccess", "SetPutGetAccess", "ManageHardwareUtilities" });
-        EngineSurface.CheckPortedHardwareRetirement(server, check);
+        HardwareContractsTests.CheckPortedHardwareRetirement(server, check);
         CheckDomain(server, check, "Devices", new[] { "DumpDeviceAttributes" });
     }
 
     private static void CheckDomain(Assembly server, Action<bool,string> check, string domain, string[] names)
     {
-        const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
-        var surface = EngineSurface.For(server);
-        var originalService = server.GetType("TiaMcpServer.Siemens.Services." + (domain == "HardwareNetwork" ? "DeviceUserPortService" : domain == "HardwareServices" ? "HardwareSecurityPortService" : domain + "Service"), true)!;
-        var originalTools = server.GetType("TiaMcpServer.ModelContextProtocol." + domain + "Tools", true)!;
-        var provider = (IServiceProvider)server.GetType("TiaMcpServer.EngineServices", true)!.GetProperty("Provider", all)!.GetValue(null)!;
-        var session = provider.GetService(server.GetType("TiaMcpServer.Siemens.IEngineeringSession", true)!);
-        check(session != null && ReferenceEquals(session, provider.GetService(server.GetType("TiaMcpServer.Siemens.Portal", true)!)),
-            domain + " uses the registered Portal session");
+        var originalService = server.GetType("TiaMcpServer.Siemens.Services." + (domain == "HardwareNetwork" ? "DeviceUserPortService" : domain == "HardwareServices" ? "HardwareSecurityPortService" : "HardwareDevicesService"), true)!;
         foreach (var name in names)
         {
-            string registered = V4Name(name);
-            var tool = surface.Tool(registered);
-            var tools = tool.DeclaringType!;
-            var service = name == "CompileDevice" ? server.GetType("TiaMcpServer.Siemens.Services.PlcOrganisationPortService", true)! : domain == "HardwareNetwork" && name != "ManageDeviceUsers" ? server.GetType("TiaMcpServer.Siemens.Services.HardwareNetworkPortService", true)!
+            var type = name == "CompileDevice" ? server.GetType("TiaMcpServer.Siemens.Services.PlcOrganisationPortService", true)! : domain == "HardwareNetwork" && name != "ManageDeviceUsers" ? server.GetType("TiaMcpServer.Siemens.Services.HardwareNetworkPortService", true)!
                 : domain == "HardwareServices" && new[] { "ReadCommunicationConnections", "ManageCommunicationConnection", "ExchangeSystemDiagnosticsSettings", "ReadHardwareFeatures", "ManageDeviceServiceObjects", "ManageHardwareUtilities" }.Contains(name) ? server.GetType("TiaMcpServer.Siemens.Services.HardwareServicesPortService", true)!
-                : domain == "Devices" ? server.GetType("TiaMcpServer.Siemens.Services.HardwareDevicesService", true)! : originalService;
-        foreach (var type in new[] { service, tools })
+                : originalService;
             check(type.IsSealed && !type.GetInterfaces().Any(item => item.Name == "IDisposable" || item.Name == "IAsyncDisposable"),
                 type.FullName + " is a non-disposable singleton class");
-
-            if ((name == "ReadCommunicationConnections" || name == "ManageCommunicationConnection")
-                && !tools.GetMethods(all).Any(m => m.GetCustomAttribute<McpServerToolAttribute>()?.Name == registered))
-                continue; // V20 does not advertise the V21 communication API.
-            if (name == "PlanHardwareNetworkConfiguration")
-            {
-                var offline = surface.Tool(name);
-                check(offline.DeclaringType == tools && !offline.IsStatic && ReferenceEquals(surface.Target(offline), provider.GetService(tools)),
-                    "Offline hardware plan uses the hardware-network tool singleton");
-                continue;
-            }
-            var method = name == "GetDeviceItemNetworkInfo" || name == "GetPutGetAccess" || name == "ConnectDeviceNodesToProfinetSubnet"
-                ? service.GetMethod(name == "ConnectDeviceNodesToProfinetSubnet" ? "ProbeConnectDeviceNodesToSubnet" : name, all)!
-                : service.GetMethod(name, all)!;
-            var target = surface.Target(method);
-            check(method.DeclaringType == service && tool.DeclaringType == tools && !tool.IsStatic
-                && ReferenceEquals(target, surface.Target(method)) && ReferenceEquals(surface.Target(tool), surface.Target(tool)),
-                domain + " resolves the service and tool singletons: " + name);
-            bool sessionShared = service.GetField("_session", all) is FieldInfo sessionField ? ReferenceEquals(sessionField.GetValue(target), session)
-                : service.GetField("call", all)!.GetValue(target) is Delegate && service.GetField("hasProject", all)!.GetValue(target) is Delegate;
-            check(sessionShared
-                && ReferenceEquals(tools.GetFields(all).Single(field => field.FieldType == service).GetValue(surface.Target(tool)), target),
-                domain + " tool uses the service with the shared session: " + name);
-            bool callsService = CallsService(tool, method, tools, new HashSet<MethodBase>());
-            EngineSurface.CheckIl(check, callsService, domain + " tool calls its service: " + name, tool, method);
-            var forwarder = server.GetType("TiaMcpServer.ModelContextProtocol.McpServer", true)!.GetMethod(name, all);
-            check(forwarder == null && ReferenceEquals(surface.Target(tool), provider.GetService(tools)),
-                domain + " tool resolves directly without a static CLI forwarder: " + name);
         }
-    }
-
-    private static string V4Name(string name) => name switch
-    {
-        "ReadIoSystems" => "ListIoSystems", "ReadNetworkDomains" => "ListNetworkDomains",
-        "ReadTransferAreas" => "ListTransferAreas", "ReadDeviceItemChannels" => "ListDeviceItemChannels",
-        "UpdateDeviceItemChannel" => "SetDeviceItemChannel", "ReadCommunicationConnections" => "ListCommunicationConnections",
-        "ReadHardwareFeatures" => "GetHardwareFeatures", "GetPutGetAccess" => "GetPlcPutGetAccess",
-        "SetPutGetAccess" => "SetPlcPutGetAccess", "DumpDeviceAttributes" => "GetDeviceAttributes", _ => name
-    };
-
-    private static readonly Dictionary<short, OpCode> OpCodesByValue = typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static)
-        .Where(f => f.FieldType == typeof(OpCode)).Select(f => (OpCode)f.GetValue(null)!).ToDictionary(op => op.Value);
-
-    // Follow only this tool's adapters and captured delegates. Do not execute any
-    // code or accept a service call belonging to an unrelated tool method.
-    private static bool CallsService(MethodBase caller, MethodInfo service, Type owner, HashSet<MethodBase> seen)
-    {
-        if (!seen.Add(caller)) return false;
-        var il = caller.GetMethodBody()?.GetILAsByteArray() ?? Array.Empty<byte>();
-        for (int i = 0; i < il.Length;)
-        {
-            short code = il[i++] == 0xfe ? (short)(0xfe00 | il[i++]) : (short)il[i - 1];
-            var op = OpCodesByValue[code];
-            if (op.OperandType == OperandType.InlineMethod)
-            {
-                var target = caller.Module.ResolveMethod(BitConverter.ToInt32(il, i));
-                if (target == service) return true;
-                var declaring = target!.DeclaringType;
-                while (declaring != null && declaring != owner) declaring = declaring.DeclaringType;
-                if (declaring == owner && CallsService(target, service, owner, seen)) return true;
-            }
-            i += op.OperandType == OperandType.InlineNone ? 0
-                : op.OperandType == OperandType.ShortInlineBrTarget || op.OperandType == OperandType.ShortInlineI || op.OperandType == OperandType.ShortInlineVar ? 1
-                : op.OperandType == OperandType.InlineVar ? 2
-                : op.OperandType == OperandType.InlineI8 || op.OperandType == OperandType.InlineR ? 8
-                : op.OperandType == OperandType.InlineSwitch ? 4 + 4 * BitConverter.ToInt32(il, i) : 4;
-        }
-        return false;
     }
 }

@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.Loader;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
@@ -12,14 +13,63 @@ using TiaMcpServer.ModelContextProtocol;
 // The normal registered test runner still executes every test in this assembly.
 internal static class DomainShapeProgram
 {
-    private static int Main(string[] args) => TiaMcp.Engine.Tests.Shared.FixtureCrashGuard.Run(() => Run(args));
+    private static int Main(string[] args) => TiaMcp.Engine.Tests.Shared.FixtureCrashGuard.Run(() =>
+    {
+        if (args.Length < 2 || args[^2] != "--bundle-directory") return Run(args);
+
+        // Load the checks in the same context as the bundle. Their strongly typed
+        // attributes, configuration statics and reflected types must share identity.
+        var context = new BundleContext(Path.GetFullPath(args[^1]));
+        var helper = context.LoadFromAssemblyPath(typeof(DomainShapeProgram).Assembly.Location);
+        using var scope = context.EnterContextualReflection();
+        var run = helper.GetType(typeof(DomainShapeProgram).FullName!, true)!.GetMethod(nameof(Run), BindingFlags.Static | BindingFlags.NonPublic)!;
+        return run.CreateDelegate<Func<string[], int>>()(args[..^2]);
+    });
+
+    private sealed class BundleContext(string directory) : AssemblyLoadContext
+    {
+        protected override Assembly Load(AssemblyName name)
+        {
+            string path = Path.Combine(directory, name.Name + ".dll");
+            if (File.Exists(path)) return LoadFromAssemblyPath(path);
+
+            // Only the installed shared frameworks may supply a missing dependency.
+            var framework = Default.LoadFromAssemblyName(name);
+            var sharedRoot = Directory.GetParent(Path.GetDirectoryName(typeof(object).Assembly.Location)!)!.Parent!.FullName;
+            if (!framework.Location.StartsWith(sharedRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                throw new FileNotFoundException("Missing bundle dependency: " + path, path);
+            return framework;
+        }
+    }
 
     private static int Run(string[] args)
     {
-        if (args.Length != 1 || args[0] is not ("--domain-shape" or "--runtime-channel-shape")) throw new ArgumentException("Expected a domain shape mode.");
         var results = new List<object>();
         int failed = 0;
         void Check(bool ok, string name) { results.Add(new { ok, name }); if (!ok) failed++; }
+        if (args.Length == 2 && args[0] is ("--hardware-contracts" or "--engineering-shape"))
+        {
+            EngineHostConfiguration.ReleaseKey = args[1];
+            var pipeline = typeof(McpServer).Assembly;
+            if (args[0] == "--hardware-contracts") HardwareContractsTests.Run(pipeline, Check);
+            else
+            {
+                PilotToolChecks.RunHost(pipeline, Check);
+                CfcShapeChecks.RunHost(pipeline, Check);
+                SafetyShapeChecks.RunHost(pipeline, Check);
+                SecurityDeepShapeChecks.RunHost(pipeline, Check);
+                SessionToolChecks.Run(pipeline, Check);
+                MotionProDiagClassicHmiShapeChecks.RunHost(pipeline, Check);
+                HardwareNetworkShapeChecks.RunHost(pipeline, Check);
+                TechnologyMappingShapeChecks.RunHost(pipeline, Check);
+                UnifiedHmiDomainShapeChecks.Run(pipeline, Check);
+                SivarcShapeChecks.RunHost(pipeline, Check, args[1] == "20");
+                DomainShapeChecks.RunHost(pipeline, Check, args[1]);
+            }
+            Console.WriteLine("HOST-DOMAIN:" + JsonSerializer.Serialize(results));
+            return failed == 0 ? 0 : 1;
+        }
+        if (args.Length != 1 || args[0] is not ("--domain-shape" or "--runtime-channel-shape")) throw new ArgumentException("Expected a domain shape mode.");
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
         var catalog = new EmptyCatalog();
         using var lifetime = new ImportStagingHostLifetime();

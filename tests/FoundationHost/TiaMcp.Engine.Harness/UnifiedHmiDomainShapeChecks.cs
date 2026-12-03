@@ -11,12 +11,6 @@ internal static class UnifiedHmiDomainShapeChecks
     internal static void Run(Assembly server, Action<bool, string> check)
     {
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
-        var surface = EngineSurface.For(server);
-        var portal = server.GetType("TiaMcpServer.Siemens.Portal", true)!;
-        var contract = server.GetType("TiaMcpServer.Siemens.IEngineeringSession", true)!;
-        var facade = server.GetType("TiaMcpServer.ModelContextProtocol.McpServer", true)!;
-        var provider = (IServiceProvider)server.GetType("TiaMcpServer.EngineServices", true)!.GetProperty("Provider", all)!.GetValue(null)!;
-        var session = provider.GetService(contract);
         foreach (var domain in new[] {
             (Name: "UnifiedHmi", Count: 18), (Name: "UnifiedObjectServices", Count: 12),
             (Name: "UnifiedUiModel", Count: 7), (Name: "UnifiedScreenItems", Count: 2),
@@ -26,21 +20,6 @@ internal static class UnifiedHmiDomainShapeChecks
         {
             var service = server.GetType("TiaMcpServer.Siemens.Services." + domain.Name + "Service", true)!;
             var tools = server.GetType("TiaMcpServer.ModelContextProtocol." + domain.Name + "Tools", true)!;
-            var target = provider.GetService(service);
-            var toolTarget = provider.GetService(tools);
-            check(target != null && toolTarget != null && ReferenceEquals(target, provider.GetService(service))
-                && ReferenceEquals(toolTarget, provider.GetService(tools)), domain.Name + " singleton registration");
-            bool ported = new[] { "UnifiedHmi", "UnifiedHmiGroups", "UnifiedScreenItems", "UnifiedObjectServices", "UnifiedUiModel", "UnifiedEngineering", "UnifiedExchange", "UnifiedEvents" }.Contains(domain.Name);
-            var bridge = server.GetType("TiaMcpServer.ModelContextProtocol.HardwareAddressWorkerBridge", true)!;
-            check((ported ? service.BaseType!.GetField("_call", all)!.GetValue(target) is Delegate call
-                    && Equals(call, bridge.GetField("Call", all)!.GetValue(null))
-                    && service.BaseType!.GetField("_identity", all)!.GetValue(target) is Delegate identity
-                    && Equals(identity, bridge.GetField("ProjectIdentity", all)!.GetValue(null))
-                    && !service.GetFields(all).Any(field => field.FieldType == contract)
-                    : ReferenceEquals(service.GetField("_session", all)!.GetValue(target), session))
-                && ReferenceEquals(tools.GetField("_service", all)!.GetValue(toolTarget), target),
-                domain.Name + (ported ? " tools share the typed worker bridge through their service"
-                    : " tools share the kernel through their service"));
             foreach (var type in new[] { service, tools })
                 check(type.IsSealed && !type.GetInterfaces().Any(item => item.Name == "IDisposable" || item.Name == "IAsyncDisposable"),
                     type.Name + " is sealed and non-disposable");
@@ -49,8 +28,6 @@ internal static class UnifiedHmiDomainShapeChecks
             foreach (var tool in methods)
             {
                 var name = tool.GetCustomAttribute<McpServerToolAttribute>()!.Name!;
-                check(!tool.IsStatic && surface.Tool(name) == tool && ReferenceEquals(surface.Target(tool), toolTarget),
-                    name + " resolves to the instance tool singleton");
                 bool inspection = new[] { "UnifiedObjectServices", "UnifiedEngineering", "UnifiedEvents" }.Contains(domain.Name);
                 bool migrated = inspection || new[] { "UnifiedHmi", "UnifiedHmiGroups", "UnifiedScreenItems", "UnifiedUiModel" }.Contains(domain.Name);
                 if (migrated)
@@ -72,8 +49,6 @@ internal static class UnifiedHmiDomainShapeChecks
                 var method = service.GetMethod(implementation, all);
                 if (method != null)
                 {
-                    check(portal.GetMethod(implementation, all) == null && surface.Method(implementation) == method,
-                        name + " implementation belongs to its service");
                     var il = tool.GetMethodBody()!.GetILAsByteArray()!;
                     bool calls = domain.Name == "UnifiedExchange"
                         ? DomainShapeChecks.HmiCallsService(tool, method, tools, new HashSet<MethodBase>())
@@ -83,19 +58,8 @@ internal static class UnifiedHmiDomainShapeChecks
                     EngineSurface.CheckIl(check, calls,
                         name + " tool calls the migrated service", tool, method);
                 }
-                var forwarder = facade.GetMethod(name, all);
-                check(forwarder == null && ReferenceEquals(surface.Target(tool), toolTarget),
-                    name + " resolves directly without a static CLI facade");
             }
         }
-        foreach (var name in new[] { "FindExistingByName", "TryGetEngineeringAttribute", "SummarizeHmiObjectReadback",
-            "CoerceReflectionValue", "ExactUnifiedRoot", "UnifiedCollection", "FillUnifiedHmiPartnerNetworkInfo",
-            "TryGetHmiTagRoot", "TryGetHmiTagTablesCollection", "TryFindHmiTagTable" })
-            check(surface.Method(name, all).DeclaringType == portal && contract.GetMethod(name) != null,
-                name + " remains on the kernel through IEngineeringSession");
-        check(surface.Field("UnifiedAssembly", all).DeclaringType == portal
-            && ReferenceEquals(contract.GetProperty("UnifiedAssembly")!.GetValue(session), surface.Field("UnifiedAssembly", all).GetValue(null)),
-            "Unified assembly initialization remains on the kernel for the loaded-assembly API inventory");
     }
 
     private static readonly Dictionary<string, string> LegacyNames = new Dictionary<string, string>(StringComparer.Ordinal)

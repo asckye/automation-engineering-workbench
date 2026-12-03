@@ -3,118 +3,14 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Net;
-using System.Net.Sockets;
 using System.Reflection;
-using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 
 internal static partial class Program
 {
     private static Assembly Server = null!;
-    // Source captures run the host in-process. Keep the unattached adapter on
-    // its own MTA thread without adopting a Portal or changing session lifecycle.
-    internal sealed class SourceHardwareBridge : IDisposable
-    {
-        private readonly System.Collections.Concurrent.BlockingCollection<Action> queue = new System.Collections.Concurrent.BlockingCollection<Action>();
-        private readonly Thread thread;
-        private readonly FieldInfo bridge;
-        private readonly object previous;
-        private IDisposable adapter = null!;
-        private object dispatcher = null!;
-        private MethodInfo dispatch = null!;
-        private Type request = null!;
-
-        internal SourceHardwareBridge(Assembly server, string api, bool hmiProjectGuard = false)
-        {
-            bridge = FindServerType(server, "TiaMcpServer.ModelContextProtocol.HardwareAddressWorkerBridge").GetField("Call", All)!;
-            previous = bridge.GetValue(null)!;
-            var ready = new TaskCompletionSource<bool>();
-            thread = new Thread(() => {
-                try {
-                    var type = FindServerType(server, "TiaMcp.Adapters.PlcFoundationEngine");
-                    string release = server.GetReferencedAssemblies().First(a => a.Name!.StartsWith("Siemens.Engineering", StringComparison.Ordinal)).Version!.Major.ToString();
-                    adapter = (IDisposable)Activator.CreateInstance(type, new object[] { release, api })!;
-                    var dispatcherType = server.GetType("TiaMcp.PlcWorker.FoundationWorkerDispatcher", true)!;
-                    dispatcher = Activator.CreateInstance(dispatcherType, All, null, new object[] { adapter, server, null! }, null)!;
-                    dispatch = dispatcherType.GetMethod("Dispatch", All)!;
-                    request = FindServerType(server, "TiaMcp.WorkerChannel.ChannelRequest");
-                    ready.SetResult(true);
-                    foreach (var action in queue.GetConsumingEnumerable()) action();
-                }
-                catch (Exception error) { ready.TrySetException(error); }
-                finally { adapter?.Dispose(); }
-            }) { IsBackground = true };
-            thread.SetApartmentState(ApartmentState.MTA);
-            thread.Start();
-            ready.Task.GetAwaiter().GetResult();
-            Func<string, System.Text.Json.Nodes.JsonObject, System.Text.Json.Nodes.JsonNode?> call = (operation, input) => {
-                var completion = new TaskCompletionSource<System.Text.Json.Nodes.JsonNode?>();
-                queue.Add(() => {
-                    try {
-                        if (hmiProjectGuard && operation.EndsWith(".ExecuteHmi", StringComparison.Ordinal)) {
-                            var requestType = FindReferencedType(server, "TiaMcp.Adapters.Contracts.HmiRequest");
-                            var value = System.Text.Json.JsonSerializer.Deserialize(input["request"]!.ToJsonString(), requestType);
-                            var result = adapter.GetType().GetMethod("ExecuteHmi")!.Invoke(adapter, new[] { value, (object)(bool)input["dryRun"]! });
-                            completion.SetResult(System.Text.Json.JsonSerializer.SerializeToNode(result));
-                            return;
-                        }
-                        var message = Activator.CreateInstance(request, new object[] { 0L, "adapter." + operation, input.ToJsonString(), (Action<int, string?>)((_, __) => { }), null! })!;
-                        var response = dispatch.Invoke(dispatcher, new[] { message })!;
-                        var failure = response.GetType().GetProperty("Failure")!.GetValue(response);
-                        if (failure != null) throw new InvalidOperationException((string)failure.GetType().GetProperty("Message")!.GetValue(failure)!);
-                        completion.SetResult(System.Text.Json.Nodes.JsonNode.Parse((string)response.GetType().GetProperty("ResultJson")!.GetValue(response)!));
-                    }
-                    catch (Exception error) { completion.SetException(error); }
-                });
-                return completion.Task.GetAwaiter().GetResult();
-            };
-            bridge.SetValue(null, call);
-        }
-
-        public void Dispose()
-        {
-            bridge.SetValue(null, previous);
-            queue.CompleteAdding();
-            thread.Join();
-            queue.Dispose();
-        }
-    }
-    internal static Type FindServerType(Assembly server, string name)
-        => FindReferencedType(server, name);
-    internal static Type FindReferencedType(Assembly server, string name)
-    {
-        var direct = server.GetType(name, false);
-        if (direct != null) return direct;
-
-        foreach (var reference in server.GetReferencedAssemblies())
-        {
-            Assembly assembly;
-            try { assembly = Assembly.Load(reference); }
-            catch (Exception error) when (error is FileNotFoundException || error is FileLoadException
-                || error is BadImageFormatException || error is TypeLoadException) { continue; }
-
-            var type = assembly.GetType(name, false);
-            if (type != null) return type;
-        }
-
-        throw new TypeLoadException("Could not find type '" + name + "' in the engine or any of its referenced assemblies.");
-    }
     private static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = 16 * 1024 * 1024 };
-    internal static int ExpectedFullToolCount(int major)
-    {
-        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("VersionTools.json")
-            ?? throw new InvalidOperationException("Generated release catalog is missing from the harness.");
-        using var reader = new StreamReader(stream, Encoding.UTF8);
-        var catalog = Json.Deserialize<Dictionary<string, object>>(reader.ReadToEnd());
-        var releases = (Dictionary<string, object>)catalog["releases"];
-        var release = (Dictionary<string, object>)releases[major.ToString(System.Globalization.CultureInfo.InvariantCulture)];
-        return Convert.ToInt32(release["toolCount"], System.Globalization.CultureInfo.InvariantCulture);
-    }
-    internal static int ExpectedEngineToolCount(int major) => ExpectedFullToolCount(major)
-        - EngineSurface.PortedTools(Server, major.ToString(System.Globalization.CultureInfo.InvariantCulture)).Length - 2;
     private static int Passed;
     private const BindingFlags All = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
     internal static bool HasChinese(string? value) => !string.IsNullOrEmpty(value)
@@ -162,62 +58,40 @@ internal static partial class Program
             };
             Server=Assembly.LoadFrom(exe);
             if (args.Length > 2 && Directory.Exists(args[2]))
+            {
+                string release = ReleaseKey(Server);
+                string directory = Path.GetFullPath(args[2]);
+                if (Path.GetFileName(directory) == "TIA_V" + release + "_PublicAPI")
+                    directory = release == "21" ? Path.Combine(directory, "V21", "net48") : Path.Combine(directory, "V" + release);
                 AppDomain.CurrentDomain.AssemblyResolve += (_, requested) => {
-                    string dependency = Path.Combine(Path.GetFullPath(args[2]), new AssemblyName(requested.Name).Name + ".dll");
+                    string dependency = Path.Combine(directory, new AssemblyName(requested.Name).Name + ".dll");
                     return File.Exists(dependency) ? Assembly.LoadFrom(dependency) : null;
                 };
-            EngineSurface.CheckHostRetirement(Server, Check);
-            if (args.Length >= 4 && args[1] == "export-engine-catalog") {
-                Server.GetType("TiaMcpServer.Cli.ToolCatalogExport", true)!.GetMethod("Write", All)!
-                    .Invoke(null, new object[] { Path.GetFullPath(args[3]) });
-                Console.WriteLine("Exported engine worker catalog: " + Path.GetFullPath(args[3]));
-                return 0;
             }
 
             if (args.Length >= 2 && new[] { "host-build-no-tia", "packaged-start-no-tia", "http-start-no-tia" }.Contains(args[1]))
-                return FoundationHostChecks.Run(Server, args[1] == "packaged-start-no-tia");
+                return FoundationHostChecks.Run(Server, args.ElementAtOrDefault(2), args[1] == "packaged-start-no-tia");
             if (args.Length >= 2 && new[] { "concurrency-only", "staging-sessions-only" }.Contains(args[1]))
                 return FoundationHostChecks.Suites("tool-pipeline");
 
             if(args.Length > 1 && args[1] == "test-match-plc-name")
                 return DeveloperChecks.MatchPlcName(Server);
 
-            if(args.Length > 2 && args[1] == "generate-tools-list")
-                return DeveloperChecks.GenerateToolsList(Server, args[2], args.Length > 3 ? args[3] : "", args.Length > 4 ? args[4] : "",
-                    args.Length > 5 ? args[5] : "", args.Length > 6 ? args[6] : "");
             if(args.Length >= 5 && args[1] == "script-inputs-only") {
                 return ScriptInputChecks.Run(Server, args[3], args[4], args.Length > 5 ? args[5] : "");
-            }
-            if(args.Length >= 3 && (args[1] == "response-golden-only" || args[1] == "response-golden-record")) {
-                string api=Path.GetFullPath(args[2]);
-                AppDomain.CurrentDomain.AssemblyResolve+=(sender,e)=>{
-                    string dependency=Path.Combine(api,new AssemblyName(e.Name).Name+".dll");
-                    return File.Exists(dependency)?Assembly.LoadFrom(dependency):null;
-                };
-                string golden = args.Length > 3 ? Path.GetFullPath(args[3]) : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Golden");
-                ResponseGoldenTests.Run(Server, golden, args[1] == "response-golden-record",
-                    (ok, message) => { Check(ok, message); Passed++; Console.WriteLine("PASS " + message); });
-                Console.WriteLine("COMPLETE: " + Passed + " response golden checks passed");
-                return 0;
             }
             if(args.Length > 1 && args[1] == "child-stdin-only") { await ChildStdinTests(); return 0; }
 
             if(args.Length > 1 && args[1] == "worker-supervisor-only") return FoundationHostChecks.Suites("worker-robustness");
             if(args.Length >= 3 && (args[1] == "engineering-api-only" || args[1] == "hardware-contracts-only")) {
-                string api=Path.GetFullPath(args[2]);
-                AppDomain.CurrentDomain.AssemblyResolve+=(sender,e)=>{
-                    string dependency=Path.Combine(api,new AssemblyName(e.Name).Name+".dll");
-                    return File.Exists(dependency)?Assembly.LoadFrom(dependency):null;
-                };
                 if(args[1] == "hardware-contracts-only") {
-                    HardwareContractsTests.Run(Server, (ok, message) => { Check(ok, message); Passed++; Console.WriteLine("PASS " + message); });
+                    DomainShapeChecks.RunReleaseChecks(Server, (ok, message) => { Check(ok, message); Passed++; Console.WriteLine("PASS " + message); }, "--hardware-contracts");
                     Console.WriteLine("COMPLETE: " + Passed + " hardware contract checks passed");
                     return 0;
                 }
                 if(args[1] == "engineering-api-only") {
                     Action<bool,string> shapeCheck = (ok, message) => { Check(ok, message); Passed++; Console.WriteLine("PASS " + message); };
                     EngineSurfaceChecks.Run(Server, shapeCheck);
-                    SecurityContractChecks.Run(Server, shapeCheck);
                     ProjectSecurityShapeChecks.Run(Server, shapeCheck);
                     SafetyShapeChecks.Run(Server, shapeCheck);
                     SecurityDeepShapeChecks.Run(Server, shapeCheck);
@@ -247,36 +121,21 @@ internal static partial class Program
                     TeamcenterShapeChecks.Run(Server, shapeCheck);
                     CfcShapeChecks.Run(Server, shapeCheck);
                     EngineeringAuditRuntimeChecks.Run(Server, shapeCheck);
+                    DomainShapeChecks.RunReleaseChecks(Server, shapeCheck, "--engineering-shape");
                     Console.WriteLine("COMPLETE: " + Passed + " engineering API checks passed");
                     return 0;
                 }
             }
-            if(args.Length >= 4 && args[1] == "offline-contracts-only") {
-                string api=Path.GetFullPath(args[2]);
-                AppDomain.CurrentDomain.AssemblyResolve+=(sender,e)=>{
-                    string dependency=Path.Combine(api,new AssemblyName(e.Name).Name+".dll");
-                    return File.Exists(dependency)?Assembly.LoadFrom(dependency):null;
-                };
-                TiaMcp.Engine.Tests.OfflineContractsTests.Run(Server, Path.GetFullPath(args[3]),
-                    (ok, message) => { Check(ok, message); Passed++; Console.WriteLine("PASS " + message); });
-                Check(Passed >= 64, "Missing engine retirement checks; offline assertions run in the net10 offline suites.");
-                Console.WriteLine("COMPLETE: " + Passed + " offline contract checks passed");
-                return 0;
-            }
             if(args.Length >= 3 && args[1] == "usage-contracts-only") {
-                string api=Path.GetFullPath(args[2]);
-                AppDomain.CurrentDomain.AssemblyResolve+=(sender,e)=>{
-                    string dependency=Path.Combine(api,new AssemblyName(e.Name).Name+".dll");
-                    return File.Exists(dependency)?Assembly.LoadFrom(dependency):null;
-                };
                 PilotToolChecks.UsageServesEveryMigratedExampleAgainstItsActualSchema(Server,
                     (ok, message) => { Check(ok, message); Passed++; Console.WriteLine("PASS " + message); });
                 Console.WriteLine("COMPLETE: " + Passed + " V4 usage contract checks passed");
                 return 0;
             }
 
+            if (args.Length > 1) throw new ArgumentException("Unknown harness mode or missing arguments: " + args[1]);
             await ChildStdinTests();
-            return FoundationHostChecks.Run(Server);
+            return FoundationHostChecks.Run(Server, args.ElementAtOrDefault(2));
         } catch(Exception ex) { Console.Error.WriteLine(ex); return 1; }
     }
 }

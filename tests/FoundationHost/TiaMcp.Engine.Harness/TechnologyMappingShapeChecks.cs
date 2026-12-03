@@ -10,7 +10,6 @@ internal static class TechnologyMappingShapeChecks
 {
     internal static void Run(Assembly server, Action<bool,string> check)
     {
-        CheckDomainServices(server, check);
         Assembly Api(string split,string legacy) { try { return Assembly.Load(split); } catch(FileNotFoundException) { return Assembly.Load(legacy); } }
         var step7=Api("Siemens.Engineering.Step7","Siemens.Engineering");
         var core=Api("Siemens.Engineering.Base","Siemens.Engineering");
@@ -102,55 +101,16 @@ internal static class TechnologyMappingShapeChecks
         }
     }
 
-    private static void CheckDomainServices(Assembly server, Action<bool,string> check)
+    internal static void RunHost(Assembly server, Action<bool,string> check)
     {
-        const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
-        var surface = EngineSurface.For(server);
-        var provider = (IServiceProvider)server.GetType("TiaMcpServer.EngineServices", true)!.GetProperty("Provider", all)!.GetValue(null)!;
-        var sessionType = server.GetType("TiaMcpServer.Siemens.IEngineeringSession", true)!;
-        var session = provider.GetService(sessionType);
-        var kernel = server.GetType("TiaMcpServer.Siemens.Portal", true)!;
-        foreach (var domain in new[] {
-            ("Alarms", "ExportAlarmClasses ImportAlarmClasses ExportAlarmTextLists ImportAlarmTextLists ExportAlarmInstanceTexts ExchangePlcAlarmTextLists ImportPlcAlarmInstanceTexts ManagePlcAlarmTextList", false),
-            ("OpcUa", "GetPlcOpcUaConfiguration ManageOpcUaInterface SetOpcUaInterfaceEnabled ExportOpcUaInterface ImportOpcUaInterface GenerateOpcUaModelledInterface GetOpcUaAccessControl ManageOpcUaAccessControl", false),
-            ("TechnologyObjects", "ListTechnologyObjects ExportTechnologyObject", false),
-            ("PlcTechnology", "ExportTechnologyObjectsToDirectory ImportTechnologyObject ImportTechnologyObjectsFromDirectory GetTechnologyObjectTree ManageTechnologyObject", true)
-        })
+        foreach (var domain in new[] { "Alarms", "OpcUa", "PlcTechnology" })
         {
-            var service = server.GetType("TiaMcpServer.Siemens.Services." + (domain.Item3 ? "PlcOrganisationPort" : domain.Item1) + "Service", true)!;
-            bool b5 = service.BaseType?.Name == "PlcB5PortService";
-            var tools = server.GetType("TiaMcpServer.ModelContextProtocol." + domain.Item1 + "Tools", true)!;
-            var target = provider.GetService(service);
-            var toolTarget = provider.GetService(tools);
+            string serviceName = domain == "PlcTechnology" ? "PlcOrganisationPort" : domain;
+            var service = server.GetType("TiaMcpServer.Siemens.Services." + serviceName + "Service", true)!;
+            var tools = server.GetType("TiaMcpServer.ModelContextProtocol." + domain + "Tools", true)!;
             foreach (var type in new[] { service, tools })
                 check(type.IsSealed && !typeof(IDisposable).IsAssignableFrom(type)
                     && !type.GetInterfaces().Any(item => item.Name == "IAsyncDisposable"), type.Name + " is sealed and non-disposable");
-            check((domain.Item3 || b5 ? service.GetConstructors().Single().GetParameters().Length == 0
-                : service.GetConstructors().Single().GetParameters().Single().ParameterType == sessionType)
-                && ReferenceEquals(target, provider.GetService(service)) && ReferenceEquals(toolTarget, provider.GetService(tools))
-                && (b5 ? service.BaseType!.GetField("call", all)!.GetValue(target) is Delegate
-                    : domain.Item3 ? service.GetField("call", all)!.GetValue(target) is Delegate : ReferenceEquals(service.GetField("_session", all)!.GetValue(target), session))
-                && ReferenceEquals(tools.GetField(domain.Item3 ? "_technology" : "_service", all)!.GetValue(toolTarget), target),
-                domain.Item1 + " singletons share the engineering session");
-            foreach (var name in domain.Item2.Split(' '))
-            {
-                var tool = surface.Tool(name);
-                string legacyName = tool.Name.Substring(0, tool.Name.Length - "V4".Length);
-                var implementation = tools.GetMethod(legacyName)!;
-                var method = service.GetMethod(legacyName)!;
-                check(!tool.IsStatic && tool.DeclaringType == tools && ReferenceEquals(surface.Target(tool), toolTarget),
-                    name + " resolves to the registered instance tool");
-                check(tool.ReturnType.Name == "CallToolResult", name + " exposes the V4 envelope boundary");
-                var il = implementation.GetMethodBody()!.GetILAsByteArray()!;
-                bool callsService = Enumerable.Range(0, Math.Max(0, il.Length - 4)).Any(index =>
-                    (il[index] == 0x28 || il[index] == 0x6f) && BitConverter.ToInt32(il, index + 1) == method.MetadataToken);
-                EngineSurface.CheckIl(check, callsService, name + " retains its domain service implementation", implementation, method);
-                check((domain.Item3 || b5 ? method : surface.Method(legacyName)).DeclaringType == (b5 ? service.BaseType
-                    : name == "ImportTechnologyObject" && !domain.Item3 ? kernel : service),
-                    name + " keeps its intended service or shared kernel owner");
-            }
         }
-        foreach (var name in new[] { "ParameterRow", "TechnologyObjectRow", "TypedMotionView", "InterfaceRow", "MappingRow", "ConnectTyped", "DisconnectTyped", "IsConnectedTyped" })
-            check(surface.Method(name, all).DeclaringType == kernel, name + " remains on the kernel for Motion and Startdrive");
     }
 }

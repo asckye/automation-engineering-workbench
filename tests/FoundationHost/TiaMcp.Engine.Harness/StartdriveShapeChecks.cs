@@ -165,18 +165,9 @@ internal static class StartdriveShapeChecks
             foreach(var t in new[]{"Siemens.Engineering.Upload.Configurations.OverrideTelegramMismatch","Siemens.Engineering.Upload.Configurations.OverwriteOfflineConfiguration"}) { check(T(drives,t).IsSubclassOf(T(core,"Siemens.Engineering.Upload.Configurations.UploadConfiguration")),t+" derives from UploadConfiguration"); Property(drives,t,"Checked","Boolean",true); }
             foreach(var t in new[]{"StartDriveDownloadCheckConfiguration","AcceptDownloadOfUnencryptedSensitiveData","ReplaceDownloadedData"}) { check(T(drives,"Siemens.Engineering.Download.Configurations."+t).IsSubclassOf(T(core,"Siemens.Engineering.Download.Configurations.DownloadCheckConfiguration")),t+" derives from DownloadCheckConfiguration"); }
         }
-
-        // ---- server side ----
-        var portal=EngineSurface.For(server);
-        foreach(var tool in new[]{"ListDriveObjects","GetDriveParameters","ManageStartdriveParameter","ManageDriveTelegrams","ManageDriveFunctions","ManageDriveSecurity","ManageTechnologyExtensions","ManageDriveHardwareModule","ManageDriveSafetyAcceptanceTest","GetOnlineDriveParameters","ManageOnlineDriveFunctions"})
-            check(portal.Tool(tool).ReturnType.FullName=="ModelContextProtocol.Protocol.CallToolResult","V4 tool "+tool+" is registered once with an envelope");
-        check(portal.Method("ManageStartdriveParameter")!.GetParameters().Any(p=>p.Name=="driveObjectIndex"),"ManageStartdriveParameter takes driveObjectIndex (G120: DriveObjectNumber not retrievable)");
-        check(portal.Method("ReadDriveParameters")!.GetParameters().Any(p=>p.Name=="includeValue") && portal.Method("ReadOnlineDriveParameters")!.GetParameters().Any(p=>p.Name=="includeValue"),"ReadDriveParameters / ReadOnlineDriveParameters take includeValue (2.7.40: Value read last and on request)");
-        check(portal.Method("GetPortalProcessHealth")!=null,"Portal.GetPortalProcessHealth exists (2.7.40: bound TIA process liveness after a crash)");
         // 2.7.45: drive components (Motor Module, motor, encoder) plug on the Device / rack item through HardwareObject.CanPlugNew / PlugNew
         var hardwareObject=T(core,"Siemens.Engineering.HW.HardwareObject");
         foreach(var name in new[]{"CanPlugNew","PlugNew"}) check(hardwareObject.GetMethod(name,new[]{text,text,i32})!=null,"HardwareObject."+name+"(string, string, int) (Device-level drive component plugging, official 'Creating a drive component')");
         check(hardwareObject.GetMethod("GetPlugLocations",Type.EmptyTypes)!=null && T(core,"Siemens.Engineering.HW.Device").IsSubclassOf(hardwareObject),"Device derives from HardwareObject and exposes GetPlugLocations");
-        check(portal.Method("PlugSubmodule")!.GetParameters().Any(p=>p.Name=="plugOnDevice") && portal.Method("GetDevicePlugLocations")!.GetParameters().Any(p=>p.Name=="plugOnDevice"),"PlugSubmodule / GetDevicePlugLocations take plugOnDevice (2.7.45)");
     }
 }

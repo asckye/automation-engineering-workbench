@@ -131,32 +131,5 @@ internal static class HardwareServicesShapeChecks
         var compilable=T(core,"Siemens.Engineering.Compiler.ICompilable");
         check(compilable.GetMethod("Compile",Type.EmptyTypes)?.ReturnType==T(core,"Siemens.Engineering.Compiler.CompilerResult"),"ICompilable.Compile() -> CompilerResult (CompileDevice)");
         check(Enum.IsDefined(T(core,"Siemens.Engineering.HW.DeviceItemClassifications"),"CPU"),"DeviceItemClassifications.CPU (CPU item lookup)");
-
-        // Tool surface
-        var tools=EngineSurface.For(server);
-        foreach(var name in new[]{"ManageCommunicationConnection","ManageWatchForceTableWebAccess","ExchangeSystemDiagnosticsSettings","ImportDeviceAml","ManagePlcProtection"}) {
-            if(v20 && name=="ManageCommunicationConnection") continue;
-            var method=tools.Tool(name)!;
-            var preview=method.GetParameters().Last();
-            check(preview.Name=="dryRun" && Equals(preview.DefaultValue,true),name+" ends with dryRun=true");
-        }
-        foreach(var (name,confirm) in new[]{("ManageCommunicationConnection","confirmDelete"),("ManageWatchForceTableWebAccess","confirmChange"),("ExchangeSystemDiagnosticsSettings","confirmImport"),("ImportDeviceAml","confirmImport"),("ManagePlcProtection","confirmChange")})
-        {
-            if(v20 && name=="ManageCommunicationConnection") continue;
-            check(Equals(tools.Tool(name)!.GetParameters().Single(p=>p.Name==confirm).DefaultValue,false),name+" requires explicit "+confirm);
-        }
-        foreach(var name in new[]{"ListCommunicationConnections","GetHardwareFeatures"}) {
-            if(v20 && name=="ListCommunicationConnections") continue;
-            var method=tools.Tool(name)!;
-            check(method.GetParameters().Any(p=>p.Name=="offset") && method.GetParameters().Any(p=>p.Name=="limit") && !method.GetParameters().Any(p=>p.Name=="dryRun"),name+" is a paginated read without dryRun");
-        }
-
-        // These parameter contracts remain meaningful on OpcUaTools; domain ownership is checked separately.
-        var opcUaWrite=tools.Tool("ManageOpcUaAccessControl");
-        var opcUaPreview=opcUaWrite.GetParameters().Last();
-        check(opcUaPreview.Name=="dryRun" && Equals(opcUaPreview.DefaultValue,true),"ManageOpcUaAccessControl ends with dryRun=true");
-        check(Equals(opcUaWrite.GetParameters().Single(p=>p.Name=="confirmChange").DefaultValue,false),"ManageOpcUaAccessControl requires explicit confirmChange");
-        var opcUaRead=tools.Tool("GetOpcUaAccessControl");
-        check(opcUaRead.GetParameters().Any(p=>p.Name=="offset") && opcUaRead.GetParameters().Any(p=>p.Name=="limit") && !opcUaRead.GetParameters().Any(p=>p.Name=="dryRun"),"GetOpcUaAccessControl is a paginated read without dryRun");
     }
 }

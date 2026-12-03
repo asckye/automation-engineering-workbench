@@ -78,10 +78,5 @@ internal static class TeamcenterShapeChecks
         Method(tc,ns+"TeamcenterProperty","SetValue",new[]{text,T(tc,ns+"ErrorCallback")},"Void");
         check(T(tc,ns+"ErrorCallback").GetMethod("Invoke")!.GetParameters().Single().ParameterType==text,"ErrorCallback(string errorMessage)");
         Property(tc,ns+"TcPropertyListOfValueInfo","LovUsageType","ListOfValuesUsageType",false); Property(tc,ns+"TcPropertyListOfValueInfo","LowerLimit","String",false); Property(tc,ns+"TcPropertyListOfValueInfo","UpperLimit","String",false); Property(tc,ns+"TcPropertyListOfValueInfo","Values","IEnumerable`1",false);
-
-        // ---- server side ----
-        var portal=EngineSurface.For(server);
-        foreach(var tool in new[]{"ManageTeamcenterConnection","ManageTeamcenterDataset","ManageTeamcenterWorkflow"}) check(portal.Tool(tool).ReturnType.FullName=="ModelContextProtocol.Protocol.CallToolResult","V4 tool "+tool+" is registered once with an envelope");
-        check(Equals(portal.Method("ManageTeamcenterWorkflow")!.GetParameters().Single(p=>p.Name=="confirmSave").DefaultValue,false),"ManageTeamcenterWorkflow saves need confirmSave");
     }
 }

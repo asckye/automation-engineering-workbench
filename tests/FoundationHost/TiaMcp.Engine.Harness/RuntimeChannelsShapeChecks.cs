@@ -83,6 +83,6 @@ internal static class RuntimeChannelsShapeChecks
         var handlerType = httpClientType.Assembly.GetType("System.Net.Http.HttpClientHandler");
         check(handlerType?.GetProperty("ServerCertificateCustomValidationCallback") != null, "HttpClientHandler.ServerCertificateCustomValidationCallback (per-handler certificate policy, net48)");
 
-        DomainShapeChecks.RunHostDomains(check, "--runtime-channel-shape");
+        DomainShapeChecks.RunHostDomains(server, check, "--runtime-channel-shape");
     }
 }

@@ -15,7 +15,7 @@ internal static class ScriptInputChecks
         var parse = Program.FindServerType(engine, "TiaMcp.Logic.V4.V4Json").GetMethod("ParseInput", flags)!;
         var schemas = JsonNode.Parse(File.ReadAllText(catalogPath))!.AsArray().ToDictionary(t => (string)t!["name"]!, t =>
             Activator.CreateInstance(schemaType, new[] { parse.Invoke(null, new object[] { t!["inputSchema"]!.ToJsonString() }) })!);
-        string release = (string)engine.GetType("TiaMcpServer.ModelContextProtocol.McpServer", true)!.GetProperty("ReleaseKey", flags)!.GetValue(null)!;
+        string release = Program.ReleaseKey(engine);
         int passed = 0, rejected = 0, failed = 0, notApplicable = 0;
         var results = new JsonArray();
         foreach (var node in JsonNode.Parse(File.ReadAllText(inputsPath))!.AsArray())

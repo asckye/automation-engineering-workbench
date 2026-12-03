@@ -89,6 +89,10 @@ internal static class SecurityDeepShapeChecks
         Enum(sec+"CertificateUsage","None","Tls","WebServer","OpcUaServer","OpcUaClient","OpcUaClientServer"); Enum(sec+"SignatureAlgorithm","None","Sha1RSA","Sha256RSA"); Enum(sec+"SubjectAlternativeNameType","None","Dns","Email","IP","Uri");
         Method(sec+"CertificateComposition","Create",new[]{T(sec+"CertificateTemplate")},"Certificate"); Method(sec+"CertificateComposition","Import",new[]{typeof(FileInfo)},"Certificate"); Method(sec+"CertificateComposition","Import",new[]{typeof(FileInfo),typeof(SecureString)},"Certificate");
         Property(sec+"Certificate","HasPrivateKey","Boolean",false); Property(sec+"Certificate","Id","UInt32",false);
+    }
+
+    internal static void RunHost(Assembly server, Action<bool, string> check)
+    {
         SafetyShapeChecks.CheckDomain(server, check, "SecurityDeep", new[] { "ManageSyslogServers", "ManagePasswordPolicy", "ManageUmcUsers" });
         SafetyShapeChecks.CheckDomain(server, check, "CertificateManagement", new[] { "ManagePlcCertificate" });
         SafetyShapeChecks.CheckDomain(server, check, "ProjectSecurity", new[] { "GetProjectUserManagement", "ManageProjectUserManagement", "GetProjectProtection", "ManageMultiuserSession" });

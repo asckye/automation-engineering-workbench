@@ -133,10 +133,14 @@ internal static class SivarcShapeChecks
         Method(sivarc,ns+"SivarcDefinitionsUpgrader","Upgrade",Type.EmptyTypes,"UpgradeDefinitionsResult");
         Property(sivarc,ns+"UpgradeDefinitionsResult","WarningCount","Int32",false); Property(sivarc,ns+"UpgradeDefinitionsResult","Messages","SivarcFeedbackMessageComposition",false);
 
-        // ---- server side ----
-        // The current host pipeline contains the tool declarations. Woven engines also contain the Portal session.
-        var portal=server.GetName().Name=="TiaMcp.ToolPipeline"
-            ? new EngineSurface(server,server.GetTypes(),typeof(object)) : EngineSurface.For(server);
+    }
+
+    internal static void RunHost(Assembly server, Action<bool, string> check, bool v20)
+    {
+
+        if (server.GetName().Name != "TiaMcp.ToolPipeline")
+            throw new InvalidOperationException("SiVArc shape checks require TiaMcp.ToolPipeline.");
+        var portal = new EngineSurface(server.GetTypes(), typeof(object));
         foreach(var tool in new[]{"GetSivarcRuleTree","ManageSivarcRuleContainer","ManageSivarcTableRule","ListSivarcBlockDefinitions","ManageSivarcBlockDefinition","ResolveSivarcExpression","ManageSivarcScreenLayout","UpgradeSivarcDefinitions","GenerateSivarc"})
             check(portal.Tool(tool)!=null,"Portal."+tool+" exists");
         check(portal.Tool("GenerateSivarc").DeclaringType!.IsDefined(typeof(McpServerToolTypeAttribute)),"SiVArc tools declare their MCP tool type");

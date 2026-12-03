@@ -313,7 +313,7 @@ namespace TiaMcpServer.ModelContextProtocol
             return Task.FromResult((connected, project));
         }
 
-        /// <summary>Build gate (TiaMcp.Engine.Harness generate-tools-list mode): every example in ToolExamples must fit a real tool, spelled exactly.</summary>
+        /// <summary>Every example in ToolExamples must fit a real tool, spelled exactly.</summary>
         public static IReadOnlyList<string> ValidateToolExamples()
         {
             var all = AllToolDescriptors(includeUnavailable: true);

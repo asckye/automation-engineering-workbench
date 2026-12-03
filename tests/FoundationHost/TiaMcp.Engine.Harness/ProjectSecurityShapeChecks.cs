@@ -92,20 +92,5 @@ internal static class ProjectSecurityShapeChecks
         Service(core,"Siemens.Engineering.CustomIdentity.CustomIdentityProvider");
         check(T(core,"Siemens.Engineering.CustomIdentity.CustomIdentityProvider").GetMethod("Get",new[]{typeof(string)})?.ReturnType==typeof(string),"CustomIdentityProvider.Get(string) returns string");
         check(typeof(Exception).IsAssignableFrom(T(core,"Siemens.Engineering.CustomIdentity.CustomIdentityNotFoundException")),"CustomIdentityNotFoundException is an exception");
-
-        // Tool contract
-        var tools=EngineSurface.For(server);
-        foreach(var name in new[]{"ManageProjectUserManagement","ManageMultiuserSession"})
-        {
-            var method=tools.Tool(name)!;
-            check(Equals(method.GetParameters().Single(p=>p.Name=="dryRun").DefaultValue,true),name+" defaults to preview");
-            check(Equals(method.GetParameters().Single(p=>p.Name=="confirmChange").DefaultValue,false),name+" requires explicit confirmChange");
-            check(method.GetParameters().Last().Name=="dryRun",name+" has dryRun as last parameter");
-        }
-        foreach(var name in new[]{"GetProjectUserManagement","GetProjectProtection","CompareLibraries","CompareProjects","GetProjectSettings"})
-            check(tools.Tool(name)!=null && tools.Tool(name)!.GetParameters().All(p=>p.Name!="dryRun"),name+" is read-only (no dryRun)");
-        foreach(var name in new[]{"GetProjectUserManagement","ManageMultiuserSession","CompareLibraries","CompareProjects","GetProjectSettings"})
-            check(tools.Tool(name)!.GetParameters().Any(p=>p.Name=="offset") && tools.Tool(name)!.GetParameters().Any(p=>p.Name=="limit"),name+" paginates");
-        check(tools.Tool("ManageProjectUserManagement")!.GetParameters().Single(p=>p.Name=="password").ParameterType==typeof(string),"password accepted as plain parameter, converted to SecureString internally");
     }
 }

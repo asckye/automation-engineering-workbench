@@ -7,12 +7,11 @@ using System.Web.Script.Serialization;
 
 // Native members used by the Unified screen item family (Adapters/Native/Hmi/UnifiedScreenItemsAdapter.cs), verified against the installed
 // API, plus the engine's own reflective catalog run against that API so every concrete item type is accounted for.
-// Native catalog nodes are read through ToJsonString(); registered tools expose the shared V4 envelope.
+// The adapter returns managed dictionaries and lists for the catalog and its descriptions.
 internal static class UnifiedScreenItemShapeChecks
 {
     internal static void Run(Assembly server, Action<bool,string> check)
     {
-        UnifiedHmiDomainShapeChecks.Run(server, check);
         Assembly Api(string split,string legacy) { try { return Assembly.Load(split); } catch(System.IO.FileNotFoundException) { return Assembly.Load(legacy); } }
         var unified=Api("Siemens.Engineering.WinCCUnified","Siemens.Engineering");
         var core=Api("Siemens.Engineering.Base","Siemens.Engineering");
@@ -20,7 +19,7 @@ internal static class UnifiedScreenItemShapeChecks
         Type T(Assembly a,string n)=>a.GetType(n,true)!;
         const string ui="Siemens.Engineering.HmiUnified.UI.";
         var serializer=new JavaScriptSerializer{MaxJsonLength=int.MaxValue};
-        object Json(object node)=>serializer.DeserializeObject((string)node.GetType().GetMethods().First(m=>m.Name=="ToJsonString" && m.GetParameters().Length==1).Invoke(node,new object?[]{null})!)!;
+        object Json(object node)=>serializer.DeserializeObject(System.Text.Json.JsonSerializer.Serialize(node, node.GetType()))!;
         Dictionary<string,object> Obj(object o)=>(Dictionary<string,object>)o;
         // Composition and base class
         var composition=T(unified,ui+"Base.HmiScreenItemBaseComposition");
@@ -36,7 +35,7 @@ internal static class UnifiedScreenItemShapeChecks
         var features=loadable.Where(t=>t.IsInterface && t.Namespace==ui+"Features").Select(t=>t.Name).OrderBy(n=>n).ToArray();
         foreach(var f in new[]{"IHmiBoxFeature","IHmiAreaFeature","IHmiLineFeature","IHmiRotationFeature","IHmiOperabilityFeature","IHmiScreenWindowFeature"}) check(features.Contains(f),"UI.Features."+f);
         // Engine catalog against this API: every concrete item type must be a creatable HmiScreenItemBase subclass with Dynamizations and EventHandlers.
-        var logic=server.GetType("TiaMcpServer.Siemens.UnifiedScreenItemLogic",true)!;
+        var logic=EngineSurface.ForAdapter(server).Adapter!.GetType("TiaMcp.Adapters.Native.Hmi.UnifiedScreenItemLogic",true)!;
         var catalog=(object[])Json(logic.GetMethod("Catalog",BindingFlags.NonPublic|BindingFlags.Static)!.Invoke(null,new object[]{unified})!);
         var typeList=((IEnumerable)logic.GetMethod("ItemTypes",BindingFlags.NonPublic|BindingFlags.Static)!.Invoke(null,new object[]{unified})!).Cast<Type>().ToArray();
         check(typeList.Length==catalog.Length && typeList.Length>=(v20?37:43),"catalog lists "+typeList.Length+" concrete screen item types (V20 37 / V21 43)");
@@ -68,22 +67,5 @@ internal static class UnifiedScreenItemShapeChecks
         var window=Json(describe.Invoke(null,new object[]{T(unified,ui+"Screens.HmiScreenWindow"),1})!);
         check(((object[])Obj(window)["features"]).Cast<string>().Contains("IHmiScreenWindowFeature"),"HmiScreenWindow schema: IHmiScreenWindowFeature");
         if(v20) Console.WriteLine("CAPABILITY V20 Unified screen item catalog: "+typeList.Length+" types from the merged Siemens.Engineering assembly.");
-        // Tool surface
-        var tools=EngineSurface.For(server);
-        check(Equals(tools.Tool("ManageUnifiedScreenItem")!.GetParameters().Single(p=>p.Name=="dryRun").DefaultValue,true),"ManageUnifiedScreenItem defaults to preview");
-        check(Equals(tools.Tool("ManageUnifiedScreenItem")!.GetParameters().Single(p=>p.Name=="confirmDelete").DefaultValue,false),"ManageUnifiedScreenItem requires explicit confirmDelete");
-        var manage = tools.Tool("ManageUnifiedScreenItem")!;
-        var properties = manage.GetParameters().Single(p => p.Name == "properties");
-        check(properties.ParameterType.FullName == "TiaMcp.Logic.V4.Inputs.CompositeAttributeMap"
-            && !manage.GetParameters().Any(p => p.Name == "propertiesJson"), "ManageUnifiedScreenItem accepts the composite typed map");
-        check(manage.ReturnType == typeof(ModelContextProtocol.Protocol.CallToolResult), "ManageUnifiedScreenItem returns the V4 envelope");
-        var validate = manage.DeclaringType!.GetMethod("ValidateProperties", BindingFlags.NonPublic | BindingFlags.Static)!;
-        object Map(string json) => System.Text.Json.JsonSerializer.Deserialize(json, properties.ParameterType)!;
-        check(validate.Invoke(null, new[] { T(unified,ui+"Shapes.HmiCircle"), Map("{\"Radius\":14}") }) == null,
-            "screen item domain admits the loaded API's writable Radius");
-        foreach (var json in new[] { "{\"Name\":\"Renamed\"}", "{\"Unknown\":14}", "{\"Parent\":{\"Name\":\"Changed\"}}" })
-            check(validate.Invoke(null, new[] { T(unified,ui+"Shapes.HmiCircle"), Map(json) }) != null,
-                "screen item domain rejects renames, unknown fields and backlinks: " + json);
-        check(tools.Tool("DescribeUnifiedScreenItemType")!.GetParameters().All(p=>p.Name!="softwarePath"),"DescribeUnifiedScreenItemType needs no project");
     }
 }

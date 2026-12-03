@@ -1,11 +1,8 @@
-using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Reflection.Emit;
-using System.Text.Json.Nodes;
 
 internal static class MotionProDiagClassicHmiShapeChecks
 {
@@ -112,58 +109,25 @@ internal static class MotionProDiagClassicHmiShapeChecks
         foreach(var kind in new[]{"Siemens.Engineering.Hmi.Faceplate.FaceplateLibraryType","Siemens.Engineering.Hmi.RuntimeScripting.VBScriptLibraryType","Siemens.Engineering.Hmi.RuntimeScripting.CScriptLibraryType"})
             check(libraryType.IsAssignableFrom(T(wincc,kind)),kind+" derives from LibraryType");
         Property(T(core,"Siemens.Engineering.Library.ProjectLibrary"),"TypeFolder");
-        // Tool contract.
-        var tools=EngineSurface.For(server);
-        foreach(var name in new[]{"ManageMotionAxis","ManagePlcSupervision","ManageClassicHmiScript","ManageClassicHmiCycle","ManageClassicHmiTextGraphicList"}) {
-            var method=tools.Tool(name)!;
-            check(Equals(method.GetParameters().Last().Name,"dryRun") && Equals(method.GetParameters().Last().DefaultValue,true),name+" defaults to preview with dryRun last");
-            check(Equals(method.GetParameters().Single(p=>p.Name=="confirmDelete").DefaultValue,false),name+" deletion requires explicit confirmation");
-        }
-        foreach(var name in new[]{"GetMotionAxisConfiguration","ListClassicHmiScripts","GetClassicHmiGlobalization","ListClassicHmiFaceplates"})
-            check(tools.Tool(name)!=null && tools.Tool(name)!.GetParameters().All(p=>p.Name!="dryRun"),name+" is a read-only tool");
-        check(tools.Tool("ManageMotionAxis").GetParameters().Single(p=>p.Name=="target").ParameterType.FullName
-            =="TiaMcp.Logic.V4.Domain.MotionTarget","ManageMotionAxis uses the shared target union");
-        foreach(var entry in new[]{("ManageMotionAxis","properties"),("ManagePlcSupervision","attributes"),
-            ("ManageClassicHmiScript","attributes"),("ManageClassicHmiCycle","attributes"),("ManageClassicHmiTextGraphicList","attributes")})
-        {
-            var parameter=tools.Tool(entry.Item1).GetParameters().Single(p=>p.Name==entry.Item2);
-            var type=parameter.ParameterType;
-            check(type.IsGenericType && type.GetGenericTypeDefinition().FullName=="TiaMcp.Logic.V4.Inputs.AttributeMap`1"
-                && type.GetGenericArguments().Single().FullName=="TiaMcp.Logic.V4.Inputs.Scalar",
-                entry.Item1+" uses a typed scalar map: "+entry.Item2);
-            check(parameter.HasDefaultValue && parameter.DefaultValue==null,entry.Item1+" preserves omitted optional attributes");
-        }
+    }
 
+    internal static void RunHost(Assembly server, Action<bool, string> check)
+    {
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
-        var provider = (IServiceProvider)server.GetType("TiaMcpServer.EngineServices", true)!.GetProperty("Provider", all)!.GetValue(null)!;
-        var session = provider.GetService(server.GetType("TiaMcpServer.Siemens.IEngineeringSession", true)!);
-        string api = Environment.GetEnvironmentVariable("TIA_MCP_TEST_PUBLIC_API_ROOT")!;
-        int major = server.GetReferencedAssemblies().First(a => a.Name!.StartsWith("Siemens.Engineering", StringComparison.Ordinal)).Version!.Major;
-        api = System.IO.Path.Combine(api, "TIA_V" + major + "_PublicAPI", "V" + major, major == 21 ? "net48" : "");
-        // These assertions exercise the original unbound-project native guard.
-        // Portal admission and worker dispatch remain covered by the host suites.
-        using var nativeGuard = new Program.SourceHardwareBridge(server, api, hmiProjectGuard: true);
-        var bridgeCall = Program.FindServerType(server, "TiaMcpServer.ModelContextProtocol.HardwareAddressWorkerBridge").GetField("Call", all)!.GetValue(null);
         foreach (var domain in new[] {
-            (Name: "ClassicHmiFolders", Ported: false, Field: "_classicHmiFolders", Tools: new[] {
+            (Name: "ClassicHmiFolders", Ported: false, Tools: new[] {
                 "GetClassicHmiScreenTree", "ManageClassicHmiScreenObject", "ManageClassicHmiFolder", "ManageClassicHmiGraphic" }),
-            (Name: "MotionProDiagClassicHmi", Ported: false, Field: "_motionProDiagClassicHmi", Tools: new[] {
+            (Name: "MotionProDiagClassicHmi", Ported: false, Tools: new[] {
                 "ListClassicHmiScripts",
                 "ManageClassicHmiScript", "ManageClassicHmiCycle", "ManageClassicHmiTextGraphicList",
                 "GetClassicHmiGlobalization", "ListClassicHmiFaceplates" }),
-            (Name: "PlcProDiag", Ported: true, Field: "_service", Tools: new[] {
+            (Name: "PlcProDiag", Ported: true, Tools: new[] {
                 "ManagePlcSupervision", "ExportPlcProDiagInfo" }),
-            (Name: "PlcMotion", Ported: true, Field: "_technology", Tools: new[] {
+            (Name: "PlcMotion", Ported: true, Tools: new[] {
                 "GetMotionAxisConfiguration", "ManageMotionAxis", "ExchangeMotionCamData", "ConfigureMotionHardwareConnection" }) })
         {
             var service = server.GetType("TiaMcpServer.Siemens.Services." + (domain.Name == "PlcProDiag" ? "PlcB5Port" : domain.Ported ? "PlcOrganisationPort" : domain.Name) + "Service", true)!;
             var toolType = server.GetType("TiaMcpServer.ModelContextProtocol." + domain.Name + "Tools", true)!;
-            var portCall = domain.Name is "ClassicHmiFolders" or "MotionProDiagClassicHmi"
-                ? service.BaseType.GetField("call", all) : null;
-            var port = provider.GetService(service);
-            var previousCall = portCall?.GetValue(port);
-            if (portCall != null) portCall.SetValue(port, bridgeCall);
-            try {
             var registered = toolType.GetMethods(all).Where(m => m.GetCustomAttribute<McpServerToolAttribute>() != null)
                 .Select(m => m.GetCustomAttribute<McpServerToolAttribute>()!.Name ?? m.Name).OrderBy(name => name).ToArray();
             check(registered.SequenceEqual(domain.Tools.OrderBy(name => name)), domain.Name + " registers exactly the V4 names without aliases");
@@ -172,95 +136,17 @@ internal static class MotionProDiagClassicHmiShapeChecks
                     type.FullName + " is a non-disposable singleton class");
             foreach (var name in domain.Tools)
             {
-                var serviceName = name == "GetClassicHmiScreenTree" ? "ReadClassicHmiScreenTree"
-                    : name == "GetMotionAxisConfiguration" ? "ReadMotionAxisConfiguration"
-                    : name == "ListClassicHmiScripts" ? "ReadClassicHmiScripts"
-                    : name == "GetClassicHmiGlobalization" ? "ReadClassicHmiGlobalization"
-                    : name == "ListClassicHmiFaceplates" ? "ReadClassicHmiFaceplates" : name;
-                var method = tools.Method(serviceName);
-                var tool = tools.Tool(name);
-                var target = tools.Target(method);
-                check(method.DeclaringType == service && tool.DeclaringType == toolType && !tool.IsStatic
-                    && ReferenceEquals(target, tools.Target(method)) && ReferenceEquals(tools.Target(tool), tools.Target(tool)),
-                    domain.Name + " surface resolves service and tool singletons: " + name);
-                check((portCall != null ? ReferenceEquals(portCall.GetValue(target), bridgeCall) : domain.Ported ? service.GetField("call", all)!.GetValue(target) is Delegate
-                    : session != null && ReferenceEquals(service.GetField("_session", all)!.GetValue(target), session))
-                    && ReferenceEquals(toolType.GetField(domain.Field, all)!.GetValue(tools.Target(tool)), target),
-                    domain.Name + " tool uses the service with the shared session: " + name);
-                bool callsService = CallsService(tool, method, toolType, new HashSet<MethodBase>());
-                EngineSurface.CheckIl(check, callsService, domain.Name + " tool calls its service: " + name, tool, method);
-                var unrelated = service.GetMethods().First(m => m.DeclaringType == service && m != method);
-                check(!CallsService(tool, unrelated, toolType, new HashSet<MethodBase>()),
-                    domain.Name + " service-call check excludes unrelated tool delegates: " + name);
                 check(server.GetType("TiaMcpServer.ModelContextProtocol.McpServer", true)!.GetMethod(name, all) == null,
                     domain.Name + " tool needs no static CLI forwarder: " + name);
-                check(tool.ReturnType == typeof(CallToolResult) && tool.GetParameters().All(p =>
-                    p.Name != "targetJson" && p.Name != "propertiesJson" && p.Name != "attributesJson"),
-                    name + " exposes the V4 transport and parameter names");
                 if (domain.Name == "PlcProDiag")
                 {
-                    var ownership = (IReadOnlyDictionary<string, string>)Assembly.Load("TiaMcp.Logic")
+                    var ownership = (IReadOnlyDictionary<string, string>)Program.LoadSibling(server, "TiaMcp.Logic")
                         .GetType("TiaMcpServer.ModelContextProtocol.ToolExecution", true)!.GetField("Table", all)!.GetValue(null)!;
                     check(ownership[name] == "foundation", name + " executes through Foundation portal admission");
                     check(!service.GetFields(all).Any(field => field.FieldType.Name == "IEngineeringSession"),
                         name + " port keeps native session objects behind the worker bridge");
-                    // The retired engine MCP host cannot exercise this dispatch path. B5HostPortsTests and
-                    // PortedPortalAdmissionTests assert the actual Foundation refusal and zero worker dispatch.
-                    continue;
                 }
-                // The harness has no bound project; every write retains its default preview.
-                var arguments = tool.GetParameters().Select(p => p.HasDefaultValue ? p.DefaultValue : "offline-target").ToArray();
-                var response = (CallToolResult)tools.Invoke(tool, arguments)!;
-                var body = response.StructuredContent!.AsObject();
-                if (major == 20 && name is "ManageClassicHmiGraphic" or "GetClassicHmiGlobalization")
-                {
-                    var catalogType = server.GetType("TiaMcpServer.ModelContextProtocol.ToolCatalog", true)!;
-                    var catalog = catalogType.GetProperty("Engine", all)!.GetValue(null)!;
-                    var catalogNames = ((System.Collections.IEnumerable)catalogType.GetProperty("All", all)!.GetValue(catalog)!).Cast<object>()
-                        .Select(entry => (string)entry.GetType().GetProperty("Key")!.GetValue(entry)!);
-                    check(catalogNames.Contains(name, StringComparer.Ordinal), name + " is registered on V20 through project graphics");
-                }
-                check(response.IsError == true && (bool?)body["ok"] == false
-                    && (string?)body["error"]?["code"] == "PROJECT_NOT_BOUND"
-                    && (string?)body["meta"]?["tool"] == name
-                    && (string?)body["meta"]?["outcome"] == "rejected-before-operation"
-                    && (string?)body["meta"]?["execution"] == "not-started"
-                    && (string?)body["meta"]?["completeness"] == "none",
-                    name + " returns an unbound-project V4 refusal before native work");
-                check(response.Content.Single() is TextContentBlock text
-                    && JsonNode.DeepEquals(body, JsonNode.Parse(text.Text)), name + " text and structured envelopes agree");
             }
-            }
-            finally { if (portCall != null) portCall.SetValue(port, previousCall); }
         }
-    }
-
-    private static readonly Dictionary<short, OpCode> OpCodesByValue = typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static)
-        .Where(f => f.FieldType == typeof(OpCode)).Select(f => (OpCode)f.GetValue(null)!).ToDictionary(op => op.Value);
-
-    // Follow this tool's reachable adapters and captured delegates, not every method on the type.
-    private static bool CallsService(MethodBase caller, MethodInfo service, Type owner, HashSet<MethodBase> seen)
-    {
-        if (!seen.Add(caller)) return false;
-        var il = caller.GetMethodBody()?.GetILAsByteArray() ?? Array.Empty<byte>();
-        for (int i = 0; i < il.Length;)
-        {
-            short code = il[i++] == 0xfe ? (short)(0xfe00 | il[i++]) : (short)il[i - 1];
-            var op = OpCodesByValue[code];
-            if (op.OperandType == OperandType.InlineMethod)
-            {
-                var target = caller.Module.ResolveMethod(BitConverter.ToInt32(il, i));
-                if (target == service) return true;
-                var declaring = target!.DeclaringType;
-                while (declaring != null && declaring != owner) declaring = declaring.DeclaringType;
-                if (declaring == owner && CallsService(target, service, owner, seen)) return true;
-            }
-            i += op.OperandType == OperandType.InlineNone ? 0
-                : op.OperandType == OperandType.ShortInlineBrTarget || op.OperandType == OperandType.ShortInlineI || op.OperandType == OperandType.ShortInlineVar ? 1
-                : op.OperandType == OperandType.InlineVar ? 2
-                : op.OperandType == OperandType.InlineI8 || op.OperandType == OperandType.InlineR ? 8
-                : op.OperandType == OperandType.InlineSwitch ? 4 + 4 * BitConverter.ToInt32(il, i) : 4;
-        }
-        return false;
     }
 }

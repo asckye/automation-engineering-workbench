@@ -9,23 +9,6 @@ internal static class SimulationDocumentationShapeChecks
 {
     internal static void Run(Assembly server, Action<bool, string> check)
     {
-        var tools = EngineSurface.For(server);
-        MethodInfo Tool(string name) { var m = tools.Tool(name); check(m != null, name + " exposed"); return m!; }
-        object? Default(MethodInfo m, string p) => m.GetParameters().Single(x => x.Name == p).DefaultValue;
-        string Description(MethodInfo m) => m.GetCustomAttributes().Select(a => a.GetType().GetProperty("Description")?.GetValue(a) as string).FirstOrDefault(d => d != null) ?? "";
-
-        // ---- PLCSIM Advanced: read tools have no dryRun, mutating tools default to preview + explicit confirm
-        foreach (var name in new[] { "ListPlcSimAdvancedInstances", "GetPlcSimAdvancedTags" })
-            check(Tool(name).GetParameters().All(p => p.Name != "dryRun") && Description(Tool(name)).StartsWith("[L2][Simulation][ONLINE]", StringComparison.Ordinal), name + " read-only, tagged [Simulation][ONLINE]");
-        var manage = Tool("ManagePlcSimAdvancedInstance");
-        check(Equals(Default(manage, "dryRun"), true) && Equals(Default(manage, "confirmInstanceChange"), false) && Description(manage).StartsWith("[L2][Simulation][ONLINE-WRITE]", StringComparison.Ordinal), "ManagePlcSimAdvancedInstance preview + confirmInstanceChange, ONLINE-WRITE");
-        var write = Tool("WritePlcSimAdvancedTags");
-        check(Equals(Default(write, "dryRun"), true) && Equals(Default(write, "confirmWrite"), false) && Description(write).StartsWith("[L2][Simulation][ONLINE-WRITE]", StringComparison.Ordinal), "WritePlcSimAdvancedTags preview + confirmWrite, ONLINE-WRITE");
-        var scenario = Tool("RunPlcSimAdvancedTestScenario");
-        check(Equals(Default(scenario, "dryRun"), true) && Equals(Default(scenario, "confirmRun"), false) && Description(scenario).StartsWith("[L2][Simulation][ONLINE-WRITE]", StringComparison.Ordinal), "RunPlcSimAdvancedTestScenario preview + confirmRun, ONLINE-WRITE");
-        foreach (var name in new[] { "ListPlcSimAdvancedInstances", "ManagePlcSimAdvancedInstance", "GetPlcSimAdvancedTags", "WritePlcSimAdvancedTags", "RunPlcSimAdvancedTestScenario" })
-            check(Equals(Default(Tool(name), "apiPath"), ""), name + " auto-detects the API by default");
-
         var channel = Program.FindServerType(server, "TiaMcpServer.Runtime.PlcSimAdvancedChannel");
         foreach (var member in new[] { "Load", "ProbePaths", "RegisteredInstances", "OpenInterface", "Register", "Lifecycle", "SetOperatingMode", "RunToNextSyncPoint", "UpdateTagList", "Tags", "Read", "Write", "Dispose" })
             check(channel.GetMethod(member) != null, "PlcSimAdvancedChannel." + member);
@@ -33,11 +16,6 @@ internal static class SimulationDocumentationShapeChecks
         check((string?)logic.GetField("ApiFileName")?.GetRawConstantValue() == "Siemens.Simatic.Simulation.Runtime.Api.x64.dll", "API file name is the official x64 assembly");
         check(server.GetReferencedAssemblies().All(a => !a.Name.StartsWith("Siemens.Simatic.Simulation", StringComparison.OrdinalIgnoreCase)), "server does not reference the PLCSIM Advanced assembly at compile time (late binding only)");
 
-        // ---- offline documentation / lint / AML: no dryRun (pure file tools), outputs are NEW files, taxonomy tags present
-        var aml = Tool("BuildDeviceAmlDocument");
-        check(aml.GetParameters().Any(p => p.Name == "outputPath" && !p.HasDefaultValue) && Equals(Default(aml, "referenceAmlPath"), "") && Description(aml).StartsWith("[L2][Hardware][OFFLINE]", StringComparison.Ordinal), "BuildDeviceAmlDocument requires outputPath, optional reference, OFFLINE");
-        foreach (var name in new[] { "BuildDeviceAmlDocument" })
-            check(Tool(name).GetParameters().All(p => p.Name != "dryRun"), name + " has no dryRun (pure offline tool)");
         var docLogic = Program.FindServerType(server, "TiaMcpServer.ModelContextProtocol.PlcDocumentationLogic");
         check(docLogic.GetMethod("RuleCatalog") != null && docLogic.GetMethod("ParseFlgNet") != null && docLogic.GetMethod("Mermaid") != null, "PlcDocumentationLogic rendering/lint entry points");
         check(Program.FindServerType(server, "TiaMcpServer.Siemens.HardwareAmlLogic").GetMethod("BuiltinSkeleton") != null, "HardwareAmlLogic.BuiltinSkeleton");

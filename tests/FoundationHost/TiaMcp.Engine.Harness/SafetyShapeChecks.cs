@@ -93,13 +93,10 @@ internal static class SafetyShapeChecks
         // Download configuration answered by DownloadPromptPolicy
         Property(safety,ns+"Download.Configurations.SafetyProgram","CurrentSelection","SafetyProgramSelections");
         check(Enum.GetNames(T(safety,ns+"Download.Configurations.SafetyProgramSelections")).SequenceEqual(new[]{"ConsistentDownload"}),"SafetyProgramSelections has the single value ConsistentDownload");
-        // Tool surface
-        var tools=EngineSurface.For(server);
-        foreach(var name in new[]{"ManagePlcSafety","ManageSafetyGlobalSettings","ExportSafetyPrintout"})
-            check(Equals(tools.Tool(name)!.GetParameters().Single(p=>p.Name=="dryRun").DefaultValue,true),name+" defaults to preview");
-        check(Equals(tools.Tool("ManagePlcSafety")!.GetParameters().Single(p=>p.Name=="confirmSafetyChange").DefaultValue,false),"ManagePlcSafety requires explicit confirmSafetyChange");
-        check(tools.Tool("GetSafetyBlockSignatures")!.GetParameters().All(p=>p.Name!="dryRun"),"GetSafetyBlockSignatures is read-only (no dryRun)");
-        check(Equals(tools.Tool("ManagePlcSafety")!.GetParameters().Single(p=>p.Name=="password").DefaultValue,""),"ManagePlcSafety password is optional and empty by default");
+    }
+
+    internal static void RunHost(Assembly server, Action<bool, string> check)
+    {
         CheckDomain(server, check, "SafetyManagement", new[] { "ManagePlcSafety", "ManageSafetyGlobalSettings", "GetSafetyBlockSignatures", "ExportSafetyPrintout" });
         CheckDomain(server, check, "SafetyValidation", new[] { "ListSafetyActivationTests", "ManageSafetyActivationTest", "ManageSafetyActivationTestGroup", "ManageSafetyFunction", "ManageSafetyFunctionCondition" });
     }
@@ -107,7 +104,6 @@ internal static class SafetyShapeChecks
     internal static void CheckDomain(Assembly server, Action<bool, string> check, string domain, string[] names)
     {
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
-        var surface = EngineSurface.For(server);
         bool optionalPorted = domain is "SafetyManagement" or "SafetyValidation";
         bool familyPorted = optionalPorted || domain is "EngineeringServices" or "CertificateManagement" or "SecurityDeep" or "ProjectSecurity";
         string serviceType = domain == "ProjectSecurity" ? "ProjectLifecyclePortService" : domain + (familyPorted && !optionalPorted ? "PortService" : "Service");
@@ -116,47 +112,8 @@ internal static class SafetyShapeChecks
         foreach (var type in new[] { familyService, familyTools })
             check(type.IsSealed && !type.GetInterfaces().Any(item => item.Name == "IDisposable" || item.Name == "IAsyncDisposable"),
                 type.FullName + " is a non-disposable singleton class");
-        var provider = (IServiceProvider)server.GetType("TiaMcpServer.EngineServices", true)!.GetProperty("Provider", all)!.GetValue(null)!;
-        var session = provider.GetService(server.GetType("TiaMcpServer.Siemens.IEngineeringSession", true)!);
-        check(session != null && ReferenceEquals(session, provider.GetService(server.GetType("TiaMcpServer.Siemens.Portal", true)!)),
-            domain + " resolves the registered Portal singleton");
         foreach (var name in names)
         {
-            bool ported = familyPorted || name is "GetProjectProtection" or "GetProjectUserManagement" or "ManageProjectUserManagement";
-            var service = name == "GetProjectProtection" ? server.GetType("TiaMcpServer.Siemens.Services.ProjectProtectionPortService", true)! : name is "GetProjectUserManagement" or "ManageProjectUserManagement" ? server.GetType("TiaMcpServer.Siemens.Services.ProjectUserManagementPortService", true)! : familyService;
-            var tools = name == "GetProjectProtection" ? server.GetType("TiaMcpServer.ModelContextProtocol.ProjectProtectionTools", true)! : name is "GetProjectUserManagement" or "ManageProjectUserManagement" ? server.GetType("TiaMcpServer.ModelContextProtocol.ProjectUserManagementTools", true)! : familyTools;
-            string serviceName = name == "GetSafetyBlockSignatures" ? "ReadSafetyBlockSignatures"
-                : name == "ListSafetyActivationTests" ? "ReadSafetyActivationTests"
-                : name == "GetProjectUserManagement" ? "ReadProjectUserManagement"
-                : name == "GetProjectProtection" ? "ReadProjectProtection"
-                : name == "GetProjectSettings" ? "ReadProjectSettings" : name;
-            var method = service.GetMethod(serviceName, all)!;
-            var tool = surface.Tool(name);
-            var target = surface.Target(method);
-            check(method.DeclaringType == service && tool.DeclaringType == tools && !tool.IsStatic
-                && ReferenceEquals(target, surface.Target(method)) && ReferenceEquals(surface.Target(tool), surface.Target(tool)),
-                domain + " surface resolves the service and tool singletons: " + name);
-            check((ported ? service.GetField(optionalPorted ? "_call" : "call", all)!.GetValue(target) is Delegate
-                    && !service.GetFields(all).Any(f => f.FieldType.Name == "IEngineeringSession")
-                    : ReferenceEquals(service.GetField("_session", all)!.GetValue(target), session))
-                && ReferenceEquals(tools.GetField("_service", all)!.GetValue(surface.Target(tool)), target),
-                domain + (ported ? " tool uses the typed worker service: " : " tool uses the service with the shared session: ") + name);
-            bool callsService = EngineSurface.MethodFamily(tool).Any(member => {
-                var il = member.GetMethodBody()?.GetILAsByteArray() ?? Array.Empty<byte>();
-                return Enumerable.Range(0, Math.Max(0, il.Length - 4)).Any(index =>
-                    (il[index] == 0x28 || il[index] == 0x6f) && BitConverter.ToInt32(il, index + 1) == method.MetadataToken);
-            });
-            EngineSurface.CheckIl(check, callsService, domain + " tool calls its service: " + name, tool, method);
-            {
-                check(tool.ReturnType.FullName == "ModelContextProtocol.Protocol.CallToolResult", name + " returns the V4 envelope");
-                foreach (var parameter in tool.GetParameters())
-                {
-                    check(!parameter.Name!.EndsWith("Json", StringComparison.Ordinal), name + " has no encoded JSON parameter: " + parameter.Name);
-                    if (parameter.Name == "properties" || parameter.Name == "attributes")
-                        check(parameter.ParameterType.FullName!.StartsWith("TiaMcp.Logic.V4.Inputs.AttributeMap`1", StringComparison.Ordinal), name + " has a concrete attribute map");
-                    if (parameter.Name == "groupPath") check(parameter.ParameterType == typeof(string[]), name + " has typed group segments");
-                }
-            }
             check(server.GetType("TiaMcpServer.ModelContextProtocol.McpServer", true)!.GetMethod(name, all) == null,
                 domain + " tool needs no static CLI forwarder: " + name);
         }

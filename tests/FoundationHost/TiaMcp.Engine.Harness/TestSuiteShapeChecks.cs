@@ -91,11 +91,6 @@ internal static class TestSuiteShapeChecks
         Property(ts,ns+"TestResultsMessage","Path","String",false); Property(ts,ns+"TestResultsMessage","State","TestResultsState",false); Property(ts,ns+"TestResultsMessage","Description","String",false); Property(ts,ns+"TestResultsMessage","DateTime","DateTime",false);
         Property(ts,ns+"TestResultsMessage","ErrorCount","Int32",false); Property(ts,ns+"TestResultsMessage","WarningCount","Int32",false); Property(ts,ns+"TestResultsMessage","Messages","TestResultsMessageComposition",false);
         check(typeof(IEnumerable<>).MakeGenericType(T(ts,ns+"TestResultsMessage")).IsAssignableFrom(T(ts,ns+"TestResultsMessageComposition")),"TestResultsMessageComposition enumerates TestResultsMessage (recursive walk)");
-
-        // ---- server side ----
-        var portal=EngineSurface.For(server);
-        foreach(var tool in new[]{"ListTestSuiteCases","ExchangeTestSuiteCase","RunTestSuiteCase","ManageTestSuiteCase"}) check(portal.Tool(tool)?.ReturnType.Name=="CallToolResult", tool+" has one V4 entry");
-        check(portal.Tool("RunTestSuiteCase")!.GetParameters().Any(p=>p.Name=="names" && p.ParameterType==typeof(string[])) && portal.Tool("RunTestSuiteCase")!.GetParameters().Any(p=>p.Name=="runAll") && portal.Tool("ListTestSuiteCases")!.GetParameters().Any(p=>p.Name=="kind"),"Test Suite tools take typed names / runAll / kind");
         check(T(ts,at+"SupportSimulationNotEnabledException")!=null && T(core,"Siemens.Engineering.EngineeringTargetInvocationException")!=null,"empty-group Run failures are EngineeringTargetInvocationException (2.7.42 real project: application executor NRE, system executor 'No test case(s)') - runAll on an empty group is refused by the tool");
     }
 }

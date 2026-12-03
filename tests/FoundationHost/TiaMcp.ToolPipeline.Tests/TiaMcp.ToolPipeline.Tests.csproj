@@ -19,6 +19,14 @@
     <Compile Include="../../../src/Adapters/Native/Libraries/LibraryPolicy.cs" Link="LibraryPolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcMotionPolicy.cs" Link="PlcMotionPolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/ClassicHmiLogic.cs" Link="ClassicHmiLogic.cs" />
+    <Compile Include="../TiaMcp.Engine.Harness/HarnessAssemblies.cs;../TiaMcp.Engine.Harness/EngineSurface.cs;
+                      ../TiaMcp.Engine.Harness/DomainShapeChecks.cs;../TiaMcp.Engine.Harness/HardwareContractsTests.cs;
+                      ../TiaMcp.Engine.Harness/CfcShapeChecks.cs;../TiaMcp.Engine.Harness/HardwareNetworkShapeChecks.cs;
+                      ../TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs;../TiaMcp.Engine.Harness/PilotToolChecks.cs;
+                      ../TiaMcp.Engine.Harness/SafetyShapeChecks.cs;../TiaMcp.Engine.Harness/SecurityDeepShapeChecks.cs;
+                      ../TiaMcp.Engine.Harness/SessionToolChecks.cs;../TiaMcp.Engine.Harness/SivarcShapeChecks.cs;
+                      ../TiaMcp.Engine.Harness/TechnologyMappingShapeChecks.cs;../TiaMcp.Engine.Harness/UnifiedHmiDomainShapeChecks.cs"
+             Link="Harness/%(Filename)%(Extension)" />
     <Compile Include="../../Shared/ServedToolOperations.cs" Link="ServedToolOperations.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcIntegrityPolicy.cs" Link="PlcIntegrityPolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareAddressingPolicy.cs" Link="HardwareAddressingPolicy.cs" />

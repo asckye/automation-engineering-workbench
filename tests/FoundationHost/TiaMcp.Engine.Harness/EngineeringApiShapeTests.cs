@@ -7,7 +7,6 @@ internal static class EngineeringApiShapeTests
     internal static void Run(Assembly server, Action<bool,string> check)
     {
         DomainShapeChecks.Run(server, check);
-        SessionToolChecks.Run(server, check);
         Assembly Api(string split,string legacy) { try { return Assembly.Load(split); } catch(System.IO.FileNotFoundException) { return Assembly.Load(legacy); } }
         var step7=Api("Siemens.Engineering.Step7","Siemens.Engineering");
         var core=Api("Siemens.Engineering.Base","Siemens.Engineering");
@@ -84,28 +83,6 @@ internal static class EngineeringApiShapeTests
             Console.WriteLine("CAPABILITY "+property+" Create(string)="+(hmi.GetProperty(property)!.PropertyType.GetMethod("Create",new[]{typeof(string)})!=null));
         }
         }
-        var tools=EngineSurface.For(server);
-        foreach(var name in new[]{"CreatePlcTypeGroup","ManagePlcUserGroup","ManageUnifiedHmiGroup","ManageUnifiedEngineeringObject","ImportUnifiedEngineeringList","ManageTechnologyObject","ManagePlcSoftwareUnit","SetPlcUnitObjectAccess","ManageHardwareObject","ImportPlcWatchTableOffline","ManageLibraryTypeVersion","CreateLibraryMasterCopy","ManagePlcSafety","ManagePlcCertificate"})
-        {
-            var method=tools.Tool(name)!;
-            var preview=method.GetParameters().Single(p=>p.Name=="dryRun");
-            check(preview.HasDefaultValue && Equals(preview.DefaultValue,true),name+" defaults to preview");
-        }
-        check(tools.Tool("ListUnifiedEngineeringObjects")!=null,"Unified reader exposed");
-        foreach(var name in new[]{"ManageProjectLanguage","ManageUnifiedPlantNode","SetUnifiedPlantObject","SetUnifiedObjectProperties","SetUnifiedMultilingualProperty","ExportUnifiedEngineeringList","ManageUnifiedLoggingTag","SetUnifiedLogDuration","ManageUnifiedOpcUaAlarmType","CreatePlcInstanceDb","GeneratePlcSourceFromBlocks","GeneratePlcLoadableFile","RetrieveProjectArchive","ExportProjectTexts","ImportProjectTexts","ManageGlobalLibrary","ManageLibraryFolder","ManagePlcTagDefinition"}) {
-            var method=tools.Tool(name)!;
-            check(Equals(method.GetParameters().Single(p=>p.Name=="dryRun").DefaultValue,true),name+" defaults to preview");
-        }
-        foreach(var name in new[]{"ExchangePlcSupervisions","ExchangeCfcCharts","ExchangeTestSuiteCase","RunTestSuiteCase","ExchangeMotionCamData","ConfigureMotionHardwareConnection","ManageUnifiedEvent","ManageStartdriveParameter","ManageSivarcRule","GenerateSivarc","ManageLibraryMasterCopy","ImportLibraryTypeDocuments","ManageDccChart"}) {
-            var method=tools.Tool(name)!;
-            check(Equals(method.GetParameters().Single(p=>p.Name=="dryRun").DefaultValue,true),name+" defaults to preview");
-        }
-        check(Equals(tools.Tool("RunTestSuiteCase")!.GetParameters().Single(p=>p.Name=="confirmExternalExecution").DefaultValue,false),"External Test Suite execution requires explicit confirmation");
-        check(Equals(tools.Tool("ExchangeCfcCharts")!.GetParameters().Single(p=>p.Name=="deleteAtTarget").DefaultValue,false),"CFC import does not default to deletion");
-        foreach(var name in new[]{"ExchangeCfcCharts","ManageCfcChartProtection"})
-            check(tools.Tool(name).DeclaringType!.FullName=="TiaMcpServer.ModelContextProtocol.CfcTools"
-                && tools.Method(name).DeclaringType!.FullName=="TiaMcp.Shared.CfcPortService",
-                name+" resolves through EngineSurface after the CFC move");
         if(core.GetName().Version!.Major==21) {
             var cfc=Assembly.Load("Siemens.Engineering.CFC");
             Method(cfc,"Siemens.Engineering.SW.FunctionCharts.ChartProviderS7","CompleteExport",4);

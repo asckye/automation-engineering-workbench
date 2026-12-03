@@ -79,14 +79,9 @@ internal static class DccShapeChecks
         var exceptions=dcc.GetExportedTypes().Where(t=>t.Namespace==ns+"DccExceptions").ToArray();
         check(exceptions.Length==39 && exceptions.All(t=>t==dccException || t.IsSubclassOf(dccException)),"39 DCC exception classes, all derived from DccException ("+exceptions.Length+")");
         check(T(dcc,ex+"DccImportException").IsSubclassOf(dccException) && T(dcc,ex+"DccLicenseUnavailableException").IsSubclassOf(dccException) && T(dcc,ex+"DccExportException").IsSubclassOf(dccException),"DccImportException / DccLicenseUnavailableException / DccExportException families");
-        var portal=EngineSurface.For(server);
+        var portal=EngineSurface.ForAdapter(server);
         var adapter=portal.Adapter!.GetType("TiaMcp.Adapters.Native.Optional.DccAdapter",true)!;
         var known=(Type[])adapter.GetField("KnownDccExceptions",BindingFlags.NonPublic|BindingFlags.Static)!.GetValue(null)!;
         check(known.Length==39 && exceptions.All(t=>known.Contains(t)),"DccAdapter.KnownDccExceptions names all 39 DCC exception classes");
-
-        // ---- server side ----
-        foreach(var tool in new[]{"ListDccCharts","ManageDccChart","ManageDccBlock","ManageDccPin","ManageDccChartInterface","ManageDccChartPartition","ManageDcbLibraries","GetDccObject"})
-            check(portal.Tool(tool).ReturnType.FullName=="ModelContextProtocol.Protocol.CallToolResult","V4 tool "+tool+" is registered once with an envelope");
-        check(portal.Method("ManageDccChart")!.GetParameters().Any(p=>p.Name=="confirmDelete") && portal.Method("ManageDccChart")!.GetParameters().Any(p=>p.Name=="driveObjectIndex"),"ManageDccChart takes confirmDelete and driveObjectIndex");
     }
 }

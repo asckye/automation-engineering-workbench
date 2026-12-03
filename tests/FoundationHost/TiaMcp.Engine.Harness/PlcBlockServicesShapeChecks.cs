@@ -75,66 +75,8 @@ internal static class PlcBlockServicesShapeChecks
         Method(step7,"Siemens.Engineering.SW.Alarm.TextLists.PlcAlarmUserTextlistComposition","CreateFrom",new[]{masterCopy},"PlcAlarmUserTextlist");
         Method(step7,"Siemens.Engineering.SW.Alarm.TextLists.PlcAlarmUserTextlistComposition","CreateFrom",new[]{masterCopy,T(core,"Siemens.Engineering.Library.MasterCopies.MasterCopyMode")},"PlcAlarmUserTextlist");
         foreach(var value in new[]{"ThrowIfExists","Rename","Replace"}) check(Enum.GetNames(T(core,"Siemens.Engineering.Library.MasterCopies.MasterCopyMode")).Contains(value),"MasterCopyMode."+value);
-        // Tool surface: every mutating tool previews by default and destructive ones need an explicit confirmation.
-        var tools=EngineSurface.For(server);
-        foreach(var name in new[]{"ManagePlcBlockProtection","ManagePlcDataBlockSnapshot","SetPlcProgram","GetPlcBlockFingerprints","ImportPlcAlarmInstanceTexts","ManagePlcAlarmTextList"})
-            check(Equals(tools.Tool(name)!.GetParameters().Single(p=>p.Name=="dryRun").DefaultValue,true),name+" defaults to preview");
-        foreach(var (name,flag) in new[]{("ManagePlcBlockProtection","confirmProtectionChange"),("ManagePlcDataBlockSnapshot","confirmValueChange"),("SetPlcProgram","confirmUpdate"),("ManagePlcAlarmTextList","confirmDelete")})
-            check(Equals(tools.Tool(name)!.GetParameters().Single(p=>p.Name==flag).DefaultValue,false),name+" requires explicit "+flag);
-
-        // The migrated tools and native operations share the existing session singleton.
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
-        var toolType = server.GetType("TiaMcpServer.ModelContextProtocol.PlcBlocksTools", true)!;
-        var serviceType = server.GetType("TiaMcpServer.Siemens.Services.PlcBlocksService", true)!;
-        var sessionType = server.GetType("TiaMcpServer.Siemens.IEngineeringSession", true)!;
-        var engineProvider = (IServiceProvider)server.GetType("TiaMcpServer.EngineServices", true)!.GetProperty("Provider", all)!.GetValue(null)!;
-        var toolInstance = engineProvider.GetService(toolType);
-        var serviceInstance = engineProvider.GetService(serviceType);
-        var session = engineProvider.GetService(sessionType);
-        foreach (var type in new[] { toolType, serviceType })
-            check(type.IsSealed && !typeof(IDisposable).IsAssignableFrom(type)
-                && ReferenceEquals(engineProvider.GetService(type), engineProvider.GetService(type)), type.Name + " is a non-disposable singleton");
-        check(ReferenceEquals(toolType.GetField("_session", all)!.GetValue(toolInstance), session)
-            && ReferenceEquals(serviceType.GetField("_session", all)!.GetValue(serviceInstance), session)
-            && ReferenceEquals(toolType.GetField("_blocks", all)!.GetValue(toolInstance), serviceInstance),
-            "PLC block tools and service share the kernel session");
-        var ported = EngineSurface.PortedTools(server, "21");
-        var portService = server.GetType("TiaMcpServer.Siemens.Services.PlcOrganisationPortService", true)!;
-        var onlineService = server.GetType("TiaMcpServer.Siemens.Services.OnlineDownloadService", true)!;
-        foreach (var name in new[] { "GetPlcBlockInfo", "ListPlcBlocks", "GetPlcBlockHierarchy", "ExportPlcBlock", "ImportPlcBlock",
-            "ImportPlcBlocksFromDirectory", "ImportPlcProgramFromDirectory", "CompilePlcDiagnostics", "RepairAndReimportPlcBlock", "ExportPlcBlocks",
-            "DescribePlcBlockLogic", "ManagePlcBlockProtection", "ManagePlcDataBlockSnapshot", "SetPlcProgram", "GetPlcBlockFingerprints",
-            "GetPlcBlockEditCapabilities", "ImportPlcBlockVerified",
-            "DeletePlcBlock", "DeletePlcTagTable", "DeletePlcType", "CreatePlcTypeGroup", "DeleteEmptyPlcBlockGroup",
-            "CreatePlcBlockGroup", "MovePlcBlockToGroup", "ManagePlcUserGroup" })
-        {
-            var method = tools.Tool(name);
-            if (ported.Contains(name)) {
-                var expectedService = new[] { "ManagePlcDataBlockSnapshot", "GetPlcBlockFingerprints" }.Contains(name) ? onlineService : portService;
-                check(!method.IsStatic && method.DeclaringType!.GetConstructors().Single().GetParameters().Single().ParameterType == expectedService,
-                    name + " belongs to the shared Foundation tool and typed RPC service");
-                continue;
-            }
-            check(method.DeclaringType == toolType && !method.IsStatic && ReferenceEquals(tools.Target(method), toolInstance),
-                name + " belongs to the PLC block tool singleton");
-        }
-        foreach (var name in new[] { "ExportBlocks", "ExportBlocksToTemp", "DeleteEmptyPlcBlockGroup", "DeletePlcBlock", "DeletePlcTagTable",
-            "DeletePlcType", "ManagePlcBlockProtection", "ManagePlcDataBlockSnapshot", "UpdatePlcProgram", "ReadPlcBlockFingerprints",
-            "ImportPlcBlockVerified", "CreatePlcTypeGroup", "ManagePlcUserGroup", "EnsurePlcBlockGroup", "MoveBlockToGroup" })
-        {
-            var owner = new[] { "ManagePlcDataBlockSnapshot", "ReadPlcBlockFingerprints" }.Contains(name) ? onlineService
-                : new[] { "ExportBlocks", "ExportBlocksToTemp" }.Contains(name) ? serviceType : portService;
-            check(tools.Method(name).DeclaringType == owner && ReferenceEquals(tools.Target(tools.Method(name)), engineProvider.GetService(owner)),
-                name + " belongs to its registered kernel service or typed Foundation port");
-        }
-        var facade = server.GetType("TiaMcpServer.ModelContextProtocol.McpServer", true)!;
-        foreach (var name in new[] { "GetBlocks", "ExportBlock", "ImportBlocksFromDirectory", "ImportPlcProgramFromDirectory",
-            "CompileAndDiagnosePlc", "ExportBlocksToTemp" })
-        {
-            var method = facade.GetMethod(name, all)!;
-            check(method == null && ReferenceEquals(tools.Target(toolType.GetMethod(name, all)!), toolInstance),
-                name + " uses the PLC block tool singleton without a CLI forwarder");
-        }
+        var tools = EngineSurface.ForAdapter(server);
         check(tools.Adapter!.GetType("TiaMcp.Adapters.Native.Plc.PlcOrganisationAdapter", true)!.GetField("_blockGroupDeleteGate", all) != null,
             "Block group deletion gate belongs to the native adapter");
     }

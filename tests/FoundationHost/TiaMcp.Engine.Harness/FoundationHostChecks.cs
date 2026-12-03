@@ -1,7 +1,6 @@
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
 using System.Reflection;
 
 // The net48 harness cannot load the net10 host. Exercise its published process
@@ -11,23 +10,34 @@ internal static class FoundationHostChecks
     private static string Root => HostPortRunner.RepositoryRoot();
     private static string Quote(string value) => "\"" + value.Replace("\"", "\\\"") + "\"";
 
-    internal static int Run(Assembly engine, bool stdioOnly = false)
+    internal static int Run(Assembly engine, string? apiDirectory, bool stdioOnly = false)
     {
-        string release = engine.GetReferencedAssemblies().First(a => a.Name!.StartsWith("Siemens.Engineering", StringComparison.Ordinal)).Version!.Major.ToString();
+        string release = Program.ReleaseKey(engine);
         string output = Path.Combine(Root, "bin-build", "foundation-host-check-" + Guid.NewGuid().ToString("N"));
-        string fixtures = Path.Combine(Root, "bin-build", "engine-compat", "transport", Guid.NewGuid().ToString("N")), directory = Path.Combine(fixtures, release);
-        Directory.CreateDirectory(directory);
-        foreach (string path in Directory.EnumerateFiles(Path.GetDirectoryName(engine.Location)!))
-            if (new[] { ".exe", ".dll", ".config" }.Contains(Path.GetExtension(path)) && !Path.GetFileName(path).StartsWith("Siemens.Engineering", StringComparison.Ordinal))
-                File.Copy(path, Path.Combine(directory, Path.GetFileName(path)));
-        engine.GetType("TiaMcpServer.Cli.ToolCatalogExport", true)!.GetMethod("Write", BindingFlags.Static | BindingFlags.NonPublic)!
-            .Invoke(null, new object[] { Path.Combine(directory, "tool-catalog.json") });
-        // The engine transport starts the host through the private cross-check route (HostPortRunner.PrivateHost).
-        string host = HostPortRunner.PrivateHost(Environment.GetEnvironmentVariable("TIA_MCP_TEST_HOST_PATH")
-            ?? Path.Combine(Root, "src", "FoundationHost", "bin", "Release", "net10.0", "TiaMcp.FoundationHost.exe"));
+        string host = Path.Combine(Program.HostDirectory(engine), "TiaMcp.FoundationHost.exe");
+        string workerArgs;
+        if (release == "20" || release == "21")
+        {
+            string apiRoot = Environment.GetEnvironmentVariable("TIA_MCP_TEST_PUBLIC_API_ROOT") ?? Path.Combine(Root, "sdk");
+            if (apiDirectory != null)
+            {
+                var directory = new DirectoryInfo(apiDirectory);
+                while (directory.Name != "TIA_V" + release + "_PublicAPI" && directory.Parent != null)
+                    directory = directory.Parent;
+                apiRoot = directory.Parent?.FullName ?? Path.GetFullPath(apiDirectory);
+            }
+            string fixture = Path.Combine(Root, "bin-build", "merge-check", "plc-fixtures", "sdk", "bin",
+                release, "Release", "net48", "TiaMcp.PlcWorker." + release + ".exe");
+            workerArgs = " --plc-worker --plc-sdk-worker " + Quote(release + "=" + fixture) + " --public-api-root " + Quote(apiRoot);
+        }
+        else
+        {
+            workerArgs = " --fixture " + Quote(Path.Combine(Root, "tests", "WorkerChannel", "TiaMcp.WorkerChannel.TransportFixture",
+                "bin", "Release", "net10.0", "TiaMcp.WorkerChannel.TransportFixture.exe"));
+        }
         return Process(Environment.GetEnvironmentVariable("TIA_MCP_TEST_PYTHON") ?? "python",
             Quote(Path.Combine(Root, "scripts", "checks", "Test-FoundationTransport.py")) + " --releases " + release
-            + " --host-exe " + Quote(host) + " --sdk-fixture-root " + Quote(fixtures)
+            + " --host-exe " + Quote(host) + workerArgs
             + " --output " + Quote(output) + " --temp-root " + Quote(Path.Combine(output, "transport-temp"))
             + (stdioOnly ? " --stdio-only" : ""));
     }
