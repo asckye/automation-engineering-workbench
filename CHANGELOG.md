@@ -60,9 +60,6 @@
 - `ConnectOnlinePlc` 或 `DisconnectOnlinePlc` 结果未知时，宿主读取一次 PLC 在线状态来结算：连接后为 Online、断开后为 Offline 记为已生效，稳定状态表明切换没有发生记为未生效，结算写明当时观察到的状态。宿主从不重发切换；R/H 目标和之后又有在线调用的记录保持未结算。
 - If a `ConnectOnlinePlc` or `DisconnectOnlinePlc` call is unsettled or has settled as `applied`, the host now refuses an identical call with `same-call-unsettled` until the caller reads the earlier result with `GetCallResult`.
   若先前的 `ConnectOnlinePlc` 或 `DisconnectOnlinePlc` 尚未结算或已结算为 `applied`，宿主现会以 `same-call-unsettled` 拒绝相同调用，直到调用者用 `GetCallResult` 读取先前的结果。
-- Workbench network setup now creates the Windows Firewall rule for the selected address and port. If setup fails, the Workbench shows the underlying error
-  and its HRESULT when available.
-  工作台配置网络权限时，现在可为所选地址和端口创建 Windows 防火墙规则。配置失败时，工作台会显示具体错误，并在有 HRESULT 时显示其十六进制值。
 - Workbench network setup now creates the Windows Firewall rule for the selected address and port. The status check recognizes a single IPv4 address even
   when Windows includes its host mask. Replacing a rule scoped to an application or service preserves other rules with the same name. If Windows rejects the
   replacement, the Workbench attempts to restore the original name and reports the add error even if restoration fails. Retrying setup cleans up temporary
@@ -70,7 +67,6 @@
   工作台配置网络权限时，现在可为所选地址和端口创建 Windows 防火墙规则。即使 Windows 返回的 IPv4 地址带有主机掩码，工作台也能识别该规则。
   替换限定应用程序或服务的规则时，其他同名规则会保留。如果 Windows 拒绝添加新规则，工作台会尝试恢复原名称；即使恢复失败，也会显示添加规则时的错误。
   重新配置同一地址和端口时，工作台会清理上次遗留的临时规则。配置失败时，工作台会显示具体错误，并为原生错误附上十六进制 HRESULT。
-- PLCSIM Advanced and multiuser reads and previews, archive retrieval previews, PLC cross-reference analysis, and worker restart previews are no longer recorded as possible project changes. PLCSIM Advanced 和多用户会话的读取与预览、归档恢复预览、PLC 交叉引用分析和工作进程重启预览不再被记录为可能的项目更改。
 - PLCSIM Advanced and multiuser reads and previews, archive retrieval previews, PLC cross-reference analysis, and worker restart previews are no longer recorded as possible project changes.
   PLCSIM Advanced 和多用户会话的读取与预览、归档恢复预览、PLC 交叉引用分析和工作进程重启预览不再被记录为可能的项目更改。
 - `ConnectOnlinePlc` reports a definite failure when the state after GoOnline settles at Offline, NotReachable, Incompatible, or Protected. `DisconnectOnlinePlc` reports a missing online service as a refusal and a refused GoOffline with an unchanged stable state as a failure.

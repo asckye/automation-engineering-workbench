@@ -69,6 +69,11 @@ public sealed class CatalogExampleTests(Xunit.Abstractions.ITestOutputHelper out
                         output.WriteLine($"{key} [{result.Signature}] {result.Problem}");
                     }
                     if (result.BrokenFixture) failedReplies.Add(key + " " + result.Problem);
+                    if (name == "RestartOpennessWorker")
+                    {
+                        Assert.False((bool?)args["confirmRestart"]);
+                        Assert.Null(result.Code);
+                    }
                     if (name == "RunOnlineMonitoringSafetySelfTest")
                     {
                         Assert.Null(result.Code);
@@ -81,7 +86,7 @@ public sealed class CatalogExampleTests(Xunit.Abstractions.ITestOutputHelper out
                     }
                 }
             }
-            output.WriteLine($"{release}: {invoked} invoked, {reached} reached the worker in {watch.Elapsed.TotalSeconds:F2} s.");
+            output.WriteLine($"{release}: {invoked} invoked, {reached} reached the worker in {watch.Elapsed.TotalSeconds:F2} s. (timing info only)");
             output.WriteLine($"TREND {release} accepted refusals: {string.Join(", ", refusals.Select(pair => $"{pair.Key}={pair.Value}"))}");
             Assert.Contains("AnalyzePlcCrossReferences", tracked);
             Assert.Contains("GetPlcSimAdvancedTags/(default)", tracked);
