@@ -11,25 +11,33 @@ namespace TiaMcp.Logic.V4
     // consumers may accept additional fields and diagnostic codes within version 4.
     public static class EnvelopeSchema
     {
+        public static readonly JsonElement ErrorDetails = BuildErrorDetails();
         public static readonly JsonElement Value = Build();
 
-        private static JsonElement Build()
+        private static JsonElement BuildErrorDetails()
         {
-            var errors = new JsonArray(new JsonObject { ["type"] = "null" });
-            var knownCodes = new List<string>();
+            var details = new JsonObject();
             foreach (var type in typeof(ErrorDetails).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(ErrorDetails)) && !t.IsAbstract)
                     .OrderBy(t => t.Name, StringComparer.Ordinal))
             {
                 string code = JsonNamingPolicy.SnakeCaseUpper.ConvertName(type.Name.Replace("Details", ""));
-                knownCodes.Add(code);
-                var error = Object(("code", new JsonObject { ["const"] = code }), ("message", Text()), ("details", Describe(type)));
-                error["properties"]!["innererror"] = Object(("exceptionType", NullableText()),
-                    ("hResult", new JsonObject { ["type"] = new JsonArray("integer", "null") }), ("diagnosticId", NullableText()));
-                errors.Add(error);
+                details.Add(code, Describe(type));
             }
-            errors.Add(Object(("code", new JsonObject { ["type"] = "string", ["minLength"] = 1,
-                    ["not"] = new JsonObject { ["enum"] = new JsonArray(knownCodes.Select(c => (JsonNode)JsonValue.Create(c)!).ToArray()) } }),
-                ("message", Text()), ("details", new JsonObject { ["type"] = "object" })));
+            return JsonSerializer.SerializeToElement(details);
+        }
+
+        private static JsonElement Build()
+        {
+            var knownCodes = ErrorDetails.EnumerateObject().Select(field => field.Name).ToArray();
+            var code = Text();
+            code["description"] = "Known error codes: " + string.Join(", ", knownCodes)
+                + ". GetToolUsage() returns each code's details schema in errorDetails.";
+            var error = Object(("code", code), ("message", Text()), ("details", new JsonObject { ["type"] = "object" }));
+            // The previous fallback allowed future codes to supply their own innererror shape.
+            error["if"] = new JsonObject { ["properties"] = new JsonObject { ["code"] = Choices(knownCodes) } };
+            error["then"] = new JsonObject { ["properties"] = new JsonObject { ["innererror"] = Object(("exceptionType", NullableText()),
+                ("hResult", new JsonObject { ["type"] = new JsonArray("integer", "null") }), ("diagnosticId", NullableText())) } };
+            var errors = new JsonArray(new JsonObject { ["type"] = "null" }, error);
             var warning = Object(("code", Text()), ("message", Text()), ("details", new JsonObject { ["type"] = "object" }));
             var paging = Describe(typeof(Paging));
             paging["type"] = new JsonArray("object", "null");

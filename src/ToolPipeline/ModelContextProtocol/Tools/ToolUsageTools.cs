@@ -68,29 +68,20 @@ namespace TiaMcpServer.ModelContextProtocol
                     if (exampleId.Length == 0) ToolUsageCatalog.CompactExampleIndex(usage);
                 }
                 else if (language.Length > 0 || exampleId.Length > 0 || exampleKind != "all")
-                    usage = ToolUsageCatalog
-                        .Examples(release, ToolUsageCatalog.ExampleSource(toolName, release), methods.Keys, language, exampleId, exampleKind: exampleKind,
-                            schemaFor: SchemaFor);
+                    usage = ToolUsageCatalog.Examples(release, ToolUsageCatalog.ExampleSource(toolName, release), methods.Keys,
+                        language, exampleId, exampleKind: exampleKind, schemaFor: SchemaFor);
                 else
                 {
-                    usage = ToolUsageCatalog.ReadReference(query, documentId, offset, limit);
-                    int total = (int)(usage["totalLines"] ?? usage["totalMatches"])!;
-                    if (query.Length == 0 && documentId.Length == 0)
-                    {
-                        var names = methods.Keys.OrderBy(n => n, StringComparer.Ordinal).ToArray();
-                        usage["tools"] = new JsonArray(names.Skip(offset).Take(limit).Select(n => (JsonNode)JsonValue.Create(n)!).ToArray());
-                        usage["toolCount"] = names.Length;
-                        usage["behaviorCapabilities"] = McpServer.CatalogView.BehaviorCapabilities.DeepClone();
-                        total = Math.Max(names.Length, total);
-                        usage["exampleLibrary"] = ToolUsageCatalog.Examples(release, ToolUsageCatalog.ExampleSource(toolName, release), methods.Keys,
-                            schemaFor: SchemaFor);
-                    }
+                    usage = query.Length == 0 && documentId.Length == 0
+                        ? ToolUsageCatalog.UsageIndex(release, ToolUsageCatalog.ExampleSource(toolName, release), methods.Keys, offset, limit, SchemaFor)
+                        : ToolUsageCatalog.ReadReference(query, documentId, offset, limit);
+                    int total = Math.Max((int)(usage["totalLines"] ?? usage["totalMatches"])!, (int?)usage["toolCount"] ?? 0);
                     if (offset > total) return McpServer.V4Reject("GetToolUsage", McpServer.InvalidInput("offset"));
                     paging = McpServer.OffsetPage(offset, limit, total);
                 }
                 if (exampleId.Length > 0 && usage["examples"] is JsonArray found && found.Count == 0)
                     return McpServer.V4Reject("GetToolUsage", new Error("Example is not available in this release.", new NotFoundDetails(exampleId)));
-                usage.Remove("offset"); usage.Remove("nextOffset");
+                usage.Remove("offset"); usage.Remove("nextOffset"); usage.Remove("nextToolOffset");
                 return McpServer.V4Result("GetToolUsage", usage, paging: paging);
             }
             catch (ArgumentException) /* swallow(privacy): selector failures return a bounded V4 error without catalog implementation details */

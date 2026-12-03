@@ -241,12 +241,13 @@ def check_usage(call, tools, release, exhaustive=True, verify_documents=False, r
             lines, offset = [], 0
             while True:
                 page = unwrap_usage(call('GetToolUsage', {'documentId': doc['id'], 'offset': offset, 'limit': 100}))
+                assert page['document']['id'] == doc['id']
                 lines.extend(page['lines'])
                 offset = page['nextOffset']
                 if offset is None:
                     break
             text = '\n'.join(lines)
-            assert hashlib.sha256(text.encode()).hexdigest() == doc['sha256'], doc['id']
+            assert hashlib.sha256(text.encode()).hexdigest() == page['document']['sha256'], doc['id']
         ids = {d['id'] for d in docs}
         assert all(set(r['documents']) <= ids for r in records)
         library = first['exampleLibrary']

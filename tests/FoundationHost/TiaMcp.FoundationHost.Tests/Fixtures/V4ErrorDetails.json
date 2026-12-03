@@ -1,0 +1,562 @@
+{
+  "ACCESS_DENIED": {
+    "properties": {
+      "operation": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "target": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "operation",
+      "target"
+    ],
+    "type": "object"
+  },
+  "ALREADY_EXISTS": {
+    "properties": {
+      "target": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "target"
+    ],
+    "type": "object"
+  },
+  "AUTHENTICATION_REQUIRED": {
+    "properties": {
+      "capability": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "capability"
+    ],
+    "type": "object"
+  },
+  "CANCELLED": {
+    "properties": {
+      "stage": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "stage"
+    ],
+    "type": "object"
+  },
+  "COMPILE_ERRORS": {
+    "properties": {
+      "errorCount": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "errors": {
+        "items": {
+          "properties": {
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "path",
+            "description"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "warningCount": {
+        "minimum": 0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "errorCount",
+      "warningCount",
+      "errors"
+    ],
+    "type": "object"
+  },
+  "CONFIRMATION_REQUIRED": {
+    "properties": {
+      "planHash": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "reason": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "requestId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "reason",
+      "planHash",
+      "requestId"
+    ],
+    "type": "object"
+  },
+  "IDENTITY_MISMATCH": {
+    "properties": {
+      "actual": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "expected": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "target": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "target",
+      "expected",
+      "actual"
+    ],
+    "type": "object"
+  },
+  "INTERNAL_ERROR": {
+    "properties": {
+      "diagnosticId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "diagnosticId"
+    ],
+    "type": "object"
+  },
+  "INVALID_ARGUMENT": {
+    "properties": {
+      "allowedValues": {
+        "items": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": "array"
+      },
+      "expected": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "parameter": {
+        "type": "string"
+      },
+      "parameters": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "parameter",
+      "allowedValues",
+      "parameters",
+      "expected"
+    ],
+    "type": "object"
+  },
+  "IO_FAILED": {
+    "properties": {
+      "operation": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "path": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "operation",
+      "path"
+    ],
+    "type": "object"
+  },
+  "LIMIT_EXCEEDED": {
+    "properties": {
+      "actual": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "limit": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "parameter": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "parameter",
+      "limit",
+      "actual"
+    ],
+    "type": "object"
+  },
+  "NATIVE_OPERATION_FAILED": {
+    "properties": {
+      "evidence": {
+        "type": "object"
+      },
+      "nativeCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "nativeMessage": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "nativeCode",
+      "nativeMessage",
+      "evidence"
+    ],
+    "type": "object"
+  },
+  "NOT_EXECUTED": {
+    "properties": {
+      "causeIndex": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "causeIndex"
+    ],
+    "type": "object"
+  },
+  "NOT_FOUND": {
+    "properties": {
+      "target": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "target"
+    ],
+    "type": "object"
+  },
+  "OFFLINE_REQUIRED": {
+    "properties": {
+      "targets": {
+        "items": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "targets"
+    ],
+    "type": "object"
+  },
+  "OPERATION_IN_PROGRESS": {
+    "properties": {
+      "requestId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "requestId"
+    ],
+    "type": "object"
+  },
+  "OUTCOME_UNKNOWN": {
+    "properties": {
+      "evidence": {
+        "type": "object"
+      },
+      "reason": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "stage": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "stage",
+      "evidence",
+      "reason"
+    ],
+    "type": "object"
+  },
+  "PARTIAL_FAILURE": {
+    "properties": {
+      "failed": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "notExecuted": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "succeeded": {
+        "minimum": 0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "succeeded",
+      "failed",
+      "notExecuted"
+    ],
+    "type": "object"
+  },
+  "PLAN_STALE": {
+    "properties": {
+      "planHash": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "previewToken": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "reason": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "planHash",
+      "reason",
+      "previewToken"
+    ],
+    "type": "object"
+  },
+  "PRECONDITION_FAILED": {
+    "properties": {
+      "condition": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "parameter": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "target": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "condition",
+      "target",
+      "parameter"
+    ],
+    "type": "object"
+  },
+  "PROJECT_NOT_BOUND": {
+    "properties": {},
+    "required": [],
+    "type": "object"
+  },
+  "RESOURCE_UNAVAILABLE": {
+    "properties": {
+      "resource": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "resource"
+    ],
+    "type": "object"
+  },
+  "TARGET_AMBIGUOUS": {
+    "properties": {
+      "candidates": {
+        "items": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": "array"
+      },
+      "target": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "target",
+      "candidates"
+    ],
+    "type": "object"
+  },
+  "TIMEOUT": {
+    "properties": {
+      "stage": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "stage"
+    ],
+    "type": "object"
+  },
+  "TOOL_NOT_FOUND": {
+    "properties": {
+      "tool": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "tool"
+    ],
+    "type": "object"
+  },
+  "UNSUPPORTED_CAPABILITY": {
+    "properties": {
+      "action": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "capability": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "releaseKey": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "releaseKey",
+      "capability",
+      "action"
+    ],
+    "type": "object"
+  }
+}

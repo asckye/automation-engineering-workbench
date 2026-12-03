@@ -302,6 +302,13 @@ def tool_records(tools):
                    for tool in tools), key=lambda tool: tool['name'])
 
 
+def read_behavior_capabilities(rpc):
+    reply = rpc('tools/call', params={'name': 'RunCapabilitySelfTest', 'arguments': {'limit': 1}})
+    result = reply['result']
+    body = result.get('structuredContent') or json.loads(result['content'][0]['text'])
+    return body['data']['behaviorCapabilities']
+
+
 def capture(args):
     spec = importlib.util.spec_from_file_location('resource_discovery',
         Path(__file__).with_name('Test-ResourceDiscovery.py'))
@@ -365,10 +372,7 @@ def capture(args):
                         resources.require(cursor not in seen, 'Repeated tools/list cursor')
                         seen.add(cursor)
                     rosters[profile] = tool_records(tools)
-                    reply = rpc('tools/call', params={'name': 'GetToolUsage', 'arguments': {}})
-                    result = reply['result']
-                    body = result.get('structuredContent') or json.loads(result['content'][0]['text'])
-                    table = body['data']['behaviorCapabilities']
+                    table = read_behavior_capabilities(rpc)
                     if 'behaviorCapabilities' in snapshot and snapshot['behaviorCapabilities'] != table:
                         raise ValueError('Full/lite behavior capabilities disagree')
                     snapshot['behaviorCapabilities'] = table

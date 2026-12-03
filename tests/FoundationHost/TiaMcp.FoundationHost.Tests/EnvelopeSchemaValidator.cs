@@ -23,6 +23,7 @@ internal static class EnvelopeSchemaValidator
     // Inspect even the unused branches, including schemas for absent optional properties.
     private static void CheckSchema(JsonElement schema)
     {
+        if (schema.ValueKind is JsonValueKind.True or JsonValueKind.False) return;
         foreach (var keyword in schema.EnumerateObject())
             switch (keyword.Name)
             {
@@ -32,9 +33,10 @@ internal static class EnvelopeSchemaValidator
                 case "oneOf": case "anyOf":
                     foreach (var branch in keyword.Value.EnumerateArray()) CheckSchema(branch);
                     break;
-                case "items": case "not":
+                case "items": case "not": case "if": case "then": case "else":
                     CheckSchema(keyword.Value);
                     break;
+                case "description":
                 case "format" when keyword.Value.GetString() == "date-time":
                 case "type": case "required": case "const": case "enum": case "minLength": case "minimum":
                     break;
@@ -44,6 +46,8 @@ internal static class EnvelopeSchemaValidator
 
     private static string? CheckValue(JsonElement schema, JsonElement value, string path)
     {
+        if (schema.ValueKind == JsonValueKind.True) return null;
+        if (schema.ValueKind == JsonValueKind.False) return $"{path}: rejected by false schema";
         foreach (var rule in schema.EnumerateObject())
         {
             var expected = rule.Value;
@@ -58,6 +62,11 @@ internal static class EnvelopeSchemaValidator
                 case "format" when value.ValueKind == JsonValueKind.String && !IsTimestamp(value.GetString()!):
                 case "not" when CheckValue(expected, value, path) == null:
                     return $"{path}: expected {rule.Name} {expected.GetRawText()}, got {value.GetRawText()}";
+                case "if":
+                    string branchName = CheckValue(expected, value, path) == null ? "then" : "else";
+                    if (schema.TryGetProperty(branchName, out var branchSchema)
+                        && CheckValue(branchSchema, value, path) is { } branchFailure) return branchFailure;
+                    break;
                 case "required" when value.ValueKind == JsonValueKind.Object:
                     foreach (var name in expected.EnumerateArray())
                         if (!value.TryGetProperty(name.GetString()!, out _)) return $"{path}/{name}: required property is missing";
@@ -110,6 +119,14 @@ public sealed class EnvelopeSchemaValidatorTests
     [InlineData("""{"properties":{"x":{"minLength":2}}}""", """{"x":"😀"}""", false)]
     [InlineData("""{"format":"date-time"}""", "\"2026-11-27T09:08:07.1234567Z\"", true)]
     [InlineData("""{"format":"date-time"}""", "\"11/27/2026 9:08 AM\"", false)]
+    [InlineData("""{"description":"Nonempty text","type":"string","minLength":1}""", "\"\"", false)]
+    [InlineData("""{"if":{"type":"string"},"then":{"minLength":2},"else":{"minimum":0}}""", "\"ab\"", true)]
+    [InlineData("""{"if":{"type":"string"},"then":{"minLength":2},"else":{"minimum":0}}""", "\"a\"", false)]
+    [InlineData("""{"else":{"minimum":0},"then":{"minLength":2},"if":{"type":"string"}}""", "-1", false)]
+    [InlineData("""{"if":{"type":"string"},"then":false}""", "3", true)]
+    [InlineData("""{"if":true,"else":false}""", "3", true)]
+    [InlineData("""{"then":false,"else":false}""", "3", true)]
+    [InlineData("""{"if":false,"else":false}""", "3", false)]
     public void Validates_envelope_keywords(string schema, string value, bool valid)
     {
         using var definition = JsonDocument.Parse(schema);
@@ -122,5 +139,14 @@ public sealed class EnvelopeSchemaValidatorTests
     {
         using var schema = JsonDocument.Parse("""{"properties":{"absent":{"pattern":"."}}}""");
         Assert.Throws<NotSupportedException>(() => EnvelopeSchemaValidator.Validate(schema.RootElement, JsonSerializer.SerializeToElement(new { })));
+    }
+
+    [Theory]
+    [InlineData("""{"if":false,"then":{"pattern":"."}}""")]
+    [InlineData("""{"if":true,"else":{"pattern":"."}}""")]
+    public void Unsupported_keywords_fail_in_unselected_conditional_branches(string definition)
+    {
+        using var schema = JsonDocument.Parse(definition);
+        Assert.Throws<NotSupportedException>(() => EnvelopeSchemaValidator.Validate(schema.RootElement, JsonSerializer.SerializeToElement(1)));
     }
 }

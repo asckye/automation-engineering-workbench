@@ -16,6 +16,13 @@
   and accepts common Chinese engineering terms such as 程序块, 编译 and 变量表.
 - FindTools 优先列出名称含整词的工具和常用核心工具，并支持 程序块、编译、变量表 等常用中文工程词。
 
+### Changed
+
+- The lite tool list is about one quarter of its previous size. Each tool's output schema describes errors generically. Call `GetToolUsage()` for each error code's `details` schema and a short index of examples and reference documents.
+  lite 工具清单约缩小到原来的四分之一。每个工具的输出 schema 统一描述错误。不带选择器的 `GetToolUsage()` 列出各错误码的 `details` schema，并返回示例与参考文档的短索引。
+  `GetToolUsage()` no longer returns `data.behaviorCapabilities` or the `url`, `sha256` and `lines` fields in `data.matches` rows. Use `RunCapabilitySelfTest` for the capability table and `GetToolUsage(documentId)` for document metadata.
+  `GetToolUsage()` 不再返回 `data.behaviorCapabilities`，文档索引 `data.matches` 的各行也不再包含 `url`、`sha256` 和行数 `lines`。通过 `RunCapabilitySelfTest` 获取能力表，通过 `GetToolUsage(documentId)` 获取文档元数据。
+
 ### Fixed
 
 - `ConnectOnlinePlc` reports a definite failure when the state after GoOnline settles at Offline, NotReachable, Incompatible, or Protected. `DisconnectOnlinePlc` reports a missing online service as a refusal and a refused GoOffline with an unchanged stable state as a failure.

@@ -396,6 +396,7 @@ public sealed class NativeFailureDiagnosticsTests
         fixture.Worker.Failure = () => new WorkerOperationException("Native address read failed.\n   at private.stack", -32603, "read-failed",
             """{"exceptionType":"EngineeringTargetInvocationException","hResult":-2146233088,"parameter":null,"isArgument":null}""");
         var result = await fixture.Call("GetDeviceAddressing", new JsonObject { ["devicePath"] = new JsonArray("PLC") });
+        EnvelopeSchemaValidator.AssertReply(fixture.Tools.Single(t => t.ProtocolTool.Name == "GetDeviceAddressing").ProtocolTool, result, release);
         var body = result.StructuredContent!;
         Assert.Equal("NATIVE_OPERATION_FAILED", (string?)body["error"]?["code"]);
         Assert.Equal("Native address read failed.", (string?)body["error"]?["details"]?["nativeMessage"]);

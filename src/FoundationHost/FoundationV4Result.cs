@@ -656,8 +656,8 @@ internal static class FoundationV4Result
         foreach (var pair in obj)
         {
             var key = JsonNamingPolicy.CamelCase.ConvertName(pair.Key);
-            // Usage arguments are caller inputs, so their exact schema keys and nested property names must survive result mapping.
-            data[key == "message" ? "summary" : key] = key is "value" or "evidence" || preserveArguments && key == "arguments"
+            // Usage arguments and per-code schemas retain their exact keys through result mapping.
+            data[key == "message" ? "summary" : key] = key is "value" or "evidence" || preserveArguments && key is "arguments" or "errorDetails"
                 ? pair.Value?.DeepClone() : Fields(pair.Value, preserveArguments);
         }
         return data;

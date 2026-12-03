@@ -106,19 +106,10 @@ internal sealed class ToolUsageTool(string releaseKey, Func<IReadOnlyList<McpSer
                 usage = ToolUsageCatalog
                     .Examples(releaseKey, Profile(name), all.Select(t => t.ProtocolTool.Name), language, exampleId, exampleKind: exampleKind, schemaFor
                             : SchemaFor);
+            else if (query.Length == 0 && id.Length == 0)
+                usage = ToolUsageCatalog.UsageIndex(releaseKey, Profile(name), all.Select(t => t.ProtocolTool.Name), offset, limit, SchemaFor);
             else
-            {
                 usage = ToolUsageCatalog.ReadReference(query, id, offset, limit);
-                if (query.Length == 0 && id.Length == 0)
-                {
-                    var names = all.Select(t => t.ProtocolTool.Name).OrderBy(n => n, StringComparer.Ordinal).ToArray();
-                    usage["tools"] = new JsonArray(names.Skip(offset).Take(limit).Select(n => (JsonNode)JsonValue.Create(n)!).ToArray());
-                    usage["toolCount"] = names.Length;
-                    usage["behaviorCapabilities"] = TiaMcp.Logic.V4.BehaviorCapabilities.Table(typeof(ToolUsageTool).Assembly, releaseKey);
-                    usage["nextToolOffset"] = offset + limit < names.Length ? JsonValue.Create(offset + limit) : null;
-                    usage["exampleLibrary"] = ToolUsageCatalog.Examples(releaseKey, Profile(name), names, schemaFor: SchemaFor);
-                }
-            }
             return ValueTask
                 .FromResult(new CallToolResult {
                     Content = new List<ContentBlock> { new TextContentBlock { Text = new JsonObject { ["success"] = true, ["usage"] = usage }.ToJsonString() } }

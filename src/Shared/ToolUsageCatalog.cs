@@ -105,8 +105,12 @@ namespace TiaOpenness.Shared
             result["matches"] =
                 new JsonArray(matches.Skip(offset).Take(limit)
                     .Select(d => {
-                        var row = (JsonObject)d!.DeepClone(); row.Remove("text"); row["exampleCount"] = ((JsonArray)row["examples"]!).Count; row
-                            .Remove("examples"); return (JsonNode)row;
+                        int count = d!["examples"]!.AsArray().Count;
+                        if (query.Length == 0) return new JsonObject { ["id"] = d["id"]!.DeepClone(),
+                            ["source"] = d["source"]!.DeepClone(), ["exampleCount"] = count };
+                        var row = (JsonObject)d.DeepClone();
+                        row.Remove("text"); row.Remove("examples"); row["exampleCount"] = count;
+                        return row;
                     })
                     .ToArray());
             result["totalMatches"] = matches.Count;
@@ -174,21 +178,43 @@ namespace TiaOpenness.Shared
 
         internal const int UsageCharacterLimit = 38000;
 
+        public static JsonObject UsageIndex(string release, string profile, IEnumerable<string> roster, int offset, int limit,
+            Func<string, JsonObject?> schemaFor)
+        {
+            var index = ReadReference("", "", offset, limit);
+            var names = roster.OrderBy(name => name, StringComparer.Ordinal).ToArray();
+            index["tools"] = new JsonArray(names.Skip(offset).Take(limit).Select(name => (JsonNode)JsonValue.Create(name)!).ToArray());
+            index["toolCount"] = names.Length;
+            index["nextToolOffset"] = offset + limit < names.Length ? JsonValue.Create(offset + limit) : null;
+            index["documentRetrieval"] = "Pass query for url, sha256 and line counts, or documentId to read a document.";
+            index["errorDetails"] = System.Text.Json.JsonSerializer.SerializeToNode(TiaMcp.Logic.V4.EnvelopeSchema.ErrorDetails);
+            index["behaviorCapabilitiesSource"] = "InitializeEnvironment and RunCapabilitySelfTest return data.behaviorCapabilities.";
+            var library = Examples(release, profile, names, schemaFor: schemaFor);
+            IndexExamples(library, library["examples"]!.AsArray());
+            index["exampleLibrary"] = library;
+            return index;
+        }
+
+        private static void IndexExamples(JsonObject usage, JsonArray examples)
+        {
+            var index = new JsonArray();
+            foreach (var example in examples.OfType<JsonObject>())
+            {
+                var entry = new JsonObject();
+                foreach (var field in new[] { "id", "title", "language", "kind", "releaseMatches", "profileMatches", "available" })
+                    if (example[field] is JsonNode value) entry[field] = value.DeepClone();
+                index.Add(entry);
+            }
+            usage["examples"] = index;
+            usage["exampleRetrieval"] = "Pass exampleId to GetToolUsage for the complete example and its requirements.";
+        }
+
         public static void CompactExampleIndex(JsonObject usage)
         {
             if (usage.ToJsonString().Length < UsageCharacterLimit) return;
             if (usage["examples"] is JsonArray examples)
             {
-                var index = new JsonArray();
-                foreach (var example in examples.OfType<JsonObject>())
-                {
-                    var entry = new JsonObject();
-                    foreach (var field in new[] { "id", "title", "language", "kind", "releaseMatches", "profileMatches", "available" })
-                        if (example[field] is JsonNode value) entry[field] = value.DeepClone();
-                    index.Add(entry);
-                }
-                usage["examples"] = index;
-                usage["exampleRetrieval"] = "Pass exampleId to GetToolUsage for the complete example and its requirements.";
+                IndexExamples(usage, examples);
                 if (usage.ToJsonString().Length < UsageCharacterLimit) return;
             }
             usage.Remove("outputSchema");
