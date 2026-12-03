@@ -10100,6 +10100,48 @@
           "identifier": "TiaMcp.FoundationHost.Tests.V151BatchRegressionTests/Monitoring_plan_explains_the_DB_member_requirement_for_a_bare_symbol( string symbol ):139b0b282eb490e4ec1cbb7751510f49b6370cf7fc1591b97fc20c801cd3f73c"
         }
       ]
+    },
+    {
+      "task": "S41-BATCH3",
+      "maintainerDate": "2026-12-03",
+      "reason": "Maintainer approvals: UNK-C-a item 1 (HardwareWriteFailureTests.cs:297, HonestWriteSources.cs:167, 2026-12-02), UNK-C D4 disconnect-refused unknown to failed (2026-12-02), U3-41b ParameterDescriptionTests PendingEmpty removal and U2-41 tool_usage_checks.py document hash source (2026-12-03)",
+      "items": [
+        {
+          "path": "scripts/checks/tool_usage_checks.py",
+          "kind": "assertion-removed",
+          "identifier": "check_usage:0767a95d0f9875d456271d47b82801d6aa40cdc86e11967a9c7b130919d16cce:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/HardwareWriteFailureTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.HardwareWriteFailureTests/AttachedWithoutProjectReply( string family ):2defd67bf3f89d2e94a137a912aadffff3d6c17078d5490d449a52c347610f59:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/NativeRefusalEnvelopeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "NativeRefusalEnvelopeTests/Online_transition_keeps_its_native_state_message_and_public_outcome( string scenario , string ? state , string outcome , string message ):1a61dc40b5c7f5c5e8c10b6d109ad870bd3153bf9ac7b606dc8945ecce9966af:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ParameterDescriptionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.ParameterDescriptionTests/Served_parameters_have_meaningful_descriptions( string release ):10be7b31d429ea99006fddf0203fdad29358811b7aaaeee6971d1c66db39a3c0:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ParameterDescriptionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.ParameterDescriptionTests/Served_parameters_have_meaningful_descriptions( string release ):1d0352fa05eb19c6ec83d31bb23c4f431cca94e60f0cf67e97dbdbae354cfea7:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ParameterDescriptionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.ParameterDescriptionTests/Served_parameters_have_meaningful_descriptions( string release ):8b4fcfba0f84569e66f3c28e138a38e409b40f43653be97bc06919f32a0bed82:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/HonestWriteSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.HonestWriteSources/Hardware_writes_initialize_unchanged_before_edit_admission( string path , string method , string admission ):10720d3c12443be858b9b040e63457c911e784d2206b42c1771098e85050e0d2:1"
+        }
+      ]
     }
   ]
 }
