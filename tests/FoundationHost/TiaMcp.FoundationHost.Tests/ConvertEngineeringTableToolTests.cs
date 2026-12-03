@@ -376,17 +376,19 @@ public sealed class ConvertEngineeringTableToolTests
         }
     }
 
-    [Fact]
-    public async Task Nested_v14sp1_array_writes_addresses_and_reports_the_unread_start_values()
+    [Theory]
+    [InlineData("14sp1", "db-layout-nested-v14sp1.xml")]
+    [InlineData("21", "db-layout-nested-v21.xml")]
+    public async Task Nested_array_writes_addresses_and_reports_the_inner_array_paths(string release, string db)
     {
-        using var fixture = new VersionControlAdmissionTests.FileToolFixture("14sp1");
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture(release);
         string input = Path.Combine(fixture.Root, "db.xml"), output = Path.Combine(fixture.Root, "layout.csv");
-        File.Copy(LayoutFixture("db-layout-nested-v14sp1.xml"), input);
+        File.Copy(LayoutFixture(db), input);
         var result = Body(await fixture.Call("ConvertEngineeringTable", new { kind = "dataBlockLayout", direction = "toTable",
             inputPath = input, exportFile = output, format = "csv", dryRun = false }));
         Assert.True((bool?)result["ok"], result.ToJsonString());
         var gaps = result["data"]!["notRead"]!.AsArray();
-        Assert.Equal(4, gaps.Count);
+        Assert.Equal(new[] { "\"Nested\".Arr[1].Inner", "\"Nested\".Arr[2].Inner" }, gaps.Select(item => (string?)item!["name"]));
         Assert.All(gaps, item => Assert.Equal("nested array index format unconfirmed", (string?)item!["reason"]));
         var row = Assert.Single(TableFile.ReadCsv(File.ReadAllBytes(output)).Rows, r => r[0] == "\"Nested\".Arr[2].Inner[3]");
         Assert.Equal("DB5.DBW10", row[1]); Assert.Equal("", row[6]);

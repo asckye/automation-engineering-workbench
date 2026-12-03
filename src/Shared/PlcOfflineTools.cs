@@ -134,8 +134,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 "64-bit scalar types (including LInt, ULInt, LWord, LReal, LTime, LTOD, LDT and DT) return unsupportedType " +
                 "until the VM offset table confirms their alignment. " +
                 "One malformed XML file in the UDT search folder or a compiled DB Offset that differs from the computed byte offset refuses the table. " +
-                "Nested array element addresses are computed. Their start values are listed in notRead because the index format is unconfirmed. " +
-                "V14 SP1 skips the compiled Subelement offset comparison for those elements. " +
+                "Each nested array has computed element addresses and one notRead entry for its unconfirmed start-value index format. " +
+                "Compiled Subelement offsets for those elements are excluded from comparison on all releases. " +
                 "plcTagTable uses one exported SimaticML table; fromTable requires its templatePath. Fixed columns Kind, Name, DataType, Address, " +
                 "Value, then template scalar attributes in first-seen order and Comment[culture] ordered by culture. Culture syntax " +
                 "^[a-zA-Z]{2}(-[a-zA-Z]{4})?-[a-zA-Z]{2}$. Kind is Tag, Constant or read-only SystemConstant; (Kind,Name) is an exact key, " +

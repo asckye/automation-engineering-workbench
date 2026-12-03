@@ -43,7 +43,6 @@ namespace TiaMcp.Logic.Exchange
 
         private static IEnumerable<string> XmlFiles(DirectoryInfo root, bool recursive, Action searchLimit)
         {
-            if (IsReparseDirectory(root.Attributes)) yield break;
             int directoryCount = 1, entryCount = 0;
             var directories = new Stack<DirectoryInfo>();
             directories.Push(root);

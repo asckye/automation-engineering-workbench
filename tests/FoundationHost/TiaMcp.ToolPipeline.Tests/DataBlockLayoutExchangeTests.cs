@@ -21,10 +21,12 @@ public sealed class DataBlockLayoutExchangeTests
         return db;
     }
 
-    [Fact]
-    public void Nested_array_values_are_reported_unread_with_computed_v14sp1_offsets()
+    [Theory]
+    [InlineData("db-layout-nested-v14sp1.xml")]
+    [InlineData("db-layout-nested-v21.xml")]
+    public void Nested_arrays_report_unread_start_values_and_keep_computed_offsets(string fixture)
     {
-        var db = Fixture("db-layout-nested-v14sp1.xml");
+        var db = Fixture(fixture);
         var rows = Build(db).Rows.ToDictionary(r => r[0]);
         var expectedPaths = new List<string>();
         for (int outer = 1; outer <= 2; outer++)
@@ -32,11 +34,11 @@ public sealed class DataBlockLayoutExchangeTests
             string record = $"\"Nested\".Arr[{outer}]";
             Assert.Equal(outer == 1 ? "7" : "8", rows[record + ".Count"][6]);
             Assert.Equal("", rows[record + ".Inner"][6]);
+            expectedPaths.Add(record + ".Inner");
             for (int inner = 2; inner <= 3; inner++)
             {
                 string path = record + $".Inner[{inner}]";
                 int offset = 6 * (outer - 1) + 2 * (inner - 1);
-                expectedPaths.Add(path);
                 Assert.Equal($"DB5.DBW{offset}", rows[path][1]);
                 Assert.Equal("", rows[path][6]);
             }
@@ -59,6 +61,37 @@ public sealed class DataBlockLayoutExchangeTests
         => Assert.Equal(excluded, DataBlockLayoutFiles.IsReparseDirectory(attributes));
 
     [Fact]
+    public void Search_enumerates_a_root_junction_and_skips_it_as_a_child()
+    {
+        var root = Directory.CreateTempSubdirectory("layout-junction-");
+        var target = root.CreateSubdirectory("Target");
+        string link = Path.Combine(root.FullName, "Link");
+        string[] Read(string directory) => DataBlockLayoutFiles.Read(directory, true, (path, _) => path,
+            () => throw new InvalidOperationException("Unexpected search limit.")).ToArray();
+        try
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                var start = new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), "/d /c mklink /J Link Target")
+                    { WorkingDirectory = root.FullName, UseShellExecute = false, CreateNoWindow = true };
+                using var process = System.Diagnostics.Process.Start(start)!;
+                process.WaitForExit();
+                Assert.Equal(0, process.ExitCode);
+            }
+            else Directory.CreateSymbolicLink(link, target.FullName);
+            string xml = Path.Combine(target.FullName, "motor.xml");
+            File.WriteAllText(xml, "<Document/>");
+            Assert.Equal(Path.Combine(link, "motor.xml"), Assert.Single(Read(link)));
+            Assert.Equal(xml, Assert.Single(Read(root.FullName)));
+        }
+        finally
+        {
+            if (Directory.Exists(link)) Directory.Delete(link);
+            root.Delete(true);
+        }
+    }
+
+    [Fact]
     public void Nested_array_of_udt_does_not_inherit_a_leaf_start_value()
     {
         var db = OneMember("Array[1..1] of Struct");
@@ -71,8 +104,9 @@ public sealed class DataBlockLayoutExchangeTests
         var leaf = Assert.Single(rows, r => r[0].EndsWith(".Inner[2].Speed", StringComparison.Ordinal));
         Assert.Equal("DB10.DBW2", leaf[1]);
         Assert.Equal("", leaf[6]);
-        Assert.Contains(data["notRead"]!.AsArray(), gap => (string?)gap!["name"] == leaf[0]
-            && (string?)gap["reason"] == "nested array index format unconfirmed");
+        var gap = Assert.Single(data["notRead"]!.AsArray());
+        Assert.Equal("\"DB_Layout\".Value[1].Inner", (string?)gap!["name"]);
+        Assert.Equal("nested array index format unconfirmed", (string?)gap["reason"]);
     }
 
     [Fact]

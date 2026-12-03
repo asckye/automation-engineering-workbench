@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synthetic nested Subelement offsets from db-layout-nested-v14sp1.xml in the V21 interface format of db-v21.xml. -->
+<Document>
+  <Engineering version="V21"/>
+  <SW.Blocks.GlobalDB ID="0">
+    <AttributeList>
+      <Interface>
+        <Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+          <Section Name="Static">
+            <Member Name="Arr" Datatype="Array[1..2] of Struct">
+              <Member Name="Count" Datatype="Int">
+                <Subelement Path="1">
+                  <AttributeList><IntegerAttribute Name="Offset" SystemDefined="true">0</IntegerAttribute></AttributeList>
+                  <StartValue>7</StartValue>
+                </Subelement>
+                <Subelement Path="2">
+                  <AttributeList><IntegerAttribute Name="Offset" SystemDefined="true">6</IntegerAttribute></AttributeList>
+                  <StartValue>8</StartValue>
+                </Subelement>
+              </Member>
+              <Member Name="Inner" Datatype="Array[2..3] of Int">
+                <AttributeList><IntegerAttribute Name="Offset" SystemDefined="true">2</IntegerAttribute></AttributeList>
+                <Subelement Path="2">
+                  <AttributeList><IntegerAttribute Name="Offset" SystemDefined="true">10</IntegerAttribute></AttributeList>
+                  <StartValue>11</StartValue>
+                </Subelement>
+                <Subelement Path="1,2">
+                  <AttributeList><IntegerAttribute Name="Offset" SystemDefined="true">4</IntegerAttribute></AttributeList>
+                  <StartValue>12</StartValue>
+                </Subelement>
+              </Member>
+            </Member>
+            <Member Name="Tail" Datatype="Word">
+              <AttributeList><IntegerAttribute Name="Offset" SystemDefined="true">12</IntegerAttribute></AttributeList>
+            </Member>
+          </Section>
+        </Sections>
+      </Interface>
+      <MemoryLayout>Standard</MemoryLayout>
+      <Name>Nested</Name>
+      <Number>5</Number>
+      <ProgrammingLanguage>DB</ProgrammingLanguage>
+    </AttributeList>
+  </SW.Blocks.GlobalDB>
+</Document>

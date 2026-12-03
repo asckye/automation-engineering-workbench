@@ -35,8 +35,7 @@ namespace TiaMcp.Logic.Exchange
                 throw new ArgumentException("A numeric DB Number is required.");
             string culture = attributes.Descendants().Where(e => e.Name.LocalName == "MultiLanguageText" && e.Parent?.Name.LocalName == "Comment")
                 .Select(e => (string?)e.Attribute("Lang")).Where(c => !string.IsNullOrEmpty(c)).OrderBy(c => c, StringComparer.Ordinal).FirstOrDefault() ?? "";
-            bool v14Sp1 = (string?)document.Root.Element("Engineering")?.Attribute("version") == "V14 SP1";
-            var builder = new Builder(number, culture, v14Sp1, data);
+            var builder = new Builder(number, culture, data);
             return builder.Build(name, InterfaceSection(attributes, "Static"), udtExports());
         }
 
@@ -83,7 +82,7 @@ namespace TiaMcp.Logic.Exchange
             internal bool NestedArrayElement { get; } = nestedArrayElement;
         }
 
-        private sealed class Builder(int dbNumber, string culture, bool v14Sp1, JsonObject data)
+        private sealed class Builder(int dbNumber, string culture, JsonObject data)
         {
             private readonly TableData table = new TableData(Columns, Array.Empty<string[]>());
             private readonly Stack<(IEnumerator<Field> Fields, Action? Finish)> frames = new();
@@ -182,15 +181,16 @@ namespace TiaMcp.Logic.Exchange
                 long start = StartBit(cursor, scalar);
                 var array = ArrayType.Match(field.Type);
                 // A nested array's Subelement paths cannot be assigned to rows using either the outer or the inner index alone.
-                bool indexUnconfirmed = field.NestedArrayElement || array.Success && field.Index != null;
+                bool nestedArray = array.Success && field.Index != null;
+                bool indexUnconfirmed = field.NestedArrayElement || nestedArray;
                 var actual = indexUnconfirmed ? null : IndexedValue(field.Values, field.Index);
                 var fallback = indexUnconfirmed ? null : IndexedValue(field.Shape, field.Index);
-                if (indexUnconfirmed && v14Sp1 && compiledOffsets.Count != 0)
+                if (indexUnconfirmed && compiledOffsets.Count != 0)
                 {
                     IgnoreNestedSubelementOffsets(field.Shape);
                     IgnoreNestedSubelementOffsets(field.Values);
                 }
-                if (field.NestedArrayElement)
+                if (nestedArray)
                     notRead.Add(new JsonObject { ["name"] = field.Path, ["reason"] = "nested array index format unconfirmed" });
                 CheckOffset(field.Values ?? field.Shape, field.Path, start / 8);
                 CheckOffset(actual ?? fallback, field.Path, start / 8);
