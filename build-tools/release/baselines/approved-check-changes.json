@@ -10142,6 +10142,58 @@
           "identifier": "TiaMcp.SourceContracts.Tests.HonestWriteSources/Hardware_writes_initialize_unchanged_before_edit_admission( string path , string method , string admission ):10720d3c12443be858b9b040e63457c911e784d2206b42c1771098e85050e0d2:1"
         }
       ]
+    },
+    {
+      "task": "S41-BATCH4",
+      "maintainerDate": "2026-12-03",
+      "reason": "Registration counts rise by one for AnalyzePlcIoList; example checks moved into WithExampleContext; timing test data widened to two flags covering both former cases",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/CallTimingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "CallTimingTests/GetCallResult_preserves_the_original_detached_calls_timing( bool lateFailure ):009c0bbdcada083435e2459102fb9911210ae0d4c08720a137c3ca6180b1b9a6:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/CallTimingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "CallTimingTests/GetCallResult_preserves_the_original_detached_calls_timing( bool lateFailure ):928b365cf747beff2b4e884b9090b94634e6286182f0e8b74a426379fedcaefa:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/CatalogCallHarness.cs",
+          "kind": "assertion-removed",
+          "identifier": "CatalogCallHarness/CheckExample( McpServerTool tool , JsonObject args ):b6b7db792e74ae6bb05e1a09ac0ee5b47d9e70b9f0dbf449de759fb68a32e205:2"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/CatalogCallHarness.cs",
+          "kind": "assertion-removed",
+          "identifier": "CatalogCallHarness/CheckExample( McpServerTool tool , JsonObject args ):b6b7db792e74ae6bb05e1a09ac0ee5b47d9e70b9f0dbf449de759fb68a32e205:3"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/CatalogCallHarness.cs",
+          "kind": "assertion-removed",
+          "identifier": "CatalogCallHarness/CheckExample( McpServerTool tool , JsonObject args ):b6b7db792e74ae6bb05e1a09ac0ee5b47d9e70b9f0dbf449de759fb68a32e205:4"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):06510437ed784396bec42f72956b9ed3b83b4f631060a0850e4e5eb30f76eeeb:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):295265e382ccf922c905f93aea91ca3ef2d4814899eb8729c9d3abd667efc9c0:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):65291a2eec34be39e5914a6a3c00a2a9cd6b48743bbe288868de179817cdc360:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):8ce6cd7253765ef548abe0fc0cf59edd6e4ae6487b13b674998888ed517aa61b:1"
+        }
+      ]
     }
   ]
 }
