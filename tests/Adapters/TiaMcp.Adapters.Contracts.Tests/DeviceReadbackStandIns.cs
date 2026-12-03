@@ -15,7 +15,13 @@ namespace Siemens.Engineering.HW
         public List<Address> PartnerAddresses { get; } = [];
         public TransferAreaMappingRuleComposition TransferAreaMappingRules { get; } = [];
     }
-    public sealed class TransferAreaComposition : List<TransferArea>
+    public abstract class TransferAreaCollection<T> : List<T>, System.Collections.IEnumerable
+    {
+        internal Exception? EnumerationFailure;
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+            => EnumerationFailure == null ? GetEnumerator() : throw EnumerationFailure;
+    }
+    public sealed class TransferAreaComposition : TransferAreaCollection<TransferArea>
     {
         public TransferArea? Find(int position) => this.SingleOrDefault(area => area.PositionNumber == position);
         public TransferArea Create(string name, TransferAreaType type) => throw new NotSupportedException();
@@ -29,7 +35,7 @@ namespace Siemens.Engineering.HW
         public AddressIoType IoType { get; set; }
         public DeviceItem? Target { get; set; }
     }
-    public sealed class TransferAreaMappingRuleComposition : List<TransferAreaMappingRule>
+    public sealed class TransferAreaMappingRuleComposition : TransferAreaCollection<TransferAreaMappingRule>
     {
         public TransferAreaMappingRule Create() => throw new NotSupportedException();
     }

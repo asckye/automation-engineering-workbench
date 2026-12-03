@@ -17,6 +17,13 @@
   `ImportPlcBlock`、`ImportPlcType`、`ImportPlcTagTable`、目录导入、`RepairAndReimportPlcBlock`、`CompilePlcSoftware`、
   `CompilePlcDiagnostics`、`SaveProject` 和 `DownloadPlc` 的写入结果新增 `meta.stages`，分列写入、读回、编译、保存、下载、行为
   各阶段：已做、失败、部分、未知、未做或不适用。只有本次调用做了的阶段才算已做；导入成功时编译、保存和下载仍显示未做。
+- Write results of offline engineering tools for PLC software and organisation, alarms, OPC UA, technology objects,
+  hardware, drives, safety, security and project services report `meta.stages`. Readback is done only when the result carries
+  positive readback evidence. Tools that read back without reporting it show readback as not done.
+  Exports, reports, session-only calls and checks report no stages. `SaveProjectCopy` reports the save stage.
+  PLC 软件与组织、报警、OPC UA、工艺对象、硬件、驱动、安全、信息安全和项目服务等离线工程写入工具的结果新增 `meta.stages`。
+  只有结果中带有肯定的读回证据，读回阶段才算已做。工具读回后未在结果中报告的，读回阶段显示未做。
+  导出、报告、仅管理会话的调用和检查不返回阶段。`SaveProjectCopy` 返回保存阶段。
 - For an unread write with an unknown outcome, `GetCallResult` now includes `meta.stages` when the tool has a stage profile.
   对于结果未知且尚未读取的写入调用，如果工具已定义阶段，`GetCallResult` 现在会返回 `meta.stages`。
 - Canonical batch audit end records now carry the batch’s actual outcome, including `rejected-before-operation` when the plan changes during approval.

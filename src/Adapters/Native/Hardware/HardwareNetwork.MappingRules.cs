@@ -44,8 +44,14 @@ namespace TiaMcp.Adapters
             {
                 if (dryRun) return "Mapping rule delete preview; nothing changed.";
                 meta["mayHaveChanged"] = true; existingRule.Delete();
+                meta["writeReturned"] = true;
                 var ruleCountAfter = HardwareCountOnFresh(() => area.TransferAreaMappingRules, meta, "ruleCountAfter");
-                if (ruleCountAfter != null && ruleCountAfter != ruleList.Length - 1)
+                if (ruleCountAfter == null)
+                {
+                    ReadbackStep.Failed(meta, "ruleCountAfter", (string)meta["ruleCountAfterError"]!);
+                    return ReadbackStep.Message;
+                }
+                if (ruleCountAfter != ruleList.Length - 1)
                     throw new InvalidOperationException("Delete returned but the refreshed rule count did not drop by one.");
                 meta["verifiedAbsent"] = true;
                 return "Mapping rule deleted and count verified. No save/compile/download.";

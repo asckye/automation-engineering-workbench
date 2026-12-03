@@ -203,8 +203,14 @@ namespace TiaMcp.Adapters
                 {
                     if (dryRun) return "Transfer area delete preview; nothing changed.";
                     meta["mayHaveChanged"] = true; area.Delete();
+                    meta["writeReturned"] = true;
                     var countAfter = HardwareCountOnFresh(freshAreas, meta, "countAfter");
-                    if (countAfter != null && countAfter != existing.Length - 1)
+                    if (countAfter == null)
+                    {
+                        ReadbackStep.Failed(meta, "countAfter", (string)meta["countAfterError"]!);
+                        return ReadbackStep.Message;
+                    }
+                    if (countAfter != existing.Length - 1)
                         throw new InvalidOperationException("Delete returned but the refreshed transfer area count did not drop by one; do not blindly retry.");
                     meta["verifiedAbsent"] = true;
                     return "Transfer area deleted and count verified. No save/compile/download.";

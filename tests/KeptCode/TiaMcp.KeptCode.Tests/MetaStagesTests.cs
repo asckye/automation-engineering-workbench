@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Engine.Tests.Shared;
+using static TiaMcp.Logic.V4.StageState;
 using Xunit;
 
 namespace TiaMcp.Engine.Tests;
@@ -101,12 +103,127 @@ public sealed class MetaStagesTests
     [Fact]
     public void WriteStages_profiles_name_registered_tools()
     {
-        Assert.Equal(10, WriteStages.Tools.Count());
+        var catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "manifest", "tools-list.json")))!
+            ["tools"]!.AsArray().ToDictionary(row => (string)row!["name"]!, row => (string)row!["operation"]!);
+        Assert.Equal(120, WriteStages.Tools.Count());
         foreach (string name in WriteStages.Tools)
         {
-            Assert.True(ToolExecution.Table.ContainsKey(name), name);
-            Assert.Contains(ToolTaxonomy.OperationOf(name, null).Operation, new[] { "WRITE", "ONLINE-WRITE", "EXECUTE", "SESSION" });
+            Assert.True(catalog.ContainsKey(name), name);
+            Assert.Contains(catalog[name], new[] { "WRITE", "ONLINE-WRITE", "EXECUTE", "FILE", "SESSION" });
         }
+    }
+
+    private static Stages? StagesFor(string tool, string outcome = "succeeded", string execution = "completed", JsonObject? data = null)
+        => WriteStages.For(tool, new JsonObject {
+            ["meta"] = new JsonObject { ["tool"] = tool, ["outcome"] = outcome, ["execution"] = execution }, ["data"] = data
+        });
+
+    private static void Expect(Stages? stages, StageState write = NotDone, StageState readback = NotDone,
+        StageState compile = NotDone, StageState save = NotDone, StageState download = NotDone, StageState behavior = NotDone)
+    {
+        Assert.NotNull(stages);
+        Assert.Equal(new[] { write, readback, compile, save, download, behavior },
+            new[] { stages.Write, stages.Readback, stages.Compile, stages.Save, stages.Download, stages.Behavior });
+    }
+
+    [Fact]
+    public void Engineering_success_reports_write_done_and_later_stages_not_done() => Expect(StagesFor("CreatePlcTag"), Done);
+
+    [Fact]
+    public void ProjectData_reports_compile_download_behavior_not_applicable()
+        => Expect(StagesFor("ManageProjectCompilationSettings"), Done, NotDone, NotApplicable, NotDone, NotApplicable, NotApplicable);
+
+    [Fact]
+    public void WriteOnly_reports_only_the_write_stage()
+        => Expect(StagesFor("ManageSafetyGlobalSettings"), Done, NotDone, NotApplicable, NotApplicable, NotApplicable, NotApplicable);
+
+    [Fact]
+    public void CompileDevice_errors_report_compile_failed()
+        => Expect(StagesFor("CompileDevice", "failed"), NotApplicable, NotApplicable, Failed);
+
+    [Fact]
+    public void SaveProjectCopy_reports_only_the_save_stage()
+        => Expect(StagesFor("SaveProjectCopy"), NotApplicable, NotApplicable, NotApplicable, Done, NotApplicable, NotApplicable);
+
+    [Theory]
+    [InlineData("{\"verified\":true}", Done)]
+    [InlineData("{\"verifiedAbsent\":true}", Done)]
+    [InlineData("{\"evidence\":{\"verified\":true}}", Done)]
+    [InlineData("{\"evidence\":{\"verifiedAbsent\":true}}", Done)]
+    [InlineData("{}", NotDone)]
+    [InlineData("{\"verified\":false}", NotDone)]
+    [InlineData("{\"verified\":true,\"verifiedAbsent\":false}", NotDone)]
+    [InlineData("{\"verified\":false,\"verifiedAbsent\":true}", NotDone)]
+    [InlineData("{\"verified\":\"true\"}", NotDone)]
+    [InlineData("{\"verified\":true,\"evidence\":{}}", NotDone)]
+    [InlineData("{\"evidence\":{\"after\":{\"verifiedAbsent\":true}}}", NotDone)]
+    public void Readback_is_done_only_on_positive_verification(string json, StageState expected)
+        => Expect(StagesFor("ManageHardwareObject", data: JsonNode.Parse(json)!.AsObject()), Done, expected);
+
+    [Fact]
+    public void Already_matching_io_address_has_no_post_write_readback()
+    {
+        // HardwareAddressing.SetHardwareIoAddress can return the original observation as both before and after.
+        var evidence = new JsonObject { ["dryRun"] = false, ["success"] = true, ["mayHaveChanged"] = true, ["writeOutcomeUnknown"] = false,
+            ["ioType"] = "Input", ["requestedStartAddress"] = 12, ["beforeStartAddress"] = 12, ["afterStartAddress"] = 12,
+            ["postStateKnown"] = true, ["verified"] = true };
+        Expect(StagesFor("SetDeviceItemIoAddress", data: new JsonObject { ["evidence"] = evidence }), Done);
+    }
+
+    [Fact]
+    public void Readback_failed_warning_keeps_readback_not_done()
+    {
+        var evidence = new JsonObject { ["readbackFailed"] = true, ["writeReturned"] = true };
+        var warning = HostBehavior.ReadbackWarning(evidence, Outcome.Succeeded)!;
+        var meta = new Meta(DateTimeOffset.UtcNow, "21", "ManageNetworkDomain", "fixture", Outcome.Succeeded, Execution.Completed,
+            BehaviorPolicy.Current, Completeness.Partial, null,
+            [new Warning(WarningCode.UnverifiedBehavior, "Current native policy.", new Dictionary<string, JsonElement>()), warning]);
+        var body = JsonNode.Parse(V4Json.Serialize(Envelope.Create(new { evidence }, null, meta)))!.AsObject();
+        var stamped = V4Json.Deserialize<Envelope>(WriteStages.Stamp(body).ToJsonString());
+        Expect(stamped.Meta.Stages, Done);
+        Assert.Equal("readback-failed", Assert.Single(stamped.Meta.Warnings, w => w.Code == WarningCode.IncompleteData).Details["reason"].GetString());
+    }
+
+    [Fact]
+    public void Rejected_engineering_write_reports_every_stage_not_done_or_not_applicable()
+        => Expect(StagesFor("DeletePlcBlock", "rejected-before-operation", "not-started", new JsonObject { ["verifiedAbsent"] = true }));
+
+    [Fact]
+    public void Unknown_engineering_write_reports_write_unknown() => Expect(StagesFor("DeletePlcBlock", "unknown", "unknown"), Unknown);
+
+    [Fact]
+    public void Partial_manifest_import_reports_write_partial() => Expect(StagesFor("ImportPlcBlocksDocuments", "partial", "partial"), Partial);
+
+    [Theory]
+    [InlineData("succeeded", "completed", true)]
+    // Read-only outcomes already omitted stages before this tool had a profile.
+    [InlineData("succeeded", "read-only", false)]
+    [InlineData("read-failed", "read-only", false)]
+    public void Read_only_execution_has_no_stages(string outcome, string execution, bool present)
+        => Assert.Equal(present, StagesFor("ManagePlcSoftwareUnit", outcome, execution) != null);
+
+    [Theory]
+    [InlineData("import", true)]
+    // Regression guard for a file export on the same completed tool.
+    [InlineData("export", false)]
+    public void File_only_action_has_no_stages(string action, bool present)
+    {
+        var data = new JsonObject { ["evidence"] = new JsonObject { ["action"] = action } };
+        Assert.Equal(present, StagesFor("ExchangePlcAlarmTextLists", data: data) != null);
+    }
+
+    [Theory]
+    [InlineData("ExchangeCfcCharts", "selectiveExport", "import")]
+    [InlineData("ExchangeCfcCharts", "exportInstructionData", "import")]
+    [InlineData("ManagePlcSupervision", "exportSettings", "importSettings")]
+    [InlineData("ManageSafetyActivationTest", "generateReport", "create")]
+    [InlineData("ManageDriveSafetyAcceptanceTest", "createProtocol", "setActive")]
+    [InlineData("ManageSinumerikArchive", "fAddressArchive", "retrieve")]
+    [InlineData("ManageTeamcenterDataset", "download", "checkout")]
+    public void Mixed_tools_distinguish_file_actions_from_changes(string tool, string fileAction, string writeAction)
+    {
+        Assert.NotNull(StagesFor(tool, data: new JsonObject { ["action"] = writeAction }));
+        Assert.Null(StagesFor(tool, data: new JsonObject { ["action"] = fileAction }));
     }
 
     [Fact]

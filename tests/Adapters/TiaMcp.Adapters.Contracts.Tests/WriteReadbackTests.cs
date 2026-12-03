@@ -1,3 +1,5 @@
+using Siemens.Engineering.HW;
+using Siemens.Engineering.HW.Features;
 using TiaMcp.Adapters.Libraries;
 using TiaMcp.Adapters.Native.Plc;
 using TiaMcp.Adapters.Native.Security;
@@ -276,6 +278,29 @@ public sealed class WriteReadbackTests
     }
 
     private sealed class EngineeringObjectDisposedException : Exception { }
+
+    public static HardwareAddressingReply DeleteTransferAreaWithCount(string action, bool disposed)
+    {
+        var fixture = HardwareWriteFailureTests.NativeFixture();
+        var network = new NetworkInterface();
+        fixture.Cpu.Services[typeof(NetworkInterface)] = network;
+        var area = new TransferArea { Name = "Area" };
+        var rule = new TransferAreaMappingRule();
+        void AddTarget<T>(TransferAreaCollection<T> collection, T item) where T : HardwareObject
+        {
+            collection.Add(item);
+            item.Deleting = () => {
+                collection.Remove(item);
+                if (disposed) collection.EnumerationFailure = new EngineeringObjectDisposedException();
+            };
+        }
+        AddTarget(network.TransferAreas, area);
+        AddTarget(area.TransferAreaMappingRules, rule);
+        var reply = fixture.Engine.HardwareManageTransferArea(["PLC"], ["CPU"], action, name: area.Name, ruleIndex: 0, confirmDelete: true, dryRun: false);
+        Assert.Equal(action == "delete" ? 1 : 0, area.DeleteCalls);
+        Assert.Equal(action == "deleteMappingRule" ? 1 : 0, rule.DeleteCalls);
+        return reply;
+    }
 
     [Theory, InlineData(false), InlineData(true)]
     public void Disposed_multicast_lookup_requires_a_readable_fresh_composition(bool recovered)

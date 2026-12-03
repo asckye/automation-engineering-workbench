@@ -5,6 +5,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters;
 using TiaMcp.FoundationHost;
+using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
 using Xunit;
 using Engine = toolpipeline::TiaMcp.FoundationHost;
@@ -14,6 +15,123 @@ public sealed class WriteStagesTests
 {
     private const string Pending = "not-done", Outside = "not-applicable";
     private static readonly string[] Keys = ["write", "readback", "compile", "save", "download", "behavior"];
+
+    private static readonly IReadOnlyDictionary<string, string> PendingParts = new Dictionary<string, string>(StringComparer.Ordinal) {
+        // HMI exchange and SiVArc
+        ["CompileHmiDiagnostics"] = "b1b",
+        ["DeleteHmiTag"] = "b1b",
+        ["ImportHmiConnection"] = "b1b",
+        ["ImportHmiScreen"] = "b1b",
+        ["ImportHmiTagTable"] = "b1b",
+        ["ImportHmiScreensFromDirectory"] = "b1b",
+        ["ImportHmiTagTablesFromDirectory"] = "b1b",
+        ["GenerateSivarc"] = "b1b",
+        ["ManageSivarcRule"] = "b1b",
+        ["ManageSivarcRuleContainer"] = "b1b",
+        ["ManageSivarcScreenLayout"] = "b1b",
+        ["ManageSivarcTableRule"] = "b1b",
+        ["ManageSivarcBlockDefinition"] = "b1b",
+        ["UpgradeSivarcDefinitions"] = "b1b",
+        // Classic HMI
+        ["ManageClassicHmiCycle"] = "b1b",
+        ["ManageClassicHmiFolder"] = "b1b",
+        ["ManageClassicHmiGraphic"] = "b1b",
+        ["ManageClassicHmiScreenObject"] = "b1b",
+        ["ManageClassicHmiScript"] = "b1b",
+        ["ManageClassicHmiTextGraphicList"] = "b1b",
+        // Unified HMI
+        ["ApplyUnifiedHmiLayout"] = "b1b",
+        ["ApplyUnifiedHmiScreenDesign"] = "b1b",
+        ["ApplyUnifiedHmiTheme"] = "b1b",
+        ["BindUnifiedHmiButtonPressedTag"] = "b1b",
+        ["BindUnifiedHmiTagDynamization"] = "b1b",
+        ["DeleteEmptyUnifiedHmiScreenGroup"] = "b1b",
+        ["DeleteUnifiedHmiButtonEvent"] = "b1b",
+        ["DeleteUnifiedHmiDynamization"] = "b1b",
+        ["EnsureUnifiedHmiButtonAction"] = "b1b",
+        ["EnsureUnifiedHmiButtonEventHandler"] = "b1b",
+        ["EnsureUnifiedHmiConnection"] = "b1b",
+        ["EnsureUnifiedHmiDynamization"] = "b1b",
+        ["EnsureUnifiedHmiScreen"] = "b1b",
+        ["EnsureUnifiedHmiScreenItem"] = "b1b",
+        ["EnsureUnifiedHmiTag"] = "b1b",
+        ["EnsureUnifiedHmiTagTable"] = "b1b",
+        ["ExchangeUnifiedScriptModules"] = "b1b",
+        ["ExchangeUnifiedTags"] = "b1b",
+        ["ImportUnifiedEngineeringList"] = "b1b",
+        ["ImportUnifiedOpcUaAlarms"] = "b1b",
+        ["ManageUnifiedDynamization"] = "b1b",
+        ["ManageUnifiedEngineeringObject"] = "b1b",
+        ["ManageUnifiedEvent"] = "b1b",
+        ["ManageUnifiedHmiGroup"] = "b1b",
+        ["ManageUnifiedListEntries"] = "b1b",
+        ["ManageUnifiedLoggingTag"] = "b1b",
+        ["ManageUnifiedObjectParts"] = "b1b",
+        ["ManageUnifiedOpcUaAlarmType"] = "b1b",
+        ["ManageUnifiedPlantNode"] = "b1b",
+        ["ManageUnifiedScreenItem"] = "b1b",
+        ["ManageUnifiedScreenLayout"] = "b1b",
+        ["SetUnifiedGlobalScript"] = "b1b",
+        ["SetUnifiedHmiButtonEventScriptCode"] = "b1b",
+        ["SetUnifiedHmiRuntimeState"] = "b1b",
+        ["SetUnifiedLogDuration"] = "b1b",
+        ["SetUnifiedMultilingualProperty"] = "b1b",
+        ["SetUnifiedObjectProperties"] = "b1b",
+        ["SetUnifiedPlantObject"] = "b1b",
+        ["SetUnifiedRuntimeSettings"] = "b1b",
+        // Library contents
+        ["CreateLibraryMasterCopy"] = "b1b",
+        ["ImportLibraryTypeDocuments"] = "b1b",
+        ["ManageLibraryFolder"] = "b1b",
+        ["ManageLibraryMasterCopy"] = "b1b",
+        ["ManageLibraryType"] = "b1b",
+        ["ManageLibraryTypeVersion"] = "b1b",
+        ["SynchronizeLibrary"] = "b1b",
+        // Online, compound and project lifecycle writes
+        ["ManageOnlineDriveFunctions"] = "b2",
+        ["InvokeUnifiedOpenPipe"] = "b2",
+        ["SetPlcWebOperatingMode"] = "b2",
+        ["WritePlcWebVars"] = "b2",
+        ["WriteUnifiedRuntimeTags"] = "b2",
+        ["ManagePlcDataBlockSnapshot"] = "b2",
+        ["SetPlcWatchTableModifyValue"] = "b2",
+        ["UploadDeviceParameters"] = "b2",
+        ["UploadStationFromPlc"] = "b2",
+        ["RunTestSuiteCase"] = "b2",
+        ["ManagePlcSimAdvancedInstance"] = "b2",
+        ["RunPlcCompanionTool"] = "b2",
+        ["RunPlcSimAdvancedTestScenario"] = "b2",
+        ["RunPlcTestLibrary"] = "b2",
+        ["WritePlcSimAdvancedTags"] = "b2",
+        ["DownloadPlcToFolder"] = "b2",
+        ["GeneratePlcLoadableFile"] = "b2",
+        ["ApplyGenerationPlan"] = "b2",
+        ["BuildProjectScaffold"] = "b2",
+        ["SeedProjectFromReference"] = "b2",
+        ["BuildAndImportPlcArtifact"] = "b2",
+        ["ImportPlcBlockVerified"] = "b2",
+        ["ApplyToolBatch"] = "b2",
+        ["RunToolTransaction"] = "b2",
+        ["ImportPlcTagTablesFromDirectory"] = "b2",
+        ["CreateProject"] = "b2",
+        ["RetrieveProjectArchive"] = "b2",
+        ["ManageMultiuserSession"] = "b2",
+    };
+
+    [Fact]
+    public void Every_catalog_write_class_tool_has_a_profile_a_reason_or_a_pending_part()
+    {
+        var catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(CatalogExampleFiles.Repository, "manifest", "tools-list.json")))!["tools"]!.AsArray();
+        var writes = catalog.Where(row => (string?)row!["operation"] is "WRITE" or "ONLINE-WRITE" or "EXECUTE" or "FILE" or "SESSION")
+            .Select(row => (string)row!["name"]!).Order(StringComparer.Ordinal).ToArray();
+        Assert.Equal(302, writes.Length);
+        Assert.Equal(writes.Length, writes.Distinct(StringComparer.Ordinal).Count());
+        Assert.All(WriteStages.NoStages, entry => Assert.False(string.IsNullOrWhiteSpace(entry.Value), entry.Key));
+        Assert.Equal(66, PendingParts.Values.Count(part => part == "b1b"));
+        Assert.Equal(28, PendingParts.Values.Count(part => part == "b2"));
+        // Sequence equality also detects overlapping categories, extra names and missing catalog entries.
+        Assert.Equal(writes, WriteStages.Tools.Concat(WriteStages.NoStages.Keys).Concat(PendingParts.Keys).Order(StringComparer.Ordinal));
+    }
 
     private static void Expect(JsonNode body, string outcome, string write = Pending, string readback = Pending,
         string compile = Pending, string save = Pending, string download = Pending, string behavior = Pending)
@@ -134,9 +252,51 @@ public sealed class WriteStagesTests
     {
         using var fixture = new VersionControlAdmissionTests.FileToolFixture(release);
         using var session = fixture.EnterSession();
-        var result = await fixture.Call("DeletePlcBlock", new { dryRun = false, confirm = false, softwarePath = "PLC", blockPath = "Main" });
+        var result = await fixture.Call("CreateProject", new { dryRun = false, confirm = false, directoryPath = fixture.Root, projectName = "Fixture" });
         Assert.Equal("rejected-before-operation", (string?)result.StructuredContent?["meta"]?["outcome"]);
         Assert.False(result.StructuredContent!["meta"]!.AsObject().ContainsKey("stages"));
+    }
+
+    [Theory, InlineData("14sp1", true), InlineData("14sp1", false), InlineData("21", true), InlineData("21", false)]
+    public async Task Offline_engineering_write_reports_its_stages(string release, bool verifiedAbsent)
+    {
+        string project = Path.Combine(CatalogExampleFiles.Repository, "Fixture.ap" + release);
+        RecordingWorker? recording = null;
+        using var worker = recording = new RecordingWorker(release, project, reply => {
+            var dispatch = recording!.Calls[^1];
+            if (dispatch.Operation != "plc-organisation.ExecutePlcOrganisation") return;
+            var data = Assert.IsType<JsonObject>(reply!["Data"]);
+            data["deleted"] = dispatch.NativeWrite;
+            data["verifiedAbsent"] = dispatch.NativeWrite && verifiedAbsent;
+        });
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture(release, worker: worker,
+            approvalWait: (card, settings, _) => Task.FromResult(new ApprovalOutcome(card, !settings.Enabled, null)));
+        using var session = fixture.EnterSession();
+        var body = (await fixture.Call("DeletePlcBlock", new { dryRun = false, confirm = true, expectedProjectFile = project,
+            softwarePath = "PLC", blockPath = "Main" })).StructuredContent!;
+        Assert.Single(worker.Calls, call => call.Operation == "plc-organisation.ExecutePlcOrganisation" && call.NativeWrite);
+        Assert.Equal(verifiedAbsent, (bool?)body["data"]?["evidence"]?["verifiedAbsent"]);
+        Expect(body, verifiedAbsent ? "succeeded" : "unknown", write: verifiedAbsent ? "done" : "unknown", readback: verifiedAbsent ? "done" : Pending);
+    }
+
+    // Regression guard: a completed file export has no engineering stages.
+    [Theory, InlineData("14sp1"), InlineData("21")]
+    public async Task File_export_has_no_stages(string release)
+    {
+        using var worker = new Worker(release);
+        var args = Apply(worker);
+        args["softwarePath"] = "PLC";
+        args["blockPath"] = "Main";
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            args["exportPath"] = directory.FullName;
+            var body = await Call(Tool(release, "ExportPlcBlock", worker), args);
+            Assert.True((string?)body["meta"]?["outcome"] == "succeeded", body.ToJsonString());
+            Assert.Equal(1, worker.Writes);
+            Assert.False(body["meta"]!.AsObject().ContainsKey("stages"));
+        }
+        finally { directory.Delete(true); }
     }
 
     [Theory, InlineData("14sp1"), InlineData("21")]
