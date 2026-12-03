@@ -1664,7 +1664,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "19d0807713b8ddd931c85287142a1fba4bdf4ec8b0b7432651dff8e374d4d4a5",
+      "descriptionSha256": "73eeffe653d1e460689101e3d76bf895d44053e32ecae09f20006871206229b4",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1742,7 +1742,7 @@
           },
           "semanticRules": {
             "default": false,
-            "description": "true adds semantic hazard rules: stateful-on-temp (timers, counters, edge detectors or edge memory in Temp) and state-machine-deadend (CASE jumps to an undefined state, or a state without exit). Opt-in; default output is unchanged.",
+            "description": "true adds semantic hazard rules: stateful-on-temp (timers, counters, edge detectors or edge memory in Temp) and state-machine-deadend (CASE jumps to an undefined state, or a state without exit). Opt-in; default output is unchanged. Supply exports from one PLC per directory. multi-assign-coil checks global operands (DB members and PLC tags) only. It warns on repeated LAD/FBD assign coils on the same element or slice. It excludes variable or expression indices, set/reset coils, SCL assignments (statement nesting is not tracked), and call or part outputs. cross-ob-shared-write compares only ProgramCycle and CyclicInterrupt OB call trees. It warns when both access overlapping global operands and either writes. It excludes unknown access directions and interrupt-to-interrupt comparisons. Startup and PullOrPlugOfModules are excluded. semanticScope.semanticNotCovered lists the remaining OB classes, including error OBs.",
             "type": "boolean"
           }
         },

@@ -2750,7 +2750,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "19d0807713b8ddd931c85287142a1fba4bdf4ec8b0b7432651dff8e374d4d4a5",
+      "descriptionSha256": "73eeffe653d1e460689101e3d76bf895d44053e32ecae09f20006871206229b4",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2828,7 +2828,7 @@
           },
           "semanticRules": {
             "default": false,
-            "description": "true adds semantic hazard rules: stateful-on-temp (timers, counters, edge detectors or edge memory in Temp) and state-machine-deadend (CASE jumps to an undefined state, or a state without exit). Opt-in; default output is unchanged.",
+            "description": "true adds semantic hazard rules: stateful-on-temp (timers, counters, edge detectors or edge memory in Temp) and state-machine-deadend (CASE jumps to an undefined state, or a state without exit). Opt-in; default output is unchanged. Supply exports from one PLC per directory. multi-assign-coil checks global operands (DB members and PLC tags) only. It warns on repeated LAD/FBD assign coils on the same element or slice. It excludes variable or expression indices, set/reset coils, SCL assignments (statement nesting is not tracked), and call or part outputs. cross-ob-shared-write compares only ProgramCycle and CyclicInterrupt OB call trees. It warns when both access overlapping global operands and either writes. It excludes unknown access directions and interrupt-to-interrupt comparisons. Startup and PullOrPlugOfModules are excluded. semanticScope.semanticNotCovered lists the remaining OB classes, including error OBs.",
             "type": "boolean"
           }
         },
@@ -15461,7 +15461,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "8e20bb3336ed6694b2082f9b0f9f8b782524f80ae3a4eb94b90ed78f1750659b",
+      "descriptionSha256": "723f3c0a8c3d44cf684e52aa3ce012aefc81ebace0c9f55a8815917841c91c30",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -15604,7 +15604,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "54352ac103996db9a120a44bf687dd841545e00121d93439b2e121f38279522b",
+      "descriptionSha256": "de784220b35209754df4da8c43640d54210e15058e4594df26f2057aae984a74",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
