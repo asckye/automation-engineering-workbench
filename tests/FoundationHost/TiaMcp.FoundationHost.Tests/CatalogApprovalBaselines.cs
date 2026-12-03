@@ -48,7 +48,8 @@ internal static class CatalogApprovalBaselines
             $"UNSUPPORTED_CAPABILITY: ExchangeTestSuiteCase.importTestSets is unavailable on TIA V{version}. Application test sets require V20 or later. Minimum release for this request is V20.",
             "ExchangeTestSuiteCase/importTestSets");
         Expect("19 20 21",
-            "UNSUPPORTED_CAPABILITY: no Openness API for screen-item instantiation from a master copy. Use the documented XML/document import path (ImportHmiScreen) with a document exported for the target release.",
+            "UNSUPPORTED_CAPABILITY: no Openness API for screen-item instantiation from a master copy. "
+                + "Use the documented XML/document import path (ImportHmiScreen) with a document exported for the target release.",
             "ImportMasterCopyFromGlobalLibrary/(default)");
         Expect("20 21",
             "INVALID_ARGUMENT: Execution requires the exact expectedProjectFile. (Parameter 'expectedProjectFile')",
@@ -174,7 +175,8 @@ internal static class CatalogApprovalBaselines
             $"UNSUPPORTED_CAPABILITY: ManageMotionAxis.updateMapping is unavailable on TIA V{version}. InterpreterMappings, IdentTechnologicalObjectProvider and SuperimposingAxes require V21. Minimum release for this request is V21.",
             "ManageMotionAxis/updateMapping");
         Expect("15.1 16 17 18 19 20 21",
-            "PLAN_STALE: This plan no longer matches the preview: arguments, target, input files or the TIA binding differ. A reconnect or a host restart also changes the binding. Nothing ran; preview again.",
+            "PLAN_STALE: This plan no longer matches the preview: arguments, target, input files or the TIA binding differ. "
+                + "A reconnect or a host restart also changes the binding. Nothing ran; preview again.",
             "ManageOnlineDriveFunctions/(default)", "ManageOnlineDriveFunctions/read");
         Expect("15.1 16 17 18 19 20",
             $"UNSUPPORTED_CAPABILITY: ManagePlcDataBlockSnapshot.createSnapshot is unavailable on TIA V{version}. ValueService is available in V21 only; snapshot read/export use InterfaceSnapshot (15.1+). Minimum release for this request is V21.",

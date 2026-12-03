@@ -82,7 +82,8 @@ public sealed class CatalogSafetySelfTests
             Protocol = "Https", Host = "", Port = 0, CommitComment = "", Offset = 0, Limit = 100, ConfirmChange = true,
             DryRun = dryRun, Faults = new JsonObject() } })!.AsObject();
         var archive = JsonSerializer.SerializeToNode(new { request = new { ArchivePath = @"C:\Fixture\Line1.zap17",
-            DestinationDirectory = @"C:\Fixture\restored", Upgrade = false, DryRun = dryRun, UmacUserName = "", UmacPassword = "", UmacUserType = "" } })!.AsObject();
+            DestinationDirectory = @"C:\Fixture\restored", Upgrade = false, DryRun = dryRun,
+            UmacUserName = "", UmacPassword = "", UmacUserType = "" } })!.AsObject();
         await worker.Call("runtime-channels.ExecutePlcSimAdvanced", simulator, CancellationToken.None);
         await worker.Call("project-lifecycle.ExecuteMultiuserSession", multiuser, CancellationToken.None);
         await worker.Call("project-lifecycle.RetrieveProjectArchive", archive, CancellationToken.None);

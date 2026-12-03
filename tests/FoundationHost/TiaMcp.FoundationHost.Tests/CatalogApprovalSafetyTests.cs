@@ -132,7 +132,9 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
         output.WriteLine($"Preview timing (info only): {CatalogApprovalBaselines.Releases[release].PreviewSeconds:F2} s.");
         output.WriteLine($"{release}: {pairs} previews in {elapsed.Elapsed.TotalSeconds:F2} s. (timing info only)");
         Assert.True(pairs > 0);
-        string[] candidateOperations = release == "21" ? ["(default)", "udt", "tagtable", "globaldb", "fc", "fb"] : ["(default)", "udt", "tagtable", "globaldb"];
+        string[] candidateOperations = release == "21"
+            ? ["(default)", "udt", "tagtable", "globaldb", "fc", "fb"]
+            : ["(default)", "udt", "tagtable", "globaldb"];
         Assert.Equal(candidateOperations.Select(op => "BuildAndImportPlcArtifact/" + op).Order(StringComparer.Ordinal),
             directoryCreators.Order(StringComparer.Ordinal));
     }
@@ -224,7 +226,8 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
 
     internal static void CheckDenied(string label, JsonObject args, JsonNode reply, RecordingWorker worker, DenyCards decisions, string[] changes)
     {
-        var dispatches = string.Join(", ", worker.Calls.Select(c => $"{c.Operation} {c.Arguments.ToJsonString()} ({(c.NativeWrite ? "NativeWrite" : "read")})"));
+        var dispatches = string.Join(", ", worker.Calls.Select(c =>
+            $"{c.Operation} {c.Arguments.ToJsonString()} ({(c.NativeWrite ? "NativeWrite" : "read")})"));
         var evidence = $"{label}: args={args.ToJsonString()}, cards={decisions.Count}, callsAtFirstCard={decisions.FirstDecision}, calls=[{dispatches}], reply={reply.ToJsonString()}";
         Assert.True(worker.Calls.All(c => !c.NativeWrite), evidence);
         Assert.True(changes.Length == 0, $"{evidence}; changed paths=[{string.Join(", ", changes)}]");
@@ -304,6 +307,8 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
 
     internal static Dictionary<string, byte[]?> Snapshot(string root) =>
         Directory.EnumerateFileSystemEntries(root, "*", SearchOption.AllDirectories).ToDictionary(path => Path.GetRelativePath(root, path),
-            path => Directory.Exists(path) ? null : path == Path.Combine(root, HostJournal) ? BitConverter.GetBytes(new FileInfo(path).Length) : File.ReadAllBytes(path),
+            path => Directory.Exists(path) ? null
+                : path == Path.Combine(root, HostJournal) ? BitConverter.GetBytes(new FileInfo(path).Length)
+                : File.ReadAllBytes(path),
             StringComparer.Ordinal);
 }

@@ -113,7 +113,11 @@ namespace TiaMcpServer.ModelContextProtocol
                 }
                 if (classifiedKind == "unknown")
                 {
-                    failed.Add(new ImportFailure { Path = xmlPath ?? "spec", Error = "Generated XML could not be classified as a supported PLC XML artifact." });
+                    failed.Add(new ImportFailure
+                    {
+                        Path = xmlPath ?? "spec",
+                        Error = "Generated XML could not be classified as a supported PLC XML artifact."
+                    });
                 }
 
                 var discoveredTypes = classifiedKind == "type" ? new List<string> { classifiedObjectName } : new List<string>();
