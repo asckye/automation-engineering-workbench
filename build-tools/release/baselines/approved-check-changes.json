@@ -10288,6 +10288,53 @@
           "identifier": "TiaMcp.Engine.Tests.MetaStagesTests/WriteStages_profiles_name_registered_tools( ):dd072fd231c640d5bc822ab9f5497eace2027444834e099c09a9c1b4ff3bcb0a:1"
         }
       ]
+    },
+    {
+      "task": "B41-6",
+      "maintainerDate": "2026-12-03",
+      "reason": "Standing approval 2026-12-03: the AuditEngineeringExports description now names PLC tags and one PLC per directory, so the English plc search matches one more tool on every release; ranking and matching-set assertions are unchanged",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):535d40143ba16665bef7fdf53875398a5abba643c7d48ebc294ab9a4e8aa7d4c:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):6b1c95eb326fba28751abb4960a9acbd23a40418237f1ef54bccb88802677b93:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):76eda63fed27af14ec7fd036d01f51b23e8aaf983cb0c1c9ebd0d67a4a9d0e67:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):7ee85076d3522ff03c1b5a670b5f77aa177d8c61e7c5c5dcdb11d0b9ed14b80c:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):b69e3902fdf90acdb1ad509a7aed81313dfd4625fdc90716f42fa674c9de353d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):c360bce032e784ce3f4a66accc3295000d65c0cd415276f872e35c546b5dfd80:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):e10625aea78706114751bef464b51e24ce453a9da082b21c0ff823b59555012b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):f1c9e357e9107541dc91c52cd4dd41a55c880a7ac6ee4096e284b1f5ed1fa307:1"
+        }
+      ]
     }
   ]
 }
