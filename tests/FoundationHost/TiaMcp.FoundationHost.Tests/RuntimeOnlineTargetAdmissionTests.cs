@@ -198,7 +198,7 @@ public sealed class RuntimeOnlineTargetAdmissionTests
         Assert.Equal(0, channels.Calls);
     }
 
-    private sealed class ForbiddenChannels : IDisposable
+    internal sealed class ForbiddenChannels : IDisposable
     {
         private readonly Func<Sharp7.S7Client>? s7 = S7LiveReader.ClientFactory.Value;
         private readonly Func<System.Net.Http.HttpClientHandler>? web = S7WebApiChannel.HandlerFactory.Value;
@@ -219,7 +219,7 @@ public sealed class RuntimeOnlineTargetAdmissionTests
         }
     }
 
-    private sealed class ApprovalCounter : IDisposable
+    internal sealed class ApprovalCounter : IDisposable
     {
         private readonly Func<PendingApproval, ApprovalSettings, CancellationToken, Task<ApprovalOutcome>>? previous
             = Host.McpServer.ApprovalWaitOverrideForTests;

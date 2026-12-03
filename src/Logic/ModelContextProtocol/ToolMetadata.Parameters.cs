@@ -1782,6 +1782,8 @@ namespace TiaMcpServer.ModelContextProtocol
             ["TraceTagCauseLive.softwarePath"] = new ParameterHint("\"PLC_1\""),
             ["TraceTagCauseLive.tag"] = new ParameterHint("\"\\u003Ctag\\u003E\""),
             ["TraceTagCauseLive.ip"] = new ParameterHint("\"192.168.0.32\""),
+            ["TraceTagCauseLive.channel"] = new ParameterHint("\"s7\"", "s7", "plcsimAdvanced"),
+            ["TraceTagCauseLive.instanceName"] = new ParameterHint("\"MCP_SIM\""),
             ["TraceTagCauseLive.blockScope"] = new ParameterHint("\"\\u003CblockScope\\u003E\""),
             ["TraceTagCauseLive.expectModuleContains"] = new ParameterHint("\"1211C\""),
             ["UpgradeSivarcDefinitions.softwarePath"] = new ParameterHint("\"PLC_1\""),

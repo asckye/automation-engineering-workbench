@@ -44,7 +44,7 @@ namespace TiaMcp.PlcWorker.Runtime
 
         private static JsonObject PlcSimSafety(bool changesInstance, bool writesValues) => new JsonObject
         {
-            ["target"] = "S7-PLCSIM Advanced virtual controller (no physical PLC)",
+            ["target"] = PlcSimAdvancedLogic.VirtualControllerTarget,
             ["changesInstanceState"] = changesInstance,
             ["writesValues"] = writesValues,
             ["touchesTiaProject"] = false

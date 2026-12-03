@@ -5,6 +5,8 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcpServer.Runtime
 {
@@ -21,6 +23,7 @@ namespace TiaMcpServer.Runtime
         public const string ApiEnvironmentVariable = "PLCSIMADV_API_PATH";
         public const int MaxScenarioSteps = 500;
         public const int MaxTagsPerCall = 500;
+        public const string VirtualControllerTarget = "S7-PLCSIM Advanced virtual controller (no physical PLC)";
 
         public static readonly IReadOnlyList<string> InstanceActions = Array
             .AsReadOnly(new string[] { "register", "powerOn", "run", "stop", "powerOff", "memoryReset", "unregister" });
@@ -117,12 +120,8 @@ namespace TiaMcpServer.Runtime
 
         public static string RequireInstanceName(string? name)
         {
-            var n = (name ?? "").Trim();
-            if (n.Length == 0) throw new ArgumentException("instanceName is empty.");
-            // Explicit set: Path.GetInvalidFileNameChars() differs per OS and the offline suite also runs on Linux.
-            if (n.Length > 64 || n.IndexOfAny(new[] { '\\', '/', ':', '*', '?', '"', '<', '>', '|', '\0' }) >= 0)
-                throw new ArgumentException("instanceName must be 1..64 characters without path separators or wildcard characters.");
-            return n;
+            if (PlcSimInstanceName.Problem(name) is string problem) throw new ArgumentException(problem);
+            return name!.Trim();
         }
 
         // ------------------------------------------------------------------ values
@@ -153,6 +152,29 @@ namespace TiaMcpServer.Runtime
             if (list.Count > MaxTagsPerCall) throw new ArgumentException(parameterName + " has " + list.Count + " entries; limit is " + MaxTagsPerCall + ".");
             foreach (var kv in list) if (kv.Key.Length == 0) throw new ArgumentException(parameterName + " contains an empty tag name.");
             return list;
+        }
+
+        // ResolveOperand joins components with dots and drops variable indexes. The original component boundaries
+        // and variable indexes cannot be recovered here; use the reported per-tag error instead of trying alternate names.
+        public static string? SymbolName(string operand, out string? reason)
+        {
+            reason = null;
+            if (string.IsNullOrWhiteSpace(operand)) reason = "empty gating operand";
+            else if (operand[0] == '#') reason = "FB/FC local (#) operands have no global symbol; PLCSIM Advanced reads global symbols only "
+                + "— read the instance DB member instead";
+            else if (operand[0] == '%') reason = "absolute addresses are not read by name";
+            if (reason != null) return null;
+
+            var components = operand.Split('.');
+            for (int i = 0; i < components.Length; i++)
+            {
+                string component = components[i];
+                var indexes = Regex.Match(component, @"(?:\[-?[0-9]+\])+\z");
+                string name = indexes.Success ? component.Substring(0, indexes.Index) : component;
+                if (i == 0 || !Regex.IsMatch(name, @"\A[A-Za-z_][A-Za-z0-9_]*\z"))
+                    components[i] = "\"" + name + "\"" + indexes.Value;
+            }
+            return string.Join(".", components);
         }
 
         public static List<string> ParseNameList(string? json, string parameterName)

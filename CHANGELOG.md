@@ -20,6 +20,11 @@
 - `GetToolUsage` explains the commit and rollback flags for `RunToolTransaction` and when to inspect the project before taking further action.
 - `AnalyzePlcIoList` aligns PLC tags with a CPU's registered hardware addresses. It writes an XLSX with station, slot, address, signal, data type, comment, type name and order number, plus three CSVs for conflicts, tags without hardware and hardware without tags. The result identifies unreadable items.
 - `GetDeviceAddressing` reports the owner's slot, type identifier, order number and type name for each registered address, with unreadable attributes listed in `ownerNotRead`.
+- `TraceTagCauseLive` has a `channel` input: `s7` (default, unchanged) or `plcsimAdvanced`, which reads the gating conditions by
+  symbol from a running S7-PLCSIM Advanced instance (`instanceName`), including members of optimized DBs, with no IP address and no
+  physical PLC. `ip` is required only for `s7`; the online-target list applies only to `s7`.
+  `TraceTagCauseLive` 新增输入 `channel`：`s7`（默认，行为不变）或 `plcsimAdvanced`，后者按符号从运行中的 S7-PLCSIM Advanced 实例
+  （`instanceName`）读取门控条件，包括优化 DB 的成员，不需要 IP，也不接触实体 PLC。`ip` 只在 `s7` 时必填；在线目标名单只对 `s7` 生效。
 - Added a [Chinese task guide](docs/guides/task-guide.zh-CN.md) with prompts, success criteria, and troubleshooting tables for each task. It includes a read-only check after installation and shows how to diagnose a problem before approving changes in Workbench.
 - `AnalyzePlcReferences` adds `accesses`, `writeOnly` and `unresolved` across all eight releases. It indexes tags and top-level global DB members
   from the supplied exports. Global symbol sites identify the block, one-based network number and access direction (`Read`, `Write`, `ReadWrite` or `Unknown`).

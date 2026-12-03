@@ -15,6 +15,7 @@
     <Compile Include="../../Logic/ModelContextProtocol/ResponseMeta.cs" Link="Shared/ResponseMeta.cs" />
     <Compile Include="../../Logic/ModelContextProtocol/ResponseClock.cs" Link="Shared/ResponseClock.cs" />
     <Compile Include="../../Adapters.Contracts/LegacyResponseMetadata.cs" Link="Pure/LegacyResponseMetadata.cs" />
+    <Compile Include="../../Adapters.Contracts/PlcSimInstanceName.cs" Link="Pure/PlcSimInstanceName.cs" />
     <Compile Include="../../Logic/Runtime/PlcSimAdvancedLogic.cs" Link="Pure/PlcSimAdvancedLogic.cs" />
     <PackageReference Include="System.Text.Json" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" PrivateAssets="all" />

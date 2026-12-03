@@ -16,7 +16,12 @@ namespace TiaMcpServer.Siemens.Services
         private readonly Func<bool> hasProject;
         private readonly Func<string> projectIdentity;
         internal PlcOrganisationPortService(Func<string, JsonObject, JsonNode?> call, Func<bool> hasProject, Func<string> projectIdentity)
-        { this.call = call; this.hasProject = hasProject; this.projectIdentity = projectIdentity; }
+        {
+            this.call = call;
+            this.hasProject = hasProject;
+            this.projectIdentity = projectIdentity;
+            SimulatorRead = (instance, names) => new PlcSimAdvancedPortService(call).ReadPlcSimAdvancedTags(instance, names);
+        }
         public PlcOrganisationPortService()
             : this(HardwareAddressWorkerBridge.Call, HardwareAddressWorkerBridge.HasProject, HardwareAddressWorkerBridge.ProjectIdentity) { }
 

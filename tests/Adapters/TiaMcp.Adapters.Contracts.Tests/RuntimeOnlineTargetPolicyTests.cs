@@ -4,6 +4,33 @@ using Xunit;
 public sealed class RuntimeOnlineTargetPolicyTests
 {
     [Theory]
+    [InlineData("TraceTagCauseLive", "s7", "ip")]
+    [InlineData("TraceTagCauseLive", null, "ip")]
+    [InlineData("TraceTagCauseLive", "", "ip")]
+    [InlineData("TraceTagCauseLive", "plcsimAdvanced", null)]
+    [InlineData("GetPlcLiveValuesS7", "plcsimAdvanced", "ip")]
+    [InlineData("GetPlcWebVars", "plcsimAdvanced", "host")]
+    public void Trace_live_address_parameter_follows_the_channel(string tool, string? channel, string? address)
+        => Assert.Equal(address, OnlineTargetPolicy.AddressParameter(tool, channel));
+
+    [Theory]
+    [InlineData(null, "192.0.2.10", "", "CPU", null)]
+    [InlineData("s7", "", "", "", "ip")]
+    [InlineData("s7", "192.0.2.10", "MCP_SIM", "", "instanceName")]
+    [InlineData("plcsimAdvanced", "", "", "", "instanceName")]
+    [InlineData("plcsimAdvanced", "", " ", "", "instanceName")]
+    [InlineData("plcsimAdvanced", "", "bad/name", "", "instanceName")]
+    [InlineData("plcsimAdvanced", "192.0.2.10", "MCP_SIM", "", "ip")]
+    [InlineData("plcsimAdvanced", "", "MCP_SIM", "CPU", "expectModuleContains")]
+    [InlineData("plcsimAdvanced", "", "MCP_SIM", "", null)]
+    public void Trace_live_channel_input_problems(string? channel, string ip, string instance, string module, string? expected)
+    {
+        string Text(string name) => name switch { "ip" => ip, "instanceName" => instance, "expectModuleContains" => module, _ => throw new Exception(name) };
+        Assert.Equal(expected, OnlineTargetPolicy.ChannelInputProblem("TraceTagCauseLive", channel, Text));
+        Assert.Null(OnlineTargetPolicy.ChannelInputProblem("MonitorPlcWatchTableS7", channel, Text));
+    }
+
+    [Theory]
     [InlineData("GetPlcLiveValuesS7", "ip")]
     [InlineData("SamplePlcLiveValuesS7", "ip")]
     [InlineData("MonitorPlcWatchTableS7", "ip")]

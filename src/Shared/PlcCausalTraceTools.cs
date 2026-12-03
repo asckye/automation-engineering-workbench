@@ -47,34 +47,36 @@ namespace TiaMcpServer.ModelContextProtocol
         }
 
         [McpServerTool(Name = "TraceTagCauseLive"),
-                Description("[L2][Online-Monitoring] Live causal trace: runs the offline TraceTagCause to find what writes a tag and its gating " +
-                "conditions, then resolves each gating operand to an absolute address via the PLC tag table and LIVE-READS the resolvable " +
-                "ones over S7 (port 102) — so you see which interlock/condition is currently TRUE and driving the value. Read-only. Operands " +
-                "that are DB members / optimized / symbolic have no absolute PLC-tag address and are returned unresolved (read those via OPC " +
-                "UA). Requires the CPU ip; for the offline-only trace use TraceTagCause. NOTE: the offline block export needs the project " +
-                "OFFLINE in TIA (Openness cannot export in online mode); the S7 live-read is a separate direct connection, unaffected by " +
-                "going offline. Native behaviorPolicy=current; V4 native acceptance is pending. When the online-target list is configured, " +
-                "the target host must be a listed IPv4 literal (no DNS lookup).")]
+                Description("[L2][Online-Monitoring] Find the writers of a tag with TraceTagCause and read their gating conditions. " +
+                "Block export requires the project offline in TIA. The default s7 channel reads absolute addresses from the PLC tag table " +
+                "over a separate read-only S7 connection (port 102). A configured online-target list requires a listed IPv4 literal. " +
+                "For operands without an absolute address, use channel plcsimAdvanced in simulation. On a physical CPU, use OPC UA for symbolic reads. " +
+                "plcsimAdvanced reads global symbols, including optimized DB members, from a running PLCSIM Advanced instance without an IP " +
+                "or a physical PLC. The instance must run the program of this project. Block-local (#) operands stay unresolved. " +
+                "The offline trace drops variable array indexes and cannot distinguish dots inside names from component separators. " +
+                "These names cannot be reconstructed. Inspect per-tag errors. For an offline-only trace use TraceTagCause. " +
+                "Native behaviorPolicy=current; V4 native acceptance is pending.")]
         public CallToolResult TraceTagCauseLiveV4(
             [Description("softwarePath: PLC software path from GetProjectTree, e.g. '安全PLC'.")] string softwarePath,
             [Description("tag: symbol to trace (full path or member name; quotes/whitespace ignored).")] string tag,
-            [Description("ip: CPU IP address for the live read, e.g. '192.168.0.32'.")] string ip,
-            [Description("rack: hardware rack. S7-1200/1500 = 0.")] int rack = 0,
-            [Description("slot: hardware slot. S7-1200/1500 = 1.")] int slot = 1,
+            [Description("ip: CPU IP address, e.g. '192.168.0.32'. Required for s7. Must be empty for plcsimAdvanced.")] string ip = "",
+            [Description("rack: S7 hardware rack (0 for S7-1200/1500). Ignored for plcsimAdvanced.")] int rack = 0,
+            [Description("slot: S7 hardware slot (1 for S7-1200/1500). Ignored for plcsimAdvanced.")] int slot = 1,
             [Description("blockScope: optional regex to limit scanned code blocks by name. Empty scans all.")] string blockScope = "",
-            [Description("expectModuleContains: optional identity guard substring (e.g. '1211C').")] string expectModuleContains = "")
-            => RuntimeToolContract.Run("TraceTagCauseLive", true, true, () =>
-            {
-                if (string.IsNullOrWhiteSpace(ip)) throw new ArgumentException("ip is required for live tracing.", nameof(ip));
-                return TraceTagCauseLive(softwarePath, tag, ip, rack, slot, blockScope, expectModuleContains);
-            });
+            [Description("expectModuleContains: optional S7 identity guard substring (e.g. '1211C'). Must be empty for plcsimAdvanced.")]
+            string expectModuleContains = "",
+            [Description("channel: s7 (default) reads by absolute address using ip. plcsimAdvanced reads by symbol using instanceName.")] string channel = "s7",
+            [Description("instanceName: registered, powered-on PLCSIM Advanced instance. Required for plcsimAdvanced. Must be empty for s7.")]
+            string instanceName = "")
+            => RuntimeToolContract.Run("TraceTagCauseLive", true, true,
+                () => TraceTagCauseLive(softwarePath, tag, ip, rack, slot, blockScope, expectModuleContains, channel, instanceName));
 
-        public ResponseJsonReport TraceTagCauseLive(string softwarePath, string tag, string ip, int rack = 0, int slot = 1, string blockScope = "",
-                string expectModuleContains = "")
+        public ResponseJsonReport TraceTagCauseLive(string softwarePath, string tag, string ip = "", int rack = 0, int slot = 1, string blockScope = "",
+                string expectModuleContains = "", string channel = "s7", string instanceName = "")
         {
             try
             {
-                var result = _session.TraceTagCauseLive(softwarePath, tag, ip, rack, slot, blockScope, expectModuleContains);
+                var result = _session.TraceTagCauseLive(softwarePath, tag, ip, rack, slot, blockScope, expectModuleContains, channel, instanceName);
                 result.Meta = ResponseMeta.Basic(DateTime.Now, result.Ok == true);
                 return result;
             }

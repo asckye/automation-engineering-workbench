@@ -185,8 +185,10 @@ internal static class PortedToolContract
             new[] { "plc-opcua.ExecutePlcB5", "ReadState" },
         "ConfigureMotionHardwareConnection" or "ExchangeMotionCamData" or "ExportTechnologyObjectsToDirectory" or "GetMotionAxisConfiguration" or "GetTechnologyObjectTree" or "ImportTechnologyObject" or "ImportTechnologyObjectsFromDirectory" or "ManageMotionAxis" or "ManageTechnologyObject" =>
             new[] { "plc-technology.ExecutePlcOrganisation", "ReadState" },
-        "ExportPlcWatchTablesToDirectory" or "GetPlcWatchTableCurrentValuesReadOnly" or "ImportPlcWatchTableOffline" or "ListPlcForceTables" or "ManagePlcTableEntries" or "MonitorPlcWatchTableS7" or "ProbePlcMonitorOnlineCapabilities" or "SetPlcWatchTableModifyValue" or "TraceTagCause" or "TraceTagCauseLive" =>
+        "ExportPlcWatchTablesToDirectory" or "GetPlcWatchTableCurrentValuesReadOnly" or "ImportPlcWatchTableOffline" or "ListPlcForceTables"
+            or "ManagePlcTableEntries" or "MonitorPlcWatchTableS7" or "ProbePlcMonitorOnlineCapabilities" or "SetPlcWatchTableModifyValue" or "TraceTagCause" =>
             new[] { "plc-watch.ExecutePlcOrganisation", "ReadState" },
+        "TraceTagCauseLive" => new[] { "plc-watch.ExecutePlcOrganisation", "runtime-channels.ExecutePlcSimAdvanced", "ReadState" },
         "PlanOnlineReadOnlyMonitoring" or "PlanOnlineReadOnlyDataProvider" => Array.Empty<string>(),
         "GetDeviceAddressing" => new[] { "hardware-addressing.ReadHardwareAddressing", "ReadState" },
         "GetDeviceIpAddress" => new[] { "hardware-addressing.ReadHardwareIpAddress", "ReadState" },
@@ -472,8 +474,12 @@ internal sealed partial class FoundationTool
         string Text(string name) => arguments.TryGetValue(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString()! : "";
         string TextPath(string name) => arguments.TryGetValue(name, out var value) && value.ValueKind == JsonValueKind.Array
             ? string.Join("/", value.EnumerateArray().Select(segment => segment.GetString())) : Text(name);
-        if (OnlineTargetPolicy.AddressParameter(tool.Name) is "ip" or "host" or "endpointUrl"
-            && TiaOpenness.Shared.OnlineTargetSettings.RuntimeRefusal(tool.Name, Text(OnlineTargetPolicy.AddressParameter(tool.Name)!)) is { } runtimeTarget)
+        string channel = Text("channel");
+        if (OnlineTargetPolicy.ChannelInputProblem(tool.Name, channel, Text) is string channelProblem)
+            return McpServer.V4TargetReject(tool.Name, McpServer.InvalidInput(channelProblem), current: true);
+        string? addressParameter = OnlineTargetPolicy.AddressParameter(tool.Name, channel);
+        if (addressParameter is "ip" or "host" or "endpointUrl"
+            && TiaOpenness.Shared.OnlineTargetSettings.RuntimeRefusal(tool.Name, Text(addressParameter)) is { } runtimeTarget)
             return McpServer.V4TargetReject(tool.Name,
                 new Error(runtimeTarget.Message, new PreconditionFailedDetails(runtimeTarget.Condition!, null)), current: true);
         var b4 = new PlcSoftwareRequest { Operation = tool.Name, Action = actionName,

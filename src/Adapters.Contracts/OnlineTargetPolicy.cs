@@ -68,6 +68,22 @@ public static class OnlineTargetPolicy
         "GetPlcLiveValuesOpcUa" => "endpointUrl",
         _ => null };
 
+    public static string? AddressParameter(string operation, string? channel) =>
+        operation == "TraceTagCauseLive" && channel == "plcsimAdvanced" ? null : AddressParameter(operation);
+
+    public static string? ChannelInputProblem(string operation, string? channel, Func<string, string> text)
+    {
+        if (operation != "TraceTagCauseLive") return null;
+        if (channel == "plcsimAdvanced")
+        {
+            if (PlcSimInstanceName.Problem(text("instanceName")) != null) return "instanceName";
+            if (text("ip").Length != 0) return "ip";
+            return text("expectModuleContains").Length == 0 ? null : "expectModuleContains";
+        }
+        if (string.IsNullOrWhiteSpace(text("ip"))) return "ip";
+        return text("instanceName").Length == 0 ? null : "instanceName";
+    }
+
     public static (string Parameter, string? Condition, string Message)? RuntimeRefusal(
         string operation, string target, OnlineTargetList? list)
     {

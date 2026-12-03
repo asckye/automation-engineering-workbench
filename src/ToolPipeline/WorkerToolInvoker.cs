@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.ModelContextProtocol;
@@ -88,11 +89,15 @@ namespace TiaMcp.FoundationHost
                 && TiaOpenness.Shared.OnlineTargetSettings.CompanionRefusal(
                     arguments.Json.TryGetProperty("mode", out var mode) ? mode.GetString() ?? "catalog" : "catalog") is { } companionRefusal)
                 error = new Error(companionRefusal.Message, new PreconditionFailedDetails(companionRefusal.Condition, null));
-            if (error == null && TiaMcp.Adapters.Contracts.OnlineTargetPolicy.AddressParameter(name) is "ip" or "host" or "endpointUrl")
+            if (error == null)
             {
-                string parameter = TiaMcp.Adapters.Contracts.OnlineTargetPolicy.AddressParameter(name)!;
-                string target = arguments.Json.TryGetProperty(parameter, out var value) ? value.GetString() ?? "" : "";
-                if (TiaOpenness.Shared.OnlineTargetSettings.RuntimeRefusal(name, target) is { } refusal)
+                string Text(string key) => arguments.Json.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String
+                    ? value.GetString()! : "";
+                string channel = Text("channel");
+                if (OnlineTargetPolicy.ChannelInputProblem(name, channel, Text) is string channelProblem) return McpServer.InvalidInput(channelProblem);
+                string? parameter = OnlineTargetPolicy.AddressParameter(name, channel);
+                if (parameter is "ip" or "host" or "endpointUrl"
+                    && TiaOpenness.Shared.OnlineTargetSettings.RuntimeRefusal(name, Text(parameter)) is { } refusal)
                     error = new Error(refusal.Message, new PreconditionFailedDetails(refusal.Condition!, null));
             }
             if (error == null) call = new BoundCall(this, tool, arguments);

@@ -26068,7 +26068,17 @@
           "requiresBinding": true
         }
       },
-      "operations": {},
+      "operations": {
+        "plcsimAdvanced": {
+          "argumentsMode": "complete",
+          "arguments": {
+            "softwarePath": "PLC_1",
+            "tag": "DB_Status.Ready",
+            "channel": "plcsimAdvanced",
+            "instanceName": "MCP_SIM"
+          }
+        }
+      },
       "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN."
     },
     "InvokeUnifiedOpenPipe": {
@@ -41147,10 +41157,38 @@
             "expectModuleContains": {
               "exampleValue": "<expectModuleContains from this operation's target or user input>",
               "requiresBinding": true
+            },
+            "channel": {
+              "exampleValue": "s7",
+              "meaning": "Select s7 for absolute addresses or plcsimAdvanced for global symbols."
+            },
+            "instanceName": {
+              "exampleValue": "MCP_SIM",
+              "requiresBinding": true,
+              "tools": [
+                "ListPlcSimAdvancedInstances"
+              ],
+              "meaning": "Registered, powered-on PLCSIM Advanced instance from ListPlcSimAdvancedInstances; it must run the program of this project."
             }
           },
-          "operations": {},
-          "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN."
+          "operations": {
+            "plcsimAdvanced": {
+              "argumentsMode": "complete",
+              "arguments": {
+                "softwarePath": "PLC_1",
+                "tag": "DB_Status.Ready",
+                "channel": "plcsimAdvanced",
+                "instanceName": "MCP_SIM"
+              }
+            }
+          },
+          "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN.",
+          "resultReading": [
+            "data.liveChannel identifies the S7 connection or names the PLCSIM Advanced instance. Only the simulator adds data.safety.target, identifying the virtual controller.",
+            "On S7, resolved:false means the tag table did not supply a usable absolute address. In simulation, the hint explains an unmappable block-local or absolute operand, or a missing read result. Inspect each resolved row for a value, per-tag error or non-primitive note.",
+            "data.liveReadError gives the S7 or PLCSIM Advanced read failure while the offline trace remains available. In simulation, it explains the unresolved rows of a failed instance read.",
+            "The PLCSIM Advanced name mapping quotes the first component of each global symbol. This spelling awaits confirmation on a running instance."
+          ]
         },
         "ConfigureMotionHardwareConnection": {
           "arguments": {
@@ -71576,10 +71614,38 @@
             "expectModuleContains": {
               "exampleValue": "<expectModuleContains from this operation's target or user input>",
               "requiresBinding": true
+            },
+            "channel": {
+              "exampleValue": "s7",
+              "meaning": "Select s7 for absolute addresses or plcsimAdvanced for global symbols."
+            },
+            "instanceName": {
+              "exampleValue": "MCP_SIM",
+              "requiresBinding": true,
+              "tools": [
+                "ListPlcSimAdvancedInstances"
+              ],
+              "meaning": "Registered, powered-on PLCSIM Advanced instance from ListPlcSimAdvancedInstances; it must run the program of this project."
             }
           },
-          "operations": {},
-          "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN."
+          "operations": {
+            "plcsimAdvanced": {
+              "argumentsMode": "complete",
+              "arguments": {
+                "softwarePath": "PLC_1",
+                "tag": "DB_Status.Ready",
+                "channel": "plcsimAdvanced",
+                "instanceName": "MCP_SIM"
+              }
+            }
+          },
+          "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN.",
+          "resultReading": [
+            "data.liveChannel identifies the S7 connection or names the PLCSIM Advanced instance. Only the simulator adds data.safety.target, identifying the virtual controller.",
+            "On S7, resolved:false means the tag table did not supply a usable absolute address. In simulation, the hint explains an unmappable block-local or absolute operand, or a missing read result. Inspect each resolved row for a value, per-tag error or non-primitive note.",
+            "data.liveReadError gives the S7 or PLCSIM Advanced read failure while the offline trace remains available. In simulation, it explains the unresolved rows of a failed instance read.",
+            "The PLCSIM Advanced name mapping quotes the first component of each global symbol. This spelling awaits confirmation on a running instance."
+          ]
         },
         "InvokeUnifiedOpenPipe": {
           "arguments": {

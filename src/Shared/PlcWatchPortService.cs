@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -11,6 +12,7 @@ namespace TiaMcpServer.Siemens.Services
     internal sealed partial class PlcOrganisationPortService
     {
         internal Func<string, int, int, IEnumerable<string>, string?, S7ReadResult> LiveRead { get; set; } = S7LiveReader.ReadItems;
+        internal Func<string, string, ResponseJsonReport> SimulatorRead { get; set; }
 
         private static ResponseJsonReport WatchReport(JsonObject reply)
         {
@@ -136,20 +138,23 @@ namespace TiaMcpServer.Siemens.Services
         }
 
         public ResponseJsonReport TraceTagCauseLive(
-            string softwarePath, string tag, string ip, int rack = 0, int slot = 1,
-            string blockScope = "", string expectModuleContains = "")
+            string softwarePath, string tag, string ip = "", int rack = 0, int slot = 1,
+            string blockScope = "", string expectModuleContains = "", string channel = "s7", string instanceName = "")
         {
-            if (string.IsNullOrWhiteSpace(ip))
+            if (channel == "s7" && string.IsNullOrWhiteSpace(ip))
                 return new ResponseJsonReport
                 {
                     Ok = false,
                     Message = "ip is required for live tracing. For the offline-only trace, use TraceTagCause."
                 };
 
+            if (channel == "plcsimAdvanced") instanceName = PlcSimAdvancedLogic.RequireInstanceName(instanceName);
+            else if (channel != "s7") throw new ArgumentException("Expected s7 or plcsimAdvanced.", nameof(channel));
             var trace = TraceTagCause(softwarePath, tag, blockScope);
             if (trace.Ok != true || trace.Data == null) return trace;
 
             var conditions = trace.Data["gatingConditions"] as JsonArray;
+            if (channel == "plcsimAdvanced") return TraceSimulatorConditions(trace, conditions, instanceName);
             var live = new JsonArray();
             var specToOperand = new Dictionary<string, string>();
             var specs = new List<string>();
@@ -212,6 +217,78 @@ namespace TiaMcpServer.Siemens.Services
             int total = conditions?.Count ?? 0;
             trace.Message = $"{trace.Message} Live-read {specs.Count}/{total} gating condition(s) over S7 ({total - specs.Count} unresolved).";
             return trace;
+        }
+
+        private ResponseJsonReport TraceSimulatorConditions(ResponseJsonReport trace, JsonArray? conditions, string instanceName)
+        {
+            var data = trace.Data!;
+            var operands = new List<(string Operand, string? Name, string? Hint)>();
+            foreach (var condition in conditions ?? new JsonArray())
+            {
+                string operand = condition?.ToString() ?? "";
+                if (operand.Length == 0) continue;
+                string? name = PlcSimAdvancedLogic.SymbolName(operand, out string? hint);
+                operands.Add((operand, name, hint));
+            }
+
+            var names = operands.Select(op => op.Name).OfType<string>().Distinct(StringComparer.Ordinal);
+            var items = ReadSimulatorItems(instanceName, names, data);
+            var live = new JsonArray();
+            int resolved = 0;
+            foreach (var (operand, name, hint) in operands)
+            {
+                var row = new JsonObject { ["operand"] = operand, ["resolved"] = false };
+                live.Add(row);
+                if (name == null) row["hint"] = hint;
+                else if (!items.TryGetValue(name, out var item)) row["hint"] = "PLCSIM Advanced read failed; see liveReadError";
+                else if (item == null) row["hint"] = "PLCSIM Advanced returned no matching item for this symbol";
+                else
+                {
+                    row["resolved"] = true;
+                    row["address"] = name;
+                    row["type"] = item["type"]?.DeepClone();
+                    string field = item["error"] != null ? "error" : item["note"] != null ? "note" : "value";
+                    row[field] = item[field]?.DeepClone();
+                    resolved++;
+                }
+            }
+            data["liveChannel"] = $"S7-PLCSIM Advanced instance '{instanceName}' (symbolic, read-only)";
+            data["liveGatingConditions"] = live;
+            data["safety"] = new JsonObject {
+                ["readOnly"] = true, ["writesValues"] = false, ["usesForce"] = false, ["changesCpuMode"] = false,
+                ["target"] = PlcSimAdvancedLogic.VirtualControllerTarget
+            };
+            trace.Message = $"{trace.Message} Live-read {resolved}/{live.Count} gating condition(s) from PLCSIM Advanced instance '{instanceName}' "
+                + $"({live.Count - resolved} unresolved).";
+            return trace;
+        }
+
+        private Dictionary<string, JsonObject?> ReadSimulatorItems(string instanceName, IEnumerable<string> names, JsonObject data)
+        {
+            var results = new Dictionary<string, JsonObject?>(StringComparer.Ordinal);
+            var timer = new Stopwatch();
+            foreach (var batch in names.Chunk(PlcSimAdvancedLogic.MaxTagsPerCall))
+            {
+                string json = JsonSerializer.Serialize(batch);
+                timer.Start();
+                var read = SimulatorRead(instanceName, json);
+                timer.Stop();
+                if (read.Ok != true)
+                {
+                    data["liveReadError"] = read.Message;
+                    // An instance-level failure leaves the trace's live observation unresolved, including earlier batches.
+                    results.Clear();
+                    break;
+                }
+                var items = read.Data?["items"] as JsonArray;
+                for (int i = 0; i < batch.Length; i++)
+                {
+                    var item = items != null && i < items.Count ? items[i] as JsonObject : null;
+                    results.Add(batch[i], (string?)item?["name"] == batch[i] ? item : null);
+                }
+            }
+            data["liveElapsedMs"] = timer.ElapsedMilliseconds;
+            return results;
         }
 
     }
