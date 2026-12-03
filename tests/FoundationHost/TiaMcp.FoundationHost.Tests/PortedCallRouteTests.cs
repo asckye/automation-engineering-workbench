@@ -26,7 +26,11 @@ public sealed class PortedCallRouteTests
             if (entry is Engine.CanonicalParameterTool) entry = Inner(entry);
             if (entry is Host.AuditCallTool)
             {
-                var forwarder = Inner(Assert.IsType<Host.VersionPolicyTool>(Inner(entry)));
+                var policy = Inner(entry);
+                // STAGED-41 wraps the four canonical batch tools once more so their final results carry meta.stages.
+                if (CanonicalBatchTools.Names.Contains(port.ProtocolTool.Name, StringComparer.Ordinal))
+                    policy = Inner(Assert.IsType<FoundationV4Tool>(policy));
+                var forwarder = Inner(Assert.IsType<Host.VersionPolicyTool>(policy));
                 entry = forwarder switch
                 {
                     CompatibilityTools.Forwarder => Inner(forwarder, "target"),

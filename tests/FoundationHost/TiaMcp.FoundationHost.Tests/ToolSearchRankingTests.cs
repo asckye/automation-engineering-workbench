@@ -10,14 +10,14 @@ public sealed class ToolSearchRankingTests
     public static IEnumerable<object[]> Releases => B3HostPortsTests.Releases;
 
     [Theory]
-    [InlineData("14sp1", 71, 61, 41, 0, 21, 14, 147)]
-    [InlineData("15.1", 87, 77, 63, 8, 21, 15, 177)]
-    [InlineData("16", 93, 86, 73, 9, 21, 15, 191)]
-    [InlineData("17", 99, 94, 78, 10, 23, 16, 206)]
-    [InlineData("18", 104, 99, 89, 10, 24, 16, 217)]
-    [InlineData("19", 128, 119, 110, 10, 28, 16, 224)]
-    [InlineData("20", 134, 125, 114, 10, 29, 20, 239)]
-    [InlineData("21", 141, 131, 118, 10, 30, 21, 249)]
+    [InlineData("14sp1", 71, 61, 41, 0, 21, 14, 148)]
+    [InlineData("15.1", 87, 77, 63, 8, 21, 15, 178)]
+    [InlineData("16", 93, 86, 73, 9, 21, 15, 192)]
+    [InlineData("17", 99, 94, 78, 10, 23, 16, 207)]
+    [InlineData("18", 104, 99, 89, 10, 24, 16, 218)]
+    [InlineData("19", 128, 119, 110, 10, 28, 16, 225)]
+    [InlineData("20", 134, 125, 114, 10, 29, 20, 240)]
+    [InlineData("21", 141, 131, 118, 10, 30, 21, 250)]
     public async Task English_queries_keep_their_matching_sets_and_rank_core_tools_first(
         string release, int connect, int compile, int download, int watchTable, int tagTable, int exportBlock, int plc)
     {
