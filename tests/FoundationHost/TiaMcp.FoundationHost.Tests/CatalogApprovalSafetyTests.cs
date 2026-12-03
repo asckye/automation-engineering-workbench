@@ -32,7 +32,7 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
         JournalRetention.Load(JournalRetention.SettingsPath);
         var refused = new Dictionary<string, string>();
         var noWritePairs = new HashSet<string>(StringComparer.Ordinal);
-        int cards = 0, pairs = 0, editorPairs = 0;
+        int cards = 0, pairs = 0, editorPairs = 0, multiuserReadPairs = 0;
         var elapsed = Stopwatch.StartNew();
         foreach (var tool in Writes(fixture))
         {
@@ -66,6 +66,20 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
                         return reply;
                     }
                     var changes = ChangedOutputs(before, Snapshot(fixture.Root), message => output.WriteLine($"{key}: {message}"));
+                    // Maintainer decision 2026-12-03 (DEF-41): ManageMultiuserSession read actions run as reads without a card.
+                    if (name == "ManageMultiuserSession" && (string?)execution["action"] is "read" or "listServerProjects" or "readLockState" or "listLocalSessions")
+                    {
+                        string calls = string.Join(", ", fixture.Worker.Calls.Select(call => call.Operation + (call.NativeWrite ? " (NativeWrite)" : " (read)")));
+                        Assert.True(decisions.Count == 0, $"{label}: a multiuser read raised a card.");
+                        Assert.True((bool?)reply["ok"], $"{label}: {reply}");
+                        Assert.Equal("read-only", (string?)reply["meta"]?["execution"]);
+                        Assert.True(fixture.Worker.Calls.All(call => !call.NativeWrite), $"{label}: calls=[{calls}]");
+                        Assert.True(changes.Length == 0, $"{label}: changed paths=[{string.Join(", ", changes)}]");
+                        output.WriteLine($"{key}: verified multiuser read.");
+                        multiuserReadPairs++;
+                        pairs++;
+                        return reply;
+                    }
                     CheckDenied(label, execution, reply, fixture.Worker, decisions, changes);
                     if (decisions.Count > 0) cards++;
                     else if ((bool?)reply["ok"] == true)
@@ -93,6 +107,7 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
         Assert.True(cards > 0);
         Assert.True(cards >= measured.DeniedPairs, $"{release}: {cards} denied pairs; expected at least {measured.DeniedPairs}.");
         Assert.Equal(measured.EditorPairs, editorPairs);
+        Assert.Equal(release is "17" or "18" or "19" or "20" or "21", multiuserReadPairs > 0);
     }
 
     internal static void AssertNoWritePairs(IEnumerable<string> actual) =>

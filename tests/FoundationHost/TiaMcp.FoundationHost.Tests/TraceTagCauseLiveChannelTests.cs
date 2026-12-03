@@ -158,7 +158,7 @@ public sealed class TraceTagCauseLiveChannelTests
             Assert.Equal("ReadPlcSimAdvancedTags", (string?)request["operation"]);
             Assert.Equal(Instance, (string?)request["arguments"]?["instanceName"]);
             Assert.Equal("\"Start\"", Assert.Single(JsonSerializer.Deserialize<string[]>((string)request["arguments"]!["namesJson"]!)!));
-            Assert.False(args.ContainsKey("dryRun"));
+            Assert.True((bool?)args["dryRun"]);
             Assert.False(request["arguments"]!.AsObject().ContainsKey("dryRun"));
             return JsonSerializer.SerializeToNode(Items(new JsonObject { ["name"] = "\"Start\"", ["type"] = "Bool", ["value"] = false }));
         }, () => true, () => "fixture");
