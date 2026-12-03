@@ -1,6 +1,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Sockets;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
@@ -14,7 +17,7 @@ namespace TiaOpenness.Shared
             string expectedPort, string expectedAddress)
         {
             return enabled && direction == 1 && action == 1 && protocol == 6 &&
-                ContainsExact(localPorts, expectedPort) && ContainsExact(localAddresses, expectedAddress);
+                Entries(localPorts).Contains(expectedPort, StringComparer.OrdinalIgnoreCase) && ContainsAddress(localAddresses, expectedAddress);
         }
 
         /// <summary>
@@ -25,7 +28,7 @@ namespace TiaOpenness.Shared
         public static bool IsSameRule(string ruleName, string localAddresses, string name, string legacyDisplayName, string address)
         {
             return string.Equals(ruleName, name, StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(ruleName, legacyDisplayName, StringComparison.OrdinalIgnoreCase) && ContainsExact(localAddresses, address);
+                string.Equals(ruleName, legacyDisplayName, StringComparison.OrdinalIgnoreCase) && ContainsAddress(localAddresses, address);
         }
 
         public static string LegacyDisplayName(int port) => "TIA MCP TCP " + port.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -137,11 +140,20 @@ namespace TiaOpenness.Shared
             }
         }
 
-        private static bool ContainsExact(string list, string value)
+        private static IEnumerable<string> Entries(string list) =>
+            list.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries).Select(item => item.Trim());
+
+        private static bool ContainsAddress(string list, string address) =>
+            Entries(list).Select(WithoutIPv4HostMask).Contains(WithoutIPv4HostMask(address), StringComparer.OrdinalIgnoreCase);
+
+        private static string WithoutIPv4HostMask(string address)
         {
-            foreach (string item in list.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
-                if (item.Trim().Equals(value, StringComparison.OrdinalIgnoreCase)) return true;
-            return false;
+            int slash = address.IndexOf('/');
+            if (slash < 0) return address;
+            string mask = address.Substring(slash + 1);
+            if (mask != "32" && mask != "255.255.255.255") return address;
+            string host = address.Substring(0, slash);
+            return IPAddress.TryParse(host, out var ip) && ip.AddressFamily == AddressFamily.InterNetwork ? host : address;
         }
 
         private static void Release(object? value)

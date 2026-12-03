@@ -40,6 +40,30 @@ public sealed class WindowsFirewallRuleTests
     private const string Name = "TIA-MCP-192.168.1.10-8765";
     private const string DisplayName = "TIA MCP TCP 8765";
 
+    [Theory]
+    [InlineData("192.168.216.128", "192.168.216.128", true)]
+    [InlineData("192.168.216.128/255.255.255.255", "192.168.216.128", true)]
+    [InlineData("192.168.216.128/32", "192.168.216.128", true)]
+    [InlineData("192.168.216.128", "192.168.216.128/32", true)]
+    [InlineData("192.168.216.1; 192.168.216.128/32 ,192.168.216.2", "192.168.216.128/255.255.255.255", true)]
+    [InlineData("192.168.216.129/255.255.255.255", "192.168.216.128", false)]
+    [InlineData("192.168.216.128/255.255.255.0", "192.168.216.128", false)]
+    [InlineData("192.168.216.128/24", "192.168.216.128", false)]
+    [InlineData("::1/32", "::1", false)]
+    public void Status_and_legacy_rule_lookup_recognize_only_equivalent_host_addresses(string stored, string requested, bool expected)
+    {
+        Assert.Equal(expected, WindowsFirewallRule.Matches(true, 1, 1, 6, "8765", stored, "8765", requested));
+        Assert.Equal(expected, WindowsFirewallRule.IsSameRule(DisplayName, stored, Name, DisplayName, requested));
+    }
+
+    [Theory]
+    [InlineData("8765/32")]
+    [InlineData("8765/255.255.255.255")]
+    public void A_port_with_an_address_mask_does_not_match_the_requested_port(string stored)
+    {
+        Assert.False(WindowsFirewallRule.Matches(true, 1, 1, 6, stored, Address, "8765", Address));
+    }
+
     [Fact]
     public void Settings_allow_inbound_subnet_tcp_on_the_requested_endpoint_without_application_or_service_properties()
     {
