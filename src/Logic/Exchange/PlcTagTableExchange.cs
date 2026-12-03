@@ -57,8 +57,9 @@ namespace TiaMcp.Logic.Exchange
             .Where(e => e.Name.LocalName == "MultilingualText" && (string?)e.Attribute("CompositionName") == "Comment")
             .SelectMany(e => Child(e, "ObjectList")?.Elements().Where(i => i.Name.LocalName == "MultilingualTextItem")
                 ?? Enumerable.Empty<XElement>()) ?? Enumerable.Empty<XElement>();
-        private static bool CommentColumn(string column) => column.StartsWith("Comment[", StringComparison.Ordinal) && column.EndsWith("]");
-        private static string Language(string column) => column.Substring(8, column.Length - 9);
+        internal static bool CommentColumn(string column) =>
+            column.StartsWith("Comment[", StringComparison.Ordinal) && column.EndsWith("]", StringComparison.Ordinal);
+        internal static string Language(string column) => column.Substring(8, column.Length - 9);
         private static string Cell(XElement item, string column)
         {
             if (column == "Kind") return Kind(item);

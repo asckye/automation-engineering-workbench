@@ -221,17 +221,34 @@ namespace TiaMcp.Logic.Generation
         internal string Text => "%" + Area + (Width == 1 ? "" : Width == 8 ? "B" : Width == 16 ? "W" : Width == 32 ? "D" : "L")
             + (Start / 8).ToString(CultureInfo.InvariantCulture) + (Width == 1 ? "." + (Start % 8).ToString(CultureInfo.InvariantCulture) : "");
         internal IoAddress(string area, long start, int width) { Area = area; Start = start; Width = width; }
-        internal static bool IsIo(string text) => Regex.IsMatch(text, @"\A%?[IQ](?:[0-9]|[BWDL])", RegexOptions.CultureInvariant);
+        internal static bool IsIo(string text, bool exportedAddress = false) =>
+            (exportedAddress && (text.StartsWith("%I", StringComparison.Ordinal) || text.StartsWith("%Q", StringComparison.Ordinal)))
+            || Regex.IsMatch(text, @"\A%?[IQ](?:[0-9]|[BWDL])", RegexOptions.CultureInvariant);
         internal static IoAddress Parse(string text)
         {
+            if (TryParse(text, out var address, out bool exceedsInt32)) return address!;
+            if (exceedsInt32) throw CanonicalJson.Failure("/address", "range", "IO byte address exceeds Int32.");
+            throw CanonicalJson.Failure("/address", "io-address", "Use an absolute I/Q bit, byte, word, double word or long word address.");
+        }
+
+        internal static bool TryParse(string text, out IoAddress? address) => TryParse(text, out address, out _);
+
+        private static bool TryParse(string text, out IoAddress? address, out bool exceedsInt32)
+        {
+            address = null;
+            exceedsInt32 = false;
             var match = Regex.Match(text, @"\A%?([IQ])(?:(\d+)\.([0-7])|([BWDL])(\d+))\z", RegexOptions.CultureInvariant);
-            if (!match.Success) throw CanonicalJson.Failure("/address", "io-address", "Use an absolute I/Q bit, byte, word, double word or long word address.");
+            if (!match.Success) return false;
             var numeric = match.Groups[2].Success ? match.Groups[2].Value : match.Groups[5].Value;
-            if (!int.TryParse(numeric, NumberStyles.None, CultureInfo.InvariantCulture, out var bytes)) throw CanonicalJson
-                .Failure("/address", "range", "IO byte address exceeds Int32.");
+            if (!int.TryParse(numeric, NumberStyles.None, CultureInfo.InvariantCulture, out var bytes))
+            {
+                exceedsInt32 = true;
+                return false;
+            }
             var width = match.Groups[2].Success ? 1 : match.Groups[4].Value switch { "B" => 8, "W" => 16, "D" => 32, _ => 64 };
-            return new IoAddress(match.Groups[1].Value, (long)bytes * 8 + (width == 1 ? int.Parse(match.Groups[3].Value, CultureInfo.InvariantCulture) : 0),
-                    width);
+            int bit = width == 1 ? int.Parse(match.Groups[3].Value, CultureInfo.InvariantCulture) : 0;
+            address = new IoAddress(match.Groups[1].Value, (long)bytes * 8 + bit, width);
+            return true;
         }
     }
 }

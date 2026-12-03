@@ -45,6 +45,7 @@
     <Compile Include="../Shared/ToolUsageCatalog.cs" Link="Shared/ToolUsageCatalog.cs" />
     <Compile Include="../Shared/ImportDependencyPlanner.cs" Link="Generation/Ordering/ImportDependencyPlanner.cs" />
     <EmbeddedResource Include="../Shared/ToolUsageData.json" LogicalName="TiaMcp.ToolUsage.json" />
+    <EmbeddedResource Include="Exchange/IoListText.json" LogicalName="TiaMcp.Exchange.IoListText.json" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
     <Reference Include="System.IO.Compression" />

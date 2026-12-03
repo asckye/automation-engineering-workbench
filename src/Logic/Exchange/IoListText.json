@@ -1,0 +1,42 @@
+{
+  "zh-CN": {
+    "station": "站",
+    "slot": "槽",
+    "address": "地址",
+    "signal": "信号",
+    "type": "类型",
+    "comment": "注释",
+    "typeName": "型号",
+    "orderNumber": "订货号",
+    "notRead": "未读到",
+    "ambiguous": "归属不明",
+    "reason": "原因",
+    "kind": "类别",
+    "left": "对象一",
+    "right": "对象二",
+    "firstBit": "起始位地址",
+    "lastBit": "结束位地址",
+    "table": "变量表",
+    "ownerPath": "硬件路径"
+  },
+  "en": {
+    "station": "Station",
+    "slot": "Slot",
+    "address": "Address",
+    "signal": "Signal",
+    "type": "Type",
+    "comment": "Comment",
+    "typeName": "Type name",
+    "orderNumber": "Order number",
+    "notRead": "not read",
+    "ambiguous": "ambiguous",
+    "reason": "Reason",
+    "kind": "Kind",
+    "left": "First item",
+    "right": "Second item",
+    "firstBit": "First bit address",
+    "lastBit": "Last bit address",
+    "table": "Tag table",
+    "ownerPath": "Hardware path"
+  }
+}
