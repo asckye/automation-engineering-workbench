@@ -139,6 +139,19 @@ public sealed class RoundTwoRegressionTests
         Assert.Equal(timeout ? "TIMEOUT" : "NATIVE_OPERATION_FAILED", (string?)body["error"]?["code"]);
     }
 
+    internal static async Task<JsonNode> ApplyScaffoldWithSourceRefusal()
+    {
+        const string name = "BuildProjectScaffold";
+        using var worker = new FlowWorker(name, false, false, "21", collectedSourceRefusal: true);
+        var tool = new FoundationV4Tool(Tool(worker, "21", name), "21", () => new(false, 1));
+        var args = Arguments(name, tool.ProtocolTool.InputSchema);
+        var spec = JsonNode.Parse(args["spec"]!.ToString())!.AsObject();
+        spec["sclSourceFiles"] = new JsonArray("bad.scl");
+        args["spec"] = tool.ProtocolTool.InputSchema.GetProperty("properties").GetProperty("spec").GetProperty("type").GetString() == "string"
+            ? JsonValue.Create(spec.ToJsonString()) : spec;
+        return (await tool.InvokeAsync(Request(name, args))).StructuredContent!;
+    }
+
     private static FoundationTool Tool(IFoundationWorker worker, string release, string name)
     {
         var registered = PortedToolContract.Create(worker, release).OfType<FoundationTool>().SingleOrDefault(t => t.ProtocolTool.Name == name);

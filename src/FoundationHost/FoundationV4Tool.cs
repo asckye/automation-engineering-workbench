@@ -312,7 +312,7 @@ internal sealed class FoundationV4Tool : McpServerTool
             result = CredentialScope.Finish(result, credentialPreview, previewFields);
             if ((bool?)result.StructuredContent?["ok"] == true && PresetProjectGuard.AfterBinding(tool.Name) is { } bindingRefusal)
                 result = FoundationV4Result.Reject(release, tool.Name, id, bindingRefusal);
-            if (!internalPrecheck && IsNonPreviewMutation(arguments, write))
+            if (!internalPrecheck && IsNonPreviewMutation(arguments, write) && !DeclaredHost.IsUncertainApprovalPrecheck(result))
                 result = DeclaredHost.WithWriteStages(result, tool, argumentsInput);
             bool pageAfterDecoration = guardResponse && result.StructuredContent?["meta"]?["stages"] != null;
             CallToolResult Guard(CallToolResult full) => DeclaredHost.ToolResult(ResponseGuard.Guard(full, tool.Name, args));
@@ -586,7 +586,8 @@ internal sealed class FoundationV4Tool : McpServerTool
                     /* swallow(privacy): report a malformed inner reply without exposing its text */
                     return await Recorded(FoundationV4Result.HostFailure(release, tool.Name, id));
                 }
-                if (inner is GenerationTool) return await Recorded(result);
+                // Keep the full run record available to the stage producer before the response guard parks it.
+                if (inner is GenerationTool generationTool) return await Recorded(result, guardResponse: generationTool.OwnsApproval);
                 return await Recorded(FoundationV4Result
                         .Host(release, tool.Name, id, body, parameter != null && parameter != "artifacts", result.IsError == true, args));
             }

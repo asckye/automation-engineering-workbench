@@ -45,6 +45,12 @@
 - 在线与运行时写入（PLC Web 变量和运行模式、Unified 运行时变量和 Open Pipe、PLCSIM Advanced 变量、在线驱动功能、数据块快照）、监控表修改值、
   站点与参数上传、新建项目和多用户服务器操作的结果新增 `meta.stages`。只有每个写入项都经核对，在线写入的读回阶段才算已做。
   仿真实例生命周期、测试运行、配套工具、可装载文件和工具批处理不返回阶段。
+- Compound writes report each step they performed in `meta.stages`: `ImportPlcBlockVerified` (import, document readback, compile),
+  `BuildAndImportPlcArtifact` (import, compile), `BuildProjectScaffold` and `ApplyGenerationPlan` (writes, compile, save),
+  plus `SeedProjectFromReference`, `RunToolTransaction` and `ImportPlcTagTablesFromDirectory`.
+- 复合写入在 `meta.stages` 中分列本次执行的各步骤：`ImportPlcBlockVerified`（导入、文档读回、编译）、`BuildAndImportPlcArtifact`（导入、编译）、
+  `BuildProjectScaffold` 和 `ApplyGenerationPlan`（写入、编译、保存），以及 `SeedProjectFromReference`、`RunToolTransaction` 和
+  `ImportPlcTagTablesFromDirectory`。
 - For an unread write with an unknown outcome, `GetCallResult` now includes `meta.stages` when the tool has a stage profile.
   对于结果未知且尚未读取的写入调用，如果工具已定义阶段，`GetCallResult` 现在会返回 `meta.stages`。
 - Canonical batch audit end records now carry the batch’s actual outcome, including `rejected-before-operation` when the plan changes during approval.

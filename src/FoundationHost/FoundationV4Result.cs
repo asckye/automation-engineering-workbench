@@ -19,7 +19,7 @@ namespace TiaMcp.FoundationHost;
 
 internal static class FoundationV4Result
 {
-    internal static CallToolResult WithWriteStages(CallToolResult result) => HostMcp.WithWriteStages(result);
+    internal static CallToolResult WithWriteStages(CallToolResult result, JsonElement arguments = default) => HostMcp.WithWriteStages(result, arguments);
 
     internal static CallToolResult RestrictArguments(CallToolResult result, JsonElement schema, JsonElement arguments)
     {

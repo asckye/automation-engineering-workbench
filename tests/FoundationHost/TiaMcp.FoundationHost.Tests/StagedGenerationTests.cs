@@ -117,6 +117,30 @@ public sealed class StagedGenerationTests
         "status", "release", "projectFile", "processId", "softwarePath", "groupPath", "filePath", "inputSha256", "byteCount", "requestedSourceName", "sourcesBefore",
         "sourceName", "generationOption", "resultBasis", "objectsBefore", "sourceIdentity", "planHash" }.Select(f => new object[] { row[0], f }));
 
+    internal static async Task<(JsonNode Page, JsonNode Run)> ApplyThroughServedTool()
+    {
+        using var fixture = new Fixture("21");
+        var plan = fixture.Plan();
+        const string name = "ApplyGenerationPlan";
+        var tool = new FoundationV4Tool(new GenerationTool(name, fixture.Release, executionSession: fixture.Session), fixture.Release);
+        var args = new JsonObject { ["planId"] = (string?)plan["planId"], ["expectedPlanHash"] = (string?)plan["planHash"],
+            ["expectedProjectFile"] = fixture.Project, ["dryRun"] = false };
+        var reply = await tool.InvokeAsync(SharedPipelineTests.Scope.Request(name, args));
+        var page = reply.StructuredContent!;
+        Assert.Equal("GetExportContent", (string?)page["data"]?["continuation"]?["name"]);
+        string id = (string)page["data"]!["export"]!["id"]!;
+        var text = new System.Text.StringBuilder((string?)page["data"]!["text"]);
+        var slice = page;
+        var exports = new toolpipeline::TiaMcpServer.ModelContextProtocol.ExportTools();
+        while ((int?)slice["meta"]!["paging"]!["nextOffset"] is int offset)
+        {
+            Assert.Equal(text.Length, offset);
+            slice = exports.GetExport(id, offset, 8000).StructuredContent!;
+            text.Append((string)slice["data"]!["text"]!);
+        }
+        return (page, JsonNode.Parse(text.ToString())!);
+    }
+
     private sealed class Fixture : IDisposable
     {
         internal readonly string Root = Path.Combine(Path.GetTempPath(), "tiamcp-staged-generation", Guid.NewGuid().ToString("N"));

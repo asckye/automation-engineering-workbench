@@ -4,6 +4,7 @@ using System.IO.Enumeration;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
+using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
 using Xunit;
@@ -172,6 +173,9 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
         Assert.NotEmpty(writes);
         var elapsed = Stopwatch.StartNew();
         var mismatches = new List<string>();
+        var profiles = WriteStages.Tools.Where(registered.Contains).ToHashSet(StringComparer.Ordinal);
+        var compared = new HashSet<string>(StringComparer.Ordinal);
+        var operations = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         int refusedReads = 0, refusedWrites = 0, appliedWrites = 0;
         var previousWait = Host.ApprovalWaitOverrideForTests;
         using var channels = new RuntimeOnlineTargetAdmissionTests.ForbiddenChannels();
@@ -191,24 +195,42 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
                 {
                     var tool = served[name];
                     int bound = 0;
-                    await foreach (var (operation, args) in fixture.Bind(tool, allOperations: true))
+                    if (!operations.TryGetValue(name, out var labels)) operations[name] = labels = new(StringComparer.Ordinal);
+                    async Task<bool> Compare(string operation, JsonObject args, bool deniedWrite = false)
                     {
                         var body = await fixture.WithExampleContext(tool, args, async () => {
                             var preview = args.ContainsKey("dryRun") || (string?)args["mode"] == "preview"
                                 || name is "ApplyToolBatch" or "DeleteExportHandle" or "ClearExportHandles"
                                 ? await Preview(fixture, tool, args) : new JsonObject();
-                            return await ToolHintOnceTests.Invoke(tool, ExecutionArguments(tool, args, preview));
+                            var execution = ExecutionArguments(tool, args, preview);
+                            if (deniedWrite)
+                            {
+                                using var session = fixture.EnterSession();
+                                var input = new TiaMcp.Logic.V4.Inputs.ToolArguments(JsonSerializer.SerializeToElement(execution));
+                                var binding = Host.ToolInvoker.Bind(name, input, out _);
+                                if (binding != null) mismatches.Add($"{release} {name}/{operation} cannot bind: {binding.Message}");
+                            }
+                            return await ToolHintOnceTests.Invoke(tool, execution);
                         });
                         string label = $"{release} {name}/{operation} (grant={grant})";
                         var meta = Assert.IsType<JsonObject>(body["meta"]);
                         var actualTool = (string)meta["tool"]!;
-                        var profileStages = WriteStages.For(actualTool, body.AsObject());
+                        var arguments = JsonSerializer.SerializeToElement(args);
+                        var profileStages = WriteStages.For(actualTool, body.AsObject(), arguments);
+                        bool namedTarget = actualTool == name || CompatibilityTools.Mappings.TryGetValue(name, out var alias) && alias.Target == actualTool;
                         // A refused read has execution=not-started. Use the contract flag for the requested action, including default examples.
-                        bool readAction = Host.IsReadAction(tool.ProtocolTool, JsonSerializer.SerializeToElement(args));
-                        var expected = (string?)meta["outcome"] == "in-progress" || readAction ? null : profileStages;
+                        bool readAction = Host.IsReadAction(tool.ProtocolTool, arguments);
+                        bool uncertainPreview = (string?)meta["outcome"] is "unknown" or "partial" && meta["warnings"]!.AsArray()
+                            .Any(w => (string?)w?["code"] == "APPROVAL_PRECHECK_REFUSED");
+                        var expected = (string?)meta["outcome"] == "in-progress" || readAction || uncertainPreview ? null : profileStages;
                         var expectedJson = expected == null ? null : JsonNode.Parse(V4Json.Serialize(expected));
+                        if (deniedWrite && (!namedTarget || expected == null || (string?)meta["outcome"] != "rejected-before-operation"))
+                            mismatches.Add($"{label}: expected a denied, profiled write; received {actualTool} {meta["outcome"]}/{meta["execution"]}.");
                         if (meta.ContainsKey("stages") != (expected != null) || !JsonNode.DeepEquals(expectedJson, meta["stages"]))
                             mismatches.Add($"{label} {actualTool} {meta["outcome"]}/{meta["execution"]}: expected {expectedJson}, actual {meta["stages"]}");
+                        else if (expected != null && namedTarget) compared.Add(name);
+                        if (profiles.Contains(name))
+                            labels.Add($"{operation} ({meta["outcome"]}/{meta["execution"]} {body["error"]?["code"]})");
                         if ((string?)meta["outcome"] == "rejected-before-operation" && profileStages != null)
                         {
                             if (readAction) refusedReads++;
@@ -216,9 +238,25 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
                         }
                         if (expected != null && (string?)meta["outcome"] is "succeeded" or "failed" or "unknown" or "partial"
                             && (string?)meta["execution"] is "completed" or "partial" or "unknown") appliedWrites++;
+                        return readAction || (string?)meta["execution"] == "read-only";
+                    }
+
+                    bool onlyReads = true;
+                    JsonObject? example = null;
+                    await foreach (var (operation, args) in fixture.Bind(tool, allOperations: true))
+                    {
+                        example ??= args.DeepClone().AsObject();
+                        onlyReads &= await Compare(operation, args);
                         bound++;
                     }
                     Assert.True(bound > 0, $"{release} {name} has no bound operations.");
+                    if (!grant && profiles.Contains(name) && onlyReads && example != null)
+                    {
+                        SetWriteArguments(tool, example, release);
+                        var label = "denied write " + ((string?)example["action"] ?? "(default)");
+                        await Compare(label, example, deniedWrite: true);
+                        bound++;
+                    }
                     pairs += bound;
                 }
                 Assert.True(cards > 0, $"{release} grant={grant} reached no approval card.");
@@ -232,7 +270,38 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
         Assert.True(refusedWrites > 0, $"{release} exercised no refused write pair with a stage profile.");
         output.WriteLine($"{release}: compared {appliedWrites} applied write pairs with stage profiles.");
         Assert.True(appliedWrites > 0, $"{release} compared no applied write pair with a stage profile.");
+        foreach (string missing in profiles.Except(compared).Order(StringComparer.Ordinal))
+        {
+            var bound = operations.TryGetValue(missing, out var labels) ? string.Join(", ", labels.Order(StringComparer.Ordinal)) : "(none)";
+            mismatches.Add($"{release} {missing}: no compared stages; bound operations [{bound}].");
+        }
         Assert.True(mismatches.Count == 0, string.Join(Environment.NewLine, mismatches));
+    }
+
+    private static void SetWriteArguments(McpServerTool tool, JsonObject example, string release)
+    {
+        var name = tool.ProtocolTool.Name;
+        var properties = tool.ProtocolTool.InputSchema.GetProperty("properties");
+        if (properties.TryGetProperty("action", out var action))
+        {
+            var write = action.GetProperty("enum").EnumerateArray().Select(value => value.GetString()!)
+                .FirstOrDefault(value => !WriteStages.IsReadAction(name, value));
+            if (write != null) example["action"] = write;
+        }
+        else if (name == "InvokeUnifiedOpenPipe")
+            example["request"] = JsonNode.Parse("""{"message":"WriteTag","params":{"tags":[{"name":"Fixture","value":true}]}}""");
+        else if (name == "DeletePlcExternalSource")
+            example["externalSourceName"] = CatalogWorkerReplies.ExistingExternalSource;
+        else if (name == "ImportPlcTagTablesFromDirectory")
+        {
+            var directory = (string)example["sourceDirectory"]!;
+            var version = TiaMcp.Versioning.TiaVersionCatalog.Get(release).DisplayName;
+            File.WriteAllText(Path.Combine(directory, "Fixture.xml"), $"""
+                <Document><Engineering version="{version}"/><SW.Tags.PlcTagTable ID="0">
+                <AttributeList><Name>Fixture</Name></AttributeList></SW.Tags.PlcTagTable></Document>
+                """);
+            example["regexName"] = "^Fixture$";
+        }
     }
 
     [Theory, MemberData(nameof(Releases))]

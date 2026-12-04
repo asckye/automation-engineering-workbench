@@ -899,6 +899,19 @@ public sealed class CanonicalBatchToolsTests
         Assert.Empty(target.Writes);
     }
 
+    internal static async Task<JsonNode> ApplyTagDirectory(bool empty)
+    {
+        const string name = "ImportPlcTagTablesFromDirectory";
+        using var files = new Files();
+        var batch = Batch(name, new Target("ImportPlcTagTable") { FailWrite = 2 });
+        batch.Approve = (pending, _, _) => Task.FromResult(new ApprovalOutcome(pending, false, null));
+        var args = files.Arguments();
+        if (empty) args["regexName"] = "^NoMatchingTable$";
+        var preview = await batch.InvokeAsync(Request(name, args));
+        Apply(args, preview.StructuredContent!["data"]!.AsObject());
+        return (await batch.InvokeAsync(Request(name, args))).StructuredContent!;
+    }
+
     private static CanonicalBatchTools.BatchTool Batch(string name, Target target) =>
         new(Declaration(name), new Dictionary<string, McpServerTool> { [target.ProtocolTool.Name] = target }, "21", () => Binding.DeepClone().AsObject()) {
         CompleteApproval = (_, _) => Task.CompletedTask };

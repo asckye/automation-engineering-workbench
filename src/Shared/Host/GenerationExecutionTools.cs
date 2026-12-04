@@ -18,6 +18,7 @@ namespace TiaMcpServer.ModelContextProtocol
 {
     internal sealed partial class GenerationTools
     {
+        internal bool FoundationPagesApply { get; init; }
         internal GenerationExecutionSession ExecutionSession => executionSession ?? TiaMcp.FoundationHost.EngineHostConfiguration.Current.Generation;
 
         [McpServerTool(Name = "PlanProjectGeneration"),
@@ -65,7 +66,8 @@ namespace TiaMcpServer.ModelContextProtocol
             try
             {
                 var result = operation();
-                return name is "PlanProjectGeneration" or "ApplyGenerationPlan" ? ResponseGuardTool.Guard(result, name, null) : result;
+                bool page = name == "PlanProjectGeneration" || name == "ApplyGenerationPlan" && !FoundationPagesApply;
+                return page ? ResponseGuardTool.Guard(result, name, null) : result;
             }
             catch (GenerationCallRejectionException ex) { return McpServer.V4Reject(name, ex.Error, ex.Evidence); }
             catch (GenerationValidationException ex)

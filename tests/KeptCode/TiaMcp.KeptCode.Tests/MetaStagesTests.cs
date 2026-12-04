@@ -124,7 +124,7 @@ public sealed class MetaStagesTests
     {
         var catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "manifest", "tools-list.json")))!
             ["tools"]!.AsArray().ToDictionary(row => (string)row!["name"]!, row => (string)row!["operation"]!);
-        Assert.Equal(198, WriteStages.Tools.Count());
+        Assert.Equal(205, WriteStages.Tools.Count());
         foreach (string name in WriteStages.Tools)
         {
             Assert.True(catalog.ContainsKey(name), name);
@@ -192,6 +192,111 @@ public sealed class MetaStagesTests
     public void Create_project_reports_project_data_shape(string outcome, StageState write)
         => Expect(StagesFor("CreateProject", outcome, outcome == "unknown" ? "unknown" : "completed"),
             write, NotDone, NotApplicable, NotDone, NotApplicable, NotApplicable);
+
+    [Theory]
+    [InlineData("succeeded", "succeeded", "succeeded", "succeeded", "succeeded", null, Done, Done, Done)]
+    [InlineData("partial", "succeeded", "failed", "NOT_EXECUTED", "cancelled", null, Partial, NotDone, NotDone)]
+    [InlineData("failed", "effect-diverged", "diverged", "failed", null, null, Failed, Failed, NotDone)]
+    [InlineData("unknown", "succeeded", "unknown", null, null, null, Unknown, NotDone, NotDone)]
+    [InlineData("partial", "partial", null, null, null, null, Partial, NotDone, NotDone)]
+    [InlineData("partial", "read-failed", null, null, null, "read-only", NotDone, NotDone, NotDone)]
+    [InlineData("partial", "read-failed", null, null, null, "not-started", NotDone, NotDone, NotDone)]
+    [InlineData("partial", "read-failed", null, null, null, "completed", Unknown, NotDone, NotDone)]
+    [InlineData("partial", "read-failed", null, null, null, "unknown", Unknown, NotDone, NotDone)]
+    [InlineData("partial", "read-failed", null, null, null, null, Unknown, NotDone, NotDone)]
+    [InlineData("partial", "succeeded", "NOT_EXECUTED", null, null, null, Partial, NotDone, NotDone)]
+    [InlineData("succeeded", "partial", null, "failed", "unknown", null, NotDone, NotDone, NotDone)]
+    [InlineData("rejected-before-operation", "rejected-before-operation", null, null, null, null, NotDone, NotDone, NotDone)]
+    // Regression guard for a zero-step read-only run.
+    [InlineData("succeeded", null, null, null, null, null, null, NotDone, NotDone)]
+    public void Generation_aggregates_steps_by_tool(string outcome, string? first, string? second, string? compiler,
+        string? saver, string? childExecution, StageState? write, StageState compile, StageState save)
+    {
+        var steps = new JsonArray();
+        void Add(string tool, string? status, string? child = null)
+        {
+            if (status != null) steps.Add(new JsonObject { ["tool"] = tool, ["status"] = status,
+                ["result"] = child == null ? null : new JsonObject { ["meta"] = new JsonObject { ["execution"] = child } } });
+        }
+        Add("CreateProject", first, childExecution);
+        Add("ImportPlcExternalSource", second);
+        Add("CompilePlcDiagnostics", compiler);
+        Add("SaveProject", saver);
+        if (steps.Count > 0)
+        {
+            Add("ArchiveSavedProject", "failed");
+            Add("PublishGenerationRecord", "unknown");
+        }
+        var execution = outcome switch { "partial" or "unknown" => outcome, "rejected-before-operation" => "not-started",
+            _ => steps.Count > 0 ? "completed" : "read-only" };
+        var stages = StagesFor("ApplyGenerationPlan", outcome, execution, new JsonObject { ["steps"] = steps });
+        if (write.HasValue) Expect(stages, write.Value, compile: compile, save: save);
+        else Assert.Null(stages);
+    }
+
+    [Theory]
+    [InlineData("ok", "ok", "ok", "succeeded", Done, Done, Done)]
+    [InlineData("ok", "failed", "skipped", "unknown", Done, Unknown, NotDone)]
+    [InlineData("failed", "skipped", "failed", "unknown", Unknown, NotDone, Unknown)]
+    [InlineData("skipped", null, null, "succeeded", NotDone, NotDone, NotDone)]
+    [InlineData(null, null, null, "unknown", Unknown, NotDone, NotDone)]
+    public void Scaffold_maps_compile_and_save_rows(string? create, string? compiler, string? saver, string outcome,
+        StageState write, StageState compile, StageState save)
+    {
+        var steps = new JsonArray();
+        foreach (var (step, status) in new[] { ("createProject", create), ("compile", compiler), ("save", saver) })
+            if (status != null) steps.Add(new JsonObject { ["step"] = step, ["status"] = status });
+        var data = create == null ? null : new JsonObject { ["steps"] = steps };
+        Expect(StagesFor("BuildProjectScaffold", outcome, outcome == "unknown" ? "unknown" : "completed", data), write, compile: compile, save: save);
+    }
+
+    [Theory, InlineData("""{"compile":{"state":"Error"},"failed":[]}"""), InlineData("""{"compile":{"state":"Error"}}""")]
+    public void Build_import_partial_from_compile_reports_write_done_compile_failed(string json)
+        => Expect(StagesFor("BuildAndImportPlcArtifact", "partial", "partial", JsonNode.Parse(json)!.AsObject()), Done, compile: Failed);
+
+    [Fact]
+    public void Build_import_accepts_the_compiler_success_state_case_insensitively()
+        => Expect(StagesFor("BuildAndImportPlcArtifact", data: JsonNode.Parse("""{"compile":{"state":"success"}}""")!.AsObject()), Done, compile: Done);
+
+    [Fact]
+    public void Build_import_item_failure_reports_write_partial()
+        => Expect(StagesFor("BuildAndImportPlcArtifact", "partial", "partial", JsonNode.Parse("""{"failed":[{"path":"PLC"}]}""")!.AsObject()), Partial);
+
+    [Theory]
+    [InlineData("succeeded", true, true, true, "Success", 0, true, false, Done, Done, Done)]
+    [InlineData("succeeded", true, false, false, null, 0, false, true, Done, NotDone, NotDone)]
+    [InlineData("failed", true, true, true, "Error", 0, false, false, Done, NotDone, Failed)]
+    [InlineData("failed", true, true, true, "Warning", 1, false, false, Done, NotDone, Failed)]
+    [InlineData("failed", true, true, true, "Success", 0, false, false, Failed, NotDone, Done)]
+    [InlineData("unknown", true, true, false, null, 0, false, false, Done, NotDone, Unknown)]
+    [InlineData("unknown", false, true, false, null, 0, false, false, Unknown, NotDone, NotDone)]
+    public void Verified_import_reports_each_returned_step(string outcome, bool imported, bool requested, bool returned, string? state,
+        int errors, bool verified, bool readbackFailed, StageState write, StageState readback, StageState compile)
+    {
+        var evidence = new JsonObject { ["importReturned"] = imported, ["compileRequested"] = requested, ["compileReturned"] = returned,
+            ["compileState"] = state, ["compileErrorCount"] = errors, ["verificationSuccess"] = verified, ["readbackFailed"] = readbackFailed };
+        Expect(StagesFor("ImportPlcBlockVerified", outcome, outcome == "unknown" ? "unknown" : "completed",
+            new JsonObject { ["evidence"] = evidence }), write, readback, compile);
+    }
+
+    [Theory]
+    [InlineData(Outcome.RejectedBeforeOperation, Execution.NotStarted, "ok", "ok", NotDone, NotDone)]
+    [InlineData(Outcome.Succeeded, Execution.Completed, "ok", "failed", Done, NotDone)]
+    [InlineData(Outcome.Unknown, Execution.Unknown, "ok", "skipped", Unknown, NotDone)]
+    public void Consistent_guard_never_yields_an_invalid_stage_set(Outcome outcome, Execution execution, string create, string compiler,
+        StageState write, StageState compile)
+    {
+        Error? error = outcome switch {
+            Outcome.RejectedBeforeOperation => new Error("Missing target.", new PreconditionFailedDetails("target", null)),
+            Outcome.Unknown => new Error("Unknown outcome.", new OutcomeUnknownDetails("scaffold", new Dictionary<string, JsonElement>())),
+            _ => null
+        };
+        var data = new { steps = new[] { new { step = "createProject", status = create }, new { step = "compile", status = compiler } } };
+        var meta = new Meta(DateTimeOffset.UtcNow, "21", "BuildProjectScaffold", "fixture", outcome, execution,
+            BehaviorPolicy.NotApplicable, outcome == Outcome.Unknown ? Completeness.Unknown : Completeness.Complete, null, []);
+        var body = JsonNode.Parse(V4Json.Serialize(Envelope.Create(data, error, meta)))!.AsObject();
+        Expect(V4Json.Deserialize<Envelope>(WriteStages.Stamp(body).ToJsonString()).Meta.Stages, write, compile: compile);
+    }
 
     private static Stages? StagesFor(string tool, string outcome = "succeeded", string execution = "completed", JsonObject? data = null)
         => WriteStages.For(tool, new JsonObject {

@@ -20,7 +20,7 @@ internal sealed class GenerationTool : McpServerTool
     private readonly Tool tool;
     internal GenerationTool(string name, string release, Func<StandardPackageStore>? store = null, GenerationExecutionSession? executionSession = null)
     {
-        target = new GenerationTools(release, store, executionSession);
+        target = new GenerationTools(release, store, executionSession) { FoundationPagesApply = true };
         var method = typeof(GenerationTools).GetMethods().Single(m => m.GetCustomAttribute<McpServerToolAttribute>()?.Name == name);
         inner = DeclaredToolMetadata.Create(name, method, _ => target, out _);
         var schema = System.Text.Json.Nodes.JsonNode.Parse(inner.ProtocolTool.InputSchema.GetRawText())!.AsObject();

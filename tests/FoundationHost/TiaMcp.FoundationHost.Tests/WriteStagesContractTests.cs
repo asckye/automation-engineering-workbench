@@ -9,6 +9,75 @@ using Xunit;
 
 public sealed class WriteStagesContractTests
 {
+    [Fact]
+    public void Verified_import_maps_the_compiled_and_exported_document()
+    {
+        const string name = "ImportPlcBlockVerified";
+        const string xml = "<Document><SW.Blocks.FC ID='0'><AttributeList><Name>FC_A</Name><Number>7</Number>" +
+            "<ProgrammingLanguage>LAD</ProgrammingLanguage><Interface><Sections/></Interface></AttributeList></SW.Blocks.FC></Document>";
+        var directory = Directory.CreateTempSubdirectory();
+        using var scope = Host.HardwareContract.UseRelease("20");
+        try
+        {
+            var preview = new JsonObject();
+            void Export(string path) => File.WriteAllText(path, xml);
+            TiaMcpServer.ModelContextProtocol.PlcVerifiedImport.Execute(xml, "PLC/FC_A", directory.FullName, true, "",
+                Export, _ => { }, () => { }, preview, () => { });
+            var evidence = new JsonObject();
+            TiaMcpServer.ModelContextProtocol.PlcVerifiedImport.Execute(xml, "PLC/FC_A", directory.FullName, false, (string)preview["token"]!,
+                Export, _ => { }, () => { }, evidence, () => { evidence["compileState"] = "Success"; evidence["compileErrorCount"] = 0; });
+            var body = Host.PlcToolContract.Map(name, new Host.ResponseMessage { Meta = evidence }, true, true).StructuredContent!.AsObject();
+            Assert.Equal("succeeded", (string?)body["meta"]!["outcome"]);
+            var stages = WriteStages.For(name, body);
+            Assert.NotNull(stages);
+            Assert.Equal(StageState.Done, stages.Write);
+            Assert.Equal(StageState.Done, stages.Readback);
+            Assert.Equal(StageState.Done, stages.Compile);
+        }
+        finally { directory.Delete(true); }
+    }
+
+    [Fact]
+    public void Build_import_maps_a_returned_compiler_error()
+    {
+        const string name = "BuildAndImportPlcArtifact";
+        using var scope = Host.HardwareContract.UseRelease("21");
+        var response = new Host.ResponsePlcProgramImport { ImportedBlocks = ["FC_A"], Failed = [],
+            Compile = new Host.ResponseCompile { State = "Error", ErrorCount = 1 }, Meta = new JsonObject { ["offlineBuildOk"] = true } };
+        var body = Host.OfflineContracts.Map(name, response, true, true).StructuredContent!.AsObject();
+        Assert.Equal("partial", (string?)body["meta"]!["outcome"]);
+        var stages = WriteStages.For(name, body);
+        Assert.NotNull(stages);
+        Assert.Equal(StageState.Done, stages.Write);
+        Assert.Equal(StageState.Failed, stages.Compile);
+    }
+
+    [Fact]
+    public void Scaffold_maps_top_level_steps_alongside_session_evidence()
+    {
+        const string name = "BuildProjectScaffold";
+        using var scope = Host.HardwareContract.UseRelease("21");
+        var result = new { ok = false, steps = new[] { new { step = "createProject", status = "ok" }, new { step = "save", status = "failed" } } };
+        var body = Host.SessionToolContract.Map(name, result, true, true).StructuredContent!.AsObject();
+        Assert.Equal("unknown", (string?)body["meta"]!["outcome"]);
+        var stages = WriteStages.For(name, body);
+        Assert.NotNull(stages);
+        Assert.Equal(StageState.Done, stages.Write);
+        Assert.Equal(StageState.Unknown, stages.Save);
+    }
+
+    [Theory, InlineData(true), InlineData(false)]
+    public void Transaction_maps_commit_and_rollback(bool committed)
+    {
+        const string name = "RunToolTransaction";
+        using var scope = Host.HardwareContract.UseRelease("21");
+        var evidence = new JsonObject { ["operationSuccess"] = committed, ["committed"] = committed,
+            ["rollbackCompleted"] = !committed, ["commitRequested"] = committed };
+        var body = Host.SessionToolContract.Map(name, new Host.ResponseMessage { Meta = evidence }, true, false).StructuredContent!.AsObject();
+        Assert.Equal(committed ? "succeeded" : "failed", (string?)body["meta"]!["outcome"]);
+        Assert.Equal(committed ? StageState.Done : StageState.Failed, WriteStages.For(name, body)?.Write);
+    }
+
     [Theory, InlineData("WritePlcWebVars", true), InlineData("WritePlcWebVars", false)]
     [InlineData("InvokeUnifiedOpenPipe", true)] // Regression guard for a read request.
     public void Runtime_write_maps_flattened_item_evidence(string name, bool verified)
@@ -48,6 +117,8 @@ public sealed class WriteStagesContractTests
         var body = Host.PlcToolContract.Map(name, new Host.ResponseMessage { Meta = evidence }, true, true).StructuredContent!.AsObject();
         Assert.Equal("succeeded", (string?)body["meta"]!["outcome"]);
         var stages = WriteStages.For(name, body);
+        var conflicting = JsonSerializer.SerializeToElement(new { action = action == "createSnapshot" ? "exportSnapshot" : "createSnapshot" });
+        Assert.True(JsonNode.DeepEquals(WriteStages.Stamp(body), WriteStages.Stamp(body, conflicting)));
         if (action == "exportSnapshot") Assert.Null(stages);
         else
         {
@@ -55,6 +126,43 @@ public sealed class WriteStagesContractTests
             Assert.Equal(StageState.Done, stages.Write);
             Assert.Equal(action == "createSnapshot" ? StageState.NotDone : StageState.NotApplicable, stages.Save);
         }
+    }
+
+    [Theory]
+    [InlineData("createSnapshot", false, "not-done", "not-applicable")]
+    [InlineData("loadSnapshotAsActualValues", false, "not-applicable", "not-done")]
+    [InlineData("loadStartValuesAsActualValues", false, "not-applicable", "not-done")]
+    [InlineData("read", false, null, null)]
+    [InlineData("read", true, null, null)]
+    [InlineData("exportSnapshot", false, null, null)]
+    [InlineData("exportSnapshot", true, null, null)]
+    [InlineData(null, false, null, null)]
+    [InlineData(null, true, null, null)]
+    public void Snapshot_without_adapter_action_uses_the_requested_action(string? action, bool failed, string? save, string? behavior)
+    {
+        const string name = "ManagePlcDataBlockSnapshot";
+        using var fixture = new CatalogCallHarness("20");
+        using var session = fixture.EnterSession();
+        var declaration = fixture.Tools.Single(tool => tool.ProtocolTool.Name == name).ProtocolTool;
+        var args = new JsonObject { ["dryRun"] = false };
+        if (action != null) args["action"] = action;
+        var result = failed ? Host.PlcToolContract.Failure(name, new IOException("Fixture I/O failure."), action == "exportSnapshot", true)
+            : Host.McpServer.V4Reject(name, new Error("Unavailable.", new UnsupportedCapabilityDetails("20", name, "21")));
+        var original = result.StructuredContent!.DeepClone();
+        Assert.Null(original["data"]?["evidence"]?["action"]);
+        var stamped = Host.McpServer.WithWriteStages(result, declaration, JsonSerializer.SerializeToElement(args)).StructuredContent!;
+        Assert.True(JsonNode.DeepEquals(original["data"], stamped["data"]));
+        Assert.True(JsonNode.DeepEquals(original["error"], stamped["error"]));
+        var outcome = failed ? (action == "exportSnapshot" ? "unknown" : "read-failed") : "rejected-before-operation";
+        Assert.Equal(outcome, (string?)stamped["meta"]!["outcome"]);
+        if (save == null)
+        {
+            Assert.False(stamped["meta"]!.AsObject().ContainsKey("stages"));
+            return;
+        }
+        Assert.Equal("UNSUPPORTED_CAPABILITY", (string?)stamped["error"]!["code"]);
+        var expected = new { write = "not-done", readback = "not-done", compile = "not-applicable", save, download = "not-applicable", behavior };
+        Assert.True(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(expected), stamped["meta"]!["stages"]), stamped.ToJsonString());
     }
 
     [Theory, InlineData(true), InlineData(false)]

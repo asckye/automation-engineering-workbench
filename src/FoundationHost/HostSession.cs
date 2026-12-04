@@ -292,7 +292,7 @@ internal sealed class HostSession : IHostSession
                         (string?)LateResults.Running?["requestId"] ?? Guid.NewGuid().ToString("N"));
                     var arguments = JsonSerializer.SerializeToNode(request.Params?.Arguments)?.AsObject() ?? new JsonObject();
                     if (!TiaMcp.Logic.V4.HostBehavior.IsPreview(arguments, FoundationV4Tool.PreviewPolicy(inner.ProtocolTool).DefaultPreview))
-                        failure = FoundationV4Result.WithWriteStages(failure);
+                        failure = FoundationV4Result.WithWriteStages(failure, JsonSerializer.SerializeToElement(arguments));
                     call.Complete(HostSessionCall.Stamp(failure), unsettled);
                 }
                 throw;

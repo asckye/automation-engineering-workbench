@@ -10,6 +10,8 @@ using EnvironmentDoctor = toolpipeline::TiaMcpServer.Runtime.EnvironmentDoctor;
 
 internal static class CatalogWorkerReplies
 {
+    internal const string ExistingExternalSource = "FixtureSource.scl";
+
     // C2 verifies these operation/type pairs against the production HardwareFamilyWire predicates.
     private static readonly Dictionary<string, Type> FamilyTypes = WorkerReplyContractTests.Operations()
         .ToDictionary(row => (string)row[0], row => (Type)row[1], StringComparer.Ordinal);
@@ -76,7 +78,8 @@ internal static class CatalogWorkerReplies
                 Text(operation == "ExportPlcWatchTable" ? "watchTableName" : "toName"), Text("exportPath"), true, dryRun, "", () => {}, _ =>
                     throw new InvalidOperationException()),
             "DeletePlcExternalSource" => PlcExternalSourceDeletePolicy.Run(new() { Release = release, Project = project, ProcessId = 123,
-                Software = software, Group = Text("groupPath"), Name = Text("externalSourceName"), RootIdentity = software }, () => [], () => {}, _ => {}, _ =>
+                Software = software, Group = Text("groupPath"), Name = Text("externalSourceName"), RootIdentity = software },
+                () => [new() { Name = ExistingExternalSource, Identity = "fixture-source", ParentVerified = true }], () => {}, _ => {}, _ =>
                     throw new InvalidOperationException()),
             "PlanPlcExternalSourceImport" => PlcExternalSourceImportPolicy.Plan(new() { Release = release, Project = project, ProcessId = 123,
                 Software = software, Group = Text("groupPath"), File = Text("filePath"), AllowedFile = Text("filePath") }, File.OpenRead, () => [], () => {}),
@@ -169,6 +172,10 @@ internal static class CatalogWorkerReplies
                 case HmiReply hmi:
                     hmi.Value = action is "ListHmiScreens" or "ListHmiTags" or "ListHmiTagTables" or "ListHmiConnections" or "ListUnifiedHmiApiTypes"
                         ? Array.Empty<string>() : new HmiMessage { Message = "Fixture", Meta = meta };
+                    break;
+                case OnlineReply online when action == "ManagePlcDataBlockSnapshot":
+                    meta["action"] = (string)args["request"]!["Action"]!;
+                    online.Value = new HmiMessage { Message = "Fixture", Meta = meta };
                     break;
                 case OnlineReply online:
                     online.Value = action == "CompareSoftwareToOnline"

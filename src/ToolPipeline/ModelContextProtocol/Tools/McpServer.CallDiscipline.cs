@@ -208,13 +208,13 @@ namespace TiaMcpServer.ModelContextProtocol
             bool preview = arguments.TryGetProperty("dryRun", out var dryRun)
                 ? dryRun.ValueKind == JsonValueKind.True : PreviewPolicy(declaration).DefaultPreview;
             // An admission refusal has execution=not-started even when the requested action was a read.
-            return preview || IsReadAction(declaration, arguments) ? result : WithWriteStages(result);
+            return preview || IsReadAction(declaration, arguments) ? result : WithWriteStages(result, arguments);
         }
 
-        internal static CallToolResult WithWriteStages(CallToolResult result)
+        internal static CallToolResult WithWriteStages(CallToolResult result, JsonElement arguments = default)
         {
             if (result.StructuredContent is not JsonObject body) return result;
-            var stamped = WriteStages.Stamp(body);
+            var stamped = WriteStages.Stamp(body, arguments);
             return ReferenceEquals(body, stamped) ? result : new CallToolResult { IsError = result.IsError, Meta = result.Meta,
                 StructuredContent = stamped, Content = new[] { new TextContentBlock { Text = stamped.ToJsonString() } } };
         }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using static TiaMcp.Logic.V4.StageState;
 
@@ -10,22 +11,30 @@ namespace TiaMcp.Logic.V4
     {
         private delegate Stages Shape(StageState primary, JsonObject? data);
 
-        private sealed class Profile(Shape shape, bool useEvidence = false, Func<string, bool>? reads = null, params string?[] unstagedActions)
+        private sealed class Profile(Func<StageState, JsonObject?, JsonElement, Stages?> evaluate, bool offline, Func<string, bool>? reads,
+            params string?[] unstagedActions)
         {
+            internal Profile(Shape shape, bool offline = false, Func<string, bool>? reads = null, params string?[] unstagedActions)
+                : this((primary, data, _) => shape(primary, data), offline, reads, unstagedActions) { }
+
             internal bool IsRead(string action) => reads?.Invoke(action) == true;
 
-            internal Stages? Evaluate(StageState primary, string? execution, JsonObject? data)
+            internal Stages? Evaluate(StageState primary, string? execution, JsonObject? data, JsonElement arguments)
             {
-                if (!useEvidence) return shape(primary, data);
-                if (execution == "read-only") return null;
-                var evidence = data?["evidence"] as JsonObject ?? data;
-                if (unstagedActions.Length > 0 && Array.IndexOf(unstagedActions, Text(evidence, "action")) >= 0) return null;
-                return shape(primary, evidence);
+                if (offline && execution == "read-only") return null;
+                if (unstagedActions.Length > 0 && Array.IndexOf(unstagedActions, Text(Evidence(data), "action")) >= 0) return null;
+                return evaluate(primary, data, arguments);
             }
         }
 
-        private static Profile Offline(Shape shape, params string[] fileOnlyActions) => new(shape, true, null, fileOnlyActions);
-        private static Profile Offline(Shape shape, Func<string, bool> reads, params string?[] unstagedActions) => new(shape, true, reads, unstagedActions);
+        private static JsonObject? Evidence(JsonObject? data) => data?["evidence"] as JsonObject ?? data;
+        private static Profile Offline(Shape shape, params string[] fileOnlyActions) => Offline(shape, null, fileOnlyActions);
+        private static Profile Offline(Shape shape, Func<string, bool>? reads, params string?[] unstagedActions)
+            => new((primary, data) => shape(primary, Evidence(data)), true, reads, unstagedActions);
+
+        // Compound contracts have step reports in the payload, sometimes alongside a separate evidence object.
+        private static Profile StepReport(Shape shape) => new((primary, data) => Consistent(primary, shape(primary, data)), offline: true);
+
         private static bool Read(string action) => action == "read";
         private static bool ReadOrList(string action) => action is "read" or "list";
 
@@ -41,6 +50,14 @@ namespace TiaMcp.Logic.V4
             ["CompilePlcDiagnostics"] = new(Compiler),
             ["SaveProject"] = new(Save),
             ["DownloadPlc"] = new((download, _) => new Stages(NotApplicable, NotDone, NotApplicable, NotApplicable, download, NotDone)),
+
+            ["ApplyGenerationPlan"] = StepReport(Generation),
+            ["BuildProjectScaffold"] = StepReport(Scaffold),
+            ["BuildAndImportPlcArtifact"] = StepReport(BuildImport),
+            ["ImportPlcBlockVerified"] = StepReport(VerifiedImport),
+            ["SeedProjectFromReference"] = Offline(EngineeringWithoutReadback),
+            ["RunToolTransaction"] = Offline(EngineeringWithoutReadback),
+            ["ImportPlcTagTablesFromDirectory"] = Offline(EngineeringWithoutReadback),
 
             // PLC software and organisation
             ["CreatePlcBlockGroup"] = Offline(Engineering),
@@ -251,8 +268,7 @@ namespace TiaMcp.Logic.V4
             ["WriteUnifiedRuntimeTags"] = Offline(Online),
             ["WritePlcSimAdvancedTags"] = Offline(Online),
             ["ManageOnlineDriveFunctions"] = Offline(Online, Read),
-            // Without the adapter action a failure cannot distinguish a CPU write, an offline snapshot or a read.
-            ["ManagePlcDataBlockSnapshot"] = Offline(DataBlockSnapshot, Read, "exportSnapshot", null),
+            ["ManagePlcDataBlockSnapshot"] = new(DataBlockSnapshot, offline: true, reads: Read),
             ["SetPlcWatchTableModifyValue"] = Offline(WatchTableValue),
             ["UploadStationFromPlc"] = Offline(StationUpload),
             ["UploadDeviceParameters"] = Offline(ProjectData),
@@ -390,19 +406,24 @@ namespace TiaMcp.Logic.V4
         internal static bool IsReadAction(string tool, string action) =>
             Profiles.TryGetValue(tool, out var profile) && profile.IsRead(action);
 
-        public static JsonNode Stamp(JsonObject envelope)
+        public static JsonNode Stamp(JsonObject envelope) => Stamp(envelope, default);
+
+        public static JsonNode Stamp(JsonObject envelope, JsonElement arguments)
         {
-            if (envelope["meta"] is JsonObject meta && meta["stages"] == null && (string?)meta["tool"] is string tool && For(tool, envelope) is { } stages)
+            if (envelope["meta"] is JsonObject meta && meta["stages"] == null && (string?)meta["tool"] is string tool
+                && For(tool, envelope, arguments) is { } stages)
                 return EnvelopeMutation.WithStages(envelope, stages);
             return envelope;
         }
 
-        public static Stages? For(string tool, JsonObject envelope)
+        public static Stages? For(string tool, JsonObject envelope) => For(tool, envelope, default);
+
+        public static Stages? For(string tool, JsonObject envelope, JsonElement arguments)
         {
             var meta = envelope["meta"];
             if (!Profiles.TryGetValue(tool, out var profile) || (string?)meta?["tool"] != tool) return null;
             var primary = FromOutcome((string?)meta?["outcome"]);
-            return primary.HasValue ? profile.Evaluate(primary.Value, (string?)meta?["execution"], envelope["data"] as JsonObject) : null;
+            return primary.HasValue ? profile.Evaluate(primary.Value, (string?)meta?["execution"], envelope["data"] as JsonObject, arguments) : null;
         }
 
         private static StageState? FromOutcome(string? outcome) => outcome switch {
@@ -459,8 +480,18 @@ namespace TiaMcp.Logic.V4
             => new(write, readback, NotApplicable, NotDone, NotApplicable, NotApplicable);
         private static Stages Online(StageState write, JsonObject? evidence)
             => new(write, Readback(write, evidence, AllVerified(evidence?["items"])), NotApplicable, NotApplicable, NotApplicable, NotDone);
-        private static Stages DataBlockSnapshot(StageState write, JsonObject? evidence)
-            => Text(evidence, "action") == "createSnapshot" ? ProjectData(write, evidence) : Online(write, evidence);
+        private static Stages? DataBlockSnapshot(StageState write, JsonObject? data, JsonElement arguments)
+        {
+            var evidence = Evidence(data);
+            var action = Text(evidence, "action");
+            if (action == null && arguments.ValueKind == JsonValueKind.Object && arguments.TryGetProperty("action", out var requested)
+                && requested.ValueKind == JsonValueKind.String) action = requested.GetString();
+            return action switch {
+                "createSnapshot" => ProjectData(write, evidence),
+                "loadSnapshotAsActualValues" or "loadStartValuesAsActualValues" => Online(write, evidence),
+                _ => null
+            };
+        }
         private static Stages WatchTableValue(StageState write, JsonObject? evidence)
             => ProjectData(write, Flag(evidence, "readbackVerified") == true ? Readback(write, evidence, positive: true) : NotDone);
         private static Stages StationUpload(StageState write, JsonObject? evidence)
@@ -472,6 +503,84 @@ namespace TiaMcp.Logic.V4
 
         private static Stages EngineeringWithoutReadback(StageState write, JsonObject? _) => new(write, NotDone, NotDone, NotDone, NotDone, NotDone);
         private static Stages Compiler(StageState compile, JsonObject? _) => new Stages(NotApplicable, NotApplicable, compile, NotDone, NotDone, NotDone);
+
+        private static Stages Consistent(StageState primary, Stages stages)
+        {
+            StageState Normalize(StageState state) => primary switch {
+                NotDone when state != NotApplicable => NotDone,
+                Done when state is Failed or Partial or Unknown => NotDone,
+                _ => state
+            };
+            if (primary == Unknown && !new[] { stages.Write, stages.Readback, stages.Compile, stages.Save, stages.Download, stages.Behavior }.Contains(Unknown))
+                return new Stages(Unknown, stages.Readback, stages.Compile, stages.Save, stages.Download, stages.Behavior);
+            if (primary is not (Done or NotDone)) return stages;
+            return new Stages(Normalize(stages.Write), Normalize(stages.Readback), Normalize(stages.Compile),
+                Normalize(stages.Save), Normalize(stages.Download), Normalize(stages.Behavior));
+        }
+
+        private static StageState GenerationStep(JsonObject row) => Text(row, "status") switch {
+            "succeeded" => Done,
+            "partial" => Partial,
+            "failed" or "diverged" or "effect-diverged" => Failed,
+            "unknown" => Unknown,
+            "read-failed" => (string?)row["result"]?["meta"]?["execution"] is "read-only" or "not-started" ? NotDone : Unknown,
+            _ => NotDone
+        };
+
+        private static StageState Aggregate(IEnumerable<StageState> rows)
+        {
+            var states = rows.ToHashSet();
+            if (states.Contains(Unknown)) return Unknown;
+            if (states.Count == 1 && states.Contains(Done)) return Done;
+            if (states.Contains(Done) || states.Contains(Partial)) return Partial;
+            return states.Contains(Failed) ? Failed : NotDone;
+        }
+
+        private static Stages Generation(StageState primary, JsonObject? data)
+        {
+            var steps = (data?["steps"] as JsonArray)?.OfType<JsonObject>() ?? Enumerable.Empty<JsonObject>();
+            var groups = steps.ToLookup(row => Text(row, "tool") switch {
+                "CompilePlcDiagnostics" => "compile",
+                "SaveProject" => "save",
+                "PublishGenerationRecord" or "ArchiveSavedProject" => "ignored",
+                _ => "write"
+            }, GenerationStep);
+            return new Stages(Aggregate(groups["write"]), NotDone, Aggregate(groups["compile"]), Aggregate(groups["save"]), NotDone, NotDone);
+        }
+
+        private static Stages Scaffold(StageState primary, JsonObject? data)
+        {
+            if (data?["steps"] is not JsonArray steps) return EngineeringWithoutReadback(primary, null);
+            var groups = steps.OfType<JsonObject>().ToLookup(row => Text(row, "step") switch {
+                "compile" => "compile", "save" => "save", _ => "write"
+            }, row => Text(row, "status"));
+            StageState Result(string group) => groups[group].Contains("failed") ? Unknown : groups[group].Contains("ok") ? Done : NotDone;
+            return new Stages(Result("write"), NotDone, Result("compile"), Result("save"), NotDone, NotDone);
+        }
+
+        private static Stages BuildImport(StageState primary, JsonObject? data)
+        {
+            var compile = NotDone;
+            if (data?["compile"] is JsonObject report)
+                compile = string.Equals(Text(report, "state"), "Success", StringComparison.OrdinalIgnoreCase) ? Done : Failed;
+            var write = primary == Partial && compile == Failed && data?["failed"] is null or JsonArray { Count: 0 } ? Done : primary;
+            return new Stages(write, NotDone, compile, NotDone, NotDone, NotDone);
+        }
+
+        private static Stages VerifiedImport(StageState primary, JsonObject? data)
+        {
+            var evidence = Evidence(data);
+            bool imported = Flag(evidence, "importReturned") == true;
+            var compile = NotDone;
+            if (Flag(evidence, "compileRequested") == true)
+            {
+                if (Flag(evidence, "compileReturned") == true)
+                    compile = Text(evidence, "compileState") == "Error" || (int?)evidence?["compileErrorCount"] > 0 ? Failed : Done;
+                else if (imported && primary == Unknown) compile = Unknown;
+            }
+            var write = imported && (primary != Failed || compile == Failed) ? Done : primary;
+            return new Stages(write, Readback(primary, evidence), compile, NotDone, NotDone, NotDone);
+        }
 
         private static Stages Repair(StageState aggregate, JsonObject? data)
         {

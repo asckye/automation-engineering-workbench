@@ -8,30 +8,20 @@ using TiaMcp.Engine.Tests.Shared;
 using ProtocolHost = toolpipeline::TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.FoundationHost;
+using TiaMcp.FoundationHost.Tests;
 using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
 using Xunit;
 using Engine = toolpipeline::TiaMcp.FoundationHost;
 using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
 
-public sealed class WriteStagesTests
+public sealed class WriteStagesTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     private const string Pending = "not-done", Outside = "not-applicable";
     private static readonly string[] Keys = ["write", "readback", "compile", "save", "download", "behavior"];
 
-    private static readonly IReadOnlyDictionary<string, string> PendingParts = new Dictionary<string, string>(StringComparer.Ordinal) {
-        // Compound and batch writes in b2b
-        ["ApplyGenerationPlan"] = "b2",
-        ["BuildProjectScaffold"] = "b2",
-        ["SeedProjectFromReference"] = "b2",
-        ["BuildAndImportPlcArtifact"] = "b2",
-        ["ImportPlcBlockVerified"] = "b2",
-        ["RunToolTransaction"] = "b2",
-        ["ImportPlcTagTablesFromDirectory"] = "b2",
-    };
-
     [Fact]
-    public void Every_catalog_write_class_tool_has_a_profile_a_reason_or_a_pending_part()
+    public void Every_catalog_write_class_tool_has_a_profile_or_a_reason()
     {
         var catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(CatalogExampleFiles.Repository, "manifest", "tools-list.json")))!["tools"]!.AsArray();
         var writes = catalog.Where(row => (string?)row!["operation"] is "WRITE" or "ONLINE-WRITE" or "EXECUTE" or "FILE" or "SESSION")
@@ -39,10 +29,8 @@ public sealed class WriteStagesTests
         Assert.Equal(302, writes.Length);
         Assert.Equal(writes.Length, writes.Distinct(StringComparer.Ordinal).Count());
         Assert.All(WriteStages.NoStages, entry => Assert.False(string.IsNullOrWhiteSpace(entry.Value), entry.Key));
-        Assert.Equal(0, PendingParts.Values.Count(part => part == "b1b"));
-        Assert.Equal(7, PendingParts.Values.Count(part => part == "b2"));
         // Sequence equality also detects overlapping categories, extra names and missing catalog entries.
-        Assert.Equal(writes, WriteStages.Tools.Concat(WriteStages.NoStages.Keys).Concat(PendingParts.Keys).Order(StringComparer.Ordinal));
+        Assert.Equal(writes, WriteStages.Tools.Concat(WriteStages.NoStages.Keys).Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -190,6 +178,110 @@ public sealed class WriteStagesTests
         Assert.Equal("UNSUPPORTED_CAPABILITY", (string?)body["error"]?["code"]);
         Assert.Equal("not-started", (string?)body["meta"]!["execution"]);
         Expect(body, "rejected-before-operation");
+    }
+
+    [Fact]
+    public async Task Scaffold_reports_its_steps()
+    {
+        var body = await RoundTwoRegressionTests.ApplyScaffoldWithSourceRefusal();
+        Assert.Contains(body["data"]!["steps"]!.AsArray(), step => (string?)step?["status"] == "failed");
+        Expect(body, "unknown", write: "unknown");
+    }
+
+    [Theory, InlineData(false), InlineData(true)] // Empty selection is a read-only regression guard.
+    public async Task Tag_table_directory_import_reports_aggregate_stages(bool empty)
+    {
+        var body = await CanonicalBatchToolsTests.ApplyTagDirectory(empty);
+        var items = body["data"]!["items"]!.AsArray();
+        if (empty)
+        {
+            Assert.Empty(items);
+            Assert.Equal("read-only", (string?)body["meta"]!["execution"]);
+            Assert.False(body["meta"]!.AsObject().ContainsKey("stages"));
+        }
+        else
+        {
+            Assert.Equal(new[] { "completed", "failed", "not-started" }, items.Select(row => (string?)row!["status"]));
+            Assert.All(items.Take(2), row => Assert.False(row!["result"]!["meta"]!.AsObject().ContainsKey("stages")));
+            Assert.Null(items[2]!["result"]);
+            Expect(body, "partial", write: "partial");
+        }
+    }
+
+    [Fact]
+    public async Task Transaction_reports_the_aggregate_and_retains_child_results()
+    {
+        using var worker = new Worker("21");
+        bool committed = false;
+        worker.Reply = (operation, args) => {
+            if (operation == "engineering-services.BeginEngineeringTransaction") return JsonValue.Create("transaction");
+            if (operation == "engineering-services.CommitEngineeringTransaction") committed = true;
+            if (operation == "engineering-services.ReadEngineeringTransaction")
+                return JsonValue.Create((string?)args["member"] switch { "CanCommit" => true, "CommitRequested" => committed, _ => false });
+            return CatalogWorkerReplies.Create(operation, args, "21", worker.Project);
+        };
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21", worker: worker,
+            approvalWait: (card, settings, _) => Task.FromResult(new ApprovalOutcome(card, !settings.Enabled, null)));
+        using var session = fixture.EnterSession();
+        using var progress = Host.UseProgressRequest(SharedPipelineTests.Scope.Request("RunToolTransaction", new JsonObject()), CancellationToken.None);
+        var reply = await fixture.Call("RunToolTransaction", new { calls = new[] { new { name = "CreatePlcTypeGroup",
+            arguments = new { softwarePath = "PLC", groupPath = "Types" } } }, text = "Create group", dryRun = false, confirmChange = true });
+        var body = reply.StructuredContent!;
+        Assert.True((bool?)body["data"]?["evidence"]?["committed"], body.ToJsonString());
+        var item = Assert.Single(body["data"]!["items"]!.AsArray());
+        Assert.Equal("succeeded", (string?)item!["result"]!["meta"]!["outcome"]);
+        Assert.True(JsonNode.DeepEquals(body["data"]!["evidence"]!["results"]![0]!["result"], item["result"]));
+        // Forwarded Foundation children already carry their own stages in the transaction record.
+        Expect(item["result"]!, "succeeded", write: "done");
+        Expect(body, "succeeded", write: "done");
+    }
+
+    [Fact]
+    public async Task Generation_run_reports_compile_and_save_steps()
+    {
+        var (page, body) = await StagedGenerationTests.ApplyThroughServedTool();
+        Expect(page, "succeeded", write: "done", compile: "done", save: "done");
+        Assert.True((bool?)body["ok"], body.ToJsonString());
+        var steps = body["data"]!["steps"]!.AsArray();
+        Assert.NotEmpty(steps);
+        foreach (var row in steps)
+            output.WriteLine($"{row!["tool"]}: {row["result"]?["meta"]?["stages"]?.ToJsonString() ?? "no stages"}");
+        Expect(body, "succeeded", write: "done", compile: "done", save: "done");
+    }
+
+    [Theory, InlineData(true), InlineData(false)]
+    public async Task Uncertain_precheck_keeps_preview_evidence_on_foundation_and_host(bool foundation)
+    {
+        const string name = "ImportPlcBlock";
+        using var worker = new Worker("21");
+        using var fixture = new CatalogCallHarness("21");
+        using var session = fixture.EnterSession();
+        JsonNode body;
+        if (foundation)
+        {
+            worker.Reply = (_, args) => {
+                Assert.True((bool?)args["dryRun"]);
+                throw new WorkerOperationException("Preview interrupted.", -32603, "unknown") { Data = { ["foundationPriorMutation"] = true } };
+            };
+            body = await Call(Tool("21", name, worker, true, (_, _, _) => throw new InvalidOperationException("Unexpected approval.")), Import(worker));
+            Assert.True((bool?)body["data"]?["earlierMutationMayHaveChanged"], body.ToJsonString());
+        }
+        else
+        {
+            using var targets = new OnlineTargetSettingsScope(null);
+            var reply = Host.V4Result(WebWrite, new JsonObject { ["preview"] = true },
+                new Error("Preview interrupted.", new OutcomeUnknownDetails("preview", new Dictionary<string, JsonElement>())),
+                Outcome.Unknown, Execution.Unknown, Completeness.Unknown);
+            var preview = new UncertainPreview(Host.CatalogView.Find(WebWrite)!.Tool, reply);
+            body = await Call(new ProtocolHost.SerializedCallTool(preview), WebArguments("127.0.0.1"));
+            Assert.True(JsonNode.DeepEquals(reply.StructuredContent!["data"], body["data"]));
+            Assert.True(JsonNode.DeepEquals(reply.StructuredContent["error"], body["error"]));
+        }
+        Assert.Equal("unknown", (string?)body["meta"]!["outcome"]);
+        Assert.Equal("unknown", (string?)body["meta"]!["execution"]);
+        Assert.Equal("OUTCOME_UNKNOWN", (string?)body["error"]!["code"]);
+        Assert.Contains(body["meta"]!["warnings"]!.AsArray(), w => (string?)w?["code"] == "APPROVAL_PRECHECK_REFUSED");
+        Assert.False(body["meta"]!.AsObject().ContainsKey("stages"));
     }
 
     private static void Expect(JsonNode body, string outcome, string write = Pending, string readback = Pending,
