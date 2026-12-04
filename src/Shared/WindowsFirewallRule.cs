@@ -190,15 +190,16 @@ namespace TiaOpenness.Shared
             list.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries).Select(item => item.Trim());
 
         private static bool ContainsAddress(string list, string address) =>
-            Entries(list).Select(WithoutIPv4HostMask).Contains(WithoutIPv4HostMask(address), StringComparer.OrdinalIgnoreCase);
+            Entries(list).Select(NormalizeIPv4Host).Contains(NormalizeIPv4Host(address), StringComparer.OrdinalIgnoreCase);
 
-        private static string WithoutIPv4HostMask(string address)
+        private static string NormalizeIPv4Host(string address)
         {
-            int slash = address.IndexOf('/');
-            if (slash < 0) return address;
-            string mask = address.Substring(slash + 1);
-            if (mask != "32" && mask != "255.255.255.255") return address;
-            string host = address.Substring(0, slash);
+            int separator = address.IndexOfAny(new[] { '/', '-' });
+            if (separator < 0) return address;
+            string host = address.Substring(0, separator);
+            string suffix = address.Substring(separator + 1);
+            bool singleHost = address[separator] == '-' ? suffix == host : suffix == "32" || suffix == "255.255.255.255";
+            if (!singleHost) return address;
             return IPAddress.TryParse(host, out var ip) && ip.AddressFamily == AddressFamily.InterNetwork ? host : address;
         }
 

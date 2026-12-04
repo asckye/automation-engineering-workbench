@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The Workbench recognises a firewall rule for a single IPv4 address when Windows reports it as a range with identical endpoints.
+- Windows 将单个 IPv4 地址显示为起止相同的范围时，工作台现在能正确识别对应的防火墙规则。
+
 ## [4.1.0] - 2026-12-04
 
 ### Added
