@@ -19,6 +19,23 @@ using Xunit;
 [Collection(BundleSelectionCollection.Name)]
 public sealed class PackagedNoTiaReadinessTests
 {
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task Readiness_refusal_stamps_only_an_applied_runtime_tag_write(bool preview)
+    {
+        using var host = new Host("21");
+        using var data = new IsolatedData(host.Scratch);
+        using var session = host.EnterSession();
+        const string name = "WriteUnifiedRuntimeTags";
+        var tool = Assert.Single(ReadinessGuard.Wrap([Server.ToolInvoker.CreateTool(Server.CatalogView.Find(name)!)]));
+        var args = new JsonObject { ["writes"] = new JsonArray(new JsonObject { ["name"] = "Ready", ["value"] = true }),
+            ["confirmWrite"] = true, ["dryRun"] = preview };
+        var body = (await tool.InvokeAsync(SharedPipelineTests.Scope.Request(name, args))).StructuredContent!;
+        Assert.Equal("tia-openness-environment", (string?)body["error"]?["details"]?["resource"]);
+        Assert.Equal("not-started", (string?)body["meta"]?["execution"]);
+        if (preview) Assert.False(body["meta"]!.AsObject().ContainsKey("stages"));
+        else Assert.Equal("not-done", (string?)body["meta"]?["stages"]?["write"]);
+    }
+
     [Theory, InlineData("14sp1"), InlineData("15.1"), InlineData("16"), InlineData("17")]
     [InlineData("18"), InlineData("19"), InlineData("20"), InlineData("21")]
     public async Task Worker_restart_refuses_before_requesting_Workbench_approval(string release)

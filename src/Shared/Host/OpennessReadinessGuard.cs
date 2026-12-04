@@ -78,25 +78,30 @@ namespace TiaMcpServer.Dispatch
             return RequiresOpenness(name) ? name : null;
         }
 
-        private static CallToolResult? Check(string name, RequestContext<CallToolRequestParams> request)
+        private static CallToolResult? Check(Tool declaration, RequestContext<CallToolRequestParams> request)
         {
+            string name = declaration.Name;
             var suppliedArguments = request.Params?.Arguments;
             var target = NativeTarget(name, key => suppliedArguments != null && suppliedArguments.TryGetValue(key, out var value) ? value : default);
             if (target == null || OpennessReadiness.Ready) return null;
             var arguments = JsonSerializer.SerializeToElement(suppliedArguments ?? new Dictionary<string, JsonElement>());
             var admission = McpServer.ValidateInfrastructureExample(name,
                 JsonNode.Parse(arguments.GetRawText())!.AsObject());
+            var stampArguments = arguments;
             if (admission != null && name == "CallTool" && arguments.TryGetProperty("name", out var targetName)
                 && targetName.ValueKind == JsonValueKind.String
                     && (!arguments.TryGetProperty("arguments", out var supplied) || supplied.ValueKind == JsonValueKind.Object))
-                admission = McpServer.TargetInputError(targetName.GetString()!, new TiaMcp.Logic.V4.Inputs.ToolArguments(
-                    arguments.TryGetProperty("arguments", out var targetArguments) ? targetArguments : JsonSerializer.SerializeToElement(new { })),
-                        admission);
+            {
+                stampArguments = supplied.ValueKind == JsonValueKind.Object ? supplied : JsonSerializer.SerializeToElement(new { });
+                admission = McpServer.TargetInputError(targetName.GetString()!, new TiaMcp.Logic.V4.Inputs.ToolArguments(stampArguments), admission);
+                declaration = McpServer.CatalogView.Find(targetName.GetString()!)?.Tool ?? declaration;
+            }
+            CallToolResult Stamp(CallToolResult result) => McpServer.IsReadOnlyApprovalPreview
+                ? result : McpServer.WithWriteStages(result, declaration, stampArguments);
             if (admission != null)
-                return McpServer.V4TargetReject(
+                return Stamp(McpServer.V4TargetReject(
                     name == "CallTool" && admission.Details is InvalidArgumentDetails { Parameter: not "" }
-                        ? target : name, admission,
-                    McpServer.CurrentBehaviorTargets(name, arguments));
+                        ? target : name, admission, McpServer.CurrentBehaviorTargets(name, arguments)));
             var cause = OpennessReadiness.Cause ?? "TIA Openness initialization has not completed.";
             var fix = OpennessReadiness.FixEn ?? "Run `tia doctor` to inspect the TIA Openness installation.";
             var fixZh = OpennessReadiness.FixZh ?? Runtime.EnvironmentDoctor.DefaultFixZh;
@@ -105,7 +110,7 @@ namespace TiaMcpServer.Dispatch
             var error = new Error(cause + " " + fix, new ResourceUnavailableDetails("tia-openness-environment"));
             // The surrounding serialized-call audit records this refusal (request and end, no start) and shares its requestId.
             var refusal = McpServer.V4Reject(name, error, data);
-            return McpServer.DiscloseTargets(refusal, name, arguments);
+            return Stamp(McpServer.DiscloseTargets(refusal, name, arguments));
         }
 
         private sealed class GuardedTool : McpServerTool
@@ -116,7 +121,7 @@ namespace TiaMcpServer.Dispatch
 
             public override async ValueTask<CallToolResult> InvokeAsync(RequestContext<CallToolRequestParams> request,
                 CancellationToken cancellationToken = default)
-                => Check(ProtocolTool.Name, request)
+                => Check(ProtocolTool, request)
                     ?? await inner.InvokeAsync(request, cancellationToken).ConfigureAwait(false);
         }
     }

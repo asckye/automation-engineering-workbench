@@ -10,7 +10,7 @@ namespace TiaMcp.Logic.V4
     {
         private delegate Stages Shape(StageState primary, JsonObject? data);
 
-        private sealed class Profile(Shape shape, bool useEvidence = false, Func<string, bool>? reads = null, params string[] fileOnlyActions)
+        private sealed class Profile(Shape shape, bool useEvidence = false, Func<string, bool>? reads = null, params string?[] unstagedActions)
         {
             internal bool IsRead(string action) => reads?.Invoke(action) == true;
 
@@ -19,14 +19,13 @@ namespace TiaMcp.Logic.V4
                 if (!useEvidence) return shape(primary, data);
                 if (execution == "read-only") return null;
                 var evidence = data?["evidence"] as JsonObject ?? data;
-                if (fileOnlyActions.Length > 0 && evidence?["action"] is JsonValue value
-                    && value.TryGetValue<string>(out var action) && Array.IndexOf(fileOnlyActions, action) >= 0) return null;
+                if (unstagedActions.Length > 0 && Array.IndexOf(unstagedActions, Text(evidence, "action")) >= 0) return null;
                 return shape(primary, evidence);
             }
         }
 
         private static Profile Offline(Shape shape, params string[] fileOnlyActions) => new(shape, true, null, fileOnlyActions);
-        private static Profile Offline(Shape shape, Func<string, bool> reads, params string[] fileOnlyActions) => new(shape, true, reads, fileOnlyActions);
+        private static Profile Offline(Shape shape, Func<string, bool> reads, params string?[] unstagedActions) => new(shape, true, reads, unstagedActions);
         private static bool Read(string action) => action == "read";
         private static bool ReadOrList(string action) => action is "read" or "list";
 
@@ -62,7 +61,7 @@ namespace TiaMcp.Logic.V4
             ["ImportPlcExternalSource"] = Offline(Engineering),
             ["ImportPlcWatchTableOffline"] = Offline(Engineering),
             ["ManagePlcBlockProtection"] = Offline(Engineering, Read),
-            ["ManagePlcBlockWriteProtection"] = Offline(Engineering, ReadOrList),
+            ["ManagePlcBlockWriteProtection"] = Offline(Engineering, Read),
             ["ManagePlcDocuments"] = Offline(Engineering, ReadOrList, "export"),
             ["ManagePlcExternalSources"] = Offline(Engineering, ReadOrList),
             ["ManagePlcSoftwareUnit"] = Offline(Engineering, ReadOrList),
@@ -79,9 +78,9 @@ namespace TiaMcp.Logic.V4
             ["ImportAlarmTextLists"] = Offline(Engineering),
             ["ImportOpcUaInterface"] = Offline(Engineering),
             ["ImportPlcAlarmInstanceTexts"] = Offline(Engineering),
-            ["ManageOpcUaAccessControl"] = Offline(Engineering, ReadOrList),
-            ["ManageOpcUaInterface"] = Offline(Engineering, ReadOrList),
-            ["ManagePlcAlarmTextList"] = Offline(Engineering, ReadOrList),
+            ["ManageOpcUaAccessControl"] = Offline(Engineering),
+            ["ManageOpcUaInterface"] = Offline(Engineering, Read),
+            ["ManagePlcAlarmTextList"] = Offline(Engineering, Read),
             ["ManagePlcSupervision"] = Offline(Engineering, action => action is "read" or "readComposition", "exportSettings"),
             ["SetOpcUaInterfaceEnabled"] = Offline(Engineering),
 
@@ -90,7 +89,7 @@ namespace TiaMcp.Logic.V4
             ["ImportTechnologyObject"] = Offline(Engineering),
             ["ImportTechnologyObjectsFromDirectory"] = Offline(Engineering),
             ["ManageMotionAxis"] = Offline(Engineering, Read),
-            ["ManageTechnologyObject"] = Offline(Engineering, ReadOrList),
+            ["ManageTechnologyObject"] = Offline(Engineering, Read),
 
             // SINUMERIK and SIMOTION
             ["ImportSinumerikAlarmTexts"] = Offline(Engineering),
@@ -165,7 +164,7 @@ namespace TiaMcp.Logic.V4
             ["ImportProjectTexts"] = Offline(Engineering),
             ["InvokeObject"] = Offline(Engineering),
             ["InvokeService"] = Offline(Engineering),
-            ["ManageProjectCompilationSettings"] = Offline(ProjectData, ReadOrList),
+            ["ManageProjectCompilationSettings"] = Offline(ProjectData, Read),
             ["ManageProjectLanguage"] = Offline(Engineering, Read),
             ["ManageTeamcenterDataset"] = Offline(WriteOnly, action => action is "search", "download"),
             ["ManageTeamcenterWorkflow"] = Offline(WriteOnly, action => action is "readCustomAttributes"),
@@ -216,7 +215,7 @@ namespace TiaMcp.Logic.V4
             ["ExchangeUnifiedScriptModules"] = Offline(Engineering, "export"),
             ["ExchangeUnifiedTags"] = Offline(Engineering, "export"),
             ["ImportUnifiedEngineeringList"] = Offline(Engineering),
-            ["ImportUnifiedOpcUaAlarms"] = Offline(Engineering, action => action != "import"),
+            ["ImportUnifiedOpcUaAlarms"] = Offline(Engineering, Read),
             ["ManageUnifiedDynamization"] = Offline(Engineering, Read),
             ["ManageUnifiedEngineeringObject"] = Offline(Engineering),
             ["ManageUnifiedEvent"] = Offline(Engineering, Read),
@@ -245,6 +244,20 @@ namespace TiaMcp.Logic.V4
             ["ManageLibraryType"] = Offline(Engineering),
             ["ManageLibraryTypeVersion"] = Offline(Engineering, action => action is "read" or "findInstances"),
             ["SynchronizeLibrary"] = Offline(Engineering),
+
+            ["InvokeUnifiedOpenPipe"] = Offline(Online),
+            ["SetPlcWebOperatingMode"] = Offline(Online),
+            ["WritePlcWebVars"] = Offline(Online),
+            ["WriteUnifiedRuntimeTags"] = Offline(Online),
+            ["WritePlcSimAdvancedTags"] = Offline(Online),
+            ["ManageOnlineDriveFunctions"] = Offline(Online, Read),
+            // Without the adapter action a failure cannot distinguish a CPU write, an offline snapshot or a read.
+            ["ManagePlcDataBlockSnapshot"] = Offline(DataBlockSnapshot, Read, "exportSnapshot", null),
+            ["SetPlcWatchTableModifyValue"] = Offline(WatchTableValue),
+            ["UploadStationFromPlc"] = Offline(StationUpload),
+            ["UploadDeviceParameters"] = Offline(ProjectData),
+            ["CreateProject"] = Offline(ProjectData),
+            ["ManageMultiuserSession"] = Offline(WriteOnly, HostBehavior.IsMultiuserRead),
         };
 
         private const string Session = "Session, discovery or environment call; it changes no engineering data.";
@@ -256,6 +269,11 @@ namespace TiaMcp.Logic.V4
         private const string LibraryLifecycle = "Opens, closes, saves or archives global library files; not a project change.";
         private const string FileOutput = "Writes files outside the project; the project is unchanged.";
         private const string ActionNotInResult = "The result does not identify the action that distinguishes a file export from a project change.";
+        private const string Simulator = "Changes only the lifecycle of a PLCSIM Advanced instance; no project data or PLC value.";
+        private const string TestRun = "Runs tests; the verdict is in data, not in a write stage.";
+        private const string ExternalProcess = "Runs an external companion process whose effects are not observed.";
+        private const string BatchForward = "Runs other tools; each item carries that tool's own result and stages.";
+        private const string ProjectRetrieval = "Restores a saved archive into a new project directory and opens it; existing engineering data is unchanged.";
 
         internal static readonly IReadOnlyDictionary<string, string> NoStages = new Dictionary<string, string>(StringComparer.Ordinal)
         {
@@ -355,6 +373,16 @@ namespace TiaMcp.Logic.V4
             ["ExchangePlcSupervisions"] = ActionNotInResult,
             ["ExchangeMotionCamData"] = ActionNotInResult,
             ["ManageDccChart"] = ActionNotInResult,
+
+            ["DownloadPlcToFolder"] = FileOutput,
+            ["GeneratePlcLoadableFile"] = FileOutput,
+            ["ManagePlcSimAdvancedInstance"] = Simulator,
+            ["RunTestSuiteCase"] = TestRun,
+            ["RunPlcTestLibrary"] = TestRun,
+            ["RunPlcSimAdvancedTestScenario"] = TestRun,
+            ["RunPlcCompanionTool"] = ExternalProcess,
+            ["ApplyToolBatch"] = BatchForward,
+            ["RetrieveProjectArchive"] = ProjectRetrieval,
         };
 
         internal static IEnumerable<string> Tools => Profiles.Keys;
@@ -398,10 +426,15 @@ namespace TiaMcp.Logic.V4
         private static bool? Flag(JsonObject? evidence, string key)
             => evidence?[key] is JsonValue value && value.TryGetValue<bool>(out var flag) ? flag : null;
 
-        private static StageState Readback(StageState write, JsonObject? evidence)
+        private static string? Text(JsonObject? evidence, string key)
+            => evidence?[key] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+
+        private static bool AllVerified(JsonNode? results)
+            => results is JsonArray { Count: > 0 } rows && rows.All(row => Flag(row as JsonObject, "verified") == true);
+
+        private static StageState Readback(StageState write, JsonObject? evidence, bool positive = false)
         {
             if (write == NotDone || evidence == null || Flag(evidence, "readbackFailed") == true) return NotDone;
-            bool positive = false;
             foreach (string key in VerificationFlags)
             {
                 var flag = Flag(evidence, key);
@@ -410,8 +443,7 @@ namespace TiaMcp.Logic.V4
             }
             if (evidence.TryGetPropertyValue("writeResults", out var results))
             {
-                if (results is not JsonArray { Count: > 0 } rows || !rows.All(row => Flag(row as JsonObject, "verified") == true)) return NotDone;
-                return Done;
+                return AllVerified(results) ? Done : NotDone;
             }
             return positive ? Done : NotDone;
         }
@@ -422,7 +454,18 @@ namespace TiaMcp.Logic.V4
 
         private static Stages Engineering(StageState write, JsonObject? evidence) => new(write, Readback(write, evidence), NotDone, NotDone, NotDone, NotDone);
         private static Stages ProjectData(StageState write, JsonObject? evidence)
-            => new(write, Readback(write, evidence), NotApplicable, NotDone, NotApplicable, NotApplicable);
+            => ProjectData(write, Readback(write, evidence));
+        private static Stages ProjectData(StageState write, StageState readback)
+            => new(write, readback, NotApplicable, NotDone, NotApplicable, NotApplicable);
+        private static Stages Online(StageState write, JsonObject? evidence)
+            => new(write, Readback(write, evidence, AllVerified(evidence?["items"])), NotApplicable, NotApplicable, NotApplicable, NotDone);
+        private static Stages DataBlockSnapshot(StageState write, JsonObject? evidence)
+            => Text(evidence, "action") == "createSnapshot" ? ProjectData(write, evidence) : Online(write, evidence);
+        private static Stages WatchTableValue(StageState write, JsonObject? evidence)
+            => ProjectData(write, Flag(evidence, "readbackVerified") == true ? Readback(write, evidence, positive: true) : NotDone);
+        private static Stages StationUpload(StageState write, JsonObject? evidence)
+            => ProjectData(write, write != NotDone && Flag(evidence, "operationSuccess") == true
+                && !string.IsNullOrEmpty(Text(evidence, "uploadedStation")) ? Done : NotDone);
         private static Stages WriteOnly(StageState write, JsonObject? evidence)
             => new(write, Readback(write, evidence), NotApplicable, NotApplicable, NotApplicable, NotApplicable);
         private static Stages Save(StageState save, JsonObject? _) => new(NotApplicable, NotApplicable, NotApplicable, save, NotApplicable, NotApplicable);

@@ -137,11 +137,18 @@ namespace TiaMcpServer.ModelContextProtocol
 
         private static async Task<CallToolResult> CallToolCoreAsync(string name, ToolArguments? arguments, Func<Task<CallToolResult?>>? beforeDispatch = null)
         {
+            AllToolDescriptors(includeUnavailable: true).TryGetValue(name ?? "", out var target);
+            CallToolResult WithTargetStages(CallToolResult result) => IsReadOnlyApprovalPreview || target == null || IsUncertainApprovalPrecheck(result)
+                ? result : WithWriteStages(result, target.Tool, (arguments ?? EmptyArguments()).Json);
+            // Before dispatch, a successful result can only be a no-effect preview.
+            CallToolResult AuditBridgeResult(AuditInvocation? scope, CallToolResult result, bool disabled)
+                => CompleteBridgeAudit(scope, result.IsError == true ? WithTargetStages(result) : result, disabled);
 #if TIA_ENGINE_HOST
             arguments = TiaMcp.FoundationHost.CanonicalParameterTool.ApplyDefaults(name, arguments ?? EmptyArguments(), out var defaultError);
-            if (defaultError != null) return V4Reject(name, defaultError);
+            if (defaultError != null) return WithTargetStages(V4Reject(name, defaultError));
             if (TiaMcp.FoundationHost.PresetProjectGuard.Check(name,
-                JsonNode.Parse(arguments.Value.Json.GetRawText())!.AsObject()) is { } presetRefusal) return V4Reject(name, presetRefusal);
+                JsonNode.Parse(arguments.Value.Json.GetRawText())!.AsObject()) is { } presetRefusal)
+                return WithTargetStages(V4Reject(name, presetRefusal));
             if (CatalogView.Find(name)?.Execution == "foundation")
             {
                 var input = arguments ?? EmptyArguments();
@@ -158,8 +165,10 @@ namespace TiaMcpServer.ModelContextProtocol
                         return FinishRefusal(() => BindingRefusal(name, input, rejected));
                     var fields = TargetInputError(name, input, rejected);
                     if (!ReferenceEquals(fields, rejected))
-                        return FinishApproval(V4TargetReject(name, fields, CurrentBehaviorTargets("CallTool", JsonSerializer.SerializeToElement(new { name }))),
-                                null);
+                    {
+                        var refusal = V4TargetReject(name, fields, CurrentBehaviorTargets("CallTool", JsonSerializer.SerializeToElement(new { name })));
+                        return FinishApproval(WithTargetStages(refusal), null);
+                    }
                     return (await BridgeWait.On(ToolInvoker.InvokeAsync(name, input, ApprovalPreviewDepth.Value > 0)).ConfigureAwait(false)).Result;
                 }
                 // Runtime-channel declarations admit caller files at CallTool before the target can request approval.
@@ -186,8 +195,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 finally { FoundationBeforeDispatch = previous; }
             }
 #endif
-            bool write = AllToolDescriptors(includeUnavailable: true).TryGetValue(name ?? "", out _)
-                && ApprovalWrite(name ?? "", (arguments ?? EmptyArguments()).Json.GetRawText());
+            bool write = target != null && ApprovalWrite(name ?? "", (arguments ?? EmptyArguments()).Json.GetRawText());
             bool disabled = McpApprovalContext.Value && ApprovalDisabled(name ?? "", (arguments ?? EmptyArguments()).Json.GetRawText());
             string requestId = Meta.Correlate(InvocationJournal.CorrelationId);
             using var audit = TiaOpenness.Shared.AuditInvocation.Begin(write, McpServer.InvocationHostTag, ReleaseKey, name ?? "", requestId);
@@ -207,18 +215,28 @@ namespace TiaMcpServer.ModelContextProtocol
                 return AuditBridgeResult(audit, V4Reject("CallTool", new Error("CallTool cannot invoke itself. Pass the name of the target tool.",
                     new InvalidArgumentDetails("name", Array.Empty<string>()))), disabled);
             bool issued = false;
-            try { return AuditBridgeResult(audit, await BridgeWait.On(ApprovedBridgeCallAsync(name, (arguments ?? EmptyArguments()).Json.GetRawText(),
-                async () =>
-                {
-                    issued = true;
-                    return (await BridgeWait.On(call!.InvokeAsync(ApprovalPreviewDepth.Value > 0)).ConfigureAwait(false)).Result;
-                },
-                    beforeDispatch)).ConfigureAwait(false), disabled); }
+            try
+            {
+                var targetJson = (arguments ?? EmptyArguments()).Json.GetRawText();
+                var result = await BridgeWait.On(ApprovedBridgeCallAsync(name, targetJson, async () =>
+                    {
+                        issued = true;
+                        return (await BridgeWait.On(call!.InvokeAsync(ApprovalPreviewDepth.Value > 0)).ConfigureAwait(false)).Result;
+                    }, beforeDispatch, WithTargetStages)).ConfigureAwait(false);
+                return AuditBridgeResult(audit, result, disabled);
+            }
             catch (OperationCanceledException) when (!issued) /* swallow(privacy): typed cancellation before dispatch does not expose exception text */
             { return AuditBridgeResult(audit, V4TargetReject(name, new Error("The request was cancelled before dispatch.",
                 new CancelledDetails("tool-queue")), CurrentBehaviorTargets(name, (arguments ?? EmptyArguments()).Json)), disabled); }
             catch (Exception ex)
             { return AuditBridgeResult(audit, TargetFailure(name, ex, issued, (arguments ?? EmptyArguments()).Json.GetRawText()), disabled); }
+        }
+
+        private static CallToolResult CompleteBridgeAudit(AuditInvocation? audit, CallToolResult result, bool disabled)
+        {
+            result = FinishApproval(result, null, disabled);
+            if (audit != null) audit.Complete(ResultBody(result)?.ToJsonString());
+            return result;
         }
 
         private static CallToolResult BindingRefusal(string name, ToolArguments input, Error error)
@@ -228,13 +246,6 @@ namespace TiaMcpServer.ModelContextProtocol
             var rejected = V4TargetReject(target, error, current: CurrentBehaviorTargets("CallTool", JsonSerializer.SerializeToElement(new { name })));
             RecordCallRejection(name, input, rejected);
             return rejected;
-        }
-
-        private static CallToolResult AuditBridgeResult(TiaOpenness.Shared.AuditInvocation? audit, CallToolResult result, bool disabled = false)
-        {
-            result = FinishApproval(result, null, disabled);
-            if (audit != null) audit.Complete(ResultBody(result)?.ToJsonString());
-            return result;
         }
 
         internal static CallToolResult TargetFailure(string tool, Exception error, bool issued, string? arguments = null)

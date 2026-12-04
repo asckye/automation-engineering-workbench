@@ -384,7 +384,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 Content = new[] { new TextContentBlock { Text = body.ToJsonString() } } };
         }
         internal static async Task<CallToolResult> ApprovedBridgeCallAsync(string name, string arguments, Func<Task<CallToolResult>> invoke,
-            Func<Task<CallToolResult?>>? beforeDispatch = null)
+            Func<Task<CallToolResult?>>? beforeDispatch = null, Func<CallToolResult, CallToolResult>? stampIssued = null)
         {
 #if TIA_ENGINE_HOST
             if (TiaMcp.FoundationHost.PresetProjectGuard.Check(name, JsonNode.Parse(arguments)!.AsObject()) is { } presetRefusal)
@@ -441,6 +441,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 catch (Exception error) when (credentials != null && error is not OperationCanceledException)
                 { invoked = TargetFailure(name, error, nativeCalls.NativeCallIssued, arguments); }
                 invoked = CredentialScope.Finish(invoked);
+                if (stampIssued != null) invoked = stampIssued(invoked);
                 return await BridgeWait
                     .On(FinishApprovalAsync(ObserveSessionOutcome(name, invoked, ApprovalWrite(name, arguments), arguments), approval,
                     McpApprovalContext.Value && ApprovalDisabled(name, arguments)))

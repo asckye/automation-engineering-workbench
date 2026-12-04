@@ -9,6 +9,85 @@ using Xunit;
 
 public sealed class WriteStagesContractTests
 {
+    [Theory, InlineData("WritePlcWebVars", true), InlineData("WritePlcWebVars", false)]
+    [InlineData("InvokeUnifiedOpenPipe", true)] // Regression guard for a read request.
+    public void Runtime_write_maps_flattened_item_evidence(string name, bool verified)
+    {
+        using var scope = Host.HardwareContract.UseRelease("21");
+        bool read = name == "InvokeUnifiedOpenPipe";
+        var items = new[] { new { verified = true, writeAttempted = true, writeOutcomeKnown = true },
+            new { verified, writeAttempted = true, writeOutcomeKnown = true } };
+        object response = read ? new { ok = true, data = new { message = "BrowseTags" } } : new { ok = verified, data = new { items } };
+        var body = Host.RuntimeToolContract.Map(name, response, read, true).StructuredContent!.AsObject();
+        Assert.Equal(verified ? "succeeded" : "partial", (string?)body["meta"]!["outcome"]);
+        var stages = WriteStages.For(name, body);
+        if (read) Assert.Null(stages);
+        else
+        {
+            Assert.NotNull(stages);
+            Assert.Equal(verified ? StageState.Done : StageState.Partial, stages.Write);
+            Assert.Equal(verified ? StageState.Done : StageState.NotDone, stages.Readback);
+        }
+    }
+
+    [Theory, InlineData("changeActivationState"), InlineData("read")]
+    public void Online_drive_maps_the_requested_action(string action)
+    {
+        const string name = "ManageOnlineDriveFunctions";
+        bool write = action != "read";
+        Check(name, new JsonObject { ["operationSuccess"] = true, ["action"] = action, ["mayHaveChanged"] = write },
+            "verified", write, null, true, r => Host.DriveToolContract.Map(name, r, write, true));
+    }
+
+    [Theory, InlineData("createSnapshot"), InlineData("loadSnapshotAsActualValues"), InlineData("exportSnapshot")]
+    public void Snapshot_uses_the_mapped_adapter_action(string action)
+    {
+        using var scope = Host.HardwareContract.UseRelease("21");
+        const string name = "ManagePlcDataBlockSnapshot";
+        var evidence = new JsonObject { ["action"] = action, ["operationSuccess"] = true, ["readbackVerified"] = false };
+        var body = Host.PlcToolContract.Map(name, new Host.ResponseMessage { Meta = evidence }, true, true).StructuredContent!.AsObject();
+        Assert.Equal("succeeded", (string?)body["meta"]!["outcome"]);
+        var stages = WriteStages.For(name, body);
+        if (action == "exportSnapshot") Assert.Null(stages);
+        else
+        {
+            Assert.NotNull(stages);
+            Assert.Equal(StageState.Done, stages.Write);
+            Assert.Equal(action == "createSnapshot" ? StageState.NotDone : StageState.NotApplicable, stages.Save);
+        }
+    }
+
+    [Theory, InlineData(true), InlineData(false)]
+    public void Watch_table_value_maps_the_row_comparison(bool verified)
+    {
+        using var scope = Host.HardwareContract.UseRelease("21");
+        const string name = "SetPlcWatchTableModifyValue";
+        var evidence = new JsonObject { ["success"] = verified, ["readbackVerified"] = verified, ["mayHaveChanged"] = true };
+        var body = Host.PlcToolContract.Map(name, new Host.ResponseMessage { Meta = evidence }, true, true).StructuredContent!.AsObject();
+        Assert.Equal(verified ? "succeeded" : "unknown", (string?)body["meta"]!["outcome"]);
+        Assert.Equal(verified ? StageState.Done : StageState.NotDone, WriteStages.For(name, body)?.Readback);
+    }
+
+    [Fact]
+    public void Station_upload_maps_the_device_presence_check()
+    {
+        using var scope = Host.HardwareContract.UseRelease("21");
+        const string name = "UploadStationFromPlc";
+        var reply = new Host.ResponseMessage { Meta = new JsonObject { ["uploadedStation"] = "PLC", ["operationSuccess"] = true } };
+        var body = Host.RuntimeToolContract.Map(name, reply, false, true).StructuredContent!.AsObject();
+        Assert.Equal("succeeded", (string?)body["meta"]!["outcome"]);
+        Assert.Equal(StageState.Done, WriteStages.For(name, body)?.Readback);
+    }
+
+    [Theory, InlineData("disconnectServer", true), InlineData("commit", null), InlineData("read", null)]
+    public void Multiuser_maps_server_changes_and_reads(string action, bool? verifiedAbsent)
+    {
+        const string name = "ManageMultiuserSession";
+        bool writes = action != "read";
+        Check(name, new JsonObject { ["action"] = action, ["operationSuccess"] = true, ["mayHaveChanged"] = writes },
+            "verifiedAbsent", writes, verifiedAbsent, false, r => Host.SecurityToolContract.MapResult(name, r, !writes, false));
+    }
+
     public static TheoryData<bool, bool?> Verification => new() {
         { true, true }, { true, null },
         // ManageHardwareObject, ManageNetworkDomain and ExchangeTestSuiteCase preview a write action. The other tools use a read action.

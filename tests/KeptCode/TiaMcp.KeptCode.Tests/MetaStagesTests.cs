@@ -100,18 +100,98 @@ public sealed class MetaStagesTests
         Assert.False(marked["meta"]!.AsObject().ContainsKey("stages"));
     }
 
+    [Theory, InlineData(false), InlineData(true)]
+    public void Approval_precheck_preserves_uncertain_preview_evidence(bool partial)
+    {
+        var meta = Metadata(partial ? Outcome.Partial : Outcome.Unknown, partial ? Execution.Partial : Execution.Unknown, partial ? Partial : Unknown);
+        var error = new Error("The preview could not finish.", partial ? new PartialFailureDetails(1, 1, 0)
+            : new OutcomeUnknownDetails("preview", new Dictionary<string, JsonElement>()));
+        var preview = JsonNode.Parse(V4Json.Serialize(Envelope.Create(new { preview = true }, error, meta)))!;
+        var refusal = TiaOpenness.Shared.ApprovalPrecheck.Mark(preview, "write-request");
+        var result = V4Json.Deserialize<Envelope>(refusal.ToJsonString());
+        Assert.Equal(meta.Outcome, result.Meta.Outcome);
+        Assert.Equal(meta.Execution, result.Meta.Execution);
+        Assert.True(JsonNode.DeepEquals(preview["meta"]!["stages"], refusal["meta"]!["stages"]));
+        Assert.True(JsonNode.DeepEquals(preview["error"], refusal["error"]));
+        Assert.True(JsonNode.DeepEquals(preview["data"], refusal["data"]));
+        var warning = Assert.Single(result.Meta.Warnings);
+        Assert.Equal(WarningCode.ApprovalPrecheckRefused, warning.Code);
+        Assert.Equal("approval-precheck", Assert.Single(warning.Details).Value.GetString());
+    }
+
     [Fact]
     public void WriteStages_profiles_name_registered_tools()
     {
         var catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "manifest", "tools-list.json")))!
             ["tools"]!.AsArray().ToDictionary(row => (string)row!["name"]!, row => (string)row!["operation"]!);
-        Assert.Equal(186, WriteStages.Tools.Count());
+        Assert.Equal(198, WriteStages.Tools.Count());
         foreach (string name in WriteStages.Tools)
         {
             Assert.True(catalog.ContainsKey(name), name);
             Assert.Contains(catalog[name], new[] { "WRITE", "ONLINE-WRITE", "EXECUTE", "FILE", "SESSION" });
         }
     }
+
+    // RuntimeChannelTools.cs:191-198 and 374-379: per-variable comparisons and operating-mode polling.
+    [Theory]
+    [InlineData("WritePlcWebVars", """{"items":[{"verified":true},{"verified":true}]}""", "succeeded", Done, Done)]
+    [InlineData("WriteUnifiedRuntimeTags", """{"items":[{"verified":true},{"verified":false}]}""", "partial", Partial, NotDone)]
+    [InlineData("WritePlcSimAdvancedTags", """{"items":[]}""", "succeeded", Done, NotDone)]
+    [InlineData("WritePlcWebVars", """{"readbackFailed":true,"items":[{"verified":true}]}""", "succeeded", Done, NotDone)]
+    [InlineData("SetPlcWebOperatingMode", """{"verified":true}""", "succeeded", Done, Done)]
+    public void Online_write_reports_readback_from_every_verified_item(string tool, string data, string outcome, StageState write, StageState readback)
+        => Expect(StagesFor(tool, outcome, outcome == "partial" ? "partial" : "completed", JsonNode.Parse(data)!.AsObject()),
+            write, readback, NotApplicable, NotApplicable, NotApplicable, NotDone);
+
+    // OnlineDataAdapter.cs:69,97-117: the action determines whether the snapshot or CPU values are modified.
+    [Theory]
+    [InlineData("createSnapshot", "completed", true)]
+    [InlineData("loadSnapshotAsActualValues", "completed", true)]
+    // Regression guards for file output, a read, and an exception without action evidence.
+    [InlineData("exportSnapshot", "completed", false)]
+    [InlineData("read", "read-only", false)]
+    [InlineData(null, "unknown", false)]
+    public void Data_block_snapshot_shape_follows_the_action(string? action, string execution, bool present)
+    {
+        var data = action == null ? null : new JsonObject { ["evidence"] = new JsonObject { ["action"] = action, ["readbackVerified"] = false } };
+        var stages = StagesFor("ManagePlcDataBlockSnapshot", action == null ? "unknown" : "succeeded", execution, data);
+        if (!present) Assert.Null(stages);
+        else if (action == "createSnapshot") Expect(stages, Done, NotDone, NotApplicable, NotDone, NotApplicable, NotApplicable);
+        else Expect(stages, Done, NotDone, NotApplicable, NotApplicable, NotApplicable, NotDone);
+    }
+
+    // PlcWatchTables.cs:332-335 compares the re-imported row.
+    [Theory, InlineData(true, false, Done), InlineData(false, false, NotDone), InlineData(true, true, NotDone)]
+    public void Watch_table_value_readback_uses_readbackVerified(bool matches, bool failed, StageState readback)
+    {
+        var evidence = new JsonObject { ["readbackVerified"] = matches, ["readbackFailed"] = failed };
+        Expect(StagesFor("SetPlcWatchTableModifyValue", data: new JsonObject { ["evidence"] = evidence }),
+            Done, readback, NotApplicable, NotDone, NotApplicable, NotApplicable);
+    }
+
+    // OnlineDownloadAdapter.Upload.cs:136-139 checks the uploaded device in the project.
+    [Theory, InlineData(true, "PLC", Done), InlineData(false, "PLC", NotDone), InlineData(true, "", NotDone), InlineData(true, null, NotDone)]
+    public void Station_upload_readback_requires_the_uploaded_station(bool success, string? station, StageState readback)
+        => Expect(StagesFor("UploadStationFromPlc", data: new JsonObject { ["operationSuccess"] = success, ["uploadedStation"] = station }),
+            Done, readback, NotApplicable, NotDone, NotApplicable, NotApplicable);
+
+    // ProjectMultiuserAdapter.cs:74,166: disconnect checks absence, commit has no readback.
+    [Theory, InlineData("disconnectServer", Done), InlineData("commit", NotDone)]
+    [InlineData("read", null)] // Regression guard for the read-only form.
+    public void Multiuser_commit_and_disconnect_report_the_write_only_shape(string action, StageState? readback)
+    {
+        var data = new JsonObject { ["action"] = action };
+        if (action == "disconnectServer") data["verifiedAbsent"] = true;
+        var stages = StagesFor("ManageMultiuserSession", execution: action == "read" ? "read-only" : "completed", data: data);
+        if (readback == null) Assert.Null(stages);
+        else Expect(stages, Done, readback.Value, NotApplicable, NotApplicable, NotApplicable, NotApplicable);
+    }
+
+    // FoundationV4Result.cs:285-288 maps project creation without file or save proof.
+    [Theory, InlineData("succeeded", Done), InlineData("unknown", Unknown)]
+    public void Create_project_reports_project_data_shape(string outcome, StageState write)
+        => Expect(StagesFor("CreateProject", outcome, outcome == "unknown" ? "unknown" : "completed"),
+            write, NotDone, NotApplicable, NotDone, NotApplicable, NotApplicable);
 
     private static Stages? StagesFor(string tool, string outcome = "succeeded", string execution = "completed", JsonObject? data = null)
         => WriteStages.For(tool, new JsonObject {

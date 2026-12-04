@@ -766,7 +766,7 @@ public sealed class OutputRootApprovalTests
 
     // Production FILE tools currently have BatchWrite=false. Keep that gate intact and use an explicitly
     // admitted catalog fixture to exercise per-item approval through the real preview/apply entry points.
-    private sealed class BatchExportCatalog : Host.IToolCatalogView
+    internal sealed class BatchExportCatalog : Host.IToolCatalogView
     {
         private readonly Host.IToolCatalogView original;
         public IReadOnlyDictionary<string, Host.ToolDescriptor> All { get; }
@@ -774,15 +774,16 @@ public sealed class OutputRootApprovalTests
         public IReadOnlyList<Host.ToolDescriptor> Lite => All.Values.ToArray();
         public JsonArray BehaviorCapabilities => original.BehaviorCapabilities;
         public Host.ToolDescriptor? Find(string name, bool includeUnavailable = false) => All.GetValueOrDefault(name);
-        internal BatchExportCatalog(Host.IToolCatalogView original)
+        internal BatchExportCatalog(Host.IToolCatalogView original, string target = "ExportPlcBlocks")
         {
             this.original = original;
             All = original.All.ToDictionary(pair => pair.Key, pair =>
             {
                 var descriptor = pair.Value;
-                if (pair.Key != "ExportPlcBlocks") return descriptor;
+                if (pair.Key != target) return descriptor;
                 Assert.False(descriptor.Classification!.BatchWrite);
-                var classification = new Host.ToolDescriptorClassification("L2", "PLC-Software", "FILE", false, true);
+                var source = descriptor.Classification;
+                var classification = new Host.ToolDescriptorClassification(source.Level, source.Domain, source.Operation, source.BatchRead, true);
                 return new Host.ToolDescriptor(descriptor.Name, descriptor.RawDescription, descriptor.Tool, classification,
                     descriptor.Signature, descriptor.Parameters, descriptor.DryRun, descriptor.CandidateFamily, descriptor.Execution);
             }, StringComparer.Ordinal);

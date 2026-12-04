@@ -151,7 +151,7 @@ namespace TiaMcpServer.ModelContextProtocol
             bool confirmDelete=false,
             bool dryRun=true)
             => UnifiedHmiContract
-                .Run("ManageUnifiedListEntries", false, false, () =>
+                .Run("ManageUnifiedListEntries", !dryRun && !WriteStages.IsReadAction("ManageUnifiedListEntries", action), false, () =>
                     ManageUnifiedListEntries(softwarePath, category, listName, action, entryKey, V4Json
                         .Serialize(entry ?? new AttributeMap<Scalar>(new Dictionary<string, Scalar>())), confirmDelete, dryRun));
 

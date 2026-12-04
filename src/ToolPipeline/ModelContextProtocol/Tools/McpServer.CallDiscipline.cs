@@ -186,18 +186,25 @@ namespace TiaMcpServer.ModelContextProtocol
 
         internal static bool IsReadAction(Tool declaration, JsonElement arguments)
         {
+            if (declaration.Name == "InvokeUnifiedOpenPipe")
+                return arguments.TryGetProperty("request", out var request) && request.ValueKind == JsonValueKind.Object
+                    && request.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.String
+                    && TiaMcpServer.Runtime.RuntimeChannelsLogic.IsReadOnlyOpenPipeMessage(message.GetString()!);
             if (declaration.InputSchema.ValueKind != JsonValueKind.Object || !declaration.InputSchema.TryGetProperty("properties", out var properties)
                 || !properties.TryGetProperty("action", out var schema)) return false;
             if (!arguments.TryGetProperty("action", out var action) && !schema.TryGetProperty("default", out action)) return false;
-            if (action.ValueKind != JsonValueKind.String) return false;
-            string requested = action.GetString()!;
-            // Some contract flags also match verbs outside the tool's vocabulary, such as ManageTechnologyObject/list.
-            return WriteStages.IsReadAction(declaration.Name, requested)
-                && (!schema.TryGetProperty("enum", out var choices) || choices.EnumerateArray().Any(choice => choice.ValueEquals(requested)));
+            return action.ValueKind == JsonValueKind.String && WriteStages.IsReadAction(declaration.Name, action.GetString()!);
         }
+
+        internal static bool IsUncertainApprovalPrecheck(CallToolResult result) =>
+            result.StructuredContent is JsonObject body && body["meta"] is JsonObject meta && (string?)meta["outcome"] is "unknown" or "partial"
+            && meta["warnings"] is JsonArray warnings && warnings.OfType<JsonObject>().Any(w => (string?)w["code"] == "APPROVAL_PRECHECK_REFUSED");
 
         internal static CallToolResult WithWriteStages(CallToolResult result, Tool declaration, JsonElement arguments)
         {
+            // A forwarder or lookup can return another tool's envelope, including a refused read.
+            if (result.StructuredContent is not JsonObject body || body["meta"] is not JsonObject meta
+                || !string.Equals((string?)meta["tool"], declaration.Name, StringComparison.Ordinal)) return result;
             bool preview = arguments.TryGetProperty("dryRun", out var dryRun)
                 ? dryRun.ValueKind == JsonValueKind.True : PreviewPolicy(declaration).DefaultPreview;
             // An admission refusal has execution=not-started even when the requested action was a read.

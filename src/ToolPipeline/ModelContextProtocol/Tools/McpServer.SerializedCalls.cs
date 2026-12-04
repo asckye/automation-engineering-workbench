@@ -236,6 +236,9 @@ namespace TiaMcpServer.ModelContextProtocol
                 () => System.Text.Json.JsonSerializer.Serialize(request.Params?.Arguments, global::ModelContextProtocol.McpJsonUtilities.DefaultOptions));
             CallToolResult Recorded(CallToolResult result)
             {
+                // The response guard already stamped dispatched writes before paging. A successful precheck can be a no-effect preview.
+                if (result.IsError == true && !McpServer.IsReadOnlyApprovalPreview && !McpServer.IsUncertainApprovalPrecheck(result))
+                    result = McpServer.WithWriteStages(result, ProtocolTool, input);
                 journal.Complete(() => System.Text.Json.JsonSerializer.Serialize(result, global::ModelContextProtocol.McpJsonUtilities.DefaultOptions));
                 return result;
             }
@@ -263,32 +266,22 @@ namespace TiaMcpServer.ModelContextProtocol
                 catch { InvocationJournal.Write(id, ProtocolTool.Name, "THREW"); throw; }
                 finally { request.Params = original; }
             }, cancellationToken, plan => reviewed = plan).ConfigureAwait(false);
-            if (precheck != null)
-            {
-                journal.Complete(() => System.Text.Json.JsonSerializer.Serialize(precheck, global::ModelContextProtocol.McpJsonUtilities.DefaultOptions));
-                return precheck;
-            }
+            if (precheck != null) return Recorded(precheck);
             using var approval = await McpServer.WaitForApproval(ProtocolTool.Name,
                 System.Text.Json.JsonSerializer.Serialize(request?.Params?.Arguments ?? new Dictionary<string, System.Text.Json.JsonElement>()),
                     cancellationToken, reviewed).ConfigureAwait(false);
             if (approval?.Reason != null)
-            {
-                var rejection = await McpServer.ApprovalRefusalAsync(approval).ConfigureAwait(false); journal
-                    .Complete(() => System.Text.Json.JsonSerializer.Serialize(rejection, global::ModelContextProtocol.McpJsonUtilities.DefaultOptions));
-                return rejection;
-            }
+                return Recorded(await McpServer.ApprovalRefusalAsync(approval).ConfigureAwait(false));
             IDisposable? lane;
             try { lane = await Dispatch.ToolDispatchLanes.Acquire(ProtocolTool.Name, cancellationToken).ConfigureAwait(false); }
             catch (System.OperationCanceledException) /* swallow(privacy): report typed cancellation before dispatch without exposing exception text */
             {
-                return await McpServer
-                    .FinishApprovalAsync(McpServer
-                        .V4TargetReject(ProtocolTool.Name, new TiaMcp.Logic.V4
-                            .Error("The request was cancelled before dispatch.", new TiaMcp.Logic.V4.CancelledDetails("tool-queue")),
-                McpServer
-                    .CurrentBehaviorTargets(ProtocolTool.Name, System.Text.Json.JsonSerializer
-                        .SerializeToElement(request?.Params?.Arguments ?? new System.Collections.Generic.Dictionary<string, System.Text.Json.JsonElement>()))),
-                    approval, completion: "unknown").ConfigureAwait(false); }
+                var refusal = McpServer.V4TargetReject(ProtocolTool.Name,
+                    new TiaMcp.Logic.V4.Error("The request was cancelled before dispatch.", new TiaMcp.Logic.V4.CancelledDetails("tool-queue")),
+                    McpServer.CurrentBehaviorTargets(ProtocolTool.Name, input));
+                if (!McpServer.IsReadOnlyApprovalPreview) refusal = McpServer.WithWriteStages(refusal, ProtocolTool, input);
+                return await McpServer.FinishApprovalAsync(refusal, approval, completion: "unknown").ConfigureAwait(false);
+            }
             catch (TiaMcp.Adapters.Contracts.AdapterPreconditionException error)
             {
                 return Recorded(await McpServer.FinishApprovalAsync(McpServer.TargetFailure(ProtocolTool.Name, error, false),
@@ -337,8 +330,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     .DiscloseTargets(McpServer.ToolResult(await _inner.InvokeAsync(request, cancellationToken).ConfigureAwait(false)), ProtocolTool.Name,
                     System.Text.Json.JsonSerializer
                         .SerializeToElement(request?.Params?.Arguments ?? new System.Collections.Generic.Dictionary<string, System.Text.Json.JsonElement>()));
-                result = CredentialScope.Finish(result);
-                journal.Complete(() => System.Text.Json.JsonSerializer.Serialize(result, global::ModelContextProtocol.McpJsonUtilities.DefaultOptions));
+                result = Recorded(CredentialScope.Finish(result));
                 InvocationJournal.Write(id, ProtocolTool.Name, "RETURNED");
                 return await McpServer
                     .FinishApprovalAsync(McpServer
@@ -353,8 +345,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 var result = McpServer.DiscloseTargets(McpServer.TargetFailure(ProtocolTool.Name, ex, issued), ProtocolTool.Name,
                     System.Text.Json.JsonSerializer
                         .SerializeToElement(request?.Params?.Arguments ?? new System.Collections.Generic.Dictionary<string, System.Text.Json.JsonElement>()));
-                result = CredentialScope.Finish(result);
-                journal.Complete(() => System.Text.Json.JsonSerializer.Serialize(result, global::ModelContextProtocol.McpJsonUtilities.DefaultOptions));
+                result = Recorded(CredentialScope.Finish(result));
                 return await McpServer
                     .FinishApprovalAsync(McpServer
                         .ObserveSessionOutcome(ProtocolTool.Name, result, McpServer.ApprovalWrite(ProtocolTool.Name, arguments), arguments),

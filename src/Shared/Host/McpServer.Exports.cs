@@ -102,7 +102,12 @@ namespace TiaMcpServer.ModelContextProtocol
             CancellationToken cancellationToken = default)
         {
             var result = await _inner.InvokeAsync(request, cancellationToken).ConfigureAwait(false);
-            return Guard(result, ProtocolTool?.Name ?? "(unknown)", request?.Params?.Arguments);
+            var arguments = request?.Params?.Arguments;
+            var declaration = ProtocolTool;
+            if (!McpServer.IsReadOnlyApprovalPreview && declaration != null)
+                result = McpServer.WithWriteStages(result, declaration,
+                    JsonSerializer.SerializeToElement(arguments ?? new Dictionary<string, JsonElement>()));
+            return Guard(result, declaration?.Name ?? "(unknown)", arguments);
         }
 
         internal static CallToolResult Guard(CallToolResult result, string name, IReadOnlyDictionary<string, JsonElement>? arguments)
