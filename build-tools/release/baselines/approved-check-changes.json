@@ -10438,6 +10438,18 @@
           "identifier": "PipelineTests/Worker_preview_refuses_the_reference_without_dispatch( bool dryRun ):be78147c70f3899257f9b466a2cde0b7adcdf64634aaa4deee54dd7fef92ae55"
         }
       ]
+    },
+    {
+      "task": "UNK-C-b",
+      "maintainerDate": "2026-12-04",
+      "reason": "standing approval 2026-12-03: an InvalidState ExchangeUnifiedTags write reply without mayHaveChanged is unknown under rule R4 (UNK-C spec); the stamped row keeps rejected-before-operation",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.PlcExchange.Tests/HmiExchangeContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcExchangeTests.HmiExchangeContractsTests/ExplicitEvidenceControlsOutcome( string json , bool writes , string outcome , string execution , string completeness ):cf601c762161561210d4f7c2d15bbe0107eda675e1a4aa8e0afc01ae0cd37d7d:1"
+        }
+      ]
     }
   ]
 }
