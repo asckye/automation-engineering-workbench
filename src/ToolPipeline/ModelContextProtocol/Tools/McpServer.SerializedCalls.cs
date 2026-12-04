@@ -298,6 +298,7 @@ namespace TiaMcpServer.ModelContextProtocol
             Dispatch.ToolDispatchLanes.Activate(lane);
             InvocationJournal.Begin(ProtocolTool.Name, id);
             bool previousContext = McpServer.EnterMcpApprovalContext();
+            CredentialScope? credentials = null;
             bool issued = false;
             using var nativeCalls = InvocationJournal.BeginNativeCallScope();
             try
@@ -329,12 +330,14 @@ namespace TiaMcpServer.ModelContextProtocol
                     if (sessionPrelude) await McpServer.ValidateRuntimeToolAsync(ProtocolTool.Name, ProtocolTool.Description).ConfigureAwait(false);
                     TiaOpenness.Shared.AuditInvocation.StartCurrent();
                 }
+                credentials = CredentialScope.Enter(approval);
                 issued = true;
                 McpServer.ValidateCallerInputFiles(ProtocolTool.Name, arguments);
                 var result = McpServer
                     .DiscloseTargets(McpServer.ToolResult(await _inner.InvokeAsync(request, cancellationToken).ConfigureAwait(false)), ProtocolTool.Name,
                     System.Text.Json.JsonSerializer
                         .SerializeToElement(request?.Params?.Arguments ?? new System.Collections.Generic.Dictionary<string, System.Text.Json.JsonElement>()));
+                result = CredentialScope.Finish(result);
                 journal.Complete(() => System.Text.Json.JsonSerializer.Serialize(result, global::ModelContextProtocol.McpJsonUtilities.DefaultOptions));
                 InvocationJournal.Write(id, ProtocolTool.Name, "RETURNED");
                 return await McpServer
@@ -350,6 +353,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 var result = McpServer.DiscloseTargets(McpServer.TargetFailure(ProtocolTool.Name, ex, issued), ProtocolTool.Name,
                     System.Text.Json.JsonSerializer
                         .SerializeToElement(request?.Params?.Arguments ?? new System.Collections.Generic.Dictionary<string, System.Text.Json.JsonElement>()));
+                result = CredentialScope.Finish(result);
                 journal.Complete(() => System.Text.Json.JsonSerializer.Serialize(result, global::ModelContextProtocol.McpJsonUtilities.DefaultOptions));
                 return await McpServer
                     .FinishApprovalAsync(McpServer
@@ -357,7 +361,7 @@ namespace TiaMcpServer.ModelContextProtocol
                         approval, completion: "unknown")
                     .ConfigureAwait(false);
             }
-            finally { McpServer.LeaveMcpApprovalContext(previousContext); }
+            finally { credentials?.Dispose(); McpServer.LeaveMcpApprovalContext(previousContext); }
         }
         private bool RequiresSessionPrelude(RequestContext<CallToolRequestParams> request)
         {

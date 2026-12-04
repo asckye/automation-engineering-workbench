@@ -75,15 +75,6 @@ namespace TiaMcp.Logic.V4
             return error == null ? null : new Error(error.Message, new InvalidArgumentDetails(error.ParamName!, Array.Empty<string>()));
         }
 
-        // Until substitution is available, a reference cannot enter an execution or preview frame.
-        internal static Error? CredentialDispatchRefusal(string tool, JsonElement arguments)
-        {
-            var references = CredentialParameters.ReadReferences(tool, arguments, "", out var invalid);
-            if (invalid != null) return new Error(invalid.Message, new InvalidArgumentDetails(invalid.ParamName!, Array.Empty<string>()));
-            return references.Length == 0 ? null : new Error("Workbench credential substitution is not available in this build.",
-                new PreconditionFailedDetails("workbench-credential-substitution-unavailable", null));
-        }
-
         internal static bool HmiWorkerReplyUnchanged(JsonObject reply)
             => (bool?)reply["MayHaveChanged"] == false && (bool?)reply["OutcomeUnknown"] == false;
 

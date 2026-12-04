@@ -58,6 +58,7 @@
 | 篡改 | 覆盖导入失败后无法恢复原对象 | SEC-19 |
 | 篡改 | 被替换的交付包经更新器安装 | SEC-11 |
 | 否认（Repudiation） | 无法证明某次写调用由谁批准、何时执行 | SEC-04 |
+| 冒充宿主 | 同一 Windows 用户下的程序请求已记住的凭据。审批卡逐次显示工具和目标，操作者核对后批准，设置中可移除记住的值 | SEC-16、[ADR 0055](decisions/0055-workbench-credential-references.md) |
 | 信息泄露（Information disclosure） | 密码、令牌出现在审批摘要、计划哈希、审计、调用日志或响应中 | SEC-06 |
 | 信息泄露 | 堆栈、本机路径出现在 MCP 响应中 | SEC-06 |
 | 拒绝服务（Denial of service） | 超大的包、批次或暂存文件耗尽内存或磁盘 | SEC-08、SEC-09 |
@@ -198,10 +199,12 @@
 - `TraceTagCauseLive` 的 `channel=plcsimAdvanced`、其他 PLCSIM Advanced 工具与 Unified Open Pipe 都没有 PLC 地址，不读取此列表。此限制不改变通道的认证、TLS、写入确认、审批或原生调用顺序。
 - OPC UA 使用 Workstation.UaClient 3.2.3 的字符串 URL 构造入口；该入口保留请求的完整 URL，只从 discovery 回复复制安全与身份元数据。离线 UA TCP 协议夹具返回不同主机、端口和路径的 EndpointUrl，核对库入口及实际工具的两次 HEL 仍连接原地址，替代监听器没有收到连接；`OpcUaEndpointAuthorityTests` 守住此依赖行为。
 - 实现：`src/Adapters.Contracts/OnlineTargetPolicy.cs`、`src/Shared/OnlineTargetSettings.cs`、`src/ToolPipeline/WorkerToolInvoker.cs`、`src/FoundationHost/PortedToolContract.cs`。测试：`RuntimeOnlineTargetPolicyTests`、`RuntimeOnlineTargetAdmissionTests`；注入 S7、Web API、OPC UA 客户端工厂，拒绝路径不创建客户端或打开套接字。工作台编辑路径复用 SEC-14 的 `SafetySettingsService` 和 `SettingsView.Safety.cs`，不改变运行时准入规则。实机验收仍为 **NOT RUN**，见[真机台账](../reference/real-machine-ledger.md)。
-### SEC-16 机密保管库（已移除）
+### SEC-16 工作台凭据引用
 
-- 为减少桌面端本机/局域网使用时的维护复杂度，已移除 DPAPI 机密保管库及 `vault:<name>` 引用语法；凭据参数直接按 SEC-06 的参数名脱敏规则在审批卡、日志、审计和响应中被屏蔽，不落盘保存。旧版留下的 `config/secrets.vault` 仍受 MCP 文件工具访问限制保护。
-- 接受的风险（[ADR 0042](decisions/0042-accepted-risks-for-4-0.md)）：作为工具参数传入的密码由 AI 客户端组成，会到达模型服务商并留在客户端的对话记录中，经局域网 HTTP 时以明文传输。本产品的脱敏不能消除这一点。工作台专用的密码输入计划在 4.1。
+- 31 个指定凭据参数支持 `workbench:<名称>`。工作台在审批卡上以密码框收集请求列出的值。即使关闭写入审批，解析引用的每次调用（含读取）仍须人工确认。预览及审批预检派发空字符串并附警告。预检中的原生认证失败、可能由空密码引起的原生失败或引用字段校验失败会显示脱敏警告；显式禁止执行、无关参数及前置条件错误仍会拒绝调用。
+- 值仅经同一 Windows 用户、双向核验 SID 的审批管道随已批准的决定交给宿主。在最终派发副本中，宿主将引用替换为值供 worker 或设备登录使用。审批摘要、重试摘要、日志和未结调用均以引用形式的参数计算。MCP 客户端、MCP HTTP 和工作台控制通道只传引用。
+- “在本次工作台运行期间记住”默认关闭。选择记住后，值保存在工作台进程内存。仅同名、同工具、同目标且传输保护设置一致的请求可复用，其他目标或传输设置须重新输入。审批卡会列出已启用的放宽传输保护选项。设置显示名称及输入时的工具和目标，可单项移除或全部清除。退出工作台即清除。旧版 `config/secrets.vault` 继续受文件访问限制，`vault:` 仍被拒绝。
+- 在记录、回复、转发工作进程进度及提供 `GetCallResult` 前，将字符串中长度至少为 4 的凭据原值回显替换为 `••••`。正常调用按原值逐字匹配。延迟完成时仅保留指纹，先筛选候选位置，再用独立派生密钥的 HMAC-SHA-256 核对。长度小于 4 的值可能出现在回显中。直接向 AI 提供明文密码仍有对话留存和传输风险。见 [ADR 0055](decisions/0055-workbench-credential-references.md) 和 [ADR 0042](decisions/0042-accepted-risks-for-4-0.md)。
 
 ### SEC-17 审批状态只读与会话隔离
 

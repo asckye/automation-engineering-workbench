@@ -599,10 +599,10 @@ internal sealed partial class FoundationTool
         return null;
     }
 
-    private async ValueTask<CallToolResult> InvokePortedAsync(RequestContext<CallToolRequestParams> request, CancellationToken token)
+    private async ValueTask<CallToolResult> InvokePortedAsync(RequestContext<CallToolRequestParams> request, JsonElement? original, CancellationToken token)
     {
         var arguments = request.Params?.Arguments ?? new Dictionary<string, JsonElement>();
-        var inputArguments = JsonSerializer.SerializeToElement(arguments);
+        var inputArguments = original ?? JsonSerializer.SerializeToElement(arguments);
         using var diagnostics = NativeFailureDiagnostics.Begin(InvocationJournal.CorrelationId, inputArguments);
         using var release = HardwareContract.UseRelease(portedRelease!);
         if (RefusePortedCapability(arguments) is { } refusal) return refusal;

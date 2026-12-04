@@ -6,6 +6,9 @@
 
 ### Added
 
+- Credential parameters accept `workbench:<name>`. Enter the password in the Workbench approval card. Each use requires confirmation, even with write approval off. Remembering it for this Workbench session is optional.
+- 凭据参数支持 `workbench:<名称>`。密码在工作台审批卡输入，可选择在本次运行期间记住。每次使用均须人工确认，即使已关闭写入审批。
+
 - `ExportPlcBlockDocuments` and `ExportPlcBlocksDocuments` now export FBD and SCL blocks, including OBs, as SIMATIC SD on V21.
   V20 accepts LAD blocks and DBs (global and instance). Failed batch exports can include TIA's diagnostic in `data.nativeMessage`.
   `ExportPlcBlockDocuments` 和 `ExportPlcBlocksDocuments` 在 V21 可将 FBD 和 SCL 块（含 OB）导出为 SIMATIC SD。

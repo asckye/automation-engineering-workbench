@@ -14,6 +14,19 @@ public sealed class ApprovalServiceTests
 {
     private static string Scratch() => Path.GetFullPath(Path.Combine("bin-build", "P6-44", "gui-approval", Guid.NewGuid().ToString("N")));
     [Fact]
+    public void Remembering_a_new_target_id_notifies_when_the_display_label_stays_the_same()
+    {
+        using var store = new CredentialStore();
+        int notifications = 0;
+        store.NamesChanged += () => notifications++;
+        store.Remember("admin", "fixture-first", "Web CPU", "verified");
+        store.Remember("admin", "fixture-second", "Web CPU", "verified");
+        Assert.Equal(1, notifications);
+        store.Remember("admin", "fixture-third", "Web CPU", "unverified");
+        Assert.Equal(2, notifications);
+    }
+
+    [Fact]
     public void Workbench_setting_changes_preserve_the_online_plan_lifetime()
     {
         string root = Scratch(), path = Path.Combine(root, "approval.settings");
@@ -164,7 +177,7 @@ public sealed class ApprovalServiceTests
             using var service = new ApprovalService(Path.Combine(root, "approval.settings"), pipe, audit);
             var arrived = new TaskCompletionSource<ApprovalRequest>(TaskCreationOptions.RunContinuationsAsynchronously);
             service.NewRequest += (_, row) => arrived.TrySetResult(row);
-            var request = PendingApproval.Create("foundation", "21", "GetPlcWebVars", """{"password":"workbench:admin"}""", null, 120);
+            var request = PendingApproval.Create("foundation", "21", "GetPlcWebVars", """{"host":"127.0.0.1","password":"workbench:admin"}""", null, 120);
             var call = ApprovalClient.Wait(request, new ApprovalSettings(true, 120), CancellationToken.None, pipe, audit);
             var row = await arrived.Task.WaitAsync(TestDeadlines.Hang);
             Assert.Equal(new[] { "admin" }, row.CredentialReferences);
@@ -176,7 +189,16 @@ public sealed class ApprovalServiceTests
             result.ClearCredentials();
             Assert.Null(result.Credentials);
             Assert.Equal(remember, service.Credentials.TryGet("admin", out var saved));
-            if (remember) Assert.True(saved == value);
+            if (remember)
+            {
+                Assert.True(saved == value);
+                Assert.Equal("GetPlcWebVars · host=\"127.0.0.1\"", service.Credentials.Target("admin"));
+            }
+            if (remember)
+            {
+                Assert.Null(service.Credentials.ForDecision(row with { CredentialTargetId = "different-destination" }, null));
+                Assert.Null(service.Credentials.ForDecision(row with { Operations = [row.Operations[0] with { Tool = "GetPlcWebDiagnostics" }] }, null));
+            }
             listener.Flush();
             foreach (string projection in new[] { System.Text.Json.JsonSerializer.Serialize(service.Requests), request.ParametersJson, traceText.ToString() })
             {
@@ -187,7 +209,7 @@ public sealed class ApprovalServiceTests
             await Eventually(service, () => service.Requests.Single().State == ApprovalState.Completed);
             var nextRow = new TaskCompletionSource<ApprovalRequest>(TaskCreationOptions.RunContinuationsAsynchronously);
             service.NewRequest += (_, next) => nextRow.TrySetResult(next);
-            var nextRequest = PendingApproval.Create("foundation", "21", "GetPlcWebVars", """{"password":"workbench:admin"}""", null, 120);
+            var nextRequest = PendingApproval.Create("foundation", "21", "GetPlcWebVars", """{"host":"127.0.0.1","password":"workbench:admin"}""", null, 120);
             var nextCall = ApprovalClient.Wait(nextRequest, new ApprovalSettings(false, 120), CancellationToken.None, pipe, audit);
             var nextId = (await nextRow.Task.WaitAsync(TestDeadlines.Hang)).Id;
             Assert.False(nextCall.IsCompleted);
@@ -197,6 +219,26 @@ public sealed class ApprovalServiceTests
             Assert.False(nextResult.Disabled);
             if (remember) Assert.True(nextResult.Reason == null && nextResult.Credentials?["admin"] == value);
             else { Assert.Equal("denied", nextResult.Reason); Assert.Null(nextResult.Credentials); }
+            if (remember)
+            {
+                await ApprovalClient.Complete(nextResult, "succeeded", pipe);
+                await Eventually(service, () => service.Requests.Single(request => request.Id == nextId).State == ApprovalState.Completed);
+                var changed = new TaskCompletionSource<ApprovalRequest>(TaskCreationOptions.RunContinuationsAsynchronously);
+                service.NewRequest += (_, next) => changed.TrySetResult(next);
+                var insecure = PendingApproval.Create("foundation", "21", "GetPlcWebVars",
+                    """{"host":"127.0.0.1","password":"workbench:admin","ignoreCertificateErrors":true}""", null, 120);
+                var attempt = ApprovalClient.Wait(insecure, new ApprovalSettings(true, 120), CancellationToken.None, pipe, audit);
+                var weaker = await changed.Task.WaitAsync(TestDeadlines.Hang);
+                Assert.Equal(row.CredentialTarget, weaker.CredentialTarget);
+                Assert.NotEqual(row.CredentialTargetId, weaker.CredentialTargetId);
+                Assert.Equal(new[] { "ignoreCertificateErrors" }, weaker.CredentialTransportFlags);
+                Assert.True(service.CanDecide(weaker.Id));
+                Assert.False(service.Approve(weaker.Id));
+                Assert.True(service.Deny(weaker.Id));
+                using var denied = await attempt.WaitAsync(TestDeadlines.Hang);
+                Assert.Equal("denied", denied.Reason);
+                Assert.Null(denied.Credentials);
+            }
             service.Dispose();
             Assert.Empty(service.Credentials.Names);
             Assert.False(service.Credentials.TryGet("admin", out _));

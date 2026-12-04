@@ -1,5 +1,7 @@
 using System;
 using System.Buffers;
+using TiaMcpServer.ModelContextProtocol;
+using Matcher = TiaOpenness.Shared.CallJournalPayload.CredentialMatcher;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -30,6 +32,7 @@ public sealed class LateCalls
     public bool ContinuesCurrentCall => Current.Value is { Detached: true } call && ReferenceEquals(call.owner, this);
     public static Func<bool> CaptureProgress() { var call = Current.Value; return () => call?.Detached != true; }
     public static void Detach(JsonObject running) => Current.Value?.Detach(running);
+    internal static void UseCredentialMatcher(Matcher matcher) => Current.Value?.SetMatcher(matcher);
     public static void IdentifyWrite(string digest) { if (Current.Value is { } call) call.Digest ??= digest; }
     public static void ObserveUnsettled(string id)
     {
@@ -44,6 +47,7 @@ public sealed class LateCalls
         lock (gate)
         {
             if (running == null || (string?)running.Running["requestId"] != (string?)details["requestId"]) return;
+            if (running.Matcher != null) details = running.Matcher.Scrub(details)!.AsObject();
             foreach (var field in details) running.Running[field.Key] = field.Value?.DeepClone();
         }
     }
@@ -53,9 +57,15 @@ public sealed class LateCalls
         get
         {
             JsonObject? snapshot;
-            lock (gate) snapshot = running?.Running.DeepClone().AsObject();
-            return snapshot == null ? null : DescribeRunning?.Invoke(snapshot) ?? snapshot;
+            Matcher? matcher;
+            lock (gate) { snapshot = running?.Running.DeepClone().AsObject(); matcher = running?.Matcher; }
+            return snapshot == null ? null : DescribeSnapshot(snapshot, matcher);
         }
+    }
+    private JsonObject DescribeSnapshot(JsonObject snapshot, Matcher? matcher)
+    {
+        var described = DescribeRunning?.Invoke(snapshot) ?? snapshot;
+        return matcher?.Scrub(described)?.AsObject() ?? described;
     }
     public JsonArray Snapshot()
     {
@@ -169,7 +179,7 @@ public sealed class LateCalls
             if (entry.Summary == null)
             {
                 var snapshot = (JsonObject)entry.Running.DeepClone();
-                return InProgress(release, (string)snapshot["tool"]!, DescribeRunning?.Invoke(snapshot) ?? snapshot);
+                return InProgress(release, (string)snapshot["tool"]!, DescribeSnapshot(snapshot, entry.Matcher));
             }
             // An unknown result can arrive after its process already exited.
             foreach (var alias in entry.Ids)
@@ -304,6 +314,7 @@ public sealed class LateCalls
         internal readonly JsonObject Running = (JsonObject)running.DeepClone();
         internal readonly HashSet<string> Ids = new(StringComparer.Ordinal) { (string)running["requestId"]! };
         internal readonly string? Digest = digest;
+        internal Matcher? Matcher;
         internal CallToolResult? Result;
         internal JsonObject? Summary;
         internal bool Read;
@@ -319,6 +330,16 @@ public sealed class LateCalls
         private readonly TaskCompletionSource<JsonObject> detached = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private Entry? entry;
         private int isDetached;
+        private Matcher? matcher;
+        internal void SetMatcher(Matcher value)
+        {
+            lock (owner.gate)
+            {
+                if (Detached) value.ForgetPlaintext();
+                matcher = value;
+                if (entry != null) entry.Matcher = value;
+            }
+        }
         internal string? Digest;
         internal string? RetrievedId;
         internal volatile HashSet<string>? UnsettledIds;
@@ -342,7 +363,9 @@ public sealed class LateCalls
             registration.Dispose();
             lock (owner.gate)
             {
-                entry = new Entry(running, Digest);
+                matcher?.ForgetPlaintext();
+                if (matcher != null) running = matcher.Scrub(running)!.AsObject();
+                entry = new Entry(running, Digest) { Matcher = matcher };
                 entry.Ids.Add(id);
                 owner.Index(entry);
                 owner.running = entry;
@@ -364,12 +387,15 @@ public sealed class LateCalls
         public void Complete(CallToolResult result, UnsettledCalls? unsettled = null)
         {
             if (tool == "GetCallResult" && !Detached) return;
+            result = CredentialScope.Scrub(result, matcher);
             var structured = result.StructuredContent;
             bool unknown = structured != null && UnsettledCalls.HasUnknownOutcome(structured);
             // A detach or inner unsettled write during serialization takes precedence when publishing below.
             var ordinary = !Detached && !unknown && UnsettledIds == null ? PrepareOrdinary(result) : null;
             lock (owner.gate)
             {
+                matcher = null;
+                if (entry != null) entry.Matcher = null;
                 if (tool == "GetCallResult" && entry == null) return;
                 string resultId = (string?)structured?["meta"]?["requestId"] ?? id;
                 string? resultTool = (string?)structured?["meta"]?["tool"];

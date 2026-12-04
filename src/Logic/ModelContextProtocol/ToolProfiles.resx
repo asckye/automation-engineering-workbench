@@ -6468,7 +6468,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;"
+        "password": "workbench:plc-admin"
       }
     },
     {
@@ -6478,7 +6478,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "vars": [
           "\"DB_Status\".\"Ready\""
         ]
@@ -6603,7 +6603,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "mode": "run",
         "confirmModeChange": false,
         "dryRun": true
@@ -6632,7 +6632,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "writes": [
           {
             "name": "\"DB_Status\".\"Ready\"",
@@ -8715,7 +8715,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;"
+        "password": "workbench:plc-admin"
       }
     },
     {
@@ -8725,7 +8725,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "vars": [
           "\"DB_Status\".\"Ready\""
         ]
@@ -8850,7 +8850,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "mode": "run",
         "confirmModeChange": false,
         "dryRun": true
@@ -8879,7 +8879,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "writes": [
           {
             "name": "\"DB_Status\".\"Ready\"",
@@ -11417,7 +11417,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;"
+        "password": "workbench:plc-admin"
       }
     },
     {
@@ -11427,7 +11427,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "vars": [
           "\"DB_Status\".\"Ready\""
         ]
@@ -11552,7 +11552,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "mode": "run",
         "confirmModeChange": false,
         "dryRun": true
@@ -11581,7 +11581,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "writes": [
           {
             "name": "\"DB_Status\".\"Ready\"",
@@ -14433,7 +14433,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;"
+        "password": "workbench:plc-admin"
       }
     },
     {
@@ -14443,7 +14443,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "vars": [
           "\"DB_Status\".\"Ready\""
         ]
@@ -14568,7 +14568,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "mode": "run",
         "confirmModeChange": false,
         "dryRun": true
@@ -14597,7 +14597,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "writes": [
           {
             "name": "\"DB_Status\".\"Ready\"",
@@ -17686,7 +17686,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;"
+        "password": "workbench:plc-admin"
       }
     },
     {
@@ -17696,7 +17696,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "vars": [
           "\"DB_Status\".\"Ready\""
         ]
@@ -17821,7 +17821,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "mode": "run",
         "confirmModeChange": false,
         "dryRun": true
@@ -17850,7 +17850,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "writes": [
           {
             "name": "\"DB_Status\".\"Ready\"",
@@ -21268,7 +21268,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;"
+        "password": "workbench:plc-admin"
       }
     },
     {
@@ -21278,7 +21278,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "vars": [
           "\"DB_Status\".\"Ready\""
         ]
@@ -21403,7 +21403,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "mode": "run",
         "confirmModeChange": false,
         "dryRun": true
@@ -21432,7 +21432,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "writes": [
           {
             "name": "\"DB_Status\".\"Ready\"",
@@ -25988,7 +25988,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;"
+        "password": "workbench:plc-admin"
       }
     },
     {
@@ -25998,7 +25998,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "vars": [
           "\"DB_Status\".\"Ready\""
         ]
@@ -26123,7 +26123,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "mode": "run",
         "confirmModeChange": false,
         "dryRun": true
@@ -26152,7 +26152,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "writes": [
           {
             "name": "\"DB_Status\".\"Ready\"",
@@ -30934,7 +30934,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;"
+        "password": "workbench:plc-admin"
       }
     },
     {
@@ -30944,7 +30944,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "vars": [
           "\"DB_Status\".\"Ready\""
         ]
@@ -31069,7 +31069,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "mode": "run",
         "confirmModeChange": false,
         "dryRun": true
@@ -31098,7 +31098,7 @@
       "example": {
         "host": "192.0.2.10",
         "username": "&lt;configured user&gt;",
-        "password": "&lt;password supplied for this target&gt;",
+        "password": "workbench:plc-admin",
         "writes": [
           {
             "name": "\"DB_Status\".\"Ready\"",
@@ -44197,7 +44197,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;"
+          "password": "workbench:plc-admin"
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
@@ -44213,7 +44213,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "vars": [
             "\"DB_Status\".\"Ready\""
           ]
@@ -49397,7 +49397,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "mode": "run",
           "confirmModeChange": false,
           "dryRun": true
@@ -49987,7 +49987,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "writes": [
             {
               "name": "\"DB_Status\".\"Ready\"",
@@ -53906,7 +53906,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;"
+          "password": "workbench:plc-admin"
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
@@ -53922,7 +53922,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "vars": [
             "\"DB_Status\".\"Ready\""
           ]
@@ -59300,7 +59300,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "mode": "run",
           "confirmModeChange": false,
           "dryRun": true
@@ -59927,7 +59927,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "writes": [
             {
               "name": "\"DB_Status\".\"Ready\"",
@@ -62119,7 +62119,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;"
+          "password": "workbench:plc-admin"
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
@@ -62135,7 +62135,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "vars": [
             "\"DB_Status\".\"Ready\""
           ]
@@ -65111,7 +65111,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "mode": "run",
           "confirmModeChange": false,
           "dryRun": true
@@ -65382,7 +65382,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "writes": [
             {
               "name": "\"DB_Status\".\"Ready\"",
@@ -67860,7 +67860,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;"
+          "password": "workbench:plc-admin"
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
@@ -67876,7 +67876,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "vars": [
             "\"DB_Status\".\"Ready\""
           ]
@@ -71261,7 +71261,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "mode": "run",
           "confirmModeChange": false,
           "dryRun": true
@@ -71549,7 +71549,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "writes": [
             {
               "name": "\"DB_Status\".\"Ready\"",
@@ -74110,7 +74110,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;"
+          "password": "workbench:plc-admin"
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
@@ -74126,7 +74126,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "vars": [
             "\"DB_Status\".\"Ready\""
           ]
@@ -77878,7 +77878,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "mode": "run",
           "confirmModeChange": false,
           "dryRun": true
@@ -78180,7 +78180,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "writes": [
             {
               "name": "\"DB_Status\".\"Ready\"",
@@ -80886,7 +80886,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;"
+          "password": "workbench:plc-admin"
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
@@ -80902,7 +80902,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "vars": [
             "\"DB_Status\".\"Ready\""
           ]
@@ -84884,7 +84884,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "mode": "run",
           "confirmModeChange": false,
           "dryRun": true
@@ -85186,7 +85186,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "writes": [
             {
               "name": "\"DB_Status\".\"Ready\"",
@@ -88063,7 +88063,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;"
+          "password": "workbench:plc-admin"
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
@@ -88079,7 +88079,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "vars": [
             "\"DB_Status\".\"Ready\""
           ]
@@ -92371,7 +92371,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "mode": "run",
           "confirmModeChange": false,
           "dryRun": true
@@ -92673,7 +92673,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "writes": [
             {
               "name": "\"DB_Status\".\"Ready\"",
@@ -96213,7 +96213,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;"
+          "password": "workbench:plc-admin"
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
@@ -96229,7 +96229,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "vars": [
             "\"DB_Status\".\"Ready\""
           ]
@@ -101240,7 +101240,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "mode": "run",
           "confirmModeChange": false,
           "dryRun": true
@@ -101754,7 +101754,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "writes": [
             {
               "name": "\"DB_Status\".\"Ready\"",
@@ -104712,7 +104712,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;"
+          "password": "workbench:plc-admin"
         },
         "envelopeVersion": 4
       },
@@ -104726,7 +104726,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "vars": [
             "\"DB_Status\".\"Ready\""
           ]
@@ -108448,7 +108448,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "mode": "run",
           "confirmModeChange": false,
           "dryRun": true
@@ -108886,7 +108886,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "writes": [
             {
               "name": "\"DB_Status\".\"Ready\"",
@@ -112035,7 +112035,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;"
+          "password": "workbench:plc-admin"
         },
         "envelopeVersion": 4
       },
@@ -112049,7 +112049,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "vars": [
             "\"DB_Status\".\"Ready\""
           ]
@@ -115929,7 +115929,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "mode": "run",
           "confirmModeChange": false,
           "dryRun": true
@@ -116400,7 +116400,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "&lt;configured user&gt;",
-          "password": "&lt;password supplied for this target&gt;",
+          "password": "workbench:plc-admin",
           "writes": [
             {
               "name": "\"DB_Status\".\"Ready\"",

@@ -186,6 +186,7 @@ namespace TiaMcpServer.ModelContextProtocol
             }
             AuditInvocation.RecordCurrentRequest(pending.PlanHash);
             CallToolResult? result = null;
+            bool previewed = false;
             var batchRefusal = HostBehavior.BatchApplyRefusal(name, args);
             if (batchRefusal != null) result = V4Reject(name, batchRefusal);
             if (result == null)
@@ -195,8 +196,9 @@ namespace TiaMcpServer.ModelContextProtocol
                 using var audit = AuditInvocation.ReadOnlyPreview();
                 try {
                     token.ThrowIfCancellationRequested();
-                    result = HostBehavior.CredentialDispatchRefusal(name, JsonSerializer.SerializeToElement(args)) is { } credentialError
-                        ? V4Reject(name, credentialError) : await BridgeWait.On(previewCall(args.ToJsonString())).ConfigureAwait(false);
+                    var error = CredentialScope.Resolve(name, JsonSerializer.SerializeToElement(args), true, out var fields, out previewed);
+                    if (fields != null) foreach (var field in fields) args[field.Key] = field.Value;
+                    result = error == null ? await BridgeWait.On(previewCall(args.ToJsonString())).ConfigureAwait(false) : V4Reject(name, error);
                     token.ThrowIfCancellationRequested();
                 }
                 catch (OperationCanceledException) /* swallow(privacy): cancellation in the read-only precheck has no issued write */
@@ -207,7 +209,13 @@ namespace TiaMcpServer.ModelContextProtocol
             var blocked = HostBehavior.PreviewApplyRefusal(ResultBody(result));
             blocked ??= HostBehavior.BatchPreviewRefusal(name, JsonNode.Parse(arguments)!.AsObject(), ResultBody(result));
             if (blocked != null) result = V4Reject(name, blocked);
+            result = CredentialScope.Finish(result, previewed);
             if (ResultSucceeded(ResultBody(result)) == true) return PreviewHasNoEffect(ResultBody(result)) ? NoEffectPrecheckResult(result) : null;
+            if (previewed && blocked == null && pending.WarnAboutCredentialPrecheck(JsonObject.Create(input)!, ResultBody(result)))
+            {
+                reviewLayout?.Invoke(pending);
+                return null;
+            }
             var body = ApprovalPrecheck.Mark(ResultBody(result)!, AuditInvocation.CurrentRequestId);
             return new CallToolResult { IsError = true, StructuredContent = body, Content = new[] { new TextContentBlock { Text = body.ToJsonString() } } };
         }
@@ -425,7 +433,14 @@ namespace TiaMcpServer.ModelContextProtocol
             using var nativeCalls = InvocationJournal.BeginNativeCallScope();
             try
             {
-                var invoked = await BridgeWait.On(invoke()).ConfigureAwait(false);
+                using var credentials = CredentialScope.Enter(approval);
+                CallToolResult invoked;
+                try { invoked = await BridgeWait.On(invoke()).ConfigureAwait(false); }
+                catch (OperationCanceledException error) when (credentials != null && !nativeCalls.NativeCallIssued)
+                { invoked = TargetFailure(name, error, false, arguments); }
+                catch (Exception error) when (credentials != null && error is not OperationCanceledException)
+                { invoked = TargetFailure(name, error, nativeCalls.NativeCallIssued, arguments); }
+                invoked = CredentialScope.Finish(invoked);
                 return await BridgeWait
                     .On(FinishApprovalAsync(ObserveSessionOutcome(name, invoked, ApprovalWrite(name, arguments), arguments), approval,
                     McpApprovalContext.Value && ApprovalDisabled(name, arguments)))

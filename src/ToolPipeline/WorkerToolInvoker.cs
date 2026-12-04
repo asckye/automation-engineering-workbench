@@ -244,7 +244,6 @@ namespace TiaMcp.FoundationHost
                 bool classifiedWrite = operation is "WRITE" or "ONLINE-WRITE";
                 worker.Unsettled.PrepareCall(tool.Name, input, McpServer.BoundProjectFile, operation, classifiedWrite);
                 var token = McpServer.WorkerDispatchCancellation;
-                using var progress = (worker as IEngineWorkerProgress)?.UseProgress(preview ? null : McpServer.WorkerProgressRelay());
                 using var lane = await TiaMcpServer.Dispatch.ToolDispatchLanes.Acquire(tool.Name, token).ConfigureAwait(false);
                 TiaMcpServer.Dispatch.ToolDispatchLanes.Activate(lane);
                 if (PresetProjectGuard.Check(tool.Name, JsonNode.Parse(arguments.Json.GetRawText())!.AsObject()) is { } queuedPresetError)
@@ -258,18 +257,27 @@ namespace TiaMcp.FoundationHost
                     bool write = HostBehavior.ApprovalWrite(tool.Name, input, classifiedWrite, tool.DryRun.Present, tool.DryRun.Default);
                     bool dispatchWrite = !preview && (write || operation is "FILE" or "EXECUTE"
                         && !HostBehavior.IsPreview(input, tool.DryRun.Present && tool.DryRun.Default));
-                    if (TiaOpenness.Shared.CredentialParameters.AcceptsReferences(tool.Name)
-                        && HostBehavior.CredentialDispatchRefusal(tool.Name, JsonSerializer.SerializeToElement(input)) is { } credentialError)
+                    bool credentialPreview = preview || tool.DryRun.Present && HostBehavior.IsPreview(input, tool.DryRun.Default);
+                    var error = CredentialScope.Resolve(tool.Name, arguments.Json, credentialPreview, out var fields, out bool previewed);
+                    if (error != null)
                     {
                         phase = "RETURNED";
-                        return new ToolInvocationResult(McpServer.V4Reject(tool.Name, credentialError), false);
+                        return new ToolInvocationResult(McpServer.V4Reject(tool.Name, error), false);
                     }
-                    var pending = dispatchWrite ? worker.DispatchWrite(id, tool.Name, input, InvocationJournal.NativeCallStarted, token)
-                        : worker.Invoke(id, tool.Name, input, preview, token);
+                    var frame = input;
+                    if (fields != null)
+                    {
+                        frame = input.DeepClone().AsObject();
+                        foreach (var field in fields) frame[field.Key] = field.Value;
+                    }
+                    using var progress = (worker as IEngineWorkerProgress)?.UseProgress(preview ? null : McpServer.WorkerProgressRelay());
+                    var pending = dispatchWrite ? worker.DispatchWrite(id, tool.Name, frame, InvocationJournal.NativeCallStarted, token)
+                        : worker.Invoke(id, tool.Name, frame, preview, token);
                     var reply = await pending.ConfigureAwait(false);
+                    var result = CredentialScope.Finish(reply.Result, previewed);
                     if (!dispatchWrite && reply.NativeCallIssued) InvocationJournal.NativeCallStarted();
                     phase = "RETURNED";
-                    return new ToolInvocationResult(McpServer.ObserveSessionOutcome(tool.Name, reply.Result,
+                    return new ToolInvocationResult(McpServer.ObserveSessionOutcome(tool.Name, result,
                         write, arguments.Json.GetRawText(), preview, unsettledBeforeSave), reply.NativeCallIssued);
                 }
                 finally { InvocationJournal.Write(id, "worker:" + tool.Name, phase); }

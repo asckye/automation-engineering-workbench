@@ -120,6 +120,11 @@ public partial class ApprovalsDrawer : UserControl
         ClearCredentialFields();
         if (_row is { Pending: true } row && IsVisible && row.Request.CredentialReferences.Count > 0)
         {
+            var flags = row.Request.CredentialTransportFlags;
+            CredentialTransportWarning.Text = flags.Count == 0 ? "" : Loc.Current.T("Approval.CredentialTransportWarning", string.Join(", ", flags));
+            CredentialTransportWarning.Visibility = flags.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+            CredentialPrecheck.Text = row.Request.CredentialPrecheckMessage is string message ? Loc.Current.T("Approval.CredentialPrecheck", message) : "";
+            CredentialPrecheck.Visibility = CredentialPrecheck.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             var template = (DataTemplate)FindResource("CredentialField");
             foreach (string name in row.Request.CredentialReferences)
             {
@@ -127,6 +132,8 @@ public partial class ApprovalsDrawer : UserControl
                 field.DataContext = name;
                 var box = (PasswordBox)field.FindName("Entry");
                 var saved = (TextBlock)field.FindName("Saved");
+                if (Model.Approvals.Credentials.Contains(name) && !Model.Approvals.Credentials.Matches(name, row.Request))
+                    saved.Text = Loc.Current.T("Approval.CredentialOtherTarget", Model.Approvals.Credentials.Target(name));
                 saved.Visibility = Model.Approvals.Credentials.Contains(name) ? Visibility.Visible : Visibility.Collapsed;
                 entries.Add(name, box);
                 CredentialFields.Children.Add(field);
@@ -139,7 +146,7 @@ public partial class ApprovalsDrawer : UserControl
     private void UpdateCredentialGate()
     {
         CredentialGate.IsEnabled = _row == null || _row.Request.CredentialReferences.All(name =>
-            entries.TryGetValue(name, out var box) && (HasPassword(box) || Model.Approvals.Credentials.Contains(name)));
+            entries.TryGetValue(name, out var box) && (HasPassword(box) || Model.Approvals.Credentials.Matches(name, _row.Request)));
     }
 
     private static bool HasPassword(PasswordBox box)

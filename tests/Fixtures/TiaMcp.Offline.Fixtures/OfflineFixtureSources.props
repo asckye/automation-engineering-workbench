@@ -5,6 +5,7 @@
     <ProjectReference Include="$(MSBuildThisFileDirectory)../../../src/Logic/TiaMcp.Logic.csproj" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Adapters/Native/Plc/PlcBatchImportPolicy.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/ToolPipeline/ModelContextProtocol/InvocationJournal.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../src/ToolPipeline/CredentialScope.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/ToolPipeline/ModelContextProtocol/McpHints.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/ToolPipeline/ModelContextProtocol/ToolExamples.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/ToolPipeline/ModelContextProtocol/Tools/ImportStagingTools.cs" />

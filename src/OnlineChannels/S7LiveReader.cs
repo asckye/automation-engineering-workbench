@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using Sharp7;
 
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("TiaMcp.FoundationHost.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("TiaMcp.ToolPipeline.Tests")]
 
 namespace TiaMcpServer.Runtime
 {

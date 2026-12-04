@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using TiaOpenness.Gui.Localization;
 
 namespace TiaOpenness.Gui.Services;
@@ -23,6 +24,11 @@ public sealed record ApprovalRequest(string Id, string Client, string Transport,
     public string Actor { get; init; } = "mcp";
     public string? OperatorCallId { get; init; }
     public IReadOnlyList<string> CredentialReferences { get; init; } = [];
+    public IReadOnlyList<string> CredentialTransportFlags { get; init; } = [];
+    public string? CredentialPrecheckMessage { get; init; }
+    internal string? CredentialTargetId { get; init; }
+    internal string CredentialTarget => string.Join(" · ", Operations.Select(op => string.IsNullOrEmpty(op.Object)
+        ? op.Tool : op.Tool + " · " + op.Object).Distinct(StringComparer.Ordinal));
     public string? GenerationPlan { get; init; }
 }
 

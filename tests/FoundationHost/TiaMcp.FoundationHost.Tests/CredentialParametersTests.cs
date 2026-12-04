@@ -7,6 +7,80 @@ using Xunit;
 public sealed class CredentialParametersTests
 {
     [Fact]
+    public void Failed_precheck_redacts_sibling_passwords_in_both_diagnostic_fields()
+    {
+        const string name = "DownloadPlc";
+        var args = new JsonObject { ["moduleAccessPassword"] = "workbench:module", ["password"] = Guid.NewGuid().ToString("N") };
+        var card = PendingApproval.Create("foundation", "21", name, args.ToJsonString(), null, 30);
+        var error = new JsonObject { ["code"] = "NATIVE_OPERATION_FAILED", ["message"] = "login " + args["password"], ["details"] = new JsonObject {
+            ["nativeMessage"] = "device " + args["password"] } };
+        Assert.True(card.WarnAboutCredentialPrecheck(args, new JsonObject { ["error"] = error }));
+        Assert.Equal("login •••• device ••••", card.CredentialPrecheckMessage);
+    }
+
+    [Theory]
+    [InlineData("INVALID_ARGUMENT", "/moduleAccessPassword", true)]
+    [InlineData("PRECONDITION_FAILED", "moduleAccessPassword", true)]
+    [InlineData("INVALID_ARGUMENT", "/password", false)]
+    [InlineData("INVALID_ARGUMENT", "/targetIpAddress", false)]
+    [InlineData("PRECONDITION_FAILED", "/targetIpAddress", false)]
+    [InlineData("INVALID_ARGUMENT", "", false)]
+    public void Only_fields_replaced_by_empty_credentials_can_explain_a_parameter_refusal(string code, string parameter, bool warning)
+    {
+        var args = new JsonObject { ["moduleAccessPassword"] = "workbench:module", ["password"] = "fixture-current" };
+        var card = PendingApproval.Create("foundation", "21", "DownloadPlc", args.ToJsonString(), null, 30);
+        var details = new JsonObject { ["parameter"] = parameter };
+        var error = new JsonObject { ["error"] = new JsonObject { ["code"] = code, ["details"] = details, ["message"] = "Fixture refusal." } };
+        Assert.Equal(warning, card.WarnAboutCredentialPrecheck(args, error));
+        details["parameters"] = new JsonArray("/moduleAccessPassword", "/targetIpAddress");
+        Assert.False(card.WarnAboutCredentialPrecheck(args, error));
+    }
+
+    [Fact]
+    public void Every_credential_pair_discloses_its_destination_on_the_approval_card()
+    {
+        var destinations = new Dictionary<string, string>
+        {
+            ["CompilePlcDiagnostics"] = "expectedProjectFile softwarePath scope scopePath unitName",
+            ["CompilePlcSoftware"] = "expectedProjectFile softwarePath scope scopePath unitName",
+            ["ConnectOnlinePlc"] = "ipAddress pgPcInterface rhTarget softwarePath userName userType",
+            ["DownloadPlc"] = "expectedProjectFile pgPcInterface rhTarget softwarePath targetIpAddress",
+            ["GetPlcBlockFingerprints"] = "pgPcInterface softwarePath targetIpAddress",
+            ["GetPlcWebVars"] = "host username",
+            ["GetPlcWebDiagnostics"] = "host username",
+            ["WritePlcWebVars"] = "host username",
+            ["SetPlcWebOperatingMode"] = "host username",
+            ["ManageCfcChartProtection"] = "softwarePath chartName",
+            ["ManageDeviceUsers"] = "devicePath family itemPath userName newName",
+            ["ManageDriveSecurity"] = "devicePath itemPath driveObjectIndex driveObjectNumber",
+            ["ManageHardwareUtilities"] = "devicePath filePath itemPath typeIdentifier",
+            ["ManagePlcBlockProtection"] = "blockPath softwarePath",
+            ["ManagePlcBlockWriteProtection"] = "blockPath softwarePath unitKind unitName",
+            ["ManagePlcCertificate"] = "assignment assignmentItemPath certificateId devicePath filePath itemPath",
+            ["ManagePlcProtection"] = "devicePath itemPath",
+            ["ManagePlcSafety"] = "mainSafetyBlockPath mainSafetyInstanceDbPath runtimeGroup softwarePath",
+            ["ManageProjectUserManagement"] = "devicePath group itemPath name rightName roleName",
+            ["ManageSinumerikArchive"] = "devicePath filePath itemPath modifiedDevicePath modifiedItemPath",
+            ["ManageTeamcenterConnection"] = "applicationId group hostUrl instance loginUrl role userName",
+            ["ManageUmcUsers"] = "kind name newName roleName serverUserName",
+            ["OpenProject"] = "path expectedProjectFile umacUserName umacUserType openMode",
+            ["RetrieveProjectArchive"] = "archivePath destinationDirectory umacUserName umacUserType",
+            ["UploadDeviceParameters"] = "devicePath itemPath pgPcInterface targetIpAddress",
+            ["UploadStationFromPlc"] = "pgPcInterface targetIpAddress",
+        };
+        Assert.Equal(CredentialParameters.Pairs.Select(pair => pair.Tool).Distinct().Order(), destinations.Keys.Order());
+        foreach (var (tool, credential) in CredentialParameters.Pairs)
+        {
+            var args = new JsonObject { [credential] = "workbench:fixture" };
+            foreach (string key in destinations[tool].Split(' ')) args[key] = "fixture-" + key;
+            var card = PendingApproval.Create("foundation", "21", tool, args.ToJsonString(), null, 30);
+            string target = Assert.Single(card.Operations).Target;
+            foreach (string key in destinations[tool].Split(' ')) Assert.Contains(key + "=", target);
+            Assert.False(string.IsNullOrEmpty(card.CredentialTargetId));
+        }
+    }
+
+    [Fact]
     public void Table_contains_the_reviewed_pairs_and_all_eight_field_names()
     {
         var expected = new Dictionary<string, string[]>

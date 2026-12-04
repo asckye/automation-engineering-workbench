@@ -273,9 +273,12 @@ internal sealed partial class FoundationTool : McpServerTool
         }
     }
     public override ValueTask<CallToolResult> InvokeAsync(RequestContext<CallToolRequestParams> request,CancellationToken cancellationToken=default)
-        => portedMethod != null ? InvokePortedAsync(request, cancellationToken) : InvokeCoreAsync(request, cancellationToken);
-    internal ValueTask<CallToolResult> InvokeV4Async(RequestContext<CallToolRequestParams> request, string release, string id, CancellationToken cancellationToken)
-        => portedMethod != null ? InvokePortedAsync(request, cancellationToken) : InvokeCoreAsync(request, cancellationToken, release, id);
+        => portedMethod != null ? InvokePortedAsync(request, null, cancellationToken) : InvokeCoreAsync(request, cancellationToken);
+    internal ValueTask<CallToolResult> InvokeV4Async(RequestContext<CallToolRequestParams> request, string release, string id,
+        CancellationToken cancellationToken) => InvokeV4Async(request, release, id, null, cancellationToken);
+    internal ValueTask<CallToolResult> InvokeV4Async(RequestContext<CallToolRequestParams> request, string release, string id,
+        JsonElement? original, CancellationToken cancellationToken)
+        => portedMethod != null ? InvokePortedAsync(request, original, cancellationToken) : InvokeCoreAsync(request, cancellationToken, release, id);
     internal UnsettledCalls Unsettled => worker is IFoundationSessionWorker session ? session.Unsettled : UnsettledCalls.For(worker);
     internal LateCalls LateResults => worker is IFoundationSessionWorker session ? session.LateResults : LateCalls.For(worker);
     internal JsonObject? Running => LateResults.Running ?? (worker as IFoundationSessionWorker)?.Running;

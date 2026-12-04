@@ -12,7 +12,7 @@ using TiaMcpServer.ModelContextProtocol;
 using TiaOpenness.Shared;
 using Xunit;
 
-public sealed partial class PipelineTests
+public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     [Fact]
     public async Task Credential_only_read_waits_with_approval_off_and_preserves_forwarded_read_classification()
@@ -41,60 +41,338 @@ public sealed partial class PipelineTests
     }
 
     [Theory, InlineData(true), InlineData(false)]
-    public async Task Granted_worker_credential_never_reaches_dispatch(bool enabled)
+    public async Task Granted_worker_credential_reaches_only_dispatch(bool enabled)
     {
         using var fixture = new Fixture(all: true, workerTool: "GetPlcWebVars");
         new ApprovalSettings(enabled, 30).Save(ApprovalSettings.SettingsPath);
+        string value = Guid.NewGuid().ToString("N");
         int grants = 0;
         fixture.Wait = (pending, settings, _) =>
         {
             Assert.True(settings.Enabled);
             Assert.Equal(new[] { "admin" }, pending.CredentialReferences);
             grants++;
-            return Task.FromResult(new ApprovalOutcome(pending, false, null, credentials: new() { ["admin"] = "fixture-value" }));
+            return Task.FromResult(new ApprovalOutcome(pending, false, null, credentials: new() { ["admin"] = value }));
         };
+        fixture.Worker.Payload = "echo " + value;
         var args = new { host = "127.0.0.1:8443", username = "fixture", password = "workbench:admin", vars = new[] { "Tag_1" } };
         foreach (bool forwarded in new[] { false, true })
         {
             var result = forwarded ? await fixture.Call("CallTool", JsonSerializer.Serialize(new { name = "GetPlcWebVars", arguments = args }))
                 : await fixture.Call("GetPlcWebVars", JsonSerializer.Serialize(args));
-            Assert.Equal("PRECONDITION_FAILED", (string?)result.StructuredContent?["error"]?["code"]);
-            Assert.Equal("Workbench credential substitution is not available in this build.", (string?)result.StructuredContent?["error"]?["message"]);
-            Assert.Empty(fixture.Worker.Calls);
+            Assert.True((bool?)result.StructuredContent?["ok"]);
+            Assert.True((string?)result.StructuredContent?["data"]?["payload"] == "echo ••••");
+            Assert.Equal(forwarded ? 2 : 1, fixture.Worker.Calls.Count);
+            Assert.True((string?)fixture.Worker.Dispatches.Last().Arguments["password"] == value);
+            Assert.Equal("read-only", (string?)result.StructuredContent?["meta"]?["execution"]);
         }
         Assert.Equal(2, grants);
     }
 
     [Theory, InlineData(true), InlineData(false)]
-    public async Task Worker_preview_refuses_the_reference_without_dispatch(bool dryRun)
+    public async Task Worker_preview_dispatches_an_empty_credential(bool dryRun)
     {
         using var fixture = new Fixture(all: true, workerTool: "GetPlcBlockFingerprints");
         using var scope = dryRun ? null : McpServer.BeginReadOnlyApprovalPreview();
         var args = JsonSerializer.SerializeToElement(new { softwarePath = "PLC", targetIpAddress = "127.0.0.1", password = "workbench:admin", dryRun });
         var result = await McpServer.ToolInvoker.InvokeAsync("GetPlcBlockFingerprints", new ToolArguments(args), preview: !dryRun);
         Assert.False(result.NativeCallIssued);
-        Assert.Equal("PRECONDITION_FAILED", (string?)result.Result.StructuredContent?["error"]?["code"]);
-        Assert.Equal("Workbench credential substitution is not available in this build.", (string?)result.Result.StructuredContent?["error"]?["message"]);
-        Assert.Empty(fixture.Worker.Calls);
+        Assert.True((bool?)result.Result.StructuredContent?["ok"]);
+        AssertPreviewWarning(result.Result);
+        Assert.Equal("", (string?)Assert.Single(fixture.Worker.Dispatches).Arguments["password"]);
+        Assert.Equal("GetPlcBlockFingerprints", Assert.Single(fixture.Worker.Calls));
     }
 
     [Fact]
-    public async Task Credential_precheck_refuses_before_the_preview_callback()
+    public async Task Credential_precheck_dispatches_an_empty_field_and_warns()
     {
         using var fixture = new Fixture(all: true);
         const string args = """
             {"host":"127.0.0.1","username":"fixture","password":"workbench:admin","writes":[{"name":"Tag","value":1}],"confirmWrite":true,"dryRun":false}
             """;
         int previews = 0;
-        var result = await McpServer.PrecheckBeforeApproval("WritePlcWebVars", args, _ =>
+        PendingApproval? reviewed = null;
+        var result = await McpServer.PrecheckBeforeApproval("WritePlcWebVars", args, preview =>
         {
             previews++;
-            throw new InvalidOperationException("A credential reference reached the preview callback.");
-        }, default);
-        Assert.Equal("PRECONDITION_FAILED", (string?)result?.StructuredContent?["error"]?["code"]);
-        Assert.Equal("Workbench credential substitution is not available in this build.", (string?)result?.StructuredContent?["error"]?["message"]);
-        Assert.Equal(0, previews);
+            Assert.Equal("", (string?)JsonNode.Parse(preview)?["password"]);
+            return Task.FromResult(McpServer.V4Reject("WritePlcWebVars", new Error("Fixture refusal.", new AuthenticationRequiredDetails("web-login"))));
+        }, default, card => reviewed = card);
+        Assert.Null(result);
+        Assert.Equal("Fixture refusal.", reviewed?.CredentialPrecheckMessage);
+        Assert.Equal(1, previews);
         Assert.Empty(fixture.Worker.Calls);
+    }
+
+    [Theory]
+    [InlineData("INVALID_ARGUMENT", "/host")]
+    [InlineData("PRECONDITION_FAILED", "/host")]
+    [InlineData("CONFIRMATION_REQUIRED", null)]
+    [InlineData("PRECONDITION_FAILED", "applyBlocked")]
+    public async Task Credential_precheck_preserves_explicit_refusals(string code, string? field)
+    {
+        using var fixture = new Fixture(all: true);
+        const string tool = "WritePlcWebVars", args = """
+            {"host":"127.0.0.1","username":"fixture","password":"workbench:admin","writes":[{"name":"Tag","value":1}],"confirmWrite":true,"dryRun":false}
+            """;
+        PendingApproval? reviewed = null;
+        int previews = 0;
+        var result = await McpServer.PrecheckBeforeApproval(tool, args, preview =>
+        {
+            previews++;
+            Assert.Equal("", (string?)JsonNode.Parse(preview)?["password"]);
+            ErrorDetails details = code switch {
+                "INVALID_ARGUMENT" => new InvalidArgumentDetails(field, []),
+                "CONFIRMATION_REQUIRED" => new ConfirmationRequiredDetails(null),
+                _ => new PreconditionFailedDetails("fixture", null, field == "applyBlocked" ? "/password" : field) };
+            var reply = McpServer.V4Reject(tool, new Error("Fixture refusal.", details));
+            if (field == "applyBlocked") reply.StructuredContent!["data"] = new JsonObject { ["applyBlocked"] = true };
+            return Task.FromResult(reply);
+        }, default, card => reviewed = card);
+        Assert.Equal(code, (string?)result?.StructuredContent?["error"]?["code"]);
+        Assert.Contains(result!.StructuredContent!["meta"]!["warnings"]!.AsArray(), warning => (string?)warning?["code"] == "APPROVAL_PRECHECK_REFUSED");
+        Assert.Null(reviewed);
+        Assert.Equal(1, previews);
+        Assert.Empty(fixture.Worker.Calls);
+    }
+
+    [Theory, InlineData(true), InlineData(false)]
+    public async Task Failed_Web_login_shows_a_card_for_a_reference_and_refuses_a_plain_write(bool reference)
+    {
+        string secret = Guid.NewGuid().ToString("N");
+        var passwords = new System.Collections.Concurrent.ConcurrentQueue<string?>();
+        await using var web = new LoopbackWebApi(false) { AcceptPassword = value => { passwords.Enqueue(value); return value == secret; } };
+        using var transport = new LoopbackTransport(web.Host);
+        using var fixture = new Fixture(all: true);
+        new ApprovalSettings(true, 30).Save(ApprovalSettings.SettingsPath);
+        int grants = 0;
+        fixture.Wait = (card, _, _) =>
+        {
+            Assert.True(reference);
+            Assert.Contains("S7 Web API error: UnauthorizedAccessException", card.CredentialPrecheckMessage);
+            grants++;
+            return Task.FromResult(new ApprovalOutcome(card, false, null, credentials: new() { ["admin"] = secret }));
+        };
+        var args = new { host = web.Host, username = "fixture", password = reference ? "workbench:admin" : "wrong",
+            writes = new[] { new { name = "Tag", value = 1 } }, confirmWrite = true, dryRun = false };
+        var result = await fixture.Call("WritePlcWebVars", JsonSerializer.Serialize(args));
+        Assert.Equal(reference, (bool?)result.StructuredContent?["ok"]);
+        Assert.Equal(reference ? 1 : 0, grants);
+        Assert.True(passwords.SequenceEqual(reference ? new[] { "", secret } : new[] { "wrong" }));
+        Assert.Equal(reference, web.Methods.Contains("PlcProgram.Write"));
+        if (!reference) Assert.Contains(result.StructuredContent!["meta"]!["warnings"]!.AsArray(),
+            warning => (string?)warning?["code"] == "APPROVAL_PRECHECK_REFUSED");
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public void Four_MiB_reply_scrubs_echoes_within_ten_seconds(bool late)
+    {
+        string secret = Guid.NewGuid().ToString("N");
+        var matcher = new CallJournalPayload.CredentialMatcher([secret]);
+        if (late) matcher.ForgetPlaintext();
+        string body = new('x', 4 * 1024 * 1024 - 2 * secret.Length);
+        string input = secret + body + secret;
+        var timer = Stopwatch.StartNew();
+        string result = matcher.Scrub(input);
+        timer.Stop();
+        output.WriteLine($"4 MiB, late={late}, {timer.Elapsed.TotalMilliseconds:F1} ms");
+        Assert.True(result == "••••" + body + "••••");
+        Assert.True(timer.Elapsed < TimeSpan.FromSeconds(10));
+    }
+
+    [Theory, InlineData(false, false), InlineData(true, false), InlineData(false, true), InlineData(true, true)]
+    public async Task Granted_bridge_preserves_dispatch_and_cancellation_classification(bool issued, bool cancelled)
+    {
+        using var fixture = new Fixture(all: true);
+        const string name = "ManagePlcSafety", args = """{"softwarePath":"PLC","action":"login","password":"workbench:admin","dryRun":false}""";
+        var card = PendingApproval.Create("foundation", "21", name, args, null, 30);
+        using var grant = new ApprovalOutcome(card, false, null, credentials: new() { ["admin"] = Guid.NewGuid().ToString("N") });
+        using var scope = CredentialScope.Enter(grant);
+        Task<CallToolResult> Call() => McpServer.ApprovedBridgeCallAsync(name, args, () =>
+        {
+            if (issued) InvocationJournal.NativeCallStarted();
+            throw cancelled ? new OperationCanceledException() : new IOException("fixture");
+        });
+        if (cancelled && issued) await Assert.ThrowsAsync<OperationCanceledException>(Call);
+        else
+        {
+            var expected = McpServer.TargetFailure(name, cancelled ? new OperationCanceledException() : new IOException("fixture"), issued, args);
+            var result = await Call();
+            Assert.Equal((string?)expected.StructuredContent?["error"]?["code"], (string?)result.StructuredContent?["error"]?["code"]);
+            Assert.Equal((string?)expected.StructuredContent?["meta"]?["outcome"], (string?)result.StructuredContent?["meta"]?["outcome"]);
+            if (cancelled) Assert.Equal("The request was cancelled before dispatch.", (string?)result.StructuredContent?["error"]?["message"]);
+        }
+    }
+
+    [Fact]
+    public async Task Worker_progress_scrubs_fields_and_messages_before_sending_to_the_client()
+    {
+        string secret = Guid.NewGuid().ToString("N");
+        const string args = """{"password":"workbench:admin"}""";
+        var card = PendingApproval.Create("foundation", "21", "GetPlcWebVars", args, null, 30);
+        using var grant = new ApprovalOutcome(card, false, null, credentials: new() { ["admin"] = secret });
+        var request = new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, ServerProxy>()) {
+            Params = new() { Name = card.Tool, Meta = new JsonObject { ["progressToken"] = "token" } } };
+        var sent = new TaskCompletionSource<JsonObject>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var progress = McpServer.UseProgressRequest(request, default);
+        using var sender = ProgressHeartbeat.ForTest((payload, _) => { sent.SetResult(payload); return Task.CompletedTask; }, TimeSpan.FromHours(1));
+        Action<string> relay;
+        using (CredentialScope.Enter(grant))
+        {
+            Assert.Null(CredentialScope.Resolve(card.Tool, JsonSerializer.Deserialize<JsonElement>(args), false, out _, out _));
+            relay = McpServer.WorkerProgressRelay()!;
+        }
+        await Task.Run(() => relay(new JsonObject { ["message"] = "detail " + secret, [secret] = "value" }.ToJsonString()));
+        var delivered = await sent.Task.WaitAsync(TestDeadlines.Hang);
+        Assert.Equal("detail ••••", (string?)delivered["message"]);
+        Assert.Equal("value", (string?)delivered["••••"]);
+        Assert.Equal("token", (string?)delivered["progressToken"]);
+    }
+
+    [Fact]
+    public void Embedded_resource_contents_and_metadata_scrub_echoes()
+    {
+        string secret = Guid.NewGuid().ToString("N");
+        var block = new EmbeddedResourceBlock { Meta = new JsonObject { ["detail"] = secret }, Resource = new TextResourceContents {
+            Text = "detail " + secret, Uri = "file:///fixture/" + secret, Meta = new JsonObject { ["tag"] = secret } } };
+        var result = CredentialScope.Scrub(new CallToolResult { Content = [block] }, new CallJournalPayload.CredentialMatcher([secret]));
+        var safe = Assert.IsType<EmbeddedResourceBlock>(Assert.Single(result.Content));
+        Assert.Equal("detail ••••", Assert.IsType<TextResourceContents>(safe.Resource).Text);
+        Assert.Equal("file:///fixture/••••", safe.Resource.Uri);
+        Assert.Equal("••••", (string?)safe.Meta?["detail"]);
+        Assert.Equal("••••", (string?)safe.Resource.Meta?["tag"]);
+    }
+
+    [Theory, InlineData(true), InlineData(false)]
+    public void Embedded_blob_scrubs_an_encoded_echo_and_preserves_unrelated_bytes(bool echo)
+    {
+        string secret = Guid.NewGuid().ToString("N");
+        byte[] bytes = echo ? System.Text.Encoding.Unicode.GetBytes("device " + secret) : [0xff, 0, 17];
+        string blob = Convert.ToBase64String(bytes);
+        var options = global::ModelContextProtocol.McpJsonUtilities.DefaultOptions;
+        var wire = new JsonObject { ["type"] = "resource", ["resource"] = new JsonObject { ["uri"] = "file:///fixture", ["blob"] = blob } };
+        var result = CredentialScope.Scrub(new CallToolResult { Content = [wire.Deserialize<ContentBlock>(options)!] },
+            new CallJournalPayload.CredentialMatcher([secret]));
+        var cleaned = JsonSerializer.SerializeToNode(Assert.Single(result.Content), options);
+        Assert.True((string?)cleaned?["resource"]?["blob"] == (echo ? "" : blob));
+    }
+
+    [Fact]
+    public async Task Granted_Web_login_receives_the_value_and_records_a_scrubbed_read()
+    {
+        string secret = Guid.NewGuid().ToString("N");
+        await using var web = new LoopbackWebApi(useTls: false) { AcceptPassword = value => value == secret, ReadValue = JsonValue.Create(secret)! };
+        using var transport = new LoopbackTransport(web.Host);
+        using var fixture = new Fixture(all: true);
+        new ApprovalSettings(false, 30).Save(ApprovalSettings.SettingsPath);
+        int approvals = 0;
+        fixture.Wait = (pending, settings, _) =>
+        {
+            Assert.True(settings.Enabled);
+            approvals++;
+            return Task.FromResult(new ApprovalOutcome(pending, false, null, credentials: new() { ["admin"] = secret }));
+        };
+        var journal = new List<string>();
+        InvocationJournal.ConfigureOutput(journal.Add);
+        var audit = new AuditLog(Path.Combine(AppContext.BaseDirectory, "credential-audit", Guid.NewGuid().ToString("N")));
+        using var auditScope = AuditInvocation.UseLog(audit);
+        var args = new { host = web.Host, username = "fixture", password = "workbench:admin", vars = new[] { "Tag" }, ignoreCertificateErrors = true };
+        var result = await fixture.Call("GetPlcWebVars", JsonSerializer.Serialize(args));
+        Assert.Equal(1, approvals);
+        Assert.Equal(new[] { "Api.Login", "PlcProgram.Read" }, web.Methods.ToArray());
+        Assert.Equal("read-only", (string?)result.StructuredContent?["meta"]?["execution"]);
+        Assert.True((string?)result.StructuredContent?["data"]?["items"]?[0]?["value"] == "••••");
+        Assert.False(JsonSerializer.Serialize(result).Contains(secret, StringComparison.Ordinal));
+        var rows = journal.Select(row => JsonNode.Parse(row)!).Where(row => (int?)row["callProjection"] == 1).ToArray();
+        Assert.NotEmpty(rows);
+        Assert.All(rows, row => Assert.False((bool?)row["isWrite"]));
+        Assert.False(string.Join("\n", journal).Contains(secret, StringComparison.Ordinal));
+        Assert.Empty(audit.Read());
+        Assert.Empty(fixture.Worker.Calls);
+    }
+
+    [Fact]
+    public async Task Safety_write_and_retry_record_the_reference_digest_when_the_granted_value_changes()
+    {
+        using var fixture = new Fixture(all: true);
+        const string tool = "ManagePlcSafety";
+        const string args = """{"action":"login","softwarePath":"PLC","password":"workbench:safety","dryRun":false}""";
+        var records = ((IEngineWorker)fixture.Worker).Unsettled;
+        string referenceDigest = WriteDigest.Create(tool, JsonNode.Parse(args)!.AsObject(), null);
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            string secret = Guid.NewGuid().ToString("N");
+            fixture.Worker.Unknown = false;
+            fixture.Wait = (card, _, _) =>
+            {
+                fixture.Worker.Unknown = true;
+                return Task.FromResult(new ApprovalOutcome(card, false, null, credentials: new() { ["safety"] = secret }));
+            };
+            var result = await fixture.Call(tool, args);
+            Assert.True((string?)fixture.Worker.Dispatches.Last().Arguments["password"] == secret,
+                $"Attempt {attempt}, dispatches {fixture.Worker.Dispatches.Count}, code {result.StructuredContent?["error"]?["code"]}, "
+                + $"condition {result.StructuredContent?["error"]?["details"]?["condition"]}, outcome {result.StructuredContent?["meta"]?["outcome"]}");
+            Assert.Equal("unknown", (string?)result.StructuredContent?["meta"]?["outcome"]);
+            var record = Assert.Single(records.Snapshot());
+            Assert.Equal(referenceDigest, record.Digest);
+            Assert.False(JsonSerializer.Serialize(record).Contains(secret, StringComparison.Ordinal));
+            var retrieved = await fixture.Call("GetCallResult", JsonSerializer.Serialize(new { requestId = record.RequestId }));
+            Assert.Equal(record.RequestId, (string?)retrieved.StructuredContent?["meta"]?["requestId"]);
+            records.Settle(record.RequestId);
+        }
+    }
+
+    [Fact]
+    public void Scrubbing_preserves_text_blocks_and_removes_escaped_and_overlapping_echoes()
+    {
+        string value = Guid.NewGuid().ToString("N") + "\"";
+        string shortValue = Guid.NewGuid().ToString("N")[..3];
+        var matcher = new CallJournalPayload.CredentialMatcher([value, value[1..], shortValue]);
+        var embedded = JsonSerializer.Serialize(new { note = value });
+        var body = new JsonObject { ["nested"] = embedded, ["short"] = shortValue };
+        var result = CredentialScope.Scrub(new CallToolResult { StructuredContent = body, Content = [
+            new TextContentBlock { Text = body.ToJsonString() }, new TextContentBlock { Text = "note " + value },
+            new TextContentBlock { Text = JsonSerializer.Serialize(value) }] }, matcher);
+        Assert.True((string?)JsonNode.Parse((string)result.StructuredContent!["nested"]!)?["note"] == "••••");
+        Assert.True((string?)result.StructuredContent["short"] == shortValue);
+        Assert.Equal(3, result.Content.Count);
+        Assert.True(JsonNode.DeepEquals(result.StructuredContent, JsonNode.Parse(((TextContentBlock)result.Content[0]).Text)));
+        Assert.True(((TextContentBlock)result.Content[1]).Text == "note ••••");
+        Assert.True(JsonSerializer.Deserialize<string>(((TextContentBlock)result.Content[2]).Text) == "••••");
+    }
+
+    private static void AssertPreviewWarning(CallToolResult result)
+        => Assert.Contains(result.StructuredContent!["meta"]!["warnings"]!.AsArray(),
+            warning => (string?)warning?["message"] == "Workbench credential not resolved in preview");
+
+    [Fact]
+    public async Task Late_worker_echo_is_scrubbed_in_GetCallResult_after_detachment()
+    {
+        using var fixture = new Fixture(all: true, workerTool: "GetPlcWebVars");
+        var values = new Dictionary<string, string> { ["admin"] = Guid.NewGuid().ToString("N") };
+        fixture.Wait = (pending, _, _) => Task.FromResult(new ApprovalOutcome(pending, false, null, credentials: values));
+        fixture.Worker.Payload = "late " + values["admin"];
+        fixture.Worker.Hold = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        var late = ((IEngineWorker)fixture.Worker).LateResults;
+        using var invocation = late.CreateInvocation("GetPlcWebVars", "timed-out", default);
+        using var entered = invocation.Enter();
+        var task = fixture.Call("GetPlcWebVars", """{"host":"127.0.0.1","username":"fixture","password":"workbench:admin","vars":["Tag"]}""");
+        try
+        {
+            await Task.WhenAny(task, fixture.Worker.Started.Task).WaitAsync(TestDeadlines.Hang);
+            Assert.True(fixture.Worker.Started.Task.IsCompleted);
+            Assert.Empty(values);
+            LateCalls.Detach(new JsonObject { ["requestId"] = "timed-out", ["tool"] = "GetPlcWebVars", ["detail"] = fixture.Worker.Payload });
+            Assert.True(invocation.Detached);
+            Assert.True((string?)late.Running?["detail"] == "late ••••");
+            late.UpdateRunning(new JsonObject { ["requestId"] = "timed-out", ["detail"] = "updated " + fixture.Worker.Payload });
+            Assert.True((string?)late.Running?["detail"] == "updated late ••••");
+        }
+        finally { fixture.Worker.Hold.SetResult(); }
+        invocation.Complete(await task);
+        Assert.Empty(values);
+        var retrieved = await fixture.Call("GetCallResult", """{"requestId":"timed-out"}""");
+        Assert.True((string?)retrieved.StructuredContent?["data"]?["payload"] == "late ••••");
     }
 
     [Fact]

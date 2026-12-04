@@ -6,20 +6,33 @@ namespace TiaOpenness.Gui.Services;
 
 public sealed class CredentialStore : IDisposable
 {
-    private readonly Dictionary<string, string> values = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (string Value, string Target, string? Id)> values = new(StringComparer.Ordinal);
     internal IReadOnlyList<string> Names { get { lock (values) return values.Keys.Order(StringComparer.Ordinal).ToArray(); } }
     internal bool Contains(string name) { lock (values) return values.ContainsKey(name); }
-    internal bool TryGet(string name, out string value) { lock (values) return values.TryGetValue(name, out value!); }
-    internal event Action? NamesChanged;
-    internal void Remember(string name, string value)
+    internal bool TryGet(string name, out string value)
     {
-        bool added;
         lock (values)
         {
-            added = !values.ContainsKey(name);
-            values[name] = value;
+            bool found = values.TryGetValue(name, out var entry);
+            value = entry.Value;
+            return found;
         }
-        if (added) NamesChanged?.Invoke();
+    }
+    internal string Target(string name) { lock (values) return values.GetValueOrDefault(name).Target ?? ""; }
+    internal bool Matches(string name, ApprovalRequest request)
+    {
+        lock (values) return values.TryGetValue(name, out var entry) && entry.Target == request.CredentialTarget && entry.Id == request.CredentialTargetId;
+    }
+    internal event Action? NamesChanged;
+    internal void Remember(string name, string value, string target = "", string? targetId = null)
+    {
+        bool changed;
+        lock (values)
+        {
+            changed = !values.TryGetValue(name, out var prior) || prior.Target != target || prior.Id != targetId;
+            values[name] = (value, target, targetId);
+        }
+        if (changed) NamesChanged?.Invoke();
     }
     internal void Remove(string name)
     {
@@ -37,14 +50,14 @@ public sealed class CredentialStore : IDisposable
     }
     public void Dispose() => Clear();
 
-    internal Dictionary<string, string>? ForDecision(IReadOnlyList<string> names, IReadOnlyDictionary<string, string>? typed)
+    internal Dictionary<string, string>? ForDecision(ApprovalRequest request, IReadOnlyDictionary<string, string>? typed)
     {
         lock (values)
         {
             var result = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (string name in names)
+            foreach (string name in request.CredentialReferences)
             {
-                if (typed?.TryGetValue(name, out var value) != true && !values.TryGetValue(name, out value)) return null;
+                if (typed?.TryGetValue(name, out var value) != true && (!Matches(name, request) || !TryGet(name, out value))) return null;
                 if (value is not { Length: >= 1 and <= 1024 }) return null;
                 result.Add(name, value);
             }

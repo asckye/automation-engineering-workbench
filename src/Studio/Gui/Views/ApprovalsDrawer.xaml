@@ -7,7 +7,7 @@
         <Label Target="{Binding ElementName=Entry}" Style="{StaticResource Primer.FormLabel}">
           <TextBlock x:Name="CredentialLabel"><Run Text="{l:Tr Approval.WorkbenchCredential}"/> <Run Text="{Binding Mode=OneWay}"/></TextBlock>
         </Label>
-        <TextBlock x:Name="Saved" Text="{l:Tr Approval.CredentialSaved}" Style="{StaticResource Primer.Muted}"/>
+        <TextBlock x:Name="Saved" TextWrapping="Wrap" Text="{l:Tr Approval.CredentialSaved}" Style="{StaticResource Primer.Muted}"/>
         <PasswordBox x:Name="Entry" AutomationProperties.Name="{Binding Text, ElementName=CredentialLabel}"
           AutomationProperties.LabeledBy="{Binding ElementName=CredentialLabel}" MaxLength="1024"
           Style="{StaticResource Primer.SecretInput}" PasswordChanged="OnPasswordChanged"/>
@@ -165,6 +165,10 @@
                         </ItemsControl>
                       </StackPanel>
                       <StackPanel x:Name="CredentialSection" Visibility="Collapsed" Margin="16,8">
+                        <TextBlock x:Name="CredentialTransportWarning" Style="{StaticResource Primer.Muted}" TextWrapping="Wrap"
+                            AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                        <TextBlock x:Name="CredentialPrecheck" Style="{StaticResource Primer.Muted}" TextWrapping="Wrap"
+                            AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                         <StackPanel x:Name="CredentialFields"/>
                         <CheckBox x:Name="RememberCredentials" Content="{l:Tr Approval.RememberCredentials}"
                           AutomationProperties.Name="{l:Tr Approval.RememberCredentials}" Style="{StaticResource Primer.Checkbox}"/>

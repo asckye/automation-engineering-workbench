@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 namespace TiaOpenness.Shared;
@@ -31,6 +32,20 @@ internal static class CredentialParameters
     internal static bool IsCredential(string tool, string field) => ToolsByField.TryGetValue(field, out var tools) && tools.Contains(tool);
     internal static bool IsValidName(string? name) => name != null && NamePattern.IsMatch(name);
     internal static bool AcceptsReferences(string tool) => Tools.Contains(tool);
+
+    private const string ReferenceHint = "Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.";
+
+    internal static string Describe(string tool, string field, string description) =>
+        !IsCredential(tool, field) || description.EndsWith(ReferenceHint, StringComparison.Ordinal) ? description
+        : description.Length == 0 ? ReferenceHint : description + " " + ReferenceHint;
+
+    internal static void DescribeFields(string tool, JsonObject schema)
+    {
+        if (!AcceptsReferences(tool) || schema["properties"] is not JsonObject properties) return;
+        foreach (var name in Names)
+            if (properties[name] is JsonObject field && (string?)field["description"] is string description && IsCredential(tool, name))
+                field["description"] = Describe(tool, name, description);
+    }
 
     private static IEnumerable<(string Pointer, string Value, bool Batch)> Fields(string tool, JsonElement args, string path, bool batch = false)
     {

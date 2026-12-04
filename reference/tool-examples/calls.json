@@ -689,7 +689,7 @@
             "exampleValue": "<exact softwarePath from GetProjectTree>"
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:safety-admin",
             "meaning": "Supply password according to this tool description; values below refer to the example project.",
             "requiresBinding": true
           },
@@ -820,7 +820,7 @@
             "exampleValue": "<exact softwarePath from GetProjectTree>"
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:safety-admin",
             "meaning": "Supply password according to this tool description; values below refer to the example project.",
             "requiresBinding": true
           },
@@ -4636,7 +4636,7 @@
             "exampleValue": "C:\\Examples\\exports\\Main.xml"
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           }
         },
@@ -8668,7 +8668,7 @@
         },
         "parameters": {
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           }
         },
@@ -8679,13 +8679,13 @@
           "protect": {
             "arguments": {
               "action": "protect",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           },
           "unprotect": {
             "arguments": {
               "action": "unprotect",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           }
         },
@@ -15208,11 +15208,11 @@
             "exampleValue": "FullAccess"
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           },
           "newPassword": {
-            "exampleValue": "<new password supplied for this target>",
+            "exampleValue": "workbench:plc-new",
             "requiresBinding": true
           }
         },
@@ -15230,33 +15230,33 @@
             "arguments": {
               "action": "setAccessPassword",
               "accessLevel": "FullAccess",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           },
           "resetAccessPassword": {
             "arguments": {
               "action": "resetAccessPassword",
               "accessLevel": "FullAccess",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           },
           "protectMasterSecret": {
             "arguments": {
               "action": "protectMasterSecret",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           },
           "changeMasterSecret": {
             "arguments": {
               "action": "changeMasterSecret",
-              "password": "<password supplied for this target>",
-              "newPassword": "<new password supplied for this target>"
+              "password": "workbench:plc-admin",
+              "newPassword": "workbench:plc-new"
             }
           },
           "unprotectMasterSecret": {
             "arguments": {
               "action": "unprotectMasterSecret",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           },
           "resetMasterSecret": {
@@ -15389,7 +15389,7 @@
             "exampleValue": "ExampleUser"
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           },
           "permissions": {
@@ -15444,7 +15444,7 @@
             "arguments": {
               "action": "create",
               "userName": "ExampleUser",
-              "password": "<password supplied for this device user>",
+              "password": "workbench:plc-admin",
               "permissions": [
                 "ReadTag"
               ]
@@ -15459,7 +15459,7 @@
           "setPassword": {
             "arguments": {
               "action": "setPassword",
-              "password": "<password supplied for this target>",
+              "password": "workbench:plc-admin",
               "userName": "ExampleUser"
             }
           },
@@ -15553,7 +15553,7 @@
         },
         "parameters": {
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           },
           "roleName": {
@@ -15583,7 +15583,7 @@
           "createUser": {
             "arguments": {
               "action": "createUser",
-              "password": "<password supplied for this project user>"
+              "password": "workbench:plc-admin"
             }
           },
           "deleteUser": {
@@ -15594,7 +15594,7 @@
           "setUserPassword": {
             "arguments": {
               "action": "setUserPassword",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           },
           "activateUser": {
@@ -15723,7 +15723,7 @@
             "requiresBinding": true
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           },
           "devicePath": {
@@ -16019,7 +16019,7 @@
             "requiresBinding": true
           },
           "serverPassword": {
-            "exampleValue": "<serverPassword from this operation's target or user input>",
+            "exampleValue": "workbench:umc-admin",
             "requiresBinding": true
           },
           "offset": {
@@ -16062,7 +16062,7 @@
               "action": "importFromServer",
               "name": "<selected UMC account name>",
               "serverUserName": "<UMC server account>",
-              "serverPassword": "<UMC server password>"
+              "serverPassword": "workbench:umc-admin"
             }
           },
           "rename": {
@@ -16281,7 +16281,7 @@
             "exampleValue": "ExampleUser"
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:teamcenter-admin",
             "requiresBinding": true
           },
           "group": {
@@ -16316,7 +16316,7 @@
             "arguments": {
               "action": "connect",
               "userName": "<Teamcenter user>",
-              "password": "<Teamcenter password>",
+              "password": "workbench:teamcenter-admin",
               "hostUrl": "<configured Teamcenter host URL>",
               "group": "<Teamcenter group>",
               "role": "<Teamcenter role>",
@@ -17497,7 +17497,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "<configured user>",
-          "password": "<password supplied for this target>",
+          "password": "workbench:plc-admin",
           "vars": [
             "\"DB_Status\".\"Ready\""
           ]
@@ -17523,7 +17523,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "<configured user>",
-          "password": "<password supplied for this target>",
+          "password": "workbench:plc-admin",
           "writes": [
             {
               "name": "\"DB_Status\".\"Ready\"",
@@ -17555,7 +17555,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "<configured user>",
-          "password": "<password supplied for this target>"
+          "password": "workbench:plc-admin"
         },
         "parameters": {
           "username": {
@@ -17578,7 +17578,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "<configured user>",
-          "password": "<password supplied for this target>",
+          "password": "workbench:plc-admin",
           "mode": "run",
           "confirmModeChange": false,
           "dryRun": true
@@ -17603,7 +17603,7 @@
             "arguments": {
               "host": "192.0.2.10",
               "username": "<configured user>",
-              "password": "<password supplied for this target>",
+              "password": "workbench:plc-admin",
               "mode": "stop",
               "confirmModeChange": false,
               "dryRun": true
@@ -17945,7 +17945,7 @@
         },
         "parameters": {
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           },
           "userName": {
@@ -18048,7 +18048,7 @@
             "exampleValue": true
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           },
           "userManagementMode": {
@@ -18059,15 +18059,15 @@
             "requiresBinding": true
           },
           "moduleAccessPassword": {
-            "exampleValue": "<moduleAccessPassword from this operation's target or user input>",
+            "exampleValue": "workbench:module-access",
             "requiresBinding": true
           },
           "blockBindingPassword": {
-            "exampleValue": "<blockBindingPassword from this operation's target or user input>",
+            "exampleValue": "workbench:block-binding",
             "requiresBinding": true
           },
           "masterSecretPassword": {
-            "exampleValue": "<masterSecretPassword from this operation's target or user input>",
+            "exampleValue": "workbench:master-secret",
             "requiresBinding": true
           },
           "rhTarget": {
@@ -18173,7 +18173,7 @@
         },
         "parameters": {
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           },
           "promptAnswers": {
@@ -18270,7 +18270,7 @@
             "requiresBinding": true
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           },
           "offset": {
@@ -19108,7 +19108,7 @@
             "exampleValue": -1
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           }
         },
@@ -19129,13 +19129,13 @@
           "activateEncryption": {
             "arguments": {
               "action": "activateEncryption",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           },
           "deactivateEncryption": {
             "arguments": {
               "action": "deactivateEncryption",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           }
         },
@@ -19958,7 +19958,7 @@
             "requiresBinding": true
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:safety-admin",
             "requiresBinding": true
           },
           "mainSafetyBlockPath": {
@@ -20022,7 +20022,7 @@
           "login": {
             "arguments": {
               "action": "login",
-              "password": "<password supplied for this target>"
+              "password": "workbench:safety-admin"
             }
           },
           "logoff": {
@@ -20033,13 +20033,13 @@
           "setPassword": {
             "arguments": {
               "action": "setPassword",
-              "password": "<safety program password>"
+              "password": "workbench:safety-admin"
             }
           },
           "revokePassword": {
             "arguments": {
               "action": "revokePassword",
-              "password": "<password supplied for this target>"
+              "password": "workbench:safety-admin"
             }
           }
         },
@@ -20552,7 +20552,7 @@
             "requiresBinding": true
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           }
         },
@@ -24303,7 +24303,7 @@
             "exampleValue": "<exact softwarePath from GetProjectTree>"
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:safety-admin",
             "meaning": "Supply password according to this tool description; values below refer to the example project.",
             "requiresBinding": true
           },
@@ -24434,7 +24434,7 @@
             "exampleValue": "<exact softwarePath from GetProjectTree>"
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:safety-admin",
             "meaning": "Supply password according to this tool description; values below refer to the example project.",
             "requiresBinding": true
           },
@@ -25569,7 +25569,7 @@
             "exampleValue": true
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           },
           "userManagementMode": {
@@ -25580,15 +25580,15 @@
             "requiresBinding": true
           },
           "moduleAccessPassword": {
-            "exampleValue": "<moduleAccessPassword from this operation's target or user input>",
+            "exampleValue": "workbench:module-access",
             "requiresBinding": true
           },
           "blockBindingPassword": {
-            "exampleValue": "<blockBindingPassword from this operation's target or user input>",
+            "exampleValue": "workbench:block-binding",
             "requiresBinding": true
           },
           "masterSecretPassword": {
-            "exampleValue": "<masterSecretPassword from this operation's target or user input>",
+            "exampleValue": "workbench:master-secret",
             "requiresBinding": true
           },
           "rhTarget": {
@@ -27998,7 +27998,7 @@
             "requiresBinding": true
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           },
           "offset": {
@@ -28494,7 +28494,7 @@
         },
         "parameters": {
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           },
           "userName": {
@@ -31497,7 +31497,7 @@
             "exampleValue": "ExampleUser"
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           },
           "permissions": {
@@ -31552,7 +31552,7 @@
             "arguments": {
               "action": "create",
               "userName": "ExampleUser",
-              "password": "<password supplied for this device user>",
+              "password": "workbench:plc-admin",
               "permissions": [
                 "ReadTag"
               ]
@@ -31567,7 +31567,7 @@
           "setPassword": {
             "arguments": {
               "action": "setPassword",
-              "password": "<password supplied for this target>",
+              "password": "workbench:plc-admin",
               "userName": "ExampleUser"
             }
           },
@@ -31911,7 +31911,7 @@
             "exampleValue": -1
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           }
         },
@@ -31932,13 +31932,13 @@
           "activateEncryption": {
             "arguments": {
               "action": "activateEncryption",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           },
           "deactivateEncryption": {
             "arguments": {
               "action": "deactivateEncryption",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           }
         },
@@ -32402,7 +32402,7 @@
             "exampleValue": "C:\\Examples\\exports\\Main.xml"
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           }
         },
@@ -33593,7 +33593,7 @@
         },
         "parameters": {
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           }
         },
@@ -33604,13 +33604,13 @@
           "protect": {
             "arguments": {
               "action": "protect",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           },
           "unprotect": {
             "arguments": {
               "action": "unprotect",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           }
         },
@@ -33627,11 +33627,11 @@
         },
         "parameters": {
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           },
           "newPassword": {
-            "exampleValue": "<new password supplied for this target>",
+            "exampleValue": "workbench:plc-new",
             "requiresBinding": true
           },
           "unitName": {
@@ -33648,32 +33648,32 @@
           "define": {
             "arguments": {
               "action": "define",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           },
           "protect": {
             "arguments": {
               "action": "protect",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           },
           "unprotect": {
             "arguments": {
               "action": "unprotect",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           },
           "change": {
             "arguments": {
               "action": "change",
-              "password": "<password supplied for this target>",
-              "newPassword": "<new password supplied for this target>"
+              "password": "workbench:plc-admin",
+              "newPassword": "workbench:plc-new"
             }
           },
           "remove": {
             "arguments": {
               "action": "remove",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           }
         },
@@ -33707,7 +33707,7 @@
             "requiresBinding": true
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           },
           "devicePath": {
@@ -34142,11 +34142,11 @@
             "exampleValue": "FullAccess"
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           },
           "newPassword": {
-            "exampleValue": "<new password supplied for this target>",
+            "exampleValue": "workbench:plc-new",
             "requiresBinding": true
           }
         },
@@ -34164,33 +34164,33 @@
             "arguments": {
               "action": "setAccessPassword",
               "accessLevel": "FullAccess",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           },
           "resetAccessPassword": {
             "arguments": {
               "action": "resetAccessPassword",
               "accessLevel": "FullAccess",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           },
           "protectMasterSecret": {
             "arguments": {
               "action": "protectMasterSecret",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           },
           "changeMasterSecret": {
             "arguments": {
               "action": "changeMasterSecret",
-              "password": "<password supplied for this target>",
-              "newPassword": "<new password supplied for this target>"
+              "password": "workbench:plc-admin",
+              "newPassword": "workbench:plc-new"
             }
           },
           "unprotectMasterSecret": {
             "arguments": {
               "action": "unprotectMasterSecret",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           },
           "resetMasterSecret": {
@@ -34230,7 +34230,7 @@
             "requiresBinding": true
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:safety-admin",
             "requiresBinding": true
           },
           "mainSafetyBlockPath": {
@@ -34294,7 +34294,7 @@
           "login": {
             "arguments": {
               "action": "login",
-              "password": "<password supplied for this target>"
+              "password": "workbench:safety-admin"
             }
           },
           "logoff": {
@@ -34305,13 +34305,13 @@
           "setPassword": {
             "arguments": {
               "action": "setPassword",
-              "password": "<safety program password>"
+              "password": "workbench:safety-admin"
             }
           },
           "revokePassword": {
             "arguments": {
               "action": "revokePassword",
-              "password": "<password supplied for this target>"
+              "password": "workbench:safety-admin"
             }
           }
         },
@@ -34946,7 +34946,7 @@
         },
         "parameters": {
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           },
           "roleName": {
@@ -34976,7 +34976,7 @@
           "createUser": {
             "arguments": {
               "action": "createUser",
-              "password": "<password supplied for this project user>"
+              "password": "workbench:plc-admin"
             }
           },
           "deleteUser": {
@@ -34987,7 +34987,7 @@
           "setUserPassword": {
             "arguments": {
               "action": "setUserPassword",
-              "password": "<password supplied for this target>"
+              "password": "workbench:plc-admin"
             }
           },
           "activateUser": {
@@ -35610,7 +35610,7 @@
             "requiresBinding": true
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           }
         },
@@ -36141,7 +36141,7 @@
             "exampleValue": "ExampleUser"
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:teamcenter-admin",
             "requiresBinding": true
           },
           "group": {
@@ -36176,7 +36176,7 @@
             "arguments": {
               "action": "connect",
               "userName": "<Teamcenter user>",
-              "password": "<Teamcenter password>",
+              "password": "workbench:teamcenter-admin",
               "hostUrl": "<configured Teamcenter host URL>",
               "group": "<Teamcenter group>",
               "role": "<Teamcenter role>",
@@ -36823,7 +36823,7 @@
             "requiresBinding": true
           },
           "serverPassword": {
-            "exampleValue": "<serverPassword from this operation's target or user input>",
+            "exampleValue": "workbench:umc-admin",
             "requiresBinding": true
           },
           "offset": {
@@ -36866,7 +36866,7 @@
               "action": "importFromServer",
               "name": "<selected UMC account name>",
               "serverUserName": "<UMC server account>",
-              "serverPassword": "<UMC server password>"
+              "serverPassword": "workbench:umc-admin"
             }
           },
           "rename": {
@@ -39239,7 +39239,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "<configured user>",
-          "password": "<password supplied for this target>"
+          "password": "workbench:plc-admin"
         },
         "parameters": {
           "username": {
@@ -39262,7 +39262,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "<configured user>",
-          "password": "<password supplied for this target>",
+          "password": "workbench:plc-admin",
           "vars": [
             "\"DB_Status\".\"Ready\""
           ]
@@ -40830,7 +40830,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "<configured user>",
-          "password": "<password supplied for this target>",
+          "password": "workbench:plc-admin",
           "mode": "run",
           "confirmModeChange": false,
           "dryRun": true
@@ -40855,7 +40855,7 @@
             "arguments": {
               "host": "192.0.2.10",
               "username": "<configured user>",
-              "password": "<password supplied for this target>",
+              "password": "workbench:plc-admin",
               "mode": "stop",
               "confirmModeChange": false,
               "dryRun": true
@@ -41539,7 +41539,7 @@
             "requiresBinding": true
           },
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           },
           "promptAnswers": {
@@ -41566,7 +41566,7 @@
         },
         "parameters": {
           "password": {
-            "exampleValue": "<password supplied for this target>",
+            "exampleValue": "workbench:plc-admin",
             "requiresBinding": true
           },
           "promptAnswers": {
@@ -41738,7 +41738,7 @@
         "arguments": {
           "host": "192.0.2.10",
           "username": "<configured user>",
-          "password": "<password supplied for this target>",
+          "password": "workbench:plc-admin",
           "writes": [
             {
               "name": "\"DB_Status\".\"Ready\"",

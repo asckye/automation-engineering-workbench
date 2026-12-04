@@ -49,6 +49,105 @@ namespace TiaOpenness.Shared
             using (var random = RandomNumberGenerator.Create()) random.GetBytes(key);
             return key;
         }
+#if NET8_0_OR_GREATER
+        private static readonly byte[] ScrubKey = HMACSHA256.HashData(PlanSecretKey, Encoding.UTF8.GetBytes("credential-scrub-v1"));
+
+        internal sealed class CredentialMatcher
+        {
+            private sealed record Fingerprint(int Length, int Hash, byte[] Digest);
+            private readonly Dictionary<int, Fingerprint[]> prefixes;
+            private string[]? active;
+
+            internal CredentialMatcher(IEnumerable<string> values)
+            {
+                active = values.Where(value => value.Length >= 4).Distinct(StringComparer.Ordinal).ToArray();
+                prefixes = active.GroupBy(value => FastHash(value.AsSpan(0, 4))).ToDictionary(group => group.Key,
+                    group => group.Select(value => new Fingerprint(value.Length, FastHash(value), HMACSHA256.HashData(ScrubKey,
+                        System.Runtime.InteropServices.MemoryMarshal.AsBytes(value.AsSpan())))).ToArray());
+            }
+
+            private static int FastHash(ReadOnlySpan<char> value) => string.GetHashCode(value, StringComparison.Ordinal);
+            internal void ForgetPlaintext() => Interlocked.Exchange(ref active, null);
+
+            internal string Scrub(string text)
+            {
+                if (prefixes.Count == 0 || text.Length < 4) return text;
+                StringBuilder? clean = null;
+                int end = 0;
+                void Hide(int start, int length)
+                {
+                    clean ??= new StringBuilder();
+                    if (start >= end) clean.Append(text, end, start - end).Append(Hidden);
+                    end = Math.Max(end, start + length);
+                }
+
+                if (Volatile.Read(ref active) is { } values)
+                {
+                    var hits = new PriorityQueue<string, int>();
+                    foreach (var value in values)
+                    {
+                        int start = text.IndexOf(value, StringComparison.Ordinal);
+                        if (start >= 0) hits.Enqueue(value, start);
+                    }
+                    while (hits.TryDequeue(out var value, out int start))
+                    {
+                        Hide(start, value.Length);
+                        int next = text.IndexOf(value, start + 1, StringComparison.Ordinal);
+                        if (next >= 0) hits.Enqueue(value, next);
+                    }
+                }
+                else
+                {
+                    Span<byte> digest = stackalloc byte[32];
+                    Dictionary<Fingerprint, int>? verified = null;
+                    for (int start = 0; start <= text.Length - 4; start++)
+                    {
+                        if (!prefixes.TryGetValue(FastHash(text.AsSpan(start, 4)), out var candidates)) continue;
+                        foreach (var candidate in candidates)
+                        {
+                            if (candidate.Length > text.Length - start || start + candidate.Length <= end) continue;
+                            var window = text.AsSpan(start, candidate.Length);
+                            if (verified == null || !verified.TryGetValue(candidate, out int prior)
+                                || !window.SequenceEqual(text.AsSpan(prior, candidate.Length)))
+                            {
+                                if (FastHash(window) != candidate.Hash) continue;
+                                HMACSHA256.HashData(ScrubKey, System.Runtime.InteropServices.MemoryMarshal.AsBytes(window), digest);
+                                if (!CryptographicOperations.FixedTimeEquals(digest, candidate.Digest)) continue;
+                                (verified ??= new())[candidate] = start;
+                            }
+                            Hide(start, candidate.Length);
+                        }
+                    }
+                }
+                return clean == null ? text : clean.Append(text, end, text.Length - end).ToString();
+            }
+
+            internal JsonNode? Scrub(JsonNode? node)
+            {
+                if (node is JsonValue value && value.TryGetValue<string>(out var text))
+                {
+                    // A worker can return serialized JSON inside a string, with quotes or Unicode escaped.
+                    if (text.Contains('\\') && LooksLikeJson(text)) text = ScrubBlock(text);
+                    return JsonValue.Create(Scrub(text));
+                }
+                if (node is JsonArray array) return new JsonArray(array.Select(Scrub).ToArray());
+                if (node is not JsonObject obj) return node?.DeepClone();
+                var result = new JsonObject();
+                foreach (var pair in obj) result[Scrub(pair.Key)] = Scrub(pair.Value);
+                return result;
+            }
+
+            internal string ScrubBlock(string text)
+            {
+                if (Embedded(text, out var json, includeString: true))
+                {
+                    var clean = Scrub(json);
+                    return JsonNode.DeepEquals(clean, json) ? text : clean!.ToJsonString();
+                }
+                return Scrub(text);
+            }
+        }
+#endif
         internal static JsonNode? ProtectPlanArguments(JsonNode? node) => TransformArguments(node, SecretDigest, Sensitive);
         public static JsonObject ProtectApprovalArguments(JsonObject arguments)
             => TransformArguments(arguments, SecretDigest, Sensitive, approvalDepth: 0)!.AsObject();
@@ -99,6 +198,14 @@ namespace TiaOpenness.Shared
                 return JsonValue.Create(RedactFreeText(text, span => secret(JsonValue.Create(span)).GetValue<string>(), linearPairs: true));
             }
             return node?.DeepClone();
+        }
+
+        public static string ApprovalWarning(JsonObject arguments, string message)
+        {
+            var secrets = new HashSet<string>(StringComparer.Ordinal);
+            Collect(arguments, secrets, 0, false, Sensitive, argumentObject: true);
+            var safe = DisplayText(Text(message, secrets, 0, false, Sensitive));
+            return safe.Length <= Limit ? safe : safe.Substring(0, Limit) + Truncated;
         }
 
         public static string Sanitize(string json) => Sanitize(json, boundedText: false);
@@ -284,17 +391,17 @@ namespace TiaOpenness.Shared
                     else Scrub(array[i], secrets, depth + 1, boundedText, sensitive);
         }
 
-        private static bool LooksLikeJson(string text)
+        private static bool LooksLikeJson(string text, bool includeString = false)
         {
             int start = 0;
             while (start < text.Length && char.IsWhiteSpace(text[start])) start++;
-            return start < text.Length && text[start] is '{' or '[';
+            return start < text.Length && (text[start] is '{' or '[' || includeString && text[start] == '"');
         }
 
-        private static bool Embedded(string text, out JsonNode? node)
+        private static bool Embedded(string text, out JsonNode? node, bool includeString = false)
         {
             node = null;
-            if (!LooksLikeJson(text)) return false;
+            if (!LooksLikeJson(text, includeString)) return false;
             try { node = JsonNode.Parse(text); return true; }
             catch (JsonException) /* swallow(privacy): malformed embedded JSON is hidden by the text boundary */ { return false; }
         }

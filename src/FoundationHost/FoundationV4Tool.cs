@@ -1,5 +1,6 @@
 #if TIA_FOUNDATION_TEST_HOST
 extern alias toolpipeline;
+using CredentialScope = toolpipeline::TiaMcpServer.ModelContextProtocol.CredentialScope;
 using ResponseGuard = toolpipeline::TiaMcpServer.ModelContextProtocol.ResponseGuardTool;
 using DispatchJournal = toolpipeline::TiaMcpServer.ModelContextProtocol.InvocationJournal;
 using DeclaredHost = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
@@ -16,6 +17,7 @@ using WriteDigest = toolpipeline::TiaMcp.FoundationHost.WriteDigest;
 using UnifiedInputAdmission = toolpipeline::TiaMcpServer.Siemens.Services.UnifiedPortService;
 using PresetProjectGuard = toolpipeline::TiaMcp.FoundationHost.PresetProjectGuard;
 #else
+using CredentialScope = TiaMcpServer.ModelContextProtocol.CredentialScope;
 using ResponseGuard = TiaMcpServer.ModelContextProtocol.ResponseGuardTool;
 using DispatchJournal = TiaMcpServer.ModelContextProtocol.InvocationJournal;
 using DeclaredHost = TiaMcpServer.ModelContextProtocol.McpServer;
@@ -81,6 +83,7 @@ internal sealed class FoundationV4Tool : McpServerTool
         if (inner is WorkbenchControlTool) { tool = source; return; }
         var schema = JsonNode.Parse(source.InputSchema.GetRawText())!.AsObject();
         SchemaHintsLogic.DeclareArgumentEnums(source.Name, schema);
+        TiaOpenness.Shared.CredentialParameters.DescribeFields(source.Name, schema);
         PlcSoftwareUnitSchema.Apply(schema, source.Name, release);
         if (inner is FoundationTool { Ported: true })
         {
@@ -285,6 +288,8 @@ internal sealed class FoundationV4Tool : McpServerTool
         using var workerRequest = FoundationWorkerRequest.Use(id, tool.Name);
         JsonArray? unsettledBeforeSave = null;
         TiaOpenness.Shared.ApprovalOutcome? approval = null;
+        CredentialScope? credentials = null;
+        bool credentialPreview = false;
         CallToolResult? ReplayRefusal()
         {
             if (!internalPrecheck && inner is FoundationTool reviewedTool && IsNonPreviewMutation(arguments, write))
@@ -302,6 +307,7 @@ internal sealed class FoundationV4Tool : McpServerTool
         }
         async ValueTask<CallToolResult> Recorded(CallToolResult result, bool guardResponse = false)
         {
+            result = CredentialScope.Finish(result, credentialPreview);
             if ((bool?)result.StructuredContent?["ok"] == true && PresetProjectGuard.AfterBinding(tool.Name) is { } bindingRefusal)
                 result = FoundationV4Result.Reject(release, tool.Name, id, bindingRefusal);
             if (!internalPrecheck && IsNonPreviewMutation(arguments, write))
@@ -314,7 +320,7 @@ internal sealed class FoundationV4Tool : McpServerTool
             result = FoundationV4Result.RestrictArguments(result, tool.InputSchema, JsonSerializer.SerializeToElement(args));
             if (inner is FoundationTool artifactProducer)
                 artifactProducer.ControlSession
-                    .Observe(tool.Name, request.Params?.Arguments ?? new Dictionary<string, JsonElement>(), result.StructuredContent);
+                    .Observe(tool.Name, args, result.StructuredContent);
             if (result.StructuredContent is { } body && inner is FoundationTool sessionTool)
             {
                 sessionTool.Unsettled.ObserveProject(sessionTool.BoundProjectFile);
@@ -450,6 +456,7 @@ internal sealed class FoundationV4Tool : McpServerTool
                                     new Error(ex.Message, new InvalidArgumentDetails(parameter ?? "", Array.Empty<string>())),
                                     inner is FoundationTool { IsNative: true });
                         }
+                        bool ranPreview = refusal == null;
                         if (refusal == null)
                         {
                             precheckArguments["dryRun"] = JsonSerializer.SerializeToElement(true);
@@ -466,8 +473,11 @@ internal sealed class FoundationV4Tool : McpServerTool
                         var blocked = HostBehavior.PreviewApplyRefusal(refusal.StructuredContent);
                         blocked ??= HostBehavior.BatchApplyRefusal(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject());
                         blocked ??= HostBehavior.BatchPreviewRefusal(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject(), refusal.StructuredContent);
-                        if (blocked != null) refusal = FoundationV4Result.Reject(release, tool.Name, id, blocked, true);
-                        if (refusal.StructuredContent?["ok"]?.GetValue<bool>() != true)
+                        if (blocked != null)
+                            refusal = CredentialScope.Finish(FoundationV4Result.Reject(release, tool.Name, id, blocked, true),
+                                TiaOpenness.Shared.CredentialParameters.References(tool.Name, argumentsInput).Length != 0);
+                        if (refusal.StructuredContent?["ok"]?.GetValue<bool>() != true
+                            && !(ranPreview && blocked == null && pending.WarnAboutCredentialPrecheck(arguments, refusal.StructuredContent)))
                         {
                             var marked = TiaOpenness.Shared.ApprovalPrecheck.Mark(refusal.StructuredContent!, id);
                             return await Recorded(new CallToolResult { IsError = true, StructuredContent = marked,
@@ -530,23 +540,34 @@ internal sealed class FoundationV4Tool : McpServerTool
                 adapted.Remove(parameter);
                 adapted[parameter + "Json"] = JsonSerializer.SerializeToElement(input.Json);
             }
-            if (TiaOpenness.Shared.CredentialParameters.AcceptsReferences(tool.Name)
-                && HostBehavior.CredentialDispatchRefusal(tool.Name, JsonSerializer.SerializeToElement(adapted)) is { } credentialError)
-                return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, credentialError));
-            var original = request.Params;
-            request.Params = new CallToolRequestParams { Name = inner.ProtocolTool.Name, Arguments = adapted };
+            JsonElement? diagnosticArguments = null;
+            credentials = CredentialScope.Enter(approval);
+            if (TiaOpenness.Shared.CredentialParameters.AcceptsReferences(tool.Name))
+            {
+                var (hasDryRun, defaultPreview) = PreviewPolicy(tool);
+                bool preview = internalPrecheck || hasDryRun && HostBehavior.IsPreview(arguments, defaultPreview);
+                if (CredentialScope.Resolve(tool.Name, argumentsInput, preview, out var fields, out credentialPreview) is { } error)
+                    return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, error));
+                if (fields != null)
+                {
+                    diagnosticArguments = argumentsInput;
+                    foreach (var field in fields) adapted[field.Key] = JsonSerializer.SerializeToElement(field.Value);
+                }
+            }
+            var dispatchRequest = new RequestContext<CallToolRequestParams>(request.Server) { Services = request.Services,
+                Params = new CallToolRequestParams { Name = inner.ProtocolTool.Name, Arguments = adapted } };
             try
             {
                 if (inner is not GenerationTool { OwnsApproval: true }) audit?.Start();
                 if (inner is FoundationTool foundation)
                 {
-                    var reply = await foundation.InvokeV4Async(request, release, id, cancellationToken);
+                    var reply = await foundation.InvokeV4Async(dispatchRequest, release, id, diagnosticArguments, cancellationToken);
                     return await Recorded(reply, guardResponse: declaredPortInputAndPaging);
                 }
                 cancellationToken.ThrowIfCancellationRequested();
                 if (IsNonPreviewMutation(JsonSerializer.SerializeToNode(args)!.AsObject(), write))
                     dispatch = DispatchJournal.BeginNativeCallScope();
-                var result = await inner.InvokeAsync(request, cancellationToken);
+                var result = await inner.InvokeAsync(dispatchRequest, cancellationToken);
                 dispatch?.Dispose();
                 dispatch = null;
                 JsonNode? body;
@@ -565,7 +586,7 @@ internal sealed class FoundationV4Tool : McpServerTool
                 return await Recorded(FoundationV4Result
                         .Host(release, tool.Name, id, body, parameter != null && parameter != "artifacts", result.IsError == true, args));
             }
-            finally { request.Params = original; }
+            finally { adapted.Clear(); }
         }
         catch (TiaOpenness.Shared.AuditStartException error)
         { return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, new Error(error.Message, new ResourceUnavailableDetails("audit-log")))); }
@@ -596,7 +617,7 @@ internal sealed class FoundationV4Tool : McpServerTool
             FoundationV4Result.Invalid((ex as ArgumentException)?.ParamName ?? ""))); }
         catch (Exception) /* swallow(privacy): return a value-free V4 failure; implementation details are not protocol data */
         { return await Recorded(FoundationV4Result.HostFailure(release, tool.Name, id, dispatch != null)); }
-        finally { approval?.ClearCredentials(); dispatch?.Dispose(); lane?.Dispose(); }
+        finally { credentials?.Dispose(); approval?.ClearCredentials(); dispatch?.Dispose(); lane?.Dispose(); }
     }
 
     internal CallToolResult? ReadinessRefusal(string id)

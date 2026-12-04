@@ -1,12 +1,7 @@
 extern alias toolpipeline;
-using System.Collections.Concurrent;
 using System.Net;
-using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Authentication;
-using System.Security.Cryptography;
-using System.Security.Cryptography.X509Certificates;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Engine.Tests.Shared;
@@ -103,7 +98,7 @@ public sealed class RuntimeChannelDiagnosticsTests
     public async Task Web_read_preserves_user_fields_in_a_structured_live_value()
     {
         var value = new JsonObject { ["message"] = "100", ["error"] = "10" };
-        await using var fixture = new HttpsFixture { ReadValue = value };
+        await using var fixture = new LoopbackWebApi { ReadValue = value };
         using var call = Host.InvocationJournal.Observe("runtime-read", "GetPlcWebVars", "host", "21", false,
             () => JsonSerializer.Serialize(new { password = "10" }));
         var tools = new Host.RuntimeChannelTools();
@@ -175,7 +170,7 @@ public sealed class RuntimeChannelDiagnosticsTests
     public async Task Web_previews_disclose_device_contact_and_only_issue_reads(string release)
     {
         using var scope = new ReleaseScope(release);
-        await using var fixture = new HttpsFixture();
+        await using var fixture = new LoopbackWebApi();
         var tools = new Host.RuntimeChannelTools();
         var write = await Task.Run(() => tools.WritePlcWebVars(fixture.Host, "fixture", "", "{\"Tag\":1}", true));
         var mode = await Task.Run(() => tools.SetPlcWebOperatingMode(fixture.Host, "fixture", "", "run", true));
@@ -200,7 +195,7 @@ public sealed class RuntimeChannelDiagnosticsTests
     [Fact(Timeout = TestDeadlines.HangMilliseconds)]
     public async Task Https_login_refusal_still_establishes_tls_but_a_rejected_certificate_does_not()
     {
-        await using var fixture = new HttpsFixture { RefuseLogin = true };
+        await using var fixture = new LoopbackWebApi { RefuseLogin = true };
         var tools = new Host.RuntimeChannelTools();
         var refused = await Task.Run(() => tools.ReadPlcWebVars(fixture.Host, "fixture", "", "[\"Tag\"]", true));
         Assert.False(refused.Ok);
@@ -220,7 +215,7 @@ public sealed class RuntimeChannelDiagnosticsTests
     public async Task Web_reads_record_tls_per_call_including_a_disconnected_cached_session(string release)
     {
         using var scope = new ReleaseScope(release);
-        await using var fixture = new HttpsFixture();
+        await using var fixture = new LoopbackWebApi();
         var tools = new Host.RuntimeChannelTools();
         var read = await Task.Run(() => tools.ReadPlcWebVars(fixture.Host, "fixture", "", "[\"Tag\"]", true));
         var diagnostics = await Task.Run(() => tools.ReadPlcWebDiagnostics(fixture.Host, "fixture", "", true));
@@ -249,93 +244,5 @@ public sealed class RuntimeChannelDiagnosticsTests
         private readonly string previous = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
         internal ReleaseScope(string release) => toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
         public void Dispose() => toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous;
-    }
-
-    private sealed class HttpsFixture : IAsyncDisposable
-    {
-        private readonly TcpListener listener = new(IPAddress.Loopback, 0);
-        private readonly CancellationTokenSource stop = new(TestDeadlines.Hang);
-        private readonly X509Certificate2 certificate;
-        private readonly Task serve;
-        internal readonly ConcurrentQueue<string> Methods = new();
-        internal bool RefuseLogin;
-        internal bool ExpectCertificateRejection;
-        internal JsonNode ReadValue { get; init; } = JsonValue.Create(7)!;
-        internal Exception? CertificateRejection { get; private set; }
-        internal Task ServerCompletion => serve;
-        internal string Host { get; }
-
-        internal HttpsFixture()
-        {
-            using var key = RSA.Create(2048);
-            var request = new CertificateRequest("CN=runtime-fixture", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
-            using var selfSignedCertificate = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-1), DateTimeOffset.UtcNow.AddDays(1));
-            certificate = X509CertificateLoader.LoadPkcs12(selfSignedCertificate.Export(X509ContentType.Pfx), null);
-            listener.Start();
-            Host = "127.0.0.1:" + ((IPEndPoint)listener.LocalEndpoint).Port;
-            serve = Serve();
-        }
-
-        private async Task Serve()
-        {
-            try
-            {
-                while (!stop.IsCancellationRequested)
-                {
-                    using var client = await listener.AcceptTcpClientAsync(stop.Token);
-                    using var tls = new SslStream(client.GetStream());
-                    await tls.AuthenticateAsServerAsync(new SslServerAuthenticationOptions { ServerCertificate = certificate }, stop.Token);
-                    var header = new List<byte>();
-                    var one = new byte[1];
-                    while (!Encoding.ASCII.GetString(header.ToArray()).EndsWith("\r\n\r\n", StringComparison.Ordinal))
-                    {
-                        await tls.ReadExactlyAsync(one, stop.Token);
-                        header.Add(one[0]);
-                    }
-                    string lengthLine = Encoding.ASCII.GetString(header.ToArray()).Split("\r\n")
-                        .Single(line => line.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase));
-                    var body = new byte[int.Parse(lengthLine.Split(':')[1])];
-                    await tls.ReadExactlyAsync(body, stop.Token);
-                    var rpc = JsonNode.Parse(body)!;
-                    JsonNode Reply(JsonNode item)
-                    {
-                        string method = item["method"]!.GetValue<string>();
-                        Methods.Enqueue(method);
-                        var reply = new JsonObject { ["jsonrpc"] = "2.0", ["id"] = item["id"]!.DeepClone() };
-                        if (RefuseLogin || method is not ("Api.Login" or "PlcProgram.Read" or "Plc.ReadOperatingMode"))
-                            reply["error"] = new JsonObject { ["code"] = 2, ["message"] = "Fixture API refusal." };
-                        else reply["result"] = method switch {
-                            "Api.Login" => new JsonObject { ["token"] = "fixture-session-token" },
-                            "PlcProgram.Read" => ReadValue.DeepClone(),
-                            "Plc.ReadOperatingMode" => JsonValue.Create("run"),
-                            _ => throw new InvalidOperationException("Unexpected fixture method: " + method)
-                        };
-                        return reply;
-                    }
-                    var response = rpc is JsonArray batch ? new JsonArray(batch.Select(item => Reply(item!)).ToArray()) : Reply(rpc);
-                    byte[] payload = Encoding.UTF8.GetBytes(response.ToJsonString());
-                    byte[] headers = Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: "
-                        + payload.Length + "\r\nConnection: close\r\n\r\n");
-                    await tls.WriteAsync(headers, stop.Token);
-                    await tls.WriteAsync(payload, stop.Token);
-                }
-            }
-            catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
-            catch (Exception error) when (ExpectCertificateRejection && (error is AuthenticationException or IOException))
-            { CertificateRejection = error; }
-        }
-
-        internal void Stop()
-        {
-            stop.Cancel();
-            listener.Stop();
-        }
-
-        public async ValueTask DisposeAsync()
-        {
-            Stop();
-            try { await serve.WaitAsync(TestDeadlines.Hang); }
-            finally { certificate.Dispose(); stop.Dispose(); }
-        }
     }
 }

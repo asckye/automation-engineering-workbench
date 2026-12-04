@@ -46,6 +46,21 @@ namespace TiaMcpServer.ModelContextProtocol
 
         // ------------------------------------------------------------------ S7 Web API
 
+        private static string WebPassword(string tool, string password, bool preview, out bool previewed)
+        {
+            if (CredentialScope.Resolve(tool, JsonSerializer.SerializeToElement(new { password }), preview, out var fields, out previewed) is { } error)
+                throw new RuntimeToolContract.InputFailureException(error);
+            return fields == null ? password : fields["password"];
+        }
+
+        private static CallToolResult WebResult(string tool, string password, bool readOnly, bool changesState, Func<string, object> call)
+        {
+            bool previewed = false;
+            var result = RuntimeToolContract.Run(tool, readOnly, changesState,
+                () => call(WebPassword(tool, password, readOnly && changesState, out previewed)));
+            return CredentialScope.Finish(result, previewed);
+        }
+
         [McpServerTool(Name = "GetPlcWebVars"),
                 Description("[L2][Online-Monitoring][ONLINE] Read live values of PLC variables by SYMBOLIC name through the SIMATIC S7 Web server API " +
                 "(HTTPS JSON-RPC on the CPU; S7-1500 FW>=2.9, S7-1200 G2, ET 200SP CPU, Software Controller, PLCSIM Advanced). Independent " +
@@ -66,16 +81,18 @@ namespace TiaMcpServer.ModelContextProtocol
                 "certificate for this host (only for lab/PLCSIM).")] bool ignoreCertificateErrors =
                 false,
             [Description("timeoutMs: per-request timeout in ms (500..120000).")] int timeoutMs = 5000)
-            => RuntimeToolContract.Run("GetPlcWebVars", true, false, () =>
+            => WebResult("GetPlcWebVars", password, true, false, resolved =>
             {
-                return ReadPlcWebVars(host, username, password, RuntimeToolContract.Names(vars, "vars", false), ignoreCertificateErrors, timeoutMs);
+                return ReadPlcWebVarsCore(host, username, resolved, RuntimeToolContract.Names(vars, "vars", false), ignoreCertificateErrors, timeoutMs);
             });
 
         public ResponseJsonReport ReadPlcWebVars(string host, string username, string password, string varsJson, bool ignoreCertificateErrors = false,
                 int timeoutMs = 5000)
+            => ReadPlcWebVarsCore(host, username, WebPassword("GetPlcWebVars", password, false, out _), varsJson, ignoreCertificateErrors, timeoutMs);
+
+        private static ResponseJsonReport ReadPlcWebVarsCore(string host, string username, string password, string varsJson, bool ignoreCertificateErrors,
+                int timeoutMs)
         {
-            if (HostBehavior.CredentialDispatchRefusal("GetPlcWebVars", JsonSerializer.SerializeToElement(new { password })) is { } refusal)
-                throw new RuntimeToolContract.InputFailureException(refusal);
             try
             {
                 string h; List<string> vars;
@@ -139,18 +156,21 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("timeoutMs: per-request timeout in ms (500..120000).")] int timeoutMs = 5000,
             [Description("confirmWrite: must be true (together with dryRun=false) to actually write; default false refuses.")] bool confirmWrite = false,
             [Description("dryRun: true (default) previews and reads current values only.")] bool dryRun = true)
-            => RuntimeToolContract.Run("WritePlcWebVars", dryRun, true, () =>
+            => WebResult("WritePlcWebVars", password, dryRun, true, resolved =>
             {
                 RuntimeToolContract.Confirm(dryRun, confirmWrite);
-                return WritePlcWebVars(host, username, password, RuntimeToolContract.Writes(writes, "writes", dryRun, confirmWrite), ignoreCertificateErrors,
-                        timeoutMs, confirmWrite, dryRun);
+                return WritePlcWebVarsCore(host, username, resolved, RuntimeToolContract.Writes(writes, "writes", dryRun, confirmWrite),
+                        ignoreCertificateErrors, timeoutMs, confirmWrite, dryRun);
             });
 
         public ResponseJsonReport WritePlcWebVars(string host, string username, string password, string writesJson, bool ignoreCertificateErrors = false,
                 int timeoutMs = 5000, bool confirmWrite = false, bool dryRun = true)
+            => WritePlcWebVarsCore(host, username, WebPassword("WritePlcWebVars", password, dryRun, out _), writesJson,
+                ignoreCertificateErrors, timeoutMs, confirmWrite, dryRun);
+
+        private static ResponseJsonReport WritePlcWebVarsCore(string host, string username, string password, string writesJson, bool ignoreCertificateErrors,
+                int timeoutMs, bool confirmWrite, bool dryRun)
         {
-            if (HostBehavior.CredentialDispatchRefusal("WritePlcWebVars", JsonSerializer.SerializeToElement(new { password })) is { } refusal)
-                throw new RuntimeToolContract.InputFailureException(refusal);
             try
             {
                 string h; List<RuntimeWriteItem> writes;
@@ -234,16 +254,17 @@ namespace TiaMcpServer.ModelContextProtocol
                 "host.")] bool ignoreCertificateErrors =
                 false,
             [Description("timeoutMs: per-request timeout in ms (500..120000).")] int timeoutMs = 5000)
-            => RuntimeToolContract.Run("GetPlcWebDiagnostics", true, false, () =>
+            => WebResult("GetPlcWebDiagnostics", password, true, false, resolved =>
             {
-                return ReadPlcWebDiagnostics(host, username, password, ignoreCertificateErrors, timeoutMs);
+                return ReadPlcWebDiagnosticsCore(host, username, resolved, ignoreCertificateErrors, timeoutMs);
             });
 
         public ResponseJsonReport ReadPlcWebDiagnostics(string host, string username, string password, bool ignoreCertificateErrors = false, int timeoutMs =
                 5000)
+            => ReadPlcWebDiagnosticsCore(host, username, WebPassword("GetPlcWebDiagnostics", password, false, out _), ignoreCertificateErrors, timeoutMs);
+
+        private static ResponseJsonReport ReadPlcWebDiagnosticsCore(string host, string username, string password, bool ignoreCertificateErrors, int timeoutMs)
         {
-            if (HostBehavior.CredentialDispatchRefusal("GetPlcWebDiagnostics", JsonSerializer.SerializeToElement(new { password })) is { } refusal)
-                throw new RuntimeToolContract.InputFailureException(refusal);
             try
             {
                 string h;
@@ -311,17 +332,20 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("confirmModeChange: must be true (with dryRun=false) to actually stop/start the CPU; default false refuses.")] bool confirmModeChange =
                 false,
             [Description("dryRun: true (default) only reads the current operating mode.")] bool dryRun = true)
-            => RuntimeToolContract.Run("SetPlcWebOperatingMode", dryRun, true, () =>
+            => WebResult("SetPlcWebOperatingMode", password, dryRun, true, resolved =>
             {
                 RuntimeToolContract.Confirm(dryRun, confirmModeChange);
-                return SetPlcWebOperatingMode(host, username, password, mode, ignoreCertificateErrors, timeoutMs, confirmModeChange, dryRun);
+                return SetPlcWebOperatingModeCore(host, username, resolved, mode, ignoreCertificateErrors, timeoutMs, confirmModeChange, dryRun);
             });
 
         public ResponseJsonReport SetPlcWebOperatingMode(string host, string username, string password, string mode, bool ignoreCertificateErrors = false,
                 int timeoutMs = 5000, bool confirmModeChange = false, bool dryRun = true)
+            => SetPlcWebOperatingModeCore(host, username, WebPassword("SetPlcWebOperatingMode", password, dryRun, out _), mode,
+                ignoreCertificateErrors, timeoutMs, confirmModeChange, dryRun);
+
+        private static ResponseJsonReport SetPlcWebOperatingModeCore(string host, string username, string password, string mode, bool ignoreCertificateErrors,
+                int timeoutMs, bool confirmModeChange, bool dryRun)
         {
-            if (HostBehavior.CredentialDispatchRefusal("SetPlcWebOperatingMode", JsonSerializer.SerializeToElement(new { password })) is { } refusal)
-                throw new RuntimeToolContract.InputFailureException(refusal);
             try
             {
                 string h, m;

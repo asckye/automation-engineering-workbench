@@ -39,6 +39,15 @@ public partial class SettingsView
         ClearCredentials.IsEnabled = names is { Count: > 0 };
     }
 
+    private void OnCredentialTargetLoaded(object sender, RoutedEventArgs e) => ShowCredentialTarget((TextBlock)sender);
+    private void OnCredentialTargetChanged(object sender, DependencyPropertyChangedEventArgs e) => ShowCredentialTarget((TextBlock)sender);
+    private void ShowCredentialTarget(TextBlock label)
+    {
+        string target = label.DataContext is string name ? _approvals?.Credentials.Target(name) ?? "" : "";
+        label.Tag = target;
+        label.Visibility = target.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+    }
+
     private void OnRemoveCredential(object sender, RoutedEventArgs e)
     {
         if (sender is Button { DataContext: string name }) _approvals?.Credentials.Remove(name);

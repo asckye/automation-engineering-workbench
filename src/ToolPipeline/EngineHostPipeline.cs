@@ -337,6 +337,7 @@ namespace TiaMcpServer.ModelContextProtocol
             var token = request?.Params?.ProgressToken;
             if (token == null) return null;
             var progressToken = JsonSerializer.SerializeToNode(token, global::ModelContextProtocol.McpJsonUtilities.DefaultOptions);
+            var matcher = CredentialScope.CurrentMatcher;
             var capturedSender = ProgressHeartbeat.CaptureSender();
             var progressAllowed = TiaMcp.FoundationHost.LateCalls.CaptureProgress();
             long fallbackProgress = 0;
@@ -344,7 +345,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (!progressAllowed()) return;
                 try
                 {
-                    var payload = JsonNode.Parse(json)!.AsObject();
+                    var parsed = JsonNode.Parse(json)!.AsObject();
+                    var payload = matcher?.Scrub(parsed)!.AsObject() ?? parsed;
                     payload["progressToken"] = progressToken!.DeepClone();
                     payload["progress"] = Interlocked.Increment(ref fallbackProgress);
                     payload.Remove("total");

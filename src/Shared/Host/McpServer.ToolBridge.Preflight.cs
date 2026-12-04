@@ -38,10 +38,17 @@ namespace TiaMcpServer.ModelContextProtocol
             _ = TiaMcp.FoundationHost.CanonicalParameterTool.ApplyDefaults(name, args, out var defaultError, prepareDirectory: false);
             if (defaultError != null) return V4Reject("PreviewToolCall", defaultError);
 #endif
+            bool referenced = TiaOpenness.Shared.CredentialParameters.ReadReferences(name, args.Json, "", out _).Length != 0;
+            var result = await AnalyzePreview(name, args).ConfigureAwait(false);
+            return CredentialScope.Finish(result, referenced);
+        }
+
+        private static async Task<CallToolResult> AnalyzePreview(string name, ToolArguments args)
+        {
             var error = ToolInvoker.Bind(name, args, out _);
             if (error != null) error = TargetInputError(name, args, error);
             if (error != null && (error.Code != ErrorCode.InvalidArgument || CatalogView.Find(name) == null)) return V4Reject("PreviewToolCall", error);
-            var report = await BridgeWait.On(PreflightToolCallAsync(name, args.Json.GetRawText())).ConfigureAwait(false);
+            var report = await BridgeWait.On(PreflightToolCallAsync(name, args.Json.GetRawText(), includeCredentialWarning: false)).ConfigureAwait(false);
             if (error != null)
             {
                 // Ordinary field problems are the result of a completed preview. Preserve explicit validator refusals.
@@ -101,7 +108,7 @@ namespace TiaMcpServer.ModelContextProtocol
         public static ResponseStringList PreflightToolCall(string name, string argumentsJson)
             => PreflightToolCallAsync(name, argumentsJson).GetAwaiter().GetResult();
 
-        internal static async Task<ResponseStringList> PreflightToolCallAsync(string name, string argumentsJson)
+        internal static async Task<ResponseStringList> PreflightToolCallAsync(string name, string argumentsJson, bool includeCredentialWarning = true)
         {
             string target = (name ?? "").Trim();
             // envelope: legacy-stamp-then-verdict
@@ -182,14 +189,17 @@ namespace TiaMcpServer.ModelContextProtocol
                 meta["versionAvailable"] = false;
                 return new ResponseStringList { Message = versionProblem, Meta = meta };
             }
-            if (HostBehavior.CredentialDispatchRefusal(canonical, JsonSerializer.SerializeToElement(args)) is { } credentialError)
+            if (CredentialScope.Resolve(canonical, JsonSerializer.SerializeToElement(args), true, out var replacements, out bool previewed)
+                is { } credentialError)
             {
                 meta["ok"] = false;
                 meta["success"] = false;
                 meta["validationError"] = JsonNode.Parse(V4Json.Serialize(credentialError));
                 return new ResponseStringList { Message = credentialError.Message, Meta = meta };
             }
+            if (replacements != null) foreach (var field in replacements) args[field.Key] = field.Value;
             var report = PreflightLogic.Analyze(specs, args, discloseUnknownNames: false);
+            if (previewed && includeCredentialWarning) report.Warnings.Add(CredentialScope.PreviewWarning);
             if (canonical == "PrefillWorkbenchForm" && args["form"] is JsonValue form && form.TryGetValue<string>(out var formName)
                 && args["mode"] is JsonValue mode && mode.TryGetValue<string>(out var modeName) && args["fields"] is JsonObject fields)
             {

@@ -58,9 +58,10 @@ public sealed class ApprovalServiceStub : ObservableObject, IApprovalService, ID
     public bool Approve(string requestId, IReadOnlyDictionary<string, string> values, bool remember)
     {
         if (_requests.FirstOrDefault(row => row.Id == requestId) is not { } row) return false;
-        var selected = Credentials.ForDecision(row.CredentialReferences, values);
+        var selected = Credentials.ForDecision(row, values);
         if (selected == null || !Decide(requestId, ApprovalState.Approved)) return false;
-        if (remember) foreach (var pair in selected) Credentials.Remember(pair.Key, pair.Value);
+        if (remember) foreach (var pair in values)
+            if (selected.ContainsKey(pair.Key)) Credentials.Remember(pair.Key, pair.Value, row.CredentialTarget, row.CredentialTargetId);
         return true;
     }
     public void Dispose() => Credentials.Dispose();

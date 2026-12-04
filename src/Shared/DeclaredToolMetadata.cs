@@ -20,6 +20,12 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             var category = ToolMetadata.Find(tool.Name);
             if (category == null) return tool;
+            if (TiaOpenness.Shared.CredentialParameters.AcceptsReferences(tool.Name))
+            {
+                var schema = JsonNode.Parse(tool.InputSchema.GetRawText())!.AsObject();
+                TiaOpenness.Shared.CredentialParameters.DescribeFields(tool.Name, schema);
+                tool.InputSchema = JsonSerializer.SerializeToElement(schema);
+            }
             var properties = tool.InputSchema.GetProperty("properties");
             bool Has(string name) => properties.TryGetProperty(name, out _);
             bool read = category.ReadOnlyHint ?? category.Operation is "READ" or "OFFLINE" or "ONLINE";
@@ -215,6 +221,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (release != null && tool == "ProbeGlobalLibrary" && p.Name == "libraryPath")
                     text = $"Full path to a {TiaOpenness.Shared.ToolUsageCatalog.LibraryExtension(release)} library file or its containing folder.";
                 if (text != null) text = TiaOpenness.Shared.ToolUsageCatalog.ReleaseDescription(text, release ?? HardwareContract.ReleaseKey);
+                text = TiaOpenness.Shared.CredentialParameters.Describe(tool, p.Name!, text ?? "");
                 specs.Add(new PreflightLogic.ParameterSpec(p.Name!, FriendlyTypeName(p.ParameterType), !p.HasDefaultValue, def, text ?? "", synthesized,
                     ToolMetadata.Parameter(tool, p.Name!)?.AllowedValues,
                     pattern: ToolMetadata.Parameter(tool, p.Name!)?.Pattern));

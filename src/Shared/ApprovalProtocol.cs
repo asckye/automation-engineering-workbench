@@ -37,6 +37,12 @@ namespace TiaOpenness.Shared
         public string ProjectIdentity { get; set; } = "{}";
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string[]? CredentialReferences { get; set; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string[]? CredentialTransportFlags { get; set; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string? CredentialPrecheckMessage { get; set; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string? CredentialTargetId { get; set; }
         public string ParametersJson { get; set; } = "{}";
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public string? PlanJson { get; set; }
@@ -60,6 +66,8 @@ namespace TiaOpenness.Shared
             var original = JsonNode.Parse(arguments)!.AsObject();
             var references = CredentialParameters.References(tool, JsonSerializer.SerializeToElement(original)).Select(field => field.Name)
                 .Distinct(StringComparer.Ordinal).ToArray();
+            var transportFlags = references.Length == 0 ? Array.Empty<string>()
+                : new[] { "ignoreCertificateErrors", "allowNonTlsLogin", "trustDeviceCertificate" }.Where(key => Flag(original, key)).ToArray();
             var outputs = ApprovalOutputTargets.Normalize(tool, original);
             var args = ReviewArguments(tool, original);
             var target = JsonNode.Parse(identity ?? "{}")!.AsObject();
@@ -69,28 +77,47 @@ namespace TiaOpenness.Shared
             string digest = Hash(Canonical(new JsonObject { ["releaseKey"] = release, ["tool"] = tool,
                 ["identity"] = DigestArguments(target), ["arguments"] = args.DeepClone() }));
             string? plan = args["expectedPlanHash"] is JsonValue value && value.TryGetValue<string>(out var hash) && IsHash(hash) ? hash : null;
-            var display = Display(original, tool);
+            var display = Display(original, tool, references.Length == 0 ? null : TargetField);
             foreach (var output in outputs) display[output.Key] = ApprovalDisplayPayload.DisplayText(output.Value);
+            bool TargetField(string key) => key.EndsWith("Path", StringComparison.Ordinal) || key.EndsWith("Name", StringComparison.Ordinal)
+                || key.EndsWith("Directory", StringComparison.Ordinal) || key.EndsWith("Dir", StringComparison.Ordinal)
+                || key is "dir" or "directory" or "plc" or "target" || tool == "DownloadPlc" && key == "targetIpAddress"
+                || tool == "WriteUnifiedRuntimeTags" && key == "writes"
+                || references.Length != 0 && outputs.Any(output => output.Key == key)
+                || references.Length != 0 && key is "path" or "projectFile" or "expectedProjectFile" or "host" or "ipAddress" or "targetIpAddress"
+                    or "hostUrl" or "loginUrl" or "rhTarget" or "pgPcInterface" or "driveObjectIndex" or "driveObjectNumber" or "runtimeGroup"
+                    or "applicationId" or "instance" or "group" or "role" or "username" or "name" or "family" or "scope" or "unitKind" or "kind"
+                    or "typeIdentifier" or "openMode" or "certificateId" or "assignment" or "userType" or "umacUserType";
             if (Encoding.UTF8.GetByteCount(display.ToJsonString()) > 64 * 1024)
             {
-                display = new JsonObject { ["displayTruncated"] = true };
+                display = references.Length == 0 ? new JsonObject()
+                    : new JsonObject(display.Where(p => TargetField(p.Key)).Select(p => new KeyValuePair<string, JsonNode?>(p.Key, p.Value?.DeepClone())));
+                display["displayTruncated"] = true;
                 foreach (var output in outputs) display[output.Key] = ApprovalDisplayPayload.DisplayText(output.Value);
             }
             if (Encoding.UTF8.GetByteCount(display.ToJsonString()) > 64 * 1024)
                 throw new ArgumentException("Filesystem targets exceed the approval display limit.", nameof(arguments));
-            var objects = display.Where(p => p.Key.EndsWith("Path", StringComparison.Ordinal) || p.Key.EndsWith("Name", StringComparison.Ordinal)
-                || p.Key.EndsWith("Directory", StringComparison.Ordinal) || p.Key.EndsWith("Dir", StringComparison.Ordinal)
-                || p.Key == "dir" || p.Key == "directory" || p.Key == "plc" || p.Key == "target" || tool == "DownloadPlc" && p.Key == "targetIpAddress"
-                || tool == "WriteUnifiedRuntimeTags" && p.Key == "writes")
-                // Keep the display escape legible in the JSON-formatted target.
-                .Select(p => p.Key + "=" + p.Value?.ToJsonString().Replace("(U\\u002B", "(U+")).ToArray();
+            var objects = display.Where(p => TargetField(p.Key));
+            string? credentialTargetId = null;
+            if (references.Length != 0)
+            {
+                // Match exact identities, even when the human-readable display elides a long value.
+                var fields = new JsonObject(original.Where(p => TargetField(p.Key))
+                    .Select(p => new KeyValuePair<string, JsonNode?>(p.Key, p.Value?.DeepClone())));
+                foreach (string flag in transportFlags) fields[flag] = true;
+                credentialTargetId = Hash(Canonical(new JsonObject { ["tool"] = tool, ["release"] = release, ["identity"] = target.DeepClone(),
+                    ["destination"] = DigestArguments(fields) }));
+                objects = objects.OrderBy(p => p.Key, StringComparer.Ordinal);
+            }
+            string summary = string.Join(" · ", objects.Select(p => p.Key + "=" + p.Value?.ToJsonString().Replace("(U\\u002B", "(U+")));
             string risk = ClassifyRisk(tool, original);
             return new PendingApproval { RequestId = requestId ?? Guid.NewGuid().ToString("N"), Host = host, ReleaseKey = release,
                 Tool = tool, Risk = risk, RiskAction = risk == "write" ? "execute" : Deletes(tool, original) ? "delete" : "online",
                 OverwritesExisting = Flag(original, "overwrite"), PlanHash = plan ?? digest, ArgumentDigest = digest, ProjectIdentity =
                     Display(target, "identity").ToJsonString(),
                 CredentialReferences = references.Length == 0 ? null : references,
-                ParametersJson = display.ToJsonString(), TimeoutSeconds = seconds,
+                CredentialTransportFlags = transportFlags.Length == 0 ? null : transportFlags,
+                CredentialTargetId = credentialTargetId, ParametersJson = display.ToJsonString(), TimeoutSeconds = seconds,
                 BatchPlan = original["batchPlan"]?.DeepClone() as JsonObject,
                 InvocationArgumentsDigest = Hash(Canonical(args)),
                 Version = ActorScope.Actor == ActorScope.Workbench ? 2 : 1,
@@ -98,10 +125,42 @@ namespace TiaOpenness.Shared
 
                 OperatorCallId = ActorScope.Actor == ActorScope.Workbench ? ActorScope.OperatorCallId : null,
                 Deadline = DateTimeOffset.UtcNow.AddSeconds(seconds),
-                Operations = outputs.Length == 0
-                    ? new[] { new ApprovalAction { Tool = tool, Action = display["action"]?.ToString() ?? tool, Target = string.Join(" · ", objects) } }
+                Operations = outputs.Length == 0 || references.Length != 0
+                    ? new[] { new ApprovalAction { Tool = tool, Action = display["action"]?.ToString() ?? tool, Target = summary } }
                     : outputs.Select(output => new ApprovalAction { Tool = tool, Action = display["action"]?.ToString() ?? tool,
                         Target = output.Value }).ToArray() };
+        }
+        internal bool WarnAboutCredentialPrecheck(JsonObject arguments, JsonNode? result)
+        {
+            if (CredentialReferences is not { Length: > 0 } || result?["error"] is not JsonObject error) return false;
+            var details = error["details"];
+            switch ((string?)error["code"])
+            {
+                case "AUTHENTICATION_REQUIRED":
+                case "NATIVE_OPERATION_FAILED":
+                    break;
+                case "ACCESS_DENIED":
+                    string? operation = (string?)details?["operation"];
+                    if (operation != "safety-offline-login"
+                        && !string.Equals(operation?.Replace("-", ""), Tool, StringComparison.OrdinalIgnoreCase)) return false;
+                    break;
+                case "INVALID_ARGUMENT":
+                case "PRECONDITION_FAILED":
+                    // Only the fields replaced by an empty password can explain this validation failure.
+                    var references = CredentialParameters.References(Tool, JsonSerializer.SerializeToElement(arguments));
+                    bool RefersToPassword(JsonNode? field) => field is JsonValue value && value.TryGetValue<string>(out var name)
+                        && references.Any(reference => reference.Pointer == name || reference.Pointer == "/" + name);
+                    if (!RefersToPassword(details?["parameter"])
+                        || details?["parameters"] is JsonArray fields && !fields.All(RefersToPassword)) return false;
+                    break;
+                default:
+                    return false;
+            }
+            string message = (string?)error["message"] ?? "The preview did not establish success.";
+            if ((string?)details?["nativeMessage"] is { Length: > 0 } diagnostic && diagnostic != message)
+                message += " " + diagnostic;
+            CredentialPrecheckMessage = ApprovalDisplayPayload.ApprovalWarning(arguments, message);
+            return true;
         }
         // This is host policy, independent of MCP destructiveHint (which also covers ordinary overwrites).
         internal static string ClassifyRisk(string tool, JsonObject arguments)
@@ -132,7 +191,7 @@ namespace TiaOpenness.Shared
             return args;
         }
         // Output paths are shown in full. File contents are summarized before applying the card size limit.
-        private static JsonObject Display(JsonObject args, string tool)
+        private static JsonObject Display(JsonObject args, string tool, Func<string, bool>? targetField = null)
         {
 #if TIA_GENERATION_PLANNER
             var original = args;
@@ -192,6 +251,9 @@ namespace TiaOpenness.Shared
             string json = compact.ToJsonString();
             if (Encoding.UTF8.GetByteCount(json) > 64 * 1024)
                 compact = new JsonObject { ["displayTruncated"] = true, ["argumentByteLength"] = Encoding.UTF8.GetByteCount(args.ToJsonString()) };
+            if (targetField != null)
+                foreach (var pair in args.Where(pair => targetField(pair.Key)))
+                    if (!compact.ContainsKey(pair.Key)) compact[pair.Key] = Summarize(pair.Value, pair.Key);
             try { return JsonNode.Parse(ApprovalDisplayPayload.SanitizeApprovalCard(compact.ToJsonString(), forDisplay: true))!.AsObject(); }
             catch (Exception error) when (error is JsonException || error is InvalidOperationException)
             { return new JsonObject { ["displayUnavailable"] = true }; }

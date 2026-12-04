@@ -117,6 +117,38 @@ public sealed class WorkbenchApprovalConfirmationTests(WpfContext wpf)
         });
     }
 
+    [Theory, InlineData(AppLanguage.English), InlineData(AppLanguage.Chinese)]
+    public void Remembered_password_is_available_only_on_its_own_target(AppLanguage language)
+    {
+        wpf.RunWithLanguage(language, () =>
+        {
+            var window = CreateWindow();
+            try
+            {
+                WpfContext.ShowWindow(window);
+                window.Navigate("Approvals");
+                var service = (ApprovalServiceStub)window.Approvals;
+                var row = FeaturePageFixtures.Request() with { CredentialReferences = ["admin"], CredentialTargetId = "first",
+                    Deadline = System.DateTimeOffset.UtcNow.AddMinutes(2), CredentialPrecheckMessage = "Fixture login failed." };
+                service.Credentials.Remember("admin", System.Guid.NewGuid().ToString("N"), row.CredentialTarget, row.CredentialTargetId);
+                service.Receive(row with { CredentialTargetId = "second", CredentialTransportFlags = ["ignoreCertificateErrors"] });
+                WpfContext.Drain();
+                var drawer = window.ApprovalsContent;
+                Assert.False(drawer.ApproveRequest.IsEnabled);
+                Assert.True(drawer.CredentialTransportWarning.IsVisible);
+                Assert.Equal(Loc.Current.T("Approval.CredentialTransportWarning", "ignoreCertificateErrors"), drawer.CredentialTransportWarning.Text);
+                Assert.Empty(Assert.Single(DesktopCapture.Descendants<PasswordBox>(drawer)).Password);
+                string expected = language == AppLanguage.Chinese ? $"已记住的密码属于另一个目标（{row.CredentialTarget}），请重新输入"
+                    : $"The remembered password belongs to another target ({row.CredentialTarget}). Enter it again.";
+                Assert.Contains(DesktopCapture.Descendants<TextBlock>(drawer), item => item.IsVisible && item.Text == expected);
+                Assert.Contains(DesktopCapture.Descendants<TextBlock>(drawer), item => item.IsVisible && item.Text.Contains("Fixture login failed."));
+                Assert.Null(service.Credentials.ForDecision(row with { CredentialTargetId = "second" }, null));
+                Assert.True(service.Credentials.ForDecision(row, null)?.ContainsKey("admin"));
+            }
+            finally { window.Close(); }
+        });
+    }
+
     [Fact]
     public void Credential_card_requires_every_password_before_approve_and_clears_the_inputs()
     {
@@ -148,7 +180,8 @@ public sealed class WorkbenchApprovalConfirmationTests(WpfContext wpf)
                 Assert.All(boxes, box => Assert.True(box.Password.Length == 0));
                 Assert.Empty(service.Credentials.Names);
 
-                service.Credentials.Remember("first", System.Guid.NewGuid().ToString("N"));
+                const string target = "GetPlcWebVars · 127.0.0.1";
+                service.Credentials.Remember("first", System.Guid.NewGuid().ToString("N"), target);
                 service.Credentials.Remember("second", System.Guid.NewGuid().ToString("N"));
                 window.Navigate("Settings");
                 var settings = window.SettingsContent;
@@ -156,6 +189,9 @@ public sealed class WorkbenchApprovalConfirmationTests(WpfContext wpf)
                 WpfContext.Complete(settings.LoadSafetyAsync());
                 WpfContext.Drain();
                 Assert.Equal(new[] { "first", "second" }, System.Linq.Enumerable.Cast<string>(settings.RememberedCredentials.Items));
+                string label = Loc.Current.T("Settings.CredentialTarget") + " " + target;
+                var hint = Assert.Single(DesktopCapture.Descendants<TextBlock>(settings.RememberedCredentials), block => block.Text == label);
+                Assert.Equal(label, System.Windows.Automation.AutomationProperties.GetName(hint));
                 var remove = Assert.Single(DesktopCapture.Descendants<Button>(settings.RememberedCredentials), button => Equals(button.DataContext, "first"));
                 Assert.Contains("first", System.Windows.Automation.AutomationProperties.GetName(remove));
                 WpfContext.Complete(System.Threading.Tasks.Task.Run(() => service.Credentials.Remember("third", "fixture-value")));
