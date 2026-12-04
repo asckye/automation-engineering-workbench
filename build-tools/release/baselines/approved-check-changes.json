@@ -10472,6 +10472,33 @@
           "identifier": "TiaMcp.Engine.Tests.MetaStagesTests/WriteStages_profiles_name_registered_tools( ):118409edc9404fe40560b691afd04dc83344940c61d11d8f9266c9d7cbf090c1:1"
         }
       ]
+    },
+    {
+      "task": "STAGED-41b2b",
+      "maintainerDate": "2026-12-04",
+      "reason": "Staged-outcome b2b scope (C14): pinned profile count 198 to 205, pending roster removed, catalog safety check passes request arguments and expects no stages on an uncertain approval precheck per the lead rule from the b2a review; maintainer standing approval 2026-12-03",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/WriteStagesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "WriteStagesTests/Every_catalog_write_class_tool_has_a_profile_a_reason_or_a_pending_part( ):0324ebc10c1bc32a2c8000ba902425c80ff2c1e91c962c68e8f05b1c49431220:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/WriteStagesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "WriteStagesTests/Every_catalog_write_class_tool_has_a_profile_a_reason_or_a_pending_part( ):4294e05454703123dee5b8b94fc430cd9eeff3e43c0c99a54865f8c807116e96:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/WriteStagesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "WriteStagesTests/Every_catalog_write_class_tool_has_a_profile_a_reason_or_a_pending_part( ):dcf72e144fdc62fdbe1bb804e8e9bcb7c7c3e8c02e6b5fd5088de1cbdc287812:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/MetaStagesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.MetaStagesTests/WriteStages_profiles_name_registered_tools( ):650523510e2a1e160cc69b8a2eec1485f5859c4351932121d2c0a628836b6199:1"
+        }
+      ]
     }
   ]
 }
