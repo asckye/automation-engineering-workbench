@@ -253,11 +253,11 @@
                   <Button x:Name="DenyRequest" MaxWidth="200" Grid.Column="1" AutomationProperties.Name="{Binding DenyLabel}" Content="{Binding DenyLabel}"
                     Style="{StaticResource Primer.DenyRequest}" MinHeight="32" IsDefault="{Binding Destructive}" IsCancel="False"
                     IsEnabled="{Binding CanDecide}" Click="OnDeny"/>
-                  <Border x:Name="CredentialGate" Grid.Column="2" Margin="8,0,0,0" Style="{StaticResource Primer.Plain}">
+                  <Grid x:Name="CredentialGate" Grid.Column="2" Margin="8,0,0,0">
                     <Button x:Name="ApproveRequest" MaxWidth="212" AutomationProperties.Name="{Binding ApproveLabel}"
                     Content="{Binding ApproveLabel}" Style="{StaticResource Primer.ApproveRequest}" MinHeight="32" IsDefault="False" IsCancel="False"
                     IsEnabled="{Binding CanDecide}" Click="OnApprove"/>
-                  </Border>
+                  </Grid>
                 </Grid>
               </Border>
             </Grid>
