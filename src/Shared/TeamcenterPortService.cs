@@ -35,7 +35,11 @@ internal sealed class TeamcenterPortService
             var plan = TeamcenterLogic.ValidateConnectionRequest(action, userName, password, group, role, hostUrl, instance, loginUrl, applicationId, dryRun);
             request.Plan = JsonSerializer.Deserialize<TeamcenterPlan>(JsonSerializer.Serialize(plan, new JsonSerializerOptions { IncludeFields = true }))!;
         }
-        catch (ArgumentException error) { request.ValidationError = error.Message; }
+        catch (ArgumentException error)
+        {
+            request.ValidationError = ArgumentRefusal.Message(error);
+            request.ValidationParameter = error.ParamName;
+        }
         return Invoke(request);
     }
 

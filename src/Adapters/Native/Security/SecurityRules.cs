@@ -21,7 +21,7 @@ internal static class SecurityRules
     internal static readonly string[] DeviceCategories = { "deviceRights", "roleDeviceRights" };
     internal static SecureString Secure(string password)
     {
-        if (string.IsNullOrEmpty(password)) throw new ArgumentException("Empty password refused.");
+        if (string.IsNullOrEmpty(password)) throw ArgumentRefusal.WithParameter("Empty password refused.", nameof(password));
         return EngineeringCredentialRules.ToSecureString(password);
     }
     internal static void PageMeta(HmiObject meta, int total, int offset, int limit, int pageCount)

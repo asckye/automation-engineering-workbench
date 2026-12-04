@@ -9,6 +9,99 @@ public static partial class EngineeringCredentialRules
     public const string PasswordPolicyRefusal =
         "The password was refused by the configured password policy; nothing changed. Read ManagePasswordPolicy before choosing another password.";
 
+    public static void ValidateDrivePassword(string action, string password)
+    {
+        if (action is "activateEncryption" or "deactivateEncryption")
+        {
+            if (string.IsNullOrEmpty(password))
+                throw ArgumentRefusal.WithParameter(action + " needs password (the DDE password; never logged).", nameof(password));
+        }
+        else if (!string.IsNullOrEmpty(password))
+            throw ArgumentRefusal.WithParameter("password applies to activateEncryption / deactivateEncryption only.", nameof(password));
+    }
+
+    public static void ValidateTeamcenterPassword(string action, string password)
+    {
+        if (action == "connect")
+        {
+            if (string.IsNullOrEmpty(password))
+                throw ArgumentRefusal.WithParameter(
+                    "password is required for connect (official: TeamcenterConnectionProvider.Connect takes a SecureString; it "
+                    + "is never logged).", nameof(password));
+        }
+        else if (!string.IsNullOrEmpty(password))
+            throw ArgumentRefusal.WithParameter(
+                action == "connectSso" ? "password applies to connect only." : "password applies to connect / connectSso only.",
+                nameof(password));
+    }
+
+    public static void ValidateCfcPassword(string action, string currentPassword)
+    {
+        if (action is "change" or "remove")
+        {
+            if (string.IsNullOrEmpty(currentPassword))
+                throw ArgumentRefusal.WithParameter(
+                    "currentPassword is required for " + action + " (official: SecureString; never logged).", nameof(currentPassword));
+        }
+        else if (!string.IsNullOrEmpty(currentPassword))
+            throw ArgumentRefusal.WithParameter("currentPassword applies to change / remove only.", nameof(currentPassword));
+    }
+
+    public static void ValidateBlockWritePassword(string action, string password)
+    {
+        if (action == "read")
+        {
+            if (!string.IsNullOrEmpty(password)) throw ArgumentRefusal.WithParameter("read takes no password.", nameof(password));
+        }
+        else if (string.IsNullOrEmpty(password))
+            throw ArgumentRefusal.WithParameter(action + " requires the current password (define: the password to set).", nameof(password));
+    }
+
+    public static void ValidateBlockWriteNewPassword(string action, string newPassword)
+    {
+        if (action == "change")
+        {
+            if (string.IsNullOrEmpty(newPassword))
+                throw ArgumentRefusal.WithParameter("change requires newPassword; use remove to drop the password entirely.", nameof(newPassword));
+        }
+        else if (!string.IsNullOrEmpty(newPassword))
+            throw ArgumentRefusal.WithParameter(action == "read" ? "read takes no password." : "newPassword applies to change only.", nameof(newPassword));
+    }
+
+    public static void ValidateCertificatePassword(string action, string password)
+    {
+        if (!string.IsNullOrEmpty(password) && action != "import")
+            throw ArgumentRefusal.WithParameter(
+                "password applies to action=import only (CertificateComposition.Import(file, SecureString)); it is never echoed.",
+                nameof(password));
+    }
+
+    public static void ValidateHardwareUtilityPassword(string action, string password)
+    {
+        if (!string.IsNullOrEmpty(password) && action != "exportCardReaderPsc")
+            throw ArgumentRefusal.WithParameter("password applies to exportCardReaderPsc only (encrypted PSC, CPU V40.0+; never echoed).", nameof(password));
+    }
+
+    public static bool ProjectUserNeedsPassword(string action) => action is "createUser" or "setUserPassword";
+
+    public static void ValidateProjectUserPassword(string action, string password)
+    {
+        if (ProjectUserNeedsPassword(action))
+        {
+            if (string.IsNullOrEmpty(password))
+                throw ArgumentRefusal.WithParameter("password required for " + action + "; it is passed to the API as SecureString and never logged.",
+                    nameof(password));
+        }
+        else if (!string.IsNullOrEmpty(password)) throw ArgumentRefusal.WithParameter("password is not accepted for " + action + ".", nameof(password));
+    }
+
+    public static void ValidateUmcCredentialAction(string action, string parameter)
+    {
+        if (action is not ("importFromServer" or "checkConsistency" or "synchronize"))
+            throw ArgumentRefusal.WithParameter("serverUserName/serverPassword apply to importFromServer, checkConsistency and synchronize only (UMC server "
+                + "authentication).", parameter);
+    }
+
     // Only wrap one password setter, before any other mutation in the operation.
     public static bool TrySetPassword(Action setter, IDictionary<string, object?> meta)
     {

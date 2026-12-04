@@ -1,4 +1,5 @@
 using System;
+using TiaMcp.Adapters.Contracts;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
@@ -41,9 +42,8 @@ namespace TiaMcpServer.Siemens
             RequireOneOf(action, ConnectionActions, "action");
             if (action == "connect")
             {
-                RequireText(userName, "userName", 256); if (string.IsNullOrEmpty(password))
-                    throw new ArgumentException("password is required for connect (official: TeamcenterConnectionProvider.Connect takes a SecureString; it " +
-                    "is never logged).");
+                RequireText(userName, "userName", 256);
+                EngineeringCredentialRules.ValidateTeamcenterPassword(action, password);
                 RequireText(hostUrl, "hostUrl"); RequireText(instance, "instance", 256);
                 Refuse(loginUrl, "loginUrl", "applies to connectSso only."); Refuse(applicationId, "applicationId", "applies to connectSso only.");
             }
@@ -52,13 +52,16 @@ namespace TiaMcpServer.Siemens
                 RequireText(hostUrl, "hostUrl"); RequireText(instance, "instance", 256); RequireText(loginUrl, "loginUrl");
                 RequireText(applicationId, "applicationId", 256);
                 Refuse(userName, "userName", "applies to connect only (ConnectSSO uses the active SSO session).");
-                Refuse(password, "password", "applies to connect only."); Refuse(group, "group", "applies to connect only.");
+                EngineeringCredentialRules.ValidateTeamcenterPassword(action, password);
+                Refuse(group, "group", "applies to connect only.");
                 Refuse(role, "role", "applies to connect only.");
             }
             else
             {
+                Refuse(userName, "userName", "applies to connect / connectSso only.");
+                EngineeringCredentialRules.ValidateTeamcenterPassword(action, password);
                 foreach (var pair in new[] {
-                        (userName, "userName"), (password, "password"), (group, "group"), (role, "role"), (hostUrl, "hostUrl"), (instance, "instance"),
+                        (group, "group"), (role, "role"), (hostUrl, "hostUrl"), (instance, "instance"),
                             (loginUrl, "loginUrl"), (applicationId, "applicationId")
                     })
                     Refuse(pair.Item1, pair.Item2, "applies to connect / connectSso only.");

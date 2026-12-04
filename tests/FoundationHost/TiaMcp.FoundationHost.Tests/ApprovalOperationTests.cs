@@ -1,4 +1,5 @@
 extern alias toolpipeline;
+extern alias adaptertests;
 
 using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.Logic.V4.Inputs;
@@ -14,6 +15,149 @@ using Xunit;
 
 public sealed class ApprovalOperationTests
 {
+    [Theory]
+    [InlineData("ManageDeviceUsers", "create", "password")]
+    [InlineData("ManageDeviceUsers", "setPassword", "password")]
+    [InlineData("ManageDriveSecurity", "activateEncryption", "password")]
+    [InlineData("ManageDriveSecurity", "deactivateEncryption", "password")]
+    [InlineData("ManageTeamcenterConnection", "connect", "password")]
+    [InlineData("ManagePlcProtection", "setAccessPassword", "password")]
+    [InlineData("ManagePlcProtection", "protectMasterSecret", "password")]
+    [InlineData("ManagePlcProtection", "changeMasterSecret", "password")]
+    [InlineData("ManagePlcProtection", "changeMasterSecret", "newPassword")]
+    public async Task Required_password_distinguishes_a_preview_reference_from_empty_input(string name, string action, string field)
+    {
+        using var fixture = new CatalogCallHarness("21");
+        var tool = fixture.Tools.Single(t => t.ProtocolTool.Name == name);
+        await foreach (var (operation, args) in fixture.Bind(tool))
+        {
+            if (operation != action) continue;
+            if (action == "changeMasterSecret") args[field == "password" ? "newPassword" : "password"] = "fixture-other-password";
+            args[field] = "workbench:" + new string('a', 64);
+            var input = new InputSchema(tool.ProtocolTool.InputSchema);
+            Assert.Null(input.Validate(JsonSerializer.SerializeToElement(args), "arguments"));
+            var preview = await ToolHintOnceTests.Invoke(tool, args);
+            AssertPreviewWarning(preview);
+            Assert.Equal("PRECONDITION_FAILED", (string?)preview["error"]?["code"]);
+            Assert.Equal("/" + field, (string?)preview["error"]?["details"]?["parameter"]);
+            Assert.Equal("workbench-credential-required", (string?)preview["error"]?["details"]?["condition"]);
+            Assert.Equal("The Workbench credential is resolved at dispatch.", (string?)preview["error"]?["message"]);
+            args[field] = "";
+            var plain = await ToolHintOnceTests.Invoke(tool, args);
+            Assert.Equal("INVALID_ARGUMENT", (string?)plain["error"]?["code"]);
+            return;
+        }
+        Assert.Fail($"Missing maintained example for {name}/{action}.");
+    }
+
+    [Theory]
+    [InlineData("ManagePlcBlockProtection", "protect", "password")]
+    [InlineData("ManagePlcSafety", "setPassword", "password")]
+    [InlineData("ManageCfcChartProtection", "remove", "currentPassword")]
+    [InlineData("ManagePlcBlockWriteProtection", "change", "password")]
+    [InlineData("ManagePlcBlockWriteProtection", "change", "newPassword")]
+    [InlineData("ManageProjectUserManagement", "createUser", "password")]
+    [InlineData("ManageUmcUsers", "checkConsistency", "serverPassword")]
+    [InlineData("OpenProject", "", "umacPassword")]
+    [InlineData("RetrieveProjectArchive", "", "umacPassword")]
+    [InlineData("ConnectOnlinePlc", "", "password")]
+    public void Required_credential_validators_identify_the_unresolved_preview_field(string name, string action, string field)
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        using var session = fixture.EnterSession();
+        var args = new JsonObject { ["action"] = action, [field] = "workbench:operator" };
+        var input = JsonSerializer.SerializeToElement(args);
+        Assert.Null(toolpipeline::TiaMcpServer.ModelContextProtocol.CredentialScope.Resolve(name, input, true, out var fields, out var previewed));
+        Assert.True(previewed);
+        var value = fields![field];
+        Assert.Equal("", value);
+        var refusal = Assert.Throws<ArgumentException>(() =>
+        {
+            switch (name)
+            {
+                case "ManagePlcBlockProtection": TiaMcpServer.Siemens.PlcBlockServicesLogic.ValidateProtectionRequest(action, value, false, true); break;
+                case "ManagePlcSafety": SafetyPolicy.ValidatePassword(action, value); break;
+                case "ManageCfcChartProtection": TiaMcpServer.Siemens.CfcLogic.ValidateProtectionRequest(action, "Chart", value, "", true); break;
+                case "ManagePlcBlockWriteProtection":
+                    TiaMcpServer.Siemens.SoftwareUnitDeepLogic.ValidateWriteProtectionRequest(action, field == "password" ? value : "current",
+                        field == "newPassword" ? value : "next", false, true); break;
+                case "ManageProjectUserManagement":
+                    toolpipeline::TiaMcpServer.Siemens.ProjectSecurityLogic.ValidateUserManagement(action, "user", value, "", "", "", "[]"); break;
+                case "ManageUmcUsers":
+                    toolpipeline::TiaMcpServer.Siemens.SecurityDeepLogic.ValidateUmcRequest("server", action, "", "", "", "operator", value, false, true);
+                    break;
+                case "ConnectOnlinePlc": TiaMcp.Adapters.Contracts.EngineeringCredentialRules.ValidateOnlineCredentials("operator", value, ""); break;
+                default: TiaMcp.Adapters.Contracts.EngineeringCredentialRules.ValidateUmacCredentials("operator", value, ""); break;
+            }
+        });
+        Assert.Equal(field, refusal.ParamName);
+        var failure = McpServer.TargetFailure(name, refusal, false, args.ToJsonString());
+        var body = toolpipeline::TiaMcpServer.ModelContextProtocol.CredentialScope.Finish(failure, previewed, fields.Keys).StructuredContent;
+        AssertPreviewWarning(body);
+        Assert.Equal("PRECONDITION_FAILED", (string?)body!["error"]?["code"]);
+        Assert.Equal("workbench-credential-required", (string?)body["error"]?["details"]?["condition"]);
+        Assert.Equal("/" + field, (string?)body["error"]?["details"]?["parameter"]);
+        Assert.Equal("The Workbench credential is resolved at dispatch.", (string?)body["error"]?["message"]);
+    }
+
+    [Theory, InlineData(true), InlineData(false)]
+    public async Task Disconnect_rejects_a_password_reference_before_requesting_approval(bool dryRun)
+    {
+        int cards = 0;
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21", approvalWait: (card, _, _) =>
+        {
+            cards++;
+            return Task.FromResult(new ApprovalOutcome(card, false, "denied"));
+        });
+        var result = await fixture.Call("ManageTeamcenterConnection", new { action = "disconnect", password = "workbench:operator", dryRun });
+        Assert.Equal("INVALID_ARGUMENT", (string?)result.StructuredContent?["error"]?["code"]);
+        Assert.Equal("/password", (string?)result.StructuredContent?["error"]?["details"]?["parameter"]);
+        Assert.Equal("password applies to connect / connectSso only.", (string?)result.StructuredContent?["error"]?["message"]);
+        Assert.Equal(0, cards);
+    }
+
+    [Fact]
+    public void Read_with_only_a_new_block_password_retains_the_read_refusal()
+    {
+        var refusal = Assert.Throws<ArgumentException>(() =>
+            TiaMcpServer.Siemens.SoftwareUnitDeepLogic.ValidateWriteProtectionRequest("read", "", "fixture", false, true));
+        Assert.Equal("newPassword", refusal.ParamName);
+        Assert.Equal("read takes no password.", TiaMcp.Adapters.Contracts.ArgumentRefusal.Message(refusal));
+    }
+
+    [Fact]
+    public void Plain_teamcenter_password_uses_the_existing_logic_refusal_and_identifies_the_field()
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        using var session = fixture.EnterSession();
+        var service = new toolpipeline::TiaMcpServer.Siemens.Services.TeamcenterPortService((_, _) => throw new Xunit.Sdk.XunitException("Dispatched."),
+            () => "fixture");
+        var tool = new toolpipeline::TiaMcpServer.ModelContextProtocol.TeamcenterTools(service);
+        var reply = tool.ManageTeamcenterConnection("disconnect", password: "fixture").StructuredContent!;
+        Assert.Equal("INVALID_ARGUMENT", (string?)reply["error"]?["code"]);
+        Assert.Equal("/password", (string?)reply["error"]?["details"]?["parameter"]);
+        Assert.Equal("Input does not satisfy the declared contract.", (string?)reply["error"]?["message"]);
+    }
+
+    [Fact]
+    public void Device_user_password_refusal_survives_the_security_port_round_trip()
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        using var session = fixture.EnterSession();
+        var service = new toolpipeline::TiaMcpServer.Siemens.Services.DeviceUserPortService((operation, args) =>
+        {
+            Assert.Equal("project-security.ExecuteDeviceUsers", operation);
+            var request = args["request"]!.Deserialize<TiaMcp.Adapters.Contracts.DeviceUserRequest>()!;
+            return JsonSerializer.SerializeToNode(adaptertests::SecurityPortTests.ExecuteDeviceUsers(request));
+        }, () => true, () => "fixture");
+        var response = service.ManageDeviceUsers("[\"PLC\"]", "[\"CPU\"]", "webserver", "setPassword", "Operator", password: "");
+        var reply = toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareToolContract.MapResult("ManageDeviceUsers", response,
+            readOnly: true, current: true).StructuredContent!;
+        Assert.Equal("INVALID_ARGUMENT", (string?)reply["error"]?["code"]);
+        Assert.Equal("/password", (string?)reply["error"]?["details"]?["parameter"]);
+        Assert.Equal("password must be 1-128 characters (never echoed).", (string?)reply["error"]?["message"]);
+    }
+
     [Theory, InlineData(null), InlineData(false), InlineData(true)]
     public void RestartOpennessWorker_requires_approval_only_for_a_confirmed_restart(bool? confirm)
     {
@@ -247,7 +391,8 @@ public sealed class ApprovalOperationTests
             return Task.FromResult(new ApprovalOutcome(card, false, null, credentials: new() { ["umc"] = value }));
         });
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("21", replacementTool: boundary);
-        var result = await fixture.Call(name, new { action = "read", dryRun = false, serverPassword = "workbench:umc" });
+        var result = await fixture.Call(name, new { kind = "server", action = "checkConsistency", dryRun = false,
+            serverUserName = "operator", serverPassword = "workbench:umc" });
         Assert.True((bool?)result.StructuredContent?["ok"], CredentialStatus(result));
         Assert.True(dispatch.Matched);
         Assert.True((string?)result.StructuredContent?["data"]?["echo"] == "••••");
@@ -361,7 +506,8 @@ public sealed class ApprovalOperationTests
         using var preview = context == "approval" ? McpServer.BeginReadOnlyApprovalPreview() : null;
         var args = new { softwarePath = "PLC", targetIpAddress = "127.0.0.1", password = "workbench:admin", dryRun = context == "dryRun" };
         var result = context switch {
-            "precheck" => await fixture.Call("ManageUmcUsers", new { action = "read", serverPassword = "workbench:admin", dryRun = false }),
+            "precheck" => await fixture.Call("ManageUmcUsers", new { kind = "server", action = "checkConsistency", serverUserName = "operator",
+                serverPassword = "workbench:admin", dryRun = false }),
             "protection" => await fixture.Call("ManagePlcProtection", new { action = "changeMasterSecret", devicePath = new[] { "PLC" },
                 password = "fixture-current", newPassword = "workbench:new", dryRun = false, confirmChange = true }),
             "PreviewToolCall" => await fixture.Call(context, new { name = "GetPlcBlockFingerprints", arguments = args }),

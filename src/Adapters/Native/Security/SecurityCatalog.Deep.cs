@@ -23,7 +23,6 @@ internal static partial class SecurityCatalog
         internal static readonly string[] UmcMemberActions = {
             "read", "createOffline", "importFromServer", "rename", "activate", "deactivate", "delete", "assignRole", "unassignRole" };
         internal static readonly string[] UmcServerActions = { "read", "checkConsistency", "synchronize" };
-        internal static readonly string[] UmcCredentialActions = { "importFromServer", "checkConsistency", "synchronize" };
         internal static readonly string[] TemplateProperties = { "Signature", "SubjectCommonName", "Usage", "ValidFrom", "ValidUntil" };
         internal const string ProjectSyslogCreateRefusal =
             "scope=project action=create is preview-only: Siemens.Engineering.Security.SyslogServerComposition.Create(name) crashed TIA Portal V21 twice on " +

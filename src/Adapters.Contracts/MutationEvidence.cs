@@ -12,7 +12,7 @@ namespace TiaMcp.Adapters.Contracts
 
     public interface IWorkerOperationFailure : IWorkerFailureEvidence
     {
-        string Outcome { get; }
+        public string Outcome { get; }
     }
 
     public static class MutationEvidence

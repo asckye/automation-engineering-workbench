@@ -1,9 +1,11 @@
 using System;
+using TiaMcp.Adapters.Contracts;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using CredentialField = (string Pointer, string Value, bool Batch, string Tool, string Action, string Field);
 
 namespace TiaOpenness.Shared;
 
@@ -47,10 +49,10 @@ internal static class CredentialParameters
                 field["description"] = Describe(tool, name, description);
     }
 
-    private static IEnumerable<(string Pointer, string Value, bool Batch)> Fields(string tool, JsonElement args, string path, bool batch = false)
+    private static IEnumerable<CredentialField> Fields(string tool, JsonElement args, string path, bool batch = false)
     {
         if (args.ValueKind != JsonValueKind.Object) yield break;
-        IEnumerable<(string, string, bool)> Forward(JsonElement call, string prefix, bool inBatch)
+        IEnumerable<CredentialField> Forward(JsonElement call, string prefix, bool inBatch)
             => call.ValueKind == JsonValueKind.Object && call.TryGetProperty("name", out var target) && target.ValueKind == JsonValueKind.String
                 && call.TryGetProperty("arguments", out var nested) ? Fields(target.GetString()!, nested, prefix + "/arguments", inBatch) : [];
         if (tool is "CallTool" or "PreviewToolCall")
@@ -66,9 +68,10 @@ internal static class CredentialParameters
         }
         else if (AcceptsReferences(tool))
         {
+            string action = args.TryGetProperty("action", out var operation) && operation.ValueKind == JsonValueKind.String ? operation.GetString()! : "";
             foreach (var field in args.EnumerateObject())
                 if (IsCredential(tool, field.Name) && field.Value.ValueKind == JsonValueKind.String)
-                    yield return (path + "/" + field.Name, field.Value.GetString()!, batch);
+                    yield return (path + "/" + field.Name, field.Value.GetString()!, batch, tool, action, field.Name);
         }
     }
 
@@ -82,7 +85,15 @@ internal static class CredentialParameters
         return references;
     }
 
-    internal static (string Pointer, string Name)[] ReadReferences(string tool, JsonElement args, string path, out ArgumentException? error)
+    internal static bool OnlyReferencedFields(JsonNode? details, IEnumerable<string> pointers)
+    {
+        bool Referenced(JsonNode? field) => field is JsonValue value && value.TryGetValue<string>(out var name)
+            && pointers.Contains(name.StartsWith("/", StringComparison.Ordinal) ? name : "/" + name, StringComparer.Ordinal);
+        return Referenced(details?["parameter"]) && (details?["parameters"] is not JsonArray fields || fields.All(Referenced));
+    }
+
+    internal static (string Pointer, string Name)[] ReadReferences(string tool, JsonElement args, string path, out ArgumentException? error,
+        Action<string, string, string, string>? validateAction = null)
     {
         const string prefix = "workbench:";
         List<(string, string)>? references = null;
@@ -93,8 +104,14 @@ internal static class CredentialParameters
             string name = field.Value.Substring(prefix.Length);
             if (!IsValidName(name) || field.Batch)
             {
-                error = new ArgumentException(field.Batch ? "Workbench credentials require individual approval; call the tool directly."
+                error = ArgumentRefusal.WithParameter(field.Batch ? "Workbench credentials require individual approval; call the tool directly."
                     : "Invalid Workbench credential reference name.", field.Pointer);
+                return [];
+            }
+            try { validateAction?.Invoke(field.Tool, field.Action, field.Field, field.Value); }
+            catch (ArgumentException refusal)
+            {
+                error = ArgumentRefusal.WithParameter(ArgumentRefusal.WithoutParameterSuffix(refusal.Message, refusal.ParamName), field.Pointer);
                 return [];
             }
             (references ??= []).Add((field.Pointer, name));

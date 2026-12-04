@@ -29,6 +29,7 @@ using UnifiedInputAdmission = TiaMcpServer.Siemens.Services.UnifiedPortService;
 #endif
 using SchemaHintsLogic = TiaMcpServer.ModelContextProtocol.SchemaHintsLogic;
 using System.Text.Json;
+using TiaMcp.Adapters.Contracts;
 using System.Text.Json.Nodes;
 using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
@@ -290,6 +291,7 @@ internal sealed class FoundationV4Tool : McpServerTool
         TiaOpenness.Shared.ApprovalOutcome? approval = null;
         CredentialScope? credentials = null;
         bool credentialPreview = false;
+        IEnumerable<string>? previewFields = null;
         CallToolResult? ReplayRefusal()
         {
             if (!internalPrecheck && inner is FoundationTool reviewedTool && IsNonPreviewMutation(arguments, write))
@@ -307,7 +309,7 @@ internal sealed class FoundationV4Tool : McpServerTool
         }
         async ValueTask<CallToolResult> Recorded(CallToolResult result, bool guardResponse = false)
         {
-            result = CredentialScope.Finish(result, credentialPreview);
+            result = CredentialScope.Finish(result, credentialPreview, previewFields);
             if ((bool?)result.StructuredContent?["ok"] == true && PresetProjectGuard.AfterBinding(tool.Name) is { } bindingRefusal)
                 result = FoundationV4Result.Reject(release, tool.Name, id, bindingRefusal);
             if (!internalPrecheck && IsNonPreviewMutation(arguments, write))
@@ -453,7 +455,7 @@ internal sealed class FoundationV4Tool : McpServerTool
                                 : ((TiaMcp.Adapters.Contracts.AdapterPreconditionException)ex).ParamName;
                             refusal = FoundationV4Result
                                 .Reject(release, tool.Name, id,
-                                    new Error(ex.Message, new InvalidArgumentDetails(parameter ?? "", Array.Empty<string>())),
+                                    new Error(ArgumentRefusal.Message(ex), new InvalidArgumentDetails(parameter ?? "", Array.Empty<string>())),
                                     inner is FoundationTool { IsNative: true });
                         }
                         bool ranPreview = refusal == null;
@@ -550,6 +552,8 @@ internal sealed class FoundationV4Tool : McpServerTool
                     return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, error));
                 if (fields != null)
                 {
+                    // Internal prechecks pass the original diagnostic to the approval card.
+                    if (credentialPreview && !DeclaredHost.IsReadOnlyApprovalPreview) previewFields = fields.Keys;
                     diagnosticArguments = argumentsInput;
                     foreach (var field in fields) adapted[field.Key] = JsonSerializer.SerializeToElement(field.Value);
                 }

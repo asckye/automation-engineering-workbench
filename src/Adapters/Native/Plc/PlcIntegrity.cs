@@ -370,7 +370,8 @@ namespace TiaMcp.Adapters.Native.Plc
                 var invalid = provider.GetInvalidPasswordCharacters()?.ToArray() ?? Array.Empty<char>();
                 if ((action == "define" && PlcProtectionPolicy.ContainsInvalidPasswordCharacter(password, invalid))
                         || (action == "change" && PlcProtectionPolicy.ContainsInvalidPasswordCharacter(newPassword, invalid)))
-                    throw new ArgumentException("Password contains characters rejected by the native password policy.");
+                    throw ArgumentRefusal.WithParameter("Password contains characters rejected by the native password policy.",
+                        action == "define" ? nameof(password) : nameof(newPassword));
                 if (!writing) return "Write-protection preview; no changes.";
                 meta["mayHaveChanged"] = true;
                 using (var secure = PlcProtectionPolicy.ToSecureString(password))

@@ -1,4 +1,5 @@
 using System;
+using TiaMcp.Adapters.Contracts;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security;
@@ -28,8 +29,9 @@ namespace TiaMcp.Adapters.Native.Plc
         {
             if (action != "read" && action != "protect" && action != "unprotect") throw new ArgumentException("action must be read/protect/unprotect.");
             if (action == "read") return false;
-            if (string.IsNullOrEmpty(password)) throw new ArgumentException("A nonempty password is required to protect or unprotect.");
-            if (password.Length > 256) throw new ArgumentException("Password exceeds 256 characters.");
+            if (string.IsNullOrEmpty(password)) throw ArgumentRefusal.WithParameter(
+                "A nonempty password is required to protect or unprotect.", nameof(password));
+            if (password.Length > 256) throw ArgumentRefusal.WithParameter("Password exceeds 256 characters.", nameof(password));
             if (dryRun) return false;
             if (!confirmProtectionChange) throw new ArgumentException("Real protect/unprotect requires confirmProtectionChange=true besides dryRun=false.");
             return true;

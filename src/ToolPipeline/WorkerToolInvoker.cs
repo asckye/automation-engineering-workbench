@@ -274,7 +274,7 @@ namespace TiaMcp.FoundationHost
                     var pending = dispatchWrite ? worker.DispatchWrite(id, tool.Name, frame, InvocationJournal.NativeCallStarted, token)
                         : worker.Invoke(id, tool.Name, frame, preview, token);
                     var reply = await pending.ConfigureAwait(false);
-                    var result = CredentialScope.Finish(reply.Result, previewed);
+                    var result = CredentialScope.Finish(reply.Result, previewed, McpServer.IsReadOnlyApprovalPreview ? null : fields?.Keys);
                     if (!dispatchWrite && reply.NativeCallIssued) InvocationJournal.NativeCallStarted();
                     phase = "RETURNED";
                     return new ToolInvocationResult(McpServer.ObserveSessionOutcome(tool.Name, result,

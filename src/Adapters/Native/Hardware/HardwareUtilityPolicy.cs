@@ -1,4 +1,5 @@
 using System;
+using TiaMcp.Adapters.Contracts;
 using System.Collections.Generic;
 using System.Linq;
 using System.IO;
@@ -51,8 +52,7 @@ namespace TiaMcp.Adapters.Hardware
                 throw new ArgumentException("exportOpcUa writes an OPC UA XML file; filePath must end with .xml.");
             if (action == "exportCardReaderPsc" && !filePath.EndsWith(".psc", StringComparison.OrdinalIgnoreCase))
                 throw new ArgumentException("exportCardReaderPsc writes a .psc file; filePath must end with .psc.");
-            if (!string.IsNullOrEmpty(password) && action != "exportCardReaderPsc")
-                throw new ArgumentException("password applies to exportCardReaderPsc only (encrypted PSC, CPU V40.0+; never echoed).");
+            EngineeringCredentialRules.ValidateHardwareUtilityPassword(action, password);
         }
     }
 }

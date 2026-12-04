@@ -102,7 +102,7 @@ namespace TiaMcp.Adapters.Native.Collaboration
                 string role = "", string hostUrl = "", string instance = "", string loginUrl = "", string applicationId = "", bool dryRun = true)
             => _session.RunHmiStepTool("ManageTeamcenterConnection", meta =>
             {
-                if (Request!.ValidationError != null) throw new ArgumentException(Request.ValidationError);
+                if (Request!.ValidationError != null) throw ArgumentRefusal.WithParameter(Request.ValidationError, Request.ValidationParameter);
                 var r = Request.Plan;
                 meta["action"] = action; meta["dryRun"] = dryRun; meta["mayHaveChanged"] = false;
                 meta["before"] = ConnectionRow();

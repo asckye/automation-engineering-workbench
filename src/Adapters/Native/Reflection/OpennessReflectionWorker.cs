@@ -65,10 +65,10 @@ namespace TiaMcp.Adapters
             {
                 reply.Failure = EngineeringReflectionFailure != null ? EngineeringReflectionFailure(error) : new PlcSoftwareFailure {
                     Code = error is PlcSoftwareException native ? native.Code : error.GetType().Name,
-                    Message = error.Message, Candidates = (error as PlcSoftwareException)?.Candidates?.ToArray() };
+                    Message = ArgumentRefusal.Message(error), Candidates = (error as PlcSoftwareException)?.Candidates?.ToArray() };
                 reply.Failure.Evidence["mayHaveChanged"] = reply.MayHaveChanged;
                 reply.Failure.Evidence["status"] = StepFailureStatus.Of(error);
-                reply.Failure.Evidence["nativeMessage"] = error.GetBaseException().Message;
+                reply.Failure.Evidence["nativeMessage"] = ArgumentRefusal.Message(error.GetBaseException());
                 if (StepFailureStatus.Parameter(error) is string parameter) reply.Failure.Evidence["parameter"] = parameter;
                 StepFailureStatus.RecordTarget(error, reply.Failure.Evidence);
             }

@@ -48,9 +48,7 @@ namespace TiaMcp.Adapters.Native.Security
                 var subjectAlternativeNames = SubjectAlternativeNames();
                 if (subjectAlternativeNames.Length > 0 && action != "create")
                     throw new ArgumentException("subjectAlternativeNamesJson applies to action=create only.");
-                if (!string.IsNullOrEmpty(password) && action != "import")
-                    throw new ArgumentException("password applies to action=import only (CertificateComposition.Import(file, SecureString)); it is never " +
-                    "echoed.");
+                EngineeringCredentialRules.ValidateCertificatePassword(action, password);
                 if ((action == "create" || action == "template") && string.IsNullOrWhiteSpace(usage))
                     throw new ArgumentException("usage (" + string.Join("/", SecurityCatalog.CertificateUsages) + ") is required for template/create.");
                 if (action is "assign" or "unassign") SecurityRules.RequireApprovedAttribute(assignment, SecurityAttributePolicy.CertificateNames);

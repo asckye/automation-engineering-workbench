@@ -20,7 +20,8 @@ internal sealed class OptionalProductPort
         try { prepare(); }
         catch (Exception error) when (error is ArgumentException || error is InvalidOperationException || error is JsonException)
         {
-            request.ValidationError = error.Message;
+            request.ValidationError = ArgumentRefusal.Message(error);
+            request.ValidationParameter = (error as ArgumentException)?.ParamName;
             request.ValidationKind = error.GetType().Name;
         }
         var unavailable = OptionalProductCapabilities

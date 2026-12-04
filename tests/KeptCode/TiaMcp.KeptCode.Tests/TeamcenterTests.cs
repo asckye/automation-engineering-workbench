@@ -11,6 +11,18 @@ namespace TiaMcp.Engine.Tests
     // custom attribute values.
     public sealed class TeamcenterTests
     {
+        [Theory]
+        [InlineData("read", "password applies to connect / connectSso only.")]
+        [InlineData("disconnect", "password applies to connect / connectSso only.")]
+        [InlineData("connectSso", "password applies to connect only.")]
+        public void Plain_password_refusal_retains_the_action_specific_text(string action, string expected)
+        {
+            var refusal = Assert.Throws<ArgumentException>(() => TeamcenterLogic.ValidateConnectionRequest(action, "", "fixture", "", "",
+                "host", "instance", "login", "application", true));
+            Assert.Equal("password", refusal.ParamName);
+            Assert.Equal(expected, TiaMcp.Adapters.Contracts.ArgumentRefusal.Message(refusal));
+        }
+
         private static bool Fails<T>(Action a) where T : Exception { try { a(); return false; } catch (T) { return true; } }
 
         [Fact]

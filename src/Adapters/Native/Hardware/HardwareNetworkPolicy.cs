@@ -90,7 +90,7 @@ namespace TiaMcp.Adapters.Hardware
         internal static string RequirePassword(string password, string parameter)
         {
             if (string.IsNullOrEmpty(password) || password.Length > 128 || password.Trim().Length == 0)
-                throw new ArgumentException(parameter + " must be 1-128 characters (never echoed).");
+                throw ArgumentRefusal.WithParameter(parameter + " must be 1-128 characters (never echoed).", parameter);
             return password;
         }
         // A channel is identified by the (Type, IoType, Number) triple of ChannelComposition.Find; all three or none.

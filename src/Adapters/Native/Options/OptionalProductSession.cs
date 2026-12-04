@@ -53,7 +53,7 @@ internal sealed class OptionalProductSession
     {
         if (_request.ValidationError == null) return;
         if (_request.ValidationKind == nameof(InvalidOperationException)) throw new InvalidOperationException(_request.ValidationError);
-        throw new ArgumentException(_request.ValidationError);
+        throw ArgumentRefusal.WithParameter(_request.ValidationError, _request.ValidationParameter);
     }
     internal OptionalProductReply RunHmiStepTool(string tool, Func<HmiObject, string> action, bool requiresProject = true)
     {

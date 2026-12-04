@@ -340,9 +340,7 @@ namespace TiaMcp.Adapters.Native.Optional
         internal static bool ValidateSecurityRequest(string action, string password, bool dryRun)
         {
             RequireOneOf(action, SecurityActions, "action");
-            if (action == "activateEncryption" || action == "deactivateEncryption") {
-                if (string.IsNullOrEmpty(password)) throw new ArgumentException(action + " needs password (the DDE password; never logged)."); }
-            else if (!string.IsNullOrEmpty(password)) throw new ArgumentException("password applies to activateEncryption / deactivateEncryption only.");
+            EngineeringCredentialRules.ValidateDrivePassword(action, password);
             return action != "read" && !dryRun;
         }
 

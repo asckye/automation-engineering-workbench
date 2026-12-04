@@ -17,7 +17,7 @@ internal sealed class DeviceUserPortService
     {
         try { validation(); }
         catch (Exception error) when (error is ArgumentException || error is InvalidOperationException || error is JsonException)
-        { request.Faults[stage] = new SecurityValidationFault { Kind = error is InvalidOperationException ? "state" : "argument", Message = error.Message }; }
+        { request.Faults[stage] = SecurityValidationFault.FromException(error); }
     }
     public ResponseMessage ManageDeviceUsers(string devicePathJson, string itemPathJson, string family, string action = "read", string userName = "",
             string password = "", string permissionsJson = "[]", bool active = true, string newName = "", bool confirmDelete = false, bool dryRun = true)

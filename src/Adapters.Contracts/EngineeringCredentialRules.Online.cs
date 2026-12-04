@@ -18,19 +18,27 @@ namespace TiaMcp.Adapters.Contracts
         public static readonly string[] OnlineUserTypes = { "None", "AnonymousUser", "GlobalUser", "ProjectUser", "SingleSignOnUser", "PasswordOnly" };
         public static readonly string[] RhTargets = { "", "primary", "backup" };
         public static void ValidateUmacCredentials(string userName, string password, string userType)
+            => ValidateProjectCredentials(userName, password, userType);
+
+        private static void ValidateProjectCredentials(string umacUserName, string umacPassword, string umacUserType)
         {
-            bool any = !string.IsNullOrEmpty(userName) || !string.IsNullOrEmpty(password);
-            if (!any) {
-                if (!string.IsNullOrEmpty(userType)) throw new ArgumentException("umacUserType applies together with umacUserName + umacPassword."); return; }
-            if (string.IsNullOrEmpty(userName) || string.IsNullOrEmpty(password))
-                throw new ArgumentException("umacUserName and umacPassword must be given together (protected project credentials; the password is converted " +
-                "to SecureString and never echoed).");
-            RequireOneOf(string.IsNullOrEmpty(userType) ? "Project" : userType, UmacUserTypes, "umacUserType");
+            bool any = !string.IsNullOrEmpty(umacUserName) || !string.IsNullOrEmpty(umacPassword);
+            if (!any)
+            {
+                if (!string.IsNullOrEmpty(umacUserType))
+                    throw ArgumentRefusal.WithParameter("umacUserType applies together with umacUserName + umacPassword.", nameof(umacUserType));
+                return;
+            }
+            if (string.IsNullOrEmpty(umacUserName) || string.IsNullOrEmpty(umacPassword))
+                throw ArgumentRefusal.WithParameter(
+                    "umacUserName and umacPassword must be given together (protected project credentials; the password is converted " +
+                "to SecureString and never echoed).", string.IsNullOrEmpty(umacUserName) ? nameof(umacUserName) : nameof(umacPassword));
+            RequireOneOf(string.IsNullOrEmpty(umacUserType) ? "Project" : umacUserType, UmacUserTypes, "umacUserType");
         }
         public static void ValidateOnlineCredentials(string userName, string password, string userType)
         {
             if (!string.IsNullOrEmpty(userName) && string.IsNullOrEmpty(password))
-                throw new ArgumentException("userName needs a password (online authentication for UMAC-protected PLCs).");
+                throw ArgumentRefusal.WithParameter("userName needs a password (online authentication for UMAC-protected PLCs).", nameof(password));
             if (!string.IsNullOrEmpty(userType)) {
                 RequireOneOf(userType, OnlineUserTypes, "userType");
                 if (string.IsNullOrEmpty(userName) && userType != "None" && userType != "AnonymousUser" && userType != "PasswordOnly")

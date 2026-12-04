@@ -255,7 +255,7 @@ namespace TiaMcp.Adapters
                     catch { /* swallow(probe-optional): unavailable engineering detail metadata must not replace the original exception */ }
                 }
                 if (!meta.TryGetValue("nativeMessage", out var nativeMessage) || nativeMessage == null)
-                    meta["nativeMessage"] = ex.GetBaseException().Message;
+                    meta["nativeMessage"] = ArgumentRefusal.Message(ex.GetBaseException());
                 if (TiaMcpServer.ModelContextProtocol.PortalFailureClassifier.IsPortalProcessLost(ex)) meta["connectionUnavailable"] = true;
                 MutationEvidence.RecordStepFailure(ex, meta);
                 reply.OutcomeUnknown = writing && !MutationEvidence.ProvesNoMutation(meta)

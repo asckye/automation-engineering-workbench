@@ -148,10 +148,7 @@ namespace TiaOpenness.Shared
                 case "PRECONDITION_FAILED":
                     // Only the fields replaced by an empty password can explain this validation failure.
                     var references = CredentialParameters.References(Tool, JsonSerializer.SerializeToElement(arguments));
-                    bool RefersToPassword(JsonNode? field) => field is JsonValue value && value.TryGetValue<string>(out var name)
-                        && references.Any(reference => reference.Pointer == name || reference.Pointer == "/" + name);
-                    if (!RefersToPassword(details?["parameter"])
-                        || details?["parameters"] is JsonArray fields && !fields.All(RefersToPassword)) return false;
+                    if (!CredentialParameters.OnlyReferencedFields(details, references.Select(reference => reference.Pointer))) return false;
                     break;
                 default:
                     return false;

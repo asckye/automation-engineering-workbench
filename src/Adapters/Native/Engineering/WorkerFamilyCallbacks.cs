@@ -63,7 +63,7 @@ namespace TiaMcp.Adapters
 
         private static PlcSoftwareFailure DefaultEngineeringFailure(Exception error)
             => new PlcSoftwareFailure { Code = error is PlcSoftwareException failure ? failure.Code : error.GetType().Name,
-                Message = error.Message, Candidates = (error as PlcSoftwareException)?.Candidates?.ToArray() };
+                Message = ArgumentRefusal.Message(error), Candidates = (error as PlcSoftwareException)?.Candidates?.ToArray() };
 
         private bool WithWorkerDocumentOfflineRequirement(string path, Func<bool> action)
             => OnlineOfflinePolicy.WithOfflineRequirement(action, () =>

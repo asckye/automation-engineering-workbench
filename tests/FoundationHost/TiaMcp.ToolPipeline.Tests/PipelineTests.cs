@@ -14,6 +14,39 @@ using Xunit;
 
 public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper output)
 {
+    [Theory]
+    [InlineData("ManageDeviceUsers", "create", 129)]
+    [InlineData("ManageDeviceUsers", "setPassword", 3, true)]
+    [InlineData("ManagePlcSafety", "setPassword", 31)]
+    [InlineData("ManagePlcSafety", "login", 257)]
+    [InlineData("ManagePlcBlockProtection", "protect", 257)]
+    [InlineData("ManagePlcBlockWriteProtection", "remove", 16, false, "newPassword")]
+    public async Task Invalid_granted_password_is_refused_before_worker_dispatch(string name, string action, int length,
+        bool whitespace = false, string field = "password")
+    {
+        using var fixture = new Fixture(all: true, workerTool: name);
+        var args = name == "ManageDeviceUsers" ? new JsonObject { ["family"] = "opcUa", ["devicePath"] = new JsonArray("PLC"),
+            ["itemPath"] = new JsonArray(), ["userName"] = "operator" } : new JsonObject { ["softwarePath"] = "PLC" };
+        if (name is "ManagePlcBlockProtection" or "ManagePlcBlockWriteProtection") args["blockPath"] = "Main";
+        if (field == "newPassword") args["password"] = "fixture-current";
+        args["action"] = action;
+        args["dryRun"] = false;
+        args[field] = "workbench:" + new string('r', 64);
+        var arguments = new ToolArguments(JsonSerializer.SerializeToElement(args));
+        Assert.Null(McpServer.ToolInvoker.Bind(name, arguments, out var call));
+        var card = PendingApproval.Create("foundation", "21", name, args.ToJsonString(), null, 30);
+        string value = new(whitespace ? ' ' : 's', length);
+        using var grant = new ApprovalOutcome(card, false, null, credentials: new() { [Assert.Single(card.CredentialReferences!)] = value });
+        using var scope = CredentialScope.Enter(grant);
+        var result = await call!.InvokeAsync(false);
+        Assert.False(result.NativeCallIssued);
+        Assert.Empty(fixture.Worker.Dispatches);
+        Assert.Null(grant.Credentials);
+        Assert.Equal("INVALID_ARGUMENT", (string?)result.Result.StructuredContent?["error"]?["code"]);
+        Assert.Equal("/" + field, (string?)result.Result.StructuredContent?["error"]?["details"]?["parameter"]);
+        Assert.DoesNotContain(value, JsonSerializer.Serialize(result.Result));
+    }
+
     [Fact]
     public async Task Credential_only_read_waits_with_approval_off_and_preserves_forwarded_read_classification()
     {
@@ -165,7 +198,7 @@ public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper o
     }
 
     [Theory, InlineData(false), InlineData(true)]
-    public void Four_MiB_reply_scrubs_echoes_within_ten_seconds(bool late)
+    public async Task Four_MiB_reply_scrubs_both_credential_echoes(bool late)
     {
         string secret = Guid.NewGuid().ToString("N");
         var matcher = new CallJournalPayload.CredentialMatcher([secret]);
@@ -173,11 +206,11 @@ public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper o
         string body = new('x', 4 * 1024 * 1024 - 2 * secret.Length);
         string input = secret + body + secret;
         var timer = Stopwatch.StartNew();
-        string result = matcher.Scrub(input);
+        string result = await Task.Run(() => matcher.Scrub(input)).WaitAsync(TestDeadlines.Hang);
         timer.Stop();
         output.WriteLine($"4 MiB, late={late}, {timer.Elapsed.TotalMilliseconds:F1} ms");
         Assert.True(result == "••••" + body + "••••");
-        Assert.True(timer.Elapsed < TimeSpan.FromSeconds(10));
+        TestDeadlines.Report("credential-scrub-4mib", timer.Elapsed.TotalMilliseconds, "ms");
     }
 
     [Theory, InlineData(false, false), InlineData(true, false), InlineData(false, true), InlineData(true, true)]

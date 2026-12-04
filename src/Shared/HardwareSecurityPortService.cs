@@ -18,7 +18,7 @@ internal sealed class HardwareSecurityPortService
     {
         try { validation(); }
         catch (Exception error) when (error is ArgumentException || error is InvalidOperationException || error is JsonException)
-        { request.Faults[stage] = new SecurityValidationFault { Kind = error is InvalidOperationException ? "state" : "argument", Message = error.Message }; }
+        { request.Faults[stage] = SecurityValidationFault.FromException(error); }
     }
     private JsonNode Invoke(HardwareSecurityRequest request)
     {

@@ -1,4 +1,5 @@
 using System;
+using TiaMcp.Adapters.Contracts;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -45,10 +46,11 @@ internal sealed class CredentialScope : IDisposable
         fields = null;
         previewed = false;
         if (!CredentialParameters.AcceptsReferences(tool)) return null;
-        var refs = CredentialParameters.ReadReferences(tool, input, "", out var invalid);
-        if (invalid != null) return new Error(invalid.Message, new InvalidArgumentDetails(invalid.ParamName!, []));
+        bool readOnly = preview || McpServer.IsReadOnlyApprovalPreview || AuditInvocation.IsReadOnlyPreview;
+        var refs = CredentialParameters.ReadReferences(tool, input, "", out var invalid, readOnly ? HostBehavior.ValidatePasswordAction : null);
+        if (invalid != null) return new Error(ArgumentRefusal.Message(invalid), new InvalidArgumentDetails(invalid.ParamName!, []));
         if (refs.Length == 0) return null;
-        previewed = preview || McpServer.IsReadOnlyApprovalPreview || AuditInvocation.IsReadOnlyPreview;
+        previewed = readOnly;
         var scope = Current.Value;
         var grant = scope?.approval;
         var values = grant?.Credentials;
@@ -56,9 +58,16 @@ internal sealed class CredentialScope : IDisposable
         {
             if (grant is not { Disabled: false, Reason: null, Delegated: false } || grant.Request.Tool != tool || values == null
                 || grant.Request.CredentialReferences is not { } names || values.Count != names.Length
-                || names.Any(name => !values.TryGetValue(name, out var value) || value is not { Length: >= 1 and <= 1024 })
+                || names.Any(name => !values.ContainsKey(name) || !refs.Any(field => field.Name == name))
                 || refs.Any(field => !names.Contains(field.Name, StringComparer.Ordinal)))
                 return new Error("Enter every referenced credential in the Workbench approval card.", new ConfirmationRequiredDetails(null));
+            string action = input.TryGetProperty("action", out var operation) && operation.ValueKind == JsonValueKind.String ? operation.GetString()! : "";
+            foreach (var (pointer, name) in refs)
+            {
+                if (ValidValue(tool, action, pointer, values[name])) continue;
+                grant.ClearCredentials();
+                return McpServer.InvalidInput(pointer);
+            }
             scope!.matcher = new Matcher(refs.Select(field => values[field.Name]));
 #if TIA_ENGINE_HOST
             TiaMcp.FoundationHost.LateCalls.UseCredentialMatcher(scope.matcher);
@@ -73,19 +82,46 @@ internal sealed class CredentialScope : IDisposable
 
     internal static Matcher? CurrentMatcher => Current.Value?.matcher;
 
-    internal static CallToolResult Finish(CallToolResult result, bool previewed = false)
+    private static bool ValidValue(string tool, string action, string pointer, string value)
     {
-        if (previewed && result.StructuredContent?["meta"]?["warnings"] is JsonArray warnings
-            && !warnings.Any(item => (string?)item?["message"] == PreviewWarning))
+        if (value is not { Length: >= 1 and <= 1024 }) return false;
+        try
         {
-            warnings.Add(new JsonObject { ["code"] = "NATIVE_WARNING", ["message"] = PreviewWarning, ["details"] = new JsonObject() });
+            if (tool == "ManageDeviceUsers" && action is "create" or "setPassword")
+                Siemens.HardwareNetworkLogic.RequirePassword(value, "password");
+            else if (tool == "ManagePlcSafety")
+                SafetyPolicy.ValidatePassword(action, value);
+            else if (tool == "ManagePlcBlockProtection" && action is "protect" or "unprotect")
+                Siemens.PlcBlockServicesLogic.RequireProtectionPassword(value);
+            HostBehavior.ValidatePasswordAction(tool, action, pointer.Substring(1), value);
+            return true;
+        }
+        catch (ArgumentException) /* swallow(privacy): expose only the referenced parameter, never the typed credential. */
+        { return false; }
+    }
+
+    internal static CallToolResult Finish(CallToolResult result, bool previewed = false, IEnumerable<string>? previewFields = null)
+    {
+        if (previewed && result.StructuredContent?["meta"]?["warnings"] is JsonArray warnings)
+        {
+            // A valid reference was dispatched as an empty string. Preserve failures on all other inputs.
+            var error = result.StructuredContent["error"];
+            bool unresolved = previewFields != null && (string?)error?["code"] == "INVALID_ARGUMENT"
+                && CredentialParameters.OnlyReferencedFields(error["details"], previewFields.Select(key => "/" + key));
+            bool warned = warnings.Any(item => (string?)item?["message"] == PreviewWarning);
+            if (warned && !unresolved) return Scrub(result, CurrentMatcher);
+            if (unresolved)
+                result.StructuredContent["error"] = JsonNode.Parse(V4Json.Serialize(new Error("The Workbench credential is resolved at dispatch.",
+                    new PreconditionFailedDetails("workbench-credential-required", null, (string?)error!["details"]?["parameter"]))));
+            if (!warned)
+                warnings.Add(new JsonObject { ["code"] = "NATIVE_WARNING", ["message"] = PreviewWarning, ["details"] = new JsonObject() });
             var blocks = result.Content.ToArray();
             if (blocks.FirstOrDefault() is TextContentBlock first)
             {
                 blocks[0] = new TextContentBlock { Text = result.StructuredContent.ToJsonString(), Meta = first.Meta, Annotations = first.Annotations };
                 result.Content = blocks;
             }
-            else result.Content = [.. blocks, new TextContentBlock { Text = PreviewWarning }];
+            else if (!warned) result.Content = [.. blocks, new TextContentBlock { Text = PreviewWarning }];
         }
         return Scrub(result, Current.Value?.matcher);
     }

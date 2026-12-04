@@ -6,6 +6,28 @@ namespace TiaMcp.Adapters.Contracts.Tests;
 
 public sealed class StepFailureStatusTests
 {
+    [Theory]
+    [InlineData("Refused. (Parameter 'field')", "Refused.")]
+    [InlineData("Refused.\r\nParameter name: field", "Refused.")]
+    [InlineData("Refused. (Parameter 'other')", "Refused. (Parameter 'other')")]
+    [InlineData("Refused. (Parameter 'field') More detail.", "Refused. (Parameter 'field') More detail.")]
+    public void Only_the_runtime_suffix_for_the_reported_parameter_is_removed(string message, string expected)
+        => Assert.Equal(expected, ArgumentRefusal.WithoutParameterSuffix(message, "field"));
+
+    [Fact]
+    public void Adding_field_metadata_preserves_the_original_reply_text_even_after_a_worker_rethrow()
+    {
+        var existing = new ArgumentException("Refused.", "field");
+        Assert.Equal(existing.Message, ArgumentRefusal.Message(existing));
+        var rethrown = ArgumentRefusal.WithParameter(existing.Message, "field");
+        Assert.Equal(existing.Message, rethrown.Message);
+        Assert.Equal(existing.Message, ArgumentRefusal.Message(rethrown));
+
+        var named = ArgumentRefusal.WithParameter("Refused.", "field");
+        Assert.Equal("field", named.ParamName);
+        Assert.Equal("Refused.", ArgumentRefusal.Message(named));
+    }
+
     public static IEnumerable<object[]> Failures()
     {
         yield return new object[] { new PlcSoftwareException("PlcCode", "PLC refused."), "PlcCode" };

@@ -1,4 +1,5 @@
 using System;
+using TiaMcp.Adapters.Contracts;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -41,19 +42,31 @@ internal static class SafetyPolicy
                 throw new ArgumentException("Exact runtimeGroup required for " + action + ".");
             if (!RuntimeGroupActions.Contains(action) && !string.IsNullOrEmpty(runtimeGroup))
                 throw new ArgumentException("runtimeGroup is only used by runtime-group actions.");
-            if (PasswordActions.Contains(action))
-            {
-                if (string.IsNullOrEmpty(password))
-                    throw new ArgumentException(action + " requires a nonempty password; it is passed to TIA only and never stored or logged.");
-                if (action == "setPassword" && password.Length > 30)
-                    throw new ArgumentException("Safety offline program password must contain 1..30 characters.");
-                if (password.Length > 256) throw new ArgumentException("Password exceeds 256 characters.");
-            }
-            else if (!string.IsNullOrEmpty(password)) throw new ArgumentException("password is only used by login/setPassword/revokePassword.");
+            ValidatePassword(action, password);
             if (action == "read" || dryRun) return false;
             if (ConfirmedActions.Contains(action) && !confirmSafetyChange)
                 throw new ArgumentException("Real " + action + " requires confirmSafetyChange=true besides dryRun=false.");
             return true;
+        }
+
+        internal static void ValidatePassword(string action, string password)
+        {
+            if (PasswordActions.Contains(action))
+            {
+                if (string.IsNullOrEmpty(password))
+                    throw ArgumentRefusal.WithParameter(action + " requires a nonempty password; it is passed to TIA only and never stored or logged.",
+                        nameof(password));
+                if (action == "setPassword" && password.Length > 30)
+                    throw ArgumentRefusal.WithParameter("Safety offline program password must contain 1..30 characters.", nameof(password));
+                if (password.Length > 256) throw ArgumentRefusal.WithParameter("Password exceeds 256 characters.", nameof(password));
+            }
+            else ValidatePasswordAction(action, password);
+        }
+
+        internal static void ValidatePasswordAction(string action, string password)
+        {
+            if (!PasswordActions.Contains(action) && !string.IsNullOrEmpty(password))
+                throw ArgumentRefusal.WithParameter("password is only used by login/setPassword/revokePassword.", nameof(password));
         }
 
         internal static bool RequiresOffline(string action) => action == "setPassword" || action == "revokePassword"

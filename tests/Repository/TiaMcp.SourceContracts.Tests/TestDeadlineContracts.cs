@@ -1,5 +1,8 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using TiaMcp.BuildCommon;
 using Xunit;
 
@@ -87,8 +90,11 @@ public sealed class TestDeadlineContracts
         var failures = new List<string>();
         foreach (string path in Files)
         {
+            var source = File.ReadAllText(Path.Combine(root, path));
+            foreach (var lineNumber in SplitShortLimits(source)) failures.Add($"{path}({lineNumber}): short local deadline");
             int number = 0;
-            foreach (string line in File.ReadLines(Path.Combine(root, path)))
+            using var reader = new StringReader(source);
+            while (reader.ReadLine() is string line)
             {
                 number++;
                 bool wait = Regex.IsMatch(line,
@@ -105,5 +111,58 @@ public sealed class TestDeadlineContracts
             }
         }
         Assert.True(failures.Count == 0, string.Join(Environment.NewLine, failures));
+    }
+
+    [Theory]
+    [InlineData("var budget = TimeSpan.FromSeconds(10);", "Assert.True(timer.Elapsed < budget);", true)]
+    [InlineData("TimeSpan budget; budget = TimeSpan.FromMilliseconds(125);", "await task.WaitAsync(budget);", true)]
+    [InlineData("var budget = TimeSpan.FromSeconds(30);", "await task.WaitAsync(budget);", false)]
+    [InlineData("var budget = TimeSpan.FromSeconds(2);", "Report(budget);", false)]
+    public void DetectsShortLocalDeadlinesInTheMethodThatUsesThem(string assignment, string use, bool flagged)
+    {
+        var source = "class C { void Test() {\n" + assignment + "\n" + use + "\n}\n"
+            + "void Other(TimeSpan budget) { task.Wait(budget); } }";
+        Assert.Equal(flagged ? new[] { 3 } : Array.Empty<int>(), SplitShortLimits(source));
+    }
+
+    private static IEnumerable<int> SplitShortLimits(string source)
+    {
+        var tree = CSharpSyntaxTree.ParseText(source);
+        var root = tree.GetRoot();
+        var locals = new Dictionary<ISymbol, int>(SymbolEqualityComparer.Default);
+        var model = CSharpCompilation.Create("Deadlines", [tree]).GetSemanticModel(tree);
+        foreach (var call in root.DescendantNodes().OfType<InvocationExpressionSyntax>())
+        {
+            if (call.Expression is not MemberAccessExpressionSyntax factory || factory.Expression.GetLastToken().ValueText != "TimeSpan"
+                || factory.Name.Identifier.ValueText is not ("FromSeconds" or "FromMilliseconds")
+                || call.ArgumentList.Arguments is not [var argument] || argument.Expression is not LiteralExpressionSyntax literal
+                || !literal.IsKind(SyntaxKind.NumericLiteralExpression) || literal.Token.Value is not IConvertible value
+                || value.ToDouble(CultureInfo.InvariantCulture)
+                    >= (factory.Name.Identifier.ValueText == "FromSeconds" ? 30 : 30_000)) continue;
+            var local = call.Parent switch
+            {
+                EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax variable } => model.GetDeclaredSymbol(variable),
+                AssignmentExpressionSyntax assignment when assignment.Right == call => model.GetSymbolInfo(assignment.Left).Symbol,
+                _ => null
+            };
+            if (local is ILocalSymbol) locals.TryAdd(local, call.Span.End);
+        }
+        if (locals.Count == 0) yield break;
+        foreach (var name in root.DescendantNodes().OfType<IdentifierNameSyntax>())
+        {
+            if (model.GetSymbolInfo(name).Symbol is not ILocalSymbol local || !locals.TryGetValue(local, out int assigned)
+                || assigned > name.SpanStart) continue;
+            bool elapsed = name.Ancestors().OfType<BinaryExpressionSyntax>().Any(comparison => comparison.IsKind(SyntaxKind.LessThanExpression)
+                && comparison.Right.Span.Contains(name.Span) && comparison.Left.DescendantNodesAndSelf().OfType<MemberAccessExpressionSyntax>()
+                    .Any(member => member.Name.Identifier.ValueText.StartsWith("Elapsed", StringComparison.Ordinal)));
+            bool wait = name.Ancestors().OfType<ArgumentSyntax>().Any(arg => arg.Parent?.Parent switch
+            {
+                InvocationExpressionSyntax invocation => invocation.Expression.GetLastToken().ValueText
+                    is "WaitAsync" or "WaitForExit" or "Wait" or "Join" or "SpinUntil" or "SignalAndWait" or "ConnectAsync" or "TryEnter",
+                ObjectCreationExpressionSyntax creation => creation.Type.ToString().EndsWith("CancellationTokenSource", StringComparison.Ordinal),
+                _ => false
+            });
+            if (elapsed || wait) yield return name.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+        }
     }
 }

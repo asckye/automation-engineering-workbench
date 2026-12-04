@@ -15,6 +15,7 @@ internal sealed class WorkerFailureClassification
 internal static class WorkerFailurePolicy
 {
     internal static Exception DiagnosticCause(Exception cause) => HostFailurePolicy.Precondition(cause) ?? HostFailurePolicy.Unwrap(cause);
+    internal static string DiagnosticMessage(Exception cause) => ArgumentRefusal.Message(DiagnosticCause(cause));
     internal static WorkerFailureClassification Classify(Exception cause, bool enteredOperation, bool readOnly)
     {
         if (HostFailurePolicy.PriorMutation(cause)) return new WorkerFailureClassification(-32603, ChannelOutcome.Unknown);

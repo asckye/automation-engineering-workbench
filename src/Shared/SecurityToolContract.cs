@@ -34,7 +34,7 @@ namespace TiaMcpServer.ModelContextProtocol
             catch (Exception error) /* swallow(privacy): escaped writes retain their unknown outcome */
             {
                 return Result(tool, null, readOnly ? NativeFailureDiagnostics.FromException(NativeFailure(), error,
-                    Diagnostic(error.GetBaseException().Message, secrets))
+                    Diagnostic(TiaMcp.Adapters.Contracts.ArgumentRefusal.Message(error.GetBaseException()), secrets))
                     : UnknownFailure(HostBehavior.WorkerReplyEvidence(tool, error, null, text => Redact(text, secrets))),
                     readOnly ? Outcome.ReadFailed : Outcome.Unknown, readOnly ? Execution.ReadOnly : Execution.Unknown,
                     Completeness.Unknown, current);

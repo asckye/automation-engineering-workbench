@@ -1,4 +1,5 @@
 using System;
+using TiaMcp.Adapters.Contracts;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -71,8 +72,28 @@ namespace TiaMcp.Logic.V4
         internal static Error? CredentialArgumentRefusal(string tool, JsonElement arguments)
         {
             if (RemovedVaultReference(tool, arguments) is { } removed) return removed;
-            CredentialParameters.ReadReferences(tool, arguments, "", out var error);
-            return error == null ? null : new Error(error.Message, new InvalidArgumentDetails(error.ParamName!, Array.Empty<string>()));
+            CredentialParameters.ReadReferences(tool, arguments, "", out var error, ValidatePasswordAction);
+            return error == null ? null : new Error(ArgumentRefusal.Message(error), new InvalidArgumentDetails(error.ParamName!, Array.Empty<string>()));
+        }
+
+        // These validators depend only on the action and whether the field is present.
+        // They can check the reference itself before approval as well as the resolved value.
+        internal static void ValidatePasswordAction(string tool, string action, string field, string value)
+        {
+            switch (tool)
+            {
+                case "ManageDriveSecurity": EngineeringCredentialRules.ValidateDrivePassword(action, value); break;
+                case "ManageTeamcenterConnection": EngineeringCredentialRules.ValidateTeamcenterPassword(action, value); break;
+                case "ManageCfcChartProtection": EngineeringCredentialRules.ValidateCfcPassword(action, value); break;
+                case "ManagePlcBlockWriteProtection" when field == "newPassword":
+                    EngineeringCredentialRules.ValidateBlockWriteNewPassword(action, value); break;
+                case "ManagePlcBlockWriteProtection": EngineeringCredentialRules.ValidateBlockWritePassword(action, value); break;
+                case "ManagePlcCertificate": EngineeringCredentialRules.ValidateCertificatePassword(action, value); break;
+                case "ManageHardwareUtilities": EngineeringCredentialRules.ValidateHardwareUtilityPassword(action, value); break;
+                case "ManageProjectUserManagement": EngineeringCredentialRules.ValidateProjectUserPassword(action, value); break;
+                case "ManageUmcUsers": EngineeringCredentialRules.ValidateUmcCredentialAction(action, field); break;
+                case "ManagePlcSafety": SafetyPolicy.ValidatePasswordAction(action, value); break;
+            }
         }
 
         internal static bool HmiWorkerReplyUnchanged(JsonObject reply)

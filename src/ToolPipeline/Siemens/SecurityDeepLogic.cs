@@ -1,4 +1,5 @@
 using System;
+using TiaMcp.Adapters.Contracts;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
@@ -134,8 +135,6 @@ namespace TiaMcpServer.Siemens
         internal static readonly string[] UmcMemberActions = {
             "read", "createOffline", "importFromServer", "rename", "activate", "deactivate", "delete", "assignRole", "unassignRole" };
         internal static readonly string[] UmcServerActions = { "read", "checkConsistency", "synchronize" };
-        internal static readonly string[] UmcCredentialActions = { "importFromServer", "checkConsistency", "synchronize"
-        }; // may trigger UmcServer.Authentication
 
         internal sealed class UmcRequest
         {
@@ -174,15 +173,17 @@ namespace TiaMcpServer.Siemens
             }
             request.NeedsCredentials = action == "importFromServer";
             bool credentialsGiven = !string.IsNullOrEmpty(serverUserName) || !string.IsNullOrEmpty(serverPassword);
-            if (credentialsGiven && !UmcCredentialActions.Contains(action))
-                throw new ArgumentException("serverUserName/serverPassword apply to importFromServer, checkConsistency and synchronize only (UMC server " +
-                "authentication).");
+            if (credentialsGiven)
+                EngineeringCredentialRules.ValidateUmcCredentialAction(action,
+                    string.IsNullOrEmpty(serverPassword) ? nameof(serverUserName) : nameof(serverPassword));
             if (credentialsGiven && (string.IsNullOrEmpty(serverUserName) || string.IsNullOrEmpty(serverPassword)))
-                throw new ArgumentException("serverUserName and serverPassword must be given together; the password is converted to SecureString and never " +
-                "echoed.");
+                throw ArgumentRefusal.WithParameter(
+                    "serverUserName and serverPassword must be given together; the password is converted to SecureString and never " +
+                "echoed.", string.IsNullOrEmpty(serverUserName) ? nameof(serverUserName) : nameof(serverPassword));
             if (request.NeedsCredentials && !credentialsGiven)
-                throw new ArgumentException("importFromServer needs serverUserName + serverPassword: UmcServer.GetUserByName/GetUserGroupByName raise the " +
-                "Authentication event and need a UMC account with the UMC View right.");
+                throw ArgumentRefusal.WithParameter(
+                    "importFromServer needs serverUserName + serverPassword: UmcServer.GetUserByName/GetUserGroupByName raise the " +
+                "Authentication event and need a UMC account with the UMC View right.", nameof(serverUserName));
             if (request.Writes) HardwareServicesLogic.RequireConfirmation(confirmChange, "confirmChange", dryRun);
             return request;
         }

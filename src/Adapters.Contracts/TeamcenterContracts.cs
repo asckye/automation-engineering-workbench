@@ -7,6 +7,7 @@ public sealed class TeamcenterRequest
 {
     public string Operation { get; set; } = "";
     public string? ValidationError { get; set; }
+    public string? ValidationParameter { get; set; }
     public TeamcenterPlan Plan { get; set; } = new TeamcenterPlan();
     public string Action { get; set; } = "";
     public string UserName { get; set; } = "";

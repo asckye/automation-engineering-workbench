@@ -1,4 +1,5 @@
 using System;
+using TiaMcp.Adapters.Contracts;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
@@ -101,7 +102,7 @@ namespace TiaMcpServer.ModelContextProtocol
             }
             catch (ArgumentException ex)
             {
-                error = new Error(ex.Message, new InvalidArgumentDetails(ex.ParamName ?? "", Array.Empty<string>()));
+                error = new Error(ArgumentRefusal.Message(ex), new InvalidArgumentDetails(ex.ParamName ?? "", Array.Empty<string>()));
                 outcome = Outcome.RejectedBeforeOperation; execution = Execution.NotStarted;
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)

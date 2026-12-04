@@ -1,4 +1,5 @@
 using System;
+using TiaMcp.Adapters.Contracts;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security;
@@ -19,12 +20,13 @@ namespace TiaMcpServer.Siemens
         {
             public string Action = "";
             public string Target = "";          // user | role | deviceRight | anonymousUser
-            public bool NeedsPassword, NeedsRole, NeedsRight, NeedsDevice, NeedsGroup, Creates, Deletes, NoName;
+            public bool NeedsPassword => EngineeringCredentialRules.ProjectUserNeedsPassword(Action);
+            public bool NeedsRole, NeedsRight, NeedsDevice, NeedsGroup, Creates, Deletes, NoName;
         }
         private static readonly Dictionary<string, UserManagementRequest> UserActions = new[] {
-            new UserManagementRequest { Action = "createUser", Target = "user", NeedsPassword = true, Creates = true },
+            new UserManagementRequest { Action = "createUser", Target = "user", Creates = true },
             new UserManagementRequest { Action = "deleteUser", Target = "user", Deletes = true },
-            new UserManagementRequest { Action = "setUserPassword", Target = "user", NeedsPassword = true },
+            new UserManagementRequest { Action = "setUserPassword", Target = "user" },
             new UserManagementRequest { Action = "activateUser", Target = "user" },
             new UserManagementRequest { Action = "deactivateUser", Target = "user" },
             new UserManagementRequest { Action = "assignRole", Target = "user", NeedsRole = true },
@@ -54,9 +56,7 @@ namespace TiaMcpServer.Siemens
             }
             else if (string.IsNullOrWhiteSpace(name) || name.Length > 256)
                 throw new ArgumentException("Exact nonempty " + request.Target + " name required (max 256 chars).");
-            if (request.NeedsPassword && string.IsNullOrEmpty(password))
-                throw new ArgumentException("password required for " + action + "; it is passed to the API as SecureString and never logged.");
-            if (!request.NeedsPassword && !string.IsNullOrEmpty(password)) throw new ArgumentException("password is not accepted for " + action + ".");
+            EngineeringCredentialRules.ValidateProjectUserPassword(action, password);
             if (request.NeedsRole && string.IsNullOrWhiteSpace(roleName)) throw new ArgumentException("Exact roleName required for " + action + ".");
             if (request.NeedsRight && string.IsNullOrWhiteSpace(rightName)) throw new ArgumentException("Exact rightName required for " + action + ".");
             if (request.NeedsGroup && string.IsNullOrWhiteSpace(group)) throw new ArgumentException("group required for createDeviceRight.");
@@ -79,7 +79,7 @@ namespace TiaMcpServer.Siemens
         }
         internal static SecureString Secure(string password)
         {
-            if (string.IsNullOrEmpty(password)) throw new ArgumentException("Empty password refused.");
+            if (string.IsNullOrEmpty(password)) throw ArgumentRefusal.WithParameter("Empty password refused.", nameof(password));
             return TiaMcp.Adapters.Contracts.EngineeringCredentialRules.ToSecureString(password);
         }
         internal static void ValidatePage(int offset, int limit)

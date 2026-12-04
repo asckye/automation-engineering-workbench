@@ -14,14 +14,14 @@ namespace TiaMcp.Adapters
             var failure = new PlcSoftwareFailure {
                 Code = error is PlcSoftwareException native ? native.Code : request.Operation == "DescribePlcBlockLogic"
                     && error is AdapterPreconditionException { Condition: "not-found" } or AdapterPreconditionException { IsArgument: true }
-                    ? StepFailureStatus.Of(error) : error.GetType().Name, Message = loss ?? error.Message,
+                    ? StepFailureStatus.Of(error) : error.GetType().Name, Message = loss ?? ArgumentRefusal.Message(error),
                 Candidates = (error as PlcSoftwareException)?.Candidates?.ToArray() };
             if (SafetyLoginFailure.FromException(error) is { } login)
                 login.RecordEvidence(failure.Evidence, compiling: true);
             else
             {
                 failure.Evidence["nativeExceptionType"] = cause.GetType().FullName;
-                failure.Evidence["nativeMessage"] = loss ?? cause.Message;
+                failure.Evidence["nativeMessage"] = loss ?? ArgumentRefusal.Message(cause);
             }
             return failure;
         }

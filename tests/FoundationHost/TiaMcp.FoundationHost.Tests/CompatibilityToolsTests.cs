@@ -486,9 +486,9 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
         int calls = 0;
         var service = new toolpipeline::TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, arguments) => {
             calls++; Assert.False((bool?)arguments["dryRun"]);
-            return new JsonObject { ["MayHaveChanged"] = false, ["Failure"] = new JsonObject {
+            return new JsonObject { ["MayHaveChanged"] = false, ["OutcomeUnknown"] = false, ["Failure"] = new JsonObject {
                 ["Code"] = code, ["Message"] = message, ["Evidence"] = new JsonObject {
-                    ["nativeExceptionType"] = code, ["nativeMessage"] = message } } };
+                    ["nativeExceptionType"] = code, ["nativeMessage"] = message, ["deleteStarted"] = false } } };
         }, () => true, () => "C:/Project.ap21");
         // Direct apply models the disabled-approval path: there is no preview/precheck invocation.
         var result = new toolpipeline::TiaMcpServer.ModelContextProtocol.PlcOrganisationTools(service)

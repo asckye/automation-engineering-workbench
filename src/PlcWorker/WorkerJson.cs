@@ -77,8 +77,8 @@ namespace TiaMcp.PlcWorker
             {
                 node["mayHaveChanged"] = false;
                 node["phase"] = cause.Data["phase"] as string;
-                node["nativeMessage"] = (TiaOpenness.Shared.HostFailurePolicy.Precondition(cause)
-                    ?? TiaOpenness.Shared.HostFailurePolicy.Unwrap(cause)).Message;
+                node["nativeMessage"] = ArgumentRefusal.Message(TiaOpenness.Shared.HostFailurePolicy.Precondition(cause)
+                    ?? TiaOpenness.Shared.HostFailurePolicy.Unwrap(cause));
             }
             if (nativeReason != null)
             {

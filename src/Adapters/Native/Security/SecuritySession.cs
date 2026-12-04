@@ -53,7 +53,7 @@ internal sealed class SecuritySession
     {
         if (!faults.TryGetValue(stage, out var fault)) return;
         if (fault.Kind == "state") throw new InvalidOperationException(fault.Message);
-        throw new ArgumentException(fault.Message);
+        throw ArgumentRefusal.WithParameter(fault.Message, fault.Parameter);
     }
     internal ProjectUserPlan UserPlan() { Validate("userPlan"); return request!.Plan; }
     internal void RequireUserAction()

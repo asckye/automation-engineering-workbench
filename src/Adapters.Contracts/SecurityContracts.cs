@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 namespace TiaMcp.Adapters.Contracts;
 public sealed class SecurityResult : IWorkerOperationReply
@@ -25,6 +26,14 @@ public sealed class SecurityValidationFault
 {
     public string Kind { get; set; } = "argument";
     public string Message { get; set; } = "";
+    public string? Parameter { get; set; }
+
+    public static SecurityValidationFault FromException(Exception error) => new()
+    {
+        Kind = error is InvalidOperationException ? "state" : "argument",
+        Message = ArgumentRefusal.Message(error),
+        Parameter = (error as ArgumentException)?.ParamName
+    };
 }
 public sealed class ProjectUserPlan
 {

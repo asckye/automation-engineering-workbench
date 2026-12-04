@@ -1,4 +1,5 @@
 using System;
+using TiaMcp.Adapters.Contracts;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -173,16 +174,9 @@ namespace TiaMcpServer.Siemens
         internal static bool ValidateWriteProtectionRequest(string action, string password, string newPassword, bool confirmProtectionChange, bool dryRun)
         {
             RequireOneOf(action, WriteProtectionActions, "action");
-            if (action == "read")
-            {
-                if (!string.IsNullOrEmpty(password) || !string.IsNullOrEmpty(newPassword)) throw new ArgumentException("read takes no password.");
-                return false;
-            }
-            if (string.IsNullOrEmpty(password)) throw new ArgumentException(action + " requires the current password (define: the password to set).");
-            if (action == "change") {
-                if (string.IsNullOrEmpty(newPassword)) throw new ArgumentException("change requires newPassword; use remove to drop the password entirely."); }
-            else if (!string.IsNullOrEmpty(newPassword)) throw new ArgumentException("newPassword applies to change only.");
-            if (dryRun) return false;
+            EngineeringCredentialRules.ValidateBlockWritePassword(action, password);
+            EngineeringCredentialRules.ValidateBlockWriteNewPassword(action, newPassword);
+            if (action == "read" || dryRun) return false;
             if (!confirmProtectionChange)
                 throw new ArgumentException("Real write-protection changes require confirmProtectionChange=true besides dryRun=false.");
             return true;

@@ -17,7 +17,7 @@ internal sealed class ProjectUserManagementPortService
     {
         try { validation(); }
         catch (Exception error) when (error is ArgumentException || error is InvalidOperationException || error is JsonException)
-        { request.Faults[stage] = new SecurityValidationFault { Kind = error is InvalidOperationException ? "state" : "argument", Message = error.Message }; }
+        { request.Faults[stage] = SecurityValidationFault.FromException(error); }
     }
     private ResponseMessage Invoke(ProjectUserRequest request, string devicePathJson, string itemPathJson)
     {

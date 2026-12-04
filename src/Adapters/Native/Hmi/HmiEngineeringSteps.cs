@@ -82,7 +82,7 @@ namespace TiaMcp.Adapters
                 }
                 else
                 {
-                    meta["nativeMessage"] = error.GetBaseException().Message;
+                    meta["nativeMessage"] = ArgumentRefusal.Message(error.GetBaseException());
                     if (error.GetBaseException() is Siemens.Engineering.EngineeringException engineering)
                     {
                         var messages = new List<string?>();

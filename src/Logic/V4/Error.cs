@@ -72,7 +72,8 @@ namespace TiaMcp.Logic.V4
             var evidence = details.Evidence.ToDictionary(p => p.Key, p => p.Value);
             evidence["exceptionType"] = JsonSerializer.SerializeToElement(workerWrapper ? null : cause.GetType().Name);
             evidence["hResult"] = JsonSerializer.SerializeToElement(workerWrapper ? (int?)null : cause.HResult);
-            return new Error(error.Message, new NativeOperationFailedDetails(details.NativeCode, nativeMessage ?? cause.Message, evidence));
+            return new Error(error.Message, new NativeOperationFailedDetails(details.NativeCode,
+                nativeMessage ?? TiaMcp.Adapters.Contracts.ArgumentRefusal.Message(cause), evidence));
         }
 
         private sealed class Scope : IDisposable

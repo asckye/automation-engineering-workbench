@@ -80,7 +80,7 @@ namespace TiaMcp.Adapters.Native.Plc
                     throw new InvalidOperationException(expected ? "Block is already know-how protected; unprotect first."
                         : "Block is not know-how protected.");
                 if (expected && PlcProtectionPolicy.ContainsInvalidPasswordCharacter(password, invalid))
-                    throw new ArgumentException("Password contains characters rejected by the native password policy.");
+                    throw ArgumentRefusal.WithParameter("Password contains characters rejected by the native password policy.", nameof(password));
                 if (!writing) return "Block protection preview; no changes.";
                 meta["mayHaveChanged"] = true;
                 using (var secure = PlcProtectionPolicy.ToSecureString(password))

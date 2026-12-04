@@ -7,6 +7,7 @@ public sealed class OptionalProductRequest
 {
     public string Operation { get; set; } = "";
     public string? ValidationError { get; set; }
+    public string? ValidationParameter { get; set; }
     public string ValidationKind { get; set; } = "";
     public string SoftwarePath { get; set; } = "";
     public string Action { get; set; } = "";

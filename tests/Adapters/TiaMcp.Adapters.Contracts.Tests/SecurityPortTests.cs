@@ -6,6 +6,26 @@ using Xunit;
 
 public sealed class SecurityPortTests
 {
+    [Fact]
+    public void Credential_validation_fault_retains_the_parameter_in_the_worker_request()
+    {
+        var refusal = Assert.Throws<ArgumentException>(() => EngineeringCredentialRules.ValidateProjectUserPassword("createUser", ""));
+        var request = new ProjectUserRequest { Faults = { ["userPlan"] = SecurityValidationFault.FromException(refusal) } };
+        var received = JsonSerializer.Deserialize<ProjectUserRequest>(JsonSerializer.Serialize(request))!.Faults["userPlan"];
+        Assert.Equal("argument", received.Kind);
+        Assert.Equal("password", received.Parameter);
+        Assert.Equal("password required for createUser; it is passed to the API as SecureString and never logged.", received.Message);
+    }
+
+    public static SecurityResult ExecuteDeviceUsers(DeviceUserRequest request)
+    {
+        var fixture = TiaMcp.Adapters.Contracts.Tests.HardwareWriteFailureTests.NativeFixture();
+        var session = new TiaMcp.Adapters.Native.Security.SecuritySession(fixture.Engine, request.Faults);
+        var adapter = new TiaMcp.Adapters.Native.Security.DeviceUsersAdapter(session, request);
+        return adapter.ManageDeviceUsers(request.DevicePath, request.ItemPath, request.Family, request.Action, request.UserName, request.Password,
+            active: request.Active, newName: request.NewName, confirmDelete: request.ConfirmDelete, dryRun: request.DryRun);
+    }
+
     public static IEnumerable<object[]> Availability()
     {
         var minimum = new Dictionary<string, int> {

@@ -1,4 +1,5 @@
 using System;
+using TiaMcp.Adapters.Contracts;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -93,11 +94,7 @@ namespace TiaMcpServer.Siemens
                 bool dryRun)
         {
             RequireOneOf(action, ProtectionActions, "action"); RequireText(chartName, "chartName");
-            if (action == "change" || action == "remove") {
-                if (string.IsNullOrEmpty(currentPassword))
-                    throw new ArgumentException("currentPassword is required for " + action + " (official: SecureString; never logged).");
-            }
-            else Refuse(currentPassword, "currentPassword", "applies to change / remove only.");
+            EngineeringCredentialRules.ValidateCfcPassword(action, currentPassword);
             if (action == "add" || action == "change") RequireText(newHashedPassword, "newHashedPassword", 4096);
             else Refuse(newHashedPassword, "newHashedPassword", "applies to add / change only (the value is the password hash as TIA displays it).");
             return new ProtectionRequest { Action = action, Writes = action != "read" && !dryRun };

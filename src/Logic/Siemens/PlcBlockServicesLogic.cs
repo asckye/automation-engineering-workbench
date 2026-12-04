@@ -1,4 +1,5 @@
 using System;
+using TiaMcp.Adapters.Contracts;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -32,11 +33,17 @@ namespace TiaMcpServer.Siemens
         {
             if (!ProtectionActions.Contains(action)) throw new ArgumentException("action must be read/protect/unprotect.");
             if (action == "read") return false;
-            if (string.IsNullOrEmpty(password)) throw new ArgumentException("A nonempty password is required to protect or unprotect.");
-            if (password.Length > 256) throw new ArgumentException("Password exceeds 256 characters.");
+            RequireProtectionPassword(password);
             if (dryRun) return false;
             if (!confirmProtectionChange) throw new ArgumentException("Real protect/unprotect requires confirmProtectionChange=true besides dryRun=false.");
             return true;
+        }
+
+        internal static void RequireProtectionPassword(string password)
+        {
+            if (string.IsNullOrEmpty(password)) throw ArgumentRefusal.WithParameter(
+                "A nonempty password is required to protect or unprotect.", nameof(password));
+            if (password.Length > 256) throw ArgumentRefusal.WithParameter("Password exceeds 256 characters.", nameof(password));
         }
 
         internal static bool ValidateSnapshotRequest(string action, string filePath, bool confirmValueChange, bool dryRun)
