@@ -11,6 +11,10 @@ namespace TiaMcpServer.Runtime
     {
         public PlcSimApiUnavailableException(string message) : base(message) { }
     }
+
+    internal sealed class PlcSimInvocationException(string method, Exception inner)
+        : InvalidOperationException("PLCSIM Advanced " + method + " failed: " + inner.GetType().Name + ": " + inner.Message, inner);
+
     // RUNTIME channel to S7-PLCSIM Advanced through its official .NET API
     // (Siemens.Simatic.Simulation.Runtime, namespace of Siemens.Simatic.Simulation.Runtime.Api.x64.dll,
     // installed with PLCSIM Advanced under "%ProgramFiles(x86)%\Common Files\Siemens\PLCSIMADV\API\<version>").
@@ -575,8 +579,7 @@ namespace TiaMcpServer.Runtime
             try { lock (Gate) return m.Invoke(target, args); }
             catch (TargetInvocationException tie) when (tie.InnerException != null)
             {
-                var inner = tie.InnerException;
-                throw new InvalidOperationException("PLCSIM Advanced " + m.Name + " failed: " + inner.GetType().Name + ": " + inner.Message, inner);
+                throw new PlcSimInvocationException(m.Name, tie.InnerException);
             }
         }
 

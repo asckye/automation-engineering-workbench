@@ -12,6 +12,20 @@ using Argument = TiaMcp.FoundationHost.Argument;
 
 public sealed class PlcSimReadinessTests
 {
+    [Theory]
+    [InlineData("run", "SimulationRuntimeException", -52, "Stop", true, true)]
+    [InlineData("run", "SimulationRuntimeException", -52, "Run", true, false)]
+    [InlineData("run", "SimulationRuntimeException", -52, null, true, false)]
+    [InlineData("run", "SimulationRuntimeException", -52, "Stop", null, false)]
+    [InlineData("run", "SimulationRuntimeException", -52, "Stop", false, false)]
+    [InlineData("run", "SimulationRuntimeException", -4, null, false, false)]
+    [InlineData("run", "SimulationRuntimeException", -53, "Stop", true, false)]
+    [InlineData("run", "InvalidOperationException", -52, "Stop", true, false)]
+    [InlineData("stop", "SimulationRuntimeException", -52, "Stop", true, false)]
+    public void Only_native_IsEmpty_on_a_registered_stopped_run_proves_no_change(string action, string type, int code, string? state,
+        bool? registered, bool refused)
+        => Assert.Equal(refused, TiaMcpServer.Runtime.PlcSimAdvancedLogic.RunRefusedWithoutProgram(action, type, code, state, registered));
+
     public static IEnumerable<object[]> Cases =>
         from release in new[] { "14sp1", "20", "21" }
         from name in PortedFamilies.WorkerTools(PortedFamilies.ForTool("ListPlcSimAdvancedInstances"))
@@ -52,6 +66,29 @@ public sealed class PlcSimReadinessTests
     public static IEnumerable<object[]> Gated => from release in new[] { "14sp1", "20", "21" }
         from name in new[] { "WritePlcSimAdvancedTags", "RunPlcSimAdvancedTestScenario" }
         select new object[] { release, name };
+
+    [Fact]
+    public async Task Run_refused_by_empty_stopped_instance_retains_known_no_change()
+    {
+        const string name = "ManagePlcSimAdvancedInstance";
+        using var engine = new HardwareAddressingAdmissionTests.UnboundWorker();
+        using var session = new HardwareAddressingAdmissionTests.SessionFixture(engine, "21");
+        using var simulator = new Simulator { Empty = true };
+        var tool = Tool(simulator, "21", name, (pending, _, _) => Task.FromResult(new ApprovalOutcome(pending, false, null)));
+        var args = Arguments(name);
+        args["action"] = "run";
+        var body = (await tool.InvokeAsync(Request(name, args))).StructuredContent!;
+        Assert.Equal("PRECONDITION_FAILED", (string?)body["error"]?["code"]);
+        Assert.Equal("plcsim-no-program-loaded", (string?)body["error"]?["details"]?["condition"]);
+        Assert.Equal("OwnedFixture", (string?)body["error"]?["details"]?["target"]);
+        Assert.Contains("download", (string?)body["error"]?["message"], StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("rejected-before-operation", (string?)body["meta"]?["outcome"]);
+        Assert.False((bool?)body["data"]?["mayHaveChanged"]);
+        Assert.Null(body["data"]?["earlierMutationMayHaveChanged"]);
+        Assert.Equal("Stop", (string?)body["data"]?["stateAfter"]?["operatingState"]);
+        Assert.True((bool?)body["data"]?["registeredAfter"]);
+        Assert.Equal(1, simulator.Executions);
+    }
 
     [Theory, MemberData(nameof(Gated))]
     public async Task Approval_remains_required_even_when_the_project_is_latched(string release, string name)
@@ -123,6 +160,7 @@ public sealed class PlcSimReadinessTests
     {
         public bool Poisoned { get; set; }
         internal bool Unknown;
+        internal bool Empty;
         internal int Executions, Previews, ProjectCalls, UncertainMarks;
         public string ApprovalIdentity => "{}";
         public bool Bundled => true;
@@ -137,6 +175,11 @@ public sealed class PlcSimReadinessTests
             if (operation != "runtime-channels.ExecutePlcSimAdvanced") { ProjectCalls++; throw new InvalidOperationException("A simulator call must not touch project state."); }
             bool preview = (bool?)arguments["request"]?["arguments"]?["dryRun"] == true;
             if (preview) Previews++; else Executions++;
+            if (Empty && !preview)
+                return Task.FromResult<JsonNode?>(new JsonObject { ["Ok"] = false, ["Message"] = "Run failed: IsEmpty",
+                    ["Data"] = new JsonObject { ["instance"] = "OwnedFixture", ["action"] = "run", ["registeredAfter"] = true,
+                        ["stateAfter"] = new JsonObject { ["operatingState"] = "Stop" } },
+                    ["Meta"] = new JsonObject { ["success"] = false, ["mayHaveChanged"] = false, ["status"] = "plcsim-no-program-loaded" } });
             bool unknown = Unknown && !preview;
             return Task.FromResult<JsonNode?>(new JsonObject { ["Ok"] = !unknown, ["Message"] = "Synthetic simulator result.",
                 ["Data"] = new JsonObject { ["instance"] = "OwnedFixture" },

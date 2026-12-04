@@ -11,9 +11,8 @@ using TiaMcpServer.Runtime;
 namespace TiaMcp.PlcWorker.Runtime
 {
     // S7-PLCSIM Advanced channel (official .NET API, late-bound at run time; see PlcSimAdvancedChannel).
-    // Closes the loop "download the memory-card image (DownloadPlcToFolder) -> boot a virtual CPU ->
-    // write inputs, step cycles, assert outputs". Lifecycle changes, writes and scenarios are real
-    // operations on the simulation: they default to preview and need an explicit confirm flag.
+    // After powerOn, download the program to the running instance with DownloadPlc before running it.
+    // Lifecycle changes, writes and scenarios default to preview and need explicit confirmation to execute.
     // Nothing here saves, compiles or downloads a TIA project, and no physical PLC is involved.
     public sealed class PlcSimAdvancedReport
     {
@@ -50,7 +49,7 @@ namespace TiaMcp.PlcWorker.Runtime
             ["touchesTiaProject"] = false
         };
 
-        private static PlcSimAdvancedReport RunPlcSimTool(string tool, bool? dryRun, Func<JsonObject, JsonObject, string> body)
+        internal static PlcSimAdvancedReport RunPlcSimTool(string tool, bool? dryRun, Func<JsonObject, JsonObject, string> body)
         {
             var meta = ResponseMeta.Basic(false);
             if (dryRun != null) meta["dryRun"] = dryRun;
@@ -69,18 +68,40 @@ namespace TiaMcp.PlcWorker.Runtime
             catch (Exception ex)
             {
                 var cause = ex is System.Reflection.TargetInvocationException tie && tie.InnerException != null ? tie.InnerException : ex;
+                var native = (cause as PlcSimInvocationException)?.InnerException;
+                if (cause.GetType().Name == "SimulationRuntimeException") native = cause;
+                int? errorCode = native == null ? null : RuntimeErrorCode(native);
                 // envelope: legacy-plcsim-failure: Failed would append dataComplete, which this executor does not set.
                 meta["success"] = false; meta["operationSuccess"] = false; meta["apiCallSuccess"] = false;
                 meta["status"] = cause is KeyNotFoundException && meta["parameter"]?.ToString() == "instanceName" ? "NOT_FOUND"
                       : cause is ArgumentException ? "InvalidParams" : cause is NotSupportedException ? "NotSupported"
                     : cause is PlcSimApiUnavailableException ? "ApiNotFound"
-                    : cause.GetType().Name == "SimulationRuntimeException" && cause.Message.Contains("DoesNotExist", StringComparison.Ordinal)
+                    : errorCode == -4 // ERuntimeErrorCode.DoesNotExist
                         ? "NOT_FOUND" : "ReadOrWriteFailed";
+                if (tool == "ManagePlcSimAdvancedInstance" && (bool?)meta["mayHaveChanged"] == true && data["executed"] == null
+                    && native != null && PlcSimAdvancedLogic.RunRefusedWithoutProgram((string?)data["action"], native.GetType().Name, errorCode,
+                        (string?)data["stateAfter"]?["operatingState"], (bool?)data["registeredAfter"]))
+                {
+                    meta["status"] = "plcsim-no-program-loaded";
+                    meta["mayHaveChanged"] = false;
+                }
                 if (meta["status"]?.ToString() == "NOT_FOUND") meta["nativeMessage"] = cause.Message;
                 meta["error"] = cause.Message;
                 return new PlcSimAdvancedReport { Ok = false, Message = tool + " failed: " + cause.Message, Data = data, Meta = meta };
             }
             finally { meta["elapsedMs"] = sw.ElapsedMilliseconds; }
+        }
+
+        private static int? RuntimeErrorCode(Exception cause)
+        {
+            try
+            {
+                var property = cause.GetType().Name == "SimulationRuntimeException"
+                    ? cause.GetType().GetProperties().FirstOrDefault(p => p.PropertyType.Name == "ERuntimeErrorCode") : null;
+                return property?.GetValue(cause) is Enum code ? Convert.ToInt32(code) : null;
+            }
+            catch (Exception) /* swallow(probe-optional): preserve the native failure if its code cannot be read */
+            { return null; }
         }
 
         public PlcSimAdvancedReport ReadPlcSimAdvancedInstances(bool includeState = true, string apiPath = "", string memberFilter = "")
@@ -125,7 +146,8 @@ namespace TiaMcp.PlcWorker.Runtime
                 data["api"] = PlcSimAdvancedChannel.Describe(api);
                 data["instance"] = name; data["action"] = act;
                 data["safety"] = PlcSimSafety(true, false);
-                var registered = PlcSimAdvancedChannel.RegisteredInstances(api).Any(r => r.name.Equals(name, StringComparison.OrdinalIgnoreCase));
+                bool IsRegistered() => PlcSimAdvancedChannel.RegisteredInstances(api).Any(r => r.name.Equals(name, StringComparison.OrdinalIgnoreCase));
+                var registered = IsRegistered();
                 data["registeredBefore"] = registered;
                 object? instance = null;
                 try
@@ -187,14 +209,30 @@ namespace TiaMcp.PlcWorker.Runtime
                     data["executed"] = true;
                     data["api"] = PlcSimAdvancedChannel.Describe(api);   // networkMode after the action, not the call-start snapshot
                     if (instance != null) data["stateAfter"] = PlcSimAdvancedChannel.InstanceState(instance);
-                    data["registeredAfter"] = PlcSimAdvancedChannel.RegisteredInstances(api).Any(r => r.name.Equals(name, StringComparison.OrdinalIgnoreCase));
+                    data["registeredAfter"] = IsRegistered();
                     var stateNow = instance == null ? "" : Convert.ToString(data["stateAfter"]?["operatingState"]) ?? "";
                     return act + " executed on PLCSIM Advanced instance '" + name + "'"
                         + (instance != null ? "; state now " + (stateNow.Length == 0 ? "(powered off - no operating state until the next powerOn)" : stateNow)
                             : "")
                         + ".";
                 }
-                catch (Exception) { PlcSimAdvancedChannel.Forget(name); throw; }
+                catch (Exception error)
+                {
+                    bool? registeredAfter = !registered && act != "register" ? false : null;
+                    if (instance != null && (bool?)meta["mayHaveChanged"] == true && error is not ArgumentException)
+                    {
+                        JsonObject? stateAfter = null;
+                        try { stateAfter = PlcSimAdvancedChannel.InstanceState(instance); }
+                        catch (Exception) /* swallow(probe-optional): a dead handle cannot report the state after the failed action */ { }
+                        try { registeredAfter = IsRegistered(); }
+                        catch (Exception) /* swallow(probe-optional): an unavailable registry cannot establish whether the instance survived */ { }
+                        data["stateAfter"] = stateAfter;
+                        data["registeredAfter"] = registeredAfter;
+                    }
+                    if (registeredAfter == false || act is "unregister" or "powerOff" or "memoryReset")
+                        PlcSimAdvancedChannel.Forget(name);
+                    throw;
+                }
             });
 
         public PlcSimAdvancedReport ReadPlcSimAdvancedTags(string instanceName, string namesJson = "", string areaFilter = "", string nameContains = "",

@@ -78,6 +78,12 @@
 
 ### Fixed
 
+- `DownloadPlc` retains the redacted native diagnostic when the write outcome is unknown. A failed PLCSIM Advanced `run` keeps the handle
+  for a registered instance and reports a missing program when error −52 leaves it stopped. The lifecycle guidance directs users to download
+  to the powered-on instance. Booting a folder image is unverified on V21 / PLCSIM 8.0. `CompileDevice` lists the access and confidential-data
+  settings required to compile S7-1500 FW V2.9 or later.
+- `DownloadPlc` 在写入结果未知时保留脱敏后的原生诊断。PLCSIM Advanced 的 `run` 失败后保留仍注册实例的句柄，若错误 −52 后实例仍处于 Stop，则报告尚未加载程序。
+  生命周期说明指引用户向已上电实例下载程序；从文件夹映像启动在 V21 / PLCSIM 8.0 上尚未验证。`CompileDevice` 列出编译 S7-1500 FW V2.9 及以上版本所需的访问级别和机密数据设置。
 - The environment page checks the Openness AllowList only for installed TIA Portal releases and recognizes the bundled MCP service
   when it owns the configured port. Copied summaries include evidence under each check that did not pass.
 - 环境页仅检查已安装 TIA Portal 版本的 Openness 允许列表，并能识别配置端口上的随包 MCP 服务。复制的摘要会在每个未通过的检查项下列出证据。

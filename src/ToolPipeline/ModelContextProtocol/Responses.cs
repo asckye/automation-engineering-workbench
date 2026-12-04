@@ -528,6 +528,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
     public class ResponseDownload : ResponseMessage
     {
+        internal bool WorkerOutcomeUnknown { get; set; }
         public bool? Ok { get; set; }
         public string? State { get; set; }          // Success | Information | Warning | Error
         public int? ErrorCount { get; set; }

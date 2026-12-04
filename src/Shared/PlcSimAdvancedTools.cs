@@ -50,10 +50,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 "read-only and the choice is the global SimulationRuntimeManager.NetworkMode (also accepted literally: TCPIPMultipleAdapter / " +
                 "TCPIPSingleAdapter / Softbus), which the API refuses while any instance is running - data.communicationInterfaceRoute shows the route and " +
                 "the mode before / after. Default dryRun=true only reports the current state and the planned action; the action runs only with dryRun=false " +
-                "AND confirmInstanceChange=true. powerOn boots the virtual CPU from its storage path (put the memory-card image there " +
-                "[[DownloadPlcToFolder|via " +
-                "DownloadPlcToFolder|manually]] or download from TIA to the running instance); memoryReset wipes the loaded program. Returns state " +
-                "before/after. No " +
+                "AND confirmInstanceChange=true. After powerOn, download the program to the running instance [[DownloadPlc|with DownloadPlc|from TIA]] " +
+                "before calling run. memoryReset wipes the loaded program. Returns state before/after. No " +
                 "physical PLC and no TIA project is touched. Native behaviorPolicy=current; V4 native acceptance is pending.")]
         public CallToolResult ManagePlcSimAdvancedInstanceV4(
             [Description("instanceName: PLCSIM Advanced instance name, e.g. 'PLC_1'.")] string instanceName,

@@ -382,5 +382,9 @@ namespace TiaMcpServer.Runtime
             if (string.IsNullOrEmpty(code) || code == "OK" || code!.IndexOf("Warning", StringComparison.OrdinalIgnoreCase) >= 0) return null;
             return "PLCSIM Advanced " + action + " returned ERuntimeErrorCode " + code + "; the action did not complete.";
         }
+
+        public static bool RunRefusedWithoutProgram(string? action, string exceptionType, int? errorCode, string? stateAfter, bool? registeredAfter)
+            => action == "run" && exceptionType == "SimulationRuntimeException" && errorCode == -52
+                && stateAfter == "Stop" && registeredAfter == true;
     }
 }

@@ -3,10 +3,10 @@ using System.Text.Json.Nodes;
 namespace TiaMcp.FoundationHost;
 
 internal sealed class WorkerOperationException(string message,int code,string outcome,string? evidenceJson = null)
-    : Exception(message), TiaMcp.Adapters.Contracts.IWorkerFailureEvidence
+    : Exception(message), TiaMcp.Adapters.Contracts.IWorkerOperationFailure
 {
     internal int Code { get; }=code;
-    internal string Outcome { get; }=outcome;
+    public string Outcome { get; }=outcome;
     public string? EvidenceJson { get; }=evidenceJson;
     internal string? Parameter { get; }=ParameterFrom(evidenceJson);
     internal string? ExceptionType { get; }=FieldFrom(evidenceJson, "exceptionType");

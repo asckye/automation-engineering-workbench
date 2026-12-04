@@ -10,6 +10,11 @@ namespace TiaMcp.Adapters.Contracts
         public string? EvidenceJson { get; }
     }
 
+    public interface IWorkerOperationFailure : IWorkerFailureEvidence
+    {
+        string Outcome { get; }
+    }
+
     public static class MutationEvidence
     {
         public static bool ProvesNoMutation(IReadOnlyDictionary<string, object?> meta)

@@ -1,5 +1,7 @@
 extern alias toolpipeline;
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
 using Xunit;
@@ -7,6 +9,90 @@ using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
 
 public sealed class DownloadSafetyHostTests
 {
+    [Theory]
+    [InlineData("password")]
+    [InlineData("moduleAccessPassword")]
+    [InlineData("blockBindingPassword")]
+    [InlineData("masterSecretPassword")]
+    public async Task Unknown_download_retains_the_redacted_native_reply(string parameter)
+    {
+        using var targets = new OnlineTargetSettingsScope(null);
+        const string secret = "private-fixture-value";
+        string reason = "Native transfer refused " + secret;
+        var value = new OnlineDownloadResult { Ok = false, Message = "Download failed: " + reason, Errors = [reason],
+            Meta = new() { ["writeAttempted"] = true, ["writeOutcomeKnown"] = false, ["success"] = false, ["nativeMessage"] = reason,
+                ["plannedChanges"] = new { softwarePath = "PLC_1" }, ["moduleAccessPassword"] = secret } };
+        var reply = new OnlineReply { Value = value, MayHaveChanged = true, OutcomeUnknown = true };
+        using var worker = new BoundWorker { OnlineFailure = new WorkerOperationException("The write outcome is unknown.", -32603, "unknown",
+            JsonSerializer.Serialize(reply)) };
+        Task<ApprovalOutcome> Approve(PendingApproval pending, ApprovalSettings settings, CancellationToken token)
+            => Task.FromResult(new ApprovalOutcome(pending, false, null));
+        using var approvals = new ApprovalWaitScope(Approve);
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21", worker: worker, approvalWait: Approve);
+        using var session = fixture.EnterSession();
+        var args = Arguments("Intel(R) Ethernet", true);
+        args[parameter] = secret;
+        var preview = await Call(fixture, false, args);
+        Assert.True((bool?)preview["ok"], preview.ToJsonString());
+        args["dryRun"] = false;
+        args["expectedPlanHash"] = (string?)preview["data"]?["planHash"];
+        args["expectedProjectFile"] = BoundWorker.Project;
+        var body = await Call(fixture, false, args);
+        Assert.Equal(1, worker.OnlineCalls);
+        Assert.Equal("unknown", (string?)body["meta"]?["outcome"]);
+        Assert.Equal("OUTCOME_UNKNOWN", (string?)body["error"]?["code"]);
+        Assert.Equal("Native transfer refused ••••", (string?)body["error"]?["details"]?["evidence"]?["nativeMessage"]);
+        Assert.Equal("Download failed: Native transfer refused ••••", (string?)body["data"]?["message"]);
+        Assert.Equal("Native transfer refused ••••", (string?)body["data"]?["errors"]?[0]);
+        Assert.Equal("PLC_1", (string?)body["data"]?["plannedChanges"]?["softwarePath"]);
+        Assert.False((bool?)body["data"]?["writeOutcomeKnown"]);
+        Assert.DoesNotContain(secret, body.ToJsonString());
+        Assert.DoesNotContain("OutcomeUnknown", body.ToJsonString());
+        Assert.Null(body["data"]?["moduleAccessPassword"]);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("not-json")]
+    [InlineData("{}")]
+    [InlineData("{\"Value\":{\"Ok\":false,\"Errors\":42}}")]
+    public void Unknown_download_without_a_typed_value_propagates_the_original_worker_failure(string? evidence)
+    {
+        using var release = toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease("21");
+        var failure = new WorkerOperationException("The write outcome is unknown.", -32603, "unknown", evidence);
+        var service = new toolpipeline::TiaMcpServer.Siemens.Services.OnlineDownloadService((_, _) => throw failure, () => BoundWorker.Project);
+        Assert.Same(failure, Assert.Throws<WorkerOperationException>(() => service.DownloadToPlc("PLC_1")));
+    }
+
+    [Fact]
+    public async Task Known_download_failure_returns_the_redacted_worker_diagnostic_in_both_error_fields()
+    {
+        using var targets = new OnlineTargetSettingsScope(null);
+        const string secret = "private-fixture-value";
+        var value = new OnlineDownloadResult { Ok = false, State = "Error", Message = "Download failed.", Errors = ["Download failed."],
+            Meta = new() { ["success"] = false, ["nativeMessage"] = "Native transfer refused " + secret } };
+        using var worker = new BoundWorker { OnlineResult = new OnlineReply { Value = value } };
+        Task<ApprovalOutcome> Approve(PendingApproval pending, ApprovalSettings settings, CancellationToken token)
+            => Task.FromResult(new ApprovalOutcome(pending, false, null));
+        using var approvals = new ApprovalWaitScope(Approve);
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21", worker: worker, approvalWait: Approve);
+        using var session = fixture.EnterSession();
+        var args = Arguments("Intel(R) Ethernet", true);
+        args["moduleAccessPassword"] = secret;
+        var preview = await Call(fixture, false, args);
+        Assert.True((bool?)preview["ok"], preview.ToJsonString());
+        args["dryRun"] = false;
+        args["expectedPlanHash"] = (string?)preview["data"]?["planHash"];
+        args["expectedProjectFile"] = BoundWorker.Project;
+        var body = await Call(fixture, false, args);
+        Assert.Equal(1, worker.OnlineCalls);
+        Assert.Equal("failed", (string?)body["meta"]?["outcome"]);
+        Assert.Equal("NATIVE_OPERATION_FAILED", (string?)body["error"]?["code"]);
+        Assert.Equal("Native transfer refused ••••", (string?)body["error"]?["details"]?["nativeMessage"]);
+        Assert.Equal("Native transfer refused ••••", (string?)body["error"]?["details"]?["evidence"]?["nativeMessage"]);
+        Assert.DoesNotContain(secret, body.ToJsonString());
+    }
+
     [Theory]
     [InlineData(false, false)] [InlineData(true, false)]
     [InlineData(false, true)] [InlineData(true, true)]
@@ -516,6 +602,8 @@ public sealed class DownloadSafetyHostTests
         internal const string Project = "C:/Projects/fixture.ap21";
         internal int Calls, OnlineCalls, Listings;
         internal bool Simulated;
+        internal WorkerOperationException? OnlineFailure;
+        internal OnlineReply? OnlineResult;
         public Task<JsonObject?> ReadSimulatorInstances(CancellationToken token)
         {
             Listings++;
@@ -538,6 +626,8 @@ public sealed class DownloadSafetyHostTests
                 ["ProjectFile"] = Project, ["ProjectName"] = "fixture", ["IsAttached"] = true });
             Assert.Equal("plc-online.ExecuteOnline", operation);
             OnlineCalls++;
+            if (OnlineFailure != null) throw OnlineFailure;
+            if (OnlineResult != null) return Task.FromResult(JsonSerializer.SerializeToNode(OnlineResult));
             return Task.FromResult<JsonNode?>(new JsonObject { ["Value"] = new JsonObject { ["Ok"] = true,
                 ["State"] = "Success", ["Message"] = "Synthetic download", ["Meta"] = new JsonObject() } });
         }

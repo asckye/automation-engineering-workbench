@@ -50,7 +50,44 @@ public sealed class NotFoundSources
         string root = Repository.FindRoot(AppContext.BaseDirectory);
         string source = File.ReadAllText(Path.Combine(root, "src/OnlineChannels/Simulation/PlcSimAdvancedAdapter.cs"));
         Assert.Contains("cause.GetType().Name == \"SimulationRuntimeException\"", source, StringComparison.Ordinal);
-        Assert.Contains("cause.Message.Contains(\"DoesNotExist\", StringComparison.Ordinal)", source, StringComparison.Ordinal);
+        Assert.Matches("""errorCode == -4 // ERuntimeErrorCode\.DoesNotExist\s+\? "NOT_FOUND" : "ReadOrWriteFailed";""", source);
         Assert.Contains("? \"NOT_FOUND\" : \"ReadOrWriteFailed\"", source, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Wrapped_missing_instance_is_identified_by_native_error_code()
+    {
+        string root = Repository.FindRoot(AppContext.BaseDirectory);
+        string source = File.ReadAllText(Path.Combine(root, "src/OnlineChannels/Simulation/PlcSimAdvancedAdapter.cs"));
+        Assert.Contains("var native = (cause as PlcSimInvocationException)?.InnerException;", source, StringComparison.Ordinal);
+        Assert.Matches("""if \(cause\.GetType\(\)\.Name == "SimulationRuntimeException"\) native = cause;\s+""" +
+            """int\? errorCode = native == null \? null : RuntimeErrorCode\(native\);""", source);
+        Assert.Contains("native == null ? null : RuntimeErrorCode(native)", source, StringComparison.Ordinal);
+        Assert.Contains("cause.GetType().Name == \"SimulationRuntimeException\"", source, StringComparison.Ordinal);
+        Assert.Contains("p.PropertyType.Name == \"ERuntimeErrorCode\"", source, StringComparison.Ordinal);
+        Assert.Contains("property?.GetValue(cause) is Enum code ? Convert.ToInt32(code) : null", source, StringComparison.Ordinal);
+        Assert.Contains("errorCode == -4", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("cause.Message.Contains(\"DoesNotExist\", StringComparison.Ordinal)", source, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Failed_lifecycle_reads_state_and_registration_before_releasing_a_handle()
+    {
+        string root = Repository.FindRoot(AppContext.BaseDirectory);
+        string source = File.ReadAllText(Path.Combine(root, "src/OnlineChannels/Simulation/PlcSimAdvancedAdapter.cs"));
+        string lifecycle = source.Split("public PlcSimAdvancedReport ManagePlcSimAdvancedInstance(")[1]
+            .Split("public PlcSimAdvancedReport ReadPlcSimAdvancedTags(")[0];
+        Assert.Contains("bool IsRegistered() => PlcSimAdvancedChannel.RegisteredInstances(api).Any(r => r.name.Equals(name,", lifecycle);
+        string failure = lifecycle.Split("catch (Exception error)", 2)[1];
+        int probe = failure.IndexOf("if (instance != null && (bool?)meta[\"mayHaveChanged\"] == true && error is not ArgumentException)",
+            StringComparison.Ordinal);
+        int state = failure.IndexOf("PlcSimAdvancedChannel.InstanceState(instance)", StringComparison.Ordinal);
+        int registered = failure.IndexOf("registeredAfter = IsRegistered()", StringComparison.Ordinal);
+        int guard = failure.IndexOf("if (registeredAfter == false || act is \"unregister\" or \"powerOff\" or \"memoryReset\")",
+            StringComparison.Ordinal);
+        Assert.True(state >= 0 && registered > state && guard > registered);
+        Assert.True(probe >= 0 && state > probe);
+        Assert.StartsWith("PlcSimAdvancedChannel.Forget(name);", failure[(failure.IndexOf(')', guard) + 1)..].TrimStart());
+        Assert.Equal(2, failure.Split("PlcSimAdvancedChannel.Forget(name)").Length);
     }
 }

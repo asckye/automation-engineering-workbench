@@ -125,6 +125,12 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (pair.Key != "meta" && pair.Key != "data" && pair.Key != "message" && pair.Key != "ok") data[pair.Key] = pair.Value?.DeepClone();
             foreach (var pair in evidence)
                 if (!data.ContainsKey(pair.Key) && pair.Key != "timestamp" && pair.Key != "tool") data[pair.Key] = pair.Value?.DeepClone();
+            if (tool == "DownloadPlc" && response is ResponseDownload { WorkerOutcomeUnknown: true } download)
+            {
+                data["message"] = HostBehavior.SafeDiagnostic(download.Message);
+                Sanitize(data);
+                return Result(tool, data, Failure(true), Outcome.Unknown, Completeness.Unknown, current);
+            }
             bool? success = Flag(data, "operationSuccess") ?? Flag(raw, "ok") ?? Flag(data, "success");
             string status = data["v4Rejection"]?.ToString() ?? data["status"]?.ToString() ?? "";
             string state = data["downloadState"]?.ToString() ?? data["state"]?.ToString() ?? "";
@@ -228,6 +234,12 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 outcome = Outcome.RejectedBeforeOperation; error =
                     new Error("The runtime API is unavailable.", new ResourceUnavailableDetails("PLCSIM Advanced API"));
+            }
+            else if (tool == "ManagePlcSimAdvancedInstance" && status == "plcsim-no-program-loaded")
+            {
+                outcome = Outcome.RejectedBeforeOperation;
+                error = new Error("Download a PLC program to the powered-on instance before running it.",
+                    new PreconditionFailedDetails(status, (string?)data["instance"]));
             }
             else if (tool == "CompareSoftwareToOnline" && Flag(data, "isOnline") == false)
             {

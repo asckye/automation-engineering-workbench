@@ -31,7 +31,25 @@ internal sealed class OnlineDownloadService
                     { Data = { ["foundationKnownNoMutation"] = true } };
         var arguments = new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request), ["dryRun"] = request.DryRun };
         if (!request.DryRun) { arguments["confirm"] = true; arguments["expectedProjectFile"] = _identity(); }
-        var reply = _call("plc-online.ExecuteOnline", arguments) as JsonObject ?? throw new InvalidOperationException("Missing online worker reply.");
+        JsonObject reply;
+        try { reply = _call("plc-online.ExecuteOnline", arguments) as JsonObject ?? throw new InvalidOperationException("Missing online worker reply."); }
+        catch (Exception error) when (request.Operation == "DownloadPlc" && error is IWorkerOperationFailure { Outcome: "unknown", EvidenceJson: string json })
+        {
+            try
+            {
+                if (JsonNode.Parse(json) is JsonObject envelope && envelope["Value"] is JsonObject value && value.ContainsKey("Ok"))
+                {
+                    var result = value.Deserialize<T>();
+                    if (result is ResponseDownload download)
+                    {
+                        download.WorkerOutcomeUnknown = true;
+                        return result;
+                    }
+                }
+            }
+            catch (JsonException) /* swallow(parse-fallback): an unreadable optional reply leaves the original unknown outcome in force */ { }
+            throw;
+        }
         var failure = reply["Failure"]?.Deserialize<PlcSoftwareFailure>();
         if (failure != null) throw new PortalException(failure.Code == "NotFound" ? PortalErrorCode.NotFound : PortalErrorCode.InvalidState, failure.Message);
         return reply["Value"]!.Deserialize<T>()!;

@@ -95,6 +95,8 @@
     <Compile Include="../../../src/ToolPipeline/Siemens/SecurityDeepLogic.cs" />
     <Compile Include="../../../src/Logic/Siemens/StartdriveLogic.cs" />
     <Compile Include="../../../src/OnlineChannels/Simulation/PlcSimAdvancedChannel.cs" />
+    <Compile Include="../../../src/OnlineChannels/Simulation/PlcSimAdvancedAdapter.cs" />
+    <Compile Include="../../../src/OnlineChannels/Simulation/PlcSimAdvancedValueAdmission.cs" />
     <Compile Include="../../../src/Shared/CompilerDiagnostics.cs" />
     <Compile Include="../../../src/Shared/DeviceServiceObjectRules.cs" />
     <Compile Include="../../../src/Shared/HardwareUtilityRules.cs" />

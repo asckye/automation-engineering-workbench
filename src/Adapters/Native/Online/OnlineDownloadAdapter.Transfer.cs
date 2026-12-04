@@ -204,6 +204,7 @@ namespace TiaMcp.Adapters.Native.Online
                 var failureMeta = promptPolicy.Summary();
                 foreach (var kv in legitimation) failureMeta[kv.Key] = kv.Value == null ? null : HmiValues.DeepClone(kv.Value);
                 failureMeta["success"] = false;
+                failureMeta["nativeMessage"] = real.Message;
                 if (!NativeRefusalProbe.AllowsRefusalProof(ex) || routeDiagnostics?.WriteAttempted == true || legitimation["writeAttempted"] is true)
                     failureMeta["writeOutcomeKnown"] = false;
                 return new OnlineDownloadResult
