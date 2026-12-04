@@ -10499,6 +10499,23 @@
           "identifier": "TiaMcp.Engine.Tests.MetaStagesTests/WriteStages_profiles_name_registered_tools( ):650523510e2a1e160cc69b8a2eec1485f5859c4351932121d2c0a628836b6199:1"
         }
       ]
+    },
+    {
+      "task": "VMLOW-411",
+      "maintainerDate": "2026-12-04",
+      "reason": "VM regression fixes: pinned write-stage profile count 205 to 206 because ManagePlcBlockDocuments import gained stages; PLCSIM readiness assertion moved from the RunRefusedWithoutProgram Boolean to the exact RefusedUnchanged condition with all old rows kept; maintainer standing approval 2026-12-03",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/PlcSimReadinessTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcSimReadinessTests/Only_native_IsEmpty_on_a_registered_stopped_run_proves_no_change( string action , string type , int code , string ? state , bool ? registered , bool refused ):7d323b6b3adccaacd8fe8a96955847342e8950c95b7b754c601f6895c1e80d5a:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/MetaStagesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.MetaStagesTests/WriteStages_profiles_name_registered_tools( ):a817ff94b624417f51df5eb3b7c70a5dd0641206579a7e56782e936de61ca725:1"
+        }
+      ]
     }
   ]
 }
