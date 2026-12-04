@@ -47,6 +47,7 @@ internal sealed class HostSession : IHostSession
     private long revision;
     private int operators;
     private bool disposed;
+    private bool closeSignalled;
     private bool resourcesDisposed;
     private bool hostStopping;
     private int activeCalls;
@@ -338,14 +339,19 @@ internal sealed class HostSession : IHostSession
             disposed = true;
             if (endReason != "disconnect") { endedBy = OperatorOwned ? ActorScope.Workbench : ActorScope.Mcp; endReason = "session-ended"; }
         }
-        Changed(); closed.Cancel();
-        FinishDisposal();
+        Changed();
+        try { closed.Cancel(); }
+        finally
+        {
+            lock (sync) closeSignalled = true;
+            FinishDisposal();
+        }
     }
     private void FinishDisposal()
     {
         lock (sync)
         {
-            if (!disposed || resourcesDisposed || activeCalls > 0 || lane != null || givingWay) return;
+            if (!closeSignalled || resourcesDisposed || activeCalls > 0 || lane != null || givingWay) return;
             resourcesDisposed = true;
             finalWorkerState = workerState();
         }

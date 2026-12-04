@@ -11,6 +11,7 @@ using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
 using Xunit;
 
+[Collection(WorkerDataDirectoryCollection.Name)]
 public sealed class PlcFixtureWorkerRobustnessTests
 {
     private static string Fixture => TiaMcp.Engine.Tests.Shared.TestPaths
@@ -31,25 +32,29 @@ public sealed class PlcFixtureWorkerRobustnessTests
             Assert.True(File.Exists(Fixture), Fixture);
             TiaMcp.Engine.Tests.Shared.TestPaths
                 .WriteFixtureFile(Path.Combine(Path.GetDirectoryName(Fixture)!, "TiaMcp.Adapter." + release + ".dll"), "offline fixture identity");
-            Environment.SetEnvironmentVariable("TIA_MCP_PLC_WORKER_FAULT", mode);
-            Directory.CreateDirectory(gate);
-            using var host = System.Diagnostics.Process.GetCurrentProcess();
-            string facts = Path.Combine(gate, "processes.json");
-            File.WriteAllText(facts, new JsonArray(new JsonObject { ["ProcessId"] = Environment.ProcessId,
-                ["ProcessStartUtc"] = host.StartTime.ToUniversalTime().ToString("O", System.Globalization.CultureInfo.InvariantCulture),
-                ["ProjectPath"] = "C:/fixture.ap" + release, ["AttachedSessions"] = 0 }).ToJsonString());
-            Environment.SetEnvironmentVariable("TIA_MCP_FIXTURE_RECOVERY_PROCESSES", facts);
-            if (mode == "hang")
+            try
             {
+                Environment.SetEnvironmentVariable("TIA_MCP_PLC_WORKER_FAULT", mode);
                 Directory.CreateDirectory(gate);
-                Environment.SetEnvironmentVariable("TIA_MCP_FIXTURE_SLOW_GATE", gate);
+                using var host = System.Diagnostics.Process.GetCurrentProcess();
+                string facts = Path.Combine(gate, "processes.json");
+                File.WriteAllText(facts, new JsonArray(new JsonObject { ["ProcessId"] = Environment.ProcessId,
+                    ["ProcessStartUtc"] = host.StartTime.ToUniversalTime().ToString("O", System.Globalization.CultureInfo.InvariantCulture),
+                    ["ProjectPath"] = "C:/fixture.ap" + release, ["AttachedSessions"] = 0 }).ToJsonString());
+                Environment.SetEnvironmentVariable("TIA_MCP_FIXTURE_RECOVERY_PROCESSES", facts);
+                if (mode == "hang") Environment.SetEnvironmentVariable("TIA_MCP_FIXTURE_SLOW_GATE", gate);
+                Worker = new WorkerClient(release, Fixture, Path.GetDirectoryName(Fixture)!, true,
+                    timeoutConfig: timeoutConfig) {
+                        Bundled = false, WithUi = true, TiaPortalLocation = "C:/fixture Portal V" + release };
+                // Start the worker under the production budgets; the scaled 2-s default applies from the first operation a test
+                // measures (P8-stab-1). The fixture faults only the armed request, so this status read never consumes a fault.
+                using (new ProductionWorkerBudgets(Worker)) Worker.Observe("status", new(), CancellationToken.None).GetAwaiter().GetResult();
             }
-            Worker = new WorkerClient(release, Fixture, Path.GetDirectoryName(Fixture)!, true,
-                timeoutConfig: timeoutConfig) {
-                    Bundled = false, WithUi = true, TiaPortalLocation = "C:/fixture Portal V" + release };
-            // Start the worker under the production budgets; the scaled 2-s default applies from the first operation a test
-            // measures (P8-stab-1). The fixture faults only the armed request, so this status read never consumes a fault.
-            using (new ProductionWorkerBudgets(Worker)) Worker.Observe("status", new(), CancellationToken.None).GetAwaiter().GetResult();
+            catch
+            {
+                DisposeWorkerAndRestoreEnvironment();
+                throw;
+            }
         }
         internal Process? Process => (Process?)typeof(WorkerClient).GetField("process", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Worker);
         internal async Task Arm(string operation)
@@ -103,20 +108,57 @@ public sealed class PlcFixtureWorkerRobustnessTests
         }
         public void Dispose()
         {
-            Release();
-            if (session != null)
+            try
             {
-                Assert.True(SpinWait.SpinUntil(() => (bool?)session.Snapshot()["callInProgress"] != true,
-                    TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
-                session.Dispose();
+                Release();
+                if (session != null)
+                {
+                    Assert.True(SpinWait.SpinUntil(() => (bool?)session.Snapshot()["callInProgress"] != true,
+                        TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
+                    session.Dispose();
+                }
             }
-            VerifyChild();
-            Worker.Dispose();
-            EndFaultedFixture();
-            Worker.Dispose();
-            Environment.SetEnvironmentVariable("TIA_MCP_PLC_WORKER_FAULT", previous);
-            Environment.SetEnvironmentVariable("TIA_MCP_FIXTURE_SLOW_GATE", previousGate);
-            Environment.SetEnvironmentVariable("TIA_MCP_FIXTURE_RECOVERY_PROCESSES", previousFacts);
+            finally { DisposeWorkerAndRestoreEnvironment(); }
+        }
+        private void DisposeWorkerAndRestoreEnvironment()
+        {
+            try
+            {
+                if (Worker is null) return;
+                try
+                {
+                    try { VerifyChild(); }
+                    finally { Worker.Dispose(); }
+                }
+                finally
+                {
+                    try { EndFaultedFixture(); }
+                    finally { Worker.Dispose(); }
+                }
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable("TIA_MCP_PLC_WORKER_FAULT", previous);
+                Environment.SetEnvironmentVariable("TIA_MCP_FIXTURE_SLOW_GATE", previousGate);
+                Environment.SetEnvironmentVariable("TIA_MCP_FIXTURE_RECOVERY_PROCESSES", previousFacts);
+            }
+        }
+    }
+
+    [Fact]
+    public void Failed_scope_construction_restores_the_worker_environment()
+    {
+        string[] variables = ["TIA_MCP_PLC_WORKER_FAULT", "TIA_MCP_FIXTURE_SLOW_GATE", "TIA_MCP_FIXTURE_RECOVERY_PROCESSES"];
+        var previous = variables.ToDictionary(name => name, name => Environment.GetEnvironmentVariable(name));
+        try
+        {
+            foreach (string name in variables) Environment.SetEnvironmentVariable(name, "prior-" + name);
+            Assert.Throws<ArgumentException>(() => { using var scope = new Scope("19", "hang", """{"unknownFamily":1}"""); });
+            Assert.All(variables, name => Assert.Equal("prior-" + name, Environment.GetEnvironmentVariable(name)));
+        }
+        finally
+        {
+            foreach (var (name, value) in previous) Environment.SetEnvironmentVariable(name, value);
         }
     }
 

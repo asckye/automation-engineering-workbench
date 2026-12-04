@@ -1,7 +1,11 @@
 extern alias foundationhost;
 extern alias toolpipeline;
+using System.Reflection;
 using System.Text.Json.Nodes;
+using ModelContextProtocol.Protocol;
+using ModelContextProtocol.Server;
 using Xunit;
+using HostSession = foundationhost::TiaMcp.FoundationHost.HostSession;
 using Options = foundationhost::TiaMcp.FoundationHost.HostOptions;
 using Host = foundationhost::TiaMcp.FoundationHost.SharedReleaseHost;
 using Profile = toolpipeline::TiaMcp.FoundationHost.ReleaseCatalogData;
@@ -10,6 +14,60 @@ using SessionTests = OperatorSessionTestsPlc;
 [Collection(BundleSelectionCollection.Name)]
 public sealed class SharedHostSessionTests
 {
+    private sealed class GatedTool(Task gate) : McpServerTool
+    {
+        public override Tool ProtocolTool { get; } = new() { Name = "GatedCall" };
+        public override async ValueTask<CallToolResult> InvokeAsync(RequestContext<CallToolRequestParams> request,
+            CancellationToken cancellationToken = default)
+        {
+            await gate.ConfigureAwait(false);
+            return new CallToolResult();
+        }
+    }
+
+    [Fact]
+    public async Task Dispose_signals_closed_when_the_last_operator_call_finishes_during_notification()
+    {
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var tool = new GatedTool(gate.Task);
+        int disposals = 0;
+        using var session = new HostSession("21", "fixture", true, [], [tool], () => new(), () => Interlocked.Increment(ref disposals));
+        var request = new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, ServerProxy>())
+            { Params = new() { Name = tool.ProtocolTool.Name } };
+        var call = session.OperatorTools.Single().InvokeAsync(request).AsTask();
+        int disposingThread = Environment.CurrentManagedThreadId;
+        bool completedDuringNotification = false;
+        session.StateChanged += () =>
+        {
+            if (Environment.CurrentManagedThreadId != disposingThread) return;
+            gate.SetResult();
+            completedDuringNotification = SpinWait.SpinUntil(() => call.IsCompleted, TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang);
+        };
+
+        session.Dispose();
+
+        Assert.True(completedDuringNotification);
+        await call;
+        Assert.True(session.Closed.IsCancellationRequested);
+        Assert.Equal(1, disposals);
+    }
+
+    [Fact]
+    public void Dispose_cleans_up_once_when_a_closed_callback_throws()
+    {
+        int disposals = 0;
+        using var session = new HostSession("21", "fixture", true, [], [], () => new(), () => disposals++);
+        var failure = new InvalidOperationException("Closed callback failed.");
+        using var registration = session.Closed.Register(() => throw failure);
+
+        var error = Assert.Throws<AggregateException>(session.Dispose);
+        Assert.Same(failure, Assert.Single(error.InnerExceptions));
+        Assert.True(session.Closed.IsCancellationRequested);
+        Assert.Equal(1, disposals);
+        session.Dispose();
+        Assert.Equal(1, disposals);
+    }
+
     [Theory] [InlineData("20")] [InlineData("21")]
     public async Task Operator_cold_worker_unknown_is_recorded_and_the_same_session_stays_usable(string release)
     {

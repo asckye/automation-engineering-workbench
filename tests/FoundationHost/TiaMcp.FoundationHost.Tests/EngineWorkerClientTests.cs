@@ -7,6 +7,7 @@ using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
 using Options = foundationhost::TiaMcp.FoundationHost.HostOptions;
 
+[Collection(WorkerDataDirectoryCollection.Name)]
 public sealed class EngineWorkerClientTests
 {
     private static WorkerBackendFixture Create() => new(new Options { ReleaseKey = "21", BundleRoot = AppContext.BaseDirectory,
