@@ -130,18 +130,109 @@ internal static class PortedToolContract
         if (suffix.Length > 0 && message.EndsWith(suffix, StringComparison.Ordinal)) message = message[..^suffix.Length];
         return new TiaMcp.Adapters.Contracts.AdapterPreconditionException(message, error.Parameter, error.Code == -32602, error);
     }
+    internal readonly record struct PortedServices(Func<string, JsonObject, JsonNode?> Call, Func<bool> HasProject, Func<string> Identity);
+
+    private static readonly IReadOnlyDictionary<string, Func<PortedServices, object>> Targets =
+        new Dictionary<string, Func<PortedServices, object>>(StringComparer.Ordinal)
+        {
+            [nameof(SafetyValidationTools)] = s => new SafetyValidationTools(new SafetyValidationService(s.Call, s.Identity)),
+            [nameof(SivarcTools)] = s => new SivarcTools(new SivarcService(s.Call, s.Identity)),
+            [nameof(OptionalEngineeringTools)] = s => new OptionalEngineeringTools(new OptionalEngineeringService(s.Call, s.Identity)),
+            [nameof(StartdriveTools)] = s => new StartdriveTools(new StartdriveService(s.Call, s.Identity)),
+            [nameof(DccTools)] = s => new DccTools(new DccService(s.Call, s.Identity)),
+            [nameof(SafetyManagementTools)] = s => new SafetyManagementTools(new SafetyManagementService(s.Call, s.Identity)),
+            [nameof(AlarmsTools)] = s => new AlarmsTools(new AlarmsService(s.Call, s.Identity)),
+            [nameof(OpcUaTools)] = s => new OpcUaTools(new OpcUaService(s.Call, s.Identity)),
+            [nameof(EngineeringAuditTools)] = s => new EngineeringAuditTools(new EngineeringAuditService(s.Call, s.Identity)),
+            [nameof(SoftwareUnitDeepTools)] = s => new SoftwareUnitDeepTools(new SoftwareUnitDeepService(s.Call, s.Identity)),
+            [nameof(SpecializedExchangeTools)] = s => new SpecializedExchangeTools(new SpecializedExchangeService(s.Call, s.Identity)),
+            [nameof(PlcProDiagTools)] = s => new PlcProDiagTools(new PlcB5PortService(s.Call, s.Identity)),
+            [nameof(PlcTechnologyTools)] = s => new PlcTechnologyTools(new PlcOrganisationPortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(PlcMotionTools)] = s => new PlcMotionTools(new PlcOrganisationPortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(PlcWatchTools)] = s => new PlcWatchTools(new PlcOrganisationPortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(PlcCausalTraceTools)] = s => new PlcCausalTraceTools(new PlcOrganisationPortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(PlcIntegrityTools)] = s => new PlcIntegrityTools(new PlcOrganisationPortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(LibraryTools)] = s => new LibraryTools(new LibraryPortService(s.Call, s.Identity)),
+            [nameof(ProjectUserManagementTools)] = s =>
+                new ProjectUserManagementTools(new ProjectUserManagementPortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(CertificateManagementTools)] = s =>
+                new CertificateManagementTools(new CertificateManagementPortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(HardwareServicesTools)] = s => new HardwareServicesTools(new HardwareSecurityPortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(HardwareSecurityTools)] = s => new HardwareSecurityTools(new DeviceUserPortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(SecurityDeepTools)] = s => new SecurityDeepTools(new SecurityDeepPortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(ProjectSecurityTools)] = s => new ProjectSecurityTools(new ProjectLifecyclePortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(ProjectLifecycleSessionTools)] = s =>
+                new ProjectLifecycleSessionTools(new ProjectLifecyclePortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(ProjectLifecycleProjectTools)] = s =>
+                new ProjectLifecycleProjectTools(new ProjectLifecyclePortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(ProjectLifecycleInspectionTools)] = s =>
+                new ProjectLifecycleInspectionTools(new ProjectLifecyclePortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(ProjectLifecycleDeviceTools)] = s =>
+                new ProjectLifecycleDeviceTools(new ProjectLifecyclePortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(ProjectLifecycleExchangeTools)] = s =>
+                new ProjectLifecycleExchangeTools(new ProjectLifecyclePortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(ProjectProtectionTools)] = s => new ProjectProtectionTools(new ProjectProtectionPortService(s.Call, s.HasProject)),
+            [nameof(PlcSimAdvancedTools)] = s => new PlcSimAdvancedTools(new PlcSimAdvancedPortService(s.Call)),
+            [nameof(OnlineDownloadTools)] = s => new OnlineDownloadTools(new OnlineDownloadService(s.Call, s.Identity)),
+            [nameof(NativeExchangeTools)] = s => new NativeExchangeTools(new OnlineDownloadService(s.Call, s.Identity)),
+            [nameof(OnlineDataTools)] = s => new OnlineDataTools(new OnlineDownloadService(s.Call, s.Identity)),
+            [nameof(VersionControlTools)] = s => new VersionControlTools(new VersionControlPortService(s.Call, s.Identity)),
+            [nameof(TeamcenterTools)] = s => new TeamcenterTools(new TeamcenterPortService(s.Call, s.Identity)),
+            [nameof(GitWorkflowTools)] = _ => new GitWorkflowTools(),
+            [nameof(CfcTools)] = s => new CfcTools(new OptionalPorts.CfcPortService(s.Call, s.Identity)),
+            [nameof(TestSuiteTools)] = s => new TestSuiteTools(new OptionalPorts.TestSuitePortService(s.Call, s.Identity)),
+            [nameof(V20OptionsTools)] = s => new V20OptionsTools(new OptionalPorts.OptionalProductsPortService(s.Call, s.Identity)),
+            [nameof(EngineeringServicesTools)] = s => new EngineeringServicesTools(new EngineeringServicesPortService(s.Call, s.Identity)),
+            [nameof(HmiDescribeTools)] = s => new HmiDescribeTools(new HmiDescribeService(s.Call, s.Identity)),
+            [nameof(UnifiedObjectServicesTools)] = s => new UnifiedObjectServicesTools(new UnifiedObjectServicesService(s.Call, s.Identity)),
+            [nameof(UnifiedUiModelTools)] = s => new UnifiedUiModelTools(new UnifiedUiModelService(s.Call, s.Identity)),
+            [nameof(UnifiedEngineeringTools)] = s => new UnifiedEngineeringTools(new UnifiedEngineeringService(s.Call, s.Identity)),
+            [nameof(UnifiedEventsTools)] = s => new UnifiedEventsTools(new UnifiedEventsService(s.Call, s.Identity)),
+            [nameof(UnifiedExchangeTools)] = s => new UnifiedExchangeTools(new UnifiedExchangeService(s.Call, s.Identity)),
+            [nameof(GlobalScriptEditTools)] = s => new GlobalScriptEditTools(new GlobalScriptEditService(s.Call, s.Identity)),
+            [nameof(GraphicSelectionTools)] = s => new GraphicSelectionTools(new GraphicSelectionService(s.Call, s.Identity)),
+            [nameof(RuntimeSettingsTools)] = s => new RuntimeSettingsTools(new RuntimeSettingsService(s.Call, s.Identity)),
+            [nameof(MigrationReadTools)] = s => new MigrationReadTools(new MigrationReadService(s.Call, s.Identity)),
+            [nameof(HmiExchangeTools)] = s => new HmiExchangeTools(new HmiExchangeService(s.Call, s.Identity)),
+            [nameof(HmiInspectionPortTools)] = s => new HmiInspectionPortTools(new HmiInspectionPortService(s.Call, s.Identity)),
+            [nameof(UnifiedHmiTools)] = s => new UnifiedHmiTools(new UnifiedHmiService(s.Call, s.Identity)),
+            [nameof(UnifiedHmiGroupsTools)] = s => new UnifiedHmiGroupsTools(new UnifiedHmiGroupsService(s.Call, s.Identity)),
+            [nameof(UnifiedScreenItemsTools)] = s => new UnifiedScreenItemsTools(new UnifiedScreenItemsService(s.Call, s.Identity)),
+            [nameof(HmiInspectionTools)] = s => new HmiInspectionTools(new HmiInspectionService(s.Call, s.Identity)),
+            [nameof(HmiTagDeletionTools)] = s => new HmiTagDeletionTools(new HmiTagDeletionService(s.Call, s.Identity)),
+            [nameof(ClassicHmiFoldersTools)] = s => new ClassicHmiFoldersTools(new ClassicHmiFoldersService(s.Call, s.Identity)),
+            [nameof(MotionProDiagClassicHmiTools)] = s => new MotionProDiagClassicHmiTools(new MotionProDiagClassicHmiService(s.Call, s.Identity)),
+            [nameof(ReflectionTools)] = s => new ReflectionTools(new ReflectionPortService(s.Call, s.Identity)),
+            [nameof(PlcCompilePortTools)] = s => new PlcCompilePortTools(new PlcOrganisationPortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(PlcBuildTools)] = s => new PlcBuildTools(new PlcOrganisationPortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(PlcReadModifyTools)] = s => new PlcReadModifyTools(new PlcOrganisationPortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(PlcOrganisationTools)] = s => new PlcOrganisationTools(new PlcOrganisationPortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(HardwareDevicesTools)] = s => new HardwareDevicesTools(new HardwareDevicesService(s.Call, s.HasProject, s.Identity)),
+            [nameof(ModulesTools)] = s => new ModulesTools(new HardwareModulesService(s.Call, s.HasProject, s.Identity)),
+            [nameof(HardwareManagementTools)] = s => new HardwareManagementTools(new HardwareManagementService(s.Call, s.HasProject, s.Identity)),
+            [nameof(HardwareNetworkTools)] = s => new HardwareNetworkTools(new HardwareNetworkPortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(HardwareServicesPortTools)] = s => new HardwareServicesPortTools(new HardwareServicesPortService(s.Call, s.HasProject, s.Identity)),
+            [nameof(HardwareAmlTools)] = s => new HardwareAmlTools(new HardwareAmlService(s.Call, s.HasProject, s.Identity)),
+            [nameof(AddressesTools)] = s => new AddressesTools(new HardwareAddressingService(s.Call, s.HasProject, s.Identity)),
+        };
+
+    internal static object CreateTarget(Type declaringType, PortedServices services) =>
+        Targets.TryGetValue(declaringType.Name, out var factory) ? factory(services)
+            : throw new InvalidOperationException("No ported target factory for " + declaringType.FullName + ".");
+
+    private static readonly HashSet<string> HostedFamilies = new(StringComparer.Ordinal)
+    {
+        "F04", "F05", "F06", "F07", "F08", "F09", "F10", "F11",
+        "F12", "F13", "F14", "F15", "F16", "F17", "F18", "F19",
+        "F20", "F21", "F22", "F23", "F24", "F25", "F26", "F27",
+        "F28", "F29", "F30", "F31", "F32", "F33", "F34", "F35",
+    };
+
     // V20/V21 B1 declarations belong to the full EngineHost catalog. The
     // bounded plc-foundation profile includes F18/F19/F20/F21 hardware ports.
     internal static IEnumerable<PortedFamilies.Family> Families(string release) =>
         PortedFamilies.All
-            .Where(family =>
-                (family.Name == "F04" || family.Name == "F22" || family.Name == "F29" || family.Name == "F30" || family.Name == "F31" || family.Name == "F32"
-                    || family.Name == "F34" || family.Name == "F05" || family.Name == "F07" || family.Name == "F33" || family.Name == "F24" || family
-                    .Name == "F25" || family.Name == "F26" || family.Name == "F27" || family.Name == "F28" || family.Name == "F10" || family.Name == "F14"
-                    || family.Name == "F15" || family.Name == "F23" || family.Name == "F06" || family.Name == "F35" || family.Name == "F08" || family
-                    .Name == "F09" || family.Name == "F11" || family.Name == "F12" || family.Name == "F13" || family.Name == "F16" || family.Name == "F17"
-                    || family.Name == "F18" || family.Name == "F19" || family.Name == "F20" || family.Name == "F21")
-                && family.Available(release))
+            .Where(family => HostedFamilies.Contains(family.Name) && family.Available(release))
             .Select(family => new PortedFamilies.Family(family.Name, family.OperationPrefix, family.Releases,
                 TiaMcp.PlcWorker.WorkerOperations.FamilyTools(family), family.Actions));
     // The primary module operation comes first; previews and fallback reads are
@@ -294,6 +385,7 @@ internal static class PortedToolContract
 
     internal static IEnumerable<McpServerTool> Create(IFoundationWorker worker, string release)
     {
+        var admittedTools = new HashSet<string>(Families(release).SelectMany(family => family.Tools), StringComparer.Ordinal);
         foreach (var method in PortedToolDeclarations.Methods(release))
         {
             string name = method.GetCustomAttribute<McpServerToolAttribute>()!.Name!;
@@ -303,7 +395,7 @@ internal static class PortedToolContract
             if (PortedFamilies.ForTool(name).Name == "F10" && FoundationTools.Definitions.Any(d =>
                 FoundationTools.Available(d, release) && d.Name == name)) continue;
             if (PortedFamilies.ForTool(name).Name == "F04" && method.DeclaringType!.Name != "PlcSimAdvancedTools") continue;
-            if (Families(release).Any(family => family.Tools.Contains(name, StringComparer.Ordinal)))
+            if (admittedTools.Contains(name))
                 yield return new FoundationTool(worker, release, method, name);
         }
     }
@@ -315,6 +407,7 @@ internal sealed partial class FoundationTool
     private readonly string? portedRelease;
     private readonly ToolDescriptor? portedDescriptor;
     internal bool Ported => portedMethod != null;
+    internal MethodInfo? PortedMethod => portedMethod;
 
     internal FoundationTool(IFoundationWorker worker, string release, MethodInfo method, string name)
     {
@@ -637,83 +730,8 @@ internal sealed partial class FoundationTool
             return dispatch.Call(operation, input);
         }
         Func<string, JsonObject, JsonNode?> call = Call;
-        var service = new HardwareAddressingService(call, hasProject, identity);
-        object target = portedMethod!.DeclaringType!.Name switch
-        {
-            "SafetyValidationTools" => new SafetyValidationTools(new SafetyValidationService(call, identity)),
-            "SivarcTools" => new SivarcTools(new SivarcService(call, identity)),
-            "OptionalEngineeringTools" => new OptionalEngineeringTools(new OptionalEngineeringService(call, identity)),
-            "StartdriveTools" => new StartdriveTools(new StartdriveService(call, identity)),
-            "DccTools" => new DccTools(new DccService(call, identity)),
-            "SafetyManagementTools" => new SafetyManagementTools(new SafetyManagementService(call, identity)),
-            "DocumentsTools" => new DocumentsTools(new DocumentsService(call, identity)),
-            "AlarmsTools" => new AlarmsTools(new AlarmsService(call, identity)),
-            "OpcUaTools" => new OpcUaTools(new OpcUaService(call, identity)),
-            "EngineeringAuditTools" => new EngineeringAuditTools(new EngineeringAuditService(call, identity)),
-            "SoftwareUnitDeepTools" => new SoftwareUnitDeepTools(new SoftwareUnitDeepService(call, identity)),
-            "SpecializedExchangeTools" => new SpecializedExchangeTools(new SpecializedExchangeService(call, identity)),
-            "PlcProDiagTools" => new PlcProDiagTools(new PlcB5PortService(call, identity)),
-            "PlcTechnologyTools" => new PlcTechnologyTools(new PlcOrganisationPortService(call, hasProject, identity)),
-            "PlcMotionTools" => new PlcMotionTools(new PlcOrganisationPortService(call, hasProject, identity)),
-            "PlcWatchTools" => new PlcWatchTools(new PlcOrganisationPortService(call, hasProject, identity)),
-            "PlcCausalTraceTools" => new PlcCausalTraceTools(new PlcOrganisationPortService(call, hasProject, identity)),
-            "PlcIntegrityTools" => new PlcIntegrityTools(new PlcOrganisationPortService(call, hasProject, identity)),
-            "LibraryTools" => new LibraryTools(new LibraryPortService(call, identity)),
-            "ProjectUserManagementTools" => new ProjectUserManagementTools(new ProjectUserManagementPortService(call, hasProject, identity)),
-            "CertificateManagementTools" => new CertificateManagementTools(new CertificateManagementPortService(call, hasProject, identity)),
-            "HardwareServicesTools" => new HardwareServicesTools(new HardwareSecurityPortService(call, hasProject, identity)),
-            "HardwareSecurityTools" => new HardwareSecurityTools(new DeviceUserPortService(call, hasProject, identity)),
-            "SecurityDeepTools" => new SecurityDeepTools(new SecurityDeepPortService(call, hasProject, identity)),
-            "ProjectSecurityTools" => new ProjectSecurityTools(new ProjectLifecyclePortService(call, hasProject, identity)),
-            "ProjectLifecycleSessionTools" => new ProjectLifecycleSessionTools(new ProjectLifecyclePortService(call, hasProject, identity)),
-            "ProjectLifecycleProjectTools" => new ProjectLifecycleProjectTools(new ProjectLifecyclePortService(call, hasProject, identity)),
-            "ProjectLifecycleInspectionTools" => new ProjectLifecycleInspectionTools(new ProjectLifecyclePortService(call, hasProject, identity)),
-            "ProjectLifecycleDeviceTools" => new ProjectLifecycleDeviceTools(new ProjectLifecyclePortService(call, hasProject, identity)),
-            "ProjectLifecycleExchangeTools" => new ProjectLifecycleExchangeTools(new ProjectLifecyclePortService(call, hasProject, identity)),
-            "ProjectProtectionTools" => new ProjectProtectionTools(new ProjectProtectionPortService(call, hasProject)),
-            "PlcSimAdvancedTools" => new PlcSimAdvancedTools(new PlcSimAdvancedPortService(call)),
-            "OnlineDownloadTools" => new OnlineDownloadTools(new OnlineDownloadService(call, identity)),
-            "NativeExchangeTools" => new NativeExchangeTools(new OnlineDownloadService(call, identity)),
-            "OnlineDataTools" => new OnlineDataTools(new OnlineDownloadService(call, identity)),
-            "VersionControlTools" => new VersionControlTools(new VersionControlPortService(call, identity)),
-            "TeamcenterTools" => new TeamcenterTools(new TeamcenterPortService(call, identity)),
-            "GitWorkflowTools" => new GitWorkflowTools(),
-            "CfcTools" => new CfcTools(new OptionalPorts.CfcPortService(call, identity)),
-            "TestSuiteTools" => new TestSuiteTools(new OptionalPorts.TestSuitePortService(call, identity)),
-            "V20OptionsTools" => new V20OptionsTools(new OptionalPorts.OptionalProductsPortService(call, identity)),
-            "EngineeringServicesTools" => new EngineeringServicesTools(new EngineeringServicesPortService(call, identity)),
-            "HmiDescribeTools" => new HmiDescribeTools(new HmiDescribeService(call, identity)),
-            "UnifiedObjectServicesTools" => new UnifiedObjectServicesTools(new UnifiedObjectServicesService(call, identity)),
-            "UnifiedUiModelTools" => new UnifiedUiModelTools(new UnifiedUiModelService(call, identity)),
-            "UnifiedEngineeringTools" => new UnifiedEngineeringTools(new UnifiedEngineeringService(call, identity)),
-            "UnifiedEventsTools" => new UnifiedEventsTools(new UnifiedEventsService(call, identity)),
-            "UnifiedExchangeTools" => new UnifiedExchangeTools(new UnifiedExchangeService(call, identity)),
-            "GlobalScriptEditTools" => new GlobalScriptEditTools(new GlobalScriptEditService(call, identity)),
-            "GraphicSelectionTools" => new GraphicSelectionTools(new GraphicSelectionService(call, identity)),
-            "RuntimeSettingsTools" => new RuntimeSettingsTools(new RuntimeSettingsService(call, identity)),
-            "MigrationReadTools" => new MigrationReadTools(new MigrationReadService(call, identity)),
-            "HmiExchangeTools" => new HmiExchangeTools(new HmiExchangeService(call, identity)),
-            "HmiInspectionPortTools" => new HmiInspectionPortTools(new HmiInspectionPortService(call, identity)),
-            "UnifiedHmiTools" => new UnifiedHmiTools(new UnifiedHmiService(call, identity)),
-            "UnifiedHmiGroupsTools" => new UnifiedHmiGroupsTools(new UnifiedHmiGroupsService(call, identity)),
-            "UnifiedScreenItemsTools" => new UnifiedScreenItemsTools(new UnifiedScreenItemsService(call, identity)),
-            "HmiInspectionTools" => new HmiInspectionTools(new HmiInspectionService(call, identity)),
-            "HmiTagDeletionTools" => new HmiTagDeletionTools(new HmiTagDeletionService(call, identity)),
-            "ClassicHmiFoldersTools" => new ClassicHmiFoldersTools(new ClassicHmiFoldersService(call, identity)),
-            "MotionProDiagClassicHmiTools" => new MotionProDiagClassicHmiTools(new MotionProDiagClassicHmiService(call, identity)),
-            "ReflectionTools" => new ReflectionTools(new ReflectionPortService(call, identity)),
-            "PlcCompilePortTools" => new PlcCompilePortTools(new PlcOrganisationPortService(call, hasProject, identity)),
-            "PlcBuildTools" => new PlcBuildTools(new PlcOrganisationPortService(call, hasProject, identity)),
-            "PlcReadModifyTools" => new PlcReadModifyTools(new PlcOrganisationPortService(call, hasProject, identity)),
-            "PlcOrganisationTools" => new PlcOrganisationTools(new PlcOrganisationPortService(call, hasProject, identity)),
-            "HardwareDevicesTools" => new HardwareDevicesTools(new HardwareDevicesService(call, hasProject, identity)),
-            "ModulesTools" => new ModulesTools(new HardwareModulesService(call, hasProject, identity)),
-            "HardwareManagementTools" => new HardwareManagementTools(new HardwareManagementService(call, hasProject, identity)),
-            "HardwareNetworkTools" => new HardwareNetworkTools(new HardwareNetworkPortService(call, hasProject, identity)),
-            "HardwareServicesPortTools" => new HardwareServicesPortTools(new HardwareServicesPortService(call, hasProject, identity)),
-            "HardwareAmlTools" => new HardwareAmlTools(new HardwareAmlService(call, hasProject, identity)),
-            _ => new AddressesTools(service)
-        };
+        object target = PortedToolContract.CreateTarget(portedMethod!.DeclaringType!,
+            new PortedToolContract.PortedServices(call, hasProject, identity));
         // A request-context parameter lets a V4 method tell an omitted option from an explicit default.
         var values = portedMethod!.GetParameters().Select(p => p.ParameterType == typeof(RequestContext<CallToolRequestParams>) ? request
             : arguments.TryGetValue(p.Name!, out var value)
