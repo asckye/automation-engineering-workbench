@@ -24,12 +24,14 @@ public sealed class HardwareSlotResolutionTests
         cpu.Services[typeof(AddressController)] = controller;
     }
 
-    private DeviceItem Item(HardwareObject parent, string name, int position, string orderNumber, string typeName = "", string? unread = null)
+    private DeviceItem Item(HardwareObject parent, string name, int position, string orderNumber, string typeName = "",
+        string[]? unsupported = null, string? failing = null)
     {
         var item = new DeviceItem { Parent = parent, Name = name };
         item.AttributeReader = attribute => {
             reads.Add((name, attribute));
-            if (attribute == unread) throw new NotSupportedException(attribute);
+            if (unsupported?.Contains(attribute) == true) throw new EngineeringNotSupportedException(attribute);
+            if (attribute == failing) throw new InvalidOperationException("Read failed", new EngineeringNotSupportedException(attribute));
             return attribute switch {
                 "PositionNumber" => position, "OrderNumber" => orderNumber,
                 "TypeName" => typeName, "TypeIdentifier" => "Module:" + name, _ => throw new NotSupportedException(attribute)
@@ -128,9 +130,26 @@ public sealed class HardwareSlotResolutionTests
     }
 
     [Fact]
+    public void Walk_continues_past_an_unreadable_ancestor_to_the_cpu()
+    {
+        var module = Item(cpu, "Module", 2, "", unsupported: ["OrderNumber"]);
+        Register(Item(module, "Channel", 1, ""));
+        var row = Assert.Single(Read());
+        Assert.Equal("ancestor", row["slotSource"]);
+        Assert.Equal(2, row["slotDepth"]);
+        Assert.Equal(new[] { "Station", "CPU" }, Assert.IsType<string[]>(row["slotPath"]));
+        Assert.Empty(Assert.IsType<string[]>(row["slotNotRead"]));
+        Assert.Equal(1, row["slotPositionNumber"]);
+        Assert.Equal("6ES7 214-1AG40-0XB0", row["slotOrderNumber"]);
+        Assert.Equal("CPU 1214C DC/DC/DC", row["slotTypeName"]);
+        Assert.Equal("Module:CPU", row["slotTypeIdentifier"]);
+        AssertReads("Channel", "Module", "CPU");
+    }
+
+    [Fact]
     public void Unreadable_order_number_on_an_ancestor_stops_the_walk_as_not_read()
     {
-        var module = Item(cpu, "Module", 2, "", unread: "OrderNumber");
+        var module = Item(cpu, "Module", 2, "MODULE-1", failing: "OrderNumber");
         Register(Item(module, "Channel", 1, ""));
         var row = Assert.Single(Read());
         Assert.Equal("not-read", row["slotSource"]);
@@ -145,9 +164,70 @@ public sealed class HardwareSlotResolutionTests
     }
 
     [Fact]
+    public void Failed_parent_read_takes_precedence_over_an_unsupported_owner()
+    {
+        var module = Item(cpu, "Module", 2, "MODULE-1", failing: "OrderNumber");
+        Register(Item(module, "Channel", 1, "", unsupported: ["OrderNumber", "TypeName"]));
+        var row = Assert.Single(Read());
+        Assert.Equal("not-read", row["slotSource"]);
+        Assert.Equal(1, row["slotDepth"]);
+        Assert.Equal(new[] { "Station", "CPU", "Module" }, Assert.IsType<string[]>(row["slotPath"]));
+        Assert.Equal(new[] { "OrderNumber" }, Assert.IsType<string[]>(row["slotNotRead"]));
+        Assert.Equal(new[] { "OrderNumber", "TypeName" }, Assert.IsType<string[]>(row["ownerNotRead"]));
+        Assert.Null(row["slotOrderNumber"]);
+        AssertReads("Channel", "Module");
+    }
+
+    public static Dictionary<string, object?> ReadUnsupportedSubmoduleAddress(int modulePosition)
+    {
+        var fixture = new HardwareSlotResolutionTests();
+        var remote = new Device { Name = "Remote" };
+        fixture.project.Devices.Add(remote);
+        var module = fixture.Item(remote, "DI", modulePosition, "6ES7 131-6BF01-0BA0", "DI 8x24VDC ST");
+        fixture.Register(fixture.Item(module, "DI_1", 0, "", unsupported: ["OrderNumber", "TypeName"]));
+        var row = Assert.Single(fixture.Read());
+        fixture.AssertReads("DI_1", "DI");
+        return row;
+    }
+
+    [Fact]
+    public void Unreadable_submodule_attributes_do_not_hide_the_module_slot()
+    {
+        var row = ReadUnsupportedSubmoduleAddress(1);
+        Assert.Equal(new[] { "OrderNumber", "TypeName" }, Assert.IsType<string[]>(row["ownerNotRead"]));
+        Assert.Equal("ancestor", row["slotSource"]);
+        Assert.Equal(1, row["slotDepth"]);
+        Assert.Equal(new[] { "Remote", "DI" }, Assert.IsType<string[]>(row["slotPath"]));
+        Assert.Equal(1, row["slotPositionNumber"]);
+        Assert.Equal("6ES7 131-6BF01-0BA0", row["slotOrderNumber"]);
+        Assert.Equal("DI 8x24VDC ST", row["slotTypeName"]);
+        Assert.Equal("Module:DI", row["slotTypeIdentifier"]);
+        Assert.Empty(Assert.IsType<string[]>(row["slotNotRead"]));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Unresolved_walk_reports_the_first_unreadable_level(bool unreadableParent)
+    {
+        var module = Item(station, "Module", 2, "", unsupported: unreadableParent ? ["OrderNumber"] : []);
+        Register(Item(module, "Channel", 1, "", unsupported: ["OrderNumber"]));
+        var row = Assert.Single(Read());
+        Assert.Equal("not-read", row["slotSource"]);
+        Assert.Equal(0, row["slotDepth"]);
+        Assert.Equal(new[] { "Station", "Module", "Channel" }, Assert.IsType<string[]>(row["slotPath"]));
+        Assert.Equal(new[] { "OrderNumber" }, Assert.IsType<string[]>(row["slotNotRead"]));
+        Assert.Null(row["slotPositionNumber"]);
+        Assert.Null(row["slotOrderNumber"]);
+        Assert.Null(row["slotTypeName"]);
+        Assert.Null(row["slotTypeIdentifier"]);
+        AssertReads("Channel", "Module");
+    }
+
+    [Fact]
     public void Unreadable_position_on_the_slot_item_keeps_its_order_number()
     {
-        var module = Item(station, "DI", 2, "6ES7 131-6BF01-0BA0", unread: "PositionNumber");
+        var module = Item(station, "DI", 2, "6ES7 131-6BF01-0BA0", failing: "PositionNumber");
         Register(Item(module, "Channel", 1, ""));
         var row = Assert.Single(Read());
         Assert.Equal("ancestor", row["slotSource"]);

@@ -1,3 +1,5 @@
+extern alias adaptertests;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using TiaMcp.Engine.Tests.Shared;
@@ -5,6 +7,7 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Logic.Exchange;
 using TiaOpenness.Shared;
 using Xunit;
+using SlotFixture = adaptertests::TiaMcp.Adapters.Contracts.Tests.HardwareSlotResolutionTests;
 
 public sealed class PlcIoListAnalysisTests
 {
@@ -159,22 +162,11 @@ public sealed class PlcIoListAnalysisTests
     [Fact]
     public async Task Rows_take_slot_type_and_order_number_from_the_slot_item()
     {
-        using var worker = new Worker { ConfigureAddress = row => {
-            row["ownerPath"] = new JsonArray("Remote", "DI", "DI_1");
-            row["ownerPositionNumber"] = 1;
-            row["ownerOrderNumber"] = "";
-            row["ownerTypeName"] = null;
-            row["ownerNotRead"] = new JsonArray("TypeName");
-            row["slotSource"] = "ancestor";
-            row["slotDepth"] = 1;
-            row["slotPositionNumber"] = 3;
-            row["slotTypeIdentifier"] = "OrderNumber:6ES7 131-6BF01-0BA0";
-            row["slotTypeName"] = "DI 8x24VDC ST";
-            row["slotOrderNumber"] = "6ES7 131-6BF01-0BA0";
-        } };
+        using var worker = new Worker { RegisteredAddress = SlotFixture.ReadUnsupportedSubmoduleAddress(3) };
         var body = await Invoke(worker);
         var data = body["data"]!;
         var row = data["rows"]![0]!;
+        Assert.Empty(data["notRead"]!.AsArray());
         Assert.Equal(3, (int?)row["slot"]);
         Assert.Equal("DI 8x24VDC ST", (string?)row["typeName"]);
         Assert.Equal("6ES7 131-6BF01-0BA0", (string?)row["orderNumber"]);
@@ -233,6 +225,7 @@ public sealed class PlcIoListAnalysisTests
         internal readonly List<string> Calls = new();
         internal readonly List<string> Directories = new();
         internal JsonObject? Preview;
+        internal Dictionary<string, object?>? RegisteredAddress;
         internal Action<JsonObject>? ConfigureAddress;
         public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
         {
@@ -241,7 +234,7 @@ public sealed class PlcIoListAnalysisTests
                 Calls.Add(operation);
                 Assert.Equal("Station", (string?)arguments["devicePath"]![0]);
                 Assert.Equal("CPU", (string?)arguments["itemPath"]![0]);
-                var row = new JsonObject {
+                var row = JsonSerializer.SerializeToNode(RegisteredAddress)?.AsObject() ?? new JsonObject {
                     ["ownerPath"] = new JsonArray("Remote", "DI"), ["ioType"] = "Input", ["startAddress"] = 0, ["length"] = ManyRows ? 501 : 8,
                     ["ownerPositionNumber"] = 4, ["ownerTypeName"] = "DI8", ["ownerOrderNumber"] = UnreadOwner ? null : "123",
                     ["ownerTypeIdentifier"] = "OrderNumber:123", ["ownerNotRead"] = UnreadOwner ? new JsonArray("OrderNumber") : new JsonArray(),

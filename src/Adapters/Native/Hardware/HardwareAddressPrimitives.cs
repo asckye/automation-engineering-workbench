@@ -73,13 +73,20 @@ namespace TiaMcp.Adapters.Hardware
             throw new InvalidOperationException("The hardware owner path could not be verified.");
         }
 
-        public static Dictionary<string, object?> DynamicAttributes(IEngineeringObject target, string[] names)
+        public static Dictionary<string, object?> DynamicAttributes(IEngineeringObject target, string[] names) =>
+            DynamicAttributes(target, names, null);
+
+        private static Dictionary<string, object?> DynamicAttributes(IEngineeringObject target, string[] names, HashSet<string>? unsupported)
         {
             var values = new Dictionary<string, object?>(); var failures = new List<object>();
             foreach (var name in names)
             {
                 try { values[name] = HardwareAddressingPolicy.ScalarValue(target.GetAttribute(name)); }
-                catch (Exception ex) { failures.Add(new Dictionary<string, object?> { ["attribute"] = name, ["error"] = ex.GetBaseException().Message }); }
+                catch (Exception ex)
+                {
+                    if (ex is EngineeringNotSupportedException) unsupported?.Add(name);
+                    failures.Add(new Dictionary<string, object?> { ["attribute"] = name, ["error"] = ex.GetBaseException().Message });
+                }
             }
             return new Dictionary<string, object?> { ["values"] = values, ["failures"] = failures.ToArray() };
         }
@@ -97,13 +104,16 @@ namespace TiaMcp.Adapters.Hardware
 
         internal sealed class HardwareItemReads
         {
-            private readonly Dictionary<object, Dictionary<string, object?>> attributes = new();
+            private readonly Dictionary<object, (Dictionary<string, object?> Evidence, HashSet<string> Unsupported)> attributes = new();
             private readonly Dictionary<object, string[]> paths = new();
 
-            internal Dictionary<string, object?> Attributes(IEngineeringObject item)
+            internal (Dictionary<string, object?> Evidence, HashSet<string> Unsupported) Attributes(IEngineeringObject item)
             {
                 if (!attributes.TryGetValue(item, out var result))
-                    attributes[item] = result = DynamicAttributes(item, OwnerAttributes);
+                {
+                    var unsupported = new HashSet<string>(StringComparer.Ordinal);
+                    attributes[item] = result = (DynamicAttributes(item, OwnerAttributes, unsupported), unsupported);
+                }
                 return result;
             }
 
@@ -120,7 +130,7 @@ namespace TiaMcp.Adapters.Hardware
             var row = AddressRow(address);
             row["ownerPath"] = HardwareOwnerPath(address);
             var owner = (address as IEngineeringInstance)?.Parent as IEngineeringObject;
-            var attributes = owner == null ? null : reads.Attributes(owner);
+            var attributes = owner == null ? null : reads.Attributes(owner).Evidence;
             AddItemValues(row, "owner", attributes?["values"] as Dictionary<string, object?>);
             row["ownerNotRead"] = attributes == null ? OwnerAttributes.ToArray() : FailedAttributeNames(attributes);
             AddSlot(row, owner, reads);
@@ -131,37 +141,47 @@ namespace TiaMcp.Adapters.Hardware
         {
             string source = "not-found";
             int? slotDepth = null;
-            string[]? path = null;
+            DeviceItem? evidenceItem = null;
             Dictionary<string, object?>? slotValues = null;
-            string[] notRead = Array.Empty<string>();
             object? current = owner;
             for (int depth = 0; depth < MaxSlotWalkDepth && current is DeviceItem item; depth++)
             {
-                var attributes = reads.Attributes(item);
+                var (attributes, unsupported) = reads.Attributes(item);
                 var values = (Dictionary<string, object?>)attributes["values"]!;
-                // DynamicAttributes omits a key only when its read failed. A readable empty value permits another hop.
-                if (!values.TryGetValue("OrderNumber", out var orderNumber))
-                    source = "not-read";
-                else if (!string.IsNullOrWhiteSpace(orderNumber as string))
+                if (values.TryGetValue("OrderNumber", out var orderNumber))
                 {
-                    source = depth == 0 ? "owner" : "ancestor";
-                    slotValues = values;
+                    if (!string.IsNullOrWhiteSpace(orderNumber as string))
+                    {
+                        source = depth == 0 ? "owner" : "ancestor";
+                        evidenceItem = item;
+                        slotDepth = depth;
+                        slotValues = values;
+                        break;
+                    }
+                }
+                else if (unsupported.Contains("OrderNumber"))
+                {
+                    if (evidenceItem == null)
+                    {
+                        source = "not-read";
+                        evidenceItem = item;
+                        slotDepth = depth;
+                    }
                 }
                 else
                 {
-                    if (depth + 1 < MaxSlotWalkDepth) current = item.Parent;
-                    continue;
+                    source = "not-read";
+                    evidenceItem = item;
+                    slotDepth = depth;
+                    break;
                 }
-                slotDepth = depth;
-                path = reads.Path(item);
-                notRead = FailedAttributeNames(attributes);
-                break;
+                if (depth + 1 < MaxSlotWalkDepth) current = item.Parent;
             }
             row["slotSource"] = source;
             row["slotDepth"] = slotDepth;
-            row["slotPath"] = path;
+            row["slotPath"] = evidenceItem == null ? null : reads.Path(evidenceItem);
             AddItemValues(row, "slot", slotValues);
-            row["slotNotRead"] = notRead;
+            row["slotNotRead"] = evidenceItem == null ? Array.Empty<string>() : FailedAttributeNames(reads.Attributes(evidenceItem).Evidence);
         }
 
         private static void AddItemValues(Dictionary<string, object?> row, string prefix, Dictionary<string, object?>? values)
