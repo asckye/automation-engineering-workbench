@@ -22,9 +22,22 @@ public sealed class PlcSimReadinessTests
     [InlineData("run", "SimulationRuntimeException", -53, "Stop", true, false)]
     [InlineData("run", "InvalidOperationException", -52, "Stop", true, false)]
     [InlineData("stop", "SimulationRuntimeException", -52, "Stop", true, false)]
+    [InlineData("powerOn", "SimulationRuntimeException", -28, "Off", true, true, "plcsim-invalid-configuration")]
+    [InlineData("run", "SimulationRuntimeException", -14, "Off", true, true, "plcsim-instance-not-running")]
+    [InlineData("powerOn", "SimulationRuntimeException", -28, "Off", true, false, null, true)]
+    [InlineData("powerOn", "SimulationRuntimeException", -28, "Off", true, false, null, false, "Stop")]
+    [InlineData("run", "SimulationRuntimeException", -14, "Off", false, false)]
+    [InlineData("run", "SimulationRuntimeException", -28, "Off", true, false)]
+    [InlineData("powerOn", "SimulationRuntimeException", -14, "Off", true, false)]
     public void Only_native_IsEmpty_on_a_registered_stopped_run_proves_no_change(string action, string type, int code, string? state,
-        bool? registered, bool refused)
-        => Assert.Equal(refused, TiaMcpServer.Runtime.PlcSimAdvancedLogic.RunRefusedWithoutProgram(action, type, code, state, registered));
+        bool? registered, bool refused, string? expectedCondition = null, bool interfaceRequested = false, string? before = null)
+    {
+        var stateBefore = new JsonObject { ["operatingState"] = before ?? state };
+        var stateAfter = new JsonObject { ["operatingState"] = state };
+        string? condition = TiaMcpServer.Runtime.PlcSimAdvancedLogic.RefusedUnchanged(action, type, code, stateBefore, stateAfter,
+            registered, interfaceRequested);
+        Assert.Equal(refused ? expectedCondition ?? "plcsim-no-program-loaded" : null, condition);
+    }
 
     public static IEnumerable<object[]> Cases =>
         from release in new[] { "14sp1", "20", "21" }
@@ -73,7 +86,7 @@ public sealed class PlcSimReadinessTests
         const string name = "ManagePlcSimAdvancedInstance";
         using var engine = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var session = new HardwareAddressingAdmissionTests.SessionFixture(engine, "21");
-        using var simulator = new Simulator { Empty = true };
+        using var simulator = new Simulator { RefusalCondition = "plcsim-no-program-loaded" };
         var tool = Tool(simulator, "21", name, (pending, _, _) => Task.FromResult(new ApprovalOutcome(pending, false, null)));
         var args = Arguments(name);
         args["action"] = "run";
@@ -105,6 +118,29 @@ public sealed class PlcSimReadinessTests
         Assert.Equal(0, simulator.Executions);
         Assert.Equal(1, simulator.Previews);
         Assert.Equal(0, simulator.ProjectCalls);
+    }
+
+    [Theory]
+    [InlineData("powerOn", "plcsim-invalid-configuration", "virtual adapter")]
+    [InlineData("run", "plcsim-instance-not-running", "power")]
+    public async Task Refusal_with_an_unchanged_off_instance_leaves_no_unsettled_call(string action, string condition, string instruction)
+    {
+        const string name = "ManagePlcSimAdvancedInstance";
+        using var engine = new HardwareAddressingAdmissionTests.UnboundWorker();
+        using var session = new HardwareAddressingAdmissionTests.SessionFixture(engine, "21");
+        using var simulator = new Simulator { RefusalCondition = condition };
+        var tool = Tool(simulator, "21", name, (pending, _, _) => Task.FromResult(new ApprovalOutcome(pending, false, null)));
+        var args = Arguments(name);
+        args["action"] = action;
+        var result = await tool.InvokeAsync(Request(name, args));
+        var body = result.StructuredContent!;
+        Assert.Equal("PRECONDITION_FAILED", (string?)body["error"]?["code"]);
+        Assert.Equal(condition, (string?)body["error"]?["details"]?["condition"]);
+        Assert.Contains(instruction, (string?)body["error"]?["message"], StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("rejected-before-operation", (string?)body["meta"]?["outcome"]);
+        Assert.False((bool?)body["data"]?["mayHaveChanged"]);
+        Host.ObserveSessionOutcome(name, result, write: true, args.ToJsonString());
+        Assert.Empty(Host.Worker.Unsettled.Snapshot());
     }
 
     [Theory, MemberData(nameof(Gated))]
@@ -160,7 +196,7 @@ public sealed class PlcSimReadinessTests
     {
         public bool Poisoned { get; set; }
         internal bool Unknown;
-        internal bool Empty;
+        internal string? RefusalCondition;
         internal int Executions, Previews, ProjectCalls, UncertainMarks;
         public string ApprovalIdentity => "{}";
         public bool Bundled => true;
@@ -175,11 +211,15 @@ public sealed class PlcSimReadinessTests
             if (operation != "runtime-channels.ExecutePlcSimAdvanced") { ProjectCalls++; throw new InvalidOperationException("A simulator call must not touch project state."); }
             bool preview = (bool?)arguments["request"]?["arguments"]?["dryRun"] == true;
             if (preview) Previews++; else Executions++;
-            if (Empty && !preview)
-                return Task.FromResult<JsonNode?>(new JsonObject { ["Ok"] = false, ["Message"] = "Run failed: IsEmpty",
-                    ["Data"] = new JsonObject { ["instance"] = "OwnedFixture", ["action"] = "run", ["registeredAfter"] = true,
-                        ["stateAfter"] = new JsonObject { ["operatingState"] = "Stop" } },
-                    ["Meta"] = new JsonObject { ["success"] = false, ["mayHaveChanged"] = false, ["status"] = "plcsim-no-program-loaded" } });
+            if (RefusalCondition != null && !preview)
+            {
+                var state = new JsonObject { ["name"] = "OwnedFixture", ["operatingState"] = RefusalCondition == "plcsim-no-program-loaded" ? "Stop" : "Off",
+                    ["communicationInterface"] = "TCPIP" };
+                return Task.FromResult<JsonNode?>(new JsonObject { ["Ok"] = false, ["Message"] = "Simulator refused the operation.",
+                    ["Data"] = new JsonObject { ["instance"] = "OwnedFixture", ["action"] = arguments["request"]!["arguments"]!["action"]?.DeepClone(),
+                        ["stateBefore"] = state, ["stateAfter"] = state.DeepClone(), ["registeredBefore"] = true, ["registeredAfter"] = true },
+                    ["Meta"] = new JsonObject { ["success"] = false, ["mayHaveChanged"] = false, ["status"] = RefusalCondition } });
+            }
             bool unknown = Unknown && !preview;
             return Task.FromResult<JsonNode?>(new JsonObject { ["Ok"] = !unknown, ["Message"] = "Synthetic simulator result.",
                 ["Data"] = new JsonObject { ["instance"] = "OwnedFixture" },

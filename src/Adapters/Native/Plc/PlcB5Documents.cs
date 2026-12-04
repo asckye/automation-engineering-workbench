@@ -38,6 +38,7 @@ namespace TiaMcp.Adapters.Native.Plc
             string unitName = "", string unitKind = "unit", string directoryPath = "", string importOption = "Override", bool dryRun = true,
                 bool verifyDocumentReadback = false)
             => RunTool("ManagePlcBlockDocuments", meta => {
+                if (action == "import") meta["action"] = action;
                 ValidateUnitKind(unitKind);
                 if (!new[] { "list", "read", "export", "import" }.Contains(action)) throw new ArgumentException("action: list/read/export/import.");
                 if (action != "list" && (EngineeringGroupOperations.Parts(name).Length != 1 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0))

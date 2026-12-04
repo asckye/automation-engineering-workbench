@@ -60,6 +60,7 @@ public sealed class WriteStagesTests(Xunit.Abstractions.ITestOutputHelper output
         Review(["list", "read"], "ManageClassicHmiGraphic", "ManagePlcDocuments", "ManagePlcExternalSources",
             "ManagePlcSoftwareUnit", "ManageUnifiedScreenItem");
         Review(["list", "read", "template"], "ManagePlcCertificate");
+        Review(["list", "read"], "ManagePlcBlockDocuments");
         Review(["read"], "ConfigureMotionHardwareConnection", "ImportUnifiedOpcUaAlarms", "ManageClassicHmiCycle",
             "ManageClassicHmiFolder", "ManageClassicHmiScreenObject", "ManageClassicHmiScript", "ManageDcbLibraries",
             "ManageDccBlock", "ManageDccChartInterface", "ManageDccChartPartition", "ManageDccPin", "ManageDeviceServiceObjects",

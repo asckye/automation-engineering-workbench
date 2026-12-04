@@ -35,16 +35,16 @@ namespace TiaMcp.Adapters
                 .AdapterPreconditionException("Document export preview is restricted by policy to exact V20/V21; older API applicability is not inferred.",
                     "export-plan",false);
         }
-        internal static void Name(string value)
+        internal static void Name(string value, string? parameter = null)
         {
             if(string.IsNullOrWhiteSpace(value) || value.Length>120 || value.EndsWith(".", StringComparison.Ordinal) || value
                     .EndsWith(" ", StringComparison.Ordinal) || value.Any(c=>c<32 || "<>:\"/\\|?*".Contains(c)))
-                throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("Ordinary bounded Windows filename required.");
+                throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("Ordinary bounded Windows filename required.", parameter);
             var stem=value.Split('.')[0].TrimEnd(' ','.').ToUpperInvariant();
             if(new[]{"CON","PRN","AUX","NUL","CONIN$","CONOUT$"}.Contains(stem)
                     || ((stem.StartsWith("COM", StringComparison.Ordinal) || stem.StartsWith("LPT", StringComparison.Ordinal)) && stem.Length==4
                         && "123456789¹²³".Contains(stem[3])))
-                throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("Reserved device filename.");
+                throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("Reserved device filename.", parameter);
         }
         internal static void RequireLanguage(string release, string language)
         {
@@ -53,18 +53,24 @@ namespace TiaMcp.Adapters
                 ? "On V20 SIMATIC SD document export admits LAD and DB blocks; FBD and SCL SD export needs V21."
                 : $"SIMATIC SD document export admits LAD, FBD, SCL and DB blocks on V21; {language} is outside this route.", "export-plan", false);
         }
-        internal static DirectoryInfo Destination(string path)
+        internal static DirectoryInfo Destination(string exportPath)
         {
-            path=TiaOpenness.Shared.NativeInputPolicy.NormalizeSeparators(path);
+            string path=TiaOpenness.Shared.NativeInputPolicy.NormalizeSeparators(exportPath);
             if(!Path.IsPathRooted(path) || Path.GetFullPath(path)!=path || path.Length>240) throw new TiaMcp.Adapters.Contracts
-                .AdapterPreconditionException("Canonical absolute bounded output directory required.");
-            var directory=new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(path)); Name(directory.Name);
+                .AdapterPreconditionException("Canonical absolute bounded output directory required.", nameof(exportPath));
+            var directory=new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(path)); Name(directory.Name, nameof(exportPath));
             if(directory.Parent==null || !directory.Parent.Exists) throw new TiaMcp.Adapters.Contracts
-                .AdapterPreconditionException("Existing output parent required; preview creates nothing.");
-            try { File.GetAttributes(path); throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("Output must be a new directory; overwrite and reuse refused."); } catch(FileNotFoundException) /* swallow(env-probe): a missing output path is the required result of the new-directory existence probe */ { } catch(DirectoryNotFoundException) /* swallow(env-probe): a missing output path is the required result of the new-directory existence probe */ { }
+                .AdapterPreconditionException("Existing output parent required; preview creates nothing.", nameof(exportPath));
+            try
+            {
+                File.GetAttributes(path);
+                throw new AdapterPreconditionException("Output must be a new directory; overwrite and reuse refused.", nameof(exportPath));
+            }
+            catch(FileNotFoundException) /* swallow(env-probe): a missing output path is the required result of the new-directory existence probe */ { }
+            catch(DirectoryNotFoundException) /* swallow(env-probe): a missing output path is the required result of the new-directory existence probe */ { }
             for(var parent=directory.Parent;parent!=null;parent=parent.Parent)
                 if((parent.Attributes & FileAttributes.ReparsePoint)!=0) throw new TiaMcp.Adapters.Contracts
-                    .AdapterPreconditionException("Output ancestors cannot be links/reparse points.");
+                    .AdapterPreconditionException("Output ancestors cannot be links/reparse points.", nameof(exportPath));
             return directory;
         }
         internal static NativeResultException FailedResult(object? state, Func<IEnumerable<string>> readMessages)

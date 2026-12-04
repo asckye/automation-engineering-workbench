@@ -10,7 +10,7 @@ namespace TiaMcpServer.ModelContextProtocol
         private static void AddAccessRows(List<Entry> entries, string target, string action, JsonArray rows, JsonObject fields)
         {
             if (entries.Count > 0 && string.IsNullOrWhiteSpace(target))
-                throw new ArgumentException("Exact quoted component path required, e.g. \"Motor\".\"Run\".");
+                throw new ArgumentException("Exact quoted component path required, e.g. \"Motor\".\"Run\".", nameof(target));
             bool accesses = action == "accesses";
             string prefix = target + ".";
             // A dot inside a quoted component is data. Doubled quotes inside a name keep the quote count odd.

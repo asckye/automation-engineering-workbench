@@ -61,6 +61,28 @@ public sealed class CanonicalParameterRound3Tests
         string help = tool.ProtocolTool.InputSchema.GetProperty("properties").GetProperty("exportDirectory").GetProperty("description").GetString()!;
         Assert.Contains(name, help);
         Assert.Contains("new", help, StringComparison.OrdinalIgnoreCase);
+        Directory.CreateDirectory(child);
+        foreach (bool dryRun in new[] { true, false })
+        {
+            var next = await tool.InvokeAsync(Request(tool, new JsonObject { ["dryRun"] = dryRun }));
+            Assert.True((bool?)next.StructuredContent?["ok"], next.StructuredContent?.ToJsonString());
+            Assert.Equal(child + "-2", inner.Last!.Arguments!["exportPath"].GetString());
+            Assert.False(Directory.Exists(child + "-2"));
+        }
+        inner.Reply = request => {
+            var refusal = Assert.Throws<TiaMcp.Adapters.Contracts.AdapterPreconditionException>(
+                () => TiaMcp.Adapters.PlcDocumentExportPolicy.Destination(request.Arguments!["exportPath"].GetString()!));
+            Assert.Equal("exportPath", refusal.ParamName);
+            return toolpipeline::TiaMcp.FoundationHost.CanonicalParameterTool.Reject("20", name,
+                new Error(refusal.Message, new InvalidArgumentDetails(refusal.ParamName, [])));
+        };
+        var existing = await tool.InvokeAsync(Request(tool, new JsonObject { ["exportDirectory"] = child }));
+        Assert.Equal("/exportDirectory", (string?)existing.StructuredContent?["error"]?["details"]?["parameter"]);
+        for (int i = 2; i <= 1000; i++) File.WriteAllText(child + "-" + i, "");
+        var exhausted = await tool.InvokeAsync(Request(tool, new JsonObject()));
+        Assert.Equal("INVALID_ARGUMENT", (string?)exhausted.StructuredContent?["error"]?["code"]);
+        Assert.Equal("/exportDirectory", (string?)exhausted.StructuredContent?["error"]?["details"]?["parameter"]);
+        Assert.Equal(4, inner.Calls);
     }
 
     [Fact]
@@ -208,6 +230,7 @@ public sealed class CanonicalParameterRound3Tests
         internal Capture(string name, string output, bool required, params string[] other)
         {
             var properties = new JsonObject { [output] = new JsonObject { ["type"] = "string" } };
+            if (name is "ExportPlcBlockDocuments" or "ExportPlcBlocksDocuments") properties["dryRun"] = new JsonObject { ["type"] = "boolean" };
             foreach (string field in other) properties[field] = new JsonObject { ["type"] = "string" };
             ProtocolTool = new Tool { Name = name, InputSchema = JsonSerializer.SerializeToElement(new JsonObject {
                 ["type"] = "object", ["properties"] = properties, ["additionalProperties"] = false,

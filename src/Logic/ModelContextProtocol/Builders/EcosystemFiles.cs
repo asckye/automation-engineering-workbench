@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 
@@ -19,6 +20,16 @@ namespace TiaMcpServer.ModelContextProtocol
             return TiaOpenness.Shared.BundleLayout.RequireRoot(baseDirectory, configured);
         }
 
+        public static JsonObject ParseBundledObject(string text, string resource)
+        {
+            try
+            {
+                return JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false }) as JsonObject
+                    ?? throw new TiaOpenness.Shared.BundleResourceUnavailableException(resource);
+            }
+            catch (JsonException) { throw new TiaOpenness.Shared.BundleResourceUnavailableException(resource); }
+        }
+
         public static JsonObject Guidance(string root, string query, string document, int offset, int limit)
         {
             if (offset < 0 || limit < 1 || limit > 500) throw new ArgumentException("offset >= 0; limit 1..500 lines/items.");
@@ -26,8 +37,8 @@ namespace TiaMcpServer.ModelContextProtocol
             // Use an enumerated identifier, not an arbitrary caller-controlled filesystem path.
             var files = Directory.GetFiles(folder, "*.md", SearchOption.AllDirectories)
                 .Select(p => new { Path = p, Id = p.Substring(folder.Length + 1).Replace('\\', '/') }).OrderBy(p => p.Id, StringComparer.Ordinal).ToList();
-            var provenance = JsonNode.Parse(File.ReadAllText(TiaOpenness.Shared.BundleLayout.RequirePath(root, "reference/siemens-openness/UPSTREAM.json")))!
-                .AsObject();
+            const string resource = "reference/siemens-openness/UPSTREAM.json";
+            var provenance = ParseBundledObject(File.ReadAllText(TiaOpenness.Shared.BundleLayout.RequirePath(root, resource)), resource);
             var result = new JsonObject {
                 ["source"] = "siemens/tia-portal-ai-extensions", ["commit"] = provenance["commit"]!.DeepClone(),
                 ["scope"] = provenance["scope"]?.DeepClone(), ["referenceDataOnly"] = true };

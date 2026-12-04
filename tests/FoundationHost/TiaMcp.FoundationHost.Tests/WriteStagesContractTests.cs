@@ -10,6 +10,74 @@ using Xunit;
 public sealed class WriteStagesContractTests
 {
     [Fact]
+    public void Table_entry_readback_requires_boolean_proof()
+    {
+        const string name = "ManagePlcTableEntries";
+        var evidence = new JsonObject { ["action"] = "createTable", ["tableCountBefore"] = 0, ["tableCountAfter"] = 1,
+            ["readbackVerified"] = true, ["operationSuccess"] = true };
+        var body = StageEnvelope(name, new JsonObject { ["evidence"] = evidence });
+        Assert.Equal(StageState.Done, WriteStages.For(name, body)?.Readback);
+        evidence["readbackVerified"] = false;
+        Assert.Equal(StageState.NotDone, WriteStages.For(name, body)?.Readback);
+        evidence["readbackVerified"] = "true";
+        Assert.Equal(StageState.NotDone, WriteStages.For(name, body)?.Readback);
+    }
+
+    [Theory, InlineData("ImportPlcWatchTableOffline"), InlineData("ManagePlcProtection")]
+    public void Watch_table_import_and_protection_changes_use_boolean_readback(string tool)
+    {
+        using var scope = Host.HardwareContract.UseRelease("21");
+        foreach (bool verified in new[] { true, false })
+        {
+            var evidence = new JsonObject { ["mayHaveChanged"] = true, ["operationSuccess"] = verified, ["readbackVerified"] = verified };
+            if (tool == "ManagePlcProtection") evidence["action"] = "setAccessLevel";
+            var reply = new Host.ResponseMessage { Meta = evidence };
+            var mapped = tool == "ManagePlcProtection" ? Host.SecurityToolContract.MapResult(tool, reply, false, true)
+                : Host.PlcToolContract.Map(tool, reply, true, true);
+            Assert.Equal(verified ? StageState.Done : StageState.NotDone, WriteStages.For(tool, mapped.StructuredContent!.AsObject())?.Readback);
+        }
+    }
+
+    [Theory, InlineData("CreateHardwareDevice"), InlineData("CreateDevice"), InlineData("CreateHardwareCatalogDevice")]
+    public void Catalog_creation_uses_the_verified_device_status(string name)
+    {
+        var data = new JsonObject { ["attempted"] = true, ["executed"] = true, ["status"] = "created-verified" };
+        var body = StageEnvelope(name, data);
+        Assert.Equal(StageState.Done, WriteStages.For(name, body)?.Readback);
+        body["meta"]!["outcome"] = "rejected-before-operation";
+        Assert.Equal(StageState.NotDone, WriteStages.For(name, body)?.Readback);
+        body["meta"]!["outcome"] = "unknown";
+        data["status"] = "outcome-unknown";
+        Assert.Equal(StageState.NotDone, WriteStages.For(name, body)?.Readback);
+    }
+
+    [Fact]
+    public void Block_document_import_reads_back_only_matching_SD_documents()
+    {
+        const string name = "ManagePlcBlockDocuments";
+        var data = new JsonObject { ["existsVerified"] = true, ["operationSuccess"] = true };
+        var body = StageEnvelope(name, data);
+        var import = JsonSerializer.SerializeToElement(new { action = "import" });
+        var stages = WriteStages.For(name, body, import);
+        Assert.NotNull(stages);
+        Assert.Equal(StageState.Done, stages.Write);
+        Assert.All(new[] { stages.Readback, stages.Compile, stages.Save, stages.Download, stages.Behavior }, stage => Assert.Equal(StageState.NotDone, stage));
+        data["action"] = "import";
+        data["sdDocumentsMatch"] = false;
+        Assert.Equal(StageState.NotDone, WriteStages.For(name, body)?.Readback);
+        data["sdDocumentsMatch"] = true;
+        Assert.Equal(StageState.Done, WriteStages.For(name, body)?.Readback);
+        body["meta"]!["outcome"] = "unknown";
+        Assert.Equal(StageState.Unknown, WriteStages.For(name, body)?.Write);
+        data["action"] = "export";
+        Assert.Null(WriteStages.For(name, body, import));
+        Assert.True(WriteStages.IsReadAction(name, "list"));
+    }
+
+    private static JsonObject StageEnvelope(string name, JsonObject data) => new() {
+        ["data"] = data, ["meta"] = new JsonObject { ["tool"] = name, ["outcome"] = "succeeded", ["execution"] = "completed" } };
+
+    [Fact]
     public void Verified_import_maps_the_compiled_and_exported_document()
     {
         const string name = "ImportPlcBlockVerified";

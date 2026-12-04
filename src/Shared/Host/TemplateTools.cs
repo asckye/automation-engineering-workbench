@@ -37,6 +37,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 [Description("Structured JSON rows; exact shape is specified in the tool description.")] string rowsJson)
             => OfflineToolExecution
                 .RunOfflineAnalysisTool("BuildPlcAliasAlarmLad", meta => {
+                    meta["mayHaveWrittenFiles"] = false;
                     meta["xml"] = PlcAliasAlarmBuilder.Build(blockName, blockNumber, rowsJson); meta["targetVersion"] = "V21"; meta["nativeValidated"] = false;
                     return "Boolean alias/alarm LAD XML composed.";
                 });

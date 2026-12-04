@@ -343,6 +343,27 @@ public sealed class NativeWriteFrameworkTests
         }
     }
 
+    [Fact]
+    public void Scoped_export_failure_after_dispatch_keeps_the_file_outcome_unknown()
+    {
+        const string tool = "ManagePlcBlockDocuments";
+        using var inputs = new Inputs();
+        using var scope = Host.HardwareContract.UseRelease("21");
+        var reply = Run("sd-scoped-export-failure", Path.GetDirectoryName(inputs.Nodes)!);
+        var meta = reply["Meta"]!.AsObject();
+        Assert.True((bool?)meta["mayHaveWrittenFiles"]);
+        Assert.False((bool?)meta["mayHaveChanged"]);
+        Assert.Equal("ReadOrWriteFailed", (string?)meta["status"]);
+        var response = new Host.ResponseMessage { Message = (string?)reply["Message"], Meta = meta };
+        foreach (var mapped in new[] { Host.EngineeringToolContract.Map(tool, response, writes: true),
+            Host.OfflineContracts.Map(tool, response, writes: true, current: true) })
+        {
+            Assert.Equal("unknown", (string?)mapped.StructuredContent?["meta"]?["outcome"]);
+            Assert.Equal("OUTCOME_UNKNOWN", (string?)mapped.StructuredContent?["error"]?["code"]);
+        }
+        Assert.False(meta.ContainsKey("action"));
+    }
+
     [Theory]
     [InlineData("sd-scoped-auto-true", true)]
     [InlineData("sd-scoped-auto-false", false)]
@@ -371,6 +392,7 @@ public sealed class NativeWriteFrameworkTests
         using var inputs = new Inputs();
         var probe = Run(scenario, Path.GetDirectoryName(inputs.Nodes)!);
         var meta = probe["reply"]!["Meta"]!;
+        Assert.Equal("import", (string?)meta["action"]);
         Assert.Equal(1, (int?)probe["calls"]);
         Assert.True((bool?)meta["writeReturned"]);
         Assert.Equal(number, (int?)meta["importedBlock"]?["number"]);

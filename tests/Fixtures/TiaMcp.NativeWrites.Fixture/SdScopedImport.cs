@@ -23,7 +23,7 @@ namespace Siemens.Engineering.SW.Blocks
     {
         public string Name { get; set; } = "";
         public PlcBlockGroup? Parent { get; set; }
-        public SdResult ExportAsDocuments(DirectoryInfo directory, string name) => throw new NotSupportedException();
+        public SdResult ExportAsDocuments(DirectoryInfo directory, string name) => throw new IOException("SD export interrupted.");
     }
 
     internal sealed partial class SdBlockComposition
@@ -100,6 +100,14 @@ namespace TiaMcp.Adapters.Native.Plc
                 meta["parameter"] = error.ParamName;
                 return new PlcB5Reply { Meta = meta, Message = error.Message };
             }
+            catch (IOException error) when (meta.TryGetValue("mayHaveWrittenFiles", out var written) && written is true)
+            {
+                LegacyResponseMetadata.Complete(meta, false);
+                meta["apiCallSuccess"] = false;
+                meta["status"] = StepFailureStatus.Of(error);
+                meta["nativeMessage"] = error.Message;
+                return new PlcB5Reply { Meta = meta, Message = tool + " failed" };
+            }
         }
     }
 }
@@ -120,6 +128,12 @@ namespace TiaMcp.Tests.NativeWrites
             PlcBatchImportRecovery.Root = directory;
             var session = new ImportSession(null);
             var group = session.Root;
+            if (scenario == "sd-scoped-export-failure")
+            {
+                var block = new FC { Name = "Target", Parent = group };
+                group.Blocks.Add(block.Name, block);
+                return new PlcB5Adapter(session).ManagePlcBlockDocuments("PLC", "export", block.Name, directoryPath: directory, dryRun: false);
+            }
             bool startup = scenario == "sd-scoped-startup";
             bool lad = scenario == "sd-scoped-lad";
             string name = startup ? "MCP_RC_OBStart" : lad ? "MCP_RC_FC" : "Target";

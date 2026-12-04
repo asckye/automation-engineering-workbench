@@ -399,6 +399,40 @@ public sealed class OfflineDocumentOutcomeTests
     }
 
     [Fact]
+    public void Malformed_bundled_guidance_reports_the_resource()
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        using var session = fixture.EnterSession();
+        string folder = Path.Combine(fixture.Root, "reference", "siemens-openness");
+        Directory.CreateDirectory(Path.Combine(folder, "skills"));
+        string provenance = Path.Combine(folder, "UPSTREAM.json");
+        File.WriteAllText(provenance, "{");
+        const string tool = "GetOpennessGuidance";
+        var result = Host.OfflineContracts.Run(tool, () => Host.OfflineToolExecution.RunOfflineAnalysisTool(tool, meta => {
+            meta["data"] = TiaMcpServer.ModelContextProtocol.EcosystemFiles.Guidance(fixture.Root, "", "", 0, 1);
+            return "Guidance loaded.";
+        }));
+        Assert.Equal("RESOURCE_UNAVAILABLE", (string?)result.StructuredContent?["error"]?["code"]);
+        Assert.Equal("reference-siemens-openness-upstream-json", (string?)result.StructuredContent?["error"]?["details"]?["resource"]);
+    }
+
+    [Fact]
+    public void Damaged_embedded_catalog_reports_the_resource()
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        using var session = fixture.EnterSession();
+        const string tool = "GetV21EcosystemCatalog", resource = "TiaMcp.V21Ecosystem.json";
+        var result = Host.OfflineContracts.Run(tool, () => Host.OfflineToolExecution.RunOfflineAnalysisTool(tool, meta => {
+            meta["data"] = TiaMcpServer.ModelContextProtocol.EcosystemFiles.ParseBundledObject("{", resource);
+            return "Catalog loaded.";
+        }));
+        Assert.Equal("RESOURCE_UNAVAILABLE", (string?)result.StructuredContent?["error"]?["code"]);
+        Assert.Equal("tia-mcp-v21-ecosystem-json", (string?)result.StructuredContent?["error"]?["details"]?["resource"]);
+        var valid = new Host.V21EcosystemTools().ReadV21EcosystemCatalogV4(limit: 1).StructuredContent!;
+        Assert.True((bool?)valid["ok"], valid.ToJsonString());
+    }
+
+    [Fact]
     public async Task Declared_integer_bounds_are_explained_on_another_tool()
     {
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("15.1");

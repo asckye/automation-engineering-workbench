@@ -583,6 +583,7 @@ namespace TiaMcp.Adapters.Native.Plc
                         .Items(WatchNative.Entries((PlcWatchTable)_session.ExactObjectUnder(root, tablePath, "WatchTables", "watch table"))).Count();
                     meta["entryCountAfter"] = after;
                     if (after != all.Length + 1) throw new InvalidOperationException("Entry count did not increase by one after Create (fresh readback).");
+                    meta["readbackVerified"] = true;
                     meta["after"] = TableEntryRow(created, after - 1);
                     return "Comment entry appended to the watch table and counted back; project not saved.";
                 }

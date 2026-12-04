@@ -242,11 +242,16 @@ namespace TiaMcpServer.ModelContextProtocol
                 outcome = Outcome.RejectedBeforeOperation; error =
                     new Error("The runtime API is unavailable.", new ResourceUnavailableDetails("PLCSIM Advanced API"));
             }
-            else if (tool == "ManagePlcSimAdvancedInstance" && status == "plcsim-no-program-loaded")
+            else if (tool == "ManagePlcSimAdvancedInstance" && status is "plcsim-no-program-loaded" or "plcsim-invalid-configuration"
+                or "plcsim-instance-not-running")
             {
                 outcome = Outcome.RejectedBeforeOperation;
-                error = new Error("Download a PLC program to the powered-on instance before running it.",
-                    new PreconditionFailedDetails(status, (string?)data["instance"]));
+                string message = status switch {
+                    "plcsim-invalid-configuration" => "Check the instance's network interface and virtual adapter before powering it on.",
+                    "plcsim-instance-not-running" => "Power the instance on before running it.",
+                    _ => "Download a PLC program to the powered-on instance before running it."
+                };
+                error = new Error(message, new PreconditionFailedDetails(status, (string?)data["instance"]));
             }
             else if (tool == "CompareSoftwareToOnline" && Flag(data, "isOnline") == false)
             {

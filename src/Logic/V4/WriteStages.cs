@@ -77,6 +77,7 @@ namespace TiaMcp.Logic.V4
             ["ImportPlcBlocksDocuments"] = Offline(Engineering),
             ["ImportPlcExternalSource"] = Offline(Engineering),
             ["ImportPlcWatchTableOffline"] = Offline(Engineering),
+            ["ManagePlcBlockDocuments"] = new(BlockDocuments, offline: true, reads: ReadOrList),
             ["ManagePlcBlockProtection"] = Offline(Engineering, Read),
             ["ManagePlcBlockWriteProtection"] = Offline(Engineering, Read),
             ["ManagePlcDocuments"] = Offline(Engineering, ReadOrList, "export"),
@@ -118,10 +119,10 @@ namespace TiaMcp.Logic.V4
             ["AttachDeviceNodeToSubnet"] = Offline(Engineering),
             ["CompileDevice"] = new(Compiler),
             ["ConnectDeviceNodesToProfinetSubnet"] = Offline(Engineering),
-            ["CreateDevice"] = Offline(Engineering),
+            ["CreateDevice"] = new(DeviceAdd, offline: true),
             ["CreateGsdDevice"] = Offline(Engineering),
-            ["CreateHardwareCatalogDevice"] = Offline(Engineering),
-            ["CreateHardwareDevice"] = Offline(Engineering),
+            ["CreateHardwareCatalogDevice"] = new(DeviceAdd, offline: true),
+            ["CreateHardwareDevice"] = new(DeviceAdd, offline: true),
             ["EnsureSubnet"] = Offline(Engineering),
             ["ExchangeSystemDiagnosticsSettings"] = Offline(Engineering, "export"),
             ["ImportDeviceAml"] = Offline(Engineering),
@@ -385,7 +386,6 @@ namespace TiaMcp.Logic.V4
             ["ScanPlcSourceAnnotations"] = FileOutput,
             ["ManagePlcGitRepository"] = FileOutput,
 
-            ["ManagePlcBlockDocuments"] = ActionNotInResult,
             ["ExchangePlcSupervisions"] = ActionNotInResult,
             ["ExchangeMotionCamData"] = ActionNotInResult,
             ["ManageDccChart"] = ActionNotInResult,
@@ -442,7 +442,7 @@ namespace TiaMcp.Logic.V4
             return new Stages(write, readback, NotDone, NotDone, NotDone, NotDone);
         }
 
-        private static readonly string[] VerificationFlags = ["verified", "verifiedAbsent", "bindingVerified", "verificationSuccess"];
+        private static readonly string[] VerificationFlags = ["verified", "verifiedAbsent", "bindingVerified", "verificationSuccess", "readbackVerified"];
 
         private static bool? Flag(JsonObject? evidence, string key)
             => evidence?[key] is JsonValue value && value.TryGetValue<bool>(out var flag) ? flag : null;
@@ -474,19 +474,32 @@ namespace TiaMcp.Logic.V4
             => Engineering(write, Flag(evidence, "importAttempted") == true ? evidence : null);
 
         private static Stages Engineering(StageState write, JsonObject? evidence) => new(write, Readback(write, evidence), NotDone, NotDone, NotDone, NotDone);
+        private static Stages DeviceAdd(StageState write, JsonObject? data)
+            => new(write, write != NotDone && Text(data, "status") == "created-verified" ? Done : NotDone, NotDone, NotDone, NotDone, NotDone);
         private static Stages ProjectData(StageState write, JsonObject? evidence)
             => ProjectData(write, Readback(write, evidence));
         private static Stages ProjectData(StageState write, StageState readback)
             => new(write, readback, NotApplicable, NotDone, NotApplicable, NotApplicable);
         private static Stages Online(StageState write, JsonObject? evidence)
             => new(write, Readback(write, evidence, AllVerified(evidence?["items"])), NotApplicable, NotApplicable, NotApplicable, NotDone);
-        private static Stages? DataBlockSnapshot(StageState write, JsonObject? data, JsonElement arguments)
+        private static string? Action(JsonObject? evidence, JsonElement arguments)
         {
-            var evidence = Evidence(data);
             var action = Text(evidence, "action");
             if (action == null && arguments.ValueKind == JsonValueKind.Object && arguments.TryGetProperty("action", out var requested)
                 && requested.ValueKind == JsonValueKind.String) action = requested.GetString();
-            return action switch {
+            return action;
+        }
+        private static Stages? BlockDocuments(StageState write, JsonObject? data, JsonElement arguments)
+        {
+            var evidence = Evidence(data);
+            if (Action(evidence, arguments) != "import") return null;
+            var readback = write != NotDone && Flag(evidence, "sdDocumentsMatch") == true ? Done : NotDone;
+            return new Stages(write, readback, NotDone, NotDone, NotDone, NotDone);
+        }
+        private static Stages? DataBlockSnapshot(StageState write, JsonObject? data, JsonElement arguments)
+        {
+            var evidence = Evidence(data);
+            return Action(evidence, arguments) switch {
                 "createSnapshot" => ProjectData(write, evidence),
                 "loadSnapshotAsActualValues" or "loadStartValuesAsActualValues" => Online(write, evidence),
                 _ => null

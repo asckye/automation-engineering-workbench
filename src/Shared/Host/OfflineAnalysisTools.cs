@@ -181,6 +181,7 @@ namespace TiaMcpServer.ModelContextProtocol
             int limit = 100)
             => OfflineToolExecution.RunOfflineAnalysisTool("ExtractPlcBlockMetrics", meta =>
             {
+                meta["mayHaveWrittenFiles"] = false;
                 OfflineAnalysisLogic.ValidatePage(offset, limit);
                 if (string.IsNullOrWhiteSpace(path) || !Path.IsPathRooted(path)) throw new ArgumentException("Absolute file or directory path required.");
                 var extensions = OfflineAnalysisLogic.ParseExtensions(extensionsJson);

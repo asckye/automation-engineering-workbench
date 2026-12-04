@@ -187,10 +187,21 @@ namespace TiaMcp.Logic.V4
             var result = input.DeepClone().AsObject();
             foreach (var alias in DefaultTargets(tool, input, required))
                 result[alias.Canonical] = alias.Canonical == "exportDirectory"
-                    ? IsPlcDocumentExport(tool) || ExportActionOnly(tool)
-                        ? Path.Combine(directory, tool) : directory
+                    ? DefaultExportDirectory(tool, directory)
                     : Path.Combine(directory, tool + Extension(tool));
             return result;
+        }
+
+        private static string DefaultExportDirectory(string tool, string exportDirectory)
+        {
+            if (!IsPlcDocumentExport(tool)) return ExportActionOnly(tool) ? Path.Combine(exportDirectory, tool) : exportDirectory;
+            string first = Path.Combine(exportDirectory, tool);
+            for (int i = 1; i <= 1000; i++)
+            {
+                string candidate = i == 1 ? first : first + "-" + i.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if (!Directory.Exists(candidate) && !File.Exists(candidate)) return candidate;
+            }
+            throw new ArgumentException("All 1000 default output paths are in use. Supply exportDirectory explicitly.", nameof(exportDirectory));
         }
 
         private static string Extension(string tool) => tool switch {

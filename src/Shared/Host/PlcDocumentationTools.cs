@@ -160,6 +160,7 @@ namespace TiaMcpServer.ModelContextProtocol
             int limit = 500)
             => OfflineToolExecution.RunOfflineAnalysisTool("AnalyzePlcSclSource", meta =>
             {
+                meta["mayHaveWrittenFiles"] = false;
                 if (limit < 1 || limit > 5000) throw new ArgumentException("limit must be between 1 and 5000.");
                 var hasText = !string.IsNullOrWhiteSpace(sourceText);
                 var hasFile = !string.IsNullOrWhiteSpace(filePath);

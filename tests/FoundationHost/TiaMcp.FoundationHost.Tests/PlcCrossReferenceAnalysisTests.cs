@@ -1,4 +1,5 @@
 extern alias foundationhost;
+extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -15,6 +16,19 @@ using OperatorConnection = foundationhost::TiaMcp.FoundationHost.OperatorConnect
 
 public sealed class PlcCrossReferenceAnalysisTests
 {
+    [Fact]
+    public void Accesses_without_a_target_identifies_the_missing_parameter()
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        using var session = fixture.EnterSession();
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "SimaticMl", "21", "FC_Latch.xml"), Path.Combine(fixture.Root, "FC_Latch.xml"));
+        var tool = new toolpipeline::TiaMcpServer.ModelContextProtocol.PlcOfflineTools();
+        var body = tool.AnalyzePlcReferencesV4(fixture.Root, "accesses").StructuredContent!;
+        Assert.Equal("INVALID_ARGUMENT", (string?)body["error"]?["code"]);
+        Assert.Equal("rejected-before-operation", (string?)body["meta"]?["outcome"]);
+        Assert.Equal("/target", (string?)body["error"]?["details"]?["parameter"]);
+    }
+
     [Theory]
     [InlineData("17")]
     [InlineData("21")]

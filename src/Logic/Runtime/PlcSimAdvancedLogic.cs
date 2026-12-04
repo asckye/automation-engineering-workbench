@@ -383,8 +383,17 @@ namespace TiaMcpServer.Runtime
             return "PLCSIM Advanced " + action + " returned ERuntimeErrorCode " + code + "; the action did not complete.";
         }
 
-        public static bool RunRefusedWithoutProgram(string? action, string exceptionType, int? errorCode, string? stateAfter, bool? registeredAfter)
-            => action == "run" && exceptionType == "SimulationRuntimeException" && errorCode == -52
-                && stateAfter == "Stop" && registeredAfter == true;
+        public static string? RefusedUnchanged(string? action, string exceptionType, int? code, JsonObject? stateBefore, JsonObject? stateAfter,
+            bool? registeredAfter, bool interfaceRequested)
+        {
+            if (exceptionType != "SimulationRuntimeException" || registeredAfter != true || stateBefore == null
+                || !JsonNode.DeepEquals(stateBefore, stateAfter)) return null;
+            return (action, code, stateBefore["operatingState"]?.ToString()) switch {
+                ("run", -52, "Stop") => "plcsim-no-program-loaded",
+                ("powerOn", -28, "Off") when !interfaceRequested => "plcsim-invalid-configuration",
+                ("run", -14, "Off") => "plcsim-instance-not-running",
+                _ => null
+            };
+        }
     }
 }

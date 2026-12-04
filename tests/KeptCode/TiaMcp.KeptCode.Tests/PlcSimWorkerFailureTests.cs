@@ -22,6 +22,7 @@ public sealed class PlcSimWorkerFailureTests
     private sealed class Instance(Exception failure)
     {
         public void Run() => throw failure;
+        public void PowerOn() => throw failure;
     }
 
     private static class MissingInstanceManager
@@ -52,22 +53,53 @@ public sealed class PlcSimWorkerFailureTests
     [InlineData(Manage, true, null, "Stop", false, -52, false)]
     [InlineData(Manage, true, null, "Stop", null, -52, false)]
     [InlineData(Manage, true, null, "Stop", true, -53, false)]
+    [InlineData(Manage, true, null, "Stop", true, -52, false, true)]
     public void Only_a_dispatched_empty_run_with_confirming_probes_proves_no_change(string tool, bool? mayHaveChanged, bool? executed,
-        string? state, bool? registered, int code, bool refused)
+        string? state, bool? registered, int code, bool refused, bool changed = false)
     {
-        var instance = new Instance(new SimulationRuntimeException((ERuntimeErrorCode)code));
-        var report = PlcSimAdvancedAdapter.RunPlcSimTool(tool, false, (data, meta) => {
-            data["action"] = "run";
-            data["stateAfter"] = new JsonObject { ["operatingState"] = state };
-            data["registeredAfter"] = registered;
-            data["executed"] = executed;
-            meta["mayHaveChanged"] = mayHaveChanged;
-            return PlcSimAdvancedChannel.Lifecycle(instance, "run", 1000)!;
-        });
+        var report = LifecycleFailure(tool, "run", code, state, registered, mayHaveChanged, executed, false, changed);
         Assert.False(report.Ok);
         Assert.Equal(refused ? "plcsim-no-program-loaded" : "ReadOrWriteFailed", (string?)report.Meta!["status"]);
         Assert.Equal(refused ? false : mayHaveChanged, (bool?)report.Meta["mayHaveChanged"]);
         Assert.Equal(tool + " failed: PLCSIM Advanced Run failed: SimulationRuntimeException: native failure", report.Message);
+    }
+
+    [Theory]
+    [InlineData("powerOn", -28, true, false, false, "plcsim-invalid-configuration")]
+    [InlineData("run", -14, true, false, false, "plcsim-instance-not-running")]
+    [InlineData("powerOn", -28, true, true, false, null)]
+    [InlineData("powerOn", -28, true, false, true, null)]
+    [InlineData("run", -14, true, false, true, null)]
+    [InlineData("powerOn", -28, false, false, false, null)]
+    [InlineData("run", -28, true, false, false, null)]
+    [InlineData("powerOn", -53, true, false, false, null)]
+    public void Powered_off_instance_requires_a_matching_native_refusal_and_snapshot(string action, int code, bool registered,
+        bool interfaceRequested, bool changed, string? condition)
+    {
+        var report = LifecycleFailure(Manage, action, code, "Off", registered, true, null, interfaceRequested, changed);
+        Assert.False(report.Ok);
+        Assert.Equal(condition ?? "ReadOrWriteFailed", (string?)report.Meta!["status"]);
+        Assert.Equal(condition == null, (bool?)report.Meta["mayHaveChanged"]);
+        string method = action == "powerOn" ? "PowerOn" : "Run";
+        Assert.Equal(Manage + " failed: PLCSIM Advanced " + method + " failed: SimulationRuntimeException: native failure", report.Message);
+    }
+
+    private static PlcSimAdvancedReport LifecycleFailure(string tool, string action, int code, string? state, bool? registered,
+        bool? mayHaveChanged, bool? executed, bool interfaceRequested, bool changed)
+    {
+        var instance = new Instance(new SimulationRuntimeException((ERuntimeErrorCode)code));
+        return PlcSimAdvancedAdapter.RunPlcSimTool(tool, false, (data, meta) => {
+            data["action"] = action;
+            var before = new JsonObject { ["operatingState"] = state, ["communicationInterface"] = "TCPIP", ["controllerIP"] = new JsonArray() };
+            data["stateBefore"] = before;
+            data["stateAfter"] = before.DeepClone();
+            if (changed) data["stateAfter"]!["communicationInterface"] = "Softbus";
+            if (interfaceRequested) data["communicationInterfaceRoute"] = new JsonObject();
+            data["registeredAfter"] = registered;
+            data["executed"] = executed;
+            meta["mayHaveChanged"] = mayHaveChanged;
+            return PlcSimAdvancedChannel.Lifecycle(instance, action, 1000)!;
+        });
     }
 
     [Fact]

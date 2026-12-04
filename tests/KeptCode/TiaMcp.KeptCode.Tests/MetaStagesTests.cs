@@ -124,7 +124,7 @@ public sealed class MetaStagesTests
     {
         var catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "manifest", "tools-list.json")))!
             ["tools"]!.AsArray().ToDictionary(row => (string)row!["name"]!, row => (string)row!["operation"]!);
-        Assert.Equal(205, WriteStages.Tools.Count());
+        Assert.Equal(206, WriteStages.Tools.Count());
         foreach (string name in WriteStages.Tools)
         {
             Assert.True(catalog.ContainsKey(name), name);

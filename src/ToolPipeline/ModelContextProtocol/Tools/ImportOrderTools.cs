@@ -33,6 +33,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("JSON array, e.g. [{\"Id\":\"UDT_A\"},{\"Id\":\"FB_A\",\"Dependencies\":[\"UDT_A\"]}]. IDs are unique ignoring case; dependency IDs " +
                 "must be included. Optional Target and integer Priority order independent artifacts.")] string artifactsJson)
             => OfflineToolExecution.RunOfflineAnalysisTool("PlanArtifactImportOrder", meta => {
+                meta["mayHaveWrittenFiles"] = false;
                 if (artifactsJson == null || artifactsJson.Length > 1024 * 1024) throw new ArgumentException("Provide at most one MiB of JSON.");
                 var plan = ImportDependencyPlanner
                     .Build(JsonSerializer.Deserialize<ImportOrderItem[]>(artifactsJson, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }));

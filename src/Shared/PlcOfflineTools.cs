@@ -58,6 +58,7 @@ namespace TiaMcpServer.ModelContextProtocol
             int offset = 0,
             int limit = 100)
             => OfflineToolExecution.RunOfflineAnalysisTool("AnalyzePlcReferences", meta => {
+                meta["mayHaveWrittenFiles"] = false;
                 meta["data"] = PlcOfflineReferences.Analyze(directory, action, target, maxDepth, offset, limit);
                 meta["dataComplete"] = false;
                 return "Partial offline reference query completed. Inspect failures, unresolvedCalls and scope; never use it alone to justify deletion.";

@@ -79,10 +79,11 @@ namespace TiaMcp.PlcWorker.Runtime
                     : errorCode == -4 // ERuntimeErrorCode.DoesNotExist
                         ? "NOT_FOUND" : "ReadOrWriteFailed";
                 if (tool == "ManagePlcSimAdvancedInstance" && (bool?)meta["mayHaveChanged"] == true && data["executed"] == null
-                    && native != null && PlcSimAdvancedLogic.RunRefusedWithoutProgram((string?)data["action"], native.GetType().Name, errorCode,
-                        (string?)data["stateAfter"]?["operatingState"], (bool?)data["registeredAfter"]))
+                    && native != null && PlcSimAdvancedLogic.RefusedUnchanged((string?)data["action"], native.GetType().Name, errorCode,
+                        data["stateBefore"] as JsonObject, data["stateAfter"] as JsonObject, (bool?)data["registeredAfter"],
+                        data["communicationInterfaceRoute"] != null) is string condition)
                 {
-                    meta["status"] = "plcsim-no-program-loaded";
+                    meta["status"] = condition;
                     meta["mayHaveChanged"] = false;
                 }
                 if (meta["status"]?.ToString() == "NOT_FOUND") meta["nativeMessage"] = cause.Message;

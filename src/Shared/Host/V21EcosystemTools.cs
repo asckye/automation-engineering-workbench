@@ -31,9 +31,11 @@ namespace TiaMcpServer.ModelContextProtocol
             => OfflineToolExecution.RunOfflineAnalysisTool("GetV21EcosystemCatalog", meta => {
                 if (source != "all" && source != "official" && source != "thirdParty") throw new ArgumentException("source must be all/official/thirdParty.");
                 if (offset < 0 || limit < 1 || limit > 100) throw new ArgumentException("offset >=0; limit 1..100.");
-                using var stream = typeof(V21EcosystemTools).Assembly.GetManifestResourceStream("TiaMcp.V21Ecosystem.json")!;
+                const string resource = "TiaMcp.V21Ecosystem.json";
+                using var stream = typeof(V21EcosystemTools).Assembly.GetManifestResourceStream(resource)
+                    ?? throw new TiaOpenness.Shared.BundleResourceUnavailableException(resource);
                 using var reader = new StreamReader(stream);
-                var catalog = JsonNode.Parse(reader.ReadToEnd())!.AsObject();
+                var catalog = EcosystemFiles.ParseBundledObject(reader.ReadToEnd(), resource);
                 var rows = catalog["entries"]!.AsArray().Where(n => (source == "all" || n!["sourceKind"]!.GetValue<string>() == source)
                     && (query.Length == 0 || n!.ToJsonString().IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)).ToArray();
                 meta["surveyDate"] = catalog["surveyDate"]!.DeepClone(); meta["scope"] = catalog["scope"]!.DeepClone();
@@ -60,6 +62,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 "paths.")] string schemaDirectory)
             => OfflineToolExecution
                 .RunOfflineAnalysisTool("ValidatePlcDocumentSchemas", meta => {
+                    meta["mayHaveWrittenFiles"] = false;
                     meta["data"] = PlcSchemaValidation.Validate(filePath, schemaDirectory);
                     return "Fragment XSD checks completed. This is not whole-document or native import validation.";
                 });
