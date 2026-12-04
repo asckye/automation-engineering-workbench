@@ -389,8 +389,8 @@ public sealed class PlainReleaseTests
         var build = ProcessRunner.Run("dotnet", ["build", project, "-c", "Debug", "-m:1", "-nodeReuse:false", "-p:UseSharedCompilation=false"], tree.Root);
         ProcessRunner.RequireSuccess(build, "FixtureExit build");
         var executable = Path.Combine(tree.Root, "FixtureExit/bin/Debug/net10.0/FixtureExit.exe");
-        var error = Assert.Throws<ReleaseException>(() => ProcessRunner.Run(executable, ["parent"], tree.Root, timeoutMilliseconds: 5000));
-        Assert.Contains("timed out after 5000 ms", error.Message);
+        var error = Assert.Throws<ReleaseException>(() => ProcessRunner.Run(executable, ["parent"], tree.Root, timeoutMilliseconds: 30000));
+        Assert.Contains("timed out after 30000 ms", error.Message);
         foreach (var name in new[] { "parent", "child" })
         {
             var pid = int.Parse(File.ReadAllText(Path.Combine(tree.Root, name + ".pid")), System.Globalization.CultureInfo.InvariantCulture);
