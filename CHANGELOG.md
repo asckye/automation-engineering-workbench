@@ -12,6 +12,7 @@
 - `AnalyzePlcReferences` identifies a missing `target` on an `accesses` query as `INVALID_ARGUMENT`. Offline tools that analyze caller input now record when they made no file changes.
 - Single and batch SIMATIC SD exports select the next available session directory when the default is occupied. Refusals identify the output parameter.
 - PLCSIM Advanced reports how to correct a refused power-on (−28) or run (−14) when the registered instance remains off and its state snapshot is unchanged.
+- Classic HMI and motion tools, optional-package tools, and offline tools now require evidence that nothing changed before reporting a write as refused. A missing optional-package worker reply leaves the write outcome unknown.
 
 ## [4.1.0] - 2026-12-04
 

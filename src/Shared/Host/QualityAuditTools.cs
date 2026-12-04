@@ -53,7 +53,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 [Description("Maximum networks per block before a warning, 1..10000.")] int maxNetworks = 100,
                 [Description("Optional new absolute .html/.pdf report path; empty returns JSON only.")] string reportPath = "",
                 [Description(SemanticRulesDescription)] bool semanticRules = false)
-            => OfflineToolExecution.RunOfflineAnalysisTool("AuditEngineeringExports", meta =>
+            => OfflineToolExecution.RunOfflineAnalysisTool("AuditEngineeringExports", (meta, beginWrite) =>
             {
                 var output = string.IsNullOrEmpty(reportPath) ? null : OfflineToolExecution.PlanOutput(reportPath, nameof(reportPath),
                     "Supply a new absolute reportPath in an existing directory; existing outputs cannot be overwritten.");
@@ -74,6 +74,7 @@ namespace TiaMcpServer.ModelContextProtocol
                                 "PDF report.",
                                     "reportPath");
                         var request = new JsonObject { ["mode"] = "audit-pdf", ["outputPath"] = output.FullName, ["report"] = result.DeepClone() };
+                        beginWrite();
                         var render = EcosystemFiles.Run(python, new[] { "-I", "-X", "utf8", bridge }, output.DirectoryName!, request.ToJsonString(), 60)
                             .GetAwaiter().GetResult();
                         meta["pdfRenderer"] = render;
@@ -81,6 +82,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     }
                     else
                     {
+                        beginWrite();
                         using (var stream = new FileStream(output.FullName, FileMode.CreateNew, FileAccess.Write))
                         using (var writer = new StreamWriter(stream, new UTF8Encoding(false))) writer.Write(EngineeringQualityAudit.Html(result));
                     }

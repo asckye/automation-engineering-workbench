@@ -37,7 +37,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("mermaidDirection: direction of the generated Mermaid diagram - TB or LR.")] string mermaidDirection = "LR",
             string outputPath = "",
             [Description("maxChars: cap on characters rendered.")] int maxChars = 60000)
-            => OfflineToolExecution.RunOfflineAnalysisTool("RenderPlcBlockDocument", meta =>
+            => OfflineToolExecution.RunOfflineAnalysisTool("RenderPlcBlockDocument", (meta, beginWrite) =>
             {
                 if (string.IsNullOrWhiteSpace(blockPath)) meta["mayHaveWrittenFiles"] = false;
                 if (maxChars < 1000 || maxChars > 2000000) throw new ArgumentException("maxChars must be between 1000 and 2000000.");
@@ -57,7 +57,8 @@ namespace TiaMcpServer.ModelContextProtocol
                     }
                     else
                     {
-                        var export = HostToolServices.ExportBlockDocument(softwarePath, blockPath);
+                        beginWrite();
+                        var export = OfflineToolExecution.ExportBlockDocument(softwarePath, blockPath, meta);
                         temp = export.TempDir; path = export.XmlPath;
                         meta["source"] = new JsonObject {
                             ["mode"] = "block", ["softwarePath"] = softwarePath, ["blockPath"] = blockPath, ["tempExportDeleted"] = true };
@@ -75,6 +76,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     meta["truncated"] = md.Length > maxChars;
                     if (output != null)
                     {
+                        beginWrite();
                         OfflineToolExecution.WriteNewDocument(output, md, new UTF8Encoding(false), meta);
                         meta["output"] = VerifyOutput(output);
                     }

@@ -66,11 +66,12 @@ namespace TiaMcpServer.ModelContextProtocol
             HostBehavior.RemoveResponseCredentials(data);
             var success = data.ContainsKey("operationSuccess") ? Flag(data, "operationSuccess") : Flag(data, "success");
             bool issued = Flag(data, "mayHaveChanged") == true || Flag(data, "mayHaveWrittenFiles") == true;
+            bool before = !issued && (readOnly || Flag(data, "mayHaveChanged") == false);
             bool unknown = Flag(data, "mappingVerified") == false || !readOnly && Flag(data, "writeOutcomeUnknown") == true;
             string status = data["v4FailureCode"]?.ToString() ?? data["status"]?.ToString() ?? "";
             var refusal = HostBehavior.DocumentedRefusal(data, !readOnly, out bool unconfirmed)
                 ?? HostBehavior.KnownRefusal(data, success, HardwareContract.ReleaseKey, tool, field => McpServer.MissingTargetDetails(tool, field))
-                    ?? Refusal(tool, status, data);
+                    ?? (before ? Refusal(tool, status, data) : null);
             if (tool == "ManageClassicHmiScript" && (string?)data["unsupportedBy"] == "target" && refusal != null)
             {
                 data["status"] = "UnsupportedOnTarget";

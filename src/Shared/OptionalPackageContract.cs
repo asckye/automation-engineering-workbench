@@ -24,11 +24,12 @@ namespace TiaMcpServer.ModelContextProtocol
 
         private static bool WorkerOutcomeLost(Exception exception) => TiaOpenness.Shared.HostFailurePolicy.WorkerOutcomeUnknown(exception);
 
-        internal static void RecordFailure(JsonObject data, Exception exception)
+        internal static void RecordFailure(JsonObject data, Exception exception, bool writes)
         {
             var cause = exception.GetBaseException();
             data["failureType"] = cause.GetType().Name;
-            if (Issued(data) || WorkerOutcomeLost(exception)) return;
+            if (Issued(data) || WorkerOutcomeLost(exception) || writes && !HostBehavior.ProvenRefusal(exception)) return;
+            if (writes) data["mayHaveChanged"] = false;
             data["operationNotStarted"] = true;
             string? code = TiaOpenness.Shared.HostFailurePolicy.WorkerMark(exception, "workerLimitBytes", false) ? "LIMIT_EXCEEDED"
                 : cause is PortalException portal ? portal.Code switch
@@ -61,7 +62,7 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 if (dispatched.HasValue) return McpServer.TargetFailure(tool, ex, dispatched.Value);
                 var evidence = new JsonObject();
-                RecordFailure(evidence, ex);
+                RecordFailure(evidence, ex, writes);
                 return MapOutcome(tool, new ResponseMessage { Meta = evidence }, writes, offset, limit, writes && WorkerOutcomeLost(ex));
             }
         }
@@ -74,11 +75,12 @@ namespace TiaMcpServer.ModelContextProtocol
             var data = response.Meta?.DeepClone().AsObject() ?? new JsonObject();
             HostBehavior.RemoveResponseCredentials(data);
             bool issued = Issued(data);
+            bool before = !issued && (!writes || Flag(data, "mayHaveChanged") == false);
             bool reset = writes && Flag(data, "writeOutcomeUnknown") == true;
             bool? success = Flag(data, "operationSuccess") ?? Flag(data, "success");
             string status = data["status"]?.ToString() ?? "";
-            string? rejection = data["rejectionCode"]?.ToString();
-            if (!issued && status == "InvalidState" && !data.ContainsKey("apiCallSuccess")) rejection = "PROJECT_NOT_BOUND";
+            string? rejection = before ? data["rejectionCode"]?.ToString() : null;
+            if (before && status == "InvalidState" && !data.ContainsKey("apiCallSuccess")) rejection = "PROJECT_NOT_BOUND";
             bool nativeKnown = Flag(data, "nativeResult").HasValue;
             if (Flag(data, "nativeResult") == false) success = false;
             bool stateRequired = (tool == "RunTestSuiteCase" || tool == "ExchangePlcSupervisions") && writes && rejection == null;
@@ -94,7 +96,7 @@ namespace TiaMcpServer.ModelContextProtocol
             if (testVerdict.HasValue) { success = testVerdict.Value; data["testPassed"] = testVerdict.Value; }
             bool verificationFailed = Flag(data, "expectedPresenceVerified") == false || Flag(data, "verifiedAbsent") == false;
             if (verificationFailed) success = false;
-            bool notStarted = Flag(data, "operationNotStarted") == true;
+            bool notStarted = (!writes || before) && Flag(data, "operationNotStarted") == true;
             bool fileFailure = tool == "ManageSinumerikArchive" && data["action"]?.ToString() is "archive" or "fAddressArchive"
                 && HostBehavior.UnchangedNativeFailure(data, success, allowWrittenFiles: true);
             bool unchangedFailure = fileFailure || HostBehavior.UnchangedNativeFailure(data, success);
@@ -117,14 +119,13 @@ namespace TiaMcpServer.ModelContextProtocol
                 : success == true ? Outcome.Succeeded : knownPartial ? Outcome.Partial
                 : writes && (nativeKnown || unchangedFailure) || verificationFailed ? Outcome.Failed : writes &&
                     !notStarted ? Outcome.Unknown : Outcome.ReadFailed;
-            string failureMessage = (rejection != null && outcome != Outcome.Unknown ? HostBehavior.SafeDiagnostic(data["nativeMessage"]?.ToString()) : null)
+            string failureMessage = (outcome == Outcome.RejectedBeforeOperation ? HostBehavior.SafeDiagnostic(data["nativeMessage"]?.ToString()) : null)
                 ?? HostBehavior.SafeDiagnostic(response.Message) ?? (outcome == Outcome.RejectedBeforeOperation && rejection ==
                 "UNSUPPORTED_CAPABILITY"
                 && (tool == "ExchangeCfcCharts" || tool == "ManageCfcChartProtection") && data["unsupportedReason"] is JsonValue reason
                 && reason.TryGetValue<string>(out var guardReason) ? guardReason : "The optional-package operation did not establish success.");
-            Error? error = refusal ?? (outcome == Outcome.Succeeded ? null : new Error(failureMessage,
-                outcome == Outcome.Unknown ? new OutcomeUnknownDetails("optional-package-operation", new Dictionary<string, JsonElement>())
-                : outcome == Outcome.Partial ? new PartialFailureDetails(imported, imported > 0 ? 1 : 0, 0)
+            Error? error = refusal ?? (outcome is Outcome.Succeeded or Outcome.Unknown ? null : new Error(failureMessage,
+                outcome == Outcome.Partial ? new PartialFailureDetails(imported, imported > 0 ? 1 : 0, 0)
                 : outcome == Outcome.RejectedBeforeOperation ? Rejection(rejection!, tool, data)
                 : new NativeOperationFailedDetails(null, HostBehavior.SafeDiagnostic(data["nativeMessage"]?.ToString() ?? response.Message),
                     new Dictionary<string, JsonElement>())));
@@ -142,6 +143,20 @@ namespace TiaMcpServer.ModelContextProtocol
                 && NativeResultState.TryUnsuccessful(data, writes, out var nativeOutcome, out var nativeError, tool)) {
                 outcome = nativeOutcome; error = nativeError; completeness = outcome == Outcome.Unknown ? Completeness.Unknown : outcome == Outcome.Partial
                     ? Completeness.Partial : Completeness.Complete;
+            }
+            if (outcome == Outcome.Unknown)
+            {
+                var native = error?.Details as OutcomeUnknownDetails;
+                var evidence = native?.Evidence.ToDictionary(p => p.Key, p => p.Value) ?? new Dictionary<string, JsonElement>();
+                if (native != null || !issued || !HostBehavior.ReportsOnlyPreflightRefusal(data))
+                {
+                    string? message = HostBehavior.SafeDiagnostic(data["nativeMessage"]?.ToString()) ?? HostBehavior.SafeDiagnostic(response.Message);
+                    if (message != null) evidence["nativeMessage"] = JsonSerializer.SerializeToElement(message);
+                }
+                data.Remove("nativeMessage");
+                string summary = native != null ? error!.Message
+                    : "The operation's outcome is unknown. Inspect the target before retrying. Do not replay this call automatically.";
+                error = new Error(summary, new OutcomeUnknownDetails(native?.Stage ?? "optional-package-operation", evidence, native?.Reason));
             }
             if (outcome == Outcome.Succeeded) data["summary"] = response.Message;
             if (data["records"] is JsonArray records) { data.Remove("records"); data["items"] = records; }

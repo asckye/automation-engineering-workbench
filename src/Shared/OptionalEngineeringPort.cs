@@ -28,22 +28,31 @@ internal sealed class OptionalEngineeringPort
     }
     internal ResponseMessage Invoke(string module, OptionalEngineeringRequest request)
     {
-        foreach (var text in new[] { request.ObjectPathJson, request.CollectionPathJson })
-            if (text.Length != 0) UnifiedPortService.ValidateAddress(text, optional: true);
-        if (request.PropertiesJson.Length != 0) UnifiedPortService.ValidateProperties(request.PropertiesJson);
-        request.IsWrite = OptionalEngineeringMutations.Writes(request);
-        if (TiaOpenness.Shared.ReleaseCapabilityQuery.OptionalProblem(HardwareContract.ReleaseKey, request) is string reason)
+        JsonObject arguments;
+        try
         {
-            var meta = JsonSerializer.SerializeToNode(OptionalEngineeringCapabilities.Refusal(reason).Meta)!.AsObject();
-            meta["action"] = new[] { request.Action, request.Kind, request.Source }.FirstOrDefault(value => !string.IsNullOrEmpty(value));
-            return new ResponseMessage { Message = reason, Meta = meta };
+            foreach (var text in new[] { request.ObjectPathJson, request.CollectionPathJson })
+                if (text.Length != 0) UnifiedPortService.ValidateAddress(text, optional: true);
+            if (request.PropertiesJson.Length != 0) UnifiedPortService.ValidateProperties(request.PropertiesJson);
+            request.IsWrite = OptionalEngineeringMutations.Writes(request);
+            if (TiaOpenness.Shared.ReleaseCapabilityQuery.OptionalProblem(HardwareContract.ReleaseKey, request) is string reason)
+            {
+                var meta = JsonSerializer.SerializeToNode(OptionalEngineeringCapabilities.Refusal(reason).Meta)!.AsObject();
+                meta["action"] = new[] { request.Action, request.Kind, request.Source }.FirstOrDefault(value => !string.IsNullOrEmpty(value));
+                return new ResponseMessage { Message = reason, Meta = meta };
+            }
+            foreach (var raw in new[] { "{}", "[]", "null" }) Input(request, raw);
+            arguments = new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request), ["dryRun"] = !request.IsWrite };
+            if (request.IsWrite)
+            {
+                arguments["confirm"] = true;
+                arguments["expectedProjectFile"] = _identity();
+            }
         }
-        foreach (var raw in new[] { "{}", "[]", "null" }) Input(request, raw);
-        var arguments = new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request), ["dryRun"] = !request.IsWrite };
-        if (request.IsWrite)
+        catch (Exception error)
         {
-            arguments["confirm"] = true;
-            arguments["expectedProjectFile"] = _identity();
+            error.Data["foundationKnownNoMutation"] = true;
+            throw;
         }
         var reply = _call(module, arguments) ?? throw new InvalidOperationException("Missing optional-product worker reply.");
         return JsonSerializer.Deserialize<ResponseMessage>(reply.ToJsonString())!;

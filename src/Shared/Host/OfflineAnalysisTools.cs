@@ -57,7 +57,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 try
                 {
                     var left = OfflineToolExecution.ResolveCompareSide("left", leftFilePath, leftBlockPath, softwarePath, meta, out leftTemp);
-                    var right = OfflineToolExecution.ResolveCompareSide("right", rightFilePath, rightBlockPath, softwarePath, meta, out rightTemp);
+                    var right = OfflineToolExecution.ResolveCompareSide("right", rightFilePath, rightBlockPath, softwarePath, meta,
+                        out rightTemp, priorExport: leftTemp != null);
                     JsonObject result;
                     if (leftTemp == null && rightTemp == null)
                     {
@@ -116,7 +117,7 @@ namespace TiaMcpServer.ModelContextProtocol
             int offset = 0,
             int limit = 200,
             [Description("csvPath: full path of the CSV file to write ('' = no CSV).")] string csvPath = "")
-            => OfflineToolExecution.RunOfflineAnalysisTool("ScanPlcSourceAnnotations", meta =>
+            => OfflineToolExecution.RunOfflineAnalysisTool("ScanPlcSourceAnnotations", (meta, beginWrite) =>
             {
                 OfflineAnalysisLogic.ValidatePage(offset, limit);
                 var markers = OfflineAnalysisLogic.ParseMarkers(markersJson);
@@ -145,6 +146,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 meta["apiCallSuccess"] = true;
                 if (csv != null)
                 {
+                    beginWrite();
                     meta["mayHaveWrittenFiles"] = true;
                     File.WriteAllText(csv.FullName, OfflineAnalysisLogic.ToCsv(rows), new UTF8Encoding(true));
                     meta["csv"] = NativeFileOutput.Verify(csv);

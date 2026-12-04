@@ -86,8 +86,8 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("True previews only; false builds when action=build.")] bool dryRun = true,
                 [Description("packageFingerprint from the matching inspect/preview.")] string expectedFingerprint = "")
             => OfflineToolExecution
-                .RunOfflineAnalysisTool("ManageUnifiedCwcPackage", meta => {
-                    meta["data"] = UnifiedCwcPackage.Run(directory, action, outputPath, dryRun, expectedFingerprint);
+                .RunOfflineAnalysisTool("ManageUnifiedCwcPackage", (meta, beginWrite) => {
+                    meta["data"] = UnifiedCwcPackage.Run(directory, action, outputPath, dryRun, expectedFingerprint, beginWrite);
                     return "CWC file workflow completed. Inspect validation boundaries before any separate deployment.";
                 });
 

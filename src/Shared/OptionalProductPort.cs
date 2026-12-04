@@ -17,24 +17,34 @@ internal sealed class OptionalProductPort
     }
     internal ResponseMessage Invoke(OptionalProductRequest request, Action prepare)
     {
-        try { prepare(); }
-        catch (Exception error) when (error is ArgumentException || error is InvalidOperationException || error is JsonException)
+        JsonObject arguments;
+        string prefix;
+        try
         {
-            request.ValidationError = ArgumentRefusal.Message(error);
-            request.ValidationParameter = (error as ArgumentException)?.ParamName;
-            request.ValidationKind = error.GetType().Name;
+            try { prepare(); }
+            catch (Exception error) when (error is ArgumentException || error is InvalidOperationException || error is JsonException)
+            {
+                request.ValidationError = ArgumentRefusal.Message(error);
+                request.ValidationParameter = (error as ArgumentException)?.ParamName;
+                request.ValidationKind = error.GetType().Name;
+            }
+            var unavailable = OptionalProductCapabilities
+                .Unsupported(HardwareContract.ReleaseKey, request.Operation, request.Category, request.Kind, request.Action, request.ExecutionMode, request
+                    .Password);
+            if (unavailable != null) throw new NotSupportedException(unavailable);
+            arguments = new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request), ["dryRun"] = request.DryRun };
+            if (!request.DryRun || request.Action == "showInEditor")
+            {
+                arguments["confirm"] = true;
+                arguments["expectedProjectFile"] = _identity();
+            }
+            prefix = PortedFamilies.ForTool(request.Operation).OperationPrefix;
         }
-        var unavailable = OptionalProductCapabilities
-            .Unsupported(HardwareContract.ReleaseKey, request.Operation, request.Category, request.Kind, request.Action, request.ExecutionMode, request
-                .Password);
-        if (unavailable != null) throw new NotSupportedException(unavailable);
-        var arguments = new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request), ["dryRun"] = request.DryRun };
-        if (!request.DryRun || request.Action == "showInEditor")
+        catch (Exception error)
         {
-            arguments["confirm"] = true;
-            arguments["expectedProjectFile"] = _identity();
+            error.Data["foundationKnownNoMutation"] = true;
+            throw;
         }
-        string prefix = PortedFamilies.ForTool(request.Operation).OperationPrefix;
         var reply = _call(prefix + ".ExecuteOptionalProduct", arguments) as JsonObject
             ?? throw new InvalidOperationException("Missing optional-product worker reply.");
         return new ResponseMessage { Message = (string?)reply["Message"] ?? "", Meta = (JsonObject)reply["Meta"]!.DeepClone() };

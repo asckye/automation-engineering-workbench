@@ -31,6 +31,9 @@ namespace TiaMcpServer.ModelContextProtocol
             } else if (e.ValueKind == JsonValueKind.Array) foreach (var p in e.EnumerateArray()) UniqueKeys(p);
         }
         public static JsonObject Run(string directory, string action, string outputPath, bool dryRun, string expectedFingerprint)
+            => Run(directory, action, outputPath, dryRun, expectedFingerprint, null);
+
+        internal static JsonObject Run(string directory, string action, string outputPath, bool dryRun, string expectedFingerprint, Action? beginWrite)
         {
             if (action != "inspect" && action != "build") throw new AdapterPreconditionException("Set action to inspect or build.", "action");
             if (!Path.IsPathRooted(directory) || !Directory.Exists(directory))
@@ -146,6 +149,7 @@ namespace TiaMcpServer.ModelContextProtocol
             if (File.Exists(output) || Directory.Exists(output))
                 throw new AdapterPreconditionException("Choose a new outputPath; existing files and directories cannot be overwritten.", "outputPath");
             // Snapshot bytes, not reopened inputs, are archived. Existing ZIPs are never replaced.
+            beginWrite?.Invoke();
             using (var stream = new FileStream(output, FileMode.CreateNew, FileAccess.Write))
             using (var archive = new ZipArchive(stream, ZipArchiveMode.Create))
                 foreach (var file in files) {

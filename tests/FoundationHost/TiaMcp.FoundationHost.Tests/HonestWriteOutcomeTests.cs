@@ -545,13 +545,58 @@ public sealed class HonestWriteOutcomeTests
     }
 
     [Fact]
+    public void Issued_optional_write_retains_the_safe_native_reason_in_unknown_evidence()
+    {
+        var reply = new Host.ResponseMessage {
+            Message = "Generic step failure.", Meta = new JsonObject {
+                ["operationStarted"] = true, ["operationSuccess"] = false,
+                ["nativeMessage"] = "Chart protection could not be verified.\n   password=hunter2"
+            } };
+        var body = Host.OptionalPackageContract.Map("ManageCfcChartProtection", reply, true).StructuredContent!;
+        Assert.Equal("OUTCOME_UNKNOWN", (string?)body["error"]?["code"]);
+        Assert.Equal("Chart protection could not be verified.", (string?)body["error"]?["details"]?["evidence"]?["nativeMessage"]);
+        Assert.Null(body["data"]?["nativeMessage"]);
+        Assert.DoesNotContain("hunter2", body.ToJsonString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Returned_optional_native_state_keeps_its_unknown_message_and_evidence()
+    {
+        var reply = new Host.ResponseMessage { Meta = new JsonObject {
+            ["nativeResultReturned"] = true, ["nativeState"] = "Failure", ["mayHaveChanged"] = true,
+            ["nativeMessage"] = "The supervision import returned errors.\n   password=hunter2"
+        } };
+        var body = Host.OptionalPackageContract.Map("ExchangePlcSupervisions", reply, true).StructuredContent!;
+        Assert.Equal("OUTCOME_UNKNOWN", (string?)body["error"]?["code"]);
+        Assert.Equal("The native operation returned Failure; partial project changes are possible. Inspect the target and evidence; "
+            + "the call stays on GetSessionState.unsettled. Do not replay it.", (string?)body["error"]?["message"]);
+        var details = body["error"]?["details"];
+        Assert.Equal("native-result-state", (string?)details?["stage"]);
+        Assert.Equal("Failure", (string?)details?["evidence"]?["nativeState"]);
+        Assert.Equal("The supervision import returned errors.", (string?)details?["evidence"]?["nativeMessage"]);
+        Assert.Null(body["data"]?["nativeMessage"]);
+        Assert.DoesNotContain("hunter2", body.ToJsonString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Optional_refusal_prefers_the_native_reason()
     {
-        var body = Host.OptionalPackageContract.Map("ManageCfcChartProtection", new Host.ResponseMessage {
+        var reply = new Host.ResponseMessage {
             Message = "Generic step failure.", Meta = new JsonObject {
                 ["operationNotStarted"] = true, ["operationSuccess"] = false, ["rejectionCode"] = "PRECONDITION_FAILED",
                 ["nativeMessage"] = "The chart is protected.\n   password=hunter2"
-            } }, true).StructuredContent!;
+            } };
+        JsonNode Map() => Host.OptionalPackageContract.Map("ManageCfcChartProtection", reply, true).StructuredContent!;
+        var unknown = Map();
+        Assert.Equal("OUTCOME_UNKNOWN", (string?)unknown["error"]?["code"]);
+        Assert.Equal("The operation's outcome is unknown. Inspect the target before retrying. Do not replay this call automatically.",
+            (string?)unknown["error"]?["message"]);
+        Assert.Equal("The chart is protected.", (string?)unknown["error"]?["details"]?["evidence"]?["nativeMessage"]);
+        Assert.Null(unknown["data"]?["nativeMessage"]);
+        Assert.DoesNotContain("hunter2", unknown["error"]!.ToJsonString(), StringComparison.Ordinal);
+        reply.Meta["mayHaveChanged"] = false;
+        var body = Map();
+        Assert.Equal("PRECONDITION_FAILED", (string?)body["error"]?["code"]);
         Assert.Equal("The chart is protected.", (string?)body["error"]?["message"]);
         Assert.DoesNotContain("hunter2", body["error"]!.ToJsonString(), StringComparison.Ordinal);
     }

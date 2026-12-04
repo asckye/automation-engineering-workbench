@@ -103,6 +103,116 @@ public sealed class SharedRefusalRuleTests
     }
 
     [Fact]
+    public void Unsupported_archive_write_proves_no_mutation_before_dispatch_on_V17()
+    {
+        using var release = Host.HardwareContract.UseRelease("17");
+        var service = new toolpipeline::TiaMcp.Shared.OptionalProductsPortService(
+            (_, _) => throw new InvalidOperationException("Unexpected worker call."), () => "Project.ap17");
+        Host.ResponseMessage Archive() => service.ManageSinumerikArchive("fAddressArchive", Path.GetFullPath("fixture.dsf"), dryRun: false);
+        var error = Assert.Throws<NotSupportedException>(() => Archive());
+        Assert.Equal(true, error.Data["foundationKnownNoMutation"]);
+        Envelope(Host.OptionalPackageContract.Run("ManageSinumerikArchive", true, Archive).StructuredContent!, "UNSUPPORTED_CAPABILITY");
+    }
+
+    [Fact]
+    public void Missing_optional_product_reply_after_dispatch_leaves_the_write_unknown()
+    {
+        using var release = Host.HardwareContract.UseRelease("20");
+        int calls = 0;
+        var service = new toolpipeline::TiaMcp.Shared.OptionalProductsPortService((_, _) => { calls++; return null; }, () => "Project.ap20");
+        var body = Host.OptionalPackageContract.Run("ExportScadaData", true, () =>
+            service.ExportScadaData(Path.GetFullPath("fixture.xml"), dryRun: false)).StructuredContent!;
+        Assert.Equal(1, calls);
+        Envelope(body, "OUTCOME_UNKNOWN");
+        Assert.Equal(nameof(InvalidOperationException), (string?)body["data"]?["failureType"]);
+    }
+
+    [Fact]
+    public void Optional_engineering_path_validation_and_missing_reply_have_distinct_evidence()
+    {
+        using var release = Host.HardwareContract.UseRelease("21");
+        int calls = 0;
+        var service = new toolpipeline::TiaMcpServer.Siemens.Services.OptionalEngineeringService(
+            (_, _) => { calls++; return null; }, () => "Project.ap21");
+        var tool = new Host.OptionalEngineeringTools(service);
+        var refused = tool.ManageSivarcRule("screen", [new TiaMcp.Logic.V4.Inputs.PropertyStep("Parent")], "Rule", "create", dryRun: false);
+        Envelope(refused.StructuredContent!, "INVALID_ARGUMENT");
+        Host.ResponseMessage Manage(string path) => service.ManageSiVArcRule("screen", path, "Rule", "create", dryRun: false);
+        var invalid = Assert.Throws<ArgumentException>(() => Manage("[{}]"));
+        Assert.Equal(true, invalid.Data["foundationKnownNoMutation"]);
+        Assert.Equal(0, calls);
+        var missing = Assert.Throws<InvalidOperationException>(() => Manage("[]"));
+        Assert.Null(missing.Data["foundationKnownNoMutation"]);
+        Assert.Equal(1, calls);
+    }
+
+    [Fact]
+    public void Offline_suite_report_with_findings_is_a_completed_failure()
+    {
+        const string tool = "RunClassicHmiOfflineValidationSuite";
+        var reply = new Host.ResponseJsonReport {
+            Ok = false, Message = "Classic HMI offline validation suite found issues",
+            Data = new JsonObject { ["ok"] = false, ["items"] = new JsonArray(new JsonObject { ["title"] = "PLC-HMI sync", ["ok"] = false }) },
+            Meta = new JsonObject { ["success"] = false, ["offlineOnly"] = true }
+        };
+        JsonNode Map() => Host.OfflineContracts.Map(tool, reply, writes: true).StructuredContent!;
+        foreach (bool reportsFiles in new[] { false, true })
+        {
+            if (reportsFiles) reply.Meta["mayHaveWrittenFiles"] = true;
+            var completed = Map();
+            Assert.Equal("failed", (string?)completed["meta"]?["outcome"]);
+            Assert.Equal("completed", (string?)completed["meta"]?["execution"]);
+            Assert.Equal("NATIVE_OPERATION_FAILED", (string?)completed["error"]?["code"]);
+            Assert.False((bool?)completed["data"]?["items"]?[0]?["ok"]);
+        }
+        reply.Meta["writeOutcomeUnknown"] = true;
+        Envelope(Map(), "OUTCOME_UNKNOWN");
+        reply.Meta.Remove("writeOutcomeUnknown");
+        reply.Data = null;
+        Envelope(Map(), "OUTCOME_UNKNOWN");
+    }
+
+    [Fact]
+    public void Offline_write_failure_without_status_or_evidence_is_unknown()
+    {
+        var reply = new Host.ResponseMessage { Meta = new JsonObject { ["success"] = false } };
+        Envelope(Host.OfflineContracts.Map("RenderPlcVisualDiff", reply, writes: true).StructuredContent!, "OUTCOME_UNKNOWN");
+        reply.Meta["mayHaveChanged"] = false;
+        var unchanged = Host.OfflineContracts.Map("RenderPlcVisualDiff", reply, writes: true).StructuredContent!;
+        Assert.Equal("NATIVE_OPERATION_FAILED", (string?)unchanged["error"]?["code"]);
+        Assert.Equal("failed", (string?)unchanged["meta"]?["outcome"]);
+    }
+
+    [Fact]
+    public void Invalid_render_limit_is_refused_before_a_block_can_be_exported()
+    {
+        var reply = new Host.PlcDocumentationTools().RenderPlcBlockDocument(blockPath: "Main", maxChars: 0);
+        Assert.Equal(false, (bool?)reply.Meta!["mayHaveChanged"]);
+        Envelope(Host.OfflineContracts.Map("RenderPlcBlockDocument", reply, writes: true).StructuredContent!, "INVALID_ARGUMENT");
+    }
+
+    [Theory]
+    [InlineData(false, "INVALID_ARGUMENT")]
+    [InlineData(true, "OUTCOME_UNKNOWN")]
+    public void Offline_analysis_only_proves_refusal_before_the_first_output_attempt(bool started, string code)
+    {
+        const string tool = "InstantiatePlcTemplates";
+        var reply = Host.OfflineToolExecution.RunOfflineAnalysisTool(tool, (_, beginWrite) => {
+            if (started) beginWrite();
+            throw new ArgumentException("Invalid template row.");
+        });
+        Assert.Equal(started ? (bool?)null : false, (bool?)reply.Meta!["mayHaveChanged"]);
+        Envelope(Host.OfflineContracts.Map(tool, reply, writes: true).StructuredContent!, code);
+    }
+
+    [Fact]
+    public void Optional_package_legacy_not_started_flag_alone_cannot_settle_a_write()
+    {
+        var reply = new Host.ResponseMessage { Meta = new JsonObject { ["operationNotStarted"] = true, ["rejectionCode"] = "INVALID_ARGUMENT" } };
+        Envelope(Host.OptionalPackageContract.Map("ExportScadaData", reply, writes: true).StructuredContent!, "OUTCOME_UNKNOWN");
+    }
+
+    [Fact]
     public void Engineering_write_without_a_project_is_rejected_before_dispatch()
     {
         using var release = Host.HardwareContract.UseRelease("21");
@@ -212,6 +322,9 @@ public sealed class SharedRefusalRuleTests
     }
 
     public static TheoryData<string, string, string> TypedRefusals => new() {
+        { "ExportScadaData", "InvalidState", "PRECONDITION_FAILED" },
+        { "ExportScadaData", "argument", "INVALID_ARGUMENT" },
+        { "ExportScadaData", "unsupported", "UNSUPPORTED_CAPABILITY" },
         { "ImportHmiScreen", "InvalidState", "PROJECT_NOT_BOUND" },
         { "ImportHmiScreen", "argument", "INVALID_ARGUMENT" },
         { "ImportHmiScreen", "unsupported", "UNSUPPORTED_CAPABILITY" },
@@ -232,6 +345,7 @@ public sealed class SharedRefusalRuleTests
             _ => new PortalException(PortalErrorCode.InvalidState, "No project is bound.")
         };
         JsonNode Call(bool writes) => (tool switch {
+            "ExportScadaData" => Host.OptionalPackageContract.Run(tool, writes, () => throw error),
             "ImportHmiScreen" => Host.HmiExchangeContract.Run(tool, writes, true, () => throw error),
             "ConnectOnlinePlc" => Host.RuntimeToolContract.Run(tool, !writes, true, () => throw error),
             _ => Host.EngineeringToolContract.Run(tool, writes, () => throw error)
@@ -256,6 +370,10 @@ public sealed class SharedRefusalRuleTests
     }
 
     [Theory]
+    [InlineData("ManageMotionAxis", "status", "NotFound", "NOT_FOUND")]
+    [InlineData("ExportScadaData", "status", "InvalidState", "PROJECT_NOT_BOUND")]
+    [InlineData("ExportScadaData", "rejectionCode", "INVALID_ARGUMENT", "INVALID_ARGUMENT")]
+    [InlineData("RenderPlcVisualDiff", "status", "InvalidParams", "INVALID_ARGUMENT")]
     [InlineData("ImportHmiScreen", "status", "InvalidState", "PROJECT_NOT_BOUND")]
     [InlineData("InvokeObject", "v4Rejection", "INVALID_ARGUMENT", "INVALID_ARGUMENT")]
     [InlineData("SetDeviceAddress", "status", "InvalidState", "PROJECT_NOT_BOUND")]
@@ -268,6 +386,9 @@ public sealed class SharedRefusalRuleTests
         var evidence = new JsonObject { [key] = status, ["operationSuccess"] = false };
         var reply = new Host.ResponseMessage { Meta = evidence };
         JsonNode Call(bool writes) => (tool switch {
+            "ManageMotionAxis" => Host.ClassicMotionToolContract.Map(tool, reply, !writes, true),
+            "ExportScadaData" => Host.OptionalPackageContract.Map(tool, reply, writes),
+            "RenderPlcVisualDiff" => Host.OfflineContracts.Map(tool, reply, writes),
             "ImportHmiScreen" => Host.HmiExchangeContract.Map(tool, reply, writes, true),
             "InvokeObject" => Host.HmiInspectionContract.Map(tool, reply, writes, true),
             "SetDeviceAddress" => Host.HardwareContract.Map(tool, reply, writes, true),

@@ -48,9 +48,18 @@ namespace TiaMcpServer.ModelContextProtocol
             bool dryRun=true)
             => OptionalPackageContract.Run("ManageSivarcRule", !dryRun, () =>
             {
-                string path = V4Json.Serialize(collectionPath);
-                EngineeringObjectPath.Parse(path);
-                string changes = V4Json.Serialize(properties ?? new AttributeMap<Scalar>(new Dictionary<string, Scalar>()));
+                string path, changes;
+                try
+                {
+                    path = V4Json.Serialize(collectionPath);
+                    EngineeringObjectPath.Parse(path);
+                    changes = V4Json.Serialize(properties ?? new AttributeMap<Scalar>(new Dictionary<string, Scalar>()));
+                }
+                catch (Exception error)
+                {
+                    error.Data["foundationKnownNoMutation"] = true;
+                    throw;
+                }
                 return _optionalEngineering.ManageSiVArcRule(category, path, name, action, changes, dryRun);
             });
     }

@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcpServer.Siemens;
+using TiaOpenness.Shared;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -60,7 +61,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 throw new AdapterPreconditionException("Supply an existing absolute document file.", parameter);
         }
 
-        internal static string ResolveCompareSide(string side, string filePath, string blockPath, string softwarePath, JsonObject meta, out string? tempDir)
+        internal static string ResolveCompareSide(string side, string filePath, string blockPath, string softwarePath, JsonObject meta,
+            out string? tempDir, bool priorExport = false)
         {
             tempDir = null;
             var hasFile = !string.IsNullOrWhiteSpace(filePath);
@@ -74,11 +76,23 @@ namespace TiaMcpServer.ModelContextProtocol
                 meta[side + "Source"] = new JsonObject { ["mode"] = "file", ["path"] = filePath };
                 return filePath;
             }
-            var export = HostToolServices.ExportBlockDocument(softwarePath, blockPath);
+            var export = ExportBlockDocument(softwarePath, blockPath, meta, priorExport);
             tempDir = export.TempDir;
             meta[side + "Source"] = new JsonObject {
                 ["mode"] = "block", ["softwarePath"] = softwarePath, ["blockPath"] = blockPath, ["tempExportDeleted"] = true };
             return export.XmlPath;
+        }
+
+        internal static (string TempDir, string XmlPath) ExportBlockDocument(string softwarePath, string blockPath, JsonObject meta, bool priorExport = false)
+        {
+            try { return HostToolServices.ExportBlockDocument(softwarePath, blockPath); }
+            catch (Exception error) when (!priorExport && (TiaMcp.Logic.V4.HostBehavior.ProvenRefusal(error)
+                || error is IWorkerOperationFailure { Outcome: "rejected-before-operation" }
+                    && !HostFailurePolicy.PriorMutation(error) && !HostFailurePolicy.WorkerOutcomeUnknown(error)))
+            {
+                meta["mayHaveChanged"] = false;
+                throw;
+            }
         }
 
         internal static void DeleteAnalysisTempDir(string? tempDir)
@@ -86,6 +100,17 @@ namespace TiaMcpServer.ModelContextProtocol
             if (string.IsNullOrWhiteSpace(tempDir)) return;
             try { if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true); } catch { /* swallow(cleanup): Failure to delete an analysis export must not replace the comparison result or its original error. */ /* best-effort cleanup of our own temp export */ }
         }
+
+        internal static ResponseMessage RunOfflineAnalysisTool(string toolName, Func<JsonObject, Action, string> action)
+            => RunOfflineAnalysisTool(toolName, meta => {
+                bool beforeWrite = true;
+                try { return action(meta, () => beforeWrite = false); }
+                catch (Exception) when (beforeWrite)
+                {
+                    meta["mayHaveChanged"] = false;
+                    throw;
+                }
+            });
 
         internal static ResponseMessage RunOfflineAnalysisTool(string toolName, Func<JsonObject, string> action)
         {

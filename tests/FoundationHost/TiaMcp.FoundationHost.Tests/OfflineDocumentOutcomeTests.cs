@@ -219,12 +219,16 @@ public sealed class OfflineDocumentOutcomeTests
         const string block = "MCP_RC_FC";
         const string software = "devices/MCP_RC_PLC/MCP_RC_PLC";
         const string reason = "Compile the inconsistent block before export. Inconsistent objects: MCP_RC_FC.";
+        string outcome = "unknown";
+        string? conflict = null;
         using var worker = new DirectoryImportRegressionTests.Worker((operation, args) => {
             Assert.Equal("plc-analysis.ExportBlockDocument", operation);
             Assert.Equal(block, (string?)args["blockPath"]);
-            throw new TiaMcp.FoundationHost.WorkerOperationException(reason, -32603, "rejected-before-operation",
+            var error = new TiaMcp.FoundationHost.WorkerOperationException(reason, -32603, outcome,
                 new JsonObject { ["exceptionType"] = "AdapterPreconditionException", ["parameter"] = "blockPath",
                     ["isArgument"] = false, ["nativeMessage"] = reason }.ToJsonString());
+            if (conflict != null) { error.Data["foundationRequestSent"] = true; error.Data[conflict] = true; }
+            throw error;
         });
         var services = TiaMcp.FoundationHost.FoundationHostPorts.CreateServices(worker, "21", () => new JsonObject(), null);
         using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("21", services, []);
@@ -233,13 +237,77 @@ public sealed class OfflineDocumentOutcomeTests
         try
         {
             File.WriteAllText(file, Document);
-            var body = new Host.OfflineAnalysisTools().ComparePlcBlockDocumentsV4(fileOnLeft ? file : "", fileOnLeft ? "" : file,
+            JsonNode Compare() => new Host.OfflineAnalysisTools().ComparePlcBlockDocumentsV4(fileOnLeft ? file : "", fileOnLeft ? "" : file,
                 software, fileOnLeft ? "" : block, fileOnLeft ? block : "").StructuredContent!;
+            var unknown = Compare();
+            Assert.Equal("OUTCOME_UNKNOWN", (string?)unknown["error"]!["code"]);
+            Assert.Equal("unknown", (string?)unknown["meta"]!["outcome"]);
+            Assert.Equal(reason, (string?)unknown["data"]!["nativeMessage"]);
+            Assert.Equal(reason, (string?)unknown["error"]!["details"]!["evidence"]!["result"]!["nativeMessage"]);
+            outcome = "rejected-before-operation";
+            var body = Compare();
+            Assert.False((bool?)body["data"]!["mayHaveChanged"]);
             Assert.Equal("NATIVE_OPERATION_FAILED", (string?)body["error"]!["code"]);
             Assert.Equal(reason, (string?)body["error"]!["message"]);
             Assert.Equal(reason, (string?)body["error"]!["details"]!["nativeMessage"]);
+            foreach (string mark in new[] { "foundationPriorMutation", "workerOutcomeUnknown" })
+            {
+                conflict = mark;
+                Assert.Equal("OUTCOME_UNKNOWN", (string?)Compare()["error"]!["code"]);
+            }
         }
         finally { File.Delete(file); }
+    }
+
+    [Fact]
+    public void Block_export_status_requires_the_workers_explicit_no_change_evidence()
+    {
+        bool? changed = null;
+        using var worker = new DirectoryImportRegressionTests.Worker((operation, _) => {
+            Assert.Equal("plc-analysis.ExportBlockDocument", operation);
+            var failure = new TiaMcp.Adapters.Contracts.BlockDocumentExportReply {
+                Status = "NotFound", Message = "Block not found: 'Main'", MayHaveChanged = changed };
+            var reply = JsonNode.Parse(TiaMcp.PlcWorker.WorkerJson.Serialize(failure))!.AsObject();
+            if (!changed.HasValue) reply.Remove("MayHaveChanged");
+            return reply;
+        });
+        var services = TiaMcp.FoundationHost.FoundationHostPorts.CreateServices(worker, "21", () => new JsonObject(), null);
+        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("21", services, []);
+        using var session = pipeline.EnterSession();
+        JsonNode Render() => new Host.PlcDocumentationTools().RenderPlcBlockDocumentV4(softwarePath: "PLC", blockPath: "Main").StructuredContent!;
+        Assert.Equal("OUTCOME_UNKNOWN", (string?)Render()["error"]?["code"]);
+        changed = true;
+        Assert.Equal("OUTCOME_UNKNOWN", (string?)Render()["error"]?["code"]);
+        changed = false;
+        var body = Render();
+        Assert.Equal("NOT_FOUND", (string?)body["error"]?["code"]);
+        Assert.Equal("not-started", (string?)body["meta"]?["execution"]);
+    }
+
+    [Fact]
+    public void Refusal_of_the_second_export_cannot_settle_the_whole_comparison()
+    {
+        int calls = 0;
+        using var worker = new DirectoryImportRegressionTests.Worker((operation, args) => {
+            Assert.Equal("plc-analysis.ExportBlockDocument", operation);
+            calls++;
+            if ((string?)args["blockPath"] == "Left")
+            {
+                var temp = Directory.CreateTempSubdirectory();
+                string path = Path.Combine(temp.FullName, "Left.xml");
+                File.WriteAllText(path, Document);
+                return new JsonObject { ["TempDir"] = temp.FullName, ["XmlPath"] = path };
+            }
+            throw new ArgumentException("Right block refused.") { Data = { ["foundationKnownNoMutation"] = true } };
+        });
+        var services = TiaMcp.FoundationHost.FoundationHostPorts.CreateServices(worker, "21", () => new JsonObject(), null);
+        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("21", services, []);
+        using var session = pipeline.EnterSession();
+        var body = new Host.OfflineAnalysisTools().ComparePlcBlockDocumentsV4(softwarePath: "PLC", leftBlockPath: "Left", rightBlockPath: "Right")
+            .StructuredContent!;
+        Assert.Equal(2, calls);
+        Assert.Equal("OUTCOME_UNKNOWN", (string?)body["error"]?["code"]);
+        Assert.Null(body["data"]?["mayHaveChanged"]);
     }
 
     [Theory, MemberData(nameof(VerifiedImportOutcomeTests.Releases), MemberType = typeof(VerifiedImportOutcomeTests))]

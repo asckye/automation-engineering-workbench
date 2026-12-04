@@ -37,8 +37,14 @@ namespace TiaMcpServer.ModelContextProtocol
             var response = ((IHostToolServices)McpServer.Worker).Call("plc-analysis.ExportBlockDocument", new JsonObject {
                 ["softwarePath"] = softwarePath, ["blockPath"] = blockPath
             }, McpServer.WorkerDispatchCancellation).GetAwaiter().GetResult()!.AsObject();
-            if (response["Status"] != null) throw new Siemens.PortalException(
-                (Siemens.PortalErrorCode)Enum.Parse(typeof(Siemens.PortalErrorCode), (string)response["Status"]!), (string)response["Message"]!);
+            if (response["Status"] != null)
+            {
+                var error = new Siemens.PortalException(
+                    (Siemens.PortalErrorCode)Enum.Parse(typeof(Siemens.PortalErrorCode), (string)response["Status"]!), (string)response["Message"]!);
+                if (response["MayHaveChanged"] is JsonValue changed && changed.TryGetValue<bool>(out var mayHaveChanged) && !mayHaveChanged)
+                    error.Data["foundationKnownNoMutation"] = true;
+                throw error;
+            }
             return ((string)response["TempDir"]!, (string)response["XmlPath"]!);
 #else
             var response = Observe("ExportBlockDocument", new JsonObject { ["softwarePath"] = softwarePath, ["blockPath"] = blockPath })!;

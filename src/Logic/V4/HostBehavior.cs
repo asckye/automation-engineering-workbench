@@ -632,15 +632,17 @@ namespace TiaMcp.Logic.V4
             catch (Exception error) when (error is ArgumentException or IOException or NotSupportedException) { return "<path>"; }
         }
 
+        // A preflight refusal reported alongside possible mutation is not a diagnostic of the native write.
+        internal static bool ReportsOnlyPreflightRefusal(JsonObject source)
+            => source["rollbackOutcome"] == null && source["nativeResult"] == null && source["writeReturned"] == null
+                && source["status"]?.ToString() is "NotFound" or "NOT_FOUND" or "InvalidParams" or "INVALID_ARGUMENT" or "AlreadyExists"
+                    or "ALREADY_EXISTS" or "Ambiguous" or "NotSupported" or "NotSupportedOnVersion" or "UNSUPPORTED_CAPABILITY";
+
         internal static IReadOnlyDictionary<string, JsonElement> WorkerReplyEvidence(JsonObject source, Func<string, string>? redact = null)
         {
             var retained = new JsonObject();
             CollectWorkerEvidence(source, retained, redact);
-            // A preflight refusal reported alongside possible mutation is not a diagnostic of the native write.
-            if (source["rollbackOutcome"] == null && source["nativeResult"] == null && source["writeReturned"] == null
-                && source["status"]?.ToString() is "NotFound" or "NOT_FOUND" or "InvalidParams" or "INVALID_ARGUMENT" or "AlreadyExists"
-                    or "ALREADY_EXISTS" or "Ambiguous" or "NotSupported" or "NotSupportedOnVersion" or "UNSUPPORTED_CAPABILITY")
-                retained.Remove("nativeMessage");
+            if (ReportsOnlyPreflightRefusal(source)) retained.Remove("nativeMessage");
             return retained.ToDictionary(p => p.Key, p => JsonSerializer.SerializeToElement(p.Value));
         }
 

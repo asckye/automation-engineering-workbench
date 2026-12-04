@@ -201,6 +201,7 @@ namespace TiaMcpServer.ModelContextProtocol
             if (data["plan"] is JsonObject plan && (Flag(plan, "valid") == false || Flag(plan, "Valid") == false)) success = false;
             bool mayWrite = Flag(evidence, "mayHaveChanged") == true || Flag(evidence, "mayHaveWrittenFiles") == true
                 || Flag(evidence, "mayHaveModifiedRepository") == true;
+            bool before = !mayWrite && (!writes || Flag(evidence, "mayHaveChanged") == false);
             if (evidence["files"] is JsonArray files) succeeded += files.Count(f => f is JsonObject row && Flag(row, "written") == true);
             bool unknown = writes && Flag(evidence, "writeOutcomeUnknown") == true
                 || Flag(evidence, "timedOut") == true && writes
@@ -217,7 +218,8 @@ namespace TiaMcpServer.ModelContextProtocol
             }
             if (!unknown && success == true && failed == 0)
                 return Result(tool, data, null, Outcome.Succeeded, incomplete ? Completeness.Partial : Completeness.Complete, current, writes, paging);
-            if (unknown || writes && success != true && (succeeded == 0 && mayWrite || response is ResponsePlcProgramImport && succeeded == 0))
+            bool completedReport = response is ResponseJsonReport { Ok: false, Data: not null };
+            if (unknown || writes && success != true && succeeded == 0 && (mayWrite && !completedReport || response is ResponsePlcProgramImport))
                 return Result(tool, data, Unknown(data), Outcome.Unknown, Completeness.Unknown, current);
             if (succeeded > 0 || success == true && failed > 0)
                 return Result(tool, data,
@@ -228,9 +230,10 @@ namespace TiaMcpServer.ModelContextProtocol
                 : status == "NotConnected" || status == "NoProject" ? new Error("No project is bound.", new ProjectNotBoundDetails())
                 : status == "InvalidState" ? new Error("The session prerequisite is not satisfied.", new PreconditionFailedDetails("session", null))
                 : status == "NotFound" ? new Error("The requested resource was not found.", McpServer.MissingTargetDetails(tool, evidence: evidence)) : null;
-            if (rejection != null && !mayWrite)
+            if (rejection != null && before)
                 return Result(tool, data, rejection, Outcome.RejectedBeforeOperation, Completeness.None, current);
-            if (writes && (mayWrite || success == null)) return Result(tool, data, Unknown(data), Outcome.Unknown, Completeness.Unknown, current);
+            if (writes && !completedReport && (!before || success == null))
+                return Result(tool, data, Unknown(data), Outcome.Unknown, Completeness.Unknown, current);
             string? reason = tool == "ComparePlcBlockDocuments" ? HostBehavior.SafeDiagnostic((string?)evidence["nativeMessage"]) : null;
             var details = new NativeOperationFailedDetails(null, reason, data.ToDictionary(p => p.Key, p => JsonSerializer.SerializeToElement(p.Value)));
             return Result(tool, data, new Error(reason ?? "The operation did not satisfy its completion criteria.", details),

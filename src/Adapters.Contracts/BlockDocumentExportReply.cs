@@ -5,6 +5,7 @@ namespace TiaMcp.Adapters.Contracts
         public string? TempDir { get; set; }
         public string? XmlPath { get; set; }
         public string? Status { get; set; }
+        public bool? MayHaveChanged { get; set; }
         public string? Message { get; set; }
     }
 }

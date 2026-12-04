@@ -64,7 +64,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 [Description("Structured JSON rows; exact shape is specified in the tool description.")] string rowsJson,
                 [Description("Existing absolute directory where new expanded XML files will be written.")] string outputDirectory,
                 [Description("true previews without executing the requested write/action; false executes.")] bool dryRun = true)
-            => OfflineToolExecution.RunOfflineAnalysisTool("InstantiatePlcTemplates", meta =>
+            => OfflineToolExecution.RunOfflineAnalysisTool("InstantiatePlcTemplates", (meta, beginWrite) =>
             {
                 if (!Path.IsPathRooted(outputDirectory) || !Directory.Exists(outputDirectory))
                     throw new AdapterPreconditionException("Supply an existing absolute outputDirectory.", "outputDirectory");
@@ -82,6 +82,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (!dryRun)
                     for (int i = 0; i < documents.Count; i++)
                     {
+                        beginWrite();
                         meta["mayHaveWrittenFiles"] = true;
                         using (var stream = new FileStream(outputs[i].FullName, FileMode.CreateNew, FileAccess.Write))
                         using (var writer = new StreamWriter(stream, new UTF8Encoding(false))) writer.Write(documents[i].Xml);
