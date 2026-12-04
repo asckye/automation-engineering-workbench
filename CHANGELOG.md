@@ -4,8 +4,12 @@
 
 ## [Unreleased]
 
+## [4.1.1] - 2026-12-04
+
 ### Fixed
 
+- `GetDeviceAddressing` and `AnalyzePlcIoList` continue the slot search past hardware items whose order number is empty or not supported, so ET 200SP and on-board IO addresses report the carrying module's slot. Any other read failure still stops at that item as `not-read`.
+- A session that closed while its last call was finishing could throw and stay unmarked as ended; it now signals the end before releasing its resources.
 - Watch-table entry and catalog device creation now report completed readback when the returned evidence verifies the change.
   `ImportPlcWatchTableOffline` also reports verified table imports, and `ManagePlcProtection` reports verified access-level and master-secret changes.
 - `ManagePlcBlockDocuments` reports write stages for imports and marks readback complete when the exported SD documents match.
@@ -13,6 +17,7 @@
 - Single and batch SIMATIC SD exports select the next available session directory when the default is occupied. Refusals identify the output parameter.
 - PLCSIM Advanced reports how to correct a refused power-on (−28) or run (−14) when the registered instance remains off and its state snapshot is unchanged.
 - Classic HMI and motion tools, optional-package tools, and offline tools now require evidence that nothing changed before reporting a write as refused. A missing optional-package worker reply leaves the write outcome unknown.
+- `GetOpennessGuidance` and `GetV21EcosystemCatalog` report a damaged bundled JSON file as `RESOURCE_UNAVAILABLE` instead of an argument error.
 
 ## [4.1.0] - 2026-12-04
 
