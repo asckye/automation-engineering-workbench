@@ -70,7 +70,7 @@ namespace TiaMcp.Adapters
                     if (cause.Data["nativeResultEvidence"] is Dictionary<string, object?> recovery)
                         foreach (var pair in recovery) meta[pair.Key] = pair.Value;
                 EngineeringPlcSession.RecordExportFailure(error);
-                meta["error"] = error.ToString();
+                meta["error"] = StepFailureStatus.Diagnostic(error);
                 meta["nativeExceptionType"] = error.GetBaseException().GetType().FullName;
                 meta["operationSuccess"] = false; meta["apiCallSuccess"] = false; meta["dataComplete"] = false;
                 meta["status"] = StepFailureStatus.Of(error);

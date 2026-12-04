@@ -62,15 +62,6 @@ namespace TiaMcp.Adapters
             }
             var result=Mutation("OpenProject",dryRun); result.ProjectFile=dryRun ? input.FullName : project!.Path.FullName; return result;
         }
-        private static UmacLogin UmacCredentialsFor(string userName, string password, string userType, string parameter)
-        {
-#if !PROJECT_UMAC
-            if (!string.IsNullOrEmpty(userName) || !string.IsNullOrEmpty(password) || !string.IsNullOrEmpty(userType))
-                throw new AdapterPreconditionException("UMAC credentials need the UmacDelegate overloads of V15.1 or later.", parameter);
-#endif
-            try { return new UmacLogin(userName, password, userType); }
-            catch (ArgumentException error) { throw new AdapterPreconditionException(error.Message, parameter, true, error); }
-        }
         private static EngineeringProject OpenProjectFile(TiaPortal connection, FileInfo input, UmacLogin login)
         {
 #if PROJECT_UMAC

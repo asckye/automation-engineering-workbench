@@ -6,6 +6,19 @@ namespace TiaMcp.Adapters.Contracts
 {
     public static class StepFailureStatus
     {
+        public static string Diagnostic(Exception error)
+        {
+            string diagnostic = error.ToString();
+            var refusal = error is AdapterPreconditionException { IsArgument: true, InnerException: ArgumentException inner } ? inner : error;
+            if (ArgumentRefusal.StoredMessage(refusal) is not string reason || reason == refusal.Message) return diagnostic;
+
+            // The wrapper can quote its inner exception. Edit only the header of the rendered refusal.
+            int start = refusal == error ? 0 : diagnostic.LastIndexOf(refusal.ToString(), StringComparison.Ordinal);
+            if (start < 0) return diagnostic;
+            string header = new ArgumentException(refusal.Message).ToString();
+            return diagnostic.Remove(start, header.Length).Insert(start, new ArgumentException(reason).ToString());
+        }
+
         public static NotSupportedException UnsupportedByTarget(string reason)
             => new NotSupportedException(reason) { Data = { ["unsupportedBy"] = "target" } };
 

@@ -6,6 +6,77 @@ namespace TiaMcp.Adapters.Contracts.Tests;
 
 public sealed class StepFailureStatusTests
 {
+    [Theory, InlineData(false), InlineData(true)]
+    public void Hardware_utility_credential_refusal_preserves_plain_text_in_both_step_replies(bool useHmiStep)
+    {
+        var engine = HardwareWriteFailureTests.NativeFixture().Engine;
+        if (!useHmiStep) engine.EngineeringStep = null;
+        var reply = engine.HardwareManageHardwareUtilities(action: "list", password: "fixture");
+        const string expected = "password applies to exportCardReaderPsc only (encrypted PSC, CPU V40.0+; never echoed).";
+        var diagnostic = Assert.IsType<string>(reply.Meta["error"]);
+        Assert.StartsWith(new ArgumentException(expected).ToString() + Environment.NewLine, diagnostic, StringComparison.Ordinal);
+        var parameter = Assert.IsType<string>(reply.Meta["parameter"]);
+        Assert.Equal("password", parameter);
+        Assert.DoesNotContain(new ArgumentException("", parameter).Message, diagnostic, StringComparison.Ordinal);
+        Assert.Contains(nameof(EngineeringCredentialRules.ValidateHardwareUtilityPassword), diagnostic, StringComparison.Ordinal);
+        Assert.Equal(expected, reply.Meta["nativeMessage"]);
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public void Non_argument_step_errors_keep_the_full_exception(bool useHmiStep)
+    {
+        var engine = HardwareWriteFailureTests.NativeFixture().Engine;
+        var error = new IOException("Fixture read failed.");
+        engine.EngineeringStep = null;
+        engine.EngineeringProjectMissing = () => throw error;
+        var reply = useHmiStep
+            ? engine.RunHmiStep("Fixture", _ => throw error, requiresProject: false, writing: false)
+            : engine.HardwareManageHardwareUtilities();
+        Assert.Equal(error.ToString(), reply.Meta["error"]);
+    }
+
+    [Theory, InlineData(null), InlineData("field")]
+    public void Unmarked_argument_diagnostic_keeps_the_full_exception(string? parameter)
+    {
+        var error = new ArgumentException("Invalid input.", parameter);
+        Assert.Equal(error.ToString(), StepFailureStatus.Diagnostic(error));
+    }
+
+    [Fact]
+    public void Removing_the_inner_parameter_preserves_matching_text_in_the_outer_diagnostic()
+    {
+        const string reason = "Login refused.";
+        var inner = ArgumentRefusal.WithParameter(reason, "field");
+        string outer = "Earlier report: " + inner.ToString();
+        var wrapped = new AdapterPreconditionException(outer, "field", true, inner);
+        var original = new AdapterPreconditionException(outer, "field", true, new ArgumentException(reason));
+        Assert.Equal(original.ToString(), StepFailureStatus.Diagnostic(wrapped));
+    }
+
+    [Fact]
+    public void Missing_inner_text_preserves_the_original_wrapper_diagnostic()
+    {
+        var refusal = ArgumentRefusal.WithParameter("Login refused.", "field");
+        AdapterPreconditionException Wrap() => new("Login failed.", "field", true, new ChangingDiagnosticException(refusal));
+        Assert.Equal(Wrap().ToString(), StepFailureStatus.Diagnostic(Wrap()));
+    }
+
+    private sealed class ChangingDiagnosticException(ArgumentException refusal) : ArgumentException(refusal.Message)
+    {
+        private int renderCount;
+        public override System.Collections.IDictionary Data => refusal.Data;
+        public override string ToString() => $"Inner diagnostic {++renderCount}";
+    }
+
+    [Fact]
+    public void Step_diagnostics_preserve_unmarked_and_non_argument_precondition_chains()
+    {
+        var ordinary = new AdapterPreconditionException("Open refused.", "project", true, new ArgumentException("Invalid mode."));
+        var unavailable = new AdapterPreconditionException("Offline required.", "project", false, ArgumentRefusal.WithParameter("Refused.", "field"));
+        Assert.Equal(ordinary.ToString(), StepFailureStatus.Diagnostic(ordinary));
+        Assert.Equal(unavailable.ToString(), StepFailureStatus.Diagnostic(unavailable));
+    }
+
     [Theory]
     [InlineData("Refused. (Parameter 'field')", "Refused.")]
     [InlineData("Refused.\r\nParameter name: field", "Refused.")]

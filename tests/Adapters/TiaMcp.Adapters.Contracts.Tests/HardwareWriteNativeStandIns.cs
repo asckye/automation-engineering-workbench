@@ -297,12 +297,13 @@ namespace TiaMcp.Adapters
     {
         private sealed class UmacLogin : IDisposable
         {
+            internal UmacLogin(string userName, string password, string userType)
+                => EngineeringCredentialRules.ValidateUmacCredentials(userName, password, userType);
             internal bool Given => false;
             internal object? Delegate => null;
             internal IDisposable Authenticate(Siemens.Engineering.TiaPortal connection) => this;
             public void Dispose() { }
         }
-        private UmacLogin UmacCredentialsFor(string name, string password, string type, string parameter) => new();
         private bool HardwareProjectMissing() => EngineeringProjectMissing?.Invoke() ?? project == null;
         internal Exception? DeviceInventoryFailure
         {

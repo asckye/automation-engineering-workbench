@@ -14,8 +14,9 @@ public static class ArgumentRefusal
     public static ArgumentException WithParameter(string reason, string? parameter)
         => new ArgumentException(WithoutParameterSuffix(reason, parameter), parameter) { Data = { [ReplyTextKey] = reason } };
 
-    public static string Message(Exception error) => error is ArgumentException && error.Data[ReplyTextKey] is string reason
-        ? reason : error.Message;
+    internal static string? StoredMessage(Exception error) => error is ArgumentException ? error.Data[ReplyTextKey] as string : null;
+
+    public static string Message(Exception error) => StoredMessage(error) ?? error.Message;
 
     public static string WithoutParameterSuffix(string message, string? parameter)
     {

@@ -489,8 +489,15 @@ internal sealed partial class FoundationTool : McpServerTool
         { return FoundationV4Result.Failure(release, definition.Name, id!, dispatched, FoundationV4Result.IsMutation(definition, values), raw, ex); }
         catch(OperationCanceledException) { throw; }
         catch(McpException) { throw; }
-        catch(Exception ex) when(definition.ResponseMember!=null)
-        { throw new McpException(ex.Message,ex,ex is ArgumentException or TiaMcp.Adapters.Contracts.AdapterPreconditionException || ex is WorkerOperationException { Code:-32602 } ? McpErrorCode.InvalidParams : McpErrorCode.InternalError); }
-        catch(Exception ex) { return new CallToolResult { IsError=true,Content=new List<ContentBlock>{new TextContentBlock { Text=ex.Message }} }; }
+        catch (Exception ex) when (definition.ResponseMember != null)
+        {
+            var code = ex is ArgumentException or AdapterPreconditionException or WorkerOperationException { Code: -32602 }
+                ? McpErrorCode.InvalidParams : McpErrorCode.InternalError;
+            throw new McpException(ArgumentRefusal.Message(ex), ex, code);
+        }
+        catch (Exception ex)
+        {
+            return new CallToolResult { IsError = true, Content = new List<ContentBlock> { new TextContentBlock { Text = ArgumentRefusal.Message(ex) } } };
+        }
     }
 }

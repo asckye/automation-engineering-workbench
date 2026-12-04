@@ -235,7 +235,8 @@ namespace TiaMcp.Adapters
                 for (Exception? cause = ex; cause != null; cause = cause.InnerException)
                     if (cause.Data["nativeResultEvidence"] is Dictionary<string, object?> recovery)
                         foreach (var pair in recovery) meta[pair.Key] = pair.Value;
-                meta["error"] = ex.ToString(); meta["operationSuccess"] = false; meta["apiCallSuccess"] = false; meta["dataComplete"] = false;
+                meta["error"] = StepFailureStatus.Diagnostic(ex);
+                meta["operationSuccess"] = false; meta["apiCallSuccess"] = false; meta["dataComplete"] = false;
                 meta["status"] = StepFailureStatus.Of(ex);
                 meta["parameter"] = StepFailureStatus.Parameter(ex);
                 StepFailureStatus.RecordTarget(ex, meta);

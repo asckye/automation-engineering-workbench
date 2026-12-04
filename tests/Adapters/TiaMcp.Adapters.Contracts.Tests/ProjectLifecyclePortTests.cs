@@ -339,7 +339,7 @@ public sealed class ProjectLifecyclePortTests
 
     public static IEnumerable<object[]> RetrievalCases()
         => new[] { "15.1", "16", "17", "18", "19", "20", "21" }.SelectMany(release =>
-            new[] { "existing", "open", "bound", "session", "relative", "missing", "preview", "disconnected" }
+            new[] { "existing", "open", "bound", "session", "relative", "missing", "preview", "disconnected", "credential" }
                 .Select(reason => new object[] { release, reason }));
 
     [Theory, MemberData(nameof(RetrievalCases))]
@@ -364,12 +364,28 @@ public sealed class ProjectLifecyclePortTests
             }
             string destination = reason == "existing" ? root : reason == "relative" ? "relative-project" : Path.Combine(root, "new");
             var result = engine.RetrieveProjectArchive(new ProjectRetrieveRequest {
-                ArchivePath = archive, DestinationDirectory = destination, DryRun = reason == "preview" });
+                ArchivePath = archive, DestinationDirectory = destination, DryRun = reason == "preview",
+                UmacUserType = reason == "credential" ? "Project" : "" });
             if (reason == "preview")
             {
                 Assert.Equal(true, result.Meta["operationSuccess"]);
                 Assert.Equal(true, result.Meta["dryRun"]);
                 Assert.False(Directory.Exists(destination));
+            }
+            else if (reason == "credential")
+            {
+                const string text = "umacUserType applies together with umacUserName + umacPassword.";
+                Assert.Equal(text, result.Meta["nativeMessage"]);
+                var parameter = Assert.IsType<string>(result.Meta["parameter"]);
+                Assert.Equal("umacUserType", parameter);
+                // The wrapper already named umacUserName before the validator gained its own field.
+                var expected = new AdapterPreconditionException(text, "umacUserName");
+                var diagnostic = Assert.IsType<string>(result.Meta["error"]);
+                Assert.StartsWith(expected.ToString(), diagnostic, StringComparison.Ordinal);
+                Assert.Contains(new ArgumentException(text).ToString() + Environment.NewLine, diagnostic, StringComparison.Ordinal);
+                Assert.DoesNotContain(new ArgumentException("", parameter).Message, diagnostic, StringComparison.Ordinal);
+                Assert.Contains(nameof(EngineeringCredentialRules.ValidateUmacCredentials), diagnostic, StringComparison.Ordinal);
+                Assert.Contains("UmacCredentialsFor", diagnostic, StringComparison.Ordinal);
             }
             else
             {

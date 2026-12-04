@@ -158,6 +158,16 @@ public sealed partial class PlcFoundationEngine
         throw new NotSupportedException("Project.Archive requires V15.1 or later.");
 #endif
     }
+    private static UmacLogin UmacCredentialsFor(string userName, string password, string userType, string parameter)
+    {
+#if !PROJECT_UMAC
+        if (!string.IsNullOrEmpty(userName) || !string.IsNullOrEmpty(password) || !string.IsNullOrEmpty(userType))
+            throw new AdapterPreconditionException("UMAC credentials need the UmacDelegate overloads of V15.1 or later.", parameter);
+#endif
+        try { return new UmacLogin(userName, password, userType); }
+        catch (ArgumentException error) { throw new AdapterPreconditionException(ArgumentRefusal.Message(error), parameter, true, error); }
+    }
+
     public SecurityResult RetrieveProjectArchive(ProjectRetrieveRequest request)
     {
         Check();

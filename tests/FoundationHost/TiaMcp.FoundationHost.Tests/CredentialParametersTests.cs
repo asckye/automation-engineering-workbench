@@ -1,11 +1,70 @@
+extern alias toolpipeline;
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using ModelContextProtocol;
+using ModelContextProtocol.Protocol;
+using ModelContextProtocol.Server;
+using TiaMcp.Adapters.Contracts;
+using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
 using Xunit;
 
 public sealed class CredentialParametersTests
 {
+    [Theory]
+    [InlineData(true, true), InlineData(true, false)]
+    [InlineData(false, true), InlineData(false, false)]
+    public async Task Foundation_preserves_the_failure_text_on_both_legacy_replies(bool hasResponseMember, bool argument)
+    {
+        var definition = FoundationTools.Definitions.Single(d => d.Name == "OpenProject");
+        if (!hasResponseMember) definition = definition with { ResponseMember = null };
+        const string ioMessage = "Project file could not be read.";
+        using var worker = new DirectoryImportRegressionTests.Worker((_, values) => {
+            if (argument) EngineeringCredentialRules.ValidateUmacCredentials((string)values["umacUserName"]!,
+                (string)values["umacPassword"]!, (string)values["umacUserType"]!);
+            throw new IOException(ioMessage);
+        });
+        var tool = new FoundationTool(definition, worker);
+        var request = new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, ServerProxy>()) {
+            Params = new() { Name = definition.Name, Arguments = new Dictionary<string, JsonElement> {
+                ["path"] = JsonSerializer.SerializeToElement("Fixture.ap21"), ["umacUserType"] = JsonSerializer.SerializeToElement("Project") } }
+        };
+        string expected = argument ? "umacUserType applies together with umacUserName + umacPassword." : ioMessage;
+        if (hasResponseMember)
+        {
+            var error = await Assert.ThrowsAsync<McpException>(() => tool.InvokeAsync(request).AsTask());
+            Assert.Equal(argument ? McpErrorCode.InvalidParams : McpErrorCode.InternalError, error.ErrorCode);
+            Assert.Equal(expected, error.Message);
+        }
+        else
+        {
+            var reply = await tool.InvokeAsync(request);
+            Assert.True(reply.IsError);
+            Assert.Equal(expected, Assert.IsType<TextContentBlock>(Assert.Single(reply.Content)).Text);
+        }
+    }
+
+    // Regression guard for the bridge's existing evidence filter. This also passes on master.
+    [Fact]
+    public void Bridge_preserves_argument_privacy_and_the_IO_diagnostic()
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        using var session = fixture.EnterSession();
+        const string args = """{"action":"read","password":"fixture"}""";
+        const string tool = "ManagePlcBlockWriteProtection";
+        var refusal = Assert.Throws<ArgumentException>(() => EngineeringCredentialRules.ValidateBlockWritePassword("read", "fixture"));
+        var rejected = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.TargetFailure(tool, refusal, false, args).StructuredContent!;
+        Assert.Equal("The request argument was refused before operation.", (string?)rejected["error"]?["message"]);
+        Assert.Equal("/password", (string?)rejected["error"]?["details"]?["parameter"]);
+        Assert.Null(rejected["data"]!["evidence"]!["workerMessage"]);
+
+        var io = new IOException("Fixture read failed.");
+        var failed = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.TargetFailure(tool, io, true, args).StructuredContent!;
+        Assert.Equal(io.Message, (string?)failed["data"]?["evidence"]?["workerMessage"]);
+    }
+
     [Fact]
     public void Failed_precheck_redacts_sibling_passwords_in_both_diagnostic_fields()
     {
