@@ -358,20 +358,22 @@
             <StackPanel>
               <DockPanel>
                 <Button x:Name="ClearCredentials" DockPanel.Dock="Right" HorizontalAlignment="Right" Content="{l:Tr Settings.ClearCredentials}"
-                  Style="{StaticResource Primer.Button.Ghost.Small}" Click="OnClearCredentials"/>
+                  AutomationProperties.Name="{l:Tr Settings.ClearCredentials}" Style="{StaticResource Primer.Button.Ghost.Small}" Click="OnClearCredentials"/>
                 <TextBlock Text="{l:Tr Settings.WorkbenchCredentials}" Style="{StaticResource Primer.ContainerTitle}" AutomationProperties.HeadingLevel="Level3"/>
               </DockPanel>
               <ItemsControl x:Name="RememberedCredentials" AutomationProperties.Name="{l:Tr Settings.WorkbenchCredentials}">
                 <ItemsControl.ItemTemplate><DataTemplate>
                   <DockPanel Margin="0,4">
-                    <Button DockPanel.Dock="Right" Content="{l:Tr Settings.RemoveCredential}" Style="{StaticResource Primer.Button.Ghost.Small}"
-                      Click="OnRemoveCredential">
-                      <AutomationProperties.Name>
-                        <MultiBinding StringFormat="{}{0} {1}">
-                          <Binding Path="Content" RelativeSource="{RelativeSource Self}"/>
-                          <Binding/>
-                        </MultiBinding>
-                      </AutomationProperties.Name>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Primer.Button.Ghost.Small}" Click="OnRemoveCredential"
+                      AutomationProperties.Name="{Binding Path=(AutomationProperties.Name), ElementName=RemoveCredentialLabel}">
+                      <AccessText x:Name="RemoveCredentialLabel" Text="{l:Tr Settings.RemoveCredential}">
+                        <AutomationProperties.Name>
+                          <MultiBinding StringFormat="{}{0} {1}">
+                            <Binding Path="Text" RelativeSource="{RelativeSource Self}"/>
+                            <Binding/>
+                          </MultiBinding>
+                        </AutomationProperties.Name>
+                      </AccessText>
                     </Button>
                     <TextBlock Text="{Binding}" Style="{StaticResource Primer.Mono.text}" VerticalAlignment="Center"/>
                   </DockPanel>

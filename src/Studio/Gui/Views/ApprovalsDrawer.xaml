@@ -8,7 +8,8 @@
           <TextBlock x:Name="CredentialLabel"><Run Text="{l:Tr Approval.WorkbenchCredential}"/> <Run Text="{Binding Mode=OneWay}"/></TextBlock>
         </Label>
         <TextBlock x:Name="Saved" Text="{l:Tr Approval.CredentialSaved}" Style="{StaticResource Primer.Muted}"/>
-        <PasswordBox x:Name="Entry" AutomationProperties.LabeledBy="{Binding ElementName=CredentialLabel}" MaxLength="1024"
+        <PasswordBox x:Name="Entry" AutomationProperties.Name="{Binding Text, ElementName=CredentialLabel}"
+          AutomationProperties.LabeledBy="{Binding ElementName=CredentialLabel}" MaxLength="1024"
           Style="{StaticResource Primer.SecretInput}" PasswordChanged="OnPasswordChanged"/>
       </StackPanel>
     </DataTemplate>
@@ -166,7 +167,7 @@
                       <StackPanel x:Name="CredentialSection" Visibility="Collapsed" Margin="16,8">
                         <StackPanel x:Name="CredentialFields"/>
                         <CheckBox x:Name="RememberCredentials" Content="{l:Tr Approval.RememberCredentials}"
-                          AutomationProperties.Name="{l:Tr Approval.RememberCredentials}"/>
+                          AutomationProperties.Name="{l:Tr Approval.RememberCredentials}" Style="{StaticResource Primer.Checkbox}"/>
                       </StackPanel>
                       <TextBlock Text="{l:Tr Approval.DownloadChecklist}" Style="{StaticResource Primer.ContainerTitle}" Margin="16,8"
                         Visibility="{Binding PhysicalDownload, Converter={StaticResource BoolToVisibility}}"/>
@@ -252,7 +253,7 @@
                   <Button x:Name="DenyRequest" MaxWidth="200" Grid.Column="1" AutomationProperties.Name="{Binding DenyLabel}" Content="{Binding DenyLabel}"
                     Style="{StaticResource Primer.DenyRequest}" MinHeight="32" IsDefault="{Binding Destructive}" IsCancel="False"
                     IsEnabled="{Binding CanDecide}" Click="OnDeny"/>
-                  <Border x:Name="CredentialGate" Grid.Column="2" Margin="8,0,0,0">
+                  <Border x:Name="CredentialGate" Grid.Column="2" Margin="8,0,0,0" Style="{StaticResource Primer.Plain}">
                     <Button x:Name="ApproveRequest" MaxWidth="212" AutomationProperties.Name="{Binding ApproveLabel}"
                     Content="{Binding ApproveLabel}" Style="{StaticResource Primer.ApproveRequest}" MinHeight="32" IsDefault="False" IsCancel="False"
                     IsEnabled="{Binding CanDecide}" Click="OnApprove"/>

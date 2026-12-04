@@ -228,9 +228,9 @@ namespace TiaMcpServer.ModelContextProtocol
             => ApprovalResultCandidate(tool, arguments) is { } candidate && !EffectiveApprovalSettings(tool, arguments, candidate).Enabled;
 
         internal static bool ApprovalWrite(string tool, string arguments)
-            => ApprovalWrite(tool, JsonNode.Parse(arguments)!.AsObject());
+            => ApprovalWriteArguments(tool, JsonNode.Parse(arguments)!.AsObject());
 
-        private static bool ApprovalWrite(string tool, JsonObject args)
+        private static bool ApprovalWriteArguments(string tool, JsonObject args)
         {
             bool hasDryRun = TryDryRunDefault(tool, out var defaultPreview);
             return HostBehavior.ApprovalWrite(tool, args, IsWriteTool(tool), hasDryRun, defaultPreview);
@@ -266,8 +266,8 @@ namespace TiaMcpServer.ModelContextProtocol
         internal static bool ApprovalResultWrite(string tool, string arguments)
         {
             var args = JsonNode.Parse(arguments)!.AsObject();
-            if (!string.Equals(tool, "CallTool", StringComparison.OrdinalIgnoreCase)) return ApprovalWrite(tool, args);
-            return ForwardedApprovalTarget(args) is string target && ApprovalWrite(target, args["arguments"] as JsonObject ?? new JsonObject());
+            if (!string.Equals(tool, "CallTool", StringComparison.OrdinalIgnoreCase)) return ApprovalWriteArguments(tool, args);
+            return ForwardedApprovalTarget(args) is string target && ApprovalWriteArguments(target, args["arguments"] as JsonObject ?? new JsonObject());
         }
 
         private static string? ForwardedApprovalTarget(JsonObject args)
