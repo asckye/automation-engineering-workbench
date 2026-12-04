@@ -12,6 +12,8 @@
   `DownloadPlc` 在下载前因可读路由被 TIA 拒绝时返回 `PRECONDITION_FAILED`，并分别记录工程侧路由配置尝试和已确认的变更。
 - Approval history identifies a target refusal after human approval. Credential fields display and announce the localized label and credential name.
   审批历史区分人工拒绝与批准后由目标拒绝执行。凭据输入框显示并朗读本地化标签和凭据名称。
+- The AI call journal shows successful calls with partial data as “OK (limited data)”. The Failed count and filter show actual failures.
+- AI 调用页将成功但数据不完整的调用显示为“成功（信息有限）”。“失败”只统计和筛选执行失败的记录。
 
 ## [4.1.1] - 2026-12-04
 

@@ -1235,6 +1235,7 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
 
     [Theory]
     [InlineData(CallResult.Success, "Primer.ok")]
+    [InlineData(CallResult.LimitedSuccess, "Primer.ok")]
     [InlineData(CallResult.Rejected, "Primer.warn")]
     [InlineData(CallResult.Failed, "Ant.colorError")]
     [InlineData(CallResult.Partial, "Ant.colorError")]

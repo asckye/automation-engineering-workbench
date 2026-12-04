@@ -306,7 +306,7 @@ public partial class MainWindow
                 if (matches.Length != 1) return ControlResponse.Refuse(request, "call-not-found",
                     matches.Length == 0 ? WorkbenchControlError.NotFound : WorkbenchControlError.TargetAmbiguous, "call");
                 // Clear presentation filters, then open only the ordinary detail drawer.
-                Features.WriteOnly = Features.FailOnly = Features.ReleaseOnly = false; Features.Search = "";
+                Features.ClearCallFilters(); Features.ReleaseOnly = false; Features.Search = "";
                 if (!Features.FollowLatest) Features.ToggleFollow();
                 Navigate("Calls");
                 var target = Features.Calls.First(row => row.Record.JournalKey == matches[0].JournalKey);

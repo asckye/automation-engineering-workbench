@@ -98,7 +98,8 @@ public sealed class CallJournalService : ObservableObject, ICallJournalService, 
             var row = new CallRecord(c.RequestId, c.Time, c.Host, c.Release, c.Tool,
             c.IsWrite, c.DisplayOutcome switch
             {
-                "succeeded" => CallResult.Success, "rejected-before-operation" => CallResult.Rejected,
+                "succeeded" => CallResult.Success, EngineToolResult.LimitedSuccess => CallResult.LimitedSuccess,
+                "rejected-before-operation" => CallResult.Rejected,
                 "read-failed" or "failed" => CallResult.Failed, "partial" => CallResult.Partial,
                 "executing" => CallResult.Executing, _ => CallResult.Unknown
             }, c.DurationMs, c.Target, c.Arguments, LocalizedText.Key("Calls.JournalSummary", c.Outcome, c.Execution, c.Completeness),
