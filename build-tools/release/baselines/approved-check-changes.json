@@ -10381,6 +10381,63 @@
           "identifier": "TiaMcp.SourceContracts.Tests.NotFoundSources/Simulation_runtime_missing_instance_is_not_found( ):91aef6226dfb0a67a8343c971e1b98cfe04d22d4d1278f52b2ea096c768d237f:1"
         }
       ]
+    },
+    {
+      "task": "FEAT-SECRET-b",
+      "maintainerDate": "2026-12-04",
+      "reason": "standing approval 2026-12-03: part a\u0027s fail-closed credential refusal replaced by the ADR 0055 part-b behaviour (substitution at dispatch, empty-password previews with a warning, CONFIRMATION_REQUIRED for incomplete grants); renamed tests and refusal assertions follow the designed change, independent security review found no lost coverage",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ApprovalOperationTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ApprovalOperationTests/AssertCredentialRefusal( JsonNode ? body ):449f9853661256095b9a231ce78f07fb8eaf907e6550413852ce9c21c0fbe657:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ApprovalOperationTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ApprovalOperationTests/AssertCredentialRefusal( JsonNode ? body ):652015447c7dbf040ef567b65c2313c0e5e47459e7c82cbe745015d1e35339a1:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ApprovalOperationTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ApprovalOperationTests/AssertCredentialRefusal( JsonNode ? body ):88eb0f227431d0883a90677462f8c23c975d8b809574af89b28b673db9ca05c0:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ApprovalOperationTests.cs",
+          "kind": "test-removed",
+          "identifier": "ApprovalOperationTests/Adapted_foundation_dispatch_is_never_invoked_after_a_grant( bool enabled ):deb26c18c797bcdddbe638cb6645f6fe99ab4bfb97eab18ae70df2f12df3e6ae"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ApprovalOperationTests.cs",
+          "kind": "test-removed",
+          "identifier": "ApprovalOperationTests/Foundation_and_web_reads_wait_for_the_grant_then_refuse_dispatch( bool enabled ):a1ab5094856346a8208c65a54cdb2262a747d3e3398bcedc8fc499210d7c6604"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ApprovalOperationTests.cs",
+          "kind": "test-removed",
+          "identifier": "ApprovalOperationTests/Foundation_refuses_references_in_previews_without_wait_or_dispatch( string context ):c0fe560cf2594ad819dbeff0eb6a112bc899926a0033e59569f9d75a460486af"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ApprovalOperationTests.cs",
+          "kind": "test-removed",
+          "identifier": "ApprovalOperationTests/Web_channel_methods_refuse_references_before_opening_the_channel( bool dryRun ):83a7889b0e6499099c29db1edeb1f40c9f61706dbaf5b61cb36e52e2c350a8bd"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/PipelineTests.cs",
+          "kind": "test-removed",
+          "identifier": "PipelineTests/Credential_precheck_refuses_before_the_preview_callback( ):ff29a2778b6e8fece34bc7bbfa472190985b4f74bf97a270a25d1ae98341e6ef"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/PipelineTests.cs",
+          "kind": "test-removed",
+          "identifier": "PipelineTests/Granted_worker_credential_never_reaches_dispatch( bool enabled ):a36a012d2ef5b9b215b5f7b377bb61e266474c3ee51bcd994a11ab8e14b9a529"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/PipelineTests.cs",
+          "kind": "test-removed",
+          "identifier": "PipelineTests/Worker_preview_refuses_the_reference_without_dispatch( bool dryRun ):be78147c70f3899257f9b466a2cde0b7adcdf64634aaa4deee54dd7fef92ae55"
+        }
+      ]
     }
   ]
 }
