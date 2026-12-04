@@ -10369,6 +10369,18 @@
           "identifier": "TiaMcp.ReleaseTool.Tests.PlainReleaseTests/TimeoutTerminatesTheOwnedParentAndChild( ):a5d6cccf2cc22338f81fefc23f1576ca0eb084f499364bbf7d97182155cf6fad:1"
         }
       ]
+    },
+    {
+      "task": "SIM-41",
+      "maintainerDate": "2026-12-04",
+      "reason": "standing approval 2026-12-03: the DoesNotExist source pin moved from message-text matching to the native ERuntimeErrorCode (-4) classification; equally strict, message matching now forbidden by a DoesNotContain pin",
+      "items": [
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/NotFoundSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.NotFoundSources/Simulation_runtime_missing_instance_is_not_found( ):91aef6226dfb0a67a8343c971e1b98cfe04d22d4d1278f52b2ea096c768d237f:1"
+        }
+      ]
     }
   ]
 }
