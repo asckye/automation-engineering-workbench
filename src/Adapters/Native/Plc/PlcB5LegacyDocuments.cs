@@ -476,7 +476,7 @@ namespace TiaMcp.Adapters.Native.Plc
             if (IsProjectNull()) return null;
             if (Version < OpennessApi.PlcDocuments.FirstMajor) return null;
             TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,
-                _session.PlcSoftwarePath(_session.GetPlcSoftware(softwarePath)), true);
+                _session.SelectPlc(softwarePath).ExactPath, true);
 
             var softwareContainer = _session.GetSoftwareContainer(softwarePath);
             if (!(Documents.Software(softwareContainer) is PlcSoftware plcSoftware))

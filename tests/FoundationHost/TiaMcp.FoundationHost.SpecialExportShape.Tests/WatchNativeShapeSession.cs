@@ -16,8 +16,11 @@ namespace TiaOpenness.Shared
     internal static class NativeExportPolicy
     {
         internal static void RequireApply(string status) { if (status != "planned") throw new ArgumentException(status); }
-        internal static void RequireSoftwarePath(string path, string? exact, bool allowAlias)
-        { if (path != exact) throw new ArgumentException("Exact PLC path required."); }
+        internal static void RequireSoftwarePath(string path, string? exact, bool batch)
+        {
+            if (batch && path != exact)
+                throw new AdapterPreconditionException("Batch operation requires the exact software path, not an alias. Expected: " + exact, "softwarePath");
+        }
     }
 }
 
@@ -44,11 +47,29 @@ namespace TiaMcp.Adapters.Native.Plc
         internal PlcSoftware Software { get; } = new();
         internal Dictionary<string, object?> LastMeta { get; private set; } = new();
         internal int ExactCalls { get; private set; }
+        internal int SelectPlcCalls { get; private set; }
+        internal int GetPlcSoftwareCalls { get; private set; }
+        internal int PlcSoftwarePathCalls { get; private set; }
         internal bool ReportFailure { get; set; }
         internal string ReleaseKey => "21";
         internal IEqualityComparer<object> ReferenceEqualityComparer => System.Collections.Generic.ReferenceEqualityComparer.Instance;
-        internal PlcSoftware GetPlcSoftware(string path) => path == "PLC" ? Software : throw new ArgumentException("Unknown PLC.");
-        internal string PlcSoftwarePath(PlcSoftware? software) => "PLC";
+        internal PlcSoftware GetPlcSoftware(string path)
+        {
+            GetPlcSoftwareCalls++;
+            return path == "PLC" ? Software : throw PlcNotFound(path);
+        }
+        private static AdapterPreconditionException PlcNotFound(string path) => AdapterPreconditionException.NotFound(
+            $"PLC software not found at '{path}'. Use the exact address from GetProjectTree.", "softwarePath");
+        internal (PlcSoftware Plc, string ExactPath) SelectPlc(string path)
+        {
+            SelectPlcCalls++;
+            return path is "PLC" or "devices/PLC_1/PLC" ? (Software, "PLC") : throw PlcNotFound(path);
+        }
+        internal string PlcSoftwarePath(PlcSoftware? software)
+        {
+            PlcSoftwarePathCalls++;
+            return "PLC";
+        }
         internal string AvailablePlcPathsSuffix() => "PLC";
         internal PlcSoftware ExactPlcForEngineering(string path, bool writing) { ExactCalls++; return GetPlcSoftware(path); }
         internal IDisposable AcquireHmiEditAccess() => new Access();

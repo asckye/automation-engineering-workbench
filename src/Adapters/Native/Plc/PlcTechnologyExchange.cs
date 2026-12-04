@@ -25,7 +25,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 false)
         {
             if (!IsProjectNull()) TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,
-                _session.PlcSoftwarePath(_session.GetPlcSoftware(softwarePath)), true);
+                _session.SelectPlc(softwarePath).ExactPath, true);
 
             var imported = new List<string>();
             var failed = new List<PlcSeedImportFailure>();
@@ -88,9 +88,9 @@ namespace TiaMcp.Adapters.Native.Plc
             string softwarePath, string exportDir, string regexName = "", bool dryRun = true, string expectedPlanHash = "")
         {
             if (IsProjectNull()) throw new PlcSoftwareException("InvalidState", "No project open.");
-            var plc = _session.GetPlcSoftware(softwarePath)
-                ?? throw new PlcSoftwareException("NotFound", "PLC software not found.");
-            TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath, _session.PlcSoftwarePath(plc), true);
+            var (plc, plcPath) = _session.SelectPlc(softwarePath);
+            _ = plc ?? throw new PlcSoftwareException("NotFound", "PLC software not found.");
+            TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath, plcPath, true);
             string root = Path.GetFullPath(exportDir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
             var regex = string.IsNullOrWhiteSpace(regexName) ? null : new Regex(regexName, RegexOptions.IgnoreCase);
             var selected = EnumerateTechnologyObjectsRecursive(plc)

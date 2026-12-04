@@ -87,7 +87,7 @@ namespace TiaMcp.Adapters
         public PlcCrossReferences BlockReferences => new(new OrganisationSession(this));
         private sealed partial class OrganisationSession
         {
-            public PlcSoftware? GetPlcSoftware(string path) => ResolvePlc(path, false);
+            public PlcSoftware? GetPlcSoftware(string path) => ResolvePlc(path, false) ?? throw PlcNotFound(path);
             public List<(string Path, bool? Consistent)> ReadPlcConsistency(string path)
             {
                 var blocks = new List<PlcBlock>();

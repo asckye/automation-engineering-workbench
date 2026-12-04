@@ -336,7 +336,7 @@ namespace TiaMcp.Adapters.Native.Plc
         public PlcSeedHmiReply ImportBlocksFromDirectory(string softwarePath, string groupPath, string dir, string regexName = "", bool overwrite = true)
         {
             if (!_session.IsProjectNull()) TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,
-                _session.PlcSoftwarePath(_session.ResolvePlc(softwarePath, false)), true);
+                _session.SelectPlc(softwarePath).ExactPath, true);
 
             var imported = new List<string>();
             var failed = new List<PlcSeedImportFailure>();

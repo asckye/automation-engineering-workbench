@@ -10,6 +10,49 @@ namespace TiaMcp.Adapters.Contracts.Tests;
 
 public sealed class PlcArtifactRefusalTests
 {
+    [Fact]
+    public void Directory_block_import_uses_the_selected_canonical_path()
+    {
+        var engine = new PathEngine("19");
+        string directory = Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, Guid.NewGuid().ToString("N"))).FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(directory, "Main.xml"), "<Document><Engineering version='V19'/><SW.Blocks.FC ID='0'>" +
+                "<AttributeList><Name>Main</Name></AttributeList></SW.Blocks.FC></Document>");
+            var result = engine.Artifacts.ImportBlocksFromDirectory("PLC", "", directory);
+            Assert.Empty(result.Failed!);
+            Assert.Equal("Main", Assert.Single(result.Imported!));
+            // The fixture counts selection, reverse lookup and the container's resolution.
+            const int previousResolutions = 3;
+            Assert.Equal((1, 0, previousResolutions - 1), (engine.SelectPlcCalls, engine.PlcSoftwarePathCalls,
+                engine.SelectPlcCalls + engine.ResolvePlcCalls + engine.PlcSoftwarePathCalls));
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [Fact]
+    public void Directory_block_import_reports_an_unknown_plc_before_reading_the_directory()
+    {
+        var engine = new PathEngine("19");
+        var error = Assert.Throws<AdapterPreconditionException>(() =>
+            engine.Artifacts.ImportBlocksFromDirectory("missing", "", AppContext.BaseDirectory));
+        Assert.Equal("not-found", error.Condition);
+        Assert.Equal("softwarePath", error.ParamName);
+        Assert.StartsWith("PLC software not found at 'missing'. Use the exact address from GetProjectTree.", error.Message);
+        Assert.Equal((1, 0, 0), (engine.SelectPlcCalls, engine.PlcSoftwarePathCalls, engine.ResolvePlcCalls));
+    }
+
+    [Fact]
+    public void Directory_block_import_reports_the_selected_canonical_path_for_an_alias()
+    {
+        var engine = new PathEngine("19");
+        var error = Assert.Throws<AdapterPreconditionException>(() =>
+            engine.Artifacts.ImportBlocksFromDirectory("devices/PLC_1/PLC", "", AppContext.BaseDirectory));
+        Assert.Equal("softwarePath", error.ParamName);
+        Assert.Contains("Expected: PLC", error.Message);
+        Assert.Equal((1, 0, 0), (engine.SelectPlcCalls, engine.PlcSoftwarePathCalls, engine.ResolvePlcCalls));
+    }
+
     [Theory]
     [InlineData("unchanged", false)]
     [InlineData("changed", true)]

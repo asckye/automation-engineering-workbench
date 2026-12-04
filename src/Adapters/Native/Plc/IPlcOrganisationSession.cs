@@ -14,6 +14,8 @@ namespace TiaMcp.Adapters.Native.Plc
     {
         public Siemens.Engineering.HW.HardwareObject ExactEngineeringHardware(string[] devicePath, string[] itemPath);
         public string PlcSoftwarePath(PlcSoftware? software);
+        // One exact resolution returns the PLC and the canonical path of the same candidate.
+        public (PlcSoftware Plc, string ExactPath) SelectPlc(string softwarePath);
         public string ReleaseKey { get; }
         public string SerializeEvidence(Dictionary<string, object?> evidence);
         public void RecordExportFailure(Exception error);

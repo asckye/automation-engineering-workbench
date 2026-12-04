@@ -189,7 +189,7 @@ namespace TiaMcp.Adapters
                     else if (request.Action == "importTagTable") {
                         adapter.ImportPlcTagTable(request.SoftwarePath, request.GroupPath, request.FilePath, request.Overwrite); reply.Found = true; }
                     else if (request.Action == "softwarePath") reply.Message = (EngineeringPlcOrganisationSession ?? new OrganisationSession(this))
-                        .PlcSoftwarePath((EngineeringPlcOrganisationSession ?? new OrganisationSession(this)).GetPlcSoftware(request.SoftwarePath));
+                        .SelectPlc(request.SoftwarePath).ExactPath;
                     else if (request.Action == "compile") {
                         var watch = System.Diagnostics.Stopwatch.StartNew();
                         reply.Compiler =
@@ -236,6 +236,11 @@ namespace TiaMcp.Adapters
             public Siemens.Engineering.HW.HardwareObject ExactEngineeringHardware(string[] devicePath, string[] itemPath) => engine
                 .ExactHardware(devicePath, itemPath);
             public string PlcSoftwarePath(PlcSoftware? software) => software == null ? "" : engine.Plcs().Single(p => object.Equals(p.Value, software)).Path;
+            public (PlcSoftware Plc, string ExactPath) SelectPlc(string softwarePath)
+            {
+                var selected = engine.ReadSelection(softwarePath);
+                return (selected.Value, selected.ExactPath);
+            }
             public string ReleaseKey => engine.ReleaseKey;
             public string SerializeEvidence(Dictionary<string, object?> evidence) =>
                 (engine.OrganisationEvidenceJson ?? throw new InvalidOperationException("Missing evidence formatter."))(evidence);

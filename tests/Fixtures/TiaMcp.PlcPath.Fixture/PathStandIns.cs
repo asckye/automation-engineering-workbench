@@ -91,6 +91,7 @@ namespace TiaMcp.Adapters.Native.Plc
         public void VerifyBinding(string tool);
         public PlcTypeGroup? GetPlcTypeGroupByPath(string path, string groupPath);
         public PlcSoftware? ResolvePlc(string path, bool writing);
+        public (PlcSoftware Plc, string ExactPath) SelectPlc(string path);
         public Siemens.Engineering.HW.Features.SoftwareContainer? GetSoftwareContainer(string path);
         public void GetBlocksRecursive(PlcBlockGroup root, List<PlcBlock> result);
         public string PlcSoftwarePath(PlcSoftware? software);
@@ -165,8 +166,11 @@ namespace TiaOpenness.Shared
     }
     internal static class NativeExportPolicy
     {
-        internal static void RequireSoftwarePath(string path, string exact, bool allowAlias)
-        { if (path != exact) throw new ArgumentException("Exact software path required."); }
+        internal static void RequireSoftwarePath(string path, string exact, bool batch)
+        {
+            if (batch && path != exact)
+                throw new AdapterPreconditionException("Batch operation requires the exact software path, not an alias. Expected: " + exact, "softwarePath");
+        }
         internal static void RequireConsistent(string kind, string[] inconsistent, string parameter)
         {
             if (inconsistent.Length != 0) throw new InvalidOperationException("Inconsistent " + kind + ": " + parameter);
@@ -182,6 +186,9 @@ namespace TiaMcp.Adapters
         public Func<string>? ReadBindingIdentity { get; set; }
         public PlcOrganisationAdapter Artifacts => new PlcOrganisationAdapter(new OrganisationSession(this));
         public Software Plc { get; } = new();
+        internal int SelectPlcCalls { get; private set; }
+        internal int ResolvePlcCalls { get; private set; }
+        internal int PlcSoftwarePathCalls { get; private set; }
         public PlcFoundationEngine(string release) => ReleaseKey = release;
         public string ReleaseKey { get; }
         private (Software Value, string Path) ReadSelection(string path) => (Plc, path);
@@ -217,8 +224,23 @@ namespace TiaMcp.Adapters
                 var meta = new Dictionary<string, object?>();
                 return new HardwareAddressingReply { Message = operation(meta), Meta = meta };
             }
-            public PlcSoftware? ResolvePlc(string path, bool writing) => path == "PLC" ? engine.Plc : null;
-            public string PlcSoftwarePath(PlcSoftware? software) => software == engine.Plc ? "PLC" : "";
+            public PlcSoftware? ResolvePlc(string path, bool writing)
+            {
+                engine.ResolvePlcCalls++;
+                return path == "PLC" ? engine.Plc : null;
+            }
+            private static AdapterPreconditionException PlcNotFound(string path) => AdapterPreconditionException.NotFound(
+                $"PLC software not found at '{path}'. Use the exact address from GetProjectTree.", "softwarePath");
+            public (PlcSoftware Plc, string ExactPath) SelectPlc(string path)
+            {
+                engine.SelectPlcCalls++;
+                return path is "PLC" or "devices/PLC_1/PLC" ? (engine.Plc, "PLC") : throw PlcNotFound(path);
+            }
+            public string PlcSoftwarePath(PlcSoftware? software)
+            {
+                engine.PlcSoftwarePathCalls++;
+                return software == engine.Plc ? "PLC" : "";
+            }
             public Siemens.Engineering.HW.Features.SoftwareContainer? GetSoftwareContainer(string path)
                 => new Siemens.Engineering.HW.Features.SoftwareContainer { Software = ResolvePlc(path, false) };
             public void GetBlocksRecursive(PlcBlockGroup root, List<PlcBlock> result)

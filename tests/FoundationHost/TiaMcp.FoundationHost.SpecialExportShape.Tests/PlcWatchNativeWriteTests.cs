@@ -275,6 +275,59 @@ public sealed class PlcWatchNativeWriteTests
         Assert.Equal(1, table.ExportCalls); Assert.True(Directory.Exists(fixture.Output));
     }
 
+    [Theory]
+    [InlineData("watch", true, 3)]
+    [InlineData("watch", false, 4)]
+    [InlineData("force", true, 3)]
+    [InlineData("force", false, 4)]
+    public void Directory_export_uses_the_selected_canonical_path(string kind, bool dryRun, int previousResolutions)
+    {
+        using var fixture = new Fixture();
+        fixture.Root.WatchTables.Add(new PlcWatchTable { Name = "W" });
+        fixture.Root.ForceTables.Add(new PlcForceTable { Name = "F" });
+        string hash = "";
+        if (kind == "force" && !dryRun)
+        {
+            var preview = fixture.Adapter.ExportPlcWatchTablesToDirectory("PLC", fixture.Output, tableKind: kind);
+            hash = (string)preview.Meta!["planHash"]!;
+        }
+        var session = fixture.Session;
+        int selections = session.SelectPlcCalls, reversals = session.PlcSoftwarePathCalls, lookups = session.GetPlcSoftwareCalls;
+        var result = fixture.Adapter.ExportPlcWatchTablesToDirectory("PLC", fixture.Output, tableKind: kind, dryRun: dryRun, expectedPlanHash: hash);
+        Assert.Empty(result.Failed!);
+        if (dryRun) Assert.Empty(result.Imported!);
+        else Assert.Single(result.Imported!);
+        int selected = session.SelectPlcCalls - selections, reversed = session.PlcSoftwarePathCalls - reversals;
+        Assert.Equal((1, 0, previousResolutions - 1), (selected, reversed, selected + reversed + session.GetPlcSoftwareCalls - lookups));
+    }
+
+    [Theory]
+    [InlineData("watch", true)]
+    [InlineData("watch", false)]
+    [InlineData("force", true)]
+    [InlineData("force", false)]
+    public void Directory_export_reports_the_selected_canonical_path_for_an_alias(string kind, bool dryRun)
+    {
+        using var fixture = new Fixture();
+        var error = Assert.Throws<AdapterPreconditionException>(() => fixture.Adapter.ExportPlcWatchTablesToDirectory(
+            "devices/PLC_1/PLC", fixture.Output, tableKind: kind, dryRun: dryRun));
+        Assert.Equal("softwarePath", error.ParamName);
+        Assert.Contains("Expected: PLC", error.Message);
+        Assert.Equal((1, 0, 0), (fixture.Session.SelectPlcCalls, fixture.Session.PlcSoftwarePathCalls, fixture.Session.GetPlcSoftwareCalls));
+    }
+
+    [Fact]
+    public void Directory_export_reports_an_unknown_plc_during_selection()
+    {
+        using var fixture = new Fixture();
+        var error = Assert.Throws<AdapterPreconditionException>(() =>
+            fixture.Adapter.ExportPlcWatchTablesToDirectory("missing", fixture.Output));
+        Assert.Equal("not-found", error.Condition);
+        Assert.Equal("softwarePath", error.ParamName);
+        Assert.StartsWith("PLC software not found at 'missing'. Use the exact address from GetProjectTree.", error.Message);
+        Assert.Equal((1, 0, 0), (fixture.Session.SelectPlcCalls, fixture.Session.PlcSoftwarePathCalls, fixture.Session.GetPlcSoftwareCalls));
+    }
+
     private sealed class Fixture : IDisposable
     {
         private readonly string root = Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build",
