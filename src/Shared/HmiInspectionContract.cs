@@ -91,26 +91,27 @@ namespace TiaMcpServer.ModelContextProtocol
                 || Flag(evidence, "invocationAttempted") == true || Flag(evidence, "mayHaveWrittenFiles") == true;
             string status = evidence["v4Rejection"]?.ToString() ?? evidence["status"]?.ToString() ?? "";
             if (status == "InvalidState" && evidence.ContainsKey("tool") && !evidence.ContainsKey("apiCallSuccess")
-                && !evidence.ContainsKey("mayHaveChanged")) status = "PROJECT_NOT_BOUND";
+                && (writes ? Flag(evidence, "mayHaveChanged") == false : !evidence.ContainsKey("mayHaveChanged"))) status = "PROJECT_NOT_BOUND";
             bool knownMismatch = status == "ReadbackMismatch" && Flag(evidence, "apiCallSuccess") == true;
             bool compileFailed = tool == "CompileHmiDiagnostics" && evidence["effectiveState"]?.ToString() == "Error";
             bool unknown = writes && (Flag(evidence, "connectionUnavailable") == true || Flag(evidence, "writeOutcomeUnknown") == true
                 || evidence["effectiveState"]?.ToString() == "Unknown" || issued && success != true && !knownMismatch && !compileFailed);
             Error? error = null;
             Outcome outcome;
-            if ((HostBehavior.DocumentedRefusal(evidence)
+            if ((HostBehavior.DocumentedRefusal(evidence, writes, out bool unconfirmed)
                 ?? HostBehavior
                     .KnownRefusal(evidence, success, HardwareContract.ReleaseKey, tool, field => McpServer.MissingTargetDetails(tool, field))) is Error refusal)
             { outcome = Outcome.RejectedBeforeOperation; error = refusal; }
             else if ((Flag(evidence, "invocationAttempted") == true || (string?)evidence["rollbackOutcome"] == "restored")
                 && HostBehavior.UnchangedNativeFailure(evidence, success))
             { outcome = writes ? Outcome.Failed : Outcome.ReadFailed; error = HostBehavior.UnchangedNativeError(evidence); }
-            else if (unknown) { outcome = Outcome.Unknown; error = Failure(true, tool: tool); }
+            else if (unconfirmed || unknown) { outcome = Outcome.Unknown; error = Failure(true, tool: tool); }
             else if (compileFailed) {
                 outcome = Outcome.Failed; error = CompileResultMapping.Errors(new JsonObject { ["evidence"] = evidence.DeepClone() }) ?? Failure(false); }
             else if (knownMismatch) {
                 outcome = Outcome.Partial; error = new Error("The script was imported but its readback differs.", new PartialFailureDetails(0, 0, 0)); }
-            else if (!issued && (error = Rejection(tool, status, evidence: evidence)) != null) outcome = Outcome.RejectedBeforeOperation;
+            else if (!issued && (!writes || Flag(evidence, "mayHaveChanged") == false) && (error = Rejection(tool, status, evidence: evidence)) != null)
+                outcome = Outcome.RejectedBeforeOperation;
             else if (success == true) outcome = Outcome.Succeeded;
             else if (tool == "GetUnifiedFaceplateInstance" && !writes && evidence["failures"] is JsonArray failures
                 && failures.OfType<JsonObject>().Select(row => HostBehavior.SafeDiagnostic(row["reason"]?.ToString()))

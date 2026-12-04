@@ -60,7 +60,7 @@ namespace TiaMcpServer.Siemens.Services
             }
             catch (Exception error) { request.ValidationError = error.Message; }
             if (HardwareContract.ReleaseKey is "16" or "17" && request.Properties.ContainsKey("NamespacePreset"))
-                throw new NotSupportedException("PlcUnitBase.NamespacePreset requires V18.");
+                throw new NotSupportedException("PlcUnitBase.NamespacePreset requires V18.") { Data = { ["foundationKnownNoMutation"] = true } };
             return IntegrityStep(request);
         }
     }

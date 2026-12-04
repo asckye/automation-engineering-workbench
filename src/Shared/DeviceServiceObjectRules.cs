@@ -38,22 +38,26 @@ namespace TiaMcpServer.Siemens
                 || action == "setServiceGroupName" || action == "deleteService" || action == "createService";
             if (needsName) RequireName(name, "name", 256);
             else if (!string.IsNullOrEmpty(name) && action != "read")
-                throw new ArgumentException("name applies to setDefault / update / delete / setServiceGroupName / createService / deleteService.");
+                throw new ArgumentException("name applies to setDefault / update / delete / setServiceGroupName / createService / deleteService.")
+                    { Data = { ["foundationKnownNoMutation"] = true } };
             if (action == "createService")
             {
                 if (!uint.TryParse(name, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out _))
-                    throw new ArgumentException("createService: name is the new service Id (UInt32).");
+                    throw new ArgumentException("createService: name is the new service Id (UInt32).") { Data = { ["foundationKnownNoMutation"] = true } };
                 RequireKeys(properties, new[] { "ServiceGroupName", "ServiceType" }, "propertiesJson");
                 if (properties["ServiceGroupName"] == null || properties["ServiceType"] == null)
                     throw new ArgumentException("createService needs propertiesJson {ServiceGroupName, ServiceType} " +
-                    "(CertificateSupportedServiceComposition.Create(id, serviceGroupName, serviceType)).");
+                    "(CertificateSupportedServiceComposition.Create(id, serviceGroupName, serviceType)).")
+                        { Data = { ["foundationKnownNoMutation"] = true } };
                 if ((properties["ServiceGroupName"]!.ToString()).Length > ServiceGroupNameMaxLength)
-                    throw new ArgumentException("ServiceGroupName is limited to " + ServiceGroupNameMaxLength + " characters.");
+                    throw new ArgumentException("ServiceGroupName is limited to " + ServiceGroupNameMaxLength + " characters.")
+                        { Data = { ["foundationKnownNoMutation"] = true } };
                 RequireOneOf(properties["ServiceType"]!.ToString(), CertificateSupportedServiceNames, "ServiceType");
             }
             else if (action == "update" || action == "setServiceGroupName")
             {
-                if (properties.Count == 0) throw new ArgumentException(action + " needs propertiesJson.");
+                if (properties.Count == 0) throw new ArgumentException(action + " needs propertiesJson.")
+                    { Data = { ["foundationKnownNoMutation"] = true } };
                 if (family == "telecontrolDataPoints") RequireKeys(properties, TelecontrolProperties, "propertiesJson");
                 else if (action == "setServiceGroupName")
                 {
@@ -61,7 +65,8 @@ namespace TiaMcpServer.Siemens
                     var value = properties["ServiceGroupName"]?.ToString() ?? "";
                     if (value.Length > ServiceGroupNameMaxLength)
                         throw new ArgumentException("ServiceGroupName is limited to " + ServiceGroupNameMaxLength
-                            + " characters (TIA throws EngineeringTargetInvocationException above it).");
+                            + " characters (TIA throws EngineeringTargetInvocationException above it).")
+                            { Data = { ["foundationKnownNoMutation"] = true } };
                 }
                 else
                 {
@@ -69,12 +74,14 @@ namespace TiaMcpServer.Siemens
                     if (properties.TryGetPropertyValue("Usage", out var usage)) RequireOneOf(usage?.ToString() ?? "", CertificateConfigurationUsages, "Usage");
                     if (properties.TryGetPropertyValue("RemainingCertificateLifetime", out var lifetime)
                             && (lifetime is not JsonValue v || !v.TryGetValue<long>(out var percent) || percent < 10 || percent > 90))
-                        throw new ArgumentException("RemainingCertificateLifetime is a percentage 10..90 (official range).");
+                        throw new ArgumentException("RemainingCertificateLifetime is a percentage 10..90 (official range).")
+                            { Data = { ["foundationKnownNoMutation"] = true } };
                 }
             }
-            else if (properties.Count != 0) throw new ArgumentException("propertiesJson applies to update / setServiceGroupName / createService only.");
+            else if (properties.Count != 0) throw new ArgumentException("propertiesJson applies to update / setServiceGroupName / createService only.")
+                { Data = { ["foundationKnownNoMutation"] = true } };
             if (action == "export" || action == "import") RequireAbsoluteNewFile(filePath, "filePath"); else if (!string.IsNullOrEmpty(filePath))
-                throw new ArgumentException("filePath applies to export / import only.");
+                throw new ArgumentException("filePath applies to export / import only.") { Data = { ["foundationKnownNoMutation"] = true } };
             if (action != "read") HardwareServicesLogic.RequireConfirmation(confirmChange, "confirmChange", dryRun);
         }
     }

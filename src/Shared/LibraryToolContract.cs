@@ -110,10 +110,10 @@ namespace TiaMcpServer.ModelContextProtocol
                 ?? (evidence["result"] is JsonObject generationResult ? Flag(generationResult, "isGenerationSuccessful") : null);
             if (generation.HasValue) { nativeKnown = true; success = generation.Value && success != false; }
             bool issued = Flag(evidence, "mayHaveChanged") == true || Flag(evidence, "mayHaveWrittenFiles") == true;
-            bool before = !issued && (writes && Flag(evidence, "mayHaveChanged") == false || evidence["v4Rejection"] != null);
+            bool before = !issued && (writes ? Flag(evidence, "mayHaveChanged") == false : evidence["v4Rejection"] != null);
             string status = evidence["v4Rejection"]?.ToString() ?? evidence["status"]?.ToString() ?? "";
-            bool projectMissing = status == "PROJECT_NOT_BOUND" || status == "InvalidState" && evidence.ContainsKey("tool")
-                && !evidence.ContainsKey("apiCallSuccess") && !issued;
+            bool projectMissing = (!writes || before) && (status == "PROJECT_NOT_BOUND" || status == "InvalidState" && evidence.ContainsKey("tool")
+                && !evidence.ContainsKey("apiCallSuccess") && !issued);
             bool reset = writes && Flag(evidence, "writeOutcomeUnknown") == true;
             int succeeded = Count(evidence, "synchronized") + (Flag(evidence, "dryRun") == true ? 0 : Count(evidence, "mapped"));
             succeeded += (data["imported"] as JsonArray)?.Count ?? 0;
@@ -128,7 +128,7 @@ namespace TiaMcpServer.ModelContextProtocol
             if (writes && success != true && knownPartial && nativeKnown) succeeded = Math.Max(1, succeeded);
             string? disconnected = tool == "ConnectProjectToWorkspace" ? HostBehavior.SafeDiagnostic((string?)evidence["disconnectedFileReason"]) : null;
             Outcome outcome; Error? error = null;
-            if ((HostBehavior.DocumentedRefusal(evidence)
+            if ((HostBehavior.DocumentedRefusal(evidence, writes, out bool unconfirmed)
                 ?? HostBehavior
                     .KnownRefusalWithMessage(evidence, success, HardwareContract.ReleaseKey, tool, nativeMessage, field => McpServer
                         .MissingTargetDetails(tool, field))) is Error refusal)
@@ -161,7 +161,7 @@ namespace TiaMcpServer.ModelContextProtocol
             }
             else if (HostBehavior.UnchangedNativeFailure(evidence, success))
             { outcome = writes ? Outcome.Failed : Outcome.ReadFailed; error = HostBehavior.UnchangedNativeError(evidence, nativeMessage); }
-            else if (unknown || writes && success != true && !before && !nativeKnown && !projectMissing && status != "HmiReadSessionBlocked")
+            else if (unconfirmed || unknown || writes && success != true && !before && !nativeKnown && !projectMissing && status != "HmiReadSessionBlocked")
             {
                 outcome = Outcome.Unknown;
                 var retained = HostBehavior.WorkerReplyEvidence(evidence).ToDictionary(p => p.Key, p => p.Value);

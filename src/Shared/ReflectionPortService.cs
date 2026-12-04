@@ -22,10 +22,10 @@ namespace TiaMcpServer.Siemens.Services
             {
                 if (request.Operation != "InvokeObject" && OpennessReflectionPolicy.SivarcServiceProblem(
                     HardwareContract.ReleaseKey, request.ServiceTypeSuffix) is string problem)
-                    throw new PortalException(PortalErrorCode.NotSupportedOnVersion, problem);
+                    throw new PortalException(PortalErrorCode.NotSupportedOnVersion, problem) { Data = { ["foundationKnownNoMutation"] = true } };
                 var refusal = OpennessReflectionPolicy.ReflectionRefusal(request.Operation == "InvokeObject" ? null : request.ServiceTypeSuffix,
                     request.Operation == "DescribeService" ? null : request.MethodName);
-                if (refusal != null) throw new PortalException(PortalErrorCode.InvalidState, refusal);
+                if (refusal != null) throw new PortalException(PortalErrorCode.InvalidState, refusal) { Data = { ["foundationKnownNoMutation"] = true } };
             }
             var arguments = new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request), ["dryRun"] = !request.AllowWrite };
             if (request.AllowWrite) { arguments["confirm"] = true; arguments["expectedProjectFile"] = identity(); }

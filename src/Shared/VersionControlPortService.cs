@@ -23,7 +23,7 @@ internal sealed class VersionControlPortService
     private T Invoke<T>(VersionControlRequest request)
     {
         if (!PortedFamilies.Available(HardwareContract.ReleaseKey, request.Operation))
-            throw new NotSupportedException("VersionControlInterface requires V16 or later.");
+            throw new NotSupportedException("VersionControlInterface requires V16 or later.") { Data = { ["foundationKnownNoMutation"] = true } };
         if (string.IsNullOrEmpty(identity()))
             return JsonSerializer.Deserialize<T>(Unbound(request).ToJsonString())!;
         var arguments = new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request), ["dryRun"] = request.DryRun };
@@ -55,7 +55,6 @@ internal sealed class VersionControlPortService
                 string direction = (request.Direction ?? "").Trim();
                 if (!direction.Equals("ProjectToWorkspace", StringComparison.OrdinalIgnoreCase))
                 {
-                    meta.Remove("mayHaveChanged");
                     meta["v4Rejection"] = direction.Equals("WorkspaceToProject", StringComparison.OrdinalIgnoreCase) ? "UNSUPPORTED_CAPABILITY"
                         : "INVALID_ARGUMENT";
                 }

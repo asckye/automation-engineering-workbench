@@ -97,7 +97,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 return Result(tool, null, failure.Error, Outcome.RejectedBeforeOperation, Execution.NotStarted, Completeness.None, current); }
             catch (Exception error) /* swallow(privacy): an escaped native error has no confirmed write outcome */
             {
-                if (HostBehavior.DevicePathRefusal(error) is { } refusal)
+                if (HostBehavior.DevicePathRefusal(error, !readOnly) is { } refusal)
                     return Result(tool, null, refusal, Outcome.RejectedBeforeOperation, Execution.NotStarted, Completeness.None, current);
                 return Result(tool, null, readOnly ? NativeFailureDiagnostics.FromException(NativeFailure(), error)
                     : UnknownFailure(HostBehavior.WorkerReplyEvidence(tool, error)),
@@ -158,7 +158,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 error =
                     new Error("The portal connection was unavailable before the operation started.", new PreconditionFailedDetails("portal-connected", null));
             }
-            else if ((HostBehavior.DocumentedRefusal(evidence)
+            else if ((HostBehavior.DocumentedRefusal(evidence, !readOnly, out bool unconfirmed)
                 ?? HostBehavior
                     .KnownRefusal(evidence, success, HardwareContract.ReleaseKey, tool, field => McpServer.MissingTargetDetails(tool, field))) is Error refusal)
             { outcome = Outcome.RejectedBeforeOperation; execution = Execution.NotStarted; error = refusal; }
@@ -168,7 +168,7 @@ namespace TiaMcpServer.ModelContextProtocol
             else if (tool == "ConnectDeviceNodesToProfinetSubnet" && status == "PROJECT_NOT_BOUND" && !issued)
             { outcome = Outcome.RejectedBeforeOperation; execution = Execution.NotStarted; error = new Error("No project is bound.",
                 new ProjectNotBoundDetails()); }
-            else if (nestedUnknown || !readOnly && success != true && !knownFailure && !knownPartial && issued)
+            else if (unconfirmed || nestedUnknown || !readOnly && success != true && !knownFailure && !knownPartial && issued)
             { outcome = Outcome.Unknown; execution = Execution.Unknown; error = UnknownFailure(HostBehavior.WorkerReplyEvidence(evidence)); }
             else if (!readOnly && success != true && knownPartial)
             {

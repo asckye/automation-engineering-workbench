@@ -17,8 +17,8 @@ internal static class WorkerFailurePolicy
     internal static Exception DiagnosticCause(Exception cause) => HostFailurePolicy.Precondition(cause) ?? HostFailurePolicy.Unwrap(cause);
     internal static WorkerFailureClassification Classify(Exception cause, bool enteredOperation, bool readOnly)
     {
-        if (cause.GetBaseException() is PlcSoftwareException { Code: "Ambiguous" } device && device.Data["target"] is string
-            && device.Data["mayHaveChanged"] is not true)
+        if (HostFailurePolicy.PriorMutation(cause)) return new WorkerFailureClassification(-32603, ChannelOutcome.Unknown);
+        if (HostFailurePolicy.UnchangedDeviceAmbiguity(cause.GetBaseException(), readOnly))
             return new WorkerFailureClassification(-32603, ChannelOutcome.RejectedBeforeNative);
         var kind = HostFailurePolicy.Classify(cause, enteredOperation, readOnly);
         int code = kind == HostFailureKind.Argument ? -32602 : -32603;

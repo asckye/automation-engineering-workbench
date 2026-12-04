@@ -68,7 +68,7 @@ namespace TiaMcpServer.ModelContextProtocol
             bool issued = Flag(data, "mayHaveChanged") == true || Flag(data, "mayHaveWrittenFiles") == true;
             bool unknown = Flag(data, "mappingVerified") == false || !readOnly && Flag(data, "writeOutcomeUnknown") == true;
             string status = data["v4FailureCode"]?.ToString() ?? data["status"]?.ToString() ?? "";
-            var refusal = HostBehavior.DocumentedRefusal(data)
+            var refusal = HostBehavior.DocumentedRefusal(data, !readOnly, out bool unconfirmed)
                 ?? HostBehavior.KnownRefusal(data, success, HardwareContract.ReleaseKey, tool, field => McpServer.MissingTargetDetails(tool, field))
                     ?? Refusal(tool, status, data);
             if (tool == "ManageClassicHmiScript" && (string?)data["unsupportedBy"] == "target" && refusal != null)
@@ -84,7 +84,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 execution = readOnly ? Execution.ReadOnly : Execution.Unknown;
                 error = HostBehavior.UnavailableCall(!readOnly);
             }
-            else if (!readOnly && issued && (success != true || unknown))
+            else if (unconfirmed || !readOnly && issued && (success != true || unknown))
             { outcome = Outcome.Unknown; execution = Execution.Unknown; error = Unknown(); }
             else if (readOnly && issued && success != true)
             { outcome = Outcome.ReadFailed; execution = Execution.ReadOnly; error = Failure(); }

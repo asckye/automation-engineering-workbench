@@ -6,9 +6,21 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
 using TiaMcp.Adapters.Reflection;
 using TiaMcp.PlcWorker;
+using TiaMcp.WorkerChannel;
 
 internal static class RefusalStampFixture
 {
+    internal static ChannelResponse AmbiguousDevice(JsonObject script)
+    {
+        var error = new PlcSoftwareException("Ambiguous", "Device path G/X matches A and G/B.", new[] { "A", "G/B" });
+        error.Data["target"] = "G/X";
+        if ((bool?)script["mayHaveChanged"] is bool changed) error.Data["mayHaveChanged"] = changed;
+        var wrapper = new InvalidOperationException("Device lookup failed.", error);
+        if ((bool?)script["priorMutation"] == true) wrapper.Data["foundationPriorMutation"] = true;
+        var result = WorkerFailurePolicy.Classify(wrapper, enteredOperation: true, readOnly: false);
+        return ChannelResponse.Error(new ChannelFailureException(error.Message, result.Code, result.Outcome, WorkerJson.Evidence(wrapper)));
+    }
+
     public sealed class Methods
     {
         public void SetValue(int value) => throw new InvalidOperationException("Unexpected invocation.");

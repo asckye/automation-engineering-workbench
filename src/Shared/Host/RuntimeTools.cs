@@ -31,12 +31,21 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             var body = McpServer.ToolInvoker.Invoke("GetPlcPutGetAccess",
                 new ToolArguments(JsonSerializer.SerializeToElement(new { devicePath = path })), false).Result.StructuredContent;
-            if (body?["error"]?["code"]?.ToString() == "TARGET_AMBIGUOUS")
+            return PutGetResult(path, body);
+        }
+
+        internal static JsonObject PutGetResult(string path, JsonNode? body)
+        {
+            if (body?["error"] is JsonObject refusal && refusal["code"]?.ToString() == "TARGET_AMBIGUOUS")
             {
-                var details = body["error"]!["details"]!;
-                var error = new TiaMcp.Adapters.Contracts.PlcSoftwareException("Ambiguous", body["error"]!["message"]!.ToString(),
-                    details["candidates"]!.AsArray().Select(c => c!.GetValue<string>()).ToArray());
-                error.Data["target"] = details["target"]?.ToString();
+                var details = refusal["details"] as JsonObject;
+                var candidates = details?["candidates"] as JsonArray;
+                var error = new TiaMcp.Adapters.Contracts.PlcSoftwareException("Ambiguous",
+                    refusal["message"]?.ToString() ?? "Device path is ambiguous.", candidates?.OfType<JsonValue>().Select(c => c.ToString()).ToArray()
+                        ?? Array.Empty<string>());
+                string? target = details?["target"]?.ToString();
+                error.Data["target"] = string.IsNullOrWhiteSpace(target) ? path : target;
+                error.Data["mayHaveChanged"] = false;
                 throw error;
             }
             return body?["data"] as JsonObject ?? new JsonObject();
@@ -199,7 +208,7 @@ namespace TiaMcpServer.ModelContextProtocol
                             };
                         }
                     }
-                    catch (Exception error) when (HostBehavior.DevicePathRefusal(error) == null)
+                    catch (Exception error) when (HostBehavior.DevicePathRefusal(error, writes: false) == null)
                     { /* swallow(fail-open-guard): an unavailable PUT/GET precheck leaves the direct S7 read to report its own result. */ }
                 }
 

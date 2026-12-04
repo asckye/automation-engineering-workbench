@@ -98,6 +98,10 @@ namespace TiaMcp.Logic.V4
             => HostFailurePolicy.KnownNoMutation(error) && !HostFailurePolicy.PriorMutation(error) && !HostFailurePolicy.WorkerOutcomeUnknown(error)
                 && TiaMcp.Adapters.Contracts.MutationEvidence.FailureCode(error) == "NOT_FOUND";
 
+        internal static bool ProvenRefusal(Exception error)
+            => !HostFailurePolicy.PriorMutation(error) && !HostFailurePolicy.WorkerOutcomeUnknown(error)
+                && (HostFailurePolicy.KnownNoMutation(error) || HostFailurePolicy.WorkerMark(error, "foundationRequestSent", false));
+
         internal static Error? KnownAdapterRefusal(Exception error)
         {
             if (!HostFailurePolicy.KnownNoMutation(error) || HostFailurePolicy.PriorMutation(error) || HostFailurePolicy.WorkerOutcomeUnknown(error)
@@ -106,15 +110,14 @@ namespace TiaMcp.Logic.V4
                 FailureEvidence(refusal.GetType().Name), SafeDiagnostic(refusal.Message), condition: refusal.Condition);
         }
 
-        internal static Error? DevicePathRefusal(Exception error)
+        internal static Error? DevicePathRefusal(Exception error, bool writes)
         {
             if (HostFailurePolicy.PriorMutation(error)) return null;
             for (Exception? cause = error; cause != null; cause = cause.InnerException)
             {
-                if (cause is TiaMcp.Adapters.Contracts.PlcSoftwareException { Code: "Ambiguous" } ambiguous
-                    && ambiguous.Data["target"] is string target && ambiguous.Data["mayHaveChanged"] is not true)
+                if (cause is TiaMcp.Adapters.Contracts.PlcSoftwareException ambiguous && HostFailurePolicy.UnchangedDeviceAmbiguity(ambiguous, !writes))
                     return new Error(SafeDiagnostic(ambiguous.Message) ?? "The device path is ambiguous.",
-                        new TargetAmbiguousDetails(target, ambiguous.Candidates?.ToArray() ?? Array.Empty<string>()));
+                        new TargetAmbiguousDetails((string?)ambiguous.Data["target"], ambiguous.Candidates?.ToArray() ?? Array.Empty<string>()));
                 if (cause.Data["nativeResultEvidence"] is JsonObject evidence && evidence["target"] != null
                     && evidence["status"]?.ToString() is "Ambiguous" or "NotFound")
                     return KnownRefusal(evidence, false, "", "");
@@ -660,12 +663,16 @@ namespace TiaMcp.Logic.V4
             Outcome.RejectedBeforeOperation => Execution.NotStarted, Outcome.ReadFailed => Execution.ReadOnly,
             Outcome.Failed => Execution.Completed, Outcome.Partial => Execution.Partial, Outcome.Unknown => Execution.Unknown,
             _ => mutation ? Execution.Completed : Execution.ReadOnly };
-        internal static Error? DocumentedRefusal(JsonObject evidence)
+        internal static Error? DocumentedRefusal(JsonObject evidence, bool writes, out bool unconfirmed)
         {
+            unconfirmed = false;
             if (evidence["status"]?.ToString() != "PreconditionFailed"
-                || evidence["mayHaveChanged"] is JsonValue value && value.TryGetValue<bool>(out var changed) && changed
                 || string.IsNullOrWhiteSpace(evidence["precondition"]?.ToString())) return null;
-            return DocumentedRefusalError(evidence);
+            bool? Flag(string key) => evidence[key] is JsonValue value && value.TryGetValue<bool>(out var flag) ? flag : (bool?)null;
+            bool? changed = Flag("mayHaveChanged");
+            unconfirmed = writes && changed != true && (changed != false || Flag("writeOutcomeUnknown") == true
+                || Flag("connectionUnavailable") == true || Flag("operationStarted") == true);
+            return changed == true || unconfirmed ? null : DocumentedRefusalError(evidence);
         }
 
         internal static Error DocumentedRefusalError(JsonObject evidence)

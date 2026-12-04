@@ -53,6 +53,10 @@ namespace TiaOpenness.Shared
         internal static bool PriorMutation(Exception error) => Marked(error, "foundationPriorMutation");
         internal static bool WorkerReadTimeout(Exception error) => Marked(error, "workerReadTimeout");
 
+        internal static bool UnchangedDeviceAmbiguity(Exception error, bool readOnly)
+            => error is PlcSoftwareException { Code: "Ambiguous" } && error.Data["target"] is string
+                && (readOnly ? error.Data["mayHaveChanged"] is not true : error.Data["mayHaveChanged"] is false);
+
         internal static bool SuppressAdmissionDiagnostic(Exception error)
         {
             for (var cause = error; cause != null; cause = cause.InnerException)

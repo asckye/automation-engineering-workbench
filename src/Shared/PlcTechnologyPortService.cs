@@ -41,7 +41,8 @@ namespace TiaMcpServer.Siemens.Services
         private static HardwareScalar TechnologyScalar(JsonNode? value)
         {
             if (value == null) return new HardwareScalar { Kind = "null" };
-            if (value is not JsonValue scalar) throw new ArgumentException("Only scalar values are supported.");
+            if (value is not JsonValue scalar) throw new ArgumentException("Only scalar values are supported.")
+                { Data = { ["foundationKnownNoMutation"] = true } };
             if (scalar.TryGetValue<bool>(out var flag)) return new HardwareScalar { Kind = "boolean", Text = flag ? "true" : "false" };
             if (scalar.TryGetValue<string>(out var text)) return new HardwareScalar { Kind = "string", Text = text };
             return new HardwareScalar { Kind = "number", Text = scalar.ToJsonString() };
@@ -88,7 +89,8 @@ namespace TiaMcpServer.Siemens.Services
                     ChannelType = target.ChannelType, ChannelIoType = target.ChannelIoType, ChannelNumber = target.ChannelNumber };
             } catch (Exception error) { request.TargetError = error.Message; }
             try {
-                var properties = JsonNode.Parse(propertiesJson) as JsonObject ?? throw new ArgumentException("propertiesJson must be an object.");
+                var properties = JsonNode.Parse(propertiesJson) as JsonObject ?? throw new ArgumentException("propertiesJson must be an object.")
+                    { Data = { ["foundationKnownNoMutation"] = true } };
                 request.Properties = properties.ToDictionary(p => p.Key, p => TechnologyScalar(p.Value));
             } catch (Exception error) { request.PropertiesError = error.Message; }
             return OrganisationStep(request);

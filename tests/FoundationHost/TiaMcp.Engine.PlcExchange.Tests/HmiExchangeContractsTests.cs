@@ -186,7 +186,7 @@ namespace PlcExchangeTests
             var failure = Assert.Throws<TargetInvocationException>(() =>
                 policy.GetMethod("Folder", All)!.Invoke(null, new object[] { root, folder, "Folders" })).InnerException;
             var adapter = assembly.GetType("TiaMcp.Adapters.Native.Hmi.HmiExchangeAdapter", true)!;
-            var item = adapter.GetMethod("ImportItem", All)!.Invoke(null, new object?[] { "Main.xml", false, failure, null });
+            var item = adapter.GetMethod("ImportItem", All)!.Invoke(null, new object?[] { "Main.xml", false, failure, "ImportNotStarted" });
             var result = Body(Map("ImportHmiScreensFromDirectory", new ResponseMessage { Meta = new JsonObject {
                 ["success"] = false, ["items"] = new JsonArray(JsonSerializer.SerializeToNode(item)) } }, true, true));
             Assert.Equal("NOT_FOUND", (string?)result["error"]?["code"]);
@@ -214,7 +214,8 @@ namespace PlcExchangeTests
         [InlineData("ExportHmiConnection", "S7 connection")]
         public void Exchange_refusal_names_the_missing_target(string tool, string name)
         {
-            var reply = HmiExchangeContract.Run(tool, true, true, () => throw new PortalException(PortalErrorCode.NotFound, "Missing: " + name));
+            var reply = HmiExchangeContract.Run(tool, true, true, () => throw new PortalException(PortalErrorCode.NotFound, "Missing: " + name) {
+                Data = { ["foundationKnownNoMutation"] = true } });
             Assert.Contains(name, (string?)Body(reply)["error"]?["message"]);
         }
 
@@ -394,7 +395,9 @@ namespace PlcExchangeTests
         [InlineData("{\"success\":true}", false, "succeeded", "read-only", "complete")]
         [InlineData("{\"success\":true}", true, "succeeded", "completed", "complete")]
         [InlineData("{\"success\":true,\"fullContentVerified\":false}", true, "succeeded", "completed", "partial")]
-        [InlineData("{\"success\":false,\"tool\":\"ExchangeUnifiedTags\",\"status\":\"InvalidState\"}", true, "rejected-before-operation", "not-started", "none")]
+        [InlineData("{\"success\":false,\"tool\":\"ExchangeUnifiedTags\",\"status\":\"InvalidState\"}", true, "unknown", "unknown", "unknown")]
+        [InlineData("{\"success\":false,\"tool\":\"ExchangeUnifiedTags\",\"status\":\"InvalidState\",\"mayHaveChanged\":false}",
+            true, "rejected-before-operation", "not-started", "none")]
         [InlineData("{\"success\":false,\"mayHaveChanged\":true,\"nativeSuccess\":false}", true, "unknown", "unknown", "unknown")]
         [InlineData("{\"success\":false,\"mayHaveChanged\":true,\"nativeSuccess\":true,\"missingNames\":[\"T\"]}", true, "failed", "completed", "complete")]
         [InlineData("{\"success\":true,\"writeOutcomeUnknown\":true}", true, "unknown", "unknown", "unknown")]

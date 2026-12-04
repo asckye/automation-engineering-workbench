@@ -56,7 +56,7 @@ namespace TiaMcpServer.Siemens.Services
                 .Unsupported(HardwareContract.ReleaseKey, request.Operation, request.Action, request.Family, request.UnitName, request.UnitKind, request
                     .TargetKind, request.CopyMode, request.GenerateOption);
             unsupported ??= PlcB4Capabilities.Unsupported(HardwareContract.ReleaseKey, request);
-            if (unsupported != null) throw new NotSupportedException(unsupported);
+            if (unsupported != null) throw new NotSupportedException(unsupported) { Data = { ["foundationKnownNoMutation"] = true } };
             var arguments = new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request), ["dryRun"] = request.DryRun };
             if (!request.DryRun) { arguments["confirm"] = true; arguments["expectedProjectFile"] = expectedProjectFile ?? projectIdentity(); }
             beforeDispatch?.Invoke();
@@ -66,8 +66,8 @@ namespace TiaMcpServer.Siemens.Services
             {
                 string code = (string?)failure["Code"] ?? "";
                 string message = (string?)failure["Message"] ?? "PLC organisation failed.";
-                if (request.Operation == "CompileHmiDiagnostics"
-                    && ((bool?)reply["MayHaveChanged"] != false || (bool?)reply["OutcomeUnknown"] != false))
+                bool knownNoMutation = (bool?)reply["MayHaveChanged"] == false && (bool?)reply["OutcomeUnknown"] == false;
+                if (request.Operation == "CompileHmiDiagnostics" && !knownNoMutation)
                     throw new TiaMcp.Logic.V4.HostBehavior.UncertainWorkerFailure(message, reply);
                 if (failure["Evidence"] is JsonObject deviceEvidence && deviceEvidence["target"] != null
                     && (bool?)reply["MayHaveChanged"] == false && code is "Ambiguous" or "HardwareAddressingException")
@@ -77,7 +77,7 @@ namespace TiaMcpServer.Siemens.Services
                     var error = new PortalException(nativeCode, message,
                         failure["Candidates"] == null ? null : JsonSerializer.Deserialize<string[]>(failure["Candidates"]!.ToJsonString()));
                     if (failure["Evidence"] is JsonObject evidence && evidence.Count > 0) error.Data["nativeResultEvidence"] = evidence.DeepClone();
-                    error.Data["foundationKnownNoMutation"] = (bool?)reply["MayHaveChanged"] == false;
+                    error.Data["foundationKnownNoMutation"] = knownNoMutation;
                     throw error;
                 }
                 // Keep the typed precondition and its recovery evidence across the worker boundary.
@@ -90,7 +90,7 @@ namespace TiaMcpServer.Siemens.Services
                     : code == nameof(System.IO.IOException) ? new System.IO.IOException(message)
                     : new InvalidOperationException(message);
                 if (failure["Evidence"] is JsonObject details && details.Count > 0) mapped.Data["nativeResultEvidence"] = details.DeepClone();
-                mapped.Data["foundationKnownNoMutation"] = (bool?)reply["MayHaveChanged"] == false;
+                mapped.Data["foundationKnownNoMutation"] = knownNoMutation;
                 throw mapped;
             }
             return reply;
@@ -104,20 +104,23 @@ namespace TiaMcpServer.Siemens.Services
         private static ResponseMessage NoProject(string tool) => new ResponseMessage {
             Message = "Project is null", Meta = ResponseMeta
                 .Step(tool, ("error", JsonValue.Create("Project is null")), ("status", JsonValue.Create("InvalidState")),
-                    ("operationSuccess", JsonValue.Create(false)))
+                    ("operationSuccess", JsonValue.Create(false)), ("mayHaveChanged", JsonValue.Create(false)),
+                    ("v4Rejection", JsonValue.Create("PROJECT_NOT_BOUND")))
         };
         private JsonObject Delete(string tool, string softwarePath, string path, bool dryRun, bool crossReferences)
         {
             string field = tool == "DeletePlcBlock" ? "blockPath" : tool == "DeletePlcType" ? "typePath" : "tagTableName";
-            if (string.IsNullOrWhiteSpace(path)) throw new PortalException(PortalErrorCode.InvalidParams, tool + ": " + field + " is empty");
+            if (string.IsNullOrWhiteSpace(path)) throw new PortalException(PortalErrorCode.InvalidParams, tool + ": " + field + " is empty")
+                { Data = { ["foundationKnownNoMutation"] = true } };
             var leaf = tool == "DeletePlcTagTable" ? path.Replace('\\', '/').Trim('/') : path;
             leaf = leaf.Contains("/") ? leaf.Substring(leaf.LastIndexOf('/') + 1) : leaf;
             if (leaf.IndexOfAny(new[] { '.', '*', '+', '?', '^', '$', '[', ']', '(', ')', '{', '}', '|', '\\' }) >= 0)
                 throw new PortalException(PortalErrorCode.InvalidParams, tool == "DeletePlcTagTable"
                     ? "DeletePlcTagTable requires one exact tag table name or group-qualified path; regular expressions and wildcards are not allowed"
                     : tool + " requires one exact " + (tool == "DeletePlcBlock" ? "block" : "type")
-                        + " path; regular expressions and wildcards are not allowed");
-            if (!hasProject()) throw new PortalException(PortalErrorCode.InvalidState, tool + ": no project is open. ConnectPortal / AttachOpenProject first.");
+                        + " path; regular expressions and wildcards are not allowed") { Data = { ["foundationKnownNoMutation"] = true } };
+            if (!hasProject()) throw new PortalException(PortalErrorCode.InvalidState, tool + ": no project is open. ConnectPortal / AttachOpenProject first.")
+                { Data = { ["foundationKnownNoMutation"] = true } };
             return (JsonObject)Invoke(new PlcSoftwareRequest { Operation = tool, SoftwarePath = softwarePath, Path = path,
                 DryRun = dryRun, CrossReferences = crossReferences })["Data"]!.DeepClone();
         }
@@ -159,7 +162,8 @@ namespace TiaMcpServer.Siemens.Services
             string recovery = "";
             try
             {
-                if (!hasProject()) throw new PortalException(PortalErrorCode.InvalidState, "No project is open in TIA Portal");
+                if (!hasProject()) throw new PortalException(PortalErrorCode.InvalidState, "No project is open in TIA Portal")
+                    { Data = { ["foundationKnownNoMutation"] = true } };
                 if (!dryRun && (!confirm || string.IsNullOrWhiteSpace(expectedPlanHash) || expectedProjectFile != projectIdentity()))
                     throw new AdapterPreconditionException("Move requires confirmation, the reviewed plan hash and exact project file.",
                         "expectedPlanHash", false);
@@ -200,7 +204,7 @@ namespace TiaMcpServer.Siemens.Services
         {
 
             var unavailable = PlcSoftwareCapabilities.Unsupported(HardwareContract.ReleaseKey, "ManagePlcUserGroup", action, family);
-            if (unavailable != null) throw new NotSupportedException(unavailable);
+            if (unavailable != null) throw new NotSupportedException(unavailable) { Data = { ["foundationKnownNoMutation"] = true } };
             ValidateGroup(groupPath, family == "types", family == "blocks");
             if (!hasProject()) return NoProject("ManagePlcUserGroup");
             return Step(Invoke(new PlcSoftwareRequest { Operation = "ManagePlcUserGroup", SoftwarePath = softwarePath,
@@ -210,7 +214,7 @@ namespace TiaMcpServer.Siemens.Services
                 bool confirmProtectionChange = false, bool dryRun = true)
         {
             var unavailable = PlcSoftwareCapabilities.Unsupported(HardwareContract.ReleaseKey, "ManagePlcBlockProtection", action);
-            if (unavailable != null) throw new NotSupportedException(unavailable);
+            if (unavailable != null) throw new NotSupportedException(unavailable) { Data = { ["foundationKnownNoMutation"] = true } };
             if (!hasProject()) return NoProject("ManagePlcBlockProtection");
             return Step(Invoke(new PlcSoftwareRequest { Operation = "ManagePlcBlockProtection", SoftwarePath = softwarePath,
                 Path = blockPath, Action = action, Password = password, Confirm = confirmProtectionChange, DryRun = dryRun }));
@@ -219,7 +223,7 @@ namespace TiaMcpServer.Siemens.Services
                 int maxDepth = 4)
         {
             var unavailable = PlcSoftwareCapabilities.Unsupported(HardwareContract.ReleaseKey, "ListPlcSystemGroups", unitName: unitName, unitKind: unitKind);
-            if (unavailable != null) throw new NotSupportedException(unavailable);
+            if (unavailable != null) throw new NotSupportedException(unavailable) { Data = { ["foundationKnownNoMutation"] = true } };
             if (!hasProject()) return NoProject("ListPlcSystemGroups");
             return Step(Invoke(new PlcSoftwareRequest { Operation = "ListPlcSystemGroups", SoftwarePath = softwarePath,
                 UnitName = unitName, UnitKind = unitKind, IncludeBlocks = includeBlocks, MaxDepth = maxDepth }));

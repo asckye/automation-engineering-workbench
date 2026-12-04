@@ -119,7 +119,8 @@ namespace TiaMcpServer.Siemens.Services
             string example = branch ? EngineeringInputValidation.BranchPathExample
                 : optional ? EngineeringInputValidation.OptionalObjectPathExample + " (the typed DCC/SiVArc root)" : EngineeringInputValidation
                     .ObjectPathExample;
-            if (text == null || text.Length > 32768) throw new ArgumentException("Object path exceeds 32 KiB. Expected property steps, e.g. " + example + ".");
+            if (text == null || text.Length > 32768) throw new ArgumentException("Object path exceeds 32 KiB. Expected property steps, e.g. " + example + ".")
+                { Data = { ["foundationKnownNoMutation"] = true } };
             object? value;
             try
             {
@@ -129,7 +130,7 @@ namespace TiaMcpServer.Siemens.Services
             catch (Exception error) when (error is JsonException || error is ArgumentException)
             {
                 throw new ArgumentException("Invalid path JSON. Expected property steps, e.g. "
-                    + example + ". " + error.Message);
+                    + example + ". " + error.Message) { Data = { ["foundationKnownNoMutation"] = true } };
             }
             EngineeringInputValidation.Path(text, value, branch, optional);
         }
@@ -140,9 +141,14 @@ namespace TiaMcpServer.Siemens.Services
             {
                 using var document = JsonDocument.Parse(text);
                 if (document.RootElement.ValueKind != JsonValueKind.Object || UnifiedInputCodec.HasDuplicateKeys(document.RootElement))
-                    throw new ArgumentException("propertiesJson must be a JSON object with unique keys, e.g. {\"Width\":800}.");
+                    throw new ArgumentException("propertiesJson must be a JSON object with unique keys, e.g. {\"Width\":800}.")
+                        { Data = { ["foundationKnownNoMutation"] = true } };
             }
-            catch (JsonException error) { throw new ArgumentException("propertiesJson must be a JSON object with unique keys, e.g. {\"Width\":800}.", error); }
+            catch (JsonException error)
+            {
+                throw new ArgumentException("propertiesJson must be a JSON object with unique keys, e.g. {\"Width\":800}.", error)
+                    { Data = { ["foundationKnownNoMutation"] = true } };
+            }
         }
 
         internal static void ValidateInputs(UnifiedRequest request)

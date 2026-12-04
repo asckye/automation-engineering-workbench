@@ -36,7 +36,8 @@ internal sealed class CfcPortService
         var release = TiaMcp.Versioning.TiaVersionCatalog.Get(HardwareContract.ReleaseKey);
         if (CfcSafetyPolicy.ChartInventoryProblem(release.MajorVersion, "CFC chart protection") is string reason)
             return new ResponseMessage { Message = reason, Meta = new JsonObject {
-                ["rejectionCode"] = "UNSUPPORTED_CAPABILITY", ["operationNotStarted"] = true, ["operationSuccess"] = false, ["unsupportedReason"] = reason } };
+                ["rejectionCode"] = "UNSUPPORTED_CAPABILITY", ["operationNotStarted"] = true, ["operationSuccess"] = false,
+                ["mayHaveChanged"] = false, ["unsupportedReason"] = reason } };
         var request = new OptionalProductRequest {
             Operation = "ManageCfcChartProtection", SoftwarePath = softwarePath, ChartName = chartName, Action = action, CurrentPassword = currentPassword,
                 NewHashedPassword = newHashedPassword, DryRun = dryRun, ModelVersion = modelVersion, SkipChartPreflight = skipChartPreflight

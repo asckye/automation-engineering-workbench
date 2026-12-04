@@ -48,10 +48,12 @@ namespace TiaMcpServer.ModelContextProtocol
             catch (Exception ex)
             {
                 if (dispatched.HasValue) return McpServer.TargetFailure(tool, ex, dispatched.Value);
-                if (HostBehavior.DevicePathRefusal(ex) is { } refusal)
+                if (HostBehavior.DevicePathRefusal(ex, !readOnly) is { } refusal)
                     return Result(tool, null, refusal, Outcome.RejectedBeforeOperation, Completeness.None, current);
                 // A wrapped native exception can occur after a write was issued. Its
                 // CLR type alone cannot prove that the operation never started.
+                if (!readOnly && !HostBehavior.ProvenRefusal(ex))
+                    return Result(tool, null, NativeFailureDiagnostics.FromException(Failure(true), ex), Outcome.Unknown, Completeness.Unknown, current);
                 Error? rejection = ex is ArgumentException argument
                     ? new Error(McpServer.InvalidInput("").Message, McpServer.ArgumentDetails(tool, argument.ParamName))
                     : ex is NotSupportedException
@@ -188,6 +190,11 @@ namespace TiaMcpServer.ModelContextProtocol
                 failed = Math.Max(1, Count(data, "failureCount"));
             }
             if (!readOnly && success != true && issued && !knownFailure && succeeded + failed == 0) unknown = true;
+            bool before = readOnly || !issued && Flag(data, "mayHaveChanged") == false;
+            bool unconfirmed = false;
+            var disconnectRefusal = tool == "DisconnectOnlinePlc" && Flag(data, "transitionIssued") == false
+                ? HostBehavior.DocumentedRefusal(data, !readOnly, out unconfirmed) : null;
+            unknown |= unconfirmed;
             Error? error = null;
             Outcome outcome;
             bool invalidS7Item = tool == "GetPlcLiveValuesS7" && items != null && items.Any(item => (string?)item?["errorCode"] == "INVALID_ARGUMENT");
@@ -210,13 +217,13 @@ namespace TiaMcpServer.ModelContextProtocol
                 outcome = Outcome.Partial; error =
                     new Error("Some operations did not complete successfully.", new PartialFailureDetails(succeeded, failed, notExecuted));
             }
-            else if (status == "PROJECT_NOT_BOUND" || status == "InvalidState")
+            else if (before && status is "PROJECT_NOT_BOUND" or "InvalidState")
             { outcome = Outcome.RejectedBeforeOperation; error = new Error("No project is bound.", new ProjectNotBoundDetails()); }
-            else if (status == "INVALID_ARGUMENT" || status == "InvalidParams")
+            else if (before && status is "INVALID_ARGUMENT" or "InvalidParams")
             { outcome = Outcome.RejectedBeforeOperation;
                 error = new Error(McpServer.InvalidInput("").Message, McpServer.ArgumentDetails(tool, null, data)); }
-            else if (status == "NOT_FOUND" || tool == "UploadStationFromPlc" && !issued
-                && (status == "NotFound" || (string?)data["v4FailureCode"] == "NOT_FOUND"))
+            else if (before && (status == "NOT_FOUND" || tool == "UploadStationFromPlc" && !issued
+                && (status == "NotFound" || (string?)data["v4FailureCode"] == "NOT_FOUND")))
             {
                 outcome = Outcome.RejectedBeforeOperation;
                 error = new Error(HostBehavior.SafeDiagnostic((string?)data["nativeMessage"]) ?? "The target was not found.",
@@ -254,11 +261,10 @@ namespace TiaMcpServer.ModelContextProtocol
                 outcome = Outcome.RejectedBeforeOperation;
                 error = new Error("The runtime target could not be reached.", prerequisite);
             }
-            else if (tool == "DisconnectOnlinePlc" && Flag(data, "transitionIssued") == false && Flag(data, "mayHaveChanged") == false
-                && HostBehavior.DocumentedRefusal(data) is { } refusal)
+            else if (disconnectRefusal != null)
             {
                 outcome = Outcome.RejectedBeforeOperation;
-                error = new Error(HostBehavior.SafeDiagnostic((string?)raw["message"]) ?? refusal.Message, refusal.Details);
+                error = new Error(HostBehavior.SafeDiagnostic((string?)raw["message"]) ?? disconnectRefusal.Message, disconnectRefusal.Details);
             }
             else if (success == true) outcome = Outcome.Succeeded;
             else if (readOnly) { outcome = Outcome.ReadFailed; error = Failure(false, data); }

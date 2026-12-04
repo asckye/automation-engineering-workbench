@@ -65,8 +65,8 @@ namespace TiaMcp.PlcWorker
             string evidence = EvidenceCore(cause);
             var condition = TiaOpenness.Shared.HostFailurePolicy.Precondition(cause)?.Condition;
             var deviceError = cause.GetBaseException() as PlcSoftwareException;
-            bool ambiguousDevice = deviceError?.Code == "Ambiguous" && deviceError.Data["target"] is string
-                && deviceError.Data["mayHaveChanged"] is not true;
+            bool ambiguousDevice = deviceError != null && !TiaOpenness.Shared.HostFailurePolicy.PriorMutation(cause)
+                && TiaOpenness.Shared.HostFailurePolicy.UnchangedDeviceAmbiguity(deviceError, readOnly: false);
             bool unchanged = TiaOpenness.Shared.HostFailurePolicy.KnownNoMutation(cause);
             string? nativeReason = cause.Data["nativeMessage"] as string;
             bool target = cause.GetBaseException().Data["unsupportedBy"] as string == "target";

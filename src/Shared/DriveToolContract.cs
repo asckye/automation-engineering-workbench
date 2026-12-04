@@ -87,16 +87,17 @@ namespace TiaMcpServer.ModelContextProtocol
             bool unknown = writes && (reset && issued || Flag(evidence, "verified") == false || Flag(evidence, "verifiedAbsent") == false);
             int applied = (evidence["appliedEntries"] as JsonArray)?.Count ?? 0;
             string status = evidence["status"]?.ToString() ?? "";
-            bool projectMissing = status == "InvalidState" && !evidence.ContainsKey("apiCallSuccess") && !issued;
+            bool before = !issued && (!writes || Flag(evidence, "mayHaveChanged") == false);
+            bool projectMissing = status == "InvalidState" && !evidence.ContainsKey("apiCallSuccess") && before;
             Outcome outcome; Error? error = null;
-            if ((HostBehavior.DocumentedRefusal(evidence)
+            if ((HostBehavior.DocumentedRefusal(evidence, writes, out bool unconfirmed)
                 ?? HostBehavior
                     .KnownRefusalWithMessage(evidence, success, HardwareContract.ReleaseKey, tool, nativeMessage, field => McpServer
                         .MissingTargetDetails(tool, field))) is Error refusal)
             { outcome = Outcome.RejectedBeforeOperation; error = refusal; }
             else if (HostBehavior.UnchangedNativeFailure(evidence, success))
             { outcome = writes ? Outcome.Failed : Outcome.ReadFailed; error = HostBehavior.UnchangedNativeError(evidence, nativeMessage); }
-            else if (unknown || writes && issued && success != true && !knownFalse)
+            else if (unconfirmed || unknown || writes && issued && success != true && !knownFalse)
             { outcome = Outcome.Unknown; error = Unknown(); }
             else if (writes && knownFalse)
             {
@@ -108,13 +109,13 @@ namespace TiaMcpServer.ModelContextProtocol
             { outcome = Outcome.RejectedBeforeOperation; error = new Error("No project is bound.", new ProjectNotBoundDetails()); }
             else if (!issued && status == "HmiReadSessionBlocked")
             { outcome = writes ? Outcome.Unknown : Outcome.ReadFailed; error = HostBehavior.UnavailableCall(writes); }
-            else if (!issued && status == "NotSupportedOnVersion")
+            else if (before && status == "NotSupportedOnVersion")
             {
                 outcome = Outcome.RejectedBeforeOperation;
                 error = UnsupportedCapabilityDetails.ErrorFor(HardwareContract.ReleaseKey, tool, null,
                     HostBehavior.SafeDiagnostic((string?)evidence["nativeMessage"]) ?? nativeMessage, (string?)evidence["unsupportedBy"]);
             }
-            else if (!issued && (status == "NotFound" || status == "InvalidParams" || status == "InvalidState"))
+            else if (before && (status == "NotFound" || status == "InvalidParams" || status == "InvalidState"))
             {
                 outcome = Outcome.RejectedBeforeOperation;
                 ErrorDetails details = status == "NotFound" ? McpServer.MissingTargetDetails(tool, evidence: evidence)

@@ -107,12 +107,12 @@ namespace TiaMcpServer.ModelContextProtocol
             int imported = (data["imported"] as JsonArray)?.Count ?? 0;
             bool knownPartial = verificationFailed && imported > 0
                 || success == false && nativeKnown && (data["file"] is JsonObject || data["output"] is JsonObject);
-            var refusal = HostBehavior.DocumentedRefusal(data) ?? (outcomeLost ? null
+            var refusal = HostBehavior.DocumentedRefusal(data, writes, out bool unconfirmed) ?? (outcomeLost ? null
                 : HostBehavior
                     .KnownRefusalWithMessage(data, success, HardwareContract.ReleaseKey, tool, response.Message, field => McpServer
                         .MissingTargetDetails(tool, field)));
             Outcome outcome = status == "HmiReadSessionBlocked" ? writes ? Outcome.Unknown : Outcome.ReadFailed
-                : refusal != null ? Outcome.RejectedBeforeOperation : unknown ? Outcome.Unknown : rejection !=
+                : refusal != null ? Outcome.RejectedBeforeOperation : unconfirmed || unknown ? Outcome.Unknown : rejection !=
                 null ? Outcome.RejectedBeforeOperation
                 : success == true ? Outcome.Succeeded : knownPartial ? Outcome.Partial
                 : writes && (nativeKnown || unchangedFailure) || verificationFailed ? Outcome.Failed : writes &&

@@ -46,8 +46,9 @@ internal sealed class CertificateManagementPortService
             });
         JsonObject? properties = null;
         Capture(request, "properties", () => {
-                properties = JsonNode.Parse(propertiesJson) as JsonObject ?? throw new ArgumentException("propertiesJson must be an object."); request
-                    .Properties = HardwareAddressingService.Scalars(propertiesJson);
+                properties = JsonNode.Parse(propertiesJson) as JsonObject ?? throw new ArgumentException("propertiesJson must be an object.")
+                    { Data = { ["foundationKnownNoMutation"] = true } };
+                request.Properties = HardwareAddressingService.Scalars(propertiesJson);
             });
         Capture(request, "template", () => { if (properties != null) SecurityDeepLogic.ValidateTemplateProperties(properties); });
         bool writing = action != "list" && action != "read" && action != "template" && !dryRun;

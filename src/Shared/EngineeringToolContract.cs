@@ -46,11 +46,16 @@ namespace TiaMcpServer.ModelContextProtocol
             catch (InputFailureException ex) { return Result(tool, null, ex.Error, Outcome.RejectedBeforeOperation, Completeness.None); }
             catch (Exception ex)
             {
-                if ((HostBehavior.DevicePathRefusal(ex) ?? HostBehavior.KnownAdapterRefusal(ex)) is { } refusal)
+                if ((HostBehavior.DevicePathRefusal(ex, writes) ?? HostBehavior.KnownAdapterRefusal(ex)) is { } refusal)
                     return Result(tool, null, refusal, Outcome.RejectedBeforeOperation, Completeness.None);
                 CallerInputFiles.RecordExportFailure(ex);
                 var cause = ex;
                 while (cause.InnerException != null) cause = cause.InnerException;
+                if (writes && cause is (PortalException or ArgumentException or NotSupportedException) && !HostBehavior.ProvenRefusal(ex))
+                    return PlcToolContract.ClassifiedFailure(tool, ex, TiaOpenness.Shared.HostFailureKind.Unknown, writes, true);
+                if (writes && cause is ArgumentException argument)
+                    return Result(tool, null, new Error(McpServer.InvalidInput("").Message, McpServer.ArgumentDetails(tool, argument.ParamName)),
+                        Outcome.RejectedBeforeOperation, Completeness.None);
                 if (cause is NotSupportedException)
                     return Result(tool, null, new Error(HostBehavior.SafeDiagnostic(cause.Message) ?? "The engineering capability is unavailable.",
                         new UnsupportedCapabilityDetails(HardwareContract.ReleaseKey, tool, null)), Outcome.RejectedBeforeOperation, Completeness.None);
@@ -117,10 +122,10 @@ namespace TiaMcpServer.ModelContextProtocol
             if (state != null || evidence.ContainsKey("nativeState"))
                 success = NativeResultState.Succeeded(evidence, tool) && success != false;
             bool issued = Flag(evidence, "mayHaveChanged") == true || Flag(evidence, "mayHaveWrittenFiles") == true;
-            bool before = !issued && (writes && Flag(evidence, "mayHaveChanged") == false || evidence["v4Rejection"] != null);
+            bool before = !issued && (writes ? Flag(evidence, "mayHaveChanged") == false : evidence["v4Rejection"] != null);
             string status = evidence["v4Rejection"]?.ToString() ?? evidence["status"]?.ToString() ?? "";
-            bool projectMissing = status == "PROJECT_NOT_BOUND" || status == "InvalidState" && evidence.ContainsKey("tool")
-                && !evidence.ContainsKey("apiCallSuccess") && !issued;
+            bool projectMissing = (!writes || before) && (status == "PROJECT_NOT_BOUND" || status == "InvalidState" && evidence.ContainsKey("tool")
+                && !evidence.ContainsKey("apiCallSuccess") && !issued);
             bool reset = writes && Flag(evidence, "writeOutcomeUnknown") == true;
             int succeeded = (data["imported"] as JsonArray)?.Count ?? 0;
             int failed = (data["failed"] as JsonArray)?.Count ?? 0;
@@ -133,7 +138,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 succeeded = completedImports;
             if (failed > 0) { success = false; unknown |= writes && !before && !nativeKnown && !settledImports; }
             Outcome outcome; Error? error = null;
-            if ((HostBehavior.DocumentedRefusal(evidence)
+            if ((HostBehavior.DocumentedRefusal(evidence, writes, out bool unconfirmed)
                 ?? HostBehavior
                     .KnownRefusalWithMessage(evidence, success, HardwareContract.ReleaseKey, tool, nativeMessage, field => McpServer
                         .MissingTargetDetails(tool, field))) is Error refusal)
@@ -144,7 +149,8 @@ namespace TiaMcpServer.ModelContextProtocol
             }
             else if (HostBehavior.UnchangedNativeFailure(evidence, success, allowWrittenFiles: (string?)evidence["action"] == "export"))
             { outcome = writes ? Outcome.Failed : Outcome.ReadFailed; error = HostBehavior.UnchangedNativeError(evidence, nativeMessage); }
-            else if (unknown || writes && success != true && !before && !nativeKnown && !settledImports && !projectMissing && status != "HmiReadSessionBlocked")
+            else if (unconfirmed || unknown || writes && success != true && !before && !nativeKnown && !settledImports
+                && !projectMissing && status != "HmiReadSessionBlocked")
             { outcome = Outcome.Unknown; error = Unknown(); }
             else if (projectMissing)
             { outcome = Outcome.RejectedBeforeOperation; error = new Error("No project is bound.", new ProjectNotBoundDetails()); }

@@ -231,6 +231,7 @@ namespace TiaMcpServer.Siemens.Services
         internal static JsonObject NoProject(string tool)
         {
             var meta = ResponseMeta.Step(tool); meta["error"] = "Project is null"; meta["status"] = "InvalidState"; meta["operationSuccess"] = false;
+            meta["mayHaveChanged"] = false;
             return new JsonObject { ["Message"] = "Project is null", ["Meta"] = meta };
         }
     }

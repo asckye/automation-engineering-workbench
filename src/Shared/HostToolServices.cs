@@ -29,8 +29,10 @@ namespace TiaMcpServer.ModelContextProtocol
 
         internal static (string TempDir, string XmlPath) ExportBlockDocument(string softwarePath, string blockPath)
         {
-            if (string.IsNullOrWhiteSpace(softwarePath)) throw new ArgumentException("softwarePath is required for block-path mode.");
-            if (string.IsNullOrWhiteSpace(blockPath)) throw new ArgumentException("blockPath is required for block-path mode.");
+            if (string.IsNullOrWhiteSpace(softwarePath)) throw new ArgumentException("softwarePath is required for block-path mode.")
+                { Data = { ["foundationKnownNoMutation"] = true } };
+            if (string.IsNullOrWhiteSpace(blockPath)) throw new ArgumentException("blockPath is required for block-path mode.")
+                { Data = { ["foundationKnownNoMutation"] = true } };
 #if TIA_ENGINE_HOST
             var response = ((IHostToolServices)McpServer.Worker).Call("plc-analysis.ExportBlockDocument", new JsonObject {
                 ["softwarePath"] = softwarePath, ["blockPath"] = blockPath

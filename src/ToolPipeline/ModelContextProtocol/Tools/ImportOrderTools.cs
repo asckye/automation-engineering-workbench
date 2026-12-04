@@ -208,7 +208,9 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 if (NativeResultState.TryRollback(evidence, writes, out var outcome, out var error, tool))
                     return Result(tool, data, error, outcome, outcome == Outcome.Unknown ? Completeness.Unknown : Completeness.Complete, current, writes);
-                if (!mayWrite && (HostBehavior.DocumentedRefusal(evidence) ??
+                var documented = HostBehavior.DocumentedRefusal(evidence, writes, out bool unconfirmed);
+                unknown |= unconfirmed;
+                if (!mayWrite && (documented ??
                     HostBehavior.KnownRefusalWithMessage(evidence, success, McpServer.ReleaseKey, tool, response.Message)) is Error refusal)
                     return Result(tool, data, refusal, Outcome.RejectedBeforeOperation, Completeness.None, current);
             }

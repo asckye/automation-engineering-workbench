@@ -136,6 +136,8 @@
   较大的 `GetToolUsage` 条目使用示例索引，并按需提示从 `tools/list` 获取输出架构。如果用法数据仍达到 38,000 字符，条目保留完整的输入架构、可调用的示例、参数来源、示例 ID 和必要的元数据。使用 `GetToolUsage(toolName, exampleId)` 可读取完整条目。仅 V19 至 V21 的 `CompareUnifiedGraphicSelections` 保留这些字段后仍超过该限制。
 - Unified HMI writes refused before dispatch or by an unchanged worker reply are reported as refusals, not unknown outcomes.
   Unified HMI 写入在分派前被拒绝，或工作进程回复证明没有变化时，报拒绝而不是结果未知。
+- Refusals are reported as definite only with evidence that nothing changed; a refusal without that evidence after a write was issued is reported as an unknown outcome.
+  只有证明没有变化的拒绝才报确定结果；写入已发出而没有该证据的拒绝报结果未知。
 
 - On V16–V19, synchronization advises recompiling an inconsistent block when the initial comparison is incomplete and both final
   exports are refused. If synchronization is refused after an incomplete comparison, the object message includes both errors.

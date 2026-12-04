@@ -109,7 +109,7 @@ namespace TiaMcpServer.ModelContextProtocol
             catch (InputFailureException ex) { return Result(tool, null, ex.Error, Outcome.RejectedBeforeOperation, current); }
             catch (Exception ex)
             {
-                if (HostBehavior.DevicePathRefusal(ex) is { } deviceRefusal)
+                if (HostBehavior.DevicePathRefusal(ex, write) is { } deviceRefusal)
                     return Result(tool, null, deviceRefusal, Outcome.RejectedBeforeOperation, current);
                 if (TiaOpenness.Shared.HostFailurePolicy.Precondition(ex) is { } refusal)
                     return Result(tool, null, new Error(refusal.Message, refusal.IsArgument
@@ -178,7 +178,8 @@ namespace TiaMcpServer.ModelContextProtocol
             int applied = (evidence["applied"] as JsonArray)?.Count ?? 0;
             int rejected = (evidence["rejected"] as JsonArray)?.Count ?? 0;
             bool issued = Bool(evidence, "mayHaveChanged") == true || Bool(evidence, "mayHaveWrittenFiles") == true;
-            bool? started = Bool(evidence, "mayHaveChanged") ?? Bool(evidence, "mayHaveWrittenFiles");
+            bool? changed = Bool(evidence, "mayHaveChanged") ?? (Bool(evidence, "offlineOnly") == true ? Bool(evidence, "mayHaveWrittenFiles") : null);
+            bool before = !issued && (!write || changed == false);
             string? status = (string?)evidence["status"];
             bool incomplete = Bool(evidence, "dataComplete") == false || Bool(evidence, "readbackComplete") == false
                 || tool == "GetDeviceAttributes"; // Attribute enumeration is explicitly best effort.
@@ -205,7 +206,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
             Outcome outcome;
             Error? error = null;
-            if ((HostBehavior.DocumentedRefusal(evidence)
+            if ((HostBehavior.DocumentedRefusal(evidence, write, out bool unconfirmed)
                 ?? HostBehavior.KnownRefusal(evidence, verdict, ReleaseKey, tool, field => McpServer.MissingTargetDetails(tool, field))) is Error refusal)
             { outcome = Outcome.RejectedBeforeOperation; error = refusal; }
             else if (HostBehavior.UnchangedNativeFailure(evidence, verdict))
@@ -220,8 +221,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 files["logFilePath"] = Path.GetFileName((string?)evidence["logFilePath"]);
                 error = Failure(false, files, response.Message);
             }
-            else if (unknown || write && verdict != true && (issued || !started.HasValue) && applied == 0
-                && Bool(evidence, "postStateKnown") != true && status != "InvalidState" && status != "HmiReadSessionBlocked")
+            else if (unconfirmed || unknown || write && verdict != true && !before && applied == 0
+                && Bool(evidence, "postStateKnown") != true && status != "HmiReadSessionBlocked")
             {
                 outcome = Outcome.Unknown;
                 error = tool == "ImportDeviceAml"
@@ -234,23 +235,23 @@ namespace TiaMcpServer.ModelContextProtocol
                         new PartialFailureDetails(applied, Math.Max(1, rejected), 0));
             }
             else if (verdict == true) outcome = Outcome.Succeeded;
-            else if (status == "InvalidState")
+            else if ((!write || before) && status == "InvalidState")
             { outcome = Outcome.RejectedBeforeOperation; error = new Error("No project is bound.", new ProjectNotBoundDetails()); }
             else if (status == "HmiReadSessionBlocked")
             { outcome = write ? Outcome.Unknown : Outcome.ReadFailed; error = HostBehavior.UnavailableCall(write); }
-            else if (status == "NotFound" && !issued)
+            else if (status == "NotFound" && before)
             { outcome = Outcome.RejectedBeforeOperation;
                 error = new Error(HostBehavior.SafeDiagnostic(evidence["nativeMessage"]?.ToString()) ?? "The requested object was not found.",
                     new NotFoundDetails(evidence["missingDeviceTarget"]?.ToString())); }
-            else if (status == "Ambiguous" && !issued)
+            else if (status == "Ambiguous" && before)
             { outcome = Outcome.RejectedBeforeOperation;
                 error = new Error(HostBehavior.SafeDiagnostic(evidence["nativeMessage"]?.ToString()) ?? "The device path is ambiguous.",
                     new TargetAmbiguousDetails(evidence["target"]?.ToString(),
                         (evidence["candidates"] as JsonArray)?.Select(c => c!.GetValue<string>()).ToArray() ?? Array.Empty<string>())); }
-            else if (status == "InvalidParams" && started == false)
+            else if (status == "InvalidParams" && (write ? before : (changed ?? Bool(evidence, "mayHaveWrittenFiles")) == false))
             { outcome = Outcome.RejectedBeforeOperation;
                 error = new Error(McpServer.InvalidInput("").Message, McpServer.ArgumentDetails(tool, null, evidence)); }
-            else if (write && started == false)
+            else if (write && before)
             {
                 string? missing = tool == "SetDeviceItemAttribute" && evidence["availableAttributes"] is JsonArray attributes
                     && evidence["attributeName"] is JsonValue value && value.TryGetValue<string>(out var name)

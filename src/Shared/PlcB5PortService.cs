@@ -16,7 +16,7 @@ namespace TiaMcpServer.Siemens.Services
         protected JsonObject Invoke(PlcB5Request request)
         {
             var unavailable = PlcB5Capabilities.Unsupported(HardwareContract.ReleaseKey, request);
-            if (unavailable != null) throw new NotSupportedException(unavailable);
+            if (unavailable != null) throw new NotSupportedException(unavailable) { Data = { ["foundationKnownNoMutation"] = true } };
             Prepare(request);
             var args = new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request), ["dryRun"] = request.DryRun };
             if (!request.DryRun) { args["confirm"] = true; args["expectedProjectFile"] = identity(); }
@@ -72,25 +72,27 @@ namespace TiaMcpServer.Siemens.Services
                     uncertain.Data["foundationRequestSent"] = true;
                     throw uncertain;
                 }
+                bool knownNoMutation = mayHaveChanged == false && (!writes || (bool?)reply["OutcomeUnknown"] == false);
                 if (!writes || mayHaveChanged == false)
                 {
                     if (Enum.TryParse<PortalErrorCode>(code, out var native) && native != PortalErrorCode.OpennessError)
-                        throw new PortalException(native, message);
-                    if (code == nameof(NotSupportedException)) throw new NotSupportedException(message);
+                        throw new PortalException(native, message) { Data = { ["foundationKnownNoMutation"] = knownNoMutation } };
+                    if (code == nameof(NotSupportedException))
+                        throw new NotSupportedException(message) { Data = { ["foundationKnownNoMutation"] = knownNoMutation } };
                 }
                 if (request.Operation == "GenerateOpcUaModelledInterface" && error["Evidence"] is JsonObject evidence
                     && mayHaveChanged == false && (bool?)reply["OutcomeUnknown"] == false)
                 {
                     string? parameter = (string?)evidence["parameter"];
-                    if ((string?)evidence["v4FailureCode"] == "NOT_FOUND") throw new PortalException(PortalErrorCode.NotFound, message);
+                    if ((string?)evidence["v4FailureCode"] == "NOT_FOUND")
+                        throw new PortalException(PortalErrorCode.NotFound, message) { Data = { ["foundationKnownNoMutation"] = true } };
                     if ((string?)evidence["v4FailureCode"] == "INVALID_ARGUMENT") throw new AdapterPreconditionException(message, parameter);
                     if ((string?)evidence["v4FailureCode"] == "PRECONDITION_FAILED")
                         throw AdapterPreconditionException.Failed(message, (string?)evidence["condition"] ?? "generation-admission", parameter ?? "outputPath");
                 }
                 var nativeFailure = new PortalException(PortalErrorCode.OpennessError, message);
                 nativeFailure.Data["foundationRequestSent"] = true;
-                nativeFailure.Data["foundationKnownNoMutation"] = mayHaveChanged == false
-                    && (!writes || (bool?)reply["OutcomeUnknown"] == false);
+                nativeFailure.Data["foundationKnownNoMutation"] = knownNoMutation;
                 throw nativeFailure;
             }
             return reply;

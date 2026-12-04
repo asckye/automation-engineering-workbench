@@ -17,7 +17,7 @@ namespace TiaMcpServer.Siemens.Services
             var unavailable = PlcSoftwareCapabilities
                 .Unsupported(HardwareContract.ReleaseKey, request.Operation, request.Action, request.Family, request.UnitName, request.UnitKind, request
                     .TargetKind, request.CopyMode, request.GenerateOption);
-            if (unavailable != null) throw new NotSupportedException(unavailable);
+            if (unavailable != null) throw new NotSupportedException(unavailable) { Data = { ["foundationKnownNoMutation"] = true } };
             if (!hasProject()) return NoProject(request.Operation);
             var worker = Invoke(request);
             var step = Step(worker);
@@ -38,12 +38,13 @@ namespace TiaMcpServer.Siemens.Services
             var request = new PlcSoftwareRequest { Operation = "GeneratePlcSourceFromBlocks", SoftwarePath = softwarePath, FilePath = filePath, DryRun = dryRun
             };
             try {
-                if (blockPathsJson.Length > 65536) throw new ArgumentException("Name list too large.");
-                request.Paths = (JsonNode.Parse(blockPathsJson) as JsonArray ?? throw new ArgumentException("Expected a JSON array of exact paths."))
+                if (blockPathsJson.Length > 65536) throw new ArgumentException("Name list too large.") { Data = { ["foundationKnownNoMutation"] = true } };
+                request.Paths = (JsonNode.Parse(blockPathsJson) as JsonArray ?? throw new ArgumentException("Expected a JSON array of exact paths.")
+                    { Data = { ["foundationKnownNoMutation"] = true } })
                     .Select(n => n!.GetValue<string>()).ToArray();
                 if (request.Paths.Length < 1 || request.Paths.Length > 500 || request.Paths.Any(string.IsNullOrWhiteSpace) || request.Paths
                         .Distinct(StringComparer.OrdinalIgnoreCase).Count() != request.Paths.Length)
-                    throw new ArgumentException("Provide 1..500 unique nonempty paths.");
+                    throw new ArgumentException("Provide 1..500 unique nonempty paths.") { Data = { ["foundationKnownNoMutation"] = true } };
             } catch (Exception error) { request.ValidationError = error.Message; }
             return SoftwareStep(request);
         }
@@ -100,7 +101,7 @@ namespace TiaMcpServer.Siemens.Services
                 string unitKind)
         {
             var unavailable = PlcSoftwareCapabilities.Unsupported(HardwareContract.ReleaseKey, "GetPlcCrossReferences", unitName: unitName, unitKind: unitKind);
-            if (unavailable != null) throw new NotSupportedException(unavailable);
+            if (unavailable != null) throw new NotSupportedException(unavailable) { Data = { ["foundationKnownNoMutation"] = true } };
             queried = false;
             if (!hasProject()) { reason = "No project is open."; return null; }
             var reply =
@@ -132,7 +133,7 @@ namespace TiaMcpServer.Siemens.Services
                 false, string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null, bool dryRun = false)
         {
             var unsupported = PlcImportOptionPolicy.Unsupported(HardwareContract.ReleaseKey, "TagTable", swImportOptions, importOptions, unitName);
-            if (unsupported != null) throw new NotSupportedException(unsupported);
+            if (unsupported != null) throw new NotSupportedException(unsupported) { Data = { ["foundationKnownNoMutation"] = true } };
             if (hasProject()) TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,
                 new PlcArtifactPortSession(this, "ImportPlcTagTablesFromDirectory").SoftwarePath(softwarePath), true);
 

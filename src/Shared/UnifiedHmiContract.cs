@@ -94,8 +94,9 @@ namespace TiaMcpServer.ModelContextProtocol
             Clean(data);
             if (nativeMessage != null) evidence["nativeMessage"] = nativeMessage;
 
-            if (HostBehavior.DocumentedRefusal(evidence) is Error refusal)
+            if (HostBehavior.DocumentedRefusal(evidence, writes, out bool unconfirmedRefusal) is Error refusal)
                 return Result(tool, data, refusal, Outcome.RejectedBeforeOperation, Completeness.None, writes, current);
+            if (unconfirmedRefusal) return Result(tool, data, Unknown(evidence), Outcome.Unknown, Completeness.Unknown, writes, current);
             bool? success = Flag(evidence, "operationSuccess") ?? Flag(evidence, "success") ?? Flag(evidence, "ok") ?? Flag(data, "ok");
             if (Flag(data, "ok") == false || Flag(evidence, "ok") == false || Flag(evidence, "success") == false) success = false;
             if (HostBehavior

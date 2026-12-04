@@ -1063,6 +1063,7 @@ public sealed class HonestWriteOutcomeTests
         var response = JsonNode.Parse("{\"message\":\"Project is null\",\"meta\":{\"timestamp\":\"2026-10-14T12:00:00\",\"tool\":\"GetHmiProgramInfo\","
             + "\"success\":false,\"error\":\"Project is null\",\"status\":\"InvalidState\",\"operationSuccess\":false}}")!.AsObject();
         var legacy = new Host.ResponseMessage { Message = (string?)response["message"], Meta = response["meta"]!.DeepClone().AsObject() };
+        if (family == "hardware") legacy.Meta!["mayHaveChanged"] = false;
         var result = family switch {
             "security" => Host.SecurityToolContract.MapResult("ManageSyslogServers", legacy, false, true),
             "hardware" => Host.HardwareContract.Map("ManageIoSystem", legacy, true, true),

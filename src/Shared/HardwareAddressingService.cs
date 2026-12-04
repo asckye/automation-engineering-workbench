@@ -57,7 +57,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 var value = property.Value;
                 string kind = value.ValueKind == JsonValueKind.String ? "string" : value.ValueKind == JsonValueKind.Number ? "number"
                     : value.ValueKind is JsonValueKind.True or JsonValueKind.False ? "boolean" : value.ValueKind == JsonValueKind.Null ? "null"
-                    : throw new ArgumentException("Only scalar values are supported.");
+                    : throw new ArgumentException("Only scalar values are supported.") { Data = { ["foundationKnownNoMutation"] = true } };
                 result.Add(property.Name, new HardwareScalar { Kind = kind, Text = kind == "string" ? value.GetString()! : value.GetRawText() });
             }
             return result;

@@ -24,11 +24,12 @@ namespace TiaMcpServer.Siemens.Services
                 try
                 {
                     var attributes = JsonNode.Parse(request.AttributesJson) as JsonObject
-                        ?? throw new ArgumentException("attributesJson must be a JSON object.");
+                        ?? throw new ArgumentException("attributesJson must be a JSON object.") { Data = { ["foundationKnownNoMutation"] = true } };
                     foreach (var pair in attributes)
                     {
                         if (pair.Value is JsonArray || pair.Value is JsonObject)
-                            throw new ArgumentException("Only scalar attribute values are supported: " + pair.Key);
+                            throw new ArgumentException("Only scalar attribute values are supported: " + pair.Key)
+                                { Data = { ["foundationKnownNoMutation"] = true } };
                         request.Attributes[pair.Key] = pair.Value == null ? new HardwareScalar { Kind = "null" }
                             : pair.Value.GetValueKind() == JsonValueKind.String ? new HardwareScalar { Kind = "string", Text = pair.Value.GetValue<string>() }
                             : pair.Value.GetValueKind() is JsonValueKind.True or JsonValueKind.False ? new HardwareScalar {

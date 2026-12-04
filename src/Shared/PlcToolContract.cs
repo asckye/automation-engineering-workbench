@@ -54,7 +54,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
         internal static CallToolResult Failure(string tool, Exception exception, bool writes, bool current)
         {
-            if (HostBehavior.DevicePathRefusal(exception) is { } deviceRefusal)
+            if (HostBehavior.DevicePathRefusal(exception, writes) is { } deviceRefusal)
                 return Result(tool, null, deviceRefusal, Outcome.RejectedBeforeOperation, Completeness.None, current);
             JsonObject? moveEvidence = null;
             for (Exception? cause = exception; cause != null; cause = cause.InnerException)
@@ -112,6 +112,12 @@ namespace TiaMcpServer.ModelContextProtocol
             // Exceptions after a write may have been issued cannot establish its outcome.
             // The original exception remains in the existing diagnostic log, not the wire data.
             var kind = TiaOpenness.Shared.HostFailurePolicy.Classify(exception, true, !writes, nativeRead: InvocationJournal.NativeCallIssued);
+            return ClassifiedFailure(tool, exception, kind, writes, current, moveEvidence);
+        }
+
+        internal static CallToolResult ClassifiedFailure(string tool, Exception exception, TiaOpenness.Shared.HostFailureKind kind,
+            bool writes, bool current, JsonObject? moveEvidence = null)
+        {
             var evidence = HostBehavior.FailureEvidence(exception.GetType().Name, exception.Message);
             if (kind == TiaOpenness.Shared.HostFailureKind.Unknown)
                 evidence = HostBehavior.WorkerReplyEvidence(tool, exception, evidence)!;
@@ -146,8 +152,9 @@ namespace TiaMcpServer.ModelContextProtocol
             if (tool == "MonitorPlcWatchTableS7" && (string?)root["unreachableTarget"] is string target && (string?)root["readError"] is string readError)
                 return Result(tool, root, new Error(HostBehavior.SafeDiagnostic(readError) ?? "The PLC could not be reached.",
                     new PreconditionFailedDetails("plc-online", target)), Outcome.RejectedBeforeOperation, Completeness.None, current);
-            if (HostBehavior.DocumentedRefusal(evidence) is Error refusal)
+            if (HostBehavior.DocumentedRefusal(evidence, writes, out bool unconfirmed) is Error refusal)
                 return Result(tool, root, refusal, Outcome.RejectedBeforeOperation, Completeness.None, current, writes);
+            if (unconfirmed) return Result(tool, root, Unknown(evidence), Outcome.Unknown, Completeness.Unknown, current, writes);
             if (HostBehavior.KnownRefusal(evidence, Bool(evidence["operationSuccess"]) ?? Bool(evidence["success"]),
                 HardwareContract.ReleaseKey, tool, field => McpServer.MissingTargetDetails(tool, field)) is Error knownRefusal)
                 return Result(tool, root, knownRefusal, Outcome.RejectedBeforeOperation, Completeness.None, current, writes);

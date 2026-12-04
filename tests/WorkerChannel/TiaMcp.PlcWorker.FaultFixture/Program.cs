@@ -133,7 +133,10 @@ internal static class Program
                 return ChannelResponse.Success("null");
             if (request.ArgumentsJson.Contains("\"refusalFixture\"")
                 && JsonNode.Parse(request.ArgumentsJson)?["refusalFixture"] is JsonObject script)
+            {
+                if ((string?)script["scenario"] == "ambiguous-device") return RefusalStampFixture.AmbiguousDevice(script);
                 return ChannelResponse.Success(RefusalStampFixture.Reply(request.Method, script, request.ArgumentsJson));
+            }
             if (FamilyReply(request.Method, request.ArgumentsJson) is { } familyReply)
             {
                 if (request.Method == "adapter.project-lifecycle.ExecuteProjectScaffoldPrimitive"

@@ -16,7 +16,7 @@ internal sealed class TeamcenterPortService
     private ResponseMessage Invoke(TeamcenterRequest request)
     {
         if (!PortedFamilies.Available(HardwareContract.ReleaseKey, request.Operation))
-            throw new NotSupportedException("TeamcenterGateway requires V18 or later.");
+            throw new NotSupportedException("TeamcenterGateway requires V18 or later.") { Data = { ["foundationKnownNoMutation"] = true } };
         var arguments = new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request), ["dryRun"] = request.DryRun };
         if (!request.DryRun) { arguments["confirm"] = true; arguments["expectedProjectFile"] = identity(); }
         var reply = call("version-control.ExecuteTeamcenter", arguments)

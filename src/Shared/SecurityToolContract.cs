@@ -58,7 +58,7 @@ namespace TiaMcpServer.ModelContextProtocol
             bool knownFile = Flag(data, "mayHaveChanged") == false && Flag(data, "mayHaveWrittenFiles") == true && data["file"] is JsonObject;
             string status = data["status"]?.ToString() ?? "";
             Outcome outcome; Execution execution; Error? error = null;
-            if ((HostBehavior.DocumentedRefusal(data)
+            if ((HostBehavior.DocumentedRefusal(data, !readOnly, out bool unconfirmed)
                 ?? HostBehavior
                     .KnownRefusalWithMessage(data, success, HardwareContract.ReleaseKey, tool, nativeMessage, field => McpServer
                         .MissingTargetDetails(tool, field))) is Error refusal)
@@ -66,7 +66,7 @@ namespace TiaMcpServer.ModelContextProtocol
             else if (HostBehavior.UnchangedNativeFailure(data, success))
             { outcome = readOnly ? Outcome.ReadFailed : Outcome.Failed; execution = readOnly ? Execution.ReadOnly : Execution.Completed; error =
                 HostBehavior.UnchangedNativeError(data, nativeMessage); }
-            else if (!readOnly && issued && (reset || success != true && !knownFailure && !knownFile))
+            else if (unconfirmed || !readOnly && issued && (reset || success != true && !knownFailure && !knownFile))
             {
                 outcome = Outcome.Unknown; execution = Execution.Unknown;
                 error = UnknownFailure(HostBehavior.WorkerReplyEvidence(data, text => Redact(text, secrets)));

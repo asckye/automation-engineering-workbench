@@ -112,7 +112,12 @@ namespace TiaMcpServer.ModelContextProtocol
                 return new ResponseMessage { Message = "Git action finished; inspect exitCode and output.", Meta = meta };
             }
             catch (OfflineContracts.Rejected) { throw; }
-            catch (Exception ex) { meta["error"] = ex.Message; return new ResponseMessage { Message = "Git action failed: " + ex.Message, Meta = meta }; }
+            catch (Exception ex)
+            {
+                if (action is "stage" or "commit" && !dryRun && !meta.ContainsKey("dispatchStarted")) meta["mayHaveChanged"] = false;
+                meta["error"] = ex.Message;
+                return new ResponseMessage { Message = "Git action failed: " + ex.Message, Meta = meta };
+            }
         }
     }
 }

@@ -165,7 +165,12 @@ namespace TiaMcpServer.ModelContextProtocol
             catch (TiaOpenness.Shared.DataLocationIOException) { throw; }
             catch (TiaMcp.Adapters.Contracts.AdapterPreconditionException) { throw; }
             catch (OfflineContracts.Rejected) { throw; }
-            catch (Exception ex) { meta["error"] = ex.Message; return new ResponseMessage { Message = "Companion failed: " + ex.Message, Meta = meta }; }
+            catch (Exception ex)
+            {
+                if (mode == "run" && !dryRun && !meta.ContainsKey("dispatchStarted")) meta["mayHaveChanged"] = false;
+                meta["error"] = ex.Message;
+                return new ResponseMessage { Message = "Companion failed: " + ex.Message, Meta = meta };
+            }
         }
     }
 }

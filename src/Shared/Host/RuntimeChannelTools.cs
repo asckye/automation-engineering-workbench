@@ -21,6 +21,7 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             var meta = ResponseMeta.Basic(false);
             meta["v4Rejection"] = "INVALID_ARGUMENT";
+            meta["mayHaveChanged"] = false;
             return new ResponseJsonReport { Ok = false, Message = message, Data = data, Meta = meta };
         }
 

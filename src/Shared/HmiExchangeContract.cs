@@ -34,7 +34,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 var evidence = new JsonObject { ["exceptionType"] = cause.GetType().Name };
                 var rejection = HostBehavior.KnownMissingTarget(ex)
                     ? Rejection(tool, "NotFound", cause.Message, parameter: TiaOpenness.Shared.HostFailurePolicy.Parameter(ex))
-                    : HostBehavior.HmiRefusalStatus(cause) is string status
+                    : (!writes || HostBehavior.ProvenRefusal(ex)) && HostBehavior.HmiRefusalStatus(cause) is string status
                         ? Rejection(tool, status, cause.Message, parameter: TiaOpenness.Shared.HostFailurePolicy.Parameter(cause))
                     : HostBehavior.KnownAdapterRefusal(ex);
                 var outcome = rejection != null ? Outcome.RejectedBeforeOperation : writes ? Outcome.Unknown : Outcome.ReadFailed;
@@ -90,11 +90,12 @@ namespace TiaMcpServer.ModelContextProtocol
                 || Flag("connectionUnavailable") == true
                 || Flag("verifiedAbsent") == false || (success != true && changed && Flag("nativeSuccess") != true)
                 || (success != true && files && Flag("apiCallSuccess") != true && Flag("partialArtifactExists") != true));
+            bool before = writes ? Flag("mayHaveChanged") == false : !changed;
             var rejection = Flag("importOverwriteRefused") == true
                 ? Rejection(tool, "ImportTargetExists") : Rejection(tool, status, evidence: evidence);
             Outcome outcome;
             Error? error = null;
-            if ((HostBehavior.DocumentedRefusal(evidence)
+            if ((HostBehavior.DocumentedRefusal(evidence, writes, out bool unconfirmed)
                 ?? HostBehavior
                     .KnownRefusal(evidence, success, HardwareContract.ReleaseKey, tool, field => McpServer.MissingTargetDetails(tool, field))) is Error refusal)
             { outcome = Outcome.RejectedBeforeOperation; error = refusal; }
@@ -109,19 +110,19 @@ namespace TiaMcpServer.ModelContextProtocol
                 outcome = writes ? Outcome.Unknown : Outcome.ReadFailed;
                 error = HostBehavior.UnavailableCall(writes);
             }
-            else if (rejection != null && !changed && !files)
+            else if (rejection != null && before && !files && !unconfirmed)
             {
                 outcome = Outcome.RejectedBeforeOperation;
                 error = rejection;
             }
-            else if (unknownWrite)
+            else if (unconfirmed || unknownWrite)
                 outcome = Outcome.Unknown;
             else if (success != true)
             {
                 bool step = tool == "DeleteHmiTag" || tool == "ExchangeUnifiedTags" || tool == "ExchangeUnifiedScriptModules"
                     || tool == "ImportUnifiedOpcUaAlarms";
                 outcome = files ? Outcome.Partial
-                    : step && evidence["tool"] != null && success == false && !changed && (writes || Flag("readStarted") != true) ? Outcome
+                    : step && evidence["tool"] != null && success == false && before && (writes || Flag("readStarted") != true) ? Outcome
                         .RejectedBeforeOperation
                     : !writes ? Outcome.ReadFailed
                     : changed && Flag("nativeSuccess") == true ? ((int?)evidence["actualCount"] > 0 ? Outcome.Partial : Outcome.Failed)
@@ -153,7 +154,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 data["items"] = items;
                 var outcomes = items.Select(i => (string)i!["result"]!["meta"]!["outcome"]!).ToArray();
                 int succeeded = outcomes.Count(o => o == "succeeded"), failed = outcomes.Length - succeeded;
-                if (unknownWrite || outcomes.Contains("unknown")) outcome = Outcome.Unknown;
+                if (unconfirmed || unknownWrite || outcomes.Contains("unknown")) outcome = Outcome.Unknown;
                 else if (outcomes.Contains("partial") || succeeded > 0 && failed > 0)
                 {
                     outcome = Outcome.Partial;

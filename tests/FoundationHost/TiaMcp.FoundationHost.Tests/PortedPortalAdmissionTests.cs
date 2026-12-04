@@ -509,7 +509,9 @@ public sealed class PortedPortalAdmissionTests
                 SimulationOperations++;
                 // This API is independent of TIA readiness. Refuse the synthetic
                 // call before native access, retaining the not-started boundary.
-                throw new NotSupportedException("Synthetic simulation API unavailable before native access.");
+                throw WorkerOperationException.FromChannelFailure(new TiaMcp.WorkerChannel.ChannelFailureException(
+                    "Synthetic simulation API unavailable before native access.", -32603, TiaMcp.WorkerChannel.ChannelOutcome.RejectedBeforeNative,
+                    "{\"exceptionType\":\"NotSupportedException\"}"));
             }
             string? expected = tool switch {
                 "ConnectIsolatedPortal" => "ConnectIsolatedPortal", "EnsureOpennessUserGroup" => "EnsureOpennessUserGroup",

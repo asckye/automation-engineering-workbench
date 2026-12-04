@@ -236,7 +236,7 @@ public sealed class DirectoryImportRegressionTests
             return JsonSerializer.SerializeToNode(new { MayHaveChanged = false, OutcomeUnknown = false, Value = new {
                 Imported = Array.Empty<string>(), Failed = new[] { new { Path = file, Error = reason } },
                 Meta = new { success = false, items = new[] { new { target = file, evidence = new {
-                    operationSuccess = false, status = "InvalidParams", nativeMessage = reason,
+                    operationSuccess = false, mayHaveChanged = false, status = "InvalidParams", nativeMessage = reason,
                     exceptionType = "PlcSoftwareException", batchStopped = true } } } }
             } });
         });

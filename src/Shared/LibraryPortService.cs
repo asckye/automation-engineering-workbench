@@ -19,7 +19,7 @@ namespace TiaMcpServer.Siemens.Services
             var unavailable = LibraryCapabilities
                 .Unsupported(HardwareContract.ReleaseKey, request.Operation, request.Action, request.SourceKind, request.Properties.Keys, request
                     .ForceUpdateMode, request.DeleteUnusedVersionsMode, request.StructureConflictResolutionMode, request.CopyMode, request.UpdatePathsMode);
-            if (unavailable != null) throw new NotSupportedException(unavailable);
+            if (unavailable != null) throw new NotSupportedException(unavailable) { Data = { ["foundationKnownNoMutation"] = true } };
             var arguments = new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request), ["dryRun"] = request.DryRun };
             if (!request.DryRun) { arguments["confirm"] = true; arguments["expectedProjectFile"] = identity(); }
             return call("libraries.ExecuteLibrary", arguments) as JsonObject ?? throw new InvalidOperationException("Missing library worker reply.");

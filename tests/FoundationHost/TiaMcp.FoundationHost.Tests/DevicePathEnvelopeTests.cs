@@ -78,6 +78,7 @@ public sealed class DevicePathEnvelopeTests
     {
         var error = new PlcSoftwareException("Ambiguous", "Device path G/X matches more than one device: A; G/B.", new[] { "A", "G/B" });
         error.Data["target"] = "G/X";
+        error.Data["mayHaveChanged"] = false;
         var wrapped = new InvalidOperationException("Native lookup wrapper", error);
         var body = tool == "GetPlcLiveValuesS7"
             ? Host.RuntimeToolContract.Run(tool, true, false, () => throw wrapped).StructuredContent!
@@ -156,6 +157,7 @@ public sealed class DevicePathEnvelopeTests
             Assert.Equal("device-groups/G/devices/X", (string?)(arguments["path"] ?? arguments["devicePath"]));
             var error = new PlcSoftwareException("Ambiguous", "Device path G/X matches more than one device: A; G/B.", new[] { "A", "G/B" });
             error.Data["target"] = "G/X";
+            error.Data["mayHaveChanged"] = false;
             var classification = WorkerFailurePolicy.Classify(error, true, false);
             Assert.Equal(TiaMcp.WorkerChannel.ChannelOutcome.RejectedBeforeNative, classification.Outcome);
             throw WorkerOperationException.FromChannelFailure(new TiaMcp.WorkerChannel.ChannelFailureException(
