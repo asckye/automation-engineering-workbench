@@ -10335,6 +10335,23 @@
           "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):f1c9e357e9107541dc91c52cd4dd41a55c880a7ac6ee4096e284b1f5ed1fa307:1"
         }
       ]
+    },
+    {
+      "task": "B41-7",
+      "maintainerDate": "2026-12-04",
+      "reason": "STAGED-41b1 decision B5 (maintainer yes 2026-12-03) and standing approval 2026-12-03: profiled tool count 120 to 186 and pending b1b rows 66 to 0 as rounds b1b and b1c land",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/WriteStagesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "WriteStagesTests/Every_catalog_write_class_tool_has_a_profile_a_reason_or_a_pending_part( ):42c2cb71da136e46aceafb3c1f9a3cfcccf8490c03e432dca221caf37c0016ff:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/MetaStagesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.MetaStagesTests/WriteStages_profiles_name_registered_tools( ):7e87bfa03ce8524280962b798821fda02726bd27191a1ba4f9fd295c64def78d:1"
+        }
+      ]
     }
   ]
 }
