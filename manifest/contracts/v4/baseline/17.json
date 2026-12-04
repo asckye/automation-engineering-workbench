@@ -4456,7 +4456,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "088a24fd98af04a862b2c35c287acd01466ef237878ec862126d036d31920f77",
+      "descriptionSha256": "7dc17417cd050464ed82a72c9340456445db826659b8ac247ac10116482f7e83",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4561,7 +4561,7 @@
           },
           "password": {
             "default": "",
-            "description": "password: optional safety-program password for compilation, redacted from approval, logs, audit and results.",
+            "description": "password: optional safety-program password for compilation, redacted from approval, logs, audit and results. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "scope": {
@@ -4626,7 +4626,7 @@
           },
           "password": {
             "default": "",
-            "description": "password: optional safety-program password for compilation, redacted from approval, logs, audit and results.",
+            "description": "password: optional safety-program password for compilation, redacted from approval, logs, audit and results. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "scope": {
@@ -4839,7 +4839,7 @@
           },
           "password": {
             "default": "",
-            "description": "password: optional CPU access password. Required when the CPU has read/write protection configured. Leave empty for unprotected CPUs.",
+            "description": "password: optional CPU access password. Required when the CPU has read/write protection configured. Leave empty for unprotected CPUs. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "pgPcInterface": {
@@ -6324,7 +6324,7 @@
           },
           "blockBindingPassword": {
             "default": "",
-            "description": "blockBindingPassword: optional password for the BlockBindingPassword prompt (know-how protected blocks bound to a CPU/card). Never logged.",
+            "description": "blockBindingPassword: optional password for the BlockBindingPassword prompt (know-how protected blocks bound to a CPU/card). Never logged. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "confirmPhysicalTarget": {
@@ -6367,17 +6367,17 @@
           },
           "masterSecretPassword": {
             "default": "",
-            "description": "masterSecretPassword: optional password for the PlcMasterSecretPassword prompt. Never logged.",
+            "description": "masterSecretPassword: optional password for the PlcMasterSecretPassword prompt. Never logged. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "moduleAccessPassword": {
             "default": "",
-            "description": "moduleAccessPassword: optional password for ModuleReadAccessPassword / ModuleWriteAccessPassword prompts; defaults to 'password' when empty. Never logged.",
+            "description": "moduleAccessPassword: optional password for ModuleReadAccessPassword / ModuleWriteAccessPassword prompts; defaults to 'password' when empty. Never logged. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "password": {
             "default": "",
-            "description": "password: optional CPU access password. Required when the CPU has download protection configured. Leave empty for unprotected CPUs.",
+            "description": "password: optional CPU access password. Required when the CPU has download protection configured. Leave empty for unprotected CPUs. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "pgPcInterface": {
@@ -10056,7 +10056,7 @@
           },
           "password": {
             "default": "",
-            "description": "password: password when the object is protected; never logged.",
+            "description": "password: password when the object is protected; never logged. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "pgPcInterface": {
@@ -10682,7 +10682,7 @@
             "type": "boolean"
           },
           "password": {
-            "description": "password: that user's password. Passed to Api.Login only.",
+            "description": "password: that user's password. Passed to Api.Login only. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "timeoutMs": {
@@ -10726,7 +10726,7 @@
             "type": "boolean"
           },
           "password": {
-            "description": "password: that user's password (empty for Anonymous). Passed to Api.Login only.",
+            "description": "password: that user's password (empty for Anonymous). Passed to Api.Login only. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "timeoutMs": {
@@ -15900,7 +15900,7 @@
           },
           "password": {
             "default": "",
-            "description": "password: password when the object is protected; never logged.",
+            "description": "password: password when the object is protected; never logged. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "permissions": {
@@ -16498,7 +16498,7 @@
           },
           "password": {
             "default": "",
-            "description": "password: password when the object is protected; never logged.",
+            "description": "password: password when the object is protected; never logged. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "typeIdentifier": {
@@ -17807,7 +17807,7 @@
           },
           "password": {
             "default": "",
-            "description": "password: password when the object is protected; never logged.",
+            "description": "password: password when the object is protected; never logged. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "softwarePath": {
@@ -17894,7 +17894,7 @@
           },
           "password": {
             "default": "",
-            "description": "password: password when the object is protected; never logged.",
+            "description": "password: password when the object is protected; never logged. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "properties": {
@@ -18328,12 +18328,12 @@
           },
           "newPassword": {
             "default": "",
-            "description": "newPassword: the new password for changeMasterSecret.",
+            "description": "newPassword: the new password for changeMasterSecret. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "password": {
             "default": "",
-            "description": "password: the password to set (setAccessPassword, protectMasterSecret) or the current one (changeMasterSecret); never logged.",
+            "description": "password: the password to set (setAccessPassword, protectMasterSecret) or the current one (changeMasterSecret); never logged. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           }
         },
@@ -18397,7 +18397,7 @@
           },
           "password": {
             "default": "",
-            "description": "password: password when the object is protected; never logged.",
+            "description": "password: password when the object is protected; never logged. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "properties": {
@@ -18446,7 +18446,7 @@
         "openWorldHint": true,
         "readOnlyHint": false
       },
-      "descriptionSha256": "9645b31291e8ffdd61a89a5066bf8926bac78ebe87012d45c533c4949c3d902f",
+      "descriptionSha256": "ec6b565652d6b2c0bdc998a7be46770c9344b6c0a3bd6f6a7aa8990331a58a0b",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -19564,7 +19564,7 @@
           },
           "password": {
             "default": "",
-            "description": "password: password when the object is protected; never logged.",
+            "description": "password: password when the object is protected; never logged. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "rightName": {
@@ -19717,7 +19717,7 @@
           },
           "password": {
             "default": "",
-            "description": "Optional archive password; passed as SecureString and never logged.",
+            "description": "Optional archive password; passed as SecureString and never logged. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           }
         },
@@ -20781,7 +20781,7 @@
           },
           "serverPassword": {
             "default": "",
-            "description": "serverPassword: password of the UMC server account; never logged.",
+            "description": "serverPassword: password of the UMC server account; never logged. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "serverUserName": {
@@ -21086,7 +21086,7 @@
           },
           "umacPassword": {
             "default": "",
-            "description": "umacPassword: pass the UMAC password for umacUserName directly. Converted to SecureString in the worker; never logged, journaled, echoed or shown on the approval card.",
+            "description": "umacPassword: pass the UMAC password for umacUserName directly. Converted to SecureString in the worker; never logged, journaled, echoed or shown on the approval card. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "umacUserName": {
@@ -22547,7 +22547,7 @@
           },
           "umacPassword": {
             "default": "",
-            "description": "umacPassword: pass the UMAC password for umacUserName directly. Converted to SecureString in the worker; never logged, journaled, echoed or shown on the approval card.",
+            "description": "umacPassword: pass the UMAC password for umacUserName directly. Converted to SecureString in the worker; never logged, journaled, echoed or shown on the approval card. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "umacUserName": {
@@ -24064,7 +24064,7 @@
             "type": "string"
           },
           "password": {
-            "description": "password: that user's password. Passed to Api.Login only.",
+            "description": "password: that user's password. Passed to Api.Login only. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "timeoutMs": {
@@ -24688,7 +24688,7 @@
           },
           "password": {
             "default": "",
-            "description": "password: CPU access password when the CPU is protected; never logged.",
+            "description": "password: CPU access password when the CPU is protected; never logged. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "pgPcInterface": {
@@ -24981,7 +24981,7 @@
             "type": "boolean"
           },
           "password": {
-            "description": "password: that user's password. Passed to Api.Login only.",
+            "description": "password: that user's password. Passed to Api.Login only. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "timeoutMs": {

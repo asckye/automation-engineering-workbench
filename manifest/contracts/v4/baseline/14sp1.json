@@ -4259,7 +4259,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "36380656a3a5a184b3f32d22a38a02131bf8021f0585b565bfc44d89fc61a0cd",
+      "descriptionSha256": "5e4e47513f8905c7928f4219238e45daf6890fd549e888e9849750d69a9f978c",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4364,7 +4364,7 @@
           },
           "password": {
             "default": "",
-            "description": "password: optional safety-program password for compilation, redacted from approval, logs, audit and results.",
+            "description": "password: optional safety-program password for compilation, redacted from approval, logs, audit and results. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "scope": {
@@ -4429,7 +4429,7 @@
           },
           "password": {
             "default": "",
-            "description": "password: optional safety-program password for compilation, redacted from approval, logs, audit and results.",
+            "description": "password: optional safety-program password for compilation, redacted from approval, logs, audit and results. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "scope": {
@@ -8747,7 +8747,7 @@
             "type": "boolean"
           },
           "password": {
-            "description": "password: that user's password. Passed to Api.Login only.",
+            "description": "password: that user's password. Passed to Api.Login only. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "timeoutMs": {
@@ -8791,7 +8791,7 @@
             "type": "boolean"
           },
           "password": {
-            "description": "password: that user's password (empty for Anonymous). Passed to Api.Login only.",
+            "description": "password: that user's password (empty for Anonymous). Passed to Api.Login only. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "timeoutMs": {
@@ -13085,7 +13085,7 @@
           },
           "password": {
             "default": "",
-            "description": "password: password when the object is protected; never logged.",
+            "description": "password: password when the object is protected; never logged. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "typeIdentifier": {
@@ -14217,7 +14217,7 @@
         "openWorldHint": true,
         "readOnlyHint": false
       },
-      "descriptionSha256": "24e9a8950a1f5305bedcd7f658edb1f14ba68805e37d0083a2e6c40cef46c871",
+      "descriptionSha256": "40859542941427f63319f48db8a5789f10816ee39851b867fbba135c85e6e183",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -17884,7 +17884,7 @@
             "type": "string"
           },
           "password": {
-            "description": "password: that user's password. Passed to Api.Login only.",
+            "description": "password: that user's password. Passed to Api.Login only. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "timeoutMs": {
@@ -18690,7 +18690,7 @@
             "type": "boolean"
           },
           "password": {
-            "description": "password: that user's password. Passed to Api.Login only.",
+            "description": "password: that user's password. Passed to Api.Login only. Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.",
             "type": "string"
           },
           "timeoutMs": {
