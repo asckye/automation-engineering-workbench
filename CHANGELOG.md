@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-04
+
 ### Added
 
 - Credential parameters accept `workbench:<name>`. Enter the password in the Workbench approval card. Each use requires confirmation, even with write approval off. Remembering it for this Workbench session is optional.
@@ -82,9 +84,6 @@
 - FindTools ranks tools whose name contains the search word as a whole word, and core tools, first,
   and accepts common Chinese engineering terms such as 程序块, 编译 and 变量表.
 - FindTools 优先列出名称含整词的工具和常用核心工具，并支持 程序块、编译、变量表 等常用中文工程词。
-
-### Changed
-
 - The lite tool list is about one quarter of its previous size. Each tool's output schema describes errors generically. Call `GetToolUsage()` for each error code's `details` schema and a short index of examples and reference documents.
   lite 工具清单约缩小到原来的四分之一。每个工具的输出 schema 统一描述错误。不带选择器的 `GetToolUsage()` 列出各错误码的 `details` schema，并返回示例与参考文档的短索引。
   `GetToolUsage()` no longer returns `data.behaviorCapabilities` or the `url`, `sha256` and `lines` fields in `data.matches` rows. Use `RunCapabilitySelfTest` for the capability table and `GetToolUsage(documentId)` for document metadata.
@@ -136,11 +135,10 @@
 - After an interrupted update, the next updater run restores the complete previous version or finishes cleanup of the committed new version.
 - Across all eight releases, Foundation tool parameters now describe their inputs, and server instructions explain exact paths, typed values and how to apply a preview.
 - Every top-level tool parameter now has a description on all eight releases, including device paths, batch calls and PLC block definitions.
-- 八个版本的审批卡都显示 `Door_Key`、`TokenCount` 等用户变量的写入值，并按调用日志的敏感名称规则遮蔽字符串参数，包括 `customIdentityKey` 和预览令牌 `previewToken`。审批后更改密码会使原审批失效。
 - 八个版本的审批卡都显示 `Door_Key`、`TokenCount` 等用户变量的写入值，并按调用日志的敏感名称规则遮蔽所有类型的参数，包括 `customIdentityKey` 和预览令牌 `previewToken`。审批后更改密码、自由文本中的凭据片段或无法解析的 JSON 文本，都会使原审批失效。
 - Approval cards on all eight releases show the values written to user tags such as `Door_Key` and `TokenCount`. They use the call log’s
-  sensitive-name rule to mask string parameters, including `customIdentityKey` and the preview bearer token `previewToken`.
-  Changing a password after approval invalidates the grant.
+  sensitive-name rule to mask parameters of every type, including `customIdentityKey` and the preview bearer token `previewToken`.
+  Changing a password, a credential fragment in free text or unparseable JSON text after approval invalidates the grant.
 - Both read-only monitoring planners accept global tag-table names such as `MotorRun` and quoted names such as `"Motor Run"`. Absolute addresses are still rejected.
   只读监视和只读数据提供程序的规划工具均接受变量表中的全局变量名，例如 `MotorRun` 和带引号的 `"Motor Run"`。绝对地址仍会被拒绝。
 - PLC batch imports and exports, block-document batches, cross-reference analysis, watch and force table exports, technology object imports and exports, and block-directory imports through `SeedProjectFromReference` accept a unique short PLC name. Ambiguous names require an exact path.
