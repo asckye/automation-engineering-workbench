@@ -124,7 +124,7 @@ public sealed class CallJournalTests : IDisposable
     [Theory]
     [InlineData("partial", "partial", "partial")]
     [InlineData("unknown", "unknown", "unknown")]
-    [InlineData("succeeded", "partial", "partial")]
+    [InlineData("succeeded", "partial", "succeeded-limited")]
     [InlineData("succeeded", "unknown", "unknown")]
     [InlineData("succeeded", "none", "read-failed")]
     public void Projection_classification_matches_the_P6_25_reader(string outcome, string completeness, string expected)

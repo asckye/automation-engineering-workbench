@@ -82,7 +82,7 @@ public partial class MainWindow
         var row = new CallRow(call);
         var kind = call.Result switch
         {
-            CallResult.Success => ToastKind.Success,
+            CallResult.Success or CallResult.LimitedSuccess => ToastKind.Success,
             CallResult.Rejected => ToastKind.Warning,
             _ => ToastKind.Error
         };

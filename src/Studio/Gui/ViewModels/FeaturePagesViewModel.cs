@@ -31,7 +31,8 @@ public sealed partial class FeaturePagesViewModel : ObservableObject, IDisposabl
     private IReadOnlyList<CallRecord> _previousCalls;
     internal event Action<CallRecord>? CallCompleted;
     private IReadOnlyList<CallRecord>? _pausedCalls;
-    private bool _writeOnly, _failOnly, _releaseOnly, _humanOnly, _aiOnly, _disposed;
+    private bool _writeOnly, _releaseOnly, _humanOnly, _aiOnly, _disposed;
+    private CallResult? _resultFilter;
     private string _search = "", _release = TiaOpenness.Core.Environment.WorkbenchReleaseSelection.DefaultKey();
     private string? _selectedCall;
     private AuditVerification? _verification;
@@ -91,7 +92,21 @@ public sealed partial class FeaturePagesViewModel : ObservableObject, IDisposabl
     public string CallsTabLabel => Loc.Current.T("Agent.CallsCount", _snapshotCount);
 
     public bool WriteOnly { get => _writeOnly; set { if (Set(ref _writeOnly, value)) RefreshCalls(); } }
-    public bool FailOnly { get => _failOnly; set { if (Set(ref _failOnly, value)) RefreshCalls(); } }
+    public CallResult? ResultFilter
+    {
+        get => _resultFilter;
+        set
+        {
+            if (!Set(ref _resultFilter, value)) return;
+            RefreshCalls();
+            Notify(nameof(FailOnly), nameof(CallFilterLabel));
+        }
+    }
+    public bool FailOnly
+    {
+        get => ResultFilter == CallResult.Failed;
+        set { if (value) ResultFilter = CallResult.Failed; else if (FailOnly) ResultFilter = null; }
+    }
     public bool ReleaseOnly
     {
         get => _releaseOnly;
@@ -104,17 +119,17 @@ public sealed partial class FeaturePagesViewModel : ObservableObject, IDisposabl
     }
     /// <summary>The release select: 0 shows every release, 1 only <see cref="Release"/> (the <see cref="ReleaseOnly"/> filter).</summary>
     public int ReleaseChoice { get => ReleaseOnly ? 1 : 0; set => ReleaseOnly = value == 1; }
-    /// <summary>True while none of the write, failure and actor filters is set; the first segment of the filter bar.</summary>
+    /// <summary>True while none of the write, result and actor filters is set; the first segment of the filter bar.</summary>
     public bool AllCalls => _allCalls;
     public string CallFilterLabel
     {
         get
         {
-            int count = (HumanOnly || AiOnly ? 1 : 0) + (ReleaseOnly ? 1 : 0);
+            int count = (HumanOnly || AiOnly ? 1 : 0) + (ReleaseOnly ? 1 : 0) + (ResultFilter.HasValue ? 1 : 0);
             return count == 0 ? Loc.Current["Calls.Filters"] : Loc.Current.T("Calls.ActiveFilters", count);
         }
     }
-    public void ClearCallFilters() { WriteOnly = FailOnly = HumanOnly = AiOnly = false; Raise(nameof(AllCalls)); }
+    public void ClearCallFilters() { ResultFilter = null; WriteOnly = HumanOnly = AiOnly = false; Raise(nameof(AllCalls)); }
     public bool HumanOnly
     {
         get => _humanOnly;
@@ -159,6 +174,9 @@ public sealed partial class FeaturePagesViewModel : ObservableObject, IDisposabl
     public int CallStatTotal => _snapshotCount;
     public int CallStatPending => _callStats.Pending;
     public int CallStatFailed => _callStats.Failed;
+    public int SuccessCount { get; private set; }
+    public int LimitedCount { get; private set; }
+    public int PartialCount { get; private set; }
     public string CallStatAverage => _callStats.AverageMs is { } ms ? ms.ToString("N0") : "—";
     public CallRow? SelectedCall => _selectedCall != null && _callCache.TryGetValue(_selectedCall, out var row) ? row : null;
     public string Transport => string.IsNullOrEmpty(Journal.Connection.Transport) ? "—" : Journal.Connection.Transport;
@@ -638,7 +656,7 @@ public sealed partial class FeaturePagesViewModel : ObservableObject, IDisposabl
         }
         foreach (string key in _callCache.Keys.Where(k => !keep.Contains(k)).ToArray()) _callCache.Remove(key);
         string search = Search.Trim();
-        var next = records.Where(c => (!WriteOnly || c.IsWrite) && (!FailOnly || c.Result is CallResult.Failed or CallResult.Partial or CallResult.Unknown)
+        var next = records.Where(c => (!WriteOnly || c.IsWrite) && MatchesResult(ResultFilter, c.Result)
                 && (!ReleaseOnly || c.Release == Release) && (!HumanOnly || c.Actor == "workbench")
                 && (!AiOnly || c.Actor == "mcp")
                 && (c.Tool.Contains(search, StringComparison.OrdinalIgnoreCase) || c.Target.Contains(search, StringComparison.OrdinalIgnoreCase)))
@@ -649,16 +667,22 @@ public sealed partial class FeaturePagesViewModel : ObservableObject, IDisposabl
         WriteCount = records.Count(c => c.IsWrite);
         HumanCount = records.Count(c => c.Actor == "workbench");
         AiCount = records.Count(c => c.Actor == "mcp");
-        Notify(nameof(WriteCount), nameof(HumanCount), nameof(AiCount));
+        SuccessCount = records.Count(c => MatchesResult(CallResult.Success, c.Result));
+        LimitedCount = records.Count(c => c.Result == CallResult.LimitedSuccess);
+        PartialCount = records.Count(c => c.Result == CallResult.Partial);
+        Notify(nameof(WriteCount), nameof(HumanCount), nameof(AiCount), nameof(SuccessCount), nameof(LimitedCount), nameof(PartialCount));
         var timed = records.Where(c => c.DurationMs != null).ToArray();
         var stats =
-            (records.Count(c => c.Result == CallResult.Pending), records.Count(c => c.Result is CallResult.Failed or CallResult.Partial or CallResult.Unknown),
+            (records.Count(c => c.Result == CallResult.Pending), records.Count(c => c.Result == CallResult.Failed),
             timed.Length == 0 ? (long?)null : (long)Math.Round(timed.Average(c => (double)c.DurationMs!.Value)));
         if (stats != _callStats) { _callStats = stats; Notify(nameof(CallStatPending), nameof(CallStatFailed), nameof(CallStatAverage)); }
-        bool all = !(WriteOnly || FailOnly || HumanOnly || AiOnly);
+        bool all = !(WriteOnly || ResultFilter.HasValue || HumanOnly || AiOnly);
         if (all != _allCalls) { _allCalls = all; Raise(nameof(AllCalls)); }
         if (!ReferenceEquals(previousSelected, SelectedCall)) Raise(nameof(SelectedCall));
     }
+    private static bool MatchesResult(CallResult? filter, CallResult result) =>
+        filter == null || filter == result || filter == CallResult.Success && result == CallResult.LimitedSuccess;
+
     private void RefreshRequests()
     {
         var previous = _requests.ToDictionary(r => r.Request.Id);
@@ -799,12 +823,13 @@ public sealed class CallRow(CallRecord record) : ObservableObject
     public bool Pending => Record.Result == CallResult.Pending;
     public FeatureTone Tone => Record.Result switch
     {
-        CallResult.Success => FeatureTone.Success, CallResult.Failed or CallResult.Rejected => FeatureTone.Error,
+        CallResult.Success or CallResult.LimitedSuccess => FeatureTone.Success, CallResult.Failed or CallResult.Rejected => FeatureTone.Error,
         CallResult.Approved or CallResult.Executing => FeatureTone.Accent, _ => FeatureTone.Warning,
     };
     public string Result => Loc.Current[Record.Result switch
     {
-        CallResult.Success => "Calls.Success", CallResult.Rejected => "Calls.Rejected", CallResult.Pending => "Calls.Pending",
+        CallResult.Success => "Calls.Success", CallResult.LimitedSuccess => "Calls.LimitedSuccess",
+        CallResult.Rejected => "Calls.Rejected", CallResult.Pending => "Calls.Pending",
         CallResult.Failed => "Approval.Failed", CallResult.Partial => "Approval.Partial", CallResult.Unknown => "Approval.Unknown",
         CallResult.Approved => "Approval.Approved", _ => "Approval.Executing",
     }];

@@ -59,7 +59,7 @@ public partial class AiCallsView : UserControl
 
     private void OnFiltersKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Escape || ReleaseFilter.IsDropDownOpen) return;
+        if (e.Key != Key.Escape || ReleaseFilter.IsDropDownOpen || ResultFilter.IsDropDownOpen) return;
         e.Handled = true;
         FilterToggle.SetCurrentValue(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, false);
         FilterToggle.Focus();

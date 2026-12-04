@@ -7,6 +7,7 @@ public static class EngineResultText
     public static LocalizedText Outcome(EngineToolResult result) => result.DisplayOutcome switch
     {
         "succeeded" => LocalizedText.Key("Engine.Outcome.Succeeded"),
+        EngineToolResult.LimitedSuccess => LocalizedText.Key("Calls.LimitedSuccess"),
         "rejected-before-operation" => LocalizedText.Key("Engine.Outcome.RejectedBeforeOperation"),
         "read-failed" => LocalizedText.Key("Engine.Outcome.ReadFailed"),
         "failed" => LocalizedText.Key("Engine.Outcome.Failed"),

@@ -1,4 +1,5 @@
 <UserControl xmlns:ux="clr-namespace:TiaOpenness.Gui.Controls" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:svc="clr-namespace:TiaOpenness.Gui.Services"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:TiaOpenness.Gui.Localization" x:Class="TiaOpenness.Gui.Views.AiCallsView">
   <Grid>
     <Grid.RowDefinitions><RowDefinition Height="Auto" SharedSizeGroup="AgentToolbar"/><RowDefinition/></Grid.RowDefinitions>
@@ -51,6 +52,24 @@
                     <TextBlock Text="{l:Tr Calls.AiOnly}"/><TextBlock Text="{Binding AiCount}" FontFamily="{DynamicResource Ui.FontMono}" Margin="5,0,0,0"/>
                   </StackPanel>
                 </ToggleButton>
+                <Label x:Name="ResultFilterLabel" Content="{l:Tr Calls.Result}" Target="{Binding ElementName=ResultFilter}"
+                  Style="{StaticResource Primer.FormLabel}"/>
+                <ComboBox x:Name="ResultFilter" AutomationProperties.LabeledBy="{Binding ElementName=ResultFilterLabel}"
+                  AutomationProperties.Name="{l:Tr Calls.Result}" Style="{StaticResource Primer.Select}"
+                  SelectedValuePath="Tag" SelectedValue="{Binding ResultFilter,Mode=TwoWay}" MinWidth="130" MinHeight="28">
+                  <ComboBoxItem AutomationProperties.Name="{l:Tr Calls.AllResults}" Content="{l:Tr Calls.AllResults}"/>
+                  <ComboBoxItem Tag="{x:Static svc:CallResult.Success}" AutomationProperties.Name="{l:Tr Calls.Success}">
+                    <TextBlock><Run Text="{l:Tr Calls.Success}"/> <Run Text="{Binding SuccessCount,Mode=OneWay}"/></TextBlock>
+                  </ComboBoxItem>
+                  <ComboBoxItem Tag="{x:Static svc:CallResult.LimitedSuccess}" AutomationProperties.Name="{l:Tr Calls.LimitedOnly}">
+                    <TextBlock><Run Text="{l:Tr Calls.LimitedOnly}"/> <Run Text="{Binding LimitedCount,Mode=OneWay}"/></TextBlock>
+                  </ComboBoxItem>
+                  <ComboBoxItem Tag="{x:Static svc:CallResult.Partial}" AutomationProperties.Name="{l:Tr Approval.Partial}">
+                    <TextBlock><Run Text="{l:Tr Approval.Partial}"/> <Run Text="{Binding PartialCount,Mode=OneWay}"/></TextBlock>
+                  </ComboBoxItem>
+                  <ComboBoxItem Tag="{x:Static svc:CallResult.Failed}" AutomationProperties.Name="{l:Tr Calls.FailOnly}" Content="{l:Tr Calls.FailOnly}"/>
+                  <ComboBoxItem Tag="{x:Static svc:CallResult.Unknown}" AutomationProperties.Name="{l:Tr Approval.Unknown}" Content="{l:Tr Approval.Unknown}"/>
+                </ComboBox>
                 <Label AutomationProperties.Name="{Binding Path=(AutomationProperties.Name),ElementName=ReleaseFilter}" x:Name="ReleaseLabel"
                   Content="{l:Tr Calls.ReleaseScope}" Target="{Binding ElementName=ReleaseFilter}" Style="{StaticResource Primer.FormLabel}"
                   Visibility="Collapsed"/>
@@ -83,7 +102,7 @@
                 <ColumnDefinition Width="10"/>
                 <ColumnDefinition Width="50"/>
                 <ColumnDefinition Width="10"/>
-                <ColumnDefinition Width="100"/>
+                <ColumnDefinition Width="136"/>
                 <ColumnDefinition Width="10"/>
                 <ColumnDefinition Width="64"/>
                 <ColumnDefinition Width="10"/>
@@ -112,7 +131,7 @@
                       <ColumnDefinition Width="10"/>
                       <ColumnDefinition Width="50"/>
                       <ColumnDefinition Width="10"/>
-                      <ColumnDefinition Width="100"/>
+                      <ColumnDefinition Width="136"/>
                       <ColumnDefinition Width="10"/>
                       <ColumnDefinition Width="64"/>
                       <ColumnDefinition Width="10"/>

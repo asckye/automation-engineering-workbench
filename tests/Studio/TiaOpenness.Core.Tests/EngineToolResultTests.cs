@@ -96,14 +96,14 @@ public sealed class EngineToolResultTests
     }
 
     [Fact]
-    public void PagingAndWarningsDoNotTurnIncompleteDataIntoSuccess()
+    public void A_successful_page_shows_limited_information_and_retains_its_paging_and_warning()
     {
         var source = JsonNode.Parse(V4Fixtures.Supplemental().First().GetRawText())!;
         source["meta"]!["completeness"] = "partial";
         source["meta"]!["warnings"] = JsonNode.Parse("""[{"code":"INCOMPLETE_DATA","message":"Missing fields.","details":{"field":"name"}}]""");
         source["meta"]!["paging"] = JsonNode.Parse("""{"mode":"offset","offset":0,"limit":10,"nextOffset":10,"cursor":null,"nextCursor":null,"total":20,"complete":false,"unit":"items"}""");
         var result = EngineToolResult.Read(source.ToJsonString());
-        Assert.Equal("partial", result.DisplayOutcome);
+        Assert.Equal("succeeded-limited", result.DisplayOutcome);
         Assert.False(result.IsCompleteSuccess);
         Assert.Equal(10, result.Paging.NextOffset);
         Assert.Single(result.Warnings);

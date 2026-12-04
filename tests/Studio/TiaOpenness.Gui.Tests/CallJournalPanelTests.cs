@@ -50,6 +50,15 @@ public sealed class CallJournalPanelTests(WpfContext wpf)
                 UnifiedDesktopTests.ClickControl(view.AiFilter);
                 CheckLabel(1);
                 Assert.True(view.AiFilter.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next)));
+                Assert.Same(view.ResultFilter, Keyboard.FocusedElement);
+                Assert.Equal(0, view.ResultFilter.SelectedIndex);
+                view.ResultFilter.SelectedValue = CallResult.LimitedSuccess;
+                Assert.Equal(CallResult.LimitedSuccess, window.Features.ResultFilter);
+                CheckLabel(2);
+                view.ResultFilter.SelectedIndex = 0;
+                Assert.Null(window.Features.ResultFilter);
+                CheckLabel(1);
+                Assert.True(view.ResultFilter.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next)));
                 Assert.Same(view.ReleaseFilter, Keyboard.FocusedElement);
                 view.ReleaseFilter.SelectedIndex = 1;
                 CheckLabel(2);
@@ -89,6 +98,68 @@ public sealed class CallJournalPanelTests(WpfContext wpf)
                 service.SetRelease("20"); service.Refresh(); Assert.Empty(service.Connection.Address);
             }
             finally { Directory.Delete(root, true); }
+        });
+    }
+
+    [Fact]
+    public void Successful_observations_with_limited_data_do_not_increment_the_failure_count()
+    {
+        wpf.RunWithLanguage(AppLanguage.Chinese, () =>
+        {
+            var root = Directory.CreateTempSubdirectory("call-results-");
+            try
+            {
+                string path = Path.Combine(root.FullName, "calls-results.jsonl");
+                string Row(string tool, string outcome, string execution, string completeness) => JsonSerializer.Serialize(new
+                {
+                    callProjection = 1, phase = "AFTER", id = tool, requestId = tool, tool, mcpProcessId = 1,
+                    utc = FeaturePageFixtures.Now, startedUtc = FeaturePageFixtures.Now, ok = outcome == "succeeded",
+                    outcome, execution, completeness, arguments = "{}", result = "{}"
+                });
+                File.WriteAllLines(path, [Row("GetPlcBlockInfo", "succeeded", "read-only", "complete")]);
+                using var journal = new CallJournalService("16", root.FullName, root.FullName, false);
+                using var model = Model(FeaturePageFixtures.Approvals(false), journal);
+                model.FailOnly = true;
+                foreach (string tool in new[] { "ListPortalProcessProjects", "GetSessionState" })
+                {
+                    File.AppendAllLines(path, [Row(tool, "succeeded", "read-only", "partial")]);
+                    journal.Refresh(); WpfContext.Drain();
+                    Assert.Equal(0, model.CallStatFailed);
+                    Assert.Empty(model.Calls);
+                }
+                File.AppendAllLines(path, [
+                    Row("ReadFailure", "read-failed", "read-only", "partial"),
+                    Row("WriteFailure", "failed", "completed", "none"),
+                    Row("PartialBatch", "partial", "partial", "partial"),
+                    Row("UnknownOutcome", "unknown", "unknown", "unknown")
+                ]);
+                journal.Refresh(); WpfContext.Drain();
+                Assert.Equal(2, model.CallStatFailed);
+                Assert.Equal(new[] { "ReadFailure", "WriteFailure" }, model.Calls.Select(c => c.Tool).Order());
+                model.ResultFilter = CallResult.Success;
+                Assert.False(model.FailOnly);
+                Assert.Equal(3, model.SuccessCount);
+                Assert.Equal(3, model.Calls.Count);
+                model.ResultFilter = CallResult.LimitedSuccess;
+                Assert.Equal(2, model.LimitedCount);
+                Assert.Equal(2, model.Calls.Count);
+                Assert.All(model.Calls, row =>
+                {
+                    Assert.Equal("成功（信息有限）", row.Result);
+                    Assert.Equal(FeatureTone.Success, row.Tone);
+                    Assert.Equal("succeeded", row.Record.Outcome);
+                    Assert.Equal("partial", row.Record.Completeness);
+                });
+                model.ResultFilter = CallResult.Partial;
+                Assert.Equal(1, model.PartialCount);
+                Assert.Equal("PartialBatch", Assert.Single(model.Calls).Tool);
+                model.ResultFilter = CallResult.Unknown;
+                Assert.Equal("UnknownOutcome", Assert.Single(model.Calls).Tool);
+                model.ClearCallFilters();
+                Assert.True(model.AllCalls);
+                Assert.Equal(7, model.Calls.Count);
+            }
+            finally { root.Delete(true); }
         });
     }
 

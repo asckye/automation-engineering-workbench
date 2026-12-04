@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The AI call journal shows successful calls with partial data as “OK (limited data)”. The Failed count and filter show actual failures.
+- AI 调用页将成功但数据不完整的调用显示为“成功（信息有限）”。“失败”只统计和筛选执行失败的记录。
+
 ## [4.1.1] - 2026-12-04
 
 ### Fixed
