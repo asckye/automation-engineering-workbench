@@ -40,7 +40,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("serverPort: syslog server port.")] int serverPort=0,
             bool confirmDelete=false,
             bool dryRun=true)
-            => SecurityToolContract.Invoke("ManageSyslogServers", dryRun || action == "read", false,
+            => SecurityToolContract.Invoke("ManageSyslogServers", dryRun || WriteStages.IsReadAction("ManageSyslogServers", action), false,
                 () => _service
                     .ManageSyslogServers(scope,action,name,SecurityToolContract.Map(properties),SecurityToolContract.Map(attributes),SecurityToolContract
                         .Path(devicePath),SecurityToolContract.Path(itemPath),serverAddress,serverPort,confirmDelete,dryRun));
@@ -60,7 +60,7 @@ namespace TiaMcpServer.ModelContextProtocol
             AttributeMap<Scalar> properties=null!,
             bool confirmChange=false,
             bool dryRun=true)
-            => SecurityToolContract.Invoke("ManagePasswordPolicy", dryRun || action == "read", false,
+            => SecurityToolContract.Invoke("ManagePasswordPolicy", dryRun || WriteStages.IsReadAction("ManagePasswordPolicy", action), false,
                 () => _service.ManagePasswordPolicy(action,target,SecurityToolContract.Map(properties),confirmChange,dryRun));
 
         [McpServerTool(Name="ManageUmcUsers"),
@@ -88,7 +88,7 @@ namespace TiaMcpServer.ModelContextProtocol
             bool dryRun=true,
             int offset=0,
             int limit=100)
-            => SecurityToolContract.Invoke("ManageUmcUsers", dryRun || action == "read" || action == "checkConsistency", false,
+            => SecurityToolContract.Invoke("ManageUmcUsers", dryRun || WriteStages.IsReadAction("ManageUmcUsers", action), false,
                 () => _service.ManageUmcUsers(kind,action,name,newName,roleName,serverUserName,serverPassword,confirmChange,dryRun,offset,limit),
                     serverPassword);
     }

@@ -188,12 +188,7 @@ internal sealed class FoundationV4Tool : McpServerTool
             inner is FoundationTool { IsWrite: true } || inner is GenerationTool generation && generation.ApprovalWrite(args), hasDryRun, defaultPreview);
     }
     internal static (bool HasDryRun, bool DefaultPreview) PreviewPolicy(Tool declaration)
-    {
-        if (declaration.InputSchema.ValueKind == JsonValueKind.Object && declaration.InputSchema.TryGetProperty("properties", out var properties)
-            && properties.TryGetProperty("dryRun", out var dryRun))
-            return (true, !dryRun.TryGetProperty("default", out var value) || value.ValueKind != JsonValueKind.False);
-        return (false, false);
-    }
+        => DeclaredHost.PreviewPolicy(declaration);
     private bool IsNonPreviewMutation(JsonObject arguments, bool write)
     {
         var (hasDryRun, defaultPreview) = PreviewPolicy(tool);
@@ -304,7 +299,8 @@ internal sealed class FoundationV4Tool : McpServerTool
         {
             if ((bool?)result.StructuredContent?["ok"] == true && PresetProjectGuard.AfterBinding(tool.Name) is { } bindingRefusal)
                 result = FoundationV4Result.Reject(release, tool.Name, id, bindingRefusal);
-            if (!internalPrecheck && IsNonPreviewMutation(arguments, write)) result = FoundationV4Result.WithWriteStages(result);
+            if (!internalPrecheck && IsNonPreviewMutation(arguments, write))
+                result = DeclaredHost.WithWriteStages(result, tool, argumentsInput);
             bool pageAfterDecoration = guardResponse && result.StructuredContent?["meta"]?["stages"] != null;
             CallToolResult Guard(CallToolResult full) => DeclaredHost.ToolResult(ResponseGuard.Guard(full, tool.Name, args));
             if (guardResponse && !pageAfterDecoration) result = Guard(result);

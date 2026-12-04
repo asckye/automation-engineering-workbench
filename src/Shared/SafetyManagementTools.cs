@@ -40,7 +40,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("confirmSafetyChange: must be true together with dryRun=false to change safety settings.")] bool confirmSafetyChange=false,
             [Description("mainSafetyBlockPath: path of the main safety block ('Group/Name').")] string mainSafetyBlockPath="",
             [Description("mainSafetyInstanceDbPath: path of the main safety instance DB.")] string mainSafetyInstanceDbPath="")
-            => SecurityToolContract.Invoke("ManagePlcSafety", dryRun || action == "read", true,
+            => SecurityToolContract.Invoke("ManagePlcSafety", dryRun || WriteStages.IsReadAction("ManagePlcSafety", action), true,
                 () => _service
                     .ManagePlcSafety(softwarePath,action,runtimeGroup,SecurityToolContract.Map(properties),dryRun,password,confirmSafetyChange,
                         mainSafetyBlockPath,mainSafetyInstanceDbPath),
@@ -54,7 +54,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("Portal-wide safety settings by exact name from read, such as GenerationOfDefaultFailsafeProgram.")]
             AttributeMap<Scalar> properties=null!,
             bool dryRun=true)
-            => SecurityToolContract.Invoke("ManageSafetyGlobalSettings", dryRun || action == "read", false,
+            => SecurityToolContract.Invoke("ManageSafetyGlobalSettings", dryRun || WriteStages.IsReadAction("ManageSafetyGlobalSettings", action), false,
                 () => _service.ManageSafetyGlobalSettings(action,SecurityToolContract.Map(properties),dryRun));
         [McpServerTool(Name="GetSafetyBlockSignatures"),
                 Description("[L2][Safety][READ] Per-block F-signatures via native PlcBlock.GetService<SafetySignatureProvider>() for one exact blockPath or " +

@@ -301,7 +301,7 @@ namespace TiaMcpServer.ModelContextProtocol
             string expectedPlanHash="",
             string expectedProjectFile="")
         {
-            bool writes = action != "read" && action != "findInstances";
+            bool writes = !WriteStages.IsReadAction("ManageLibraryTypeVersion", action);
             CallToolResult Call(bool preview) => LibraryToolContract.Run("ManageLibraryTypeVersion", writes && !preview, true,
                 () => ManageLibraryTypeVersion(typePath, version, action, libraryName, newVersion, dependenciesMode, author, comment,
                     targetSoftwarePath, preview, targetGroupPath, updatePathsMode));
@@ -373,7 +373,7 @@ namespace TiaMcpServer.ModelContextProtocol
             string expectedPlanHash="",
             string expectedProjectFile="")
         {
-            bool writes = action != "read" && action != "compare";
+            bool writes = !WriteStages.IsReadAction("ManageLibraryMasterCopy", action);
             CallToolResult Call(bool preview) => LibraryToolContract.Run("ManageLibraryMasterCopy", writes && !preview, true,
                 () => ManageLibraryMasterCopy(sourcePath, action, libraryName, destinationLibraryName, destinationPath, preview,
                     targetKind, targetSoftwarePath, targetGroupPath, copyMode));
@@ -478,7 +478,7 @@ namespace TiaMcpServer.ModelContextProtocol
             string libraryName="",
             string newName="",
             bool dryRun=true)
-            => LibraryToolContract.Run("ManageLibraryFolder", !dryRun && !(action == "read"), true, () =>
+            => LibraryToolContract.Run("ManageLibraryFolder", !dryRun && !WriteStages.IsReadAction("ManageLibraryFolder", action), true, () =>
             {
                 return ManageLibraryFolder(folderKind, folderPath, action, libraryName, newName, dryRun);
             });

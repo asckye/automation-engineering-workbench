@@ -124,7 +124,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 invoke = () =>
                     ManagePlcTagDefinition(softwarePath, tablePath, name, kind, action, dataType, addressOrValue, V4Json.Serialize(validated.Value), dryRun);
             }
-            return PlcExchangeContract.Run("ManagePlcTagDefinition", invoke, write: !dryRun && action != "read", current: true);
+            return PlcExchangeContract.Run("ManagePlcTagDefinition", invoke,
+                write: !dryRun && !WriteStages.IsReadAction("ManagePlcTagDefinition", action), current: true);
         }
 
         [McpServerTool(Name = "SetPlcProgram"),
@@ -273,7 +274,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 .Run("ManagePlcExternalSources", () =>
                     ManagePlcExternalSources(softwarePath, action, name, unitName, unitKind, groupPath, filePath, libraryName, masterCopyPath, copyMode,
                         generateOption, targetKind, targetGroupPath, newName, confirmDelete, dryRun),
-                    write: !dryRun && action != "read" && action != "list", current: true);
+                    write: !dryRun && !WriteStages.IsReadAction("ManagePlcExternalSources", action), current: true);
         }
         public ResponseCrossReferences GetCrossReferences(
             [Description("softwarePath: path in the project structure to the PLC software")] string softwarePath,

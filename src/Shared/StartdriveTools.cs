@@ -98,7 +98,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("value: the value to write, as JSON (number, string, boolean or object as the parameter expects).")] NativeValue value = default,
             bool dryRun=true,
             int driveObjectIndex=-1)
-            => DriveToolContract.Run("ManageStartdriveParameter", !dryRun && action != "read", true, () =>
+            => DriveToolContract.Run("ManageStartdriveParameter", !dryRun && !WriteStages.IsReadAction("ManageStartdriveParameter", action), true, () =>
             {
                 string devicePathJson = DriveToolContract.Path(devicePath, "devicePath", optional: false);
                 string itemPathJson = DriveToolContract.Path(itemPath, "itemPath", optional: false);
@@ -147,7 +147,7 @@ namespace TiaMcpServer.ModelContextProtocol
             int sensorIndex=0,
             [Description("connectOption: Default | AllowAllModules.")] string connectOption="",
             bool dryRun=true)
-            => DriveToolContract.Run("ManageDriveTelegrams", !dryRun && action != "read" && action != "check", true, () =>
+            => DriveToolContract.Run("ManageDriveTelegrams", !dryRun && !WriteStages.IsReadAction("ManageDriveTelegrams", action), true, () =>
             {
                 string devicePathJson = DriveToolContract.Path(devicePath, "devicePath", optional: false);
                 string itemPathJson = DriveToolContract.Path(itemPath, "itemPath", optional: false);
@@ -186,7 +186,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("value: the value to write, as JSON (number, string, boolean or object as the parameter expects).")] NativeValue value = default,
             bool dryRun=true)
             => DriveToolContract
-                .Run("ManageDriveFunctions", !dryRun && action != "read" && action != "readMotorConfiguration" && action != "readEncoderConfiguration", true,
+                .Run("ManageDriveFunctions", !dryRun && !WriteStages.IsReadAction("ManageDriveFunctions", action), true,
                     () =>
             {
                 string devicePathJson = DriveToolContract.Path(devicePath, "devicePath", optional: false);
@@ -214,7 +214,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 "read",
             string password="",
             bool dryRun=true)
-            => DriveToolContract.Run("ManageDriveSecurity", !dryRun && action != "read", true, () =>
+            => DriveToolContract.Run("ManageDriveSecurity", !dryRun && !WriteStages.IsReadAction("ManageDriveSecurity", action), true, () =>
             {
                 string devicePathJson = DriveToolContract.Path(devicePath, "devicePath", optional: false);
                 string itemPathJson = DriveToolContract.Path(itemPath, "itemPath", optional: false);
@@ -245,7 +245,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("confirmUninstallInUse: must be true to uninstall a technology extension that is still in use.")] bool confirmUninstallInUse=false,
             [Description("includeParameters: true also returns parameters.")] bool includeParameters=false,
             bool dryRun=true)
-            => DriveToolContract.Run("ManageTechnologyExtensions", !dryRun && action != "read" && action != "readPackages", true, () =>
+            => DriveToolContract.Run("ManageTechnologyExtensions", !dryRun && !WriteStages.IsReadAction("ManageTechnologyExtensions", action), true, () =>
             {
                 string devicePathJson = DriveToolContract.Path(devicePath, "devicePath", optional: true);
                 string itemPathJson = DriveToolContract.Path(itemPath, "itemPath", optional: true);
@@ -273,7 +273,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 "",
             [Description("positionNumber: slot / position number of the module or item (-1 = not given).")] int positionNumber=-1,
             bool dryRun=true)
-            => DriveToolContract.Run("ManageDriveHardwareModule", !dryRun && action != "read", true, () =>
+            => DriveToolContract.Run("ManageDriveHardwareModule", !dryRun && !WriteStages.IsReadAction("ManageDriveHardwareModule", action), true, () =>
             {
                 string devicePathJson = DriveToolContract.Path(devicePath, "devicePath", optional: false);
                 string itemPathJson = DriveToolContract.Path(itemPath, "itemPath", optional: false);
@@ -298,7 +298,8 @@ namespace TiaMcpServer.ModelContextProtocol
             string filePath="",
             [Description("fileOperation: None | Overwrite.")] string fileOperation="",
             bool dryRun=true)
-            => DriveToolContract.Run("ManageDriveSafetyAcceptanceTest", !dryRun && action != "read", true, () =>
+            => DriveToolContract.Run("ManageDriveSafetyAcceptanceTest",
+                !dryRun && !WriteStages.IsReadAction("ManageDriveSafetyAcceptanceTest", action), true, () =>
             {
                 string devicePathJson = DriveToolContract.Path(devicePath, "devicePath", optional: false);
                 string itemPathJson = DriveToolContract.Path(itemPath, "itemPath", optional: false);

@@ -47,7 +47,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("access: None | Read | Write.")] string access="Read",
             bool confirmChange=false,
             bool dryRun=true)
-            => HardwareToolContract.Invoke("ManageWatchForceTableWebAccess", dryRun || action == "read", action != "read", () =>
+            => HardwareToolContract.Invoke("ManageWatchForceTableWebAccess", dryRun, action, () =>
             {
                 string devicePathJson = HardwareToolContract.Path(devicePath, "devicePath", rootAllowed: false, optional: false);
                 string itemPathJson = HardwareToolContract.Path(itemPath, "itemPath", rootAllowed: true, optional: false);
@@ -95,7 +95,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("newPassword: the new password for changeMasterSecret.")] string newPassword="",
             [Description("confirmChange: must be true together with dryRun=false for every action except read.")] bool confirmChange=false,
             [Description("dryRun: true (default) previews; false applies the change.")] bool dryRun=true)
-            => HardwareToolContract.Invoke("ManagePlcProtection", dryRun || action == "read", action != "read", () =>
+            => HardwareToolContract.Invoke("ManagePlcProtection", dryRun, action, () =>
             {
                 string devicePathJson = HardwareToolContract.Path(devicePath, "devicePath", rootAllowed: false, optional: false);
                 string itemPathJson = HardwareToolContract.Path(itemPath, "itemPath", rootAllowed: true, optional: true);

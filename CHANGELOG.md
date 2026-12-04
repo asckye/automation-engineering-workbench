@@ -30,6 +30,11 @@
   PLC 软件与组织、报警、OPC UA、工艺对象、硬件、驱动、安全、信息安全和项目服务等离线工程写入工具的结果新增 `meta.stages`。
   只有结果中带有肯定的读回证据，读回阶段才算已做。工具读回后未在结果中报告的，读回阶段显示未做。
   导出、报告、仅管理会话的调用和检查不返回阶段。`SaveProjectCopy` 返回保存阶段。
+- HMI exchange, SiVArc, classic HMI, Unified HMI and library writes now report `meta.stages`. Unified writes mark readback
+  as done only with positive evidence. Every reported property write must verify, and a readback failure keeps the stage at `not-done`.
+  Profiled writes refused during version or compatibility checks also report their stages. Reads and previews omit them.
+- HMI 交换、SiVArc、经典 HMI、Unified HMI 和库的写入结果新增 `meta.stages`。Unified 写入只有在结果带有肯定证据且报告的每个属性写入都经核对时，
+  才将读回标为已完成。读回失败时，该阶段仍为 `not-done`。已定义阶段的写入在版本或兼容性检查中被拒绝时也会返回各阶段。读取和预览省略阶段。
 - For an unread write with an unknown outcome, `GetCallResult` now includes `meta.stages` when the tool has a stage profile.
   对于结果未知且尚未读取的写入调用，如果工具已定义阶段，`GetCallResult` 现在会返回 `meta.stages`。
 - Canonical batch audit end records now carry the batch’s actual outcome, including `rejected-before-operation` when the plan changes during approval.

@@ -17,76 +17,6 @@ public sealed class WriteStagesTests
     private static readonly string[] Keys = ["write", "readback", "compile", "save", "download", "behavior"];
 
     private static readonly IReadOnlyDictionary<string, string> PendingParts = new Dictionary<string, string>(StringComparer.Ordinal) {
-        // HMI exchange and SiVArc
-        ["CompileHmiDiagnostics"] = "b1b",
-        ["DeleteHmiTag"] = "b1b",
-        ["ImportHmiConnection"] = "b1b",
-        ["ImportHmiScreen"] = "b1b",
-        ["ImportHmiTagTable"] = "b1b",
-        ["ImportHmiScreensFromDirectory"] = "b1b",
-        ["ImportHmiTagTablesFromDirectory"] = "b1b",
-        ["GenerateSivarc"] = "b1b",
-        ["ManageSivarcRule"] = "b1b",
-        ["ManageSivarcRuleContainer"] = "b1b",
-        ["ManageSivarcScreenLayout"] = "b1b",
-        ["ManageSivarcTableRule"] = "b1b",
-        ["ManageSivarcBlockDefinition"] = "b1b",
-        ["UpgradeSivarcDefinitions"] = "b1b",
-        // Classic HMI
-        ["ManageClassicHmiCycle"] = "b1b",
-        ["ManageClassicHmiFolder"] = "b1b",
-        ["ManageClassicHmiGraphic"] = "b1b",
-        ["ManageClassicHmiScreenObject"] = "b1b",
-        ["ManageClassicHmiScript"] = "b1b",
-        ["ManageClassicHmiTextGraphicList"] = "b1b",
-        // Unified HMI
-        ["ApplyUnifiedHmiLayout"] = "b1b",
-        ["ApplyUnifiedHmiScreenDesign"] = "b1b",
-        ["ApplyUnifiedHmiTheme"] = "b1b",
-        ["BindUnifiedHmiButtonPressedTag"] = "b1b",
-        ["BindUnifiedHmiTagDynamization"] = "b1b",
-        ["DeleteEmptyUnifiedHmiScreenGroup"] = "b1b",
-        ["DeleteUnifiedHmiButtonEvent"] = "b1b",
-        ["DeleteUnifiedHmiDynamization"] = "b1b",
-        ["EnsureUnifiedHmiButtonAction"] = "b1b",
-        ["EnsureUnifiedHmiButtonEventHandler"] = "b1b",
-        ["EnsureUnifiedHmiConnection"] = "b1b",
-        ["EnsureUnifiedHmiDynamization"] = "b1b",
-        ["EnsureUnifiedHmiScreen"] = "b1b",
-        ["EnsureUnifiedHmiScreenItem"] = "b1b",
-        ["EnsureUnifiedHmiTag"] = "b1b",
-        ["EnsureUnifiedHmiTagTable"] = "b1b",
-        ["ExchangeUnifiedScriptModules"] = "b1b",
-        ["ExchangeUnifiedTags"] = "b1b",
-        ["ImportUnifiedEngineeringList"] = "b1b",
-        ["ImportUnifiedOpcUaAlarms"] = "b1b",
-        ["ManageUnifiedDynamization"] = "b1b",
-        ["ManageUnifiedEngineeringObject"] = "b1b",
-        ["ManageUnifiedEvent"] = "b1b",
-        ["ManageUnifiedHmiGroup"] = "b1b",
-        ["ManageUnifiedListEntries"] = "b1b",
-        ["ManageUnifiedLoggingTag"] = "b1b",
-        ["ManageUnifiedObjectParts"] = "b1b",
-        ["ManageUnifiedOpcUaAlarmType"] = "b1b",
-        ["ManageUnifiedPlantNode"] = "b1b",
-        ["ManageUnifiedScreenItem"] = "b1b",
-        ["ManageUnifiedScreenLayout"] = "b1b",
-        ["SetUnifiedGlobalScript"] = "b1b",
-        ["SetUnifiedHmiButtonEventScriptCode"] = "b1b",
-        ["SetUnifiedHmiRuntimeState"] = "b1b",
-        ["SetUnifiedLogDuration"] = "b1b",
-        ["SetUnifiedMultilingualProperty"] = "b1b",
-        ["SetUnifiedObjectProperties"] = "b1b",
-        ["SetUnifiedPlantObject"] = "b1b",
-        ["SetUnifiedRuntimeSettings"] = "b1b",
-        // Library contents
-        ["CreateLibraryMasterCopy"] = "b1b",
-        ["ImportLibraryTypeDocuments"] = "b1b",
-        ["ManageLibraryFolder"] = "b1b",
-        ["ManageLibraryMasterCopy"] = "b1b",
-        ["ManageLibraryType"] = "b1b",
-        ["ManageLibraryTypeVersion"] = "b1b",
-        ["SynchronizeLibrary"] = "b1b",
         // Online, compound and project lifecycle writes
         ["ManageOnlineDriveFunctions"] = "b2",
         ["InvokeUnifiedOpenPipe"] = "b2",
@@ -127,10 +57,108 @@ public sealed class WriteStagesTests
         Assert.Equal(302, writes.Length);
         Assert.Equal(writes.Length, writes.Distinct(StringComparer.Ordinal).Count());
         Assert.All(WriteStages.NoStages, entry => Assert.False(string.IsNullOrWhiteSpace(entry.Value), entry.Key));
-        Assert.Equal(66, PendingParts.Values.Count(part => part == "b1b"));
+        Assert.Equal(0, PendingParts.Values.Count(part => part == "b1b"));
         Assert.Equal(28, PendingParts.Values.Count(part => part == "b2"));
         // Sequence equality also detects overlapping categories, extra names and missing catalog entries.
         Assert.Equal(writes, WriteStages.Tools.Concat(WriteStages.NoStages.Keys).Concat(PendingParts.Keys).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Every_profiled_action_contract_has_the_reviewed_read_actions()
+    {
+        // Independent inventory from the published action descriptions and their contract write flags.
+        // File exports and unsupported requests to edit Unified list entries are still write requests.
+        var reviewed = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        void Review(string[] reads, params string[] tools)
+        {
+            foreach (var tool in tools) reviewed.Add(tool, reads);
+        }
+        Review([], "ExchangeCfcCharts", "ExchangePlcAlarmTextLists", "ExchangeSystemDiagnosticsSettings", "ExchangeTestSuiteCase",
+            "ExchangeUnifiedScriptModules", "ExchangeUnifiedTags", "ManageCommunicationConnection", "ManageHardwareObject",
+            "ManageIoSystem", "ManageLibraryType", "ManageNetworkDomain", "ManageOpcUaAccessControl", "ManagePlcUserGroup",
+            "ManageProjectUserManagement", "ManageSinumerikArchive", "ManageSivarcRule", "ManageSivarcScreenLayout",
+            "ManageTransferArea", "ManageUnifiedEngineeringObject", "ManageUnifiedHmiGroup", "ManageUnifiedOpcUaAlarmType",
+            "ManageUnifiedPlantNode", "SetUnifiedGlobalScript", "SynchronizeLibrary");
+        Review(["check", "read"], "ManageDriveTelegrams");
+        Review(["checkConsistency", "read"], "ManageUmcUsers");
+        Review(["checkTraceValidity", "checkValidity", "read"], "ManageSafetyFunction");
+        Review(["checkValidity", "read"], "ManageSafetyActivationTest", "ManageSafetyFunctionCondition");
+        Review(["compare", "read"], "ManageLibraryMasterCopy");
+        Review(["findInstances", "read"], "ManageLibraryTypeVersion");
+        Review(["list", "read"], "ManageClassicHmiGraphic", "ManagePlcDocuments", "ManagePlcExternalSources",
+            "ManagePlcSoftwareUnit", "ManageUnifiedScreenItem");
+        Review(["list", "read", "template"], "ManagePlcCertificate");
+        Review(["read"], "ConfigureMotionHardwareConnection", "ImportUnifiedOpcUaAlarms", "ManageClassicHmiCycle",
+            "ManageClassicHmiFolder", "ManageClassicHmiScreenObject", "ManageClassicHmiScript", "ManageDcbLibraries",
+            "ManageDccBlock", "ManageDccChartInterface", "ManageDccChartPartition", "ManageDccPin", "ManageDeviceServiceObjects",
+            "ManageDeviceUserGroup", "ManageDeviceUsers", "ManageDriveHardwareModule", "ManageDriveSafetyAcceptanceTest",
+            "ManageDriveSecurity", "ManageLibraryFolder", "ManageMotionAxis", "ManageOpcUaInterface", "ManagePasswordPolicy",
+            "ManagePlcAlarmTextList", "ManagePlcBlockProtection", "ManagePlcBlockWriteProtection", "ManagePlcProtection",
+            "ManagePlcSafety", "ManagePlcTableEntries", "ManagePlcTagDefinition", "ManagePortInterconnection",
+            "ManageProjectCompilationSettings", "ManageProjectLanguage", "ManageSafetyActivationTestGroup",
+            "ManageSafetyGlobalSettings", "ManageSinumerikSafetyMode", "ManageSivarcBlockDefinition", "ManageSivarcRuleContainer",
+            "ManageSivarcTableRule", "ManageStartdriveParameter", "ManageSyslogServers", "ManageTechnologyObject",
+            "ManageUnifiedDynamization", "ManageUnifiedEvent", "ManageUnifiedListEntries", "ManageUnifiedLoggingTag",
+            "ManageUnifiedObjectParts", "ManageUnifiedScreenLayout", "ManageWatchForceTableWebAccess");
+        Review(["read", "readComposition"], "ManagePlcSupervision");
+        Review(["read", "readEncoderConfiguration", "readMotorConfiguration"], "ManageDriveFunctions");
+        Review(["read", "readEntries"], "ManageClassicHmiTextGraphicList");
+        Review(["read", "readPackages"], "ManageTechnologyExtensions");
+        Review(["read", "showInEditor"], "ManageTestSuiteCase");
+        Review(["readCustomAttributes"], "ManageTeamcenterWorkflow");
+        Review(["search"], "ManageTeamcenterDataset");
+
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var profiles = WriteStages.Tools.ToHashSet(StringComparer.Ordinal);
+        var readVerbs = reviewed.Values.SelectMany(reads => reads).Distinct(StringComparer.Ordinal).ToArray();
+        foreach (var release in CatalogApprovalSafetyTests.Releases)
+        {
+            var path = Path.Combine(CatalogExampleFiles.Repository, "manifest", "contracts", "v4", "baseline", release[0] + ".json");
+            using var catalog = JsonDocument.Parse(File.ReadAllText(path));
+            foreach (var tool in catalog.RootElement.GetProperty("tools").EnumerateArray())
+            {
+                string name = tool.GetProperty("name").GetString()!;
+                var schema = tool.GetProperty("inputSchema");
+                if (!profiles.Contains(name) || !schema.GetProperty("properties").TryGetProperty("action", out var action)) continue;
+                seen.Add(name);
+                Assert.True(reviewed.TryGetValue(name, out var expected), $"Unreviewed action contract: {name}");
+                var description = action.GetProperty("description").GetString()!;
+                var declared = action.GetProperty("enum").EnumerateArray().Select(value => value.GetString()!).ToArray();
+                Assert.NotEmpty(declared);
+                foreach (string value in declared)
+                    Assert.Matches(@"(?i)\b" + System.Text.RegularExpressions.Regex.Escape(value) + @"\b", description);
+                var contractReads = declared.Where(value => WriteStages.IsReadAction(name, value)).Order(StringComparer.Ordinal);
+                Assert.Equal(expected, contractReads);
+                var declaration = new ModelContextProtocol.Protocol.Tool { Name = name, InputSchema = schema };
+                foreach (string value in declared.Union(readVerbs, StringComparer.Ordinal).Append("undeclared"))
+                {
+                    bool read = Host.IsReadAction(declaration, JsonSerializer.SerializeToElement(new { action = value }));
+                    Assert.True(read == expected!.Contains(value), $"{release[0]} {name}/{value}: read={read}");
+                }
+            }
+        }
+        Assert.Equal(reviewed.Keys.Order(StringComparer.Ordinal), seen.Order(StringComparer.Ordinal));
+        var tools = JsonNode.Parse(File.ReadAllText(Path.Combine(CatalogExampleFiles.Repository, "manifest", "tools-list.json")))!["tools"]!.AsArray();
+        var current = tools.Where(tool => tool!["parameters"]!.AsArray().Any(parameter => (string?)parameter == "action"))
+            .Select(tool => (string)tool!["name"]!).Where(profiles.Contains);
+        Assert.Equal(current.Order(StringComparer.Ordinal), seen.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Stamping_preserves_protocol_result_metadata()
+    {
+        var refusal = FoundationV4Result.Reject("21", "ManagePlcSoftwareUnit", "test-id",
+            new Error("Unknown argument.", new InvalidArgumentDetails("undeclared", [])));
+        var result = new CallToolResult {
+            IsError = refusal.IsError, Meta = new JsonObject { ["fixture/correlation"] = "request-1" },
+            StructuredContent = refusal.StructuredContent, Content = refusal.Content
+        };
+        var stamped = Host.WithWriteStages(result);
+        Assert.NotSame(result, stamped);
+        Assert.True(stamped.IsError);
+        Assert.Same(result.Meta, stamped.Meta);
+        Expect(stamped.StructuredContent!, "rejected-before-operation");
+        Assert.Same(stamped, Host.WithWriteStages(stamped));
     }
 
     private static void Expect(JsonNode body, string outcome, string write = Pending, string readback = Pending,
@@ -201,6 +229,76 @@ public sealed class WriteStagesTests
         var body = result.StructuredContent!;
         Assert.True(JsonNode.DeepEquals(body, JsonNode.Parse(Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text)));
         return body;
+    }
+
+    [Theory]
+    [InlineData("ManagePlcExternalSources", "renameGroup", false, "UNSUPPORTED_CAPABILITY", true)]
+    [InlineData("ManagePlcExternalSources", "renameGroup", true, "UNSUPPORTED_CAPABILITY", false)]
+    [InlineData("ManagePlcExternalSources", "renameGroup", null, "UNSUPPORTED_CAPABILITY", false)]
+    [InlineData("ManagePlcTagDefinition", "delete", false, "INVALID_ARGUMENT", true)]
+    [InlineData("ManagePlcTagDefinition", "read", false, "INVALID_ARGUMENT", false)]
+    [InlineData("ManagePlcExternalSources", "list", false, "INVALID_ARGUMENT", false)]
+    [InlineData("ManagePlcExternalSources", "read", false, "INVALID_ARGUMENT", false)]
+    public async Task Wrapped_admission_refusal_reports_stages_only_for_an_applied_write(
+        string tool, string action, bool? dryRun, string error, bool expectStages)
+    {
+        using var fixture = new CatalogCallHarness("20");
+        using var session = fixture.EnterSession();
+        var args = new JsonObject { ["softwarePath"] = "PLC", ["action"] = action, ["confirm"] = true };
+        if (dryRun.HasValue) args["dryRun"] = dryRun.Value;
+        if (tool == "ManagePlcTagDefinition")
+        {
+            args["name"] = "Tag";
+            args["kind"] = "tag";
+            args["tablePath"] = "Tags";
+        }
+        var body = await Call(fixture.Tools.Single(t => t.ProtocolTool.Name == tool), args);
+        Assert.Equal(tool, (string?)body["meta"]?["tool"]);
+        Assert.Equal(error, (string?)body["error"]?["code"]);
+        Assert.Equal("rejected-before-operation", (string?)body["meta"]?["outcome"]);
+        Assert.Equal("not-started", (string?)body["meta"]?["execution"]);
+        Assert.Empty(fixture.Worker.Calls);
+        if (expectStages) Expect(body, "rejected-before-operation");
+        else Assert.False(body["meta"]!.AsObject().ContainsKey("stages"));
+    }
+
+    [Theory]
+    [InlineData("ManagePlcSoftwareUnit", "read")]
+    [InlineData("ManageTechnologyObject", "read")]
+    [InlineData("ManageOpcUaInterface", "read")]
+    [InlineData("ManageUnifiedScreenItem", "list")]
+    [InlineData("ManageLibraryTypeVersion", "findInstances")]
+    [InlineData("ManageDriveTelegrams", "check")]
+    [InlineData("ManageDriveTelegrams", null)] // The declared default is read.
+    public async Task Invalid_argument_on_a_profiled_read_is_refused_without_stages(string name, string? action)
+    {
+        using var fixture = new CatalogCallHarness("21");
+        using var session = fixture.EnterSession();
+        var tool = fixture.Tools.Single(t => t.ProtocolTool.Name == name);
+        var args = new JsonObject { ["dryRun"] = false, ["undeclared"] = true };
+        if (action != null) args["action"] = action;
+        var body = await Call(tool, args);
+        Assert.Equal(name, (string?)body["meta"]?["tool"]);
+        Assert.Equal("INVALID_ARGUMENT", (string?)body["error"]?["code"]);
+        Assert.Equal("rejected-before-operation", (string?)body["meta"]?["outcome"]);
+        Assert.Equal("not-started", (string?)body["meta"]?["execution"]);
+        Assert.Empty(fixture.Worker.Calls);
+        Assert.False(body["meta"]!.AsObject().ContainsKey("stages"), body.ToJsonString());
+    }
+
+    [Fact]
+    public async Task Unbound_group_alias_reports_its_own_refused_write()
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        using var session = fixture.EnterSession();
+        var result = await fixture.Call("CreatePlcBlockGroup", new { softwarePath = "PLC", groupPath = "Group", dryRun = false });
+        var body = result.StructuredContent!;
+        Assert.Equal("CreatePlcBlockGroup", (string?)body["meta"]?["tool"]);
+        Assert.Equal("PRECONDITION_FAILED", (string?)body["error"]?["code"]);
+        Assert.Equal("connect-portal", (string?)body["error"]?["details"]?["condition"]);
+        Assert.Equal(0, fixture.Worker.Calls);
+        Expect(body, "rejected-before-operation");
+        Assert.True(JsonNode.DeepEquals(body, JsonNode.Parse(Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text)));
     }
 
     [Theory, InlineData("14sp1", "ImportPlcBlock"), InlineData("14sp1", "ImportPlcType"), InlineData("14sp1", "ImportPlcTagTable")]

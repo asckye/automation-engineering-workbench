@@ -230,7 +230,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("limit: maximum lists to return.")] int limit=100,
             [Description("dryRun: true (default) previews; false executes.")] bool dryRun=true)
             => EngineeringToolContract
-                .Run("ManagePlcAlarmTextList", !dryRun && action != "read" && action != "list", () =>
+                .Run("ManagePlcAlarmTextList", !dryRun && !WriteStages.IsReadAction("ManagePlcAlarmTextList", action), () =>
                     ManagePlcAlarmTextList(softwarePath, action, name, libraryName, masterCopyPath, copyMode, confirmDelete, offset, limit, dryRun));
 
         public ResponseMessage ManagePlcAlarmTextList(

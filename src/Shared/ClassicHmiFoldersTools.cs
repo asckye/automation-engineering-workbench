@@ -44,7 +44,7 @@ namespace TiaMcpServer.ModelContextProtocol
             bool confirmDelete=false,
             bool dryRun=true,
             [Description("exportOptions: None | WithDefaults (default) | WithReadOnly.")] string exportOptions = "WithDefaults")
-            => ClassicMotionToolContract.Invoke("ManageClassicHmiScreenObject", dryRun || action == "read", action != "read",
+            => ClassicMotionToolContract.Invoke("ManageClassicHmiScreenObject", dryRun, action,
                 () => _classicHmiFolders
                     .ManageClassicHmiScreenObject(softwarePath,objectKind,objectPath,action,filePath,importOptions,confirmDelete,dryRun,exportOptions));
         [McpServerTool(Name="ManageClassicHmiFolder"),
@@ -62,7 +62,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("Name of the child folder to create under folderPath. Used only for create.")] string newName="",
             bool confirmDelete=false,
             bool dryRun=true)
-            => ClassicMotionToolContract.Invoke("ManageClassicHmiFolder", dryRun || action == "read", action != "read",
+            => ClassicMotionToolContract.Invoke("ManageClassicHmiFolder", dryRun, action,
                 () => _classicHmiFolders.ManageClassicHmiFolder(softwarePath,folderKind,folderPath,action,newName,confirmDelete,dryRun));
         [McpServerTool(Name="ManageClassicHmiGraphic"),
                 Description("[L2][HMI-Classic][WRITE] Project multilingual graphics through project.Graphics (V14 SP1-V20) or " +
@@ -80,7 +80,7 @@ namespace TiaMcpServer.ModelContextProtocol
             bool confirmDelete=false,
             bool dryRun=true,
             [Description("exportOptions: None | WithDefaults (default) | WithReadOnly.")] string exportOptions = "WithDefaults")
-            => ClassicMotionToolContract.Invoke("ManageClassicHmiGraphic", dryRun || action == "read" || action == "list", action != "read" && action != "list",
+            => ClassicMotionToolContract.Invoke("ManageClassicHmiGraphic", dryRun, action,
                 () => _classicHmiFolders.ManageClassicHmiGraphic(softwarePath,action,name,filePath,importOptions,confirmDelete,dryRun,exportOptions));
     }
 }

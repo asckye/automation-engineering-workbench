@@ -40,6 +40,12 @@ namespace TiaMcpServer.ModelContextProtocol
             }
         }
 
+        internal static CallToolResult Invoke(string tool, bool dryRun, string action, Func<ResponseMessage> operation)
+        {
+            bool read = WriteStages.IsReadAction(tool, action);
+            return Invoke(tool, dryRun || read, !read, operation);
+        }
+
         internal static CallToolResult Invoke(string tool, bool readOnly, bool current, Func<ResponseMessage> operation)
         {
             try { return Map(tool, operation(), readOnly, current); }

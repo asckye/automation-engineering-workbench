@@ -200,7 +200,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("Writable fields on the logging tag, keyed by property name. DataLog takes the exact name of an existing Unified data log.")]
             AttributeMap<Scalar> properties = null!,
             bool dryRun=true)
-            => HmiInspectionContract.Run("ManageUnifiedLoggingTag", action != "read" && !dryRun, true,
+            => HmiInspectionContract.Run("ManageUnifiedLoggingTag", !WriteStages.IsReadAction("ManageUnifiedLoggingTag", action) && !dryRun, true,
                 () => ManageUnifiedLoggingTag(softwarePath, V4Json.Serialize(tagPath), action, name,
                     V4Json.Serialize(properties ?? new AttributeMap<Scalar>(new Dictionary<string, Scalar>())), dryRun));
 

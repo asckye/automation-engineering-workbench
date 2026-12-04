@@ -52,7 +52,7 @@ namespace TiaMcpServer.ModelContextProtocol
             bool confirmDelete=false,
             bool dryRun=true)
             => UnifiedHmiContract
-                .Run("ManageUnifiedObjectParts", !dryRun && action != "read", true, () =>
+                .Run("ManageUnifiedObjectParts", !dryRun && !WriteStages.IsReadAction("ManageUnifiedObjectParts", action), true, () =>
                     ManageUnifiedObjectParts(softwarePath, V4Json.Serialize(objectPath), action, collectionProperty, partName, partIndex, partKind, V4Json
                         .Serialize(properties ?? new AttributeMap<Scalar>(new Dictionary<string, Scalar>())), confirmDelete, dryRun));
 
@@ -89,7 +89,7 @@ namespace TiaMcpServer.ModelContextProtocol
             bool confirmDelete=false,
             bool dryRun=true)
             => UnifiedHmiContract
-                .Run("ManageUnifiedDynamization", !dryRun && action != "read", true, () =>
+                .Run("ManageUnifiedDynamization", !dryRun && !WriteStages.IsReadAction("ManageUnifiedDynamization", action), true, () =>
                     ManageUnifiedDynamization(softwarePath, V4Json.Serialize(objectPath), propertyName, action, dynamizationKind, V4Json
                         .Serialize(properties ?? new AttributeMap<Scalar>(new Dictionary<string, Scalar>())), UnifiedHmiContract.MappingEntries(mappingEntries),
                         confirmDelete, dryRun));
@@ -124,7 +124,7 @@ namespace TiaMcpServer.ModelContextProtocol
             bool confirmDelete=false,
             bool dryRun=true)
             => UnifiedHmiContract
-                .Run("ManageUnifiedScreenLayout", !dryRun && action != "read", true, () =>
+                .Run("ManageUnifiedScreenLayout", !dryRun && !WriteStages.IsReadAction("ManageUnifiedScreenLayout", action), true, () =>
                     ManageUnifiedScreenLayout(softwarePath, V4Json.Serialize(objectPath), action, name, V4Json
                         .Serialize(properties ?? new AttributeMap<Scalar>(new Dictionary<string, Scalar>())), confirmDelete, dryRun));
 

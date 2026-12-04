@@ -61,7 +61,8 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("planHash from the delete preview.")] string expectedPlanHash = "",
             [Description("Exact project file bound to the delete preview.")] string expectedProjectFile = "")
         {
-            CallToolResult Call(bool preview) => EngineeringToolContract.Run("ManageOpcUaInterface", !preview && action != "read" && action != "list",
+            CallToolResult Call(bool preview) => EngineeringToolContract.Run("ManageOpcUaInterface",
+                !preview && !WriteStages.IsReadAction("ManageOpcUaInterface", action),
                 () => ManageOpcUaInterface(softwarePath, interfaceName, action, interfaceType, preview));
             return action == "delete" ? McpServer.RunNativeWritePreview("ManageOpcUaInterface", dryRun,
                 new { softwarePath, interfaceName, action, interfaceType }, () => Call(true), () => Call(false), expectedPlanHash, expectedProjectFile)
@@ -242,7 +243,7 @@ namespace TiaMcpServer.ModelContextProtocol
             bool confirmChange=false,
             bool dryRun=true)
             => EngineeringToolContract
-                .Run("ManageOpcUaAccessControl", !dryRun && action != "read" && action != "list", () =>
+                .Run("ManageOpcUaAccessControl", !dryRun && !WriteStages.IsReadAction("ManageOpcUaAccessControl", action), () =>
                     ManageOpcUaAccessControl(softwarePath, action, roleName, definedInNamespace, projectRole, namespaceUri, permission, enabled,
                         EngineeringToolContract.Json(properties), confirmChange, dryRun));
 

@@ -33,7 +33,7 @@ namespace TiaMcpServer.ModelContextProtocol
             string previewToken="",
             bool dryRun=true)
             => HmiInspectionContract
-                .Run("ManageUnifiedEvent", action != "read" && !dryRun, true, () =>
+                .Run("ManageUnifiedEvent", !WriteStages.IsReadAction("ManageUnifiedEvent", action) && !dryRun, true, () =>
                     ManageUnifiedEvent(softwarePath, V4Json.Serialize(objectPath), eventType, action, propertyName, V4Json
                         .Serialize(scriptProperties ?? new AttributeMap<Scalar>(new Dictionary<string, Scalar>())), previewToken, dryRun));
 

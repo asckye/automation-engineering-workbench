@@ -10,8 +10,10 @@ namespace TiaMcp.Logic.V4
     {
         private delegate Stages Shape(StageState primary, JsonObject? data);
 
-        private sealed class Profile(Shape shape, bool useEvidence = false, params string[] fileOnlyActions)
+        private sealed class Profile(Shape shape, bool useEvidence = false, Func<string, bool>? reads = null, params string[] fileOnlyActions)
         {
+            internal bool IsRead(string action) => reads?.Invoke(action) == true;
+
             internal Stages? Evaluate(StageState primary, string? execution, JsonObject? data)
             {
                 if (!useEvidence) return shape(primary, data);
@@ -23,7 +25,10 @@ namespace TiaMcp.Logic.V4
             }
         }
 
-        private static Profile Offline(Shape shape, params string[] fileOnlyActions) => new(shape, true, fileOnlyActions);
+        private static Profile Offline(Shape shape, params string[] fileOnlyActions) => new(shape, true, null, fileOnlyActions);
+        private static Profile Offline(Shape shape, Func<string, bool> reads, params string[] fileOnlyActions) => new(shape, true, reads, fileOnlyActions);
+        private static bool Read(string action) => action == "read";
+        private static bool ReadOrList(string action) => action is "read" or "list";
 
         private static readonly IReadOnlyDictionary<string, Profile> Profiles = new Dictionary<string, Profile>(StringComparer.Ordinal)
         {
@@ -56,13 +61,13 @@ namespace TiaMcp.Logic.V4
             ["ImportPlcBlocksDocuments"] = Offline(Engineering),
             ["ImportPlcExternalSource"] = Offline(Engineering),
             ["ImportPlcWatchTableOffline"] = Offline(Engineering),
-            ["ManagePlcBlockProtection"] = Offline(Engineering),
-            ["ManagePlcBlockWriteProtection"] = Offline(Engineering),
-            ["ManagePlcDocuments"] = Offline(Engineering, "export"),
-            ["ManagePlcExternalSources"] = Offline(Engineering),
-            ["ManagePlcSoftwareUnit"] = Offline(Engineering),
-            ["ManagePlcTableEntries"] = Offline(Engineering),
-            ["ManagePlcTagDefinition"] = Offline(Engineering),
+            ["ManagePlcBlockProtection"] = Offline(Engineering, Read),
+            ["ManagePlcBlockWriteProtection"] = Offline(Engineering, ReadOrList),
+            ["ManagePlcDocuments"] = Offline(Engineering, ReadOrList, "export"),
+            ["ManagePlcExternalSources"] = Offline(Engineering, ReadOrList),
+            ["ManagePlcSoftwareUnit"] = Offline(Engineering, ReadOrList),
+            ["ManagePlcTableEntries"] = Offline(Engineering, Read),
+            ["ManagePlcTagDefinition"] = Offline(Engineering, Read),
             ["ManagePlcUserGroup"] = Offline(Engineering),
             ["MovePlcBlockToGroup"] = Offline(Engineering),
             ["SetPlcProgram"] = Offline(Engineering),
@@ -74,24 +79,24 @@ namespace TiaMcp.Logic.V4
             ["ImportAlarmTextLists"] = Offline(Engineering),
             ["ImportOpcUaInterface"] = Offline(Engineering),
             ["ImportPlcAlarmInstanceTexts"] = Offline(Engineering),
-            ["ManageOpcUaAccessControl"] = Offline(Engineering),
-            ["ManageOpcUaInterface"] = Offline(Engineering),
-            ["ManagePlcAlarmTextList"] = Offline(Engineering),
-            ["ManagePlcSupervision"] = Offline(Engineering, "exportSettings"),
+            ["ManageOpcUaAccessControl"] = Offline(Engineering, ReadOrList),
+            ["ManageOpcUaInterface"] = Offline(Engineering, ReadOrList),
+            ["ManagePlcAlarmTextList"] = Offline(Engineering, ReadOrList),
+            ["ManagePlcSupervision"] = Offline(Engineering, action => action is "read" or "readComposition", "exportSettings"),
             ["SetOpcUaInterfaceEnabled"] = Offline(Engineering),
 
             // Technology objects and motion
-            ["ConfigureMotionHardwareConnection"] = Offline(Engineering),
+            ["ConfigureMotionHardwareConnection"] = Offline(Engineering, Read),
             ["ImportTechnologyObject"] = Offline(Engineering),
             ["ImportTechnologyObjectsFromDirectory"] = Offline(Engineering),
-            ["ManageMotionAxis"] = Offline(Engineering),
-            ["ManageTechnologyObject"] = Offline(Engineering),
+            ["ManageMotionAxis"] = Offline(Engineering, Read),
+            ["ManageTechnologyObject"] = Offline(Engineering, ReadOrList),
 
             // SINUMERIK and SIMOTION
             ["ImportSinumerikAlarmTexts"] = Offline(Engineering),
             ["InitializeSimotionScripting"] = Offline(WriteOnly),
             ["ManageSinumerikArchive"] = Offline(Engineering, "archive", "fAddressArchive"),
-            ["ManageSinumerikSafetyMode"] = Offline(Engineering),
+            ["ManageSinumerikSafetyMode"] = Offline(Engineering, Read),
 
             // Hardware, networks and addressing
             ["AttachDeviceNodeToSubnet"] = Offline(Engineering),
@@ -105,12 +110,12 @@ namespace TiaMcp.Logic.V4
             ["ExchangeSystemDiagnosticsSettings"] = Offline(Engineering, "export"),
             ["ImportDeviceAml"] = Offline(Engineering),
             ["ManageCommunicationConnection"] = Offline(Engineering),
-            ["ManageDeviceServiceObjects"] = Offline(Engineering, "export"),
-            ["ManageDeviceUserGroup"] = Offline(ProjectData),
+            ["ManageDeviceServiceObjects"] = Offline(Engineering, Read, "export"),
+            ["ManageDeviceUserGroup"] = Offline(ProjectData, Read),
             ["ManageHardwareObject"] = Offline(Engineering),
             ["ManageIoSystem"] = Offline(Engineering),
             ["ManageNetworkDomain"] = Offline(Engineering),
-            ["ManagePortInterconnection"] = Offline(Engineering),
+            ["ManagePortInterconnection"] = Offline(Engineering, Read),
             ["ManageTransferArea"] = Offline(Engineering),
             ["PlugDeviceItem"] = Offline(Engineering),
             ["SetDeviceAddress"] = Offline(Engineering),
@@ -121,37 +126,37 @@ namespace TiaMcp.Logic.V4
             ["SetPlcCpuSettings"] = Offline(Engineering),
 
             // Drives
-            ["ManageDcbLibraries"] = Offline(Engineering),
-            ["ManageDccBlock"] = Offline(Engineering),
-            ["ManageDccChartInterface"] = Offline(Engineering),
-            ["ManageDccChartPartition"] = Offline(Engineering),
-            ["ManageDccPin"] = Offline(Engineering),
-            ["ManageDriveFunctions"] = Offline(Engineering),
-            ["ManageDriveHardwareModule"] = Offline(Engineering),
-            ["ManageDriveSafetyAcceptanceTest"] = Offline(Engineering, "createProtocol"),
-            ["ManageDriveSecurity"] = Offline(Engineering),
-            ["ManageDriveTelegrams"] = Offline(Engineering),
-            ["ManageStartdriveParameter"] = Offline(Engineering),
-            ["ManageTechnologyExtensions"] = Offline(Engineering),
+            ["ManageDcbLibraries"] = Offline(Engineering, Read),
+            ["ManageDccBlock"] = Offline(Engineering, Read),
+            ["ManageDccChartInterface"] = Offline(Engineering, Read),
+            ["ManageDccChartPartition"] = Offline(Engineering, Read),
+            ["ManageDccPin"] = Offline(Engineering, Read),
+            ["ManageDriveFunctions"] = Offline(Engineering, action => action is "read" or "readMotorConfiguration" or "readEncoderConfiguration"),
+            ["ManageDriveHardwareModule"] = Offline(Engineering, Read),
+            ["ManageDriveSafetyAcceptanceTest"] = Offline(Engineering, Read, "createProtocol"),
+            ["ManageDriveSecurity"] = Offline(Engineering, Read),
+            ["ManageDriveTelegrams"] = Offline(Engineering, action => action is "read" or "check"),
+            ["ManageStartdriveParameter"] = Offline(Engineering, Read),
+            ["ManageTechnologyExtensions"] = Offline(Engineering, action => action is "read" or "readPackages"),
 
             // Security and protection
-            ["ManageDeviceUsers"] = Offline(Engineering),
-            ["ManagePasswordPolicy"] = Offline(Engineering),
-            ["ManagePlcCertificate"] = Offline(Engineering, "export"),
-            ["ManagePlcProtection"] = Offline(Engineering),
+            ["ManageDeviceUsers"] = Offline(Engineering, Read),
+            ["ManagePasswordPolicy"] = Offline(Engineering, Read),
+            ["ManagePlcCertificate"] = Offline(Engineering, action => action is "list" or "read" or "template", "export"),
+            ["ManagePlcProtection"] = Offline(Engineering, Read),
             ["ManageProjectUserManagement"] = Offline(Engineering),
-            ["ManageSyslogServers"] = Offline(Engineering),
-            ["ManageUmcUsers"] = Offline(Engineering),
-            ["ManageWatchForceTableWebAccess"] = Offline(Engineering),
+            ["ManageSyslogServers"] = Offline(Engineering, Read),
+            ["ManageUmcUsers"] = Offline(Engineering, action => action is "read" or "checkConsistency"),
+            ["ManageWatchForceTableWebAccess"] = Offline(Engineering, Read),
             ["SetPlcPutGetAccess"] = Offline(Engineering),
 
             // Safety
-            ["ManagePlcSafety"] = Offline(Engineering),
-            ["ManageSafetyActivationTest"] = Offline(ProjectData, "export", "generateReport"),
-            ["ManageSafetyActivationTestGroup"] = Offline(ProjectData),
-            ["ManageSafetyFunction"] = Offline(ProjectData, "export"),
-            ["ManageSafetyFunctionCondition"] = Offline(ProjectData),
-            ["ManageSafetyGlobalSettings"] = Offline(WriteOnly),
+            ["ManagePlcSafety"] = Offline(Engineering, Read),
+            ["ManageSafetyActivationTest"] = Offline(ProjectData, action => action is "read" or "checkValidity", "export", "generateReport"),
+            ["ManageSafetyActivationTestGroup"] = Offline(ProjectData, Read),
+            ["ManageSafetyFunction"] = Offline(ProjectData, action => action is "read" or "checkValidity" or "checkTraceValidity", "export"),
+            ["ManageSafetyFunctionCondition"] = Offline(ProjectData, action => action is "read" or "checkValidity"),
+            ["ManageSafetyGlobalSettings"] = Offline(WriteOnly, Read),
 
             // Project services
             ["ConnectProjectToWorkspace"] = Offline(ProjectData),
@@ -160,12 +165,86 @@ namespace TiaMcp.Logic.V4
             ["ImportProjectTexts"] = Offline(Engineering),
             ["InvokeObject"] = Offline(Engineering),
             ["InvokeService"] = Offline(Engineering),
-            ["ManageProjectCompilationSettings"] = Offline(ProjectData),
-            ["ManageProjectLanguage"] = Offline(Engineering),
-            ["ManageTeamcenterDataset"] = Offline(WriteOnly, "download"),
-            ["ManageTeamcenterWorkflow"] = Offline(WriteOnly),
-            ["ManageTestSuiteCase"] = Offline(ProjectData),
+            ["ManageProjectCompilationSettings"] = Offline(ProjectData, ReadOrList),
+            ["ManageProjectLanguage"] = Offline(Engineering, Read),
+            ["ManageTeamcenterDataset"] = Offline(WriteOnly, action => action is "search", "download"),
+            ["ManageTeamcenterWorkflow"] = Offline(WriteOnly, action => action is "readCustomAttributes"),
+            ["ManageTestSuiteCase"] = Offline(ProjectData, action => action is "read" or "showInEditor"),
             ["SaveProjectCopy"] = new(Save),
+
+            // HMI exchange and SiVArc
+            ["CompileHmiDiagnostics"] = new(Compiler),
+            ["DeleteHmiTag"] = Offline(Engineering),
+            ["GenerateSivarc"] = Offline(Engineering),
+            ["ImportHmiConnection"] = Offline(Engineering),
+            ["ImportHmiScreen"] = Offline(Engineering),
+            ["ImportHmiScreensFromDirectory"] = Offline(Engineering),
+            ["ImportHmiTagTable"] = Offline(Engineering),
+            ["ImportHmiTagTablesFromDirectory"] = Offline(Engineering),
+            ["ManageSivarcBlockDefinition"] = Offline(Engineering, Read),
+            ["ManageSivarcRule"] = Offline(Engineering),
+            ["ManageSivarcRuleContainer"] = Offline(Engineering, Read),
+            ["ManageSivarcScreenLayout"] = Offline(Engineering, "export"),
+            ["ManageSivarcTableRule"] = Offline(Engineering, Read),
+            ["UpgradeSivarcDefinitions"] = Offline(Engineering),
+
+            // Classic HMI
+            ["ManageClassicHmiCycle"] = Offline(Engineering, Read, "export"),
+            ["ManageClassicHmiFolder"] = Offline(Engineering, Read),
+            ["ManageClassicHmiGraphic"] = Offline(Engineering, ReadOrList, "export"),
+            ["ManageClassicHmiScreenObject"] = Offline(Engineering, Read, "export"),
+            ["ManageClassicHmiScript"] = Offline(Engineering, Read, "export"),
+            ["ManageClassicHmiTextGraphicList"] = Offline(Engineering, action => action is "read" or "readEntries", "export"),
+
+            // Unified HMI
+            ["ApplyUnifiedHmiLayout"] = Offline(Engineering),
+            ["ApplyUnifiedHmiScreenDesign"] = Offline(Engineering),
+            ["ApplyUnifiedHmiTheme"] = Offline(Engineering),
+            ["BindUnifiedHmiButtonPressedTag"] = Offline(Engineering),
+            ["BindUnifiedHmiTagDynamization"] = Offline(Engineering),
+            ["DeleteEmptyUnifiedHmiScreenGroup"] = Offline(Engineering),
+            ["DeleteUnifiedHmiButtonEvent"] = Offline(Engineering),
+            ["DeleteUnifiedHmiDynamization"] = Offline(Engineering),
+            ["EnsureUnifiedHmiButtonAction"] = Offline(Engineering),
+            ["EnsureUnifiedHmiButtonEventHandler"] = Offline(Engineering),
+            ["EnsureUnifiedHmiConnection"] = Offline(Engineering),
+            ["EnsureUnifiedHmiDynamization"] = Offline(Engineering),
+            ["EnsureUnifiedHmiScreen"] = Offline(Engineering),
+            ["EnsureUnifiedHmiScreenItem"] = Offline(Engineering),
+            ["EnsureUnifiedHmiTag"] = Offline(Engineering),
+            ["EnsureUnifiedHmiTagTable"] = Offline(Engineering),
+            ["ExchangeUnifiedScriptModules"] = Offline(Engineering, "export"),
+            ["ExchangeUnifiedTags"] = Offline(Engineering, "export"),
+            ["ImportUnifiedEngineeringList"] = Offline(Engineering),
+            ["ImportUnifiedOpcUaAlarms"] = Offline(Engineering, action => action != "import"),
+            ["ManageUnifiedDynamization"] = Offline(Engineering, Read),
+            ["ManageUnifiedEngineeringObject"] = Offline(Engineering),
+            ["ManageUnifiedEvent"] = Offline(Engineering, Read),
+            ["ManageUnifiedHmiGroup"] = Offline(Engineering),
+            ["ManageUnifiedListEntries"] = Offline(Engineering, Read),
+            ["ManageUnifiedLoggingTag"] = Offline(Engineering, Read),
+            ["ManageUnifiedObjectParts"] = Offline(Engineering, Read),
+            ["ManageUnifiedOpcUaAlarmType"] = Offline(Engineering),
+            ["ManageUnifiedPlantNode"] = Offline(Engineering),
+            ["ManageUnifiedScreenItem"] = Offline(Engineering, ReadOrList),
+            ["ManageUnifiedScreenLayout"] = Offline(Engineering, Read),
+            ["SetUnifiedGlobalScript"] = Offline(ScriptImport),
+            ["SetUnifiedHmiButtonEventScriptCode"] = Offline(Engineering),
+            ["SetUnifiedHmiRuntimeState"] = Offline(Engineering),
+            ["SetUnifiedLogDuration"] = Offline(Engineering),
+            ["SetUnifiedMultilingualProperty"] = Offline(Engineering),
+            ["SetUnifiedObjectProperties"] = Offline(Engineering),
+            ["SetUnifiedPlantObject"] = Offline(Engineering),
+            ["SetUnifiedRuntimeSettings"] = Offline(Engineering),
+
+            // Library contents
+            ["CreateLibraryMasterCopy"] = Offline(ProjectData),
+            ["ImportLibraryTypeDocuments"] = Offline(ProjectData),
+            ["ManageLibraryFolder"] = Offline(ProjectData, Read),
+            ["ManageLibraryMasterCopy"] = Offline(Engineering, action => action is "read" or "compare"),
+            ["ManageLibraryType"] = Offline(Engineering),
+            ["ManageLibraryTypeVersion"] = Offline(Engineering, action => action is "read" or "findInstances"),
+            ["SynchronizeLibrary"] = Offline(Engineering),
         };
 
         private const string Session = "Session, discovery or environment call; it changes no engineering data.";
@@ -280,6 +359,9 @@ namespace TiaMcp.Logic.V4
 
         internal static IEnumerable<string> Tools => Profiles.Keys;
 
+        internal static bool IsReadAction(string tool, string action) =>
+            Profiles.TryGetValue(tool, out var profile) && profile.IsRead(action);
+
         public static JsonNode Stamp(JsonObject envelope)
         {
             if (envelope["meta"] is JsonObject meta && meta["stages"] == null && (string?)meta["tool"] is string tool && For(tool, envelope) is { } stages)
@@ -311,13 +393,32 @@ namespace TiaMcp.Logic.V4
             return new Stages(write, readback, NotDone, NotDone, NotDone, NotDone);
         }
 
+        private static readonly string[] VerificationFlags = ["verified", "verifiedAbsent", "bindingVerified", "verificationSuccess"];
+
+        private static bool? Flag(JsonObject? evidence, string key)
+            => evidence?[key] is JsonValue value && value.TryGetValue<bool>(out var flag) ? flag : null;
+
         private static StageState Readback(StageState write, JsonObject? evidence)
         {
-            bool? Flag(string key) => evidence?[key] is JsonValue value && value.TryGetValue<bool>(out var flag) ? flag : null;
-            var verified = Flag("verified");
-            var absent = Flag("verifiedAbsent");
-            return write != NotDone && verified != false && absent != false && (verified == true || absent == true) ? Done : NotDone;
+            if (write == NotDone || evidence == null || Flag(evidence, "readbackFailed") == true) return NotDone;
+            bool positive = false;
+            foreach (string key in VerificationFlags)
+            {
+                var flag = Flag(evidence, key);
+                if (flag == false) return NotDone;
+                positive |= flag == true;
+            }
+            if (evidence.TryGetPropertyValue("writeResults", out var results))
+            {
+                if (results is not JsonArray { Count: > 0 } rows || !rows.All(row => Flag(row as JsonObject, "verified") == true)) return NotDone;
+                return Done;
+            }
+            return positive ? Done : NotDone;
         }
+
+        // An unchanged script can verify against the original export before any import.
+        private static Stages ScriptImport(StageState write, JsonObject? evidence)
+            => Engineering(write, Flag(evidence, "importAttempted") == true ? evidence : null);
 
         private static Stages Engineering(StageState write, JsonObject? evidence) => new(write, Readback(write, evidence), NotDone, NotDone, NotDone, NotDone);
         private static Stages ProjectData(StageState write, JsonObject? evidence)

@@ -43,7 +43,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("updatePathsMode: UpdatePathsInTarget | KeepExistingPathsInTarget | ThrowIfPathsConflict.")] string updatePathsMode="",
             bool dryRun=true)
             => EngineeringToolContract
-                .Run("ManagePlcDocuments", !dryRun && action != "read" && action != "list", () =>
+                .Run("ManagePlcDocuments", !dryRun && !WriteStages.IsReadAction("ManagePlcDocuments", action), () =>
                     ManagePlcDocuments(softwarePath, action, objectKind, name, unitName, unitKind, groupPath, directoryPath, importOption, libraryName,
                         masterCopyPath, copyMode, typePath, version, updatePathsMode, dryRun));
 

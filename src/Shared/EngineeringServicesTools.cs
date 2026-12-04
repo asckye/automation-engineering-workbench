@@ -29,7 +29,8 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("dryRun: true (default) previews; false executes.")] bool dryRun=true)
         {
             return PlcExchangeContract
-                .Run("ManageProjectLanguage", () => ManageProjectLanguage(action, culture, dryRun), write: !dryRun && action != "read", current: false);
+                .Run("ManageProjectLanguage", () => ManageProjectLanguage(action, culture, dryRun),
+                    write: !dryRun && !WriteStages.IsReadAction("ManageProjectLanguage", action), current: false);
         }
 
         [McpServerTool(Name = "ExportProjectTexts"),
@@ -132,7 +133,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 "IsVirtualPlcDuringBlockCompilationEnabled (V19+).")] AttributeMap<Scalar> properties = null!,
             bool dryRun=true)
             => EngineeringToolContract
-                .Run("ManageProjectCompilationSettings", !dryRun && action != "read" && action != "list", () =>
+                .Run("ManageProjectCompilationSettings", !dryRun && !WriteStages.IsReadAction("ManageProjectCompilationSettings", action), () =>
                     ManageProjectCompilationSettings(action, EngineeringToolContract.Json(properties), dryRun));
 
         public ResponseMessage ManageProjectCompilationSettings(string action="read", string propertiesJson="{}", bool dryRun=true)

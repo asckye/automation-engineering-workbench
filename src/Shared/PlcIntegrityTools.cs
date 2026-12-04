@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.Siemens.Services;
 
@@ -89,7 +90,7 @@ namespace TiaMcpServer.ModelContextProtocol
             string unitName="",
             [Description("unitKind: which unit collection unitName refers to - unit | safety.")] string unitKind="unit")
             => EngineeringToolContract
-                .Run("ManagePlcBlockWriteProtection", !dryRun && action != "read" && action != "list", () =>
+                .Run("ManagePlcBlockWriteProtection", !dryRun && !WriteStages.IsReadAction("ManagePlcBlockWriteProtection", action), () =>
                     ManagePlcBlockWriteProtection(softwarePath, blockPath, action, password, newPassword, confirmProtectionChange, dryRun, unitName, unitKind));
 
         public ResponseMessage ManagePlcBlockWriteProtection(
@@ -128,7 +129,7 @@ namespace TiaMcpServer.ModelContextProtocol
             string masterCopyPath="",
             [Description("copyMode: what to do when the name exists - ThrowIfExists | Rename | Replace.")] string copyMode="")
             => EngineeringToolContract
-                .Run("ManagePlcSoftwareUnit", !dryRun && action != "read" && action != "list", () =>
+                .Run("ManagePlcSoftwareUnit", !dryRun && !WriteStages.IsReadAction("ManagePlcSoftwareUnit", action), () =>
                     ManagePlcSoftwareUnit(softwarePath, action, name, relatedUnit, relationType, EngineeringToolContract.Json(properties), dryRun, unitKind,
                         EngineeringToolContract.Json(comments), libraryName, masterCopyPath, copyMode));
 

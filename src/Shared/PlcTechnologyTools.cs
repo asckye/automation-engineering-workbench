@@ -217,7 +217,7 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             if (action == "delete" && _technology.DeleteAdmission(dryRun, confirm, expectedProjectFile) is Error error)
                 return McpServer.V4Reject("ManageTechnologyObject", error);
-            return EngineeringToolContract.Run("ManageTechnologyObject", !dryRun && action != "read" && action != "list", () =>
+            return EngineeringToolContract.Run("ManageTechnologyObject", !dryRun && !WriteStages.IsReadAction("ManageTechnologyObject", action), () =>
                     ManageTechnologyObject(softwarePath, objectPath, action, typeIdentifier, version, parameter, EngineeringToolContract.Value(value, action),
                         dryRun, action == "delete" ? expectedProjectFile : null));
         }

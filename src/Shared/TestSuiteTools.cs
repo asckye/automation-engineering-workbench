@@ -123,7 +123,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 "and never changes the project or requests approval.")]
             bool dryRun=true)
             => OptionalPackageContract
-                .Run("ManageTestSuiteCase", !dryRun && action != "read" && action != "showInEditor", () => _testSuite
+                .Run("ManageTestSuiteCase", !dryRun && !WriteStages.IsReadAction("ManageTestSuiteCase", action), () => _testSuite
                     .ManageTestSuiteCase(category,name,action,kind,newName,softwarePath,instanceName,executionMode,opcUaServerAddress,serverInterfaceType,
                         interfaceFolderPath,updateOptions,V4Json.Serialize(scope ?? Array.Empty<TestScope>()),targetName,masterCopyPath,libraryName,dryRun));
     }

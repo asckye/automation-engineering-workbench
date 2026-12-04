@@ -47,7 +47,7 @@ namespace TiaMcpServer.ModelContextProtocol
             string newName="",
             bool confirmDelete=false,
             bool dryRun=true)
-            => HardwareToolContract.Invoke("ManageDeviceUsers", dryRun || action == "read", action != "read", () =>
+            => HardwareToolContract.Invoke("ManageDeviceUsers", dryRun, action, () =>
             {
                 string devicePathJson = HardwareToolContract.Path(devicePath, "devicePath", rootAllowed: false, optional: false);
                 string itemPathJson = HardwareToolContract.Path(itemPath, "itemPath", rootAllowed: true, optional: false);

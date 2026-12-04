@@ -69,7 +69,7 @@ namespace TiaMcpServer.ModelContextProtocol
             if (string.IsNullOrWhiteSpace(path))
                 return McpServer.V4TargetReject("ManageSivarcRuleContainer", new Error("Supply the container path relative to the SiVArc family root.",
                     McpServer.ArgumentDetails("ManageSivarcRuleContainer", nameof(path))), true);
-            return LibraryToolContract.Run("ManageSivarcRuleContainer", !dryRun && action != "read", true, () =>
+            return LibraryToolContract.Run("ManageSivarcRuleContainer", !dryRun && !WriteStages.IsReadAction("ManageSivarcRuleContainer", action), true, () =>
             {
                 LibraryToolContract
                     .Check(() => { SivarcLogic.ValidateContainerRequest(category, kind, path, action, typePath, typeVersion, confirmDelete, dryRun); });
@@ -117,7 +117,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("createOption: Replace | Rename.")] string createOption="Replace",
             bool confirmDelete=false,
             bool dryRun=true)
-            => LibraryToolContract.Run("ManageSivarcTableRule", !dryRun && !(action == "read"), true, () =>
+            => LibraryToolContract.Run("ManageSivarcTableRule", !dryRun && !WriteStages.IsReadAction("ManageSivarcTableRule", action), true, () =>
             {
                 string propertiesJson = V4Json.Serialize(properties ?? new AttributeMap<Scalar>(new Dictionary<string, Scalar>()));
                 string referencesJson = V4Json.Serialize(references ?? new Dictionary<string, SivarcReference?>());
@@ -197,7 +197,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("texts: JSON object language tag -> text.")] AttributeMap<string> texts = null!,
             bool confirmDelete=false,
             bool dryRun=true)
-            => LibraryToolContract.Run("ManageSivarcBlockDefinition", !dryRun && !(action == "read"), true, () =>
+            => LibraryToolContract.Run("ManageSivarcBlockDefinition", !dryRun && !WriteStages.IsReadAction("ManageSivarcBlockDefinition", action), true, () =>
             {
                 string propertiesJson = V4Json.Serialize(properties ?? new AttributeMap<Scalar>(new Dictionary<string, Scalar>()));
                 string textsJson = V4Json.Serialize(texts ?? new AttributeMap<string>(new Dictionary<string, string>()));

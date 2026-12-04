@@ -61,7 +61,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 "value from an existing container read. Passed verbatim, 1..4096 characters, no control characters. Refused for every other type, including " +
                 "previews.")] string containedType=
                 "")
-            => UnifiedHmiContract.Run("ManageUnifiedScreenItem", !dryRun && action != "read" && action != "list", true,
+            => UnifiedHmiContract.Run("ManageUnifiedScreenItem", !dryRun && !WriteStages.IsReadAction("ManageUnifiedScreenItem", action), true,
                 () => ManageUnifiedScreenItem(softwarePath,screenPath,action,itemName,itemType,
                     V4Json.Serialize(properties ?? new CompositeAttributeMap(Array.Empty<KeyValuePair<string, CompositeAttributeValue>>())),
                     depth,confirmDelete,offset,limit,dryRun,containedType), offset, limit);

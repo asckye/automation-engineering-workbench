@@ -46,7 +46,7 @@ namespace TiaMcpServer.ModelContextProtocol
             if (action is "readComposition" or "createEntry" or "deleteEntry" && string.IsNullOrWhiteSpace(compositionName))
                 return McpServer.V4Reject("ManagePlcSupervision", McpServer.InvalidInput(nameof(compositionName)));
             return ClassicMotionToolContract
-                .Invoke("ManagePlcSupervision", dryRun || action == "read" || action == "readComposition", action != "read" && action != "readComposition",
+                .Invoke("ManagePlcSupervision", dryRun, action,
                 () => _service
                     .ManagePlcSupervision(softwarePath,action,blockPath,providerKind,compositionName,entryName,typeName,filePath,ClassicMotionToolContract
                         .Json(attributes),offset,limit,confirmDelete,dryRun));

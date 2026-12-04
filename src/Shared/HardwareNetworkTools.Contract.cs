@@ -84,6 +84,12 @@ namespace TiaMcpServer.ModelContextProtocol
         internal static CallToolResult Unsupported(string tool, Error error)
             => Result(tool, null, error, Outcome.RejectedBeforeOperation, Execution.NotStarted, Completeness.None, true);
 
+        internal static CallToolResult Invoke(string tool, bool dryRun, string action, Func<ResponseMessage> operation)
+        {
+            bool read = WriteStages.IsReadAction(tool, action);
+            return Invoke(tool, dryRun || read, !read, operation);
+        }
+
         internal static CallToolResult Invoke(string tool, bool readOnly, bool current, Func<ResponseMessage> operation)
         {
             try { return MapResult(tool, operation(), readOnly, current); }

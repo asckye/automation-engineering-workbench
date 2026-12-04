@@ -44,7 +44,7 @@ namespace TiaMcpServer.ModelContextProtocol
             bool confirmDelete=false,
             bool dryRun=true,
             [Description("exportOptions: None | WithDefaults (default) | WithReadOnly.")] string exportOptions = "WithDefaults")
-            => ClassicMotionToolContract.Invoke("ManageClassicHmiScript", dryRun || action == "read", action != "read",
+            => ClassicMotionToolContract.Invoke("ManageClassicHmiScript", dryRun, action,
                 () => _motionProDiagClassicHmi
                     .ManageClassicHmiScript(softwarePath,scriptPath,action,filePath,importOptions,ClassicMotionToolContract.Json(attributes),confirmDelete,
                         dryRun,exportOptions));
@@ -66,7 +66,7 @@ namespace TiaMcpServer.ModelContextProtocol
             bool confirmDelete=false,
             bool dryRun=true,
             [Description("exportOptions: None | WithDefaults (default) | WithReadOnly.")] string exportOptions = "WithDefaults")
-            => ClassicMotionToolContract.Invoke("ManageClassicHmiCycle", dryRun || action == "read", action != "read",
+            => ClassicMotionToolContract.Invoke("ManageClassicHmiCycle", dryRun, action,
                 () => _motionProDiagClassicHmi
                     .ManageClassicHmiCycle(softwarePath,action,cycleName,filePath,importOptions,ClassicMotionToolContract.Json(attributes),offset,limit,
                         confirmDelete,dryRun,exportOptions));
@@ -93,7 +93,7 @@ namespace TiaMcpServer.ModelContextProtocol
             bool dryRun=true,
             [Description("exportOptions: None | WithDefaults (default) | WithReadOnly.")] string exportOptions = "WithDefaults")
             => ClassicMotionToolContract
-                .Invoke("ManageClassicHmiTextGraphicList", dryRun || action == "read" || action == "readEntries", action != "read" && action != "readEntries",
+                .Invoke("ManageClassicHmiTextGraphicList", dryRun, action,
                 () => _motionProDiagClassicHmi
                     .ManageClassicHmiTextGraphicList(softwarePath,listKind,action,listName,compositionName,entryName,typeName,filePath,importOptions,
                         ClassicMotionToolContract.Json(attributes),offset,limit,confirmDelete,dryRun,exportOptions));

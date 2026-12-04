@@ -66,8 +66,8 @@ namespace TiaMcpServer.ModelContextProtocol
             bool confirmDelete=false,
             bool dryRun=true)
             => SecurityToolContract
-                .Invoke("ManageSafetyActivationTest", dryRun || action == "read" || action == "checkValidity", action == "export" || action == "import"
-                    || action == "generateReport",
+                .Invoke("ManageSafetyActivationTest", dryRun || WriteStages.IsReadAction("ManageSafetyActivationTest", action),
+                    action == "export" || action == "import" || action == "generateReport",
                 () => _service
                     .ManageSafetyActivationTest(name,action,SecurityToolContract.Path(groupPath),evaluationDeviceName,sourceName,masterCopyPath,libraryName,
                         newValue,filePath,exportOptions,documentInfoOptions,importOptions,confirmDelete,dryRun));
@@ -86,7 +86,8 @@ namespace TiaMcpServer.ModelContextProtocol
             string newName="",
             bool confirmDelete=false,
             bool dryRun=true)
-            => SecurityToolContract.Invoke("ManageSafetyActivationTestGroup", dryRun || action == "read", false,
+            => SecurityToolContract.Invoke("ManageSafetyActivationTestGroup",
+                dryRun || WriteStages.IsReadAction("ManageSafetyActivationTestGroup", action), false,
                 () => _service
                     .ManageSafetyActivationTestGroup(action,SecurityToolContract.Path(groupPath),name,masterCopyPath,libraryName,newName,confirmDelete,dryRun));
         [McpServerTool(Name="ManageSafetyFunction"),
@@ -124,7 +125,7 @@ namespace TiaMcpServer.ModelContextProtocol
             if (signals != null && action != "setTrace") return SecurityToolContract.Reject("ManageSafetyFunction", "signals", current);
             if (properties != null && properties.ContainsKey("signals")) return SecurityToolContract.Reject("ManageSafetyFunction", "properties", current);
             return SecurityToolContract
-                .Invoke("ManageSafetyFunction", dryRun || action == "read" || action == "checkValidity" || action == "checkTraceValidity", current,
+                .Invoke("ManageSafetyFunction", dryRun || WriteStages.IsReadAction("ManageSafetyFunction", action), current,
                 () => _service
                     .ManageSafetyFunction(activationTest,action,SecurityToolContract.Path(groupPath),name,sourceName,SecurityToolContract
                         .TraceProperties(properties!,signals),filePath,exportOptions,documentInfoOptions,importOptions,confirmDelete,dryRun));
@@ -151,7 +152,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("Condition fields such as comment or signalName. Set initialInput, executedInput or response according to signalUsage.")]
             AttributeMap<Scalar> properties=null!,
             bool dryRun=true)
-            => SecurityToolContract.Invoke("ManageSafetyFunctionCondition", dryRun || action == "read" || action == "checkValidity", false,
+            => SecurityToolContract.Invoke("ManageSafetyFunctionCondition", dryRun || WriteStages.IsReadAction("ManageSafetyFunctionCondition", action), false,
                 () => _service
                     .ManageSafetyFunctionCondition(activationTest,safetyFunction,action,SecurityToolContract.Path(groupPath),index,deviceName,signalUsage,
                         signalName,SecurityToolContract.Map(properties),dryRun));

@@ -118,10 +118,10 @@ internal static class CompatibilityTools
             var arguments = request.Params?.Arguments ?? new Dictionary<string, JsonElement>();
             var input = JsonSerializer.SerializeToElement(arguments);
             var error = inputSchema.Validate(input, "arguments");
-            if (error != null) return FoundationV4Result.Reject(release, tool.Name, Guid.NewGuid().ToString("N"), error);
+            if (error != null) return FoundationV4Result.Reject(release, tool, input, error);
             // Retain the compatibility entry's portal admission before delegating to the canonical implementation.
             if (tool.Name == "CreatePlcBlockGroup" && identity != null && identity()?["processId"] == null)
-                return FoundationV4Result.Reject(release, tool.Name, Guid.NewGuid().ToString("N"),
+                return FoundationV4Result.Reject(release, tool, input,
                     new Error("Connect to a TIA Portal project first.", new PreconditionFailedDetails("connect-portal", null)), true);
             var adapted = new Dictionary<string, JsonElement>(arguments, StringComparer.Ordinal);
             if (tool.Name == "CreateHardwareCatalogDevice") adapted.Remove("preferredText");
@@ -326,7 +326,7 @@ internal static class CompatibilityTools
                 return result;
             }
 
-            CallToolResult Reject(Error failure) => FoundationV4Result.Reject(release, tool.Name, Guid.NewGuid().ToString("N"), failure);
+            CallToolResult Reject(Error failure) => FoundationV4Result.Reject(release, tool, input, failure);
             async ValueTask<CallToolResult> Invoke(McpServerTool destination, Dictionary<string, JsonElement> values)
             {
                 var saved = request.Params;

@@ -55,7 +55,7 @@ namespace TiaMcpServer.ModelContextProtocol
             int sensorIndex=0,
             bool confirmDelete=false,
             bool dryRun=true)
-            => ClassicMotionToolContract.Invoke("ManageMotionAxis", dryRun || action == "read", action != "read",
+            => ClassicMotionToolContract.Invoke("ManageMotionAxis", dryRun, action,
                 () => _technology
                     .ManageMotionAxis(softwarePath,objectPath,action,aspect,name,ClassicMotionToolContract.Json(target),ClassicMotionToolContract
                         .Json(properties),sensorIndex,confirmDelete,dryRun));
@@ -92,7 +92,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("connectOption: connect option name (Default or AllowAllModules).")] string connectOption="Default",
             int sensorIndex=0,
             bool dryRun=true)
-            => ClassicMotionToolContract.Invoke("ConfigureMotionHardwareConnection", dryRun || action == "read", action != "read",
+            => ClassicMotionToolContract.Invoke("ConfigureMotionHardwareConnection", dryRun, action,
                 () => _technology
                     .ConfigureMotionHardwareConnection(softwarePath,objectPath,interfaceKind,action,inputBitAddress,outputBitAddress,connectOption,sensorIndex,
                         dryRun));

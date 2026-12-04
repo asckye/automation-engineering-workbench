@@ -249,7 +249,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("action: the operation to perform - read | create | rename | deleteEmpty.")] string action="read",
             string newName="",
             bool dryRun=true)
-            => HardwareToolContract.Invoke("ManageDeviceUserGroup", dryRun || action == "read", action != "read", () =>
+            => HardwareToolContract.Invoke("ManageDeviceUserGroup", dryRun, action, () =>
             {
                 HardwareToolContract.Check(() =>
                 {
@@ -269,7 +269,7 @@ namespace TiaMcpServer.ModelContextProtocol
             string[] partnerDevicePath = null!,
             string[] partnerItemPath = null!,
             bool dryRun=true)
-            => HardwareToolContract.Invoke("ManagePortInterconnection", dryRun || action == "read", action != "read", () =>
+            => HardwareToolContract.Invoke("ManagePortInterconnection", dryRun, action, () =>
             {
                 string devicePathJson = HardwareToolContract.Path(devicePath, "devicePath", rootAllowed: false, optional: false);
                 string itemPathJson = HardwareToolContract.Path(itemPath, "itemPath", rootAllowed: true, optional: false);

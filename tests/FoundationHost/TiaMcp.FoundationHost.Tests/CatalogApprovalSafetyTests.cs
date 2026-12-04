@@ -4,6 +4,7 @@ using System.IO.Enumeration;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
+using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
 using Xunit;
 using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
@@ -158,6 +159,81 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
 
     private static IEnumerable<McpServerTool> Writes(CatalogCallHarness fixture) =>
         fixture.Tools.Where(t => Metadata.Find(t.ProtocolTool.Name)?.Operation is "WRITE" or "ONLINE-WRITE");
+
+    [Theory, MemberData(nameof(Releases))]
+    public async Task Catalog_writes_carry_the_stages_their_profile_names(string release)
+    {
+        var manifest = Path.Combine(CatalogExampleFiles.Repository, "manifest");
+        var registered = JsonNode.Parse(File.ReadAllText(Path.Combine(manifest, "version-tools.json")))!["releases"]![release]!["tools"]!
+            .AsArray().GetValues<string>().ToHashSet(StringComparer.Ordinal);
+        var writes = JsonNode.Parse(File.ReadAllText(Path.Combine(manifest, "tools-list.json")))!["tools"]!.AsArray()
+            .Where(row => (string?)row!["operation"] is "WRITE" or "ONLINE-WRITE" or "EXECUTE" or "FILE" or "SESSION")
+            .Select(row => (string)row!["name"]!).Where(registered.Contains).ToArray();
+        Assert.NotEmpty(writes);
+        var elapsed = Stopwatch.StartNew();
+        var mismatches = new List<string>();
+        int refusedReads = 0, refusedWrites = 0, appliedWrites = 0;
+        var previousWait = Host.ApprovalWaitOverrideForTests;
+        using var channels = new RuntimeOnlineTargetAdmissionTests.ForbiddenChannels();
+        try
+        {
+            foreach (bool grant in new[] { false, true })
+            {
+                using var fixture = new CatalogCallHarness(release);
+                var served = fixture.Tools.ToDictionary(t => t.ProtocolTool.Name, StringComparer.Ordinal);
+                int pairs = 0, cards = 0;
+                Assert.True(ApprovalSettings.Load(ApprovalSettings.SettingsPath).Enabled);
+                Host.ApprovalWaitOverrideForTests = (card, _, _) => {
+                    cards++;
+                    return Task.FromResult(new ApprovalOutcome(card, grant, grant ? null : "denied"));
+                };
+                foreach (string name in writes)
+                {
+                    var tool = served[name];
+                    int bound = 0;
+                    await foreach (var (operation, args) in fixture.Bind(tool, allOperations: true))
+                    {
+                        var body = await fixture.WithExampleContext(tool, args, async () => {
+                            var preview = args.ContainsKey("dryRun") || (string?)args["mode"] == "preview"
+                                || name is "ApplyToolBatch" or "DeleteExportHandle" or "ClearExportHandles"
+                                ? await Preview(fixture, tool, args) : new JsonObject();
+                            return await ToolHintOnceTests.Invoke(tool, ExecutionArguments(tool, args, preview));
+                        });
+                        string label = $"{release} {name}/{operation} (grant={grant})";
+                        var meta = Assert.IsType<JsonObject>(body["meta"]);
+                        var actualTool = (string)meta["tool"]!;
+                        var profileStages = WriteStages.For(actualTool, body.AsObject());
+                        // A refused read has execution=not-started. Use the contract flag for the requested action, including default examples.
+                        bool readAction = Host.IsReadAction(tool.ProtocolTool, JsonSerializer.SerializeToElement(args));
+                        var expected = (string?)meta["outcome"] == "in-progress" || readAction ? null : profileStages;
+                        var expectedJson = expected == null ? null : JsonNode.Parse(V4Json.Serialize(expected));
+                        if (meta.ContainsKey("stages") != (expected != null) || !JsonNode.DeepEquals(expectedJson, meta["stages"]))
+                            mismatches.Add($"{label} {actualTool} {meta["outcome"]}/{meta["execution"]}: expected {expectedJson}, actual {meta["stages"]}");
+                        if ((string?)meta["outcome"] == "rejected-before-operation" && profileStages != null)
+                        {
+                            if (readAction) refusedReads++;
+                            else refusedWrites++;
+                        }
+                        if (expected != null && (string?)meta["outcome"] is "succeeded" or "failed" or "unknown" or "partial"
+                            && (string?)meta["execution"] is "completed" or "partial" or "unknown") appliedWrites++;
+                        bound++;
+                    }
+                    Assert.True(bound > 0, $"{release} {name} has no bound operations.");
+                    pairs += bound;
+                }
+                Assert.True(cards > 0, $"{release} grant={grant} reached no approval card.");
+                output.WriteLine($"{release} grant={grant}: {pairs} pairs, {cards} cards.");
+            }
+        }
+        finally { Host.ApprovalWaitOverrideForTests = previousWait; }
+        output.WriteLine($"{release}: {elapsed.Elapsed.TotalSeconds:F2} seconds.");
+        output.WriteLine($"{release}: {refusedReads} refused read pairs and {refusedWrites} refused write pairs with stage profiles.");
+        Assert.True(refusedReads > 0, $"{release} exercised no refused read pair with a stage profile.");
+        Assert.True(refusedWrites > 0, $"{release} exercised no refused write pair with a stage profile.");
+        output.WriteLine($"{release}: compared {appliedWrites} applied write pairs with stage profiles.");
+        Assert.True(appliedWrites > 0, $"{release} compared no applied write pair with a stage profile.");
+        Assert.True(mismatches.Count == 0, string.Join(Environment.NewLine, mismatches));
+    }
 
     [Theory, MemberData(nameof(Releases))]
     public void Write_roster_matches_the_release_catalog(string release)

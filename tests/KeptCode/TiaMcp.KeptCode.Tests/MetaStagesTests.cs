@@ -105,7 +105,7 @@ public sealed class MetaStagesTests
     {
         var catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "manifest", "tools-list.json")))!
             ["tools"]!.AsArray().ToDictionary(row => (string)row!["name"]!, row => (string)row!["operation"]!);
-        Assert.Equal(120, WriteStages.Tools.Count());
+        Assert.Equal(186, WriteStages.Tools.Count());
         foreach (string name in WriteStages.Tools)
         {
             Assert.True(catalog.ContainsKey(name), name);
@@ -159,6 +159,99 @@ public sealed class MetaStagesTests
     [InlineData("{\"evidence\":{\"after\":{\"verifiedAbsent\":true}}}", NotDone)]
     public void Readback_is_done_only_on_positive_verification(string json, StageState expected)
         => Expect(StagesFor("ManageHardwareObject", data: JsonNode.Parse(json)!.AsObject()), Done, expected);
+
+    [Theory, InlineData(true, Done), InlineData(false, NotDone)]
+    public void Unified_readback_rows_all_verified_report_readback_done(bool lastVerified, StageState expected)
+    {
+        var rows = new JsonArray(new JsonObject { ["property"] = "Left", ["requested"] = 8, ["readback"] = 8, ["verified"] = true },
+            new JsonObject { ["property"] = "Top", ["requested"] = 12, ["readback"] = lastVerified ? 12 : 8, ["verified"] = lastVerified });
+        var data = new JsonObject { ["evidence"] = new JsonObject { ["writeResults"] = rows } };
+        Expect(StagesFor("ApplyUnifiedHmiScreenDesign", data: data), Done, expected);
+    }
+
+    [Fact]
+    public void Binding_verified_reports_readback_done()
+        => Expect(StagesFor("EnsureUnifiedHmiTag", data: new JsonObject { ["bindingVerified"] = true }), Done, Done);
+
+    [Fact]
+    public void Negative_binding_overrides_verified_write_rows()
+        => Expect(StagesFor("EnsureUnifiedHmiTag", data: JsonNode.Parse("""{"bindingVerified":false,"writeResults":[{"verified":true}]}""")!.AsObject()), Done);
+
+    [Theory, InlineData(true, Done), InlineData(false, NotDone)]
+    public void Verification_success_reports_readback_done(bool imported, StageState expected)
+    {
+        // UnifiedGlobalScriptEdit also sets verificationSuccess from the original export when the script is unchanged.
+        var data = new JsonObject { ["importAttempted"] = imported, ["verificationSuccess"] = true };
+        Expect(StagesFor("SetUnifiedGlobalScript", data: data), Done, expected);
+    }
+
+    [Theory]
+    [InlineData("""{"writeResults":[{"verified":false}]}""")]
+    [InlineData("""{"writeResults":[{}]}""")]
+    [InlineData("""{"writeResults":["Connection=PLC"]}""")]
+    [InlineData("""{"writeResults":[]}""")]
+    [InlineData("""{"writeResults":null}""")]
+    [InlineData("""{"verificationSuccess":false}""")]
+    [InlineData("""{"verifiedAbsent":false,"writeResults":[{"verified":true}]}""")]
+    public void Negative_indicator_forces_readback_not_done(string json)
+    {
+        var data = JsonNode.Parse(json)!.AsObject();
+        data["bindingVerified"] = true;
+        Expect(StagesFor("EnsureUnifiedHmiTag", data: data), Done);
+    }
+
+    [Theory]
+    [InlineData("ManageNetworkDomain", "verifiedAbsent")]
+    [InlineData("ManageCommunicationConnection", "verifiedAbsent")]
+    [InlineData("ManageHardwareObject", "verified")]
+    public void Failed_readback_overrides_a_positive_indicator(string tool, string flag)
+    {
+        var evidence = new JsonObject { [flag] = true, ["writeReturned"] = true, ["readbackFailed"] = true, ["phase"] = "countAfter" };
+        var warning = HostBehavior.ReadbackWarning(evidence, Outcome.Succeeded)!;
+        var meta = new Meta(DateTimeOffset.UtcNow, "21", tool, "fixture", Outcome.Succeeded, Execution.Completed,
+            BehaviorPolicy.NotApplicable, Completeness.Partial, null, [warning]);
+        var data = tool == "ManageHardwareObject" ? new JsonObject { ["evidence"] = evidence } : evidence;
+        var body = JsonNode.Parse(V4Json.Serialize(Envelope.Create(data, null, meta)))!.AsObject();
+        var stamped = V4Json.Deserialize<Envelope>(WriteStages.Stamp(body).ToJsonString());
+        Expect(stamped.Meta.Stages, Done);
+        Assert.Equal("readback-failed", Assert.Single(stamped.Meta.Warnings).Details["reason"].GetString());
+    }
+
+    [Theory, InlineData("ImportHmiScreensFromDirectory"), InlineData("ImportHmiTagTablesFromDirectory")]
+    public void Hmi_directory_import_partial_reports_write_partial(string tool)
+    {
+        Meta MetaFor(Outcome outcome, Execution execution, Completeness completeness) =>
+            new(DateTimeOffset.UtcNow, "21", tool, "fixture", outcome, execution, BehaviorPolicy.NotApplicable, completeness, null, []);
+        var success = Envelope.Create(new { evidence = new { success = true } }, null, MetaFor(Outcome.Succeeded, Execution.Completed, Completeness.Complete));
+        var refused = Envelope.Create<object?>(null, new Error("Missing target.", new PreconditionFailedDetails("target", null)),
+            MetaFor(Outcome.RejectedBeforeOperation, Execution.NotStarted, Completeness.None));
+        var items = new[] { new BatchItem(0, "A.xml", success), new BatchItem(1, "B.xml", refused) };
+        var batch = V4Json.Batch(new BatchData(items), new Error("One import failed.", new PartialFailureDetails(1, 1, 0)),
+            MetaFor(Outcome.Partial, Execution.Partial, Completeness.Partial));
+        var original = JsonNode.Parse(V4Json.Serialize(batch))!.AsObject();
+        var children = original["data"]!["items"]!.DeepClone();
+        var body = WriteStages.Stamp(original);
+        Expect(V4Json.Deserialize<Envelope>(body.ToJsonString()).Meta.Stages, Partial);
+        Assert.True(JsonNode.DeepEquals(children, body["data"]!["items"]));
+        Assert.All(body["data"]!["items"]!.AsArray(), row => Assert.False(row!["result"]!["meta"]!.AsObject().ContainsKey("stages")));
+    }
+
+    [Theory]
+    [InlineData("ManageSivarcScreenLayout"), InlineData("ManageClassicHmiCycle"), InlineData("ManageClassicHmiScript")]
+    [InlineData("ManageClassicHmiScreenObject"), InlineData("ManageClassicHmiGraphic"), InlineData("ManageClassicHmiTextGraphicList")]
+    [InlineData("ExchangeUnifiedScriptModules"), InlineData("ExchangeUnifiedTags")]
+    public void Hmi_exchange_profiles_distinguish_import_from_export(string tool)
+    {
+        Assert.Null(StagesFor(tool, data: new JsonObject { ["action"] = "export" }));
+        Expect(StagesFor(tool, data: new JsonObject { ["action"] = "import" }), Done);
+    }
+
+    [Theory, InlineData("CreateLibraryMasterCopy"), InlineData("ImportLibraryTypeDocuments"), InlineData("ManageLibraryFolder")]
+    public void Library_content_changes_report_project_data_stages(string tool)
+        => Expect(StagesFor(tool), Done, NotDone, NotApplicable, NotDone, NotApplicable, NotApplicable);
+
+    [Fact]
+    public void Hmi_compile_reports_the_compiler_stages() => Expect(StagesFor("CompileHmiDiagnostics"), NotApplicable, NotApplicable, Done);
 
     [Fact]
     public void Already_matching_io_address_has_no_post_write_readback()

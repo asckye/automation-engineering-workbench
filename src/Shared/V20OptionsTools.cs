@@ -62,7 +62,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 [Description("true previews without invoking the native mutation/export; false executes.")] bool dryRun = true,
                 [Description("Must be true with dryRun=false for a safety-mode write.")] bool confirmSafetyChange = false)
             => OptionalPackageContract
-                .Run("ManageSinumerikSafetyMode", !dryRun && action != "read", () => _v20Options
+                .Run("ManageSinumerikSafetyMode", !dryRun && !WriteStages.IsReadAction("ManageSinumerikSafetyMode", action), () => _v20Options
                     .ManageSinumerikSafetyMode(V4Json.Serialize(devicePath ?? Array.Empty<string>()), action, mode, dryRun, confirmSafetyChange));
 
         [McpServerTool(Name = "InitializeSimotionScripting"),

@@ -115,7 +115,7 @@ namespace TiaMcpServer.ModelContextProtocol
             bool confirmDelete=false,
             [Description("sequenceIndex: 0-based position in the run sequence (-1 = unchanged).")] int sequenceIndex=-1,
             bool dryRun=true)
-            => DriveToolContract.Run("ManageDccBlock", !dryRun && action != "read", true, () =>
+            => DriveToolContract.Run("ManageDccBlock", !dryRun && !WriteStages.IsReadAction("ManageDccBlock", action), true, () =>
             {
                 string devicePathJson = DriveToolContract.Path(devicePath, "devicePath", optional: false);
                 string itemPathJson = DriveToolContract.Path(itemPath, "itemPath", optional: false);
@@ -155,7 +155,7 @@ namespace TiaMcpServer.ModelContextProtocol
             ushort driveObjectNumber=0,
             int driveObjectIndex=-1,
             bool dryRun=true)
-            => DriveToolContract.Run("ManageDccPin", !dryRun && action != "read", true, () =>
+            => DriveToolContract.Run("ManageDccPin", !dryRun && !WriteStages.IsReadAction("ManageDccPin", action), true, () =>
             {
                 string devicePathJson = DriveToolContract.Path(devicePath, "devicePath", optional: false);
                 string itemPathJson = DriveToolContract.Path(itemPath, "itemPath", optional: false);
@@ -193,7 +193,7 @@ namespace TiaMcpServer.ModelContextProtocol
             int driveObjectIndex=-1,
             bool confirmDelete=false,
             bool dryRun=true)
-            => DriveToolContract.Run("ManageDccChartInterface", !dryRun && action != "read", true, () =>
+            => DriveToolContract.Run("ManageDccChartInterface", !dryRun && !WriteStages.IsReadAction("ManageDccChartInterface", action), true, () =>
             {
                 string devicePathJson = DriveToolContract.Path(devicePath, "devicePath", optional: false);
                 string itemPathJson = DriveToolContract.Path(itemPath, "itemPath", optional: false);
@@ -222,7 +222,7 @@ namespace TiaMcpServer.ModelContextProtocol
             int driveObjectIndex=-1,
             bool confirmDelete=false,
             bool dryRun=true)
-            => DriveToolContract.Run("ManageDccChartPartition", !dryRun && action != "read", true, () =>
+            => DriveToolContract.Run("ManageDccChartPartition", !dryRun && !WriteStages.IsReadAction("ManageDccChartPartition", action), true, () =>
             {
                 string devicePathJson = DriveToolContract.Path(devicePath, "devicePath", optional: false);
                 string itemPathJson = DriveToolContract.Path(itemPath, "itemPath", optional: false);
@@ -249,7 +249,7 @@ namespace TiaMcpServer.ModelContextProtocol
             int driveObjectIndex=-1,
             string filePath="",
             bool dryRun=true)
-            => DriveToolContract.Run("ManageDcbLibraries", !dryRun && action != "read", true, () =>
+            => DriveToolContract.Run("ManageDcbLibraries", !dryRun && !WriteStages.IsReadAction("ManageDcbLibraries", action), true, () =>
             {
                 string devicePathJson = DriveToolContract.Path(devicePath, "devicePath", optional: true);
                 string itemPathJson = DriveToolContract.Path(itemPath, "itemPath", optional: true);

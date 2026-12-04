@@ -63,7 +63,7 @@ namespace TiaMcpServer.ModelContextProtocol
             string itemName="",
             [Description("localCacheOption: Overwrite | DoNotOverwrite.")] string localCacheOption="",
             bool dryRun=true)
-            => DriveToolContract.Run("ManageTeamcenterDataset", !dryRun && action != "search", true, () =>
+            => DriveToolContract.Run("ManageTeamcenterDataset", !dryRun && !WriteStages.IsReadAction("ManageTeamcenterDataset", action), true, () =>
             {
                 DriveToolContract.Check(() =>
                 {
@@ -99,7 +99,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("customAttributes: JSON object attribute name -> value.")] AttributeMap<Scalar> customAttributes = null!,
             [Description("confirmSave: must be true together with dryRun=false to save to Teamcenter.")] bool confirmSave=false,
             bool dryRun=true)
-            => DriveToolContract.Run("ManageTeamcenterWorkflow", !dryRun && action != "readCustomAttributes", true, () =>
+            => DriveToolContract.Run("ManageTeamcenterWorkflow", !dryRun && !WriteStages.IsReadAction("ManageTeamcenterWorkflow", action), true, () =>
             {
                 string itemDetailsJson = itemDetails?.Json.GetRawText() ?? "{}";
                 string revisionDetailsJson = revisionDetails?.Json.GetRawText() ?? "{}";

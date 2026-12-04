@@ -655,10 +655,11 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("expectedProjectFile: exact bound project file from this tool's preview; required for mutation when dryRun=false.")]
                 string expectedProjectFile = "")
         {
-            if (tableKind == "force" && action != "read")
+            bool read = WriteStages.IsReadAction("ManagePlcTableEntries", action);
+            if (tableKind == "force" && !read)
                 return McpServer.V4Reject("ManagePlcTableEntries", new Error("Force entries remain read-only; the API has no force-table Create.",
                     new InvalidArgumentDetails("action", new[] { "read" })));
-            if (action == "read") return PlcToolContract.Run("ManagePlcTableEntries", false, true,
+            if (read) return PlcToolContract.Run("ManagePlcTableEntries", false, true,
                 () => ManagePlcTableEntries(softwarePath, tableKind, tablePath, action, entryIndex, confirmDelete, dryRun, offset, limit));
             return McpServer.RunNativeWritePreview("ManagePlcTableEntries", dryRun,
                 new { softwarePath, tableKind, tablePath, action, entryIndex, confirmDelete, offset, limit },

@@ -69,8 +69,10 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("displayName: display name of the alarm.")] string displayName="",
             bool dryRun=true,
             [Description("overwrite: default false; native packages with unverified identities refuse nonempty targets before Import.")] bool overwrite = false)
-            => HmiExchangeContract
-                .Run("ImportUnifiedOpcUaAlarms", action == "import" && !dryRun, action == "import", () => _service
-                    .ImportUnifiedOpcUaAlarms(softwarePath,connectionName,action,xmlPath,displayName,dryRun,overwrite));
+        {
+            bool import = !WriteStages.IsReadAction("ImportUnifiedOpcUaAlarms", action);
+            return HmiExchangeContract.Run("ImportUnifiedOpcUaAlarms", !dryRun && import, import, () => _service
+                .ImportUnifiedOpcUaAlarms(softwarePath,connectionName,action,xmlPath,displayName,dryRun,overwrite));
+        }
     }
 }

@@ -41,7 +41,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 "Duplicate values of the same type are refused case-insensitively.")] SubjectAlternativeName[] subjectAlternativeNames=
                 null!,
             string password="")
-            => SecurityToolContract.Invoke("ManagePlcCertificate", dryRun || action == "list" || action == "read" || action == "template", false,
+            => SecurityToolContract.Invoke("ManagePlcCertificate", dryRun || WriteStages.IsReadAction("ManagePlcCertificate", action), false,
                 () => _service
                     .ManagePlcCertificate(SecurityToolContract.Path(devicePath),SecurityToolContract.Path(itemPath),action,certificateId,filePath,usage,
                         SecurityToolContract.Map(properties),assignment,dryRun,

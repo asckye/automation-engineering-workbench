@@ -19,13 +19,7 @@ namespace TiaMcp.FoundationHost;
 
 internal static class FoundationV4Result
 {
-    internal static CallToolResult WithWriteStages(CallToolResult result)
-    {
-        if (result.StructuredContent is not JsonObject body) return result;
-        var stamped = WriteStages.Stamp(body);
-        return ReferenceEquals(body, stamped) ? result : new CallToolResult { IsError = result.IsError,
-            StructuredContent = stamped, Content = new[] { new TextContentBlock { Text = stamped.ToJsonString() } } };
-    }
+    internal static CallToolResult WithWriteStages(CallToolResult result) => HostMcp.WithWriteStages(result);
 
     internal static CallToolResult RestrictArguments(CallToolResult result, JsonElement schema, JsonElement arguments)
     {
@@ -157,6 +151,9 @@ internal static class FoundationV4Result
     }
     internal static Error Invalid(string parameter) =>
         new("Invalid Foundation argument. Nothing was executed.", new InvalidArgumentDetails(parameter, Array.Empty<string>()));
+    internal static CallToolResult Reject(string release, Tool declaration, JsonElement arguments, Error error, bool current = false)
+        => HostMcp.WithWriteStages(Reject(release, declaration.Name, Guid.NewGuid().ToString("N"), error, current), declaration, arguments);
+
     internal static CallToolResult Reject(string release, string name, string id, Error error, bool current = false)
         =>
             Wire(release, name, id, null, Outcome.RejectedBeforeOperation, Execution.NotStarted, Completeness.None, error, current);

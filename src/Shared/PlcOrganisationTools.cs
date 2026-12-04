@@ -32,7 +32,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("confirmProtectionChange: must be true together with dryRun=false to change the protection.")] bool confirmProtectionChange=false,
             bool dryRun=true)
             => PlcToolContract
-                .Run("ManagePlcBlockProtection", !dryRun && action != "read", true, () =>
+                .Run("ManagePlcBlockProtection", !dryRun && !WriteStages.IsReadAction("ManagePlcBlockProtection", action), true, () =>
                     ManagePlcBlockProtection(softwarePath, blockPath, action, password, confirmProtectionChange, dryRun));
 
         public ResponseMessage ManagePlcBlockProtection(

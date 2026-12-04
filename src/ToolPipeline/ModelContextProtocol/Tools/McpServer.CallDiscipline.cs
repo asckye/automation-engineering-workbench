@@ -176,19 +176,58 @@ namespace TiaMcpServer.ModelContextProtocol
             return new SchemaHintedTool(tool, clone);
         }
 
+        internal static (bool HasDryRun, bool DefaultPreview) PreviewPolicy(Tool declaration)
+        {
+            if (declaration.InputSchema.ValueKind == JsonValueKind.Object && declaration.InputSchema.TryGetProperty("properties", out var properties)
+                && properties.TryGetProperty("dryRun", out var dryRun))
+                return (true, !dryRun.TryGetProperty("default", out var value) || value.ValueKind != JsonValueKind.False);
+            return (false, false);
+        }
+
+        internal static bool IsReadAction(Tool declaration, JsonElement arguments)
+        {
+            if (declaration.InputSchema.ValueKind != JsonValueKind.Object || !declaration.InputSchema.TryGetProperty("properties", out var properties)
+                || !properties.TryGetProperty("action", out var schema)) return false;
+            if (!arguments.TryGetProperty("action", out var action) && !schema.TryGetProperty("default", out action)) return false;
+            if (action.ValueKind != JsonValueKind.String) return false;
+            string requested = action.GetString()!;
+            // Some contract flags also match verbs outside the tool's vocabulary, such as ManageTechnologyObject/list.
+            return WriteStages.IsReadAction(declaration.Name, requested)
+                && (!schema.TryGetProperty("enum", out var choices) || choices.EnumerateArray().Any(choice => choice.ValueEquals(requested)));
+        }
+
+        internal static CallToolResult WithWriteStages(CallToolResult result, Tool declaration, JsonElement arguments)
+        {
+            bool preview = arguments.TryGetProperty("dryRun", out var dryRun)
+                ? dryRun.ValueKind == JsonValueKind.True : PreviewPolicy(declaration).DefaultPreview;
+            // An admission refusal has execution=not-started even when the requested action was a read.
+            return preview || IsReadAction(declaration, arguments) ? result : WithWriteStages(result);
+        }
+
+        internal static CallToolResult WithWriteStages(CallToolResult result)
+        {
+            if (result.StructuredContent is not JsonObject body) return result;
+            var stamped = WriteStages.Stamp(body);
+            return ReferenceEquals(body, stamped) ? result : new CallToolResult { IsError = result.IsError, Meta = result.Meta,
+                StructuredContent = stamped, Content = new[] { new TextContentBlock { Text = stamped.ToJsonString() } } };
+        }
+
         static partial void ValidateV4Admission(RequestContext<CallToolRequestParams> request, ref CallToolResult? result)
         {
             string name = request.Params?.Name ?? "";
             if (!AllToolDescriptors(true).TryGetValue(name, out var method)) return;
+            var arguments = JsonSerializer.SerializeToElement(request.Params?.Arguments ?? new Dictionary<string, JsonElement>());
+            if (AdmissionRefusal(request, method, arguments) is { } refusal)
+                result = WithWriteStages(refusal, method.Tool, arguments);
+        }
+
+        private static CallToolResult? AdmissionRefusal(RequestContext<CallToolRequestParams> request, ToolDescriptor method, JsonElement arguments)
+        {
+            string name = method.Name;
             // Removed access-control tools have no argument contract on this release.
             // Otherwise keep the order: typed families, the argument budget,
             // then BindV4Call (duplicates, release, typed contract, binding).
-            var arguments = JsonSerializer.SerializeToElement(request.Params?.Arguments ?? new Dictionary<string, JsonElement>());
-            if (HostBehavior.RemovedVaultReference(name, arguments) is { } credentialError)
-            {
-                result = V4Reject(name, credentialError);
-                return;
-            }
+            if (HostBehavior.RemovedVaultReference(name, arguments) is { } credentialError) return V4Reject(name, credentialError);
 #if TIA_ENGINE_HOST
             var validationArguments = TiaMcp.FoundationHost.CanonicalParameterTool.PublicRequestArguments(method, request, arguments);
 #else
@@ -209,7 +248,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 }
                 catch (InputRejectionException rejection) { error = rejection.ToError(rejection.IsLimit ? "arguments" : ""); }
             }
-            if (error != null) result = V4TargetReject(name, error, current: CurrentBehaviorTargets(name, arguments));
+            return error == null ? null : V4TargetReject(name, error, current: CurrentBehaviorTargets(name, arguments));
         }
 
         /// <summary>Counts, for the build log: how many tools / properties carry enum hints (reflection over the roster).</summary>

@@ -150,4 +150,84 @@ public sealed class WriteStagesContractTests
             ["interfaceType"] = "ServerInterface", ["interfaceName"] = "Interface" };
         Check(tool, evidence, "verifiedAbsent", writes, verified, true, r => Host.EngineeringToolContract.Map(tool, r, writes));
     }
+
+    [Theory, MemberData(nameof(Verification))]
+    public void Unified_screen_item(bool writes, bool? verified)
+    {
+        // UnifiedScreenItemsAdapter.cs:125-130, delete followed by an exact item lookup.
+        const string tool = "ManageUnifiedScreenItem";
+        var evidence = new JsonObject { ["operationSuccess"] = true, ["action"] = writes ? "delete" : "read",
+            ["itemName"] = "Button", ["mayHaveChanged"] = writes, ["dryRun"] = false };
+        Check(tool, evidence, "verifiedAbsent", writes, verified, true, r => Host.UnifiedHmiContract.Map(tool, r, writes, true));
+    }
+
+    [Theory, InlineData(true), InlineData(false)]
+    public void Unified_design_maps_property_readbacks(bool matches)
+    {
+        // UnifiedHmiAdapter.Design.cs:150-160 adds the path to a UnifiedUiModelLogic.VerifiedWrite row.
+        const string tool = "ApplyUnifiedHmiScreenDesign";
+        var row = new JsonObject { ["path"] = "Button", ["property"] = "Left", ["requested"] = 8, ["trySetResult"] = true,
+            ["readback"] = matches ? 8 : 0, ["verified"] = matches };
+        var evidence = new JsonObject { ["writeResults"] = new JsonArray(row), ["mayHaveChanged"] = true, ["operationSuccess"] = matches };
+        using var scope = Host.HardwareContract.UseRelease("21");
+        var body = Host.UnifiedHmiContract.Map(tool, new Host.ResponseMessage { Meta = evidence }, true, true).StructuredContent!.AsObject();
+        Assert.True(JsonNode.DeepEquals(evidence["writeResults"], body["data"]!["evidence"]!["writeResults"]));
+        Assert.Equal(matches ? StageState.Done : StageState.NotDone, WriteStages.For(tool, body)?.Readback);
+    }
+
+    [Theory, MemberData(nameof(Verification))]
+    public void Hmi_exchange_tag_delete(bool writes, bool? verified)
+    {
+        // HmiTagDeletion.cs:26-35, preview observes existence. Execution deletes and checks absence.
+        const string tool = "DeleteHmiTag";
+        var evidence = new JsonObject { ["operationSuccess"] = true, ["dryRun"] = !writes, ["mayHaveChanged"] = writes,
+            ["exists"] = !writes, ["referencesChecked"] = false };
+        Check(tool, evidence, "verifiedAbsent", writes, verified, true, r => Host.HmiExchangeContract.Map(tool, r, writes, true));
+    }
+
+    [Theory, MemberData(nameof(Verification))]
+    public void Hmi_inspection_script_import(bool writes, bool? verified)
+    {
+        // UnifiedGlobalScriptEdit.cs:267-285, the script is exported again after Import.
+        const string tool = "SetUnifiedGlobalScript";
+        var evidence = new JsonObject { ["operationSuccess"] = true, ["apiCallSuccess"] = true, ["importAttempted"] = writes,
+            ["moduleName"] = "Module", ["mayHaveChanged"] = writes, ["dryRun"] = !writes };
+        if (writes) evidence["importReturned"] = true;
+        Check(tool, evidence, "verificationSuccess", writes, verified, false, r => Host.HmiInspectionContract.Map(tool, r, writes, true));
+    }
+
+    [Theory, MemberData(nameof(Verification))]
+    public void Library_type_delete(bool writes, bool? verified)
+    {
+        // LibraryService.Manage.cs:52-67, the preview stops before deletion and the fresh type lookup.
+        const string tool = "ManageLibraryType";
+        var evidence = new JsonObject { ["operationSuccess"] = true, ["action"] = "delete", ["typePath"] = "Types/Pump",
+            ["dryRun"] = !writes, ["mayHaveChanged"] = writes };
+        Check(tool, evidence, "verifiedAbsent", writes, verified, true, r => Host.LibraryToolContract.Map(tool, r, writes));
+    }
+
+    [Theory, InlineData("save"), InlineData("close")]
+    public void Global_library_lifecycle_has_no_stages(string action)
+    {
+        // LibraryService.Global.cs:114-129, file-level actions on an open global library.
+        const string tool = "ManageGlobalLibrary";
+        var evidence = new JsonObject { ["action"] = action, ["libraryName"] = "Library", ["dryRun"] = false,
+            ["operationSuccess"] = true, ["mayHaveChanged"] = true };
+        using var scope = Host.HardwareContract.UseRelease("21");
+        var body = Host.LibraryToolContract.Map(tool, new Host.ResponseMessage { Meta = evidence }, true).StructuredContent!.AsObject();
+        Assert.Equal("succeeded", (string?)body["meta"]!["outcome"]);
+        Assert.Equal("completed", (string?)body["meta"]!["execution"]);
+        Assert.Null(WriteStages.For(tool, body));
+    }
+
+    [Theory, MemberData(nameof(Verification))]
+    public void Unified_runtime_settings(bool writes, bool? verified)
+    {
+        // UnifiedRuntimeSettingsAccess.cs:238-245,269-281, final pass over the requested fields after the last setter.
+        const string tool = "SetUnifiedRuntimeSettings";
+        var evidence = new JsonObject { ["operationSuccess"] = true, ["apiCallSuccess"] = true, ["dryRun"] = !writes,
+            ["proposed"] = new JsonObject { ["StartScreen"] = "Main" }, ["writeAttempted"] = writes, ["mayHaveChanged"] = writes };
+        if (writes) evidence["readback"] = new JsonObject { ["StartScreen"] = new JsonObject { ["value"] = "Main" } };
+        Check(tool, evidence, "verificationSuccess", writes, verified, false, r => Host.RuntimeToolContract.Map(tool, r, !writes, true));
+    }
 }
