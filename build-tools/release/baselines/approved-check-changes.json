@@ -10533,6 +10533,18 @@
           "identifier": "TiaOpenness.Core.Tests.EngineToolResultTests/PagingAndWarningsDoNotTurnIncompleteDataIntoSuccess( ):87b764a5a9e3346eccd55eae45040717436b0de39385caa323258f6d7cd80d14:1"
         }
       ]
+    },
+    {
+      "task": "BATCH-412",
+      "maintainerDate": "2026-12-03",
+      "reason": "VM411-FIX / BATCH-412.md: readable download route refused before download is a definite refusal (intended behaviour change); maintainer standing approval 2026-12-03",
+      "items": [
+        {
+          "path": "tests/KeptCode/TiaMcp.VerifiedImport.Net48.Tests/OnlineTransitionRefusalTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.Engine.Tests.OnlineTransitionRefusalTests/Route_write_followed_by_refusal_keeps_prior_changes( ):052a88514077e9337957c904c9701eaf7fe3ec0c80c05067db8f471cc9127997"
+        }
+      ]
     }
   ]
 }
