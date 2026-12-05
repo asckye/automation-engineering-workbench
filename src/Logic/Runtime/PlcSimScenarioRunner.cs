@@ -101,9 +101,9 @@ namespace TiaMcpServer.Runtime
                 row["error"] = ex.Message;
                 if (changes) { row["outcomeUnknown"] = true; OutcomeUnknown = true; }
             }
-            BudgetExceeded |= RemainingMs == 0;
             row["ok"] = ok;
             Steps.Add(row);
+            BudgetExceeded |= Steps.Count < scenario.Steps.Count && RemainingMs == 0;
             if (!ok) FailedSteps++;
             else if (assertion) AssertionsPassed++;
             return ok;

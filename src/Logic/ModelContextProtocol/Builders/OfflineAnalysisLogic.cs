@@ -64,6 +64,7 @@ namespace TiaMcpServer.ModelContextProtocol
             new Regex(DeclarationKind + @"\s+(""[^""]+""|[\p{L}_][\p{L}\p{N}_]*)" +
                 @"(\s*:\s*((?:_\.)?""[^""]+""|[^\s{]+))?", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex MemberRegex = new Regex(@"^(""[^""]+""|[A-Za-z_][\w]*)\s*(\{[^}]*\})?\s*:\s*(.+?)\s*$", RegexOptions.Compiled);
+        private static readonly Regex InlineStruct = new Regex(@"^(?:Array\s*\[.+\]\s*of\s+)?Struct$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex AttributePairRegex = new Regex(@"([A-Za-z_][\w]*)\s*:=\s*(""[^""]*""|'[^']*'|[^;,}]+)", RegexOptions.Compiled);
         private static readonly Regex QuotedCallRegex = new Regex(@"""([^""]+)""\s*(\{[^}]*\})?\s*\(", RegexOptions.Compiled);
         private static readonly Regex InstanceCallRegex = new Regex(@"#([A-Za-z_][\w]*)(?:\.([A-Za-z_][\w]*))?\s*(\{[^}]*\})?\s*\(", RegexOptions.Compiled);
@@ -83,6 +84,7 @@ namespace TiaMcpServer.ModelContextProtocol
             public string Path = "";
             public string Datatype = "";
             public string Traits = "";
+            internal bool IsDeclared = true;
         }
 
         public sealed class NetworkInfo

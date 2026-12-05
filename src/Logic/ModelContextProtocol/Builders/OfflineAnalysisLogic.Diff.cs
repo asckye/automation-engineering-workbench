@@ -195,7 +195,7 @@ namespace TiaMcpServer.ModelContextProtocol
             string[] sections = { "Input", "Output", "InOut", "Return" };
             var comparer = StringComparer.OrdinalIgnoreCase;
             InterfaceMember[] Members(BlockDocument document) =>
-                document.Members.Where(m => sections.Contains(m.Section) && m.Path.IndexOf('.') < 0).ToArray();
+                document.Members.Where(m => m.IsDeclared && sections.Contains(m.Section)).ToArray();
             Dictionary<string, InterfaceMember> Index(InterfaceMember[] members, string parameter)
             {
                 var index = new Dictionary<string, InterfaceMember>(comparer);

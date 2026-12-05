@@ -189,9 +189,7 @@ namespace TiaMcpServer.ModelContextProtocol
                             typeText = typeText.Trim().TrimEnd(';').Trim();
                             var path = structPrefix.Count == 0 ? name : string.Join(".", structPrefix) + "." + name;
                             doc.Members.Add(new InterfaceMember { Section = section, Path = path, Datatype = typeText });
-                            if (typeText.Equals("Struct", StringComparison.OrdinalIgnoreCase) || typeText
-                                    .EndsWith(" of Struct", StringComparison.OrdinalIgnoreCase))
-                                structPrefix.Add(name);
+                            if (InlineStruct.IsMatch(typeText)) structPrefix.Add(name);
                         }
                         continue;
                     }

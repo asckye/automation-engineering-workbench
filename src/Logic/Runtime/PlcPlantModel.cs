@@ -316,7 +316,12 @@ namespace TiaMcpServer.Runtime
             public override void SetFault(string mode)
             {
                 base.SetFault(mode);
-                if (mode == "fault") { latched = true; state = 1; }
+                if (mode == "fault")
+                {
+                    latched = true;
+                    state = 1;
+                    status = ComputeStatus((status & 0x200) != 0);
+                }
             }
 
             public override void Advance(int ms, Samples samples, Action<string?, object> emit)
@@ -347,12 +352,18 @@ namespace TiaMcpServer.Runtime
                     double change = 16384.0 * ms;
                     speedTimesRampMs = speedTimesRampMs < end ? Math.Min(end, speedTimesRampMs + change) : Math.Max(end, speedTimesRampMs - change);
                 }
-                status = (state == 1 ? 0x40 : state == 2 ? 1 : state == 3 ? 3 : 7) | (latched ? 8 : 0)
-                    | ((accepted & 6) << 3) | (plc ? 0x200 : 0);
-                if (state == 4 && Math.Abs(Speed - target) <= 256) status |= 0x100;
-                if (state == 4 && Speed == target) status |= 0x400;
+                status = ComputeStatus(plc);
                 emit(zsw1, Word(status, samples[zsw1].Type));
                 if (nist != null) emit(nist, Word(RoundedSpeed, samples[nist].Type));
+            }
+
+            private int ComputeStatus(bool plc)
+            {
+                int word = (state == 1 ? 0x40 : state == 2 ? 1 : state == 3 ? 3 : 7) | (latched ? 8 : 0)
+                    | ((accepted & 6) << 3) | (plc ? 0x200 : 0);
+                if (state == 4 && Math.Abs(Speed - target) <= 256) word |= 0x100;
+                if (state == 4 && Speed == target) word |= 0x400;
+                return word;
             }
 
             private static object Word(int value, string type) => type == "Int16" ? (object)unchecked((short)value) : unchecked((ushort)value);

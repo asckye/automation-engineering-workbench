@@ -217,9 +217,9 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             foreach (var sections in interfaceElement.Elements().Where(e => Local(e) == "Sections"))
                 foreach (var section in sections.Elements().Where(e => Local(e) == "Section"))
-                    ReadChildren(section, (string?)section.Attribute("Name") ?? "", "");
+                    ReadChildren(section, (string?)section.Attribute("Name") ?? "", "", declared: true);
 
-            void ReadChildren(XElement owner, string section, string prefix)
+            void ReadChildren(XElement owner, string section, string prefix, bool declared)
             {
                 foreach (var child in owner.Elements())
                 {
@@ -227,18 +227,21 @@ namespace TiaMcpServer.ModelContextProtocol
                     {
                         string name = MemberPathSegment((string?)child.Attribute("Name") ?? "");
                         string path = Append(prefix, name);
-                        doc.Members.Add(new InterfaceMember { Section = section, Path = path,
-                            Datatype = ((string?)child.Attribute("Datatype") ?? "").Trim(), Traits = MemberTraits(child) });
-                        ReadChildren(child, section, path);
+                        string datatype = ((string?)child.Attribute("Datatype") ?? "").Trim();
+                        string traits = MemberTraits(child, out bool informative);
+                        bool isDeclared = declared && !informative;
+                        doc.Members.Add(new InterfaceMember { Section = section, Path = path, Datatype = datatype,
+                            Traits = traits, IsDeclared = isDeclared });
+                        ReadChildren(child, section, path, isDeclared && InlineStruct.IsMatch(datatype));
                     }
                     else if (Local(child) == "Sections")
-                        ReadChildren(child, section, prefix);
+                        ReadChildren(child, section, prefix, declared);
                     else if (Local(child) == "Section")
                     {
                         bool inherited = (string?)child.Attribute("Name") == "Base"
                             || Local(owner) == "Sections" && owner.Parent is XElement enclosing && Local(enclosing) == "Section"
                                 && (string?)enclosing.Attribute("Name") != "Base";
-                        ReadChildren(child, section, inherited ? Append(prefix, "Base") : prefix);
+                        ReadChildren(child, section, inherited ? Append(prefix, "Base") : prefix, declared && !inherited);
                     }
                 }
             }
@@ -250,15 +253,16 @@ namespace TiaMcpServer.ModelContextProtocol
         internal static string MemberPathSegment(string name) => name == "Base" || name.Contains(".") || name.Contains("\"")
             ? "\"" + name.Replace("\"", "\"\"") + "\"" : name;
 
-        private static string MemberTraits(XElement member)
+        private static string MemberTraits(XElement member, out bool informative)
         {
             var traits = new StringBuilder();
             var remanence = member.Attribute("Remanence");
             if (remanence != null) traits.Append(" Remanence=").Append(remanence.Value);
             var accessibility = ((string?)member.Attribute("Accessibility"))?.Trim();
             if (accessibility != null && accessibility != "Public") traits.Append(" Accessibility=").Append(accessibility);
-            var informative = ((string?)member.Attribute("Informative"))?.Trim();
-            if (informative == "1" || bool.TryParse(informative, out var flag) && flag) traits.Append(" Informative=true");
+            var informativeText = ((string?)member.Attribute("Informative"))?.Trim();
+            informative = informativeText == "1" || bool.TryParse(informativeText, out var flag) && flag;
+            if (informative) traits.Append(" Informative=true");
             var start = Child(member, "StartValue");
             if (start != null) traits.Append(" StartValue=").Append(start.Value.Trim());
             var comment = Child(member, "Comment");

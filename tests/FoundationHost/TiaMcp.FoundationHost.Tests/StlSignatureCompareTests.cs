@@ -56,6 +56,113 @@ public sealed class StlSignatureCompareTests
     }
 
     [Fact]
+    public void Signature_compares_nested_members_and_quoted_segments_in_declaration_order()
+    {
+        const string left = """
+            FUNCTION_BLOCK FB1
+            VAR_INPUT
+            Cfg : Struct
+                MaxSpeed : Int;
+                Ready : Bool;
+            END_STRUCT;
+            "Cfg.MaxSpeed" : Int;
+            "Cmd.Run" : Bool;
+            END_VAR
+            BEGIN
+            END_FUNCTION_BLOCK
+            """;
+        string right = left.Replace("MaxSpeed : Int;", "Enabled : Bool;")
+            .Replace("Ready : Bool;", "Ready : Bool;\n    MaxSpeed : DInt;")
+            .Replace("\"Cmd.Run\"", "\"Cmd.Start\"");
+        var compared = OfflineAnalysisLogic.Compare(OfflineAnalysisLogic.ParseText(left, "left.awl"), OfflineAnalysisLogic.ParseText(right, "right.scl"), 0, 10);
+        var expected = JsonNode.Parse("""
+            {"sections":["Input","Output","InOut","Return"],"compatible":false,
+             "added":[{"section":"Input","path":"Cfg.Enabled","datatype":"Bool"},{"section":"Input","path":"\"Cmd.Start\"","datatype":"Bool"}],
+             "removed":[{"section":"Input","path":"\"Cmd.Run\"","datatype":"Bool"}],
+             "typeChanged":[{"section":"Input","path":"Cfg.MaxSpeed","left":"Int","right":"DInt"}],"sectionChanged":[],
+             "orderChanged":[{"section":"Input","left":["Cfg","Cfg.MaxSpeed","Cfg.Ready","\"Cfg.MaxSpeed\""],
+                               "right":["Cfg","Cfg.Ready","Cfg.MaxSpeed","\"Cfg.MaxSpeed\""]}]}
+            """);
+        Assert.True(JsonNode.DeepEquals(expected, compared["signature"]), compared["signature"]!.ToJsonString());
+    }
+
+    [Fact]
+    public void Xml_signature_keeps_inline_declarations_and_ignores_exported_type_details()
+    {
+        const string source = """
+            FUNCTION_BLOCK FB1
+            VAR_INPUT
+            Drive : "DriveType";
+            "Cfg.List" : Array[1..2] of Struct
+                Ready : Bool;
+            END_STRUCT;
+            END_VAR
+            BEGIN
+            END_FUNCTION_BLOCK
+            """;
+        const string xml = """
+            <Document><SW.Blocks.FB ID="0"><AttributeList><Name>FB1</Name><Interface>
+            <Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5"><Section Name="Input">
+              <Member Name="Drive" Datatype="&quot;DriveType&quot;"><Sections><Section Name="None">
+                <Member Name="State" Datatype="Struct"><Member Name="Running" Datatype="Bool"/></Member>
+              </Section></Sections></Member>
+              <Member Name="Cfg.List" Datatype="Array[1..2] of Struct">
+                <Member Name="Ready" Datatype="Bool"/>
+                <Member Name="Details" Datatype="Struct" Informative="1"><Member Name="Size" Datatype="Int"/></Member>
+              </Member>
+              <Sections Datatype="&quot;BaseFB&quot;"><Section Name="Input"><Member Name="Inherited" Datatype="Int"/></Section></Sections>
+            </Section></Sections></Interface></AttributeList></SW.Blocks.FB></Document>
+            """;
+        var stl = OfflineAnalysisLogic.ParseText(source, "drive.awl");
+        JsonObject Compare(string export) => OfflineAnalysisLogic.Compare(stl, OfflineAnalysisLogic.ParseText(export, "drive.xml"), 0, 10);
+
+        var equal = Compare(xml);
+        Assert.True((bool?)equal["signature"]!["compatible"], equal["signature"]!.ToJsonString());
+        var expanded = equal["structural"]!["interface"]!["added"]!.AsArray().Select(m => (string?)m!["path"]);
+        Assert.Contains("Drive.State.Running", expanded);
+        Assert.Contains("Base.Inherited", expanded);
+        Assert.Contains("\"Cfg.List\".Details.Size", expanded);
+        var changed = Compare(xml.Replace("Name=\"Ready\" Datatype=\"Bool\"", "Name=\"Ready\" Datatype=\"Int\""))["signature"]!;
+        Assert.False((bool?)changed["compatible"]);
+        Assert.Equal("\"Cfg.List\".Ready", (string?)Assert.Single(changed["typeChanged"]!.AsArray())!["path"]);
+    }
+
+    [Fact]
+    public void Xml_and_stl_signatures_compare_a_leaf_inside_two_inline_structs()
+    {
+        const string xml = """
+            <Document><SW.Blocks.FB ID="0"><AttributeList><Name>FB1</Name><Interface>
+            <Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5"><Section Name="Input">
+              <Member Name="Drive" Datatype="Struct">
+                <Member Name="Limits" Datatype="Struct"><Member Name="MaxSpeed" Datatype="Int"/></Member>
+              </Member>
+            </Section></Sections></Interface></AttributeList></SW.Blocks.FB></Document>
+            """;
+        const string stl = """
+            FUNCTION_BLOCK FB1
+            VAR_INPUT
+                Drive : Struct
+                    Limits : Struct
+                        MaxSpeed : Int;
+                    END_STRUCT;
+                END_STRUCT;
+            END_VAR
+            BEGIN
+            END_FUNCTION_BLOCK
+            """;
+        var export = OfflineAnalysisLogic.ParseText(xml, "drive.xml");
+        JsonNode Signature(string source) => OfflineAnalysisLogic.Compare(export,
+            OfflineAnalysisLogic.ParseText(source, "drive.awl"), 0, 10)["signature"]!;
+
+        Assert.True((bool?)Signature(stl)["compatible"]);
+        var changed = Signature(stl.Replace("MaxSpeed : Int;", "MaxSpeed : DInt;"));
+        Assert.False((bool?)changed["compatible"]);
+        var member = Assert.Single(changed["typeChanged"]!.AsArray())!;
+        Assert.Equal(("Input", "Drive.Limits.MaxSpeed", "Int", "DInt"),
+            ((string?)member["section"], (string?)member["path"], (string?)member["left"], (string?)member["right"]));
+    }
+
+    [Fact]
     public void Data_only_AWL_document_renders_its_members_and_source()
     {
         const string source = "DATA_BLOCK DB 3\nSTRUCT\n Ready : Bool;\nEND_STRUCT;\nBEGIN\n Ready := FALSE;\nEND_DATA_BLOCK";

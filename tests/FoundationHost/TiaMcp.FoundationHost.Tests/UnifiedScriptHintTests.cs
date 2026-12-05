@@ -23,6 +23,71 @@ public sealed class UnifiedScriptHintTests
     }
 
     [Fact]
+    public void Template_expressions_scan_nested_code_and_preserve_source_positions()
+    {
+        const string source = """
+            const s = `literal SmartTags("Hidden") \${SmartTags("Escaped")}
+            ${ {value: `nested ${SmartTags("Speed")} SmartTags("Hidden")`, brace: "}"} /* } */ }
+            ${SmartTags("Cnt")++} SmartTags("Hidden")`;
+            """;
+        var hints = UnifiedScriptHints.Scan(source);
+        Assert.Equal(2, hints.Count);
+        string[] lines = source.Split('\n');
+        foreach (var (index, expression) in new[] { (0, "SmartTags(\"Speed\")"), (1, "SmartTags(\"Cnt\")++") })
+        {
+            var plain = Assert.Single(UnifiedScriptHints.Scan(expression))!;
+            var nested = hints[index]!;
+            Assert.Equal(index + 2, (int?)nested["line"]);
+            Assert.Equal(lines[index + 1].IndexOf(expression, StringComparison.Ordinal) + 1, (int?)nested["column"]);
+            foreach (string key in new[] { "rule", "match", "message", "unifiedEquivalent", "equivalentStatus" })
+                Assert.True(System.Text.Json.Nodes.JsonNode.DeepEquals(plain[key], nested[key]), key);
+        }
+    }
+
+    [Theory]
+    [InlineData("SmartTags(\"Cnt\") += 1")]
+    [InlineData("SmartTags(\"Cnt\") -= 1")]
+    [InlineData("SmartTags(\"Cnt\") *= 2")]
+    [InlineData("SmartTags(\"Cnt\") /= 2")]
+    [InlineData("SmartTags(\"Cnt\") %= 2")]
+    [InlineData("SmartTags(\"Cnt\") &= 1")]
+    [InlineData("SmartTags(\"Cnt\") |= 1")]
+    [InlineData("SmartTags(\"Cnt\") ^= 1")]
+    [InlineData("SmartTags(\"Cnt\") <<= 1")]
+    [InlineData("SmartTags(\"Cnt\") >>= 1")]
+    [InlineData("SmartTags(\"Cnt\") >>>= 1")]
+    [InlineData("SmartTags(\"Cnt\") **= 2")]
+    [InlineData("SmartTags(\"Cnt\") ??= 1")]
+    [InlineData("SmartTags(\"Cnt\") &&= 1")]
+    [InlineData("SmartTags(\"Cnt\") ||= 1")]
+    [InlineData("SmartTags(\"Cnt\")++")]
+    [InlineData("SmartTags(\"Cnt\")--")]
+    [InlineData("++ /* before */ SmartTags(\"Cnt\")")]
+    [InlineData("--SmartTags(\"Cnt\")")]
+    [InlineData("++HMIRuntime.SmartTags(\"Cnt\")")]
+    [InlineData("x = -- /* prefix */ HMIRuntime . /* member */ SmartTags(\"Cnt\")")]
+    public void Updates_require_reading_and_writing_the_tag(string source)
+    {
+        var hint = Assert.Single(UnifiedScriptHints.Scan(source))!;
+        Assert.Equal("UJS001", (string?)hint["rule"]);
+        Assert.Equal("none", (string?)hint["equivalentStatus"]);
+        Assert.Null(hint["unifiedEquivalent"]);
+        Assert.Contains("read", (string)hint["message"]!, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("writ", (string)hint["message"]!, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Postfix_updates_in_the_previous_statement_leave_the_following_tag_read_intact()
+    {
+        foreach (string statement in new[] { "i++", "arr[i] /* postfix */ --", "(i)++ // next line" })
+        {
+            var hint = Assert.Single(UnifiedScriptHints.Scan(statement + "\nSmartTags(\"A\").Read()"))!;
+            Assert.Equal("Tags(\"A\").Read()", (string?)hint["unifiedEquivalent"]);
+            Assert.Equal(2, (int?)hint["line"]);
+        }
+    }
+
+    [Fact]
     public void Scanner_handles_incomplete_and_arbitrary_text()
     {
         foreach (string input in new[] { "\"/* open", "/* open", "'abc", "`x", "" }) Assert.Empty(UnifiedScriptHints.Scan(input));

@@ -207,6 +207,19 @@ namespace TiaMcp.Engine.Tests
         }
 
         [Fact]
+        public void Fault_after_PLC_releases_control_immediately_reports_the_latched_status()
+        {
+            var f = Drive();
+            f.Step();
+            f.Step();
+            f.Tags["control"] = ("UInt16", (ushort)0);
+            f.Step();
+            f.Fault("fault");
+            Assert.Equal("fault", (string?)f.State["state"]);
+            Assert.Equal(0x078, (int?)f.State["zsw1"]);
+        }
+
+        [Fact]
         public void Drive_holds_status_bits_when_the_PLC_releases_control()
         {
             var f = Drive();

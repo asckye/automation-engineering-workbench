@@ -29,11 +29,18 @@ namespace TiaMcpServer.Siemens
             @"|^[^\S\r\n]*(?<UJS007>(?i:Dim\s|End[^\S\r\n]+(?:If|Sub|Function)\b))",
             RegexOptions.Multiline | RegexOptions.CultureInvariant);
         private static readonly Regex Literal = new Regex(@"^\s*(?:""([^""]*)""|'([^']*)')\s*$");
+        // Walk back from SmartTags across any dotted qualifier. An operand before ++ or -- makes it postfix.
+        private const string IdentifierPart = @"\w$\u200C\u200D";
+        private static readonly Regex PrefixUpdate = new Regex(
+            @"(?<![" + IdentifierPart + @")\]]\s*)(?:\+\+|--)\s*(?:[" + IdentifierPart + @"]+\s*\.\s*)*\G", RegexOptions.RightToLeft);
+        private static readonly Regex CompoundAssignment = new Regex(@"\G(?:[+\-*/%&|^]|<<|>>|>>>|\*\*|\?\?|&&|\|\|)=");
 
         private static string Mask(string text, out Dictionary<int, int> closing)
         {
             char[] masked = text.ToCharArray();
             var open = new Stack<int>();
+            // True marks an interpolation. False marks an ordinary brace inside its expression.
+            var templateBraces = new Stack<bool>();
             closing = new Dictionary<int, int>();
             char quote = '\0';
             bool escaped = false, lineComment = false, blockComment = false;
@@ -57,6 +64,12 @@ namespace TiaMcpServer.Siemens
                 else if (quote != '\0')
                 {
                     if (!escaped && ch == quote) quote = '\0';
+                    else if (quote == '`' && !escaped && ch == '$' && next == '{')
+                    {
+                        templateBraces.Push(true);
+                        quote = '\0';
+                        i++;
+                    }
                     else masked[i] = ' ';
                     escaped = !escaped && ch == '\\';
                 }
@@ -68,10 +81,38 @@ namespace TiaMcpServer.Siemens
                     masked[++i] = ' ';
                 }
                 else if (ch == '\'' || ch == '"' || ch == '`') quote = ch;
+                else if (ch == '{' && templateBraces.Count > 0) templateBraces.Push(false);
+                else if (ch == '}' && templateBraces.Count > 0)
+                {
+                    if (templateBraces.Pop()) quote = '`';
+                }
                 else if (ch == '(') open.Push(i);
                 else if (ch == ')' && open.Count > 0) closing.Add(open.Pop(), i);
             }
             return new string(masked);
+        }
+
+        private enum TagAccess { Read, Write, Update }
+
+        private static bool IsIncrementOrDecrement(string code, int start) =>
+            start >= 0 && start + 1 < code.Length && code[start] is '+' or '-' && code[start] == code[start + 1];
+
+        private static TagAccess AccessDirection(string code, int start, int end)
+        {
+            if (PrefixUpdate.IsMatch(code, start)) return TagAccess.Update;
+
+            int next = end + 1;
+            bool sameLine = true;
+            while (next < code.Length && char.IsWhiteSpace(code[next]))
+            {
+                if (code[next] is '\r' or '\n' or '\u2028' or '\u2029') sameLine = false;
+                next++;
+            }
+            if (next == code.Length) return TagAccess.Read;
+            char second = next + 1 < code.Length ? code[next + 1] : '\0';
+            if (sameLine && IsIncrementOrDecrement(code, next) || CompoundAssignment.IsMatch(code, next))
+                return TagAccess.Update;
+            return code[next] == '=' && second != '=' && second != '>' ? TagAccess.Write : TagAccess.Read;
         }
 
         internal static IEnumerable<JsonObject> Hints(string text)
@@ -91,18 +132,16 @@ namespace TiaMcpServer.Siemens
                 }
                 string? equivalent = rule.Equivalent;
                 string status = rule.Status;
+                string message = rule.Message;
                 if (rule.Id == "UJS001")
                 {
                     int paren = found.Index + found.Length - 1;
                     string name = "<name>";
-                    bool write = false;
+                    var access = TagAccess.Read;
                     if (closing.TryGetValue(paren, out int end))
                     {
-                        int next = end + 1;
-                        while (next < masked.Length && char.IsWhiteSpace(masked[next])) next++;
-                        write = next < masked.Length && masked[next] == '='
-                            && (next + 1 == masked.Length || masked[next + 1] != '=' && masked[next + 1] != '>');
-                        if (!write)
+                        access = AccessDirection(masked, found.Index, end);
+                        if (access == TagAccess.Read)
                         {
                             var literal = Literal.Match(masked, paren + 1, end - paren - 1);
                             if (literal.Success)
@@ -114,11 +153,12 @@ namespace TiaMcpServer.Siemens
                             }
                         }
                     }
-                    if (write) status = "none";
+                    if (access == TagAccess.Update) message = "Classic SmartTags update. Read the current tag value, then write the updated value.";
+                    if (access != TagAccess.Read) status = "none";
                     else equivalent = "Tags(\"" + name + "\").Read()";
                 }
                 yield return new JsonObject { ["rule"] = rule.Id, ["category"] = rule.Category, ["line"] = line,
-                    ["column"] = found.Index - lineStart + 1, ["match"] = text.Substring(found.Index, found.Length), ["message"] = rule.Message,
+                    ["column"] = found.Index - lineStart + 1, ["match"] = text.Substring(found.Index, found.Length), ["message"] = message,
                     ["unifiedEquivalent"] = equivalent, ["equivalentStatus"] = status };
             }
         }

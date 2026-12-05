@@ -47,9 +47,12 @@ namespace TiaMcpServer.ModelContextProtocol
             private int eligible, resolved, ambiguous;
             private readonly Dictionary<string, SortedSet<string>> names = new Dictionary<string, SortedSet<string>>();
 
+            private static string LookupAddress(string address) => address.EndsWith(":P", StringComparison.OrdinalIgnoreCase)
+                ? address.Substring(0, address.Length - 2) : address;
+
             internal void Add(string address, string name)
             {
-                string key = Normalize(address, true);
+                string key = LookupAddress(Normalize(address, true));
                 if (!names.TryGetValue(key, out var matches)) names[key] = matches = new SortedSet<string>(StringComparer.Ordinal);
                 matches.Add(name);
             }
@@ -58,7 +61,7 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 if (address.Length == 0 || "IQMPTC".IndexOf(address[0]) < 0) return;
                 eligible++;
-                if (!names.TryGetValue(address, out var matches)) return;
+                if (!names.TryGetValue(LookupAddress(address), out var matches)) return;
                 if (matches.Count == 1)
                 {
                     resolved++;
@@ -81,7 +84,16 @@ namespace TiaMcpServer.ModelContextProtocol
         private static string Normalize(string operand, bool german)
         {
             string address = Regex.Replace(operand.ToUpperInvariant(), @"[%\s]", "");
-            return german ? GermanArea.Replace(address, m => m.Value switch { "PE" => "PI", "PA" => "PQ", "E" => "I", "A" => "Q", _ => "C" }) : address;
+            return german ? TranslateArea(address) : address;
+        }
+
+        private static string TranslateArea(string address) =>
+            GermanArea.Replace(address, m => m.Value switch { "PE" => "PI", "PA" => "PQ", "E" => "I", "A" => "Q", _ => "C" });
+
+        private static bool IsGermanAddress(string operand)
+        {
+            string address = Normalize(operand, false);
+            return GermanArea.IsMatch(address) && AbsoluteAddress.IsMatch(TranslateArea(address));
         }
 
         private static bool DetectGerman(Source source, string parameter)
@@ -90,7 +102,8 @@ namespace TiaMcpServer.ModelContextProtocol
             foreach (var s in source.Blocks.SelectMany(b => b.Statements))
             {
                 var marker = s.Source.TrimEnd('(').ToUpperInvariant();
-                if (German.ContainsKey(marker)) german ??= s;
+                if (German.ContainsKey(marker) || !Jumps.Contains(marker) && (IsGermanAddress(s.Operand)
+                    || s.Parameters?.Any(arg => IsGermanAddress(arg.Operand)) == true)) german ??= s;
                 if (International.Contains(marker)) international ??= s;
                 if (german != null && international != null)
                     throw new AdapterPreconditionException($"The STL source mixes German and international mnemonics ({german.Source} at line {german.Line}, " +
@@ -183,8 +196,10 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (!jump) ScanOperand(op, s.Operand, s.Line, german, Report);
                 if (s.Callee != null)
                 {
+                    if (s.InstanceOperand != null && AbsoluteBlock.IsMatch(s.InstanceOperand)) Report(6, s.InstanceOperand, s.Line);
                     if (calls.Count == StructureLimit) truncated = true;
-                    else calls.Add(new JsonObject { ["kind"] = op, ["name"] = s.Callee, ["instance"] = s.Instance, ["line"] = s.Line });
+                    else calls.Add(new JsonObject { ["kind"] = op, ["name"] = s.Callee,
+                        ["instance"] = s.InstanceOperand == null ? null : CallSymbol(s.InstanceOperand), ["line"] = s.Line });
                 }
                 if (s.Parameters != null)
                     foreach (var arg in s.Parameters) ScanOperand("", arg.Operand, arg.Line, german, Report);

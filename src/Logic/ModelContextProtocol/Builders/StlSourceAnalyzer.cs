@@ -18,9 +18,12 @@ namespace TiaMcpServer.ModelContextProtocol
         private static readonly Regex EndDirective =
             new Regex(@"^END_(?:FUNCTION_BLOCK|FUNCTION|ORGANIZATION_BLOCK|DATA_BLOCK|TYPE|NETWORK|VAR|STRUCT)\s*;?$", Syntax);
         internal static readonly Regex NetworkTitle = new Regex(@"^TITLE\s*=\s*(.*)$", Syntax);
-        private const string CallName = @"(?:""[^""]+""|(?:S?F[BC]|DB)\s*\d+\b|[#\w.]+)";
+        private const string CallName = @"(?:""[^""]+""|(?:S?F[BC]|D[BI])\s*\d+\b(?!\.)|[#\w.]+)";
         private static readonly Regex CallTarget = new Regex("^(" + CallName + @")(?:\s*,\s*(" + CallName + "))?", Syntax);
-        private static readonly Regex AbsoluteBlock = new Regex(@"^(?:S?F[BC]|DB)\s*\d+$", Syntax);
+        private static readonly Regex AbsoluteBlock = new Regex(@"^(?:S?F[BC]|D[BI])\s*\d+$", Syntax);
+
+        private static string CallSymbol(string operand) =>
+            AbsoluteBlock.IsMatch(operand) ? Regex.Replace(operand, @"\s", "").ToUpperInvariant() : operand.Trim('"');
 
         internal sealed class Block
         {
@@ -43,7 +46,7 @@ namespace TiaMcpServer.ModelContextProtocol
         internal sealed class Statement
         {
             internal string Source = "", Operand = "";
-            internal string? Label, Callee, Instance;
+            internal string? Label, Callee, InstanceOperand;
             internal int Line, Network;
             internal List<(int Line, string Operand)>? Parameters;
         }
@@ -175,15 +178,12 @@ namespace TiaMcpServer.ModelContextProtocol
             private static bool IsCall(string mnemonic) => mnemonic.Equals("CALL", StringComparison.OrdinalIgnoreCase)
                 || mnemonic.Equals("UC", StringComparison.OrdinalIgnoreCase) || mnemonic.Equals("CC", StringComparison.OrdinalIgnoreCase);
 
-            private static string CallSymbol(string value) =>
-                AbsoluteBlock.IsMatch(value) ? Regex.Replace(value, @"\s", "").ToUpperInvariant() : value.Trim('"');
-
             private void ReadCall(Statement statement, Network network, ref int index, int end)
             {
                 var target = CallTarget.Match(statement.Operand);
                 if (!target.Success) return;
                 statement.Callee = CallSymbol(target.Groups[1].Value);
-                if (target.Groups[2].Success) statement.Instance = CallSymbol(target.Groups[2].Value);
+                if (target.Groups[2].Success) statement.InstanceOperand = target.Groups[2].Value;
                 string rest = statement.Operand.Substring(target.Length).TrimStart();
                 statement.Operand = target.Groups[1].Value;
                 if (rest.Length == 0 && !code[index].EndsWith(";", StringComparison.Ordinal)

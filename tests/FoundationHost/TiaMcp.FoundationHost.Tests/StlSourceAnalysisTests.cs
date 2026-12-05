@@ -54,6 +54,61 @@ public sealed class StlSourceAnalysisTests
     }
 
     [Fact]
+    public void German_operand_areas_identify_the_dialect_with_shared_instructions()
+    {
+        var data = new JsonObject();
+        const string source = "O E 0.0\n= A 0.0\nL PEW 256";
+        StlSourceAnalyzer.Analyze(source, "sourceText", () => new StlSourceAnalyzer.Symbols(), new MigrationFindings("", 10), data);
+        Assert.Equal("german", (string?)data["mnemonics"]);
+        Assert.Equal(new[] { "E 0.0", "A 0.0", "PEW 256" }, data["findings"]!.AsArray().Select(f => (string?)f!["operand"]));
+        Assert.Equal(3, (int?)data["stl"]!["riskCounts"]!["absoluteAddress"]);
+    }
+
+    [Theory]
+    [InlineData("S Z 1", "german", 1)]
+    [InlineData("CALL \"Sub\" (In1 := PAW 64);", "german", 1)]
+    [InlineData("AW2: JU AW2\nL \"PEW256\"\nL DB1.DBX0.0", "international", 1)]
+    public void German_area_detection_uses_only_address_operands(string source, string dialect, int absoluteAddresses)
+    {
+        var data = new JsonObject();
+        StlSourceAnalyzer.Analyze(source, "sourceText", () => new StlSourceAnalyzer.Symbols(), new MigrationFindings("", 10), data);
+        Assert.Equal(dialect, (string?)data["mnemonics"]);
+        Assert.Equal(absoluteAddresses, (int?)data["stl"]!["riskCounts"]!["absoluteAddress"]);
+    }
+
+    [Fact]
+    public void Peripheral_address_uses_the_base_tag_and_retains_the_source_operand()
+    {
+        var data = new JsonObject();
+        var symbols = new StlSourceAnalyzer.Symbols();
+        symbols.Add("%IW64", "Speed");
+        StlSourceAnalyzer.Analyze("L IW64:p", "sourceText", () => symbols, new MigrationFindings("", 10), data);
+        var finding = Assert.Single(data["findings"]!.AsArray())!;
+        Assert.Equal("IW64:p", (string?)finding["operand"]);
+        Assert.Equal("Speed", (string?)finding["symbol"]);
+        Assert.Equal(1, (int?)data["stl"]!["symbolLookup"]!["resolved"]);
+    }
+
+    [Fact]
+    public void Calls_report_only_unquoted_absolute_instance_blocks()
+    {
+        const string source = """
+            CALL "FB1", DB20
+            CALL FB 1, DI20
+            CALL "FB2", DB 20
+            CALL "FB2", "DB20"
+            CALL "FB2", DB20.Nested
+            """;
+        var data = new JsonObject();
+        StlSourceAnalyzer.Analyze(source, "sourceText", () => new StlSourceAnalyzer.Symbols(), new MigrationFindings("", 10), data);
+        Assert.Equal(new[] { ("DB20", 1), ("FB 1", 2), ("DI20", 2), ("DB 20", 3) },
+            data["findings"]!.AsArray().Where(f => (string?)f!["rule"] == "STL007")
+                .Select(f => ((string)f!["operand"]!, (int)f["line"]!)));
+        Assert.Equal(new[] { "DB20", "DI20", "DB20", "DB20", "DB20.Nested" },
+            data["stl"]!["blocks"]![0]!["calls"]!.AsArray().Select(c => (string?)c!["instance"]));
+    }
+
+    [Fact]
     public async Task Mixed_sources_and_unknown_language_name_the_rejected_parameter()
     {
         using var host = new DiscoveryFixture("21");

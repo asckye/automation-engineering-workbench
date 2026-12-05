@@ -182,6 +182,32 @@ namespace TiaMcp.Engine.Tests
         }
 
         [Fact]
+        public void Final_write_completes_exactly_at_the_budget_boundary()
+        {
+            var target = new Target { NowMs = PlcSimAdvancedLogic.ScenarioBudgetMs - 2, WriteMs = 2 };
+            var result = Run(target, """{"write":{"A":4}}""");
+            Assert.True((bool?)Assert.Single(result.Steps)!["ok"]);
+            Assert.Equal(PlcSimAdvancedLogic.ScenarioBudgetMs, target.NowMs);
+            Assert.False(result.BudgetExceeded);
+            Assert.True(result.Passed);
+            Assert.True(result.DataComplete);
+        }
+
+        [Fact]
+        public void Final_fault_reports_drive_status_without_another_cycle()
+        {
+            var target = new Target();
+            target.Types["control"] = target.Types["status"] = "UInt16";
+            var result = Run(target, """
+                {"write":{"control":1150}},{"cycles":1},{"fault":{"component":"drive","mode":"fault"}}
+                """, ""","plantModel":{"cycleMs":10,"components":[{"id":"drive","kind":"profidrive","stw1":"control","zsw1":"status","rampMs":100}]}""");
+            Assert.True(result.Passed);
+            var state = result.PlantModel!["components"]![0]!["state"]!;
+            Assert.Equal("fault", (string?)state["state"]);
+            Assert.Equal(0x278, (int?)state["zsw1"]);
+        }
+
+        [Fact]
         public void Final_poll_can_match_after_a_budget_clipped_sleep()
         {
             var target = new Target { NowMs = PlcSimAdvancedLogic.ScenarioBudgetMs - 3 };
