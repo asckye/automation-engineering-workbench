@@ -10516,6 +10516,23 @@
           "identifier": "TiaMcp.Engine.Tests.MetaStagesTests/WriteStages_profiles_name_registered_tools( ):a817ff94b624417f51df5eb3b7c70a5dd0641206579a7e56782e936de61ca725:1"
         }
       ]
+    },
+    {
+      "task": "PR15-FIX",
+      "maintainerDate": "2026-12-05",
+      "reason": "PR #15 / PR15-FIX.md: succeeded with partial completeness shown as succeeded-limited; maintainer approved 2026-12-05",
+      "items": [
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/CallJournalTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Core.Tests.CallJournalTests/Projection_classification_matches_the_P6_25_reader( string outcome , string completeness , string expected ):7c565e0ba4cff76ebf5c0ded0c8287a3876bf47939f500b396de93786f135872:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/EngineToolResultTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Core.Tests.EngineToolResultTests/PagingAndWarningsDoNotTurnIncompleteDataIntoSuccess( ):87b764a5a9e3346eccd55eae45040717436b0de39385caa323258f6d7cd80d14:1"
+        }
+      ]
     }
   ]
 }
