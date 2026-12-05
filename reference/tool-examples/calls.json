@@ -40409,7 +40409,7 @@
             "argumentsMode": "complete",
             "arguments": {
               "scenario": {
-                "instance": "<instance>",
+                "instance": "MCP_SIM",
                 "mode": "singleStep",
                 "traceTags": [
                   "DB_Test.Step"
