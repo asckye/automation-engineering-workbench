@@ -8,10 +8,6 @@ using TiaMcp.Adapters.Native.Hmi;
 
 namespace Siemens.Engineering
 {
-    public sealed class EngineeringNotSupportedException : Exception
-    {
-        public EngineeringNotSupportedException(string message) : base(message) { }
-    }
     public sealed class EngineeringException : Exception
     {
         public EngineeringException(string message, Exception? inner = null) : base(message, inner) { }

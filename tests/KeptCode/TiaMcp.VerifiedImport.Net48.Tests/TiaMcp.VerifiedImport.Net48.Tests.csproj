@@ -16,6 +16,7 @@
     <ProjectReference Include="../../../src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
     <ProjectReference Include="../../Fixtures/TiaMcp.PlcPath.Fixture/TiaMcp.PlcPath.Fixture.csproj" Aliases="plcpathfixture" />
     <Compile Include="../../Adapters/TiaMcp.Adapters.Contracts.Tests/PlcArtifactRefusalTests.cs" />
+    <Compile Include="../../Adapters/TiaMcp.Adapters.Contracts.Tests/EngineeringNotSupportedException.cs" />
     <Compile Include="../../../src/Logic/ModelContextProtocol/Builders/PlcDocumentEditing.cs" />
     <Compile Include="../../../src/Shared/CompilerDiagnostics.cs" />
     <Compile Include="../../../src/Shared/HostFailurePolicy.cs" />

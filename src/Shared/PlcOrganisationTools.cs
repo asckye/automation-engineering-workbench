@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4;
 using TiaMcpServer.Siemens;
 using TiaMcpServer.Siemens.Services;
@@ -177,13 +178,22 @@ namespace TiaMcpServer.ModelContextProtocol
                 var data = _blocks.DeletePlcTagTable(softwarePath, tagTableName, dryRun, crossReferences);
                 int tagCount = data["tagCount"]?.GetValue<int>() ?? 0;
                 string constants = data["userConstantCount"] is JsonValue users && data["systemConstantCount"] is JsonValue system
-                    ? " with " + TiaMcp.Adapters.Contracts.PlcTagTableDeletionText.Constants(users.GetValue<int>(), system.GetValue<int>()) : "";
+                    ? " with " + PlcTagTableDeletionText.Constants(users.GetValue<int>(), system.GetValue<int>()) : "";
                 bool crossRefOk = data["crossReferenceAvailable"]?.GetValue<bool>() ?? false;
+                string counts = $"({tagCount} tag(s)){constants}";
+                string dryRunTail = "After verifying the preview, use dryRun=false, confirm=true and the exact bound expectedProjectFile to delete.";
+                if (dryRun && (bool?)data["dataComplete"] == false)
+                {
+                    var fields = (data["unavailableFields"] as JsonArray)?.Select(field => field!.GetValue<string>()).ToArray();
+                    string warning = PlcTagTableDeletionText.CountsWarning(fields, out bool countsAreLowerBounds);
+                    if (countsAreLowerBounds) counts = $"(observed {tagCount} tag(s){constants})";
+                    dryRunTail = " " + warning + " " + dryRunTail;
+                }
 
                 var report = BuildDeletionReport(
                     data, dryRun, crossRefOk,
-                    objectLabel: $"Tag table '{data["resolvedTagTablePath"]}' ({tagCount} tag(s)){constants}",
-                    dryRunTail: "After verifying the preview, use dryRun=false, confirm=true and the exact bound expectedProjectFile to delete.",
+                    objectLabel: $"Tag table '{data["resolvedTagTablePath"]}' {counts}",
+                    dryRunTail: dryRunTail,
                     extraWarning: null,
                     nextActions: dryRun
                         ? new JsonArray

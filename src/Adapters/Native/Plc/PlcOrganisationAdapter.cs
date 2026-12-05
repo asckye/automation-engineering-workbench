@@ -36,6 +36,16 @@ namespace TiaMcp.Adapters.Native.Plc
             return null;
         }
 
+        private static object? TryGetPropertyValue(object? target, string property, IDictionary<string, object?> meta, string field)
+        {
+            PropertyInfo? member;
+            try { member = target?.GetType().GetProperty(property); }
+            catch { /* swallow(probe-optional): an optional member that cannot be resolved has no getter to read */ return null; }
+            if (member == null) return null;
+            OptionalRead.TryRead(meta, field, () => member.GetValue(target), out var value);
+            return value;
+        }
+
         public Dictionary<string, object?> DeleteEmptyPlcBlockGroup(string softwarePath, string groupPath, bool dryRun=true)
             => ManagePlcUserGroup(softwarePath, "blocks", groupPath, "deleteEmpty", dryRun: dryRun).Meta;
 
@@ -45,6 +55,14 @@ namespace TiaMcp.Adapters.Native.Plc
             if (TryGetPropertyValue(collection, "Count") is int n) return n;
             if (collection is IEnumerable e and not string) return e.Cast<object?>().Count(x => x != null);
             return 0;
+        }
+
+        private static int CountOf(object owner, string property, IDictionary<string, object?> meta, string field)
+        {
+            var collection = TryGetPropertyValue(owner, property, meta, field);
+            // Enumeration supplies the actual count if Count throws. Enumeration errors still propagate.
+            if (collection is IEnumerable and not string) return CountOf(collection);
+            return TryGetPropertyValue(collection, "Count", meta, field) is int count ? count : 0;
         }
 
         private static bool TryInvokeVoidMethod(object target, string methodName)

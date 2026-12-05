@@ -24,12 +24,20 @@ namespace Siemens.Engineering.SW.Tags
 {
     public sealed class PlcTagTable
     {
-        public string Name { get; set; } = "";
-        public List<object> UserConstants { get; } = new();
+        public Action<string>? OnRead { get; set; }
+        public string Name { get => Read(nameof(Name), field); set; } = "";
+        public bool IsDefault { get => Read(nameof(IsDefault), field); set; }
+        public List<object> UserConstants { get => Read(nameof(UserConstants), field); } = new();
         public Action? OnDelete { get; set; }
         public void Delete() => OnDelete!();
-        public NamedList<CrossReference.ServiceProvider> Tags { get; } = new();
-        public NamedList<CrossReference.ServiceProvider> SystemConstants { get; } = new();
+        public NamedList<CrossReference.ServiceProvider> Tags { get => Read(nameof(Tags), field); } = new();
+        public NamedList<CrossReference.ServiceProvider> SystemConstants { get => Read(nameof(SystemConstants), field); } = new();
+
+        private T Read<T>(string property, T value)
+        {
+            OnRead?.Invoke(property);
+            return value;
+        }
     }
     public class PlcTagTableGroup
     {

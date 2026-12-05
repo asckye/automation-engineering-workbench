@@ -73,8 +73,14 @@ namespace TiaMcp.Adapters.Native.Plc
                     known);
             }
 
-            var name = TryGetPropertyValue(table, "Name")?.ToString() ?? wanted;
-            bool isDefault = TryGetPropertyValue(table, "IsDefault") is bool b && b;
+            var result = new Dictionary<string, object?>
+            {
+                ["softwarePath"] = softwarePath,
+                ["requestedTagTableName"] = tagTableName,
+                ["resolvedTagTablePath"] = resolvedPath
+            };
+            result["tagTableName"] = TryGetPropertyValue(table, "Name", result, "name")?.ToString() ?? wanted;
+            bool isDefault = TryGetPropertyValue(table, "IsDefault", result, "isDefault") is true;
             if (isDefault)
             {
                 // PLC 必须留一张默认变量表，删掉它 TIA 侧行为未定义。宁可挡住也不试。
@@ -83,33 +89,32 @@ namespace TiaMcp.Adapters.Native.Plc
                     "A PLC always needs one default table. To empty it, delete its tags individually in TIA.");
             }
 
-            var tags = CollectTagSummary(table, out int tagCount);
-            int userConstants = CountOf(TryGetPropertyValue(table, "UserConstants"));
-            int systemConstants = CountOf(TryGetPropertyValue(table, "SystemConstants"));
+            result["isDefaultTable"] = isDefault;
+            var tags = CollectTagSummary(table, result, out int tagCount);
+            result["tagCount"] = tagCount;
+            result["tags"] = tags;
+            int userConstants = CountOf(table, "UserConstants", result, "userConstants");
+            int systemConstants = CountOf(table, "SystemConstants", result, "systemConstants");
+            result["userConstantCount"] = userConstants;
+            result["systemConstantCount"] = systemConstants;
+            result["dryRun"] = dryRun;
+            result["deleted"] = false;
+            result["verifiedAbsent"] = false;
 
+            string inventory = $"{tagCount} tag symbols, {PlcTagTableDeletionText.Constants(userConstants, systemConstants)}";
+            var unavailable = result.TryGetValue("unavailableFields", out var fields) ? (List<string>?)fields : null;
+            string fieldsWarning = PlcTagTableDeletionText.CountsWarning(unavailable, out bool countsAreLowerBounds);
+            string impact = countsAreLowerBounds
+                ? $"Deletion removes all tags and constants from this table. Observed counts were {inventory}."
+                : $"Deletion removes all {inventory} from this table.";
             var warnings = new List<object?>
             {
-                $"Deletion removes all {tagCount} tag symbols, {PlcTagTableDeletionText.Constants(userConstants, systemConstants)} from this table. "
-                + "HMI binds PLC tags by symbolic name. PLC compilation may report no error; the broken binding may only become visible on the screen.",
+                impact + " HMI binds PLC tags by symbolic name. PLC compilation may report no error; the broken binding may only become visible on the screen.",
                 "If the deleted tags are used by absolute address (%I/%Q/%M), the program can still compile, "
                 + "but all comments and symbols are lost and cannot be restored afterwards."
             };
 
-            var result = new Dictionary<string, object?>
-            {
-                ["softwarePath"] = softwarePath,
-                ["requestedTagTableName"] = tagTableName,
-                ["resolvedTagTablePath"] = resolvedPath,
-                ["tagTableName"] = name,
-                ["isDefaultTable"] = isDefault,
-                ["tagCount"] = tagCount,
-                ["tags"] = tags,
-                ["userConstantCount"] = userConstants,
-                ["systemConstantCount"] = systemConstants,
-                ["dryRun"] = dryRun,
-                ["deleted"] = false,
-                ["verifiedAbsent"] = false
-            };
+            if (unavailable != null) warnings.Add(fieldsWarning);
 
             string? crossRefReason = crossReferences ? _session.CrossReferenceRefusal(softwarePath) : "not queried (crossReferences=false)";
             bool crossRefQueried = false;
@@ -347,11 +352,11 @@ namespace TiaMcp.Adapters.Native.Plc
             return null;
         }
 
-        private static List<object?> CollectTagSummary(object table, out int tagCount)
+        private static List<object?> CollectTagSummary(object table, IDictionary<string, object?> meta, out int tagCount)
         {
             tagCount = 0;
             var arr = new List<object?>();
-            var tags = TryGetPropertyValue(table, "Tags");
+            var tags = TryGetPropertyValue(table, "Tags", meta, "tags");
             if (tags is not IEnumerable e || tags is string) return arr;
 
             foreach (var tag in e)
@@ -361,9 +366,9 @@ namespace TiaMcp.Adapters.Native.Plc
                 if (arr.Count >= TagPreviewLimit) continue;
                 arr.Add(new Dictionary<string, object?>
                 {
-                    ["name"] = TryGetPropertyValue(tag, "Name")?.ToString(),
-                    ["dataType"] = TryGetPropertyValue(tag, "DataTypeName")?.ToString(),
-                    ["address"] = TryGetPropertyValue(tag, "LogicalAddress")?.ToString()
+                    ["name"] = TryGetPropertyValue(tag, "Name", meta, "tags[].name")?.ToString(),
+                    ["dataType"] = TryGetPropertyValue(tag, "DataTypeName", meta, "tags[].dataType")?.ToString(),
+                    ["address"] = TryGetPropertyValue(tag, "LogicalAddress", meta, "tags[].address")?.ToString()
                 });
             }
             return arr;

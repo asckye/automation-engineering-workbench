@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `DeletePlcTagTable` previews now name unreadable fields. If a tag or constant count is unavailable, the preview labels the displayed counts as lower bounds.
+- `DeletePlcTagTable` 预览现在列出未能读取的字段。若无法确定变量数或常量数，预览会说明显示的数量为下限。
+
 ## [4.2.0] - 2026-12-05
 
 ### Added

@@ -2,6 +2,8 @@ extern alias plcpathfixture;
 using PathEngine = plcpathfixture::TiaMcp.Adapters.PlcFoundationEngine;
 using Block = plcpathfixture::Siemens.Engineering.SW.Blocks.PlcBlock;
 using Group = plcpathfixture::Siemens.Engineering.SW.Blocks.PlcBlockUserGroup;
+using TagTable = plcpathfixture::Siemens.Engineering.SW.Tags.PlcTagTable;
+using ServiceProvider = plcpathfixture::Siemens.Engineering.CrossReference.ServiceProvider;
 using PlcType = plcpathfixture::Siemens.Engineering.SW.Types.PlcType;
 using TiaMcp.Adapters.Contracts;
 using Xunit;
@@ -145,6 +147,151 @@ public sealed class PlcArtifactRefusalTests
         Assert.True(typeAdapter.MutationStarted);
         Assert.Same(type, Assert.Single(engine.Plc.TypeGroup.Types));
         Assert.Equal("STRUCT END_STRUCT", type.Declaration);
+    }
+
+    [Theory]
+    [InlineData("Name", "name")]
+    [InlineData("IsDefault", "isDefault")]
+    [InlineData("Tags", "tags")]
+    [InlineData("UserConstants", "userConstants")]
+    [InlineData("SystemConstants", "systemConstants")]
+    public void Tag_table_preview_reports_the_unread_field_and_qualifies_its_counts(string property, string field)
+    {
+        var engine = new PathEngine("19");
+        var table = new TagTable { Name = "Signals" };
+        engine.Plc.TagTableGroup.TagTables.Add(table);
+        var reads = new List<string>();
+        table.OnRead = member => {
+            reads.Add(member);
+            // The first Name read resolves the table. Fail only while building the preview.
+            if (reads.Count > 1 && member == property) throw new IOException();
+        };
+
+        var result = engine.Artifacts.DeletePlcTagTable("PLC", "Signals", true);
+
+        Assert.Equal(new[] { "Name", "Name", "IsDefault", "Tags", "UserConstants", "SystemConstants" }, reads);
+        Assert.Equal(false, result["dataComplete"]);
+        Assert.Equal(field, Assert.Single(Assert.IsType<List<string>>(result["unavailableFields"])));
+        var warnings = Assert.IsType<List<object?>>(result["warnings"]).OfType<string>();
+        Assert.Contains(field, Assert.Single(warnings, warning => warning.StartsWith("Some fields could not be read", StringComparison.Ordinal)));
+        if (property is "Tags" or "UserConstants" or "SystemConstants")
+            Assert.Contains(field, Assert.Single(warnings, warning => warning.Contains("lower bounds")));
+        else
+            Assert.DoesNotContain(warnings, warning => warning.Contains("lower bounds"));
+    }
+
+    [Fact]
+    public void Unreadable_is_default_keeps_the_exact_tag_and_constant_counts()
+    {
+        var engine = new PathEngine("19");
+        var table = new TagTable { Name = "Signals" };
+        table.Tags.Add(new ServiceProvider());
+        table.UserConstants.Add(new { Name = "Limit" });
+        table.OnRead = member => { if (member == "IsDefault") throw new IOException(); };
+        engine.Plc.TagTableGroup.TagTables.Add(table);
+
+        var result = engine.Artifacts.DeletePlcTagTable("PLC", "Signals", true);
+
+        Assert.Equal("isDefault", Assert.Single(Assert.IsType<List<string>>(result["unavailableFields"])));
+        Assert.Equal(1, result["tagCount"]);
+        Assert.Equal(1, result["userConstantCount"]);
+        var warnings = Assert.IsType<List<object?>>(result["warnings"]).OfType<string>();
+        Assert.Contains("Some fields could not be read (isDefault).", warnings);
+        Assert.DoesNotContain(warnings, warning => warning.Contains("lower bounds"));
+    }
+
+    [Fact]
+    public void Tag_table_preview_omits_unsupported_properties_without_marking_the_data_incomplete()
+    {
+        var engine = new PathEngine("19");
+        var table = new TagTable { Name = "Signals", OnRead = property => {
+            if (property != "Name") throw new Siemens.Engineering.EngineeringNotSupportedException(property);
+        } };
+        engine.Plc.TagTableGroup.TagTables.Add(table);
+
+        var result = engine.Artifacts.DeletePlcTagTable("PLC", "Signals", true);
+
+        Assert.False(result.ContainsKey("dataComplete"));
+        Assert.False(result.ContainsKey("unavailableFields"));
+        Assert.DoesNotContain(Assert.IsType<List<object?>>(result["warnings"]).OfType<string>(), warning => warning.Contains("lower bounds"));
+    }
+
+    private sealed class UnreadableTag : ServiceProvider
+    {
+        public string Name => throw new IOException();
+        public string DataTypeName => throw new IOException();
+        public string LogicalAddress => throw new IOException();
+    }
+
+    [Fact]
+    public void Tag_table_preview_aggregates_unread_tag_fields_and_keeps_the_observed_tag_count()
+    {
+        var engine = new PathEngine("19");
+        var table = new TagTable { Name = "Signals" };
+        table.Tags.AddRange([new UnreadableTag(), new UnreadableTag()]);
+        engine.Plc.TagTableGroup.TagTables.Add(table);
+
+        var result = engine.Artifacts.DeletePlcTagTable("PLC", "Signals", true);
+
+        Assert.Equal(2, result["tagCount"]);
+        Assert.Equal(false, result["dataComplete"]);
+        Assert.Equal(new[] { "tags[].name", "tags[].dataType", "tags[].address" }, Assert.IsType<List<string>>(result["unavailableFields"]));
+        var warnings = Assert.IsType<List<object?>>(result["warnings"]).OfType<string>();
+        Assert.Contains("Some fields could not be read (tags[].name, tags[].dataType, tags[].address).", warnings);
+        Assert.DoesNotContain(warnings, warning => warning.Contains("lower bounds"));
+    }
+
+    private class UnreadableCount
+    {
+        public int Count => throw new IOException();
+    }
+
+    private sealed class AmbiguousCount : UnreadableCount
+    {
+        public new long Count => throw new InvalidOperationException("An ambiguous lookup must not invoke a getter.");
+    }
+
+    [Fact]
+    public void Ambiguous_count_property_lookup_stays_silent()
+    {
+        Assert.Throws<System.Reflection.AmbiguousMatchException>(() => typeof(AmbiguousCount).GetProperty("Count"));
+        var result = PreviewUserConstants(new AmbiguousCount());
+
+        Assert.Equal(0, result["userConstantCount"]);
+        Assert.False(result.ContainsKey("dataComplete"));
+        Assert.False(result.ContainsKey("unavailableFields"));
+    }
+
+    private sealed class EnumerableConstants(bool enumerationFails) : UnreadableCount, System.Collections.IEnumerable
+    {
+        public System.Collections.IEnumerator GetEnumerator()
+        {
+            if (enumerationFails) throw new IOException("Enumeration failed.");
+            yield return "Constant";
+        }
+    }
+
+    private static Dictionary<string, object?> PreviewUserConstants(object constants)
+    {
+        var table = new { Name = "Signals", UserConstants = constants };
+        var engine = new PathEngine("19") { TagGroupReader = () => new { TagTables = new[] { table } } };
+        return engine.Artifacts.DeletePlcTagTable("PLC", "Signals", true);
+    }
+
+    [Fact]
+    public void Unreadable_count_uses_enumeration_before_reporting_a_fallback_default()
+    {
+        var counted = PreviewUserConstants(new EnumerableConstants(false));
+        Assert.Equal(1, counted["userConstantCount"]);
+        Assert.False(counted.ContainsKey("dataComplete"));
+        Assert.False(counted.ContainsKey("unavailableFields"));
+
+        var unavailable = PreviewUserConstants(new UnreadableCount());
+        Assert.Equal(0, unavailable["userConstantCount"]);
+        Assert.Equal(false, unavailable["dataComplete"]);
+        Assert.Equal("userConstants", Assert.Single(Assert.IsType<List<string>>(unavailable["unavailableFields"])));
+
+        Assert.Throws<IOException>(() => PreviewUserConstants(new EnumerableConstants(true)));
     }
 
     [Fact]
