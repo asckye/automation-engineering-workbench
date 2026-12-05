@@ -74,7 +74,8 @@ public sealed class StlSignatureCompareTests
         string right = left.Replace("MaxSpeed : Int;", "Enabled : Bool;")
             .Replace("Ready : Bool;", "Ready : Bool;\n    MaxSpeed : DInt;")
             .Replace("\"Cmd.Run\"", "\"Cmd.Start\"");
-        var compared = OfflineAnalysisLogic.Compare(OfflineAnalysisLogic.ParseText(left, "left.awl"), OfflineAnalysisLogic.ParseText(right, "right.scl"), 0, 10);
+        var compared = OfflineAnalysisLogic.Compare(
+            OfflineAnalysisLogic.ParseText(left, "left.awl"), OfflineAnalysisLogic.ParseText(right, "right.scl"), 0, 10);
         var expected = JsonNode.Parse("""
             {"sections":["Input","Output","InOut","Return"],"compatible":false,
              "added":[{"section":"Input","path":"Cfg.Enabled","datatype":"Bool"},{"section":"Input","path":"\"Cmd.Start\"","datatype":"Bool"}],

@@ -234,7 +234,8 @@ namespace TiaOpenness.Core.Environment
                                 secretSetting |= SecretField(label.Value);
                             }
                         foreach (var attribute in element.Attributes())
-                            if (!labels.Contains(attribute) && (SecretField(attribute.Name.LocalName) || (secretSetting && IsSettingValue(attribute.Name.LocalName))))
+                            if (!labels.Contains(attribute)
+                                && (SecretField(attribute.Name.LocalName) || (secretSetting && IsSettingValue(attribute.Name.LocalName))))
                             { Remember(attribute.Value); attribute.Value = Mask; Count("xml-secret"); }
                     }
                     if (labels.Count == 0) return new DiagnosticRedaction(Plain(xml.ToString()), rules);
