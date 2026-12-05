@@ -16,6 +16,8 @@ public sealed class FakeWorkerReplyTests
             .SelectMany(facet => facet.GetMethods()).ToDictionary(method => method.Name, method => method.ReturnType);
         producers.Add("SearchHardwareCatalog", typeof(PlcHardwareCatalogSearchResult));
         producers.Add("AddDeviceWithFallback", typeof(PlcDeviceAddResult));
+        foreach (var operation in new[] { "ImportBlocks", "ImportTypes", "ImportTagTables" })
+            producers[operation] = typeof(PlcScopedMutationResult);
         foreach (string operation in WorkerOperations.Names)
             yield return [operation, producers[operation]];
     }
@@ -55,13 +57,14 @@ public sealed class FakeWorkerReplyTests
             };
         }
         using var worker = new FakeWorker();
+        bool isMutation = typeof(PlcMutationResult).IsAssignableFrom(producer);
         var preview = await worker.Call(operation, args, default);
         CheckReply(preview);
         if (!args.ContainsKey("dryRun")) return;
 
         args["dryRun"] = false;
         args["confirm"] = true;
-        args["expectedProjectFile"] = producer == typeof(PlcMutationResult) || producer == typeof(PlcBatchExportResult)
+        args["expectedProjectFile"] = isMutation || producer == typeof(PlcBatchExportResult)
             ? Project : (string?)(preview!["ProjectFile"] ?? preview["Items"]?[0]?["Preview"]?["ProjectFile"]);
         if (preview!["PlanHash"] is { } hash) args["expectedPlanHash"] = hash.DeepClone();
         if (preview["InventoryHash"] != null) args["expectedInventoryHash"] = new string('c', 64);
@@ -82,12 +85,12 @@ public sealed class FakeWorkerReplyTests
                 Assert.Empty(Assert.IsType<JsonArray>(reply));
             else
             {
-                var expected = JsonNode.Parse(WorkerJson.Serialize(Activator.CreateInstance(producer)))!.AsObject();
+                var expected = JsonNode.Parse(WorkerJson.Serialize(ExpectedObject(producer)))!.AsObject();
                 Assert.Equal(expected.Select(p => p.Key).Order(StringComparer.Ordinal),
                     Assert.IsType<JsonObject>(reply).Select(p => p.Key).Order(StringComparer.Ordinal));
             }
             WorkerProtocol.ValidateExchangeResult(operation, args, reply);
-            if (producer == typeof(PlcMutationResult))
+            if (isMutation)
             {
                 Assert.Equal(operation, (string?)reply!["Operation"]);
                 Assert.Equal((string?)args["exportPath"], (string?)reply["OutputFile"]);
@@ -96,6 +99,10 @@ public sealed class FakeWorkerReplyTests
             }
         }
     }
+
+    private static object? ExpectedObject(Type producer) => producer == typeof(PlcScopedMutationResult)
+        ? new PlcScopedMutationResult { PlanHash = new string('a', 64), TargetState = [] }
+        : Activator.CreateInstance(producer);
 
     [Fact]
     public async Task Save_defaults_to_preview_and_uses_the_requested_project_when_supplied()

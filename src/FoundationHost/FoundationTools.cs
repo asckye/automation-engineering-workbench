@@ -53,13 +53,10 @@ internal static class FoundationTools
     private const string DocumentExportPath = "exportPath: new directory under an existing parent on the TIA host for the exported documents.";
     private const string DocumentOverwrite = "overwrite: keep false because document import requires new blocks.";
     private const string DocumentImportPath = "importPath: existing directory on the TIA host containing the .s7dcl files and any matching .s7res files.";
-    private const string ImportStateDescription = " Overwrite preview inspects backup blockers, lists every replacement in data.evidence.targetState, " +
-        "and reports blockers in recoveryWarning and recoverySkipped. " +
-        "fingerprintStatus is available, unsupported-release (V14 SP1 blocks/types), unavailable (no provider or records), " +
-        "unavailable-inconsistent (provider reports inconsistency), not-applicable (tag tables), or not-read-blocked (identity and backup blocker only). " +
-        "Apply with data.evidence.planHash as expectedPlanHash to recheck the targets before import.";
-    private const string ImportPlanHashDescription =
-        "expectedPlanHash: copy data.evidence.planHash from the reviewed preview. A changed target returns PLAN_STALE. Approval binds its precheck automatically.";
+    private const string ImportStateDescription = " data.evidence.targetState[].fingerprintStatus: " +
+        "available|unsupported-release|unavailable|unavailable-inconsistent|not-applicable|not-read-blocked. " +
+        "Backup blockers: recoveryWarning/recoverySkipped.";
+    private const string ImportPlanHashDescription = "Preview with the same arguments. Copy data.evidence.planHash. Target change: PLAN_STALE.";
     private const string XmlPreservePath = "preservePath: use existing subdirectories matching the PLC group path when true.";
     private const string XmlExportDirectory = "exportPath: existing directory on the TIA host for the exported XML.";
     private const string NewXmlFile = "exportPath: full path for a new XML file on the TIA host.";

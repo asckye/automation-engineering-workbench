@@ -21553,7 +21553,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "36a52b6ec5725747bbfeee46aa83c76c1928a6587e2050c2f8c45952c407462e",
+      "descriptionSha256": "40414b0b962fc3c313ddc43a656f09b80854299b6fa929ef15685d5c6850166f",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -21569,7 +21569,7 @@
           },
           "expectedPlanHash": {
             "default": "",
-            "description": "expectedPlanHash: copy data.evidence.planHash from the reviewed preview. A changed target returns PLAN_STALE. Approval binds its precheck automatically.",
+            "description": "Preview with the same arguments. Copy data.evidence.planHash. Target change: PLAN_STALE.",
             "type": "string"
           },
           "expectedProjectFile": {
@@ -22116,7 +22116,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "67920247d5cdbf05d43fe0a7f48a7ef1a0d2634e6681313223d7f26dad890c80",
+      "descriptionSha256": "5756722ab7b68bcd5d2deb129f706e7d08b4777ae30724b02c53050615b9775c",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -22132,7 +22132,7 @@
           },
           "expectedPlanHash": {
             "default": "",
-            "description": "expectedPlanHash: copy data.evidence.planHash from the reviewed preview. A changed target returns PLAN_STALE. Approval binds its precheck automatically.",
+            "description": "Preview with the same arguments. Copy data.evidence.planHash. Target change: PLAN_STALE.",
             "type": "string"
           },
           "expectedProjectFile": {
@@ -22269,7 +22269,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "76f0f8abec2f956bfb99a3d668aaf38346d3ee859ef086fb04b4a13d64565dfd",
+      "descriptionSha256": "1105e8b58609125a4c8e145ca96bc44ee38c246284ce4648e8d3760bf28baf3d",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -22285,7 +22285,7 @@
           },
           "expectedPlanHash": {
             "default": "",
-            "description": "expectedPlanHash: copy data.evidence.planHash from the reviewed preview. A changed target returns PLAN_STALE. Approval binds its precheck automatically.",
+            "description": "Preview with the same arguments. Copy data.evidence.planHash. Target change: PLAN_STALE.",
             "type": "string"
           },
           "expectedProjectFile": {
