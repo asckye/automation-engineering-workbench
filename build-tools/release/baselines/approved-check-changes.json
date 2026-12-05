@@ -10589,6 +10589,33 @@
           "identifier": "TiaMcp.Engine.Tests.V4DomainBoundaryTests/Schema_contains_closed_unions_limits_and_exact_dictionary_keys( ):bdadcc7a74535a43af19c7403020c806ff3cfe16b50d51333868b7d972caf4d4:1"
         }
       ]
+    },
+    {
+      "task": "FIX-4.2.1",
+      "maintainerDate": "2026-12-05",
+      "reason": "Standing approval 2026-12-03 and maintainer instructions 2026-12-05 (fix release 4.2.1 before 4.3). FIX-SEC-42 (spec FIX-SEC-42.md, review corrections): the online target allowlist audit now runs before the file is replaced or deleted, so the old test that expected a reported audit failure after the write is replaced by one that expects the original file to survive; a stale batch or program import plan is now PLAN_STALE (not an argument error) with approval on or off. FIX-REF-42 (spec FIX-REF-42.md): an SCL InOut actual is resolved from the callee interface and counted as ReadWrite, so the SCL row expecting Read is replaced.",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/OnlineTargetSettingsTests.cs",
+          "kind": "test-removed",
+          "identifier": "OnlineTargetSettingsTests/Audit_append_failure_is_reported_after_the_list_write( ):424ad596c67cedf2da8cf6946d0bf4156dd077c1d7d453f93df0d263d888eff5"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/SimaticSdReferenceTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "SimaticSdReferenceTests/Named_actual_uses_the_callee_interface_only_in_graphical_networks( string language , string kind , string ? write ):19b19844dd40bb9e5c6b164a17ecb2a1a40a094827baa7cbccb7dd646b99f828:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/BatchReplacementPolicyTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.BatchReplacementPolicyTests/Apply_admission_is_typed_before_recovery_or_native_callbacks( bool program , string scenario ):1e4277bf2df3ec1e0ecb920cfe7211d7475e6fea58fa1b5b5fed5cb5925d7f2f:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/BatchReplacementPolicyTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.BatchReplacementPolicyTests/State_is_bound_only_for_replacements_and_checked_after_every_backup_before_any_import( bool program ):1c9fecfc795146d1bd466c9c354d20e84b9921e4c1fd4e7b0178f063bbb333ea:1"
+        }
+      ]
     }
   ]
 }
