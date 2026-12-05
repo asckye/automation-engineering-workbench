@@ -74,7 +74,7 @@ namespace TiaOpenness.Shared
         public static string RegisteredName(string sourceName, string release)
             => (string?)ProfileEntry(sourceName, release)?["currentName"] ?? sourceName;
 
-        public static string Hint(string name) => " Examples: GetToolUsage(toolName: \"" + name + "\"), optionally operation or language.";
+        public static string Hint(string name) => " Examples: GetToolUsage(toolName).";
         public static string WithHint(string name, string? description)
             => (description ?? "").Contains(Hint(name).Trim()) ? description! : (description ?? "") + Hint(name);
         public static JsonObject? ServedCall(string name, string release) => CallExample(name, release, ExampleSource(name, release));

@@ -34,7 +34,7 @@ internal static class EnvelopeSchemaValidator
                     foreach (var branch in keyword.Value.EnumerateArray()) CheckSchema(branch);
                     break;
                 case "additionalProperties" when keyword.Value.ValueKind is JsonValueKind.True or JsonValueKind.False or JsonValueKind.Object:
-                case "items": case "not": case "if": case "then": case "else":
+                case "propertyNames": case "items": case "not": case "if": case "then": case "else":
                     CheckSchema(keyword.Value);
                     break;
                 case "description":
@@ -76,6 +76,10 @@ internal static class EnvelopeSchemaValidator
                     foreach (var field in expected.EnumerateObject())
                         if (value.TryGetProperty(field.Name, out var child)
                             && CheckValue(field.Value, child, path + "/" + field.Name) is { } failure) return failure;
+                    break;
+                case "propertyNames" when value.ValueKind == JsonValueKind.Object:
+                    foreach (var field in value.EnumerateObject())
+                        if (CheckValue(expected, JsonSerializer.SerializeToElement(field.Name), path) is { } nameFailure) return nameFailure;
                     break;
                 case "additionalProperties" when value.ValueKind == JsonValueKind.Object && expected.ValueKind != JsonValueKind.True:
                     bool hasProperties = schema.TryGetProperty("properties", out var properties);
@@ -127,6 +131,9 @@ public sealed class EnvelopeSchemaValidatorTests
     [InlineData("""{"not":{"enum":["known"]}}""", "\"known\"", false)]
     [InlineData("""{"items":{"type":"integer","minimum":0}}""", "[1,-1]", false)]
     [InlineData("""{"required":["x"],"properties":{"x":{"type":["null","object"]}}}""", "{}", false)]
+    [InlineData("""{"propertyNames":{"enum":["write"]}}""", """{"write":false}""", true)]
+    [InlineData("""{"propertyNames":{"enum":["write"]}}""", """{"write":"done","extra":"write"}""", false)]
+    [InlineData("""{"propertyNames":false}""", """["write"]""", true)]
     [InlineData("""{"properties":{"x":{"minLength":2}}}""", """{"x":"😀"}""", false)]
     [InlineData("""{"format":"date-time"}""", "\"2026-11-27T09:08:07.1234567Z\"", true)]
     [InlineData("""{"format":"date-time"}""", "\"11/27/2026 9:08 AM\"", false)]

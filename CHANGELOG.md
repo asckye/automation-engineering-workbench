@@ -21,6 +21,7 @@
 
 ### Changed
 
+- The V21 lite `tools/list` fell from 598,997 to 507,111 bytes in the catalog size check, with all 104 tools. The V4 envelope schema lists known error codes and stage states once each. Tool descriptions retain the example lookup, and deprecated path aliases identify their replacements and mutual exclusions.
 - PLCSIM Advanced scenarios refuse cycle counts and cycle tracing in default mode. Declared waits over 240 seconds and plans exceeding 200,000 traced cycle reads are rejected before execution. A running scenario that reaches its 240-second budget stops with incomplete evidence.
 - PLC block and program directory imports include replacement target states in the batch plan. If a target changes during recovery export, the worker returns `PLAN_STALE` with reason `target-changed` before importing the first file.
 

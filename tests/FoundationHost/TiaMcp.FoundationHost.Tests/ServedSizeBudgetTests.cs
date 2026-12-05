@@ -134,7 +134,8 @@ public sealed class ServedSizeBudgetTests(ITestOutputHelper output)
         var branches = schema["properties"]!["error"]!["oneOf"]!.AsArray();
         Assert.Equal(2, branches.Count);
         var description = (string)branches[1]!["properties"]!["code"]!["description"]!;
-        foreach (string code in codes) Assert.Contains(code, description);
+        var declaredCodes = branches[1]!["if"]!["properties"]!["code"]!["enum"]!.AsArray();
+        Assert.Equal(KnownCodes, declaredCodes.Select(code => (string)code!).Order(StringComparer.Ordinal));
         Assert.Contains("GetToolUsage()", description);
         Assert.Contains("errorDetails", description);
     }

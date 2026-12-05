@@ -69,7 +69,7 @@ internal sealed class CanonicalParameterTool : McpServerTool
         string suffix = string.Join(" ", CanonicalToolParameters.Aliases(name).GroupBy(alias => alias.Legacy)
             .Where(group => schema.GetProperty("properties").TryGetProperty(group.Key, out _))
             .Select(group => string.Join(" and ", new[] { group.Key }.Concat(group.Select(alias => alias.Canonical)))
-                + " are mutually exclusive parameter alternatives."));
+                + " are mutually exclusive."));
         description ??= "";
         return suffix.Length == 0 || description.Contains(suffix, StringComparison.Ordinal) ? description : description + " " + suffix;
     }

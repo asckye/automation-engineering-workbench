@@ -30,7 +30,7 @@ namespace TiaMcp.Logic.V4
         {
             var knownCodes = ErrorDetails.EnumerateObject().Select(field => field.Name).ToArray();
             var code = Text();
-            code["description"] = "GetToolUsage().data.errorDetails: " + string.Join(" ", knownCodes);
+            code["description"] = "See GetToolUsage().data.errorDetails.";
             var error = Object(("code", code), ("message", Text()), ("details", new JsonObject { ["type"] = "object" }));
             // The previous fallback allowed future codes to supply their own innererror shape.
             error["if"] = new JsonObject { ["properties"] = new JsonObject { ["code"] = Choices(knownCodes) } };
@@ -51,10 +51,11 @@ namespace TiaMcp.Logic.V4
                 ("paging", paging), ("warnings", new JsonObject { ["type"] = "array", ["items"] = warning }));
             foreach (string name in new[] { "elapsedMs", "approvalWaitMs", "workerElapsedMs" })
                 meta["properties"]![name] = Describe(typeof(long));
-            var stages = Object(new[] { "write", "readback", "compile", "save", "download", "behavior" }
-                .Select(name => (name, (JsonNode)Choices("done", "failed", "partial", "unknown", "not-done", "not-applicable"))).ToArray());
-            stages["additionalProperties"] = false;
-            meta["properties"]!["stages"] = stages;
+            var stageNames = new[] { "write", "readback", "compile", "save", "download", "behavior" };
+            meta["properties"]!["stages"] = new JsonObject {
+                ["type"] = "object", ["required"] = JsonSerializer.SerializeToNode(stageNames),
+                ["propertyNames"] = Choices(stageNames),
+                ["additionalProperties"] = Choices("done", "failed", "partial", "unknown", "not-done", "not-applicable") };
             var root = Object(("schemaVersion", new JsonObject { ["type"] = "integer", ["const"] = 4 }),
                 ("ok", new JsonObject { ["type"] = "boolean" }), ("data", new JsonObject { ["type"] = new JsonArray("object", "null") }),
                 ("error", new JsonObject { ["oneOf"] = errors }), ("meta", meta));

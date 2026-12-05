@@ -76,9 +76,9 @@ namespace TiaMcp.Logic.V4
                 if (alreadyCanonical) continue;
                 bool wasRequired = required?.Any(value => (string?)value == group.Key) == true;
                 bool output = group.Any(alias => alias.Canonical.StartsWith("export", StringComparison.Ordinal));
+                string canonicalNames = string.Join(" or ", group.Select(alias => alias.Canonical));
                 string rule = (wasRequired && !output ? " Supply exactly one of " : " Supply at most one of ")
-                    + string.Join(" or ", new[] { group.Key }.Concat(group.Select(alias => alias.Canonical)))
-                    + "; these parameters are mutually exclusive.";
+                    + $"{group.Key} or {canonicalNames}; these parameters are mutually exclusive.";
                 string omission = !output || !HasDefaultTarget(group, wasRequired) ? ""
                     : IsPlcDocumentExport(tool)
                         ? $" Omit the target to use a new {tool} subdirectory under the session output directory. The target must not already exist."
@@ -86,8 +86,8 @@ namespace TiaMcp.Logic.V4
                         ? " For export, omit the target to use the session output directory when available; otherwise supply it explicitly."
                     : " Omit the target to use the session output directory when available; otherwise supply it explicitly.";
                 string description = (string?)legacy["description"] ?? "";
-                legacy["description"] = description + " Deprecated alias; use " + string.Join(" or ", group.Select(alias => alias.Canonical))
-                    + ". Removed in 5.0; its existing file/directory meaning is unchanged." + rule + omission;
+                legacy["description"] = description + $" Deprecated alias; use {canonicalNames}. Removed in 5.0."
+                    + $" This alias is mutually exclusive with {canonicalNames}.";
                 if (description.StartsWith(group.Key + ":", StringComparison.Ordinal))
                     description = description.Substring(group.Key.Length + 1).TrimStart();
                 foreach (var alias in group)

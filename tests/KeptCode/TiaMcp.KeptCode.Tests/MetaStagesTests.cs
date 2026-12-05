@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4;
+using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Engine.Tests.Shared;
 using static TiaMcp.Logic.V4.StageState;
 using Xunit;
@@ -49,10 +50,46 @@ public sealed class MetaStagesTests
         Assert.DoesNotContain(meta.GetProperty("required").EnumerateArray(), item => item.GetString() == "stages");
         var stages = meta.GetProperty("properties").GetProperty("stages");
         Assert.Equal("object", stages.GetProperty("type").GetString());
-        Assert.False(stages.GetProperty("additionalProperties").GetBoolean());
         Assert.Equal(Keys, stages.GetProperty("required").EnumerateArray().Select(item => item.GetString()));
-        foreach (string name in Keys)
-            Assert.Equal(States, stages.GetProperty("properties").GetProperty(name).GetProperty("enum").EnumerateArray().Select(item => item.GetString()));
+        Assert.Equal(Keys, stages.GetProperty("propertyNames").GetProperty("enum").EnumerateArray().Select(item => item.GetString()));
+        Assert.Equal(States, stages.GetProperty("additionalProperties").GetProperty("enum").EnumerateArray().Select(item => item.GetString()));
+    }
+
+    [Fact]
+    public void Compact_stages_schema_accepts_the_same_instances_as_the_per_stage_schema()
+    {
+        var previous = new InputSchema(JsonSerializer.SerializeToElement(new {
+            type = "object", required = Keys, properties = Keys.ToDictionary(key => key, _ => new { @enum = States }),
+            additionalProperties = false }));
+        var current = new InputSchema(EnvelopeSchema.Value.GetProperty("properties").GetProperty("meta").GetProperty("properties").GetProperty("stages"));
+        void Check(object? instance, bool valid)
+        {
+            var value = JsonSerializer.SerializeToElement(instance);
+            Assert.Equal(valid, previous.Validate(value, "stages") == null);
+            Assert.Equal(valid, current.Validate(value, "stages") == null);
+        }
+
+        var stages = new JsonObject();
+        for (int i = 0; i < Keys.Length; i++) stages[Keys[i]] = States[i];
+        Check(stages, true);
+        foreach (string key in Keys)
+        {
+            stages.Remove(key);
+            Check(stages, false);
+            stages[key] = "Done";
+            Check(stages, false);
+            stages[key] = 1;
+            Check(stages, false);
+            foreach (string state in States)
+            {
+                stages[key] = state;
+                Check(stages, true);
+            }
+        }
+        stages["extra"] = "done";
+        Check(stages, false);
+        Check(null, false);
+        Check(new JsonArray(), false);
     }
 
     private static Meta Metadata(Outcome outcome, Execution execution, StageState write) => new(DateTimeOffset.UtcNow, "21", "ImportPlcBlock", "fixture",
