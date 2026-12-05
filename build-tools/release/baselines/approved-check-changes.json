@@ -10545,6 +10545,18 @@
           "identifier": "TiaMcp.Engine.Tests.OnlineTransitionRefusalTests/Route_write_followed_by_refusal_keeps_prior_changes( ):052a88514077e9337957c904c9701eaf7fe3ec0c80c05067db8f471cc9127997"
         }
       ]
+    },
+    {
+      "task": "FEAT-VC-b",
+      "maintainerDate": "2026-12-04",
+      "reason": "FEAT-VC-b spec: PLCSIM scenario steps gain cycles and waitUntil, so the PlcSimStep closed union grows from 3 to 5 branches (new exact count asserted); maintainer standing approval 2026-12-03",
+      "items": [
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/V4DomainBoundaryTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.V4DomainBoundaryTests/Schema_contains_closed_unions_limits_and_exact_dictionary_keys( ):605cc72d808e69490ea02efbdac0eabbd49c6e78b74982136f4c559e2d54368a:1"
+        }
+      ]
     }
   ]
 }
