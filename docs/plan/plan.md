@@ -447,6 +447,23 @@ GA-LOWS 由离线测试和 V17 真实复验数据的回放覆盖，不在真机�
 | FEAT-PROD-d | 本机 TIA 离线帮助检索 | 转 4.3 第 2 批；方案与新增工具名已批准（2026-12-05），帮助格式已在 VM 取样 | 2026-12-05 |
 | FEAT-MIG-b | AML 离线对账；驱动与工艺轴一致性核对等真机证据 | 4.2，第 4 梯队；等 AML 样本 | 2026-12-03 |
 
+## 4.2.1
+
+### 审查修复（维护者 2026-12-05 决定先发 4.2.1，再进 4.3）
+
+来自 2026-12-05 的外部优化方案（Batch 1–3），各条前提已对照 `8893a1f5` 核实，过时或有意设计的条目在任务说明中更正后剔除（`IF..THEN` 分句本就正确、`TracedReadBound` 按设计、`OpenProject` 的 UNC 有意放行且有测试固定、安装器只加单步超时不改去重和版本界）。断言改动按 [ADR 0043](../standards/decisions/0043-recording-maintainer-approvals.md) 登记在 `41c84b50`。
+
+| 编号 | 内容 | 状态 |
+|---|---|---|
+| FIX-REF-42 | `AnalyzePlcReferences` 与跨块检查不区分大小写匹配符号并沿用定义写法；SCL InOut 实参按被调接口计为读写；循环体内写入按分句识别；`.s7dcl` SCL 的无引号用户块调用 | 已合并 `dddcec41`（2026-12-05） |
+| FIX-SIM-MIG-42 | PLCSIM 设备模型故障步立即更新 ZSW1；场景预算只在仍有未执行步骤时超限；STL 德文助记符、`:P`、绝对背景 DB；签名比较只看内联结构的嵌套成员；Unified JS 模板、前置自增和复合赋值 | 已合并 `badbfbc6`（2026-12-05） |
+| FIX-XML-42 | 所有 XML 解析经 `SafeXml`（禁止 DTD、大小上限）并由源码契约测试固定；诊断脱敏默认屏蔽，只放行发行版密钥、进程密钥、宿主会话密钥和公钥令牌 | 已合并 `9a860fc7`（2026-12-05） |
+| FIX-SEC-42 | 在线目标白名单先审计后改写；输入路径拒绝 DOS 设备名和指向其他网络共享的链接（映射盘照常）；更新链接只认本项目发布页；过期导入计划统一 `PLAN_STALE`；安装器单步 300 秒；审批凭据绑定动作和访问级别 | 已合并 `aa3bc3f3`（2026-12-05）；DFS 映射盘若最终路径指向别的服务器会被拒绝，记为已知限制 |
+| FIX-CI-DOC-42 | CI 补跑 operator-host、updater、shared-session、plugin-launcher 套件；验证页 studio-gui 最低数更正 | 已合并 `da5c310a`（2026-12-05） |
+| 真机状态表刷新 | 用 `bin-build/vm-test` 中 4.1–4.2 的复测记录刷新[真机工具状态表](../reference/real-machine-status.md) | 未开始（主机任务） |
+
+后续（维护者 2026-12-05 决定）：全部版本都报 `UNSUPPORTED_CAPABILITY` 的 13 个工具在 4.3 按 [ADR 0041](../standards/decisions/0041-unregister-cfc-chart-protection.md) 的做法撤下注册，并收紧 `RunToolTransaction.calls` 的参数结构；两者都改变对外契约，须重新捕获八版基线并登记批准。
+
 ## 4.3
 
 ### 外挂组件库、工作台组件库页与极速工程闭环（维护者 2026-12-05 批准）
