@@ -122,6 +122,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The updater compatibility test reads the script from the v3.3.0 tag.
+          fetch-depth: 0
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: '10.0.x'
@@ -140,7 +143,11 @@ jobs:
       - name: Build the development host that the host CLI tests start
         run: dotnet build src/FoundationHost/TiaMcp.FoundationHost.csproj -c Release
       - name: Foundation contracts and functional tests
-        run: dotnet run --project build-tools/release -- test-suites -Shards 8 -MaxParallelism 2 -ResultsDirectory bin-build/runner-results -Suite foundation -Suite tool-pipeline -Suite shared-lifecycle-plc -Suite worker-progress-foundation -Suite prompt-registration -Suite software-read -Suite special-export-shape -Suite device-add -Suite hardware-catalog -Suite diagnostic-membership -Suite adapter-contracts -Suite worker-channel -Suite workbench-control-protocol
+        run: >-
+          dotnet run --project build-tools/release -- test-suites -Shards 8 -MaxParallelism 2 -ResultsDirectory bin-build/runner-results
+          -Suite foundation -Suite operator-host -Suite updater -Suite tool-pipeline -Suite shared-session -Suite shared-lifecycle-plc
+          -Suite worker-progress-foundation -Suite prompt-registration -Suite software-read -Suite special-export-shape
+          -Suite device-add -Suite hardware-catalog -Suite diagnostic-membership -Suite adapter-contracts -Suite worker-channel -Suite workbench-control-protocol
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:

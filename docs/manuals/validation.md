@@ -1,6 +1,6 @@
 # 验证
 
-状态：现行 · 最后核对：2026-11-18，beta.6 源码已准备（基线 `6715172e`）
+状态：现行 · 最后核对：2026-12-05，基线 `5beb7961`
 
 本文规定合并检查、发布前完整检查和发布后真机验证的职责，依据 [ADR 0031](../standards/decisions/0031-release-path.md)。
 
@@ -31,6 +31,8 @@ MSBuild 项目求值、worker 隔离和适配器验证每次调用限时 5 分�
 `merge-check` 将本次测试指标和各成功作业的耗时与主 checkout 历史中同指标、同单位最近至多 20 条记录的中位数比较，至少有 5 条历史且本次值严格超过中位数的 2 倍时，在摘要和 `bin-build/merge-check/trend-notice.txt` 中列出 `Slower than usual` 提示、指标、当前值、中位数与比值。提示及历史缺失、坏行或读写失败均不改变退出码，异常以单行说明，提示文件首行记录提交和 UTC 时间，`prepare` 摘要会输出该文件并标明来源提交是否为当前 HEAD，旧文件的来源标为未知。
 
 GitHub CI 保留独立检查，但不阻塞合并，也不代替本机检查。不再设置 nightly；每个发布候选前由主机手动运行 `merge-check -All`，覆盖全部 38 个注册套件及源码检查。审查时核对实际运行的项目、失败与阻塞项，而非只看命令退出或旧结果缓存。
+
+Windows CI 的 `foundation-suites` 作业运行 `operator-host`、`updater`、`shared-session` 和 `shared-lifecycle-plc` 等套件。`shared-session` 运行整个测试项目，已覆盖 `shared-lifecycle` 的用例。`validate-bundle` 作业在同一步运行 `write-guard` 和 `plugin-launcher`。
 
 Codex 沙箱只构建受影响的 Debug 项目并运行涉及的测试类；例如把 `<测试类全名>` 替换为实际改动的类名：
 
@@ -162,7 +164,7 @@ dotnet run --project build-tools/release -- scorecard -Base v4.0.0-beta.2 -Outpu
 | `shared-lifecycle-plc` | 46 | 0 |
 | `worker-progress-foundation` | 3 | 0 |
 | `studio-core` | 553 | 0 |
-| `studio-gui` | 2,958 | 4 |
+| `studio-gui` | 1,693 | 4 |
 
 ### 保留检查的执行位置
 

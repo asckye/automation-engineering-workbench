@@ -54,7 +54,7 @@ jobs:
           python -X utf8 scripts/checks/Test-NativeLifecycle.py --self-test
           python -X utf8 scripts/checks/Test-NativeMcpSession.py --self-test
           dotnet run --project build-tools/release -- test-suites -ResultsDirectory bin-build/ci-covered-results -Suite crash-evidence
-          dotnet run --project build-tools/release -- test-suites -ResultsDirectory bin-build/ci-covered-results -Suite write-guard
+          dotnet run --project build-tools/release -- test-suites -ResultsDirectory bin-build/ci-covered-results -Suite write-guard -Suite plugin-launcher
           dotnet run scripts/checks/Test-MatchPlcName.cs -- -SourceOnly
       - name: Release feature defines match the reviewed table
         run: dotnet run --project build-tools/release -- check-tia-features
