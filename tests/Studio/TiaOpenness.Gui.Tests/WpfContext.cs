@@ -132,7 +132,9 @@ public sealed class WpfContext : IDisposable
             {
                 string reason = invalid is null ? "ready condition not met" : invalid.GetType().Name;
                 if (invalid is FrameworkElement { Name.Length: > 0 } named) reason += $" '{named.Name}'";
-                if (invalid != null) reason += $" (Visibility={invalid.Visibility}, IsMeasureValid={invalid.IsMeasureValid}, IsArrangeValid={invalid.IsArrangeValid})";
+                if (invalid != null)
+                    reason += $" (Visibility={invalid.Visibility}, IsMeasureValid={invalid.IsMeasureValid}, "
+                        + $"IsArrangeValid={invalid.IsArrangeValid})";
                 throw new TimeoutException($"Layout did not settle within {limit}: {reason}.");
             }
         }
