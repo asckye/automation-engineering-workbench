@@ -14,6 +14,30 @@ namespace TiaOpenness.Gui.Tests;
 public sealed class WpfContextTests(WpfContext wpf)
 {
     [Fact]
+    public void Offscreen_window_honours_requested_dimensions_beyond_the_virtual_screen()
+    {
+        wpf.Run(() =>
+        {
+            double width = SystemParameters.VirtualScreenWidth + 400;
+            double height = SystemParameters.VirtualScreenHeight + 400;
+            var window = new Window { Width = width, Height = height };
+            try
+            {
+                WpfContext.ShowWindow(window);
+                WpfContext.Drain();
+                Assert.Equal(width, window.ActualWidth);
+                Assert.Equal(height, window.ActualHeight);
+                window.Width = 1360;
+                window.Height = 812;
+                WpfContext.Drain();
+                Assert.Equal(1360, window.ActualWidth);
+                Assert.Equal(812, window.ActualHeight);
+            }
+            finally { window.Close(); }
+        });
+    }
+
+    [Fact]
     public void Window_left_button_stays_released_when_the_native_button_state_changes_without_capture()
     {
         wpf.Run(() =>

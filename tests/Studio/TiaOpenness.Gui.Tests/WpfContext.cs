@@ -1,12 +1,16 @@
 using System;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
+using System.Xml.Linq;
 using TiaOpenness.Gui;
 using TiaOpenness.Gui.Localization;
 using Xunit;
@@ -109,10 +113,56 @@ public sealed class WpfContext : IDisposable
 
     internal static void Drain() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
 
+    internal static void UseDesignSize(MainWindow window)
+    {
+        var markup = SourceScan.Markup.Single(file => file.Name.EndsWith(".MainWindow.xaml", StringComparison.Ordinal));
+        var design = XElement.Parse(markup.Text);
+        double width = (double)design.Attribute("Width")!, height = (double)design.Attribute("Height")!;
+        var workArea = SystemParameters.WorkArea;
+        Assert.Equal(MainWindow.ClampStartupDimension(width, window.MinWidth, workArea.Width), window.Width);
+        Assert.Equal(MainWindow.ClampStartupDimension(height, window.MinHeight, workArea.Height), window.Height);
+        window.Width = width;
+        window.Height = height;
+    }
+
     internal static void ShowWindow(Window window)
     {
         KeepOffscreen(window);
+        var interop = new WindowInteropHelper(window);
+        bool creatingWindow = interop.Handle == IntPtr.Zero;
+        var requested = (window.Width, window.Height);
         window.Show();
+        if (!creatingWindow) return;
+
+        // The first Show can replace the requested dimensions before the HWND is available to hook.
+        HwndSource.FromHwnd(interop.Handle).AddHook(AllowOffscreenSize);
+        if (double.IsFinite(requested.Width) && requested.Width != window.Width)
+            window.SetCurrentValue(FrameworkElement.WidthProperty, requested.Width);
+        if (double.IsFinite(requested.Height) && requested.Height != window.Height)
+            window.SetCurrentValue(FrameworkElement.HeightProperty, requested.Height);
+    }
+
+    private static IntPtr AllowOffscreenSize(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        const int WmGetMinMaxInfo = 0x0024;
+        if (message == WmGetMinMaxInfo && HwndSource.FromHwnd(hwnd)?.RootVisual is Window window)
+        {
+            var limits = Marshal.PtrToStructure<MinMaxInfo>(lParam);
+            var dpi = VisualTreeHelper.GetDpi(window);
+            if (double.IsFinite(window.Width))
+                limits.MaxTrackSize.X = Math.Max(limits.MaxTrackSize.X, (int)Math.Ceiling(window.Width * dpi.DpiScaleX));
+            if (double.IsFinite(window.Height))
+                limits.MaxTrackSize.Y = Math.Max(limits.MaxTrackSize.Y, (int)Math.Ceiling(window.Height * dpi.DpiScaleY));
+            // Let WPF apply the window's own MinWidth/MaxWidth and height constraints to these limits.
+            Marshal.StructureToPtr(limits, lParam, false);
+        }
+        return IntPtr.Zero;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MinMaxInfo
+    {
+        internal System.Drawing.Point Reserved, MaxSize, MaxPosition, MinTrackSize, MaxTrackSize;
     }
 
     private static void KeepOffscreen(Window window)

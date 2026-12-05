@@ -7,6 +7,7 @@ using TiaMcp.Adapters;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.FoundationHost;
+using TiaMcp.FoundationHost.Tests;
 using TiaOpenness.Shared;
 using Xunit;
 
@@ -189,7 +190,7 @@ public sealed class BatchSoftwarePathTests
         {
             Worker.Dispose();
             DataLocations.OverrideForTests.Value = previousData;
-            Directory.Delete(Root, true);
+            FixtureDirectory.Delete(Root);
         }
     }
 }

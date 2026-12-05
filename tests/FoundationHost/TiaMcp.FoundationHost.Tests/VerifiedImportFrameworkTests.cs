@@ -5,6 +5,7 @@ using System.IO;
 using System.Text;
 using System.Threading.Tasks;
 using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.FoundationHost.Tests;
 using Xunit;
 
 namespace TiaMcp.Engine.Tests;
@@ -48,7 +49,7 @@ public sealed class VerifiedImportFrameworkTests
                 {
                     if (process is { HasExited: false }) await StopFixture(process, file);
                 }
-                await DeleteFixtureDirectory(directory);
+                FixtureDirectory.Delete(directory, retries: 20);
             });
         }
     }
@@ -96,16 +97,5 @@ public sealed class VerifiedImportFrameworkTests
         try { await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(10)); }
         catch (TimeoutException error)
         { throw new TimeoutException($"Verified import fixture PID {process.Id} did not exit within 10 seconds.", error); }
-    }
-
-    private static async Task DeleteFixtureDirectory(string directory)
-    {
-        for (int attempt = 0; ; attempt++)
-        {
-            try { Directory.Delete(directory, true); return; }
-            // Windows can signal process exit before releasing the executable's image mapping.
-            catch (Exception error) when ((error is IOException or UnauthorizedAccessException) && attempt < 20)
-            { await Task.Delay(50); }
-        }
     }
 }

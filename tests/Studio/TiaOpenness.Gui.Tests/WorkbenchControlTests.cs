@@ -62,7 +62,11 @@ public sealed partial class WorkbenchControlTests(WpfContext wpf)
         var journal = new FeaturePageFixtures.Journal();
         journal.Replace([journal.Calls[0] with { RequestId = CallId, JournalKey = CallId }]);
         window.ConfigureFeaturePages(journal, new FeaturePageFixtures.Audit(), new FeaturePageFixtures.Environment());
-        if (designWidth) window.Root.Width = window.Width;
+        if (designWidth)
+        {
+            WpfContext.UseDesignSize(window);
+            window.Root.Width = window.Width;
+        }
         WpfContext.ShowWindow(window); WpfContext.Drain(); client.Calls.Clear();
         return (window, model, client);
     }

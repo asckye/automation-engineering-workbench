@@ -43,6 +43,7 @@ public sealed partial class WorkbenchShellDesignTests(WpfContext wpf)
             var window = new MainWindow(ProjectPageTestSupport.Model(), false, new Services.Stubs.ApprovalServiceStub());
             try
             {
+                WpfContext.UseDesignSize(window);
                 Assert.Equal(1360, window.Width);
                 Assert.Equal(812, window.Height);
                 Assert.Equal(HorizontalAlignment.Right, window.ToastStack.HorizontalAlignment);
