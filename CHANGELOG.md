@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-05
+
 ### Added
 
 - Across all eight releases, single-step PLCSIM Advanced scenarios can model digital feedback, cylinders, first-order lags,
