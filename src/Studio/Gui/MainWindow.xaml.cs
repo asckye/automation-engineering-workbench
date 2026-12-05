@@ -26,7 +26,7 @@ public partial class MainWindow : Window
         _loadExistingConfiguration = loadExistingConfiguration;
         _model.SelectedReleaseKey = preview?.ReleaseKey ?? InitialReleaseKey(System.Environment.GetCommandLineArgs());
         InitializeComponent();
-        var workArea = SystemParameters.WorkArea;
+        var workArea = StartupWorkArea();
         Width = ClampStartupDimension(Width, MinWidth, workArea.Width);
         Height = ClampStartupDimension(Height, MinHeight, workArea.Height);
         StateChanged += (_, _) => UpdateWindowFrame(System.Windows.Media.VisualTreeHelper.GetDpi(this));
@@ -63,6 +63,39 @@ public partial class MainWindow : Window
 
     internal static double ClampStartupDimension(double preferred, double minimum, double available) =>
         Math.Max(minimum, Math.Min(preferred, available - 32));
+
+    internal static Func<Rect> StartupWorkArea { get; set; } = GetCursorMonitorWorkArea;
+
+    private static Rect GetCursorMonitorWorkArea()
+    {
+        var cursor = System.Windows.Forms.Control.MousePosition;
+        var area = System.Windows.Forms.Screen.FromPoint(cursor).WorkingArea;
+        Rect ToDips(double dpiX, double dpiY) =>
+            new(0, 0, area.Width * 96.0 / dpiX, area.Height * 96.0 / dpiY);
+
+        const uint nearestMonitor = 2;
+        const int effectiveDpi = 0;
+        try
+        {
+            var monitor = MonitorFromPoint(cursor, nearestMonitor);
+            if (GetDpiForMonitor(monitor, effectiveDpi, out uint dpiX, out uint dpiY) == 0)
+                return ToDips(dpiX, dpiY);
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
+        {
+            /* swallow(native-fallback): use the desktop DPI when Windows lacks the per-monitor API. */
+        }
+        using var desktop = System.Drawing.Graphics.FromHwnd(IntPtr.Zero);
+        return ToDips(desktop.DpiX, desktop.DpiY);
+    }
+
+    [DllImport("user32.dll", ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern IntPtr MonitorFromPoint(System.Drawing.Point point, uint flags);
+
+    [DllImport("shcore.dll", ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern int GetDpiForMonitor(IntPtr monitor, int dpiType, out uint dpiX, out uint dpiY);
 
     private bool _closePending;
     private bool _closeReady;

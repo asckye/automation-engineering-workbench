@@ -36,7 +36,7 @@ namespace TiaMcp.Engine.Tests
                 NowMs += WriteMs;
                 return TagType(name);
             }
-            public void Write(string name, JsonNode? value)
+            public void Write(string name, string type, JsonNode? value)
             {
                 Calls.Add("model write " + name);
                 if (name == FailingWrite) throw new InvalidOperationException("fixture write failed");
@@ -429,6 +429,63 @@ namespace TiaMcp.Engine.Tests
             public BitValue Read(string tag) => new("Bool", tag == "Ready");
         }
 
+        private enum PrimitiveDataType { Bool }
+
+        private struct DataValue
+        {
+            public PrimitiveDataType Type { get; set; }
+            public bool Bool { get; set; }
+        }
+
+        private sealed class CountingInstance
+        {
+            public static CountingInstance CreateInterface(string name) => new();
+            public string OperatingState => "Freeze";
+            public Siemens.Simatic.Simulation.Runtime.EOperatingMode OperatingMode { get; set; }
+            public void UpdateTagList() { }
+            private bool command;
+            private bool feedback = true;
+            public int Reads { get; private set; }
+            public List<bool> Writes { get; } = new();
+            public void RunToNextSyncPoint() => command = !command;
+            public DataValue Read(string tag)
+            {
+                Reads++;
+                return new DataValue { Type = PrimitiveDataType.Bool, Bool = tag switch
+                {
+                    "cmd" => command, "fb" => feedback, _ => throw new ArgumentException(tag)
+                } };
+            }
+            public void Write(string tag, DataValue value)
+            {
+                if (tag != "fb") throw new ArgumentException(tag);
+                feedback = value.Bool;
+                Writes.Add(feedback);
+            }
+        }
+
+        [Fact]
+        public void Feedback_writes_use_the_type_read_at_the_initial_freeze()
+        {
+            const string name = "CountingScenarioFixture";
+            var api = new PlcSimApi { Assembly = typeof(CountingInstance).Assembly, Manager = typeof(CountingInstance),
+                DataValue = typeof(DataValue), PrimitiveDataType = typeof(PrimitiveDataType) };
+            var adapter = new PlcSimAdvancedAdapter(_ => api);
+            string scenario = $$$"""
+                {"instance":"{{{name}}}","steps":[{"cycles":3}],"plantModel":{"cycleMs":10,
+                 "components":[{"id":"m","kind":"feedback","command":"cmd","feedback":"fb"}]}}
+                """;
+            try
+            {
+                var instance = (CountingInstance)PlcSimAdvancedChannel.Acquire(api, name);
+                var report = adapter.RunPlcSimAdvancedTestScenario(scenario, confirmRun: true, dryRun: false);
+                Assert.True(report.Ok, report.Data?.ToJsonString() ?? report.Message);
+                Assert.Equal(new[] { false, true, false, true }, instance.Writes);
+                Assert.Equal(2 + 3, instance.Reads); // Two bound tags at initialization, then one input per cycle.
+            }
+            finally { PlcSimAdvancedChannel.Forget(name); }
+        }
+
         [Theory, InlineData(true), InlineData(false)]
         public void Executed_default_mode_scenario_reports_may_have_changed_even_for_read_only_steps(bool expected)
         {
@@ -461,4 +518,10 @@ namespace TiaMcp.Engine.Tests
             Assert.Equal(0, loads);
         }
     }
+}
+
+namespace Siemens.Simatic.Simulation.Runtime
+{
+    // The channel looks up this enum by its fully qualified SDK name.
+    internal enum EOperatingMode { Default, SingleStep_C }
 }

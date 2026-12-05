@@ -32,6 +32,26 @@ public class MainWindowTests(WpfContext wpf)
     private const int Width = 1200;
     private const int Height = 780;
 
+    [Fact]
+    public void Startup_size_uses_the_cursor_monitors_work_area() => wpf.Run(() =>
+    {
+        var workArea = new Rect(0, 0, 1100, 700);
+        var previous = MainWindow.StartupWorkArea;
+        MainWindow? window = null;
+        try
+        {
+            MainWindow.StartupWorkArea = () => workArea;
+            window = new MainWindow(ProjectPageTestSupport.Model(), false);
+            Assert.Equal(MainWindow.ClampStartupDimension(1360, window.MinWidth, workArea.Width), window.Width);
+            Assert.Equal(MainWindow.ClampStartupDimension(812, window.MinHeight, workArea.Height), window.Height);
+        }
+        finally
+        {
+            MainWindow.StartupWorkArea = previous;
+            window?.Close();
+        }
+    });
+
     private sealed class Rendered : IDisposable
     {
         public required MainWindow Window { get; init; }

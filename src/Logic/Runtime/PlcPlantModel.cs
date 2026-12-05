@@ -302,6 +302,7 @@ namespace TiaMcpServer.Runtime
             private readonly string? nist = fields.OptionalTag("nist", output: true);
             private readonly int rampMs = fields.Integer("rampMs", 1);
             private int state = 1, status = 0x40;
+            private int accepted;
             private bool latched, previousAck;
             // Store speed times rampMs so whole cycles land exactly on a target even when the per-cycle increment is fractional.
             private double speedTimesRampMs;
@@ -321,11 +322,13 @@ namespace TiaMcpServer.Runtime
             public override void Advance(int ms, Samples samples, Action<string?, object> emit)
             {
                 int control = Convert.ToInt32(samples[stw1].Value, CultureInfo.InvariantCulture);
-                bool ack = (control & 0x80) != 0;
-                bool rising = ack && !previousAck;
-                previousAck = ack;
-                if (Fault == "noResponse") return;
                 bool plc = (control & 0x400) != 0;
+                bool ack = (control & 0x80) != 0;
+                bool rising = plc && ack && !previousAck;
+                // After initialization, an unresponsive drive accepts no control word, but the acknowledge baseline still follows the PLC.
+                if (ms == 0 || plc) previousAck = ack;
+                if (plc && (ms == 0 || Fault != "noResponse")) accepted = control;
+                if (Fault == "noResponse") return;
                 if (ms > 0 && plc)
                 {
                     if (latched) { if (Fault == "none" && rising) latched = false; }
@@ -345,7 +348,7 @@ namespace TiaMcpServer.Runtime
                     speedTimesRampMs = speedTimesRampMs < end ? Math.Min(end, speedTimesRampMs + change) : Math.Max(end, speedTimesRampMs - change);
                 }
                 status = (state == 1 ? 0x40 : state == 2 ? 1 : state == 3 ? 3 : 7) | (latched ? 8 : 0)
-                    | ((control & 6) << 3) | (plc ? 0x200 : 0);
+                    | ((accepted & 6) << 3) | (plc ? 0x200 : 0);
                 if (state == 4 && Math.Abs(Speed - target) <= 256) status |= 0x100;
                 if (state == 4 && Speed == target) status |= 0x400;
                 emit(zsw1, Word(status, samples[zsw1].Type));

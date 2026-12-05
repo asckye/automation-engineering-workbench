@@ -20,7 +20,7 @@ namespace TiaMcpServer.Runtime
         public string WriteWithRefresh(string name, JsonNode? value);
         public (string type, object? value) ReadWithRefresh(string name);
         public (string type, object? value) Read(string name);
-        public void Write(string name, JsonNode? value);
+        public void Write(string name, string type, JsonNode? value);
         public (int steps, long waitedMs, string finalState, string? failure) StepCycles(int count, Func<int, bool> atFreeze);
     }
 
@@ -173,7 +173,7 @@ namespace TiaMcpServer.Runtime
                 foreach (var write in plant.Advance(samples))
                 {
                     if (RemainingMs == 0) return false;
-                    try { target.Write(write.Key, ToJson(write.Value)); }
+                    try { target.Write(write.Key, samples[write.Key].type, ToJson(write.Value)); }
                     catch (Exception ex) { throw new InvalidOperationException("Model write failed for tag '" + write.Key + "': " + ex.Message, ex); }
                     trace?.Observe(stepIndex, cyclesStepped, write.Key, write.Value);
                 }

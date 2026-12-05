@@ -55,6 +55,10 @@ def main():
     check(len(catalog['entries']) >= 80 and len(catalog['search']['hits']) == 144, 'Survey lost entries')
     check(len({e['id'] for e in catalog['entries']}) == len(catalog['entries']), 'Duplicate catalog ID')
     check(all(e['localNativeValidated'] is False for e in catalog['entries']), 'Catalog invents native validation')
+    manifest = json.loads((ROOT/'manifest/tools-list.json').read_text(encoding='utf-8'))
+    names = {tool['name'] for tool in manifest['tools']}
+    missing = [f"{entry['id']}: {name}" for entry in catalog['entries'] for name in entry['ourTools'] if name not in names]
+    check(not missing, 'Unknown ourTools in ecosystem entries: ' + ', '.join(missing))
     if not args.self_test:
         for name in ('exe','host_harness','public_api','schema_root'):
             resources.require(getattr(args,name) is not None, '--'+name+' required')

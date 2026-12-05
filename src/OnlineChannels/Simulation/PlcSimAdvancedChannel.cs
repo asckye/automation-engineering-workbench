@@ -536,6 +536,11 @@ namespace TiaMcpServer.Runtime
         public static string Write(PlcSimApi api, object instance, string tagName, JsonNode? value)
         {
             var (type, _) = Read(api, instance, tagName);
+            return WriteTyped(api, instance, tagName, type, value);
+        }
+
+        public static string WriteTyped(PlcSimApi api, object instance, string tagName, string type, JsonNode? value)
+        {
             if (!PlcSimAdvancedLogic.PrimitiveTypes.Contains(type))
                 throw new ArgumentException("Tag '" + tagName + "' has type " + type
                     + "; only primitive elements can be written (address the element, e.g. \"DB\".arr[1]).");

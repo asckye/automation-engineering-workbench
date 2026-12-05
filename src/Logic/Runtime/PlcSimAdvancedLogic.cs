@@ -325,6 +325,8 @@ namespace TiaMcpServer.Runtime
             public List<string> TraceTags = new List<string>();
             public int MaxTraceEvents = DefaultMaxTraceEvents;
             public PlcPlantModel.Definition? PlantModel;
+            // Per stepped cycle: at most one read per trace tag and model input, and one write per output (T + I + O).
+            // Excludes the initial freeze (T + distinct bound tags + O at most) and single-step waitUntil check reads.
             public long TracedReadBound => (TraceTags.Count + (PlantModel?.BoundTagCount ?? 0))
                 * Steps.Where(step => step.Kind == "cycles" || step.Kind == "waitUntil").Sum(step => (long)step.Count);
         }

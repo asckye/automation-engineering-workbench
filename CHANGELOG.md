@@ -9,6 +9,11 @@
 - `DeletePlcTagTable` previews now name unreadable fields. If a tag or constant count is unavailable, the preview labels the displayed counts as lower bounds.
 - `DeletePlcTagTable` 预览现在列出未能读取的字段。若无法确定变量数或常量数，预览会说明显示的数量为下限。
 
+### Fixed
+
+- PLCSIM Advanced plant models now write each changed output with a single PLCSIM call. The PROFIdrive model holds ZSW1 bits 4 and 5 while STW1 bit 10 is clear. If the fault cause has been removed, an acknowledgement raised during that interval can clear the fault when PLC control returns, provided the request is still high.
+- PLCSIM Advanced 设备模型现在对每个发生变化的输出只调用一次 PLCSIM。STW1 位 10 为 0 时，PROFIdrive 模型保持 ZSW1 位 4 和位 5 的值。若故障原因已消除，在此期间置位的故障确认请求可在 PLC 恢复控制时清除故障，前提是请求仍为高电平。
+
 ## [4.2.0] - 2026-12-05
 
 ### Added

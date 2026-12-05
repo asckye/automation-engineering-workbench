@@ -164,7 +164,7 @@ namespace TiaMcpConfigurator
             };
             if (loadExisting && preview == null)
             {
-                var workArea = SystemParameters.WorkArea;
+                var workArea = MainWindow.StartupWorkArea();
                 Window.Width = MainWindow.ClampStartupDimension(Window.Width, Window.MinWidth, workArea.Width);
                 Window.Height = MainWindow.ClampStartupDimension(Window.Height, Window.MinHeight, workArea.Height);
                 Guard(delegate { LoadServer(true); });

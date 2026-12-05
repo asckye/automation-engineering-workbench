@@ -863,7 +863,7 @@
       "ourTools": [
         "PreviewToolBatch",
         "ApplyToolBatch",
-        "ReadOpennessWorkerStatus"
+        "GetOpennessWorkerStatus"
       ],
       "assessment": "Observe further token/cancellation improvements; never copy automatic write replay or assume live stability from architecture.",
       "readmeSha256": "3f3869894de27296a0cb21a42a9d8cf5d27ccda0381001d747a7054d8236d78a",
@@ -907,7 +907,7 @@
       "localNativeValidated": false,
       "integrationStatus": "reference_only",
       "ourTools": [
-        "ReadOpennessGuidance"
+        "GetOpennessGuidance"
       ],
       "assessment": "MIT domain skills and API evidence worth auditing. Not installed as instructions or executed; official guidance stays primary.",
       "readmeSha256": "c7e7b2da632d742d04ab4af9ef5f8d86a6f4f99de8ff40cdb75aa5501226ce07",
@@ -1049,8 +1049,8 @@
       "localNativeValidated": false,
       "integrationStatus": "partially_mapped",
       "ourTools": [
-        "InstantiatePlcXmlTemplates",
-        "ComposePlcAliasAlarmLad"
+        "InstantiatePlcTemplates",
+        "BuildPlcAliasAlarmLad"
       ],
       "assessment": "Independent equivalents for selected generation functions; GPL code and desktop UI not copied.",
       "readmeSha256": "d1a86ff20e20e3f37a58b1d7785090e9fc97c450776b8f08894af250b137f13c",
@@ -1073,7 +1073,7 @@
       "integrationStatus": "partially_mapped",
       "ourTools": [
         "ManagePlcDocuments",
-        "ReadLibraryOverview"
+        "GetLibraryOverview"
       ],
       "assessment": "Core lifecycle/PLC/HMI operations overlap. Separate Python connection ownership would add contention.",
       "readmeSha256": "4644b7a90208ea59c65b51526b108a1fff3491fbc09c0a1dd87d4e1db44a0c71",
@@ -1095,7 +1095,7 @@
       "localNativeValidated": false,
       "integrationStatus": "partially_mapped",
       "ourTools": [
-        "ReadPlcBlockEditCapabilities",
+        "GetPlcBlockEditCapabilities",
         "PatchPlcBlockDocument",
         "ImportPlcBlockVerified"
       ],
@@ -1280,7 +1280,7 @@
       "integrationStatus": "partially_mapped",
       "ourTools": [
         "AuditEngineeringExports",
-        "LintPlcSclSource"
+        "AnalyzePlcSclSource"
       ],
       "assessment": "Current fetched README now claims a live V21 run; earlier cached search snippets were stale. GPL source not copied; independent audits remain partial.",
       "readmeSha256": "d9aa6741891504fb1d89f531b959c49ab7225f0ddc18c47d8d774ad759de31e6",
@@ -1342,7 +1342,7 @@
       "localNativeValidated": false,
       "integrationStatus": "partially_mapped",
       "ourTools": [
-        "ReadPlcBlockEditCapabilities"
+        "GetPlcBlockEditCapabilities"
       ],
       "assessment": "V21 MCP fork; much overlaps existing PLC/tag tools. No second engine installed.",
       "readmeSha256": "9a54c47b6c5c9254c53052fd03495100305164c24569386e5b3df72dc233a906",
@@ -1446,7 +1446,7 @@
       "localNativeValidated": false,
       "integrationStatus": "integrated_existing",
       "ourTools": [
-        "ReadOpennessWorkerStatus"
+        "GetOpennessWorkerStatus"
       ],
       "assessment": "Original upstream already incorporated; existing version branches preserved. Do not overwrite local safety fixes.",
       "readmeSha256": "1e4ef5364f2e22eed84b31425fe79b6d3c532b2104257300b0da05fda1cde545",
@@ -1592,7 +1592,7 @@
       "localNativeValidated": false,
       "integrationStatus": "partially_mapped",
       "ourTools": [
-        "ReadPlcBlockEditCapabilities",
+        "GetPlcBlockEditCapabilities",
         "InspectSimaticSdCompatibility"
       ],
       "assessment": "Related MIT MCP upstream; current target/version capabilities must be checked per build, not blindly merged.",
@@ -1838,7 +1838,7 @@
       "localNativeValidated": false,
       "integrationStatus": "external_optional",
       "ourTools": [
-        "ReadOpennessGuidance"
+        "GetOpennessGuidance"
       ],
       "assessment": "Local help full-text retrieval candidate; requires installed help corpus. No Siemens manual corpus redistributed.",
       "readmeSha256": "a71365e815f11bb96e82c6f355f85d015641ccae1218d64dff9fab89d1b9f180",
@@ -1880,7 +1880,7 @@
       "localNativeValidated": false,
       "integrationStatus": "integrated_existing",
       "ourTools": [
-        "ReadOpennessGuidance"
+        "GetOpennessGuidance"
       ],
       "assessment": "Official V21 guidance; refreshed pinned commit, guide bodies unchanged.",
       "readmeSha256": "6ebad327bedbec6651712cf206a0e1595190263ca36ffb9febbbfd5faf30b672",
@@ -2293,7 +2293,7 @@
       "localNativeValidated": false,
       "integrationStatus": "integrated_existing",
       "ourTools": [
-        "ReadOpennessGuidance"
+        "GetOpennessGuidance"
       ],
       "assessment": "Modular assemblies and API baseline; pre-V21 applications/Add-Ins need adaptation.",
       "description": "Modular assemblies and API baseline; pre-V21 applications/Add-Ins need adaptation."
@@ -2340,7 +2340,7 @@
       "localNativeValidated": false,
       "integrationStatus": "integrated_existing",
       "ourTools": [
-        "ReadTestSuiteCases",
+        "ListTestSuiteCases",
         "RunTestSuiteCase",
         "ManageTestSuiteCase",
         "ExchangeTestSuiteCase"
@@ -2375,7 +2375,7 @@
       "localNativeValidated": false,
       "integrationStatus": "implemented_local",
       "ourTools": [
-        "ValidatePlcXmlSchemas"
+        "ValidatePlcDocumentSchemas"
       ],
       "assessment": "Use exact supplied XSD versions, not an older filename guessed from prose. Local V21 Schemas checked; schemas are not redistributed.",
       "description": "Use exact supplied XSD versions, not an older filename guessed from prose. Local V21 Schemas checked; schemas are not redistributed."
@@ -2391,9 +2391,9 @@
       "localNativeValidated": false,
       "integrationStatus": "integrated_existing",
       "ourTools": [
-        "GetVersionControlWorkspaces",
+        "ListVersionControlWorkspaces",
         "GetVersionControlStatus",
-        "SyncVersionControlWorkspace",
+        "SynchronizeVersionControlWorkspace",
         "ManagePlcGitRepository"
       ],
       "assessment": "Project-library and SIMATIC SD workflows; existing tools, object-specific acceptance remains necessary.",

@@ -194,16 +194,55 @@ namespace TiaMcp.Engine.Tests
             Check(0x47f, "S4", 0x237, -8192);
             Check(0x47f, "S4", 0x237, -12288);
             Check(0x47f, "S4", 0x737, -16384);
-            Check(0x000, "S4", 0x507, -16384); // the last setpoint and state hold without PLC control
+            Check(0x000, "S4", 0x537, -16384); // the last setpoint and state hold without PLC control
             Check(0x46f, "S4", 0x237, -12288); // bit 4 withdraws the setpoint
             Check(0x43f, "S4", 0x237, -8192);  // bit 6 withdraws the setpoint
             Check(0x477, "S3", 0x233, -4096);
             Check(0x47e, "S2", 0x231, 0);
             Check(0x477, "S3", 0x233, 0);
-            Check(0x000, "S3", 3, 0);          // control by PLC withdrawn
+            Check(0x000, "S3", 0x33, 0);       // control by PLC withdrawn
             Check(0x47d, "S1", 0x260, 0);      // OFF2
             Check(0x47e, "S2", 0x231, 0);
             Check(0x47b, "S1", 0x250, 0);      // OFF3
+        }
+
+        [Fact]
+        public void Drive_holds_status_bits_when_the_PLC_releases_control()
+        {
+            var f = Drive();
+            Assert.Equal((short)0x270, f.Step()["status"]);
+            Assert.Equal((short)0x231, f.Step()["status"]);
+            f.Tags["control"] = ("UInt16", (ushort)0);
+            Assert.Equal((short)0x031, f.Step()["status"]);
+            Assert.Equal("S2", (string?)f.State["state"]);
+        }
+
+        [Fact]
+        public void Drive_evaluates_the_acknowledge_edge_when_PLC_control_returns()
+        {
+            var f = Drive();
+            f.Fault("fault");
+            f.Step();
+            f.Fault("none");
+            f.Tags["control"] = ("UInt16", (ushort)0x00fe);
+            f.Step();
+            Assert.Equal("fault", (string?)f.State["state"]);
+            f.Tags["control"] = ("UInt16", (ushort)0x04fe);
+            Assert.Equal((short)0x270, f.Step()["status"]);
+            Assert.Equal("S1", (string?)f.State["state"]);
+        }
+
+        [Fact]
+        public void Drive_initializes_the_acknowledge_baseline_even_without_PLC_control()
+        {
+            var f = Drive();
+            f.Fault("fault");
+            f.Tags["control"] = ("UInt16", (ushort)0x00fe);
+            Assert.Equal((short)0x048, f.Step()["status"]);
+            f.Fault("none");
+            f.Tags["control"] = ("UInt16", (ushort)0x04fe);
+            Assert.Equal((short)0x278, f.Step()["status"]);
+            Assert.Equal("fault", (string?)f.State["state"]);
         }
 
         [Fact]

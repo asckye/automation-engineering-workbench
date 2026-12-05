@@ -375,7 +375,7 @@ namespace TiaMcp.PlcWorker.Runtime
             public string WriteWithRefresh(string tag, JsonNode? value) => PlcSimAdvancedChannel.WriteWithRefresh(api, name, instance, tag, value);
             public (string, object?) ReadWithRefresh(string tag) => PlcSimAdvancedChannel.ReadWithRefresh(api, name, instance, tag);
             public (string, object?) Read(string tag) => PlcSimAdvancedChannel.Read(api, instance, tag);
-            public void Write(string tag, JsonNode? value) => PlcSimAdvancedChannel.Write(api, instance, tag, value);
+            public void Write(string tag, string type, JsonNode? value) => PlcSimAdvancedChannel.WriteTyped(api, instance, tag, type, value);
             public (int steps, long waitedMs, string finalState, string? failure) StepCycles(int count, Func<int, bool> atFreeze) =>
                 PlcSimAdvancedChannel.StepCycles(instance, count, PlcSimAdvancedLogic.SyncPointWaitMs, PlcSimAdvancedLogic.SyncPointPollMs, atFreeze);
         }

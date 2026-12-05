@@ -160,7 +160,7 @@ public sealed class WpfContext : IDisposable
         var markup = SourceScan.Markup.Single(file => file.Name.EndsWith(".MainWindow.xaml", StringComparison.Ordinal));
         var design = XElement.Parse(markup.Text);
         double width = (double)design.Attribute("Width")!, height = (double)design.Attribute("Height")!;
-        var workArea = SystemParameters.WorkArea;
+        var workArea = MainWindow.StartupWorkArea();
         Assert.Equal(MainWindow.ClampStartupDimension(width, window.MinWidth, workArea.Width), window.Width);
         Assert.Equal(MainWindow.ClampStartupDimension(height, window.MinHeight, workArea.Height), window.Height);
         window.Width = width;
