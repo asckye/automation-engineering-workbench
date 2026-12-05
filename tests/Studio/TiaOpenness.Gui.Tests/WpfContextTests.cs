@@ -14,6 +14,113 @@ namespace TiaOpenness.Gui.Tests;
 public sealed class WpfContextTests(WpfContext wpf)
 {
     [Fact]
+    public void Settle_returns_with_every_element_measured_and_arranged()
+    {
+        wpf.Run(() =>
+        {
+            var panel = new StackPanel();
+            var root = new Border { Child = panel };
+            foreach (string text in new[] { "A label long enough to wrap across lines", "Second label", "Third label" })
+                panel.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap });
+            root.Measure(new Size(80, 300));
+            root.Arrange(new Rect(0, 0, 80, 300));
+            foreach (UIElement leaf in panel.Children) leaf.InvalidateMeasure();
+
+            WpfContext.Settle(root);
+
+            Assert.True(root.IsMeasureValid && root.IsArrangeValid);
+            Assert.All(DesktopCapture.Descendants<UIElement>(root), element => Assert.True(element.IsMeasureValid && element.IsArrangeValid));
+            Assert.True(((TextBlock)panel.Children[0]).ActualHeight > 0);
+        });
+    }
+
+    [Fact]
+    public void Settle_ignores_collapsed_subtrees()
+    {
+        wpf.Run(() =>
+        {
+            var contents = new StackPanel();
+            var nested = new TextBlock { Text = "Inside the collapsed border" };
+            contents.Children.Add(nested);
+            var collapsed = new Border { Visibility = Visibility.Collapsed, Child = contents };
+            var visible = new TextBlock { Text = "Visible sibling" };
+            var root = new StackPanel { Children = { collapsed, visible } };
+            root.Measure(new Size(200, 100));
+            root.Arrange(new Rect(0, 0, 200, 100));
+            visible.InvalidateMeasure();
+
+            WpfContext.Settle(root, timeout: TimeSpan.FromSeconds(1));
+
+            Assert.True(root.IsMeasureValid && root.IsArrangeValid);
+            Assert.True(visible.IsMeasureValid && visible.IsArrangeValid);
+            Assert.False(nested.IsMeasureValid);
+        });
+    }
+
+    [Fact]
+    public void Settle_waits_for_the_ready_condition()
+    {
+        wpf.Run(() =>
+        {
+            const string updated = "The new label takes up more space";
+            var label = new TextBlock { Text = "A", HorizontalAlignment = HorizontalAlignment.Left };
+            var root = new Border { Child = label };
+            root.Measure(new Size(400, 100));
+            root.Arrange(new Rect(0, 0, 400, 100));
+            double original = label.ActualWidth;
+
+            WpfContext.Settle(root, () =>
+            {
+                if (label.Text == updated) return true;
+                label.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => label.Text = updated));
+                return false;
+            });
+
+            Assert.Equal(updated, label.Text);
+            Assert.True(label.ActualWidth > original);
+        });
+    }
+
+    [Theory]
+    [InlineData(Visibility.Visible)]
+    [InlineData(Visibility.Hidden)]
+    public void Settle_times_out_naming_the_element(Visibility visibility)
+    {
+        wpf.Run(() =>
+        {
+            var leaf = new InvalidatingElement { Name = "UnsettledLeaf", Visibility = visibility };
+            var root = new Border { Child = leaf };
+            try
+            {
+                root.Measure(new Size(100, 100));
+                root.Arrange(new Rect(0, 0, 100, 100));
+                var error = Assert.Throws<TimeoutException>(() => WpfContext.Settle(root, timeout: TimeSpan.FromMilliseconds(100)));
+                Assert.Contains(nameof(InvalidatingElement), error.Message);
+                Assert.Contains(leaf.Name, error.Message);
+            }
+            finally { leaf.KeepInvalidating = false; }
+        });
+    }
+
+    private sealed class InvalidatingElement : FrameworkElement
+    {
+        internal bool KeepInvalidating { get; set; } = true;
+
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            if (KeepInvalidating) InvalidateMeasure();
+            return new Size(40, 20);
+        }
+
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            // WPF ignores self-invalidation during measure. Invalidate again once measure has finished.
+            if (KeepInvalidating) InvalidateMeasure();
+            return finalSize;
+        }
+    }
+
+    [Fact]
     public void Offscreen_window_honours_requested_dimensions_beyond_the_virtual_screen()
     {
         wpf.Run(() =>

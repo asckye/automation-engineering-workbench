@@ -329,8 +329,9 @@ public sealed class WorkbenchNarrowLayoutTests(WpfContext wpf)
     private static void Settle(FrameworkElement host, int width, int height)
     {
         WpfContext.Drain();
-        host.Measure(new Size(width, height)); host.Arrange(new Rect(0, 0, width, height)); host.UpdateLayout();
-        WpfContext.Drain(); host.UpdateLayout();
+        host.Measure(new Size(width, height));
+        host.Arrange(new Rect(0, 0, width, height));
+        WpfContext.Settle(host);
     }
 
     private static FrameworkElement PageRoot(MainWindow window, string page) => page switch

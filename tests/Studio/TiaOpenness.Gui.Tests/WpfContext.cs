@@ -111,7 +111,47 @@ public sealed class WpfContext : IDisposable
         }
     });
 
-    internal static void Drain() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
+    internal static void Drain() => Drain(CancellationToken.None);
+
+    private static void Drain(CancellationToken cancellation) =>
+        Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle, cancellation);
+
+    internal static void Settle(UIElement root, Func<bool>? ready = null, TimeSpan? timeout = null)
+    {
+        var limit = timeout ?? TimeSpan.FromSeconds(10);
+        using var deadline = new CancellationTokenSource(limit);
+        while (true)
+        {
+            root.UpdateLayout();
+            // A control that continually invalidates layout can starve the ContextIdle operation.
+            try { Drain(deadline.Token); }
+            catch (OperationCanceledException) when (deadline.IsCancellationRequested) { }
+            var invalid = FirstInvalidLayoutElement(root);
+            if (invalid is null && ready?.Invoke() != false) return;
+            if (deadline.IsCancellationRequested)
+            {
+                string reason = invalid is null ? "ready condition not met" : invalid.GetType().Name;
+                if (invalid is FrameworkElement { Name.Length: > 0 } named) reason += $" '{named.Name}'";
+                if (invalid != null) reason += $" (Visibility={invalid.Visibility}, IsMeasureValid={invalid.IsMeasureValid}, IsArrangeValid={invalid.IsArrangeValid})";
+                throw new TimeoutException($"Layout did not settle within {limit}: {reason}.");
+            }
+        }
+    }
+
+    private static UIElement? FirstInvalidLayoutElement(DependencyObject node)
+    {
+        if (node is UIElement element)
+        {
+            if (element.Visibility == Visibility.Collapsed) return null;
+            if (!element.IsMeasureValid || !element.IsArrangeValid) return element;
+        }
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
+        {
+            var invalid = FirstInvalidLayoutElement(VisualTreeHelper.GetChild(node, i));
+            if (invalid != null) return invalid;
+        }
+        return null;
+    }
 
     internal static void UseDesignSize(MainWindow window)
     {

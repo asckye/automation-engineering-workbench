@@ -185,10 +185,11 @@ public sealed class WorkbenchFontStyleTests(WpfContext wpf)
                 Typography.SetContextualAlternates(host, false);
                 try
                 {
-                    void Layout()
+                    void Layout(Func<bool>? ready = null)
                     {
-                        host.Measure(new Size(host.Width, 780)); host.Arrange(new Rect(0, 0, host.Width, 780)); host.UpdateLayout();
-                        WpfContext.Drain(); host.UpdateLayout();
+                        host.Measure(new Size(host.Width, 780));
+                        host.Arrange(new Rect(0, 0, host.Width, 780));
+                        WpfContext.Settle(host, ready);
                     }
                     foreach (var theme in new[] { AppTheme.Light, AppTheme.Dark })
                     {
@@ -208,9 +209,12 @@ public sealed class WorkbenchFontStyleTests(WpfContext wpf)
                             Assert.DoesNotContain('_', Assert.IsType<string>(button.Content));
                         }
                         var originalContent = approve.Content;
+                        bool LabelMatchesContent() => Descendants<TextBlock>(approve).ToArray() is [var label]
+                            && label.Text == approve.Content as string;
+                        Layout(LabelMatchesContent);
                         double original = approve.ActualHeight;
                         approve.Content = "A_long_label -> != " + string.Join(" ", Enumerable.Repeat("Maple Mono approval", 8));
-                        Layout();
+                        Layout(LabelMatchesContent);
                         Assert.True(deny.TranslatePoint(new Point(), host).X + deny.ActualWidth <= approve.TranslatePoint(new Point(), host).X);
                         Assert.Equal(deny.ActualHeight, approve.ActualHeight, precision: 4);
                         Assert.True(approve.ActualHeight > original);
@@ -219,6 +223,7 @@ public sealed class WorkbenchFontStyleTests(WpfContext wpf)
                         Assert.Equal(TextWrapping.Wrap, label.TextWrapping);
                         Assert.Empty(Descendants<AccessText>(approve));
                         approve.Content = originalContent;
+                        Layout(LabelMatchesContent);
                     }
                 }
                 finally { host.Child = null; ThemeManager.Current.Theme = previous; }
@@ -447,8 +452,9 @@ public sealed class WorkbenchFontStyleTests(WpfContext wpf)
     private static void Layout(FrameworkElement host, int width, int height)
     {
         WpfContext.Drain();
-        host.Measure(new Size(width, height)); host.Arrange(new Rect(0, 0, width, height)); host.UpdateLayout();
-        WpfContext.Drain(); host.UpdateLayout();
+        host.Measure(new Size(width, height));
+        host.Arrange(new Rect(0, 0, width, height));
+        WpfContext.Settle(host);
     }
 
     private static TextBlock Probe(TextBlock text)
