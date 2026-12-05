@@ -15,6 +15,29 @@ public sealed class EngineToolResultTests
 {
     public static IEnumerable<object[]> Supplemental() => V4Fixtures.SupplementalData().Select(e => new object[] { e.GetRawText() });
 
+    [Theory]
+    [InlineData(Outcome.Failed, "unknown")]
+    [InlineData(Outcome.Partial, "unknown")]
+    [InlineData(Outcome.RejectedBeforeOperation, "unknown")]
+    [InlineData(Outcome.InProgress, "in-progress")]
+    public void Classify_with_unknown_completeness_preserves_only_in_progress(Outcome outcome, string expected)
+    {
+        Assert.Equal(expected, EngineToolResult.Classify(false, outcome, Execution.Unknown, Completeness.Unknown));
+    }
+
+    [Theory]
+    [InlineData(false, Outcome.Failed, Execution.Completed, "partial")]
+    [InlineData(false, Outcome.RejectedBeforeOperation, Execution.NotStarted, "partial")]
+    [InlineData(false, Outcome.ReadFailed, Execution.ReadOnly, "partial")]
+    [InlineData(false, Outcome.Succeeded, Execution.ReadOnly, "partial")]
+    [InlineData(true, Outcome.Succeeded, Execution.Partial, "partial")]
+    [InlineData(true, Outcome.Succeeded, Execution.ReadOnly, "succeeded-limited")]
+    [InlineData(true, Outcome.Succeeded, Execution.Completed, "succeeded-limited")]
+    public void Classify_with_partial_completeness_distinguishes_successful_execution(bool ok, Outcome outcome, Execution execution, string expected)
+    {
+        Assert.Equal(expected, EngineToolResult.Classify(ok, outcome, execution, Completeness.Partial));
+    }
+
     [Theory, MemberData(nameof(Supplemental))]
     public void EveryErrorCodeAndOutcomeRetainsItsDetails(string json)
     {

@@ -23,17 +23,13 @@ namespace TiaOpenness.Core
         public const string LimitedSuccess = "succeeded-limited";
 
         public static string Classify(bool ok, Outcome outcome, Execution execution, Completeness completeness)
-        {
-            if (outcome != Outcome.Succeeded) return WireName(outcome);
-            if (completeness == Completeness.Unknown) return "unknown";
-            if (!ok || execution is not (Execution.ReadOnly or Execution.Completed)) return "read-failed";
-            return completeness switch
-            {
-                Completeness.Complete => "succeeded",
-                Completeness.Partial => LimitedSuccess,
-                _ => "read-failed"
-            };
-        }
+            => outcome == Outcome.InProgress ? "in-progress"
+            : outcome == Outcome.Unknown || completeness == Completeness.Unknown ? "unknown"
+            : outcome == Outcome.Succeeded && completeness == Completeness.Partial && ok
+                && execution is (Execution.ReadOnly or Execution.Completed) ? LimitedSuccess
+            : outcome == Outcome.Partial || completeness == Completeness.Partial ? "partial"
+            : outcome == Outcome.Succeeded && !(ok && (execution == Execution.ReadOnly || execution == Execution.Completed)
+                && completeness == Completeness.Complete) ? "read-failed" : WireName(outcome);
 
         public string ErrorCode => Error == null ? null : WireName(Error.Code);
         public JsonElement? ErrorDetails => Error == null ? (JsonElement?)null

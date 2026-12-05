@@ -79,6 +79,37 @@ public sealed class CallJournalPanelTests(WpfContext wpf)
     }
 
     [Fact]
+    public void Issues_chip_resets_the_result_selector_and_selecting_a_result_turns_the_chip_off()
+    {
+        wpf.Run(() =>
+        {
+            var (window, _, _) = WorkbenchControlTests.Window();
+            try
+            {
+                window.Navigate("Calls");
+                var view = window.CallsContent;
+                UnifiedDesktopTests.ClickControl(view.FilterToggle);
+                view.ResultFilter.SelectedValue = CallResult.Failed;
+                UnifiedDesktopTests.ClickControl(view.FilterToggle);
+                UnifiedDesktopTests.ClickControl(view.FailFilter);
+                UnifiedDesktopTests.ClickControl(view.FilterToggle);
+                WpfContext.Drain();
+                Assert.True(view.FilterPopup.IsOpen);
+                Assert.Equal(Loc.Current["Calls.AllResults"], Assert.IsType<ComboBoxItem>(view.ResultFilter.SelectedItem).Content);
+                Assert.True(view.FailFilter.IsChecked);
+                Assert.True(window.Features.FailOnly);
+
+                view.ResultFilter.SelectedValue = CallResult.Unknown;
+                WpfContext.Drain();
+                Assert.Equal(CallResult.Unknown, window.Features.ResultFilter);
+                Assert.False(view.FailFilter.IsChecked);
+                Assert.False(window.Features.FailOnly);
+            }
+            finally { window.Close(); }
+        });
+    }
+
+    [Fact]
     public void Real_service_uses_saved_endpoint_and_ClientProfiles_without_decrypting_keys()
     {
         wpf.Run(() =>
@@ -128,14 +159,28 @@ public sealed class CallJournalPanelTests(WpfContext wpf)
                     Assert.Empty(model.Calls);
                 }
                 File.AppendAllLines(path, [
-                    Row("ReadFailure", "read-failed", "read-only", "partial"),
-                    Row("WriteFailure", "failed", "completed", "none"),
-                    Row("PartialBatch", "partial", "partial", "partial"),
-                    Row("UnknownOutcome", "unknown", "unknown", "unknown")
+                    Row("ReadFailure", "read-failed", "read-only", "none"),
+                    Row("WriteFailure", "failed", "completed", "none")
                 ]);
                 journal.Refresh(); WpfContext.Drain();
                 Assert.Equal(2, model.CallStatFailed);
                 Assert.Equal(new[] { "ReadFailure", "WriteFailure" }, model.Calls.Select(c => c.Tool).Order());
+                File.AppendAllLines(path, [
+                    Row("PartialBatch", "partial", "partial", "partial"),
+                    Row("UnknownOutcome", "unknown", "unknown", "unknown")
+                ]);
+                journal.Refresh(); WpfContext.Drain();
+                Assert.Equal(4, model.CallStatFailed);
+                Assert.Equal(2, model.FailedCount);
+                Assert.Equal(1, model.UnknownCount);
+                Assert.Equal(new[] { "PartialBatch", "ReadFailure", "UnknownOutcome", "WriteFailure" }, model.Calls.Select(c => c.Tool).Order());
+                model.ResultFilter = CallResult.Failed;
+                Assert.False(model.FailOnly);
+                Assert.Equal(new[] { "ReadFailure", "WriteFailure" }, model.Calls.Select(c => c.Tool).Order());
+                model.FailOnly = true;
+                Assert.Null(model.ResultFilter);
+                Assert.False(model.AllCalls);
+                Assert.Equal(4, model.Calls.Count);
                 model.ResultFilter = CallResult.Success;
                 Assert.False(model.FailOnly);
                 Assert.Equal(3, model.SuccessCount);

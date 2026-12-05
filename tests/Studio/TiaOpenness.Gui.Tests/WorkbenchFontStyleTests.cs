@@ -9,6 +9,7 @@ using System.Windows.Media;
 using TiaMcpConfigurator;
 using TiaOpenness.Gui.Controls;
 using TiaOpenness.Gui.Localization;
+using TiaOpenness.Gui.Services;
 using TiaOpenness.Gui.Themes;
 using TiaOpenness.Gui.ViewModels;
 using TiaOpenness.Gui.Views;
@@ -412,6 +413,34 @@ public sealed class WorkbenchFontStyleTests(WpfContext wpf)
                     }
                 }
                 finally { window.Close(); ThemeManager.Current.Theme = previous; }
+            });
+    }
+
+    [Theory]
+    [InlineData(1024, 640)]
+    [InlineData(1044, 780)]
+    [InlineData(1199, 780)]
+    [InlineData(1200, 780)]
+    public void Limited_success_label_fits_the_journal_result_column(int width, int height)
+    {
+        foreach (var language in new[] { AppLanguage.Chinese, AppLanguage.English })
+            wpf.RunWithLanguage(language, () =>
+            {
+                var journal = new FeaturePageFixtures.Journal();
+                journal.Replace([journal.Calls[0] with { Result = CallResult.LimitedSuccess }]);
+                var window = new MainWindow(ProjectPageTestSupport.Model(), false, FeaturePageFixtures.Approvals(false), new FeaturePageFixtures.Diagnostics());
+                try
+                {
+                    window.ConfigureFeaturePages(journal, new FeaturePageFixtures.Audit(), new FeaturePageFixtures.Environment());
+                    var host = WorkbenchRenderTests.CreateHost(window, width, height);
+                    window.Navigate("Calls");
+                    Layout(host, width, height);
+                    var list = window.CallsContent.CallList;
+                    var label = Descendants<TextBlock>(list).Single(text => text.Text == Loc.Current["Calls.LimitedSuccess"]);
+                    AssertSingleLine(label, $"{language} {width}x{height}");
+                    Assert.InRange(label.TranslatePoint(new Point(label.ActualWidth, 0), list).X, label.ActualWidth, list.ActualWidth);
+                }
+                finally { window.Close(); }
             });
     }
 

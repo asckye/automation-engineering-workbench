@@ -135,7 +135,7 @@ internal static partial class Strings
         ("Calls.Follow", "● Follow latest", "● 跟随最新"),
         ("Calls.Paused", "○ Paused", "○ 已暂停"),
         ("Calls.WriteOnly", "Writes", "写入"),
-        ("Calls.FailOnly", "Failed", "失败"),
+        ("Calls.FailOnly", "Issues", "异常"),
         ("Calls.Search", "Search tool or target…", "搜索工具或目标…"),
         ("Calls.EmptyTitle", "No AI calls yet", "还没有 AI 调用"),
         ("Calls.NoMatches", "No matching calls", "没有匹配的调用"),

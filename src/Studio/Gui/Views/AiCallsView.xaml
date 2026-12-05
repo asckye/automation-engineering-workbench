@@ -67,8 +67,12 @@
                   <ComboBoxItem Tag="{x:Static svc:CallResult.Partial}" AutomationProperties.Name="{l:Tr Approval.Partial}">
                     <TextBlock><Run Text="{l:Tr Approval.Partial}"/> <Run Text="{Binding PartialCount,Mode=OneWay}"/></TextBlock>
                   </ComboBoxItem>
-                  <ComboBoxItem Tag="{x:Static svc:CallResult.Failed}" AutomationProperties.Name="{l:Tr Calls.FailOnly}" Content="{l:Tr Calls.FailOnly}"/>
-                  <ComboBoxItem Tag="{x:Static svc:CallResult.Unknown}" AutomationProperties.Name="{l:Tr Approval.Unknown}" Content="{l:Tr Approval.Unknown}"/>
+                  <ComboBoxItem Tag="{x:Static svc:CallResult.Failed}" AutomationProperties.Name="{l:Tr Approval.Failed}">
+                    <TextBlock><Run Text="{l:Tr Approval.Failed}"/> <Run Text="{Binding FailedCount,Mode=OneWay}"/></TextBlock>
+                  </ComboBoxItem>
+                  <ComboBoxItem Tag="{x:Static svc:CallResult.Unknown}" AutomationProperties.Name="{l:Tr Approval.Unknown}">
+                    <TextBlock><Run Text="{l:Tr Approval.Unknown}"/> <Run Text="{Binding UnknownCount,Mode=OneWay}"/></TextBlock>
+                  </ComboBoxItem>
                 </ComboBox>
                 <Label AutomationProperties.Name="{Binding Path=(AutomationProperties.Name),ElementName=ReleaseFilter}" x:Name="ReleaseLabel"
                   Content="{l:Tr Calls.ReleaseScope}" Target="{Binding ElementName=ReleaseFilter}" Style="{StaticResource Primer.FormLabel}"
