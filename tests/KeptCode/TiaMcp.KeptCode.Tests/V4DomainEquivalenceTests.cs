@@ -108,6 +108,22 @@ namespace TiaMcp.Engine.Tests
         public static IEnumerable<object[]> BlockEditSamples() => Samples().Where(row => (string)row[0] == "BlockEdit");
 
         [Theory]
+        [InlineData("singleStep", """{"cycles":100000}""", true)]
+        [InlineData("singleStep", """{"waitUntil":{"A":true},"maxCycles":1}""", true)]
+        [InlineData("default", """{"waitUntil":{"A":true},"timeoutMs":60000,"pollMs":5000}""", true)]
+        [InlineData("default", """{"waitUntil":{"A":true},"pollMs":9}""", false)]
+        [InlineData("default", """{"waitUntil":{"A":true},"timeoutMs":60001}""", false)]
+        [InlineData("singleStep", """{"waitUntil":{"A":true},"timeoutMs":1}""", false)]
+        public void Scenario_dto_and_parser_agree_on_mode_limits(string mode, string step, bool accepted)
+        {
+            string json = "{\"instance\":\"P\",\"mode\":\"" + mode + "\",\"steps\":[" + step + "]}";
+            Assert.Equal(accepted, Record.Exception(() => PlcSimAdvancedLogic.ParseScenario(json)) == null);
+            var result = DomainValidation.Contract<PlcSimScenario>().Read(json, "scenario");
+            Assert.Equal(accepted, result.IsValid);
+            if (accepted) Assert.Equal(json, V4Json.Serialize(result.Value));
+        }
+
+        [Theory]
         [MemberData(nameof(BlockEditSamples))]
         public void Block_edit_samples_keep_parser_and_domain_validation_equivalent(string family, string source, string json, bool accepted)
         {

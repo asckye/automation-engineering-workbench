@@ -25441,7 +25441,38 @@
           "requiresBinding": true
         }
       },
-      "operations": {},
+      "operations": {
+        "waitAndTrace": {
+          "argumentsMode": "complete",
+          "arguments": {
+            "scenario": {
+              "instance": "<instance>",
+              "mode": "singleStep",
+              "traceTags": [
+                "DB_Test.Step"
+              ],
+              "steps": [
+                {
+                  "write": {
+                    "DB_Test.Start": true
+                  }
+                },
+                {
+                  "waitUntil": {
+                    "DB_Test.Step": 20
+                  },
+                  "maxCycles": 200
+                },
+                {
+                  "cycles": 5
+                }
+              ]
+            },
+            "dryRun": true
+          },
+          "validation": "Native execution NOT RUN. Bind the instance and tag names before use."
+        }
+      },
       "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN.",
       "inline": true
     },
@@ -70907,7 +70938,38 @@
               "requiresBinding": true
             }
           },
-          "operations": {},
+          "operations": {
+            "waitAndTrace": {
+              "argumentsMode": "complete",
+              "arguments": {
+                "scenario": {
+                  "instance": "<instance>",
+                  "mode": "singleStep",
+                  "traceTags": [
+                    "DB_Test.Step"
+                  ],
+                  "steps": [
+                    {
+                      "write": {
+                        "DB_Test.Start": true
+                      }
+                    },
+                    {
+                      "waitUntil": {
+                        "DB_Test.Step": 20
+                      },
+                      "maxCycles": 200
+                    },
+                    {
+                      "cycles": 5
+                    }
+                  ]
+                },
+                "dryRun": true
+              },
+              "validation": "Native execution NOT RUN. Bind the instance and tag names before use."
+            }
+          },
           "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN.",
           "inline": true
         },

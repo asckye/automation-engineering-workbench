@@ -104,8 +104,8 @@ namespace TiaMcp.Logic.Testing
             var steps = evidence["steps"] as JsonArray;
             if (steps == null) return item.Message;
             return string.Join("\n", steps.OfType<JsonObject>().Where(s => Failed(s["ok"])).SelectMany(s =>
-                s["checks"] is JsonArray checks ? checks.OfType<JsonObject>().Where(c => Failed(c["ok"]))
-                    .Select(c => "step " + Value(s["index"]) + " assert " + Text(c["name"]) + ": expected "
+                s["error"] == null && s["checks"] is JsonArray checks ? checks.OfType<JsonObject>().Where(c => Failed(c["ok"]))
+                    .Select(c => "step " + Value(s["index"]) + " " + (Text(s["kind"]) ?? "assert") + " " + Text(c["name"]) + ": expected "
                         + Value(c["expected"]) + ", actual " + Value(c["actual"]))
                     : new[] { "step " + Value(s["index"]) + " " + Text(s["kind"]) + ": " + Value(s["error"]) }));
         }

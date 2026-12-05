@@ -107,6 +107,62 @@ namespace TiaMcp.Engine.Tests
             Assert.NotNull(Record.Exception(() => DomainValidation.Read<PlcSimScenario>(json.Replace("{\"waitMs\":2}", "{\"waitMs\":2,\"write\":{\"A\":1}}"))));
         }
         [Fact]
+        public void Cycle_wait_and_trace_fields_are_typed_and_round_trip()
+        {
+            const string json = """
+                {"instance":"P","traceTags":["A"],"maxTraceEvents":12,"steps":[{"cycles":2},{"waitUntil":{"A":5},"note":"end","tolerance":0.1,"maxCycles":7}]}
+                """;
+            var scenario = DomainValidation.Read<PlcSimScenario>(json);
+            Assert.Equal("A", Assert.Single(scenario.TraceTags!));
+            Assert.Equal(12, scenario.MaxTraceEvents);
+            Assert.Equal(2, Assert.IsType<PlcSimCyclesStep>(scenario.Steps[0]).Cycles);
+            var wait = Assert.IsType<PlcSimWaitUntilStep>(scenario.Steps[1]);
+            Assert.Equal(5, wait.WaitUntil["A"].Number);
+            Assert.Equal(7, wait.MaxCycles);
+            Assert.Equal(0.1, wait.Tolerance);
+            Assert.Equal("end", wait.Note);
+            Assert.Null(wait.TimeoutMs);
+            Assert.Null(wait.PollMs);
+            Assert.Equal(json, V4Json.Serialize(scenario));
+        }
+
+        [Theory]
+        [InlineData("""{"cycles":1}""", "")]
+        [InlineData("""{"waitUntil":{"A":1},"maxCycles":1}""", "")]
+        [InlineData("""{"waitMs":1}""", ""","traceTags":["A"]""")]
+        public void Default_mode_refusals_identify_steps(string step, string fields)
+        {
+            string json = "{\"instance\":\"P\",\"mode\":\"default\",\"steps\":[" + step + "]" + fields + "}";
+            var error = DomainValidation.Contract<PlcSimScenario>().Read(json, "scenario").Error!;
+            Assert.Equal("INVALID_ARGUMENT", V4Json.Data(error)!.Value.GetProperty("code").GetString());
+            Assert.Equal("/scenario/steps", V4Json.Data(error)!.Value.GetProperty("details").GetProperty("parameter").GetString());
+        }
+
+        [Theory, InlineData("singleStep"), InlineData("default")]
+        public void Trace_event_limit_without_tags_identifies_maxTraceEvents(string mode)
+        {
+            string json = "{\"instance\":\"P\",\"mode\":\"" + mode + "\",\"steps\":[{\"waitMs\":1}],\"maxTraceEvents\":500}";
+            var error = DomainValidation.Contract<PlcSimScenario>().Read(json, "scenario").Error!;
+            var details = V4Json.Data(error)!.Value;
+            Assert.Equal("INVALID_ARGUMENT", details.GetProperty("code").GetString());
+            Assert.Equal("/scenario/maxTraceEvents", details.GetProperty("details").GetProperty("parameter").GetString());
+        }
+
+        [Theory]
+        [InlineData("""{"run":true}""")]
+        [InlineData("""{"stop":true}""")]
+        [InlineData("""{"powerOn":true}""")]
+        [InlineData("""{"unknown":1}""")]
+        [InlineData("""{"waitUntil":{"A":1},"cycles":1}""")]
+        [InlineData("""{"waitUntil":{"A":1},"extra":1}""")]
+        [InlineData("""{"waitUntil":{"A":1},"maxCycles":0}""")]
+        public void Step_union_rejects_hidden_lifecycle_and_invalid_waits(string step)
+        {
+            string json = "{\"instance\":\"P\",\"steps\":[" + step + "]}";
+            Assert.False(DomainValidation.Contract<PlcSimScenario>().Read(json, "scenario").IsValid);
+        }
+
+        [Fact]
         public void Empty_rules_retain_the_current_default_policy()
         {
             var rules = DomainValidation.Read<LintRules>("{}"); var old = PlcDocumentationLogic.ParseLintOptions("{}");
@@ -238,7 +294,7 @@ namespace TiaMcp.Engine.Tests
             Assert.False(DomainSchemas.Get<Artifact>()["additionalProperties"]!.GetValue<bool>());
             Assert.Equal(256, DomainSchemas.Get<Artifact[]>()["maxItems"]!.GetValue<int>());
             Assert.Equal(4, DomainSchemas.Get<BlockEdit>()["oneOf"]!.AsArray().Count);
-            Assert.Equal(3, DomainSchemas.Get<PlcSimStep>()["oneOf"]!.AsArray().Count);
+            Assert.Equal(5, DomainSchemas.Get<PlcSimStep>()["oneOf"]!.AsArray().Count);
             Assert.Equal(5, DomainSchemas.Get<OpenPipeRequest>()["oneOf"]!.AsArray().Count);
             Assert.NotNull(DomainSchemas.Get<GraphicGeometry>()["properties"]!["Left"]);
             var schema = DomainSchemas.Get<Artifact>(); schema["additionalProperties"] = true;

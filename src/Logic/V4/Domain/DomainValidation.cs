@@ -82,10 +82,17 @@ namespace TiaMcp.Logic.V4.Domain
                     if (json.TryGetProperty(field, out var parts)) foreach (var part in parts.EnumerateArray())
                     { string text = part.GetString()!; Text(text); Require(!text.Contains("[") && !text.Contains("]")); }
             }
-            else if (type == typeof(PlcSimScenario)) PlcSimAdvancedLogic.ParseScenario(raw);
-            else if (type == typeof(PlcSimWriteStep) || type == typeof(PlcSimAssertStep))
+            else if (type == typeof(PlcSimScenario))
             {
-                var map = json.GetProperty(type == typeof(PlcSimWriteStep) ? "write" : "assert");
+                if (json.TryGetProperty("traceTags", out var tags))
+                    foreach (var tag in tags.EnumerateArray()) Text(tag.GetString()!);
+                try { PlcSimAdvancedLogic.ParseScenario(raw); }
+                catch (PlcSimAdvancedLogic.InvalidScenarioFieldException ex)
+                { throw new InputRejectionException(diagnostic: ex.Message).At("/" + ex.Field, null); }
+            }
+            else if (type == typeof(PlcSimWriteStep) || type == typeof(PlcSimAssertStep) || type == typeof(PlcSimWaitUntilStep))
+            {
+                var map = json.GetProperty(type == typeof(PlcSimWriteStep) ? "write" : type == typeof(PlcSimWaitUntilStep) ? "waitUntil" : "assert");
                 foreach (var entry in map.EnumerateObject()) Text(entry.Name);
             }
             else if (typeof(DccPartnerSpec).IsAssignableFrom(type))

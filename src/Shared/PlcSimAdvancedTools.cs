@@ -115,11 +115,14 @@ namespace TiaMcpServer.ModelContextProtocol
 
         [McpServerTool(Name = "RunPlcSimAdvancedTestScenario"),
                 Description("[L2][Simulation][ONLINE-WRITE] Run an ordered PLCSIM Advanced scenario with instance, mode (singleStep or default), optional " +
-                "stopOnFailure and 1..500 write, waitMs or assert steps. Write/assert values are name-to-scalar maps; assertions may include tolerance and " +
-                "note. Default dryRun=true validates the plan only; execution requires dryRun=false and confirmRun=true. Returns step evidence and assertion " +
-                "counts. An unknown write stops execution without replay. Virtual CPU only. Native behaviorPolicy=current; V4 native acceptance is pending.")]
+                "stopOnFailure and 1..500 write, waitMs, cycles, assert or waitUntil steps. Assertions compare tag values with optional tolerance. " +
+                "In singleStep, cycles advances the CPU, waitUntil checks at Freeze up to maxCycles, and traceTags records per-cycle changes. " +
+                "In default mode, waitUntil polls at pollMs up to timeoutMs. The scenario budget is 240 seconds. Default dryRun=true previews the plan. " +
+                "Execution requires dryRun=false and confirmRun=true. Returns step evidence and assertion counts. An unknown write stops execution " +
+                "without replay. Virtual CPU only. Native behaviorPolicy=current; V4 native acceptance is pending.")]
         public CallToolResult RunPlcSimAdvancedTestScenarioV4(
-            [Description("scenario: object containing instance, mode and ordered write, waitMs or assert steps.")] PlcSimScenario scenario,
+            [Description("Scenario with instance, mode, ordered steps and optional singleStep traceTags (1..32) and maxTraceEvents (default 500, max 2000).")]
+            PlcSimScenario scenario,
             [Description("confirmRun: must be true together with dryRun=false to execute the steps.")] bool confirmRun = false,
             [Description("dryRun: true (default) validates and plans only; false executes.")] bool dryRun = true,
             [Description("apiPath: optional path of the PLCSIM Advanced API DLL or folder; empty = auto-detect.")] string apiPath = "")

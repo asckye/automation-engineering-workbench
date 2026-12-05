@@ -126,6 +126,67 @@ public sealed class PlcTestLibraryTests : IDisposable
     }
 
     [Theory]
+    [InlineData("""{"instance":"P","traceTags":["A"],"maxTraceEvents":10,"steps":[{"cycles":2},{"waitUntil":{"A":1},"maxCycles":5,"tolerance":0.1,"note":"at speed"}]}""")]
+    [InlineData("""{"instance":"P","mode":"default","steps":[{"waitUntil":{"A":1},"pollMs":15,"timeoutMs":100}]}""")]
+    public void Save_read_and_reparse_preserve_all_scenario_fields(string json)
+    {
+        var testCase = JsonNode.Parse(Scenario)!;
+        testCase["scenario"] = JsonNode.Parse(json);
+        var document = PlcTestCaseDocument.Parse(testCase.ToJsonString());
+        Store.Save(document);
+        var stored = Store.Read(document.Id)["testCase"]!;
+        Assert.True(JsonNode.DeepEquals(testCase["scenario"], stored["scenario"]), stored.ToJsonString());
+        Assert.Equal(document.Sha256, PlcTestCaseDocument.Parse(stored.ToJsonString()).Sha256);
+    }
+
+    [Theory, InlineData(false, "complete"), InlineData(true, "partial")]
+    public void Trace_survives_evidence_normalization_and_truncation_marks_the_envelope_partial(bool truncated, string completeness)
+    {
+        var trace = JsonNode.Parse("""
+            {"tags":["A","missing"],"events":[{"cycle":1,"step":2,"changes":[{"name":"A","before":0,"after":1}]}],
+             "readErrors":[{"name":"missing","message":"tag not found"}]}
+            """)!;
+        trace["truncated"] = truncated;
+        var response = new { ok = true, data = new { trace, steps = new[] { new { kind = "cycles", ok = true } }, verdict = "passed" },
+            meta = new { dataComplete = true, writeOutcomeKnown = true } };
+        var result = toolpipeline::TiaMcpServer.ModelContextProtocol.RuntimeToolContract.Map("RunPlcSimAdvancedTestScenario", response, false, true);
+        var body = result.StructuredContent!.AsObject();
+        Assert.Equal(completeness, (string?)body["meta"]!["completeness"]);
+        Assert.True((bool?)body["ok"]);
+        var evidence = PlcTestEvidence.Normalize(body, "passed");
+        Assert.True(JsonNode.DeepEquals(trace, evidence["details"]!["trace"]), evidence.ToJsonString());
+    }
+
+    [Theory, InlineData("14sp1"), InlineData("15.1"), InlineData("16"), InlineData("17")]
+    [InlineData("18"), InlineData("19"), InlineData("20"), InlineData("21")]
+    public async Task WaitAndTrace_usage_matches_the_registered_scenario_and_library_schema(string release)
+    {
+        using var fixture = new LibraryDiscoveryFixture(release);
+        const string name = "RunPlcSimAdvancedTestScenario";
+        var usage = await fixture.Call("GetToolUsage", new { toolName = name, operation = "waitAndTrace" });
+        Assert.True((bool?)usage["ok"], usage.ToJsonString());
+        var example = usage["data"]!["example"]!;
+        var arguments = example["request"]!["params"]!["arguments"]!;
+        Assert.True((bool?)arguments["dryRun"]);
+        var scenario = arguments["scenario"]!;
+        Assert.Equal("singleStep", (string?)scenario["mode"]);
+        Assert.Equal(200, (int?)scenario["steps"]![1]!["maxCycles"]);
+        Assert.Equal(5, (int?)scenario["steps"]![2]!["cycles"]);
+        Assert.Equal("DB_Test.Step", (string?)scenario["traceTags"]![0]);
+        var tools = fixture.Tools;
+        var runSchema = tools.Single(t => t.ProtocolTool.Name == name).ProtocolTool.InputSchema;
+        var libSchema = tools.Single(t => t.ProtocolTool.Name == "ManagePlcTestLibrary").ProtocolTool.InputSchema;
+        var run = JsonNode.Parse(runSchema.GetRawText())!["properties"]!["scenario"]!;
+        var embedded = JsonNode.Parse(libSchema.GetRawText())!["properties"]!["testCase"]!["properties"]!["scenario"]!;
+        Assert.True(JsonNode.DeepEquals(run["properties"], embedded["properties"]));
+        Assert.Equal(5, run["properties"]!["steps"]!["items"]!["oneOf"]!.AsArray().Count);
+        scenario["instance"] = "P";
+        var document = JsonNode.Parse(Scenario)!;
+        document["scenario"] = scenario.DeepClone();
+        Assert.True(JsonNode.DeepEquals(scenario, PlcTestCaseDocument.Parse(document.ToJsonString()).Document["scenario"]));
+    }
+
+    [Theory]
     [InlineData("root")]
     [InlineData("scenario")]
     [InlineData("step")]
@@ -239,7 +300,22 @@ public sealed class PlcTestLibraryTests : IDisposable
         json["scenario"]!["steps"]!.AsArray().RemoveAt(500);
         Assert.Equal(500, PlcTestCaseDocument.Parse(json.ToJsonString()).Document["scenario"]!["steps"]!.AsArray().Count);
         json["scenario"]!["steps"]![0] = new JsonObject { ["cycles"] = 1 };
-        Assert.Throws<InputRejectionException>(() => PlcTestCaseDocument.Parse(json.ToJsonString()));
+        var singleStep = PlcTestCaseDocument.Parse(json.ToJsonString()).Document["scenario"]!;
+        Assert.Equal("singleStep", (string?)singleStep["mode"]);
+        Assert.Equal(1, (int?)singleStep["steps"]![0]!["cycles"]);
+
+        json["scenario"]!["mode"] = "default";
+        var refusal = Assert.Throws<JsonException>(() => PlcTestCaseDocument.Parse(json.ToJsonString()));
+        var error = JsonNode.Parse(refusal.Message)!;
+        Assert.Equal("INVALID_ARGUMENT", (string?)error["code"]);
+        Assert.Equal("/PlcSimScenario/steps", (string?)error["details"]!["parameter"]);
+
+        json["scenario"]!["mode"] = "singleStep";
+        foreach (string lifecycle in new[] { "run", "stop", "powerOn" })
+        {
+            json["scenario"]!["steps"]![0] = new JsonObject { [lifecycle] = true };
+            Assert.Throws<InputRejectionException>(() => PlcTestCaseDocument.Parse(json.ToJsonString()));
+        }
     }
 
     [Fact]
@@ -291,6 +367,11 @@ public sealed class PlcTestLibraryTests : IDisposable
         yield return new object[] { "plcsimScenario",
             """{"meta":{"operationSuccess":false},"data":{"verdict":"failed","steps":[{"kind":"assert","ok":false}]}}""", "failed" };
         yield return new object[] { "plcsimScenario", """{"data":{"verdict":"failed","steps":[{"kind":"write","ok":false}]}}""", "error" };
+        yield return new object[] { "plcsimScenario",
+            """{"data":{"verdict":"failed","steps":[{"kind":"waitUntil","ok":false,"satisfied":false}]}}""", "failed" };
+        yield return new object[] { "plcsimScenario", """
+            {"data":{"verdict":"failed","steps":[{"kind":"waitUntil","ok":false,"error":"scenario time budget exceeded"}]}}
+            """, "error" };
         yield return new object[] { "plcsimScenario", """{"meta":{"operationSuccess":false,"error":"Licence unavailable"}}""", "error" };
         yield return new object[] { "plcsimScenario", """{"meta":{"outcomeUnknown":true},"data":{"verdict":"failed"}}""", "unknown" };
         yield return new object[] { "plcsimScenario", """{"data":{"steps":[{"kind":"write","ok":false,"outcomeUnknown":true}]}}""", "unknown" };

@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- Across all eight releases, `RunPlcSimAdvancedTestScenario` and scenarios saved with `ManagePlcTestLibrary` support `cycles` and `waitUntil`. Single-step scenarios can record tag changes at each cycle, including one-cycle pulses. Default-mode scenarios can poll until the expected values match. Test-library evidence retains the trace.
+
+### Changed
+
+- PLCSIM Advanced scenarios refuse cycle counts and cycle tracing in default mode. Declared waits over 240 seconds and plans exceeding 200,000 traced cycle reads are rejected before execution. A running scenario that reaches its 240-second budget stops with incomplete evidence.
+
 ## [4.1.2] - 2026-12-04
 
 ### Fixed

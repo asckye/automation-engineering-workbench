@@ -141,6 +141,8 @@ namespace TiaMcp.Logic.V4.Domain
         public string Instance => Required<string>("instance").Trim();
         public string Mode => Optional("mode", "singleStep").Equals("default", System.StringComparison.OrdinalIgnoreCase) ? "default" : "singleStep";
         public bool StopOnFailure => Optional("stopOnFailure", true);
+        public IReadOnlyList<string>? TraceTags => Optional<string[]?>("traceTags", null);
+        public int MaxTraceEvents => Optional("maxTraceEvents", TiaMcpServer.Runtime.PlcSimAdvancedLogic.DefaultMaxTraceEvents);
         public IReadOnlyList<PlcSimStep> Steps => Items<PlcSimStep>("steps");
     }
 
@@ -162,6 +164,25 @@ namespace TiaMcp.Logic.V4.Domain
     {
         internal PlcSimWaitStep(JsonElement json) : base(json) { }
         public int WaitMs => Required<int>("waitMs");
+    }
+
+    [JsonConverter(typeof(DomainDtoConverter))]
+    internal sealed class PlcSimCyclesStep : PlcSimStep
+    {
+        internal PlcSimCyclesStep(JsonElement json) : base(json) { }
+        public int Cycles => Required<int>("cycles");
+    }
+
+    [JsonConverter(typeof(DomainDtoConverter))]
+    internal sealed class PlcSimWaitUntilStep : PlcSimStep
+    {
+        internal PlcSimWaitUntilStep(JsonElement json) : base(json) { }
+        public IReadOnlyDictionary<string, Scalar> WaitUntil => Map<Scalar>("waitUntil");
+        public double Tolerance => Optional("tolerance", 0.0);
+        public string Note => Optional("note", "");
+        public int? MaxCycles => Optional<int?>("maxCycles", null);
+        public int? TimeoutMs => Optional<int?>("timeoutMs", null);
+        public int? PollMs => Optional<int?>("pollMs", null);
     }
 
     [JsonConverter(typeof(DomainDtoConverter))]

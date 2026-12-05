@@ -36,7 +36,9 @@ namespace TiaMcp.Logic.V4.Domain
                 "setMemberComment" => typeof(MemberCommentEdit), _ => typeof(MemberStartValueEdit) };
             if (type == typeof(DccPartnerSpec)) return value.TryGetProperty("chartInterface", out _) ? typeof(DccInterfacePartner) : typeof(DccPinPartner);
             if (type == typeof(PlcSimStep)) return value.TryGetProperty("write", out _) ? typeof(PlcSimWriteStep)
-                : value.TryGetProperty("waitMs", out _) ? typeof(PlcSimWaitStep) : typeof(PlcSimAssertStep);
+                : value.TryGetProperty("waitMs", out _) ? typeof(PlcSimWaitStep)
+                : value.TryGetProperty("cycles", out _) ? typeof(PlcSimCyclesStep)
+                : value.TryGetProperty("waitUntil", out _) ? typeof(PlcSimWaitUntilStep) : typeof(PlcSimAssertStep);
             if (type == typeof(GraphicSelectionRecord)) return value.GetProperty("kind").GetString() == "graphicObject"
                 ? typeof(GraphicObjectRecord) : typeof(GraphicSummaryRecord);
             return type;
@@ -86,11 +88,16 @@ namespace TiaMcp.Logic.V4.Domain
             var values = Map(Scalar, 1, 500);
             d[typeof(PlcSimWriteStep)] = Object(("write", values));
             d[typeof(PlcSimWaitStep)] = Object(("waitMs", Integer(1, 60000)));
+            d[typeof(PlcSimCyclesStep)] = Object(("cycles", Integer(1, 100000)));
+            d[typeof(PlcSimWaitUntilStep)] = Object(("waitUntil", values), ("tolerance?", Number()), ("note?", text),
+                ("maxCycles?", Integer(1, 100000)), ("timeoutMs?", Integer(1, 60000)), ("pollMs?", Integer(10, 5000)));
             d[typeof(PlcSimAssertStep)] = Object(("assert", values), ("tolerance?", Number()), ("note?", text));
-            d[typeof(PlcSimStep)] = Union(d[typeof(PlcSimWriteStep)], d[typeof(PlcSimWaitStep)], d[typeof(PlcSimAssertStep)]);
+            d[typeof(PlcSimStep)] = Union(d[typeof(PlcSimWriteStep)], d[typeof(PlcSimWaitStep)], d[typeof(PlcSimCyclesStep)],
+                d[typeof(PlcSimWaitUntilStep)], d[typeof(PlcSimAssertStep)]);
             d[typeof(PlcSimScenario)] =
                 Object(("instance", name), ("mode?", Pattern("^([sS][iI][nN][gG][lL][eE][sS][tT][eE][pP]|[dD][eE][fF][aA][uU][lL][tT])$")),
-                ("stopOnFailure?", Boolean()), ("steps", Array(d[typeof(PlcSimStep)], 1, 500)));
+                ("stopOnFailure?", Boolean()), ("traceTags?", Array(String(1, 128), 1, 32, unique: true)), ("maxTraceEvents?", Integer(1, 2000)),
+                ("steps", Array(d[typeof(PlcSimStep)], 1, 500)));
             d[typeof(DccPinPartner)] = Object(("block", String(1, 128)), ("pin", String(1, 128)));
             d[typeof(DccInterfacePartner)] = Object(("chartInterface", String(1, 128)));
             d[typeof(DccPartnerSpec)] = Union(d[typeof(DccPinPartner)], d[typeof(DccInterfacePartner)]);

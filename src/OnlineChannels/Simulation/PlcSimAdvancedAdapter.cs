@@ -24,6 +24,12 @@ namespace TiaMcp.PlcWorker.Runtime
 
     public sealed class PlcSimAdvancedAdapter
     {
+        private static readonly Stopwatch ScenarioClock = Stopwatch.StartNew();
+        private readonly Func<string, PlcSimApi> loadScenarioApi;
+
+        public PlcSimAdvancedAdapter() : this(PlcSimAdvancedChannel.Load) { }
+        internal PlcSimAdvancedAdapter(Func<string, PlcSimApi> loadScenarioApi) => this.loadScenarioApi = loadScenarioApi;
+
         // Only these reviewed operations can cross this module boundary.
         public JsonObject ExecutePlcSimAdvanced(JsonObject request)
         {
@@ -73,6 +79,11 @@ namespace TiaMcp.PlcWorker.Runtime
                 int? errorCode = native == null ? null : RuntimeErrorCode(native);
                 // envelope: legacy-plcsim-failure: Failed would append dataComplete, which this executor does not set.
                 meta["success"] = false; meta["operationSuccess"] = false; meta["apiCallSuccess"] = false;
+                if (cause is PlcSimAdvancedLogic.InvalidScenarioFieldException field)
+                {
+                    meta["parameter"] = field.Field;
+                    meta["mayHaveChanged"] = false;
+                }
                 meta["status"] = cause is KeyNotFoundException && meta["parameter"]?.ToString() == "instanceName" ? "NOT_FOUND"
                       : cause is ArgumentException ? "InvalidParams" : cause is NotSupportedException ? "NotSupported"
                     : cause is PlcSimApiUnavailableException ? "ApiNotFound"
@@ -355,14 +366,26 @@ namespace TiaMcp.PlcWorker.Runtime
                 catch (Exception) { PlcSimAdvancedChannel.Forget(name); throw; }
             });
 
+        private sealed class ScenarioTarget(PlcSimApi api, string name, object instance) : IPlcSimScenarioTarget
+        {
+            public long NowMs => ScenarioClock.ElapsedMilliseconds;
+            public void Sleep(int ms) => Thread.Sleep(ms);
+            public string OperatingState() => PlcSimAdvancedChannel.OperatingState(instance);
+            public string? Lifecycle(string action, int timeoutMs) => PlcSimAdvancedChannel.Lifecycle(instance, action, timeoutMs);
+            public string WriteWithRefresh(string tag, JsonNode? value) => PlcSimAdvancedChannel.WriteWithRefresh(api, name, instance, tag, value);
+            public (string, object?) ReadWithRefresh(string tag) => PlcSimAdvancedChannel.ReadWithRefresh(api, name, instance, tag);
+            public (string, object?) Read(string tag) => PlcSimAdvancedChannel.Read(api, instance, tag);
+            public (int steps, long waitedMs, string finalState, string? failure) StepCycles(int count, Func<int, bool> atFreeze) =>
+                PlcSimAdvancedChannel.StepCycles(instance, count, PlcSimAdvancedLogic.SyncPointWaitMs, PlcSimAdvancedLogic.SyncPointPollMs, atFreeze);
+        }
+
         public PlcSimAdvancedReport RunPlcSimAdvancedTestScenario(string scenarioJson, bool confirmRun = false, bool dryRun = true, string apiPath = "")
             => RunPlcSimTool("RunPlcSimAdvancedTestScenario", dryRun, (data, meta) =>
             {
                 var scenario = PlcSimAdvancedLogic.ParseScenario(scenarioJson);
                 data["plan"] = PlcSimAdvancedLogic.ScenarioPlan(scenario);
-                data["safety"] =
-                    PlcSimSafety(scenario.Steps.Any(s => s.Kind == "powerOn" || s.Kind == "run" || s.Kind == "stop" || s.Kind == "cycles"), scenario.Steps
-                        .Any(s => s.Kind == "write"));
+                data["safety"] = PlcSimSafety(scenario.Steps.Any(s => s.Kind == "powerOn" || s.Kind == "run" || s.Kind == "stop"
+                    || s.Kind == "cycles" || s.Kind == "waitUntil" && scenario.Mode == "singleStep"), scenario.Steps.Any(s => s.Kind == "write"));
                 var execute = !dryRun && confirmRun;
                 if (!execute)
                 {
@@ -371,13 +394,13 @@ namespace TiaMcp.PlcWorker.Runtime
                     return "Preview: scenario with " + scenario.Steps.Count + " step(s) on PLCSIM Advanced instance '" + scenario.Instance
                         + "' validated. Set dryRun=false and confirmRun=true to execute.";
                 }
-                var api = PlcSimAdvancedChannel.Load(apiPath);
+                long startedMs = ScenarioClock.ElapsedMilliseconds;
+                var api = loadScenarioApi(apiPath);
                 data["api"] = PlcSimAdvancedChannel.Describe(api);
                 object? instance = null;
                 string? originalMode = null;
-                var results = new JsonArray();
-                data["steps"] = results;
-                int passed = 0, failed = 0, executedSteps = 0;
+                data["steps"] = new JsonArray();
+                PlcSimScenarioRunner result;
                 try
                 {
                     instance = PlcSimAdvancedChannel.Acquire(api, scenario.Instance);
@@ -388,74 +411,13 @@ namespace TiaMcp.PlcWorker.Runtime
                     {
                         meta["mayHaveChanged"] = true;
                         originalMode = Convert.ToString(data["stateBefore"]?["operatingMode"]);
-                        data["operatingModeApplied"] = PlcSimAdvancedChannel.SetOperatingMode(api, instance, "singleStep");   // SingleStep_CP on API 4+
+                        data["operatingModeApplied"] = PlcSimAdvancedChannel.SetOperatingMode(api, instance, "singleStep");
                     }
-                    foreach (var step in scenario.Steps)
-                    {
-                        var r = new JsonObject { ["index"] = step.Index, ["kind"] = step.Kind };
-                        if (step.Note.Length > 0) r["note"] = step.Note;
-                        var stepOk = true;
-                        try
-                        {
-                            if (step.Kind != "assert" && step.Kind != "wait") meta["mayHaveChanged"] = true;
-                            switch (step.Kind)
-                            {
-                                case "write":
-                                    var written = new JsonArray();
-                                    r["written"] = written;
-                                    foreach (var kv in step.Values) {
-                                        var type = PlcSimAdvancedChannel.WriteWithRefresh(api, scenario.Instance, instance, kv.Key, kv.Value); written
-                                            .Add(new JsonObject { ["name"] = kv.Key, ["type"] = type, ["value"] = kv.Value?.DeepClone() });
-                                    }
-                                    break;
-                                case "cycles":
-                                    if (scenario.Mode == "singleStep")
-                                    {
-                                        // Each RunToNextSyncPoint is followed by a wait for Freeze (see StepCycles).
-                                        var (done, waitedMs, finalState, failure) = PlcSimAdvancedChannel
-                                            .StepCycles(instance, step.Count, PlcSimAdvancedLogic.SyncPointWaitMs, PlcSimAdvancedLogic.SyncPointPollMs);
-                                        r["cyclesStepped"] = done; r["waitedMs"] = waitedMs; r["stateAfterSteps"] = finalState;
-                                        if (failure != null) { r["error"] = failure; stepOk = false; }
-                                    }
-                                    else Thread.Sleep(Math.Min(60000, step.Count * 10));
-                                    r["cycles"] = step.Count;
-                                    break;
-                                case "wait":
-                                    Thread.Sleep(step.Count); r["waitMs"] = step.Count;
-                                    break;
-                                case "assert":
-                                    var checks = new JsonArray();
-                                    foreach (var kv in step.Values)
-                                    {
-                                        var (type, actual) = PlcSimAdvancedChannel.ReadWithRefresh(api, scenario.Instance, instance, kv.Key);
-                                        var ok = PlcSimAdvancedLogic.ValuesMatch(actual, kv.Value, step.Tolerance);
-                                        if (!ok) stepOk = false;
-                                        checks
-                                            .Add(new JsonObject {
-                                                ["name"] = kv.Key, ["type"] = type, ["expected"] = kv.Value?.DeepClone(), ["actual"] = PlcSimAdvancedLogic
-                                                    .ToJson(actual), ["ok"] = ok
-                                            });
-                                    }
-                                    r["checks"] = checks;
-                                    break;
-                                case "powerOn": r["runtimeErrorCode"] = PlcSimAdvancedChannel.Lifecycle(instance, "powerOn", 120000); break;
-                                case "run": PlcSimAdvancedChannel.Lifecycle(instance, "run", 60000); break;
-                                case "stop": PlcSimAdvancedChannel.Lifecycle(instance, "stop", 60000); break;
-                            }
-                            r["state"] = PlcSimAdvancedChannel.OperatingState(instance);
-                        }
-                        catch (Exception ex)
-                        {
-                            stepOk = false; r["error"] = ex.Message;
-                            if (step.Kind != "assert" && step.Kind != "wait") { r["outcomeUnknown"] = true; meta["outcomeUnknown"] = true; }
-                        }
-                        executedSteps++;
-                        r["ok"] = stepOk;
-                        if (step.Kind == "assert") { if (stepOk) passed++; else failed++; }
-                        else if (!stepOk) failed++;
-                        results.Add(r);
-                        if (meta["outcomeUnknown"]?.GetValue<bool>() == true || !stepOk && scenario.StopOnFailure) break;
-                    }
+                    result = PlcSimScenarioRunner.Run(scenario, new ScenarioTarget(api, scenario.Instance, instance), startedMs);
+                    data["steps"] = result.Steps;
+                    if (result.Trace != null) data["trace"] = result.Trace;
+                    if (result.BudgetExceeded) data["budgetExceeded"] = true;
+                    if (result.OutcomeUnknown) meta["outcomeUnknown"] = true;
                 }
                 finally
                 {
@@ -467,14 +429,15 @@ namespace TiaMcp.PlcWorker.Runtime
                     if (instance != null) { try { data["stateAfter"] = PlcSimAdvancedChannel.InstanceState(instance); } catch (Exception) /* swallow(probe-optional): a failed final-state probe invalidates the cached interface without replacing the scenario result. */ { PlcSimAdvancedChannel.Forget(scenario.Instance); } }
                 }
                 data["executed"] = true;
-                if (meta["outcomeUnknown"]?.GetValue<bool>() != true && data["operatingModeRestoreError"] == null) meta["writeOutcomeKnown"] = true;
+                if (!result.OutcomeUnknown && data["operatingModeRestoreError"] == null) meta["writeOutcomeKnown"] = true;
+                int executedSteps = result.Steps.Count, passed = result.AssertionsPassed, failed = result.FailedSteps;
                 data["executedSteps"] = executedSteps; data["assertionsPassed"] = passed; data["failedSteps"] = failed;
-                data["verdict"] = failed == 0 ? "passed" : "failed";
-                meta["operationSuccess"] =
-                    failed == 0;   // A failed scenario must fail the operation (TIA V21 / PLCSIM Advanced, 2026-09-21; docs/reference/real-machine-ledger.md).
+                data["verdict"] = result.Passed ? "passed" : "failed";
+                // A failed scenario must fail the operation (V21 / PLCSIM Advanced, 2026-09-21; docs/reference/real-machine-ledger.md).
+                meta["operationSuccess"] = result.Passed;
                 meta["mayHaveChanged"] = true;
-                meta["dataComplete"] = executedSteps == scenario.Steps.Count;
-                return "Scenario " + (failed == 0 ? "PASSED" : "FAILED") + ": " + executedSteps + "/" + scenario.Steps.Count + " step(s) executed, " + passed
+                meta["dataComplete"] = result.DataComplete;
+                return "Scenario " + (result.Passed ? "PASSED" : "FAILED") + ": " + executedSteps + "/" + scenario.Steps.Count + " step(s) executed, " + passed
                     + " assertion(s) passed, " + failed + " failed on PLCSIM Advanced instance '" + scenario.Instance + "'.";
             });
     }

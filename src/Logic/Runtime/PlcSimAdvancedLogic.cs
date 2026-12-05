@@ -23,6 +23,12 @@ namespace TiaMcpServer.Runtime
         public const string ApiEnvironmentVariable = "PLCSIMADV_API_PATH";
         public const int MaxScenarioSteps = 500;
         public const int MaxTagsPerCall = 500;
+        public const int ScenarioBudgetMs = 240000;
+        public const string ScenarioBudgetFailure = "scenario time budget exceeded";
+        public const int DefaultMaxCycles = 1000;
+        public const int DefaultTimeoutMs = 10000;
+        public const int DefaultPollMs = 50;
+        public const int DefaultMaxTraceEvents = 500;
         public const string VirtualControllerTarget = "S7-PLCSIM Advanced virtual controller (no physical PLC)";
 
         public static readonly IReadOnlyList<string> InstanceActions = Array
@@ -292,12 +298,18 @@ namespace TiaMcpServer.Runtime
 
         // ------------------------------------------------------------------ scenarios
 
+        public sealed class InvalidScenarioFieldException(string message, string field = "steps") : ArgumentException(message)
+        {
+            public string Field { get; } = field;
+        }
+
         public sealed class ScenarioStep
         {
             public int Index;
-            public string Kind = "";           // write | cycles | wait | assert | powerOn | run | stop
+            public string Kind = "";
             public List<KeyValuePair<string, JsonNode?>> Values = new List<KeyValuePair<string, JsonNode?>>();
-            public int Count;                  // cycles or milliseconds
+            public int Count;                  // cycles, milliseconds, or the mode-specific waitUntil limit
+            public int PollMs;
             public double Tolerance;
             public string Note = "";
         }
@@ -308,6 +320,10 @@ namespace TiaMcpServer.Runtime
             public string Mode = "singleStep";   // singleStep | default
             public bool StopOnFailure = true;
             public List<ScenarioStep> Steps = new List<ScenarioStep>();
+            public List<string> TraceTags = new List<string>();
+            public int MaxTraceEvents = DefaultMaxTraceEvents;
+            public long TracedReadBound => TraceTags.Count * Steps.Where(step => step.Kind == "cycles" || step.Kind == "waitUntil")
+                .Sum(step => (long)step.Count);
         }
 
         /// <summary>
@@ -328,6 +344,23 @@ namespace TiaMcpServer.Runtime
                 throw new ArgumentException("mode must be singleStep or default.");
             s.Mode = mode.Equals("default", StringComparison.OrdinalIgnoreCase) ? "default" : "singleStep";
             if (obj["stopOnFailure"] is JsonValue sof) s.StopOnFailure = sof.GetValue<bool>();
+            if (obj.ContainsKey("traceTags"))
+            {
+                if (s.Mode == "default") throw new InvalidScenarioFieldException("traceTags requires singleStep mode.");
+                if (!(obj["traceTags"] is JsonArray tags) || tags.Count < 1 || tags.Count > 32)
+                    throw new ArgumentException("traceTags must contain 1..32 tag names.");
+                var names = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var tag in tags)
+                {
+                    if (!(tag is JsonValue value) || !value.TryGetValue<string>(out var name) || string.IsNullOrWhiteSpace(name)
+                        || name.Length > 128 || !names.Add(name.Trim()))
+                        throw new ArgumentException("traceTags must contain unique, nonblank names of 1..128 characters.");
+                    s.TraceTags.Add(name.Trim());
+                }
+            }
+            else if (obj.ContainsKey("maxTraceEvents"))
+                throw new InvalidScenarioFieldException("maxTraceEvents requires traceTags.", "maxTraceEvents");
+            s.MaxTraceEvents = ScenarioInteger(obj, "maxTraceEvents", DefaultMaxTraceEvents, 2000);
             var steps = obj["steps"] as JsonArray ?? throw new ArgumentException("scenarioJson.steps must be an array.");
             if (steps.Count == 0) throw new ArgumentException("scenarioJson.steps is empty.");
             if (steps.Count > MaxScenarioSteps) throw new ArgumentException("scenarioJson has " + steps.Count + " steps; limit is " + MaxScenarioSteps + ".");
@@ -341,38 +374,81 @@ namespace TiaMcpServer.Runtime
                 var kinds = new List<string>();
                 if (o["write"] != null) { kinds.Add("write"); step.Values = ParseValueMap(o["write"]!.ToJsonString(), "steps[" + index + "].write"); }
                 if (o["assert"] != null) { kinds.Add("assert"); step.Values = ParseValueMap(o["assert"]!.ToJsonString(), "steps[" + index + "].assert"); }
-                if (o["cycles"] != null) {
-                    kinds.Add("cycles"); step.Count = o["cycles"]!.GetValue<int>(); if (step.Count < 1 || step.Count > 100000)
-                        throw new ArgumentException("Step " + index + ": cycles must be 1..100000.");
+                if (o["waitUntil"] != null)
+                {
+                    kinds.Add("waitUntil");
+                    if (!(o["waitUntil"] is JsonObject expected) || expected.Any(pair => pair.Value is JsonObject || pair.Value is JsonArray))
+                        throw new InvalidScenarioFieldException("waitUntil requires a map of tag names to scalar values.");
+                    step.Values = ParseValueMap(expected.ToJsonString(), "steps[" + index + "].waitUntil");
+                    if (s.Mode == "singleStep")
+                    {
+                        if (o.ContainsKey("timeoutMs") || o.ContainsKey("pollMs"))
+                            throw new InvalidScenarioFieldException("timeoutMs and pollMs require default mode.");
+                        step.Count = ScenarioInteger(o, "maxCycles", DefaultMaxCycles, 100000);
+                    }
+                    else
+                    {
+                        if (o.ContainsKey("maxCycles")) throw new InvalidScenarioFieldException("maxCycles requires singleStep mode.");
+                        step.Count = ScenarioInteger(o, "timeoutMs", DefaultTimeoutMs, 60000);
+                        step.PollMs = ScenarioInteger(o, "pollMs", DefaultPollMs, 5000, 10);
+                    }
                 }
-                if (o["waitMs"] != null) {
-                    kinds.Add("wait"); step.Count = o["waitMs"]!.GetValue<int>(); if (step.Count < 1 || step.Count > 60000)
-                        throw new ArgumentException("Step " + index + ": waitMs must be 1..60000.");
+                else if (o.ContainsKey("maxCycles") || o.ContainsKey("timeoutMs") || o.ContainsKey("pollMs"))
+                    throw new InvalidScenarioFieldException("maxCycles, timeoutMs and pollMs apply only to waitUntil.");
+                if (o["cycles"] != null)
+                {
+                    if (s.Mode == "default") throw new InvalidScenarioFieldException("cycles requires singleStep mode.");
+                    kinds.Add("cycles"); step.Count = ScenarioInteger(o, "cycles", 0, 100000);
+                }
+                if (o["waitMs"] != null)
+                {
+                    kinds.Add("wait"); step.Count = ScenarioInteger(o, "waitMs", 0, 60000);
                 }
                 foreach (var k in new[] { "powerOn", "run", "stop" }) if (o[k] != null) kinds.Add(k);
                 if (kinds.Count != 1)
-                    throw new ArgumentException("Step " + index + " must contain exactly one of write, assert, cycles, waitMs, powerOn, run, stop (found "
-                        + kinds.Count + ").");
+                    throw new ArgumentException("Step " + index + " must contain exactly one of write, assert, cycles, waitMs, waitUntil, "
+                        + "powerOn, run, stop (found " + kinds.Count + ").");
                 step.Kind = kinds[0];
                 s.Steps.Add(step);
             }
+            if (s.TracedReadBound > 200000) throw new InvalidScenarioFieldException("Scenario exceeds 200000 traced cycle reads.");
+            if (s.Steps.Where(step => step.Kind == "wait" || s.Mode == "default" && step.Kind == "waitUntil").Sum(step => step.Count) > ScenarioBudgetMs)
+                throw new InvalidScenarioFieldException("Declared scenario waits exceed 240000 ms.");
             return s;
         }
 
-        public static JsonObject ScenarioPlan(Scenario s) => new JsonObject
+        private static int ScenarioInteger(JsonObject obj, string key, int fallback, int max, int min = 1)
         {
-            ["instance"] = s.Instance,
-            ["mode"] = s.Mode,
-            ["stopOnFailure"] = s.StopOnFailure,
-            ["stepCount"] = s.Steps.Count,
-            ["writes"] = s.Steps.Count(x => x.Kind == "write"),
-            ["asserts"] = s.Steps.Count(x => x.Kind == "assert"),
-            ["cycles"] = s.Steps.Where(x => x.Kind == "cycles").Sum(x => x.Count),
-            ["waitMs"] = s.Steps.Where(x => x.Kind == "wait").Sum(x => x.Count),
-            ["modeChanges"] =
-                new JsonArray(s.Steps.Where(x => x.Kind == "powerOn" || x.Kind == "run" || x.Kind == "stop").Select(x => (JsonNode)(x.Index + ":" + x.Kind))
-                    .ToArray())
-        };
+            if (!obj.TryGetPropertyValue(key, out var node)) return fallback;
+            if (!(node is JsonValue value) || !value.TryGetValue<int>(out int number) || number < min || number > max)
+                throw new ArgumentException(key + " must be " + min + ".." + max + ".");
+            return number;
+        }
+
+        public static JsonObject ScenarioPlan(Scenario s)
+        {
+            var plan = new JsonObject
+            {
+                ["instance"] = s.Instance,
+                ["mode"] = s.Mode,
+                ["stopOnFailure"] = s.StopOnFailure,
+                ["stepCount"] = s.Steps.Count,
+                ["writes"] = s.Steps.Count(x => x.Kind == "write"),
+                ["asserts"] = s.Steps.Count(x => x.Kind == "assert"),
+                ["cycles"] = s.Steps.Where(x => x.Kind == "cycles").Sum(x => x.Count),
+                ["waitMs"] = s.Steps.Where(x => x.Kind == "wait").Sum(x => x.Count),
+                ["modeChanges"] = new JsonArray(s.Steps.Where(x => x.Kind == "powerOn" || x.Kind == "run" || x.Kind == "stop")
+                    .Select(x => (JsonNode)(x.Index + ":" + x.Kind)).ToArray())
+            };
+            int waits = s.Steps.Count(x => x.Kind == "waitUntil");
+            if (waits > 0) plan["waitUntil"] = waits;
+            if (s.TraceTags.Count > 0)
+            {
+                plan["traceTags"] = new JsonArray(s.TraceTags.Select(name => (JsonNode)name).ToArray());
+                plan["tracedReadBound"] = s.TracedReadBound;
+            }
+            return plan;
+        }
 
         // IInstance.PowerOn() / PowerOn(UINT32) return ERuntimeErrorCode (PowerOff, Run, Stop and MemoryReset return void). OK and
         // the warning codes keep the action successful (the code is still reported); any other code fails it. Returns null to

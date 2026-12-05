@@ -98,7 +98,7 @@ namespace TiaMcp.Logic.Testing
                 return "passed";
             var failed = steps?.Where(s => (bool?)s?["ok"] == false).ToArray() ?? Array.Empty<JsonNode?>();
             return (string?)data?["verdict"] == "failed" && failed.Length > 0
-                && failed.All(s => (string?)s?["kind"] == "assert" && s?["error"] == null)
+                && failed.All(s => (string?)s?["kind"] is "assert" or "waitUntil" && s?["error"] == null)
                 ? "failed" : "error";
         }
 

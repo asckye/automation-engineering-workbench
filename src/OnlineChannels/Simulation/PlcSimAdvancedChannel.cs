@@ -448,18 +448,21 @@ namespace TiaMcpServer.Runtime
         // the next synchronization point and reports Freeze again. Five back-to-back calls advanced only one cycle
         // (303 -> 304) because later calls hit a running instance. Wait for Freeze before and after each stepped cycle;
         // return the wait times so a scenario can show them.
-        public static (int steps, long waitedMs, string finalState, string? failure) StepCycles(object instance, int count, int waitMs, int pollMs)
+        public static (int steps, long waitedMs, string finalState, string? failure) StepCycles(object instance, int count, int waitMs, int pollMs,
+            Func<int, bool>? atFreeze = null)
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
             var state = OperatingState(instance);
             if (state != "Freeze" && !WaitForState(instance, "Freeze", waitMs, pollMs, out state))
                 return (0, watch.ElapsedMilliseconds, state, "instance did not reach the first sync point (Freeze) within " + waitMs + " ms; state " + state);
+            if (atFreeze?.Invoke(0) == false) return (0, watch.ElapsedMilliseconds, state, PlcSimAdvancedLogic.ScenarioBudgetFailure);
             for (var i = 0; i < count; i++)
             {
                 RunToNextSyncPoint(instance);
                 if (!WaitForState(instance, "Freeze", waitMs, pollMs, out state))
                     return (i, watch.ElapsedMilliseconds, state, "sync point " + (i + 1) + " of " + count + " not reached within " + waitMs + " ms; state "
                             + state);
+                if (atFreeze?.Invoke(i + 1) == false) return (i + 1, watch.ElapsedMilliseconds, state, PlcSimAdvancedLogic.ScenarioBudgetFailure);
             }
             return (count, watch.ElapsedMilliseconds, state, null);
         }

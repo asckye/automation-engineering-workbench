@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
+using TiaMcp.PlcWorker.Runtime;
 using TiaMcpServer.Runtime;
+using Xunit;
 
 namespace TiaMcp.Engine.Tests
 {
@@ -11,8 +13,94 @@ namespace TiaMcp.Engine.Tests
     /// PLCSIM Advanced channel, pure part: API probing order, value conversion per primitive type,
     /// comparison with tolerance and scenario parsing. The Siemens assembly is never loaded here.
     /// </summary>
-    internal static class PlcSimAdvancedTests
+    public sealed class PlcSimAdvancedTests
     {
+        [Fact]
+        public void Existing_scenario_plan_keeps_its_exact_serialization()
+        {
+            var scenario = PlcSimAdvancedLogic.ParseScenario("""
+                {"instance":"P","mode":"default","steps":[{"write":{"A":1}},{"waitMs":2},{"assert":{"A":1}}]}
+                """);
+            Assert.Equal(
+                """{"instance":"P","mode":"default","stopOnFailure":true,"stepCount":3,"writes":1,"asserts":1,"cycles":0,"waitMs":2,"modeChanges":[]}""",
+                PlcSimAdvancedLogic.ScenarioPlan(scenario).ToJsonString());
+        }
+
+        [Fact]
+        public void WaitUntil_defaults_and_traced_read_bound_are_computed_before_execution()
+        {
+            var scenario = PlcSimAdvancedLogic.ParseScenario("""
+                {"instance":"P","traceTags":["A","B"],"steps":[{"cycles":99000},{"waitUntil":{"B":1}}]}
+                """);
+            var plan = PlcSimAdvancedLogic.ScenarioPlan(scenario);
+            Assert.Equal(1, (int?)plan["waitUntil"]);
+            Assert.Equal(200000L, (long?)plan["tracedReadBound"]);
+            Assert.Equal("""["A","B"]""", plan["traceTags"]!.ToJsonString());
+            Assert.Equal(500, scenario.MaxTraceEvents);
+            var poll = PlcSimAdvancedLogic.ParseScenario("""{"instance":"P","mode":"default","steps":[{"waitUntil":{"A":1}}]}""");
+            Assert.Equal(10000, poll.Steps.Single().Count);
+            Assert.Equal(50, poll.Steps.Single().PollMs);
+        }
+
+        [Theory]
+        [InlineData("""{"mode":"default","steps":[{"cycles":1}]}""")]
+        [InlineData("""{"mode":"default","traceTags":["A"],"steps":[{"waitMs":1}]}""")]
+        [InlineData("""{"mode":"default","steps":[{"waitUntil":{"A":1},"maxCycles":1}]}""")]
+        [InlineData("""{"steps":[{"waitUntil":{"A":1},"timeoutMs":1}]}""")]
+        [InlineData("""{"steps":[{"waitUntil":{"A":1},"pollMs":10}]}""")]
+        [InlineData("""{"traceTags":["A","B"],"steps":[{"cycles":99001},{"waitUntil":{"A":1}}]}""")]
+        [InlineData("""{"traceTags":[],"steps":[{"cycles":1}]}""")]
+        [InlineData("""{"traceTags":["A","A"],"steps":[{"cycles":1}]}""")]
+        [InlineData("""{"traceTags":[5],"steps":[{"cycles":1}]}""")]
+        [InlineData("""{"steps":[{"waitUntil":{}}]}""")]
+        [InlineData("""{"steps":[{"waitUntil":{" ":true}}]}""")]
+        [InlineData("""{"steps":[{"waitUntil":{"A":[1]}}]}""")]
+        [InlineData("""{"steps":[{"waitUntil":{"A":1},"maxCycles":100001}]}""")]
+        [InlineData("""{"maxTraceEvents":2001,"steps":[{"cycles":1}]}""")]
+        [InlineData("""{"steps":[{"cycles":1,"waitUntil":{"A":1}}]}""")]
+        [InlineData("""{"steps":[{"unknown":true}]}""")]
+        public void Invalid_scenarios_are_rejected_by_the_worker_parser(string fields)
+            => Assert.ThrowsAny<ArgumentException>(() => PlcSimAdvancedLogic.ParseScenario("{\"instance\":\"P\"," + fields.Substring(1)));
+
+        [Theory, InlineData(30, true), InlineData(31, false)]
+        public void Declared_waits_include_default_poll_timeouts(int extraMs, bool accepted)
+        {
+            string waits = string.Join(",", Enumerable.Repeat("""{"waitMs":60000}""", 3)
+                .Concat(new[] { """{"waitUntil":{"A":1},"timeoutMs":49970}""", """{"waitUntil":{"B":1}}""", "{\"waitMs\":" + extraMs + "}" }));
+            var error = Record.Exception(() => PlcSimAdvancedLogic.ParseScenario("{\"instance\":\"P\",\"mode\":\"default\",\"steps\":[" + waits + "]}"));
+            Assert.Equal(accepted, error == null);
+        }
+
+        [Theory]
+        [InlineData("""{"assert":{"A":1},"waitMs":null,"cycles":null,"waitUntil":null}""", "assert")]
+        [InlineData("""{"cycles":2,"write":null,"waitMs":null}""", "cycles")]
+        [InlineData("""{"waitMs":1,"assert":null,"waitUntil":null}""", "wait")]
+        public void Worker_ignores_explicit_null_companion_kinds(string row, string kind)
+        {
+            var scenario = PlcSimAdvancedLogic.ParseScenario("{\"instance\":\"P\",\"steps\":[" + row + "]}");
+            Assert.Equal(kind, Assert.Single(scenario.Steps).Kind);
+        }
+
+        [Fact]
+        public void Worker_refuses_maxTraceEvents_without_traceTags_before_loading()
+        {
+            int loads = 0;
+            var adapter = new PlcSimAdvancedAdapter(_ => { loads++; throw new InvalidOperationException(); });
+            var report = adapter.RunPlcSimAdvancedTestScenario("""{"instance":"P","steps":[{"waitMs":1}],"maxTraceEvents":500}""", true, false);
+            Assert.False(report.Ok);
+            Assert.Equal("InvalidParams", (string?)report.Meta!["status"]);
+            Assert.Equal("maxTraceEvents", (string?)report.Meta["parameter"]);
+            Assert.False((bool?)report.Meta["mayHaveChanged"]);
+            Assert.Equal(0, loads);
+        }
+
+        [Theory, InlineData(0), InlineData(2001)]
+        public void Traced_scenarios_enforce_event_limit_range(int limit)
+        {
+            string json = """{"instance":"P","steps":[{"cycles":1}],"traceTags":["A"],"maxTraceEvents":""" + limit + "}";
+            Assert.ThrowsAny<ArgumentException>(() => PlcSimAdvancedLogic.ParseScenario(json));
+        }
+
         internal static void Run(Action<bool, string> check)
         {
             bool Fails(Action action) { try { action(); return false; } catch { return true; } }
