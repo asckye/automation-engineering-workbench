@@ -1,0 +1,29 @@
+﻿{
+    S7_BlockNumber := "4222";
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "FBD";
+    S7_Version := "0.1"
+}
+FUNCTION_BLOCK "FB_B2_Fbd"
+    VAR
+        { S7_Setpoint := "False" }
+        SclInst : _.FB_B2_Scl;
+    END_VAR
+
+    { S7_Language := "FBD" }
+    NETWORK
+        RUNG "DB_B2_Std".Run
+            A( in2 := "B2_Start" )
+            Coil( "B2_Lamp" )
+        END_RUNG
+    END_NETWORK
+    { S7_Language := "FBD" }
+    NETWORK
+        RUNG
+            #SclInst(
+                Enable := "DB_B2_Std".Ready,
+                Busy => "DB_B2_Io".Lamp
+            )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION_BLOCK

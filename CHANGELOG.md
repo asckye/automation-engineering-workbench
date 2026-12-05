@@ -7,6 +7,15 @@
 ### Added
 
 - Across all eight releases, `RunPlcSimAdvancedTestScenario` and scenarios saved with `ManagePlcTestLibrary` support `cycles` and `waitUntil`. Single-step scenarios can record tag changes at each cycle, including one-cycle pulses. Default-mode scenarios can poll until the expected values match. Test-library evidence retains the trace.
+- `AnalyzePlcReferences` indexes calls and global reads and writes in V20/V21 SIMATIC SD `.s7dcl` exports, with network and file line.
+  A matching sibling SimaticML block takes precedence. `AuditEngineeringExports` uses the same index for cross-block checks and reports
+  source file lines for SCL state-machine findings in `.s7dcl` networks.
+  For external `.scl` files, `failures[].reason` now reads `External SCL source (.scl) is not indexed by this structural query.`
+  The `coverage.notRead[].reason` remains `Text SCL/S7DCL is not indexed`.
+- `AnalyzePlcReferences` 支持 V20/V21 SIMATIC SD `.s7dcl` 导出的调用及全局读写点，并给出网络号和文件行号。同目录同名块优先采用 SimaticML。
+  `AuditEngineeringExports` 的跨块检查复用该索引，`.s7dcl` 中的 SCL 状态机诊断也会定位到源文件行。
+  外部 `.scl` 文件的 `failures[].reason` 现为 `External SCL source (.scl) is not indexed by this structural query.`，
+  `coverage.notRead[].reason` 仍为 `Text SCL/S7DCL is not indexed`。
 
 ### Changed
 

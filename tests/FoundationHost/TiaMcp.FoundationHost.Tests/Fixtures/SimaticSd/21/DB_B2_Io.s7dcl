@@ -1,0 +1,13 @@
+﻿{
+    S7_Optimized := "TRUE";
+    S7_StandardRetain := "FALSE";
+    S7_Version := "0.1"
+}
+DATA_BLOCK DB_B2_Io
+    VAR
+        { S7_MLC := "MLC_3AA" }
+        Lamp : Bool;
+        { S7_MLC := "MLC_59c" }
+        Result : Real;
+    END_VAR
+END_DATA_BLOCK

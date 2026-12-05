@@ -47,7 +47,9 @@ V14 SP1–V21 的全部八个发布版本都提供 `RunReadOnlyToolBatch`、`Pre
 
 `GetPlcBlockEditCapabilities` 检查实际文档的语言、文本、标量初始值和库绑定。`PatchPlcBlockDocument` 只修改存在且匹配的目标并写入新文件。`ImportPlcBlockVerified` 按精确工程、对象和预览令牌导入后读回；库连接块、实例 DB、Safety 等有明确排除范围。
 
-`AnalyzePlcReferences` 仅分析输入 SimaticML 的调用和全局符号，不能替代完整原生交叉引用。每个全局符号位置给出读写分类和网络号，`trace` 按网络追踪读写关系，`impact` 列出读者与逐级调用者，`coverage.notRead` 记录未读到的文件或网络。遗漏文件、未知调用和歧义需随结果一起报告。编辑工具不会自动保存工程，编译选项必须按实际 schema 指定；导入成功、内容核对成功、编译成功分别判断。完整示例统一见[调用示例库](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/manuals/real-machine-testing.md)。
+`AnalyzePlcReferences` 从 SimaticML 和 V20/V21 SIMATIC SD `.s7dcl` 导出中提取显式调用和全局符号读写点。同目录同名块优先采用 SimaticML。
+读写点带有网络号，`.s7dcl` 还提供源文件行号。`trace` 按网络追踪读写关系，`impact` 列出读者与逐级调用者，`coverage.notRead` 记录未读到的文件、网络或未核实的参数方向。
+遗漏文件、未知调用和歧义需随结果一起报告。编辑工具不会自动保存工程，编译选项必须按实际 schema 指定；导入成功、内容核对成功、编译成功分别判断。完整示例统一见[调用示例库](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/manuals/real-machine-testing.md)。
 
 ## PLC Tools 环境
 

@@ -1,0 +1,33 @@
+﻿{
+    S7_EditorMode := "SCL";
+    S7_Optimized := "TRUE";
+    S7_Version := "0.1"
+}
+FUNCTION_BLOCK "FB_B2_Scl"
+    VAR_INPUT
+        { S7_MLC := "MLC_QK" }
+        Enable : Bool;
+    END_VAR
+    VAR_OUTPUT
+        { S7_MLC := "MLC_Qx" }
+        Busy : Bool;
+    END_VAR
+    VAR
+        { S7_MLC := "MLC_3uL" }
+        Cnt : Int;
+    END_VAR
+
+    { S7_Language := "SCL" }
+    NETWORK
+        
+            // read DB member and PLC tag, call the FC
+            IF #Enable AND "B2_Start" THEN
+                #Cnt := "FC_B2_Calc"(A := #Cnt, B := "DB_B2_Std".Count);
+                // write PLC tag and DB member
+                "B2_Out" := #Cnt;
+                "DB_B2_Io".Result := "DB_B2_Std".Speed * 2.0;
+            END_IF;
+            #Busy := #Enable;
+        
+    END_NETWORK
+END_FUNCTION_BLOCK

@@ -37181,7 +37181,8 @@
           "validation": "Schema/managed fixture checks only. Newly enabled release behaviorPolicy=current / NOT RUN; VM acceptance pending.",
           "inline": true,
           "resultReading": [
-            "For accesses, readCount and writeCount both include ReadWrite sites. Inspect unknownCount and coverage.notRead for gaps.",
+            "For accesses, readCount and writeCount both include ReadWrite sites. SIMATIC SD .s7dcl sites and calls carry a 1-based file line. LAD/FBD := pins use the supplied callee interface to identify InOut. Inspect unknownCount and coverage.notRead for unverified directions and other gaps.",
+            "A sibling SimaticML block with the same basename takes precedence over .s7dcl. External .scl sources and UDTs appear in coverage.notRead.",
             "For writeOnly, each row is a symbol written with no observed read in the supplied exports. Symbols with unknown access are counted in excludedForUnknownAccess.",
             "For unresolved, kind distinguishes call and symbol rows. Without a tag-table export, symbolCheck is notRead and only calls are checked.",
             "In data.evidence.data, trace depth counts network hops from the quoted symbol. Reads of a whole parent or a member overlap on component boundaries. A hop needs separate read and write occurrences in the same network. Rows group repeated writes by from, to, block, network and viaWriteKind, so distinct write kinds retain separate rows. cyclesStopped counts cycle-closing symbol pairs.",

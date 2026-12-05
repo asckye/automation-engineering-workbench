@@ -54,9 +54,11 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             foreach (var call in calls)
             {
-                var row = call!.DeepClone();
+                var row = call!.DeepClone().AsObject();
+                int? line = (int?)row["line"];
+                row.Remove("line");
                 row["kind"] = "call";
-                rows.Add(row);
+                rows.Add(WithLine(row, line));
             }
             if (index.TagTables == 0)
             {
@@ -81,10 +83,10 @@ namespace TiaMcpServer.ModelContextProtocol
                     if (index.Tags.ContainsKey(site.Root) || candidates?.Any(e => e.Kind.StartsWith("SW.Blocks.", StringComparison.Ordinal)) == true) continue;
                     reason = "No tag or block definition in the supplied exports";
                 }
-                var row = site.Row();
+                var row = site.Row(includeLine: false);
                 row["kind"] = "symbol";
                 row["reason"] = reason;
-                rows.Add(row);
+                rows.Add(WithLine(row, site.Line));
             }
         }
     }

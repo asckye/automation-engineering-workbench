@@ -1,0 +1,10 @@
+﻿TYPE
+    UDT_B2_Point : STRUCT
+        { S7_MLC := "MLC_485" }
+        X : Real;
+        { S7_MLC := "MLC_4Rx" }
+        Y : Real;
+        { S7_MLC := "MLC_46R" }
+        Valid : Bool;
+    END_STRUCT;
+END_TYPE

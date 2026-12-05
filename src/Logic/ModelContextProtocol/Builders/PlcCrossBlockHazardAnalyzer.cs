@@ -35,7 +35,7 @@ namespace TiaMcpServer.ModelContextProtocol
             }
             var unresolved = new List<(Entry Caller, string? Target, int Network, string Reason)>();
             var adjacency = Adjacency(CallEdges(index.Entries, index.ByName(),
-                (caller, target, network, reason) => unresolved.Add((caller, target, network, reason))));
+                (caller, target, network, _, reason) => unresolved.Add((caller, target, network, reason))));
             var reached = Reachable(adjacency, cycleRoots.ToArray());
             var cycle = new CycleSites();
             foreach (var site in GlobalSites(reached)) cycle.Add(site);
@@ -80,7 +80,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 }
             }
             foreach (var text in unread.Where(g => Path.GetExtension(g.Key).ToLowerInvariant() is ".scl" or ".s7dcl"))
-                notCovered.Add(new JsonObject { ["block"] = text.Key, ["reason"] = (string?)text.First()["reason"] });
+                foreach (var gap in text.Where(g => g["network"] == null))
+                    notCovered.Add(new JsonObject { ["block"] = text.Key, ["reason"] = (string?)gap["reason"] });
         }
 
         private static IEnumerable<JsonObject> Coils(ReferenceIndex index)

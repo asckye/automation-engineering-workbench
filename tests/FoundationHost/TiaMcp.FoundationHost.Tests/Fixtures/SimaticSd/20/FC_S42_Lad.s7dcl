@@ -1,0 +1,46 @@
+﻿{
+    S7_BlockComment := "MLC_58e";
+    S7_BlockNumber := "4201";
+    S7_BlockTitle := "MLC_4zE";
+    S7_Optimized := "TRUE";
+    S7_PreferredLanguage := "LAD";
+    S7_Version := "0.1"
+}
+FUNCTION "FC_S42_Lad" : Void
+    VAR_INPUT 
+        { S7_MLC := "MLC_xY" }
+        In1 : Bool;
+        { S7_MLC := "MLC_54v" }
+        In2 : Bool;
+    END_VAR
+    VAR_OUTPUT 
+        { S7_MLC := "MLC_Qe" }
+        Out1 : Bool;
+        { S7_MLC := "MLC_34K" }
+        Out2 : Bool;
+    END_VAR
+
+    {
+        S7_Language := "LAD";
+        S7_NetworkComment := "MLC_3v7";
+        S7_NetworkTitle := "MLC_3EY"
+    }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #In1 )
+            Contact( #In2 )
+            Coil( #Out1 )
+        END_RUNG
+    END_NETWORK
+    {
+        S7_Language := "LAD";
+        S7_NetworkComment := "MLC_ac";
+        S7_NetworkTitle := "MLC_38u"
+    }
+    NETWORK
+        RUNG wire#powerrail
+            Contact( #In2 )
+            Coil( #Out2 )
+        END_RUNG
+    END_NETWORK
+END_FUNCTION

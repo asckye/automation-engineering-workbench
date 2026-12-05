@@ -90,11 +90,11 @@ namespace TiaMcpServer.ModelContextProtocol
                             if (depth == maxDepth) { Truncated = true; break; }
                             if (!Take(ref rowCount, MaxGraphRows)) return;
                             if (OnPage)
-                                page.Add(new JsonObject {
+                                page.Add(WithLine(new JsonObject {
                                     ["depth"] = depth + 1, ["from"] = from, ["to"] = write.Name, ["block"] = write.Block.Id,
                                     ["blockName"] = write.Block.Name, ["network"] = write.NetworkIndex + 1, ["networkIndex"] = write.NetworkIndex,
                                     ["viaWriteKind"] = write.WriteKind
-                                });
+                                }, write.Line));
                             links.Add((from, write.Name));
                             if (reached.Add(write.Name)) pending.Enqueue((write.Name, depth + 1));
                         }
@@ -102,7 +102,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 }
             }
 
-            internal void Impact(Dictionary<string, Entry> byId, List<(string From, string To, string Name, int Network)> edges, string target, Entry? block)
+            internal void Impact(Dictionary<string, Entry> byId, List<(string From, string To, int Network, int? Line)> edges, string target, Entry? block)
             {
                 var pending = new Queue<(string Id, int Depth)>();
                 var parents = new Dictionary<string, string?>(StringComparer.Ordinal);
@@ -125,13 +125,13 @@ namespace TiaMcpServer.ModelContextProtocol
                         if (!reported.Add((read.Block, read.NetworkIndex))) continue;
                         if (!Take(ref rowCount, MaxGraphRows)) return;
                         if (OnPage)
-                            ImpactSite("reader", read.Block, read.NetworkIndex, block == null
+                            ImpactSite("reader", read.Block, read.NetworkIndex, read.Line, block == null
                                 ? new[] { symbol, read.Block.Id } : new[] { block.Id, symbol, read.Block.Id });
                         if (block == null) Follow(read.Block.Id, null, 1);
                     }
                 }
 
-                var callers = edges.Distinct().ToLookup(e => e.To, StringComparer.Ordinal);
+                var callers = edges.GroupBy(e => (e.From, e.To, e.Network)).Select(g => g.First()).ToLookup(e => e.To, StringComparer.Ordinal);
                 while (pending.Count > 0)
                 {
                     var (callee, depth) = pending.Dequeue();
@@ -146,7 +146,7 @@ namespace TiaMcpServer.ModelContextProtocol
                             path.Push(call.From);
                             for (string? id = callee; id != null; id = parents[id]) path.Push(id);
                             if (block == null) path.Push(target);
-                            ImpactSite("caller", byId[call.From], call.Network, path);
+                            ImpactSite("caller", byId[call.From], call.Network, call.Line, path);
                         }
                         links.Add((callee, call.From));
                         Follow(call.From, callee, depth + 1);
@@ -154,11 +154,11 @@ namespace TiaMcpServer.ModelContextProtocol
                 }
             }
 
-            private void ImpactSite(string kind, Entry block, int networkIndex, IEnumerable<string> path) =>
-                page.Add(new JsonObject {
+            private void ImpactSite(string kind, Entry block, int networkIndex, int? line, IEnumerable<string> path) =>
+                page.Add(WithLine(new JsonObject {
                     ["kind"] = kind, ["block"] = block.Id, ["blockName"] = block.Name, ["network"] = networkIndex + 1, ["networkIndex"] = networkIndex,
                     ["path"] = new JsonArray(path.Select(id => (JsonNode)JsonValue.Create(id)!).ToArray())
-                });
+                }, line));
 
             // BFS gives shortest depths. Count back edges separately so converging paths and repeated sites do not inflate cyclesStopped.
             internal int CountCycles()

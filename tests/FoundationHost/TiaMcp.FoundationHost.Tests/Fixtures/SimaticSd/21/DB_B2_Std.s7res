@@ -1,0 +1,21 @@
+﻿MultiLingualTexts:
+  - id: MLC_4Ch
+    zh-CN: run flag
+  - id: MLC_44w
+    zh-CN: ready flag
+  - id: MLC_4xY
+    zh-CN: mode byte
+  - id: MLC_3QX
+    zh-CN: counter
+  - id: MLC_4B5
+    zh-CN: speed
+  - id: MLC_3tU
+    zh-CN: label text
+  - id: MLC_4x9
+    zh-CN: byte after the string
+  - id: MLC_4yd
+    zh-CN: int array
+  - id: MLC_3p7
+    zh-CN: UDT member
+  - id: MLC_3g2
+    zh-CN: last member

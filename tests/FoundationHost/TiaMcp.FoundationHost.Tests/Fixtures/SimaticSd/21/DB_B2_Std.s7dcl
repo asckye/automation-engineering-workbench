@@ -1,0 +1,45 @@
+﻿{
+    S7_Optimized := "FALSE";
+    S7_StandardRetain := "FALSE";
+    S7_Version := "0.1"
+}
+DATA_BLOCK DB_B2_Std
+    VAR
+        { S7_MLC := "MLC_4Ch" }
+        Run : Bool;
+        { S7_MLC := "MLC_44w" }
+        Ready : Bool;
+        { S7_MLC := "MLC_4xY" }
+        Mode : Byte;
+        { S7_MLC := "MLC_3QX" }
+        Count : Int;
+        { S7_MLC := "MLC_4B5" }
+        Speed : Real;
+        { S7_MLC := "MLC_3tU" }
+        "Label" : String[10];
+        { S7_MLC := "MLC_4x9" }
+        Odd : Byte;
+        { S7_MLC := "MLC_4yd" }
+        Arr : Array[0..2] of Int;
+        { S7_MLC := "MLC_3p7" }
+        Pos : _.UDT_B2_Point;
+        { S7_MLC := "MLC_3g2" }
+        Tail : Int;
+    END_VAR
+
+    Run := TRUE;
+    Ready := TRUE;
+    Mode := 16#5A;
+    Count := 1234;
+    Speed := 12.5;
+    "Label" := 'ABC';
+    Odd := 16#33;
+        Arr[0] := 11;
+        Arr[1] := 22;
+        Arr[2] := 33;
+        Pos.X := 1.5;
+        Pos.Y := -2.25;
+        Pos.Valid := TRUE;
+    Tail := 777;
+
+END_DATA_BLOCK

@@ -21,6 +21,7 @@ namespace TiaMcpServer.ModelContextProtocol
             var lines = text.Replace("\r\n", "\n").Split('\n');
             var inBlockComment = false;
             var declared = false;
+            bool pendingType = false;
             string? section = null;
             var structPrefix = new List<string>();
             NetworkInfo? current = null;
@@ -42,7 +43,7 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 var raw = lines[i].TrimEnd();
                 bool wasInBlockComment = inBlockComment;
-                var code = StripComments(raw, ref inBlockComment, out var comment);
+                var code = StripComments(raw, ref inBlockComment, out var comment, simaticSd: format == "S7DCL");
                 var codeTrim = code.Trim();
                 var hasComment = comment.Trim().Length > 0;
                 if (current != null && !hasComment && codeTrim.Length == 0 && wasInBlockComment != inBlockComment)
@@ -64,7 +65,7 @@ namespace TiaMcpServer.ModelContextProtocol
                                     .StartsWith("END_DATA_BLOCK", StringComparison.OrdinalIgnoreCase))))
                     {
                         current.SourceLines.Add(raw.Trim());
-                        if (format == "SCL") (current.FileLineNumbers ??= new List<int>()).Add(i + 1);
+                        (current.FileLineNumbers ??= new List<int>()).Add(i + 1);
                         doc.SourceLines++;
                         if (hasComment) doc.CommentLines++;
                         if (codeTrim.Length > 0 && !codeTrim.StartsWith("{", StringComparison.Ordinal)) codeLines.Add(codeTrim);
@@ -92,10 +93,17 @@ namespace TiaMcpServer.ModelContextProtocol
 
                 if (!declared)
                 {
-                    var decl = DeclarationRegex.Match(codeTrim);
+                    if (format == "S7DCL" && codeTrim.Equals("TYPE", StringComparison.OrdinalIgnoreCase))
+                    {
+                        pendingType = true;
+                        continue;
+                    }
+                    var decl = DeclarationRegex.Match(pendingType ? "TYPE " + codeTrim : codeTrim);
+                    pendingType = false;
                     if (decl.Success)
                     {
                         declared = true;
+                        doc.DeclarationLine = i + 1;
                         doc.BlockName = decl.Groups[2].Value.Trim('"');
                         doc.BlockType = decl.Groups[1].Value.ToUpperInvariant() switch
                         {
@@ -104,6 +112,9 @@ namespace TiaMcpServer.ModelContextProtocol
                         };
                         if (doc.BlockType == "FC" && decl.Groups[4].Success)
                             doc.Members.Add(new InterfaceMember { Section = "Return", Path = "Ret_Val", Datatype = decl.Groups[4].Value.Trim() });
+                        if (doc.BlockType == "GlobalDB") doc.InstanceOf = decl.Groups[4].Value;
+                        if (format == "S7DCL" && doc.BlockType == "PlcStruct" && decl.Groups[4].Value.Equals("STRUCT", StringComparison.OrdinalIgnoreCase))
+                            section = "None";
                     }
                     continue;
                 }
@@ -219,7 +230,10 @@ namespace TiaMcpServer.ModelContextProtocol
         }
 
         // Splits a source line into code and comment parts; handles // and multi-line (* *) and skips string literals.
-        public static string StripComments(string line, ref bool inBlockComment, out string comment)
+        public static string StripComments(string line, ref bool inBlockComment, out string comment) =>
+            StripComments(line, ref inBlockComment, out comment, simaticSd: false);
+
+        internal static string StripComments(string line, ref bool inBlockComment, out string comment, bool simaticSd)
         {
             var code = new StringBuilder();
             var commentText = new StringBuilder();
@@ -234,11 +248,19 @@ namespace TiaMcpServer.ModelContextProtocol
                     continue;
                 }
                 var c = line[i];
-                if (c == '\'' )
+                if (c == '\'' || simaticSd && c == '"')
                 {
-                    var close = line.IndexOf('\'', i + 1);
-                    if (close < 0) close = line.Length - 1;
-                    code.Append(line, i, close - i + 1); i = close + 1; continue;
+                    int start = i++;
+                    while (i < line.Length)
+                    {
+                        char next = line[i++];
+                        if (simaticSd && next == '$' && i < line.Length) { i++; continue; }
+                        if (next != c) continue;
+                        if (!simaticSd || i == line.Length || line[i] != c) break;
+                        i++;
+                    }
+                    code.Append(line, start, i - start);
+                    continue;
                 }
                 if (c == '/' && i + 1 < line.Length && line[i + 1] == '/') { commentText.Append(line, i + 2, line.Length - i - 2); break; }
                 if (c == '(' && i + 1 < line.Length && line[i + 1] == '*') { inBlockComment = true; i += 2; continue; }

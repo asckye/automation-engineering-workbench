@@ -1,0 +1,20 @@
+﻿{
+    S7_EditorMode := "SCL";
+    S7_Optimized := "TRUE";
+    S7_Version := "0.1"
+}
+FUNCTION "FC_B2_Calc" : Int
+    VAR_INPUT
+        { S7_MLC := "MLC_3sV" }
+        "A" : Int;
+        { S7_MLC := "MLC_Tb" }
+        "B" : Int;
+    END_VAR
+
+    { S7_Language := "SCL" }
+    NETWORK
+        
+            #FC_B2_Calc := #A * 2 + #B;
+        
+    END_NETWORK
+END_FUNCTION

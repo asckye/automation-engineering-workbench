@@ -19,21 +19,31 @@ namespace TiaMcpServer.ModelContextProtocol
             internal readonly string Name, Root, Scope, AccessKind, Title, Language;
             internal readonly string? Member, WriteKind, CoilSuffix;
             internal readonly string[] Components;
+            internal readonly int? Line;
 
             internal Site(Entry block, int index, string title, XElement[] components, NetworkAccess access)
+                : this(block, index, title, access.Language, components.Select(e => (string?)e.Attribute("Name") ?? "").ToArray(), access.Scope,
+                    access.Kind switch { "read" => "Read", "write" => "Write", "readWrite" => "ReadWrite", _ => "Unknown" }, access.WriteKind, null, null)
+            {
+                if (Scope == "GlobalVariable" && Language is "LAD" or "FBD" && WriteKind == "assign") CoilSuffix = ExactCoilSuffix(components);
+            }
+
+            internal Site(Entry block, int index, string title, string language, string[] components, string scope,
+                string accessKind, string? writeKind, string? coilSuffix, int? line)
             {
                 Block = block;
-                Components = components.Select(e => (string?)e.Attribute("Name") ?? "").ToArray();
+                Components = components;
                 NetworkIndex = index;
                 Root = Components[0];
                 Member = Components.ElementAtOrDefault(1);
                 Name = string.Join(".", Components.Select(Quote));
                 Title = title;
-                Scope = access.Scope;
-                Language = access.Language;
-                AccessKind = access.Kind switch { "read" => "Read", "write" => "Write", "readWrite" => "ReadWrite", _ => "Unknown" };
-                WriteKind = access.WriteKind;
-                if (Scope == "GlobalVariable" && Language is "LAD" or "FBD" && WriteKind == "assign") CoilSuffix = ExactCoilSuffix(components);
+                Scope = scope;
+                Language = language;
+                AccessKind = accessKind;
+                WriteKind = writeKind;
+                CoilSuffix = coilSuffix;
+                Line = line;
             }
 
             internal static string Quote(string component) => "\"" + component.Replace("\"", "\"\"") + "\"";
@@ -68,12 +78,17 @@ namespace TiaMcpServer.ModelContextProtocol
                 var ns = access.Name.Namespace;
                 var constant = access.Element(ns + "Constant");
                 if (constant == null) return null;
-                string value = constant.Element(ns + "ConstantValue")?.Value.Trim().Replace("_", "") ?? "";
+                return ConstantIndex(constant.Element(ns + "ConstantValue")?.Value ?? "", constant.Element(ns + "ConstantType")?.Value);
+            }
+
+            internal static string? ConstantIndex(string literal, string? type)
+            {
+                string value = literal.Trim().Replace("_", "");
                 int separator = value.IndexOf('#');
                 if (separator > 0 && char.IsLetter(value[0]))
                 {
                     string prefix = value.Substring(0, separator);
-                    if (!prefix.Equals(constant.Element(ns + "ConstantType")?.Value, StringComparison.OrdinalIgnoreCase)
+                    if (!prefix.Equals(type, StringComparison.OrdinalIgnoreCase)
                         && prefix.ToUpperInvariant() is not ("SINT" or "INT" or "DINT" or "LINT" or "USINT" or "UINT" or "UDINT" or "ULINT"
                             or "BYTE" or "WORD" or "DWORD" or "LWORD")) return null;
                     value = value.Substring(separator + 1);
@@ -94,7 +109,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 return number.ToString(CultureInfo.InvariantCulture);
             }
 
-            internal JsonObject Row(string action = "accesses")
+            internal JsonObject Row(string action = "accesses", bool includeLine = true)
             {
                 var row = new JsonObject();
                 if (action == "references") row["block"] = Block.Id;
@@ -110,11 +125,11 @@ namespace TiaMcpServer.ModelContextProtocol
                 row["network"] = NetworkIndex + 1;
                 row["networkTitle"] = Title;
                 row["language"] = Language;
-                return row;
+                return includeLine ? WithLine(row, Line) : row;
             }
         }
 
-        internal sealed class ReferenceIndex
+        internal sealed partial class ReferenceIndex
         {
             internal readonly List<Entry> Entries = new List<Entry>();
             internal readonly Dictionary<string, (string DataType, string Address)> Tags = new Dictionary<string, (string, string)>(StringComparer.Ordinal);
@@ -131,9 +146,13 @@ namespace TiaMcpServer.ModelContextProtocol
                 bool text = !path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase);
                 try
                 {
+                    if (path.EndsWith(".s7dcl", StringComparison.OrdinalIgnoreCase))
+                    {
+                        sdFiles.Add((path, id));
+                        return;
+                    }
                     if (text)
-                        throw new NotSupportedException("Text-only SCL/S7DCL is not indexed by this structural query. Export SimaticML for explicit CallInfo " +
-                            "and Symbol records.");
+                        throw new NotSupportedException("External SCL source (.scl) is not indexed by this structural query.");
                     document ??= PlcDocumentEditing.LoadDocument(PlcDocumentEditing.Read(path));
                     if (document.Root?.Elements().Any(e => e.Name.LocalName == "SW.Tags.PlcTagTable") == true)
                     {
@@ -144,6 +163,10 @@ namespace TiaMcpServer.ModelContextProtocol
                         TagTables++;
                         return;
                     }
+                    if (document.Root?.Name.LocalName == "Document" && OfflineAnalysisLogic.SimaticBlock(document.Root) is XElement udt
+                        && udt.Name.LocalName == "SW.Types.PlcStruct" && OfflineAnalysisLogic.Child(udt, "AttributeList") is XElement attributes
+                        && OfflineAnalysisLogic.Child(attributes, "Name") is XElement typeName)
+                        RememberUdt(typeName.Value.Trim(), InterfaceMembers(attributes).Where(m => m.Section == "None").Select(m => m.Name));
                     ReadBlock(PlcDocumentEditing.ValidateBlockDocument(document, editable: false), id, path);
                 }
                 catch (Exception ex)
@@ -153,6 +176,13 @@ namespace TiaMcpServer.ModelContextProtocol
                 }
             }
 
+            private static IEnumerable<(string Section, string Name)> InterfaceMembers(XElement attributes) =>
+                from iface in attributes.Elements() where iface.Name.LocalName == "Interface"
+                from container in iface.Elements() where container.Name.LocalName == "Sections"
+                from section in container.Elements() where section.Name.LocalName == "Section"
+                from member in section.Elements() where member.Name.LocalName == "Member" && member.Attribute("Name") != null
+                select ((string?)section.Attribute("Name") ?? "", (string)member.Attribute("Name")!);
+
             private void ReadBlock(XDocument document, string id, string path)
             {
                 var block = PlcDocumentEditing.Block(document);
@@ -160,15 +190,10 @@ namespace TiaMcpServer.ModelContextProtocol
                 var attributes = PlcDocumentEditing.Child(block, "AttributeList");
                 if (entry.Kind == "SW.Blocks.OB") entry.SecondaryType = OfflineAnalysisLogic.Child(attributes, "SecondaryType")?.Value.Trim() ?? "";
                 if (entry.Kind == "SW.Blocks.InstanceDB") entry.InstanceOf = OfflineAnalysisLogic.InstanceOfName(attributes);
-                if (entry.Kind == "SW.Blocks.GlobalDB")
+                foreach (var (direction, name) in InterfaceMembers(attributes))
                 {
-                    var members = from iface in attributes.Elements() where iface.Name.LocalName == "Interface"
-                                  from sections in iface.Elements() where sections.Name.LocalName == "Sections"
-                                  from section in sections.Elements()
-                                  where section.Name.LocalName == "Section" && (string?)section.Attribute("Name") == "Static"
-                                  from member in section.Elements() where member.Name.LocalName == "Member" && member.Attribute("Name") != null
-                                  select (string)member.Attribute("Name")!;
-                    entry.Members.UnionWith(members);
+                    if (direction == "Static" && entry.Kind == "SW.Blocks.GlobalDB") entry.Members.Add(name);
+                    if (direction is "Input" or "InOut") entry.Parameters[name] = direction;
                 }
                 int classified = 0;
                 var unread = new List<JsonObject>();
@@ -189,7 +214,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 {
                     var target = OfflineAnalysisLogic.ReadCall(call);
                     if (target.Callee.Length > 0 || target.InstancePath != null)
-                        entry.Calls.Add((target.Callee, index, target.InstancePath, (string?)target.Selector?.Attribute("Scope") == "GlobalVariable"));
+                        entry.Calls.Add((target.Callee, index, target.InstancePath, (string?)target.Selector?.Attribute("Scope") == "GlobalVariable", null));
                     else
                     {
                         Warnings.Add(entry.Id + ": unnamed CallInfo in network " + index);
@@ -222,11 +247,16 @@ namespace TiaMcpServer.ModelContextProtocol
             private static JsonObject Gap(string id, int index, string reason) =>
                 new JsonObject { ["file"] = id, ["network"] = index + 1, ["reason"] = reason };
 
-            internal JsonObject Coverage() => new JsonObject {
-                ["indexedBlocks"] = Entries.Count, ["tagTables"] = TagTables, ["globalDbs"] = Entries.Count(e => e.Kind == "SW.Blocks.GlobalDB"),
-                ["classifiedNetworks"] = ClassifiedNetworks, ["notRead"] = NotRead,
-                ["notCovered"] = new JsonArray("indirect/dynamic calls", "HMI", "external clients", "text SCL", "STL", "GRAPH", "unexported objects")
-            };
+            internal JsonObject Coverage(bool indexedSd)
+            {
+                var notCovered = new JsonArray("indirect/dynamic calls", "HMI", "external clients",
+                    indexedSd ? "text SCL external sources (.scl)" : "text SCL", "STL", "GRAPH", "unexported objects");
+                if (indexedSd) notCovered.Add("multi-assign-coil excludes SIMATIC SD coils on bit slices (e.g. .%X0)");
+                return new JsonObject {
+                    ["indexedBlocks"] = Entries.Count, ["tagTables"] = TagTables, ["globalDbs"] = Entries.Count(e => e.Kind == "SW.Blocks.GlobalDB"),
+                    ["classifiedNetworks"] = ClassifiedNetworks, ["notRead"] = NotRead, ["notCovered"] = notCovered
+                };
+            }
         }
     }
 }

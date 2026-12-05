@@ -30,11 +30,12 @@ namespace TiaMcpServer.ModelContextProtocol
         internal Func<FileInfo, JsonObject> VerifyOutput { get; set; } = NativeFileOutput.Verify;
 
         [McpServerTool(Name = "AnalyzePlcReferences"),
-                Description("[L2][Validation][OFFLINE] Recursively query SimaticML block and tag-table exports (max 2000 files / 64 MiB). Actions: " +
+                Description("[L2][Validation][OFFLINE] Query SimaticML block/tag-table exports and V20/V21 SIMATIC SD .s7dcl files recursively " +
+                "(max 2000 files / 64 MiB). Actions: " +
                 "summary, callers, callees, callPaths, unreachable, references, accesses, writeOnly, unresolved, trace, impact. " +
-                "Trace follows reads to writes in the same network. Impact lists readers and transitive callers. Uses explicit CallInfo and global Symbol " +
-                "nodes only. Sites include access direction and network location. " +
-                "Reports missing or ambiguous callees, failures, cycles and truncation. coverage.notRead lists gaps including UDTs and text SCL/S7DCL. " +
+                "Trace follows reads to writes in the same network. Impact lists readers and transitive callers. Sites include access direction, network " +
+                "and, for .s7dcl, file line. SimaticML takes precedence over a sibling .s7dcl with the same basename. " +
+                "Reports missing or ambiguous callees, failures, cycles and truncation. coverage.notRead lists gaps including UDTs and external .scl files. " +
                 "coverageComplete and safeToDelete are always false. " +
                 "An empty result is not proof of no references. No TIA calls or writes.")]
         public CallToolResult AnalyzePlcReferencesV4(

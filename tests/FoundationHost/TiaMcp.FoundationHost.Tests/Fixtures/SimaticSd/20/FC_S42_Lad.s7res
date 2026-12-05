@@ -1,0 +1,31 @@
+﻿MultiLingualTexts:
+  - id: MLC_4zE
+    en-US: S42 LAD function
+    zh-CN: S42 梯形图功能
+  - id: MLC_58e
+    en-US: S42 LAD sample function
+    zh-CN: S42 梯形图样本功能
+  - id: MLC_xY
+    en-US: Input one
+    zh-CN: 输入一
+  - id: MLC_54v
+    en-US: Input two
+    zh-CN: 输入二
+  - id: MLC_Qe
+    en-US: AND output
+    zh-CN: 与输出
+  - id: MLC_34K
+    en-US: Pass output
+    zh-CN: 直通输出
+  - id: MLC_3EY
+    en-US: AND logic
+    zh-CN: 与逻辑
+  - id: MLC_3v7
+    en-US: Two inputs in series drive output one
+    zh-CN: 两个输入串联驱动输出一
+  - id: MLC_38u
+    en-US: Pass-through
+    zh-CN: 直通
+  - id: MLC_ac
+    en-US: Input two drives output two
+    zh-CN: 输入二直接驱动输出二

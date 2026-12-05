@@ -59,9 +59,8 @@ namespace TiaMcpServer.ModelContextProtocol
             new Regex(@"\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?\b", RegexOptions.Compiled);
         private static readonly Regex MlcRegex = new Regex(@"\bMLC_[A-Za-z0-9]+\b", RegexOptions.Compiled);
         private static readonly Regex DeclarationRegex =
-            new Regex(@"^(FUNCTION_BLOCK|FUNCTION|ORGANIZATION_BLOCK|DATA_BLOCK|TYPE)\s+(""[^""]+""|[\p{L}_][\p{L}\p{N}_]*)(\s*:\s*([^\s{]+))?", RegexOptions
-                    .Compiled | RegexOptions
-                .IgnoreCase);
+            new Regex(@"^(FUNCTION_BLOCK|FUNCTION|ORGANIZATION_BLOCK|DATA_BLOCK|TYPE)\s+(""[^""]+""|[\p{L}_][\p{L}\p{N}_]*)" +
+                @"(\s*:\s*((?:_\.)?""[^""]+""|[^\s{]+))?", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex MemberRegex = new Regex(@"^(""[^""]+""|[A-Za-z_][\w]*)\s*(\{[^}]*\})?\s*:\s*(.+?)\s*$", RegexOptions.Compiled);
         private static readonly Regex AttributePairRegex = new Regex(@"([A-Za-z_][\w]*)\s*:=\s*(""[^""]*""|'[^']*'|[^;,}]+)", RegexOptions.Compiled);
         private static readonly Regex QuotedCallRegex = new Regex(@"""([^""]+)""\s*(\{[^}]*\})?\s*\(", RegexOptions.Compiled);
@@ -101,6 +100,8 @@ namespace TiaMcpServer.ModelContextProtocol
             public string SourcePath = "";
             public string Format = "";      // SimaticML | S7DCL | SCL
             public string BlockName = "";
+            internal string InstanceOf = "";
+            internal int DeclarationLine;
             public string BlockType = "";   // FC | FB | OB | GlobalDB | InstanceDB | PlcStruct | PlcTagTable | ...
             public string Language = "";
             public string Title = "";

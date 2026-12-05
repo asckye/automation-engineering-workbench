@@ -84,6 +84,7 @@ namespace TiaMcpServer.ModelContextProtocol
             foreach (string file in files.Take(1000)) Inspect(file, indexNames: false);
             if (index != null)
             {
+                index.Complete();
                 if (duplicateNames.Count > 0)
                     notCovered.Add(new JsonObject { ["block"] = ".", ["reason"] = "Duplicate block names (" + string.Join(", ", duplicateNames)
                         + ") suggest more than one PLC or unit in this directory. Cross-block results may mix programs." });
