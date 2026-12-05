@@ -13,6 +13,8 @@
 
 - `DeletePlcTagTable` previews now name unreadable fields. If a tag or constant count is unavailable, the preview labels the displayed counts as lower bounds.
 - `DeletePlcTagTable` 预览现在列出未能读取的字段。若无法确定变量数或常量数，预览会说明显示的数量为下限。
+- `GetV21EcosystemCatalog` returns 99 entries. 13 new entries cover PLCSIM testing, STL and SCL analysis, WinCC Unified, AutomationML, OPC UA, the PLC Web server API, documentation search and VCI workflows. Entries rechecked on 2026-12-05 carry `checkedAt` and list the tools that cover part of their function. None is marked as natively validated.
+- `GetV21EcosystemCatalog` 现返回 99 个条目。新增 13 个条目，涉及 PLCSIM 测试、STL 与 SCL 分析、WinCC Unified、AutomationML、OPC UA、PLC Web 服务器 API、文档检索和 VCI 工作流。2026-12-05 重新核对的条目带 `checkedAt`，并列出部分对应的本项目工具。所有条目均未标为本机原生验证。
 
 ### Fixed
 

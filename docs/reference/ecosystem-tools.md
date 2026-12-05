@@ -37,7 +37,10 @@ MCP 的 `WRITE` / `ONLINE-WRITE` 调用默认先由 工作台 审批再派发；
 | `ValidatePlcDocumentSchemas` | 用本地匹配版本 XSD 检查识别出的 XML 片段。`fragmentSchemasPassed` 不等于整文档可导入。 |
 | `DecodePlcSimaticMl` | V21 FC/FB 的可读逻辑与元数据分析；V20、S7DCL 和未知语义有明确限制。 |
 | `ManageUnifiedCwcPackage` | 检查 CWC 文件夹并打包新 ZIP；不执行 JavaScript、不部署到 TIA、不认证运行行为。CWC 与面板库类型不同。 |
-| `GetV21EcosystemCatalog` | V20/V21 V20/V21查询嵌入的 V21 生态快照，包含版本证据、许可元数据及集成状态；不是在线搜索。 |
+| `AnalyzePlcReferences` | 离线索引 SimaticML 与 V20/V21 `.s7dcl` 导出；`unusedDefinitions`、`readOnlyUnwritten` 和 `stateMachines` 见下节。生态目录中的交叉引用导出和 SIMATIC SD 条目只部分对应。 |
+| `AnalyzePlcSclSource` | `language=stl` 分析 STL/AWL 的块、网络、标号、跳转和迁移风险；`language=unifiedJs` 只提示 Unified JavaScript 中遗留的 Classic VBScript 和浏览器代码。 |
+| `RunPlcSimAdvancedTestScenario` / `ManagePlcTestLibrary` | PLCSIM Advanced 场景支持 `cycles`、`waitUntil`、单步 `plantModel` 和 `fault` 步骤；目录中的 PLCSIM 测试项目只作为部分对应，未接入其测试框架。 |
+| `GetV21EcosystemCatalog` | 八个发布版本都可查询嵌入的 V21 生态快照，包含版本证据、许可元数据、集成状态和各条目的核对日期 `checkedAt`；不是在线搜索。 |
 
 V14 SP1–V21 的全部八个发布版本都提供 `RunReadOnlyToolBatch`、`PreviewToolBatch` 和 `ApplyToolBatch`。八版使用相同的审核分类：只读批次要求目标的 `BatchRead: true`，预览批次要求 `BatchWrite: true` 且带布尔 `dryRun` 参数。`READ` 类别本身不保证批次准入。准入标准见[设计规范第 4.12 节](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/standards/design.md#412-批次与桥接)，工具的版本可用性见[版本工具目录](version-tool-catalog.md)。
 
@@ -60,15 +63,15 @@ V14 SP1–V21 的全部八个发布版本都提供 `RunReadOnlyToolBatch`、`Pre
 
 在运行 MCP 的电脑上，按 [伴随工具说明](https://github.com/asckye/automation-engineering-workbench/blob/master/third_party/siemens-plc-tools/README.md)准备 Python 环境，并通过 `TIA_MCP_PLC_TOOLS_PYTHON` 指向其解释器。Python 环境不是发布 ZIP 的内置运行时。
 
-V20/V21 V20/V21通过安装布局解析器定位包根，再读取 `reference/siemens-openness` 中的指南以及 `scripts/ecosystem` 中的 Python 桥接；完整交付包可在仓库外运行。包根可用 `--bundle-root` 或 `TIA_MCP_BUNDLE_ROOT` 显式指定，具体校验和默认 Python 路径见[运行时布局](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/standards/design.md)。此覆盖不影响嵌入的生态目录，也不扩展 Foundation 的工具范围。
+宿主通过安装布局解析器定位包根，再读取 `reference/siemens-openness` 中的指南以及 `scripts/ecosystem` 中的 Python 桥接；完整交付包可在仓库外运行。包根可用 `--bundle-root` 或 `TIA_MCP_BUNDLE_ROOT` 显式指定，具体校验和默认 Python 路径见[运行时布局](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/standards/design.md)。此覆盖不影响嵌入的生态目录，也不扩展 Foundation 的工具范围。
 
 `code` 提供代码分析、测试、文档与差异；`iol` 提供 I/O 与标签交换；`net`、`sim`、`sup`、`trace` 按各自配置处理网络、仿真、监督及跟踪。部分命令执行项目 Python、访问设备或抓包，不应把所有伴随命令当作离线只读检查。上游 PDF 文档命令所需的 pandoc/TeX 等环境与本项目 ReportLab 审计报告是不同路线。
 
 ## 外部参考与尚未集成项
 
-[生态目录快照](../../reference/v21-ecosystem.json)保存当次检索证据。上游 README 声称支持 V21，不等于本项目验收；`not_confirmed`、`adaptation_required`、`unsupported_v21` 不能视为可用。目录数量与 GitHub 星数均不作为成熟度或覆盖率结论。
+[生态目录快照](../../reference/v21-ecosystem.json)保存 2026-10-01 的检索证据；此后重新核对或新增的条目带 `checkedAt` 日期，`surveyDate` 仍指原检索。上游 README 声称支持 V21，不等于本项目验收；`not_confirmed`、`adaptation_required`、`unsupported_v21` 不能视为可用。目录数量与 GitHub 星数均不作为成熟度或覆盖率结论。
 
-这份 JSON 是目录的唯一可编辑源，构建时直接嵌入 MCP 服务程序（FoundationHost）；随包副本缺失不影响 `GetV21EcosystemCatalog`，修改磁盘副本也不会覆盖编译进服务程序的数据。目录更新需要重新构建。
+这份 JSON 是目录的唯一可编辑源，构建时嵌入 `TiaMcp.ToolPipeline` 程序集；随包副本缺失不影响 `GetV21EcosystemCatalog`，修改磁盘副本也不会覆盖编译进服务程序的数据。目录更新需要重新构建。
 
 - 官方 Openness Explorer 可辅助检查对象模型；Project Check、Modular Application Creator 和 SiOME 仍需独立安装及各自环境，没有自动安装或整包嵌入。
 - TiaImportExport.VSExt 的已审阅公开树不足以复用完整扩展核心；TIAOpennessManager / AnyAutomation 工作台 也未建立可直接并入的许可核心证据。

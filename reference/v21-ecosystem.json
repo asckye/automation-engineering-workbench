@@ -761,6 +761,27 @@
       "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
     },
     {
+      "id": "AutomationML/AML-UA-XSLT",
+      "name": "AutomationML/AML-UA-XSLT",
+      "sourceKind": "thirdParty",
+      "url": "https://github.com/AutomationML/AML-UA-XSLT",
+      "sourceUrl": "https://github.com/AutomationML/AML-UA-XSLT/blob/main/README.md",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/AutomationML/AML-UA-XSLT/blob/main/License.txt",
+      "upstreamPushedAt": "2026-10-01T08:21:57Z",
+      "versionEvidence": "version_independent",
+      "localNativeValidated": false,
+      "integrationStatus": "not_integrated",
+      "ourTools": [],
+      "assessment": "Licence read 2026-12-05: MIT (reuse with notices). XSLT 2.0 rules between AutomationML and OPC UA nodesets per the AutomationML for OPC UA companion specification; our AML tools (BuildDeviceAmlDocument, ImportDeviceAml, ExportDeviceAml) do not convert to OPC UA nodesets.",
+      "readmeSha256": "9f34279040f101b61bf108bdc839b14786886ae404d69838ad4bf65a7d4d4dba",
+      "description": "XSL transformation rules that convert AutomationML models to OPC UA nodeset XML and back, following the AutomationML for OPC UA companion specification.",
+      "archived": false,
+      "defaultBranch": "main",
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
+    },
+    {
       "id": "Codyte/Tia-Portal-CLI",
       "name": "Codyte/Tia-Portal-CLI",
       "sourceKind": "thirdParty",
@@ -793,15 +814,37 @@
       "localNativeValidated": false,
       "integrationStatus": "partially_mapped",
       "ourTools": [
-        "AuditEngineeringExports",
+        "ListPlcBlocks",
         "ExtractPlcBlockMetrics"
       ],
-      "assessment": "Block inventory and metrics overlap; Add-In-specific reports are separate.",
+      "assessment": "Licence read 2026-12-05: MIT (reuse with notices). README states only that the Add-In lists all PLC code blocks; ListPlcBlocks covers the inventory and ExtractPlcBlockMetrics the offline per-block metrics. Add-In UI not ported.",
       "readmeSha256": "6db49e0ac351caecceb1773f6bb840a141f1dff5d7f041f01b7e8fa1d4b59c98",
       "description": "Simple TIA Portal V21 Add-In, created with totally-integrated-claude plugin.",
       "archived": false,
       "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
+    },
+    {
+      "id": "Czarnak/siemens-docs-mcp",
+      "name": "Czarnak/siemens-docs-mcp",
+      "sourceKind": "thirdParty",
+      "url": "https://github.com/Czarnak/siemens-docs-mcp",
+      "sourceUrl": "https://github.com/Czarnak/siemens-docs-mcp/blob/main/README.md",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/Czarnak/siemens-docs-mcp/blob/main/LICENSE",
+      "upstreamPushedAt": "2026-11-14T11:46:14Z",
+      "versionEvidence": "version_independent",
+      "localNativeValidated": false,
+      "integrationStatus": "not_integrated",
+      "ourTools": [],
+      "assessment": "Licence read 2026-12-05: MIT (reuse with notices). Reads the online docs.tia.siemens.cloud portal live; GetOpennessGuidance searches only bundled guides. Candidate reference for the planned local TIA help search; no tool mapped until that tool exists.",
+      "readmeSha256": "2da267df83590fd252c6bb9aa92f028424264503038666ec3fed6bcc371b0b58",
+      "description": "MCP server and CLI that search and read Siemens documentation on docs.tia.siemens.cloud and docs.industrial-operations-x.siemens.cloud and export publications to Markdown.",
+      "archived": false,
+      "defaultBranch": "main",
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "Czarnak/simaticml-decoder",
@@ -856,21 +899,23 @@
       "sourceUrl": "https://github.com/Czarnak/tia-portal-mcp/blob/main/README.md",
       "license": "MIT",
       "licenseUrl": "https://github.com/Czarnak/tia-portal-mcp/blob/main/LICENSE",
-      "upstreamPushedAt": "2026-10-01T16:59:08Z",
+      "upstreamPushedAt": "2026-12-02T21:51:27Z",
       "versionEvidence": "upstream_targets_v21",
       "localNativeValidated": false,
       "integrationStatus": "integrated_existing",
       "ourTools": [
         "PreviewToolBatch",
         "ApplyToolBatch",
+        "RunReadOnlyToolBatch",
         "GetOpennessWorkerStatus"
       ],
-      "assessment": "Observe further token/cancellation improvements; never copy automatic write replay or assume live stability from architecture.",
-      "readmeSha256": "3f3869894de27296a0cb21a42a9d8cf5d27ccda0381001d747a7054d8236d78a",
+      "assessment": "Licence read 2026-12-05: MIT (reuse with notices). Upstream retired its generic preview/apply/read batch tools and now runs up to 50 operations per domain call (plc_read/plc_write, hmi_read/hmi_write, library_read/library_write); our batch tools stay generic. Observe token/cancellation ideas; never copy automatic write replay or assume live stability from architecture.",
+      "readmeSha256": "1707a65db5ef367009ac44a8181cbb1e577a06357d25235db6721c694ab0370a",
       "description": "Specialized bridge designed to connect LLMs and AI agents directly to Siemens SIMATIC TIA Portal V21.",
       "archived": false,
       "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "Czarnak/tia-todo",
@@ -927,14 +972,20 @@
       "upstreamPushedAt": "2026-08-13T09:27:55Z",
       "versionEvidence": "upstream_targets_v21",
       "localNativeValidated": false,
-      "integrationStatus": "external_optional",
-      "ourTools": [],
-      "assessment": "Cause-and-effect Excel to Safety Validation Assistant XML. Requires safety-specific review; no automatic activation/test execution added.",
+      "integrationStatus": "partially_mapped",
+      "ourTools": [
+        "ListSafetyActivationTests",
+        "ManageSafetyActivationTest",
+        "ManageSafetyFunction",
+        "ManageSafetyFunctionCondition"
+      ],
+      "assessment": "Licence read 2026-12-05: MIT (reuse with notices). Our typed Safety Validation Assistant tools create and edit activation tests, safety functions and conditions; the cause-and-effect Excel to SVA XML conversion is not implemented. Requires safety-specific review; no automatic activation or test execution added.",
       "readmeSha256": "4eb7bf1406e06ab02608b4960ebed95a353d1d9e212b61899af8b1abd055f816",
       "description": "Generate TIA Portal V21 Safety Validation Assistant XML files from a Cause & Effect Matrix (CE-Matrix) Excel sheet.",
       "archived": false,
       "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "David-PLC/CWC-Table",
@@ -987,14 +1038,43 @@
       "upstreamPushedAt": "2026-07-27T11:57:17Z",
       "versionEvidence": "upstream_targets_v21",
       "localNativeValidated": false,
-      "integrationStatus": "not_integrated",
-      "ourTools": [],
-      "assessment": "Candidate only. API/build compatibility, exact feature gaps and licensing must be reviewed before integration.",
+      "integrationStatus": "partially_mapped",
+      "ourTools": [
+        "ExportPlcBlocks",
+        "ConvertEngineeringTable"
+      ],
+      "assessment": "Licence read 2026-12-05: README says MIT, but there is no LICENSE file and no SPDX metadata, so treat as unlicensed (ideas only). README requirements list V15-V20; the DLL-layout section mentions V20/V21+. ConvertEngineeringTable dataBlockLayout gives absolute addresses of standard global DBs and refuses 64-bit scalar types; Ewon var_lst and PcVue exports are not implemented.",
       "readmeSha256": "b133311fc79979661a7b584fbed0e310c27b44611d2f545d87b16619ea0d139b",
       "description": "Multi-version TIA Portal DataBlock Exporter — PowerShell + WPF desktop app with TIA Openness API",
       "archived": false,
       "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
+    },
+    {
+      "id": "Lorenz-Software/PLCSIM.UnitTest",
+      "name": "Lorenz-Software/PLCSIM.UnitTest",
+      "sourceKind": "thirdParty",
+      "url": "https://github.com/Lorenz-Software/PLCSIM.UnitTest",
+      "sourceUrl": "https://github.com/Lorenz-Software/PLCSIM.UnitTest/blob/main/README.md",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/Lorenz-Software/PLCSIM.UnitTest/blob/main/LICENSE",
+      "upstreamPushedAt": "2026-10-26T09:32:18Z",
+      "versionEvidence": "not_confirmed",
+      "localNativeValidated": false,
+      "integrationStatus": "partially_mapped",
+      "ourTools": [
+        "RunPlcSimAdvancedTestScenario",
+        "RunPlcTestLibrary",
+        "ManagePlcTestLibrary"
+      ],
+      "assessment": "Licence read 2026-12-05: MIT (reuse with notices). Tests run on the PLC through the S7UnitTest framework, which the README says is private and empty; PLCSIM Advanced V6/V7/V8 bindings are named, the TIA version is not. Our scenario and test-library tools assert tag values from outside; JUnit export and on-PLC test frameworks are not implemented.",
+      "readmeSha256": "8aae0193b4134a79689193476fae22777b7b229f1a17bae4131e80499c0317d1",
+      "description": "PLC unit testing for Siemens S7-1500 on PLCSIM Advanced and TwinCAT 3: WPF workbench and CLI that run tests defined in the PLC project and export JUnit XML.",
+      "archived": false,
+      "defaultBranch": "main",
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "MrFadiAi/TIA-Toolkit",
@@ -1017,6 +1097,52 @@
       "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
     },
     {
+      "id": "OPCFoundation/UA-ModelCompiler",
+      "name": "OPCFoundation/UA-ModelCompiler",
+      "sourceKind": "thirdParty",
+      "url": "https://github.com/OPCFoundation/UA-ModelCompiler",
+      "sourceUrl": "https://github.com/OPCFoundation/UA-ModelCompiler/blob/master/README.md",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/OPCFoundation/UA-ModelCompiler/blob/master/license.md",
+      "upstreamPushedAt": "2026-10-20T02:33:55Z",
+      "versionEvidence": "version_independent",
+      "localNativeValidated": false,
+      "integrationStatus": "not_integrated",
+      "ourTools": [],
+      "assessment": "Licence read 2026-12-05: MIT code; it links OPC UA .NET packages under the OPC Foundation Redistributables licence and its tests use AGPL assemblies, so reuse needs a separate licence review. Could produce NodeSet2 files for ImportOpcUaInterface; not mapped.",
+      "readmeSha256": "83400361a947aeb703bad8648bcfe3fee18919835302e9d266c1c0be57ae13ea",
+      "description": "OPC Foundation Model Compiler: generates NodeSet2, XSD/BSD, C# classes and constants from UA ModelDesign or NodeSet2 XML.",
+      "archived": false,
+      "defaultBranch": "master",
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
+    },
+    {
+      "id": "OpenCommissioning/OC_Assistant_PlcSimAdvanced",
+      "name": "OpenCommissioning/OC_Assistant_PlcSimAdvanced",
+      "sourceKind": "thirdParty",
+      "url": "https://github.com/OpenCommissioning/OC_Assistant_PlcSimAdvanced",
+      "sourceUrl": "https://github.com/OpenCommissioning/OC_Assistant_PlcSimAdvanced/blob/master/README.md",
+      "license": "BSD-3-Clause",
+      "licenseUrl": "https://github.com/OpenCommissioning/OC_Assistant_PlcSimAdvanced/blob/master/LICENSE.md",
+      "upstreamPushedAt": "2026-10-23T10:25:40Z",
+      "versionEvidence": "not_confirmed",
+      "localNativeValidated": false,
+      "integrationStatus": "partially_mapped",
+      "ourTools": [
+        "GetPlcSimAdvancedTags",
+        "WritePlcSimAdvancedTags",
+        "RunPlcSimAdvancedTestScenario"
+      ],
+      "assessment": "Licence read 2026-12-05: BSD-3-Clause (reuse with notices). README reports tests with PLCSIM Advanced v4 SP1, v6 and v6 Update1; no TIA V21 statement. Tag read/write and the singleStep plantModel of RunPlcSimAdvancedTestScenario cover part of the plant-simulation exchange; cyclic I/O coupling to OC.Assistant is not implemented.",
+      "readmeSha256": "48fdb28271e037132e9b77059f20537d41328225fbffbdf5b8c045c4f554a86f",
+      "description": "Open Commissioning Assistant plugin that connects to a PLCSIM Advanced instance with cyclic I/O and acyclic tag communication.",
+      "archived": false,
+      "defaultBranch": "master",
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
+    },
+    {
       "id": "PLC-Framework/TIA-Portal-Add-Ins",
       "name": "PLC-Framework/TIA-Portal-Add-Ins",
       "sourceKind": "thirdParty",
@@ -1035,6 +1161,27 @@
       "archived": false,
       "defaultBranch": "main",
       "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+    },
+    {
+      "id": "PLC-lang/rusty",
+      "name": "PLC-lang/rusty",
+      "sourceKind": "thirdParty",
+      "url": "https://github.com/PLC-lang/rusty",
+      "sourceUrl": "https://github.com/PLC-lang/rusty/blob/master/README.md",
+      "license": "LGPL-3.0",
+      "licenseUrl": "https://github.com/PLC-lang/rusty/blob/master/COPYING.LESSER",
+      "upstreamPushedAt": "2026-12-03T14:36:46Z",
+      "versionEvidence": "version_independent",
+      "localNativeValidated": false,
+      "integrationStatus": "not_integrated",
+      "ourTools": [],
+      "assessment": "Licence read 2026-12-05: LGPL-3.0 (ideas, or the unmodified binary as a separate part). IEC 61131-3 Structured Text compiler on LLVM, not Siemens SCL; no TIA dependency. Our SCL checks (AnalyzePlcSclSource) are heuristic and independent; no compiler is bundled.",
+      "readmeSha256": "be110799e1ea09646cb8ea04e30f1cd53b2e4d615837912a6cd477078102819c",
+      "description": "Structured Text compiler written in Rust on the LLVM framework, aiming at an open IEC 61131-3 compiler for many platforms.",
+      "archived": false,
+      "defaultBranch": "master",
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "Parozzz/TiaUtilities",
@@ -1097,74 +1244,16 @@
       "ourTools": [
         "GetPlcBlockEditCapabilities",
         "PatchPlcBlockDocument",
-        "ImportPlcBlockVerified"
+        "ImportPlcBlockVerified",
+        "ConvertEngineeringTable"
       ],
-      "assessment": "Existing scalar start-value patch/verified import cover a subset. UDT pattern matching, rule tiers and UI are not implemented; paid-tier licensing is not copied.",
+      "assessment": "Licence read 2026-12-05: MIT add-in (reuse with notices); Pro tier needs a licence key and is not copied. Scalar start-value patch, verified import and ConvertEngineeringTable dataBlockStartValues cover a subset. UDT pattern rules, rule tiers, comment generation and UI are not implemented.",
       "readmeSha256": "b5442d82c7c625939d4cfefaf43fa708e4c0d95610d467d465613dbe3a389c1c",
       "description": "TIA Portal V20 & V21 Add-In for bulk editing Data Block start values. MIT-licensed addin; Pro tier requires a license key.",
       "archived": false,
       "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
-    },
-    {
-      "id": "SiemensIndustrialEdgeITA/edge-node-red-unified",
-      "name": "SiemensIndustrialEdgeITA/edge-node-red-unified",
-      "sourceKind": "official",
-      "url": "https://github.com/SiemensIndustrialEdgeITA/edge-node-red-unified",
-      "sourceUrl": "https://github.com/SiemensIndustrialEdgeITA/edge-node-red-unified/blob/main/README.md",
-      "license": "MIT",
-      "licenseUrl": "https://github.com/SiemensIndustrialEdgeITA/edge-node-red-unified/blob/main/LICENSE",
-      "upstreamPushedAt": "2023-01-29T21:29:50Z",
-      "versionEvidence": "not_confirmed",
-      "localNativeValidated": false,
-      "integrationStatus": "not_integrated",
-      "ourTools": [],
-      "assessment": "Candidate only. API/build compatibility, exact feature gaps and licensing must be reviewed before integration.",
-      "readmeSha256": "defc21ecd1945f9076631644dcf3c02c1ef5c16cae38cc7cf9452e70c9ade927",
-      "description": "Node-RED Application for UNIFIED COMFORT PANELS with some of most used Node-RED Nodes preinstalled",
-      "archived": false,
-      "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
-    },
-    {
-      "id": "SiemensIndustrialEdgeITA/report-unified",
-      "name": "SiemensIndustrialEdgeITA/report-unified",
-      "sourceKind": "official",
-      "url": "https://github.com/SiemensIndustrialEdgeITA/report-unified",
-      "sourceUrl": "https://github.com/SiemensIndustrialEdgeITA/report-unified/blob/main/README.md",
-      "license": "MIT",
-      "licenseUrl": "https://github.com/SiemensIndustrialEdgeITA/report-unified/blob/main/LICENSE",
-      "upstreamPushedAt": "2021-03-17T13:24:47Z",
-      "versionEvidence": "not_confirmed",
-      "localNativeValidated": false,
-      "integrationStatus": "not_integrated",
-      "ourTools": [],
-      "assessment": "Candidate only. API/build compatibility, exact feature gaps and licensing must be reviewed before integration.",
-      "readmeSha256": "d644da1ce6e96942b76af6f3cc7fc8cfb0d8f660194a84099673d7b1feedd030",
-      "description": "The report-unified app allows you to generate dynamic time-based report documents containing data from the WinCC Unified supervisor system, only for Unified Comfort Panels devices with Industrial Edge functionality activated.",
-      "archived": false,
-      "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
-    },
-    {
-      "id": "SiemensIndustryPL/-EDGE-VNC-Client-for-Unified-Panels",
-      "name": "SiemensIndustryPL/-EDGE-VNC-Client-for-Unified-Panels",
-      "sourceKind": "official",
-      "url": "https://github.com/SiemensIndustryPL/-EDGE-VNC-Client-for-Unified-Panels",
-      "sourceUrl": "https://github.com/SiemensIndustryPL/-EDGE-VNC-Client-for-Unified-Panels/blob/main/README.md",
-      "license": "GPL-3.0",
-      "licenseUrl": "https://github.com/SiemensIndustryPL/-EDGE-VNC-Client-for-Unified-Panels/blob/main/LICENSE",
-      "upstreamPushedAt": "2026-03-02T13:28:44Z",
-      "versionEvidence": "upstream_targets_v21",
-      "localNativeValidated": false,
-      "integrationStatus": "not_integrated",
-      "ourTools": [],
-      "assessment": "Upstream says V21 image has Smart Client built in and this workaround is no longer developed; no reason to add obsolete workaround.",
-      "readmeSha256": "21e79fd87f47aec9d2f0aba1679f9780f2a24288d9ad0b677976014d01b8e9a8",
-      "description": "Simple Edge application working as VNC client for connecting with Sm@rt Server by means of Unified Comfort panels.",
-      "archived": false,
-      "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "StaniB88/AnyAutomationStudio",
@@ -1174,17 +1263,21 @@
       "sourceUrl": "https://github.com/StaniB88/AnyAutomationStudio/blob/main/README.md",
       "license": "Not established from metadata",
       "licenseUrl": "https://github.com/StaniB88/AnyAutomationStudio",
-      "upstreamPushedAt": "2026-09-27T18:03:04Z",
+      "upstreamPushedAt": "2026-10-25T11:44:14Z",
       "versionEvidence": "upstream_targets_v21",
       "localNativeValidated": false,
       "integrationStatus": "external_optional",
-      "ourTools": [],
-      "assessment": "Commercial engineering IDE; upstream version claims are not local acceptance. No proprietary engine copied.",
-      "readmeSha256": "229848a4bbfee2e8eeb3c9c7eff3b89e1b4109f29e535b5c5fb6d8cfaa9e7457",
+      "ourTools": [
+        "RunPlcSimAdvancedTestScenario",
+        "RunPlcTestLibrary"
+      ],
+      "assessment": "Licence read 2026-12-05: no LICENSE file and no SPDX metadata; commercial product with free trial (ideas only). Upstream version claims (V15-V21) are not local acceptance. RunPlcSimAdvancedTestScenario and RunPlcTestLibrary cover scenario tests on PLCSIM Advanced independently; no proprietary engine copied.",
+      "readmeSha256": "3ec7cf3f2f7d15ec3129e1b7ad75e2ebb556f668157bd53363542f08d8609438",
       "description": "AI-powered engineering IDE for Siemens TIA Portal and CODESYS: SCL code generation with Claude, GPT, Gemini or local Ollama, unit tests on PLCSIM Advanced, OPC UA, Git and MCP tools. TIA Portal V15-V21.",
       "archived": false,
       "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "StaniB88/TIAOpennessManager",
@@ -1282,12 +1375,13 @@
         "AuditEngineeringExports",
         "AnalyzePlcSclSource"
       ],
-      "assessment": "Current fetched README now claims a live V21 run; earlier cached search snippets were stale. GPL source not copied; independent audits remain partial.",
+      "assessment": "Licence read 2026-12-05: GPL-3.0 (ideas only). README claims a live V21 run. AuditEngineeringExports semanticRules (opt-in) checks stateful instances or edge memory in Temp, repeated LAD/FBD coils on global operands, shared writes across OBs and CASE state-machine dead ends; independent implementation, GPL source not copied. Audits remain partial.",
       "readmeSha256": "d9aa6741891504fb1d89f531b959c49ab7225f0ddc18c47d8d774ad759de31e6",
       "description": "TIA Portal Projekt Qualitätsprüfer — prüft TIA-Portal-Projekte auf Qualität und Konventionen über die Openness API und erstellt einen PDF-Report",
       "archived": false,
       "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "Thomas-Schlangen/tia-tag-exporter",
@@ -1300,14 +1394,19 @@
       "upstreamPushedAt": "2026-08-10T13:38:47Z",
       "versionEvidence": "upstream_targets_v21",
       "localNativeValidated": false,
-      "integrationStatus": "not_integrated",
-      "ourTools": [],
-      "assessment": "Candidate only. API/build compatibility, exact feature gaps and licensing must be reviewed before integration.",
+      "integrationStatus": "partially_mapped",
+      "ourTools": [
+        "ListPlcTags",
+        "ExportPlcTagTables",
+        "ConvertEngineeringTable"
+      ],
+      "assessment": "Licence read 2026-12-05: GPL-3.0 (ideas only). README reports a live V21 run. ListPlcTags, ExportPlcTagTables and ConvertEngineeringTable plcTagTable cover PLC tag export; HMI tag and DB variable Excel workbooks are not implemented. GPL source not copied.",
       "readmeSha256": "bec806b2fbed56e1a287546d43e0d431e59efb278fc8f365928c900cad0310be",
-      "description": "Candidate only. API/build compatibility, exact feature gaps and licensing must be reviewed before integration.",
+      "description": "Exports PLC tags, HMI tags and DB variables from a TIA Portal project to a structured Excel file through the Openness API (Python); targets TIA Portal V21.",
       "archived": false,
       "defaultBranch": "master",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "TomPodlena/plc-studio",
@@ -1342,14 +1441,17 @@
       "localNativeValidated": false,
       "integrationStatus": "partially_mapped",
       "ourTools": [
-        "GetPlcBlockEditCapabilities"
+        "GetPlcBlockEditCapabilities",
+        "ListPlcTags",
+        "ManagePlcTagDefinition"
       ],
-      "assessment": "V21 MCP fork; much overlaps existing PLC/tag tools. No second engine installed.",
+      "assessment": "Licence read 2026-12-05: MIT (reuse with notices). V21 fork of heilingbrunner/tiaportal-mcp; its added GetTagTables/UpsertTag/DeleteTag overlap ListPlcTags and ManagePlcTagDefinition (exact tag read/create/update/delete). Upstream uses reflection for tag APIs; no second engine installed.",
       "readmeSha256": "9a54c47b6c5c9254c53052fd03495100305164c24569386e5b3df72dc233a906",
       "description": "Fork of heilingbrunner/tiaportal-mcp with Siemens TIA Portal V21 support and PLC tag table MCP tools.",
       "archived": false,
       "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "WZAutomation/TIA_Portal_XRef_Exporter",
@@ -1362,16 +1464,19 @@
       "upstreamPushedAt": "2026-08-22T16:03:51Z",
       "versionEvidence": "upstream_targets_v21",
       "localNativeValidated": false,
-      "integrationStatus": "not_integrated",
+      "integrationStatus": "partially_mapped",
       "ourTools": [
+        "GetPlcCrossReferences",
+        "AnalyzePlcCrossReferences",
         "AnalyzePlcReferences"
       ],
-      "assessment": "Do not re-enable native cross-reference querying: repository presence does not resolve observed TIA crashes.",
+      "assessment": "Licence read 2026-12-05: no LICENSE file and no SPDX metadata (ideas only). Native GetPlcCrossReferences is enabled on V18-V21; on V21 TIA Portal has exited after returning results, so save first and expect no automatic retry. AnalyzePlcCrossReferences and AnalyzePlcReferences give export-based partial analysis without CrossReferenceService, including unusedDefinitions, readOnlyUnwritten and .s7dcl indexing. CSV export for listed instance DBs is not implemented.",
       "readmeSha256": "391e397105a35047e079ba54816ee97c96f237033c0f90726617a80e994cba54",
-      "description": "Do not re-enable native cross-reference querying: repository presence does not resolve observed TIA crashes.",
+      "description": "TIA Portal Openness tool that exports listed instance DBs' cross-reference information to CSV files; requires TIA Portal V21 and upgrades older projects first.",
       "archived": false,
       "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "WouterDepo/WinCC-Unified_Extended-Controls",
@@ -1414,6 +1519,27 @@
       "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
     },
     {
+      "id": "aviplot/PLC-Static-Analysis",
+      "name": "aviplot/PLC-Static-Analysis",
+      "sourceKind": "thirdParty",
+      "url": "https://github.com/aviplot/PLC-Static-Analysis",
+      "sourceUrl": "https://github.com/aviplot/PLC-Static-Analysis/blob/main/README.md",
+      "license": "GPL-3.0",
+      "licenseUrl": "https://github.com/aviplot/PLC-Static-Analysis/blob/main/LICENSE",
+      "upstreamPushedAt": "2026-10-26T03:11:47Z",
+      "versionEvidence": "version_independent",
+      "localNativeValidated": false,
+      "integrationStatus": "not_integrated",
+      "ourTools": [],
+      "assessment": "Licence read 2026-12-05: GPL-3.0 (ideas only). Multi-vendor analyzer that reads exported Siemens .scl, .db and .udt among other formats; our SCL checks and AuditEngineeringExports are independent. Rule coverage for TIA exports is unknown.",
+      "readmeSha256": "6a21bfff3bc629ad69f488b36207e5c67d146d2cfad73c312e48fc0b7074cf1c",
+      "description": "plca: static analysis for PLC programs exported from vendor IDEs (CODESYS, TwinCAT, Siemens TIA SCL/DB/UDT, Rockwell, PLCopen XML), with a shared model and rules for bugs, risky patterns and security smells.",
+      "archived": false,
+      "defaultBranch": "main",
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
+    },
+    {
       "id": "biaobiao2233/tia-guard",
       "name": "biaobiao2233/tia-guard",
       "sourceKind": "thirdParty",
@@ -1421,17 +1547,21 @@
       "sourceUrl": "https://github.com/biaobiao2233/tia-guard/blob/main/README.md",
       "license": "MIT",
       "licenseUrl": "https://github.com/biaobiao2233/tia-guard/blob/main/LICENSE",
-      "upstreamPushedAt": "2026-09-30T19:44:26Z",
+      "upstreamPushedAt": "2026-11-15T13:02:55Z",
       "versionEvidence": "upstream_targets_v21",
       "localNativeValidated": false,
-      "integrationStatus": "not_integrated",
-      "ourTools": [],
-      "assessment": "Candidate only. API/build compatibility, exact feature gaps and licensing must be reviewed before integration.",
-      "readmeSha256": "a219ed60030a6a4baff3e9b946910ba81f69f563b6676efb1edd470333ed0fe6",
-      "description": "AI-assisted engineering review and GitHub workflow tooling for Siemens TIA Portal via Openness",
+      "integrationStatus": "partially_mapped",
+      "ourTools": [
+        "CompilePlcSoftware",
+        "ManagePlcGitRepository"
+      ],
+      "assessment": "Licence read 2026-12-05: MIT (reuse with notices). Alpha; README now describes an AI gateway for TIA Portal V21 (S7-1200, S7-1500 candidate) and TwinCAT 3. CompilePlcSoftware and ManagePlcGitRepository cover compile diagnostics and Git commits of exports; SCL-to-new-project generation and its read-back verification are not implemented.",
+      "readmeSha256": "a2246f07fc39b747a7b885ebf941825ea42c41be55ba2f381965f3230517eb82",
+      "description": "AI gateway for local engineering software: TIA Portal V21 adapter for project reads, SCL-to-project generation, Openness compile diagnostics and an optional Git text workflow; TwinCAT 3 adapter.",
       "archived": false,
       "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "bulaofen0036-coder/TIA_Portal_Openness_MCP",
@@ -1488,14 +1618,40 @@
       "localNativeValidated": false,
       "integrationStatus": "partially_mapped",
       "ourTools": [
-        "ExchangeUnifiedScriptModules"
+        "GetUnifiedFaceplateInstance"
       ],
-      "assessment": "HMI export workflow candidate; inspect object coverage/version assembly references before adapting.",
+      "assessment": "Licence read 2026-12-05: MIT (reuse with notices). README covers WinCC Unified faceplate container interfaces, not script modules, so the earlier ExchangeUnifiedScriptModules mapping was dropped. GetUnifiedFaceplateInstance reads interface assignments of one exact instance; the project-wide scan and Excel export are not implemented.",
       "readmeSha256": "81243170ff8b7d773ba1077be2695503dea043260d8c54cb540e2f44c26968ca",
-      "description": "TIA Unified Exporter",
+      "description": "Read-only TIA Portal V21 console tool that lists WinCC Unified screens and top-level faceplate containers and exports each instance interface to Excel.",
       "archived": false,
       "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
+    },
+    {
+      "id": "coobi7/TIAworkspaceBridge",
+      "name": "coobi7/TIAworkspaceBridge",
+      "sourceKind": "thirdParty",
+      "url": "https://github.com/coobi7/TIAworkspaceBridge",
+      "sourceUrl": "https://github.com/coobi7/TIAworkspaceBridge/blob/main/README.md",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/coobi7/TIAworkspaceBridge/blob/main/LICENSE",
+      "upstreamPushedAt": "2026-12-01T13:57:55Z",
+      "versionEvidence": "upstream_targets_v21",
+      "localNativeValidated": false,
+      "integrationStatus": "partially_mapped",
+      "ourTools": [
+        "SynchronizeVersionControlWorkspace",
+        "AnalyzePlcSclSource",
+        "CompilePlcSoftware"
+      ],
+      "assessment": "Licence read 2026-12-05: MIT (reuse with notices). README names V18-V21; hardware compare and write-back only on V21. Export through VCI/Openness, a local pre-check before compile and a fingerprint guard against overwriting changed projects; our tools cover export sync, heuristic SCL checks and compile. Agent rule injection and plan/apply CLI are not implemented.",
+      "readmeSha256": "47f1d76ec13fd8dab5045b18c3a73e23cf0ba4a2e4cfc7dcc6d443008e70d5d7",
+      "description": "Experimental kit that lets AI coding agents read, write and review TIA Portal PLC projects through VCI/Openness exports, with local pre-checks and fingerprint-guarded write-back.",
+      "archived": false,
+      "defaultBranch": "main",
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "core-engineering/siemens-plc-tools",
@@ -1505,19 +1661,20 @@
       "sourceUrl": "https://github.com/core-engineering/siemens-plc-tools/blob/main/README.md",
       "license": "MIT",
       "licenseUrl": "https://github.com/core-engineering/siemens-plc-tools/blob/main/LICENSE",
-      "upstreamPushedAt": "2026-09-23T13:46:45Z",
+      "upstreamPushedAt": "2026-10-29T16:48:25Z",
       "versionEvidence": "upstream_targets_v21",
       "localNativeValidated": false,
       "integrationStatus": "integrated_existing",
       "ourTools": [
         "RunPlcCompanionTool"
       ],
-      "assessment": "Pinned eight-package companion already integrated; individual CLI prerequisites still apply.",
-      "readmeSha256": "8a1f3d546d392ea98808d76531d3d17990f8d415b3416ea1b81fc87ce9c55b43",
+      "assessment": "Licence read 2026-12-05: MIT (reuse with notices). Pinned eight-package companion (vendored commit 887eea1e, pyproject 0.4.0) runs through RunPlcCompanionTool; individual CLI prerequisites still apply. Whether upstream pushes after the pin are included is unknown. Its I/O list and unit-test commands are separate from the native AnalyzePlcIoList and RunPlcTestLibrary.",
+      "readmeSha256": "2a40661754a53176c9c140c369b04e8c28a94ff70e6d5b3114982ca847603720",
       "description": "PLC tools to help Siemens Tia-Portal development especially unit tests, integration tests and code linting",
       "archived": false,
       "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "eliasrhoden/TiaTools",
@@ -1623,24 +1780,25 @@
       "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
     },
     {
-      "id": "industrial-edge/wincc-unified-on-IE",
-      "name": "industrial-edge/wincc-unified-on-IE",
-      "sourceKind": "official",
-      "url": "https://github.com/industrial-edge/wincc-unified-on-IE",
-      "sourceUrl": "https://github.com/industrial-edge/wincc-unified-on-IE/blob/main/README.md",
-      "license": "MIT",
-      "licenseUrl": "https://github.com/industrial-edge/wincc-unified-on-IE/blob/main/LICENSE.txt",
-      "upstreamPushedAt": "2026-07-27T08:48:10Z",
-      "versionEvidence": "upstream_targets_v21",
+      "id": "iec-checker/iec-checker",
+      "name": "iec-checker/iec-checker",
+      "sourceKind": "thirdParty",
+      "url": "https://github.com/iec-checker/iec-checker",
+      "sourceUrl": "https://github.com/iec-checker/iec-checker/blob/master/README.md",
+      "license": "LGPL-3.0",
+      "licenseUrl": "https://github.com/iec-checker/iec-checker/blob/master/LICENSE",
+      "upstreamPushedAt": "2026-11-28T09:45:20Z",
+      "versionEvidence": "version_independent",
       "localNativeValidated": false,
       "integrationStatus": "not_integrated",
       "ourTools": [],
-      "assessment": "Candidate only. API/build compatibility, exact feature gaps and licensing must be reviewed before integration.",
-      "readmeSha256": "f7abee9f2c71bd948c4c57eeb68fd478c043e5609cd74788e59e95b91b79a61f",
-      "description": "How to use the WinCC Unified on Industrial Edge app",
+      "assessment": "Licence read 2026-12-05: LGPL-3.0 (separate unmodified process only). Generic IEC 61131-3 analyzer with PLCopen guideline checks on ST, PLCopen XML and SEL XML; acceptance of Siemens SCL dialect is unknown. AnalyzePlcSclSource and AuditEngineeringExports are independent.",
+      "readmeSha256": "7b47327e34fb9d62f48ed13346f9401c678a8c2a3043a802b3190ecfacbdccba",
+      "description": "Open-source static analyzer for IEC 61131-3 programs with 27 PLCopen coding-guideline checks, unused-variable and unreachable-code detection and JSON output.",
       "archived": false,
-      "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+      "defaultBranch": "master",
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "industrix-com-br/tia-portal-code-agent",
@@ -1726,6 +1884,31 @@
       "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
     },
     {
+      "id": "mistik91/OpenTiaToolkit",
+      "name": "mistik91/OpenTiaToolkit",
+      "sourceKind": "thirdParty",
+      "url": "https://github.com/mistik91/OpenTiaToolkit",
+      "sourceUrl": "https://github.com/mistik91/OpenTiaToolkit/blob/master/README.md",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/mistik91/OpenTiaToolkit/blob/master/LICENSE",
+      "upstreamPushedAt": "2026-12-03T11:12:19Z",
+      "versionEvidence": "upstream_targets_v21",
+      "localNativeValidated": false,
+      "integrationStatus": "partially_mapped",
+      "ourTools": [
+        "ExportDeviceAml",
+        "ImportDeviceAml",
+        "SynchronizeVersionControlWorkspace"
+      ],
+      "assessment": "Licence read 2026-12-05: MIT (reuse with notices). README targets V21 with scoped V21.1; AutomationML comparison and VCI object workflows overlap our AML and VCI tools in part. WinCCML screen exchange and V21.1 workers are not implemented.",
+      "readmeSha256": "bbaad076c5805bec4cb38aa6565013aa2092805b7503633cd834ed31eab2f8b0",
+      "description": "Windows CLI and MCP server for TIA Portal V21 and scoped V21.1: project inspection, PLC source changes, Unified WinCCML screen exchange, VCI object packages and AutomationML hardware comparison.",
+      "archived": false,
+      "defaultBranch": "master",
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
+    },
+    {
       "id": "nikstefanopoulos12-byte/tia-portal-project-library-parser",
       "name": "nikstefanopoulos12-byte/tia-portal-project-library-parser",
       "sourceKind": "thirdParty",
@@ -1736,14 +1919,18 @@
       "upstreamPushedAt": "2026-09-01T11:00:39Z",
       "versionEvidence": "upstream_targets_v21",
       "localNativeValidated": false,
-      "integrationStatus": "not_integrated",
-      "ourTools": [],
-      "assessment": "Candidate only. API/build compatibility, exact feature gaps and licensing must be reviewed before integration.",
+      "integrationStatus": "partially_mapped",
+      "ourTools": [
+        "GetLibraryOverview",
+        "GetLibraryType"
+      ],
+      "assessment": "Licence read 2026-12-05: MIT (reuse with notices). Read-only V21 project-library type and version inspection overlaps GetLibraryOverview and GetLibraryType; the recursive table, Unified faceplate classification and CSV export are not implemented.",
       "readmeSha256": "7a767c7bd9ce36e71744a27e28379d2b21499c7280d9480f350e05a04f354857",
       "description": "Read-only C# utility for inspecting Siemens TIA Portal library metadata through TIA Openness.",
       "archived": false,
       "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "renanlido/tia-harness",
@@ -1813,17 +2000,20 @@
       "sourceUrl": "https://github.com/sa1ntsinner/rung/blob/main/README.md",
       "license": "NOASSERTION",
       "licenseUrl": "https://github.com/sa1ntsinner/rung/blob/main/LICENSE",
-      "upstreamPushedAt": "2026-10-01T18:59:19Z",
-      "versionEvidence": "not_confirmed",
+      "upstreamPushedAt": "2026-12-05T01:30:34Z",
+      "versionEvidence": "upstream_targets_v21",
       "localNativeValidated": false,
       "integrationStatus": "external_optional",
-      "ourTools": [],
-      "assessment": "BUSL-1.1 core plus MIT components; prerelease and measured native evidence is V20. No license bypass or wholesale vendoring.",
-      "readmeSha256": "d9dbfe1deabbb99b12b169effa180c92fd00004688d2b6ee731e37923698f95c",
+      "ourTools": [
+        "ManagePlcGitRepository"
+      ],
+      "assessment": "Licence read 2026-12-05: BUSL-1.1 core (ideas only, clean room) plus MIT extensions, grammar, protocol client and file format; GitHub metadata NOASSERTION. README now names TIA Portal V18-V21 for sync; local acceptance not performed. ManagePlcGitRepository covers committing exported files; two-way sync, language server and simulator tests are not implemented. No licence bypass or wholesale vendoring.",
+      "readmeSha256": "b71daeab0eeb47bb3e660ccad52e7536dc6ac062cf8543cbb3b7d3e012dea9cb",
       "description": "TIA Portal projects as plain text: two-way sync, an SCL language server and tools for coding agents.",
       "archived": false,
       "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "shobert-rhs/TiaHelpFast",
@@ -1848,6 +2038,174 @@
       "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
     },
     {
+      "id": "tetram1t/stl_parser",
+      "name": "tetram1t/stl_parser",
+      "sourceKind": "thirdParty",
+      "url": "https://github.com/tetram1t/stl_parser",
+      "sourceUrl": "https://github.com/tetram1t/stl_parser/blob/main/README.md",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/tetram1t/stl_parser/blob/main/LICENSE",
+      "upstreamPushedAt": "2026-06-16T17:44:54Z",
+      "versionEvidence": "version_independent",
+      "localNativeValidated": false,
+      "integrationStatus": "partially_mapped",
+      "ourTools": [
+        "AnalyzePlcSclSource"
+      ],
+      "assessment": "Licence read 2026-12-05: MIT (reuse with notices). AnalyzePlcSclSource language=stl reports STL/AWL blocks, networks, labels, jumps and migration risks; CFG, def-use chains and Graphviz output are not implemented. No code copied.",
+      "readmeSha256": "66bfd6f1492c614bcef439ed85862572418adc7aaf67ffd208c75661c2b7f447",
+      "description": "Python parser and static-analysis pipeline for Siemens STL/AWL code: typed IR, instruction and block control-flow graphs, data-flow analysis and Graphviz export.",
+      "archived": false,
+      "defaultBranch": "main",
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
+    },
+    {
+      "id": "vaveinn/TIA-HMI-MCP",
+      "name": "vaveinn/TIA-HMI-MCP",
+      "sourceKind": "thirdParty",
+      "url": "https://github.com/vaveinn/TIA-HMI-MCP",
+      "sourceUrl": "https://github.com/vaveinn/TIA-HMI-MCP/blob/main/README.md",
+      "license": "Not established from metadata",
+      "licenseUrl": "https://github.com/vaveinn/TIA-HMI-MCP",
+      "upstreamPushedAt": "2026-09-29T13:23:55Z",
+      "versionEvidence": "upstream_targets_v21",
+      "localNativeValidated": false,
+      "integrationStatus": "not_integrated",
+      "ourTools": [],
+      "assessment": "Candidate only. API/build compatibility, exact feature gaps and licensing must be reviewed before integration.",
+      "readmeSha256": "f2809ce4fc25623f721666f4910cc66c77b91b58693b64bcd32b1b6247fff2a1",
+      "description": "Candidate only. API/build compatibility, exact feature gaps and licensing must be reviewed before integration.",
+      "archived": false,
+      "defaultBranch": "main",
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+    },
+    {
+      "id": "vogler75/winccua-mcp-server",
+      "name": "vogler75/winccua-mcp-server",
+      "sourceKind": "thirdParty",
+      "url": "https://github.com/vogler75/winccua-mcp-server",
+      "sourceUrl": "https://github.com/vogler75/winccua-mcp-server/blob/main/README.md",
+      "license": "GPL-3.0",
+      "licenseUrl": "https://github.com/vogler75/winccua-mcp-server/blob/main/LICENSE",
+      "upstreamPushedAt": "2025-07-17T08:03:21Z",
+      "versionEvidence": "not_confirmed",
+      "localNativeValidated": false,
+      "integrationStatus": "partially_mapped",
+      "ourTools": [
+        "GetUnifiedRuntimeTags",
+        "GetUnifiedRuntimeAlarms",
+        "WriteUnifiedRuntimeTags"
+      ],
+      "assessment": "Licence read 2026-12-05: GPL-3.0 (ideas only; the handoff note said MIT, but GitHub metadata and LICENSE are GPL-3.0). Last push 2025-07-17. README names no TIA or Unified version. Uses the WinCC Unified GraphQL API; our runtime tag reads and writes and active-alarm reads use the local Open Pipe instead. Logged values, alarm acknowledge/reset and GraphQL login are not implemented.",
+      "readmeSha256": "85e0382ea5c3efc7ce184c5befb8a6ee7ef6eb5eebed1e53520ca020e72bd451",
+      "description": "MCP server for SIEMENS WinCC Unified through its GraphQL API: browse objects, read and write tags, logged tag values, active and logged alarms, acknowledge and reset alarms.",
+      "archived": false,
+      "defaultBranch": "main",
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
+    },
+    {
+      "id": "vogler75/winccua-mqtt-cwc",
+      "name": "vogler75/winccua-mqtt-cwc",
+      "sourceKind": "thirdParty",
+      "url": "https://github.com/vogler75/winccua-mqtt-cwc",
+      "sourceUrl": "https://github.com/vogler75/winccua-mqtt-cwc/blob/main/README.md",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/vogler75/winccua-mqtt-cwc/blob/main/LICENSE",
+      "upstreamPushedAt": "2024-05-11T06:14:00Z",
+      "versionEvidence": "not_confirmed",
+      "localNativeValidated": false,
+      "integrationStatus": "not_integrated",
+      "ourTools": [],
+      "assessment": "Candidate only. API/build compatibility, exact feature gaps and licensing must be reviewed before integration.",
+      "readmeSha256": "6cc1256545ffb6ca6128c671e7f5549e34688dd8d72930d383dca31b0d1771bf",
+      "description": "MQTT Client Custom Web Control for SIEMENS WinCC Unified",
+      "archived": false,
+      "defaultBranch": "main",
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+    },
+    {
+      "id": "SiemensIndustrialEdgeITA/edge-node-red-unified",
+      "name": "SiemensIndustrialEdgeITA/edge-node-red-unified",
+      "sourceKind": "official",
+      "url": "https://github.com/SiemensIndustrialEdgeITA/edge-node-red-unified",
+      "sourceUrl": "https://github.com/SiemensIndustrialEdgeITA/edge-node-red-unified/blob/main/README.md",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/SiemensIndustrialEdgeITA/edge-node-red-unified/blob/main/LICENSE",
+      "upstreamPushedAt": "2023-01-29T21:29:50Z",
+      "versionEvidence": "not_confirmed",
+      "localNativeValidated": false,
+      "integrationStatus": "not_integrated",
+      "ourTools": [],
+      "assessment": "Candidate only. API/build compatibility, exact feature gaps and licensing must be reviewed before integration.",
+      "readmeSha256": "defc21ecd1945f9076631644dcf3c02c1ef5c16cae38cc7cf9452e70c9ade927",
+      "description": "Node-RED Application for UNIFIED COMFORT PANELS with some of most used Node-RED Nodes preinstalled",
+      "archived": false,
+      "defaultBranch": "main",
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+    },
+    {
+      "id": "SiemensIndustrialEdgeITA/report-unified",
+      "name": "SiemensIndustrialEdgeITA/report-unified",
+      "sourceKind": "official",
+      "url": "https://github.com/SiemensIndustrialEdgeITA/report-unified",
+      "sourceUrl": "https://github.com/SiemensIndustrialEdgeITA/report-unified/blob/main/README.md",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/SiemensIndustrialEdgeITA/report-unified/blob/main/LICENSE",
+      "upstreamPushedAt": "2021-03-17T13:24:47Z",
+      "versionEvidence": "not_confirmed",
+      "localNativeValidated": false,
+      "integrationStatus": "not_integrated",
+      "ourTools": [],
+      "assessment": "Candidate only. API/build compatibility, exact feature gaps and licensing must be reviewed before integration.",
+      "readmeSha256": "d644da1ce6e96942b76af6f3cc7fc8cfb0d8f660194a84099673d7b1feedd030",
+      "description": "The report-unified app allows you to generate dynamic time-based report documents containing data from the WinCC Unified supervisor system, only for Unified Comfort Panels devices with Industrial Edge functionality activated.",
+      "archived": false,
+      "defaultBranch": "main",
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+    },
+    {
+      "id": "SiemensIndustryPL/-EDGE-VNC-Client-for-Unified-Panels",
+      "name": "SiemensIndustryPL/-EDGE-VNC-Client-for-Unified-Panels",
+      "sourceKind": "official",
+      "url": "https://github.com/SiemensIndustryPL/-EDGE-VNC-Client-for-Unified-Panels",
+      "sourceUrl": "https://github.com/SiemensIndustryPL/-EDGE-VNC-Client-for-Unified-Panels/blob/main/README.md",
+      "license": "GPL-3.0",
+      "licenseUrl": "https://github.com/SiemensIndustryPL/-EDGE-VNC-Client-for-Unified-Panels/blob/main/LICENSE",
+      "upstreamPushedAt": "2026-03-02T13:28:44Z",
+      "versionEvidence": "upstream_targets_v21",
+      "localNativeValidated": false,
+      "integrationStatus": "not_integrated",
+      "ourTools": [],
+      "assessment": "Upstream says V21 image has Smart Client built in and this workaround is no longer developed; no reason to add obsolete workaround.",
+      "readmeSha256": "21e79fd87f47aec9d2f0aba1679f9780f2a24288d9ad0b677976014d01b8e9a8",
+      "description": "Simple Edge application working as VNC client for connecting with Sm@rt Server by means of Unified Comfort panels.",
+      "archived": false,
+      "defaultBranch": "main",
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+    },
+    {
+      "id": "industrial-edge/wincc-unified-on-IE",
+      "name": "industrial-edge/wincc-unified-on-IE",
+      "sourceKind": "official",
+      "url": "https://github.com/industrial-edge/wincc-unified-on-IE",
+      "sourceUrl": "https://github.com/industrial-edge/wincc-unified-on-IE/blob/main/README.md",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/industrial-edge/wincc-unified-on-IE/blob/main/LICENSE.txt",
+      "upstreamPushedAt": "2026-07-27T08:48:10Z",
+      "versionEvidence": "upstream_targets_v21",
+      "localNativeValidated": false,
+      "integrationStatus": "not_integrated",
+      "ourTools": [],
+      "assessment": "Candidate only. API/build compatibility, exact feature gaps and licensing must be reviewed before integration.",
+      "readmeSha256": "f7abee9f2c71bd948c4c57eeb68fd478c043e5609cd74788e59e95b91b79a61f",
+      "description": "How to use the WinCC Unified on Industrial Edge app",
+      "archived": false,
+      "defaultBranch": "main",
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+    },
+    {
       "id": "siemens/modular-application-creator-use-cases",
       "name": "siemens/modular-application-creator-use-cases",
       "sourceKind": "official",
@@ -1866,6 +2224,30 @@
       "archived": false,
       "defaultBranch": "main",
       "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+    },
+    {
+      "id": "siemens/simatic-s7-webserver-api",
+      "name": "siemens/simatic-s7-webserver-api",
+      "sourceKind": "official",
+      "url": "https://github.com/siemens/simatic-s7-webserver-api",
+      "sourceUrl": "https://github.com/siemens/simatic-s7-webserver-api/blob/main/README.md",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/siemens/simatic-s7-webserver-api/blob/main/LICENSE.md",
+      "upstreamPushedAt": "2026-12-04T14:19:48Z",
+      "versionEvidence": "version_independent",
+      "localNativeValidated": false,
+      "integrationStatus": "partially_mapped",
+      "ourTools": [
+        "GetPlcWebVars",
+        "WritePlcWebVars"
+      ],
+      "assessment": "Licence read 2026-12-05: MIT (reuse with notices). Official .NET client for the PLC Web server API, independent of TIA Openness. Our web tools call the same API independently; web-app deployment and module browsing are not implemented.",
+      "readmeSha256": "dbc37acc70d36fdfa012d8bd935291b35ca17257f4e7283ce604886bcf8c8143",
+      "description": "Official Siemens .NET client library for the SIMATIC S7 PLC Webserver API: PlcProgram browse/read/write, web apps, modules and directories.",
+      "archived": false,
+      "defaultBranch": "main",
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "siemens/tia-portal-ai-extensions",
@@ -2046,15 +2428,16 @@
       "localNativeValidated": false,
       "integrationStatus": "partially_mapped",
       "ourTools": [
-        "ExchangeUnifiedScriptModules",
-        "GetUnifiedGlobalScript"
+        "GetUnifiedObjectEvents",
+        "AnalyzePlcSclSource"
       ],
-      "assessment": "Old Add-In needs V21 adaptation. Existing script export covers part; screen-wide Excel overview not ported.",
+      "assessment": "Licence read 2026-12-05: Siemens sharing-platform terms (not OSI; read the terms before copying). Old Add-In needs V21 adaptation; its README says global module content is not accessible to it. GetUnifiedObjectEvents reads raw event scripts of one screen or item, and AnalyzePlcSclSource language=unifiedJs flags Classic VBScript and browser leftovers in exported JavaScript as hints. Project-wide per-screen export and the Excel overview are not ported.",
       "readmeSha256": "04e26e487db480f3e3d7dfd5c7c5cba41109ac3fca5d45f8de1f552f1e4e31b8",
       "description": "Export all JavaScripts of all screens to readable files in your project UserFiles' directory and get an additional Excel overview over all screens.",
       "archived": false,
       "defaultBranch": "master",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
+      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "tia-portal-applications/TIA-Openness-Create-Synoptic-Unified",
@@ -2243,46 +2626,6 @@
       "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
     },
     {
-      "id": "vaveinn/TIA-HMI-MCP",
-      "name": "vaveinn/TIA-HMI-MCP",
-      "sourceKind": "thirdParty",
-      "url": "https://github.com/vaveinn/TIA-HMI-MCP",
-      "sourceUrl": "https://github.com/vaveinn/TIA-HMI-MCP/blob/main/README.md",
-      "license": "Not established from metadata",
-      "licenseUrl": "https://github.com/vaveinn/TIA-HMI-MCP",
-      "upstreamPushedAt": "2026-09-29T13:23:55Z",
-      "versionEvidence": "upstream_targets_v21",
-      "localNativeValidated": false,
-      "integrationStatus": "not_integrated",
-      "ourTools": [],
-      "assessment": "Candidate only. API/build compatibility, exact feature gaps and licensing must be reviewed before integration.",
-      "readmeSha256": "f2809ce4fc25623f721666f4910cc66c77b91b58693b64bcd32b1b6247fff2a1",
-      "description": "Candidate only. API/build compatibility, exact feature gaps and licensing must be reviewed before integration.",
-      "archived": false,
-      "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
-    },
-    {
-      "id": "vogler75/winccua-mqtt-cwc",
-      "name": "vogler75/winccua-mqtt-cwc",
-      "sourceKind": "thirdParty",
-      "url": "https://github.com/vogler75/winccua-mqtt-cwc",
-      "sourceUrl": "https://github.com/vogler75/winccua-mqtt-cwc/blob/main/README.md",
-      "license": "MIT",
-      "licenseUrl": "https://github.com/vogler75/winccua-mqtt-cwc/blob/main/LICENSE",
-      "upstreamPushedAt": "2024-05-11T06:14:00Z",
-      "versionEvidence": "not_confirmed",
-      "localNativeValidated": false,
-      "integrationStatus": "not_integrated",
-      "ourTools": [],
-      "assessment": "Candidate only. API/build compatibility, exact feature gaps and licensing must be reviewed before integration.",
-      "readmeSha256": "6cc1256545ffb6ca6128c671e7f5549e34688dd8d72930d383dca31b0d1771bf",
-      "description": "MQTT Client Custom Web Control for SIEMENS WinCC Unified",
-      "archived": false,
-      "defaultBranch": "main",
-      "licenseNote": "Metadata only; NOASSERTION/unknown is not permission to reuse. Follow the linked license and separately licensed product tiers."
-    },
-    {
       "id": "siemens-openness-v21",
       "name": "TIA Portal Openness V21",
       "url": "https://docs.tia.siemens.cloud/r/en-us/v21/tia-portal-openness-api-for-automation-of-engineering-workflows/what-s-new-in-tia-portal-openness",
@@ -2324,10 +2667,12 @@
       "integrationStatus": "partially_mapped",
       "ourTools": [
         "AuditEngineeringExports",
-        "RunTestSuiteCase"
+        "RunTestSuiteCase",
+        "AnalyzePlcSclSource"
       ],
-      "assessment": "Official V21-tested quality workflow. Requires STEP7 and Test Suite Advanced; independent file audit is not an equivalent certification.",
-      "description": "Official V21-tested quality workflow. Requires STEP7 and Test Suite Advanced; independent file audit is not an equivalent certification."
+      "assessment": "Official V21-tested quality workflow. Requires STEP7 and Test Suite Advanced. Independent file audits (AuditEngineeringExports with opt-in semanticRules, AnalyzePlcSclSource) are not an equivalent certification. Siemens document terms; not redistributed.",
+      "description": "Official V21-tested quality workflow. Requires STEP7 and Test Suite Advanced; independent file audit is not an equivalent certification.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "siemens-test-suite",
@@ -2343,10 +2688,13 @@
         "ListTestSuiteCases",
         "RunTestSuiteCase",
         "ManageTestSuiteCase",
-        "ExchangeTestSuiteCase"
+        "ExchangeTestSuiteCase",
+        "ManagePlcTestLibrary",
+        "RunPlcTestLibrary"
       ],
-      "assessment": "Existing typed tools; application tests require matching PLCSIM Advanced and licensing.",
-      "description": "Existing typed tools; application tests require matching PLCSIM Advanced and licensing."
+      "assessment": "Existing typed tools; application tests require matching PLCSIM Advanced and licensing. ManagePlcTestLibrary stores testSuite and plcsimScenario entries and RunPlcTestLibrary runs them in one approved batch. Siemens document terms; not redistributed.",
+      "description": "Existing typed tools; application tests require matching PLCSIM Advanced and licensing.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "siemens-cwc-contract",
@@ -2392,12 +2740,16 @@
       "integrationStatus": "integrated_existing",
       "ourTools": [
         "ListVersionControlWorkspaces",
+        "CreateVersionControlWorkspace",
         "GetVersionControlStatus",
         "SynchronizeVersionControlWorkspace",
-        "ManagePlcGitRepository"
+        "ManagePlcGitRepository",
+        "InspectSimaticSdCompatibility",
+        "AnalyzePlcReferences"
       ],
-      "assessment": "Project-library and SIMATIC SD workflows; existing tools, object-specific acceptance remains necessary.",
-      "description": "Project-library and SIMATIC SD workflows; existing tools, object-specific acceptance remains necessary."
+      "assessment": "Project-library and SIMATIC SD workflows; existing tools, object-specific acceptance remains necessary. InspectSimaticSdCompatibility preflights one .s7dcl and AnalyzePlcReferences indexes V20/V21 .s7dcl calls and read/write points offline. Siemens document terms; not redistributed.",
+      "description": "Project-library and SIMATIC SD workflows; existing tools, object-specific acceptance remains necessary.",
+      "checkedAt": "2026-12-05"
     },
     {
       "id": "siemens-siome",
@@ -2474,10 +2826,20 @@
       "license": "Siemens product/document terms; not redistributed",
       "versionEvidence": "documented_v21",
       "localNativeValidated": false,
-      "integrationStatus": "external_optional",
-      "ourTools": [],
-      "assessment": "Optional installed product; chart editing/parameters need dedicated target and license. Not inferred from core Openness availability.",
-      "description": "Optional installed product; chart editing/parameters need dedicated target and license. Not inferred from core Openness availability."
+      "integrationStatus": "partially_mapped",
+      "ourTools": [
+        "ListDccCharts",
+        "GetDccObject",
+        "ManageDccChart",
+        "ManageDccBlock",
+        "ManageDccPin",
+        "ManageDccChartInterface",
+        "ManageDccChartPartition",
+        "ManageDcbLibraries"
+      ],
+      "assessment": "Typed DCC Openness tools exist; they need installed DCC and a drive axis whose technology extensions include DCC, plus the matching licence. Not inferred from core Openness availability. Siemens document terms; not redistributed.",
+      "description": "Optional installed product; chart editing/parameters need dedicated target and license. Not inferred from core Openness availability.",
+      "checkedAt": "2026-12-05"
     }
   ]
 }
