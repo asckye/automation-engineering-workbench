@@ -438,11 +438,11 @@ GA-LOWS 由离线测试和 V17 真实复验数据的回放覆盖，不在真机�
 | FEAT-VC-b | `RunPlcSimAdvancedTestScenario` 公开 `cycles` 等步骤，新增 `waitUntil` 步骤和逐周期变化录波（`traceTags`）；虚拟时间推进先在 VM 上列出 API 成员再做 | 4.2，已合并 `5a29a7da`（2026-12-05，第一批）；虚拟时间推进等 VM 取样 | 2026-12-03 |
 | FEAT-VC-c | 同一工具的场景可选 `plantModel`：数字反馈、气缸、一阶惯性/积分、PROFIdrive 握手四类模型和故障注入，纯逻辑计算 | 4.2，已合并 `d917773e`（2026-12-05，第二批）；PROFIdrive 状态字边界与模型调用计数两项 LOW 记在收件箱 | 2026-12-03 |
 | FEAT-PROD-b | `AnalyzePlcReferences` 索引 V20/V21 `.s7dcl` 的调用与读写点（解析器已有，缺读写点抽取）；`.s7res` 回写不做 | 4.2，已合并 `ebc60208`（2026-12-05，第一批）；`.s7res` 回写不做 | 2026-12-03 |
-| FEAT-AUDIT-b | `AnalyzePlcReferences` 增加 `unusedDefinitions`、`readOnlyUnwritten` 动作；SCL CASE 顺控状态机提取与 Mermaid 图 | 4.2，b1 已合并 `055495b6`（2026-12-05，第二批：`unusedDefinitions`、`readOnlyUnwritten`）；b2 状态机提取与 Mermaid 图未做 | 2026-12-03 |
+| FEAT-AUDIT-b | `AnalyzePlcReferences` 增加 `unusedDefinitions`、`readOnlyUnwritten` 动作；SCL CASE 顺控状态机提取与 Mermaid 图 | 4.2，b1 已合并 `055495b6`（2026-12-05，第二批）；b2 已合并 `27f57192`（2026-12-05，4.3：`stateMachines` 动作列出 SCL CASE 步序并画 Mermaid 状态图） | 2026-12-03 |
 | FEAT-PROD-c | 项目文本翻译：待译分片、术语表与占位符校验、回填到副本 | 转 4.3 第 4 批；方案与新增工具名已批准（2026-12-05），等 VM 上的真实 XLSX 列布局 | 2026-12-05 |
 | FEAT-MIG-a | STL/AWL 结构与寻址风险拆解；WinCC Unified JS 中经典 VBS 写法的检查（只提示，不拦截写入） | 4.2，a1 已合并 `33bcf997`（2026-12-05，第二批：`AnalyzePlcSclSource` 的 `language` 参数）；a2 待 VM 样本与新增载体批准 | 2026-12-03 |
 | FEAT-GUARD-a | 覆盖写入前的目标状态复核，只做 PLC 块、UDT 和变量表：预览时记下目标状态（`ModifiedDate`，V15.1 起加指纹），worker 在同一调用里写前复核，不一致报 `PLAN_STALE`；批准多一次只读调用；核对导入现有错误码不变；排在 STAGED-41 第二部分之后；“已是目标内容则不写”仍不做 | 4.2，已合并 `52359c13`、`032815e4`（2026-12-05，第一批）；VM 上核对修改时间与指纹在恢复导出和编译后保持不变 | 2026-12-03 |
-| 生态目录刷新 | `reference/v21-ecosystem.json` 新条目由 Opus 按证据准则核实后再改，修正过时的 `ourTools` | 4.2 | 2026-12-03 |
+| 生态目录刷新 | `reference/v21-ecosystem.json` 新条目由 Opus 按证据准则核实后再改，修正过时的 `ourTools` | 4.3；11 个改名的 `ourTools` 已更正并加了名称检查（LOWS-43，`2aea5a08`）；新增条目与核实由 ECO-REFRESH 做 | 2026-12-03 |
 | FEAT-VC-d | PLCSIM Advanced 硬件中断与存档点、联合验收配方 | 4.2，第 4 梯队；等 VM 上的 API 成员清单，配方须先实测 | 2026-12-03 |
 | FEAT-PROD-d | 本机 TIA 离线帮助检索 | 转 4.3 第 2 批；方案与新增工具名已批准（2026-12-05），帮助格式已在 VM 取样 | 2026-12-05 |
 | FEAT-MIG-b | AML 离线对账；驱动与工艺轴一致性核对等真机证据 | 4.2，第 4 梯队；等 AML 样本 | 2026-12-03 |
@@ -495,7 +495,7 @@ GA-LOWS 由离线测试和 V17 真实复验数据的回放覆盖，不在真机�
 | C1 | 统一结果映射，处理各族写入 NotFound/Unknown 的不同语义 | 4.1（2026-11-04 批准） |
 | C2 | wire DTO 手工复制易漂移，读取失败可能污染会话；从契约派生并核对故障边界 | 4.0 前（2026-11-04 批准）；部分完成（2026-11-25 核对），见 4.0 正式版表 |
 | C3 | 重复遍历设备、属性和块列表；评估按绑定纪元缓存。七处 PLC 导入导出改为沿用第一次解析得到的路径，各少一次设备遍历（C3a，`06a5c405`）；按绑定纪元缓存不做并结项：纪元不随本工具写入或用户在 TIA 界面的修改变化，缓存会给出旧数据 | 已合并（2026-12-04） |
-| C4 | 原生层大量 catch-all 与吞异常；统一可观察的探测失败语义 | 4.1（2026-11-04 批准） |
+| C4 | 原生层大量 catch-all 与吞异常；统一可观察的探测失败语义 | 4.1（2026-11-04 批准）；C4a 已合并 `43842a5e`（2026-12-05：`DeletePlcTagTable` 预览列出读不到的字段）。后续分片按维护者 2026-12-05 决定：先做 Studio 属性缓存防误存、DeletePlcBlock/Type 预览、D2（读不出 IsDefault 时拒绝删除）、D3（删除无调用的 SwallowedExceptions.Note 及其孤立测试）；再做硬件插槽读取与 VCI 占位符；最后做 HMI Describe 的 NotFound 和 D1（VM 回归后，只对明确的会话或通道断开异常上抛，不拦截普通 COMException） |
 | C5 | 操作事实分散维护；统一读取/写入及故障后的会话处理规则 | 4.1（2026-11-04 批准） |
 | C6 | 适配器与逻辑层重复规则、重复动态辅助代码；合并纯逻辑 | 4.1（2026-11-04 批准） |
 | C7 | 简化 `PortedToolContract` 工厂选择：改为按 `nameof` 键的一张表，未知类型报明确错误，删去不可达的 `DocumentsTools` 工厂；八版逐工具选择与改前一致（`5e50a26a`） | 已合并（2026-12-04） |
