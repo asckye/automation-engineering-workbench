@@ -4,8 +4,15 @@
   <UserControl.Resources>
     <DataTemplate x:Key="CredentialField">
       <StackPanel Margin="0,0,0,8">
-        <Label Target="{Binding ElementName=Entry}" Style="{StaticResource Primer.FormLabel}">
-          <TextBlock x:Name="CredentialLabel"><Run Text="{l:Tr Approval.WorkbenchCredential}"/> <Run Text="{Binding Mode=OneWay}"/></TextBlock>
+        <Label Target="{Binding ElementName=Entry}" Style="{StaticResource Primer.FormLabel}" ContentTemplate="{x:Null}">
+          <TextBlock x:Name="CredentialLabel">
+            <TextBlock.Text>
+              <MultiBinding StringFormat="{}{0} {1}" Mode="OneWay">
+                <Binding Source="{x:Static l:Loc.Current}" Path="[Approval.WorkbenchCredential]"/>
+                <Binding/>
+              </MultiBinding>
+            </TextBlock.Text>
+          </TextBlock>
         </Label>
         <TextBlock x:Name="Saved" TextWrapping="Wrap" Text="{l:Tr Approval.CredentialSaved}" Style="{StaticResource Primer.Muted}"/>
         <PasswordBox x:Name="Entry" AutomationProperties.Name="{Binding Text, ElementName=CredentialLabel}"

@@ -74,6 +74,8 @@ public static class OnlineTransitionPolicy
               + ". Nothing was sent to the PLC. Check pgPcInterface / the target address; ApplyConfiguration throws while the device is online, so call " +
                   "DisconnectOnlinePlc first in that case.";
 
+    public static bool RouteFailureMayHaveChanged(bool routeUnreadable) => routeUnreadable;
+
     // DownloadPlc applies its route with ConnectionConfiguration.ApplyConfiguration, which throws while the device is online, and
     // DownloadProvider connects by itself. The download therefore starts from Offline (standard CPU: OnlineProvider.State; R/H
     // system: both CPUs). Returns null when every observed state is exactly Offline.

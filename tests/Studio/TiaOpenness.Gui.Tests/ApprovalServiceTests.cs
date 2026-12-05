@@ -68,6 +68,23 @@ public sealed class ApprovalServiceTests
     }
 
     [Fact]
+    public async Task Approved_download_refused_by_target_has_its_own_history_state()
+    {
+        string pipe = "tia-gui-target-refusal-" + Guid.NewGuid().ToString("N");
+        using var service = new ApprovalService(Path.Combine(Scratch(), "approval.settings"), pipe);
+        var arrived = new TaskCompletionSource<ApprovalRequest>(TaskCreationOptions.RunContinuationsAsynchronously);
+        service.NewRequest += (_, row) => arrived.TrySetResult(row);
+        var request = PendingApproval.Create("foundation", "21", "DownloadPlc", "{}", null, 120);
+        var call = ApprovalClient.Wait(request, new ApprovalSettings(), CancellationToken.None, pipe);
+        var row = await arrived.Task.WaitAsync(TestDeadlines.Hang);
+        Assert.True(service.Approve(row.Id));
+        var approved = await call.WaitAsync(TestDeadlines.Hang);
+        Assert.Null(approved.Reason);
+        await ApprovalClient.Complete(approved, "rejected-before-operation", pipe);
+        await Eventually(service, () => service.Requests.Single().State == ApprovalState.TargetRefused);
+    }
+
+    [Fact]
     public async Task Real_queue_allows_only_the_first_request_and_waits_for_its_execution_outcome()
     {
         string root = Scratch(), pipe = "tia-gui-approval-" + Guid.NewGuid().ToString("N");
@@ -86,6 +103,7 @@ public sealed class ApprovalServiceTests
         await ApprovalClient.Complete(approved, "succeeded", pipe);
         await Eventually(service, () => service.Requests.First().State == ApprovalState.Completed);
         Assert.True(service.Deny(row2.Id)); Assert.Equal("denied", (await call2.WaitAsync(TestDeadlines.Hang)).Reason);
+        Assert.Equal(ApprovalState.Rejected, service.Requests.Single(row => row.Id == row2.Id).State);
     }
     [Fact]
     public async Task Workbench_v2_write_stays_pending_until_the_same_approval_card_is_decided()

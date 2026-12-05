@@ -23,6 +23,7 @@ internal static partial class Strings
         ("Settings.ApprovalRule", "Require approval for MCP writes", "普通写操作默认工作台人工审批"),
         ApprovalRuleHint(),
         ("Approval.WorkbenchCredential", "Workbench credential", "工作台凭据"),
+        ("Approval.TargetRefused", "Approved, refused by target", "已批准，目标拒绝执行"),
         ("Approval.CredentialSaved", "Saved", "已保存"),
         ("Approval.RememberCredentials", "Remember for this Workbench session", "在本次工作台运行期间记住"),
         ("Settings.WorkbenchCredentials", "Workbench credentials", "工作台凭据"),

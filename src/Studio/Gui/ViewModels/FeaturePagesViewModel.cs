@@ -1040,19 +1040,20 @@ public sealed class ApprovalRow(ApprovalRequest request, FeaturePagesViewModel o
     {
         ApprovalState.Approved or ApprovalState.Executing => FeatureTone.Accent,
         ApprovalState.Completed => FeatureTone.Success,
-        ApprovalState.Rejected or ApprovalState.TimedOut or ApprovalState.Disconnected => FeatureTone.Muted,
+        ApprovalState.Rejected or ApprovalState.TargetRefused or ApprovalState.TimedOut or ApprovalState.Disconnected => FeatureTone.Muted,
         _ => FeatureTone.Warning,
     };
     public string State => Loc.Current[Request.State switch
     {
         ApprovalState.Pending => "Approval.Pending", ApprovalState.Approved => "Approval.Approved",
         ApprovalState.Executing => "Approval.Executing", ApprovalState.Completed => "Approval.Completed",
+        ApprovalState.TargetRefused => "Approval.TargetRefused",
         ApprovalState.Failed => "Approval.Failed", ApprovalState.Partial => "Approval.Partial", ApprovalState.Unknown => "Approval.Unknown",
         ApprovalState.Rejected => "Approval.Rejected", ApprovalState.TimedOut => "Approval.TimedOut", _ => "Approval.Disconnected",
     }];
     public string Note => Request.State switch
     {
-        ApprovalState.Rejected or ApprovalState.TimedOut or ApprovalState.Disconnected => Loc.Current["Approval.NoneExecuted"],
+        ApprovalState.Rejected or ApprovalState.TargetRefused or ApprovalState.TimedOut or ApprovalState.Disconnected => Loc.Current["Approval.NoneExecuted"],
         ApprovalState.Unknown or ApprovalState.Failed or ApprovalState.Partial => Loc.Current["Approval.VerifyProject"],
         _ => "",
     };

@@ -4,6 +4,12 @@ using Xunit;
 public sealed class DownloadProjectPolicyTests
 {
     [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void Only_an_unreadable_download_route_leaves_the_target_outcome_unknown(bool unreadable, bool mayHaveChanged)
+        => Assert.Equal(mayHaveChanged, OnlineTransitionPolicy.RouteFailureMayHaveChanged(unreadable));
+
+    [Theory]
     [InlineData(true, true, "project-saved")]
     [InlineData(true, false, "project-saved")]
     [InlineData(true, null, "project-saved")]

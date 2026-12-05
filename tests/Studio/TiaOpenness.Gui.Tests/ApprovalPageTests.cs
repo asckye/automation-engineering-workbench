@@ -23,6 +23,50 @@ namespace TiaOpenness.Gui.Tests;
 [Collection(WpfCollection.Name)]
 public sealed class ApprovalPageTests(WpfContext wpf)
 {
+    [Theory]
+    [InlineData(AppLanguage.English, "Approved, refused by target")]
+    [InlineData(AppLanguage.Chinese, "已批准，目标拒绝执行")]
+    public void History_keeps_the_approval_visible_when_the_target_refuses(AppLanguage language, string expected)
+    {
+        wpf.RunWithLanguage(language, () =>
+        {
+            using var fixture = new Fixture();
+            Assert.True(fixture.Service.Approve("first"));
+            Assert.True(fixture.Service.Transition("first", ApprovalState.TargetRefused));
+            fixture.Model.HandledRequests = true;
+            WpfContext.Drain();
+            var row = Assert.Single(fixture.Model.VisibleRequests);
+            Assert.Equal(expected, row.FeedKind);
+            Assert.Equal(FeatureTone.Muted, row.Tone);
+        });
+    }
+
+    [Theory, InlineData(AppLanguage.English), InlineData(AppLanguage.Chinese)]
+    public void Credential_field_displays_and_announces_the_localized_label_and_reference(AppLanguage language)
+    {
+        wpf.RunWithLanguage(language, () =>
+        {
+            var template = (DataTemplate)new ApprovalsDrawer().FindResource("CredentialField");
+            var field = (FrameworkElement)template.LoadContent();
+            field.DataContext = "r411-access";
+            var window = new Window { Content = field };
+            try
+            {
+                WpfContext.ShowWindow(window);
+                WpfContext.Drain();
+                var label = Assert.Single(WorkbenchRenderFeaturePagesTests.Descendants<Label>(field));
+                var rendered = Assert.Single(WorkbenchRenderFeaturePagesTests.Descendants<TextBlock>(label));
+                var entry = (PasswordBox)field.FindName("Entry");
+                string expected = Loc.Current["Approval.WorkbenchCredential"] + " r411-access";
+                Assert.Equal(expected, rendered.Text);
+                Assert.Same(entry, label.Target);
+                Assert.Equal(expected, AutomationProperties.GetName(entry));
+                Assert.Same(rendered, AutomationProperties.GetLabeledBy(entry));
+            }
+            finally { window.Close(); }
+        });
+    }
+
     [Fact]
     public async Task Workbench_approval_closes_settings_and_focuses_the_request_for_decision()
     {

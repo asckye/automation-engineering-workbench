@@ -6,7 +6,7 @@ using TiaOpenness.Gui.Localization;
 
 namespace TiaOpenness.Gui.Services;
 
-public enum ApprovalState { Pending, Approved, Executing, Completed, Failed, Partial, Unknown, Rejected, TimedOut, Disconnected }
+public enum ApprovalState { Pending, Approved, Executing, Completed, Failed, Partial, Unknown, Rejected, TimedOut, Disconnected, TargetRefused }
 public enum ApprovalRisk { Write, Destructive }
 public enum CallResult { Success, Rejected, Failed, Partial, Unknown, Pending, Approved, Executing }
 public enum AuditEventType { Request, Approve, Reject, Timeout, Start, End, Toggle }

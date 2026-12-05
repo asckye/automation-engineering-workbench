@@ -82,6 +82,7 @@ namespace TiaMcp.Adapters.Native.Online
             public string AddressSource = "";   // targetInterface | subnet | gateway | created | not-created (preview)
             public object? Target;              // the ConfigurationTargetInterface the address belongs to (for the 5-arg Download overload)
             public bool WriteAttempted;
+            public bool AddressCreated;
             public bool Unreadable;
             public bool Applied;                // ConnectionConfiguration.ApplyConfiguration returned true for the selection
         }
@@ -130,7 +131,9 @@ namespace TiaMcp.Adapters.Native.Online
                 var existing = typed.Addresses.Find(ipAddress);
                 if (existing != null) return existing;
                 selection.WriteAttempted = true;
-                return typed.Addresses.Create(ipAddress);
+                var address = typed.Addresses.Create(ipAddress);
+                selection.AddressCreated = address != null;
+                return address;
             }
             catch (Exception ex) { selection.Unreadable = true; error = ex.Message; return null; }
         

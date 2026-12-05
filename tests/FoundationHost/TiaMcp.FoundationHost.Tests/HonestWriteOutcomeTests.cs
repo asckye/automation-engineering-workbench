@@ -17,6 +17,30 @@ using Foundation = foundationhost::TiaMcp.FoundationHost;
 
 public sealed class HonestWriteOutcomeTests
 {
+    [Theory]
+    [InlineData(false, false, "PRECONDITION_FAILED", "rejected-before-operation")]
+    [InlineData(false, true, "PRECONDITION_FAILED", "rejected-before-operation")]
+    [InlineData(true, true, "OUTCOME_UNKNOWN", "unknown")]
+    public void Download_route_refusal_preserves_project_edits_and_target_outcome(bool mayHaveChanged, bool routeChanged, string code, string outcome)
+    {
+        const string refusal = "The requested route was not applied: configuration invalid. Nothing was sent to the PLC.";
+        var response = new Host.ResponseDownload { Ok = false, Message = refusal, Meta = new JsonObject {
+            ["writeAttempted"] = false, ["mayHaveChanged"] = mayHaveChanged, ["routeConfigurationAttempted"] = true } };
+        if (routeChanged) response.Meta["routeConfigurationChanged"] = true;
+        var body = Body(Host.RuntimeToolContract.Map("DownloadPlc", response, false, true));
+        Assert.Equal(code, (string?)body["error"]?["code"]);
+        Assert.Equal(outcome, (string?)body["meta"]?["outcome"]);
+        Assert.True((bool?)body["data"]?["routeConfigurationAttempted"]);
+        Assert.Equal(routeChanged ? true : (bool?)null, (bool?)body["data"]?["routeConfigurationChanged"]);
+        Assert.False((bool?)body["data"]?["writeAttempted"]);
+        Assert.Equal(mayHaveChanged, (bool?)body["data"]?["mayHaveChanged"]);
+        if (!mayHaveChanged)
+        {
+            Assert.Equal("runtime-before-write", (string?)body["error"]?["details"]?["condition"]);
+            Assert.Equal(refusal, (string?)body["error"]?["message"]);
+        }
+    }
+
     [Theory, InlineData("DeleteEmptyUnifiedHmiScreenGroup", "groupPath"), InlineData("ManageSivarcRuleContainer", "path")]
     public void Nonempty_container_retains_the_documented_native_refusal(string tool, string parameter)
     {

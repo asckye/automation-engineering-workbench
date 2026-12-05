@@ -153,7 +153,7 @@ public sealed class ApprovalService : ObservableObject, IApprovalService, IDispo
                             || digest != item.ArgumentDigest || original.State != ApprovalState.Approved
                             || original.Actor != item.EffectiveActor || original.OperatorCallId != item.OperatorCallId) return;
                         SetState(original.Id, item.Outcome switch {
-                                "succeeded" => ApprovalState.Completed, "rejected-before-operation" => ApprovalState.Rejected,
+                            "succeeded" => ApprovalState.Completed, "rejected-before-operation" => ApprovalState.TargetRefused,
                             "failed" or "read-failed" => ApprovalState.Failed, "partial" => ApprovalState.Partial, _ => ApprovalState.Unknown });
                     }
                     Changed(); return;

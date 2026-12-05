@@ -121,22 +121,18 @@ namespace TiaMcp.Adapters.Native.Online
                 // ConnectionConfiguration does NOT implement IConfiguration; a ConfigurationTargetInterface (Modes -> PcInterfaces ->
                 // TargetInterfaces) or a ConfigurationAddress does. Select one (applying its route) and pass THAT to Download().
                 routeDiagnostics = SelectDownloadRoute(configuration, pgPcInterface, targetIpAddress);
+                legitimation["routeConfigurationAttempted"] = routeDiagnostics.WriteAttempted;
                 if (routeDiagnostics.WriteAttempted) legitimation["mayHaveChanged"] = true;
-                if (routeDiagnostics.Error != null && routeDiagnostics.Unreadable) legitimation["writeOutcomeKnown"] = false;
-                if (routeDiagnostics.Error != null)
-                    return new OnlineDownloadResult
-                    {
-                        Ok = false, Meta = legitimation,
-                        Message = routeDiagnostics.Error,
-                        Errors = new[] { routeDiagnostics.Error }
-                    };
-                if (routeDiagnostics.Configuration is not IConfiguration downloadConfig)
+                if (routeDiagnostics.Applied || routeDiagnostics.AddressCreated) legitimation["routeConfigurationChanged"] = true;
+                if (routeDiagnostics.Error != null || routeDiagnostics.Configuration is not IConfiguration downloadConfig)
                 {
-                    const string noRoute =
+                    legitimation["mayHaveChanged"] = OnlineTransitionPolicy.RouteFailureMayHaveChanged(routeDiagnostics.Unreadable);
+                    if (routeDiagnostics.Unreadable) legitimation["writeOutcomeKnown"] = false;
+                    string reason = routeDiagnostics.Error ??
                         "No download route: the connection configuration lists no Modes -> PcInterfaces -> TargetInterfaces route (IConfiguration) to " +
                         "download through. "
                         + "Check the PG/PC interface and the CPU's network settings; CheckDownloadReadiness lists the routes.";
-                    return new OnlineDownloadResult { Ok = false, Meta = legitimation, Message = noRoute, Errors = new[] { noRoute } };
+                    return new OnlineDownloadResult { Ok = false, Meta = legitimation, Message = reason, Errors = new[] { reason } };
                 }
                 legitimation["routeApplied"] = routeDiagnostics.Applied;
                 var options = DownloadScopeOption(request.DownloadScope);

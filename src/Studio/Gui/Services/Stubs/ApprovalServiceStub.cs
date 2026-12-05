@@ -80,7 +80,7 @@ public sealed class ApprovalServiceStub : ObservableObject, IApprovalService, ID
         bool valid = _requests[index].State switch
         {
             ApprovalState.Pending => state is ApprovalState.Approved or ApprovalState.Rejected or ApprovalState.TimedOut or ApprovalState.Disconnected,
-            ApprovalState.Approved => state is ApprovalState.Executing or ApprovalState.Unknown,
+            ApprovalState.Approved => state is ApprovalState.Executing or ApprovalState.TargetRefused or ApprovalState.Unknown,
             ApprovalState.Executing => state is ApprovalState.Completed or ApprovalState.Failed or ApprovalState.Partial or ApprovalState.Unknown,
             _ => false,
         };
