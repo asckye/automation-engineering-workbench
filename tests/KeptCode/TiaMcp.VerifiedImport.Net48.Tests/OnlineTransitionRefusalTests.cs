@@ -7,16 +7,38 @@ namespace TiaMcp.Engine.Tests;
 public sealed class OnlineTransitionRefusalTests
 {
     [Fact]
-    public void Route_write_followed_by_refusal_keeps_prior_changes()
+    public void Route_refused_before_download_is_a_definite_refusal()
     {
         var adapter = new OnlineDownloadAdapter();
         adapter.FixtureSession.Download.Configuration.Apply = () => false;
-        var result = adapter.DownloadToPlc(new OnlineRequest { SoftwarePath = "PLC", TargetIpAddress = "192.0.2.1", DownloadScope = "software" });
+        var request = new OnlineRequest { Operation = "DownloadPlc", DryRun = false, SoftwarePath = "PLC",
+            TargetIpAddress = "192.0.2.1", DownloadScope = "software" };
+        var result = adapter.DownloadToPlc(request);
         Assert.Equal(0, adapter.FixtureSession.Download.Calls);
         Assert.False(result.Ok);
-        Assert.Equal(true, result.Meta!["mayHaveChanged"]);
+        Assert.Equal(false, result.Meta!["mayHaveChanged"]);
         Assert.Equal(false, result.Meta["writeAttempted"]);
-        var completion = OnlineCompletionPolicy.Complete(new OnlineRequest { Operation = "DownloadPlc", DryRun = false }, result, true);
+        Assert.Equal(true, result.Meta["routeConfigurationAttempted"]);
+        Assert.Equal(true, result.Meta["routeConfigurationChanged"]);
+        var completion = OnlineCompletionPolicy.Complete(request, result, true);
+        Assert.False(completion.MayHaveChanged);
+        Assert.False(completion.OutcomeUnknown);
+    }
+
+    [Fact]
+    public void Unreadable_route_before_download_keeps_the_outcome_unknown()
+    {
+        var adapter = new OnlineDownloadAdapter();
+        var download = adapter.FixtureSession.Download;
+        download.Configuration.Modes[0].PcInterfaces[0].TargetInterfaces[0].Addresses.FindUnavailable = true;
+        var request = new OnlineRequest { Operation = "DownloadPlc", DryRun = false, SoftwarePath = "PLC",
+            TargetIpAddress = "192.0.2.1", DownloadScope = "software" };
+        var result = adapter.DownloadToPlc(request);
+        Assert.Equal(0, download.Calls);
+        Assert.False(result.Ok);
+        Assert.Equal(false, result.Meta!["writeAttempted"]);
+        Assert.Equal(true, result.Meta["mayHaveChanged"]);
+        var completion = OnlineCompletionPolicy.Complete(request, result, true);
         Assert.True(completion.MayHaveChanged);
         Assert.True(completion.OutcomeUnknown);
     }

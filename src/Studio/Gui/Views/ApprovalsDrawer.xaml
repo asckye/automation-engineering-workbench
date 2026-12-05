@@ -5,10 +5,10 @@
     <DataTemplate x:Key="CredentialField">
       <StackPanel Margin="0,0,0,8">
         <Label Target="{Binding ElementName=Entry}" Style="{StaticResource Primer.FormLabel}" ContentTemplate="{x:Null}">
-          <TextBlock x:Name="CredentialLabel">
+          <TextBlock x:Name="CredentialLabel" Tag="{l:Tr Approval.WorkbenchCredential}">
             <TextBlock.Text>
               <MultiBinding StringFormat="{}{0} {1}" Mode="OneWay">
-                <Binding Source="{x:Static l:Loc.Current}" Path="[Approval.WorkbenchCredential]"/>
+                <Binding RelativeSource="{RelativeSource Self}" Path="Tag"/>
                 <Binding/>
               </MultiBinding>
             </TextBlock.Text>
