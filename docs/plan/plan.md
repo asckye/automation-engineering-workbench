@@ -436,11 +436,11 @@ GA-LOWS 由离线测试和 V17 真实复验数据的回放覆盖，不在真机�
 | FEAT-AUDIT-a | `AuditEngineeringExports` 可选参数 `semanticRules`（默认关，不改变现有 `qualityPassed`）：Temp 区有状态实例与边沿存储位、同一输出多个普通线圈、主循环与中断 OB 共用写点、CASE 顺控跳到未定义步或死状态；分两份任务说明 | 4.1（2026-12-03 提前；a1 已合并 `f0e6fbbf`，a2 已合并 `5fbf00af`；其他 OB 类待 VM 样本确认类名） | 2026-12-03 |
 | FEAT-PROD-a | `ConvertEngineeringTable` 新种类 `dataBlockLayout`：按 S7 标准访问规则离线计算全局 DB 与 UDT 成员的字节和位偏移，写出点表；优化访问块拒绝计算，缺少的 UDT 列为未读到；FB 背景 DB 以后再定 | 4.1（2026-12-03 提前，已合并 `f0e6fbbf`） | 2026-12-03 |
 | FEAT-VC-b | `RunPlcSimAdvancedTestScenario` 公开 `cycles` 等步骤，新增 `waitUntil` 步骤和逐周期变化录波（`traceTags`）；虚拟时间推进先在 VM 上列出 API 成员再做 | 4.2，已合并 `5a29a7da`（2026-12-05，第一批）；虚拟时间推进等 VM 取样 | 2026-12-03 |
-| FEAT-VC-c | 同一工具的场景可选 `plantModel`：数字反馈、气缸、一阶惯性/积分、PROFIdrive 握手四类模型和故障注入，纯逻辑计算 | 4.2，第 2 梯队，在 VC-b 之后 | 2026-12-03 |
+| FEAT-VC-c | 同一工具的场景可选 `plantModel`：数字反馈、气缸、一阶惯性/积分、PROFIdrive 握手四类模型和故障注入，纯逻辑计算 | 4.2，已合并 `d917773e`（2026-12-05，第二批）；PROFIdrive 状态字边界与模型调用计数两项 LOW 记在收件箱 | 2026-12-03 |
 | FEAT-PROD-b | `AnalyzePlcReferences` 索引 V20/V21 `.s7dcl` 的调用与读写点（解析器已有，缺读写点抽取）；`.s7res` 回写不做 | 4.2，已合并 `ebc60208`（2026-12-05，第一批）；`.s7res` 回写不做 | 2026-12-03 |
-| FEAT-AUDIT-b | `AnalyzePlcReferences` 增加 `unusedDefinitions`、`readOnlyUnwritten` 动作；SCL CASE 顺控状态机提取与 Mermaid 图 | 4.2，第 3 梯队 | 2026-12-03 |
+| FEAT-AUDIT-b | `AnalyzePlcReferences` 增加 `unusedDefinitions`、`readOnlyUnwritten` 动作；SCL CASE 顺控状态机提取与 Mermaid 图 | 4.2，b1 已合并 `055495b6`（2026-12-05，第二批：`unusedDefinitions`、`readOnlyUnwritten`）；b2 状态机提取与 Mermaid 图未做 | 2026-12-03 |
 | FEAT-PROD-c | 项目文本翻译：待译分片、术语表与占位符校验、回填到副本 | 4.2，第 3 梯队；等 VM 上的真实 XLSX 列布局，新增工具名另行批准 | 2026-12-03 |
-| FEAT-MIG-a | STL/AWL 结构与寻址风险拆解；WinCC Unified JS 中经典 VBS 写法的检查（只提示，不拦截写入） | 4.2，第 3 梯队 | 2026-12-03 |
+| FEAT-MIG-a | STL/AWL 结构与寻址风险拆解；WinCC Unified JS 中经典 VBS 写法的检查（只提示，不拦截写入） | 4.2，a1 已合并 `33bcf997`（2026-12-05，第二批：`AnalyzePlcSclSource` 的 `language` 参数）；a2 待 VM 样本与新增载体批准 | 2026-12-03 |
 | FEAT-GUARD-a | 覆盖写入前的目标状态复核，只做 PLC 块、UDT 和变量表：预览时记下目标状态（`ModifiedDate`，V15.1 起加指纹），worker 在同一调用里写前复核，不一致报 `PLAN_STALE`；批准多一次只读调用；核对导入现有错误码不变；排在 STAGED-41 第二部分之后；“已是目标内容则不写”仍不做 | 4.2，已合并 `52359c13`、`032815e4`（2026-12-05，第一批）；VM 上核对修改时间与指纹在恢复导出和编译后保持不变 | 2026-12-03 |
 | 生态目录刷新 | `reference/v21-ecosystem.json` 新条目由 Opus 按证据准则核实后再改，修正过时的 `ourTools` | 4.2 | 2026-12-03 |
 | FEAT-VC-d | PLCSIM Advanced 硬件中断与存档点、联合验收配方 | 4.2，第 4 梯队；等 VM 上的 API 成员清单，配方须先实测 | 2026-12-03 |
@@ -456,7 +456,7 @@ GA-LOWS 由离线测试和 V17 真实复验数据的回放覆盖，不在真机�
 | P2 | 原调查列出 31 个无任务的 VM 缺陷：B22、B23、B25、B27、B29–B33、B37、B38、B40、B41、B42–B59；需逐项认领。B27/B30 已要求补入 DES-4，余项仍待分配；B21/B28 同时补入 DES-4 | B23、B31、B32、B33、B38、B42、B43、B44、B57 排 4.0 前（2026-11-04 批准）；其余beta.4 VM 回归后决定 |
 | T3 | 全目录审批拒绝零写入、预览无原生写入、`dryRun.effective`、B33 与回滚读回，保留并说明 `rollbackCompleted`，迁移 bridge 路由测试 | 4.0 前，D1/D2 已批准，顺序为 U4/C2 → T2 → T3；部分完成（2026-11-25 核对），见 4.0 正式版表 |
 | T2 | 夹具手写回复、跳过派发环节、只测注入故障导致真实缺陷漏检；从契约序列化回复，用真实包装器和记录 worker 检查维护的示例 | 4.0 前（2026-11-04 批准）；未完成（2026-11-25 核对），见 4.0 正式版表 |
-| U2 | 工具清单与 `GetToolUsage` 输出过大；评估共享错误 schema 和短索引 | 4.1（2026-11-04 批准） |
+| U2 | 工具清单与 `GetToolUsage` 输出过大；评估共享错误 schema 和短索引 | 4.1（2026-11-04 批准）；tools/list 部分已合并 `84608030`（2026-12-05，4.2 第二批：信封错误码列表改为指向 GetToolUsage，`meta.stages` 合并为一处枚举，用法提示与弃用别名文字缩短），V21 lite 507,111 字节；`GetToolUsage` 输出未动 |
 | U3 | 参数描述为空或只有通用占位文字；维护具体参数含义 | 4.0 前（2026-11-04 批准）；未完成（2026-11-25 核对），见 4.0 正式版表 |
 | U4 | `FindTools` 示例与自身 schema 不符；复用维护的调用示例 | 4.0 前（2026-11-04 批准）；已完成（2026-11-25 核对），见 4.0 正式版表 |
 | U5 | 搜索排序与中文检索缺口；评估相关性与中文词汇 | 4.1（2026-11-04 批准） |

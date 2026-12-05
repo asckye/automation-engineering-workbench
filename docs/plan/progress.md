@@ -1,11 +1,12 @@
 # 开发进度
 
-状态：现行 · 最后核对：2026-12-05，master `3fb5954b` 之后；v4.1.2 是最新发布（2026-12-04，修复版，GitHub latest）
+状态：现行 · 最后核对：2026-12-05，master `22b36a75` 之后；v4.1.2 是最新发布（2026-12-04，修复版，GitHub latest）
 
 本页记录当前 worktree 基线包含的实现和测试者反馈，范围、顺序与放行门槛见[开发计划](plan.md)。本页的集成记录不证明已发布或已通过真机验收。
 
 ## 当前状态
 
+- **4.2 第二批已合并到 master（2026-12-05，未发布）。** V21 lite 工具列表从 598,997 字节降到 507,111 字节，错误码、结果字段和安全说明不变（U2，`84608030`）；PLCSIM Advanced 单步场景可用 `plantModel` 模拟数字反馈、气缸、一阶惯性、积分和 PROFIdrive 握手，并可用 `fault` 步骤注入或清除故障（FEAT-VC-c，`d917773e`）；`AnalyzePlcReferences` 新增 `unusedDefinitions`、`readOnlyUnwritten` 两个动作（FEAT-AUDIT-b1，`055495b6`）；`AnalyzePlcSclSource` 新增可选 `language`，拆解 STL/AWL 网络、跳转与寻址风险，提示 Unified JavaScript 中的 Classic/浏览器遗留写法，`ComparePlcBlockDocuments` 可比较 `.awl` 接口签名（FEAT-MIG-a1，`33bcf997`）。GUI 测试先等 WPF 布局完成再测量，宿主注册等待以挂起上限为界（`2b332ed4`、`605df614`），修复第一批负载下的字体测试偶发失败。八版契约基线与工具清单已重新捕获，主机 `merge-check` 通过。AUDIT-b2 状态机图、MIG-a2 和 VM 核对未做。
 - **4.2 第一批已合并到 master（2026-12-05，未发布）。** PLCSIM Advanced 测试场景支持 `cycles`、`waitUntil` 和逐周期录波（FEAT-VC-b，`5a29a7da`）；`AnalyzePlcReferences` 索引 V20/V21 SIMATIC SD `.s7dcl` 的调用与读写点（FEAT-PROD-b，`ebc60208`）；PLC 块、UDT 和变量表覆盖导入前在同一调用里复核目标状态，变化时报 `PLAN_STALE`，工作台 MCP 面板随批准发送计划哈希（FEAT-GUARD-a，`52359c13`、`032815e4`）。八版契约基线与工具清单已重新捕获；V21 lite 工具列表 598,997 字节，接近 600,000 上限，由第二批 U2 精简。主机 `merge-check` 通过（GUI 字体测试在负载下偶发失败一次，单独与重跑均通过）。修改时间与指纹稳定性等 VM 核对未做。
 - **v4.1.2 已于 2026-12-04 发布（`f1223d12`，修复版，GitHub latest）。** 合入社区贡献者 BoykaHe 的两个 PR：防火墙规则识别起止相同的单 IP 范围（#12/#13）；AI 调用页把成功但数据不完整的调用显示为“成功（信息有限）”（#14/#15，审查后补正：“异常”计数和快捷筛选仍包括失败、部分完成和结果未知，分类保持未知优先）。另修复 4.1.1 V21 复测发现的问题：可读路由在下载前被拒绝时 `DownloadPlc` 报 `PRECONDITION_FAILED`（工程侧路由尝试与已确认变更分开记录，不可读路由仍为结果未知）；审批历史区分批准后目标拒绝执行；凭据输入框显示并朗读本地化标签和凭据名称。GUI 与夹具测试不再依赖 GitHub Windows 运行器的屏幕大小和文件锁。同调用保护在读取结果后解除的规则不变，显式确认设计转 4.2。两条断言改动按 ADR 0043 记录批准。发布前 `merge-check -All` 一次通过，`prepare` 完成，`publish-prepared` 7.2 秒。下载、在线和跟踪的 VM 复测待 PLCSIM 实例配置好后再做。[发布说明](../releases/v4.1.2.md)。
 - **v4.1.1 已于 2026-12-04 发布（`5fbf8d0c`，修复版，GitHub latest）。** 修复 4.1.0 V21 真机回归发现的问题：子模块不支持订货号时槽号查找继续向上（IO 表和设备寻址在真机上有槽号）；读回阶段承认已有读回证据；块文档导入返回阶段；`AnalyzePlcReferences` 缺目标报参数错误；SD 导出默认目录可重复使用；PLCSIM −28/−14 且状态不变时报前提失败。另合并写入拒绝须有无改动证据（经典 HMI 与运动控制、可选软件包、离线写文件工具）和会话关闭竞态修复（4.1.0 发布时偶发失败的两个测试的根因）。发布前 `merge-check -All` 一次通过，`prepare` 完成，`publish-prepared` 6.6 秒。V21 回归结果在 `bin-build/vm-test/v21-4.1.0-2026-12-04/`；需维护者在工作台确认的项目（凭据引用、审批卡显示值、下载到 PLCSIM 后的跟踪、在线结算）尚未测。[发布说明](../releases/v4.1.1.md)。
