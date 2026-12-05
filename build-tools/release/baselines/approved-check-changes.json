@@ -10557,6 +10557,38 @@
           "identifier": "TiaMcp.Engine.Tests.V4DomainBoundaryTests/Schema_contains_closed_unions_limits_and_exact_dictionary_keys( ):605cc72d808e69490ea02efbdac0eabbd49c6e78b74982136f4c559e2d54368a:1"
         }
       ]
+    },
+    {
+      "task": "B42-2",
+      "maintainerDate": "2026-12-05",
+      "reason": "Standing approval 2026-12-03 and maintainer instructions 2026-12-05. U2 (spec U2.md): the error-code check moves from the description to the if-branch code enum, and the meta.stages checks move to propertyNames/additionalProperties enums with the same value sets. FEAT-VC-c (spec FEAT-VC-c-followup1.md): the PLCSIM step union grows from 5 to 6 with the fault step.",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/PlcTestLibraryTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcTestLibraryTests/WaitAndTrace_usage_matches_the_registered_scenario_and_library_schema( string release ):63c82591408f73286c7f0d897debcfe9b1ee8a7d9745dabd05abdc0679b40f3c:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ServedSizeBudgetTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ServedSizeBudgetTests/Compact_error_branch_accepts_real_and_serialized_envelopes( ):da0fd15942ac241ca86f341c4120a88eb514ffd8f24b1f1bad3e066b2a08abd8:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/MetaStagesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.MetaStagesTests/Meta_schema_declares_stages_as_an_optional_closed_object( ):5c748299c6d4fedf783db835e03ca6ad6f4e534bcc19c184dde8d00b9ed14327:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/MetaStagesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.MetaStagesTests/Meta_schema_declares_stages_as_an_optional_closed_object( ):d2da7112e9a1555e3a6acae6e938f1201651cc49f506ff7d9ce864a60a7229fd:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/V4DomainBoundaryTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.V4DomainBoundaryTests/Schema_contains_closed_unions_limits_and_exact_dictionary_keys( ):bdadcc7a74535a43af19c7403020c806ff3cfe16b50d51333868b7d972caf4d4:1"
+        }
+      ]
     }
   ]
 }
