@@ -14,7 +14,7 @@ namespace TiaMcpServer.ModelContextProtocol
 {
     /// <summary>
     /// Offline analysis over exported PLC block documents: SimaticML (.xml), SIMATIC SD text (.s7dcl + .s7res)
-    /// and external SCL sources (.scl). Pure file logic with no Siemens.Engineering dependency, so the whole
+    /// and external SCL (.scl) and STL (.awl) sources. Pure file logic with no Siemens.Engineering dependency, so the whole
     /// file links into the offline test project. Nothing here touches TIA Portal.
     ///
     /// Volatile-noise handling follows movioli/TIA_ProjectVersionManager (MIT), src/main/xml-normalizer.js:
@@ -98,7 +98,7 @@ namespace TiaMcpServer.ModelContextProtocol
         public sealed class BlockDocument
         {
             public string SourcePath = "";
-            public string Format = "";      // SimaticML | S7DCL | SCL
+            public string Format = "";      // SimaticML | S7DCL | SCL | STL
             public string BlockName = "";
             internal string InstanceOf = "";
             internal int DeclarationLine;
@@ -163,7 +163,15 @@ namespace TiaMcpServer.ModelContextProtocol
             var body = (text ?? "").TrimStart('﻿');
             var ext = Path.GetExtension(sourcePath ?? "").ToLowerInvariant();
             BlockDocument doc;
-            if (LooksLikeXml(body)) doc = ParseSimaticMl(body);
+            if (ext == ".awl")
+            {
+                var source = new StlSourceAnalyzer.Source(body);
+                var block = source.SelectedBlock;
+                string selected = string.Join("\n", source.Lines, block.Start - 1, block.End - block.Start + 1);
+                doc = ParseTextSource(selected, ReadS7Res(s7resText), "STL", null, block);
+                if (source.Blocks.Count > 1) doc.Warnings.Add($"Source contains {source.Blocks.Count} blocks; only {block.Name} was read.");
+            }
+            else if (LooksLikeXml(body)) doc = ParseSimaticMl(body);
             else doc =
                 ParseTextSource(body, ReadS7Res(s7resText), ext == ".scl" ? "SCL" : ext == ".s7dcl" ? "S7DCL"
                     : (body.IndexOf("NETWORK", StringComparison.Ordinal) >= 0 ? "S7DCL" : "SCL"), readSdDeclaration);

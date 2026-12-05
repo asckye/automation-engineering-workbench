@@ -17,13 +17,13 @@ namespace TiaMcpServer.ModelContextProtocol
     {
         [McpServerTool(Name = "ComparePlcBlockDocuments"),
                 Description("[L2][Validation][READ] Semantic diff of two exported PLC block documents (SimaticML .xml, SIMATIC SD .s7dcl with sibling " +
-                ".s7res, or external .scl) with volatile noise removed (ID/UId/IId/RefId, DocumentInfo timestamps and product versions, GUIDs, ISO " +
+                ".s7res, or external .scl/.awl) with volatile noise removed (ID/UId/IId/RefId, DocumentInfo timestamps and product versions, GUIDs, ISO " +
                 "timestamps, MLC_* ids). Each side is EITHER an existing absolute file path (leftFilePath/rightFilePath; no TIA Portal needed) OR an exact " +
                 "block path in the open project (leftBlockPath/rightBlockPath + softwarePath; the block is exported to a temp directory that is deleted " +
                 "afterwards). Returns identicalAfterNormalization, a structural report (block attributes, interface members added/removed/type-changed, " +
                 "network count/titles/languages) and paginated Myers line hunks over the canonical form. Both sides must be given; mixing a file and a block " +
                 "is allowed. Diff refused above 60000 normalized lines per side. Nothing is saved, compiled or downloaded. Native export branches retain " +
-                "behaviorPolicy=current pending V4 native acceptance.")]
+                "behaviorPolicy=current pending V4 native acceptance. An .awl side adds signature (Input/Output/InOut/Return).")]
         public CallToolResult ComparePlcBlockDocumentsV4(
             [Description("leftFilePath: full path of the left document on the TIA machine.")] string leftFilePath = "",
             [Description("rightFilePath: full path of the right document on the TIA machine.")] string rightFilePath = "",

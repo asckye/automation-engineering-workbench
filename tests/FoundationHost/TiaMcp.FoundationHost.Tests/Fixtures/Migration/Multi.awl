@@ -1,0 +1,25 @@
+TYPE "UDT_Status"
+STRUCT
+    Ready : Bool;
+END_STRUCT;
+END_TYPE
+
+DATA_BLOCK "DB_Status"
+STRUCT
+    State : "UDT_Status";
+END_STRUCT;
+BEGIN
+    State.Ready := FALSE;
+END_DATA_BLOCK
+
+FUNCTION "FC_Old" : Void
+VAR_INPUT
+    In1 : Bool;
+END_VAR
+BEGIN
+NETWORK
+TITLE = Read input
+    A #In1;
+    = M 1.0;
+    JU XEND;
+END_FUNCTION

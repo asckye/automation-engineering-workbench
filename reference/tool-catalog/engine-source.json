@@ -18119,7 +18119,7 @@
       "path": "src/Shared/Host/PlcDocumentationTools.cs",
       "owner": "PlcDocumentationTools",
       "domain": "Validation",
-      "signature": "public CallToolResult LintPlcSclSourceV4(\n            [Description(\"sourceText: the SCL source text to lint.\")] string sourceText = \"\",\n            [Description(\"filePath: See the operation description and its bounds.\")] string filePath = \"\",\n            [Description(\"rules: LintRules. Supply the structured value directly; exact camelCase fields, no null or JSON string encoding.\")] LintRules? rules = null,\n            [Description(\"limit: See the operation description and its bounds.\")] int limit = 500)",
+      "signature": "public CallToolResult LintPlcSclSourceV4(\n            [Description(\"sourceText: the SCL source text to lint.\")] string sourceText = \"\",\n            [Description(\"filePath: See the operation description and its bounds.\")] string filePath = \"\",\n            [Description(\"rules: LintRules. Supply the structured value directly; exact camelCase fields, no null or JSON string encoding.\")] LintRules? rules = null,\n            [Description(\"limit: See the operation description and its bounds.\")] int limit = 500,\n            [Description(\"language: scl (default) | stl | unifiedJs.\")] string language = \"scl\")",
       "parameters": {
         "sourceText": {
           "type": "string",
@@ -18144,6 +18144,12 @@
           "default": "500",
           "description": "limit: See the operation description and its bounds.",
           "value": 500
+        },
+        "language": {
+          "type": "string",
+          "default": "\"scl\"",
+          "description": "language: scl (default) | stl | unifiedJs.",
+          "value": "scl"
         }
       }
     },

@@ -400,7 +400,7 @@ namespace TiaMcpServer.ModelContextProtocol
             }
             else if (doc.Format != "SimaticML" && doc.Canonical.Count > 0)
             {
-                sb.Append("## Source\n\n```scl\n");
+                sb.Append("## Source\n\n```").Append(doc.Format == "STL" ? "text" : "scl").Append('\n');
                 foreach (var line in doc.Canonical) sb.Append(line).Append('\n');
                 sb.Append("```\n\n");
             }

@@ -11,6 +11,8 @@
   or clear a component fault. `ManagePlcTestLibrary` accepts the same scenarios, and run evidence includes final component states.
 - Across all eight releases, `AnalyzePlcReferences` can list tags, user constants, GlobalDBs and top-level DB members without an observed reference (`unusedDefinitions`), and symbols read without an observed write (`readOnlyUnwritten`). Both actions report gaps in the supplied exports.
 - 八个版本的 `AnalyzePlcReferences` 均可列出导出中未见引用的变量、用户常量、全局 DB 及其顶层成员（`unusedDefinitions`），以及有读取但未见写入的符号（`readOnlyUnwritten`）。两个动作均返回覆盖范围限制。
+- `AnalyzePlcSclSource` reports STL/AWL control flow, addressing risks and matching tag symbols, or flags Classic and browser code in Unified JavaScript. `ComparePlcBlockDocuments` compares interface signatures when either file is `.awl`.
+- `AnalyzePlcSclSource` 支持离线分析 STL/AWL 控制流、寻址风险及对应的标签符号，也可提示 Unified JavaScript 中遗留的 Classic 和浏览器代码。`ComparePlcBlockDocuments` 在任一文件为 `.awl` 时比较块接口签名。
 - Across all eight releases, `RunPlcSimAdvancedTestScenario` and scenarios saved with `ManagePlcTestLibrary` support `cycles` and `waitUntil`. Single-step scenarios can record tag changes at each cycle, including one-cycle pulses. Default-mode scenarios can poll until the expected values match. Test-library evidence retains the trace.
 - `AnalyzePlcReferences` indexes calls and global reads and writes in V20/V21 SIMATIC SD `.s7dcl` exports, with network and file line.
   A matching sibling SimaticML block takes precedence. `AuditEngineeringExports` uses the same index for cross-block checks and reports

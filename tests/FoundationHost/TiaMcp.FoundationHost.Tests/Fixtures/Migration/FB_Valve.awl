@@ -1,0 +1,85 @@
+FUNCTION_BLOCK "FB_Valve"
+TITLE = Valve control migrated from S7-300
+{ S7_Optimized_Access := 'FALSE' }
+AUTHOR : MIG
+VERSION : 0.1
+   VAR_INPUT
+      Open : Bool;
+      Close : Bool;
+      Count : Int;
+   END_VAR
+
+   VAR_OUTPUT
+      Opened : Bool;
+      Fault : Bool;
+   END_VAR
+
+   VAR_IN_OUT
+      Total : DInt;
+   END_VAR
+
+   VAR
+      EdgeMem : Bool;
+      Buffer : Array[0..9] of Int;
+   END_VAR
+
+   VAR_TEMP
+      Index : Int;
+      SaveAR1 : DWord;
+      Ptr : DWord;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Open on rising edge
+      A     #Open;
+      FP    #EdgeMem;
+      JCN   M001;
+      S     #Opened;
+      =     Q      0.0;
+M001: NOP   0;
+NETWORK
+TITLE = Clear buffer through AR1 (JCN loop)
+      TAR1  #SaveAR1;
+      LAR1  P##Buffer;
+      L     #Count;
+      T     #Index;
+LP01: L     0;
+      T     W [AR1,P#0.0];
+      +AR1  P#2.0;
+      L     #Index;
+      L     1;
+      -I    ;
+      T     #Index;
+      L     0;
+      <=I   ;
+      JCN   LP01;
+      LAR1  #SaveAR1;
+NETWORK
+TITLE = Legacy data block access
+      OPN   DI     5;
+      L     DIW    2;
+      OPN   DB    10;
+      L     DBW    4;
+      L     #Index;
+      SLD   3;
+      T     #Ptr;
+      L     DBW [#Ptr];
+      TAK   ;
+      T     MW    20;
+      A     I      0.1;
+      JC    ERR;
+      JU    DONE;
+ERR:  =     #Fault;
+DONE: NOP   0;
+NETWORK
+TITLE = Count with LOOP
+      L     5;
+NEXT: T     #Index;
+      L     #Total;
+      +     L#1;
+      T     #Total;
+      L     #Index;
+      LOOP  NEXT;
+END_FUNCTION_BLOCK

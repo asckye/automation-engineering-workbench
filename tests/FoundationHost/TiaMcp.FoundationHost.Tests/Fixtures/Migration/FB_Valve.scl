@@ -1,0 +1,40 @@
+FUNCTION_BLOCK "FB_Valve"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT
+      Open : Bool;
+      Close : Bool;
+      Count : DInt;   // deliberate mismatch: Int in FB_Valve.awl
+   END_VAR
+
+   VAR_OUTPUT
+      Opened : Bool;
+      Fault : Bool;
+   END_VAR
+
+   VAR_IN_OUT
+      Total : DInt;
+   END_VAR
+
+   VAR
+      EdgeTrig : R_TRIG;
+      Buffer : Array[0..9] of Int;
+   END_VAR
+
+   VAR_TEMP
+      Index : DInt;
+   END_VAR
+
+
+BEGIN
+	#EdgeTrig(CLK := #Open);
+	IF #EdgeTrig.Q THEN
+	    #Opened := TRUE;
+	END_IF;
+	"RunOut" := #Opened;
+	FOR #Index := 0 TO 9 DO
+	    #Buffer[#Index] := 0;
+	END_FOR;
+	#Fault := "StopPB";
+	#Total := #Total + 5;
+END_FUNCTION_BLOCK

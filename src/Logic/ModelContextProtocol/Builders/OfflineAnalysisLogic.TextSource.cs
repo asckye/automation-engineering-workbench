@@ -15,7 +15,8 @@ namespace TiaMcpServer.ModelContextProtocol
     public static partial class OfflineAnalysisLogic
     {
 
-        private static BlockDocument ParseTextSource(string text, Dictionary<string, string> resources, string format, Action<string, bool>? readSdDeclaration)
+        private static BlockDocument ParseTextSource(string text, Dictionary<string, string> resources, string format,
+            Action<string, bool>? readSdDeclaration, StlSourceAnalyzer.Block? stl = null)
         {
             var doc = new BlockDocument { Format = format };
             var lines = text.Replace("\r\n", "\n").Split('\n');
@@ -43,7 +44,7 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 var raw = lines[i].TrimEnd();
                 bool wasInBlockComment = inBlockComment;
-                var code = StripComments(raw, ref inBlockComment, out var comment, simaticSd: format == "S7DCL");
+                var code = StripComments(raw, ref inBlockComment, out var comment, simaticSd: format == "S7DCL" || stl != null);
                 var codeTrim = code.Trim();
                 var hasComment = comment.Trim().Length > 0;
                 if (current != null && !hasComment && codeTrim.Length == 0 && wasInBlockComment != inBlockComment)
@@ -55,6 +56,8 @@ namespace TiaMcpServer.ModelContextProtocol
 
                 var canonicalLine = MlcRegex.Replace(raw.Trim(), m => resources.TryGetValue(m.Value, out var r) ? "\"" + r + "\"" : "<mlc>");
                 if (canonicalLine.Length > 0) canonical.Add(Mask(canonicalLine));
+
+                if (stl != null && (stl.Type == "fragment" || stl.Begin > 0 && i + stl.Start >= stl.Begin)) continue;
 
                 if (current != null && (hasComment || codeTrim.Length > 0))
                 {
@@ -112,7 +115,7 @@ namespace TiaMcpServer.ModelContextProtocol
                         };
                         if (decl.Groups[4].Success && doc.BlockType is "FC" or "GlobalDB")
                             readSdDeclaration?.Invoke(codeTrim.Substring(decl.Groups[4].Index), false);
-                        if (doc.BlockType == "FC" && decl.Groups[4].Success)
+                        if (stl == null && doc.BlockType == "FC" && decl.Groups[4].Success)
                             doc.Members.Add(new InterfaceMember { Section = "Return", Path = "Ret_Val", Datatype = decl.Groups[4].Value.Trim() });
                         if (doc.BlockType == "GlobalDB") doc.InstanceOf = decl.Groups[4].Value;
                         if (format == "S7DCL" && doc.BlockType == "PlcStruct" && decl.Groups[4].Value.Equals("STRUCT", StringComparison.OrdinalIgnoreCase))
@@ -190,10 +193,30 @@ namespace TiaMcpServer.ModelContextProtocol
                     { current = null; implicitBody = false; }
             }
 
-            if (!declared) doc.Warnings.Add("No FUNCTION/FUNCTION_BLOCK/ORGANIZATION_BLOCK/DATA_BLOCK/TYPE declaration found.");
+            if (stl != null)
+            {
+                doc.BlockName = stl.Name;
+                doc.BlockType = stl.Type;
+                doc.DeclarationLine = stl.Type == "fragment" ? 0 : stl.Start;
+                if (stl.ReturnType != null)
+                    doc.Members.Add(new InterfaceMember { Section = "Return", Path = "Ret_Val", Datatype = stl.ReturnType });
+                foreach (var network in stl.Networks)
+                {
+                    doc.Networks.Add(network.Info);
+                    doc.SourceLines += network.Info.SourceLines.Count;
+                    doc.CommentLines += network.CommentLines;
+                }
+                foreach (var s in stl.Statements)
+                {
+                    if (s.Callee != null) doc.BlockCalls.Add("Block:" + s.Callee);
+                    if (s.Source.Length > 0) doc.Instructions.Add(s.Source);
+                }
+            }
+            if (!declared && stl == null) doc.Warnings.Add("No FUNCTION/FUNCTION_BLOCK/ORGANIZATION_BLOCK/DATA_BLOCK/TYPE declaration found.");
             if (doc.Attributes.TryGetValue("S7_BlockTitle", out var blockTitle)) { doc.Title = blockTitle; doc.Attributes.Remove("S7_BlockTitle"); }
             if (doc.Attributes.TryGetValue("S7_BlockComment", out var blockComment)) { doc.Comment = blockComment; doc.Attributes.Remove("S7_BlockComment"); }
-            if (doc.Attributes.TryGetValue("S7_PreferredLanguage", out var preferred)) doc.Language = preferred;
+            if (stl != null) doc.Language = "STL";
+            else if (doc.Attributes.TryGetValue("S7_PreferredLanguage", out var preferred)) doc.Language = preferred;
             else if (doc.BlockType == "GlobalDB") doc.Language = "DB";
             else if (format == "SCL") doc.Language = "SCL";
             else
@@ -205,7 +228,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
             var sclCode = doc.Format == "SCL" || doc.Networks.Any(n => n.Language.Equals("SCL", StringComparison.OrdinalIgnoreCase));
             if (sclCode) doc.MaxNesting = MaxNesting(codeLines);
-            CollectTextCalls(codeLines, doc);
+            if (stl == null) CollectTextCalls(codeLines, doc);
             doc.Canonical = canonical;
             return doc;
         }

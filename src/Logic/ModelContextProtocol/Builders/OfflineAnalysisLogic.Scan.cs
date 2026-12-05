@@ -80,7 +80,13 @@ namespace TiaMcpServer.ModelContextProtocol
             if (markers == null || markers.Length == 0) throw new ArgumentException("At least one marker is required.");
             var regex = new Regex(@"\b(" + string.Join("|", markers.Select(Regex.Escape)) + @")\b");
             var body = (text ?? "").TrimStart('﻿');
-            return LooksLikeXml(body) ? ScanXml(filePath, body, regex) : ScanSource(filePath, body, regex, ReadS7Res(s7resText));
+            if (string.Equals(Path.GetExtension(filePath), ".awl", StringComparison.OrdinalIgnoreCase))
+            {
+                var source = new StlSourceAnalyzer.Source(body);
+                return ScanSource(filePath, source.Lines, regex, ReadS7Res(s7resText), source.Blocks);
+            }
+            if (LooksLikeXml(body)) return ScanXml(filePath, body, regex);
+            return ScanSource(filePath, body.Replace("\r\n", "\n").Split('\n'), regex, ReadS7Res(s7resText));
         }
 
         private static List<AnnotationRow> ScanXml(string filePath, string xml, Regex regex)
@@ -132,34 +138,63 @@ namespace TiaMcpServer.ModelContextProtocol
             return rows;
         }
 
-        private static List<AnnotationRow> ScanSource(string filePath, string text, Regex regex, Dictionary<string, string> resources)
+        private static List<AnnotationRow> ScanSource(string filePath, string[] lines, Regex regex, Dictionary<string, string> resources,
+            IReadOnlyList<StlSourceAnalyzer.Block>? stlBlocks = null)
         {
             var rows = new List<AnnotationRow>();
-            var lines = text.Replace("\r\n", "\n").Split('\n');
             var inBlockComment = false;
             var blockName = "";
+            var blockIndex = 0;
             var networkIndex = 0;
             var inNetwork = false;
             var implicitBody = false;
             for (var i = 0; i < lines.Length; i++)
             {
                 var raw = lines[i];
-                var code = StripComments(raw, ref inBlockComment, out var comment);
+                var code = StripComments(raw, ref inBlockComment, out var comment, simaticSd: stlBlocks != null);
                 var codeTrim = code.Trim();
                 var upper = codeTrim.ToUpperInvariant();
-                if (blockName.Length == 0) { var decl = DeclarationRegex.Match(codeTrim); if (decl.Success) blockName = decl.Groups[2].Value; }
-                if (upper == "NETWORK" || upper.StartsWith("NETWORK ", StringComparison.Ordinal))
+                var startsNetwork = upper == "NETWORK" || upper.StartsWith("NETWORK ", StringComparison.Ordinal);
+                if (stlBlocks != null)
                 {
-                    if (implicitBody && inNetwork) { networkIndex--; implicitBody = false; }
-                    networkIndex++; inNetwork = true;
+                    if (blockIndex < stlBlocks.Count && i >= stlBlocks[blockIndex].End)
+                    {
+                        blockIndex++;
+                        networkIndex = 0;
+                        inNetwork = false;
+                    }
+                    var stl = blockIndex < stlBlocks.Count && stlBlocks[blockIndex].Start <= i + 1 ? stlBlocks[blockIndex] : null;
+                    blockName = stl?.Name ?? "";
+                    if (stl != null && (stl.Type == "fragment" ? startsNetwork
+                        : networkIndex < stl.Networks.Count && stl.Networks[networkIndex].Line == i + 1))
+                    {
+                        networkIndex++;
+                        inNetwork = true;
+                    }
+                    var directive = upper.TrimEnd(';').TrimEnd();
+                    if (directive == "END_NETWORK" || directive.Length > 0 && directive == stl?.EndKeyword) inNetwork = false;
+                    var title = StlSourceAnalyzer.NetworkTitle.Match(codeTrim);
+                    if (title.Success)
+                        foreach (Match m in regex.Matches(title.Groups[1].Value))
+                            rows.Add(new AnnotationRow { File = filePath, BlockName = blockName, Network = inNetwork ? networkIndex : null,
+                                Line = i + 1, Marker = m.Groups[1].Value, Text = Clip(title.Groups[1].Value),
+                                Kind = inNetwork ? "networkTitle" : "blockTitle" });
                 }
-                else if (upper.StartsWith("END_NETWORK", StringComparison.Ordinal)) inNetwork = false;
-                else if (upper == "BEGIN" && networkIndex == 0) { networkIndex = 1; inNetwork = true; implicitBody = true; }
                 else
-                    if (implicitBody
+                {
+                    if (blockName.Length == 0) { var decl = DeclarationRegex.Match(codeTrim); if (decl.Success) blockName = decl.Groups[2].Value; }
+                    if (startsNetwork)
+                    {
+                        if (implicitBody && inNetwork) { networkIndex--; implicitBody = false; }
+                        networkIndex++; inNetwork = true;
+                    }
+                    else if (upper.StartsWith("END_NETWORK", StringComparison.Ordinal)) inNetwork = false;
+                    else if (upper == "BEGIN" && networkIndex == 0) { networkIndex = 1; inNetwork = true; implicitBody = true; }
+                    else if (implicitBody
                         && (upper.StartsWith("END_FUNCTION", StringComparison.Ordinal) || upper.StartsWith("END_ORGANIZATION", StringComparison.Ordinal)
                             || upper.StartsWith("END_DATA_BLOCK", StringComparison.Ordinal)))
                     { inNetwork = false; implicitBody = false; }
+                }
 
                 int? network = inNetwork ? networkIndex : (int?)null;
                 foreach (Match m in regex.Matches(comment))
@@ -176,7 +211,7 @@ namespace TiaMcpServer.ModelContextProtocol
                         : code.IndexOf("S7_NetworkComment", StringComparison.Ordinal) >= 0 ? "networkComment"
                         : code.IndexOf("S7_BlockTitle", StringComparison.Ordinal) >= 0 ? "blockTitle"
                         : code.IndexOf("S7_BlockComment", StringComparison.Ordinal) >= 0 ? "blockComment" : "resourceText";
-                    var pendingNetwork = kind.StartsWith("network", StringComparison.Ordinal) && !inNetwork ? networkIndex + 1 : network;
+                    var pendingNetwork = stlBlocks == null && kind.StartsWith("network", StringComparison.Ordinal) && !inNetwork ? networkIndex + 1 : network;
                     foreach (Match m in regex.Matches(resolved))
                         rows
                             .Add(new AnnotationRow {

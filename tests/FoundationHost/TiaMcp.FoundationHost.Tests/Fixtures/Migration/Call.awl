@@ -1,0 +1,6 @@
+FUNCTION FC 5 : Void
+BEGIN
+NETWORK
+TITLE = Pass absolute and symbolic operands
+    CALL "FB_Sub" , "DB_Sub" ( IN1 := M10.0, OUT1 => #Out );
+END_FUNCTION

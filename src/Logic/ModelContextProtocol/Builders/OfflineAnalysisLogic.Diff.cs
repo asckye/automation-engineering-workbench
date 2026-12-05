@@ -182,10 +182,61 @@ namespace TiaMcpServer.ModelContextProtocol
                 ["dataComplete"] = offset + page.Count >= hunks.Count,
                 ["normalizationRules"] = new JsonArray(NormalizationRules.Select(r => (JsonNode)r).ToArray()),
             };
+            if (left.Format == "STL" || right.Format == "STL")
+                result.Insert(result.IndexOf("structural") + 1, "signature", CompareSignature(left, right, leftParameter, rightParameter));
             if (!string.Equals(left.Format, right.Format, StringComparison.Ordinal))
                 result["warning"] = "Documents have different formats (" + left.Format + " vs " + right.Format
                     + "); the line diff compares different canonical renderings, rely on the structural section.";
             return result;
+        }
+
+        private static JsonObject CompareSignature(BlockDocument left, BlockDocument right, string leftParameter, string rightParameter)
+        {
+            string[] sections = { "Input", "Output", "InOut", "Return" };
+            var comparer = StringComparer.OrdinalIgnoreCase;
+            InterfaceMember[] Members(BlockDocument document) =>
+                document.Members.Where(m => sections.Contains(m.Section) && m.Path.IndexOf('.') < 0).ToArray();
+            Dictionary<string, InterfaceMember> Index(InterfaceMember[] members, string parameter)
+            {
+                var index = new Dictionary<string, InterfaceMember>(comparer);
+                foreach (var m in members)
+                {
+                    if (index.ContainsKey(m.Path))
+                        throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("Ambiguous signature member: " + m.Path, parameter);
+                    index.Add(m.Path, m);
+                }
+                return index;
+            }
+            var before = Members(left);
+            var after = Members(right);
+            var leftIndex = Index(before, leftParameter);
+            var rightIndex = Index(after, rightParameter);
+            var added = new JsonArray();
+            var removed = new JsonArray();
+            var types = new JsonArray();
+            var moved = new JsonArray();
+            var order = new JsonArray();
+            foreach (var m in before)
+            {
+                if (!rightIndex.TryGetValue(m.Path, out var r)) { removed.Add(MemberJson(m)); continue; }
+                if (m.Section != r.Section) moved.Add(new JsonObject { ["path"] = r.Path, ["left"] = m.Section, ["right"] = r.Section });
+                if (!SameType(m.Datatype, r.Datatype))
+                    types.Add(new JsonObject { ["section"] = r.Section, ["path"] = r.Path, ["left"] = m.Datatype, ["right"] = r.Datatype });
+            }
+            foreach (var m in after.Where(m => !leftIndex.ContainsKey(m.Path))) added.Add(MemberJson(m));
+            foreach (var section in sections)
+            {
+                string[] Common(InterfaceMember[] members, Dictionary<string, InterfaceMember> other) => members
+                    .Where(m => m.Section == section && other.TryGetValue(m.Path, out var match) && match.Section == section).Select(m => m.Path).ToArray();
+                var l = Common(before, rightIndex);
+                var r = Common(after, leftIndex);
+                if (!l.SequenceEqual(r, comparer))
+                    order.Add(new JsonObject {
+                        ["section"] = section, ["left"] = JsonSerializer.SerializeToNode(l), ["right"] = JsonSerializer.SerializeToNode(r) });
+            }
+            return new JsonObject { ["sections"] = JsonSerializer.SerializeToNode(sections),
+                ["compatible"] = added.Count + removed.Count + types.Count + moved.Count + order.Count == 0,
+                ["added"] = added, ["removed"] = removed, ["typeChanged"] = types, ["sectionChanged"] = moved, ["orderChanged"] = order };
         }
 
         private static JsonObject Describe(BlockDocument doc) => new JsonObject

@@ -1,4 +1,6 @@
 using TiaMcp.Logic.V4.Domain;
+using TiaMcp.Logic.Exchange;
+using TiaMcp.Adapters.Contracts;
 using ModelContextProtocol.Protocol;
 using System;
 using System.ComponentModel;
@@ -144,26 +146,31 @@ namespace TiaMcpServer.ModelContextProtocol
                 "{\"disabled\":[\"SCL007\",\"SCL008\"],\"maxLineLength\":120,\"maxNesting\":5,\"markers\":[\"TODO\"]}. Returns findings {rule, severity " +
                 "error|warning|info, line, message, text} sorted by line, counts per severity and the rule catalog. Heuristics only: 'data.ok' means no " +
                 "finding, NOT that TIA will compile the source; the TIA compiler (CompilePlcSoftware) remains the verdict. Nothing is saved, compiled or " +
-                "downloaded.")]
+                "downloaded. language=stl reports STL/AWL blocks, networks, labels, jumps and migration risks. language=unifiedJs reports Classic VBScript " +
+                "and browser leftovers in WinCC Unified JavaScript as hints only.")]
         public CallToolResult LintPlcSclSourceV4(
             [Description("sourceText: the SCL source text to lint.")] string sourceText = "",
             [Description("filePath: See the operation description and its bounds.")] string filePath = "",
             [Description("rules: LintRules. Supply the structured value directly; exact camelCase fields, no null or JSON string encoding.")] LintRules? rules =
                 null,
-            [Description("limit: See the operation description and its bounds.")] int limit = 500)
+            [Description("limit: See the operation description and its bounds.")] int limit = 500,
+            [Description("language: scl (default) | stl | unifiedJs.")] string language = "scl")
             => OfflineContracts
-                .Run("AnalyzePlcSclSource", () => LintPlcSclSource(sourceText, filePath, OfflineContracts.Domain(rules, "{}"), limit), writes: false, current
-                    : false);
+                .Run("AnalyzePlcSclSource", () => LintPlcSclSource(sourceText, filePath, OfflineContracts.Domain(rules, "{}"), limit, language),
+                    writes: false, current: false);
 
         public ResponseMessage LintPlcSclSource(
             [Description("sourceText: the SCL source text to lint.")] string sourceText = "",
             string filePath = "",
             [Description("rulesJson: JSON object of lint rules to enable / disable ('{}' = defaults).")] string rulesJson = "",
-            int limit = 500)
+            int limit = 500,
+            [Description("language: scl (default) | stl | unifiedJs.")] string language = "scl")
             => OfflineToolExecution.RunOfflineAnalysisTool("AnalyzePlcSclSource", meta =>
             {
                 meta["mayHaveWrittenFiles"] = false;
                 if (limit < 1 || limit > 5000) throw new ArgumentException("limit must be between 1 and 5000.");
+                if (language is not ("scl" or "stl" or "unifiedJs"))
+                    throw new AdapterPreconditionException("Set language to scl, stl or unifiedJs.", nameof(language));
                 var hasText = !string.IsNullOrWhiteSpace(sourceText);
                 var hasFile = !string.IsNullOrWhiteSpace(filePath);
                 if (hasText == hasFile) throw new ArgumentException("Exactly one of sourceText or filePath must be given.");
@@ -177,6 +184,14 @@ namespace TiaMcpServer.ModelContextProtocol
                 }
                 else source = sourceText;
                 if (source.Length > 4_000_000) throw new ArgumentException("Source exceeds 4 MB.");
+                if (language != "scl")
+                {
+                    var migration = new MigrationFindings(rulesJson, limit);
+                    if (language == "stl")
+                        return StlSourceAnalyzer.Analyze(source, hasFile ? nameof(filePath) : nameof(sourceText),
+                            () => ReadStlSymbols(filePath), migration, meta);
+                    return migration.AnalyzeUnifiedJs(source, meta);
+                }
                 var options = PlcDocumentationLogic.ParseLintOptions(rulesJson);
                 var findings = PlcDocumentationLogic.LintScl(source, options);
                 meta["lineCount"] = source.Replace("\r\n", "\n").Split('\n').Length;
@@ -194,5 +209,35 @@ namespace TiaMcpServer.ModelContextProtocol
                 return findings.Count == 0 ? "No findings in " + meta["lineCount"] + " line(s)."
                     : findings.Count + " finding(s): " + meta["errors"] + " error(s), " + meta["warnings"] + " warning(s), " + meta["infos"] + " info.";
             });
+
+        private static StlSourceAnalyzer.Symbols ReadStlSymbols(string filePath)
+        {
+            var symbols = new StlSourceAnalyzer.Symbols { Requested = !string.IsNullOrWhiteSpace(filePath) };
+            if (!symbols.Requested) return symbols;
+            var files = Directory.GetFiles(Path.GetDirectoryName(filePath)!, "*.xml");
+            Array.Sort(files, StringComparer.Ordinal);
+            symbols.SkippedFiles = Math.Max(0, files.Length - 50);
+            foreach (string path in files.Take(50))
+            {
+                try
+                {
+                    using var stream = File.OpenRead(path);
+                    if (stream.Length > TableFile.MaximumBytes) { symbols.SkippedFiles++; continue; }
+                    using var reader = new StreamReader(stream, Encoding.UTF8);
+                    var table = PlcTagTableExchange.ToTable(PlcTagTableExchange.Parse(reader.ReadToEnd()));
+                    int kind = Array.IndexOf(table.Columns, "Kind");
+                    int address = Array.IndexOf(table.Columns, "Address");
+                    int name = Array.IndexOf(table.Columns, "Name");
+                    foreach (var row in table.Rows.Where(r => r[kind] == "Tag")) symbols.Add(row[address], row[name]);
+                    symbols.Tables.Add(Path.GetFileName(path));
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException
+                    or InvalidOperationException or System.Xml.XmlException)
+                {
+                    symbols.SkippedFiles++;
+                }
+            }
+            return symbols;
+        }
     }
 }
