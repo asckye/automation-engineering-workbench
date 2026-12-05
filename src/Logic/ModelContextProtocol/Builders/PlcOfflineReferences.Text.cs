@@ -36,7 +36,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     }
                     try
                     {
-                        var doc = ParseFile(path);
+                        var doc = ReadSdDocument(path);
                         if (doc.Format != "S7DCL" || doc.BlockName.Length == 0) throw new InvalidDataException("Missing SIMATIC SD block declaration.");
                         if (doc.BlockType == "PlcStruct")
                         {

@@ -10,17 +10,19 @@ namespace TiaMcpServer.ModelContextProtocol
         private const int MaxGraphRows = 2000;
         private const int MaxGraphVisits = 10000;
 
-        private sealed class GraphReaders
+        private sealed class SymbolSites
         {
-            private readonly ILookup<string, Site> readers;
+            private readonly ILookup<string, Site> sitesByName;
             private readonly string[] names;
 
-            internal GraphReaders(IEnumerable<Entry> entries)
+            internal SymbolSites(IEnumerable<Site> sites)
             {
-                readers = entries.SelectMany(e => e.Symbols).Where(s => s.AccessKind is "Read" or "ReadWrite")
-                    .ToLookup(s => s.Name, StringComparer.Ordinal);
-                names = readers.Select(group => group.Key).OrderBy(name => name, StringComparer.Ordinal).ToArray();
+                sitesByName = sites.ToLookup(s => s.Name, StringComparer.Ordinal);
+                names = sitesByName.Select(group => group.Key).OrderBy(name => name, StringComparer.Ordinal).ToArray();
             }
+
+            internal static SymbolSites Readers(IEnumerable<Entry> entries) =>
+                new(entries.SelectMany(e => e.Symbols).Where(s => s.AccessKind is "Read" or "ReadWrite"));
 
             internal IEnumerable<Site> Overlapping(string path)
             {
@@ -31,15 +33,17 @@ namespace TiaMcpServer.ModelContextProtocol
                     // Doubled quotes toggle twice. Only a dot outside a quoted component separates ancestors.
                     if (path[i] == '"') quoted = !quoted;
                     else if (path[i] == '.' && !quoted)
-                        foreach (var site in readers[path.Substring(0, i)]) yield return site;
+                        foreach (var site in sitesByName[path.Substring(0, i)]) yield return site;
                 }
-                foreach (var site in readers[path]) yield return site;
+                foreach (var site in sitesByName[path]) yield return site;
                 string prefix = path + ".";
                 int start = Array.BinarySearch(names, prefix, StringComparer.Ordinal);
                 for (int i = start < 0 ? ~start : start; i < names.Length && names[i].StartsWith(prefix, StringComparison.Ordinal); i++)
-                    foreach (var site in readers[names[i]]) yield return site;
+                    foreach (var site in sitesByName[names[i]]) yield return site;
             }
         }
+
+        private static bool IsWrite(Site site) => site.AccessKind is "Write" or "ReadWrite";
 
         private sealed class GraphTraversal
         {
@@ -66,13 +70,11 @@ namespace TiaMcpServer.ModelContextProtocol
                 return false;
             }
 
-            private static bool IsWrite(Site site) => site.AccessKind is "Write" or "ReadWrite";
-
             internal void Trace(List<Entry> entries, string target)
             {
                 if (string.IsNullOrWhiteSpace(target)) throw new ArgumentException("Exact quoted component path required.", nameof(target));
                 var writes = entries.SelectMany(e => e.Symbols).Where(IsWrite).ToLookup(s => (s.Block, s.NetworkIndex));
-                var readers = new GraphReaders(entries);
+                var readers = SymbolSites.Readers(entries);
                 var pending = new Queue<(string Symbol, int Depth)>();
                 pending.Enqueue((target, 0));
                 var reached = new HashSet<string>(StringComparer.Ordinal) { target };
@@ -113,7 +115,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     pending.Enqueue((id, depth));
                 }
                 if (block != null) Follow(block.Id, null, 0);
-                var readers = new GraphReaders(byId.Values.Where(entry => entry != block));
+                var readers = SymbolSites.Readers(byId.Values.Where(entry => entry != block));
                 var symbols = block == null ? new[] { target } : block.Symbols.Where(IsWrite).Select(s => s.Name).Distinct(StringComparer.Ordinal);
                 foreach (string symbol in symbols)
                 {

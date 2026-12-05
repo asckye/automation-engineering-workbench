@@ -85,7 +85,7 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             if (!Path.IsPathRooted(directory) || !Directory.Exists(directory)) throw new ArgumentException("Existing absolute export directory required.");
             if (!new[] { "summary", "callers", "callees", "callPaths", "unreachable", "references", "blocks", "accesses", "writeOnly", "unresolved",
-                "trace", "impact" }.Contains(action))
+                "trace", "impact", "unusedDefinitions", "readOnlyUnwritten" }.Contains(action))
                 throw new ArgumentException("Unknown reference action.");
             OfflineAnalysisLogic.ValidatePage(offset, limit);
             if (maxDepth < 1 || maxDepth > 50) throw new ArgumentException("maxDepth must be 1..50.");
@@ -122,7 +122,7 @@ namespace TiaMcpServer.ModelContextProtocol
             }
             if (files.Count == 0) throw new ArgumentException("No exported PLC documents found; no references were queried.");
             bool simaticSd = files.Any(path => path.EndsWith(".s7dcl", StringComparison.OrdinalIgnoreCase));
-            var index = new ReferenceIndex();
+            var index = new ReferenceIndex(collectConstantUses: action == "unusedDefinitions");
             var entries = index.Entries;
             long bytes = 0;
             foreach (var path in files.OrderBy(p => p, StringComparer.Ordinal))
@@ -142,6 +142,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 index.Read(path, id);
             }
             index.Complete();
+            if (entries.Count == 0 && action == "unusedDefinitions")
+                throw new ArgumentException("No block exports could be indexed for unusedDefinitions.");
             if (entries.Count == 0 && index.Tags.Count == 0 && (!simaticSd || index.Failures.Count != 0))
                 throw new ArgumentException(simaticSd ? "No supported single-block SimaticML or SIMATIC SD files could be indexed."
                     : "No supported single-block SimaticML files could be indexed.");
@@ -202,6 +204,12 @@ namespace TiaMcpServer.ModelContextProtocol
                 AddAccessRows(entries, target, action, rows, fields);
             else if (action == "writeOnly")
                 AddWriteOnlyRows(entries, rows, fields);
+            else if (action is "unusedDefinitions" or "readOnlyUnwritten")
+            {
+                fields["notCovered"] = ReferenceAuditLimits(action);
+                if (action == "unusedDefinitions") AddUnusedDefinitions(index, rows);
+                else AddReadOnlyUnwritten(index, names, rows, fields);
+            }
             else if (action == "unresolved")
                 AddUnresolvedRows(index, unresolved, names, rows, fields);
             else if (action is "trace" or "impact")

@@ -32,7 +32,10 @@ namespace TiaMcpServer.ModelContextProtocol
         [McpServerTool(Name = "AnalyzePlcReferences"),
                 Description("[L2][Validation][OFFLINE] Query SimaticML block/tag-table exports and V20/V21 SIMATIC SD .s7dcl files recursively " +
                 "(max 2000 files / 64 MiB). Actions: " +
-                "summary, callers, callees, callPaths, unreachable, references, accesses, writeOnly, unresolved, trace, impact. " +
+                "summary, callers, callees, callPaths, unreachable, references, accesses, writeOnly, unresolved, trace, impact, " +
+                "unusedDefinitions, readOnlyUnwritten. The last two report definitions without an observed reference and reads without an observed write. " +
+                "unusedDefinitions requires indexed block exports. A readOnlyUnwritten symbol can be a path below a top-level DB member " +
+                "with kind globalDbMember. " +
                 "Trace follows reads to writes in the same network. Impact lists readers and transitive callers. Sites include access direction, network " +
                 "and, for .s7dcl, file line. SimaticML takes precedence over a sibling .s7dcl with the same basename. " +
                 "Reports missing or ambiguous callees, failures, cycles and truncation. coverage.notRead lists gaps including UDTs and external .scl files. " +
@@ -40,10 +43,12 @@ namespace TiaMcpServer.ModelContextProtocol
                 "An empty result is not proof of no references. No TIA calls or writes.")]
         public CallToolResult AnalyzePlcReferencesV4(
             [Description("Absolute directory of exports from one PLC/scope, scanned recursively.")] string directory,
-            [Description("summary | callers | callees | callPaths | unreachable | references | accesses | writeOnly | unresolved | trace | impact")]
+            [Description("summary | callers | callees | callPaths | unreachable | references | accesses | writeOnly | unresolved | trace | impact | " +
+                "unusedDefinitions | readOnlyUnwritten")]
             string action = "summary",
             [Description("Exact block name or relative file ID. For quoted symbol paths such as \"Motor\".\"Run\", " +
-                "references matches exactly, accesses also lists members, and trace and impact include reads of whole parents and members.")]
+                "references matches exactly, accesses also lists members, and trace and impact include reads of whole parents and members. " +
+                "unusedDefinitions and readOnlyUnwritten ignore target and scan the supplied exports.")]
             string target = "",
             [Description("Maximum hop depth for callPaths, trace or impact, 1..50. Direct readers and direct callers are one hop from the target.")]
             int maxDepth = 10,

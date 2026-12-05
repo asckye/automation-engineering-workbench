@@ -6595,6 +6595,20 @@
               "action": "writeOnly"
             }
           },
+          "unusedDefinitions": {
+            "argumentsMode": "complete",
+            "arguments": {
+              "sourceDirectory": "C:\\Temp\\exports",
+              "action": "unusedDefinitions"
+            }
+          },
+          "readOnlyUnwritten": {
+            "argumentsMode": "complete",
+            "arguments": {
+              "sourceDirectory": "C:\\Temp\\exports",
+              "action": "readOnlyUnwritten"
+            }
+          },
           "unresolved": {
             "argumentsMode": "complete",
             "arguments": {
@@ -6626,6 +6640,8 @@
           "For accesses, readCount and writeCount both include ReadWrite sites. SIMATIC SD .s7dcl sites and calls carry a 1-based file line. LAD/FBD := pins use the supplied callee interface to identify InOut. Inspect unknownCount and coverage.notRead for unverified directions and other gaps.",
           "A sibling SimaticML block with the same basename takes precedence over .s7dcl. External .scl sources and UDTs appear in coverage.notRead.",
           "For writeOnly, each row is a symbol written with no observed read in the supplied exports. Symbols with unknown access are counted in excludedForUnknownAccess.",
+          "unusedDefinitions requires block exports and lists unreferenced tags, user constants, GlobalDBs and top-level DB members with their definition file.",
+          "readOnlyUnwritten counts reads without a known write to the symbol, parent or member. For kind=globalDbMember, symbol can be a path below the top-level member. file is the first read site. Check notCovered for both actions.",
           "For unresolved, kind distinguishes call and symbol rows. Without a tag-table export, symbolCheck is notRead and only calls are checked.",
           "In data.evidence.data, trace depth counts network hops from the quoted symbol. Reads of a whole parent or a member overlap on component boundaries. A hop needs separate read and write occurrences in the same network. Rows group repeated writes by from, to, block, network and viaWriteKind, so distinct write kinds retain separate rows. cyclesStopped counts cycle-closing symbol pairs.",
           "For impact, kind=reader identifies a network reading the symbol, a parent or a member. A block target lists readers of its writes in other blocks. kind=caller identifies a calling network. Follow path from the target to the site. Direct readers and direct callers of a block are at depth 1. For trace and impact, truncated marks omitted traversal at maxDepth, 2000 rows or 10000 visits. hasMore refers to paging the reported rows. Inspect coverage.notRead for missing exports or networks.",
@@ -23134,6 +23150,20 @@
               "action": "writeOnly"
             }
           },
+          "unusedDefinitions": {
+            "argumentsMode": "complete",
+            "arguments": {
+              "sourceDirectory": "C:\\Temp\\exports",
+              "action": "unusedDefinitions"
+            }
+          },
+          "readOnlyUnwritten": {
+            "argumentsMode": "complete",
+            "arguments": {
+              "sourceDirectory": "C:\\Temp\\exports",
+              "action": "readOnlyUnwritten"
+            }
+          },
           "unresolved": {
             "argumentsMode": "complete",
             "arguments": {
@@ -23164,6 +23194,8 @@
         "resultReading": [
           "For accesses, readCount and writeCount both include ReadWrite sites. Inspect unknownCount and coverage.notRead for gaps.",
           "For writeOnly, each row is a symbol written with no observed read in the supplied exports. Symbols with unknown access are counted in excludedForUnknownAccess.",
+          "unusedDefinitions requires block exports and lists unreferenced tags, user constants, GlobalDBs and top-level DB members with their definition file.",
+          "readOnlyUnwritten counts reads without a known write to the symbol, parent or member. For kind=globalDbMember, symbol can be a path below the top-level member. file is the first read site. Check notCovered for both actions.",
           "For unresolved, kind distinguishes call and symbol rows. Without a tag-table export, symbolCheck is notRead and only calls are checked.",
           "In data.evidence.data, trace depth counts network hops from the quoted symbol. Reads of a whole parent or a member overlap on component boundaries. A hop needs separate read and write occurrences in the same network. Rows group repeated writes by from, to, block, network and viaWriteKind, so distinct write kinds retain separate rows. cyclesStopped counts cycle-closing symbol pairs.",
           "For impact, kind=reader identifies a network reading the symbol, a parent or a member. A block target lists readers of its writes in other blocks. kind=caller identifies a calling network. Follow path from the target to the site. Direct readers and direct callers of a block are at depth 1. For trace and impact, truncated marks omitted traversal at maxDepth, 2000 rows or 10000 visits. hasMore refers to paging the reported rows. Inspect coverage.notRead for missing exports or networks."

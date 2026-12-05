@@ -15,7 +15,7 @@ namespace TiaMcpServer.ModelContextProtocol
     public static partial class OfflineAnalysisLogic
     {
 
-        private static BlockDocument ParseTextSource(string text, Dictionary<string, string> resources, string format)
+        private static BlockDocument ParseTextSource(string text, Dictionary<string, string> resources, string format, Action<string, bool>? readSdDeclaration)
         {
             var doc = new BlockDocument { Format = format };
             var lines = text.Replace("\r\n", "\n").Split('\n');
@@ -110,6 +110,8 @@ namespace TiaMcpServer.ModelContextProtocol
                             "FUNCTION_BLOCK" => "FB", "FUNCTION" => "FC", "ORGANIZATION_BLOCK" => "OB", "DATA_BLOCK" => "GlobalDB", "TYPE" => "PlcStruct", _ =>
                                 decl.Groups[1].Value
                         };
+                        if (decl.Groups[4].Success && doc.BlockType is "FC" or "GlobalDB")
+                            readSdDeclaration?.Invoke(codeTrim.Substring(decl.Groups[4].Index), false);
                         if (doc.BlockType == "FC" && decl.Groups[4].Success)
                             doc.Members.Add(new InterfaceMember { Section = "Return", Path = "Ret_Val", Datatype = decl.Groups[4].Value.Trim() });
                         if (doc.BlockType == "GlobalDB") doc.InstanceOf = decl.Groups[4].Value;
@@ -138,6 +140,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     if (section != null)
                     {
                         var m = MemberRegex.Match(codeTrim);
+                        readSdDeclaration?.Invoke(m.Success ? m.Groups[3].Value : codeTrim, false);
                         if (m.Success)
                         {
                             var name = MemberPathSegment(m.Groups[1].Value.Trim('"'));
@@ -162,6 +165,10 @@ namespace TiaMcpServer.ModelContextProtocol
                         continue;
                     }
                 }
+
+                // SD DB exports can place start-value assignments after END_VAR, including array and structure initializers.
+                if (doc.BlockType == "GlobalDB" && section == null && (current == null || implicitBody))
+                    readSdDeclaration?.Invoke(codeTrim, true);
 
                 if (upper == "NETWORK" || upper.StartsWith("NETWORK ", StringComparison.Ordinal))
                 {

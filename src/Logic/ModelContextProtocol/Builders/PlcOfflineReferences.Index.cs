@@ -133,6 +133,14 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             internal readonly List<Entry> Entries = new List<Entry>();
             internal readonly Dictionary<string, (string DataType, string Address)> Tags = new Dictionary<string, (string, string)>(StringComparer.Ordinal);
+            internal readonly List<(string Name, string Kind, string Table, string File)> TagDefinitions = new();
+            internal ILookup<string, string> TagKinds => TagDefinitions.ToLookup(d => d.Name, d => d.Kind, StringComparer.Ordinal);
+            internal readonly HashSet<string>? ConstantUses;
+            internal ReferenceIndex(bool collectConstantUses = false)
+            {
+                if (collectConstantUses) ConstantUses = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            }
+
             internal readonly JsonArray NotRead = new JsonArray();
             internal readonly JsonArray Failures = new JsonArray();
             internal readonly JsonArray Warnings = new JsonArray();
@@ -157,16 +165,24 @@ namespace TiaMcpServer.ModelContextProtocol
                     if (document.Root?.Elements().Any(e => e.Name.LocalName == "SW.Tags.PlcTagTable") == true)
                     {
                         var table = PlcTagTableExchange.ToTable(PlcTagTableExchange.Parse(document));
+                        string tableName = PlcTagTableExchange.Name(document);
                         int name = Array.IndexOf(table.Columns, "Name"), type = Array.IndexOf(table.Columns, "DataType");
-                        int address = Array.IndexOf(table.Columns, "Address");
-                        foreach (var row in table.Rows) Tags[row[name]] = (row[type], row[address]);
+                        int address = Array.IndexOf(table.Columns, "Address"), kind = Array.IndexOf(table.Columns, "Kind");
+                        foreach (var row in table.Rows)
+                        {
+                            Tags[row[name]] = (row[type], row[address]);
+                            TagDefinitions.Add((row[name], row[kind], tableName, id));
+                        }
                         TagTables++;
                         return;
                     }
                     if (document.Root?.Name.LocalName == "Document" && OfflineAnalysisLogic.SimaticBlock(document.Root) is XElement udt
                         && udt.Name.LocalName == "SW.Types.PlcStruct" && OfflineAnalysisLogic.Child(udt, "AttributeList") is XElement attributes
                         && OfflineAnalysisLogic.Child(attributes, "Name") is XElement typeName)
+                    {
                         RememberUdt(typeName.Value.Trim(), InterfaceMembers(attributes).Where(m => m.Section == "None").Select(m => m.Name));
+                        if (ConstantUses != null) ReadInterfaceConstants(attributes, ConstantUses);
+                    }
                     ReadBlock(PlcDocumentEditing.ValidateBlockDocument(document, editable: false), id, path);
                 }
                 catch (Exception ex)
@@ -203,6 +219,13 @@ namespace TiaMcpServer.ModelContextProtocol
                 entry.Language = PlcDocumentEditing.Value(attributes, "ProgrammingLanguage");
                 if (networks.Length == 0 && entry.Language is "STL" or "GRAPH")
                     unread.Add(new JsonObject { ["file"] = id, ["reason"] = entry.Language + " block source is not classified" });
+                if (ConstantUses != null)
+                {
+                    ReadInterfaceConstants(attributes, ConstantUses);
+                    foreach (var constant in networks.SelectMany(n => n.Descendants()).Where(e => e.Name.LocalName == "Constant"
+                        && e.Parent?.Name.LocalName == "Access" && (string?)e.Parent.Attribute("Scope") == "GlobalConstant"))
+                        if ((string?)constant.Attribute("Name") is string name) ConstantUses.Add(name);
+                }
                 Entries.Add(entry);
                 ClassifiedNetworks += classified;
                 foreach (var gap in unread) NotRead.Add(gap);

@@ -141,7 +141,9 @@ namespace TiaMcpServer.ModelContextProtocol
 
         // ------------------------------------------------------------------ parsing
 
-        public static BlockDocument ParseFile(string path)
+        public static BlockDocument ParseFile(string path) => ParseFile(path, null);
+
+        internal static BlockDocument ParseFile(string path, Action<string, bool>? readSdDeclaration)
         {
             if (string.IsNullOrWhiteSpace(path) || !Path.IsPathRooted(path))
                 throw new ArgumentException("Absolute document file path required: '" + path + "'.");
@@ -151,10 +153,12 @@ namespace TiaMcpServer.ModelContextProtocol
             string? s7res = null;
             var resPath = Path.ChangeExtension(path, ".s7res");
             if (!string.Equals(resPath, path, StringComparison.OrdinalIgnoreCase) && File.Exists(resPath)) s7res = File.ReadAllText(resPath, Encoding.UTF8);
-            return ParseText(text, path, s7res);
+            return ParseText(text, path, s7res, readSdDeclaration);
         }
 
-        public static BlockDocument ParseText(string text, string sourcePath, string? s7resText = null)
+        public static BlockDocument ParseText(string text, string sourcePath, string? s7resText = null) => ParseText(text, sourcePath, s7resText, null);
+
+        private static BlockDocument ParseText(string text, string sourcePath, string? s7resText, Action<string, bool>? readSdDeclaration)
         {
             var body = (text ?? "").TrimStart('﻿');
             var ext = Path.GetExtension(sourcePath ?? "").ToLowerInvariant();
@@ -162,7 +166,7 @@ namespace TiaMcpServer.ModelContextProtocol
             if (LooksLikeXml(body)) doc = ParseSimaticMl(body);
             else doc =
                 ParseTextSource(body, ReadS7Res(s7resText), ext == ".scl" ? "SCL" : ext == ".s7dcl" ? "S7DCL"
-                    : (body.IndexOf("NETWORK", StringComparison.Ordinal) >= 0 ? "S7DCL" : "SCL"));
+                    : (body.IndexOf("NETWORK", StringComparison.Ordinal) >= 0 ? "S7DCL" : "SCL"), readSdDeclaration);
             doc.SourcePath = sourcePath ?? "";
             return doc;
         }

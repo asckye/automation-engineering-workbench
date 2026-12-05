@@ -49,6 +49,8 @@ V14 SP1–V21 的全部八个发布版本都提供 `RunReadOnlyToolBatch`、`Pre
 
 `AnalyzePlcReferences` 从 SimaticML 和 V20/V21 SIMATIC SD `.s7dcl` 导出中提取显式调用和全局符号读写点。同目录同名块优先采用 SimaticML。
 读写点带有网络号，`.s7dcl` 还提供源文件行号。`trace` 按网络追踪读写关系，`impact` 列出读者与逐级调用者，`coverage.notRead` 记录未读到的文件、网络或未核实的参数方向。
+`unusedDefinitions` 列出所给导出中未见引用的变量、用户常量、全局 DB 及其顶层成员，并标出定义文件。
+`readOnlyUnwritten` 列出有读取但未见写入的符号，父项或成员的写入也计入。两个动作均忽略 `target`，结果的 `notCovered` 列出外部写入等盲区。
 遗漏文件、未知调用和歧义需随结果一起报告。编辑工具不会自动保存工程，编译选项必须按实际 schema 指定；导入成功、内容核对成功、编译成功分别判断。完整示例统一见[调用示例库](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/manuals/real-machine-testing.md)。
 
 ## PLC Tools 环境
