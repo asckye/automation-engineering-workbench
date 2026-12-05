@@ -20,6 +20,14 @@
 
 - PLCSIM Advanced plant models now write each changed output with a single PLCSIM call. The PROFIdrive model holds ZSW1 bits 4 and 5 while STW1 bit 10 is clear. If the fault cause has been removed, an acknowledgement raised during that interval can clear the fault when PLC control returns, provided the request is still high.
 - PLCSIM Advanced 设备模型现在对每个发生变化的输出只调用一次 PLCSIM。STW1 位 10 为 0 时，PROFIdrive 模型保持 ZSW1 位 4 和位 5 的值。若故障原因已消除，在此期间置位的故障确认请求可在 PLC 恢复控制时清除故障，前提是请求仍为高电平。
+- `AnalyzePlcReferences` and `AuditEngineeringExports` match PLC symbols without regard to case and keep the spelling of the definition. SCL InOut actuals count as read-write, writes inside FOR, WHILE and REPEAT bodies are classified correctly, and unquoted user-block calls in `.s7dcl` SCL are indexed. Cross-block checks can therefore report new shared-write findings for InOut parameters.
+- `AnalyzePlcReferences` 和 `AuditEngineeringExports` 匹配 PLC 符号时不区分大小写，并沿用定义处的写法。SCL 的 InOut 实参计为读写，FOR、WHILE、REPEAT 循环体内的写入可正确识别，`.s7dcl` SCL 中未加引号的用户块调用也会被索引。因此跨块检查可能针对 InOut 参数报告新的共享写入。
+- PLCSIM Advanced plant models update ZSW1 as soon as a `fault` step sets or clears a fault. A scenario is reported as over budget only when steps remain unrun. STL analysis accepts German mnemonics, `:P` edge suffixes and absolute instance DBs. Signature comparison checks members nested in inline structs. The Unified JavaScript check finds writes in template expressions, prefix increments and every compound assignment.
+- PLCSIM Advanced 设备模型在 `fault` 步骤设置或清除故障后立即更新 ZSW1。只有仍有未执行的步骤时，场景才报告超出时间预算。STL 分析支持德文助记符、`:P` 边沿后缀和绝对地址的背景 DB。签名比较会检查内联结构中的嵌套成员。Unified JavaScript 检查可识别模板表达式中的写入、前置自增自减以及所有复合赋值。
+- All XML input is parsed with DTDs prohibited and a size limit. Diagnostic bundles keep release keys, process keys and public key tokens readable, mask every other key, token, password, secret, credential and cookie field, and scrub setting labels and short account names in XML.
+- 所有 XML 输入均在禁止 DTD 并限制大小的条件下解析。诊断包保留发行版密钥、进程密钥和公钥令牌的可读性，屏蔽其他所有含 key、token、password、secret、credential、cookie 的字段，并清理 XML 中的设置标签和短账户名。
+- The online target allowlist is audited before it is changed or removed, so a failed audit leaves the file unchanged. Input paths refuse DOS device names and links that resolve to a network share; mapped drive letters still work. Update links open only release pages of this project. A changed batch or program import plan returns `PLAN_STALE` whether approval is on or off, and new objects are checked for name and number clashes before the first import. Each PLC tools installer step stops after 300 seconds. Approval credentials are tied to the action and access level.
+- 在线目标白名单在修改或删除前先写审计记录，审计失败时原文件保持不变。输入路径拒绝 DOS 设备名和最终指向网络共享的链接，映射的驱动器号仍可使用。更新链接只打开本项目的发布页。批量导入或程序导入的计划发生变化时，无论是否开启审批都返回 `PLAN_STALE`；新建对象会在首次导入前检查名称和编号冲突。PLC 工具安装器每一步最长运行 300 秒。审批凭据与操作和访问级别绑定。
 
 ## [4.2.0] - 2026-12-05
 
