@@ -7,6 +7,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
+using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -130,7 +131,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
             try
             {
-                var doc = XDocument.Load(path, LoadOptions.PreserveWhitespace);
+                var doc = SafeXml.LoadDocument(path, LoadOptions.PreserveWhitespace);
                 var db = doc.Descendants().FirstOrDefault(x => x.Name.LocalName == "SW.Blocks.GlobalDB");
                 var attrs = db?.Element("AttributeList");
                 var members = ReadMembers(path).Take(maxMembers).Select(MemberToJson).ToArray();
@@ -186,7 +187,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
         private static PlcDbMemberFact[] ReadMembers(string path)
         {
-            var doc = XDocument.Load(path, LoadOptions.PreserveWhitespace);
+            var doc = SafeXml.LoadDocument(path, LoadOptions.PreserveWhitespace);
             return doc.Descendants()
                 .Where(x => x.Name.LocalName == "Section" && (x.Attribute("Name")?.Value ?? "") == "Static")
                 .SelectMany(x => x.Elements().Where(y => y.Name.LocalName == "Member"))

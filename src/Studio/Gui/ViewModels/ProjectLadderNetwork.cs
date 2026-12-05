@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
+using TiaMcp.Adapters.Contracts;
 using TiaOpenness.Contracts.Models;
 using LadTextRenderer = PlcRendering::TiaMcpServer.ModelContextProtocol.LadTextRenderer;
 
@@ -144,7 +144,7 @@ public sealed record ProjectLadderNetwork(string Title, IReadOnlyList<LadderRung
 
     internal static IReadOnlyList<ProjectLadderNetwork> FromXml(string xml)
     {
-        var sections = XDocument.Parse(xml).Descendants().Where(e => e.Name.LocalName == "SW.Blocks.CompileUnit")
+        var sections = SafeXml.ParseDocument(xml).Descendants().Where(e => e.Name.LocalName == "SW.Blocks.CompileUnit")
             .Select(unit => unit.Descendants().Where(e => e.Name.LocalName == "CallInfo")
                 .SelectMany(call => call.Elements().Where(p => p.Name.LocalName == "Parameter")
                     .Select(p => (Block: (string?)call.Attribute("Name"), Pin: (string?)p.Attribute("Name"), Section: (string?)p.Attribute("Section"))))

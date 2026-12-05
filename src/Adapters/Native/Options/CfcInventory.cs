@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO.Compression;
 using System.Linq;
 using System.Xml;
+using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcp.Adapters.Native.Options;
 
@@ -25,7 +26,8 @@ internal static class CfcInventory
                     if (!entry.FullName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)) continue;
                     using var stream = entry.Open();
                     using var reader = XmlReader
-                        .Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, IgnoreWhitespace = true, IgnoreComments = true });
+                        .Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, MaxCharactersInDocument = SafeXml.MaximumCharacters,
+                            IgnoreWhitespace = true, IgnoreComments = true });
                     while (reader.Read())
                     {
                         if (reader.NodeType != XmlNodeType.Element) continue;

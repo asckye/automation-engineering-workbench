@@ -292,7 +292,7 @@ namespace TiaMcpServer.ModelContextProtocol
             return null;
         }
 
-        public static IEnumerable<string> UnexpandedTypes(string planned) => DbMembers(XElement.Parse(planned, LoadOptions.PreserveWhitespace))
+        public static IEnumerable<string> UnexpandedTypes(string planned) => DbMembers(SafeXml.ParseElement(planned, LoadOptions.PreserveWhitespace))
             .Where(Unexpanded).Select(ReferencedType).OfType<string>().Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.Ordinal);
 
         // Capture the declaration from the bound PLC before import. Only its interface participates in the preview token.
@@ -300,7 +300,7 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             var document = ParseDocument(xml, true);
             if (Block(document).Name.LocalName != "SW.Types.PlcStruct" || Name(document) != name) return null;
-            var block = XElement.Parse(Canonical(document), LoadOptions.PreserveWhitespace);
+            var block = SafeXml.ParseElement(Canonical(document), LoadOptions.PreserveWhitespace);
             var sections = block.Element("AttributeList")?.Element("Interface")?.Elements().SingleOrDefault();
             return DeclarationSection(sections);
         }
@@ -327,9 +327,9 @@ namespace TiaMcpServer.ModelContextProtocol
             difference = null;
             removed = false;
             if (declarations.Count == 0) return readback;
-            var block = XElement.Parse(readback, LoadOptions.PreserveWhitespace);
+            var block = SafeXml.ParseElement(readback, LoadOptions.PreserveWhitespace);
             var shapes = declarations.ToDictionary(pair => pair.Key, pair => DeclarationShape(pair.Value), StringComparer.Ordinal);
-            var unexpanded = DbMembers(XElement.Parse(planned, LoadOptions.PreserveWhitespace)).Where(Unexpanded)
+            var unexpanded = DbMembers(SafeXml.ParseElement(planned, LoadOptions.PreserveWhitespace)).Where(Unexpanded)
                 .ToLookup(m => (m.Name, MemberLocation(m), ReferencedType(m)));
             foreach (var member in DbMembers(block))
             {
@@ -408,7 +408,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
         internal static (string Label, bool ExtraInUdt, bool NamesMember) ReadbackDetail(string planned, string readback)
         {
-            XElement ParseSide(string xml) => NormalizeEmptyElements(XElement.Parse(xml, LoadOptions.PreserveWhitespace));
+            XElement ParseSide(string xml) => NormalizeEmptyElements(SafeXml.ParseElement(xml, LoadOptions.PreserveWhitespace));
             return DescribeDifference(ParseSide(planned), ParseSide(readback), "");
         }
 

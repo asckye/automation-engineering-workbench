@@ -7,6 +7,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
+using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -405,7 +406,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
         private static string[] ExtractDeclaredTags(string tagXml)
         {
-            var doc = XDocument.Parse(tagXml, LoadOptions.PreserveWhitespace);
+            var doc = SafeXml.ParseDocument(tagXml, LoadOptions.PreserveWhitespace);
             return doc.Descendants("Hmi.Tag.Tag")
                 .Select(x => x.Element("AttributeList")?.Element("Name")?.Value ?? "")
                 .Select(CleanClassicTagName)
@@ -417,7 +418,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
         private static string[] ExtractControllerTagsFromTagTableXml(string tagXml)
         {
-            var doc = XDocument.Parse(tagXml, LoadOptions.PreserveWhitespace);
+            var doc = SafeXml.ParseDocument(tagXml, LoadOptions.PreserveWhitespace);
             return doc.Descendants("Hmi.Tag.Tag")
                 .Select(x => x.Element("LinkList")?.Element("ControllerTag")?.Element("Name")?.Value ?? "")
                 .Select(CleanClassicTagName)
@@ -429,7 +430,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
         private static string[] ExtractReferencedTagsFromScreenXml(string screenXml)
         {
-            var doc = XDocument.Parse(screenXml, LoadOptions.PreserveWhitespace);
+            var doc = SafeXml.ParseDocument(screenXml, LoadOptions.PreserveWhitespace);
             var names = doc.Descendants()
                 .Where(x => x.Name.LocalName == "Name" &&
                     (x.Parent?.Name.LocalName == "Tag" || x.Parent?.Name.LocalName == "Value"))

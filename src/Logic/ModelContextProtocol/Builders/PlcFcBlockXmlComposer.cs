@@ -7,6 +7,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
+using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -45,7 +46,7 @@ namespace TiaMcpServer.ModelContextProtocol
             var outputs = outputMembers?.ToArray() ?? throw new ArgumentNullException(nameof(outputMembers));
             ValidateMembers(inputs.Concat(outputs).ToArray());
 
-            var st = XElement.Parse("<StructuredText xmlns=\"" + StructuredTextNs + "\">" + structuredTextInnerXml + "</StructuredText>");
+            var st = SafeXml.ParseElement("<StructuredText xmlns=\"" + StructuredTextNs + "\">" + structuredTextInnerXml + "</StructuredText>");
 
             // CompileUnit ObjectList: 网络级 Comment + Title
             var compileUnitObjList = new XElement("ObjectList",
@@ -169,7 +170,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
             try
             {
-                var doc = XDocument.Load(path, LoadOptions.PreserveWhitespace);
+                var doc = SafeXml.LoadDocument(path, LoadOptions.PreserveWhitespace);
                 var fc = doc.Descendants().FirstOrDefault(x => x.Name.LocalName == "SW.Blocks.FC");
                 var attrs = fc?.Element("AttributeList");
                 var members = doc.Descendants()

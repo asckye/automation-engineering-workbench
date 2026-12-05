@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Xml.Linq;
+using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4.Construction;
 
 namespace TiaMcpServer.ModelContextProtocol
@@ -461,14 +461,14 @@ namespace TiaMcpServer.ModelContextProtocol
             string error = "";
             try
             {
-                XDocument.Parse(xml);
+                SafeXml.ParseDocument(xml);
             }
             catch (Exception ex)
             {
                 try
                 {
                     // StructuredText inner XML 是供 Block Composer 嵌入的片段，允许多个同级节点。
-                    XDocument.Parse("<Fragment>" + xml + "</Fragment>");
+                    SafeXml.ParseDocument("<Fragment>" + xml + "</Fragment>");
                 }
                 catch /* swallow(parse-fallback): 片段包装仍无法解析时报告最初的 XML 解析错误 */
                 {

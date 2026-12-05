@@ -7,6 +7,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
+using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -114,7 +115,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
             try
             {
-                var doc = XDocument.Parse(xml, LoadOptions.PreserveWhitespace);
+                var doc = SafeXml.ParseDocument(xml, LoadOptions.PreserveWhitespace);
                 var screen = doc.Descendants("Hmi.Screen.Screen").FirstOrDefault();
                 if (screen == null)
                 {

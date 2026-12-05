@@ -41,7 +41,8 @@ namespace TiaMcpServer.Siemens
                     if (!entry.FullName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)) continue;
                     using var stream = entry.Open();
                     using var reader = XmlReader
-                        .Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, IgnoreWhitespace = true, IgnoreComments = true });
+                        .Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, MaxCharactersInDocument = SafeXml.MaximumCharacters,
+                            IgnoreWhitespace = true, IgnoreComments = true });
                     while (reader.Read())
                     {
                         if (reader.NodeType != XmlNodeType.Element) continue;

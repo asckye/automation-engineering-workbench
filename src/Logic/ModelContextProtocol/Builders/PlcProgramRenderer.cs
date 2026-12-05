@@ -9,6 +9,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Xml.Linq;
+using TiaMcp.Adapters.Contracts;
 using TiaGitAddIn.Services.SimaticMl;
 using TiaMcp.Logic.V4;
 
@@ -157,7 +158,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     var page = new Page { Block = block, Source = Path.GetFullPath(file), Version = parsed.EngineeringVersion ?? "unspecified" };
                     foreach (var unit in block.CompileUnits)
                     {
-                        var xml = XElement.Parse(unit.Network?.RawXml ?? "<NetworkSource />");
+                        var xml = SafeXml.ParseElement(unit.Network?.RawXml ?? "<NetworkSource />");
                         string language = unit.ProgrammingLanguage ?? block.ProgrammingLanguage ?? "unknown";
                         string code = LadTextRenderer.Code(new XElement("NetworkSource", xml));
                         bool graph = unit.Network?.Format == "FlgNet" && (language == "LAD" || language == "FBD");
@@ -313,7 +314,7 @@ namespace TiaMcpServer.ModelContextProtocol
         // Presentation only: retain the shared routing, node identities, labels and inspection findings.
         private static string PrimerSvg(string drawing, out string[] findings)
         {
-            var svg = XElement.Parse(drawing);
+            var svg = SafeXml.ParseElement(drawing);
             XNamespace ns = svg.Name.Namespace;
             int width = (int)svg.Attribute("width")!, height = (int)svg.Attribute("height")!;
             svg.SetAttributeValue("width", LadderWidth);

@@ -9,6 +9,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
+using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -92,7 +93,7 @@ namespace TiaMcpServer.ModelContextProtocol
         private static List<AnnotationRow> ScanXml(string filePath, string xml, Regex regex)
         {
             var rows = new List<AnnotationRow>();
-            var xdoc = XDocument.Parse(xml, LoadOptions.SetLineInfo);
+            var xdoc = SafeXml.ParseDocument(xml, LoadOptions.SetLineInfo);
             var root = xdoc.Root;
             if (root == null) return rows;
             var block = root.Elements().FirstOrDefault(e => Local(e).StartsWith("SW.", StringComparison.Ordinal))

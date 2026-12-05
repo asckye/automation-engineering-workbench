@@ -7,6 +7,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
+using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -159,7 +160,7 @@ namespace TiaMcpServer.ModelContextProtocol
             try
             {
                 var text = File.ReadAllText(path, Encoding.UTF8);
-                var doc = XDocument.Parse(text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
+                var doc = SafeXml.ParseDocument(text, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
                 var localNames = (doc.Root == null
                         ? Enumerable.Empty<XElement>()
                         : doc.Root.DescendantsAndSelf())

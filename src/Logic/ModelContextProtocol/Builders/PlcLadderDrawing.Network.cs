@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Xml.Linq;
+using TiaMcp.Adapters.Contracts;
 using TiaGitAddIn.Models.Lad;
 using TiaGitAddIn.Models.Sact;
 using TiaGitAddIn.Services;
@@ -43,7 +44,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
         internal static string NetworkSvg(NetworkSourceDefinition network, Func<string, string?> callLink, ISet<string>? unknownParts = null)
         {
-            var xml = XElement.Parse(network.RawXml!);
+            var xml = SafeXml.ParseElement(network.RawXml!);
             var wires = xml.Descendants().Where(e => e.Name.LocalName == "Wire").ToArray();
             var components = SimaticMlToSactMapper.MapNetworkBody(network);
             var routingIds =

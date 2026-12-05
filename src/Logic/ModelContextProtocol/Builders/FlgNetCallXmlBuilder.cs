@@ -7,6 +7,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
+using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -174,7 +175,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
             try
             {
-                var doc = XDocument.Load(path, LoadOptions.PreserveWhitespace);
+                var doc = SafeXml.LoadDocument(path, LoadOptions.PreserveWhitespace);
                 var flgNet = doc.Descendants().FirstOrDefault(x => x.Name.LocalName == "FlgNet");
                 if (flgNet == null && doc.Root?.Name.LocalName == "FlgNet")
                     flgNet = doc.Root;

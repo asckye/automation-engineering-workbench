@@ -9,6 +9,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
+using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -100,7 +101,7 @@ namespace TiaMcpServer.ModelContextProtocol
         private static BlockDocument ParseSimaticMl(string xml)
         {
             var doc = new BlockDocument { Format = "SimaticML" };
-            var xdoc = XDocument.Parse(xml, LoadOptions.None);
+            var xdoc = SafeXml.ParseDocument(xml, LoadOptions.None);
             var root = xdoc.Root ?? throw new InvalidDataException("Empty XML document.");
             var block = SimaticBlock(root);
             if (block == null)

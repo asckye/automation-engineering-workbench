@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Xml.Linq;
+using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -49,7 +50,7 @@ namespace TiaMcpServer.ModelContextProtocol
             var temps = tempMembers?.ToArray() ?? throw new ArgumentNullException(nameof(tempMembers));
             ValidateMembers(inputs.Concat(outputs).Concat(inouts).Concat(statics).Concat(temps).ToArray());
 
-            var st = XElement.Parse("<StructuredText xmlns=\"" + StructuredTextNs + "\">" + structuredTextInnerXml + "</StructuredText>");
+            var st = SafeXml.ParseElement("<StructuredText xmlns=\"" + StructuredTextNs + "\">" + structuredTextInnerXml + "</StructuredText>");
 
             return new XDocument(
                 new XDeclaration("1.0", "utf-8", null),

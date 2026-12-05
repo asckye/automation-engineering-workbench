@@ -7,6 +7,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
+using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -134,7 +135,7 @@ namespace TiaMcpServer.ModelContextProtocol
             try
             {
                 var members = ReadMembers(path).Take(maxMembers).ToArray();
-                var doc = XDocument.Load(path, LoadOptions.PreserveWhitespace);
+                var doc = SafeXml.LoadDocument(path, LoadOptions.PreserveWhitespace);
                 root["ok"] = doc.Descendants().Any(x => x.Name.LocalName == "SW.Types.PlcStruct") &&
                            members.Length > 0 &&
                            members.All(x => !string.IsNullOrWhiteSpace(x.Name) && !string.IsNullOrWhiteSpace(x.Datatype));
@@ -174,7 +175,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
         private static PlcUdtMemberFact[] ReadMembers(string path)
         {
-            var doc = XDocument.Load(path, LoadOptions.PreserveWhitespace);
+            var doc = SafeXml.LoadDocument(path, LoadOptions.PreserveWhitespace);
             return doc.Descendants()
                 .Where(x => x.Name.LocalName == "Member")
                 .Select(x => new PlcUdtMemberFact(

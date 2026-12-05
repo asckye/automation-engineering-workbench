@@ -1,6 +1,5 @@
 using System.IO;
 using System.Linq;
-using System.Xml;
 using System.Xml.Linq;
 
 namespace TiaMcp.Adapters.Contracts
@@ -11,7 +10,7 @@ namespace TiaMcp.Adapters.Contracts
         {
             XNamespace ua = "http://opcfoundation.org/UA/2011/03/UANodeSet.xsd";
             using var stream = file.OpenRead();
-            using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
+            using var reader = SafeXml.Open(stream);
             var root = XDocument.Load(reader).Root;
             if (root?.Name == ua + "UANodeSet")
             {

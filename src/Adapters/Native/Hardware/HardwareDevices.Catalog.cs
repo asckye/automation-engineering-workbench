@@ -341,7 +341,7 @@ namespace TiaMcp.Adapters
                 }
 
                 XDocument doc;
-                try { doc = XDocument.Load(path); }
+                try { doc = SafeXml.LoadDocument(path); }
                 catch /* swallow(parse-fallback): Unreadable or malformed GSDML files cannot provide catalog candidates; continue with the remaining files. */ { continue; }
 
                 var vendor = doc.Descendants().FirstOrDefault(e => e.Name.LocalName == "ProfileHeader")?.Attribute("VendorName")?.Value;

@@ -281,7 +281,7 @@ namespace TiaMcp.Adapters.Native.Plc
                     tempFile = Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory, "tia-mcp-wt-" + Guid.NewGuid().ToString("N") + ".xml");
                     if (File.Exists(tempFile)) File.Delete(tempFile);
                     WatchNative.Export(table, new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(tempFile)), ExportOptions.None);
-                    doc = XDocument.Load(tempFile);
+                    doc = SafeXml.LoadDocument(tempFile);
                     meta["entriesBefore"] = WatchTableEntryXml.Entries(doc).Count();
                 }
                 else

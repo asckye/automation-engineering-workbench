@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -34,7 +35,7 @@ namespace TiaMcpServer.ModelContextProtocol
         public static string Render(string xml)
         {
             XDocument doc;
-            try { doc = XDocument.Parse(xml); }
+            try { doc = SafeXml.ParseDocument(xml); }
             catch (Exception ex) { return "Could not parse block XML: " + ex.Message; }
 
             StripNamespaces(doc);

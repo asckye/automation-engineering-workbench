@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
+using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcpServer.Siemens
 {
@@ -178,7 +179,7 @@ namespace TiaMcpServer.Siemens
             {
                 if (!Path.IsPathRooted(referenceAmlPath)) throw new ArgumentException("referenceAmlPath must be absolute.");
                 if (!File.Exists(referenceAmlPath)) throw new FileNotFoundException("referenceAmlPath not found: " + referenceAmlPath, referenceAmlPath);
-                var reference = XDocument.Load(referenceAmlPath, LoadOptions.None);
+                var reference = SafeXml.LoadDocument(referenceAmlPath, LoadOptions.None);
                 var refRoot = reference.Root ?? throw new InvalidDataException("Reference AML is empty.");
                 if (refRoot.Name.LocalName != "CAEXFile")
                     throw new InvalidDataException("Reference AML root must be CAEXFile, found " + refRoot.Name.LocalName + ".");

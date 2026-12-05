@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -98,7 +99,7 @@ namespace TiaMcpServer.ModelContextProtocol
             var body = (rawText ?? "").TrimStart('\uFEFF');
             if (doc.Format == "SimaticML" && OfflineAnalysisLogic.LooksLikeXml(body))
             {
-                var root = XDocument.Parse(body).Root;
+                var root = SafeXml.ParseDocument(body).Root;
                 if (root != null)
                 {
                     var index = 0;

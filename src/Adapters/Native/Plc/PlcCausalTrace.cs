@@ -80,7 +80,7 @@ namespace TiaMcp.Adapters.Native.Plc
                     catch (Exception ex) { warnings.Add($"Export failed for '{blockName}': {ex.Message}"); continue; }
 
                     XDocument doc;
-                    try { doc = XDocument.Load(xmlPath); }
+                    try { doc = SafeXml.LoadDocument(xmlPath); }
                     catch (Exception ex) { warnings.Add($"Parse failed for '{blockName}': {ex.Message}"); continue; }
 
                     PlcCausalTraceParser.AnalyzeBlock(doc, blockName, blockPath, normTag, tag, writeSites, readSites, allConditions);

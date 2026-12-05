@@ -21,7 +21,7 @@ namespace TiaMcp.Adapters.Contracts
             var writeSites = new List<object?>();
             var readSites = new List<object?>();
             var conditions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var doc = XDocument.Load(xmlPath);
+            var doc = SafeXml.LoadDocument(xmlPath);
             string blockName = doc.Descendants().FirstOrDefault(e => e.Name.LocalName == "Name")?.Value ?? Path.GetFileNameWithoutExtension(xmlPath);
             AnalyzeBlock(doc, blockName, blockName, NormalizeOperand(tag), tag, writeSites, readSites, conditions);
             return new Dictionary<string, object?>

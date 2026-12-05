@@ -6,6 +6,7 @@ using System.Security;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
+using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -86,7 +87,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
             try
             {
-                var doc = XDocument.Parse(xml, LoadOptions.PreserveWhitespace);
+                var doc = SafeXml.ParseDocument(xml, LoadOptions.PreserveWhitespace);
                 var table = doc.Descendants("Hmi.Tag.TagTable").FirstOrDefault();
                 if (table == null)
                 {
