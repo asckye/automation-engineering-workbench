@@ -23,6 +23,24 @@ public sealed class HostLifecycleTests
     private static Task<Process> Restart(VisibleHost host, ProcessStartInfo start, Func<VisibleHost, Task>? requestShutdown = null,
         Func<VisibleHost, Task<bool>>? confirmForce = null) => HostLifecycleService.Restart(host, start, requestShutdown, confirmForce, CooperativeTiming);
 
+    private static async Task<VisibleHost> WaitForRegistration(HostLifecycleService service, Process process,
+        bool requireHttpPrefix = false, bool mustRemainRegistered = false)
+    {
+        var elapsed = Stopwatch.StartNew();
+        while (!process.HasExited && elapsed.Elapsed < TestDeadlines.Hang)
+        {
+            var host = service.Discover().SingleOrDefault(candidate => candidate.Pid == process.Id);
+            if (mustRemainRegistered && host is null)
+                throw new Xunit.Sdk.XunitException($"Registration for host PID {process.Id} disappeared after the legacy record was rewritten. Process exited: {process.HasExited}.");
+            if (host != null && (!requireHttpPrefix || host.HttpPrefix != null)) return host;
+            var remaining = TestDeadlines.Hang - elapsed.Elapsed;
+            if (remaining <= TimeSpan.Zero) break;
+            await Task.Delay(remaining < ShortTiming.PollInterval ? remaining : ShortTiming.PollInterval);
+        }
+        string expected = requireHttpPrefix ? "registration with an HTTP prefix" : "registration";
+        throw new Xunit.Sdk.XunitException($"Host PID {process.Id} did not reach {expected} after {elapsed.Elapsed}. Process exited: {process.HasExited}.");
+    }
+
     private static async Task KillLeakedHost(Process process, VisibleHost identity)
     {
         if (process.HasExited) return;
@@ -67,11 +85,7 @@ public sealed class HostLifecycleTests
         internal async Task Ready()
         {
             var service = new HostLifecycleService(Data, "4.0.0-beta.2");
-            for (int attempt = 0; attempt < 100 && !Process.HasExited; attempt++)
-            {
-                if (service.Discover().Any(host => host.Pid == Process.Id)) break;
-                await Task.Delay(ShortTiming.PollInterval);
-            }
+            await WaitForRegistration(service, Process);
             Assert.Contains(service.Discover(), host => host.Pid == Process.Id);
         }
         internal async Task Shutdown(VisibleHost _)
@@ -210,11 +224,7 @@ public sealed class HostLifecycleTests
         try
         {
             var service = new HostLifecycleService(data, "4.0.0-beta.2");
-            for (int attempt = 0; attempt < 100 && !process.HasExited; attempt++)
-            {
-                if (service.Discover().Any(host => host.Pid == process.Id)) break;
-                await Task.Delay(ShortTiming.PollInterval);
-            }
+            await WaitForRegistration(service, process);
             Assert.Contains(service.Discover(), host => host.Pid == process.Id);
             int requests = 0, confirmations = 0; var elapsed = Stopwatch.StartNew();
             var stopping = Stop(identity, _ => { requests++; return Task.CompletedTask; }, async _ => {
@@ -346,13 +356,7 @@ public sealed class HostLifecycleTests
         try
         {
             var service = new HostLifecycleService(data, "4.0.0-beta.2");
-            VisibleHost? host = null;
-            for (int attempt = 0; attempt < 100 && !process.HasExited; attempt++)
-            {
-                host = service.Discover().SingleOrDefault(candidate => candidate.Pid == process.Id);
-                if (host != null) break;
-                await Task.Delay(ShortTiming.PollInterval);
-            }
+            var host = await WaitForRegistration(service, process);
             Assert.NotNull(host);
             Assert.Equal(expected.StartTicks, host.StartTicks);
             Assert.Equal("http", host.Transport);
@@ -362,13 +366,7 @@ public sealed class HostLifecycleTests
             var legacyRecord = JsonNode.Parse(File.ReadAllText(recordPath))!.AsObject();
             legacyRecord.Remove("hostVersion"); legacyRecord.Remove("httpPrefix");
             File.WriteAllText(recordPath, legacyRecord.ToJsonString());
-            VisibleHost? legacy = null;
-            for (int attempt = 0; attempt < 100 && !process.HasExited; attempt++)
-            {
-                legacy = service.Discover().Single(candidate => candidate.Pid == process.Id);
-                if (legacy.HttpPrefix != null) break;
-                await Task.Delay(ShortTiming.PollInterval);
-            }
+            var legacy = await WaitForRegistration(service, process, requireHttpPrefix: true, mustRemainRegistered: true);
             Assert.NotNull(legacy);
             Assert.True(legacy.OlderVersion);
             Assert.True(Uri.TryCreate(legacy.HttpPrefix, UriKind.Absolute, out var endpoint));
@@ -379,11 +377,7 @@ public sealed class HostLifecycleTests
             replacementIdentity = expected with { Pid = replacement.Id, StartTicks = replacement.StartTime.ToUniversalTime().Ticks };
             Assert.True(process.HasExited);
             Assert.Equal(0, process.ExitCode);
-            for (int attempt = 0; attempt < 100 && !replacement.HasExited; attempt++)
-            {
-                if (service.Discover().Any(candidate => candidate.Pid == replacement.Id)) break;
-                await Task.Delay(ShortTiming.PollInterval);
-            }
+            await WaitForRegistration(service, replacement);
             Assert.Contains(service.Discover(), candidate => candidate.Pid == replacement.Id);
             await Stop(replacementIdentity, RequestShutdown);
             Assert.Equal(0, replacement.ExitCode);
