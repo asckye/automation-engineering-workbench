@@ -1330,13 +1330,13 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "descriptionSha256": "59bb50a4492f9223f0972f1927ffffb5a8597baf6bc5a84d83161c3eec8acc57",
+      "descriptionSha256": "1aa10219ac91205641579f4875c9758c5134dcea0f134e42ec28255a01f5b70e",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "action": {
             "default": "summary",
-            "description": "summary | callers | callees | callPaths | unreachable | references | accesses | writeOnly | unresolved | trace | impact | unusedDefinitions | readOnlyUnwritten",
+            "description": "summary | callers | callees | callPaths | unreachable | references | accesses | writeOnly | unresolved | trace | impact | unusedDefinitions | readOnlyUnwritten | stateMachines (SCL CASE sequences)",
             "enum": [
               "summary",
               "callers",
@@ -1350,7 +1350,8 @@
               "trace",
               "impact",
               "unusedDefinitions",
-              "readOnlyUnwritten"
+              "readOnlyUnwritten",
+              "stateMachines"
             ],
             "examples": [
               "callers"
@@ -1392,7 +1393,7 @@
           },
           "target": {
             "default": "",
-            "description": "Exact block name or relative file ID. For quoted symbol paths such as \"Motor\".\"Run\", references matches exactly, accesses also lists members, and trace and impact include reads of whole parents and members. unusedDefinitions and readOnlyUnwritten ignore target and scan the supplied exports.",
+            "description": "Exact block name or relative file ID. For quoted symbol paths such as \"Motor\".\"Run\", references matches exactly, accesses also lists members, and trace and impact include reads of whole parents and members. unusedDefinitions and readOnlyUnwritten ignore target. stateMachines matches a block name or file base name exactly, ignoring case.",
             "examples": [
               "FB_Pump"
             ],
