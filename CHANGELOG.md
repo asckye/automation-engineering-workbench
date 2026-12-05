@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [4.1.2] - 2026-12-04
+
 ### Fixed
 
 - The Workbench recognises a firewall rule for a single IPv4 address when Windows reports it as a range with identical endpoints.
