@@ -9,13 +9,13 @@
   "toolCount": 524,
   "note": "Full product roster. Lite advertises the unified proposal, shared Foundation tools, F00, discovery bridge and host-only tools intersected with this release. Withdrawn lifecycle tools are absent. Runtime tools/list is authoritative.",
   "callDiscipline": {
-    "parameters": 2934,
+    "parameters": 2937,
     "parametersUndocumented": 769,
     "parametersFromVocabulary": 769,
     "toolsWithUndocumentedParameters": 203,
     "toolsWithEnumHints": 174,
     "enumHints": 272,
-    "defaultHints": 1694,
+    "defaultHints": 1697,
     "examplesCurated": 524,
     "recipes": 55
   },
@@ -2065,10 +2065,11 @@
         "unitName",
         "swImportOptions",
         "importOptions",
+        "expectedPlanHash",
         "confirm",
         "expectedProjectFile"
       ],
-      "description": "[PLC foundation; native unverified][WRITE] [v17-exchange-safe-v1] Native type XML import into exact group. No version rewrite. Preview and no overwrite by default. Optional unitName selects an exact standard software unit on V16–V21; group paths are relative to its root. Root behavior is unchanged when absent. Explicit swImportOptions and culture importOptions default empty and appear in preview; unsupported combinations return UNSUPPORTED_CAPABILITY. Examples: GetToolUsage(toolName: \"ImportPlcType\"), optionally operation or language. Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "description": "[PLC foundation; native unverified][WRITE] [v17-exchange-safe-v1] Native type XML import into exact group. No version rewrite. Preview and no overwrite by default. Optional unitName selects an exact standard software unit on V16–V21; group paths are relative to its root. Root behavior is unchanged when absent. Explicit swImportOptions and culture importOptions default empty and appear in preview; unsupported combinations return UNSUPPORTED_CAPABILITY. Overwrite preview inspects backup blockers, lists every replacement in data.evidence.targetState, and reports blockers in recoveryWarning and recoverySkipped. fingerprintStatus is available, unsupported-release (V14 SP1 blocks/types), unavailable (no provider or records), unavailable-inconsistent (provider reports inconsistency), not-applicable (tag tables), or not-read-blocked (identity and backup blocker only). Apply with data.evidence.planHash as expectedPlanHash to recheck the targets before import. Examples: GetToolUsage(toolName: \"ImportPlcType\"), optionally operation or language. Native behaviorPolicy=current; V4 native acceptance is pending.",
       "example": "{\"softwarePath\":\"\\u003Cexact softwarePath from GetProjectTree\\u003E\",\"groupPath\":\"\",\"importPath\":\"C:\\\\Examples\\\\exports\\\\UDT_Status.xml\",\"dryRun\":true,\"confirm\":false,\"overwrite\":false}"
     },
     {
@@ -2114,10 +2115,11 @@
         "dryRun",
         "unitName",
         "importOptions",
+        "expectedPlanHash",
         "confirm",
         "expectedProjectFile"
       ],
-      "description": "[PLC foundation; native unverified][WRITE] [v17-exchange-safe-v1] Native table XML import into exact folder. No fallback. Preview and no overwrite by default. Optional unitName selects an exact standard software unit on V16–V21; group paths are relative to its root. Root behavior is unchanged when absent. Explicit swImportOptions and culture importOptions default empty and appear in preview; unsupported combinations return UNSUPPORTED_CAPABILITY. Examples: GetToolUsage(toolName: \"ImportPlcTagTable\"), optionally operation or language. Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "description": "[PLC foundation; native unverified][WRITE] [v17-exchange-safe-v1] Native table XML import into exact folder. No fallback. Preview and no overwrite by default. Optional unitName selects an exact standard software unit on V16–V21; group paths are relative to its root. Root behavior is unchanged when absent. Explicit swImportOptions and culture importOptions default empty and appear in preview; unsupported combinations return UNSUPPORTED_CAPABILITY. Overwrite preview inspects backup blockers, lists every replacement in data.evidence.targetState, and reports blockers in recoveryWarning and recoverySkipped. fingerprintStatus is available, unsupported-release (V14 SP1 blocks/types), unavailable (no provider or records), unavailable-inconsistent (provider reports inconsistency), not-applicable (tag tables), or not-read-blocked (identity and backup blocker only). Apply with data.evidence.planHash as expectedPlanHash to recheck the targets before import. Examples: GetToolUsage(toolName: \"ImportPlcTagTable\"), optionally operation or language. Native behaviorPolicy=current; V4 native acceptance is pending.",
       "example": "{\"softwarePath\":\"\\u003Cexact softwarePath from GetProjectTree\\u003E\",\"folderPath\":\"\",\"importPath\":\"\\u003Cdata.outputFile from completed ExportPlcTagTable\\u003E\",\"dryRun\":true,\"confirm\":false,\"overwrite\":false}"
     },
     {
@@ -3448,7 +3450,7 @@
         "apiPath",
         "scenario"
       ],
-      "description": "[L2][Simulation][ONLINE-WRITE] Run an ordered PLCSIM Advanced scenario with instance, mode (singleStep or default), optional stopOnFailure and 1..500 write, waitMs or assert steps. Write/assert values are name-to-scalar maps; assertions may include tolerance and note. Default dryRun=true validates the plan only; execution requires dryRun=false and confirmRun=true. Returns step evidence and assertion counts. An unknown write stops execution without replay. Virtual CPU only. Example: {\"scenario\":{\"instance\":\"MCP_SIM\",\"mode\":\"default\",\"steps\":[{\"write\":{\"MCP_SimDB.Start\":true}},{\"waitMs\":300},{\"assert\":{\"MCP_SimDB.Running\":true}}]},\"dryRun\":true,\"confirmRun\":false} (Sample targets require binding; GetToolUsage explains this release's parameters and results.). Examples: GetToolUsage(toolName: \"RunPlcSimAdvancedTestScenario\"), optionally operation or language. Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "description": "[L2][Simulation][ONLINE-WRITE] Run an ordered PLCSIM Advanced scenario with instance, mode (singleStep or default), optional stopOnFailure and 1..500 write, waitMs, cycles, assert or waitUntil steps. Assertions compare tag values with optional tolerance. In singleStep, cycles advances the CPU, waitUntil checks at Freeze up to maxCycles, and traceTags records per-cycle changes. In default mode, waitUntil polls at pollMs up to timeoutMs. The scenario budget is 240 seconds. Default dryRun=true previews the plan. Execution requires dryRun=false and confirmRun=true. Returns step evidence and assertion counts. An unknown write stops execution without replay. Virtual CPU only. Example: {\"scenario\":{\"instance\":\"MCP_SIM\",\"mode\":\"default\",\"steps\":[{\"write\":{\"MCP_SimDB.Start\":true}},{\"waitMs\":300},{\"assert\":{\"MCP_SimDB.Running\":true}}]},\"dryRun\":true,\"confirmRun\":false} (Sample targets require binding; GetToolUsage explains this release's parameters and results.). Examples: GetToolUsage(toolName: \"RunPlcSimAdvancedTestScenario\"), optionally operation or language. Native behaviorPolicy=current; V4 native acceptance is pending.",
       "example": "{\"scenario\":{\"instance\":\"MCP_SIM\",\"mode\":\"default\",\"steps\":[{\"write\":{\"MCP_SimDB.Start\":true}},{\"waitMs\":300},{\"assert\":{\"MCP_SimDB.Running\":true}}]},\"dryRun\":true,\"confirmRun\":false}"
     },
     {
@@ -5417,10 +5419,11 @@
         "unitName",
         "swImportOptions",
         "importOptions",
+        "expectedPlanHash",
         "confirm",
         "expectedProjectFile"
       ],
-      "description": "[PLC foundation; native unverified][WRITE] [v17-exchange-safe-v1] Native XML import into exact group; V14 SCL interface-only XML cannot restore or replace full programs; empty group means root. No version rewrite or fallback. Preview by default; overwrite defaults false. Optional unitName selects an exact standard software unit on V16–V21; group paths are relative to its root. Root behavior is unchanged when absent. Explicit swImportOptions and culture importOptions default empty and appear in preview; unsupported combinations return UNSUPPORTED_CAPABILITY. Examples: GetToolUsage(toolName: \"ImportPlcBlock\"), optionally operation or language. Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "description": "[PLC foundation; native unverified][WRITE] [v17-exchange-safe-v1] Native XML import into exact group; V14 SCL interface-only XML cannot restore or replace full programs; empty group means root. No version rewrite or fallback. Preview by default; overwrite defaults false. Optional unitName selects an exact standard software unit on V16–V21; group paths are relative to its root. Root behavior is unchanged when absent. Explicit swImportOptions and culture importOptions default empty and appear in preview; unsupported combinations return UNSUPPORTED_CAPABILITY. Overwrite preview inspects backup blockers, lists every replacement in data.evidence.targetState, and reports blockers in recoveryWarning and recoverySkipped. fingerprintStatus is available, unsupported-release (V14 SP1 blocks/types), unavailable (no provider or records), unavailable-inconsistent (provider reports inconsistency), not-applicable (tag tables), or not-read-blocked (identity and backup blocker only). Apply with data.evidence.planHash as expectedPlanHash to recheck the targets before import. Examples: GetToolUsage(toolName: \"ImportPlcBlock\"), optionally operation or language. Native behaviorPolicy=current; V4 native acceptance is pending.",
       "example": "{\"softwarePath\":\"\\u003Cexact softwarePath from GetProjectTree\\u003E\",\"groupPath\":\"\",\"importPath\":\"\\u003Cdata.outputFile from completed ExportPlcBlock\\u003E\",\"dryRun\":true,\"confirm\":false,\"overwrite\":false}"
     },
     {
@@ -7195,7 +7198,7 @@
         "limit",
         "sourceDirectory"
       ],
-      "description": "[L2][Validation][OFFLINE] Recursively query SimaticML block and tag-table exports (max 2000 files / 64 MiB). Actions: summary, callers, callees, callPaths, unreachable, references, accesses, writeOnly, unresolved, trace, impact. Trace follows reads to writes in the same network. Impact lists readers and transitive callers. Uses explicit CallInfo and global Symbol nodes only. Sites include access direction and network location. Reports missing or ambiguous callees, failures, cycles and truncation. coverage.notRead lists gaps including UDTs and text SCL/S7DCL. coverageComplete and safeToDelete are always false. An empty result is not proof of no references. No TIA calls or writes. Example: {\"sourceDirectory\":\"C:\\\\Temp\\\\exports\",\"action\":\"callers\",\"target\":\"FB_Pump\"} (Sample targets require binding; GetToolUsage explains this release's parameters and results.). Examples: GetToolUsage(toolName: \"AnalyzePlcReferences\"), optionally operation or language. directory and sourceDirectory are mutually exclusive parameter alternatives. Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "description": "[L2][Validation][OFFLINE] Query SimaticML block/tag-table exports and V20/V21 SIMATIC SD .s7dcl files recursively (max 2000 files / 64 MiB). Actions: summary, callers, callees, callPaths, unreachable, references, accesses, writeOnly, unresolved, trace, impact. Trace follows reads to writes in the same network. Impact lists readers and transitive callers. Sites include access direction, network and, for .s7dcl, file line. SimaticML takes precedence over a sibling .s7dcl with the same basename. Reports missing or ambiguous callees, failures, cycles and truncation. coverage.notRead lists gaps including UDTs and external .scl files. coverageComplete and safeToDelete are always false. An empty result is not proof of no references. No TIA calls or writes. Example: {\"sourceDirectory\":\"C:\\\\Temp\\\\exports\",\"action\":\"callers\",\"target\":\"FB_Pump\"} (Sample targets require binding; GetToolUsage explains this release's parameters and results.). Examples: GetToolUsage(toolName: \"AnalyzePlcReferences\"), optionally operation or language. directory and sourceDirectory are mutually exclusive parameter alternatives. Native behaviorPolicy=current; V4 native acceptance is pending.",
       "example": "{\"sourceDirectory\":\"C:\\\\Temp\\\\exports\",\"action\":\"callers\",\"target\":\"FB_Pump\"}"
     },
     {

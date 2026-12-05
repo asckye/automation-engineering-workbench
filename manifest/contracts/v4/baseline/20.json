@@ -1502,7 +1502,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "descriptionSha256": "cb1382b507d0b7a2277959d1c5a36179bf7aabc094ca261c5195048a1cc73ced",
+      "descriptionSha256": "9edca693d671b5c61f0e3c30a587fa9cc6cac8bb2959239a9b653dd6c4e4cc58",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -21553,7 +21553,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "95389de24ffad62bfe3cc8123028532f1c927b0c190fbd471df541badcb0fbd1",
+      "descriptionSha256": "36a52b6ec5725747bbfeee46aa83c76c1928a6587e2050c2f8c45952c407462e",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -21566,6 +21566,11 @@
             "default": true,
             "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
+          },
+          "expectedPlanHash": {
+            "default": "",
+            "description": "expectedPlanHash: copy data.evidence.planHash from the reviewed preview. A changed target returns PLAN_STALE. Approval binds its precheck automatically.",
+            "type": "string"
           },
           "expectedProjectFile": {
             "default": "",
@@ -22111,7 +22116,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "494edec100986fd0ff900ba27ee1f58e5bb259e5e30f4292d8631d14802c0ecf",
+      "descriptionSha256": "67920247d5cdbf05d43fe0a7f48a7ef1a0d2634e6681313223d7f26dad890c80",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -22124,6 +22129,11 @@
             "default": true,
             "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
+          },
+          "expectedPlanHash": {
+            "default": "",
+            "description": "expectedPlanHash: copy data.evidence.planHash from the reviewed preview. A changed target returns PLAN_STALE. Approval binds its precheck automatically.",
+            "type": "string"
           },
           "expectedProjectFile": {
             "default": "",
@@ -22259,7 +22269,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "4646568e0e93ad6e647ea0925d3a9a2d21333f669c8331ef70860f63f999db2a",
+      "descriptionSha256": "76f0f8abec2f956bfb99a3d668aaf38346d3ee859ef086fb04b4a13d64565dfd",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -22272,6 +22282,11 @@
             "default": true,
             "description": "dryRun: true (default) previews; false executes.",
             "type": "boolean"
+          },
+          "expectedPlanHash": {
+            "default": "",
+            "description": "expectedPlanHash: copy data.evidence.planHash from the reviewed preview. A changed target returns PLAN_STALE. Approval binds its precheck automatically.",
+            "type": "string"
           },
           "expectedProjectFile": {
             "default": "",
@@ -30285,6 +30300,11 @@
                     "minLength": 1,
                     "type": "string"
                   },
+                  "maxTraceEvents": {
+                    "maximum": 2000,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
                   "mode": {
                     "minLength": 0,
                     "pattern": "^([sS][iI][nN][gG][lL][eE][sS][tT][eE][pP]|[dD][eE][fF][aA][uU][lL][tT])$",
@@ -30344,6 +30364,75 @@
                           "additionalProperties": false,
                           "minProperties": 0,
                           "properties": {
+                            "cycles": {
+                              "maximum": 100000,
+                              "minimum": 1,
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "cycles"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "minProperties": 0,
+                          "properties": {
+                            "maxCycles": {
+                              "maximum": 100000,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "note": {
+                              "minLength": 0,
+                              "type": "string"
+                            },
+                            "pollMs": {
+                              "maximum": 5000,
+                              "minimum": 10,
+                              "type": "integer"
+                            },
+                            "timeoutMs": {
+                              "maximum": 60000,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "tolerance": {
+                              "type": "number"
+                            },
+                            "waitUntil": {
+                              "additionalProperties": {
+                                "anyOf": [
+                                  {
+                                    "minLength": 0,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "boolean"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "maxProperties": 500,
+                              "minProperties": 1,
+                              "type": "object"
+                            }
+                          },
+                          "required": [
+                            "waitUntil"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "minProperties": 0,
+                          "properties": {
                             "assert": {
                               "additionalProperties": {
                                 "anyOf": [
@@ -30387,6 +30476,17 @@
                   },
                   "stopOnFailure": {
                     "type": "boolean"
+                  },
+                  "traceTags": {
+                    "items": {
+                      "maxLength": 128,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 32,
+                    "minItems": 1,
+                    "type": "array",
+                    "uniqueItems": true
                   }
                 },
                 "required": [
@@ -35993,7 +36093,7 @@
         "openWorldHint": true,
         "readOnlyHint": false
       },
-      "descriptionSha256": "16f62cde16e4734ae076e3c748e794d7755f56e27687f2ede2e929d146ca897b",
+      "descriptionSha256": "901a6278d41dfae191d35d8563881674f18c8d4c761f7eb6166ed99051f215ff",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -36020,12 +36120,17 @@
           },
           "scenario": {
             "additionalProperties": false,
-            "description": "scenario: object containing instance, mode and ordered write, waitMs or assert steps.",
+            "description": "Scenario with instance, mode, ordered steps and optional singleStep traceTags (1..32) and maxTraceEvents (default 500, max 2000).",
             "minProperties": 0,
             "properties": {
               "instance": {
                 "minLength": 1,
                 "type": "string"
+              },
+              "maxTraceEvents": {
+                "maximum": 2000,
+                "minimum": 1,
+                "type": "integer"
               },
               "mode": {
                 "minLength": 0,
@@ -36086,6 +36191,75 @@
                       "additionalProperties": false,
                       "minProperties": 0,
                       "properties": {
+                        "cycles": {
+                          "maximum": 100000,
+                          "minimum": 1,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "cycles"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "minProperties": 0,
+                      "properties": {
+                        "maxCycles": {
+                          "maximum": 100000,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "note": {
+                          "minLength": 0,
+                          "type": "string"
+                        },
+                        "pollMs": {
+                          "maximum": 5000,
+                          "minimum": 10,
+                          "type": "integer"
+                        },
+                        "timeoutMs": {
+                          "maximum": 60000,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "tolerance": {
+                          "type": "number"
+                        },
+                        "waitUntil": {
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "minLength": 0,
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "maxProperties": 500,
+                          "minProperties": 1,
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "waitUntil"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "minProperties": 0,
+                      "properties": {
                         "assert": {
                           "additionalProperties": {
                             "anyOf": [
@@ -36129,6 +36303,17 @@
               },
               "stopOnFailure": {
                 "type": "boolean"
+              },
+              "traceTags": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "minItems": 1,
+                "type": "array",
+                "uniqueItems": true
               }
             },
             "required": [
