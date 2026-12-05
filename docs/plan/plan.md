@@ -1,6 +1,6 @@
 # 路线图与待办（v4.2.0）
 
-状态：现行 · 最后核对：2026-11-27，master `b1d48f670`；v4.0.1 已发布（2026-11-27，修复版，GitHub latest）
+状态：现行 · 最后核对：2026-12-05，master `5da3d103`；v4.2.0 已发布（2026-12-05，功能版，GitHub latest）
 
 本页是开发计划：按版本记录范围、任务状态、放行门槛和待维护者决定，取代已归档的[路线图](../archive/development/roadmap.md)和[重构计划](../archive/development/refactor-plan.md)（阶段 0–8 的 P0–P8 任务表、历史目标和风险留在那里）。
 
@@ -439,13 +439,43 @@ GA-LOWS 由离线测试和 V17 真实复验数据的回放覆盖，不在真机�
 | FEAT-VC-c | 同一工具的场景可选 `plantModel`：数字反馈、气缸、一阶惯性/积分、PROFIdrive 握手四类模型和故障注入，纯逻辑计算 | 4.2，已合并 `d917773e`（2026-12-05，第二批）；PROFIdrive 状态字边界与模型调用计数两项 LOW 记在收件箱 | 2026-12-03 |
 | FEAT-PROD-b | `AnalyzePlcReferences` 索引 V20/V21 `.s7dcl` 的调用与读写点（解析器已有，缺读写点抽取）；`.s7res` 回写不做 | 4.2，已合并 `ebc60208`（2026-12-05，第一批）；`.s7res` 回写不做 | 2026-12-03 |
 | FEAT-AUDIT-b | `AnalyzePlcReferences` 增加 `unusedDefinitions`、`readOnlyUnwritten` 动作；SCL CASE 顺控状态机提取与 Mermaid 图 | 4.2，b1 已合并 `055495b6`（2026-12-05，第二批：`unusedDefinitions`、`readOnlyUnwritten`）；b2 状态机提取与 Mermaid 图未做 | 2026-12-03 |
-| FEAT-PROD-c | 项目文本翻译：待译分片、术语表与占位符校验、回填到副本 | 4.2，第 3 梯队；等 VM 上的真实 XLSX 列布局，新增工具名另行批准 | 2026-12-03 |
+| FEAT-PROD-c | 项目文本翻译：待译分片、术语表与占位符校验、回填到副本 | 转 4.3 第 4 批；方案与新增工具名已批准（2026-12-05），等 VM 上的真实 XLSX 列布局 | 2026-12-05 |
 | FEAT-MIG-a | STL/AWL 结构与寻址风险拆解；WinCC Unified JS 中经典 VBS 写法的检查（只提示，不拦截写入） | 4.2，a1 已合并 `33bcf997`（2026-12-05，第二批：`AnalyzePlcSclSource` 的 `language` 参数）；a2 待 VM 样本与新增载体批准 | 2026-12-03 |
 | FEAT-GUARD-a | 覆盖写入前的目标状态复核，只做 PLC 块、UDT 和变量表：预览时记下目标状态（`ModifiedDate`，V15.1 起加指纹），worker 在同一调用里写前复核，不一致报 `PLAN_STALE`；批准多一次只读调用；核对导入现有错误码不变；排在 STAGED-41 第二部分之后；“已是目标内容则不写”仍不做 | 4.2，已合并 `52359c13`、`032815e4`（2026-12-05，第一批）；VM 上核对修改时间与指纹在恢复导出和编译后保持不变 | 2026-12-03 |
 | 生态目录刷新 | `reference/v21-ecosystem.json` 新条目由 Opus 按证据准则核实后再改，修正过时的 `ourTools` | 4.2 | 2026-12-03 |
 | FEAT-VC-d | PLCSIM Advanced 硬件中断与存档点、联合验收配方 | 4.2，第 4 梯队；等 VM 上的 API 成员清单，配方须先实测 | 2026-12-03 |
-| FEAT-PROD-d | 本机 TIA 离线帮助检索 | 4.2，第 4 梯队；先调研帮助格式，新增工具名、摘录长度另行批准 | 2026-12-03 |
+| FEAT-PROD-d | 本机 TIA 离线帮助检索 | 转 4.3 第 2 批；方案与新增工具名已批准（2026-12-05），帮助格式已在 VM 取样 | 2026-12-05 |
 | FEAT-MIG-b | AML 离线对账；驱动与工艺轴一致性核对等真机证据 | 4.2，第 4 梯队；等 AML 样本 | 2026-12-03 |
+
+## 4.3
+
+### 外挂组件库、工作台组件库页与极速工程闭环（维护者 2026-12-05 批准）
+
+来自 2026-12-05 的交接（收件箱 `bin-build/refactor/tasks/WORKBENCH-LIBRARY-AND-SPEED-HANDOFF.md`）。维护者 2026-12-05 在 v4.2.0 公开后明确批准交接头部的四项授权，原话见下；转写时按 [ADR 0043](../standards/decisions/0043-recording-maintainer-approvals.md) 记下日期和依据。四项授权批准方向和接口扩展；各批任务中因设计有意改变而需要改动的检查、断言或基线，仍逐条以“Record maintainer approval”提交登记，依据写“维护者 2026-12-05 批准 4.3 交接授权 N”，不在授权范围内的检查改动先问维护者。交接中的前提在写任务说明前逐条对照当时的 master 核实，过时的在任务说明中更正。
+
+维护者批准（2026-12-05）：
+
+1. 套用新版中英文 README 重写稿（`README-REWRITE-DRAFT.zh-CN.md`、`README-REWRITE-DRAFT.en.md`），第 0 批先落地并通过 `check-repository -NoBinaries`；稿中功能说法先核对代码，未交付的不写。
+2. FEAT-PROD-c（项目文本翻译分片、术语锁与占位符回填）和 FEAT-PROD-d（本机 TIA 离线帮助检索）的方案和所需新增工具名；工具名在任务说明中按动词加名词规范定稿，八版契约基线和 `manifest/tools-list.json` 用正式工具重新捕获。仓库和交付包不携带任何西门子帮助或库文件。
+3. 外挂式组件库架构：`data/` 下可热插拔的轻量外挂库包（空库时不提示、不打扰）、库块引脚与防呆调用契约索引、`GetSessionState` 中不超过 200 字节的库摘要、激活 P8-31f（外部全局库与母版落位）、从老项目提炼高复用块，以及必要的契约重捕获。
+4. 工作台新增第 8 个一级页面“组件库 / Libraries”（`Ctrl+8`，先补 ADR，遵守现有主题令牌和无障碍门禁，不放宽任何断言）、`@lib:` 待用篮与项目块回流入库，以及 FEAT-SPEED-a、FEAT-XREF-hmi、FEAT-MECH-a。
+
+| 编号 | 内容 | 批次 | 状态 |
+|---|---|---|---|
+| DOCS-README | 套用中英文 README 重写稿，核对功能说法；同步本页状态头 | 第 0 批 | 已合并（2026-12-05；稿中功能说法经独立核对后改正，未交付的状态机提取不写） |
+| FEAT-LIB-a | 在 `StandardPackageStore` 上支持轻量外挂组件包（`componentLibrary` 与现有整机标准包两档）、启用状态持久化、空库静默；不附带西门子库文件 | 第 1 批 | 未开始 |
+| FEAT-LIB-b | 库块接口卡（引脚、依赖闭包、可选防呆调用契约）索引器；lite 档库检索入口、`GetSessionState` 库摘要、服务器说明的复用提示 | 第 1 批 | 未开始 |
+| FEAT-SPEED-a | 目录批量导入前的本地四重预检（语法、XSD 与重名、语义规则、库调用契约）和固化的批量工作流示例 | 第 1 批 | 未开始 |
+| FEAT-LIB-c | 激活 P8-31f：生成计划中的 `globalLibrary`、`masterCopy` 条目按依赖顺序落位，一次预览一次审批 | 第 2 批 | 未开始 |
+| FEAT-LIB-d | 从工程导出中筛选无硬件地址、无业务全局 DB 耦合的块，求依赖闭包并打包为外挂组件包 | 第 2 批 | 未开始 |
+| FEAT-PROD-d | 本机 TIA 离线帮助检索（只读扫描本机合法安装，本地带上限的索引，按指令名、参数名和状态码中英文检索） | 第 2 批 | 未开始 |
+| UI-LIB-a | 工作台第 8 页“组件库”（双栏浏览、搜索、启停），先写 ADR 更新页面枚举 | 第 3 批 | 未开始 |
+| UI-LIB-b | `@lib:` 引用与会话待用清单；项目程序块页“存入外挂库”；README 补入第 8 页 | 第 3 批 | 未开始 |
+| FEAT-XREF-hmi | `AnalyzePlcReferences` 可选 `hmiPath` 与动作 `hmiBindings`：PLC 与 HMI 符号绑定断链、影响面和孤儿 HMI 变量的离线对账 | 第 4 批 | 未开始 |
+| FEAT-MECH-a | 库块伴随的 `plantModel` 模板和硬件特征到库驱动块的推荐配对 | 第 4 批 | 未开始 |
+| FEAT-PROD-c | 见 4.2 表；方案与工具名已批准，等 VM 上的真实 XLSX 列布局 | 第 4 批 | 等样本 |
+
+4.2 的遗留（C4a、LOWS-43、FEAT-AUDIT-b2、生态目录刷新）由另一会话按 4.2 表推进；两边一次只跑一个主机门禁。FEAT-MIG-b、FEAT-VC-d 仍等 VM 样本。
 
 ## 调查提议（2026-11-04 已排期）
 
