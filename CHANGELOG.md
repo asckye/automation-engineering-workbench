@@ -16,10 +16,13 @@
   `AuditEngineeringExports` 的跨块检查复用该索引，`.s7dcl` 中的 SCL 状态机诊断也会定位到源文件行。
   外部 `.scl` 文件的 `failures[].reason` 现为 `External SCL source (.scl) is not indexed by this structural query.`，
   `coverage.notRead[].reason` 仍为 `Text SCL/S7DCL is not indexed`。
+- `ImportPlcBlock`, `ImportPlcType` and `ImportPlcTagTable` previews return a plan hash and the state of each replacement target. Pass the hash as `expectedPlanHash` to protect a reviewed import. Workbench approval binds its precheck hash automatically.
+  Overwrite previews inspect backup blockers and report them in `recoveryWarning` and `recoverySkipped`. For a blocked target, the hash binds its identity and blocker reason. An unchanged protected or inconsistent block, or a V14 SP1 interface-only SCL block, can still be overwritten with its named backup warning.
 
 ### Changed
 
 - PLCSIM Advanced scenarios refuse cycle counts and cycle tracing in default mode. Declared waits over 240 seconds and plans exceeding 200,000 traced cycle reads are rejected before execution. A running scenario that reaches its 240-second budget stops with incomplete evidence.
+- PLC block and program directory imports include replacement target states in the batch plan. If a target changes during recovery export, the worker returns `PLAN_STALE` with reason `target-changed` before importing the first file.
 
 ## [4.1.2] - 2026-12-04
 

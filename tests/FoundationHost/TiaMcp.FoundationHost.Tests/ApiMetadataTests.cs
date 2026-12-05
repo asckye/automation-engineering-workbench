@@ -171,6 +171,19 @@ internal static class ApiMetadataTests
                 check(parameters.Select(p=>md.GetString(p.Name)).SequenceEqual(pair.Value),"Real exchange facade parameter contract "+key+"/"+pair.Key);
                 check((parameters.Last().Attributes & ParameterAttributes.Optional)!=0,"Real optional preview parameter "+key+"/"+pair.Key);
             }
+            foreach (string operation in new[] { "ImportBlocks", "ImportTypes", "ImportTagTables" })
+            {
+                var scoped = type.GetMethods().Select(md.GetMethodDefinition).Single(m => md.GetString(m.Name) == operation + "Scoped");
+                var parameters = scoped.GetParameters().Select(md.GetParameter).Where(p => p.SequenceNumber > 0).ToArray();
+                var expected = new[] { "softwarePath", operation == "ImportTagTables" ? "folderPath" : "groupPath", "importPath",
+                    "overwrite", "dryRun", "unitName", "swImportOptions", "importOptions", "expectedPlanHash" };
+                check(parameters.Select(p => md.GetString(p.Name)).SequenceEqual(expected), "Scoped XML import worker binding " + key + "/" + operation);
+                var hash = parameters.Last();
+                var value = md.GetConstant(hash.GetDefaultValue());
+                check((hash.Attributes & ParameterAttributes.Optional) != 0 && value.TypeCode == ConstantTypeCode.String
+                    && md.GetBlobBytes(value.Value).Length == 0,
+                    "Optional empty expectedPlanHash " + key + "/" + operation);
+            }
             foreach(var pair in new Dictionary<string,string[]> {
                 ["ReadBlockInfo"]=new[]{"softwarePath","blockPath"},["ReadTypeInfo"]=new[]{"softwarePath","typePath"},
                 ["Attach"]=new[]{"processId"},

@@ -18,7 +18,7 @@ internal static class V17MutationEnvelope
         };
         foreach(var name in new[]{
                 "VolatileNormalized","OutputFile","InputFile","InputSha256","AffectedNames","RecoveryDirectory","XmlContent","FullProgramRestoreSupported",
-                    "Warnings",
+                    "Warnings","PlanHash","TargetState",
                 "SecondaryProjectGone"})
             if(result[name]!=null) meta[Wire(name)]=result[name]!.DeepClone();
         if(result["InputFile"]!=null)

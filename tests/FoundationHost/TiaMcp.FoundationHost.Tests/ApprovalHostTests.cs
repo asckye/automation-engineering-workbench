@@ -4,6 +4,7 @@ extern alias foundationhost;
 using CloseHost = foundationhost::TiaMcp.FoundationHost;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
@@ -462,9 +463,11 @@ public sealed class ApprovalHostTests
     private sealed class Worker : IFoundationWorker
     {
         public int Calls;
+        public Func<string, JsonObject, JsonNode?>? Reply;
         public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
         {
             Calls++;
+            if (Reply != null) return Task.FromResult(Reply(operation, arguments));
             return Task.FromResult<JsonNode?>(new JsonObject { ["Executed"] = arguments["dryRun"]?.GetValue<bool>() != true, ["ProjectFile"] = @"C:\fixture.ap19" });
         }
         public void Dispose() { }
@@ -472,6 +475,145 @@ public sealed class ApprovalHostTests
     private static RequestContext<CallToolRequestParams> Request(string tool, string json)
         => new(System.Reflection.DispatchProxy.Create<IMcpServer, ServerProxy>())
         { Params = new CallToolRequestParams { Name = tool, Arguments = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json) } };
+
+    [Fact]
+    public async Task Approved_protected_block_overwrite_succeeds_with_the_named_backup_warning()
+    {
+        const string project = @"C:\fixture.ap17", name = "MCP_RC_FC", group = "Program";
+        var target = new NativeExportPolicy.RecoveryTarget { Object = group + "/" + name, Blocker = "know-how-protected",
+            Export = _ => throw new InvalidOperationException("Protected block was exported.") };
+        TargetState Read() => throw new InvalidOperationException("Protected block state was read.");
+        TargetState Blocked(string reason) => TargetState.Blocked("FC", name, group, reason);
+        var targets = new[] { (target, (Func<TargetState>)Read, (Func<string, TargetState>)Blocked) };
+        var worker = new Worker { Reply = (operation, args) => {
+            Assert.Equal("ImportBlocks", operation);
+            bool preview = (bool)args["dryRun"]!;
+            var evidence = new NativeExportPolicy.RecoveryEvidence();
+            var states = NativeExportPolicy.ReadImportStates(targets, preview ? evidence : null);
+            string input = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes((string)args["importPath"]!)));
+            string hash = TargetStatePolicy.PlanHash("17", project, operation, (string)args["softwarePath"]!, "", group, true, null, null, input, states);
+            if (!preview)
+            {
+                Assert.Equal(hash, (string?)args["expectedPlanHash"]);
+                evidence = NativeExportPolicy.SingleImportRecovery(new[] { target }, () => throw new InvalidOperationException("Unexpected backup."), "");
+                evidence.RequireExportableBackups();
+                TargetStatePolicy.RequireSame(states, NativeExportPolicy.ReadImportStates(targets));
+            }
+            return JsonNode.Parse(TiaMcp.PlcWorker.WorkerJson.Serialize(new PlcScopedMutationResult {
+                Operation = operation, ProjectFile = project, Executed = !preview, PlanHash = hash, TargetState = states,
+                RecoveryStatus = preview ? "not-attempted-preview" : evidence.Status, RecoveryWarning = evidence.Warning,
+                RecoverySkipped = evidence.Skipped.ToArray() }));
+        } };
+        int cards = 0;
+        var tool = new FoundationV4Tool(new FoundationTool(FoundationTools.Definitions.Single(d => d.Name == "ImportPlcBlock"), worker), "17",
+            () => new ApprovalSettings(true, 1), (pending, _, _) => { cards++; return Task.FromResult(new ApprovalOutcome(pending, false, null)); });
+        var args = new { softwarePath = "devices/CPU", groupPath = group, importPath = CatalogExampleFiles.BlockXml, overwrite = true,
+            dryRun = false, confirm = true, expectedProjectFile = project };
+        var result = (await tool.InvokeAsync(Request("ImportPlcBlock", JsonSerializer.Serialize(args)))).StructuredContent!;
+        Assert.True((bool?)result["ok"], result.ToJsonString());
+        Assert.Equal(1, cards);
+        Assert.Equal(2, worker.Calls);
+        Assert.Equal("backup-skipped", (string?)result["data"]?["recoveryStatus"]);
+        var skipped = Assert.Single(result["data"]!["recoverySkipped"]!.AsArray())!;
+        Assert.Equal(target.Object, (string?)skipped["object"]);
+        Assert.Equal(target.Blocker, (string?)skipped["reason"]);
+        Assert.Contains(target.Object + ": " + target.Blocker, (string?)result["data"]?["recoveryWarning"]);
+        var warning = Assert.Single(result["meta"]!["warnings"]!.AsArray(), row => (string?)row?["code"] == "BACKUP_SKIPPED")!;
+        Assert.True(JsonNode.DeepEquals(skipped, Assert.Single(warning["details"]!["objects"]!.AsArray())));
+    }
+
+    [Theory]
+    [InlineData(false, "short"), InlineData(true, "short")]
+    [InlineData(false, "nonhex"), InlineData(true, "nonhex")]
+    [InlineData(false, "uppercase"), InlineData(true, "uppercase")]
+    public async Task Invalid_single_import_hash_is_stale_on_apply_and_before_the_card(bool approval, string form)
+    {
+        const string project = @"C:\fixture.ap17";
+        string actual = new string('1', 32) + new string('a', 32);
+        string expected = form switch { "short" => "123", "nonhex" => actual.Substring(0, 63) + "z", _ => actual.ToUpperInvariant() };
+        var worker = new Worker { Reply = (operation, args) => {
+            Assert.Equal("ImportBlocks", operation);
+            Assert.Equal(approval, (bool?)args["dryRun"]);
+            if (!approval)
+            {
+                Assert.Equal(expected, (string?)args["expectedPlanHash"]);
+                var reason = TiaMcp.Adapters.Contracts.TargetStatePolicy.Mismatch(expected, actual);
+                var error = TiaMcp.Adapters.Contracts.TargetStatePolicy.Stale(Assert.IsType<string>(reason));
+                throw new WorkerOperationException(error.Message, -32603, "rejected-before-operation", TiaMcp.PlcWorker.WorkerJson.Evidence(error));
+            }
+            return new JsonObject { ["Executed"] = false, ["ProjectFile"] = project, ["PlanHash"] = actual, ["TargetState"] = new JsonArray() };
+        } };
+        var tool = new FoundationV4Tool(new FoundationTool(FoundationTools.Definitions.Single(d => d.Name == "ImportPlcBlock"), worker), "17",
+            () => new ApprovalSettings(approval, 1), (pending, settings, _) => {
+                Assert.False(settings.Enabled, "An invalid hash reached the approval card.");
+                return Task.FromResult(new ApprovalOutcome(pending, true, null));
+            });
+        var args = new { softwarePath = "devices/CPU", groupPath = "", importPath = CatalogExampleFiles.BlockXml, overwrite = true,
+            dryRun = false, confirm = true, expectedProjectFile = project, expectedPlanHash = expected };
+        var result = (await tool.InvokeAsync(Request("ImportPlcBlock", JsonSerializer.Serialize(args)))).StructuredContent!;
+        Assert.Equal("PLAN_STALE", (string?)result["error"]?["code"]);
+        Assert.Equal("arguments-or-target", (string?)result["error"]?["details"]?["reason"]);
+        Assert.Equal("not-started", (string?)result["meta"]?["execution"]);
+        Assert.Equal(1, worker.Calls);
+    }
+
+    [Theory]
+    [InlineData("ImportPlcBlock", "ImportBlocks", true, false)]
+    [InlineData("ImportPlcType", "ImportTypes", true, false)]
+    [InlineData("ImportPlcTagTable", "ImportTagTables", true, false)]
+    [InlineData("ImportPlcBlock", "ImportBlocks", true, true)]
+    [InlineData("ImportPlcBlock", "ImportBlocks", false, false)]
+    public async Task Xml_import_binds_the_precheck_hash_and_refuses_an_edit_before_writing(
+        string toolName, string workerName, bool approval, bool staleBeforeCard)
+    {
+        const string project = @"C:\fixture.ap17";
+        string previewHash = new string('a', 64), editedHash = new string('a', 32) + new string('b', 32);
+        string current = previewHash;
+        var writes = new List<string>();
+        var worker = new Worker { Reply = (operation, args) => {
+            Assert.Equal(workerName, operation);
+            bool preview = (bool)args["dryRun"]!;
+            if (!preview)
+            {
+                string expected = (string)args["expectedPlanHash"]!;
+                writes.Add(expected);
+                if (expected.Length != 0 && expected != current)
+                    throw new WorkerOperationException("Edited during approval.", -32603, "rejected-before-operation",
+                        """{"condition":"target-changed","parameter":"expectedPlanHash","isArgument":false,"exceptionType":"AdapterPreconditionException"}""");
+            }
+            return new JsonObject { ["Executed"] = !preview, ["ProjectFile"] = project, ["PlanHash"] = current, ["TargetState"] = new JsonArray() };
+        } };
+        int cards = 0;
+        var tool = new FoundationV4Tool(new FoundationTool(FoundationTools.Definitions.Single(d => d.Name == toolName), worker), "17",
+            () => new ApprovalSettings(approval, 1), (pending, settings, _) => {
+                if (settings.Enabled) { cards++; current = editedHash; }
+                return Task.FromResult(new ApprovalOutcome(pending, !settings.Enabled, null));
+            });
+        string importPath = toolName switch {
+            "ImportPlcType" => "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/V14Sp1/compiled-udt-declaration.xml",
+            "ImportPlcTagTable" => "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/Fixtures/TableExchange/tags-v14sp1.xml",
+            _ => CatalogExampleFiles.BlockXml };
+        var input = new JsonObject { ["softwarePath"] = "devices/CPU", [toolName == "ImportPlcTagTable" ? "folderPath" : "groupPath"] = "",
+            ["importPath"] = Path.Combine(CatalogExampleFiles.Repository, importPath), ["overwrite"] = true, ["confirm"] = true,
+            ["expectedProjectFile"] = project, ["dryRun"] = false };
+        if (staleBeforeCard) input["expectedPlanHash"] = editedHash;
+        var body = (await tool.InvokeAsync(Request(toolName, input.ToJsonString()))).StructuredContent!;
+        Assert.Equal(!approval, (bool?)body["ok"]);
+        Assert.Equal(approval && !staleBeforeCard ? 1 : 0, cards);
+        Assert.Equal(approval && !staleBeforeCard ? 2 : 1, worker.Calls);
+        if (staleBeforeCard) Assert.Empty(writes);
+        else Assert.Equal(approval ? previewHash : "", Assert.Single(writes));
+        if (approval)
+        {
+            Assert.Equal("PLAN_STALE", (string?)body["error"]?["code"]);
+            Assert.Equal("target-changed", (string?)body["error"]?["details"]?["reason"]);
+            Assert.Equal("rejected-before-operation", (string?)body["meta"]?["outcome"]);
+            Assert.Equal("not-started", (string?)body["meta"]?["execution"]);
+            var stages = body["meta"]!["stages"]!.AsObject();
+            Assert.Equal(6, stages.Count);
+            Assert.All(stages, stage => Assert.Equal("not-done", (string?)stage.Value));
+        }
+    }
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

@@ -164,6 +164,15 @@ namespace TiaMcp.Adapters
                     return ImportBlocksWithReadback(PlcNative.Blocks(blocks), file, option, sw, request.Overwrite || recovery ? null : planned.Name, dispatch)
                         .Select(b=>BatchReturnedBlock(b,request.BlockGroup,blocks)).ToArray();
                 }
+                TargetState ReadState(PlcBatchImportObject target)
+                {
+                    if (target.Kind == "UDT") return PlcImportTargetState.Read(
+                        PlcNative.Types(types!).Find(target.Name) ?? throw TargetStatePolicy.Stale("target-changed"), target.GroupPath);
+                    if (target.Kind == "TagTable") return PlcImportTargetState.Read(
+                        PlcNative.TagTables(tags!).Find(target.Name) ?? throw TargetStatePolicy.Stale("target-changed"), target.GroupPath);
+                    var block = PlcNative.Blocks(blocks).Find(target.Name) ?? throw TargetStatePolicy.Stale("target-changed");
+                    return PlcImportTargetState.Read(block, target.GroupPath);
+                }
                 string Blocker(PlcBatchImportObject target)
                 {
                     if(target.Kind=="UDT") return TiaOpenness.Shared.NativeExportPolicy
@@ -186,7 +195,7 @@ namespace TiaMcp.Adapters
                     (file, target, dispatch) => Import(file, target,
                         PlcNativeImportOptions.General(request.Overwrite, request.ImportOptions), dispatch: dispatch),
                     Backup, (file, target) => Import(file, target, ImportOptions.Override, true),
-                    PlcBatchImportRecovery.Directory, PlcBatchImportRecovery.Precheck, Blocker);
+                    PlcBatchImportRecovery.Directory, PlcBatchImportRecovery.Precheck, Blocker, ReadState);
             }
             catch(NotSupportedException) { throw; }
             catch(AdapterPreconditionException) { throw; }

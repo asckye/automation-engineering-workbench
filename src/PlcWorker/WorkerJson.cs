@@ -24,6 +24,9 @@ namespace TiaMcp.PlcWorker
             var resolver = new DefaultJsonTypeInfoResolver();
             resolver.Modifiers.Add(type =>
             {
+                if (type.Type.Name == "PlcScopedMutationResult")
+                    foreach (var property in type.Properties.Where(p => p.Name is "PlanHash" or "TargetState"))
+                        property.ShouldSerialize = (_, value) => value != null;
                 if (type.Type == typeof(TiaMcp.Adapters.Contracts.Studio.MappedObjectInfo) || type.Type == typeof(TiaMcp.Adapters.Contracts.Studio.SyncItem))
                     type.Properties.Single(p => p.Name == "RefreshMessage").ShouldSerialize = (_, message) => message != null;
                 if (type.Type == typeof(TiaMcp.Adapters.Contracts.Studio.SyncItem))

@@ -432,6 +432,7 @@ internal sealed class FoundationV4Tool : McpServerTool
             if (declaredPortInputAndPaging && write && settings.Enabled)
                 CallerInputFiles.Validate(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject());
             TiaOpenness.Shared.PendingApproval? pending = null;
+            string? importPlanHash = null;
             if (requestApproval && inner is not GenerationTool { OwnsApproval: true })
             {
                 pending = TiaOpenness.Shared.PendingApproval
@@ -475,6 +476,15 @@ internal sealed class FoundationV4Tool : McpServerTool
                         var blocked = HostBehavior.PreviewApplyRefusal(refusal.StructuredContent);
                         blocked ??= HostBehavior.BatchApplyRefusal(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject());
                         blocked ??= HostBehavior.BatchPreviewRefusal(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject(), refusal.StructuredContent);
+                        if (blocked == null && HostBehavior.IsSingleXmlImport(tool.Name) && (bool?)refusal.StructuredContent?["ok"] == true)
+                        {
+                            importPlanHash = (string?)refusal.StructuredContent["data"]?["evidence"]?["planHash"];
+                            if (!TiaOpenness.Shared.PendingApproval.IsHash(importPlanHash))
+                                blocked = new Error("Import preview did not return a valid plan hash.", new PreconditionFailedDetails("preview", null));
+                            else if ((string?)arguments["expectedPlanHash"] is { Length: > 0 } expected &&
+                                TiaMcp.Adapters.Contracts.TargetStatePolicy.Mismatch(expected, importPlanHash!) is string reason)
+                                blocked = new Error("The reviewed import plan changed. Preview the import again.", new PlanStaleDetails(null, reason));
+                        }
                         if (blocked != null)
                             refusal = CredentialScope.Finish(FoundationV4Result.Reject(release, tool.Name, id, blocked, true),
                                 TiaOpenness.Shared.CredentialParameters.References(tool.Name, argumentsInput).Length != 0);
@@ -535,6 +545,7 @@ internal sealed class FoundationV4Tool : McpServerTool
             }
             if (declaredPortInputAndPaging) CallerInputFiles.Validate(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject());
             var adapted = new Dictionary<string, JsonElement>(args, StringComparer.Ordinal);
+            if (importPlanHash != null) adapted["expectedPlanHash"] = JsonSerializer.SerializeToElement(importPlanHash);
             if (parameter != null)
             {
                 var input = convert!(args[parameter]);

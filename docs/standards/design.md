@@ -474,7 +474,7 @@ V4 协议是全部 MCP 工具结果的形状，也被 CLI、批次、worker 通�
 | `IDENTITY_MISMATCH` | PID 与启动时间、项目或绑定纪元不一致 | `target`、`expected`、`actual`（脱敏） | rejected |
 | `ALREADY_EXISTS` | 拒绝覆盖 | `target` | rejected |
 | `CONFIRMATION_REQUIRED` | 工作台审批被拒、超时或不可用；D1 计划确认 | `reason`、`planHash`、`requestId`（三键必出；除 `plan-confirmation` 外后两者非 null） | rejected |
-| `PLAN_STALE` | 计划、输入文件、清单、身份或令牌已失效 | `planHash`、`reason`、`previewToken` | rejected |
+| `PLAN_STALE` | 计划、输入文件、清单、身份、令牌或待覆盖的 PLC 对象已变化 | `planHash`、`reason`、`previewToken` | rejected |
 | `PRECONDITION_FAILED` | 借用、脏项目、所有权、未连接、生成运行中、批次身份变化等 | `condition`、`target`、`parameter` | rejected |
 | `OFFLINE_REQUIRED` | 目标或受影响的设备需要离线 | `targets` | rejected |
 | `AUTHENTICATION_REQUIRED` | 缺少必要认证 | `capability`（不回显凭据） | rejected |
@@ -492,6 +492,14 @@ V4 协议是全部 MCP 工具结果的形状，也被 CLI、批次、worker 通�
 | `INTERNAL_ERROR` | 非原生、未分类的故障；堆栈只写日志 | `diagnosticId` | read-failed |
 
 `condition`、`stage`、`reason`、`resource`、`operation` 是开放词表，生产者 MUST 用 kebab-case 短语，消费者只作诊断、不据此分支，并容忍未知值（API-23）。已知取值例如 `PRECONDITION_FAILED.condition` 的 `batch-identity`、`generation-run-active`、`connect-portal`、`save-explicitly-before-close`，`OUTCOME_UNKNOWN.stage` 的 `worker`、`tool-call`、`native-result-state`。
+
+PLC 块、UDT 和变量表的单文件 XML 导入在 `data.evidence.targetState` 中列出覆盖目标。将同一次预览的 `data.evidence.planHash` 作为 `expectedPlanHash` 执行时，输入或定位参数变化返回 `PLAN_STALE`（`arguments-or-target`），目标状态变化返回 `PLAN_STALE`（`target-changed`）。启用审批时使用审批预检的哈希。
+
+单文件覆盖预览检查备份阻碍，在 `recoveryWarning` 和 `recoverySkipped` 中报告目标和原因。预览、执行准入及备份后复核共用同一读取规则。无法备份的目标返回 `fingerprintStatus = not-read-blocked`，以对象类型、名称、组和 `blocked:<原因>` 参与哈希，日期为空。此类对象增减或阻碍原因改变时需要重新预览。受专有技术保护、不一致或仅支持接口 XML 的目标保持原状时，覆盖可继续执行，结果保留该对象的备份警告。
+
+可备份的块或 UDT 的 `fingerprintStatus` 为 `available` 时，预览哈希优先使用指纹。V14 SP1 返回 `unsupported-release`。缺少提供程序或记录时返回 `unavailable`。提供程序因对象不一致抛出异常时返回 `unavailable-inconsistent`。变量表返回 `not-applicable` 并使用 `ModifiedTimeStamp`。预览与执行之间指纹的可用性发生变化时，需要重新预览。使用哈希执行覆盖导入时，worker 在恢复备份前后各读取一次状态，两次都有指纹则比较指纹，只要有一次缺少指纹就比较原始日期的 `Ticks` 和 `Kind`。
+
+块目录和程序目录导入遇到过期的批次哈希时，直接执行返回 `INVALID_ARGUMENT`（`expectedPlanHash`），审批预检返回 `PLAN_STALE`（`expected-plan-hash`）。两种目录导入都在全部备份完成后、第一项导入前复核覆盖目标，状态变化返回 `PLAN_STALE`（`target-changed`）。
 
 ### 4.7 警告
 

@@ -52,6 +52,11 @@ internal static class CatalogWorkerReplies
         if (WorkerOperations.IsFamilyOperation(operation)) return Family(operation, args);
         object? reply = operation switch {
             "CompileSoftware" => Compile(),
+            "ImportBlocks" or "ImportTypes" or "ImportTagTables" => new PlcScopedMutationResult {
+                ProjectFile = project, Executed = !dryRun, Operation = operation, InputFile = Text("importPath"),
+                TargetState = [], PlanHash = TargetStatePolicy.PlanHash(release, project, operation, software, Text("unitName"),
+                    Text(operation == "ImportTagTables" ? "folderPath" : "groupPath"), (bool?)args["overwrite"] == true,
+                    args["swImportOptions"]?.Deserialize<string[]>(), args["importOptions"]?.Deserialize<string[]>(), new string('0', 64), []) },
             "ReadState" => new PlcRuntimeState { ReleaseKey = release, ProjectFile = project, ProcessId = 123, IsAttached = true },
             "ReadPortalProcessProjects" => new PlcProcessQuery { ReleaseKey = release },
             "ReadPortalConnectReadiness" => new PlcConnectReadiness { ReleaseKey = release, ProcessId = (int)args["processId"]!,

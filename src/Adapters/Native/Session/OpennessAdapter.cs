@@ -111,8 +111,8 @@ namespace TiaMcp.Adapters
                     string expectedPlanHash="",bool confirm=false,string expectedProjectFile="") =>
                 engine.GenerateBlocksFromExternalSource(softwarePath, externalSourceName, dryRun, expectedPlanHash, confirm, expectedProjectFile);
             public PlcMutationResult ImportBlocks(string softwarePath, string groupPath, string importPath, bool overwrite = false, bool dryRun = true,
-                    string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null) =>
-                engine.ImportBlocksScoped(softwarePath, groupPath, importPath, overwrite, dryRun, unitName, swImportOptions, importOptions);
+                    string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null, string expectedPlanHash = "") =>
+                engine.ImportBlocksScoped(softwarePath, groupPath, importPath, overwrite, dryRun, unitName, swImportOptions, importOptions, expectedPlanHash);
             public PlcBatchImportResult ImportBlocksFromDirectory(string softwarePath,string groupPath,string dir,string regexName="",bool overwrite=false,
                     bool dryRun=true,string[]? importOrder=null,string expectedPlanHash="",bool confirm=false,string expectedProjectFile="",int maxItems=128,
                     string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null) =>
@@ -184,11 +184,12 @@ namespace TiaMcp.Adapters
                     string expectedInventoryHash="",bool dryRun=true, string unitName = "", bool stripVolatile = false) =>
                 engine.ExportTagTables(softwarePath, groupPath, exportPath, recursive, maxItems, expectedInventoryHash, dryRun, unitName, stripVolatile);
             public PlcMutationResult ImportTypes(string softwarePath, string groupPath, string importPath, bool overwrite = false, bool dryRun = true,
-                    string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null) =>
-                engine.ImportTypesScoped(softwarePath, groupPath, importPath, overwrite, dryRun, unitName, swImportOptions, importOptions);
+                    string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null, string expectedPlanHash = "") =>
+                engine.ImportTypesScoped(softwarePath, groupPath, importPath, overwrite, dryRun, unitName, swImportOptions, importOptions, expectedPlanHash);
             public PlcMutationResult ImportTagTables(string softwarePath, string folderPath, string importPath, bool overwrite = false, bool dryRun = true,
-                    string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null) =>
-                engine.ImportTagTablesScoped(softwarePath, folderPath, importPath, overwrite, dryRun, unitName, swImportOptions, importOptions);
+                    string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null, string expectedPlanHash = "") =>
+                engine.ImportTagTablesScoped(softwarePath, folderPath, importPath, overwrite, dryRun, unitName,
+                    swImportOptions, importOptions, expectedPlanHash);
             public PlcMutationResult CreateTagTable(string plc, string group, string name, bool dryRun = true) => engine
                 .CreateTagTable(plc, group, name, dryRun);
             public PlcMutationResult CreateTag(string plc, string table, string name, string dataType, string address, bool dryRun = true) => engine

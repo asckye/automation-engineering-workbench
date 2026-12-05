@@ -16,6 +16,7 @@ using Siemens.Engineering.SW.Tags;
 using Siemens.Engineering.SW.Types;
 using TiaMcpServer.Siemens;
 using TiaMcp.Adapters.Contracts;
+using ExportPolicy = TiaOpenness.Shared.NativeExportPolicy;
 #if PROJECT_BASE
 using EngineeringProject = Siemens.Engineering.ProjectBase;
 #else
@@ -220,16 +221,18 @@ namespace TiaMcp.Adapters
         public PlcMutationResult ImportBlocks(string softwarePath, string groupPath, string importPath, bool overwrite = false, bool dryRun = true) =>
             ImportBlocksScoped(softwarePath, groupPath, importPath, overwrite, dryRun);
         public PlcMutationResult ImportBlocksScoped(string softwarePath, string groupPath, string importPath, bool overwrite = false, bool dryRun = true,
-                string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null)
+                string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null, string expectedPlanHash = "")
         {
             PlcNativeImportOptions.Validate(ReleaseKey, "block", swImportOptions, importOptions, unitName);
             var selected=ReadSelection(softwarePath);
             var input = PlcFoundationPolicy.XmlInput(importPath);
             var targetUnit = PlcUnitScope.Optional(selected.Value, unitName);
-            var target = PlcExchangePolicy
+            var destination = PlcExchangePolicy
                 .Exact(BlockGroups(PlcUnitScope.Blocks(selected.Value, targetUnit)), x => x.Path, PlcExchangePolicy
-                    .ObjectPath(groupPath,true,"groupPath"),"groupPath")
-                .Value;
+                    .ObjectPath(groupPath,true,"groupPath"),"groupPath");
+            var target = destination.Value;
+            IEnumerable<PlcBlock> Replacements(XDocument document) =>
+                TargetStatePolicy.Replaced(target.Blocks, b => b.Name, ImportNames(document));
             string? newBlock = null;
             void Precheck(XDocument document)
             {
@@ -239,19 +242,18 @@ namespace TiaMcp.Adapters
                 newBlock = SingleNewImportName(document, overwrite, "SW.Blocks.FC", "SW.Blocks.FB", "SW.Blocks.OB",
                     "SW.Blocks.GlobalDB", "SW.Blocks.InstanceDB");
             }
-            return ImportXml("ImportBlocks",input,dryRun,()=>
+            return ImportXml("ImportBlocks",input,dryRun, selected.ExactPath, destination.Path, overwrite, expectedPlanHash,
+                    document => Replacements(document).Select(b => ImportTarget(groupPath, destination.Path, b.GetType().Name, b.Name,
+                        name => PlcImportTargetState.Read(b, destination.Path, name),
+                        file => WithTargetOffline(selected, () => { b.Export(file, ExportOptions.WithDefaults); return true; }),
+                        () => ExportPolicy.BlockRecoveryBlocker(ReleaseKey,
+                            () => PlcBlockXmlPolicy.Export(ReleaseKey, b.ProgrammingLanguage.ToString()).FullProgramRestoreSupported == false,
+                            () => b.IsConsistent, () => b.IsKnowHowProtected))),
+                    ()=>
                     WithTargetOffline(selected,()=>ImportBlocksWithReadback(target.Blocks, input,
                         PlcNativeImportOptions.General(overwrite, importOptions), swImportOptions, newBlock).Select(b=>b.Name)),
                     ()=>PlcBlockXmlPolicy.Import(ReleaseKey,input.FullName), Precheck, unitName: unitName,
-                    swImportOptions: swImportOptions, importOptions: importOptions, backups: !overwrite ? null : document => target.Blocks
-                    .Where(b => ImportNames(document).Contains(b.Name, StringComparer.OrdinalIgnoreCase))
-                    .Select(b => new TiaOpenness.Shared.NativeExportPolicy.RecoveryTarget {
-                        Object = groupPath + "/" + b.Name,
-                        InspectBlocker = () => TiaOpenness.Shared.NativeExportPolicy.BlockRecoveryBlocker(ReleaseKey,
-                            () => PlcBlockXmlPolicy.Export(ReleaseKey, b.ProgrammingLanguage.ToString()).FullProgramRestoreSupported == false,
-                            () => b.IsConsistent, () => b.IsKnowHowProtected),
-                        Export = file => WithTargetOffline(selected, () => { b.Export(file, ExportOptions.WithDefaults); return true; })
-                    }));
+                    swImportOptions: swImportOptions, importOptions: importOptions);
         }
         private static IList<PlcBlock> ImportBlocksWithReadback(PlcBlockComposition blocks, FileInfo file, ImportOptions options,
             string[]? softwareOptions, string? newBlock, Action? dispatch = null)
@@ -267,16 +269,18 @@ namespace TiaMcp.Adapters
         public PlcMutationResult ImportTypes(string softwarePath, string groupPath, string importPath, bool overwrite = false, bool dryRun = true) =>
             ImportTypesScoped(softwarePath, groupPath, importPath, overwrite, dryRun);
         public PlcMutationResult ImportTypesScoped(string softwarePath, string groupPath, string importPath, bool overwrite = false, bool dryRun = true,
-                string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null)
+                string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null, string expectedPlanHash = "")
         {
             PlcNativeImportOptions.Validate(ReleaseKey, "UDT", swImportOptions, importOptions, unitName);
             var selected=ReadSelection(softwarePath);
             var input = PlcFoundationPolicy.XmlInput(importPath);
             var targetUnit = PlcUnitScope.Optional(selected.Value, unitName);
-            var target = PlcExchangePolicy
+            var destination = PlcExchangePolicy
                 .Exact(TypeGroups(PlcUnitScope.Types(selected.Value, targetUnit)), x => x.Path, PlcExchangePolicy
-                    .ObjectPath(groupPath,true,"groupPath"),"groupPath")
-                .Value;
+                    .ObjectPath(groupPath,true,"groupPath"),"groupPath");
+            var target = destination.Value;
+            IEnumerable<PlcType> Replacements(XDocument document) =>
+                TargetStatePolicy.Replaced(target.Types, t => t.Name, ImportNames(document));
             string? newType = null;
             void Precheck(XDocument document)
             {
@@ -285,28 +289,29 @@ namespace TiaMcp.Adapters
                         .Any(g => PlcFoundationPolicy.SymbolExists(g.Value.Types, n => g.Value.Types.Find(n), t => t.Name, name)));
                 newType = SingleNewImportName(document, overwrite, "SW.Types.PlcStruct");
             }
-            return ImportXml("ImportTypes",input,dryRun,()=>
+            return ImportXml("ImportTypes",input,dryRun, selected.ExactPath, destination.Path, overwrite, expectedPlanHash,
+                    document => Replacements(document).Select(t => ImportTarget(groupPath, destination.Path, "UDT", t.Name,
+                        name => PlcImportTargetState.Read(t, destination.Path, name),
+                        file => WithTargetOffline(selected, () => { t.Export(file, ExportOptions.WithDefaults); return true; }),
+                        () => ExportPolicy.ExportBlocker(t.IsConsistent))),
+                    ()=>
                     WithTargetOffline(selected,()=>ImportTypesWithReadback(target.Types, input,
                         PlcNativeImportOptions.General(overwrite, importOptions), swImportOptions, newType).Select(t=>t.Name)),
-                    precheck: Precheck, unitName: unitName, swImportOptions: swImportOptions, importOptions: importOptions,
-                    backups: !overwrite ? null : document => target.Types
-                    .Where(t => ImportNames(document).Contains(t.Name, StringComparer.OrdinalIgnoreCase))
-                    .Select(t => new TiaOpenness.Shared.NativeExportPolicy.RecoveryTarget {
-                        Object = groupPath + "/" + t.Name, InspectBlocker = () => TiaOpenness.Shared.NativeExportPolicy.ExportBlocker(t.IsConsistent),
-                        Export = file => WithTargetOffline(selected, () => { t.Export(file, ExportOptions.WithDefaults); return true; })
-                    }));
+                    precheck: Precheck, unitName: unitName, swImportOptions: swImportOptions, importOptions: importOptions);
         }
         public PlcMutationResult ImportTagTables(string softwarePath, string folderPath, string importPath, bool overwrite = false, bool dryRun = true) =>
             ImportTagTablesScoped(softwarePath, folderPath, importPath, overwrite, dryRun);
         public PlcMutationResult ImportTagTablesScoped(string softwarePath, string folderPath, string importPath, bool overwrite = false, bool dryRun = true,
-                string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null)
+                string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null, string expectedPlanHash = "")
         {
             PlcNativeImportOptions.Validate(ReleaseKey, "TagTable", swImportOptions, importOptions, unitName);
             var input = PlcFoundationPolicy.XmlInput(importPath);
-            var target = PlcExchangePolicy
-                .Exact(TagGroups(PlcUnitScope.TagRoot(ReadPlc(softwarePath), unitName)), x => x.Path, PlcExchangePolicy
-                    .ObjectPath(folderPath,true,"folderPath"),"folderPath")
-                .Value;
+            var selected = ReadSelection(softwarePath);
+            var destination = PlcExchangePolicy.Exact(TagGroups(PlcUnitScope.TagRoot(selected.Value, unitName)), x => x.Path,
+                PlcExchangePolicy.ObjectPath(folderPath,true,"folderPath"),"folderPath");
+            var target = destination.Value;
+            IEnumerable<PlcTagTable> Replacements(XDocument document) =>
+                TargetStatePolicy.Replaced(target.TagTables, t => t.Name, ImportNames(document));
             string? newTable = null;
             void Precheck(XDocument document)
             {
@@ -315,22 +320,29 @@ namespace TiaMcp.Adapters
                         .Any(g => PlcFoundationPolicy.SymbolExists(g.Value.TagTables, n => g.Value.TagTables.Find(n), t => t.Name, name)));
                 newTable = SingleNewImportName(document, overwrite, "SW.Tags.PlcTagTable");
             }
-            return ImportXml("ImportTagTables", input, dryRun, () => PlcTagWrites.Import(target.TagTables, input,
-                PlcNativeImportOptions.General(overwrite, importOptions), newTable, null).Select(t => t.Name),
-                    precheck: Precheck, unitName: unitName, swImportOptions: swImportOptions, importOptions: importOptions,
-                    backups: !overwrite ? null : document => target.TagTables
-                        .Where(t => ImportNames(document).Contains(t.Name, StringComparer.OrdinalIgnoreCase))
-                    .Select(t => new TiaOpenness.Shared.NativeExportPolicy.RecoveryTarget {
-                        Object = folderPath + "/" + t.Name, Export = file => t.Export(file, ExportOptions.WithDefaults) }));
+            return ImportXml("ImportTagTables", input, dryRun, selected.ExactPath, destination.Path, overwrite, expectedPlanHash,
+                document => Replacements(document).Select(t => ImportTarget(folderPath, destination.Path, "TagTable", t.Name,
+                    name => PlcImportTargetState.Read(t, destination.Path, name),
+                    file => t.Export(file, ExportOptions.WithDefaults))),
+                () => PlcTagWrites.Import(target.TagTables, input, PlcNativeImportOptions.General(overwrite, importOptions), newTable, null)
+                    .Select(t => t.Name),
+                precheck: Precheck, unitName: unitName, swImportOptions: swImportOptions, importOptions: importOptions);
         }
+        private static (ExportPolicy.RecoveryTarget Backup, Func<TargetState> Read, Func<string, TargetState> Blocked) ImportTarget(
+            string backupGroup, string exactGroup, string kind, string name, Func<string, TargetState> read, Action<FileInfo> export,
+            Func<string>? blocker = null) =>
+            (new ExportPolicy.RecoveryTarget { Object = backupGroup + "/" + name, Export = export, InspectBlocker = blocker },
+                () => read(name), reason => TargetState.Blocked(kind, name, exactGroup, reason));
         private static string[] ImportNames(System.Xml.Linq.XDocument document) => document.Root!.Elements()
             .Where(e => e.Name.LocalName.StartsWith("SW.", StringComparison.Ordinal))
             .SelectMany(e => e.Elements().Where(a => a.Name.LocalName == "AttributeList"))
             .SelectMany(a => a.Elements().Where(n => n.Name.LocalName == "Name"))
             .Select(e => e.Value).ToArray();
-        private PlcMutationResult ImportXml(string operation,FileInfo input,bool dryRun,Func<IEnumerable<string>> import,Func<PlcBlockXmlCapability>? format=
-                null, Action<System.Xml.Linq.XDocument>? precheck=null, Func<System.Xml.Linq.XDocument, IEnumerable<TiaOpenness.Shared.NativeExportPolicy
-                .RecoveryTarget>>? backups=null, string unitName="", string[]? swImportOptions=null, string[]? importOptions=null)
+        private PlcMutationResult ImportXml(string operation,FileInfo input,bool dryRun, string software, string group, bool overwrite, string expectedPlanHash,
+                Func<XDocument, IEnumerable<(ExportPolicy.RecoveryTarget Backup, Func<TargetState> Read, Func<string, TargetState> Blocked)>> targets,
+                Func<IEnumerable<string>> import,
+                Func<PlcBlockXmlCapability>? format=null, Action<XDocument>? precheck=null, string unitName="",
+                string[]? swImportOptions=null, string[]? importOptions=null)
         {
             using(var stream=TiaOpenness.Shared.NativeInputPolicy.OpenRead(input.FullName,"importPath"))
             using(var sha=System.Security.Cryptography.SHA256.Create())
@@ -344,11 +356,19 @@ namespace TiaMcp.Adapters
                 {
                     var capability=format?.Invoke();
                     if(!dryRun) capability?.RequireImport();
-                    if(!dryRun && backups!=null)
+                    TargetState[] ReadStates(ExportPolicy.RecoveryEvidence? inspection = null) =>
+                        overwrite ? ExportPolicy.ReadImportStates(targets(document), inspection) : Array.Empty<TargetState>();
+                    if (dryRun && overwrite) recovery = new ExportPolicy.RecoveryEvidence();
+                    var admitted = dryRun || expectedPlanHash.Length != 0 ? ReadStates(recovery) : null;
+                    string? planHash = admitted == null ? null : TargetStatePolicy.PlanHash(ReleaseKey, lifecycle.ProjectFile!, operation, software,
+                        unitName, group, overwrite, swImportOptions, importOptions, hash, admitted);
+                    if (!dryRun && admitted != null && TargetStatePolicy.Mismatch(expectedPlanHash, planHash!) is string reason)
+                        throw TargetStatePolicy.Stale(reason);
+                    if(!dryRun && overwrite)
                     {
                         try
                         {
-                            recovery = TiaOpenness.Shared.NativeExportPolicy.SingleImportRecovery(backups(document),
+                            recovery = ExportPolicy.SingleImportRecovery(targets(document).Select(target => target.Backup),
                                 PlcBatchImportRecovery.Directory, TiaOpenness.Shared.DataLocations.Current.RecoveryAttemptedPath);
                         }
                         catch (Exception error) when (error is not AdapterPreconditionException { ParamName: "groupPath" or "softwarePath" })
@@ -358,9 +378,12 @@ namespace TiaMcp.Adapters
                         }
                         recovery.RequireExportableBackups();
                     }
+                    if (!dryRun && overwrite && admitted != null) TargetStatePolicy.RequireSame(admitted, ReadStates());
                     var result=Mutation(operation,dryRun,dryRun ? null : import(),scoped:true);
                     capability?.Apply(result);
                     var scope=(PlcScopedMutationResult)result;
+                    scope.PlanHash = planHash;
+                    scope.TargetState = admitted;
                     scope.UnitName=unitName; scope.SwImportOptions=swImportOptions ?? Array.Empty<string>(); scope.ImportOptions=importOptions ?? Array
                         .Empty<string>();
                     result.InputFile=input.FullName; result.InputSha256=hash;
@@ -369,15 +392,15 @@ namespace TiaMcp.Adapters
                         result.RecoveryDirectory = recovery.Directory; result.RecoveryFiles = recovery.Files;
                         result.RecoveryWarning = recovery.Warning; result.RecoverySkipped = recovery.Skipped.ToArray();
                     }
-                    result.RecoveryStatus = dryRun && backups != null ? "not-attempted-preview" : recovery?.Status ?? "not-needed";
-                    if (operation == "ImportBlocks" && backups != null)
+                    result.RecoveryStatus = dryRun && overwrite ? "not-attempted-preview" : recovery?.Status ?? "not-needed";
+                    if (operation == "ImportBlocks" && overwrite)
                         result.Warnings = result.Warnings
                             .Concat(new[] {
                                 "XML overwrite can detach a block from its library type. Review library instances and their callers before execution; the " +
                                     "XML backup does not restore a library type link. Use the library type workflow when the link must be preserved."
                             })
                             .ToArray();
-                    if (dryRun && backups != null)
+                    if (dryRun && overwrite)
                         result.Warnings = result.Warnings
                             .Concat(new[] {
                                 "Preview does not export recovery files. Apply warns for API-limited targets and refuses if an available backup fails."

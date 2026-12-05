@@ -1,4 +1,5 @@
 using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Adapters.Contracts;
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -366,6 +367,52 @@ namespace TiaMcp.Engine.Tests
             Assert.Equal(2, batch["files"]!.AsArray().Count);
             store.Cleanup((string)batch["batchId"]!, false); Assert.Empty(store.List()["batches"]!.AsArray());
         }
+        [Theory]
+        [InlineData("inconsistent"), InlineData("know-how-protected"), InlineData(NativeExportPolicy.InterfaceOnlyScl)]
+        public void Single_import_hash_binds_the_blocked_target_and_reason_without_reading_its_state(string reason)
+        {
+            var target = new NativeExportPolicy.RecoveryTarget { Object = "Group/Existing", Blocker = reason,
+                Export = _ => throw new InvalidOperationException("Blocked target was exported.") };
+            string NoDirectory() => throw new InvalidOperationException("Blocked target requested a backup directory.");
+            var original = NativeExportPolicy.SingleImportRecovery(new[] { target }, NoDirectory, bundle);
+            var preview = new NativeExportPolicy.RecoveryEvidence();
+            int reads = 0;
+            var existing = new TargetState("FC", "Existing", "Group", new DateTime(2026, 12, 4));
+            TargetState Read() { reads++; return existing; }
+            TargetState Blocked(string blocker) => TargetState.Blocked(existing.Kind, existing.Name, existing.Group, blocker);
+            var targets = new[] { (target, (Func<TargetState>)Read, (Func<string, TargetState>)Blocked) };
+            var states = NativeExportPolicy.ReadImportStates(targets, preview);
+            var stub = Assert.Single(states);
+            Assert.Equal(("FC", "Existing", "Group"), (stub.Kind, stub.Name, stub.Group));
+            Assert.Equal("not-read-blocked", stub.FingerprintStatus);
+            Assert.Equal("blocked:" + reason, stub.Fingerprint);
+            Assert.Null(stub.ModifiedDate);
+            string Hash(params TargetState[] observed) => TargetStatePolicy.PlanHash(
+                "19", "P.ap19", "ImportBlocks", "PLC", "", "Group", true, null, null, new string('1', 64), observed);
+            var admitted = NativeExportPolicy.ReadImportStates(targets);
+            Assert.Equal(Hash(states), Hash(admitted));
+            TargetStatePolicy.RequireSame(admitted, NativeExportPolicy.ReadImportStates(targets));
+            void Changed(TargetState[] before, TargetState[] after)
+            {
+                Assert.Equal("target-changed", TargetStatePolicy.Mismatch(Hash(before), Hash(after)));
+                Assert.Equal("target-changed", Assert.Throws<AdapterPreconditionException>(() => TargetStatePolicy.RequireSame(before, after)).Condition);
+            }
+            var absent = NativeExportPolicy.ReadImportStates(targets.Take(0));
+            Changed(states, absent);
+            Changed(absent, states);
+            target.Blocker = reason == "inconsistent" ? "know-how-protected" : "inconsistent";
+            Changed(admitted, NativeExportPolicy.ReadImportStates(targets));
+            Assert.Equal(0, reads);
+            target.Blocker = "";
+            Changed(admitted, NativeExportPolicy.ReadImportStates(targets));
+            Assert.Equal(1, reads);
+            Assert.Equal(original.Warning, preview.Warning);
+            Assert.Equal(JsonSerializer.Serialize(original.Skipped), JsonSerializer.Serialize(preview.Skipped));
+            Assert.Equal(reason, Assert.Single(preview.Skipped)["reason"]);
+            Assert.Null(preview.Directory);
+            Assert.Empty(preview.Files);
+        }
+
         [Theory]
         [InlineData("inconsistent")]
         [InlineData("know-how-protected")]

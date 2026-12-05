@@ -82,7 +82,7 @@ namespace TiaMcp.Adapters.Contracts
         public PlcExternalSourceGenerationResult GenerateBlocksFromExternalSource(string softwarePath,string externalSourceName,bool dryRun=true,
                 string expectedPlanHash="",bool confirm=false,string expectedProjectFile="");
         public PlcMutationResult ImportBlocks(string softwarePath, string groupPath, string importPath, bool overwrite = false, bool dryRun = true,
-                string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null);
+                string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null, string expectedPlanHash = "");
         public PlcBatchImportResult ImportBlocksFromDirectory(string softwarePath,string groupPath,string dir,string regexName="",bool overwrite=false,
                 bool dryRun=true,string[]? importOrder=null,string expectedPlanHash="",bool confirm=false,string expectedProjectFile="",int maxItems=128,
                 string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null);
@@ -128,9 +128,9 @@ namespace TiaMcp.Adapters.Contracts
         public PlcBatchExportResult ExportTagTables(string softwarePath,string groupPath,string exportPath,bool recursive=false,int maxItems=128,
                 string expectedInventoryHash="",bool dryRun=true, string unitName = "", bool stripVolatile = false);
         public PlcMutationResult ImportTypes(string softwarePath, string groupPath, string importPath, bool overwrite = false, bool dryRun = true,
-                string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null);
+                string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null, string expectedPlanHash = "");
         public PlcMutationResult ImportTagTables(string softwarePath, string folderPath, string importPath, bool overwrite = false, bool dryRun = true,
-                string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null);
+                string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null, string expectedPlanHash = "");
         public PlcMutationResult CreateTagTable(string plc, string group, string name, bool dryRun = true);
         public PlcMutationResult CreateTag(string plc, string table, string name, string dataType, string address, bool dryRun = true);
         public PlcMutationResult CreateUserConstant(string plc, string table, string name, string dataType, string value, bool dryRun = true);

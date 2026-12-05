@@ -349,6 +349,12 @@ internal static class FoundationV4Result
     {
         string name = definition.Name;
         var data = definition.ResponseMember == "BlockPage" ? ValidateBlockPage(raw, args) : Object(raw);
+        if (HostBehavior.IsSingleXmlImport(name))
+        {
+            data.Remove("planHash", out var planHash);
+            data.Remove("targetState", out var targetState);
+            if (planHash != null) data["evidence"] = new JsonObject { ["planHash"] = planHash, ["targetState"] = targetState };
+        }
         if (definition.ResponseMember == "Connection" && data["previousOwnerState"] is JsonValue previous)
         {
             data["previousOwner"] = V17ProjectEnvelope.PreviousOwner(previous, data["previousOwnerRequests"] as JsonArray);

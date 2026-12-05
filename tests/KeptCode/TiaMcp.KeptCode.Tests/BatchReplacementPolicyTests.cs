@@ -34,6 +34,82 @@ namespace TiaMcp.Engine.Tests
             finally { Directory.Delete(folder, true); }
         }
 
+        [Theory, InlineData(false), InlineData(true)]
+        public void State_is_bound_only_for_replacements_and_checked_after_every_backup_before_any_import(bool program)
+        {
+            using var files = new AdmissionFixture("", program);
+            var folder = (string)files.Arguments()[program ? "sourceDir" : "dir"]!;
+            var original = File.ReadAllText(Path.Combine(folder, "A.xml"));
+            File.WriteAllText(Path.Combine(folder, "B.xml"), original.Replace(">A<", ">B<").Replace(">1<", ">2<"));
+            var request = new PlcBatchImportRequest { Release = "19", Project = "C:/fixture.ap19", Directory = folder,
+                Software = "CPU/PLC_1", Program = program, Overwrite = true };
+            var inventory = new[] { "A", "B", "Unrelated" }.Select((name, i) =>
+                new PlcBatchImportObject { Name = name, Kind = "FC", Number = i + 1 }).ToArray();
+            var calls = new List<string>();
+            int revision = 1;
+            bool editDuringBackup = false;
+            PlcBatchImportResult Run(IEnumerable<PlcBatchImportObject> existing) => PlcBatchImportPolicy.Run(request, existing, () => { },
+                (_, item) => { calls.Add("import " + item.Name); return new[] { item }; },
+                (item, backup) => {
+                    calls.Add("backup " + item.Name);
+                    File.Copy(Path.Combine(folder, item.Name + ".xml"), backup.FullName);
+                    if (editDuringBackup && item.Name == "B") revision++;
+                },
+                (_, item) => { calls.Add("restore " + item.Name); return new[] { item }; },
+                () => Directory.CreateDirectory(Path.Combine(folder, "recovery")).FullName,
+                readState: item => {
+                    calls.Add("read " + item.Name);
+                    return new TargetState(item.Kind, item.Name, item.GroupPath, new DateTime(item.Name == "B" ? revision : 1));
+                });
+
+            var createHash = Run(inventory.Skip(2)).PlanHash;
+            revision++;
+            Assert.Equal(createHash, Run(inventory.Skip(2)).PlanHash);
+            Assert.Empty(calls);
+            var preview = Run(inventory);
+            Assert.Equal(new[] { "read A", "read B" }, calls);
+            revision++;
+            Assert.NotEqual(preview.PlanHash, Run(inventory).PlanHash);
+            request.ExpectedHash = preview.PlanHash;
+            request.ExpectedProject = request.Project;
+            request.Order = preview.Items.Select(item => item.RelativePath).ToArray();
+            request.DryRun = false;
+            request.Confirm = true;
+            calls.Clear();
+            var staleHash = Assert.Throws<AdapterPreconditionException>(() => Run(inventory));
+            Assert.True(staleHash.IsArgument);
+            Assert.Equal("expectedPlanHash", staleHash.ParamName);
+            Assert.Equal(new[] { "read A", "read B" }, calls);
+            revision--;
+            calls.Clear();
+            editDuringBackup = true;
+            var changed = Assert.Throws<AdapterPreconditionException>(() => Run(inventory));
+            Assert.False(changed.IsArgument);
+            Assert.Equal("target-changed", changed.Condition);
+            var recovery = Assert.IsType<string>(changed.Data["recoveryDirectory"]);
+            Assert.Equal(Path.Combine(folder, "recovery"), recovery);
+            Assert.Equal(new[] { "000.xml", "001.xml" }, Directory.GetFiles(recovery).Select(Path.GetFileName).OrderBy(name => name));
+            Assert.Equal(new[] { "read A", "read B", "backup A", "backup B", "read A", "read B" }, calls);
+        }
+
+        [Theory]
+        [InlineData(false, "know-how-protected"), InlineData(true, "inconsistent"), InlineData(true, "unknown-consistency")]
+        public void Blocked_replacement_preserves_the_preview_without_observing_its_state(bool program, string blocker)
+        {
+            using var fixture = new AdmissionFixture("", program);
+            var request = new PlcBatchImportRequest { Release = "19", Project = "C:/fixture.ap19", Software = "CPU/PLC_1",
+                Directory = (string)fixture.Arguments()[program ? "sourceDir" : "dir"]!, Program = program, Overwrite = true };
+            PlcBatchImportResult Preview(Func<PlcBatchImportObject, TargetState>? read) => PlcBatchImportPolicy.Run(request,
+                new[] { new PlcBatchImportObject { Kind = "FC", Name = "A", Number = 1 } }, () => throw new InvalidOperationException(),
+                (_, _) => throw new InvalidOperationException(), inspectBlocker: _ => blocker, readState: read);
+            var original = Preview(null);
+            var guarded = Preview(_ => throw new InvalidOperationException("Blocked target state was read."));
+            var row = Assert.Single(guarded.Items);
+            Assert.Equal("replace-blocked", row.Status);
+            Assert.Equal(blocker, row.Failure);
+            Assert.Equal(JsonSerializer.Serialize(original), JsonSerializer.Serialize(guarded));
+        }
+
         // Both host fixtures execute this production policy; every backup/import callback is observed.
         public sealed class AdmissionFixture : IDisposable
         {

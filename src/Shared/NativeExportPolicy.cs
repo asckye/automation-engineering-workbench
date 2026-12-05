@@ -71,6 +71,13 @@ namespace TiaOpenness.Shared
             internal Func<string>? InspectBlocker;
             internal Action<FileInfo> Export = _ => { };
             internal Func<Exception, bool> PropagateError = _ => false;
+
+            internal string Inspect()
+            {
+                try { return InspectBlocker?.Invoke() ?? Blocker; }
+                catch (Exception error) when (!PropagateError(error)) /* swallow(native-fallback): expose a failed inspection as the recovery blocker. */
+                { return "target-inspection-failed (" + error.GetType().Name + ")"; }
+            }
         }
         internal static void RequireBatchOptions(bool compileAfter,bool stopOnImportFailure,string technologyGroup)
         {
@@ -100,6 +107,23 @@ namespace TiaOpenness.Shared
         }
         internal static string BackupWarning(IEnumerable<Dictionary<string, string>> skipped) => "Backup skipped for "
             + string.Join("; ", skipped.Select(x => x["object"] + ": " + x["reason"])) + ".";
+        internal static T[] ReadImportStates<T>(IEnumerable<(RecoveryTarget Backup, Func<T> Read, Func<string, T> Blocked)> targets,
+            RecoveryEvidence? evidence = null)
+        {
+            var states = new List<T>();
+            foreach (var (backup, read, blocked) in targets)
+            {
+                string blocker = backup.Inspect();
+                if (blocker == "") states.Add(read());
+                else
+                {
+                    states.Add(blocked(blocker));
+                    evidence?.Skipped.Add(new Dictionary<string, string> { ["object"] = backup.Object, ["reason"] = blocker });
+                }
+            }
+            if (evidence != null && evidence.Skipped.Count != 0) evidence.Warning = BackupWarning(evidence.Skipped);
+            return states.ToArray();
+        }
         internal static RecoveryEvidence SingleImportRecovery(IEnumerable<Action<FileInfo>> backups, Func<string> directory, string attemptedPath)
             =>
                 SingleImportRecovery(backups.Select((export, index) => new RecoveryTarget { Object = index.ToString(), Export = export }), directory,
@@ -124,14 +148,9 @@ namespace TiaOpenness.Shared
             for (int index = 0; index < exports.Length; index++)
             {
                 var target = exports[index];
-                try
-                {
-                    string blocker = target.InspectBlocker?.Invoke() ?? target.Blocker;
-                    if (blocker == "") ready.Add((index, target));
-                    else Skip(target, blocker);
-                }
-                catch (Exception error) when (!target.PropagateError(error)) /* swallow(native-fallback): an unreadable target refuses the overwrite */
-                { Skip(target, "target-inspection-failed (" + error.GetType().Name + ")"); }
+                string blocker = target.Inspect();
+                if (blocker == "") ready.Add((index, target));
+                else Skip(target, blocker);
             }
             if (ready.Count > 0)
             {

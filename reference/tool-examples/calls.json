@@ -2509,6 +2509,11 @@
             "meaning": "false refuses replacement of an existing logical object before native import; true explicitly replaces it after reviewing an overwrite:true preview and Workbench approval.",
             "exampleValue": false
           },
+          "expectedPlanHash": {
+            "exampleValue": "<data.evidence.planHash from this import preview>",
+            "meaning": "Copy the hash from the preview of these arguments, input file and target state. Approval uses its own precheck hash when this field is empty.",
+            "requiresBinding": true
+          },
           "expectedProjectFile": {
             "exampleValue": "<exact projectPath from selected ListPortalProcessProjects row; verify GetSessionState data.projectFile>",
             "meaning": "For every real call copy projectPath exactly from the selected discovery row; after AttachOpenProject verify it equals GetSessionState data.projectFile. Do not invent a path from a project name or extension.",
@@ -2524,6 +2529,7 @@
         "execution": {
           "arguments": {
             "dryRun": false,
+            "expectedPlanHash": "<data.evidence.planHash from this import preview>",
             "confirm": true,
             "expectedProjectFile": "<exact projectPath from selected ListPortalProcessProjects row; verify GetSessionState data.projectFile>",
             "overwrite": true
@@ -2536,6 +2542,7 @@
           "scope": "data retains Foundation domain fields and operation evidence; meta records outcome, execution, completeness and current native behavior policy."
         },
         "resultReading": [
+          "Review data.evidence.targetState for all replacements and recoveryWarning and recoverySkipped for backup blockers. fingerprintStatus is available, unsupported-release (V14 SP1 blocks/types), unavailable (no provider or records), unavailable-inconsistent (provider reports inconsistency), not-applicable (tag tables), or not-read-blocked (identity and backup blocker only). An unchanged protected, inconsistent or interface-only target retains its backup warning on apply. A changed target returns PLAN_STALE with reason target-changed. Preview again before approving the write.",
           "Read the schemaVersion=4 envelope first: ok, error.code/message/details and meta.outcome, execution and completeness. Then inspect the operation-specific fields in data and meta.warnings. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs. Continue pages only from meta.paging within the same release/session/binding/query snapshot; meta.paging.complete=true means this snapshot is paged to its end, not that the engineering project was completely observed. Batch data.items preserve each result envelope and order.",
           "Read ok, error and meta.outcome/execution/completeness first. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs.",
           "Retain data.evidence, data.executed and per-item result envelopes. Native behaviorPolicy=current carries UNVERIFIED_BEHAVIOR until acceptance.",
@@ -2652,6 +2659,7 @@
           "scope": "data retains Foundation domain fields and operation evidence; meta records outcome, execution, completeness and current native behavior policy."
         },
         "resultReading": [
+          "The plan hash includes the state of each replacement. A stale expectedPlanHash fails admission. If a target changes during backup, the batch returns PLAN_STALE with reason target-changed before its first import.",
           "Read the schemaVersion=4 envelope first: ok, error.code/message/details and meta.outcome, execution and completeness. Then inspect the operation-specific fields in data and meta.warnings. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs. Continue pages only from meta.paging within the same release/session/binding/query snapshot; meta.paging.complete=true means this snapshot is paged to its end, not that the engineering project was completely observed. Batch data.items preserve each result envelope and order.",
           "Read ok, error and meta.outcome/execution/completeness first. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs.",
           "Retain data.evidence, data.executed and per-item result envelopes. Native behaviorPolicy=current carries UNVERIFIED_BEHAVIOR until acceptance.",
@@ -2777,6 +2785,7 @@
           "scope": "data retains Foundation domain fields and operation evidence; meta records outcome, execution, completeness and current native behavior policy."
         },
         "resultReading": [
+          "The plan hash includes the state of each replacement. A stale expectedPlanHash fails admission. If a target changes during backup, the batch returns PLAN_STALE with reason target-changed before its first import.",
           "Read the schemaVersion=4 envelope first: ok, error.code/message/details and meta.outcome, execution and completeness. Then inspect the operation-specific fields in data and meta.warnings. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs. Continue pages only from meta.paging within the same release/session/binding/query snapshot; meta.paging.complete=true means this snapshot is paged to its end, not that the engineering project was completely observed. Batch data.items preserve each result envelope and order.",
           "Read ok, error and meta.outcome/execution/completeness first. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs.",
           "Retain data.evidence, data.executed and per-item result envelopes. Native behaviorPolicy=current carries UNVERIFIED_BEHAVIOR until acceptance.",
@@ -2831,6 +2840,11 @@
             "meaning": "false refuses replacement of an existing logical object before native import; true explicitly replaces it after reviewing an overwrite:true preview and Workbench approval.",
             "exampleValue": false
           },
+          "expectedPlanHash": {
+            "exampleValue": "<data.evidence.planHash from this import preview>",
+            "meaning": "Copy the hash from the preview of these arguments, input file and target state. Approval uses its own precheck hash when this field is empty.",
+            "requiresBinding": true
+          },
           "expectedProjectFile": {
             "exampleValue": "<exact projectPath from selected ListPortalProcessProjects row; verify GetSessionState data.projectFile>",
             "meaning": "For every real call copy projectPath exactly from the selected discovery row; after AttachOpenProject verify it equals GetSessionState data.projectFile. Do not invent a path from a project name or extension.",
@@ -2846,6 +2860,7 @@
         "execution": {
           "arguments": {
             "dryRun": false,
+            "expectedPlanHash": "<data.evidence.planHash from this import preview>",
             "confirm": true,
             "expectedProjectFile": "<exact projectPath from selected ListPortalProcessProjects row; verify GetSessionState data.projectFile>",
             "overwrite": true
@@ -2858,6 +2873,7 @@
           "scope": "data retains Foundation domain fields and operation evidence; meta records outcome, execution, completeness and current native behavior policy."
         },
         "resultReading": [
+          "Review data.evidence.targetState for all replacements and recoveryWarning and recoverySkipped for backup blockers. fingerprintStatus is available, unsupported-release (V14 SP1 blocks/types), unavailable (no provider or records), unavailable-inconsistent (provider reports inconsistency), not-applicable (tag tables), or not-read-blocked (identity and backup blocker only). An unchanged protected, inconsistent or interface-only target retains its backup warning on apply. A changed target returns PLAN_STALE with reason target-changed. Preview again before approving the write.",
           "Read the schemaVersion=4 envelope first: ok, error.code/message/details and meta.outcome, execution and completeness. Then inspect the operation-specific fields in data and meta.warnings. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs. Continue pages only from meta.paging within the same release/session/binding/query snapshot; meta.paging.complete=true means this snapshot is paged to its end, not that the engineering project was completely observed. Batch data.items preserve each result envelope and order.",
           "Read ok, error and meta.outcome/execution/completeness first. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs.",
           "Retain data.evidence, data.executed and per-item result envelopes. Native behaviorPolicy=current carries UNVERIFIED_BEHAVIOR until acceptance.",
@@ -2910,6 +2926,11 @@
             "meaning": "false refuses replacement of an existing logical object before native import; true explicitly replaces it after reviewing an overwrite:true preview and Workbench approval.",
             "exampleValue": false
           },
+          "expectedPlanHash": {
+            "exampleValue": "<data.evidence.planHash from this import preview>",
+            "meaning": "Copy the hash from the preview of these arguments, input file and target state. Approval uses its own precheck hash when this field is empty.",
+            "requiresBinding": true
+          },
           "expectedProjectFile": {
             "exampleValue": "<exact projectPath from selected ListPortalProcessProjects row; verify GetSessionState data.projectFile>",
             "meaning": "For every real call copy projectPath exactly from the selected discovery row; after AttachOpenProject verify it equals GetSessionState data.projectFile. Do not invent a path from a project name or extension.",
@@ -2925,6 +2946,7 @@
         "execution": {
           "arguments": {
             "dryRun": false,
+            "expectedPlanHash": "<data.evidence.planHash from this import preview>",
             "confirm": true,
             "expectedProjectFile": "<exact projectPath from selected ListPortalProcessProjects row; verify GetSessionState data.projectFile>",
             "overwrite": true
@@ -2937,6 +2959,7 @@
           "scope": "data retains Foundation domain fields and operation evidence; meta records outcome, execution, completeness and current native behavior policy."
         },
         "resultReading": [
+          "Review data.evidence.targetState for all replacements and recoveryWarning and recoverySkipped for backup blockers. fingerprintStatus is available, unsupported-release (V14 SP1 blocks/types), unavailable (no provider or records), unavailable-inconsistent (provider reports inconsistency), not-applicable (tag tables), or not-read-blocked (identity and backup blocker only). An unchanged protected, inconsistent or interface-only target retains its backup warning on apply. A changed target returns PLAN_STALE with reason target-changed. Preview again before approving the write.",
           "Read the schemaVersion=4 envelope first: ok, error.code/message/details and meta.outcome, execution and completeness. Then inspect the operation-specific fields in data and meta.warnings. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs. Continue pages only from meta.paging within the same release/session/binding/query snapshot; meta.paging.complete=true means this snapshot is paged to its end, not that the engineering project was completely observed. Batch data.items preserve each result envelope and order.",
           "Read ok, error and meta.outcome/execution/completeness first. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs.",
           "Retain data.evidence, data.executed and per-item result envelopes. Native behaviorPolicy=current carries UNVERIFIED_BEHAVIOR until acceptance.",
@@ -28818,6 +28841,11 @@
             "meaning": "false refuses replacement of an existing logical object before native import; true explicitly replaces it after reviewing an overwrite:true preview and Workbench approval.",
             "exampleValue": false
           },
+          "expectedPlanHash": {
+            "exampleValue": "<data.evidence.planHash from this import preview>",
+            "meaning": "Copy the hash from the preview of these arguments, input file and target state. Approval uses its own precheck hash when this field is empty.",
+            "requiresBinding": true
+          },
           "expectedProjectFile": {
             "exampleValue": "<exact projectPath from selected ListPortalProcessProjects row; verify GetSessionState data.projectFile>",
             "meaning": "For every real call copy projectPath exactly from the selected discovery row; after AttachOpenProject verify it equals GetSessionState data.projectFile. Do not invent a path from a project name or extension.",
@@ -28833,6 +28861,7 @@
         "execution": {
           "arguments": {
             "dryRun": false,
+            "expectedPlanHash": "<data.evidence.planHash from this import preview>",
             "confirm": true,
             "expectedProjectFile": "<exact projectPath from selected ListPortalProcessProjects row; verify GetSessionState data.projectFile>",
             "overwrite": true
@@ -28845,6 +28874,7 @@
           "scope": "data retains Foundation domain fields and operation evidence; meta records outcome, execution, completeness and current native behavior policy."
         },
         "resultReading": [
+          "Review data.evidence.targetState for all replacements and recoveryWarning and recoverySkipped for backup blockers. fingerprintStatus is available, unsupported-release (V14 SP1 blocks/types), unavailable (no provider or records), unavailable-inconsistent (provider reports inconsistency), not-applicable (tag tables), or not-read-blocked (identity and backup blocker only). An unchanged protected, inconsistent or interface-only target retains its backup warning on apply. A changed target returns PLAN_STALE with reason target-changed. Preview again before approving the write.",
           "Read the schemaVersion=4 envelope first: ok, error.code/message/details and meta.outcome, execution and completeness. Then inspect the operation-specific fields in data and meta.warnings. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs. Continue pages only from meta.paging within the same release/session/binding/query snapshot; meta.paging.complete=true means this snapshot is paged to its end, not that the engineering project was completely observed. Batch data.items preserve each result envelope and order.",
           "Read ok, error and meta.outcome/execution/completeness first. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs.",
           "Retain data.evidence, data.executed and per-item result envelopes. Native behaviorPolicy=current carries UNVERIFIED_BEHAVIOR until acceptance.",
@@ -28987,6 +29017,7 @@
           "scope": "data retains Foundation domain fields and operation evidence; meta records outcome, execution, completeness and current native behavior policy."
         },
         "resultReading": [
+          "The plan hash includes the state of each replacement. A stale expectedPlanHash fails admission. If a target changes during backup, the batch returns PLAN_STALE with reason target-changed before its first import.",
           "Read the schemaVersion=4 envelope first: ok, error.code/message/details and meta.outcome, execution and completeness. Then inspect the operation-specific fields in data and meta.warnings. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs. Continue pages only from meta.paging within the same release/session/binding/query snapshot; meta.paging.complete=true means this snapshot is paged to its end, not that the engineering project was completely observed. Batch data.items preserve each result envelope and order.",
           "Read ok, error and meta.outcome/execution/completeness first. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs.",
           "Retain data.evidence, data.executed and per-item result envelopes. Native behaviorPolicy=current carries UNVERIFIED_BEHAVIOR until acceptance.",
@@ -29188,6 +29219,7 @@
           "scope": "data retains Foundation domain fields and operation evidence; meta records outcome, execution, completeness and current native behavior policy."
         },
         "resultReading": [
+          "The plan hash includes the state of each replacement. A stale expectedPlanHash fails admission. If a target changes during backup, the batch returns PLAN_STALE with reason target-changed before its first import.",
           "Read the schemaVersion=4 envelope first: ok, error.code/message/details and meta.outcome, execution and completeness. Then inspect the operation-specific fields in data and meta.warnings. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs. Continue pages only from meta.paging within the same release/session/binding/query snapshot; meta.paging.complete=true means this snapshot is paged to its end, not that the engineering project was completely observed. Batch data.items preserve each result envelope and order.",
           "Read ok, error and meta.outcome/execution/completeness first. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs.",
           "Retain data.evidence, data.executed and per-item result envelopes. Native behaviorPolicy=current carries UNVERIFIED_BEHAVIOR until acceptance.",
@@ -29242,6 +29274,11 @@
             "meaning": "false refuses replacement of an existing logical object before native import; true explicitly replaces it after reviewing an overwrite:true preview and Workbench approval.",
             "exampleValue": false
           },
+          "expectedPlanHash": {
+            "exampleValue": "<data.evidence.planHash from this import preview>",
+            "meaning": "Copy the hash from the preview of these arguments, input file and target state. Approval uses its own precheck hash when this field is empty.",
+            "requiresBinding": true
+          },
           "expectedProjectFile": {
             "exampleValue": "<exact projectPath from selected ListPortalProcessProjects row; verify GetSessionState data.projectFile>",
             "meaning": "For every real call copy projectPath exactly from the selected discovery row; after AttachOpenProject verify it equals GetSessionState data.projectFile. Do not invent a path from a project name or extension.",
@@ -29257,6 +29294,7 @@
         "execution": {
           "arguments": {
             "dryRun": false,
+            "expectedPlanHash": "<data.evidence.planHash from this import preview>",
             "confirm": true,
             "expectedProjectFile": "<exact projectPath from selected ListPortalProcessProjects row; verify GetSessionState data.projectFile>",
             "overwrite": true
@@ -29269,6 +29307,7 @@
           "scope": "data retains Foundation domain fields and operation evidence; meta records outcome, execution, completeness and current native behavior policy."
         },
         "resultReading": [
+          "Review data.evidence.targetState for all replacements and recoveryWarning and recoverySkipped for backup blockers. fingerprintStatus is available, unsupported-release (V14 SP1 blocks/types), unavailable (no provider or records), unavailable-inconsistent (provider reports inconsistency), not-applicable (tag tables), or not-read-blocked (identity and backup blocker only). An unchanged protected, inconsistent or interface-only target retains its backup warning on apply. A changed target returns PLAN_STALE with reason target-changed. Preview again before approving the write.",
           "Read the schemaVersion=4 envelope first: ok, error.code/message/details and meta.outcome, execution and completeness. Then inspect the operation-specific fields in data and meta.warnings. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs. Continue pages only from meta.paging within the same release/session/binding/query snapshot; meta.paging.complete=true means this snapshot is paged to its end, not that the engineering project was completely observed. Batch data.items preserve each result envelope and order.",
           "Read ok, error and meta.outcome/execution/completeness first. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs.",
           "Retain data.evidence, data.executed and per-item result envelopes. Native behaviorPolicy=current carries UNVERIFIED_BEHAVIOR until acceptance.",
@@ -29361,6 +29400,11 @@
             "meaning": "false refuses replacement of an existing logical object before native import; true explicitly replaces it after reviewing an overwrite:true preview and Workbench approval.",
             "exampleValue": false
           },
+          "expectedPlanHash": {
+            "exampleValue": "<data.evidence.planHash from this import preview>",
+            "meaning": "Copy the hash from the preview of these arguments, input file and target state. Approval uses its own precheck hash when this field is empty.",
+            "requiresBinding": true
+          },
           "expectedProjectFile": {
             "exampleValue": "<exact projectPath from selected ListPortalProcessProjects row; verify GetSessionState data.projectFile>",
             "meaning": "For every real call copy projectPath exactly from the selected discovery row; after AttachOpenProject verify it equals GetSessionState data.projectFile. Do not invent a path from a project name or extension.",
@@ -29376,6 +29420,7 @@
         "execution": {
           "arguments": {
             "dryRun": false,
+            "expectedPlanHash": "<data.evidence.planHash from this import preview>",
             "confirm": true,
             "expectedProjectFile": "<exact projectPath from selected ListPortalProcessProjects row; verify GetSessionState data.projectFile>",
             "overwrite": true
@@ -29388,6 +29433,7 @@
           "scope": "data retains Foundation domain fields and operation evidence; meta records outcome, execution, completeness and current native behavior policy."
         },
         "resultReading": [
+          "Review data.evidence.targetState for all replacements and recoveryWarning and recoverySkipped for backup blockers. fingerprintStatus is available, unsupported-release (V14 SP1 blocks/types), unavailable (no provider or records), unavailable-inconsistent (provider reports inconsistency), not-applicable (tag tables), or not-read-blocked (identity and backup blocker only). An unchanged protected, inconsistent or interface-only target retains its backup warning on apply. A changed target returns PLAN_STALE with reason target-changed. Preview again before approving the write.",
           "Read the schemaVersion=4 envelope first: ok, error.code/message/details and meta.outcome, execution and completeness. Then inspect the operation-specific fields in data and meta.warnings. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs. Continue pages only from meta.paging within the same release/session/binding/query snapshot; meta.paging.complete=true means this snapshot is paged to its end, not that the engineering project was completely observed. Batch data.items preserve each result envelope and order.",
           "Read ok, error and meta.outcome/execution/completeness first. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs.",
           "Retain data.evidence, data.executed and per-item result envelopes. Native behaviorPolicy=current carries UNVERIFIED_BEHAVIOR until acceptance.",

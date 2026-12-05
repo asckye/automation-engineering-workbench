@@ -357,7 +357,7 @@ public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHel
             else
             {
                 var reviewed = field.Name switch {
-                    "expectedPlanHash" => data?["planHash"] ?? data?["expectedPlanHash"],
+                    "expectedPlanHash" => data?["planHash"] ?? data?["expectedPlanHash"] ?? data?["evidence"]?["planHash"],
                     "expectedProjectFile" => data?["projectFile"] ?? data?["expectedProjectFile"] ?? identity?["identity"]?["projectPath"]
                         ?? identity?["projectFile"] ?? identity?["projectPath"] ?? identity?["project"],
                     "expectedInventoryHash" => data?["inventoryHash"],

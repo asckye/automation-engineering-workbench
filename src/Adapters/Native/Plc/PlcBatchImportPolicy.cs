@@ -196,20 +196,22 @@ namespace TiaMcp.Adapters
         internal static PlcBatchImportResult Run(PlcBatchImportRequest request,IEnumerable<PlcBatchImportObject> existing,Action recheck,Func<FileInfo,
                 PlcBatchImportObject,PlcBatchImportObject[]> import,
             Action<PlcBatchImportObject,FileInfo>? backup=null,Func<FileInfo,PlcBatchImportObject,PlcBatchImportObject[]>? restore=null,Func<string>
-                ? recoveryDirectory=null,Action? recoveryPrecheck=null,Func<PlcBatchImportObject,string>? inspectBlocker=null)
+                ? recoveryDirectory=null,Action? recoveryPrecheck=null,Func<PlcBatchImportObject,string>? inspectBlocker=null,
+                Func<PlcBatchImportObject, TargetState>? readState=null)
             => Run(request, existing, recheck, (file, item, dispatch) => { dispatch(); return import(file, item); },
-                backup, restore, recoveryDirectory, recoveryPrecheck, inspectBlocker);
+                backup, restore, recoveryDirectory, recoveryPrecheck, inspectBlocker, readState);
 
         internal static PlcBatchImportResult Run(PlcBatchImportRequest request,IEnumerable<PlcBatchImportObject> existing,Action recheck,Func<FileInfo,
                 PlcBatchImportObject,Action,PlcBatchImportObject[]> import,
             Action<PlcBatchImportObject,FileInfo>? backup=null,Func<FileInfo,PlcBatchImportObject,PlcBatchImportObject[]>? restore=null,Func<string>
-                ? recoveryDirectory=null,Action? recoveryPrecheck=null,Func<PlcBatchImportObject,string>? inspectBlocker=null)
+                ? recoveryDirectory=null,Action? recoveryPrecheck=null,Func<PlcBatchImportObject,string>? inspectBlocker=null,
+                Func<PlcBatchImportObject, TargetState>? readState=null)
         {
             bool issued=false;
             try
             {
                 return RunCore(request, existing, recheck, import, () => issued = true,
-                    backup, restore, recoveryDirectory, recoveryPrecheck, inspectBlocker);
+                    backup, restore, recoveryDirectory, recoveryPrecheck, inspectBlocker, readState);
             }
             catch(NotSupportedException) { throw; }
             catch(AdapterPreconditionException) { throw; }
@@ -219,7 +221,7 @@ namespace TiaMcp.Adapters
         private static PlcBatchImportResult RunCore(PlcBatchImportRequest request,IEnumerable<PlcBatchImportObject> existing,Action recheck,Func<FileInfo,
                 PlcBatchImportObject,Action,PlcBatchImportObject[]> import, Action markIssued,
             Action<PlcBatchImportObject,FileInfo>? backup,Func<FileInfo,PlcBatchImportObject,PlcBatchImportObject[]>? restore,Func<string>? recoveryDirectory,
-                Action? recoveryPrecheck,Func<PlcBatchImportObject,string>? inspectBlocker)
+                Action? recoveryPrecheck,Func<PlcBatchImportObject,string>? inspectBlocker, Func<PlcBatchImportObject, TargetState>? readState)
         {
             ValidateOptions(request);
             var inventory=existing.Take(4097).ToArray(); if(inventory.Length>4096)
@@ -312,11 +314,17 @@ namespace TiaMcp.Adapters
                 canonical+=string.Concat(inventory.Select(Identity).OrderBy(x=>x,StringComparer.Ordinal).Select(Field));
                 if(request.UnitName!="" || request.SwImportOptions.Length>0 || request.ImportOptions.Length>0) canonical+=Field(request.UnitName)
                     +Field(string.Join(",",request.SwImportOptions))+Field(string.Join(",",request.ImportOptions));
+                var states = new Dictionary<PlcBatchImportObject, TargetState>();
+                if (readState != null)
+                    foreach (var item in items)
+                        if (item.Replaced is { BackupBlocker: "" } target) states.Add(target, readState(target));
+                string ReplacementState(PlcBatchImportItem item) =>
+                    item.Replaced != null && states.TryGetValue(item.Replaced, out var state) ? Field(TargetStatePolicy.Canonical(new[] { state })) : "";
                 string PlanHash(IEnumerable<PlcBatchImportItem> ordered) => Hash(Encoding.UTF8.GetBytes(canonical + string
                     .Concat(ordered
                         .Select(x=>Field(x.RelativePath)+Field(x.InputSha256)+Field(Identity(x.Planned))
                             +(request.Overwrite ? Field(x.Action)+Field(x.Replaced==null ? "" : Identity(x.Replaced))+Field(x.Replaced?.BackupBlocker ?? "")
-                                : "")))));
+                                : "") + ReplacementState(x)))));
                 result.PlanHash=PlanHash(items);
                 // Approval is optional. Apply admission must precede recovery access and every native export/import.
                 if(!request.DryRun && !string.Equals(result.PlanHash,request.ExpectedHash,StringComparison.Ordinal))
@@ -385,6 +393,15 @@ namespace TiaMcp.Adapters
                             foreach(var item in items) item.Status="not-attempted";
                             failedBackup.Status="failed";failedBackup.Failure="backup-failed";
                             return result;
+                        }
+                    }
+                    if (readState != null)
+                    {
+                        try { TargetStatePolicy.RequireSame(states.Values, states.Keys.Select(readState)); }
+                        catch (AdapterPreconditionException error) when (error.Condition == "target-changed")
+                        {
+                            error.Data["recoveryDirectory"] = result.RecoveryDirectory;
+                            throw;
                         }
                     }
                     bool stopped=false;

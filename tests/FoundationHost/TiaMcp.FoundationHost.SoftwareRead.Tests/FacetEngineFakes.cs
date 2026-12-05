@@ -89,12 +89,30 @@ namespace TiaMcp.Adapters
                 unitName, stripVolatile)!;
         public PlcMutationResult ExportTagTableScoped(string softwarePath, string tagTableName, string exportPath, bool dryRun = true,
                 string unitName = "", bool stripVolatile = false) => ExportTagTable(softwarePath, tagTableName, exportPath, dryRun, unitName, stripVolatile);
-        public PlcMutationResult ImportBlocks(string softwarePath, string groupPath, string importPath, bool overwrite = false, bool dryRun = true, string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null) => (PlcMutationResult)Record(nameof(ImportBlocks), softwarePath, groupPath, importPath, overwrite, dryRun, unitName, swImportOptions, importOptions)!;
-        public PlcMutationResult ImportBlocksScoped(string softwarePath, string groupPath, string importPath, bool overwrite = false, bool dryRun = true, string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null) => ImportBlocks(softwarePath, groupPath, importPath, overwrite, dryRun, unitName, swImportOptions, importOptions);
-        public PlcMutationResult ImportTypes(string softwarePath, string groupPath, string importPath, bool overwrite = false, bool dryRun = true, string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null) => (PlcMutationResult)Record(nameof(ImportTypes), softwarePath, groupPath, importPath, overwrite, dryRun, unitName, swImportOptions, importOptions)!;
-        public PlcMutationResult ImportTypesScoped(string softwarePath, string groupPath, string importPath, bool overwrite = false, bool dryRun = true, string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null) => ImportTypes(softwarePath, groupPath, importPath, overwrite, dryRun, unitName, swImportOptions, importOptions);
-        public PlcMutationResult ImportTagTables(string softwarePath, string folderPath, string importPath, bool overwrite = false, bool dryRun = true, string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null) => (PlcMutationResult)Record(nameof(ImportTagTables), softwarePath, folderPath, importPath, overwrite, dryRun, unitName, swImportOptions, importOptions)!;
-        public PlcMutationResult ImportTagTablesScoped(string softwarePath, string folderPath, string importPath, bool overwrite = false, bool dryRun = true, string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null) => ImportTagTables(softwarePath, folderPath, importPath, overwrite, dryRun, unitName, swImportOptions, importOptions);
+        public PlcMutationResult ImportBlocks(string softwarePath, string groupPath, string importPath, bool overwrite = false, bool dryRun = true,
+            string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null, string expectedPlanHash = "") =>
+            (PlcMutationResult)Record(nameof(ImportBlocks), softwarePath, groupPath, importPath, overwrite, dryRun, unitName,
+                swImportOptions, importOptions, expectedPlanHash)!;
+        public PlcMutationResult ImportBlocksScoped(string softwarePath, string groupPath, string importPath, bool overwrite = false, bool dryRun = true,
+            string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null, string expectedPlanHash = "") =>
+            ImportBlocks(softwarePath, groupPath, importPath, overwrite, dryRun, unitName,
+                swImportOptions, importOptions, expectedPlanHash);
+        public PlcMutationResult ImportTypes(string softwarePath, string groupPath, string importPath, bool overwrite = false, bool dryRun = true,
+            string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null, string expectedPlanHash = "") =>
+            (PlcMutationResult)Record(nameof(ImportTypes), softwarePath, groupPath, importPath, overwrite, dryRun, unitName,
+                swImportOptions, importOptions, expectedPlanHash)!;
+        public PlcMutationResult ImportTypesScoped(string softwarePath, string groupPath, string importPath, bool overwrite = false, bool dryRun = true,
+            string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null, string expectedPlanHash = "") =>
+            ImportTypes(softwarePath, groupPath, importPath, overwrite, dryRun, unitName,
+                swImportOptions, importOptions, expectedPlanHash);
+        public PlcMutationResult ImportTagTables(string softwarePath, string folderPath, string importPath, bool overwrite = false, bool dryRun = true,
+            string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null, string expectedPlanHash = "") =>
+            (PlcMutationResult)Record(nameof(ImportTagTables), softwarePath, folderPath, importPath, overwrite, dryRun, unitName,
+                swImportOptions, importOptions, expectedPlanHash)!;
+        public PlcMutationResult ImportTagTablesScoped(string softwarePath, string folderPath, string importPath, bool overwrite = false, bool dryRun = true,
+            string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null, string expectedPlanHash = "") =>
+            ImportTagTables(softwarePath, folderPath, importPath, overwrite, dryRun, unitName,
+                swImportOptions, importOptions, expectedPlanHash);
         public PlcMutationResult CreateTagTable(string plc, string group, string name, bool dryRun = true) => (PlcMutationResult)Record(nameof(CreateTagTable), plc, group, name, dryRun)!;
         public PlcMutationResult CreateTag(string plc, string table, string name, string dataType, string address, bool dryRun = true) => (PlcMutationResult)Record(nameof(CreateTag), plc, table, name, dataType, address, dryRun)!;
         public PlcMutationResult CreateUserConstant(string plc, string table, string name, string dataType, string value, bool dryRun = true) => (PlcMutationResult)Record(nameof(CreateUserConstant), plc, table, name, dataType, value, dryRun)!;

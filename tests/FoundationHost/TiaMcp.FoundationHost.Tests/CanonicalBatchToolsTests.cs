@@ -12,6 +12,31 @@ using Xunit;
 public sealed class CanonicalBatchToolsTests
 {
     [Fact]
+    public async Task Tag_table_batch_forwards_each_import_previews_evidence_hash()
+    {
+        using var files = new Files();
+        var target = new Target("ImportPlcTagTable") { HashInEvidence = true,
+            EvidenceHash = args => new string(char.ToLowerInvariant(Path.GetFileName((string)args["importPath"]!)[0]), 64) };
+        var batch = Batch("ImportPlcTagTablesFromDirectory", target);
+        batch.Approve = (pending, _, _) => Task.FromResult(new ApprovalOutcome(pending, false, null));
+        var args = files.Arguments();
+        args["overwrite"] = true;
+        var reviewed = (await batch.InvokeAsync(Request(batch.ProtocolTool.Name, args))).StructuredContent!;
+        Assert.True((bool?)reviewed["ok"], reviewed.ToJsonString());
+        var preview = reviewed["data"]!.AsObject();
+        Apply(args, preview);
+        var result = (await batch.InvokeAsync(Request(batch.ProtocolTool.Name, args))).StructuredContent!;
+        Assert.True((bool?)result["ok"], result.ToJsonString());
+        var writes = target.Arguments.Where(a => (bool?)a["dryRun"] == false).ToArray();
+        Assert.Equal(3, writes.Length);
+        foreach (var write in writes)
+        {
+            var row = preview["items"]!.AsArray().Single(item => (string?)item!["arguments"]?["importPath"] == (string?)write["importPath"])!;
+            Assert.Equal((string)row["preview"]!["data"]!["evidence"]!["planHash"]!, (string?)write["expectedPlanHash"]);
+        }
+    }
+
+    [Fact]
     public async Task Empty_directory_execution_reports_no_attempt_before_approval_or_worker_calls()
     {
         using var files = new Files();
@@ -941,6 +966,7 @@ public sealed class CanonicalBatchToolsTests
         foreach (var key in new[] { "swImportOptions", "importOptions" }) properties[key] = new JsonObject {
             ["type"] = "array", ["items"] = new JsonObject { ["type"] = "string" } };
         properties["compileAfter"] = new JsonObject { ["type"] = "boolean", ["default"] = true };
+        if (name == "ImportPlcTagTablesFromDirectory") properties["overwrite"] = new JsonObject { ["type"] = "boolean", ["default"] = false };
         if (name == "ExportPlcWatchTablesToDirectory") properties["tableKind"] = new JsonObject {
             ["type"] = "string", ["default"] = "watch", ["enum"] = new JsonArray("watch", "force") };
         return new Tool {
@@ -955,6 +981,7 @@ public sealed class CanonicalBatchToolsTests
         internal bool BlockPreview;
         internal CallToolResult? PreviewRefusal;
         internal bool HashInEvidence;
+        internal Func<JsonObject, string>? EvidenceHash;
         internal string[] TechnologyPaths = new[] { "Axis" };
         internal bool OmitRequestId;
         internal bool RejectWrite;
@@ -992,7 +1019,7 @@ public sealed class CanonicalBatchToolsTests
                 ["items"] = Inventory.DeepClone() };
             if (HashInEvidence)
             {
-                data.Remove("planHash"); data["evidence"] = new JsonObject { ["planHash"] = new string('a', 64) };
+                data.Remove("planHash"); data["evidence"] = new JsonObject { ["planHash"] = EvidenceHash?.Invoke(args) ?? new string('a', 64) };
                 if (name == "ExportTechnologyObjectsToDirectory")
                     data["evidence"]!["items"] = new JsonArray(TechnologyPaths.Select(path => (JsonNode)new JsonObject {
                         ["objectPath"] = path, ["outputFile"] = Path.GetFullPath(Path.Combine((string)args["exportDir"]!, path + ".xml")),

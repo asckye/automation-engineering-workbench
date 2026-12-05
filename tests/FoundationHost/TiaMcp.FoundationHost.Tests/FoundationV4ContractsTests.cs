@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
@@ -557,6 +558,52 @@ public sealed class FoundationV4ContractsTests
         result = Body(FoundationV4Result.HostFailure("19", "GetToolUsage", "x"));
         Assert.Equal("INTERNAL_ERROR", (string?)result["error"]!["code"]);
         Assert.Equal("not-applicable", (string?)result["meta"]!["behaviorPolicy"]);
+    }
+
+    [Fact]
+    public void Single_import_preview_surfaces_the_worker_hash_and_target_dates_in_evidence()
+    {
+        var definition = FoundationTools.Definitions.Single(d => d.Name == "ImportPlcTagTable");
+        string hash = new string('f', 64);
+        var raw = JsonNode.Parse(TiaMcp.PlcWorker.WorkerJson.Serialize(new PlcScopedMutationResult {
+            Executed = false, ProjectFile = @"C:\P.ap19", PlanHash = hash,
+            TargetState = [TargetState.TagTable("Tags", "Line", new DateTime(2026, 12, 3, 17, 0, 0, DateTimeKind.Unspecified))] }))!;
+        var validated = V17MutationEnvelope.Wrap(definition.Name, "Mutation", raw, true);
+        var body = Body(FoundationV4Result.Worker("19", definition, "read", new JsonObject { ["dryRun"] = true }, raw, validated));
+        Assert.Equal(hash, (string?)body["data"]?["evidence"]?["planHash"]);
+        var state = Assert.Single(body["data"]!["evidence"]!["targetState"]!.AsArray())!;
+        Assert.Equal("2026-12-03T17:00:00", (string?)state["modifiedDate"]);
+        Assert.Equal("Tags", (string?)state["name"]);
+        Assert.True(state.AsObject().ContainsKey("fingerprint"));
+        Assert.Null(state["fingerprint"]);
+        Assert.Equal("not-applicable", (string?)state["fingerprintStatus"]);
+    }
+
+    [Theory, InlineData("ImportPlcBlocksFromDirectory"), InlineData("ImportPlcProgramFromDirectory")]
+    public void Batch_hash_admission_preserves_its_errors_and_a_post_backup_edit_is_stale(string tool)
+    {
+        string oldHash = new string('a', 64);
+        var args = new JsonObject { ["expectedProjectFile"] = "P.ap19", ["expectedPlanHash"] = oldHash };
+        var preview = new JsonObject { ["ok"] = true, ["data"] = new JsonObject { ["projectFile"] = "P.ap19", ["planHash"] = new string('b', 64) } };
+        var precheck = HostBehavior.BatchPreviewRefusal(tool, args, preview);
+        var stale = Assert.IsType<PlanStaleDetails>(precheck!.Details);
+        Assert.Equal("expected-plan-hash", stale.Reason);
+        Assert.Equal(oldHash, stale.PlanHash);
+        JsonNode Refused(int code, string? condition) => Body(FoundationV4Result.Failure("19", tool, "apply", true, true, null,
+            new WorkerOperationException("Import plan changed.", code, "rejected-before-operation", JsonSerializer.Serialize(new {
+                condition, parameter = "expectedPlanHash", isArgument = condition == null, exceptionType = "AdapterPreconditionException" }))));
+        var admission = Refused(-32602, null);
+        Assert.Equal("INVALID_ARGUMENT", (string?)admission["error"]?["code"]);
+        Assert.Equal("/expectedPlanHash", (string?)admission["error"]?["details"]?["parameter"]);
+        var error = TargetStatePolicy.Stale("target-changed");
+        const string recovery = @"C:\fixture\recovery";
+        error.Data["recoveryDirectory"] = recovery;
+        var changed = Body(FoundationV4Result.Failure("19", tool, "apply", true, true, null, new WorkerOperationException(
+            error.Message, -32603, "rejected-before-operation", TiaMcp.PlcWorker.WorkerJson.Evidence(error))));
+        Assert.Equal("PLAN_STALE", (string?)changed["error"]?["code"]);
+        Assert.Equal("target-changed", (string?)changed["error"]?["details"]?["reason"]);
+        Assert.Equal("not-started", (string?)changed["meta"]?["execution"]);
+        Assert.Equal(recovery, (string?)changed["data"]?["evidence"]?["recoveryDirectory"]);
     }
 
     [Fact]

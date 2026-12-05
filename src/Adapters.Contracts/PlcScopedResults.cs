@@ -22,6 +22,8 @@ namespace TiaMcp.Adapters.Contracts
     }
     internal sealed class PlcScopedMutationResult : TiaMcp.Adapters.PlcMutationResult
     {
+        public string? PlanHash { get; internal set; }
+        public TargetState[]? TargetState { get; internal set; }
         public string UnitName { get; internal set; } = "";
         public string[] SwImportOptions { get; internal set; } = Array.Empty<string>();
         public string[] ImportOptions { get; internal set; } = Array.Empty<string>();
