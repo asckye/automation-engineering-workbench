@@ -349,7 +349,7 @@ namespace TiaMcpServer.ModelContextProtocol
             return sb.ToString().TrimEnd('\n');
         }
 
-        private static string MermaidLabel(string text) => (text ?? "").Replace("\"", "#quot;").Replace("<", "#lt;").Replace(">", "#gt;");
+        internal static string MermaidLabel(string text) => (text ?? "").Replace("\"", "#quot;").Replace("<", "#lt;").Replace(">", "#gt;");
 
         // ------------------------------------------------------------------ markdown
 

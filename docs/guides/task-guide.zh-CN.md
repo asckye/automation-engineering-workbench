@@ -267,6 +267,10 @@ AI 通过 MCP 做的修改不会在工作台上提示未保存，工作台的“
 要查找有读取但未见写入的符号，用 `readOnlyUnwritten`，按 `readSites` 查看读取次数，`file` 指向首次读取所在的块文件。
 两项查询都忽略 `target`。核对顶层 `notCovered` 中的 HMI、外部客户端、间接访问等盲区后，再判断每项结果。`safeToDelete` 始终为 `false`。
 
+要查看 SCL 步序图，用 `stateMachines`。将单块 `.scl`、`.s7dcl` 或 SimaticML 导出放入同一目录，可用块名或不含扩展名的文件名作为 `target` 精确筛选（忽略大小写）。
+每行对应一个块内的一个 CASE 状态变量。`mermaid` 可直接绘图；按 `transitions[].line` 定位赋值，文本源用文件行号，SimaticML 用网络号和网络内行号。
+核对 `noExit`、`noEntry` 时留意外部写入和未解析的目标；最低的数值标签视为起步。`skipped` 和 `failures` 分别说明跳过的内容和解析失败的文件。
+
 | 现象 | 原因 | 怎么做 |
 |---|---|---|
 | 块名找不到或匹配多个文件 | 当前导出范围缺少该块，或不同目录有同名块 | 用 `summary` 核对清单，复制相对文件 ID 再查。 |

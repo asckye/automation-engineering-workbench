@@ -51,6 +51,9 @@ V14 SP1–V21 的全部八个发布版本都提供 `RunReadOnlyToolBatch`、`Pre
 读写点带有网络号，`.s7dcl` 还提供源文件行号。`trace` 按网络追踪读写关系，`impact` 列出读者与逐级调用者，`coverage.notRead` 记录未读到的文件、网络或未核实的参数方向。
 `unusedDefinitions` 列出所给导出中未见引用的变量、用户常量、全局 DB 及其顶层成员，并标出定义文件。
 `readOnlyUnwritten` 列出有读取但未见写入的符号，父项或成员的写入也计入。两个动作均忽略 `target`，结果的 `notCovered` 列出外部写入等盲区。
+`stateMachines` 从 SCL CASE 中提取状态、带行号的转换及 Mermaid 图。同目录同名文件优先采用含 SCL 网络的 SimaticML，其次是单块 `.s7dcl`，最后是 `.scl`。
+赋值目标与符号标签同名时，转换指向该状态。匹配忽略大小写及开头的 `#`，无需读取常量的数值。
+块外写入、IF/ELSIF 步序和符号常量的值见 `notCovered`。图最多显示 200 个状态和 1,000 条转换；`truncated` 标明截断，行内保留完整计数。
 遗漏文件、未知调用和歧义需随结果一起报告。编辑工具不会自动保存工程，编译选项必须按实际 schema 指定；导入成功、内容核对成功、编译成功分别判断。完整示例统一见[调用示例库](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/manuals/real-machine-testing.md)。
 
 ## PLC Tools 环境

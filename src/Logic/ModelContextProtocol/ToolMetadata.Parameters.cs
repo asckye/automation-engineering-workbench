@@ -17,7 +17,7 @@ namespace TiaMcpServer.ModelContextProtocol
             ["AnalyzePlcIoList.fileLanguage"] = new ParameterHint("\"zh-CN\"", "zh-CN", "en"),
             ["AnalyzePlcReferences.directory"] = new ParameterHint("\"C:\\\\Temp\\\\AnalyzePlcReferences\""),
             ["AnalyzePlcReferences.action"] = new ParameterHint("\"summary\"", "summary", "callers", "callees", "callPaths", "unreachable",
-                "references", "accesses", "writeOnly", "unresolved", "trace", "impact", "unusedDefinitions", "readOnlyUnwritten"),
+                "references", "accesses", "writeOnly", "unresolved", "trace", "impact", "unusedDefinitions", "readOnlyUnwritten", "stateMachines"),
             ["AnalyzePlcReferences.target"] = new ParameterHint("\"\\u003Ctarget\\u003E\""),
             ["AnalyzePlcSclSource.language"] = new ParameterHint("\"scl\"", "scl", "stl", "unifiedJs"),
             ["AnalyzePlcSclSource.sourceText"] = new ParameterHint("\"\\u003CsourceText\\u003E\""),

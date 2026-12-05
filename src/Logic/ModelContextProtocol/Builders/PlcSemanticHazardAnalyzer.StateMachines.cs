@@ -20,12 +20,13 @@ namespace TiaMcpServer.ModelContextProtocol
         private readonly struct Token
         {
             internal readonly string Text;
-            internal readonly int Line;
+            internal readonly int Line, Index;
             internal readonly bool Name, Number;
             internal Token(Match match, int line)
             {
                 Text = match.Value;
                 Line = line;
+                Index = match.Index;
                 Name = match.Groups["name"].Success;
                 Number = match.Groups["number"].Success;
             }
@@ -33,15 +34,16 @@ namespace TiaMcpServer.ModelContextProtocol
             internal string VariableName(bool textSource) => textSource ? Text.TrimStart('#') : Text;
         }
 
-        private static List<Token> Tokens(NetworkInfo network)
+        private static List<Token> Tokens(NetworkInfo network, out string source)
         {
             var tokens = new List<Token>();
             var lines = network.OmittedCommentDelimiters is { } delimiters
                 ? network.SourceLines.Select((text, i) => delimiters.TryGetValue(i, out var prefix) ? prefix + text : text).ToList()
                 : network.SourceLines;
+            source = string.Join("\n", lines);
             if (lines.Count == 0) return tokens;
             int line = 0, end = lines[0].Length;
-            for (Match match = Lexeme.Match(string.Join("\n", lines)); match.Success; match = match.NextMatch())
+            for (Match match = Lexeme.Match(source); match.Success; match = match.NextMatch())
             {
                 if (match.Groups["comment"].Success) continue;
                 while (match.Index > end) end += 1 + lines[++line].Length;
@@ -83,9 +85,17 @@ namespace TiaMcpServer.ModelContextProtocol
             return true;
         }
 
+        private sealed class StateLabel(string text, decimal low, decimal high, int line, bool symbolic = false, bool undeclared = false)
+        {
+            internal readonly string Text = text;
+            internal readonly decimal Low = low, High = high;
+            internal readonly int Line = line;
+            internal readonly bool Symbolic = symbolic, Undeclared = undeclared;
+        }
+
         private sealed class Branch
         {
-            internal readonly List<(decimal Low, decimal High)> Labels = new List<(decimal, decimal)>();
+            internal readonly List<StateLabel> Labels = new();
             internal int Line, Position;
             internal bool AssignsState;
         }
@@ -93,80 +103,110 @@ namespace TiaMcpServer.ModelContextProtocol
         private sealed class StateCase
         {
             internal readonly List<Branch> Branches = new List<Branch>();
-            internal readonly List<(decimal Target, int Line, int Position)> Jumps = new List<(decimal, int, int)>();
+            internal readonly List<StateWrite> Jumps = new();
             internal string Variable = "", SkipReason = "";
             internal int Network, Line, Start, End = -1, LabelStart, IfDepth;
             internal bool HasElse;
 
-            internal void Label(List<Token> tokens, int colon)
+            internal void Label(List<Token> tokens, string source, int colon)
             {
                 int i = LabelStart;
                 if (i < 0 || i >= colon) return;
                 var branch = new Branch { Line = tokens[i].Line, Position = i };
                 while (i < colon)
                 {
-                    if (!Integer(tokens, ref i, colon, out decimal low)) break;
+                    int start = i, end = i;
+                    while (end < colon && !tokens[end].Is(",")) end++;
+                    bool numeric = Integer(tokens, ref i, end, out decimal low);
                     decimal high = low;
-                    if (i < colon && tokens[i].Is(".."))
+                    bool range = numeric && i < end && tokens[i].Is("..");
+                    if (range)
                     {
                         i++;
-                        if (!Integer(tokens, ref i, colon, out high) || high < low) break;
+                        numeric = Integer(tokens, ref i, end, out high) && high >= low;
                     }
-                    branch.Labels.Add((low, high));
-                    if (i == colon) { Branches.Add(branch); return; }
-                    if (!tokens[i++].Is(",")) break;
+                    numeric &= i == end;
+                    if (!numeric || end == colon - 1 && tokens[end].Is(","))
+                        SkipReason = "CASE label is not an integer literal, list or range.";
+                    if (end > start)
+                    {
+                        string text = !numeric ? SourceText(tokens, source, start, end) : range
+                            ? FormattableString.Invariant($"{low}..{high}") : low.ToString(CultureInfo.InvariantCulture);
+                        branch.Labels.Add(new StateLabel(text, low, high, tokens[start].Line, !numeric));
+                    }
+                    i = end + 1;
                 }
-                SkipReason = "CASE label is not an integer literal, list or range.";
+                if (branch.Labels.Count != 0) Branches.Add(branch);
             }
 
-            internal void Assignment(List<Token> tokens, int lhs)
+            internal void Assignment(StateWrite write)
             {
-                int i = lhs + 2;
-                if (!Integer(tokens, ref i, tokens.Count, out decimal target) || i >= tokens.Count || !tokens[i].Is(";"))
+                if (write.Target.HasValue) Jumps.Add(write);
+                else
                     SkipReason = "Assignment to the CASE variable has a non-literal target.";
-                else Jumps.Add((target, tokens[lhs].Line, lhs));
                 if (Branches.Count > 0 && !HasElse) Branches[Branches.Count - 1].AssignsState = true;
             }
 
-            internal IEnumerable<Branch> NoExitBranches(Dictionary<string, (int First, int Last)> writes)
+            internal IEnumerable<Branch> NoExitBranches(ILookup<string, StateWrite> writes)
             {
-                if (writes.TryGetValue(Variable, out var span) && (span.First < Start || span.Last > End)) yield break;
+                var assignments = writes[Variable];
+                if (assignments.FirstOrDefault() is { } first && (first.Position < Start || assignments.Last().Position > End)) yield break;
                 decimal idle = Branches.Min(b => b.Labels.Min(l => l.Low));
                 foreach (var branch in Branches.Where(b => !b.AssignsState && b.Labels.All(l => l.Low != idle))) yield return branch;
             }
         }
 
+        private sealed class StateWrite(string variable, int network, int position, int line, decimal? target,
+            string source, int start, int end, StateCase? owner, Branch? branch)
+        {
+            internal readonly string Variable = variable;
+            internal readonly int Network = network, Position = position, Line = line;
+            internal readonly decimal? Target = target;
+            internal readonly StateCase? Owner = owner;
+            internal readonly Branch? Branch = branch;
+            internal string ToText => source.Substring(start, end - start);
+        }
+
+        private static string SourceText(List<Token> tokens, string source, int start, int end)
+        {
+            if (start >= end) return "";
+            var last = tokens[end - 1];
+            return source.Substring(tokens[start].Index, last.Index + last.Text.Length - tokens[start].Index);
+        }
+
+        private static (List<StateCase> Cases, ILookup<string, StateWrite> Writes) ReadCaseModel(BlockDocument block, List<NetworkInfo> networks)
+        {
+            var cases = new List<StateCase>();
+            var writes = new List<StateWrite>();
+            int offset = 0;
+            if (networks.Any(n => n.SourceLines.Any(line => line.IndexOf("CASE", StringComparison.OrdinalIgnoreCase) >= 0)))
+            {
+                foreach (var network in networks)
+                {
+                    var tokens = Tokens(network, out string source);
+                    ReadCases(tokens, source, network.Index, offset, block.Format != "SimaticML", cases, writes);
+                    offset += tokens.Count;
+                }
+            }
+            return (cases, writes.ToLookup(w => w.Variable, StringComparer.OrdinalIgnoreCase));
+        }
+
         private static IEnumerable<JsonObject> StateMachines(BlockDocument block, List<NetworkInfo> networks, JsonArray skipped)
         {
-            if (!networks.Any(n => n.SourceLines.Any(line => line.IndexOf("CASE", StringComparison.OrdinalIgnoreCase) >= 0))) yield break;
-            var cases = new List<StateCase>();
-            var writes = new Dictionary<string, (int First, int Last)>(StringComparer.OrdinalIgnoreCase);
-            int offset = 0;
-            foreach (var network in networks)
-            {
-                var tokens = Tokens(network);
-                ReadCases(tokens, network.Index, offset, block.Format != "SimaticML", cases, writes);
-                offset += tokens.Count;
-            }
+            var (cases, writes) = ReadCaseModel(block, networks);
             var byVariable = cases.ToLookup(c => c.Variable, StringComparer.OrdinalIgnoreCase);
             bool allSelectorsArePlainVariables = !byVariable.Contains(string.Empty);
-            string DisplaySymbol(string variable)
-            {
-                // Text SCL aliases are already merged. A separate SimaticML group can own the bare spelling.
-                string bare = variable.TrimStart('#');
-                return byVariable.Contains(bare) ? variable : bare;
-            }
 
             foreach (var machine in cases.Where(c => c.SkipReason.Length != 0))
             {
                 var row = new JsonObject { ["blockName"] = block.BlockName, ["network"] = machine.Network, ["line"] = machine.Line,
                     ["reason"] = machine.SkipReason };
-                if (machine.Variable.Length != 0) row["symbol"] = DisplaySymbol(machine.Variable);
+                if (machine.Variable.Length != 0) row["symbol"] = DisplaySymbol(machine.Variable, byVariable);
                 skipped.Add(row);
             }
             foreach (var group in byVariable)
             {
-                string symbol = DisplaySymbol(group.Key);
+                string symbol = DisplaySymbol(group.Key, byVariable);
                 var evaluated = group.Where(c => c.SkipReason.Length == 0 && c.Branches.Count > 0);
                 if (allSelectorsArePlainVariables && group.All(c => c.SkipReason.Length == 0))
                 {
@@ -176,10 +216,17 @@ namespace TiaMcpServer.ModelContextProtocol
             }
         }
 
+        private static string DisplaySymbol(string variable, ILookup<string, StateCase> byVariable)
+        {
+            // Text SCL aliases are already merged. A separate SimaticML group can own the bare spelling.
+            string bare = variable.TrimStart('#');
+            return byVariable.Contains(bare) ? variable : bare;
+        }
+
         private static IEnumerable<JsonObject> UndefinedTargets(BlockDocument block, string symbol, IEnumerable<StateCase> cases)
         {
             var labels = cases.SelectMany(c => c.Branches).SelectMany(b => b.Labels).OrderBy(l => l.Low).ToArray();
-            var firstJumps = cases.Where(c => !c.HasElse).SelectMany(c => c.Jumps.Select(j => (c.Network, j.Position, j.Line, j.Target)))
+            var firstJumps = cases.Where(c => !c.HasElse).SelectMany(c => c.Jumps.Select(j => (j.Network, j.Position, j.Line, Target: j.Target!.Value)))
                 .OrderBy(j => j.Network).ThenBy(j => j.Position).GroupBy(j => j.Target).Select(g => g.First()).ToArray();
             var undefined = new HashSet<decimal>();
             int label = 0;
@@ -195,7 +242,7 @@ namespace TiaMcpServer.ModelContextProtocol
         }
 
         private static IEnumerable<JsonObject> BranchesWithoutExit(BlockDocument block, string symbol, IEnumerable<StateCase> cases,
-            Dictionary<string, (int First, int Last)> writes)
+            ILookup<string, StateWrite> writes)
         {
             var branches = cases.SelectMany(c => c.NoExitBranches(writes).Select(b => (c.Network, Branch: b)))
                 .OrderBy(b => b.Network).ThenBy(b => b.Branch.Position).ToArray();
@@ -230,11 +277,11 @@ namespace TiaMcpServer.ModelContextProtocol
                 ? l.Low.ToString(CultureInfo.InvariantCulture) : FormattableString.Invariant($"{l.Low}..{l.High}")));
         }
 
-        private static void ReadCases(List<Token> tokens, int network, int offset, bool textSource, List<StateCase> cases,
-            Dictionary<string, (int First, int Last)> writes)
+        private static void ReadCases(List<Token> tokens, string source, int network, int offset, bool textSource, List<StateCase> cases,
+            List<StateWrite> writes)
         {
             var stack = new Stack<StateCase>();
-            int parentheses = 0;
+            int parentheses = 0, semicolon = -1;
             for (int i = 0; i < tokens.Count; i++)
             {
                 Token token = tokens[i];
@@ -257,9 +304,22 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (token.Is(":=") && i > 0 && tokens[i - 1].Name)
                 {
                     string variable = tokens[i - 1].VariableName(textSource);
-                    int position = offset + i - 1;
-                    writes[variable] = (writes.TryGetValue(variable, out var span) ? span.First : position, position);
-                    foreach (var owner in stack.Where(c => c.Variable.Equals(variable, StringComparison.OrdinalIgnoreCase))) owner.Assignment(tokens, i - 1);
+                    var owners = stack.Where(c => c.Variable.Equals(variable, StringComparison.OrdinalIgnoreCase));
+                    var inner = owners.FirstOrDefault();
+                    int end = i + 1;
+                    bool literal = Integer(tokens, ref end, tokens.Count, out decimal target) && end < tokens.Count && tokens[end].Is(";");
+                    if (semicolon <= i)
+                    {
+                        semicolon = end;
+                        while (semicolon < tokens.Count && !tokens[semicolon].Is(";")) semicolon++;
+                    }
+                    int start = i + 1 < tokens.Count ? tokens[i + 1].Index : source.Length;
+                    int stop = semicolon > i + 1 ? tokens[semicolon - 1].Index + tokens[semicolon - 1].Text.Length : start;
+                    var write = new StateWrite(variable, network, offset + i - 1, tokens[i - 1].Line, literal ? target : null,
+                        source, start, stop, inner, inner?.HasElse == false ? inner.Branches.LastOrDefault() : null);
+                    writes.Add(write);
+                    // Audit findings consider every enclosing CASE. Diagram edges use only the innermost matching owner.
+                    foreach (var owner in owners) owner.Assignment(write);
                     if (stack.Count != 0) stack.Peek().LabelStart = -1;
                 }
                 if (stack.Count == 0) continue;
@@ -275,7 +335,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     case "END_IF": current.IfDepth--; break;
                     case "ELSE" when current.IfDepth == 0: current.HasElse = true; break;
                     case ":" when current.Variable.Length != 0 && current.LabelStart >= 0 && current.IfDepth == 0 && !current.HasElse:
-                        current.Label(tokens, i);
+                        current.Label(tokens, source, i);
                         current.LabelStart = i + 1;
                         break;
                     case ";": current.LabelStart = i + 1; break;

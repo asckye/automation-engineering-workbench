@@ -1,0 +1,20 @@
+{
+    S7_EditorMode := "SCL";
+    S7_Optimized := "TRUE";
+    S7_Version := "0.1"
+}
+FUNCTION_BLOCK "CaseCycle"
+    VAR
+        state : Int;
+    END_VAR
+
+    { S7_Language := "SCL" }
+    NETWORK
+        CASE #state OF
+            0: #state := 10;
+            10: #state := 20;
+            20: #state := 0;
+            ELSE #state := 0;
+        END_CASE;
+    END_NETWORK
+END_FUNCTION_BLOCK

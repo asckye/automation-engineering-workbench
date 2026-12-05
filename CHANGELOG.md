@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- Across all eight releases, `AnalyzePlcReferences` action `stateMachines` lists SCL CASE states and transitions with source lines and a Mermaid diagram for each sequence.
+- 八个版本的 `AnalyzePlcReferences` 均支持 `stateMachines`，可列出 SCL CASE 步序的状态、转换及源码行号，并为每个步序生成 Mermaid 状态图。
+
 ### Changed
 
 - `DeletePlcTagTable` previews now name unreadable fields. If a tag or constant count is unavailable, the preview labels the displayed counts as lower bounds.

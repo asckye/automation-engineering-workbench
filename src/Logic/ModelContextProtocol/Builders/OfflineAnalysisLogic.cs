@@ -58,8 +58,10 @@ namespace TiaMcpServer.ModelContextProtocol
         private static readonly Regex TimestampRegex =
             new Regex(@"\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?\b", RegexOptions.Compiled);
         private static readonly Regex MlcRegex = new Regex(@"\bMLC_[A-Za-z0-9]+\b", RegexOptions.Compiled);
+        private const string DeclarationKind = @"^(FUNCTION_BLOCK|FUNCTION|ORGANIZATION_BLOCK|DATA_BLOCK|TYPE)";
+        private static readonly Regex BareDeclarationKind = new Regex(DeclarationKind + "$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex DeclarationRegex =
-            new Regex(@"^(FUNCTION_BLOCK|FUNCTION|ORGANIZATION_BLOCK|DATA_BLOCK|TYPE)\s+(""[^""]+""|[\p{L}_][\p{L}\p{N}_]*)" +
+            new Regex(DeclarationKind + @"\s+(""[^""]+""|[\p{L}_][\p{L}\p{N}_]*)" +
                 @"(\s*:\s*((?:_\.)?""[^""]+""|[^\s{]+))?", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex MemberRegex = new Regex(@"^(""[^""]+""|[A-Za-z_][\w]*)\s*(\{[^}]*\})?\s*:\s*(.+?)\s*$", RegexOptions.Compiled);
         private static readonly Regex AttributePairRegex = new Regex(@"([A-Za-z_][\w]*)\s*:=\s*(""[^""]*""|'[^']*'|[^;,}]+)", RegexOptions.Compiled);
@@ -90,6 +92,7 @@ namespace TiaMcpServer.ModelContextProtocol
             public string Comment = "";
             public string Language = "";
             public List<string> SourceLines = new List<string>();
+            internal bool StructuredText;
             internal List<int>? FileLineNumbers;
             // Text exports omit delimiter-only lines from SourceLines. Preserve their effect at the next retained line.
             internal Dictionary<int, string>? OmittedCommentDelimiters;
@@ -102,6 +105,7 @@ namespace TiaMcpServer.ModelContextProtocol
             public string BlockName = "";
             internal string InstanceOf = "";
             internal int DeclarationLine;
+            internal int AdditionalDeclarationLine;
             public string BlockType = "";   // FC | FB | OB | GlobalDB | InstanceDB | PlcStruct | PlcTagTable | ...
             public string Language = "";
             public string Title = "";
@@ -143,7 +147,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
         public static BlockDocument ParseFile(string path) => ParseFile(path, null);
 
-        internal static BlockDocument ParseFile(string path, Action<string, bool>? readSdDeclaration)
+        internal static BlockDocument ParseFile(string path, Action<string, bool>? readSdDeclaration, bool readResources = true)
         {
             if (string.IsNullOrWhiteSpace(path) || !Path.IsPathRooted(path))
                 throw new ArgumentException("Absolute document file path required: '" + path + "'.");
@@ -152,7 +156,8 @@ namespace TiaMcpServer.ModelContextProtocol
             var text = File.ReadAllText(path, Encoding.UTF8);
             string? s7res = null;
             var resPath = Path.ChangeExtension(path, ".s7res");
-            if (!string.Equals(resPath, path, StringComparison.OrdinalIgnoreCase) && File.Exists(resPath)) s7res = File.ReadAllText(resPath, Encoding.UTF8);
+            if (readResources && !string.Equals(resPath, path, StringComparison.OrdinalIgnoreCase) && File.Exists(resPath))
+                s7res = File.ReadAllText(resPath, Encoding.UTF8);
             return ParseText(text, path, s7res, readSdDeclaration);
         }
 

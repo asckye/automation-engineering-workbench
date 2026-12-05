@@ -165,6 +165,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     var firstCall = doc.BlockCalls.Count;
                     if (Local(source) == "StructuredText")
                     {
+                        net.StructuredText = true;
                         var rendered = RenderStructuredText(source, out var commentLines);
                         net.SourceLines = rendered;
                         doc.CommentLines += commentLines;

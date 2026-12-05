@@ -23,6 +23,9 @@ namespace TiaMcpServer.ModelContextProtocol
             var inBlockComment = false;
             var declared = false;
             bool pendingType = false;
+            string? blockTerminator = null;
+            bool firstBlockEnded = false;
+            (string Kind, int Line)? pendingHeader = null;
             string? section = null;
             var structPrefix = new List<string>();
             NetworkInfo? current = null;
@@ -38,6 +41,37 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 var v = value.Trim().Trim('"', '\'');
                 return MlcRegex.IsMatch(v) ? MlcRegex.Replace(v, m => resources.TryGetValue(m.Value, out var r) ? r : "<mlc>") : v;
+            }
+
+            void ObserveDeclaration(string code, int line)
+            {
+                if (blockTerminator != null)
+                {
+                    if (code.StartsWith(blockTerminator, StringComparison.OrdinalIgnoreCase)
+                        && code.TrimEnd(';').TrimEnd().Equals(blockTerminator, StringComparison.OrdinalIgnoreCase))
+                    {
+                        firstBlockEnded = true;
+                        blockTerminator = null;
+                    }
+                    return;
+                }
+                if (BareDeclarationKind.IsMatch(code))
+                {
+                    pendingHeader = (code, line);
+                    return;
+                }
+                var decl = DeclarationRegex.Match(code);
+                if (!decl.Success && pendingHeader is { } header)
+                {
+                    decl = DeclarationRegex.Match(header.Kind + " " + code);
+                    line = header.Line;
+                }
+                if (decl.Success)
+                {
+                    if (firstBlockEnded) doc.AdditionalDeclarationLine = line;
+                    else blockTerminator = "END_" + decl.Groups[1].Value;
+                }
+                pendingHeader = null;
             }
 
             for (var i = 0; i < lines.Length; i++)
@@ -93,6 +127,8 @@ namespace TiaMcpServer.ModelContextProtocol
                     continue;
                 }
                 if (codeTrim.Length == 0) continue;
+
+                if (doc.AdditionalDeclarationLine == 0 && stl == null) ObserveDeclaration(codeTrim, i + 1);
 
                 if (!declared)
                 {

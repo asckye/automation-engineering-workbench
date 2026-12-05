@@ -85,7 +85,7 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             if (!Path.IsPathRooted(directory) || !Directory.Exists(directory)) throw new ArgumentException("Existing absolute export directory required.");
             if (!new[] { "summary", "callers", "callees", "callPaths", "unreachable", "references", "blocks", "accesses", "writeOnly", "unresolved",
-                "trace", "impact", "unusedDefinitions", "readOnlyUnwritten" }.Contains(action))
+                "trace", "impact", "unusedDefinitions", "readOnlyUnwritten", "stateMachines" }.Contains(action))
                 throw new ArgumentException("Unknown reference action.");
             OfflineAnalysisLogic.ValidatePage(offset, limit);
             if (maxDepth < 1 || maxDepth > 50) throw new ArgumentException("maxDepth must be 1..50.");
@@ -121,26 +121,12 @@ namespace TiaMcpServer.ModelContextProtocol
                     pending.Push(sub); if (pending.Count > 2000) throw new ArgumentException("Directory traversal limit exceeded."); }
             }
             if (files.Count == 0) throw new ArgumentException("No exported PLC documents found; no references were queried.");
+            var exports = CheckedExports(files, prefix);
+            if (action == "stateMachines") return AnalyzeStateMachines(exports, target, offset, limit);
             bool simaticSd = files.Any(path => path.EndsWith(".s7dcl", StringComparison.OrdinalIgnoreCase));
             var index = new ReferenceIndex(collectConstantUses: action == "unusedDefinitions");
             var entries = index.Entries;
-            long bytes = 0;
-            foreach (var path in files.OrderBy(p => p, StringComparer.Ordinal))
-            {
-                bytes += new FileInfo(path).Length;
-                if (path.EndsWith(".s7dcl", StringComparison.OrdinalIgnoreCase))
-                {
-                    var resource = new FileInfo(Path.ChangeExtension(path, ".s7res"));
-                    if (resource.Exists)
-                    {
-                        if ((resource.Attributes & FileAttributes.ReparsePoint) != 0) throw new ArgumentException("Reparse files refused.");
-                        bytes += resource.Length;
-                    }
-                }
-                if (bytes > 64L * 1024 * 1024) throw new ArgumentException("Export set exceeds 64 MiB.");
-                var id = path.Substring(prefix.Length).Replace('\\', '/');
-                index.Read(path, id);
-            }
+            foreach (var export in exports) index.Read(export.Path, export.Id);
             index.Complete();
             if (entries.Count == 0 && action == "unusedDefinitions")
                 throw new ArgumentException("No block exports could be indexed for unusedDefinitions.");
@@ -276,6 +262,26 @@ namespace TiaMcpServer.ModelContextProtocol
                 result["scope"] = (string?)result["scope"] + " A hop links a read to a write in the same network. Statement-level data flow is not evaluated.";
             foreach (var field in fields) result.Add(field.Key, field.Value?.DeepClone());
             return result;
+        }
+
+        private static IEnumerable<(string Path, string Id)> CheckedExports(List<string> files, string prefix)
+        {
+            long bytes = 0;
+            foreach (var path in files.OrderBy(p => p, StringComparer.Ordinal))
+            {
+                bytes += new FileInfo(path).Length;
+                if (path.EndsWith(".s7dcl", StringComparison.OrdinalIgnoreCase))
+                {
+                    var resource = new FileInfo(Path.ChangeExtension(path, ".s7res"));
+                    if (resource.Exists)
+                    {
+                        if ((resource.Attributes & FileAttributes.ReparsePoint) != 0) throw new ArgumentException("Reparse files refused.");
+                        bytes += resource.Length;
+                    }
+                }
+                if (bytes > 64L * 1024 * 1024) throw new ArgumentException("Export set exceeds 64 MiB.");
+                yield return (path, path.Substring(prefix.Length).Replace('\\', '/'));
+            }
         }
     }
 }

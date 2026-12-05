@@ -33,22 +33,23 @@ namespace TiaMcpServer.ModelContextProtocol
                 Description("[L2][Validation][OFFLINE] Query SimaticML block/tag-table exports and V20/V21 SIMATIC SD .s7dcl files recursively " +
                 "(max 2000 files / 64 MiB). Actions: " +
                 "summary, callers, callees, callPaths, unreachable, references, accesses, writeOnly, unresolved, trace, impact, " +
-                "unusedDefinitions, readOnlyUnwritten. The last two report definitions without an observed reference and reads without an observed write. " +
-                "unusedDefinitions requires indexed block exports. A readOnlyUnwritten symbol can be a path below a top-level DB member " +
-                "with kind globalDbMember. " +
+                "unusedDefinitions, readOnlyUnwritten, stateMachines. stateMachines lists SCL CASE transitions by block with source lines and Mermaid. " +
+                "For same-name siblings it uses SimaticML with an SCL network first, then single-block .s7dcl, then .scl. " +
+                "unusedDefinitions lists definitions without observed references and requires indexed blocks. readOnlyUnwritten lists reads without " +
+                "observed writes, including paths below top-level DB members with kind globalDbMember. " +
                 "Trace follows reads to writes in the same network. Impact lists readers and transitive callers. Sites include access direction, network " +
-                "and, for .s7dcl, file line. SimaticML takes precedence over a sibling .s7dcl with the same basename. " +
-                "Reports missing or ambiguous callees, failures, cycles and truncation. coverage.notRead lists gaps including UDTs and external .scl files. " +
-                "coverageComplete and safeToDelete are always false. " +
+                "and, for .s7dcl, file line. For indexed actions SimaticML takes precedence over a sibling .s7dcl with the same basename. " +
+                "Indexed actions report missing or ambiguous callees, failures, cycles and truncation. Their coverage.notRead includes UDTs and .scl files. " +
+                "Their coverageComplete and safeToDelete are always false. " +
                 "An empty result is not proof of no references. No TIA calls or writes.")]
         public CallToolResult AnalyzePlcReferencesV4(
             [Description("Absolute directory of exports from one PLC/scope, scanned recursively.")] string directory,
             [Description("summary | callers | callees | callPaths | unreachable | references | accesses | writeOnly | unresolved | trace | impact | " +
-                "unusedDefinitions | readOnlyUnwritten")]
+                "unusedDefinitions | readOnlyUnwritten | stateMachines (SCL CASE sequences)")]
             string action = "summary",
             [Description("Exact block name or relative file ID. For quoted symbol paths such as \"Motor\".\"Run\", " +
                 "references matches exactly, accesses also lists members, and trace and impact include reads of whole parents and members. " +
-                "unusedDefinitions and readOnlyUnwritten ignore target and scan the supplied exports.")]
+                "unusedDefinitions and readOnlyUnwritten ignore target. stateMachines matches a block name or file base name exactly, ignoring case.")]
             string target = "",
             [Description("Maximum hop depth for callPaths, trace or impact, 1..50. Direct readers and direct callers are one hop from the target.")]
             int maxDepth = 10,
@@ -67,6 +68,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 meta["mayHaveWrittenFiles"] = false;
                 meta["data"] = PlcOfflineReferences.Analyze(directory, action, target, maxDepth, offset, limit);
                 meta["dataComplete"] = false;
+                if (action == "stateMachines") return "Offline SCL CASE query completed. Inspect skipped, failures and notCovered.";
                 return "Partial offline reference query completed. Inspect failures, unresolvedCalls and scope; never use it alone to justify deletion.";
             });
 

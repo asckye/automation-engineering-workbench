@@ -33,22 +33,21 @@ namespace TiaMcpServer.ModelContextProtocol
                         + " in Temp; Temp is not kept between calls — move it to Static or a multi-instance.");
             }
 
-            var scl = new List<NetworkInfo>();
-            if (xml == null)
-                scl.AddRange(block.Networks.Where(n => n.Language.Equals("SCL", StringComparison.OrdinalIgnoreCase)));
-            else if (xml.Root != null && SimaticBlock(xml.Root) is XElement owner)
+            if (temp.Count != 0 && xml?.Root != null && SimaticBlock(xml.Root) is XElement owner)
             {
                 var units = owner.Descendants().Where(e => e.Name.LocalName == "SW.Blocks.CompileUnit");
                 foreach (var pair in block.Networks.Zip(units, (network, unit) => (network, unit)))
                 {
                     var source = Child(Child(pair.unit, "AttributeList"), "NetworkSource")?.Elements().FirstOrDefault();
-                    if (source?.Name.LocalName == "StructuredText") scl.Add(pair.network);
-                    if (source?.Name.LocalName == "FlgNet" && temp.Count != 0)
+                    if (source?.Name.LocalName == "FlgNet")
                         foreach (var finding in EdgeMemory(block, pair.network.Index, pair.unit, source, temp)) yield return finding;
                 }
             }
-            foreach (var finding in StateMachines(block, scl, skipped)) yield return finding;
+            foreach (var finding in StateMachines(block, SclNetworks(block, xml != null), skipped)) yield return finding;
         }
+
+        internal static List<NetworkInfo> SclNetworks(BlockDocument block, bool simaticMl) => block.Networks
+            .Where(n => simaticMl ? n.StructuredText : n.Language.Equals("SCL", StringComparison.OrdinalIgnoreCase)).ToList();
 
         private static IEnumerable<JsonObject> EdgeMemory(BlockDocument block, int network, XElement unit, XElement source, HashSet<string> temp)
         {
