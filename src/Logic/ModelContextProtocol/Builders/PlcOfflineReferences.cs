@@ -29,8 +29,34 @@ namespace TiaMcpServer.ModelContextProtocol
             public List<(string Name, int Network, string? Instance, bool Global, int? Line)> Calls = new();
             public Dictionary<string, string> Parameters = new(StringComparer.OrdinalIgnoreCase);
             public List<Site> Symbols = new List<Site>();
-            public HashSet<string> Members = new HashSet<string>(StringComparer.Ordinal);
+            public HashSet<string> Members = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         }
+
+        private static Entry? ResolveCall((string Name, int Network, string? Instance, bool Global, int? Line) call,
+            Dictionary<string, Entry[]> names, out string? target, out string? reason)
+        {
+            string callee = call.Name;
+            if (callee.Length == 0 && call.Global && names.TryGetValue(call.Instance!, out var db)
+                && db.Length == 1 && db[0].Kind == "SW.Blocks.InstanceDB")
+                callee = db[0].InstanceOf;
+            if (callee.Length == 0)
+            {
+                target = call.Instance;
+                reason = call.Global ? "A unique instance DB export with its declared FB type is required"
+                    : "The declared FB type of the multi-instance is required";
+                return null;
+            }
+            target = callee;
+            if (names.TryGetValue(callee, out var found) && found.Length == 1 && (call.Instance == null || found[0].Kind == "SW.Blocks.FB"))
+            {
+                reason = null;
+                return found[0];
+            }
+            reason = found == null ? "Not in supplied exports (may be a system instruction or missing block)"
+                : found.Length != 1 ? "Ambiguous name across supplied exports/scopes" : "Declared instance type is not an FB";
+            return null;
+        }
+
         internal static List<(string From, string To, int Network, int? Line)> CallEdges(
             List<Entry> entries, Dictionary<string, Entry[]> names, Action<Entry, string?, int, int?, string>? unresolvedCall = null)
         {
@@ -38,22 +64,9 @@ namespace TiaMcpServer.ModelContextProtocol
             foreach (var e in entries)
                 foreach (var call in e.Calls)
                 {
-                    string callee = call.Name;
-                    if (callee.Length == 0 && call.Global && names.TryGetValue(call.Instance!, out var db)
-                        && db.Length == 1 && db[0].Kind == "SW.Blocks.InstanceDB")
-                        callee = db[0].InstanceOf;
-                    if (callee.Length == 0)
-                    {
-                        unresolvedCall?.Invoke(e, call.Instance, call.Network, call.Line,
-                            call.Global ? "A unique instance DB export with its declared FB type is required"
-                            : "The declared FB type of the multi-instance is required");
-                        continue;
-                    }
-                    if (names.TryGetValue(callee, out var found) && found.Length == 1 && (call.Instance == null || found[0].Kind == "SW.Blocks.FB"))
-                        edges.Add((e.Id, found[0].Id, call.Network, call.Line));
-                    else unresolvedCall?.Invoke(e, callee, call.Network, call.Line,
-                        found == null ? "Not in supplied exports (may be a system instruction or missing block)"
-                        : found.Length != 1 ? "Ambiguous name across supplied exports/scopes" : "Declared instance type is not an FB");
+                    var callee = ResolveCall(call, names, out string? target, out string? reason);
+                    if (callee != null) edges.Add((e.Id, callee.Id, call.Network, call.Line));
+                    else unresolvedCall?.Invoke(e, target, call.Network, call.Line, reason!);
                 }
             return edges;
         }

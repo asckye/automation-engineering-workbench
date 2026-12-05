@@ -432,8 +432,8 @@ public sealed class SimaticSdReferenceTests : IDisposable
 
     [Theory]
     [InlineData("FBD", "ReadWrite", "callInOut")]
-    [InlineData("SCL", "Read", null)]
-    public void Named_actual_uses_the_callee_interface_only_in_graphical_networks(string language, string kind, string? write)
+    [InlineData("SCL", "ReadWrite", "callInOut")]
+    public void Named_actual_uses_the_callee_interface_in_graphical_and_SCL_networks(string language, string kind, string? write)
     {
         bool fbd = language == "FBD";
         Copy(Sd, fbd ? "FB_B2_Fbd.s7dcl" : "FB_B2_Scl.s7dcl");
@@ -450,6 +450,25 @@ public sealed class SimaticSdReferenceTests : IDisposable
         Assert.Equal(kind, (string?)actual["accessKind"]);
         Assert.Equal(write, (string?)actual["writeKind"]);
         Assert.Empty(Gaps(result));
+    }
+
+    [Fact]
+    public void SCL_named_input_is_read_with_or_without_the_callee_export()
+    {
+        Copy(Sd, "FB_B2_Scl.s7dcl");
+        JsonObject Accesses() => Query(directory, "accesses", "\"DB_B2_Std\".\"Count\"");
+        var unknown = Accesses();
+        Assert.Single(unknown["unresolvedCalls"]!.AsArray());
+        Copy(Xml, "FC_B2_Calc.xml");
+        var known = Accesses();
+        Assert.Empty(known["unresolvedCalls"]!.AsArray());
+        foreach (var result in new[] { unknown, known })
+        {
+            var actual = Assert.Single(Rows(result));
+            Assert.Equal("Read", (string?)actual["accessKind"]);
+            Assert.Null(actual["writeKind"]);
+            Assert.Empty(Gaps(result));
+        }
     }
 
     [Fact]
@@ -480,6 +499,33 @@ public sealed class SimaticSdReferenceTests : IDisposable
         var coils = Index(directory).Entries.SelectMany(e => e.Symbols).Where(s => s.WriteKind == "assign").ToArray();
         Assert.Equal(2, coils.Length);
         Assert.All(coils, s => Assert.Equal(".\"Lamp.1\"[10]", s.CoilSuffix));
+    }
+
+    [Theory]
+    [InlineData("LAD")]
+    [InlineData("FBD")]
+    public void MOVE_remains_a_part_when_a_user_FC_is_named_Move(string language)
+    {
+        Write("Move.s7dcl", "FUNCTION Move : Void\nEND_FUNCTION");
+        Write("Caller.s7dcl", $$"""
+            FUNCTION Caller : Void
+            { S7_Language := "{{language}}" }
+            NETWORK
+                RUNG wire#powerrail
+                    MOVE(in := "Source", out1 => "Destination")
+                END_RUNG
+            END_NETWORK
+            END_FUNCTION
+            """);
+        var graph = Query(directory, "callees", "Caller");
+        Assert.Equal(2, (int?)graph["indexedBlocks"]);
+        Assert.Empty(Rows(graph));
+        Assert.Empty(graph["unresolvedCalls"]!.AsArray());
+        Assert.Empty(Gaps(graph));
+        var sites = Sites(directory);
+        Assert.Equal(new (string, string, string?)[] {
+            ("\"Source\"", "Read", null), ("\"Destination\"", "Write", "partOutput")
+        }, sites.Select(s => ((string)s["symbol"]!, (string)s["accessKind"]!, (string?)s["writeKind"])));
     }
 
     [Fact]

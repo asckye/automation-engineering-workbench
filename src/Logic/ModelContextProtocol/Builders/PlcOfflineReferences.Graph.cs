@@ -17,8 +17,8 @@ namespace TiaMcpServer.ModelContextProtocol
 
             internal SymbolSites(IEnumerable<Site> sites)
             {
-                sitesByName = sites.ToLookup(s => s.Name, StringComparer.Ordinal);
-                names = sitesByName.Select(group => group.Key).OrderBy(name => name, StringComparer.Ordinal).ToArray();
+                sitesByName = sites.ToLookup(s => s.Name, StringComparer.OrdinalIgnoreCase);
+                names = sitesByName.Select(group => group.Key).OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray();
             }
 
             internal static SymbolSites Readers(IEnumerable<Entry> entries) =>
@@ -37,8 +37,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 }
                 foreach (var site in sitesByName[path]) yield return site;
                 string prefix = path + ".";
-                int start = Array.BinarySearch(names, prefix, StringComparer.Ordinal);
-                for (int i = start < 0 ? ~start : start; i < names.Length && names[i].StartsWith(prefix, StringComparison.Ordinal); i++)
+                int start = Array.BinarySearch(names, prefix, StringComparer.OrdinalIgnoreCase);
+                for (int i = start < 0 ? ~start : start; i < names.Length && names[i].StartsWith(prefix, StringComparison.OrdinalIgnoreCase); i++)
                     foreach (var site in sitesByName[names[i]]) yield return site;
             }
         }
@@ -53,7 +53,13 @@ namespace TiaMcpServer.ModelContextProtocol
             internal int RowCount => rowCount;
             internal bool Truncated { get; private set; }
             private bool OnPage => rowCount > offset && page.Count < limit;
-            private readonly HashSet<(string From, string To)> links = new HashSet<(string, string)>();
+            private readonly Dictionary<string, HashSet<string>> links = new(StringComparer.OrdinalIgnoreCase);
+
+            private static bool AddSymbol<TKey>(Dictionary<TKey, HashSet<string>> groups, TKey key, string symbol) where TKey : notnull
+            {
+                if (!groups.TryGetValue(key, out var symbols)) groups.Add(key, symbols = new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+                return symbols.Add(symbol);
+            }
 
             internal GraphTraversal(JsonArray page, int maxDepth, int offset, int limit)
             {
@@ -77,18 +83,18 @@ namespace TiaMcpServer.ModelContextProtocol
                 var readers = SymbolSites.Readers(entries);
                 var pending = new Queue<(string Symbol, int Depth)>();
                 pending.Enqueue((target, 0));
-                var reached = new HashSet<string>(StringComparer.Ordinal) { target };
+                var reached = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { target };
                 while (pending.Count > 0)
                 {
                     var (from, depth) = pending.Dequeue();
-                    var reported = new HashSet<(Entry Block, int Network, string Name, string? WriteKind)>();
+                    var reported = new Dictionary<(Entry Block, int Network, string? WriteKind), HashSet<string>>();
                     foreach (var read in readers.Overlapping(from))
                     {
                         if (!Take(ref visits, MaxGraphVisits)) return;
                         foreach (var write in writes[(read.Block, read.NetworkIndex)])
                         {
                             if (!Take(ref visits, MaxGraphVisits)) return;
-                            if (read == write || !reported.Add((write.Block, write.NetworkIndex, write.Name, write.WriteKind))) continue;
+                            if (read == write || !AddSymbol(reported, (write.Block, write.NetworkIndex, write.WriteKind), write.Name)) continue;
                             if (depth == maxDepth) { Truncated = true; break; }
                             if (!Take(ref rowCount, MaxGraphRows)) return;
                             if (OnPage)
@@ -97,7 +103,7 @@ namespace TiaMcpServer.ModelContextProtocol
                                     ["blockName"] = write.Block.Name, ["network"] = write.NetworkIndex + 1, ["networkIndex"] = write.NetworkIndex,
                                     ["viaWriteKind"] = write.WriteKind
                                 }, write.Line));
-                            links.Add((from, write.Name));
+                            AddSymbol(links, from, write.Name);
                             if (reached.Add(write.Name)) pending.Enqueue((write.Name, depth + 1));
                         }
                     }
@@ -107,7 +113,7 @@ namespace TiaMcpServer.ModelContextProtocol
             internal void Impact(Dictionary<string, Entry> byId, List<(string From, string To, int Network, int? Line)> edges, string target, Entry? block)
             {
                 var pending = new Queue<(string Id, int Depth)>();
-                var parents = new Dictionary<string, string?>(StringComparer.Ordinal);
+                var parents = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
                 void Follow(string id, string? parent, int depth)
                 {
                     if (parents.ContainsKey(id)) return;
@@ -116,7 +122,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 }
                 if (block != null) Follow(block.Id, null, 0);
                 var readers = SymbolSites.Readers(byId.Values.Where(entry => entry != block));
-                var symbols = block == null ? new[] { target } : block.Symbols.Where(IsWrite).Select(s => s.Name).Distinct(StringComparer.Ordinal);
+                var symbols = block == null ? new[] { target } : block.Symbols.Where(IsWrite).Select(s => s.Name).Distinct(StringComparer.OrdinalIgnoreCase);
                 foreach (string symbol in symbols)
                 {
                     if (!Take(ref visits, MaxGraphVisits)) return;
@@ -133,7 +139,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     }
                 }
 
-                var callers = edges.GroupBy(e => (e.From, e.To, e.Network)).Select(g => g.First()).ToLookup(e => e.To, StringComparer.Ordinal);
+                var callers = edges.GroupBy(e => (e.From, e.To, e.Network)).Select(g => g.First()).ToLookup(e => e.To, StringComparer.OrdinalIgnoreCase);
                 while (pending.Count > 0)
                 {
                     var (callee, depth) = pending.Dequeue();
@@ -150,7 +156,7 @@ namespace TiaMcpServer.ModelContextProtocol
                             if (block == null) path.Push(target);
                             ImpactSite("caller", byId[call.From], call.Network, call.Line, path);
                         }
-                        links.Add((callee, call.From));
+                        AddSymbol(links, callee, call.From);
                         Follow(call.From, callee, depth + 1);
                     }
                 }
@@ -165,12 +171,11 @@ namespace TiaMcpServer.ModelContextProtocol
             // BFS gives shortest depths. Count back edges separately so converging paths and repeated sites do not inflate cyclesStopped.
             internal int CountCycles()
             {
-                var children = links.ToLookup(edge => edge.From, edge => edge.To, StringComparer.Ordinal);
-                var seen = new HashSet<string>(StringComparer.Ordinal);
-                var active = new HashSet<string>(StringComparer.Ordinal);
+                var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var active = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 var stack = new Stack<(string Symbol, bool Leaving)>();
                 int cycles = 0;
-                foreach (var root in children)
+                foreach (var root in links)
                 {
                     if (seen.Contains(root.Key)) continue;
                     stack.Push((root.Key, false));
@@ -183,7 +188,8 @@ namespace TiaMcpServer.ModelContextProtocol
                         {
                             active.Add(symbol);
                             stack.Push((symbol, true));
-                            foreach (var child in children[symbol]) stack.Push((child, false));
+                            if (links.TryGetValue(symbol, out var children))
+                                foreach (var child in children) stack.Push((child, false));
                         }
                     }
                 }

@@ -22,7 +22,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
             // Defer SD until we know which sibling XML files actually supplied blocks. Resolve networks
             // only after all remaining SD declarations (including instance DBs and interfaces) are known.
-            internal void Complete()
+            private void CompleteSd()
             {
                 if (sdFiles.Count == 0) return;
                 var xmlIds = new HashSet<string>(Entries.Select(e => e.Id), StringComparer.OrdinalIgnoreCase);
@@ -114,7 +114,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
             private void RememberUdt(string type, IEnumerable<string> members)
             {
-                if (!udtMembers.TryGetValue(type, out var fields)) udtMembers.Add(type, fields = new HashSet<string>(StringComparer.Ordinal));
+                if (!udtMembers.TryGetValue(type, out var fields)) udtMembers.Add(type, fields = new HashSet<string>(StringComparer.OrdinalIgnoreCase));
                 fields.UnionWith(members);
             }
 
@@ -293,6 +293,19 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 var (part, call, callee) = context;
                 if (part == "[") return ("Read", null);
+                if (!topLevel && previous == ":=")
+                {
+                    if (call)
+                    {
+                        if (language != "SCL" && callee != null && pin.Equals("EN", StringComparison.OrdinalIgnoreCase)) return ("Read", null);
+                        if (callee != null && callee.Parameters.TryGetValue(pin, out var direction))
+                        {
+                            if (direction == "InOut") return ("ReadWrite", "callInOut");
+                        }
+                        else if (language != "SCL") gaps.Add("parameter direction not verified");
+                    }
+                    return ("Read", null);
+                }
                 if (language == "SCL")
                 {
                     if (topLevel && next == ":=") return ("Write", "stAssign");
@@ -300,16 +313,6 @@ namespace TiaMcpServer.ModelContextProtocol
                     return ("Read", null);
                 }
                 if (rungHead) return ("Read", null);
-                if (previous == ":=" && !topLevel)
-                {
-                    if (call)
-                    {
-                        if (callee != null && pin.Equals("EN", StringComparison.OrdinalIgnoreCase)) return ("Read", null);
-                        if (callee == null || !callee.Parameters.TryGetValue(pin, out var direction)) gaps.Add("parameter direction not verified");
-                        else if (direction == "InOut") return ("ReadWrite", "callInOut");
-                    }
-                    return ("Read", null);
-                }
                 if (previous == "=>" && call) return ("Write", "callOutput");
                 if (previous == "=>" && part.Length > 0 && IsOutputPin(pin)) return ("Write", "partOutput");
                 if (previous == "(" && next == ")")
@@ -350,8 +353,13 @@ namespace TiaMcpServer.ModelContextProtocol
                     bool local = token[0] == '#';
                     if (!local && token[0] != '"')
                     {
-                        if (IsName(token) && TokenAt(tokens, i + 1) == "(") callStarts[i + 1] = (token.ToUpperInvariant(), false, null);
-                        continue;
+                        if (!IsName(token) || TokenAt(tokens, i + 1) != "(") continue;
+                        if (network.Language != "SCL" || !names.TryGetValue(token, out var blocks)
+                            || !blocks.Any(b => b.Kind is "SW.Blocks.FC" or "SW.Blocks.FB" or "SW.Blocks.InstanceDB"))
+                        {
+                            callStarts[i + 1] = (token.ToUpperInvariant(), false, null);
+                            continue;
+                        }
                     }
 
                     var path = SdPath(tokens, ends, i);

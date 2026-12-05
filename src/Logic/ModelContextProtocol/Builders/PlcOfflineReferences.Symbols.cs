@@ -18,7 +18,8 @@ namespace TiaMcpServer.ModelContextProtocol
             int reads = 0, writes = 0, unknown = 0;
             foreach (var site in entries.SelectMany(e => e.Symbols))
             {
-                if (site.Name != target && !(componentPrefix && site.Name.StartsWith(prefix, StringComparison.Ordinal))) continue;
+                if (!site.Name.Equals(target, StringComparison.OrdinalIgnoreCase)
+                    && !(componentPrefix && site.Name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))) continue;
                 rows.Add(site.Row(action));
                 if (accesses)
                 {
@@ -38,7 +39,7 @@ namespace TiaMcpServer.ModelContextProtocol
         private static void AddWriteOnlyRows(List<Entry> entries, JsonArray rows, JsonObject fields)
         {
             int excluded = 0;
-            foreach (var group in entries.SelectMany(e => e.Symbols).GroupBy(s => s.Name, StringComparer.Ordinal))
+            foreach (var group in entries.SelectMany(e => e.Symbols).GroupBy(s => s.Name, StringComparer.OrdinalIgnoreCase))
             {
                 if (group.Any(s => s.AccessKind == "Unknown")) excluded++;
                 else if (group.All(s => s.AccessKind == "Write"))

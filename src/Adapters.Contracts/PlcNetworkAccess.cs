@@ -126,6 +126,21 @@ namespace TiaMcp.Adapters.Contracts
             return (null, -1);
         }
 
+        private static readonly HashSet<string> ClauseBoundaries = new(StringComparer.OrdinalIgnoreCase) { "THEN", "DO", "ELSE", "REPEAT" };
+
+        private static IEnumerable<List<XElement>> AssignmentClauses(List<XElement> statement)
+        {
+            int start = 0;
+            for (int i = 0; i < statement.Count; i++)
+            {
+                var element = statement[i];
+                if (element.Name.LocalName != "Token" || !ClauseBoundaries.Contains((string?)element.Attribute("Text") ?? "")) continue;
+                if (start < i) yield return statement.GetRange(start, i - start);
+                start = i + 1;
+            }
+            if (start < statement.Count) yield return start == 0 ? statement : statement.GetRange(start, statement.Count - start);
+        }
+
         private static void ClassifyText(XElement text, Dictionary<XElement, NetworkAccess> accesses)
         {
             foreach (var element in text.Descendants())
@@ -133,11 +148,14 @@ namespace TiaMcp.Adapters.Contracts
 
             foreach (var statement in Statements(text))
             {
-                var assignment = Assignment(statement, statementLevelOnly: true);
-                if (assignment.Target != null && accesses.TryGetValue(assignment.Target, out var lhs))
+                foreach (var clause in AssignmentClauses(statement))
                 {
-                    lhs.Kind = "write";
-                    lhs.WriteKind = "stAssign";
+                    var assignment = Assignment(clause, statementLevelOnly: true);
+                    if (assignment.Target != null && accesses.TryGetValue(assignment.Target, out var lhs))
+                    {
+                        lhs.Kind = "write";
+                        lhs.WriteKind = "stAssign";
+                    }
                 }
                 MarkCallOutputs(statement, accesses, inParameter: false);
             }

@@ -16,8 +16,12 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             internal readonly Entry Block;
             internal readonly int NetworkIndex;
-            internal readonly string Name, Root, Scope, AccessKind, Title, Language;
-            internal readonly string? Member, WriteKind, CoilSuffix;
+            internal string Name, AccessKind;
+            internal string? WriteKind;
+            internal string Root => Components[0];
+            internal string? Member => Components.ElementAtOrDefault(1);
+            internal readonly string Scope, Title, Language;
+            internal string? CoilSuffix { get; private set; }
             internal readonly string[] Components;
             internal readonly int? Line;
 
@@ -34,8 +38,6 @@ namespace TiaMcpServer.ModelContextProtocol
                 Block = block;
                 Components = components;
                 NetworkIndex = index;
-                Root = Components[0];
-                Member = Components.ElementAtOrDefault(1);
                 Name = string.Join(".", Components.Select(Quote));
                 Title = title;
                 Scope = scope;
@@ -47,6 +49,25 @@ namespace TiaMcpServer.ModelContextProtocol
             }
 
             internal static string Quote(string component) => "\"" + component.Replace("\"", "\"\"") + "\"";
+
+            internal void UseDefinitionSpelling(string root, string? member)
+            {
+                if (root == Root && (member == null || member == Member)) return;
+                Components[0] = root;
+                if (member != null && member != Member)
+                {
+                    if (CoilSuffix != null)
+                    {
+                        // The first quoted component follows any root subscripts or slice. Preserve the rest of the exact path.
+                        string original = Quote(Components[1]);
+                        int start = CoilSuffix.IndexOf(original, StringComparison.Ordinal);
+                        if (start >= 0)
+                            CoilSuffix = CoilSuffix.Substring(0, start) + Quote(member) + CoilSuffix.Substring(start + original.Length);
+                    }
+                    Components[1] = member;
+                }
+                Name = string.Join(".", Components.Select(Quote));
+            }
 
             // Leave the root replaceable by its tag-table address. Name and Components retain the conservative reference path.
             private static string? ExactCoilSuffix(XElement[] components)
@@ -132,9 +153,10 @@ namespace TiaMcpServer.ModelContextProtocol
         internal sealed partial class ReferenceIndex
         {
             internal readonly List<Entry> Entries = new List<Entry>();
-            internal readonly Dictionary<string, (string DataType, string Address)> Tags = new Dictionary<string, (string, string)>(StringComparer.Ordinal);
+            internal readonly Dictionary<string, (string Name, string DataType, string Address)> Tags = new(StringComparer.OrdinalIgnoreCase);
             internal readonly List<(string Name, string Kind, string Table, string File)> TagDefinitions = new();
-            internal ILookup<string, string> TagKinds => TagDefinitions.ToLookup(d => d.Name, d => d.Kind, StringComparer.Ordinal);
+            internal ILookup<string, string> TagKinds => TagDefinitions.ToLookup(d => d.Name, d => d.Kind, StringComparer.OrdinalIgnoreCase);
+            private readonly List<(Site Actual, int CallIndex, string Pin)> sclActuals = new();
             internal readonly HashSet<string>? ConstantUses;
             internal ReferenceIndex(bool collectConstantUses = false)
             {
@@ -147,7 +169,39 @@ namespace TiaMcpServer.ModelContextProtocol
             internal int TagTables, ClassifiedNetworks;
 
             internal Dictionary<string, Entry[]> ByName() =>
-                Entries.GroupBy(e => e.Name, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.ToArray(), StringComparer.Ordinal);
+                Entries.GroupBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.ToArray(), StringComparer.OrdinalIgnoreCase);
+
+            internal void Complete()
+            {
+                CompleteSd();
+                var names = ByName();
+                foreach (var (actual, callIndex, pin) in sclActuals)
+                {
+                    var callee = ResolveCall(actual.Block.Calls[callIndex], names, out _, out _);
+                    if (callee != null && callee.Parameters.TryGetValue(pin, out var direction) && direction == "InOut")
+                    {
+                        actual.AccessKind = "ReadWrite";
+                        actual.WriteKind = "callInOut";
+                    }
+                }
+                sclActuals.Clear();
+                foreach (var site in Entries.SelectMany(e => e.Symbols))
+                {
+                    names.TryGetValue(site.Root, out var blocks);
+                    if (Tags.TryGetValue(site.Root, out var tag))
+                    {
+                        if (blocks == null) site.UseDefinitionSpelling(tag.Name, null);
+                    }
+                    else if (blocks?.Length == 1 && blocks[0].Kind == "SW.Blocks.GlobalDB")
+                    {
+                        // Entry.Members holds only top-level statics, so definition spelling covers the DB root and first member.
+                        var db = blocks[0];
+                        string? member = null;
+                        if (site.Member != null) db.Members.TryGetValue(site.Member, out member);
+                        site.UseDefinitionSpelling(db.Name, member);
+                    }
+                }
+            }
 
             internal void Read(string path, string id, XDocument? document = null)
             {
@@ -170,7 +224,7 @@ namespace TiaMcpServer.ModelContextProtocol
                         int address = Array.IndexOf(table.Columns, "Address"), kind = Array.IndexOf(table.Columns, "Kind");
                         foreach (var row in table.Rows)
                         {
-                            Tags[row[name]] = (row[type], row[address]);
+                            Tags[row[name]] = (row[name], row[type], row[address]);
                             TagDefinitions.Add((row[name], row[kind], tableName, id));
                         }
                         TagTables++;
@@ -233,11 +287,15 @@ namespace TiaMcpServer.ModelContextProtocol
 
             private bool ReadNetwork(Entry entry, XElement network, int index, List<JsonObject> unread)
             {
+                var callIndices = new Dictionary<XElement, int>();
                 foreach (var call in network.Descendants().Where(e => e.Name.LocalName == "CallInfo"))
                 {
                     var target = OfflineAnalysisLogic.ReadCall(call);
                     if (target.Callee.Length > 0 || target.InstancePath != null)
+                    {
+                        callIndices.Add(call, entry.Calls.Count);
                         entry.Calls.Add((target.Callee, index, target.InstancePath, (string?)target.Selector?.Attribute("Scope") == "GlobalVariable", null));
+                    }
                     else
                     {
                         Warnings.Add(entry.Id + ": unnamed CallInfo in network " + index);
@@ -256,7 +314,16 @@ namespace TiaMcpServer.ModelContextProtocol
                     if (access.Scope is not ("GlobalVariable" or "GlobalConstant" or "Address")) continue;
                     var symbol = access.Source.Elements().SingleOrDefault(e => e.Name.LocalName == "Symbol");
                     var components = symbol?.Elements().Where(e => e.Name.LocalName == "Component").ToArray();
-                    if (components?.Length > 0) entry.Symbols.Add(new Site(entry, index, networkTitle, components, access));
+                    if (components?.Length > 0)
+                    {
+                        var site = new Site(entry, index, networkTitle, components, access);
+                        entry.Symbols.Add(site);
+                        var parameter = access.Source.Parent;
+                        if (language == "SCL" && access.Kind == "read" && parameter?.Name.LocalName == "Parameter"
+                            && (string?)parameter.Attribute("Name") is string pin && parameter.Parent is XElement call
+                            && callIndices.TryGetValue(call, out int callIndex))
+                            sclActuals.Add((site, callIndex, pin));
+                    }
                     else if (access.Source.Elements().Any(e => e.Name.LocalName == "Address")) absoluteAddress = true;
                     else missingSymbol = true;
                 }

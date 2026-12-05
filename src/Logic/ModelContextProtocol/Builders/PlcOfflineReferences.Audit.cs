@@ -11,6 +11,24 @@ namespace TiaMcpServer.ModelContextProtocol
     {
         internal sealed partial class ReferenceIndex
         {
+            // A fallback member line can end at the declaration colon. Quoted names and attributes
+            // before it belong to the declaration. A type fragment or initializer starts at its first token.
+            private static Match DeclarationValueStart(Match first)
+            {
+                int braces = 0;
+                for (var token = first; token.Success; token = token.NextMatch())
+                {
+                    if (token.Value == "{") braces++;
+                    else if (braces > 0)
+                    {
+                        if (token.Value == "}") braces--;
+                    }
+                    else if (token.Value == ":") return token;
+                    else if (!IsName(token.Value) && token.Value != ",") break;
+                }
+                return first;
+            }
+
             private OfflineAnalysisLogic.BlockDocument ReadSdDocument(string path)
             {
                 if (ConstantUses == null) return OfflineAnalysisLogic.ParseFile(path);
@@ -21,7 +39,9 @@ namespace TiaMcpServer.ModelContextProtocol
                     // A member fragment starts after its colon. A separate DB initializer starts after :=.
                     // A semicolon returns to the next declaration name or assignment target.
                     bool inValue = !dbAssignments || inStartValue;
-                    foreach (Match token in SdLexeme.Matches(expression))
+                    var first = SdLexeme.Match(expression);
+                    if (!dbAssignments && expression.IndexOf(':') >= 0) first = DeclarationValueStart(first);
+                    for (var token = first; token.Success; token = token.NextMatch())
                     {
                         if (token.Value is ":" or ":=") inValue = true;
                         else if (token.Value == ";") inValue = false;
@@ -97,7 +117,7 @@ namespace TiaMcpServer.ModelContextProtocol
                         rows.Add(new JsonObject { ["symbol"] = symbol, ["kind"] = kind, ["db"] = db.Name, ["file"] = db.Id });
                 }
                 AddIfUnused(root, "globalDb");
-                foreach (string member in db.Members.OrderBy(m => m, StringComparer.Ordinal))
+                foreach (string member in db.Members.OrderBy(m => m, StringComparer.OrdinalIgnoreCase))
                     AddIfUnused(root + "." + Site.Quote(member), "globalDbMember");
             }
         }
@@ -109,7 +129,7 @@ namespace TiaMcpServer.ModelContextProtocol
             var unknown = new SymbolSites(sites.Where(s => s.AccessKind == "Unknown"));
             var tagKinds = index.TagKinds;
             int excluded = 0;
-            foreach (var reads in sites.Where(s => s.AccessKind == "Read").GroupBy(s => s.Name, StringComparer.Ordinal))
+            foreach (var reads in sites.Where(s => s.AccessKind == "Read").GroupBy(s => s.Name, StringComparer.OrdinalIgnoreCase))
             {
                 var first = reads.First();
                 if (reads.Any(s => s.Scope == "GlobalConstant")) continue;

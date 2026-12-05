@@ -127,6 +127,165 @@ public sealed partial class PlcNetworkAccessTests : IDisposable
         Assert.Contains(accesses, a => a.Operand == "#Enable" && a.Kind == "read" && a.WriteKind == null);
     }
 
+    [Theory]
+    [InlineData("381")] // FOR body
+    [InlineData("427")] // WHILE body
+    [InlineData("288")] // CASE label
+    public void Compound_statement_body_writes_the_global_at_the_assignment(string bodyTarget)
+    {
+        string path = Stage(Templates + "plc/blocks/MCPVerify_FC_SCL_E2E.xml");
+        var document = XDocument.Load(path);
+        // Give the selected body target and a separate read in the template the same global operand.
+        foreach (string id in new[] { bodyTarget, "487" })
+        {
+            var operand = document.Descendants().Single(e => e.Name.LocalName == "Access" && (string?)e.Attribute("UId") == id);
+            operand.SetAttributeValue("Scope", "GlobalVariable");
+            operand.Descendants().Single(e => e.Name.LocalName == "Component").SetAttributeValue("Name", "Buf");
+        }
+        document.Save(path);
+        StageWordTag("Buf");
+        var result = Query("accesses", "\"Buf\"");
+        Assert.Equal(1, (int?)result["readCount"]);
+        Assert.Equal(1, (int?)result["writeCount"]);
+        Assert.Single(result["rows"]!.AsArray(), r => (string?)r!["accessKind"] == "Write" && (string?)r["writeKind"] == "stAssign");
+        Assert.DoesNotContain(Query("readOnlyUnwritten")["rows"]!.AsArray(), r => (string?)r!["symbol"] == "\"Buf\"");
+        var counter = document.Descendants("SW.Blocks.CompileUnit").SelectMany(unit => PlcNetworkAccess.Read(unit))
+            .Single(a => (string?)a.Source.Attribute("UId") == "362" && a.Operand == "#i");
+        Assert.Equal("write", counter.Kind);
+        Assert.Equal("stAssign", counter.WriteKind);
+    }
+
+    [Fact]
+    public void IF_with_a_named_call_argument_and_ELSIF_classify_each_branch_assignment()
+    {
+        WriteNetwork("Branches", "SCL", """
+            <StructuredText xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/StructuredText/v4">
+              <Token Text="IF"/><Access Scope="Call"><CallInfo BlockType="FC">
+                <Instance Scope="GlobalVariable"><Component Name="IsReady"/></Instance><Token Text="("/>
+                <Parameter Name="Value"><Token Text=":="/>
+                  <Access Scope="GlobalVariable"><Symbol><Component Name="Sensor"/></Symbol></Access>
+                </Parameter><Token Text=")"/></CallInfo></Access><Token Text="THEN"/>
+              <Access Scope="GlobalVariable"><Symbol><Component Name="X"/></Symbol></Access><Token Text=":="/>
+              <Access Scope="LiteralConstant"><Constant><ConstantValue>1</ConstantValue></Constant></Access><Token Text=";"/>
+              <Token Text="ELSIF"/><Access Scope="GlobalVariable"><Symbol><Component Name="c"/></Symbol></Access><Token Text="THEN"/>
+              <Access Scope="GlobalVariable"><Symbol><Component Name="Y"/></Symbol></Access><Token Text=":="/>
+              <Access Scope="LiteralConstant"><Constant><ConstantValue>2</ConstantValue></Constant></Access><Token Text=";"/>
+              <Token Text="END_IF"/><Token Text=";"/>
+            </StructuredText>
+            """);
+        var unit = XDocument.Load(Path.Combine(directory, "Branches.xml")).Descendants("SW.Blocks.CompileUnit").Single();
+        var globals = PlcNetworkAccess.Read(unit).Where(a => a.Scope == "GlobalVariable");
+        Assert.Equal(new (string, string, string?)[] {
+            ("Sensor", "read", null), ("X", "write", "stAssign"), ("c", "read", null), ("Y", "write", "stAssign")
+        }, globals.Select(a => (a.Operand, a.Kind, a.WriteKind)));
+    }
+
+    private void StageWordTag(string name)
+    {
+        string path = Stage(Fixtures + "ReferenceAudit/tags-v21.xml");
+        var table = XDocument.Load(path);
+        table.Descendants("Name").Single(n => n.Value == "Count").Value = name;
+        table.Save(path);
+    }
+
+    [Fact]
+    public void Mixed_case_tag_and_DB_member_sites_use_their_definition_spelling()
+    {
+        StageWordTag("MyCounter");
+        File.WriteAllText(Path.Combine(directory, "MyDB.s7dcl"), "DATA_BLOCK MyDB\nVAR\nMyField : Word;\nEND_VAR\nEND_DATA_BLOCK");
+        void WriteReader(string assignments) => File.WriteAllText(Path.Combine(directory, "Reader.s7dcl"), $$"""
+            FUNCTION_BLOCK Reader
+            VAR_TEMP
+                value : Word;
+            END_VAR
+            { S7_Language := "SCL" }
+            NETWORK
+                #value := "mycounter" + "MYCOUNTER";
+                #value := "mydb".myfield;
+                {{assignments}}
+            END_NETWORK
+            END_FUNCTION_BLOCK
+            """);
+        WriteReader("");
+        const string tag = "\"MyCounter\"", member = "\"MyDB\".\"MyField\"";
+        var readOnly = Query("readOnlyUnwritten")["rows"]!.AsArray();
+        Assert.Equal(2, (int?)Assert.Single(readOnly, r => (string?)r!["symbol"] == tag)!["readSites"]);
+        Assert.Equal("Reader.s7dcl", (string?)Assert.Single(readOnly, r => (string?)r!["symbol"] == member)!["file"]);
+        WriteReader("\"mycounter\" := #value;\n\"mydb\".myfield := #value;");
+        StageRungs("Ladder", ("mydb/myfield", "mycounter"), ("mycounter", "mydb/myfield"));
+        foreach (string symbol in new[] { tag, member })
+        {
+            var accesses = Query("accesses", symbol);
+            Assert.Equal(symbol == tag ? 3 : 2, (int?)accesses["readCount"]);
+            Assert.Equal(2, (int?)accesses["writeCount"]);
+            Assert.Equal(new[] { "LAD", "SCL" }, accesses["rows"]!.AsArray()
+                .Where(r => (string?)r!["accessKind"] == "Write").Select(r => (string?)r!["language"]).Order());
+            Assert.All(accesses["rows"]!.AsArray(), r => Assert.Equal(symbol, (string?)r!["symbol"]));
+        }
+        Assert.Empty(Query("readOnlyUnwritten")["rows"]!.AsArray());
+        Assert.DoesNotContain(Query("unusedDefinitions")["rows"]!.AsArray(), r => (string?)r!["symbol"] is tag or member or "\"MyDB\"");
+        Assert.Empty(Query("unresolved")["rows"]!.AsArray());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SCL_CallInfo_uses_the_named_or_instance_callee_interface(bool named)
+    {
+        StageWordTag("SharedState");
+        string selector = named ? "Name=\"fb_x\"" : "";
+        WriteNetwork("Caller", "SCL", $$"""
+            <StructuredText xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/StructuredText/v4">
+              <Access Scope="Call"><CallInfo {{selector}} BlockType="FB">
+                <Instance Scope="GlobalVariable"><Component Name="instance_x"/></Instance>
+                <Token Text="("/><Parameter Name="io"><Blank/><Token Text=":="/><Blank/>
+                  <Access Scope="GlobalVariable"><Symbol><Component Name="SharedState"/></Symbol></Access>
+                </Parameter><Token Text=","/><Parameter Name="element"><Token Text=":="/>
+                  <Access Scope="GlobalVariable"><Symbol><Component Name="Values">
+                    <Token Text="["/><Access Scope="GlobalVariable"><Symbol><Component Name="Index"/></Symbol></Access><Token Text="]"/>
+                  </Component></Symbol></Access>
+                </Parameter><Token Text=","/><Parameter Name="input"><Token Text=":="/>
+                  <Access Scope="GlobalVariable"><Symbol><Component Name="InputValue"/></Symbol></Access>
+                </Parameter><Token Text=")"/>
+              </CallInfo></Access><Token Text=";"/>
+            </StructuredText>
+            """);
+        File.WriteAllText(Path.Combine(directory, "Instance.xml"), """
+            <Document><SW.Blocks.InstanceDB ID="0"><AttributeList><Name>Instance_X</Name><InstanceOfName>FB_X</InstanceOfName>
+            </AttributeList></SW.Blocks.InstanceDB></Document>
+            """);
+        var missing = Query("accesses", "\"SharedState\"");
+        var missingActual = Assert.Single(missing["rows"]!.AsArray())!;
+        Assert.Equal("Read", (string?)missingActual["accessKind"]);
+        Assert.Null(missingActual["writeKind"]);
+        Assert.Contains("Not in supplied exports", (string?)Assert.Single(missing["unresolvedCalls"]!.AsArray())!["reason"]);
+        File.WriteAllText(Path.Combine(directory, "FB_X.xml"), """
+            <Document><SW.Blocks.FB ID="0"><AttributeList><Name>FB_X</Name><Interface>
+              <Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+                <Section Name="Input"><Member Name="Input" Datatype="Word"/></Section>
+                <Section Name="InOut"><Member Name="IO" Datatype="Word"/><Member Name="Element" Datatype="Word"/></Section>
+              </Sections></Interface></AttributeList></SW.Blocks.FB></Document>
+            """);
+        var result = Query("accesses", "\"SharedState\"");
+        var actual = Assert.Single(result["rows"]!.AsArray())!;
+        Assert.Equal("ReadWrite", (string?)actual["accessKind"]);
+        Assert.Equal("callInOut", (string?)actual["writeKind"]);
+        Assert.Equal(1, (int?)result["readCount"]);
+        Assert.Equal(1, (int?)result["writeCount"]);
+        Assert.Empty(Query("readOnlyUnwritten")["rows"]!.AsArray());
+        foreach (string name in new[] { "Index", "InputValue" })
+        {
+            var read = Assert.Single(Query("accesses", "\"" + name + "\"")["rows"]!.AsArray())!;
+            Assert.Equal("Read", (string?)read["accessKind"]);
+            Assert.Null(read["writeKind"]);
+        }
+        Assert.Equal("callInOut", (string?)Assert.Single(Query("accesses", "\"Values\"")["rows"]!.AsArray())!["writeKind"]);
+        File.Copy(Path.Combine(directory, "FB_X.xml"), Path.Combine(directory, "OtherScope.xml"));
+        var ambiguous = Query("accesses", "\"SharedState\"");
+        Assert.Equal("Read", (string?)Assert.Single(ambiguous["rows"]!.AsArray())!["accessKind"]);
+        Assert.Contains("Ambiguous", (string?)Assert.Single(ambiguous["unresolvedCalls"]!.AsArray())!["reason"]);
+    }
+
     [Fact]
     public void Real_format_SCL_call_output_writes_the_actual_and_reads_its_index()
     {

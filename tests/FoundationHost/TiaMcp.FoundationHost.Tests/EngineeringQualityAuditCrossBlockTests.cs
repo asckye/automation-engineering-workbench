@@ -83,6 +83,52 @@ public sealed class EngineeringQualityAuditCrossBlockTests : IDisposable
     }
 
     [Fact]
+    public void Assign_coils_with_case_variant_symbol_paths_share_one_finding()
+    {
+        Edit("FC_CoilB", doc =>
+        {
+            foreach (var component in doc.Descendants().Where(e => e.Name.LocalName == "Component"))
+                component.SetAttributeValue("Name", ((string)component.Attribute("Name")!).ToLowerInvariant());
+        });
+        var finding = Assert.Single(Findings(Audit(), Coil));
+        Assert.Equal("\"DB_Out\".\"Lamp\"", (string?)finding["symbol"]);
+        Assert.Equal("FC_CoilB", (string?)finding["blockName"]);
+    }
+
+    [Theory]
+    [InlineData("Lamp", "Bool", null, "\"DB_Out\".\"Lamp\"")]
+    [InlineData("Lamp.Status", "Word", "x3", "\"DB_Out\".\"Lamp.Status\".%X3")]
+    public void First_coil_with_variant_case_uses_definition_spelling_in_symbol_and_message(
+        string member, string type, string? slice, string expected)
+    {
+        File.WriteAllText(Path.Combine(root, "DB_Out.s7dcl"), $"DATA_BLOCK DB_Out\nVAR\n\"{member}\" : {type};\nEND_VAR\nEND_DATA_BLOCK");
+        foreach (string block in new[] { "FC_CoilA", "FC_CoilB" })
+            Edit(block, doc =>
+            {
+                var component = doc.Descendants().Single(e => (string?)e.Attribute("Name") == "Lamp");
+                component.SetAttributeValue("Name", block == "FC_CoilA" ? member.ToLowerInvariant() : member);
+                component.SetAttributeValue("SliceAccessModifier", slice);
+            });
+        var finding = Assert.Single(Findings(Audit(), Coil));
+        Assert.Equal("FC_CoilB", (string?)finding["blockName"]);
+        Assert.Equal(expected, (string?)finding["symbol"]);
+        Assert.Contains("Assign coils drive " + expected + " at ", (string)finding["message"]!);
+    }
+
+    [Fact]
+    public void Definition_spelling_preserves_a_coil_suffix_that_omits_the_source_member()
+    {
+        const string suffix = ".\"Other\"[2].%X3";
+        var site = new PlcOfflineReferences.Site(new PlcOfflineReferences.Entry(), 0, "", "LAD",
+            new[] { "db_out", "lamp" }, "GlobalVariable", "Write", "assign", suffix, null);
+
+        site.UseDefinitionSpelling("DB_Out", "Lamp");
+
+        Assert.Equal(suffix, site.CoilSuffix);
+        Assert.Equal("\"DB_Out\".\"Lamp\"", site.Name);
+    }
+
+    [Fact]
     public void Set_reset_pairs_and_scl_assignments_are_not_multi_assign()
     {
         Assert.Equal(new[] { "\"DB_Out\".\"Lamp\"" }, Findings(Audit(), Coil).Select(f => (string?)f["symbol"]));
@@ -227,6 +273,64 @@ public sealed class EngineeringQualityAuditCrossBlockTests : IDisposable
             second => Assert.Contains("Interrupt OB OB_Timer ", (string)second["message"]!));
         Edit("OB_Main", doc => doc.Descendants("SecondaryType").Single().Value = "CyclicInterrupt");
         Assert.Empty(Findings(Audit(), Shared));
+    }
+
+    [Fact]
+    public void OB1_and_an_interrupt_passing_the_same_SCL_InOut_report_a_shared_write()
+    {
+        File.WriteAllText(Path.Combine(root, "Data.s7dcl"), "DATA_BLOCK DB_S42_Data\nVAR\nRun : Bool;\nEND_VAR\nEND_DATA_BLOCK");
+        Edit("OB_Main", doc =>
+        {
+            var attributes = doc.Descendants("SW.Blocks.OB").Single().Element("AttributeList")!;
+            attributes.Element("Name")!.Value = "OB1";
+            attributes.Element("Number")!.Value = "1";
+        });
+        Edit("OB_Cyclic", doc =>
+        {
+            var call = doc.Descendants().Single(e => e.Name.LocalName == "CallInfo");
+            call.SetAttributeValue("Name", "FB_Main");
+            var parameter = call.Elements().Single(e => e.Name.LocalName == "Parameter");
+            foreach (var component in parameter.Descendants().Where(e => e.Name.LocalName == "Component"))
+                component.SetAttributeValue("Name", ((string)component.Attribute("Name")!).ToLowerInvariant());
+        });
+        Assert.Empty(Findings(Audit(), Shared));
+
+        Edit("FB_Main", doc =>
+        {
+            var sections = doc.Descendants().Where(e => e.Name.LocalName == "Section");
+            var enable = sections.Single(s => (string?)s.Attribute("Name") == "Input").Elements().Single();
+            enable.Remove();
+            sections.Single(s => (string?)s.Attribute("Name") == "InOut").Add(enable);
+        });
+        var finding = Assert.Single(Findings(Audit(), Shared));
+        const string actual = "\"DB_S42_Data\".\"Run\"";
+        Assert.Equal(actual, (string?)finding["symbol"]);
+        Assert.Equal("OB_Cyclic", (string?)finding["blockName"]);
+        Assert.Contains("OB_Cyclic (ReadWrite) accesses " + actual, (string)finding["message"]!);
+        Assert.Contains("OB1 (ReadWrite) accesses " + actual, (string)finding["message"]!);
+    }
+
+    [Fact]
+    public void Case_variant_writes_from_two_OBs_report_one_shared_symbol()
+    {
+        void WriteGlobals(string ob, params string[] names) => Edit(ob, doc =>
+        {
+            var text = doc.Descendants().Single(e => e.Name.LocalName == "StructuredText");
+            var ns = text.Name.Namespace;
+            text.RemoveNodes();
+            foreach (string name in names)
+                text.Add(new XElement(ns + "Access", new XAttribute("Scope", "GlobalVariable"),
+                        new XElement(ns + "Symbol", new XElement(ns + "Component", new XAttribute("Name", name)))),
+                    new XElement(ns + "Token", new XAttribute("Text", ":=")),
+                    new XElement(ns + "Access", new XAttribute("Scope", "LiteralConstant"),
+                        new XElement(ns + "Constant", new XElement(ns + "ConstantValue", "1"))),
+                    new XElement(ns + "Token", new XAttribute("Text", ";")));
+        });
+        WriteGlobals("OB_Main", "Shared");
+        WriteGlobals("OB_Cyclic", "shared", "SHARED");
+        var finding = Assert.Single(Findings(Audit(), Shared));
+        Assert.Equal("\"shared\"", (string?)finding["symbol"]);
+        Assert.Equal("OB_Cyclic", (string?)finding["blockName"]);
     }
 
     [Fact]

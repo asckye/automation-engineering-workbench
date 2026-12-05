@@ -200,6 +200,10 @@ public sealed class PlcReferenceAuditTests : IDisposable
     [InlineData("FB", "value : Array[0..#\"Limit\"] of Int; // \"Limit\"", "", false)]
     [InlineData("FB", "value : String[\"Limited\"];", "", false)]
     [InlineData("FB", "value : Int; \"Limit\" : Int;", "", false)]
+    [InlineData("FB", "\"Limit\" :\n    Int;", "", false)]
+    [InlineData("FB", "\"Limit\" { S7_MLC := \"label}:text\" } :\n    Int;", "", false)]
+    [InlineData("FB", "\"Other\"\"\" : Array[0..\"Limit\"] of Int;", "", true)]
+    [InlineData("FB", "\"Other\" : Int :=\n    \"Limit\";", "", true)]
     public void SD_declarations_match_quoted_global_names(string kind, string member, string initializers, bool used)
     {
         string source = kind switch {
@@ -218,6 +222,26 @@ public sealed class PlcReferenceAuditTests : IDisposable
         var result = Query("unusedDefinitions");
         Assert.Contains("\"Limit\"", Symbols(result).Keys);
         Assert.Contains(result["coverage"]!["notRead"]!.AsArray(), row => (string?)row!["file"] == "FB_ReferenceAudit.s7dcl");
+    }
+
+    [Theory]
+    [InlineData("\"FB_Motor\"")]
+    [InlineData("fb_motor")]
+    public void SD_SCL_call_resolves_the_InOut_actual_and_the_caller(string call)
+    {
+        Write("Motor.s7dcl", "FUNCTION_BLOCK FB_Motor\nVAR_IN_OUT\nIO : Word;\nEND_VAR\nEND_FUNCTION_BLOCK");
+        SclNetwork($"{call}(io := \"Count\");\nUnknownInstruction(in := \"Other\");");
+        var accesses = PlcOfflineReferences.Analyze(directory, "accesses", "\"Count\"", 10, 0, 500);
+        var actual = Assert.Single(accesses["rows"]!.AsArray(), r => (string?)r!["block"] == "More.s7dcl")!;
+        Assert.Equal("ReadWrite", (string?)actual["accessKind"]);
+        Assert.Equal("callInOut", (string?)actual["writeKind"]);
+        Assert.DoesNotContain("\"Count\"", Symbols(Query("readOnlyUnwritten")).Keys);
+        Assert.DoesNotContain(accesses["coverage"]!["notRead"]!.AsArray(), r => (string?)r!["file"] == "More.s7dcl");
+        var callees = PlcOfflineReferences.Analyze(directory, "callees", "More", 10, 0, 500);
+        Assert.Equal("Motor.s7dcl", (string?)Assert.Single(callees["rows"]!.AsArray())!["callee"]);
+        Assert.DoesNotContain(callees["unresolvedCalls"]!.AsArray(), r => (string?)r!["caller"] == "More.s7dcl");
+        var impact = PlcOfflineReferences.Analyze(directory, "impact", "FB_Motor", 10, 0, 500);
+        Assert.Equal("More.s7dcl", (string?)Assert.Single(impact["rows"]!.AsArray())!["block"]);
     }
 
     [Fact]

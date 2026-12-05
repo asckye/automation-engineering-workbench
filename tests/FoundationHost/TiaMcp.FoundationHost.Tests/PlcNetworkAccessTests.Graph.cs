@@ -67,6 +67,21 @@ public sealed partial class PlcNetworkAccessTests
         Assert.True(JsonNode.DeepEquals(hops[1], Assert.Single(page["rows"]!.AsArray())));
     }
 
+    [Fact]
+    public void Mixed_case_paths_follow_whole_components_and_close_the_trace_cycle()
+    {
+        StageRungs("First", ("Root/Field.More", "Output"));
+        StageRungs("Back", ("output", "ROOT"));
+        var trace = Query("trace", "\"root\"");
+        Assert.Equal(2, (int?)trace["rowCount"]);
+        Assert.Equal(1, (int?)trace["cyclesStopped"]);
+        Assert.Equal(new[] { "First", "Back" }, trace["rows"]!.AsArray().Select(h => (string?)h!["blockName"]));
+        Assert.Single(Query("references", "\"rOoT\".\"fIeLd.MoRe\"")["rows"]!.AsArray());
+        Assert.Empty(Query("accesses", "\"Root\".\"Field\"")["rows"]!.AsArray());
+        Assert.Equal("First", (string?)Assert.Single(Query("impact", "\"rOoT\"")["rows"]!.AsArray())!["blockName"]);
+        Assert.DoesNotContain(Query("writeOnly")["rows"]!.AsArray(), r => (string?)r!["symbol"] == "\"Output\"");
+    }
+
     [Theory]
     [InlineData("Writer")]
     [InlineData("Writer.xml")]

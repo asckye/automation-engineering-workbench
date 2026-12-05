@@ -44,7 +44,7 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 var context = Reachable(adjacency, new[] { ob.Id });
                 reached.UnionWith(context);
-                var reported = new HashSet<string>(StringComparer.Ordinal);
+                var reported = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 // Prefer the interrupt writer as the finding location when both directions occur.
                 foreach (var site in GlobalSites(context).OrderByDescending(Writes))
                 foreach (var (symbol, other) in cycle.Overlaps(site))
@@ -94,7 +94,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 return Site.Quote(s.Root) + s.CoilSuffix;
             }
             var coils = index.Entries.SelectMany(e => e.Symbols).Where(s => s.CoilSuffix != null);
-            foreach (var group in coils.GroupBy(Key, StringComparer.Ordinal).Where(g => g.Count() > 1))
+            foreach (var group in coils.GroupBy(Key, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
             {
                 var locations = group.Select(s => $"{s.Block.Name} ({s.Block.Id}, network {s.NetworkIndex + 1})");
                 string message = $"Assign coils drive {group.Key} at " + string.Join(", ", locations) + ".";
@@ -107,8 +107,8 @@ namespace TiaMcpServer.ModelContextProtocol
         // Keep one cycle witness per exact path and per subtree. A write also witnesses an interrupt-side read.
         private sealed class CycleSites
         {
-            private readonly Dictionary<string, Site> exact = new Dictionary<string, Site>(StringComparer.Ordinal);
-            private readonly Dictionary<string, Site> subtree = new Dictionary<string, Site>(StringComparer.Ordinal);
+            private readonly Dictionary<string, Site> exact = new Dictionary<string, Site>(StringComparer.OrdinalIgnoreCase);
+            private readonly Dictionary<string, Site> subtree = new Dictionary<string, Site>(StringComparer.OrdinalIgnoreCase);
 
             internal void Add(Site site)
             {
