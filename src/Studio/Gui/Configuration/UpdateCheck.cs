@@ -143,9 +143,8 @@ namespace TiaMcpConfigurator
             object prerelease;
             var info = new UpdateInfo { Installed = installed, Tag = tag, Latest = label != null ? label.Label : Parse(tag).ToString(), Source = "api",
                 Prerelease = release.TryGetValue("prerelease", out prerelease) && prerelease is bool && (bool)prerelease };
-            object url;
-            info.ReleaseUrl = release.TryGetValue("html_url", out url) && url != null ? Convert.ToString(url) : "https://github.com/" + repository
-                + "/releases/tag/" + tag;
+            info.ReleaseUrl = release.TryGetValue("html_url", out var url) && Uri.TryCreate(url as string, UriKind.Absolute, out var page)
+                && IsReleasePage(page, repository) ? page.AbsoluteUri : ReleaseTagUrl(repository, tag);
             object assetsValue;
             // JavaScriptSerializer hands nested arrays back as ArrayList (Deserialize<T>) or object[] (DeserializeObject).
             var assets = release.TryGetValue("assets", out assetsValue) ? assetsValue as System.Collections.IEnumerable : null;
@@ -162,6 +161,25 @@ namespace TiaMcpConfigurator
                 }
             return info;
         }
+
+        private static bool IsReleasePage(Uri page, string repository)
+        {
+            if (page.Scheme != Uri.UriSchemeHttps || page.Host != "github.com" || !page.IsDefaultPort || page.UserInfo.Length != 0
+                || !page.IsWellFormedOriginalString()) return false;
+            // Uri can remove dot segments and decode escapes. Match the path as supplied as well as the path that would be opened.
+            string address = page.OriginalString.Split('?', '#')[0];
+            int start = address.IndexOf('/', Uri.UriSchemeHttps.Length + Uri.SchemeDelimiter.Length);
+            string path = page.AbsolutePath;
+            string prefix = "/" + repository + "/";
+            if (start < 0 || address.Substring(start) != path || path.Contains("%")
+                || !path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return false;
+            string[] route = path.Substring(prefix.Length).Split('/');
+            return route[0] == "releases" && (route.Length == 2 && route[1] == "latest"
+                || route.Length == 3 && route[1] == "tag" && route[2].Length > 0);
+        }
+
+        private static string ReleaseTagUrl(string repository, string tag)
+            => "https://github.com/" + repository + "/releases/tag/" + Uri.EscapeDataString(tag);
 
         // Network: the API first (rate-limited to 60 calls per hour per address), then the release page redirect.
         public static UpdateInfo Latest(string installed, string repository)
@@ -185,7 +203,7 @@ namespace TiaMcpConfigurator
                 var label = Release(tag);
                 return new UpdateInfo {
                     Installed = installed, Tag = tag, Latest = label != null ? label.Label : Parse(tag).ToString(), Source = "page", ReleaseUrl =
-                        "https://github.com/" + repository + "/releases/tag/" + tag
+                        ReleaseTagUrl(repository, tag)
                 };
             }
             catch (Exception ex) { throw new InvalidOperationException(Loc.Current.T("Config.UpdateUnreachable", ex.GetBaseException().Message), ex); }

@@ -1,13 +1,13 @@
 {
   "basis": "Actual MCP tools/list and GetToolUsage responses for every tool/operation on all eight releases. Parameterized calls, input origins, result contracts, language files, sequence calls and source hashes checked. Allowlisted in-memory call examples execute on every release; target-bound native example operations NOT executed.",
-  "catalogSha256": "57180fe6b4f70572f4737d652d44ee092e81192f906c4174d4c5b85a61ecf711",
-  "uniqueTools": 523,
+  "catalogSha256": "524b286c9a600e05852654e5769a748c1a59445da1633d0869f873f820cb619a",
+  "uniqueTools": 524,
   "documents": 89,
-  "versionToolPairs": 3243,
+  "versionToolPairs": 3251,
   "offlineCallExecutions": 76,
   "indexedExampleBlocksOrMethods": 384,
   "programmingExamples": 25,
-  "callSequences": 54,
+  "callSequences": 55,
   "languages": [
     "scl",
     "scl-sd",
@@ -24,7 +24,7 @@
     "csharp"
   ],
   "relatedOfficialPatternMappings": 259,
-  "noDirectVendoredExampleMappings": 264,
+  "noDirectVendoredExampleMappings": 265,
   "sources": [
     {
       "repository": "https://github.com/siemens/tia-portal-ai-extensions",
@@ -53,13 +53,13 @@
   "releases": {
     "14sp1": {
       "releaseKey": "14sp1",
-      "registeredToolCount": 287,
-      "checkedToolCount": 287,
+      "registeredToolCount": 288,
+      "checkedToolCount": 288,
       "documentCount": 89,
       "allSourceTextRetrievedAndHashChecked": true,
-      "operationExampleCount": 175,
+      "operationExampleCount": 183,
       "programmingExampleCount": 25,
-      "callSequenceCount": 54,
+      "callSequenceCount": 55,
       "offlineBuilderExamplesExecuted": 0,
       "offlineCallExamplesExecuted": [
         "BuildPlcGlobalDb",
@@ -91,6 +91,14 @@
         },
         {
           "toolName": "AnalyzePlcCrossReferences",
+          "usageProfile": "plc-foundation",
+          "exampleKind": "parameterized-call-example",
+          "relationship": "no-direct-official-example",
+          "documents": [],
+          "operations": []
+        },
+        {
+          "toolName": "AnalyzePlcIoList",
           "usageProfile": "plc-foundation",
           "exampleKind": "parameterized-call-example",
           "relationship": "no-direct-official-example",
@@ -131,6 +139,46 @@
             },
             {
               "operation": "references",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "accesses",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "writeOnly",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "unresolved",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "trace",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "impact",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "unusedDefinitions",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "readOnlyUnwritten",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "stateMachines",
               "exampleKind": "parameterized-call-example",
               "releaseProblem": null
             }
@@ -3918,13 +3966,13 @@
     },
     "15.1": {
       "releaseKey": "15.1",
-      "registeredToolCount": 328,
-      "checkedToolCount": 328,
+      "registeredToolCount": 329,
+      "checkedToolCount": 329,
       "documentCount": 89,
       "allSourceTextRetrievedAndHashChecked": true,
-      "operationExampleCount": 236,
+      "operationExampleCount": 244,
       "programmingExampleCount": 25,
-      "callSequenceCount": 54,
+      "callSequenceCount": 55,
       "offlineBuilderExamplesExecuted": 0,
       "offlineCallExamplesExecuted": [
         "BuildPlcGlobalDb",
@@ -3956,6 +4004,14 @@
         },
         {
           "toolName": "AnalyzePlcCrossReferences",
+          "usageProfile": "plc-foundation",
+          "exampleKind": "parameterized-call-example",
+          "relationship": "no-direct-official-example",
+          "documents": [],
+          "operations": []
+        },
+        {
+          "toolName": "AnalyzePlcIoList",
           "usageProfile": "plc-foundation",
           "exampleKind": "parameterized-call-example",
           "relationship": "no-direct-official-example",
@@ -3996,6 +4052,46 @@
             },
             {
               "operation": "references",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "accesses",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "writeOnly",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "unresolved",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "trace",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "impact",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "unusedDefinitions",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "readOnlyUnwritten",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "stateMachines",
               "exampleKind": "parameterized-call-example",
               "releaseProblem": null
             }
@@ -8560,13 +8656,13 @@
     },
     "16": {
       "releaseKey": "16",
-      "registeredToolCount": 354,
-      "checkedToolCount": 354,
+      "registeredToolCount": 355,
+      "checkedToolCount": 355,
       "documentCount": 89,
       "allSourceTextRetrievedAndHashChecked": true,
-      "operationExampleCount": 290,
+      "operationExampleCount": 298,
       "programmingExampleCount": 25,
-      "callSequenceCount": 54,
+      "callSequenceCount": 55,
       "offlineBuilderExamplesExecuted": 0,
       "offlineCallExamplesExecuted": [
         "BuildPlcGlobalDb",
@@ -8598,6 +8694,14 @@
         },
         {
           "toolName": "AnalyzePlcCrossReferences",
+          "usageProfile": "plc-foundation",
+          "exampleKind": "parameterized-call-example",
+          "relationship": "no-direct-official-example",
+          "documents": [],
+          "operations": []
+        },
+        {
+          "toolName": "AnalyzePlcIoList",
           "usageProfile": "plc-foundation",
           "exampleKind": "parameterized-call-example",
           "relationship": "no-direct-official-example",
@@ -8638,6 +8742,46 @@
             },
             {
               "operation": "references",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "accesses",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "writeOnly",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "unresolved",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "trace",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "impact",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "unusedDefinitions",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "readOnlyUnwritten",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "stateMachines",
               "exampleKind": "parameterized-call-example",
               "releaseProblem": null
             }
@@ -13774,13 +13918,13 @@
     },
     "17": {
       "releaseKey": "17",
-      "registeredToolCount": 377,
-      "checkedToolCount": 377,
+      "registeredToolCount": 378,
+      "checkedToolCount": 378,
       "documentCount": 89,
       "allSourceTextRetrievedAndHashChecked": true,
-      "operationExampleCount": 361,
+      "operationExampleCount": 369,
       "programmingExampleCount": 25,
-      "callSequenceCount": 54,
+      "callSequenceCount": 55,
       "offlineBuilderExamplesExecuted": 0,
       "offlineCallExamplesExecuted": [
         "BuildPlcGlobalDb",
@@ -13812,6 +13956,14 @@
         },
         {
           "toolName": "AnalyzePlcCrossReferences",
+          "usageProfile": "plc-foundation",
+          "exampleKind": "parameterized-call-example",
+          "relationship": "no-direct-official-example",
+          "documents": [],
+          "operations": []
+        },
+        {
+          "toolName": "AnalyzePlcIoList",
           "usageProfile": "plc-foundation",
           "exampleKind": "parameterized-call-example",
           "relationship": "no-direct-official-example",
@@ -13852,6 +14004,46 @@
             },
             {
               "operation": "references",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "accesses",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "writeOnly",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "unresolved",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "trace",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "impact",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "unusedDefinitions",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "readOnlyUnwritten",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "stateMachines",
               "exampleKind": "parameterized-call-example",
               "releaseProblem": null
             }
@@ -19618,13 +19810,13 @@
     },
     "18": {
       "releaseKey": "18",
-      "registeredToolCount": 402,
-      "checkedToolCount": 402,
+      "registeredToolCount": 403,
+      "checkedToolCount": 403,
       "documentCount": 89,
       "allSourceTextRetrievedAndHashChecked": true,
-      "operationExampleCount": 433,
+      "operationExampleCount": 441,
       "programmingExampleCount": 25,
-      "callSequenceCount": 54,
+      "callSequenceCount": 55,
       "offlineBuilderExamplesExecuted": 0,
       "offlineCallExamplesExecuted": [
         "BuildPlcGlobalDb",
@@ -19656,6 +19848,14 @@
         },
         {
           "toolName": "AnalyzePlcCrossReferences",
+          "usageProfile": "plc-foundation",
+          "exampleKind": "parameterized-call-example",
+          "relationship": "no-direct-official-example",
+          "documents": [],
+          "operations": []
+        },
+        {
+          "toolName": "AnalyzePlcIoList",
           "usageProfile": "plc-foundation",
           "exampleKind": "parameterized-call-example",
           "relationship": "no-direct-official-example",
@@ -19696,6 +19896,46 @@
             },
             {
               "operation": "references",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "accesses",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "writeOnly",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "unresolved",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "trace",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "impact",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "unusedDefinitions",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "readOnlyUnwritten",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "stateMachines",
               "exampleKind": "parameterized-call-example",
               "releaseProblem": null
             }
@@ -26125,13 +26365,13 @@
     },
     "19": {
       "releaseKey": "19",
-      "registeredToolCount": 478,
-      "checkedToolCount": 478,
+      "registeredToolCount": 479,
+      "checkedToolCount": 479,
       "documentCount": 89,
       "allSourceTextRetrievedAndHashChecked": true,
-      "operationExampleCount": 495,
+      "operationExampleCount": 503,
       "programmingExampleCount": 25,
-      "callSequenceCount": 54,
+      "callSequenceCount": 55,
       "offlineBuilderExamplesExecuted": 0,
       "offlineCallExamplesExecuted": [
         "BuildPlcGlobalDb",
@@ -26164,6 +26404,14 @@
         },
         {
           "toolName": "AnalyzePlcCrossReferences",
+          "usageProfile": "plc-foundation",
+          "exampleKind": "parameterized-call-example",
+          "relationship": "no-direct-official-example",
+          "documents": [],
+          "operations": []
+        },
+        {
+          "toolName": "AnalyzePlcIoList",
           "usageProfile": "plc-foundation",
           "exampleKind": "parameterized-call-example",
           "relationship": "no-direct-official-example",
@@ -26204,6 +26452,46 @@
             },
             {
               "operation": "references",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "accesses",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "writeOnly",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "unresolved",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "trace",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "impact",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "unusedDefinitions",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "readOnlyUnwritten",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "stateMachines",
               "exampleKind": "parameterized-call-example",
               "releaseProblem": null
             }
@@ -33591,13 +33879,13 @@
     },
     "20": {
       "releaseKey": "20",
-      "registeredToolCount": 499,
-      "checkedToolCount": 499,
+      "registeredToolCount": 500,
+      "checkedToolCount": 500,
       "documentCount": 89,
       "allSourceTextRetrievedAndHashChecked": true,
-      "operationExampleCount": 509,
+      "operationExampleCount": 517,
       "programmingExampleCount": 25,
-      "callSequenceCount": 54,
+      "callSequenceCount": 55,
       "offlineBuilderExamplesExecuted": 2,
       "offlineCallExamplesExecuted": [
         "BuildFlgNetCall",
@@ -33640,6 +33928,14 @@
           "operations": []
         },
         {
+          "toolName": "AnalyzePlcIoList",
+          "usageProfile": "plc-foundation",
+          "exampleKind": "parameterized-call-example",
+          "relationship": "no-direct-official-example",
+          "documents": [],
+          "operations": []
+        },
+        {
           "toolName": "AnalyzePlcReferences",
           "usageProfile": "plc-foundation",
           "exampleKind": "parameterized-call-example",
@@ -33673,6 +33969,46 @@
             },
             {
               "operation": "references",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "accesses",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "writeOnly",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "unresolved",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "trace",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "impact",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "unusedDefinitions",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "readOnlyUnwritten",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "stateMachines",
               "exampleKind": "parameterized-call-example",
               "releaseProblem": null
             }
@@ -41315,20 +41651,20 @@
           "operations": []
         }
       ],
-      "hostSha256": "03d0d68bb2b4f856901dcade2d19a728875421b3ec1eabd1320c721b24f5147b",
-      "sdkWorkerSha256": "5b9d2389635467e253619dc881af77b877ca2350025a64466a4ef44f02cfb8d7",
-      "runtimeSha256": "5b9d2389635467e253619dc881af77b877ca2350025a64466a4ef44f02cfb8d7",
+      "hostSha256": "aa91297da3b7230a54b8a9cb9234ec16d8939c7540825e9e2621c0ce39911a49",
+      "sdkWorkerSha256": "4f6ebe102dbb3cdfc31476d180d3aca3c5b420ef293c4705e1a814e716792020",
+      "runtimeSha256": "4f6ebe102dbb3cdfc31476d180d3aca3c5b420ef293c4705e1a814e716792020",
       "workerModel": "foundation-host-plc-worker"
     },
     "21": {
       "releaseKey": "21",
-      "registeredToolCount": 518,
-      "checkedToolCount": 518,
+      "registeredToolCount": 519,
+      "checkedToolCount": 519,
       "documentCount": 89,
       "allSourceTextRetrievedAndHashChecked": true,
-      "operationExampleCount": 561,
+      "operationExampleCount": 569,
       "programmingExampleCount": 25,
-      "callSequenceCount": 54,
+      "callSequenceCount": 55,
       "offlineBuilderExamplesExecuted": 2,
       "offlineCallExamplesExecuted": [
         "BuildFlgNetCall",
@@ -41374,6 +41710,14 @@
           "operations": []
         },
         {
+          "toolName": "AnalyzePlcIoList",
+          "usageProfile": "plc-foundation",
+          "exampleKind": "parameterized-call-example",
+          "relationship": "no-direct-official-example",
+          "documents": [],
+          "operations": []
+        },
+        {
           "toolName": "AnalyzePlcReferences",
           "usageProfile": "plc-foundation",
           "exampleKind": "parameterized-call-example",
@@ -41407,6 +41751,46 @@
             },
             {
               "operation": "references",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "accesses",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "writeOnly",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "unresolved",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "trace",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "impact",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "unusedDefinitions",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "readOnlyUnwritten",
+              "exampleKind": "parameterized-call-example",
+              "releaseProblem": null
+            },
+            {
+              "operation": "stateMachines",
               "exampleKind": "parameterized-call-example",
               "releaseProblem": null
             }
@@ -49477,9 +49861,9 @@
           "operations": []
         }
       ],
-      "hostSha256": "03d0d68bb2b4f856901dcade2d19a728875421b3ec1eabd1320c721b24f5147b",
-      "sdkWorkerSha256": "5ac0605d5ec6b9d574fb33ad640a85baf94d2133da9eef05876410832bfc37b6",
-      "runtimeSha256": "5ac0605d5ec6b9d574fb33ad640a85baf94d2133da9eef05876410832bfc37b6",
+      "hostSha256": "aa91297da3b7230a54b8a9cb9234ec16d8939c7540825e9e2621c0ce39911a49",
+      "sdkWorkerSha256": "ceadf3a947bd0c46967038f6068dfbfbed094b7c4a08971bb0c8ea93d4e4e139",
+      "runtimeSha256": "ceadf3a947bd0c46967038f6068dfbfbed094b7c4a08971bb0c8ea93d4e4e139",
       "workerModel": "foundation-host-plc-worker"
     }
   }

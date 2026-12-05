@@ -2386,7 +2386,7 @@
           "dryRun": true,
           "regexName": "^(ExampleUDT|Main)\\.xml$"
         },
-        "expect": "Review planHash and replacement blockers. If replace-blocked appears, compile/resolve protection and preview again. With approval disabled, applying a stale hash returns INVALID_ARGUMENT before backup; a reviewed blocked plan returns PRECONDITION_FAILED before backup. Both leave the session usable."
+        "expect": "Review planHash and replacement blockers. If replace-blocked appears, compile/resolve protection and preview again. With approval disabled, applying a stale hash returns PLAN_STALE before backup; a reviewed blocked plan returns PRECONDITION_FAILED before backup. Both leave the session usable."
       },
       {
         "tool": "ImportPlcProgramFromDirectory",
@@ -2693,7 +2693,7 @@
           "compileAfter": false,
           "stopOnImportFailure": true
         },
-        "expect": "Review planHash and replacement blockers. If replace-blocked appears, compile/resolve protection and preview again. With approval disabled, applying a stale hash returns INVALID_ARGUMENT before backup; a reviewed blocked plan returns PRECONDITION_FAILED before backup. Both leave the session usable."
+        "expect": "Review planHash and replacement blockers. If replace-blocked appears, compile/resolve protection and preview again. With approval disabled, applying a stale hash returns PLAN_STALE before backup; a reviewed blocked plan returns PRECONDITION_FAILED before backup. Both leave the session usable."
       },
       {
         "tool": "ImportPlcProgramFromDirectory",

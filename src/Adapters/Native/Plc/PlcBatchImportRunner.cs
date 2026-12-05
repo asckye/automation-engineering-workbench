@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Siemens.Engineering.SW;
@@ -22,9 +23,12 @@ namespace TiaMcp.Adapters
                 if(release!="") {request.Release=release;request.Project=project;request.ProcessId=processId;}
                 PlcBatchImportPolicy.ValidateOptions(request);
                 foreach(var group in new[]{request.BlockGroup,request.TypeGroup,request.TagGroup}) PlcExchangePolicy.ObjectPath(group,true);
-                var adapter=new PlcImportAdapter(request.Release,()=>throw new NotSupportedException(),()=>software,recheck,true) {
+                PlcImportAdapter CreateAdapter() => new PlcImportAdapter(request.Release,()=>throw new NotSupportedException(),()=>software,recheck,true) {
                     UnitName=request.UnitName,SwImportOptions=request.SwImportOptions,CultureImportOptions=request.ImportOptions };
-                var inventory=adapter.ReadBatchInventory().Where(x=>!x.Kind.StartsWith("group-",StringComparison.Ordinal)).ToArray();
+                static IEnumerable<PlcImportObject> ReadInventory(PlcImportAdapter source) =>
+                    source.ReadBatchInventory().Where(x => !x.Kind.StartsWith("group-", StringComparison.Ordinal));
+                var adapter = CreateAdapter();
+                var inventory=ReadInventory(adapter).ToArray();
                 PlcBatchImportObject Map(PlcImportObject item)=>new PlcBatchImportObject {
                     Name=item.Name,Kind=item.Kind,GroupPath=item.GroupPath,Number=item.Number};
                 PlcImportInput Input(FileInfo file,PlcBatchImportObject item)=>new PlcImportInput {
@@ -40,7 +44,9 @@ namespace TiaMcp.Adapters
                     (file,item,dispatch)=>new[]{Map(adapter.ImportXml(Input(file,item),request.Overwrite,dispatch))},
                     (item,file)=>adapter.ExportRecovery(inventory.Single(x=>x.Name==item.Name && x.Kind==item.Kind && x.GroupPath==item.GroupPath),file),
                     (file,item)=>new[]{Map(adapter.Restore(Input(file,item)))},PlcBatchImportRecovery.Directory,PlcBatchImportRecovery.Precheck,
-                    item=>adapter.RecoveryBlocker(inventory.Single(x=>x.Name==item.Name && x.Kind==item.Kind && x.GroupPath==item.GroupPath)));
+                    item=>adapter.RecoveryBlocker(inventory.Single(x=>x.Name==item.Name && x.Kind==item.Kind && x.GroupPath==item.GroupPath)),
+                    // Refreshing the inventory also refreshes the adapter's group handles. Keep the admitted import destinations.
+                    refreshInventory: () => ReadInventory(CreateAdapter()).Select(Map));
             }
             catch(NotSupportedException) { throw; }
             catch(AdapterPreconditionException) { throw; }

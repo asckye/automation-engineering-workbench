@@ -327,7 +327,7 @@ public sealed class BehaviorParityTests
             {
                 var classified=WorkerFailurePolicy.Classify(cause,true,false);
                 throw new WorkerOperationException(cause.Message,classified.Code,classified.Outcome==TiaMcp.WorkerChannel.ChannelOutcome.Unknown ? "unknown" : "rejected-before-operation",
-                    JsonSerializer.Serialize(new { exceptionType=cause.GetType().Name,parameter=HostFailurePolicy.Parameter(cause),isArgument=cause is AdapterPreconditionException p ? p.IsArgument : (bool?)null }));
+                    TiaMcp.PlcWorker.WorkerJson.Evidence(cause));
             }
         }
         public void Dispose() { }

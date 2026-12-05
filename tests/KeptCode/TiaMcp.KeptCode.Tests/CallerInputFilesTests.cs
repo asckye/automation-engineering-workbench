@@ -120,8 +120,93 @@ namespace TiaMcp.Engine.Tests
         }
 
         [Fact]
-        public void Drive_letter_admission_does_not_probe_the_drive_or_require_a_mapping()
+        public void Missing_drive_letter_path_is_admitted()
             => TiaOpenness.Shared.NativeInputPolicy.RequireLocal(@"Z:\offline-fixture\input.xml", "filePath");
+
+        [Theory]
+        [InlineData(@"C:\x\NUL")]
+        [InlineData(@"C:\x\CON\.")]
+        [InlineData(@"C:\x\nul\")]
+        [InlineData(@"C:\x\com1.txt")]
+        [InlineData("LPT9 ...")]
+        [InlineData("c:con")]
+        [InlineData("prn.log")]
+        [InlineData("aux")]
+        [InlineData("NUL:")]
+        [InlineData(@"C:\x\CON:stream")]
+        [InlineData("CONIN$")]
+        [InlineData("conout$")]
+        [InlineData("COM¹")]
+        [InlineData("com².txt")]
+        [InlineData("COM³")]
+        [InlineData("LPT¹")]
+        [InlineData("LPT²")]
+        [InlineData("lpt³:stream")]
+        public void Dos_device_inputs_are_refused_before_reading(string path)
+        {
+            var error = Assert.Throws<AdapterPreconditionException>(() => TiaOpenness.Shared.NativeInputPolicy.RequireLocal(path, "filePath"));
+            Assert.True(error.IsArgument);
+            Assert.Equal("filePath", error.ParamName);
+            Assert.Contains("Network and device", error.Message);
+        }
+
+        [Theory]
+        [InlineData(@"C:\x\console.txt")]
+        [InlineData(@"C:\x\COM10.txt")]
+        public void Ordinary_input_names_pass_admission(string path) => TiaOpenness.Shared.NativeInputPolicy.RequireLocal(path, "filePath");
+
+        [Fact]
+        public void Resolved_handle_paths_must_identify_a_drive_volume()
+        {
+            Assert.False(TiaOpenness.Shared.NativeInputPolicy.IsFinalDrivePath(@"\\?\UNC\server\share\input.xml"));
+            Assert.False(TiaOpenness.Shared.NativeInputPolicy.IsFinalDrivePath(@"\\?\GLOBALROOT\Device\HarddiskVolume1\input.xml"));
+            Assert.True(TiaOpenness.Shared.NativeInputPolicy.IsFinalDrivePath(@"\\?\C:\folder\input.xml"));
+        }
+
+        [Theory]
+        [InlineData(@"\\?\UNC\server\share\", @"\\?\UNC\SERVER\SHARE\proj\a.xml", true)]
+        [InlineData(@"\\?\UNC\server\share\team\", @"\\?\UNC\server\share\team", true)]
+        [InlineData(@"\\?\C:\", @"\\?\UNC\server\share\a.xml", false)]
+        [InlineData(@"\\?\UNC\server\share", @"\\?\UNC\server\other\a.xml", false)]
+        [InlineData(@"\\?\UNC\server\share", @"\\?\UNC\server\share2\a.xml", false)]
+        [InlineData(@"\\?\UNC\server\share\team", @"\\?\UNC\server\share\team2\a.xml", false)]
+        [InlineData(@"\\?\C:\", @"\\?\GLOBALROOT\Device\HarddiskVolume1\a.xml", false)]
+        public void Resolved_input_must_be_on_a_drive_or_inside_its_own_mapping(string finalRoot, string finalInput, bool allowed)
+        {
+            string input = Path.Combine(root, "a.xml");
+            string Resolve(string path)
+            {
+                if (path == input) return finalInput;
+                Assert.Equal(Path.GetPathRoot(input), path);
+                return finalRoot;
+            }
+            void Check() => TiaOpenness.Shared.NativeInputPolicy.RequireLocalFinalPath(input, "filePath", Resolve);
+            if (allowed) Check();
+            else
+            {
+                var refusal = Assert.Throws<AdapterPreconditionException>(Check);
+                Assert.True(refusal.IsArgument);
+                Assert.Equal("filePath", refusal.ParamName);
+                Assert.Contains("Network and device", refusal.Message);
+            }
+        }
+
+        [Fact]
+        public void Windows_network_directory_link_is_refused()
+        {
+            if (!OperatingSystem.IsWindows()) return;
+            string link = Path.Combine(root, "link");
+            try { Directory.CreateSymbolicLink(link, @"\\127.0.0.1\tia-missing-" + Guid.NewGuid().ToString("N")); }
+            catch (UnauthorizedAccessException) { return; }
+            catch (IOException error) when ((error.HResult & 0xffff) == 1314) { return; }
+            try
+            {
+                var refusal = Assert.Throws<AdapterPreconditionException>(() => TiaOpenness.Shared.NativeInputPolicy.RequireLocal(link, "dir"));
+                Assert.Equal("dir", refusal.ParamName);
+                Assert.Contains("Network and device", refusal.Message);
+            }
+            finally { Directory.Delete(link); }
+        }
 
         [Fact]
         public void Directory_and_filename_and_seed_manifest_paths_are_checked_before_enumeration()
@@ -288,6 +373,11 @@ namespace TiaMcp.Engine.Tests
             }
             try
             {
+                TiaOpenness.Shared.NativeInputPolicy.RequireLocal(link, "dir");
+                TiaOpenness.Shared.NativeInputPolicy.RequireLocal(link + Path.DirectorySeparatorChar, "dir");
+                File.WriteAllText(Path.Combine(destination, "input.txt"), "fixture");
+                using (var input = TiaOpenness.Shared.NativeInputPolicy.OpenRead(Path.Combine(link, "input.txt"), "filePath"))
+                    Assert.Equal(7, input.Length);
                 Assert.False(TiaMcp.Logic.V4.CallerInputFiles.IsInsideOutputRoot(Path.Combine(link, "x"), root));
                 File.WriteAllText(Path.Combine(root, "manifest.json"), """{"plcTypesDir":"link/types"}""");
                 foreach (var seedRoot in new[] { root, link })

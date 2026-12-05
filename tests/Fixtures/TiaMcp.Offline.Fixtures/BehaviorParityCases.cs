@@ -74,7 +74,9 @@ namespace TiaMcp.BehaviorParity
             new[] { false,true }.SelectMany(program => new[] { "inconsistent-stale", "stale", "inconsistent", "protected", "unknown-consistency", "backup-io", "precheck-io", "inventory-io", "recheck-io", "confirm", "hash", "malformed-hash", "project", "order" }
                 .Concat(program ? new[] { "compile", "continue", "technology" } : Array.Empty<string>()).Select(scenario => new object[] {
                     "disabled-"+(program ? "program-" : "batch-")+scenario,
-                    new[] { "inconsistent-stale", "stale", "confirm", "hash", "malformed-hash", "project", "order" }.Contains(scenario) ? "INVALID_ARGUMENT" : "PRECONDITION_FAILED", "rejected-before-operation", "not-started" }))).Concat(new[] {
+                    scenario is "inconsistent-stale" or "stale" ? "PLAN_STALE" :
+                    new[] { "confirm", "hash", "malformed-hash", "project", "order" }.Contains(scenario) ? "INVALID_ARGUMENT" : "PRECONDITION_FAILED",
+                    "rejected-before-operation", "not-started" }))).Concat(new[] {
                 new object[] { "single-type-group-missing-disabled","PRECONDITION_FAILED","rejected-before-operation","not-started" },
                 new object[] { "single-table-group-missing-disabled","PRECONDITION_FAILED","rejected-before-operation","not-started" } });
 

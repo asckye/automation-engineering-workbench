@@ -77,7 +77,8 @@ namespace TiaMcp.Engine.Tests
             request.Confirm = true;
             calls.Clear();
             var staleHash = Assert.Throws<AdapterPreconditionException>(() => Run(inventory));
-            Assert.True(staleHash.IsArgument);
+            Assert.False(staleHash.IsArgument);
+            Assert.Equal("target-changed", staleHash.Condition);
             Assert.Equal("expectedPlanHash", staleHash.ParamName);
             Assert.Equal(new[] { "read A", "read B" }, calls);
             revision--;
@@ -90,6 +91,41 @@ namespace TiaMcp.Engine.Tests
             Assert.Equal(Path.Combine(folder, "recovery"), recovery);
             Assert.Equal(new[] { "000.xml", "001.xml" }, Directory.GetFiles(recovery).Select(Path.GetFileName).OrderBy(name => name));
             Assert.Equal(new[] { "read A", "read B", "backup A", "backup B", "read A", "read B" }, calls);
+        }
+
+        [Theory]
+        [InlineData(false, "b", 8), InlineData(true, "Other", 2)]
+        public void Create_collision_after_replacement_backup_refuses_before_first_import(bool program, string name, int number)
+        {
+            using var fixture = new AdmissionFixture("", program);
+            string folder = (string)fixture.Arguments()[program ? "sourceDir" : "dir"]!;
+            string xml = File.ReadAllText(Path.Combine(folder, "A.xml"));
+            File.WriteAllText(Path.Combine(folder, "B.xml"), xml.Replace(">A<", ">B<").Replace(">1<", ">2<"));
+            var request = new PlcBatchImportRequest { Release = "19", Project = "C:/fixture.ap19", Directory = folder,
+                Software = "CPU/PLC_1", Program = program, Overwrite = true };
+            var inventory = new List<PlcBatchImportObject> { new() { Name = "A", Kind = "FC", Number = 1 } };
+            var calls = new List<string>();
+            PlcBatchImportResult Run() => PlcBatchImportPolicy.Run(request, inventory.ToArray(), () => { },
+                (_, item, dispatch) => { dispatch(); calls.Add("import"); return new[] { item }; },
+                (item, output) => {
+                    calls.Add("backup " + item.Name);
+                    File.WriteAllText(output.FullName, xml);
+                    inventory.Add(new PlcBatchImportObject { Kind = "FC", Name = name, Number = number, GroupPath = "OtherGroup" });
+                },
+                (_, item) => { calls.Add("restore"); return new[] { item }; },
+                () => Directory.CreateDirectory(Path.Combine(folder, "recovery")).FullName,
+                refreshInventory: () => { calls.Add("inventory"); return inventory; });
+            var preview = Run();
+            request.ExpectedHash = preview.PlanHash;
+            request.Order = preview.Items.Select(item => item.RelativePath).ToArray();
+            request.ExpectedProject = request.Project;
+            request.DryRun = false;
+            request.Confirm = true;
+            var error = Assert.Throws<AdapterPreconditionException>(() => Run());
+            Assert.Equal("target-changed", error.Condition);
+            Assert.Equal("expectedPlanHash", error.ParamName);
+            Assert.Equal(Path.Combine(folder, "recovery"), error.Data["recoveryDirectory"]);
+            Assert.Equal(new[] { "backup A", "inventory" }, calls);
         }
 
         [Theory]
@@ -176,7 +212,13 @@ namespace TiaMcp.Engine.Tests
         {
             using var fixture=new AdmissionFixture(scenario,program);
             var refusal=Assert.Throws<AdapterPreconditionException>(()=>fixture.Execute(fixture.Arguments()));
-            Assert.Equal(scenario.Contains("stale"),refusal.IsArgument);Assert.Empty(fixture.Calls);
+            Assert.False(refusal.IsArgument);
+            if (scenario.Contains("stale"))
+            {
+                Assert.Equal("target-changed", refusal.Condition);
+                Assert.Equal("expectedPlanHash", refusal.ParamName);
+            }
+            Assert.Empty(fixture.Calls);
         }
         [Theory]
         [InlineData(false)][InlineData(true)]

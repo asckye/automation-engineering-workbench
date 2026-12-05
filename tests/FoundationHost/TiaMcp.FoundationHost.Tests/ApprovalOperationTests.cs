@@ -290,6 +290,21 @@ public sealed class ApprovalOperationTests
     }
 
     [Fact]
+    public void Credential_target_is_specific_to_the_protection_action_and_access_level()
+    {
+        var args = new JsonObject { ["password"] = "workbench:plc", ["action"] = "setAccessPassword", ["accessLevel"] = "ReadAccess" };
+        string? Slot() => PendingApproval.Create("foundation", "21", "ManagePlcProtection", args.ToJsonString(), null, 30).CredentialTargetId;
+        var original = Slot();
+        Assert.NotNull(original);
+        Assert.Equal(original, Slot());
+        args["accessLevel"] = "FullAccess";
+        Assert.NotEqual(original, Slot());
+        args["accessLevel"] = "ReadAccess";
+        args["action"] = "setAccessLevel";
+        Assert.NotEqual(original, Slot());
+    }
+
+    [Fact]
     public async Task Foundation_invalid_noncredential_field_refuses_before_approval()
     {
         using var worker = new CompileWorker("", refusePreview: true, parameter: "softwarePath");

@@ -6,6 +6,12 @@ internal static class Program
 
     private static int Run(string[] args)
     {
+        if (args is ["--installer-wait-fixture"])
+        {
+            Console.WriteLine("ready");
+            Console.ReadLine();
+            return 0;
+        }
         if (args.FirstOrDefault() == "--foundation-http-fixture")
         {
             int faultAt = Array.IndexOf(args, "--fixture-fault");

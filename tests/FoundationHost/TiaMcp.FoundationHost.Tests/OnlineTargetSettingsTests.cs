@@ -81,15 +81,17 @@ public sealed class OnlineTargetSettingsTests
     }
 
     [Fact]
-    public void Audit_append_failure_is_reported_after_the_list_write()
+    public void Audit_append_failure_preserves_the_existing_list()
     {
         using var fixture = new SettingsFixture();
         string path = Path.Combine(fixture.Root, "online-targets.settings");
         string auditPath = Path.Combine(fixture.Root, "audit-is-a-file");
+        File.WriteAllText(path, "target=192.0.2.10\n");
         File.WriteAllText(auditPath, "not a directory");
         Assert.Throws<IOException>(() => OnlineTargetSettings.Save(path,
             OnlineTargetPolicy.Parse("target=192.168.1.10"), new AuditLog(auditPath)));
-        Assert.Equal("target=192.168.1.10\n", File.ReadAllText(path));
+        Assert.Equal("target=192.0.2.10\n", File.ReadAllText(path));
+        Assert.Empty(Directory.GetFiles(fixture.Root, "*.tmp"));
     }
 
     [Fact]

@@ -99,28 +99,24 @@ namespace TiaOpenness.Shared
         {
             if (!list.IsValid) throw new ArgumentException("Cannot save an invalid online-target list.", nameof(list));
             string text = string.Concat(list.Entries.Select(entry => "target=" + entry + "\n"));
-            bool changed;
-            string revision;
             using (JournalFileLock.Acquire(path + ".lock"))
             {
                 var current = ReadSnapshot(path);
                 if (expectedRevision != null && current.Revision != expectedRevision) throw new OnlineTargetSettingsChangedException();
-                changed = !File.Exists(path) || File.ReadAllText(path) != text;
-                if (!changed) return current.Revision;
+                if (File.Exists(path) && File.ReadAllText(path) == text) return current.Revision;
                 string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
                 try
                 {
                     using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                     using (var writer = new StreamWriter(stream, new UTF8Encoding(false)))
                     { writer.Write(text); writer.Flush(); stream.Flush(true); }
+                    (audit ?? AuditLog.Current).Append("online-targets-change", "", "workbench", "", "", actor: ActorScope.Workbench);
                     if (File.Exists(path)) File.Replace(temporary, path, null);
                     else File.Move(temporary, path);
                 }
                 finally { if (File.Exists(temporary)) File.Delete(temporary); }
-                revision = Revision(path, new UTF8Encoding(false).GetBytes(text));
+                return Revision(path, new UTF8Encoding(false).GetBytes(text));
             }
-            (audit ?? AuditLog.Current).Append("online-targets-change", "", "workbench", "", "", actor: ActorScope.Workbench);
-            return revision;
         }
     }
 

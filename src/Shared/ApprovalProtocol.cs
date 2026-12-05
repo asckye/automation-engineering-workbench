@@ -102,7 +102,7 @@ namespace TiaOpenness.Shared
             if (references.Length != 0)
             {
                 // Match exact identities, even when the human-readable display elides a long value.
-                var fields = new JsonObject(original.Where(p => TargetField(p.Key))
+                var fields = new JsonObject(original.Where(p => TargetField(p.Key) || p.Key is "action" or "accessLevel")
                     .Select(p => new KeyValuePair<string, JsonNode?>(p.Key, p.Value?.DeepClone())));
                 foreach (string flag in transportFlags) fields[flag] = true;
                 credentialTargetId = Hash(Canonical(new JsonObject { ["tool"] = tool, ["release"] = release, ["identity"] = target.DeepClone(),

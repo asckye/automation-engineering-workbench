@@ -58,9 +58,9 @@ internal sealed class SafetySettingsService
             if (current.Revision != expected) throw new OnlineTargetSettingsChangedException();
             if (current.Problem != null) throw new InvalidOperationException("Cannot remove an invalid or unreadable target list.");
             if (current.List == null) return;
+            (audit ?? AuditLog.Current).Append("online-targets-change", "", "workbench", "", "", actor: ActorScope.Workbench);
             File.Delete(targetsPath);
         }
-        (audit ?? AuditLog.Current).Append("online-targets-change", "", "workbench", "", "", actor: ActorScope.Workbench);
         revision = "missing";
         TargetsProblem = null;
         replacementConfirmed = false;

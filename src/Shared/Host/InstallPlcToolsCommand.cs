@@ -74,19 +74,20 @@ namespace TiaMcpServer.Cli
             }
 
             int versionResult;
-            try { versionResult = RunProcess(python, new[] { "-c", "import sys; assert sys.version_info >= (3,12), \"Python 3.12+ required\"" }); }
+            try { versionResult = RunProcess("Python version check", python,
+                new[] { "-c", "import sys; assert sys.version_info >= (3,12), \"Python 3.12+ required\"" }); }
             catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 2; }
             if (versionResult != 0) { Console.Error.WriteLine("Unsupported Python"); return 2; }
 
             int venvResult;
-            try { venvResult = RunProcess(python, new[] { "-m", "venv", environment }); }
+            try { venvResult = RunProcess("Python environment creation", python, new[] { "-m", "venv", environment }); }
             catch (Exception ex) { Console.Error.WriteLine("IO_FAILED: venv creation failed: " + environment + "; " + ex.Message); return 2; }
             if (venvResult != 0) { Console.Error.WriteLine("IO_FAILED: venv creation failed: " + environment); return 2; }
 
             string executable = Path.Combine(environment, "Scripts", "python.exe");
             string[] packages = ExternalPackages.Concat(ToolingPackages).ToArray();
             int pipResult;
-            try { pipResult = RunProcess(executable, new[] { "-m", "pip", "install" }.Concat(packages).ToArray()); }
+            try { pipResult = RunProcess("PLC Tools dependency installation", executable, new[] { "-m", "pip", "install" }.Concat(packages).ToArray()); }
             catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 2; }
             if (pipResult != 0) { Console.Error.WriteLine("PLC Tools dependency installation failed"); return pipResult; }
 
@@ -95,7 +96,7 @@ namespace TiaMcpServer.Cli
             return 0;
         }
 
-        private static int RunProcess(string executable, string[] arguments)
+        private static int RunProcess(string step, string executable, string[] arguments)
         {
             string commandLine = string.Join(" ", arguments.Select(ProcessArguments.Quote));
             var start = new ProcessStartInfo(executable, commandLine)
@@ -105,10 +106,18 @@ namespace TiaMcpServer.Cli
                 WorkingDirectory = Environment.CurrentDirectory,
             };
             using (var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start " + executable))
-            {
-                process.WaitForExit();
-                return process.ExitCode;
-            }
+                return WaitForStep(process, step, TimeSpan.FromSeconds(300));
+        }
+
+        internal static int WaitForStep(Process process, string step, TimeSpan timeout)
+        {
+            if (process.WaitForExit(timeout)) return process.ExitCode;
+            string message = $"{step} timed out after {timeout.TotalSeconds:g} s.";
+            try { process.Kill(entireProcessTree: true); }
+            catch (InvalidOperationException) when (process.HasExited) { throw new TimeoutException(message); }
+            catch (System.ComponentModel.Win32Exception error) { throw new TimeoutException(message + " Could not terminate the process tree.", error); }
+            if (!process.WaitForExit(TimeSpan.FromSeconds(5))) throw new TimeoutException(message + " Process termination is pending.");
+            throw new TimeoutException(message);
         }
 
         private static string? Option(string[] args, string name)

@@ -49,6 +49,21 @@ namespace TiaMcp.Adapters
         private static string Identity(PlcBatchImportObject x)=>Field(x.Kind)+Field(x.GroupPath)+Field(x.Name)
             +Field(x.Number.HasValue ? x.Number.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "automatic");
         private static string Namespace(string kind)=>kind=="UDT" ? "type" : kind=="TagTable" ? "table" : "block";
+        private static bool SameName(PlcBatchImportObject left, PlcBatchImportObject right) =>
+            Namespace(left.Kind) == Namespace(right.Kind) && string.Equals(left.Name, right.Name, StringComparison.OrdinalIgnoreCase);
+
+        private static bool SameNumber(PlcBatchImportObject left, PlcBatchImportObject right)
+        {
+            static string NumberSpace(string kind) => kind is "GlobalDB" or "InstanceDB" ? "DB" : kind;
+            return left.Number.HasValue && left.Number == right.Number && NumberSpace(left.Kind) == NumberSpace(right.Kind);
+        }
+
+        private static PlcBatchImportObject[] BoundedInventory(IEnumerable<PlcBatchImportObject> existing)
+        {
+            var inventory = existing.Take(4097).ToArray();
+            if (inventory.Length > 4096) throw new AdapterPreconditionException("Target inventory exceeds 4096 objects.", "maxItems");
+            return inventory;
+        }
         private static void SafePath(FileSystemInfo entry,string parameter)
         {
             for(FileSystemInfo? current=entry;current!=null;current=current is DirectoryInfo dir ? dir.Parent : ((FileInfo)current).Directory)
@@ -205,13 +220,13 @@ namespace TiaMcp.Adapters
                 PlcBatchImportObject,Action,PlcBatchImportObject[]> import,
             Action<PlcBatchImportObject,FileInfo>? backup=null,Func<FileInfo,PlcBatchImportObject,PlcBatchImportObject[]>? restore=null,Func<string>
                 ? recoveryDirectory=null,Action? recoveryPrecheck=null,Func<PlcBatchImportObject,string>? inspectBlocker=null,
-                Func<PlcBatchImportObject, TargetState>? readState=null)
+                Func<PlcBatchImportObject, TargetState>? readState=null, Func<IEnumerable<PlcBatchImportObject>>? refreshInventory=null)
         {
             bool issued=false;
             try
             {
                 return RunCore(request, existing, recheck, import, () => issued = true,
-                    backup, restore, recoveryDirectory, recoveryPrecheck, inspectBlocker, readState);
+                    backup, restore, recoveryDirectory, recoveryPrecheck, inspectBlocker, readState, refreshInventory);
             }
             catch(NotSupportedException) { throw; }
             catch(AdapterPreconditionException) { throw; }
@@ -221,11 +236,11 @@ namespace TiaMcp.Adapters
         private static PlcBatchImportResult RunCore(PlcBatchImportRequest request,IEnumerable<PlcBatchImportObject> existing,Action recheck,Func<FileInfo,
                 PlcBatchImportObject,Action,PlcBatchImportObject[]> import, Action markIssued,
             Action<PlcBatchImportObject,FileInfo>? backup,Func<FileInfo,PlcBatchImportObject,PlcBatchImportObject[]>? restore,Func<string>? recoveryDirectory,
-                Action? recoveryPrecheck,Func<PlcBatchImportObject,string>? inspectBlocker, Func<PlcBatchImportObject, TargetState>? readState)
+                Action? recoveryPrecheck,Func<PlcBatchImportObject,string>? inspectBlocker, Func<PlcBatchImportObject, TargetState>? readState,
+                Func<IEnumerable<PlcBatchImportObject>>? refreshInventory)
         {
             ValidateOptions(request);
-            var inventory=existing.Take(4097).ToArray(); if(inventory.Length>4096)
-                throw new AdapterPreconditionException("Target inventory exceeds 4096 objects.","maxItems");
+            var inventory = BoundedInventory(existing);
             var files=TiaOpenness.Shared.NativeInputPolicy.Read(request.InputParameter,()=>Scan(request)); if(files.Length==0)
                 throw new AdapterPreconditionException("No file in dir matches regexName; it is matched against file names including the .xml extension.",
                         request.InputParameter);
@@ -277,13 +292,9 @@ namespace TiaMcp.Adapters
                         throw new AdapterPreconditionException("Recognized type/instance dependency missing or ordered after its consumer; explicit order is " +
                         "not dependency proof.",
                             "importOrder");
-                    if(items
-                            .Any(x=>Namespace(x.Planned.Kind)==Namespace(planned.Kind) && string
-                                .Equals(x.Planned.Name,planned.Name,StringComparison.OrdinalIgnoreCase)))
+                    if(items.Any(x => SameName(planned, x.Planned)))
                         throw new AdapterPreconditionException("Duplicate logical input object name: "+planned.Name,request.InputParameter);
-                    var collisions=inventory
-                        .Where(x=>Namespace(x.Kind)==Namespace(planned.Kind) && string.Equals(x.Name,planned.Name,StringComparison.OrdinalIgnoreCase))
-                        .ToArray();
+                    var collisions=inventory.Where(x => SameName(planned, x)).ToArray();
                     if(collisions.Length>0
                             && (!request.Overwrite || collisions.Length!=1 || collisions[0].Name!=planned.Name || collisions[0].Kind!=planned.Kind
                                 || collisions[0].GroupPath!=planned.GroupPath))
@@ -291,9 +302,7 @@ namespace TiaMcp.Adapters
                     var replaced=collisions.SingleOrDefault();
                     if(request.Overwrite && replaced!=null && inspectBlocker!=null) replaced.BackupBlocker=TiaOpenness.Shared.NativeExportPolicy
                         .InspectBlocker(()=>inspectBlocker(replaced));
-                    string NumberSpace(string kind)=>kind=="GlobalDB" || kind=="InstanceDB" ? "DB" : kind;
-                    if(planned.Number.HasValue && inventory.Where(x=>x!=replaced).Concat(items.Select(x=>x.Planned))
-                            .Any(x=>NumberSpace(x.Kind)==NumberSpace(planned.Kind) && x.Number==planned.Number))
+                    if(inventory.Where(x=>x!=replaced).Concat(items.Select(x=>x.Planned)).Any(x => SameNumber(planned, x)))
                         throw new AdapterPreconditionException("Fixed number collision within block-kind namespace.",request.InputParameter);
                     items
                         .Add(new PlcBatchImportItem {
@@ -331,7 +340,8 @@ namespace TiaMcp.Adapters
                 {
                     if (request.Program && PlanHash(items.OrderBy(x => x.RelativePath, StringComparer.Ordinal)) == request.ExpectedHash)
                         throw new AdapterPreconditionException("The import order differs from the approved plan.", "importOrder");
-                    throw new AdapterPreconditionException("Plan or project changed; review a fresh preview before applying.","expectedPlanHash");
+                    throw AdapterPreconditionException.Failed("Plan or project changed; review a fresh preview before applying.",
+                        "target-changed", "expectedPlanHash");
                 }
                 if(items.Any(x=>x.Status=="replace-blocked"))
                 {
@@ -395,14 +405,21 @@ namespace TiaMcp.Adapters
                             return result;
                         }
                     }
-                    if (readState != null)
+                    try
                     {
-                        try { TargetStatePolicy.RequireSame(states.Values, states.Keys.Select(readState)); }
-                        catch (AdapterPreconditionException error) when (error.Condition == "target-changed")
+                        if (readState != null) TargetStatePolicy.RequireSame(states.Values, states.Keys.Select(readState));
+                        var creates = items.Where(item => item.Action == "create").Select(item => item.Planned).ToArray();
+                        if (creates.Length != 0)
                         {
-                            error.Data["recoveryDirectory"] = result.RecoveryDirectory;
-                            throw;
+                            var current = BoundedInventory(refreshInventory?.Invoke() ?? existing);
+                            if (creates.Any(plan => current.Any(row => SameName(plan, row) || SameNumber(plan, row))))
+                                throw TargetStatePolicy.Stale("target-changed");
                         }
+                    }
+                    catch (AdapterPreconditionException error) when (error.Condition == "target-changed")
+                    {
+                        error.Data["recoveryDirectory"] = result.RecoveryDirectory;
+                        throw;
                     }
                     bool stopped=false;
                     for(int i=0;i<items.Count;i++)

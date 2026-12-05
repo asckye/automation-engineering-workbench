@@ -187,7 +187,7 @@
 
 - `ConnectOnlinePlc` 必须提供 `ipAddress`；`DownloadPlc`、`UploadDeviceParameters`、`GetPlcBlockFingerprints` 和 `UploadStationFromPlc` 必须提供 `targetIpAddress`。只接受完整的 IPv4 字面量，八位组除单个 `0` 外不允许前导零；缺失、空串、地址内外空白、主机名、IPv6 和缩写地址均在审批及 worker 调用之前拒绝，预览同样检查。
 - 白名单位于数据配置目录的 `online-targets.settings`，每行 `target=<IPv4>` 或 `target=<IPv4>/<0..32>`；支持空行和 `#` 注释。文件不存在时不限制合法显式地址，读取不创建目录或锁文件，非地址工具不读取该文件；已保存的空文件拒绝全部地址；文件格式无效或无法读取时按 `online-target-list-invalid` 拒绝，未列出的地址按 `online-target-not-allowed` 拒绝，不返回列表内容。
-- MCP 不能写入 `online-targets.settings`，包括短文件名和文件身份别名。人工保存白名单使用文件锁及原子替换，只审计设置变更事件，不记录地址。审计追加失败会报告给调用方，不能视为保存成功；此时文件可能已经替换，须检查并补齐审计。工作台在设置的 AI 控制分区提供人工编辑入口；添加或移除后须显式保存，空列表明确提示拒绝全部目标。无效或不可读文件锁定编辑区，只有明确确认替换才解锁；保存锁内比对加载时的时间和摘要，并发变化会拒绝保存并提示重新加载。
+- MCP 不能写入 `online-targets.settings`，包括短文件名和文件身份别名。人工保存白名单使用文件锁及原子替换，只审计设置变更事件，不记录地址。在同一把锁内先追加审计，再创建、替换或删除白名单；审计失败时向调用方报错并保留原文件状态。若审计写入后替换或删除文件失败，日志会多记一次未生效的变更，每次生效的变更都有审计记录。工作台在设置的 AI 控制分区提供人工编辑入口；添加或移除后须显式保存，空列表明确提示拒绝全部目标。无效或不可读文件锁定编辑区，只有明确确认替换才解锁；保存锁内比对加载时的时间和摘要，并发变化会拒绝保存并提示重新加载。
 - V14 SP1 不再注册 `ConnectOnlinePlc`；`GetOnlineState`、断开和在线比较等原有入口保留。V15.1–V20 连接先成功应用调用方的地址再调用无地址重载；V21 使用地址重载。R/H 在 V15.1–V20 同样先应用精确地址，V21 只用地址重载。已在线的标准 PLC 保留当前连接并报告此前状态。
 - 实现：`src/Adapters.Contracts/OnlineTargetPolicy.cs`、`src/Shared/OnlineTargetSettings.cs`、`src/Studio/Gui/Services/SafetySettingsService.cs`、`src/Studio/Gui/Views/SettingsView.Safety.cs`、`src/Shared/ApprovalSettings.cs`、`src/FoundationHost/PortedToolContract.cs`、`src/Adapters/Native/Online/OnlineDownloadAdapter.cs`。
 - 测试：`tests/Adapters/TiaMcp.Adapters.Contracts.Tests/OnlineTargetPolicyTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/OnlineTargetAdmissionTests.cs`、`OnlineTargetSettingsTests.cs`、`VersionControlAdmissionTests.cs` 与 `tests/Repository/TiaMcp.SourceContracts.Tests/OnlineTargetSourceContracts.cs`。原生连接尚待八版真机验收，见[真机台账](../reference/real-machine-ledger.md)。
@@ -215,7 +215,9 @@
 
 ### SEC-18 AI 调用的输入文件只用本地路径
 
-- AI 调用中的输入文件参数不接受 UNC 路径（`\\server\share`、`\\?\UNC\`）和设备路径（`\\?\`、`\\.\`），包括指向 localhost 和 127.0.0.1 的网络路径；在打开、哈希或审批之前拒绝并指出参数。本地路径和映射的驱动器号照常可用。项目、输出和仓库路径不受此规则影响；根外输出由 SEC-01 审批。工作台人工操作不受此规则影响（S8，维护者 2026-11-04 决定）。
+- AI 调用中的输入文件参数不接受 UNC 路径（`\\server\share`、`\\?\UNC\`）和设备路径（`\\?\`、`\\.\`），包括指向 localhost 和 127.0.0.1 的网络路径；在打开、哈希或审批之前拒绝并指出参数。末段使用 DOS 设备名（CON、CONIN$、CONOUT$、PRN、AUX、NUL、COM1–COM9、LPT1–LPT9，以及 COM、LPT 后接 ¹、²、³ 的形式）时会被拒绝，包括带扩展名、冒号或末尾空格、点的形式。Windows 在准入时通过句柄解析现有输入。驱动器路径可用，映射盘上解析为 UNC 的目标须位于该盘映射的根目录内；本地盘指向共享的链接、指向映射根外的链接和设备目标均会被拒绝。若映射盘已断开，准入检查可能要等到网络超时才能报告拒绝。项目、输出和仓库路径不受此规则影响；根外输出由 SEC-01 审批。工作台人工操作不受此规则影响（S8，维护者 2026-11-04 决定）。
+- 盘符映射到 DFS 命名空间时，若文件最终路径的服务器名与映射根的服务器名不同，该输入会被拒绝，可将目标共享直接映射为盘符或使用本地副本。
+- 此策略限制远程位置，最终路径检查和文件读取会按同一路径名分别打开一次，有输入目录写权限的本地进程在两次打开之间替换链接时，检查无法察觉。
 - 用户提供的 XML 文件经共用的安全读取器读取：禁止 DTD，不使用解析器。
 - 实现：`src/Logic/V4/CallerInputFiles.cs`、`src/Shared/NativeInputPolicy.cs`、`src/Adapters.Contracts/SafeXml.cs`。
 - 测试：`tests/KeptCode/TiaMcp.KeptCode.Tests/CallerInputFilesTests.cs`、`tests/Adapters/TiaMcp.Adapters.Contracts.Tests/HmiAuditRegressionTests.cs`。

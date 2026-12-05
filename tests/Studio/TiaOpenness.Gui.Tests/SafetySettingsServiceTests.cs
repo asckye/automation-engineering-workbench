@@ -101,6 +101,21 @@ public sealed class SafetySettingsServiceTests
     }
 
     [Fact]
+    public void Removal_requires_a_successful_audit_append()
+    {
+        using var fixture = new Fixture();
+        fixture.Service.SaveTargets(["192.0.2.5"]);
+        string invalidAudit = Path.Combine(fixture.Root, "audit-file");
+        File.WriteAllText(invalidAudit, "");
+        var service = new SafetySettingsService(fixture.TargetsPath, new AuditLog(invalidAudit));
+        Assert.Throws<IOException>(service.RemoveTargetList);
+        Assert.Equal("target=192.0.2.5\n", File.ReadAllText(fixture.TargetsPath));
+        fixture.Service.RemoveTargetList();
+        Assert.False(File.Exists(fixture.TargetsPath));
+        Assert.Equal(2, fixture.Audit.Read().Count);
+    }
+
+    [Fact]
     public void Removing_the_list_respects_concurrent_changes_and_keeps_their_audit()
     {
         using var fixture = new Fixture();

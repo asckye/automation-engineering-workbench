@@ -296,7 +296,10 @@ namespace TiaMcpServer.ModelContextProtocol
             string? parameter = TiaOpenness.Shared.HostFailurePolicy.Parameter(error);
             string? message = HostBehavior.AdmissionDiagnostic(error);
             bool readCancelled = issued && readOnly && kind == TiaOpenness.Shared.HostFailureKind.Cancelled;
-            return V4Result(tool, data, HostBehavior.FailureError(kind, parameter, evidence, message, stage: issued ? "tool-call" : "tool-queue"),
+            string? planCondition = HostBehavior.IsBatchImport(tool) && parameter == "expectedPlanHash"
+                ? TiaOpenness.Shared.HostFailurePolicy.Precondition(error)?.Condition : null;
+            return V4Result(tool, data, HostBehavior.FailureError(kind, parameter, evidence, message, stage: issued ? "tool-call" : "tool-queue",
+                    condition: planCondition),
                 readCancelled ? Outcome.ReadFailed : HostBehavior.OutcomeOf(kind), readCancelled ? Execution.ReadOnly : HostBehavior.ExecutionOf(kind),
                 HostBehavior.CompletenessOf(kind), current: issued);
         }

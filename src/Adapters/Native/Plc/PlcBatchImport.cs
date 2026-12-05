@@ -195,7 +195,8 @@ namespace TiaMcp.Adapters
                     (file, target, dispatch) => Import(file, target,
                         PlcNativeImportOptions.General(request.Overwrite, request.ImportOptions), dispatch: dispatch),
                     Backup, (file, target) => Import(file, target, ImportOptions.Override, true),
-                    PlcBatchImportRecovery.Directory, PlcBatchImportRecovery.Precheck, Blocker, ReadState);
+                    PlcBatchImportRecovery.Directory, PlcBatchImportRecovery.Precheck, Blocker, ReadState,
+                    () => BatchImportInventory(selected.Value, unit));
             }
             catch(NotSupportedException) { throw; }
             catch(AdapterPreconditionException) { throw; }

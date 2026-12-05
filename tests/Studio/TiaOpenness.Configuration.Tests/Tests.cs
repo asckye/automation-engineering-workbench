@@ -657,6 +657,22 @@ namespace TiaMcpConfigurator
                     + "\"assets\":[{\"name\":\"TIA_MCP_Delivery_v2.8.0_20260921.zip\",\"size\":16147645},"
                     + "{\"name\":\"TIA_MCP_Delivery_v2.8.0_20260921.sha256\",\"size\":64}]}";
                 var release = UpdateCheck.ParseRelease(releaseJson, "2.7.62", UpdateCheck.Repository);
+                const string repository = "fixture/repo";
+                const string fallback = "https://github.com/fixture/repo/releases/tag/v2.8.0";
+                const string validPage = "https://github.com/fixture/repo/releases/latest";
+                const string validTag = "https://github.com/FIXTURE/Repo/releases/tag/v2.8.0-rc.1?from=a%20b";
+                foreach (string url in new[] { "file:///C:/x.exe", "http://github.com/fixture/repo/releases/latest",
+                    "https://evil.example/fixture/repo/releases/latest", "https://github.com/other/repo/releases/latest",
+                    "https://github.com/fixture/repo/releases-other/", "https://github.com/fixture/repo/releases/%2e%2e/%2e%2e/other/x",
+                    "https://github.com/fixture/repo/releases/tag/v1/extra", "https://github.com/fixture/repo/releases/tag/%761",
+                    "https://github.com/fixture/repo/releases/tag/v%2F1", "https://github.com/fixture/repo/releases/tag/",
+                    "https://github.com/fixture/repo/releases/latest/", validPage, validTag })
+                {
+                    string json = releaseJson.Replace("https://github.com/" + UpdateCheck.Repository + "/releases/tag/v2.8.0", url);
+                    string expected = url == validPage || url == validTag ? url : fallback;
+                    Assert(UpdateCheck.ParseRelease(json, "2.7.62", repository).ReleaseUrl == expected, "update: release page for " + url);
+                    Assert(UpdateCheck.ParseReleaseList("[" + json + "]", "2.7.62", repository).ReleaseUrl == expected, "update: list page for " + url);
+                }
                 Assert(release.UpdateAvailable && release.Latest == "2.8.0" && release.ZipName == "TIA_MCP_Delivery_v2.8.0_20260921.zip" && release.ZipSize == 16147645 && release.HasSha256 && release.ZipSizeText == "15.4 MB" && release.Source == "api", "update: GitHub release JSON gives version, ZIP asset, size and the .sha256 sidecar");
                 Assert(!UpdateCheck.ParseRelease(releaseJson, "2.8.0", UpdateCheck.Repository).UpdateAvailable && !UpdateCheck.ParseRelease(releaseJson, "2.9.0", UpdateCheck.Repository).UpdateAvailable, "update: same or newer installed version means nothing to do");
                 Reject(() => UpdateCheck.ParseRelease("{\"tag_name\":\"latest\"}", "2.7.62", UpdateCheck.Repository), "update: a tag that is not a version is rejected");

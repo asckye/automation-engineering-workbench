@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using TiaMcp.Adapters.Contracts;
@@ -9,8 +10,22 @@ namespace TiaOpenness.Shared
     // and native exceptions must retain their uncertain/partial outcome.
     internal static class NativeInputPolicy
     {
+        private const string LocalPathRequired = "Network and device input paths are refused. Use a local or mapped drive path.";
+
         internal static string NormalizeSeparators(string path) => NativePathSelection.NormalizeSeparators(path);
         internal static string FullPath(string path) => NativePathSelection.FullPath(path);
+
+        private static bool DosDeviceName(string path)
+        {
+            string trimmed = path.TrimEnd('\\', '/');
+            int start = Math.Max(trimmed.LastIndexOf('\\'), trimmed.LastIndexOf('/')) + 1;
+            if (start == 0 && trimmed.Length >= 2 && trimmed[1] == ':') start = 2;
+            int end = trimmed.IndexOfAny(new[] { '.', ':' }, start);
+            string name = trimmed.Substring(start, (end < 0 ? trimmed.Length : end) - start).TrimEnd(' ').ToUpperInvariant();
+            return name is "CON" or "CONIN$" or "CONOUT$" or "PRN" or "AUX" or "NUL"
+                || name.Length == 4 && name[3] is (>= '1' and <= '9') or '¹' or '²' or '³'
+                && (name.StartsWith("COM", StringComparison.Ordinal) || name.StartsWith("LPT", StringComparison.Ordinal));
+        }
 
         internal static void RequireLocal(string path, string parameter)
         {
@@ -20,9 +35,40 @@ namespace TiaOpenness.Shared
                 value.Length >= 2 && value[0] is '/' or '\\' && value[1] is '/' or '\\'
                 || value.Length >= 4 && value[0] is '/' or '\\' && value[1] == '?' && value[2] == '?' && value[3] is '/' or '\\';
             bool inheritsDrive = candidate.Length < 2 || candidate[1] != ':';
-            if (DeviceOrNetwork(candidate) || Path.DirectorySeparatorChar == '\\' && inheritsDrive && DeviceOrNetwork(Environment.CurrentDirectory))
-                throw new AdapterPreconditionException("Network and device input paths are refused. Use a local or mapped drive path.", parameter);
+            if (DeviceOrNetwork(candidate) || DosDeviceName(candidate)
+                || Path.DirectorySeparatorChar == '\\' && inheritsDrive && DeviceOrNetwork(Environment.CurrentDirectory))
+                throw new AdapterPreconditionException(LocalPathRequired, parameter);
+            string fullPath = Read(parameter, () => FullPath(path.Replace('\\', Path.DirectorySeparatorChar)));
+            if (DosDeviceName(fullPath)) throw new AdapterPreconditionException(LocalPathRequired, parameter);
+            if (Path.DirectorySeparatorChar == '\\' && (File.Exists(fullPath) || Directory.Exists(fullPath)))
+                RequireLocalFinalPath(fullPath, parameter, ProjectFileCanonicalizer.WindowsFinalPath);
         }
+
+        internal static void RequireLocalFinalPath(string fullPath, string parameter, Func<string, string> resolve)
+        {
+            const string uncPrefix = @"\\?\UNC\";
+            try
+            {
+                string final = resolve(fullPath);
+                if (IsFinalDrivePath(final)) return;
+                if (final.StartsWith(uncPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    string driveRoot = resolve(Path.GetPathRoot(fullPath)!).TrimEnd('\\');
+                    if (driveRoot.StartsWith(uncPrefix, StringComparison.OrdinalIgnoreCase)
+                        && (string.Equals(final, driveRoot, StringComparison.OrdinalIgnoreCase)
+                            || final.StartsWith(driveRoot + "\\", StringComparison.OrdinalIgnoreCase))) return;
+                }
+            }
+            catch (Win32Exception error)
+            {
+                throw new AdapterPreconditionException("Network and device input paths are refused. Cannot verify a local drive path.", parameter, true, error);
+            }
+            throw new AdapterPreconditionException(LocalPathRequired, parameter);
+        }
+
+        internal static bool IsFinalDrivePath(string final) =>
+            final.StartsWith(@"\\?\", StringComparison.Ordinal) && final.Length >= 7
+            && final[4] is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z') && final[5] == ':' && final[6] == '\\';
 
         internal static T Read<T>(string parameter, Func<T> read, bool directory = false)
         {
@@ -55,9 +101,9 @@ namespace TiaOpenness.Shared
 
         internal static FileStream OpenRead(string path, string parameter)
         {
-            RequireLocal(path, parameter);
             if (path?.Any(char.IsControl) == true)
                 throw new AdapterPreconditionException("File paths cannot contain control characters. Check backslash escaping in the JSON path.", parameter);
+            RequireLocal(path, parameter);
             return Read(parameter, () => new FileStream(FullPath(path), FileMode.Open, FileAccess.Read, FileShare.Read));
         }
 
@@ -65,9 +111,9 @@ namespace TiaOpenness.Shared
         {
             Read(parameter, () =>
             {
-                RequireLocal(path, parameter);
                 if (directory)
                 {
+                    RequireLocal(path, parameter);
                     using (var entries = Directory.EnumerateFileSystemEntries(FullPath(path)).GetEnumerator()) entries.MoveNext();
                 }
                 else using (var stream = OpenRead(path, parameter)) { }
