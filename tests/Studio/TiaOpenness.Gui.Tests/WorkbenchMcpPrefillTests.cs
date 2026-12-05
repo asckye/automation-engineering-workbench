@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.IO;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -256,7 +257,15 @@ public sealed class WorkbenchMcpPrefillTests(WpfContext wpf)
                 Assert.Equal(new[] { true, false }, calls.Select(c => (bool)c.Arguments["dryRun"]!));
                 if (form == 3) Assert.All(calls, c => Assert.Equal(@"D:\Projects\Other.als21", (string?)c.Arguments["path"]));
                 if (form == 4) Assert.All(calls, c => Assert.Equal(host.Root, (string?)c.Arguments["exportPath"]));
-                if (form == 5) Assert.All(calls, c => { Assert.Equal(Path.Combine(host.Root, "Main.xml"), (string?)c.Arguments["importPath"]); Assert.True((bool?)c.Arguments["overwrite"]); });
+                if (form == 5)
+                {
+                    Assert.All(calls, c => {
+                        Assert.Equal(Path.Combine(host.Root, "Main.xml"), (string?)c.Arguments["importPath"]);
+                        Assert.True((bool?)c.Arguments["overwrite"]);
+                    });
+                    var displayed = JsonNode.Parse(Assert.Single(window.Features.Requests).Parameters);
+                    Assert.True(JsonNode.DeepEquals(calls[1].Arguments, displayed));
+                }
                 window.Features.Decide(Assert.Single(window.Features.Requests), true); host.Approval.SetResult(true);
             });
             using var deadline = new CancellationTokenSource(TestDeadlines.Hang);

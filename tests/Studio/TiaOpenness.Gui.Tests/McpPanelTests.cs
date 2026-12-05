@@ -245,13 +245,17 @@ public sealed class McpPanelTests(WpfContext wpf)
         Assert.Null(host.Start); Assert.Equal(new[] { "list", "attach" }, host.Actions);
     }
     [Theory, InlineData("SaveProject"), InlineData("OpenProject"), InlineData("ExportPlcBlock"), InlineData("ImportPlcBlock"), InlineData("CompilePlcSoftware")]
+    [InlineData("ImportPlcType"), InlineData("ImportPlcTagTable")]
     public async Task Every_write_previews_then_waits_for_a_separate_approval(string tool)
     {
         await using var host = new McpOperatorFixture { HoldApproval = true }; await using var client = host.Client(); await Attach(client, host);
         using var project = new McpProjectClient(client) { ExpectedProjectFile = @"D:\fixture\Line.ap19" };
         var args = tool switch { "OpenProject" => new Dictionary<string, object?> { ["path"] = @"D:\fixture\Other.ap19" },
             "ExportPlcBlock" => new() { ["softwarePath"] = "devices/Station/PLC_1", ["blockPath"] = "Main", ["exportPath"] = host.Root },
-            "ImportPlcBlock" => new() { ["softwarePath"] = "devices/Station/PLC_1", ["groupPath"] = "", ["importPath"] = Path.Combine(host.Root, "Main.xml") },
+            "ImportPlcBlock" or "ImportPlcType" => new() { ["softwarePath"] = "devices/Station/PLC_1", ["groupPath"] = "",
+                ["importPath"] = Path.Combine(host.Root, "Main.xml") },
+            "ImportPlcTagTable" => new() { ["softwarePath"] = "devices/Station/PLC_1", ["folderPath"] = "",
+                ["importPath"] = Path.Combine(host.Root, "Tags.xml") },
             "CompilePlcSoftware" => new() { ["softwarePath"] = "devices/Station/PLC_1" }, _ => new() };
         var pending = project.Write(tool, args);
         await host.Pending.Task.WaitAsync(TestDeadlines.Hang);

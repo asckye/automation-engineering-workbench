@@ -158,6 +158,7 @@ internal sealed class McpOperatorFixture : IAsyncDisposable
         {
             if (GenerationRunActive) return Envelope(name, new(), "PRECONDITION_FAILED", "generation-run-active");
             if (HoldApproval) ApprovalRequested?.Invoke(FeaturePageFixtures.Request("panel-call") with { Actor = "workbench",
+                ParametersJson = arguments.ToJsonString(),
                 OperatorCallId = Guid.NewGuid().ToString("N"), Deadline = DateTimeOffset.UtcNow.AddMinutes(1), TimeoutSeconds = 60 });
             Pending.TrySetResult(true);
             if (HoldApproval && !await Approval.Task.WaitAsync(token)) return Envelope(name, new(), "ACCESS_DENIED");
@@ -167,6 +168,8 @@ internal sealed class McpOperatorFixture : IAsyncDisposable
         if (preview && RejectPreview) return Envelope(name, new(), "PRECONDITION_FAILED");
         JsonObject data = name switch
         {
+            "ImportPlcBlock" or "ImportPlcType" or "ImportPlcTagTable" when preview => new() {
+                ["evidence"] = new JsonObject { ["planHash"] = new string('a', 64) } },
             "CreateVersionControlWorkspace" when preview => new() {
                 ["plannedChanges"] = new JsonObject { ["workspaceName"] = arguments["workspaceName"]?.DeepClone(),
                     ["folderPath"] = arguments["folderPath"]?.DeepClone() },

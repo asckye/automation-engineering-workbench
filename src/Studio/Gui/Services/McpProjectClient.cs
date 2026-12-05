@@ -81,6 +81,7 @@ public sealed partial class McpProjectClient : IProjectClient
         var preview = await Read(tool, arguments, token);
         if (Supports(tool, "expectedPlanHash"))
             arguments["expectedPlanHash"] = (string?)preview["plan"]?["hash"] ?? (string?)preview["planHash"]
+                ?? (string?)preview["evidence"]?["planHash"]
                 ?? throw new InvalidDataException("The preview did not return the required plan hash.");
         if (Supports(tool, "expectedInventoryHash") && preview["inventoryHash"] is JsonValue inventory)
             arguments["expectedInventoryHash"] = inventory.GetValue<string>();
