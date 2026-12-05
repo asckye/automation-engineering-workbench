@@ -35,10 +35,15 @@ namespace TiaMcp.Logic.V4.Domain
             { "setBlockText" => typeof(BlockTextEdit), "setNetworkText" => typeof(NetworkTextEdit),
                 "setMemberComment" => typeof(MemberCommentEdit), _ => typeof(MemberStartValueEdit) };
             if (type == typeof(DccPartnerSpec)) return value.TryGetProperty("chartInterface", out _) ? typeof(DccInterfacePartner) : typeof(DccPinPartner);
+            if (type == typeof(PlcPlantComponent)) return value.GetProperty("kind").GetString() switch
+            {
+                "feedback" => typeof(PlcFeedback), "cylinder" => typeof(PlcCylinder), "lag" => typeof(PlcLag), _ => typeof(PlcProfidrive)
+            };
             if (type == typeof(PlcSimStep)) return value.TryGetProperty("write", out _) ? typeof(PlcSimWriteStep)
                 : value.TryGetProperty("waitMs", out _) ? typeof(PlcSimWaitStep)
                 : value.TryGetProperty("cycles", out _) ? typeof(PlcSimCyclesStep)
-                : value.TryGetProperty("waitUntil", out _) ? typeof(PlcSimWaitUntilStep) : typeof(PlcSimAssertStep);
+                : value.TryGetProperty("waitUntil", out _) ? typeof(PlcSimWaitUntilStep)
+                : value.TryGetProperty("fault", out _) ? typeof(PlcSimFaultStep) : typeof(PlcSimAssertStep);
             if (type == typeof(GraphicSelectionRecord)) return value.GetProperty("kind").GetString() == "graphicObject"
                 ? typeof(GraphicObjectRecord) : typeof(GraphicSummaryRecord);
             return type;
@@ -86,6 +91,25 @@ namespace TiaMcp.Logic.V4.Domain
                 Object(("source", symbols), ("destination", symbols), ("invert?", Boolean()), ("acknowledge?", symbols), ("title?", text), ("comment?", text));
             d[typeof(PlcAliasRow[])] = Array(d[typeof(PlcAliasRow)], 1, 500);
             var values = Map(Scalar, 1, 500);
+            var tag = String(1);
+            var id = String(1, 64);
+            d[typeof(PlcFeedback)] = Object(("kind", String(0, null, "feedback")), ("id", id), ("command", tag), ("feedback", tag),
+                ("onDelayMs?", Integer(0)), ("offDelayMs?", Integer(0)), ("invert?", Boolean()));
+            d[typeof(PlcCylinder)] = WithAlternatives(Object(("kind", String(0, null, "cylinder")), ("id", id), ("extend", tag), ("retract?", tag),
+                ("extendedSensor?", tag), ("retractedSensor?", tag), ("travelMs", Integer(1)), ("initial?", String(0, null, "retracted", "extended"))),
+                new { required = new[] { "extendedSensor" } }, new { required = new[] { "retractedSensor" } });
+            d[typeof(PlcLag)] = WithAlternatives(Object(("kind", String(0, null, "lag")), ("id", id), ("input", tag), ("output", tag),
+                ("mode", String(0, null, "firstOrder", "integrator")), ("gain?", Number()), ("timeConstantMs?", Integer(1)),
+                ("ratePerSecond?", Number()), ("min?", Number()), ("max?", Number()), ("initial?", Number())),
+                new { properties = new { mode = new { @const = "firstOrder" }, ratePerSecond = false }, required = new[] { "timeConstantMs" } },
+                new { properties = new { mode = new { @const = "integrator" }, timeConstantMs = false }, required = new[] { "ratePerSecond" } });
+            d[typeof(PlcProfidrive)] = Object(("kind", String(0, null, "profidrive")), ("id", id), ("stw1", tag), ("zsw1", tag),
+                ("nsoll?", tag), ("nist?", tag), ("rampMs", Integer(1)));
+            d[typeof(PlcPlantComponent)] = Union(d[typeof(PlcFeedback)], d[typeof(PlcCylinder)], d[typeof(PlcLag)], d[typeof(PlcProfidrive)]);
+            d[typeof(PlcPlantSpec)] = Object(("cycleMs", Integer(1, 10000)), ("components", Array(d[typeof(PlcPlantComponent)], 1, 32)));
+            d[typeof(PlcSimFault)] = Object(("component", id), ("mode", String(0, null, "none", "stuckOn", "stuckOff", "jammed",
+                "sensorLost", "bothSensors", "frozen", "fault", "noResponse")));
+            d[typeof(PlcSimFaultStep)] = Object(("fault", d[typeof(PlcSimFault)]));
             d[typeof(PlcSimWriteStep)] = Object(("write", values));
             d[typeof(PlcSimWaitStep)] = Object(("waitMs", Integer(1, 60000)));
             d[typeof(PlcSimCyclesStep)] = Object(("cycles", Integer(1, 100000)));
@@ -93,11 +117,11 @@ namespace TiaMcp.Logic.V4.Domain
                 ("maxCycles?", Integer(1, 100000)), ("timeoutMs?", Integer(1, 60000)), ("pollMs?", Integer(10, 5000)));
             d[typeof(PlcSimAssertStep)] = Object(("assert", values), ("tolerance?", Number()), ("note?", text));
             d[typeof(PlcSimStep)] = Union(d[typeof(PlcSimWriteStep)], d[typeof(PlcSimWaitStep)], d[typeof(PlcSimCyclesStep)],
-                d[typeof(PlcSimWaitUntilStep)], d[typeof(PlcSimAssertStep)]);
+                d[typeof(PlcSimWaitUntilStep)], d[typeof(PlcSimAssertStep)], d[typeof(PlcSimFaultStep)]);
             d[typeof(PlcSimScenario)] =
                 Object(("instance", name), ("mode?", Pattern("^([sS][iI][nN][gG][lL][eE][sS][tT][eE][pP]|[dD][eE][fF][aA][uU][lL][tT])$")),
                 ("stopOnFailure?", Boolean()), ("traceTags?", Array(String(1, 128), 1, 32, unique: true)), ("maxTraceEvents?", Integer(1, 2000)),
-                ("steps", Array(d[typeof(PlcSimStep)], 1, 500)));
+                ("plantModel?", d[typeof(PlcPlantSpec)]), ("steps", Array(d[typeof(PlcSimStep)], 1, 500)));
             d[typeof(DccPinPartner)] = Object(("block", String(1, 128)), ("pin", String(1, 128)));
             d[typeof(DccInterfacePartner)] = Object(("chartInterface", String(1, 128)));
             d[typeof(DccPartnerSpec)] = Union(d[typeof(DccPinPartner)], d[typeof(DccInterfacePartner)]);
@@ -137,6 +161,13 @@ namespace TiaMcp.Logic.V4.Domain
             AddGraphicShapes(d);
             AddOpenPipeShapes(d);
             return d;
+        }
+
+        private static InputSchema WithAlternatives(InputSchema shape, params object[] alternatives)
+        {
+            var schema = JsonNode.Parse(shape.Json.GetRawText())!.AsObject();
+            schema["anyOf"] = JsonNode.Parse(V4Json.Serialize(alternatives));
+            return new InputSchema(V4Json.ParseInput(schema.ToJsonString()));
         }
     }
 }

@@ -71,10 +71,10 @@ namespace TiaMcp.Logic.Testing
             var canonical = Ordered(obj, "schemaVersion", "id", "title", "requirement", "tags", "kind", "scenario", "testSuite");
             if (canonical["scenario"] is JsonObject scenario)
             {
-                canonical["scenario"] = Ordered(scenario, "instance", "mode", "stopOnFailure", "traceTags", "maxTraceEvents", "steps");
+                canonical["scenario"] = Ordered(scenario, "instance", "mode", "stopOnFailure", "traceTags", "maxTraceEvents", "plantModel", "steps");
                 var steps = canonical["scenario"]!["steps"]!.AsArray();
                 for (int i = 0; i < steps.Count; i++)
-                    steps[i] = Ordered(steps[i]!.AsObject(), "write", "waitMs", "cycles", "waitUntil", "assert", "tolerance", "note",
+                    steps[i] = Ordered(steps[i]!.AsObject(), "write", "waitMs", "cycles", "waitUntil", "assert", "fault", "tolerance", "note",
                         "maxCycles", "timeoutMs", "pollMs");
             }
             if (canonical["testSuite"] is JsonObject selection)

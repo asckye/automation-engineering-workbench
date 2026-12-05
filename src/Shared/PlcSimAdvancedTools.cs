@@ -115,13 +115,15 @@ namespace TiaMcpServer.ModelContextProtocol
 
         [McpServerTool(Name = "RunPlcSimAdvancedTestScenario"),
                 Description("[L2][Simulation][ONLINE-WRITE] Run an ordered PLCSIM Advanced scenario with instance, mode (singleStep or default), optional " +
-                "stopOnFailure and 1..500 write, waitMs, cycles, assert or waitUntil steps. Assertions compare tag values with optional tolerance. " +
+                "stopOnFailure and 1..500 write, waitMs, cycles, assert, waitUntil or fault steps. Assertions compare tag values with optional tolerance. " +
                 "In singleStep, cycles advances the CPU, waitUntil checks at Freeze up to maxCycles, and traceTags records per-cycle changes. " +
+                "An optional singleStep plantModel drives feedback, cylinder, lag and PROFIdrive tags. Use fault steps to inject or clear faults. " +
                 "In default mode, waitUntil polls at pollMs up to timeoutMs. The scenario budget is 240 seconds. Default dryRun=true previews the plan. " +
                 "Execution requires dryRun=false and confirmRun=true. Returns step evidence and assertion counts. An unknown write stops execution " +
                 "without replay. Virtual CPU only. Native behaviorPolicy=current; V4 native acceptance is pending.")]
         public CallToolResult RunPlcSimAdvancedTestScenarioV4(
-            [Description("Scenario with instance, mode, ordered steps and optional singleStep traceTags (1..32) and maxTraceEvents (default 500, max 2000).")]
+            [Description("Scenario with instance, mode, ordered steps and optional singleStep traceTags (1..32), maxTraceEvents (default 500, max 2000) " +
+                "and plantModel. Declare plantModel.cycleMs to match the PLC cycle time. A fault step selects a component id and mode.")]
             PlcSimScenario scenario,
             [Description("confirmRun: must be true together with dryRun=false to execute the steps.")] bool confirmRun = false,
             [Description("dryRun: true (default) validates and plans only; false executes.")] bool dryRun = true,

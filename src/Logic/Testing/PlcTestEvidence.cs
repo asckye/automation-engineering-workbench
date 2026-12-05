@@ -32,7 +32,7 @@ namespace TiaMcp.Logic.Testing
             var details = new JsonObject { ["outcome"] = outcome["meta"]?["outcome"]?.DeepClone(),
                 ["execution"] = outcome["meta"]?["execution"]?.DeepClone() };
             foreach (string key in new[] { "steps", "result", "api", "verdict", "status", "executedSteps", "assertionsPassed", "failedSteps",
-                "operatingModeRestoreError", "trace" })
+                "operatingModeRestoreError", "trace", "plantModel" })
                 if (source?.ContainsKey(key) == true) details[key] = Clean(source[key]);
             string message = Scrub(diagnostic);
             if (message.Length == 0) message = Scrub(Text(outcome["error"]?["message"]));

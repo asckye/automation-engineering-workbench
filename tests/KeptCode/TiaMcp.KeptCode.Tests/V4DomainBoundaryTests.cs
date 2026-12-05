@@ -126,6 +126,37 @@ namespace TiaMcp.Engine.Tests
             Assert.Equal(json, V4Json.Serialize(scenario));
         }
 
+        [Fact]
+        public void Plant_components_and_fault_step_dispatch_and_round_trip()
+        {
+            const string json = """
+                {"instance":"P","plantModel":{"cycleMs":10,"components":[
+                {"kind":"feedback","id":"f","command":"A","feedback":"B"},
+                {"kind":"cylinder","id":"c","extend":"A","extendedSensor":"C","travelMs":9},
+                {"kind":"lag","id":"l","input":"D","output":"E","mode":"integrator","ratePerSecond":-1.5},
+                {"kind":"profidrive","id":"p","stw1":"F","zsw1":"G","rampMs":30}]},
+                "steps":[{"fault":{"component":"l","mode":"frozen"}},{"cycles":5}]}
+                """;
+            var dto = DomainValidation.Read<PlcSimScenario>(json);
+            Assert.Equal(10, dto.PlantModel!.CycleMs);
+            var components = dto.PlantModel.Components;
+            var feedback = Assert.IsType<PlcFeedback>(components[0]);
+            Assert.Equal(("A", "B", false, 0, 0), (feedback.Command, feedback.Feedback, feedback.Invert, feedback.OnDelayMs, feedback.OffDelayMs));
+            var cylinder = Assert.IsType<PlcCylinder>(components[1]);
+            Assert.Equal(("retracted", "A", "C", 9), (cylinder.Initial, cylinder.Extend, cylinder.ExtendedSensor, cylinder.TravelMs));
+            Assert.Null(cylinder.Retract);
+            var lag = Assert.IsType<PlcLag>(components[2]);
+            Assert.Equal(-1.5, lag.RatePerSecond);
+            Assert.Equal(1d, lag.Gain);
+            Assert.Null(lag.TimeConstantMs);
+            var drive = Assert.IsType<PlcProfidrive>(components[3]);
+            Assert.Equal(("F", "G", 30), (drive.Stw1, drive.Zsw1, drive.RampMs));
+            Assert.Null(drive.Nist);
+            var fault = Assert.IsType<PlcSimFaultStep>(dto.Steps[0]).Fault;
+            Assert.Equal(("l", "frozen"), (fault.Component, fault.Mode));
+            Assert.True(JsonNode.DeepEquals(JsonNode.Parse(json), JsonNode.Parse(V4Json.Serialize(dto))));
+        }
+
         [Theory]
         [InlineData("""{"cycles":1}""", "")]
         [InlineData("""{"waitUntil":{"A":1},"maxCycles":1}""", "")]
@@ -294,7 +325,7 @@ namespace TiaMcp.Engine.Tests
             Assert.False(DomainSchemas.Get<Artifact>()["additionalProperties"]!.GetValue<bool>());
             Assert.Equal(256, DomainSchemas.Get<Artifact[]>()["maxItems"]!.GetValue<int>());
             Assert.Equal(4, DomainSchemas.Get<BlockEdit>()["oneOf"]!.AsArray().Count);
-            Assert.Equal(5, DomainSchemas.Get<PlcSimStep>()["oneOf"]!.AsArray().Count);
+            Assert.Equal(6, DomainSchemas.Get<PlcSimStep>()["oneOf"]!.AsArray().Count);
             Assert.Equal(5, DomainSchemas.Get<OpenPipeRequest>()["oneOf"]!.AsArray().Count);
             Assert.NotNull(DomainSchemas.Get<GraphicGeometry>()["properties"]!["Left"]);
             var schema = DomainSchemas.Get<Artifact>(); schema["additionalProperties"] = true;

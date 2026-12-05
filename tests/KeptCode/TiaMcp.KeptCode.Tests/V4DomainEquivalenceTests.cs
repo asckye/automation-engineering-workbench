@@ -107,6 +107,62 @@ namespace TiaMcp.Engine.Tests
 
         public static IEnumerable<object[]> BlockEditSamples() => Samples().Where(row => (string)row[0] == "BlockEdit");
 
+        private const string Feedback = """{"kind":"feedback","id":"f","command":"a","feedback":"b"}""";
+
+        [Fact]
+        public void Model_symbols_follow_the_same_naming_rules_as_write_and_assert()
+        {
+            string symbol = "\"Long DB\".\"" + new string('x', 130) + "\"";
+            var scenario = JsonNode.Parse("""
+                {"instance":"P","steps":[{"write":{}},{"assert":{}}],"plantModel":{"cycleMs":10,
+                "components":[{"kind":"feedback","id":"f","command":"cmd","feedback":"fb"}]}}
+                """)!;
+            scenario["steps"]![0]!["write"]![symbol] = true;
+            scenario["steps"]![1]!["assert"]![symbol] = true;
+            scenario["plantModel"]!["components"]![0]!["command"] = symbol;
+            string json = scenario.ToJsonString();
+            Assert.True(DomainValidation.Contract<PlcSimScenario>().Read(json, "scenario").IsValid);
+            Assert.Equal(symbol, Assert.Single(PlcSimAdvancedLogic.ParseScenario(json).PlantModel!.InputTags));
+        }
+
+        [Theory, InlineData(Feedback, 1, true), InlineData(Feedback, 10001, false), InlineData(Feedback, 0, false)]
+        [InlineData("", 1, false)]
+        [InlineData(Feedback + "," + Feedback, 1, false)]
+        [InlineData(Feedback + """,{"id":"c","kind":"cylinder","extend":"a","retractedSensor":"b","travelMs":1}""", 1, false)]
+        [InlineData("""{"kind":"cylinder","id":"c","extend":"a","travelMs":1}""", 1, false)]
+        [InlineData("""{"kind":"feedback","id":" ","command":"a","feedback":"b"}""", 1, false)]
+        [InlineData("""{"kind":"feedback","id":"f","command":" ","feedback":"b"}""", 1, false)]
+        [InlineData("""{"kind":"feedback","id":"f","command":"a","feedback":"b","fault":"none"}""", 1, false)]
+        [InlineData("""{"kind":"feedback","id":"f","command":"a","feedback":"b","onDelayMs":-1}""", 1, false)]
+        [InlineData("""{"kind":"lag","id":"l","input":"u","output":"y","mode":"integrator"}""", 1, false)]
+        [InlineData("""{"kind":"lag","id":"l","input":"u","output":"y","mode":"firstOrder","timeConstantMs":1,"ratePerSecond":2}""", 1, false)]
+        [InlineData("""{"kind":"lag","id":"l","input":"u","output":"y","mode":"firstOrder","timeConstantMs":1,"min":1,"max":0}""", 1, false)]
+        [InlineData("""{"kind":"profidrive","id":"p","stw1":"s","zsw1":"z","rampMs":0}""", 1, false)]
+        public void Model_validation_agrees_between_the_worker_and_domain(string components, int cycleMs, bool accepted)
+        {
+            string json = """{"instance":"P","steps":[{"cycles":1}],"plantModel":{"cycleMs":""" + cycleMs + ",\"components\":[" + components + "]}}";
+            var dto = DomainValidation.Contract<PlcSimScenario>().Read(json, "scenario");
+            Assert.Equal(accepted, dto.IsValid);
+            if (accepted) Assert.NotNull(PlcSimAdvancedLogic.ParseScenario(json).PlantModel);
+            else Assert.Equal("plantModel",
+                Assert.Throws<PlcSimAdvancedLogic.InvalidScenarioFieldException>(() => PlcSimAdvancedLogic.ParseScenario(json)).Field);
+        }
+
+        [Theory, InlineData("c", "jammed", "default", "plantModel"), InlineData("unknown", "none", "singleStep", "steps")]
+        [InlineData("c", "frozen", "singleStep", "steps")]
+        public void Model_and_fault_semantic_errors_identify_the_scenario_field(string id, string fault, string mode, string field)
+        {
+            string json = $$"""
+                {"instance":"P","mode":"{{mode}}","plantModel":{"cycleMs":1,"components":[
+                {"kind":"cylinder","id":"c","extend":"a","retractedSensor":"b","travelMs":1}]},
+                "steps":[{"fault":{"component":"{{id}}","mode":"{{fault}}"} }]}
+                """;
+            var error = DomainValidation.Contract<PlcSimScenario>().Read(json, "scenario").Error!;
+            var details = V4Json.Data(error)!.Value;
+            Assert.Equal("INVALID_ARGUMENT", details.GetProperty("code").GetString());
+            Assert.Equal("/scenario/" + field, details.GetProperty("details").GetProperty("parameter").GetString());
+        }
+
         [Theory]
         [InlineData("singleStep", """{"cycles":100000}""", true)]
         [InlineData("singleStep", """{"waitUntil":{"A":true},"maxCycles":1}""", true)]

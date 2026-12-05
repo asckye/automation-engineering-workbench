@@ -101,6 +101,75 @@ namespace TiaMcp.Engine.Tests
             Assert.ThrowsAny<ArgumentException>(() => PlcSimAdvancedLogic.ParseScenario(json));
         }
 
+        [Theory, InlineData("default", "none", "lift", "plantModel"), InlineData("singleStep", "frozen", "lift", "steps")]
+        [InlineData("singleStep", "jammed", "unknown", "steps")]
+        public void Worker_rejects_invalid_models_and_faults_before_loading(string mode, string fault, string id, string field)
+        {
+            var json = $$"""
+                {"instance":"P","mode":"{{mode}}","plantModel":{"cycleMs":1,"components":[
+                 {"kind":"cylinder","id":"lift","extend":"A","extendedSensor":"B","travelMs":1}]},
+                 "steps":[{"fault":{"component":"{{id}}","mode":"{{fault}}"} }]}
+                """;
+            int loads = 0;
+            var adapter = new PlcSimAdvancedAdapter(_ => { loads++; throw new InvalidOperationException(); });
+            var report = adapter.RunPlcSimAdvancedTestScenario(json, true, false);
+            Assert.False(report.Ok);
+            Assert.Equal("InvalidParams", (string?)report.Meta!["status"]);
+            Assert.Equal(field, (string?)report.Meta["parameter"]);
+            Assert.Equal(0, loads);
+        }
+
+        [Theory, InlineData(32, 2, true), InlineData(33, 1, false), InlineData(22, 3, false)]
+        public void Enforces_the_component_and_unique_bound_tag_limits(int count, int bindings, bool accepted)
+        {
+            var components = new JsonArray();
+            for (int i = 0; i < count; i++)
+            {
+                var c = new JsonObject { ["kind"] = "cylinder", ["id"] = "c" + i, ["travelMs"] = 1,
+                    ["extend"] = bindings == 1 ? "shared" : "cmd" + i, ["extendedSensor"] = "sensor" + i };
+                if (bindings == 3) c["retract"] = "retract" + i;
+                components.Add(c);
+            }
+            string json = """{"instance":"P","steps":[{"cycles":1}],"plantModel":{"cycleMs":1,"components":""" + components.ToJsonString() + "}}";
+            if (accepted) Assert.Equal(64, PlcSimAdvancedLogic.ParseScenario(json).TracedReadBound);
+            else Assert.Equal("plantModel",
+                Assert.Throws<PlcSimAdvancedLogic.InvalidScenarioFieldException>(() => PlcSimAdvancedLogic.ParseScenario(json)).Field);
+        }
+
+        [Theory, InlineData(49000, true), InlineData(49001, false)]
+        public void Plan_accounts_for_shared_model_reads_trace_tags_and_default_wait_cycles(int cycles, bool accepted)
+        {
+            var json = """
+                {"instance":"P","traceTags":["A"],"plantModel":{"cycleMs":10000,"components":[
+                {"kind":"feedback","id":"one","command":"A","feedback":"B"},{"kind":"feedback","id":"two","command":"A","feedback":"C"}]},
+                "steps":[{"waitUntil":{"C":true}},{"cycles":
+                """ + cycles + "}]}";
+            if (!accepted)
+            {
+                Assert.Equal("steps", Assert.Throws<PlcSimAdvancedLogic.InvalidScenarioFieldException>(() => PlcSimAdvancedLogic.ParseScenario(json)).Field);
+                return;
+            }
+            var plan = PlcSimAdvancedLogic.ScenarioPlan(PlcSimAdvancedLogic.ParseScenario(json));
+            Assert.Equal(200000, (long?)plan["tracedReadBound"]);
+            Assert.Equal(0, (int?)plan["faults"]);
+            Assert.Equal(2, (int?)plan["plantModel"]!["components"]);
+            Assert.Equal(3, (int?)plan["plantModel"]!["boundTags"]);
+        }
+
+        [Fact]
+        public void A_symbol_both_read_and_written_counts_toward_both_sides_of_the_cycle_budget()
+        {
+            const string json = """
+                {"instance":"P","plantModel":{"cycleMs":1,"components":[
+                {"id":"one","kind":"feedback","command":"A","feedback":"B"},{"id":"two","kind":"feedback","command":"B","feedback":"C"}]},
+                "steps":[{"cycles":50000}]}
+                """;
+            var plan = PlcSimAdvancedLogic.ScenarioPlan(PlcSimAdvancedLogic.ParseScenario(json));
+            Assert.Equal(4, (int?)plan["plantModel"]!["boundTags"]);
+            Assert.Equal(200000L, (long?)plan["tracedReadBound"]);
+            Assert.Throws<PlcSimAdvancedLogic.InvalidScenarioFieldException>(() => PlcSimAdvancedLogic.ParseScenario(json.Replace("50000", "50001")));
+        }
+
         internal static void Run(Action<bool, string> check)
         {
             bool Fails(Action action) { try { action(); return false; } catch { return true; } }

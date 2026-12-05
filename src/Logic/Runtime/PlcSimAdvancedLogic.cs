@@ -312,6 +312,8 @@ namespace TiaMcpServer.Runtime
             public int PollMs;
             public double Tolerance;
             public string Note = "";
+            public string FaultComponent = "";
+            public string FaultMode = "";
         }
 
         public sealed class Scenario
@@ -322,8 +324,9 @@ namespace TiaMcpServer.Runtime
             public List<ScenarioStep> Steps = new List<ScenarioStep>();
             public List<string> TraceTags = new List<string>();
             public int MaxTraceEvents = DefaultMaxTraceEvents;
-            public long TracedReadBound => TraceTags.Count * Steps.Where(step => step.Kind == "cycles" || step.Kind == "waitUntil")
-                .Sum(step => (long)step.Count);
+            public PlcPlantModel.Definition? PlantModel;
+            public long TracedReadBound => (TraceTags.Count + (PlantModel?.BoundTagCount ?? 0))
+                * Steps.Where(step => step.Kind == "cycles" || step.Kind == "waitUntil").Sum(step => (long)step.Count);
         }
 
         /// <summary>
@@ -343,6 +346,11 @@ namespace TiaMcpServer.Runtime
             if (!mode.Equals("singleStep", StringComparison.OrdinalIgnoreCase) && !mode.Equals("default", StringComparison.OrdinalIgnoreCase))
                 throw new ArgumentException("mode must be singleStep or default.");
             s.Mode = mode.Equals("default", StringComparison.OrdinalIgnoreCase) ? "default" : "singleStep";
+            if (obj.TryGetPropertyValue("plantModel", out var plant))
+            {
+                if (s.Mode != "singleStep") throw new InvalidScenarioFieldException("plantModel requires singleStep mode.", "plantModel");
+                s.PlantModel = new PlcPlantModel.Definition(plant);
+            }
             if (obj["stopOnFailure"] is JsonValue sof) s.StopOnFailure = sof.GetValue<bool>();
             if (obj.ContainsKey("traceTags"))
             {
@@ -370,8 +378,20 @@ namespace TiaMcpServer.Runtime
                 index++;
                 var o = item as JsonObject ?? throw new ArgumentException("Step " + index + " must be an object.");
                 var step = new ScenarioStep { Index = index, Note = o["note"]?.ToString() ?? "" };
-                if (o["tolerance"] is JsonValue tol) step.Tolerance = tol.GetValue<double>();
                 var kinds = new List<string>();
+                if (o.TryGetPropertyValue("fault", out var faultNode))
+                {
+                    if (o.Count != 1 || !(faultNode is JsonObject fault) || fault.Count != 2
+                        || !(fault["component"] is JsonValue id) || !id.TryGetValue<string>(out string? component)
+                        || string.IsNullOrWhiteSpace(component) || component.Length > 64
+                        || !(fault["mode"] is JsonValue fm) || !fm.TryGetValue<string>(out string? faultMode) || s.PlantModel == null)
+                        throw new InvalidScenarioFieldException("fault requires a plantModel and a component and mode.");
+                    step.FaultComponent = component.Trim();
+                    step.FaultMode = faultMode;
+                    s.PlantModel.ValidateFault(step.FaultComponent, step.FaultMode);
+                    kinds.Add("fault");
+                }
+                if (o["tolerance"] is JsonValue tol) step.Tolerance = tol.GetValue<double>();
                 if (o["write"] != null) { kinds.Add("write"); step.Values = ParseValueMap(o["write"]!.ToJsonString(), "steps[" + index + "].write"); }
                 if (o["assert"] != null) { kinds.Add("assert"); step.Values = ParseValueMap(o["assert"]!.ToJsonString(), "steps[" + index + "].assert"); }
                 if (o["waitUntil"] != null)
@@ -406,7 +426,7 @@ namespace TiaMcpServer.Runtime
                 }
                 foreach (var k in new[] { "powerOn", "run", "stop" }) if (o[k] != null) kinds.Add(k);
                 if (kinds.Count != 1)
-                    throw new ArgumentException("Step " + index + " must contain exactly one of write, assert, cycles, waitMs, waitUntil, "
+                    throw new ArgumentException("Step " + index + " must contain exactly one of write, assert, cycles, waitMs, waitUntil, fault, "
                         + "powerOn, run, stop (found " + kinds.Count + ").");
                 step.Kind = kinds[0];
                 s.Steps.Add(step);
@@ -443,10 +463,13 @@ namespace TiaMcpServer.Runtime
             int waits = s.Steps.Count(x => x.Kind == "waitUntil");
             if (waits > 0) plan["waitUntil"] = waits;
             if (s.TraceTags.Count > 0)
-            {
                 plan["traceTags"] = new JsonArray(s.TraceTags.Select(name => (JsonNode)name).ToArray());
-                plan["tracedReadBound"] = s.TracedReadBound;
+            if (s.PlantModel != null)
+            {
+                plan["plantModel"] = new JsonObject { ["components"] = s.PlantModel.ComponentCount, ["boundTags"] = s.PlantModel.BoundTagCount };
+                plan["faults"] = s.Steps.Count(x => x.Kind == "fault");
             }
+            if (s.TraceTags.Count > 0 || s.PlantModel != null) plan["tracedReadBound"] = s.TracedReadBound;
             return plan;
         }
 

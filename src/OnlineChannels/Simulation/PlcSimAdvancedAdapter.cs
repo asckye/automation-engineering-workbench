@@ -375,6 +375,7 @@ namespace TiaMcp.PlcWorker.Runtime
             public string WriteWithRefresh(string tag, JsonNode? value) => PlcSimAdvancedChannel.WriteWithRefresh(api, name, instance, tag, value);
             public (string, object?) ReadWithRefresh(string tag) => PlcSimAdvancedChannel.ReadWithRefresh(api, name, instance, tag);
             public (string, object?) Read(string tag) => PlcSimAdvancedChannel.Read(api, instance, tag);
+            public void Write(string tag, JsonNode? value) => PlcSimAdvancedChannel.Write(api, instance, tag, value);
             public (int steps, long waitedMs, string finalState, string? failure) StepCycles(int count, Func<int, bool> atFreeze) =>
                 PlcSimAdvancedChannel.StepCycles(instance, count, PlcSimAdvancedLogic.SyncPointWaitMs, PlcSimAdvancedLogic.SyncPointPollMs, atFreeze);
         }
@@ -385,7 +386,8 @@ namespace TiaMcp.PlcWorker.Runtime
                 var scenario = PlcSimAdvancedLogic.ParseScenario(scenarioJson);
                 data["plan"] = PlcSimAdvancedLogic.ScenarioPlan(scenario);
                 data["safety"] = PlcSimSafety(scenario.Steps.Any(s => s.Kind == "powerOn" || s.Kind == "run" || s.Kind == "stop"
-                    || s.Kind == "cycles" || s.Kind == "waitUntil" && scenario.Mode == "singleStep"), scenario.Steps.Any(s => s.Kind == "write"));
+                    || s.Kind == "cycles" || s.Kind == "waitUntil" && scenario.Mode == "singleStep"),
+                    scenario.PlantModel != null || scenario.Steps.Any(s => s.Kind == "write"));
                 var execute = !dryRun && confirmRun;
                 if (!execute)
                 {
@@ -416,6 +418,7 @@ namespace TiaMcp.PlcWorker.Runtime
                     result = PlcSimScenarioRunner.Run(scenario, new ScenarioTarget(api, scenario.Instance, instance), startedMs);
                     data["steps"] = result.Steps;
                     if (result.Trace != null) data["trace"] = result.Trace;
+                    if (result.PlantModel is JsonObject modelState) data["plantModel"] = modelState;
                     if (result.BudgetExceeded) data["budgetExceeded"] = true;
                     if (result.OutcomeUnknown) meta["outcomeUnknown"] = true;
                 }

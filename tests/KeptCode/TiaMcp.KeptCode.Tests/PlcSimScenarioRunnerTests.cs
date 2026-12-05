@@ -14,7 +14,10 @@ namespace TiaMcp.Engine.Tests
         private sealed class Target : IPlcSimScenarioTarget
         {
             public readonly List<string> Calls = new();
-            public readonly Dictionary<string, object?> Written = new();
+            public readonly Dictionary<string, JsonNode?> Written = new();
+            public readonly Dictionary<string, string> Types = new();
+            public Action<Target>? Program;
+            public string? FailingWrite;
             public Func<string, int, object?> Value = (_, cycle) => cycle;
             public long NowMs { get; set; }
             public int Cycle { get; private set; }
@@ -22,18 +25,27 @@ namespace TiaMcp.Engine.Tests
             public int SleepOverrunMs;
             public int WriteMs;
             public string OperatingState { get { Calls.Add("freeze"); return "Freeze"; } }
-            public void RunToNextSyncPoint() { Calls.Add("next"); Cycle++; NowMs += CycleMs; }
+            public void RunToNextSyncPoint() { Calls.Add("next"); Cycle++; NowMs += CycleMs; Program?.Invoke(this); }
             string IPlcSimScenarioTarget.OperatingState() { Calls.Add("state"); return "Freeze"; }
             public void Sleep(int ms) { Calls.Add("sleep " + ms); NowMs += ms + SleepOverrunMs; }
             public string? Lifecycle(string action, int timeoutMs) { Calls.Add(action + " " + timeoutMs); return "OK"; }
             public string WriteWithRefresh(string name, JsonNode? value)
             {
                 Calls.Add("write " + name);
-                Written[name] = (int?)value;
+                Written[name] = value?.DeepClone();
                 NowMs += WriteMs;
-                return "Int32";
+                return TagType(name);
             }
-            private (string, object?) Sample(string name) => ("Int32", Written.TryGetValue(name, out var value) ? value : Value(name, Cycle));
+            public void Write(string name, JsonNode? value)
+            {
+                Calls.Add("model write " + name);
+                if (name == FailingWrite) throw new InvalidOperationException("fixture write failed");
+                Written[name] = value?.DeepClone();
+                NowMs += WriteMs;
+            }
+            private string TagType(string name) => Types.TryGetValue(name, out var type) ? type : "Int32";
+            private (string, object?) Sample(string name) => (TagType(name),
+                Written.TryGetValue(name, out var value) ? PlcSimAdvancedLogic.ConvertValue(value, TagType(name)) : Value(name, Cycle));
             public (string, object?) ReadWithRefresh(string name) { Calls.Add("check " + name); return Sample(name); }
             public (string, object?) Read(string name) { Calls.Add("trace " + name); return Sample(name); }
             public (int steps, long waitedMs, string finalState, string? failure) StepCycles(int count, Func<int, bool> atFreeze)
@@ -279,6 +291,134 @@ namespace TiaMcp.Engine.Tests
         }
 
         private sealed record BitValue(string Type, bool Bool);
+
+        private const string CylinderModel = """
+            ,"plantModel":{"cycleMs":10,"components":[{"id":"lift","kind":"cylinder","extend":"extend","extendedSensor":"up",
+            "retractedSensor":"down","travelMs":25}]}
+            """;
+
+        private static Target CylinderTarget()
+        {
+            var target = new Target { Value = (_, _) => false };
+            foreach (string name in new[] { "extend", "up", "down", "done" }) target.Types[name] = "Bool";
+            target.Program = t =>
+            {
+                t.Written["extend"] = true;
+                t.Written["done"] = (bool?)t.Written["up"] == true;
+            };
+            return target;
+        }
+
+        [Theory, InlineData(false), InlineData(true)]
+        public void Closed_loop_wait_reads_the_new_sensor_and_the_program_uses_it_on_the_next_cycle(bool jammed)
+        {
+            var target = CylinderTarget();
+            string steps = (jammed ? """{"fault":{"component":"lift","mode":"jammed"}},""" : "")
+                + """{"waitUntil":{"up":true},"maxCycles":3},{"waitUntil":{"done":true},"maxCycles":1}""";
+            var result = Run(target, steps, CylinderModel + ""","traceTags":["up"]""");
+            Assert.Equal(!jammed, result.Passed);
+            Assert.False(result.OutcomeUnknown || result.BudgetExceeded);
+            Assert.Equal(jammed ? 0 : 2, result.AssertionsPassed);
+            Assert.Equal(jammed ? 3 : 4, target.Cycle);
+            Assert.Equal(3, (int?)result.Steps[jammed ? 1 : 0]!["cyclesStepped"]);
+            Assert.Equal(jammed ? 1 : 2, target.Calls.Count(c => c == "model write up"));
+            Assert.Equal(jammed ? 1 : 2, target.Calls.Count(c => c == "model write down"));
+            var state = result.PlantModel!["components"]![0]!;
+            Assert.Equal("lift", (string?)state["id"]);
+            Assert.Equal("cylinder", (string?)state["kind"]);
+            Assert.Equal(jammed ? "jammed" : "none", (string?)state["fault"]);
+            Assert.Equal(jammed ? 0 : 25, (int?)state["state"]!["positionMs"]);
+            if (jammed) Assert.Empty(result.Trace!["events"]!.AsArray());
+            else
+            {
+                var change = Assert.Single(result.Trace!["events"]!.AsArray())!;
+                Assert.Equal(3, (int?)change["cycle"]);
+                Assert.True((bool?)change["changes"]![0]!["after"]);
+            }
+        }
+
+        [Fact]
+        public void Plain_write_can_override_a_model_output_until_the_model_changes_it()
+        {
+            var target = CylinderTarget();
+            target.Program = t => t.Written["extend"] = t.Cycle >= 3;
+            var result = Run(target, """
+                {"cycles":1},{"write":{"up":true}},{"cycles":1},{"assert":{"up":true}},{"cycles":3}
+                """, CylinderModel);
+            Assert.True(result.Passed);
+            Assert.Equal(2, target.Calls.Count(c => c == "model write up"));
+            Assert.Equal(6, target.Calls.Count(c => c == "trace extend"));
+            Assert.Equal(1, target.Calls.Count(c => c == "trace up"));
+        }
+
+        [Fact]
+        public void Fault_only_steps_observe_operating_state_without_tag_io_or_effect_flags()
+        {
+            var target = CylinderTarget();
+            var result = Run(target, """{"fault":{"component":"lift","mode":"jammed"}}""", CylinderModel);
+            Assert.Equal(new[] { "state" }, target.Calls);
+            Assert.False(result.MayHaveChanged || result.OutcomeUnknown);
+        }
+
+        [Theory, InlineData("read", "extend"), InlineData("type", "up"), InlineData("write", "down")]
+        public void Model_failures_name_the_tag_and_stop_even_if_stop_on_failure_is_false(string reason, string tag)
+        {
+            var target = CylinderTarget();
+            if (reason == "read") target.Value = (name, _) => name == tag ? throw new InvalidOperationException("fixture read failed") : false;
+            if (reason == "type") target.Types[tag] = "Int32";
+            if (reason == "write") target.FailingWrite = tag;
+            var result = Run(target, """{"waitUntil":{"up":true}},{"cycles":1}""", CylinderModel + ""","stopOnFailure":false""");
+            var row = Assert.Single(result.Steps)!;
+            Assert.Contains("'" + tag + "'", (string?)row["error"]);
+            Assert.True(result.OutcomeUnknown && result.MayHaveChanged);
+            Assert.False(result.BudgetExceeded || result.Passed);
+            Assert.Equal(0, target.Cycle);
+        }
+
+        [Fact]
+        public void Model_writes_observe_the_wall_budget_at_freeze()
+        {
+            var target = CylinderTarget();
+            target.NowMs = PlcSimAdvancedLogic.ScenarioBudgetMs - 1;
+            target.WriteMs = 1;
+            var result = Run(target, """{"cycles":1}""", CylinderModel);
+            Assert.True(result.BudgetExceeded);
+            Assert.False(result.OutcomeUnknown || result.DataComplete);
+            Assert.Contains("model write up", target.Calls);
+            Assert.DoesNotContain("model write down", target.Calls);
+            Assert.Equal(0, target.Cycle);
+        }
+
+        [Fact]
+        public void A_changed_input_type_after_initialization_stops_at_the_named_tag()
+        {
+            var target = CylinderTarget();
+            target.Program = t => t.Types["extend"] = "Int32";
+            var result = Run(target, """{"cycles":3}""", CylinderModel);
+            var row = Assert.Single(result.Steps)!;
+            Assert.Contains("'extend'", (string?)row["error"]);
+            Assert.True(result.OutcomeUnknown);
+            Assert.False(result.BudgetExceeded);
+            Assert.Equal(1, target.Cycle);
+        }
+
+        [Theory, InlineData(true, true), InlineData(false, false)]
+        public void Model_preview_declares_writes_and_never_loads_a_target(bool dryRun, bool confirm)
+        {
+            int loads = 0;
+            var adapter = new PlcSimAdvancedAdapter(_ => { loads++; throw new InvalidOperationException(); });
+            var json = """{"instance":"P","steps":[{"fault":{"component":"lift","mode":"jammed"}},{"cycles":5}]""" + CylinderModel + "}";
+            var report = adapter.RunPlcSimAdvancedTestScenario(json, confirm, dryRun);
+            Assert.True(report.Ok, report.Message);
+            Assert.Equal(0, loads);
+            Assert.False((bool?)report.Data!["executed"]);
+            Assert.True((bool?)report.Data["safety"]!["writesValues"]);
+            var plan = report.Data["plan"]!;
+            Assert.Equal(1, (int?)plan["faults"]);
+            Assert.Equal(1, (int?)plan["plantModel"]!["components"]);
+            Assert.Equal(3, (int?)plan["plantModel"]!["boundTags"]);
+            Assert.Equal(15, (long?)plan["tracedReadBound"]);
+        }
 
         private sealed class ReadOnlyInstance(string name)
         {

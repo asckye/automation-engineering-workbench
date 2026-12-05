@@ -86,7 +86,12 @@ namespace TiaMcp.Logic.V4.Domain
             {
                 if (json.TryGetProperty("traceTags", out var tags))
                     foreach (var tag in tags.EnumerateArray()) Text(tag.GetString()!);
-                try { PlcSimAdvancedLogic.ParseScenario(raw); }
+                try
+                {
+                    var model = PlcSimAdvancedLogic.ParseScenario(raw).PlantModel;
+                    if (model != null)
+                        foreach (var name in model.Ids.Concat(model.BoundTags)) Text(name);
+                }
                 catch (PlcSimAdvancedLogic.InvalidScenarioFieldException ex)
                 { throw new InputRejectionException(diagnostic: ex.Message).At("/" + ex.Field, null); }
             }

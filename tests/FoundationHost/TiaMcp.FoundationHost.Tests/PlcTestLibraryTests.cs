@@ -128,6 +128,10 @@ public sealed class PlcTestLibraryTests : IDisposable
     [Theory]
     [InlineData("""{"instance":"P","traceTags":["A"],"maxTraceEvents":10,"steps":[{"cycles":2},{"waitUntil":{"A":1},"maxCycles":5,"tolerance":0.1,"note":"at speed"}]}""")]
     [InlineData("""{"instance":"P","mode":"default","steps":[{"waitUntil":{"A":1},"pollMs":15,"timeoutMs":100}]}""")]
+    [InlineData("""
+        {"instance":"P","plantModel":{"cycleMs":1,"components":[{"kind":"feedback","id":"f","command":"A","feedback":"B"}]},
+         "steps":[{"fault":{"component":"f","mode":"stuckOn"}},{"cycles":1}]}
+        """)]
     public void Save_read_and_reparse_preserve_all_scenario_fields(string json)
     {
         var testCase = JsonNode.Parse(Scenario)!;
@@ -157,6 +161,34 @@ public sealed class PlcTestLibraryTests : IDisposable
         Assert.True(JsonNode.DeepEquals(trace, evidence["details"]!["trace"]), evidence.ToJsonString());
     }
 
+    [Fact]
+    public void Evidence_keeps_the_final_state_and_fault_for_each_model_component()
+    {
+        var data = JsonNode.Parse("""
+            {"data":{"plantModel":{"components":[{"id":"lift","kind":"cylinder","fault":"jammed",
+            "state":{"positionMs":10,"extended":false,"retracted":false}}]}}}
+            """)!.AsObject();
+        var evidence = PlcTestEvidence.Normalize(data, "failed");
+        Assert.True(JsonNode.DeepEquals(data["data"]!["plantModel"], evidence["details"]!["plantModel"]));
+    }
+
+    [Theory, InlineData("14sp1"), InlineData("15.1"), InlineData("16"), InlineData("17")]
+    [InlineData("18"), InlineData("19"), InlineData("20"), InlineData("21")]
+    public async Task Cylinder_example_is_available_for_each_release_and_round_trips_through_the_library(string release)
+    {
+        using var fixture = new LibraryDiscoveryFixture(release);
+        var usage = await fixture.Call("GetToolUsage", new { toolName = "RunPlcSimAdvancedTestScenario", operation = "cylinderFeedback" });
+        Assert.True((bool?)usage["ok"], usage.ToJsonString());
+        var arguments = usage["data"]!["example"]!["request"]!["params"]!["arguments"]!;
+        Assert.True((bool?)arguments["dryRun"]);
+        var scenario = arguments["scenario"]!;
+        Assert.Equal("cylinder", (string?)scenario["plantModel"]!["components"]![0]!["kind"]);
+        Assert.True((int?)scenario["plantModel"]!["cycleMs"] > 0);
+        var document = JsonNode.Parse(Scenario)!;
+        document["scenario"] = scenario.DeepClone();
+        Assert.True(JsonNode.DeepEquals(scenario, PlcTestCaseDocument.Parse(document.ToJsonString()).Document["scenario"]));
+    }
+
     [Theory, InlineData("14sp1"), InlineData("15.1"), InlineData("16"), InlineData("17")]
     [InlineData("18"), InlineData("19"), InlineData("20"), InlineData("21")]
     public async Task WaitAndTrace_usage_matches_the_registered_scenario_and_library_schema(string release)
@@ -179,7 +211,7 @@ public sealed class PlcTestLibraryTests : IDisposable
         var run = JsonNode.Parse(runSchema.GetRawText())!["properties"]!["scenario"]!;
         var embedded = JsonNode.Parse(libSchema.GetRawText())!["properties"]!["testCase"]!["properties"]!["scenario"]!;
         Assert.True(JsonNode.DeepEquals(run["properties"], embedded["properties"]));
-        Assert.Equal(5, run["properties"]!["steps"]!["items"]!["oneOf"]!.AsArray().Count);
+        Assert.Equal(6, run["properties"]!["steps"]!["items"]!["oneOf"]!.AsArray().Count);
         scenario["instance"] = "P";
         var document = JsonNode.Parse(Scenario)!;
         document["scenario"] = scenario.DeepClone();

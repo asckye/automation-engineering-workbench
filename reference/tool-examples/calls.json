@@ -40434,6 +40434,42 @@
               "dryRun": true
             },
             "validation": "Native execution NOT RUN. Bind the instance and tag names before use."
+          },
+          "cylinderFeedback": {
+            "argumentsMode": "complete",
+            "arguments": {
+              "scenario": {
+                "instance": "MCP_SIM",
+                "mode": "singleStep",
+                "plantModel": {
+                  "cycleMs": 10,
+                  "components": [
+                    {
+                      "id": "lift",
+                      "kind": "cylinder",
+                      "extend": "DB_Test.Extend",
+                      "extendedSensor": "DB_Test.Extended",
+                      "travelMs": 200
+                    }
+                  ]
+                },
+                "steps": [
+                  {
+                    "write": {
+                      "DB_Test.Start": true
+                    }
+                  },
+                  {
+                    "waitUntil": {
+                      "DB_Test.Extended": true
+                    },
+                    "maxCycles": 50
+                  }
+                ]
+              },
+              "dryRun": true
+            },
+            "validation": "Native execution NOT RUN. Match cycleMs to the PLC cycle time and bind the instance and tags to the simulated program."
           }
         },
         "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN.",

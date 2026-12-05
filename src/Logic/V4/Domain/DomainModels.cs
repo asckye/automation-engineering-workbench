@@ -144,12 +144,93 @@ namespace TiaMcp.Logic.V4.Domain
         public IReadOnlyList<string>? TraceTags => Optional<string[]?>("traceTags", null);
         public int MaxTraceEvents => Optional("maxTraceEvents", TiaMcpServer.Runtime.PlcSimAdvancedLogic.DefaultMaxTraceEvents);
         public IReadOnlyList<PlcSimStep> Steps => Items<PlcSimStep>("steps");
+        public PlcPlantSpec? PlantModel => Optional<PlcPlantSpec?>("plantModel", null);
+    }
+
+    [JsonConverter(typeof(DomainDtoConverter))]
+    internal sealed class PlcPlantSpec : DomainDto
+    {
+        internal PlcPlantSpec(JsonElement json) : base(json) { }
+        public int CycleMs => Required<int>("cycleMs");
+        public IReadOnlyList<PlcPlantComponent> Components => Items<PlcPlantComponent>("components");
+    }
+
+    [JsonConverter(typeof(DomainDtoConverter))]
+    internal abstract class PlcPlantComponent : DomainDto
+    {
+        internal PlcPlantComponent(JsonElement json) : base(json) { }
+        public string Id => Required<string>("id");
+        public string Kind => Required<string>("kind");
+    }
+
+    [JsonConverter(typeof(DomainDtoConverter))]
+    internal sealed class PlcFeedback : PlcPlantComponent
+    {
+        internal PlcFeedback(JsonElement json) : base(json) { }
+        public string Command => Required<string>("command");
+        public string Feedback => Required<string>("feedback");
+        public int OnDelayMs => Optional("onDelayMs", 0);
+        public int OffDelayMs => Optional("offDelayMs", 0);
+        public bool Invert => Optional("invert", false);
+    }
+
+    [JsonConverter(typeof(DomainDtoConverter))]
+    internal sealed class PlcCylinder : PlcPlantComponent
+    {
+        internal PlcCylinder(JsonElement json) : base(json) { }
+        public string Extend => Required<string>("extend");
+        public string? Retract => Optional<string?>("retract", null);
+        public string? ExtendedSensor => Optional<string?>("extendedSensor", null);
+        public string? RetractedSensor => Optional<string?>("retractedSensor", null);
+        public int TravelMs => Required<int>("travelMs");
+        public string Initial => Optional("initial", "retracted");
+    }
+
+    [JsonConverter(typeof(DomainDtoConverter))]
+    internal sealed class PlcLag : PlcPlantComponent
+    {
+        internal PlcLag(JsonElement json) : base(json) { }
+        public string Input => Required<string>("input");
+        public string Output => Required<string>("output");
+        public string Mode => Required<string>("mode");
+        public double Gain => Optional("gain", 1.0);
+        public int? TimeConstantMs => Optional<int?>("timeConstantMs", null);
+        public double? RatePerSecond => Optional<double?>("ratePerSecond", null);
+        public double? Min => Optional<double?>("min", null);
+        public double? Max => Optional<double?>("max", null);
+        public double Initial => Optional("initial", 0.0);
+    }
+
+    [JsonConverter(typeof(DomainDtoConverter))]
+    internal sealed class PlcProfidrive : PlcPlantComponent
+    {
+        internal PlcProfidrive(JsonElement json) : base(json) { }
+        public string Stw1 => Required<string>("stw1");
+        public string Zsw1 => Required<string>("zsw1");
+        public string? Nsoll => Optional<string?>("nsoll", null);
+        public string? Nist => Optional<string?>("nist", null);
+        public int RampMs => Required<int>("rampMs");
     }
 
     [JsonConverter(typeof(DomainDtoConverter))]
     internal abstract class PlcSimStep : DomainDto
     {
         internal PlcSimStep(JsonElement json) : base(json) { }
+    }
+
+    [JsonConverter(typeof(DomainDtoConverter))]
+    internal sealed class PlcSimFaultStep : PlcSimStep
+    {
+        internal PlcSimFaultStep(JsonElement json) : base(json) { }
+        public PlcSimFault Fault => Required<PlcSimFault>("fault");
+    }
+
+    [JsonConverter(typeof(DomainDtoConverter))]
+    internal sealed class PlcSimFault : DomainDto
+    {
+        internal PlcSimFault(JsonElement json) : base(json) { }
+        public string Component => Required<string>("component");
+        public string Mode => Required<string>("mode");
     }
 
     [JsonConverter(typeof(DomainDtoConverter))]

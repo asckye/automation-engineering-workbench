@@ -18,6 +18,7 @@
     <Compile Include="../../Adapters.Contracts/PlcSimInstanceName.cs" Link="Pure/PlcSimInstanceName.cs" />
     <Compile Include="../../Logic/Runtime/PlcSimAdvancedLogic.cs" Link="Pure/PlcSimAdvancedLogic.cs" />
     <Compile Include="../../Logic/Runtime/PlcSimScenarioRunner.cs" Link="Pure/PlcSimScenarioRunner.cs" />
+    <Compile Include="../../Logic/Runtime/PlcPlantModel.cs" Link="Pure/PlcPlantModel.cs" />
     <PackageReference Include="System.Text.Json" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" PrivateAssets="all" />
   </ItemGroup>
