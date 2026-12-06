@@ -54,23 +54,6 @@
     },
     {
       "rule": "CA1065",
-      "path": "tests/FoundationHost/TiaMcp.Engine.Tests/SwallowedExceptionsTests.cs",
-      "line": 23,
-      "column": 57,
-      "endLine": 23,
-      "endColumn": 121,
-      "message": "Equals creates an exception of type InvalidOperationException. Exceptions should not be raised in this type of method. If this exception instance might be raised, change this method\u0027s logic so it no longer raises an exception.",
-      "member": "TiaMcp . Engine . Tests/SwallowedExceptionsTests/UnreadableException/Equals( object ? obj )",
-      "anchor": "throw new InvalidOperationException ( \u0022Equals must not be called\u0022 ) ",
-      "fingerprint": "127002c3bd14c36a34e15ba289a0ed3c23c58ef27fbe15728fe9a571dfce3b89",
-      "reason": "fault-injection",
-      "retirement": "",
-      "contexts": [
-        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1065",
       "path": "tests/FoundationHost/TiaMcp.FoundationHost.SoftwareRead.Tests/NativeShapeFakes.cs",
       "line": 36,
       "column": 64,
