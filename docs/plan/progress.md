@@ -6,6 +6,7 @@
 
 ## 当前状态
 
+- **架构重构阶段 1 第四步已合并（2026-12-06）。** 44 个宿主工具源文件从 `src/Shared` 原样移出：PLC 37 个到 `src/Host/Tools/Plc`，库 3 个到 `Tools/Libraries`，版本控制 3 个到 `Tools/VersionControl`，通用导出句柄工具 `ExportTools.cs` 到 `src/Host/Pipeline`（ARCH-1B-3，`d2314b07` 纯移动、`ece1b865` 接线、`f61d7021` 文档）。编译输入一致；唯一跨移动与留存文件的 partial 类 `PlcOrganisationPortService` 只有方法先后变化，其字段初始化器都在留存文件且互不依赖；12 份目录输出与八版契约基线一致；一处夹具编译路径按 ADR 0043 登记（`d21c57bc`）。主机 `merge-check` 通过。
 - **架构重构阶段 1 第三步已合并（2026-12-06）。** 52 个 HMI 宿主工具源文件从 `src/Shared` 原样移到 `src/Host/Tools/Hmi`（ARCH-1B-2，`a6240ee2` 纯移动、`b110f00c` 接线与测试、`6348b3dd` 文档与归档链接目标）；编译输入内容哈希一致，排序后类型与成员清单一致（仅 44 个编译器生成的匿名类型序号与 `UnifiedHmiTools` 两组方法的先后变化），12 份目录输出和八版契约基线一致；14 处 KeptCode 编译路径按 ADR 0043 登记（`ef49e92b`）。主机 `merge-check` 通过。
 - **架构重构阶段 1 第二步已合并（2026-12-05）。** 22 个 MCP 管线源文件从 `src/Shared` 原样移到 `src/Host/Pipeline`，仍编入 `TiaMcp.ToolPipeline`；只被宿主程序编译的 `InstallPlcToolsCommand.cs` 移到 `src/FoundationHost/Cli`（ARCH-1B-1，`4d4b0e07` 纯移动、`d1237266` 接线与检查、`59c055b9` 文档）。源码索引递归读取 `src/Host`，merge-check 的传输、worker 与审批触发包含 `src/Host` 与 `src/Core`；编译输入内容哈希、两个程序集排序后的类型与成员清单、12 份目录输出和八版契约基线全部一致；9 项路径等价变更按 ADR 0043 登记（`04a8efc1`）。主机 `merge-check` 通过。
 - **架构重构阶段 1 第一步已合并（2026-12-05）。** 六个共用 MSBuild 配置（CodeAnalysis、DependencyVersions、ReproducibleBuild、TiaFeatures、TiaPublicApi、TiaSharedAdapterPaths）从 `src/Shared` 移到 `eng/msbuild`（ARCH-1A-1，`2debf958` 只改路径、`5b8ba02e` 改引用、`23e3a279` 文档）；168 次 Debug/Release 项目求值只有被移动文件自身的路径不同，Logic 与 V21 适配器的 Release 产物 SHA-256 不变；merge-check 对 `eng/msbuild` 的 props 仍选中审批、传输和 worker 门禁；一处测试路径字面量按 ADR 0043 登记。主机 `merge-check` 通过。
