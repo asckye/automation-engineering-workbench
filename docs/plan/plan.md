@@ -389,7 +389,7 @@ GA-LOWS 由离线测试和 V17 真实复验数据的回放覆盖，不在真机�
 | P8-95a–g | EplanMCP 借鉴项：VM HTTP 加固、“工程内容是数据”的服务器说明与审批卡清理、防误点、退出确认与单实例、Claude Desktop（MSIX）配置路径、CI 加固、doctor/audit 的 `schemaVersion` | 推迟 | 2026-11-01 |
 | T-IA 大项 | 块接口编辑与 SCL 体替换（带回滚）；其余硬件缺口（插槽兼容、命名 CPU/网络/PN 属性、AML/GSD 预检；改型号和子网已提前到 API-P1c）；异步作业与取消；离线快照与撤销；工程报告与交付物；PLCSIM Advanced 扩展；Classic HMI 动画与事件；GRAPH/FBD/STL 生成；流水线与工作计划；帮助与文档搜索；多工程会话；模式库内容；VCI 工作区分组；一次调用导出整个工程到 Git | 推迟 | 2026-10-30 |
 | 生态大项 | 整程序导出、磁盘编辑、只导入变化（先预览）；覆盖前自动快照与回滚；PLC 代码规则检查（规则目录、SARIF、评分）；SCL 单元测试库与运行器；CI 入口与 GitHub/GitLab 模板；Siemens 文档搜索；Web API 补全；生成后自检循环；AML 离线核对与 IO 变量生成；DB 注释生成 HMI 报警、导出全部 Unified 画面脚本；GRAPH 文本 DSL 与 STL 控制流 | 推迟 | 2026-10-30 |
-| MCP-SDK | MCP C# SDK 从 0.3.0-preview.4 迁到 2.x；MCP 协议在 .NET SDK 支持后迁到无状态修订 | 4.2（维护者 2026-12-03） | 2026-12-03 |
+| MCP-SDK | MCP C# SDK 从 0.3.0-preview.4 迁到 2.x；MCP 协议在 .NET SDK 支持后迁到无状态修订 | 并入[架构蓝图重构](#架构蓝图重构)阶段 7（ARCH-7A–7C，维护者 2026-12-05） | 2026-12-03 |
 | MTA-1 收尾 | 删除隐藏的 STA 回退开关 | 4.2（维护者 2026-12-03，与 MTA-1 重做和八版 VM 冒烟一起） | 2026-12-03 |
 | BATCH-5b | 余下的表格交换工作（2026-11-18：不发 beta.7，beta.6 之后直接 RC） | 推迟 | 2026-11-18 |
 | 其他 | 托盘与开机启动；非 Studio 命名空间统一 | 推迟 | 2026-10-22 |
@@ -484,9 +484,9 @@ GA-LOWS 由离线测试和 V17 真实复验数据的回放覆盖，不在真机�
 | 编号 | 内容 | 批次 | 状态 |
 |---|---|---|---|
 | DOCS-README | 套用中英文 README 重写稿，核对功能说法；同步本页状态头 | 第 0 批 | 已合并（2026-12-05；稿中功能说法经独立核对后改正，未交付的状态机提取不写） |
-| FEAT-LIB-a | 在 `StandardPackageStore` 上支持轻量外挂组件包（`componentLibrary` 与现有整机标准包两档）、启用状态持久化、空库静默；不附带西门子库文件 | 第 1 批 | 进行中（Codex，2026-12-05） |
+| FEAT-LIB-a | 在 `StandardPackageStore` 上支持轻量外挂组件包（`componentLibrary` 与现有整机标准包两档）、启用状态持久化、空库静默；不附带西门子库文件 | 第 1 批 | 已合并 `495e0321`（2026-12-05） |
 | FEAT-LIB-b | 库块接口卡（引脚、依赖闭包、可选防呆调用契约）索引器；lite 档库检索入口、`GetSessionState` 库摘要、服务器说明的复用提示 | 第 1 批 | 未开始 |
-| FEAT-SPEED-a | 目录批量导入前的本地四重预检（语法、XSD 与重名、语义规则、库调用契约）和固化的批量工作流示例 | 第 1 批 | a1 进行中（Codex，2026-12-05）；a2 在架构阶段 1 后 |
+| FEAT-SPEED-a | 目录批量导入前的本地四重预检（语法、XSD 与重名、语义规则、库调用契约）和固化的批量工作流示例 | 第 1 批 | a1 已合并 `686ab405`（2026-12-05，审计工具的 `preflight`、`schemaDirectory`）；a2 在架构阶段 1 后 |
 | FEAT-LIB-c | 激活 P8-31f：生成计划中的 `globalLibrary`、`masterCopy` 条目按依赖顺序落位，一次预览一次审批 | 第 2 批 | 未开始 |
 | FEAT-LIB-d | 从工程导出中筛选无硬件地址、无业务全局 DB 耦合的块，求依赖闭包并打包为外挂组件包 | 第 2 批 | 未开始 |
 | FEAT-PROD-d | 本机 TIA 离线帮助检索（只读扫描本机合法安装，本地带上限的索引，按指令名、参数名和状态码中英文检索） | 第 2 批 | 未开始 |
@@ -496,13 +496,15 @@ GA-LOWS 由离线测试和 V17 真实复验数据的回放覆盖，不在真机�
 | FEAT-MECH-a | 库块伴随的 `plantModel` 模板和硬件特征到库驱动块的推荐配对 | 第 4 批 | 未开始 |
 | FEAT-PROD-c | 见 4.2 表；方案与工具名已批准，等 VM 上的真实 XLSX 列布局 | 第 4 批 | 等样本 |
 
-FEAT-LIB-a 和 FEAT-SPEED-a1 已交给 Codex（2026-12-05）；FEAT-LIB-b、FEAT-SPEED-a2 等[架构蓝图重构](#架构蓝图重构)阶段 1 合入后开始。4.2 的遗留（C4a、LOWS-43、FEAT-AUDIT-b2、生态目录刷新）已合并，随 4.3.0 发布；两边一次只跑一个主机门禁。FEAT-MIG-b、FEAT-VC-d 仍等 VM 样本。
+FEAT-LIB-a 和 FEAT-SPEED-a1 已合并（2026-12-05）；FEAT-LIB-b、FEAT-SPEED-a2 等[架构蓝图重构](#架构蓝图重构)阶段 1 合入后开始。4.2 的遗留（C4a、LOWS-43、FEAT-AUDIT-b2、生态目录刷新）已合并，随 4.3.0 发布；两边一次只跑一个主机门禁。FEAT-MIG-b、FEAT-VC-d 仍等 VM 样本。
 
 ## 架构蓝图重构
 
 ### 全仓重构与 4.4 穿插（维护者 2026-12-05 批准）
 
 维护者 2026-12-05 批准按外部方案 `claude_blueprint_refactor_plan.md` 的完整架构蓝图推进全仓重构，与 4.4 协同排期；决定、四条外部兼容红线（交付 ZIP 内部路径、MCP 与进程间通信线格式、Openness 线程与织入不变量、检查强度只增不减）和阶段顺序见 [ADR 0056](../standards/decisions/0056-architecture-blueprint-refactor.md)。每个子批写任务说明前对照当时的 master 核实前提；因搬迁、合并工程和重命名引起的等价映射（`tests/test-suites.json`、`CheckLoosening`、`analyzer-warnings-baseline.json`、契约基线）逐批单独提交“Record maintainer approval …”，依据写“维护者 2026-12-05 批准全新架构蓝图重构”；降低最低通过数、删除断言或放宽阈值不在批准范围内。
+
+维护者 2026-12-05 追加批准 ARCH-5C（测试热路径只读缓存提速）和阶段 7（ARCH-7A–7C，在阶段 6 验收后升级官方 MCP C# SDK 2.4.0 与 MCP 2026-07-28 协议）；阶段 0–6 期间 ADR 0056 第 2 条的线格式冻结不变，阶段 7 开工前另写 ADR 取代其中对协议版本的冻结。
 
 排期：4.4 第 1 批的 FEAT-LIB-a、FEAT-SPEED-a1 已在批准前交给 Codex（2026-12-05），与阶段 0 并行；两者合入后立即独占执行阶段 1，FEAT-LIB-b、FEAT-SPEED-a2 在阶段 1 合入后从新的目录结构开分支。两条线一次只跑一个主机门禁。
 
@@ -521,10 +523,14 @@ FEAT-LIB-a 和 FEAT-SPEED-a1 已交给 Codex（2026-12-05）；FEAT-LIB-b、FEAT
 | ARCH-4E | 阶段 4：8 个 `Adapter.*.csproj` 收敛为一个参数化工程 | 同上 | 未开始 |
 | ARCH-5A | 阶段 5：子进程夹具、FakeApi 等统一迁入 `tests/TestFixtures/` | 与 4.4 第 4 批并行 | 未开始 |
 | ARCH-5B | 阶段 5：自写控制台断言工程迁入注册的 xUnit 套件 | 同上 | 未开始 |
+| ARCH-5C | 阶段 5（维护者 2026-12-05 追加批准）：把按 `(releaseKey, profile)` 构建的工具描述符、预编译输入 schema 和写入阶段档案提取为进程级只读缓存，测试用例只实例化各自的会话状态；不删减用例和断言，目标是 `foundation` 和 `tool-pipeline` 的耗时减半，并解决 `CatalogApprovalSafetyTests` 在 20 路并行下接近 5 分钟挂起判定的问题（4.3.0 发布门禁曾因此中止一次） | 与 4.4 第 4 批并行 | 未开始 |
 | ARCH-6A | 阶段 6：静态资产迁到 `content/`，发布工具建“源码路径 → 包内路径”映射表，证明交付包文件清单不变 | 4.4 第 4 批合入后独占 | 未开始 |
 | ARCH-6B | 阶段 6：清除 `TiaMcpServer`、`TiaMcpConfigurator`、`Engine*`、`Ported*`、`KeptCode`、`Studio` 等历史名称 | 独占 | 未开始 |
 | ARCH-6C | 阶段 6：启用 `UseArtifactsOutput`，构建输出统一到 `artifacts/` | 独占 | 未开始 |
 | ARCH-6D | 阶段 6：更新 AGENTS.md、CLAUDE.md 和规范中的路径表；`merge-check -All` 与完整 `prepare` 验收 | 独占 | 未开始 |
+| ARCH-7A | 阶段 7（维护者 2026-12-05 追加批准）：官方 MCP C# SDK（`ModelContextProtocol`、`.Core`、`.AspNetCore`）从 0.3.0-preview.4 升到 2.4.0（MCP 协议 2025-06-18 → 2026-07-28），在宿主管线集中适配注册、结果和进度通知，V4 信封和八版输入输出 schema 语义不退化；取代 MCP-SDK 一项 | 阶段 6 验收后独占；开工前先写新 ADR，取代 ADR 0056 第 2 条对协议版本的冻结 | 未开始 |
+| ARCH-7B | 阶段 7：HTTP 传输适配 2026-07-28 的无状态默认模型，显式保持有状态会话并与 2025-06-18 客户端向后兼容，会话始终路由到所属 worker，无状态重发不丢绑定、不重放未知写入；保留私网字面量绑定与 Host/Origin 防护（核销 PRO-03、PRO-08、PRO-13） | 同上 | 未开始 |
+| ARCH-7C | 阶段 7：stdio-HTTP 中继和工作台 Operator 管道上的 MCP 客户端同步升级；传输检查覆盖新旧协议协商与会话隔离，八版 STDIO/HTTP 传输门禁和完整 `prepare` 验收 | 同上 | 未开始 |
 
 ## 调查提议（2026-11-04 已排期）
 
