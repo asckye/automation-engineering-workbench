@@ -14,6 +14,8 @@ namespace TiaMcpServer.ModelContextProtocol
         private const string Identifier = @"(?:[\p{L}_]\w*|""(?:\$[^\n]|""""|[^""$\n])*"")";
         private static readonly Regex Lexeme = new Regex(
             @"(?<comment>//[^\n]*|\(\*[\s\S]*?(?:\*\)|\z))|'(?:\$[\s\S]|''|[^'$])*'|" +
+            @"(?<region>REGION(?![\w.])(?:(?!\(\*)[^\n])*|END_REGION(?![\w.]))|" +
+            @"(?<literal>(?:L?(?:TIME_OF_DAY|DATE_AND_TIME|TIME|TOD|DATE|DTL|DT|T|D)|S5T(?:IME)?)#[\w.:+-]+)|" +
             @"(?<number>(?:U?[SDL]?INT#[+-]?)?(?:16#[0-9A-F_]+|8#[0-7_]+|2#[01_]+|[0-9][0-9_]*))|" +
             @"(?<name>#?" + Identifier + @"(?:\." + Identifier + @")*)|:=|\.\.|\S", IgnoreCase);
 
@@ -21,7 +23,7 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             internal readonly string Text;
             internal readonly int Line, Index;
-            internal readonly bool Name, Number;
+            internal readonly bool Name, Number, Region;
             internal Token(Match match, int line)
             {
                 Text = match.Value;
@@ -29,12 +31,13 @@ namespace TiaMcpServer.ModelContextProtocol
                 Index = match.Index;
                 Name = match.Groups["name"].Success;
                 Number = match.Groups["number"].Success;
+                Region = match.Groups["region"].Success;
             }
             internal bool Is(string text) => Text.Equals(text, StringComparison.OrdinalIgnoreCase);
             internal string VariableName(bool textSource) => textSource ? Text.TrimStart('#') : Text;
         }
 
-        private static List<Token> Tokens(NetworkInfo network, out string source)
+        private static List<Token> Tokens(NetworkInfo network, out string source, HashSet<string> gotoTargets)
         {
             var tokens = new List<Token>();
             var lines = network.OmittedCommentDelimiters is { } delimiters
@@ -47,7 +50,11 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 if (match.Groups["comment"].Success) continue;
                 while (match.Index > end) end += 1 + lines[++line].Length;
-                tokens.Add(new Token(match, network.FileLineNumbers?[line] ?? line + 1));
+                var token = new Token(match, network.FileLineNumbers?[line] ?? line + 1);
+                if (token.Name && tokens.Count > 0 && tokens[tokens.Count - 1].Is("GOTO") &&
+                    token.Text[0] != '#' && token.Text[0] != '"' && !token.Text.Contains('.'))
+                    gotoTargets.Add(token.Text);
+                tokens.Add(token);
             }
             return tokens;
         }
@@ -181,11 +188,17 @@ namespace TiaMcpServer.ModelContextProtocol
             int offset = 0;
             if (networks.Any(n => n.SourceLines.Any(line => line.IndexOf("CASE", StringComparison.OrdinalIgnoreCase) >= 0)))
             {
+                var gotoTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var tokenized = new List<(int Network, List<Token> Tokens, string Source)>();
                 foreach (var network in networks)
                 {
-                    var tokens = Tokens(network, out string source);
-                    ReadCases(tokens, source, network.Index, offset, block.Format != "SimaticML", cases, writes);
-                    offset += tokens.Count;
+                    var tokens = Tokens(network, out string source, gotoTargets);
+                    tokenized.Add((network.Index, tokens, source));
+                }
+                foreach (var part in tokenized)
+                {
+                    ReadCases(part.Tokens, part.Source, part.Network, offset, block.Format != "SimaticML", gotoTargets, cases, writes);
+                    offset += part.Tokens.Count;
                 }
             }
             return (cases, writes.ToLookup(w => w.Variable, StringComparer.OrdinalIgnoreCase));
@@ -277,14 +290,19 @@ namespace TiaMcpServer.ModelContextProtocol
                 ? l.Low.ToString(CultureInfo.InvariantCulture) : FormattableString.Invariant($"{l.Low}..{l.High}")));
         }
 
-        private static void ReadCases(List<Token> tokens, string source, int network, int offset, bool textSource, List<StateCase> cases,
-            List<StateWrite> writes)
+        private static void ReadCases(List<Token> tokens, string source, int network, int offset, bool textSource, HashSet<string> gotoTargets,
+            List<StateCase> cases, List<StateWrite> writes)
         {
             var stack = new Stack<StateCase>();
             int parentheses = 0, semicolon = -1;
             for (int i = 0; i < tokens.Count; i++)
             {
                 Token token = tokens[i];
+                if (token.Region)
+                {
+                    if (stack.Count > 0 && stack.Peek().LabelStart == i) stack.Peek().LabelStart = i + 1;
+                    continue;
+                }
                 if (token.Is("(")) parentheses++;
                 if (token.Is(")")) parentheses--;
                 if (parentheses != 0) continue; // A named call argument is not a state assignment.
@@ -335,7 +353,8 @@ namespace TiaMcpServer.ModelContextProtocol
                     case "END_IF": current.IfDepth--; break;
                     case "ELSE" when current.IfDepth == 0: current.HasElse = true; break;
                     case ":" when current.Variable.Length != 0 && current.LabelStart >= 0 && current.IfDepth == 0 && !current.HasElse:
-                        current.Label(tokens, source, i);
+                        if (current.LabelStart != i - 1 || !gotoTargets.Contains(tokens[i - 1].Text))
+                            current.Label(tokens, source, i);
                         current.LabelStart = i + 1;
                         break;
                     case ";": current.LabelStart = i + 1; break;

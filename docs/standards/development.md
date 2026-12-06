@@ -149,8 +149,8 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 | E-02 | MUST [P] | 按语义选异常类型，只在 `HostFailurePolicy`、`HostBehavior` 中映射到 V4：参数错误用 `ArgumentException` 族（分派前为 `INVALID_ARGUMENT`）；对象状态不允许用 `InvalidOperationException`；分派前的安全拒绝用 `AdapterPreconditionException`；取消用 `OperationCanceledException`；IO 用 `IOException` 族；协议或数据格式用 `InvalidDataException`、`JsonException`。新增异常类型时同时登记映射并加测试 |
 | E-03 | MUST | V4 参数错误填写 `details.parameter`（取自 `ParamName`），线上的 `Message` 文本不变：进入线上文本的路径用不追加参数名的项目辅助方法设置参数名。.NET 设置 `ParamName` 后会改写 `Message`，两种运行时的格式还不同 |
 | E-05 | MUST | 自定义异常只在调用方或映射处需要区分时引入：`sealed`、以 `Exception` 结尾、基类反映语义、附加数据用强类型属性；携带必需数据的异常可以只提供带这些数据的构造函数。新代码不引入用于控制流的私有异常，改用结果类型 |
-| E-06 | MUST [P] | 只捕获能处理的具体异常；`catch (Exception)` 只在边界（工具契约、worker 分派器、进程入口、UI 命令、清理与收尾）使用，能加 `when` 就加。每个吞掉异常的 catch 在 catch 行或块首标注 `/* swallow(<类别>): <原因> */`，类别取自 cleanup、teardown、logging-failure、probe-optional、enumerate-optional、native-fallback、parse-fallback、env-probe、ui、fail-open-guard、privacy；需要记录时调用 `SwallowedExceptions.Note`。`check-ratchet -Kind swallowed` 守护（基线为 0） |
-| E-09 | MUST | 异常消息是以句号结尾的英文完整句子，不拼接调用方的机密；`SwallowedExceptions.Note` 不读取 `ex.Message`；新代码不把 `ex.ToString()` 写入线上字段（`meta.error` 只有首行“类型: 消息”是兼容契约） |
+| E-06 | MUST [P] | 只捕获能处理的具体异常；`catch (Exception)` 只在边界（工具契约、worker 分派器、进程入口、UI 命令、清理与收尾）使用，能加 `when` 就加。每个吞掉异常的 catch 在 catch 行或块首标注 `/* swallow(<类别>): <原因> */`，类别取自 cleanup、teardown、logging-failure、probe-optional、enumerate-optional、native-fallback、parse-fallback、env-probe、ui、fail-open-guard、privacy。`check-ratchet -Kind swallowed` 守护（基线为 0） |
+| E-09 | MUST | 异常消息是以句号结尾的英文完整句子，不拼接调用方的机密。新代码不把 `ex.ToString()` 写入线上字段（`meta.error` 只有首行“类型: 消息”是兼容契约）。运行时没有统一记录吞掉异常的辅助方法。个别 `catch` 会向 stderr 写入诊断。这些诊断不写入调用日志、日志计数器或 `meta`，也不进入 MCP 响应。 |
 | E-10 | MUST [P] | 原生调用已分派后的未类型化失败一律归为 `Unknown`（会话需复位），不报告为干净失败，不重试、不重放；分派前的拒绝明确报告 `RejectedBeforeNative` |
 | E-11 | SHOULD | 不用 `Exception.Data` 字典作分类契约；新代码用强类型属性或标记接口 |
 | E-12 | SHOULD | 频繁失败的路径（反射探测可选成员、解析回退）用 Try 模式，不靠异常 |

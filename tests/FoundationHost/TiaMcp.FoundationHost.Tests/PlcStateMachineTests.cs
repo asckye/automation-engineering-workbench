@@ -363,6 +363,124 @@ public sealed class PlcStateMachineTests : IDisposable
     }
 
     [Fact]
+    public void Transitions_are_capped_and_flagged()
+    {
+        Body("CASE state OF " + string.Join(",", Enumerable.Range(0, 2500)) + ": state := nextStep; END_CASE;");
+        var row = Row(Query());
+        var transitions = row["transitions"]!.AsArray();
+        Assert.Equal(2000, transitions.Count);
+        Assert.Equal("1999", (string?)transitions.Last()!["from"]);
+        Assert.Equal(2500, (int?)row["transitionCount"]);
+        Assert.True((bool?)row["transitionsTruncated"]);
+        Assert.Equal(2500, (int?)row["unresolvedTransitions"]);
+        Assert.Empty(row["noExit"]!.AsArray());
+
+        Body("CASE state OF 0: state := 0; END_CASE;");
+        Assert.False(Row(Query()).ContainsKey("transitionsTruncated"));
+    }
+
+    [Fact]
+    public void A_user_state_named_like_the_any_state_node_does_not_fail()
+    {
+        Body("state := 1; CASE state OF 1: state := 2; *: state := 1; END_CASE;");
+        var result = Query();
+        Assert.Empty(result["failures"]!.AsArray());
+        var row = Row(result);
+        Assert.Equal(new[] { ("*", "1"), ("1", "2"), ("*", "1") }, Pairs(row));
+        Assert.Equal("stateDiagram-v2\nstate \"1\" as s_0\nstate \"2\" as s_1\nstate \"*\" as s_2\nstate \"any state\" as s_any\n" +
+            "s_any --> s_0 : L6\ns_0 --> s_1 : L6\ns_2 --> s_0 : L6", (string?)row["mermaid"]);
+    }
+
+    [Fact]
+    public void Mermaid_labels_fold_line_breaks()
+    {
+        Assert.Equal("A B C", PlcDocumentationLogic.MermaidLabel("A\r\n\tB\tC"));
+        Assert.Equal(" #lt;#quot;\\#gt; ", PlcDocumentationLogic.MermaidLabel("\n<\"\\>\r"));
+        Body("CASE #state OF\n#A ..\n#B: #state := 0;\nEND_CASE;");
+        var row = Row(Query());
+        Assert.Contains("#A ..\n#B", Labels(row));
+        Assert.Contains("state \"#A .. #B\" as s_1\n", (string)row["mermaid"]!);
+    }
+
+    [Theory]
+    [InlineData("arr[1] := TOD#12:30:00;")]
+    [InlineData("\"DB\".a[i] := DT#2024-01-01-12:00:00;")]
+    [InlineData("WHILE t < TOD#12:00:00 DO x := 1; END_WHILE;")]
+    [InlineData("REPEAT x := 1; UNTIL t > DTL#2008-12-16-20:30:20.250 END_REPEAT;")]
+    [InlineData("x := T#1h2m3s; x := LTIME#5ms; x := DINT#5;")]
+    public void Time_literals_are_not_labels(string statement)
+    {
+        Body($"""
+            CASE state OF
+                0: ;
+                    {statement}
+                    state := DINT#5;
+                LINT#5, SINT#6, UDINT#7: state := 0;
+            END_CASE;
+            """);
+        var row = Row(Query());
+        Assert.Equal(new[] { "0", "5", "6", "7" }, Labels(row));
+        Assert.Equal(new[] { ("0", "5"), ("5", "0"), ("6", "0"), ("7", "0") }, Pairs(row));
+    }
+
+    [Fact]
+    public void Goto_labels_inside_branches_are_not_case_labels()
+    {
+        File.WriteAllText(Path.Combine(directory, "Cycle.s7dcl"), """
+            FUNCTION_BLOCK "Cycle"
+                VAR
+                    state : Int;
+                END_VAR
+                { S7_Language := "SCL" }
+                NETWORK
+                    CASE state OF 0: x := 1; Done: state := 1; 1: state := 0; END_CASE;
+                END_NETWORK
+                { S7_Language := "SCL" }
+                NETWORK
+                    GOTO dOnE;
+                END_NETWORK
+            END_FUNCTION_BLOCK
+            """);
+        var row = Row(Query());
+        Assert.Equal(new[] { "0", "1" }, Labels(row));
+        Assert.Equal(new[] { ("0", "1"), ("1", "0") }, Pairs(row));
+    }
+
+    [Theory]
+    [InlineData("REGION Step 10: Wait\nstate := 1;\nEND_REGION\n1: state := 0;")]
+    [InlineData("REGION Step 10: Wait\nstate := 1;\nEND_REGION 1: state := 0;")]
+    [InlineData("state := 1;\nREGION Init (* note\n*) 1: state := 0;\nEND_REGION")]
+    public void Region_titles_are_not_case_labels(string statements)
+    {
+        Body($"""
+            CASE state OF
+                0: x := 1;
+                    {statements}
+            END_CASE;
+            """);
+        var row = Row(Query());
+        Assert.Equal(new[] { "0", "1" }, Labels(row));
+        Assert.Equal(new[] { ("0", "1"), ("1", "0") }, Pairs(row));
+    }
+
+    [Fact]
+    public void SimaticML_renders_jump_labels_and_keeps_region_contents_in_their_case_branch()
+    {
+        string file = Copy("StateMachines/FB_RegionJump.xml");
+        var network = XDocument.Load(file).Descendants().Single(e => e.Name.LocalName == "StructuredText");
+        var lines = OfflineAnalysisLogic.RenderStructuredText(network, out _);
+        Assert.Contains("0: GOTO Done;", lines);
+        Assert.Contains("REGION Step 10: Wait", lines);
+        Assert.Contains("Done: #state := 1;", lines);
+
+        var row = Row(Query());
+        Assert.Equal("network", (string?)row["lineKind"]);
+        Assert.Equal(new[] { "0", "1" }, Labels(row));
+        Assert.Equal(new[] { ("0", "1"), ("1", "0") }, Pairs(row));
+        Assert.Equal(new[] { 4, 6 }, row["transitions"]!.AsArray().Select(t => (int)t!["line"]!));
+    }
+
+    [Fact]
     public void Target_matches_exact_block_or_file_basename_and_paging_counts_machines()
     {
         Copy("SemanticAudit/FB_Case.xml", "first.xml");

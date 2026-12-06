@@ -11,6 +11,13 @@
 - The standard package store accepts component libraries (`kind: componentLibrary`): a library part only, block sources as SCL, S7DCL or SimaticML files, or references to a locally installed global library. `ManageStandardPackage` gains `enable` and `disable`, which set whether the AI may use a component library. An invalid package dropped into the user store is listed as invalid and no longer blocks other packages.
 - 标准包存储支持组件库包（`kind: componentLibrary`）：只含库部分，块源可为 SCL、S7DCL 或 SimaticML 文件，或引用本机安装的全局库。`ManageStandardPackage` 新增 `enable` 和 `disable`，设置 AI 是否可以使用某个组件库。放入用户存储的无效包会列为无效，不再影响其他包。
 
+### Fixed
+
+- `AnalyzePlcReferences` `stateMachines` caps the transition list at 2,000 rows per machine (`transitionsTruncated`), no longer fails on a state labelled like the diagram's any-state node, folds line breaks in Mermaid labels, and no longer reads time literals, GOTO labels or REGION titles inside a branch as CASE labels. The `state-machine-deadend` rule of `AuditEngineeringExports` uses the same reader.
+- `AnalyzePlcReferences` 的 `stateMachines` 每个状态机最多列出 2,000 条转换（超出时 `transitionsTruncated` 为 true），状态标签与图中任意状态节点相同时不再失败，Mermaid 标签中的换行折叠为空格，分支内的时间字面量、GOTO 标号和 REGION 标题不再被当作 CASE 标签。`AuditEngineeringExports` 的 `state-machine-deadend` 规则使用同一读取逻辑。
+- SimaticML SCL rendering in the documentation export and `ComparePlcBlockDocuments` keeps jump-label names (GOTO targets and label declarations).
+- 文档导出和 `ComparePlcBlockDocuments` 中 SimaticML SCL 的渲染保留跳转标号名（GOTO 目标和标号声明）。
+
 ## [4.3.0] - 2026-12-05
 
 ### Added

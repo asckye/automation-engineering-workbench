@@ -56,8 +56,6 @@ file therefore needs no new allowance, while copying or changing an unmarked cat
 `dotnet run --project build-tools/release -- check-ratchet -Kind swallowed -UpdateBaseline` after resolving catches to
 remove old entries; routine updates must not use `-AllowGrowth` (reserved for reviewed initialization).
 
-[SwallowedExceptions.Note](../src/Shared/SwallowedExceptions.cs) records only the site, exception type and `HResult`, never `Message` or `ToString()`. It emits the first occurrence per site per process to an installed sink and counts later occurrences. The PLC worker and retained Studio bridge install a stderr sink when `TIA_MCP_LOG_SWALLOWED=1`; otherwise they install no sink. The helper catches its own bookkeeping and sink failures. See the [logging policy](../docs/standards/design.md#67-吞异常的记录).
-
 Do not commit TIA projects, SDKs, generated binaries, logs, local machine paths, scratch data or customer material. Keep real-machine evidence and unresolved limitations linked from the current [acceptance index](../docs/reference/real-machine-ledger.md).
 
 ## License

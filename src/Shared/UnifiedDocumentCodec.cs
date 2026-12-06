@@ -26,9 +26,9 @@ namespace TiaMcpServer.Siemens.Services
                 { var stream = new YamlStream(); stream.Load(new StringReader(text)); doc = stream; }
                 else if (extension.Equals(".xml", StringComparison.OrdinalIgnoreCase))
                 {
-                    using var reader = XmlReader
-                        .Create(new StringReader(text), new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null }); doc = XDocument
-                        .Load(reader, LoadOptions.SetLineInfo | LoadOptions.PreserveWhitespace);
+                    using var reader = XmlReader.Create(new StringReader(text), new XmlReaderSettings {
+                        DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = SafeXml.MaximumCharacters });
+                    doc = XDocument.Load(reader, LoadOptions.SetLineInfo | LoadOptions.PreserveWhitespace);
                 }
                 else error = UnifiedDocumentCodec
                     .Failure(path, "Unsupported", reason: "Native file format is retained as raw text but has no structured reader: " + extension);

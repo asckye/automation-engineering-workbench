@@ -331,6 +331,7 @@ namespace TiaMcpServer.ModelContextProtocol
                         RenderNode(child, sb, ref comments, scope);
                     }
                     return;
+                case "Label":
                 case "Component":
                     sb.Append((string?)e.Attribute("Name") ?? "");
                     foreach (var child in e.Elements()) RenderNode(child, sb, ref comments, scope);

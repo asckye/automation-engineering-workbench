@@ -9,6 +9,8 @@ namespace TiaMcpServer.ModelContextProtocol
 {
     internal static partial class PlcSemanticHazardAnalyzer
     {
+        private const int MaxTransitionRows = 2000;
+
         internal static IEnumerable<JsonObject> ExtractStateMachines(BlockDocument block, List<NetworkInfo> networks, string file, List<JsonObject> skipped)
         {
             var (cases, writes) = ReadCaseModel(block, networks);
@@ -43,17 +45,18 @@ namespace TiaMcpServer.ModelContextProtocol
             var exits = new HashSet<string>();
             var transitions = new JsonArray();
             var diagram = new StateDiagram(ordered);
-            int unresolved = 0;
+            int transitionCount = 0, unresolved = 0;
             bool xml = block.Format == "SimaticML";
             foreach (var write in writes)
             {
                 string toText = write.ToText;
                 string? to = write.Target is decimal value ? targets[value].Text
                     : states.TryGetValue(LabelKey(toText), out var named) && named.Symbolic ? named.Text : null;
-                if (write.Branch == null) Transition(write.Owner == null ? "*" : "ELSE");
+                if (write.Branch == null && write.Owner == null) Transition("*", StateDiagram.AnyState);
+                else if (write.Branch == null) Transition("ELSE", StateDiagram.ElseState);
                 else foreach (var label in write.Branch.Labels) Transition(states[LabelKey(label.Text)].Text);
 
-                void Transition(string from)
+                void Transition(string from, string? diagramFrom = null)
                 {
                     if (from != to)
                     {
@@ -61,9 +64,11 @@ namespace TiaMcpServer.ModelContextProtocol
                         if (write.Branch != null) exits.Add(from);
                     }
                     if (to == null) unresolved++;
-                    transitions.Add(new JsonObject { ["from"] = from, ["to"] = to, ["toText"] = toText, ["line"] = write.Line,
-                        ["network"] = xml ? write.Network : (int?)null });
-                    diagram.Add(from, to, write.Line);
+                    transitionCount++;
+                    if (transitions.Count < MaxTransitionRows)
+                        transitions.Add(new JsonObject { ["from"] = from, ["to"] = to, ["toText"] = toText, ["line"] = write.Line,
+                            ["network"] = xml ? write.Network : (int?)null });
+                    diagram.Add(diagramFrom ?? from, to, write.Line);
                 }
             }
             var stateRows = new JsonArray();
@@ -77,11 +82,13 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (!entries.Contains(state.Text) && state != start) noEntry.Add(state.Text);
                 if (!exits.Contains(state.Text)) noExit.Add(state.Text);
             }
-            return new JsonObject { ["block"] = block.BlockName, ["file"] = file, ["variable"] = variable, ["language"] = "SCL",
+            var machine = new JsonObject { ["block"] = block.BlockName, ["file"] = file, ["variable"] = variable, ["language"] = "SCL",
                 ["lineKind"] = xml ? "network" : "file", ["network"] = xml ? network : (int?)null, ["states"] = stateRows,
-                ["transitions"] = transitions, ["stateCount"] = stateRows.Count, ["transitionCount"] = transitions.Count,
+                ["transitions"] = transitions, ["stateCount"] = stateRows.Count, ["transitionCount"] = transitionCount,
                 ["noExit"] = noExit, ["noEntry"] = noEntry, ["undefinedTargets"] = undefined, ["unresolvedTransitions"] = unresolved,
                 ["mermaid"] = diagram.Render(), ["truncated"] = diagram.Truncated };
+            if (transitionCount > MaxTransitionRows) machine["transitionsTruncated"] = true;
+            return machine;
         }
 
         private static string LabelKey(string text) => text.StartsWith("#", StringComparison.Ordinal) ? text.Substring(1) : text;
@@ -111,6 +118,8 @@ namespace TiaMcpServer.ModelContextProtocol
 
         private sealed class StateDiagram
         {
+            internal const string ElseState = "\0else", AnyState = "\0any";
+            private const string UnknownState = "\0unknown";
             private const int MaxStates = 200, MaxTransitions = 1000;
             private readonly Dictionary<string, string> ids = new();
             private readonly List<string> lines = new() { "stateDiagram-v2" };
@@ -136,19 +145,20 @@ namespace TiaMcpServer.ModelContextProtocol
 
             internal void Add(string from, string? to, int line)
             {
-                hasElse |= from == "ELSE";
-                hasAny |= from == "*";
+                hasElse |= from == ElseState;
+                hasAny |= from == AnyState;
                 hasUnknown |= to == null;
                 if (++count > MaxTransitions) Truncated = true;
-                if (from != "ELSE" && from != "*" && !ids.ContainsKey(from) || to != null && !ids.ContainsKey(to)) return;
-                if (edges.Count < MaxTransitions && seen.Add((from, to ?? ""))) edges.Add((from, to ?? "", line));
+                if (from != ElseState && from != AnyState && !ids.ContainsKey(from) || to != null && !ids.ContainsKey(to)) return;
+                var target = to ?? UnknownState;
+                if (edges.Count < MaxTransitions && seen.Add((from, target))) edges.Add((from, target, line));
             }
 
             internal string Render()
             {
-                if (hasElse) Node("ELSE", "ELSE", "s_else");
-                if (hasAny) Node("*", "any state", "s_any");
-                if (hasUnknown) Node("", "?", "s_unknown");
+                if (hasElse) Node(ElseState, "ELSE", "s_else");
+                if (hasAny) Node(AnyState, "any state", "s_any");
+                if (hasUnknown) Node(UnknownState, "?", "s_unknown");
                 foreach (var edge in edges)
                     if (ids.TryGetValue(edge.From, out string? from) && ids.TryGetValue(edge.To, out string? to))
                         lines.Add(FormattableString.Invariant($"{from} --> {to} : L{edge.Line}"));

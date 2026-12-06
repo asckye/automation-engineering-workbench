@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic fixture. Its StructuredText network validates against the V21 SCL_v4 and Access_v5 schemas.
+     The declaration uses Access Scope="Label" with a Label containing a Token Text=":" child. This shape awaits confirmation from a real export. -->
+<Document>
+  <Engineering version="V21" />
+  <SW.Blocks.FB ID="0">
+    <AttributeList>
+      <Name>FB_RegionJump</Name>
+      <ProgrammingLanguage>SCL</ProgrammingLanguage>
+      <Interface><Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+        <Section Name="Static"><Member Name="state" Datatype="Int" /></Section>
+      </Sections></Interface>
+    </AttributeList>
+    <ObjectList>
+      <SW.Blocks.CompileUnit ID="1" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource>
+            <StructuredText xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/StructuredText/v4">
+              <Token Text="CASE" /><Blank /><Access Scope="LocalVariable"><Symbol><Component Name="state" /></Symbol></Access>
+              <Blank /><Token Text="OF" /><NewLine />
+              <Access Scope="LiteralConstant"><Constant><ConstantValue>0</ConstantValue></Constant></Access><Token Text=":" /><Blank />
+              <Token Text="GOTO" /><Blank /><Access Scope="Label"><Label Name="Done" /></Access><Token Text=";" /><NewLine />
+              <Token Text="REGION" /><Blank /><Text>Step 10: Wait</Text><NewLine />
+              <Access Scope="Label"><Label Name="Done"><Token Text=":" /></Label></Access><Blank />
+              <Access Scope="LocalVariable"><Symbol><Component Name="state" /></Symbol></Access><Blank /><Token Text=":=" /><Blank />
+              <Access Scope="LiteralConstant"><Constant><ConstantValue>1</ConstantValue></Constant></Access><Token Text=";" /><NewLine />
+              <Token Text="END_REGION" /><NewLine />
+              <Access Scope="LiteralConstant"><Constant><ConstantValue>1</ConstantValue></Constant></Access><Token Text=":" /><Blank />
+              <Access Scope="LocalVariable"><Symbol><Component Name="state" /></Symbol></Access><Blank /><Token Text=":=" /><Blank />
+              <Access Scope="LiteralConstant"><Constant><ConstantValue>0</ConstantValue></Constant></Access><Token Text=";" /><NewLine />
+              <Token Text="END_CASE" /><Token Text=";" />
+            </StructuredText>
+          </NetworkSource>
+          <ProgrammingLanguage>SCL</ProgrammingLanguage>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+    </ObjectList>
+  </SW.Blocks.FB>
+</Document>

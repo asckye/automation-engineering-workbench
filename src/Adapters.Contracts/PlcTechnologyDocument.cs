@@ -8,7 +8,8 @@ namespace TiaMcp.Adapters.Contracts
         public const string ObjectType = "SW.TechnologicalObjects.TechnologicalInstanceDB";
 
         public static XmlReader OpenReader(Stream input) =>
-            XmlReader.Create(input, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
+            XmlReader.Create(input, new XmlReaderSettings {
+                DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = SafeXml.MaximumCharacters });
 
         internal static string ReadName(Stream stream, string parameter)
         {

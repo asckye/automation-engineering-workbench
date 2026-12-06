@@ -778,10 +778,9 @@ stdout 只输出一份信封 JSON，诊断写 stderr；用户要求的人类可�
 
 ### 6.7 吞异常的记录
 
-`catch` 的 `swallow(<类别>)` 标注与棘轮见[开发规范](development.md) E-06、E-09；本节只规定运行时的记录方式。
+运行时没有统一记录吞掉异常的辅助方法。个别 `catch` 会向 stderr 写入诊断。这些诊断不写入调用日志、日志计数器或 `meta`，也不进入 MCP 响应。
 
-- MUST：`SwallowedExceptions.Note(site, exception)` 只记录位置、异常类型全名和 `HResult`，不读取 `Message`、不调用 `ToString()`；每个位置每进程首次记录，之后只计数；自身从不抛出。
-- MUST：输出默认关闭；`TIA_MCP_LOG_SWALLOWED=1` 让 PLC worker 和 Studio 桥接每个位置写一行 stderr。这些诊断不写入调用日志、日志计数器或任何 `meta` 字段，因而不进入 MCP 响应。
+- MUST：吞掉异常的 `catch` 用 `swallow(<类别>)` 注释标明原因，由 `check-ratchet -Kind swallowed` 检查。见[开发规范](development.md) E-06、E-09。
 - MAY：结果可用 `dataComplete=false` 和 `unavailableFields` 列出未能读取的字段名，异常诊断仍只保留在结果之外。
 - MUST：日志自身失败的 `catch` 和出于隐私丢弃可能含工具输入的 stderr 的 `catch` 保持原样；真机验收前不把原生路径的 `catch` 改为上抛。
 
