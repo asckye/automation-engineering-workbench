@@ -6,7 +6,7 @@
     <TiaFeatureProfile>Adapter</TiaFeatureProfile>
     <TiaReleaseKey Condition="'$(TiaReleaseKey)' == ''">21</TiaReleaseKey>
   </PropertyGroup>
-  <Import Project="../../../src/Shared/TiaFeatures.props" />
+  <Import Project="../../../eng/msbuild/TiaFeatures.props" />
   <ItemGroup>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>FacetTestReleaseKey</_Parameter1><_Parameter2>$(TiaReleaseKey)</_Parameter2></AssemblyAttribute>
     <Compile Include="../../../src/Adapters/Native/Session/OpennessAdapter.cs" Link="OpennessAdapter.cs" />

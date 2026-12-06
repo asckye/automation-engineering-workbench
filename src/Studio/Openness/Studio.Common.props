@@ -1,11 +1,11 @@
 <Project>
   <PropertyGroup><TiaPublicApiReleaseKey>$(StudioReleaseKey)</TiaPublicApiReleaseKey></PropertyGroup>
-  <Import Project="$(MSBuildThisFileDirectory)../../Shared/TiaPublicApi.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/TiaPublicApi.props" />
   <PropertyGroup>
     <TiaReleaseKey>$(StudioReleaseKey)</TiaReleaseKey>
     <TiaFeatureProfile>Studio</TiaFeatureProfile>
   </PropertyGroup>
-  <Import Project="$(MSBuildThisFileDirectory)../../Shared/TiaFeatures.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/TiaFeatures.props" />
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework><PlatformTarget>x64</PlatformTarget>
     <AssemblyName>TiaOpenness.Openness</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems>

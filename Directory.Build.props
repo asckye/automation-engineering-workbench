@@ -1,4 +1,4 @@
 <Project>
-  <Import Project="$(MSBuildThisFileDirectory)src/Shared/DependencyVersions.props" Condition="'$(TiaMcpDependencyVersionsImported)' != 'true'" />
-  <Import Project="$(MSBuildThisFileDirectory)src/Shared/CodeAnalysis.props" Condition="'$(TiaMcpCodeAnalysisImported)' != 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)eng/msbuild/DependencyVersions.props" Condition="'$(TiaMcpDependencyVersionsImported)' != 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)eng/msbuild/CodeAnalysis.props" Condition="'$(TiaMcpCodeAnalysisImported)' != 'true'" />
 </Project>

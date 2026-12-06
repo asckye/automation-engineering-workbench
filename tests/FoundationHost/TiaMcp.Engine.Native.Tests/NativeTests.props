@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup><TiaPublicApiReleaseKey>$(TiaMajor)</TiaPublicApiReleaseKey></PropertyGroup>
-  <Import Project="$(MSBuildThisFileDirectory)../../../src/Shared/TiaPublicApi.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/TiaPublicApi.props" />
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net48</TargetFramework>

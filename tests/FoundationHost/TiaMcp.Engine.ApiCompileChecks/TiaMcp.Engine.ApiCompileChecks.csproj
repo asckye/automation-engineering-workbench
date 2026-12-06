@@ -7,8 +7,8 @@
     <TiaPublicApiReleaseKey>$(TiaReleaseKey)</TiaPublicApiReleaseKey>
     <TiaFeatureProfile>HardwareAddressing</TiaFeatureProfile>
   </PropertyGroup>
-  <Import Project="$(MSBuildThisFileDirectory)../../../src/Shared/TiaPublicApi.props" />
-  <Import Project="$(MSBuildThisFileDirectory)../../../src/Shared/TiaFeatures.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/TiaPublicApi.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/TiaFeatures.props" />
   <PropertyGroup>
     <TargetFramework Condition="'$(TargetFramework)' == ''">net48</TargetFramework>
     <OutputType>Library</OutputType>

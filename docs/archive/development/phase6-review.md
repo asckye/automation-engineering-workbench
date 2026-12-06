@@ -2187,7 +2187,7 @@ pwsh -NoProfile -File scripts/checks/Validate-Bundle.ps1 -Strict -NoBinaries -Sk
 | P4-I4A | [Siemens/Services/PlcBlocksService.cs](https://github.com/asckye/TIA_Portal_Openness_MCP/blob/ab5a89af/src/Engine/Siemens/Services/PlcBlocksService.cs)<br>[Siemens/Services/PlcSoftwareService.cs](https://github.com/asckye/TIA_Portal_Openness_MCP/blob/ab5a89af/src/Engine/Siemens/Services/PlcSoftwareService.cs)<br>[Siemens/Services/TypesService.cs](https://github.com/asckye/TIA_Portal_Openness_MCP/blob/ab5a89af/src/Engine/Siemens/Services/TypesService.cs)<br>[src/Adapters/Native/Plc/PlcBlockPrimitives.cs](../../../src/Adapters/Native/Plc/PlcBlockPrimitives.cs) | [accepted: true（静态）](../../development/evidence/p4-i4a-native-evidence.json) | NOT RUN |
 | P4-I4B | [src/Shared/DocumentsPortService.cs](../../../src/Shared/DocumentsPortService.cs)<br>[Siemens/Services/PlcExternalSourcesService.cs](https://github.com/asckye/TIA_Portal_Openness_MCP/blob/ab5a89af/src/Engine/Siemens/Services/PlcExternalSourcesService.cs)<br>[src/Adapters/Native/Plc/PlcDocumentPrimitives.cs](../../../src/Adapters/Native/Plc/PlcDocumentPrimitives.cs) | [accepted: true（静态）](../../development/evidence/p4-i4b-native-evidence.json) | NOT RUN |
 
-五项已合并；共享原语清单从 [src/Shared/TiaSharedAdapterPaths.props](../../../src/Shared/TiaSharedAdapterPaths.props) 的 shared-native/*.props 提取，开关默认 false。静态 accepted 不等于 L5，G3/J 与发布门槛不变。
+五项已合并；共享原语清单从 [src/Shared/TiaSharedAdapterPaths.props](../../../eng/msbuild/TiaSharedAdapterPaths.props) 的 shared-native/*.props 提取，开关默认 false。静态 accepted 不等于 L5，G3/J 与发布门槛不变。
 
 | 已完成项目 | 当前文件 |
 |---|---|

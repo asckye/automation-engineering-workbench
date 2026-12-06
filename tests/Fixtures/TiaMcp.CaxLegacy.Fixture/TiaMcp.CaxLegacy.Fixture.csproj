@@ -6,7 +6,7 @@
     <TiaFeatureProfile>Adapter</TiaFeatureProfile>
     <TiaReleaseKey>17</TiaReleaseKey>
   </PropertyGroup>
-  <Import Project="../../../src/Shared/TiaFeatures.props" />
+  <Import Project="../../../eng/msbuild/TiaFeatures.props" />
   <ItemGroup>
     <InternalsVisibleTo Include="TiaMcp.Adapters.Contracts.Tests" />
     <ProjectReference Include="../../../src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />

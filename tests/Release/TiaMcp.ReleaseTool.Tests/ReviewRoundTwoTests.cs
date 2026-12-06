@@ -279,7 +279,7 @@ public sealed class ReviewRoundTwoTests
     public void SecurityConfigurationContainsAllOneHundredRules()
     {
         var root = StaticCheckVectorTests.Root;
-        var props = System.Xml.Linq.XDocument.Load(Path.Combine(root, "src/Shared/CodeAnalysis.props"));
+        var props = System.Xml.Linq.XDocument.Load(Path.Combine(root, "eng/msbuild/CodeAnalysis.props"));
         var release = props.Descendants("_TiaSecurityRule").SelectMany(item => item.Attribute("Include")!.Value.Split(';')).ToHashSet();
         Assert.Equal(38, release.Count);
         Assert.True(release.SetEquals(ReleaseRules.Rules));
@@ -293,7 +293,7 @@ public sealed class ReviewRoundTwoTests
         Assert.Equal(100, expected.Count);
         Assert.True(expected.SetEquals(merge.Where(expected.Contains).Concat(release)));
         Assert.Empty(release.Intersect(merge));
-        Assert.Contains("CustomAdditionalCompileInputs", File.ReadAllText(Path.Combine(root, "src/Shared/CodeAnalysis.props")));
+        Assert.Contains("CustomAdditionalCompileInputs", File.ReadAllText(Path.Combine(root, "eng/msbuild/CodeAnalysis.props")));
     }
 
     [Theory]
@@ -392,8 +392,8 @@ public sealed class ReviewRoundTwoTests
     public void SwitchingProfilesRecompilesAndKeepsPhysicalSourceSections()
     {
         using var tree = new StaticTree();
-        foreach (var path in new[] { ".editorconfig", "src/Shared/CodeAnalysis.props", "Directory.Build.props",
-            "src/Shared/DependencyVersions.props", "src/Shared/ReproducibleBuild.props", "Directory.Packages.props" }) tree.Copy(path);
+        foreach (var path in new[] { ".editorconfig", "eng/msbuild/CodeAnalysis.props", "Directory.Build.props",
+            "eng/msbuild/DependencyVersions.props", "eng/msbuild/ReproducibleBuild.props", "Directory.Packages.props" }) tree.Copy(path);
         string config = tree.Write("offline.config", "<configuration><packageSources><clear /></packageSources></configuration>");
         tree.Write("src/C.cs", "public class C { }\n");
         string other = tree.Write("tests/Other.cs", "public class Other { }\n");

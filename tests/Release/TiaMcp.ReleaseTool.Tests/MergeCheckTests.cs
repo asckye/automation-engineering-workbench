@@ -168,6 +168,7 @@ public sealed class MergeCheckTests
     [Theory]
     [InlineData("src/FoundationHost/FoundationTools.cs", true)]
     [InlineData("src/Logic/Approval/ApprovalSettings.cs", true)]
+    [InlineData("eng/msbuild/CodeAnalysis.props", true)]
     [InlineData("build-tools/release/PrepareContents.cs", true)]
     [InlineData("build-tools/release/TrendNotice.cs", false)]
     [InlineData("tests/FoundationHost/TiaMcp.Engine.Harness/TestApproval.cs", false)]
@@ -576,6 +577,7 @@ public sealed class MergeCheckTests
     [InlineData("TiaPortalOpenness.slnx")]
     [InlineData("tests/test-suites.json")]
     [InlineData("src/Shared/Adapter.Sources.props")]
+    [InlineData("eng/msbuild/CodeAnalysis.props")]
     [InlineData("tests/Shared/new.cs")]
     [InlineData("build-tools/common/new.cs")]
     public void EveryWideRuleSelectsAllRegisteredSuitesAndProductBuilds(string path)

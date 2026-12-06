@@ -47,7 +47,7 @@ owns current counts and per-version exclusions; the
 
 ## Compiler feature table
 
-[TiaFeatures.props](../../../src/Shared/TiaFeatures.props) is the single table
+[TiaFeatures.props](../../../eng/msbuild/TiaFeatures.props) is the single table
 of compiler features and their exact release ranges. It lives beside `TiaPublicApi.props`
 in the existing shared build-input directory, which the release source inventories already
 include. No implicit repository-wide import is used.

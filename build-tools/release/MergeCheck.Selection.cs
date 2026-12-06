@@ -39,7 +39,8 @@ internal static partial class MergeCheck
         || !path.Contains('/') && (path.StartsWith("Directory.Build.", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("TiaPortalOpenness", StringComparison.OrdinalIgnoreCase) && path.EndsWith(".slnx", StringComparison.OrdinalIgnoreCase))
         || Under(path, "tests/Shared") || Under(path, "build-tools/common")
-        || Under(path, "src/Shared") && !path[11..].Contains('/') && path.EndsWith(".props", StringComparison.OrdinalIgnoreCase);
+        || Under(path, "src/Shared") && !path[11..].Contains('/') && path.EndsWith(".props", StringComparison.OrdinalIgnoreCase)
+        || Under(path, "eng/msbuild") && !path[12..].Contains('/') && path.EndsWith(".props", StringComparison.OrdinalIgnoreCase);
 
     internal static Evaluation Evaluate(string root, string project, string[] properties, SuiteProcess process, string dotnet)
     {

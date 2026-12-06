@@ -305,7 +305,7 @@ internal static class ApiMetadataTests
 
     // P8-81b: the shared device walk, the documented type resolution and the release symbols rest on these SDK members in
     // every release (read from metadata only). PLC_ATTRIBUTE_SUPPORTED_TYPES = 18-21, PLC_HARDWARE_TRANSFER_MULTICAST_V19 = 19-21,
-    // PLC_CAX_TRANSFER_RESULT = 19-21 in src/Shared/TiaFeatures.props.
+    // PLC_CAX_TRANSFER_RESULT = 19-21 in eng/msbuild/TiaFeatures.props.
     private static void CheckHardwareAuditMembers(string directory,string key,Action<bool,string> check)
     {
         var properties=new Dictionary<string,HashSet<string>>(StringComparer.Ordinal);

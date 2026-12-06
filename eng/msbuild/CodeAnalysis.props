@@ -76,7 +76,7 @@
     </GetFileHash>
     <Copy SourceFiles="$(_TiaAnalyzerReport)" DestinationFiles="$(_TiaAnalyzerDirectory)/$(_TiaAnalyzerReportId).sarif" />
     <ItemGroup>
-      <_TiaAnalyzerInputs Include="@(Compile);$(TiaMcpAnalysisRoot)/.editorconfig;$(TiaMcpAnalysisRoot)/src/Shared/CodeAnalysis.props" />
+      <_TiaAnalyzerInputs Include="@(Compile);$(TiaMcpAnalysisRoot)/.editorconfig;$(MSBuildThisFileFullPath)" />
     </ItemGroup>
     <GetFileHash Files="@(_TiaAnalyzerInputs)" Algorithm="SHA256">
       <Output TaskParameter="Items" ItemName="_TiaAnalyzerHashedInputs" />
