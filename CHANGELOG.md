@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [4.4.0] - 2026-12-06
+
 ### Added
 
 - `AuditEngineeringExports` has an opt-in `preflight` input (and optional `schemaDirectory`) for checking a directory before a batch import: SCL syntax lint, SimaticML fragment XSD against the local PublicAPI schemas, duplicate block names and numbers, and the semantic rules. `data.preflight` gives a verdict per check and lists what was not run. Default output is unchanged.
