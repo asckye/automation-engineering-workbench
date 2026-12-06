@@ -10803,6 +10803,88 @@
           "identifier": "compile-include:37edc162373beb235e36b2bf230cf354ffdb81d991f14fca477dd5b638a1a000"
         }
       ]
+    },
+    {
+      "task": "ARCH-1B-4",
+      "maintainerDate": "2026-12-06",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056). 45 hardware and session host tool sources moved byte-identically from src/Shared to src/Host/Tools/Hardware and Session; 13 test Compile Includes are re-added at the new folders for the same files and the two LowBetaFindingsSources InlineData rows name the moved files. Identifiers recomputed by independent review. Path-only.",
+      "items": [
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:0ca2dcc4943a501fa9f532b3883d58495e217fe8f40d69962be46ac26dbf357f"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:282f0569d0fa6778f00c7f003fea05b624c9af2d8f6fcbb587286e93ba10e284"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:56ff5f3b8e885b8578b80be5c05cebde6e48e473ac2991deaf794f376cbc216f"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:5cbaa3957691a1db8e1d0236cb70c3e599dc6557307c7a3185e4a7aa7e931f11"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:989b278133a036a327cf8f09cd7d8b256951fba322d22b3a86326d8f99155acc"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:aecd7ebbb5934a46173feef67537560623ed48c20adb251254f2f491b5af9ae7"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:d3d0688b530885f281f029bd382d759b4dcb896ff3dbe7ab14749aa1863dad17"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:dc784fcf3940ab4ee6e83c94a0044b51dc7c8bd3aecab63b02e8af24ba4545b2"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:dee8df134ed0cd2e16a1007ba83a51ea05c897cfd7ee8fb0424c1d35d530ebdc"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:f35d5bd3fd1992f40628c1eb62dc2ce1377f08f2fb6e265ca7cc1fb59549fc6b"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:ff5ce6999e1cd3a0783d95be6a54ffb9f24c5d1497adb5591c6349b79487f3ad"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:bdc4084b36d3171e01b8558e7f3adedcc5e89a3cd47f82db70734ca0d723584d"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:c2bafd92575eb75f265d157e191a4531c696e5f3d555b1a5c92bc099206a19e0"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/LowBetaFindingsSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.LowBetaFindingsSources/Write_warnings_use_plain_text_and_separate_sentences( string path ):43c63629bd40ce37fc6b72bdda18e6f8bc5577c105e280b4102754abae28e0c1:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/LowBetaFindingsSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.LowBetaFindingsSources/Write_warnings_use_plain_text_and_separate_sentences( string path ):faf8607ab23465dc78c1389a25d3340ec731ad149413768c95ab32b1cc89f0a3:1"
+        }
+      ]
     }
   ]
 }
