@@ -91,6 +91,32 @@ public sealed class WriteRollbackTests(ITestOutputHelper output)
             before, timer.Elapsed.TotalMilliseconds);
     }
 
+    // FIX-REDACT-1 gap 4: production cleanup targets are "<owner>.<Property>: restore previous value"; the property segment uses the
+    // response credential rule, so API keys, private keys, passphrases and pwd names do not report their previous value.
+    [Theory]
+    [InlineData("Plc.PlcPwd: restore previous value", true)]
+    [InlineData("X.ApiKey: restore previous value", true)]
+    [InlineData("X.Passphrase: restore previous value", true)]
+    [InlineData("Station.Cpu.PrivateKey: restore previous value", true)]
+    [InlineData("X.SigningKey: restore previous value (public getter/setter unavailable)", true)]
+    [InlineData("X.UmacPassword: restore previous value", true)]
+    [InlineData("X.Comment: restore previous value", false)]
+    [InlineData("Keys.Comment: restore previous value", false)]
+    [InlineData("HMI.Button1.Authorization: restore previous value", false)]
+    [InlineData("/HMI/Screen: A/Btn.ApiKey: restore previous value", true)]
+    public void Rollback_cleanup_hides_the_previous_value_of_credential_properties(string target, bool hidden)
+    {
+        var meta = new Dictionary<string, object?>();
+        Assert.Throws<IOException>(() => EngineeringWriteJournal.Run(meta, () =>
+        {
+            EngineeringWriteJournal.Record(target, () => throw new InvalidOperationException("undo failed"), previous: "previous-17");
+            throw new IOException("write failed");
+        }));
+        var cleanup = Assert.IsType<List<object?>>(meta["cleanupRequired"]);
+        var task = Assert.IsType<Dictionary<string, object?>>(Assert.Single(cleanup));
+        Assert.Equal(hidden ? SensitiveNames.CleanupNotice : "previous-17", (string?)task["previousValue"]);
+    }
+
     private static HmiObject AlarmTexts() => new() { ["EventText"] = new HmiObject { ["en-US"] = "Alarm", ["zh-CN"] = "报警" } };
     public sealed class AlarmProject { public AlarmLanguageSettings LanguageSettings { get; } = new(); }
     public sealed class AlarmLanguageSettings { public Language[] ActiveLanguages { get; } = { new("en-US"), new("zh-CN") }; }

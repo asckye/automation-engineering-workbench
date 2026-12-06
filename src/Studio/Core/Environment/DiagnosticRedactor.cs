@@ -38,9 +38,11 @@ namespace TiaOpenness.Core.Environment
         private static readonly Regex TextValue = new Regex(@"\G(?:""(?:\\.|[^""\\])*""|'(?:\\.|[^'\\])*'|[^\r\n]+)",
             RegexOptions.CultureInvariant, RegexTimeout);
 
-        // JSON, XML and free-form text share the four public identifier suffixes.
+        // JSON, XML and free-form text share the four public identifier suffixes. Every credential name of the journal
+        // (including the bare "sk") stays a secret; the suffixes only keep broader matches readable.
         public static bool SecretField(string name)
         {
+            if (SensitiveNames.IsCredentialName(name)) return true;
             string normalized = SensitiveNames.LettersAndDigitsLower(name);
             if (SensitiveNames.DiagnosticExclusionSuffixes.Any(suffix => normalized.EndsWith(suffix, StringComparison.Ordinal)))
                 return false;

@@ -42,17 +42,17 @@ public sealed class SensitiveNamesTests
         Assert.Equal(SensitiveNames.Bullet, CallJournalPayload.Hidden);
     }
 
-    // The composed patterns equal the literals the consumers used before the shared vocabulary.
+    // The composed patterns equal the consumer literals; FIX-REDACT-1 (approved 2026-12-06) appended passphrase and cookie.
     [Fact]
     public void Composed_pair_patterns_equal_the_previous_literals()
     {
-        Assert.Equal(@"(?i)\b[\w.-]*(?:password|passwd|pwd|secret|token|key|credential)[\w.-]*\s*[=:]\s*([^\s&;,""'<>]+)",
+        Assert.Equal(@"(?i)\b[\w.-]*(?:password|passwd|pwd|secret|token|key|credential|passphrase|cookie)[\w.-]*\s*[=:]\s*([^\s&;,""'<>]+)",
             CallJournalPayload.PairSecretPattern);
-        Assert.Equal(@"(?i)\b([\w.-]*(?:password|passwd|pwd|secret|token|key|credential)[\w.-]*\s*[=:]\s*)[^\s&;,""'<>]+",
+        Assert.Equal(@"(?i)\b([\w.-]*(?:password|passwd|pwd|secret|token|key|credential|passphrase|cookie)[\w.-]*\s*[=:]\s*)[^\s&;,""'<>]+",
             CallJournalPayload.PairReplacePattern);
-        Assert.Equal(@"(?i)\b(?<name>[\w.-]*(?:password|passwd|pwd|secret|token|key|credential)[\w.-]*)\s*(?::=|[=:])\s*"
+        Assert.Equal(@"(?i)\b(?<name>[\w.-]*(?:password|passwd|pwd|secret|token|key|credential|passphrase|cookie)[\w.-]*)\s*(?::=|[=:])\s*"
             + @"(?<value>""[^""]*""|'[^']*'|[^\s&;,""'<>]+)", NativeFailureDiagnostics.CredentialPair);
-        Assert.Equal(@"(?i)\b([\w.-]*(?:password|passwd|pwd|secret|token|key|credential)[\w.-]*\s*(?::=|[=:])\s*)"
+        Assert.Equal(@"(?i)\b([\w.-]*(?:password|passwd|pwd|secret|token|key|credential|passphrase|cookie)[\w.-]*\s*(?::=|[=:])\s*)"
             + @"(?:""([^""]*)""?|'([^']*)'?|([^\s&;,""'<>]+))", NativeFailureText.AssignmentPairs);
     }
 

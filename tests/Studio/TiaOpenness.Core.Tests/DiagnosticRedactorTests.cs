@@ -54,6 +54,23 @@ public sealed class DiagnosticRedactorTests
         }
     }
 
+    // FIX-REDACT-1 gap 8: the bare "sk" is a secret key; names that merely contain "sk" stay readable.
+    [Theory]
+    [InlineData("sk", true)]
+    [InlineData("S_K", true)]
+    [InlineData("s-k", true)]
+    [InlineData("task", false)]
+    [InlineData("disk", false)]
+    [InlineData("desk", false)]
+    [InlineData("skip", false)]
+    [InlineData("sku", false)]
+    public void Short_secret_key_name_is_masked_only_as_a_whole_name(string field, bool secret)
+    {
+        Assert.Equal(secret, DiagnosticRedactor.SecretField(field));
+        var config = new DiagnosticRedactor().Redact("{\"" + field + "\":\"diag-value-1\"}", "json");
+        Assert.Equal(secret, !config.Text.Contains("diag-value-1", StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData("db_pwd=hunter2", "hunter2")]
     [InlineData("newPwd: x", "x")]

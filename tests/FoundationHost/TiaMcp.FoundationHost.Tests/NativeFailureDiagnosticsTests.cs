@@ -222,6 +222,33 @@ public sealed class NativeFailureDiagnosticsTests
         Assert.Contains("••••", text);
     }
 
+    // FIX-REDACT-1 gaps 1 and 3: passphrase, cookie and pwd names in native text and structured evidence.
+    [Theory]
+    [InlineData("Login failed: passphrase=pp2")]
+    [InlineData("Key file refused: ssh.passphrase := 'pp2'")]
+    [InlineData("Request rejected; Cookie: pp2")]
+    [InlineData("Openness returned: {\"plcPwd\":\"pp2\"}")]
+    [InlineData("Openness returned: {\"passphrase\":\"pp2\"}")]
+    [InlineData("Openness returned: {\"sessionCookie\":\"pp2\"}")]
+    public void Passphrase_cookie_and_pwd_values_are_masked_in_native_text(string message)
+    {
+        var text = NativeFailureDiagnostics.Text(message);
+        Assert.DoesNotContain("pp2", text);
+        Assert.Contains("••••", text);
+    }
+
+    [Fact]
+    public void Passphrase_cookie_and_pwd_evidence_fields_are_masked_and_the_client_cookie_stays()
+    {
+        var evidence = NativeFailureDiagnostics.Evidence(JsonSerializer.SerializeToElement(new JsonObject {
+            ["passphrase"] = "pp2", ["cookie"] = "pp3", ["dbPwd"] = "pp4", ["clientCookie"] = "c-17", ["note"] = "visible" })).GetRawText();
+        Assert.DoesNotContain("pp2", evidence);
+        Assert.DoesNotContain("pp3", evidence);
+        Assert.DoesNotContain("pp4", evidence);
+        Assert.Contains("c-17", evidence);
+        Assert.Contains("visible", evidence);
+    }
+
     [Fact]
     public void Later_reply_without_a_native_diagnosis_keeps_the_earlier_cause()
     {

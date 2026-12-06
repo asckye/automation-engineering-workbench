@@ -26,5 +26,8 @@
   "25-bidi-control": "{\"note\": \"a\u202eb\\u0007c\", \"before\": \"x\\ny\", \"token\": \"t\u2066\"}",
   "26-query-string": "GET http://localhost/?access_token=private-one&port=8765&userPwd=x",
   "27-guard-xml-and-json-member": "{\"note\": \"<Password>delta</Password> \\\"secret\\\": \\\"q1\\\" Authorization: Digest x, y\"}",
-  "28-string-root": "\"password=hunter2 token=tk\""
+  "28-string-root": "\"password=hunter2 token=tk\"",
+  "29-passphrase-cookie-pwd-names": "{\"passphrase\": \"pp-29\", \"cookie\": \"ck-29\", \"clientCookie\": \"cc-29\", \"plcPwd\": \"pw-29\", \"dbPwdOld\": \"pw-29b\", \"secretKey\": \"sk-29\", \"signingKey\": \"sg-29\", \"sk\": \"s-29\", \"task\": \"Cyclic\", \"note\": \"passphrase=pp-29b Cookie: ck-29b\"}",
+  "30-cookie-header-text": "Request failed; Cookie: a=b; c=d; passphrase=pp-30",
+  "31-security-token-fields": "{\"operationSuccess\": true, \"token\": \"tk-31\", \"accessToken\": \"at-31\", \"refreshToken\": \"rt-31\", \"cookie\": \"ck-31\", \"authorization\": \"Operators\"}"
 }

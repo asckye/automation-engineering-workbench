@@ -84,6 +84,10 @@ public sealed class RedactionEquivalenceTests
             });
             Add(id, "EngineeringWriteJournal.Cleanup", () => CleanupPreviousValue(payload));
         }
+        // Production rollback targets name the owner and property ("<owner>.<Property>: restore previous value").
+        foreach (string name in RedactionGolden.Names())
+            Add("target:" + name, "EngineeringWriteJournal.Cleanup(production target)",
+                () => CleanupPreviousValue("Owner." + name + ": restore previous value"));
         RedactionGolden.Verify(Project, "payload-outputs.json", RedactionGolden.Outputs(outputs));
     }
 

@@ -274,6 +274,18 @@ public sealed class CallJournalTests : IDisposable
     public void Credentials_embedded_in_any_string_or_named_value_are_redacted(string input)
         => Assert.DoesNotContain("private-value", CallJournalPayload.Redact(input));
 
+    // FIX-REDACT-1 gaps 1-3 in the Studio copy of the journal rules.
+    [Theory]
+    [InlineData("{\"passphrase\":\"private-value\"}")]
+    [InlineData("{\"sessionCookie\":\"private-value\"}")]
+    [InlineData("{\"plcPwd\":\"private-value\"}")]
+    [InlineData("{\"pwd_old\":\"private-value\"}")]
+    [InlineData("{\"name\":\"passphrase\",\"value\":\"private-value\"}")]
+    [InlineData("{\"text\":\"passphrase=private-value\"}")]
+    [InlineData("{\"text\":\"Cookie: private-value\"}")]
+    public void Passphrase_cookie_and_pwd_values_are_redacted(string input)
+        => Assert.DoesNotContain("private-value", CallJournalPayload.Redact(input));
+
     [Fact]
     public void Fixed_limits_apply_after_redaction_and_preserve_unicode_boundaries()
     {

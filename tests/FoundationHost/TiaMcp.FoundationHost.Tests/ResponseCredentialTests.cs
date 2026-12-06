@@ -78,6 +78,23 @@ public sealed class ResponseCredentialTests
         }
     }
 
+    // FIX-REDACT-1 gap 5: no security tool declares token, access/refresh token or cookie fields; replies drop them.
+    [Fact]
+    public void Security_replies_remove_token_and_cookie_fields()
+    {
+        var evidence = JsonNode.Parse("""
+            {"operationSuccess":true,"token":"planted-1","accessToken":"planted-2","RefreshToken":"planted-3","cookie":"planted-4",
+             "nested":{"token":"planted-5","tokenCount":2},"users":[{"name":"Operator","accessToken":"planted-6"}]}
+            """)!.AsObject();
+        using var release = Contracts.HardwareContract.UseRelease("21");
+        var result = Contracts.SecurityToolContract.MapResult("ManageUmcUsers", new Contracts.ResponseMessage { Message = "done", Meta = evidence },
+            false, true);
+        var data = result.StructuredContent!["data"]!;
+        Assert.DoesNotContain("planted-", data.ToJsonString());
+        Assert.Equal(2, (int)data["nested"]!["tokenCount"]!);
+        Assert.Equal("Operator", (string?)data["users"]![0]!["name"]);
+    }
+
     [Fact]
     public void Plc_protection_preserves_master_secret_configuration_states_and_the_policy_alphabet()
     {

@@ -487,11 +487,20 @@ namespace TiaMcp.Adapters.Native.Engineering
             return tasks;
         }
 
+        // Targets read "<owner>.<Property>: restore previous value"; the property segment uses the response credential rule, which keeps
+        // non-secret access levels (HMI "Authorization") recoverable. Owner paths may contain ": ", so the last one ends the member.
+        private static bool SensitiveTarget(string target)
+        {
+            foreach (string marker in SensitiveNames.RollbackCleanupContains)
+                if (target.IndexOf(marker, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            int end = target.LastIndexOf(": ", StringComparison.Ordinal);
+            string member = end < 0 ? target : target.Substring(0, end);
+            return SensitiveNames.IsResponseCredentialName(member.Substring(member.LastIndexOf('.') + 1));
+        }
+
         private static Dictionary<string, object?> Cleanup(string target, object? previous, string reason)
         {
-            bool sensitive = false;
-            foreach (string marker in SensitiveNames.RollbackCleanupContains)
-                sensitive |= target.IndexOf(marker, StringComparison.OrdinalIgnoreCase) >= 0;
+            bool sensitive = SensitiveTarget(target);
             return new Dictionary<string, object?> { ["target"] = target, ["reason"] = reason,
                 ["previousType"] = previous?.GetType().FullName,
                 ["previousValue"] = sensitive ? SensitiveNames.CleanupNotice : previous == null ? null

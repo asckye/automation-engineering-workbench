@@ -292,27 +292,16 @@ namespace TiaOpenness.Shared
 
         private static bool EndsWithAny(string name, IReadOnlyList<string> suffixes) => suffixes.Any(suffix => name.EndsWith(suffix, StringComparison.Ordinal));
 
-        private static bool PasswordName(string name)
-            => ContainsAny(name, SensitiveNames.JournalPasswordContains) || SensitiveNames.JournalPasswordExact.Contains(name);
+        internal static bool IsResponseCredentialName(string key) => SensitiveNames.IsResponseCredentialName(key);
 
-        private static bool BroadCredentialName(string name) => ContainsAny(name, SensitiveNames.JournalBroadContains);
+        internal static bool IsCredentialName(string key) => SensitiveNames.IsCredentialName(key);
 
-        private static bool ResponseCredentialName(string name)
-            => PasswordName(name) || ContainsAny(name, SensitiveNames.JournalResponseContains) || EndsWithAny(name, SensitiveNames.JournalResponseSuffixes);
-
-        internal static bool IsResponseCredentialName(string key) => ResponseCredentialName(NormalizeName(key));
-
-        internal static bool IsCredentialName(string key)
-        {
-            string name = NormalizeName(key);
-            return ResponseCredentialName(name) || BroadCredentialName(name);
-        }
-
+        // The digest rule masks every credential name and also tokens, cookies and key names.
         internal static bool Sensitive(string key)
         {
             string name = NormalizeName(key);
             if (SensitiveNames.JournalDigestExclusions.Contains(name)) return false;
-            return PasswordName(name) || BroadCredentialName(name) || ContainsAny(name, SensitiveNames.JournalDigestContains)
+            return SensitiveNames.IsCredentialName(key) || ContainsAny(name, SensitiveNames.JournalDigestContains)
                 || EndsWithAny(name, SensitiveNames.JournalDigestSuffixes);
         }
 

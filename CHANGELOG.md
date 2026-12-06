@@ -17,6 +17,8 @@
 - `AnalyzePlcReferences` 的 `stateMachines` 每个状态机最多列出 2,000 条转换（超出时 `transitionsTruncated` 为 true），状态标签与图中任意状态节点相同时不再失败，Mermaid 标签中的换行折叠为空格，分支内的时间字面量、GOTO 标号和 REGION 标题不再被当作 CASE 标签。`AuditEngineeringExports` 的 `state-machine-deadend` 规则使用同一读取逻辑。
 - SimaticML SCL rendering in the documentation export and `ComparePlcBlockDocuments` keeps jump-label names (GOTO targets and label declarations).
 - 文档导出和 `ComparePlcBlockDocuments` 中 SimaticML SCL 的渲染保留跳转标号名（GOTO 目标和标号声明）。
+- Call journals, approval previews, error text, diagnostic bundles, rollback evidence and security tool replies now also mask passphrases, cookies, names containing `Pwd`, signing and secret keys and the bare name `sk`; security tool replies drop token and cookie fields. Generation plans saved by an earlier version whose step arguments contain passphrase, cookie or `…Pwd` values must be planned again.
+- 调用日志、审批预览、错误文本、诊断包、回滚证据和安全工具回复现在也会遮蔽口令短语（passphrase）、Cookie、名称含 `Pwd` 的字段、签名密钥和机密密钥以及名为 `sk` 的字段；安全工具回复不再包含 token 和 Cookie 字段。旧版本保存的生成计划若步骤参数含 passphrase、Cookie 或 `…Pwd` 值，须重新生成计划。
 
 ## [4.3.0] - 2026-12-05
 

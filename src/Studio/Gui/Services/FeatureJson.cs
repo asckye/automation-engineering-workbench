@@ -41,7 +41,8 @@ public static class FeatureJson
     private static bool IsCredential(string name)
     {
         string normalized = SensitiveNames.WithoutSeparatorsLower(name);
-        if (DeclaredCredential(normalized)) return true;
+        if (DeclaredCredential(normalized) || normalized == SensitiveNames.SecretKeyAbbreviation
+            || normalized.Contains(SensitiveNames.PasswordAbbreviation, StringComparison.Ordinal)) return true;
         if (name.Length == 0 || !char.IsAsciiLetterLower(name[0]) || !name.All(char.IsAsciiLetterOrDigit)) return false;
 
         bool endsInKey = name.EndsWith("Key", StringComparison.Ordinal) || name.EndsWith("Keys", StringComparison.Ordinal);

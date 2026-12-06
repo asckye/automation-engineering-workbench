@@ -187,6 +187,21 @@ public sealed class ApprovalPageTests(WpfContext wpf)
         });
     }
 
+    // FIX-REDACT-1 gap 7: signing and secret keys, the bare "sk" and names containing "pwd" are masked like on the approval card;
+    // other short names that merely contain "sk" stay readable.
+    [Theory]
+    [InlineData("secretKey", true)] [InlineData("signingKey", true)] [InlineData("secret_key", true)] [InlineData("signing-key", true)]
+    [InlineData("sk", true)] [InlineData("S_K", true)] [InlineData("dbPwdOld", true)] [InlineData("pwd_old", true)]
+    [InlineData("task", false)] [InlineData("disk", false)] [InlineData("desk", false)] [InlineData("skip", false)] [InlineData("sku", false)]
+    [InlineData("PLCPassword", false)] [InlineData("plcPasswordHint", false)]
+    public void Approval_parameters_mask_signing_keys_short_secret_keys_and_pwd_names(string name, bool masked)
+    {
+        var parameters = new System.Text.Json.Nodes.JsonObject {
+            ["arguments"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonObject { [name] = "gui-value-1" }) };
+        string shown = FeatureJson.ApprovalParameters(parameters.ToJsonString())!.ToJsonString();
+        Assert.Equal(masked, !shown.Contains("gui-value-1", StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData("{\"password\":\"raw-password\"")]
     [InlineData("{\"password\":\"raw-password\",\"password\":\"another-password\"}")]

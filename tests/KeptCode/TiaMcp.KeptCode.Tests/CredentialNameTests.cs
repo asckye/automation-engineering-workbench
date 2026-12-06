@@ -39,10 +39,12 @@ public sealed class CredentialNameTests
     {
         const string note = """passphrase=alpha authorization=beta password="gamma" <Password>delta</Password> password=epsilon""";
         var raw = new JsonObject { ["note"] = note };
-        var reviewed = new JsonObject { ["note"] = note.Replace("epsilon", CallJournalPayload.Hidden) };
+        // FIX-REDACT-1 (approved 2026-12-06): passphrase is an assignment marker, so its value is masked like the password.
+        var reviewed = new JsonObject { ["note"] = note.Replace("alpha", CallJournalPayload.Hidden).Replace("epsilon", CallJournalPayload.Hidden) };
         var card = PendingApproval.Create("engine", "21", "WriteFixture", raw.ToJsonString(), "{}", 120);
-        var credential = PendingApproval.DigestArguments(new JsonObject { ["password"] = "epsilon" });
-        var digestArguments = new JsonObject { ["note"] = note.Replace("epsilon", credential["password"]!.GetValue<string>()) };
+        var credential = PendingApproval.DigestArguments(new JsonObject { ["password"] = "epsilon", ["passphrase"] = "alpha" });
+        var digestArguments = new JsonObject { ["note"] = note.Replace("alpha", credential["passphrase"]!.GetValue<string>())
+            .Replace("epsilon", credential["password"]!.GetValue<string>()) };
         var expected = new JsonObject { ["releaseKey"] = "21", ["tool"] = "WriteFixture",
             ["identity"] = new JsonObject(), ["arguments"] = digestArguments };
         Assert.Equal(PendingApproval.Hash(PendingApproval.Canonical(expected)), card.ArgumentDigest);
@@ -104,5 +106,53 @@ public sealed class CredentialNameTests
         if (release is not ("14sp1" or "15.1" or "16")) expected.Add("serverPassword");
         Assert.Equal(expected.OrderBy(name => name, StringComparer.Ordinal), names);
         Assert.Equal(expected.OrderBy(name => name, StringComparer.Ordinal), responseNames);
+    }
+
+    // FIX-REDACT-1 gap 2: "pwd" anywhere in the normalised name, for the journal, approval card and response rules.
+    [Theory]
+    [InlineData("plcPwd")]
+    [InlineData("dbPwd")]
+    [InlineData("pwd_old")]
+    [InlineData("Plc.PwdHash")]
+    public void Pwd_inside_a_name_is_a_credential_for_every_journal_rule(string name)
+    {
+        Assert.True(CallJournalPayload.IsCredentialName(name));
+        Assert.True(CallJournalPayload.IsResponseCredentialName(name));
+        Assert.True(CallJournalPayload.Sensitive(name));
+        string card = CallJournalPayload.SanitizeApprovalCard(new JsonObject { ["x"] = new JsonObject { [name] = "pwd-value-1" } }.ToJsonString());
+        Assert.DoesNotContain("pwd-value-1", card);
+    }
+
+    // FIX-REDACT-1 gap 1: the journal digest rule covers passphrases and cookies; the Open Pipe correlation id stays visible.
+    [Theory]
+    [InlineData("passphrase", true)]
+    [InlineData("x_passphrase", true)]
+    [InlineData("cookie", true)]
+    [InlineData("setCookie", true)]
+    [InlineData("Session-Cookie", true)]
+    [InlineData("clientCookie", false)]
+    [InlineData("ClientCookie", false)]
+    [InlineData("sk", true)]
+    [InlineData("task", false)]
+    [InlineData("skip", false)]
+    public void Journal_digest_rule_covers_passphrases_and_cookies(string name, bool expected)
+    {
+        Assert.Equal(expected, CallJournalPayload.Sensitive(name));
+        var arguments = CallJournalPayload.RedactArguments(new JsonObject { [name] = "digest-value-1" })!.ToJsonString();
+        Assert.Equal(expected, !arguments.Contains("digest-value-1", StringComparison.Ordinal));
+    }
+
+    // FIX-REDACT-1 gap 3: passphrase and cookie assignments in free text.
+    [Theory]
+    [InlineData("passphrase=pp2 next")]
+    [InlineData("ssh.passphrase: pp2")]
+    [InlineData("Cookie: pp2")]
+    [InlineData("setCookie=pp2")]
+    public void Journal_text_masks_passphrase_and_cookie_assignments(string note)
+    {
+        string journal = CallJournalPayload.Sanitize(new JsonObject { ["note"] = note }.ToJsonString());
+        Assert.DoesNotContain("pp2", journal);
+        Assert.Contains(CallJournalPayload.Hidden, journal);
+        Assert.True(CallJournalPayload.IsCredentialPairName(note.Substring(0, note.IndexOfAny(new[] { '=', ':' }))));
     }
 }

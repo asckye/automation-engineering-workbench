@@ -454,5 +454,17 @@ namespace TiaMcp.Engine.Tests
             Assert.NotEqual(new SecurityIdentifier("S-1-5-21-1-2-3-1001"), ace.SecurityIdentifier);
             Assert.NotEqual(ApprovalPipe.Name(Scratch(), sid), ApprovalPipe.Name(Scratch(), "S-1-5-21-1-2-3-1001"));
         }
+
+        // Saved generation plans keep their digest when their step arguments hold none of the names FIX-REDACT-1 added.
+        [Fact]
+        public void Plan_argument_digest_without_newly_covered_names_is_stable()
+        {
+            var arguments = JsonNode.Parse("""
+                {"blockName":"Motor_FB","password":"p1","apiKey":"k1","task":"Cyclic","skip":false,"releaseKey":"21",
+                 "settings":{"token":"t1","comment":"plain text","clientCookie":"c-17"},"note":"user=admin password=p2"}
+                """);
+            Assert.Equal("sha256:aa68795bdbf1980d8723eaceb574a5d1dd5218aeb6e6d2566d853a59dfb94843",
+                CanonicalJson.ArgumentHash(JsonSerializer.SerializeToElement(arguments)));
+        }
     }
 }

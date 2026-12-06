@@ -56,6 +56,14 @@ public sealed class NativeFailureTextTests
         Assert.Contains("Reason", text, StringComparison.Ordinal);
     }
 
+    // FIX-REDACT-1 gap 3: passphrase and cookie assignments are credential pairs in native failure text.
+    [Theory]
+    [InlineData("Login failed: passphrase=pp2", "Login failed: passphrase=••••")]
+    [InlineData("Key file refused (ssh.passphrase := 'pp2')", "Key file refused (ssh.passphrase := '••••')")]
+    [InlineData("Request rejected; Cookie: pp2", "Request rejected; Cookie: ••••")]
+    public void Compose_masks_passphrase_and_cookie_assignments(string message, string expected)
+        => Assert.Equal(expected, NativeFailureText.Compose(message, null, Array.Empty<string>()));
+
     [Fact]
     public void A_single_digit_credential_preserves_digits_inside_compiler_locations()
         => Assert.Equal("Line 000011: MonKey=••••; operand DB1_1", NativeFailureText.Compose(

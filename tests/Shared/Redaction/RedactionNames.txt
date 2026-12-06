@@ -1816,3 +1816,15 @@ zsw1
 Ключ
 パスワード
 ﬀkey
+dbPwd
+pwd_old
+PlcPwd
+dbPwdOld
+Plc.PwdHash
+setCookie
+ClientCookie
+task
+disk
+sku
+refreshToken
+RefreshToken
