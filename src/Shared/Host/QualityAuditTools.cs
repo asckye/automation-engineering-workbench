@@ -24,6 +24,13 @@ namespace TiaMcpServer.ModelContextProtocol
         private const string SemanticRulesDescription =
             "true adds semantic hazard rules: stateful-on-temp (timers, counters, edge detectors or edge memory in Temp) and state-machine-deadend " +
             "(CASE jumps to an undefined state, or a state without exit). Opt-in; default output is unchanged. " + CrossBlockRulesDescription;
+        private const string PreflightDescription =
+            "true runs the offline import preflight: SCL syntax lint, SimaticML XSD (with schemaDirectory), duplicate block names and numbers, " +
+            "and the semantic rules. Read data.preflight.passed, each check and notRun. Checks files only; the import preview still checks the project. " +
+            "A passing verdict with notRun entries covers only the checks that ran.";
+        private const string SchemaDirectoryDescription =
+            "Absolute local PublicAPI Schemas folder of the target release, used by preflight for fragment XSD checks; empty skips them. " +
+            "Siemens schemas are not shipped. Requires preflight=true; <=128 XSD files, no reparse paths.";
 
         [McpServerTool(Name = "AuditEngineeringExports"),
                 Description("[L2][Validation][FILE] Independent offline engineering quality checks: block names (optional regex policy), duplicate names, " +
@@ -33,7 +40,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 "truncation mark dataComplete=false. Optional NEW absolute .html or .pdf report; PDF requires the companion Python environment (ReportLab). " +
                 "success means the audit executed; qualityPassed is the policy verdict. Does not query native cross references, connect to TIA, certify " +
                 "hardware or compile. Enable semanticRules to check for stateful instances or edge memory in Temp and CASE state-machine dead ends. " +
-                CrossBlockRulesDescription)]
+                CrossBlockRulesDescription + " preflight=true is the offline check before a directory batch import.")]
         public CallToolResult AuditEngineeringExportsV4(
             [Description("Existing absolute directory of exported XML/SCL/S7DCL/AML files.")] string directoryPath,
             [Description("rules: XPathRule[]. Supply the structured value directly; exact camelCase fields, no null or JSON string encoding.")] XPathRule[]
@@ -41,10 +48,13 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("Optional regex naming policy; empty disables naming-policy findings.")] string blockNamePattern = "",
             [Description("Maximum networks per block before a warning, 1..10000.")] int maxNetworks = 100,
             [Description("Optional new absolute .html/.pdf report path; empty returns JSON only.")] string reportPath = "",
-            [Description(SemanticRulesDescription)] bool semanticRules = false)
+            [Description(SemanticRulesDescription)] bool semanticRules = false,
+            [Description(PreflightDescription)] bool preflight = false,
+            [Description(SchemaDirectoryDescription)] string schemaDirectory = "")
             => OfflineContracts
                 .Run("AuditEngineeringExports", () =>
-                    AuditEngineeringExports(directoryPath, OfflineContracts.Domain(rules, "[]"), blockNamePattern, maxNetworks, reportPath, semanticRules),
+                    AuditEngineeringExports(directoryPath, OfflineContracts.Domain(rules, "[]"), blockNamePattern, maxNetworks, reportPath,
+                        semanticRules, preflight, schemaDirectory),
                     writes: !string.IsNullOrWhiteSpace(reportPath), current: false);
 
         public ResponseMessage AuditEngineeringExports([Description("Existing absolute directory of exported XML/SCL/S7DCL/AML files.")] string directoryPath,
@@ -52,7 +62,9 @@ namespace TiaMcpServer.ModelContextProtocol
                 [Description("Optional regex naming policy; empty disables naming-policy findings.")] string blockNamePattern = "",
                 [Description("Maximum networks per block before a warning, 1..10000.")] int maxNetworks = 100,
                 [Description("Optional new absolute .html/.pdf report path; empty returns JSON only.")] string reportPath = "",
-                [Description(SemanticRulesDescription)] bool semanticRules = false)
+                [Description(SemanticRulesDescription)] bool semanticRules = false,
+                [Description(PreflightDescription)] bool preflight = false,
+                [Description(SchemaDirectoryDescription)] string schemaDirectory = "")
             => OfflineToolExecution.RunOfflineAnalysisTool("AuditEngineeringExports", (meta, beginWrite) =>
             {
                 var output = string.IsNullOrEmpty(reportPath) ? null : OfflineToolExecution.PlanOutput(reportPath, nameof(reportPath),
@@ -60,7 +72,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 bool pdf = reportPath.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase);
                 if (output != null && !pdf && !reportPath.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
                     throw new AdapterPreconditionException("Set reportPath to a new .html or .pdf file.", "reportPath");
-                var result = EngineeringQualityAudit.Audit(directoryPath, rulesJson, blockNamePattern, maxNetworks, semanticRules);
+                var result = EngineeringQualityAudit.Audit(directoryPath, rulesJson, blockNamePattern, maxNetworks, semanticRules, preflight, schemaDirectory);
                 foreach (var item in result) meta[item.Key] = item.Value?.DeepClone();
                 if (output != null)
                 {
@@ -88,7 +100,8 @@ namespace TiaMcpServer.ModelContextProtocol
                     }
                     meta["report"] = NativeFileOutput.Verify(output);
                 }
-                return "Audit executed. Inspect qualityPassed, dataComplete, findings and notEvaluated rules.";
+                const string summary = "Audit executed. Inspect qualityPassed, dataComplete, findings and notEvaluated rules";
+                return summary + (preflight ? " and data.preflight.passed, checks and notRun." : ".");
             });
     }
 }

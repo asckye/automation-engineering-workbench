@@ -1,0 +1,12 @@
+FUNCTION "FC_Add" : Int
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+VAR_INPUT
+    LeftValue : Int;
+    RightValue : Int;
+END_VAR
+BEGIN
+    #FC_Add := #LeftValue + #RightValue;
+    IF #LeftValue > 0 THEN
+        #FC_Add = #LeftValue;
+END_FUNCTION

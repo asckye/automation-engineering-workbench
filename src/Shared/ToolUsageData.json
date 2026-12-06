@@ -11597,6 +11597,13 @@
         }
       },
       "operations": {
+        "preflight": {
+          "argumentsMode": "complete",
+          "arguments": {
+            "directoryPath": "C:\\Examples",
+            "preflight": true
+          }
+        },
         "semanticRules": {
           "argumentsMode": "complete",
           "arguments": {
@@ -37373,12 +37380,26 @@
               "exampleValue": "<reportPath from this operation's target or user input>",
               "requiresBinding": true
             },
+            "preflight": {
+              "exampleValue": true
+            },
+            "schemaDirectory": {
+              "exampleValue": "<absolute PublicAPI Schemas folder for the selected TIA release>",
+              "requiresBinding": true
+            },
             "semanticRules": {
               "exampleValue": true,
               "description": "Enable block-local and cross-block semantic hazard rules. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it."
             }
           },
           "operations": {
+            "preflight": {
+              "argumentsMode": "complete",
+              "arguments": {
+                "directoryPath": "C:\\Examples",
+                "preflight": true
+              }
+            },
             "semanticRules": {
               "argumentsMode": "complete",
               "arguments": {
@@ -37389,6 +37410,9 @@
           },
           "validation": "Schema/managed fixture checks only. Newly enabled release behaviorPolicy=current / NOT RUN; VM acceptance pending.",
           "resultReading": [
+            "Read data.preflight.passed before a directory batch import. An empty directory or a truncated audit cannot pass.",
+            "Each data.preflight.checks[].status gives the syntax, schemaAndNames or semantic verdict. Read findings for the affected files and lines.",
+            "Read data.preflight.notRun and each check's notRun for gaps. A passing verdict with gaps covers only the checks that ran. The import preview checks conflicts with the project.",
             "stateful-on-temp is an error. Inspect the Temp instance or the edge-memory operand on the indicated bit pin.",
             "state-machine-deadend is a warning for a CASE jump to an undefined state and info for a branch without an exit. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it.",
             "multi-assign-coil checks global operands (DB members and PLC tags) only. It warns once per extra LAD/FBD assign coil on the same element or slice, including tag aliases at a %Q/%M address. The message lists the coil sites. Variable or expression indices, set/reset coils, SCL assignments and call or part outputs are excluded.",
@@ -54171,12 +54195,26 @@
               "exampleValue": "<reportPath from this operation's target or user input>",
               "requiresBinding": true
             },
+            "preflight": {
+              "exampleValue": true
+            },
+            "schemaDirectory": {
+              "exampleValue": "<absolute PublicAPI Schemas folder for the selected TIA release>",
+              "requiresBinding": true
+            },
             "semanticRules": {
               "exampleValue": true,
               "description": "Enable block-local and cross-block semantic hazard rules. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it."
             }
           },
           "operations": {
+            "preflight": {
+              "argumentsMode": "complete",
+              "arguments": {
+                "directoryPath": "C:\\Examples",
+                "preflight": true
+              }
+            },
             "semanticRules": {
               "argumentsMode": "complete",
               "arguments": {
@@ -54187,6 +54225,9 @@
           },
           "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN.",
           "resultReading": [
+            "Read data.preflight.passed before a directory batch import. An empty directory or a truncated audit cannot pass.",
+            "Each data.preflight.checks[].status gives the syntax, schemaAndNames or semantic verdict. Read findings for the affected files and lines.",
+            "Read data.preflight.notRun and each check's notRun for gaps. A passing verdict with gaps covers only the checks that ran. The import preview checks conflicts with the project.",
             "stateful-on-temp is an error. Inspect the Temp instance or the edge-memory operand on the indicated bit pin.",
             "state-machine-deadend is a warning for a CASE jump to an undefined state and info for a branch without an exit. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it.",
             "multi-assign-coil checks global operands (DB members and PLC tags) only. It warns once per extra LAD/FBD assign coil on the same element or slice, including tag aliases at a %Q/%M address. The message lists the coil sites. Variable or expression indices, set/reset coils, SCL assignments and call or part outputs are excluded.",

@@ -1,0 +1,27 @@
+{
+  "validatedFragments": [
+    {
+      "element": "{http://www.siemens.com/automation/Openness/SW/Interface/v5}Sections",
+      "sourceLine": 2,
+      "schema": "SW.InterfaceSections_v5.xsd",
+      "schemaSha256": "c75ca46a2b569101f76388076a95f2b925e951dd6363d8237dd9deeb55fdf1a2",
+      "passed": false
+    }
+  ],
+  "skippedFragments": [],
+  "issues": [
+    {
+      "severity": "Error",
+      "element": "{http://www.siemens.com/automation/Openness/SW/Interface/v5}Sections",
+      "message": "The required attribute \u0027Name\u0027 is missing."
+    }
+  ],
+  "errorCount": 1,
+  "warningCount": 0,
+  "issuesTruncated": false,
+  "fragmentSchemasPassed": false,
+  "wholeDocumentValidated": false,
+  "nativeImportValidated": false,
+  "networkAccessed": false,
+  "scope": "Only recognized interface/network fragments against supplied local XSDs. No full Document, cross-object semantic, CPU, native import or compilation validation. No missing schema is treated as a pass."
+}

@@ -1,0 +1,139 @@
+{
+  "filesFound": 4,
+  "filesInspected": 4,
+  "blocksInspected": 3,
+  "findings": [
+    {
+      "file": "$FIXTURE/FC_Add.scl",
+      "rule": "block-comment",
+      "severity": "warning",
+      "message": "No block title/comment or source comment found."
+    },
+    {
+      "file": "$FIXTURE/FC_Add.scl",
+      "rule": "network-comment",
+      "severity": "info",
+      "message": "Network 1 has no title/comment."
+    },
+    {
+      "file": "$FIXTURE/FC_Add.scl",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "$FIXTURE/FC_Add.scl",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "$FIXTURE/FC_Add.scl",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "$FIXTURE/FC_AddBroken.scl",
+      "rule": "duplicate-block-name",
+      "severity": "warning",
+      "message": "Also present in $FIXTURE/FC_Add.scl; inspect PLC/unit namespaces before treating as a collision."
+    },
+    {
+      "file": "$FIXTURE/FC_AddBroken.scl",
+      "rule": "block-comment",
+      "severity": "warning",
+      "message": "No block title/comment or source comment found."
+    },
+    {
+      "file": "$FIXTURE/FC_AddBroken.scl",
+      "rule": "network-comment",
+      "severity": "info",
+      "message": "Network 1 has no title/comment."
+    },
+    {
+      "file": "$FIXTURE/FC_AddBroken.scl",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "$FIXTURE/FC_AddBroken.scl",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "$FIXTURE/FC_AddBroken.scl",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB.xml",
+      "rule": "block-comment",
+      "severity": "warning",
+      "message": "No block title/comment or source comment found."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB.xml",
+      "rule": "network-comment",
+      "severity": "info",
+      "message": "Network 1 has no title/comment."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB_Copy.xml",
+      "rule": "block-comment",
+      "severity": "warning",
+      "message": "No block title/comment or source comment found."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB_Copy.xml",
+      "rule": "network-comment",
+      "severity": "info",
+      "message": "Network 1 has no title/comment."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB_Copy.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB_Copy.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB_Copy.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    }
+  ],
+  "totalFindings": 21,
+  "failures": [],
+  "rules": [],
+  "dataComplete": true,
+  "qualityPassed": false,
+  "scope": "Only supplied export documents and selected policies. Not a Siemens style-guide certification, native compilation, hardware safety check or complete project/reference analysis. Unmatched custom rules are not evaluated, not passed."
+}

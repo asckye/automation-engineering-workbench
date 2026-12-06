@@ -14,10 +14,15 @@ using TiaMcp.Adapters.Contracts;
 namespace TiaMcpServer.ModelContextProtocol
 {
     /// <summary>Independent rule implementation; no tia-linter/TiaUtilities GPL source used.</summary>
-    public static class EngineeringQualityAudit
+    public static partial class EngineeringQualityAudit
     {
-        public static JsonObject Audit(string directory, string rulesJson, string blockNamePattern, int maxNetworks, bool semanticRules = false)
+        public static JsonObject Audit(string directory, string rulesJson, string blockNamePattern, int maxNetworks, bool semanticRules = false,
+            bool preflight = false, string schemaDirectory = "")
         {
+            if (!preflight && !string.IsNullOrEmpty(schemaDirectory))
+                throw new AdapterPreconditionException("schemaDirectory belongs to preflight.", "schemaDirectory");
+            var import = preflight ? new ImportPreflight(schemaDirectory) : null;
+            semanticRules |= preflight;
             if (!Path.IsPathRooted(directory) || !Directory.Exists(directory))
                 throw new AdapterPreconditionException("Supply an existing absolute export directory.", "directoryPath");
             if (maxNetworks < 1 || maxNetworks > 10000) throw new AdapterPreconditionException("Set maxNetworks to 1..10000.", "maxNetworks");
@@ -67,10 +72,18 @@ namespace TiaMcpServer.ModelContextProtocol
                 totalFindings++;
                 return findings.Count < 2000;
             }
-            void Finding(string file, string rule, string severity, string detail)
+            void Finding(string file, string rule, string severity, string detail, Check? check = null, int? line = null)
             {
-                if (KeepNextFinding()) findings
-                    .Add(new JsonObject { ["file"] = file, ["rule"] = rule, ["severity"] = severity, ["message"] = detail });
+                check?.Record(severity);
+                if (!KeepNextFinding()) return;
+                var row = new JsonObject { ["file"] = file, ["rule"] = rule, ["severity"] = severity, ["message"] = detail };
+                if (line.HasValue) row["line"] = line.Value;
+                findings.Add(row);
+            }
+            void SemanticFinding(JsonObject row)
+            {
+                import?.Semantic.Record(row["severity"]!.GetValue<string>());
+                if (KeepNextFinding()) findings.Add(row);
             }
             var fbNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var skipped = new JsonArray();
@@ -89,11 +102,12 @@ namespace TiaMcpServer.ModelContextProtocol
                     notCovered.Add(new JsonObject { ["block"] = ".", ["reason"] = "Duplicate block names (" + string.Join(", ", duplicateNames)
                         + ") suggest more than one PLC or unit in this directory. Cross-block results may mix programs." });
                 foreach (var finding in PlcCrossBlockHazardAnalyzer.Analyze(index, notCovered))
-                    if (KeepNextFinding()) findings.Add(finding);
+                    SemanticFinding(finding);
             }
 
             void Inspect(string file, bool indexNames)
             {
+                Check? activeCheck = import?.Syntax;
                 try
                 {
                     if (new FileInfo(file).Length > 16 * 1024 * 1024) throw new InvalidDataException("Export exceeds 16 MiB audit limit.");
@@ -104,7 +118,7 @@ namespace TiaMcpServer.ModelContextProtocol
                         using (var reader = XmlReader
                                 .Create(file, new XmlReaderSettings {
                                     DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 16 * 1024 * 1024 }))
-                            xml = XDocument.Load(reader);
+                            xml = XDocument.Load(reader, preflight && !indexNames ? LoadOptions.SetLineInfo : LoadOptions.None);
                     }
                     if (indexNames && extension != ".aml")
                         index!.Read(file, Path.GetFullPath(file).Substring(root.Length).Replace('\\', '/'), xml);
@@ -119,6 +133,12 @@ namespace TiaMcpServer.ModelContextProtocol
                                 if (!string.IsNullOrEmpty(name)) fbNames.Add(name!);
                             }
                             return;
+                        }
+                        if (extension == ".xml" && import != null)
+                        {
+                            activeCheck = import.SchemaAndNames;
+                            import.ValidateXml(xml, (line, message) => Finding(file, "xsd", "error", message, import.SchemaAndNames, line));
+                            activeCheck = import.Syntax;
                         }
                         foreach (var rule in rules.OfType<JsonObject>())
                         {
@@ -136,28 +156,44 @@ namespace TiaMcpServer.ModelContextProtocol
                                         .LocalName + ": " + element.Value.Substring(0, Math.Min(200, element.Value.Length)));
                             }
                         }
-                        // Hardware, library and metadata exports use the explicit XML rules above.
-                        if (!xml.Descendants()
+                        // Include UDT names in the import preflight. Other non-block exports only use XML checks.
+                        if (!(preflight && extension == ".xml" && OfflineAnalysisLogic.SimaticBlock(xml.Root!)?.Name.LocalName == "SW.Types.PlcStruct")
+                            && !xml.Descendants()
                                 .Any(e => e.Name.LocalName.StartsWith("SW.Blocks.", StringComparison.Ordinal) && e.Name.LocalName != "SW.Blocks.CompileUnit"))
                             return;
                     }
-                    var doc = OfflineAnalysisLogic.ParseFile(file);
+                    var doc = OfflineAnalysisLogic.ParseFile(file, out var source);
                     if (indexNames)
                     {
                         if (doc.BlockType == "FB" && doc.BlockName.Length != 0) fbNames.Add(doc.BlockName);
                         return;
                     }
+                    if (import != null)
+                    {
+                        if (extension == ".scl" || extension == ".s7dcl") import.HasTextSources = true;
+                        if (extension == ".scl")
+                            foreach (var lint in PlcDocumentationLogic.LintScl(source))
+                                Finding(file, lint.Rule, lint.Severity, lint.Message, import.Syntax, lint.Line);
+                        if (extension == ".xml")
+                            foreach (string conflict in import.NumberConflicts(doc))
+                                Finding(file, "duplicate-block-number", "warning", conflict, import.SchemaAndNames);
+                    }
                     foreach (var warning in doc.Warnings) Finding(file, "parser-scope", "info", warning);
-                    if (doc.BlockName.Length == 0) { Finding(file, "block-name-missing", "warning", "No block declaration/name found."); return; }
+                    if (doc.BlockName.Length == 0)
+                    {
+                        Finding(file, "block-name-missing", "warning", "No block declaration/name found.", import?.SchemaAndNames);
+                        return;
+                    }
                     if (names != null && !names.IsMatch(doc.BlockName))
                         Finding(file, "block-name-policy", "warning", "Name does not match configured policy: " + doc.BlockName);
                     if (blocks.TryGetValue(doc.BlockName, out var prior))
                     {
                         if (semanticRules) duplicateNames.Add(doc.BlockName);
                         Finding(file, "duplicate-block-name", "warning", "Also present in " + prior
-                            + "; inspect PLC/unit namespaces before treating as a collision.");
+                            + "; inspect PLC/unit namespaces before treating as a collision.", import?.SchemaAndNames);
                     }
                     else blocks[doc.BlockName] = file;
+                    if (preflight && extension == ".xml" && doc.BlockType == "PlcStruct") return;
                     if (doc.Comment.Length == 0 && doc.Title.Length == 0 && doc.CommentLines == 0)
                         Finding(file, "block-comment", "warning", "No block title/comment or source comment found.");
                     if (doc.Networks.Count > maxNetworks)
@@ -168,11 +204,15 @@ namespace TiaMcpServer.ModelContextProtocol
                         if (!doc.Attributes.TryGetValue(metadata, out var value) || string.IsNullOrWhiteSpace(value))
                             Finding(file, "metadata-" + metadata, "info", "Export does not contain " + metadata + ".");
                     if (semanticRules)
+                    {
+                        activeCheck = import?.Semantic;
                         foreach (var finding in PlcSemanticHazardAnalyzer.Analyze(doc, xml, fbNames, skipped))
-                            if (KeepNextFinding()) findings.Add(finding);
+                            SemanticFinding(finding);
+                    }
                 }
                 catch (Exception ex)
                 {
+                    if (activeCheck != null) activeCheck.Failed = true;
                     if (failedFiles.Add(file)) failures.Add(new JsonObject { ["file"] = file, ["error"] = ex.Message });
                 }
             }
@@ -194,6 +234,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 };
             if (semanticRules)
                 report["semanticScope"] = new JsonObject { ["semanticRules"] = true, ["skipped"] = skipped, ["semanticNotCovered"] = notCovered };
+            if (import != null) report["preflight"] = import.Result(blocks.Count, skipped.Count, files.Count > 1000, totalFindings > findings.Count);
             return report;
         }
         private static Regex Pattern(string value) => new Regex(value, RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(250));

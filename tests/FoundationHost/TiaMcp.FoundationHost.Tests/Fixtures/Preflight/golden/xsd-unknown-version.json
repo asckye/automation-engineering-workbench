@@ -1,0 +1,18 @@
+{
+  "validatedFragments": [],
+  "skippedFragments": [
+    {
+      "element": "{http://www.siemens.com/automation/Openness/SW/Interface/v6}Sections",
+      "reason": "Exact schema unavailable or fragment unsupported"
+    }
+  ],
+  "issues": [],
+  "errorCount": 0,
+  "warningCount": 0,
+  "issuesTruncated": false,
+  "fragmentSchemasPassed": false,
+  "wholeDocumentValidated": false,
+  "nativeImportValidated": false,
+  "networkAccessed": false,
+  "scope": "Only recognized interface/network fragments against supplied local XSDs. No full Document, cross-object semantic, CPU, native import or compilation validation. No missing schema is treated as a pass."
+}

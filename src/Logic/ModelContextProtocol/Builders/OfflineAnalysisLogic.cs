@@ -150,12 +150,15 @@ namespace TiaMcpServer.ModelContextProtocol
         public static BlockDocument ParseFile(string path) => ParseFile(path, null);
 
         internal static BlockDocument ParseFile(string path, Action<string, bool>? readSdDeclaration, bool readResources = true)
+            => ParseFile(path, out _, readSdDeclaration, readResources);
+
+        internal static BlockDocument ParseFile(string path, out string text, Action<string, bool>? readSdDeclaration = null, bool readResources = true)
         {
             if (string.IsNullOrWhiteSpace(path) || !Path.IsPathRooted(path))
                 throw new ArgumentException("Absolute document file path required: '" + path + "'.");
             if (Directory.Exists(path)) throw new ArgumentException("Path is a directory, a document file is required: '" + path + "'.");
             if (!File.Exists(path)) throw new FileNotFoundException("Document not found: " + path, path);
-            var text = File.ReadAllText(path, Encoding.UTF8);
+            text = File.ReadAllText(path, Encoding.UTF8);
             string? s7res = null;
             var resPath = Path.ChangeExtension(path, ".s7res");
             if (readResources && !string.Equals(resPath, path, StringComparison.OrdinalIgnoreCase) && File.Exists(resPath))
