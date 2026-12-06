@@ -29,7 +29,7 @@ internal static partial class WrapLongLines
         "src/Adapters/Native/Optional/StartdrivePolicy.cs", "src/Adapters/Native/Optional/SivarcPolicy.cs",
         "src/Adapters/Native/Optional/DccPolicy.cs",
         // AnalyzerWarnings baseline members include Description argument tokens.
-        "src/Shared/HardwareNetworkTools.cs",
+        "src/Host/Tools/Hardware/HardwareNetworkTools.cs",
         // AnalyzerWarnings anchors the ArgumentException in ImportStagingStore.Validate.
         "src/Logic/ModelContextProtocol/ImportStagingStore.cs"
     ];

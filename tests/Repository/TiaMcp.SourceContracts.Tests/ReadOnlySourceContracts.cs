@@ -441,7 +441,7 @@ public sealed class ReadOnlySourceContracts
         Contains(modules, "provider.FindModuleTypes(partial)", "var typeIdentifiers = new List<string> { resolved.TypeIdentifier };");
         Excludes(modules, "BuildPlugTypeIdentifiers", "TryFormatMlfbWithSpaces");
         // The scaffold passes the requested version and the HMI type; there is no empty family default create.
-        var scaffold = Read("src/Shared/ProjectLifecycleProjectTools.cs");
+        var scaffold = Read("src/Host/Tools/Session/ProjectLifecycleProjectTools.cs");
         Contains(scaffold, "_service.AddDeviceWithFallback(plcMlfb, plcVersion, plcName, plcFamily)", "_service.AddDeviceWithFallback(hmiMlfb, hmiVersion, hmiName, hmiFamily)",
             "DeviceCreationRules.SpecProblem(plcMlfb, plcVersion, \"plcMlfb\", \"plcVersion\")");
         Excludes(scaffold, "AddDeviceWithFallback(\"\", \"\", hmiName, hmiFamily)", "AddDeviceWithFallback(plcMlfb, \"\", plcName, plcFamily)");

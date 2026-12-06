@@ -97,8 +97,8 @@
     <Compile Include="../../../src/OnlineChannels/Simulation/PlcSimAdvancedAdapter.cs" />
     <Compile Include="../../../src/OnlineChannels/Simulation/PlcSimAdvancedValueAdmission.cs" />
     <Compile Include="../../../src/Shared/CompilerDiagnostics.cs" />
-    <Compile Include="../../../src/Shared/DeviceServiceObjectRules.cs" />
-    <Compile Include="../../../src/Shared/HardwareUtilityRules.cs" />
+    <Compile Include="../../../src/Host/Tools/Hardware/DeviceServiceObjectRules.cs" />
+    <Compile Include="../../../src/Host/Tools/Hardware/HardwareUtilityRules.cs" />
     <Compile Include="../../../src/Host/Tools/Hmi/HmiTagDeletionTools.cs" />
     <Compile Include="../../../src/Shared/ImportDependencyPlanner.cs" />
     <Compile Include="../../../src/Host/Tools/Hmi/MotionProDiagClassicHmiLogic.cs" />

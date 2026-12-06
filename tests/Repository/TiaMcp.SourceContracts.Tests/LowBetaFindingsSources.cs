@@ -19,8 +19,8 @@ public sealed class LowBetaFindingsSources
     }
 
     [Theory]
-    [InlineData("src/Shared/HardwareAddressTools.cs")]
-    [InlineData("src/Shared/ModulesTools.cs")]
+    [InlineData("src/Host/Tools/Hardware/HardwareAddressTools.cs")]
+    [InlineData("src/Host/Tools/Hardware/ModulesTools.cs")]
     [InlineData("src/Adapters/Native/Plc/PlcOrganisationAdapter.Delete.cs")]
     public void Write_warnings_use_plain_text_and_separate_sentences(string path)
     {
