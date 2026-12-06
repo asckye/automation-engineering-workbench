@@ -1,6 +1,6 @@
-# 路线图与待办（v4.2.0）
+# 路线图与待办（v4.3.0）
 
-状态：现行 · 最后核对：2026-12-05，master `5da3d103`；v4.2.0 已发布（2026-12-05，功能版，GitHub latest）
+状态：现行 · 最后核对：2026-12-05，master `5faec33b`；v4.2.0 已发布（2026-12-05，功能版，GitHub latest），4.3.0 准备发布
 
 本页是开发计划：按版本记录范围、任务状态、放行门槛和待维护者决定，取代已归档的[路线图](../archive/development/roadmap.md)和[重构计划](../archive/development/refactor-plan.md)（阶段 0–8 的 P0–P8 任务表、历史目标和风险留在那里）。
 
@@ -438,18 +438,20 @@ GA-LOWS 由离线测试和 V17 真实复验数据的回放覆盖，不在真机�
 | FEAT-VC-b | `RunPlcSimAdvancedTestScenario` 公开 `cycles` 等步骤，新增 `waitUntil` 步骤和逐周期变化录波（`traceTags`）；虚拟时间推进先在 VM 上列出 API 成员再做 | 4.2，已合并 `5a29a7da`（2026-12-05，第一批）；虚拟时间推进等 VM 取样 | 2026-12-03 |
 | FEAT-VC-c | 同一工具的场景可选 `plantModel`：数字反馈、气缸、一阶惯性/积分、PROFIdrive 握手四类模型和故障注入，纯逻辑计算 | 4.2，已合并 `d917773e`（2026-12-05，第二批）；PROFIdrive 状态字边界与模型调用计数两项 LOW 记在收件箱 | 2026-12-03 |
 | FEAT-PROD-b | `AnalyzePlcReferences` 索引 V20/V21 `.s7dcl` 的调用与读写点（解析器已有，缺读写点抽取）；`.s7res` 回写不做 | 4.2，已合并 `ebc60208`（2026-12-05，第一批）；`.s7res` 回写不做 | 2026-12-03 |
-| FEAT-AUDIT-b | `AnalyzePlcReferences` 增加 `unusedDefinitions`、`readOnlyUnwritten` 动作；SCL CASE 顺控状态机提取与 Mermaid 图 | 4.2，b1 已合并 `055495b6`（2026-12-05，第二批）；b2 已合并 `27f57192`（2026-12-05，4.3：`stateMachines` 动作列出 SCL CASE 步序并画 Mermaid 状态图） | 2026-12-03 |
-| FEAT-PROD-c | 项目文本翻译：待译分片、术语表与占位符校验、回填到副本 | 转 4.3 第 4 批；方案与新增工具名已批准（2026-12-05），等 VM 上的真实 XLSX 列布局 | 2026-12-05 |
+| FEAT-AUDIT-b | `AnalyzePlcReferences` 增加 `unusedDefinitions`、`readOnlyUnwritten` 动作；SCL CASE 顺控状态机提取与 Mermaid 图 | 4.2，b1 已合并 `055495b6`（2026-12-05，第二批）；b2 已合并 `27f57192`（2026-12-05，进 4.3.0：`stateMachines` 动作列出 SCL CASE 步序并画 Mermaid 状态图） | 2026-12-03 |
+| FEAT-PROD-c | 项目文本翻译：待译分片、术语表与占位符校验、回填到副本 | 转 4.4 第 4 批；方案与新增工具名已批准（2026-12-05），等 VM 上的真实 XLSX 列布局 | 2026-12-05 |
 | FEAT-MIG-a | STL/AWL 结构与寻址风险拆解；WinCC Unified JS 中经典 VBS 写法的检查（只提示，不拦截写入） | 4.2，a1 已合并 `33bcf997`（2026-12-05，第二批：`AnalyzePlcSclSource` 的 `language` 参数）；a2 待 VM 样本与新增载体批准 | 2026-12-03 |
 | FEAT-GUARD-a | 覆盖写入前的目标状态复核，只做 PLC 块、UDT 和变量表：预览时记下目标状态（`ModifiedDate`，V15.1 起加指纹），worker 在同一调用里写前复核，不一致报 `PLAN_STALE`；批准多一次只读调用；核对导入现有错误码不变；排在 STAGED-41 第二部分之后；“已是目标内容则不写”仍不做 | 4.2，已合并 `52359c13`、`032815e4`（2026-12-05，第一批）；VM 上核对修改时间与指纹在恢复导出和编译后保持不变 | 2026-12-03 |
-| 生态目录刷新 | `reference/v21-ecosystem.json` 新条目由 Opus 按证据准则核实后再改，修正过时的 `ourTools` | 4.3；11 个改名的 `ourTools` 已更正并加了名称检查（LOWS-43，`2aea5a08`）；ECO-REFRESH 已合并 `ec45e6c5`（2026-12-05）：按 2026-12-05 读取的上游证据核实，目录 86 → 99 条，每条核对过的条目带 `checkedAt` | 2026-12-03 |
+| 生态目录刷新 | `reference/v21-ecosystem.json` 新条目由 Opus 按证据准则核实后再改，修正过时的 `ourTools` | 4.3.0；11 个改名的 `ourTools` 已更正并加了名称检查（LOWS-43，`2aea5a08`）；ECO-REFRESH 已合并 `ec45e6c5`（2026-12-05）：按 2026-12-05 读取的上游证据核实，目录 86 → 99 条，每条核对过的条目带 `checkedAt` | 2026-12-03 |
 | FEAT-VC-d | PLCSIM Advanced 硬件中断与存档点、联合验收配方 | 4.2，第 4 梯队；等 VM 上的 API 成员清单，配方须先实测 | 2026-12-03 |
-| FEAT-PROD-d | 本机 TIA 离线帮助检索 | 转 4.3 第 2 批；方案与新增工具名已批准（2026-12-05），帮助格式已在 VM 取样 | 2026-12-05 |
+| FEAT-PROD-d | 本机 TIA 离线帮助检索 | 转 4.4 第 2 批；方案与新增工具名已批准（2026-12-05），帮助格式已在 VM 取样 | 2026-12-05 |
 | FEAT-MIG-b | AML 离线对账；驱动与工艺轴一致性核对等真机证据 | 4.2，第 4 梯队；等 AML 样本 | 2026-12-03 |
 
-## 4.2.1
+## 4.3.0
 
-### 审查修复（维护者 2026-12-05 决定先发 4.2.1，再进 4.3）
+### 审查修复（维护者 2026-12-05 决定先发修复版，再做组件库）
+
+维护者 2026-12-05 原定把这批修复作为 4.2.1 发布；准备发布时 master 已含 4.3 第 0 批和 4.2 遗留（README 重写、`stateMachines` 新动作、`DeletePlcTagTable` 预览、LOWS-43、生态目录刷新），按 CHANGELOG 的语义化版本规则应升次版本号，master 又是唯一发布分支，维护者同日决定改发 4.3.0，原定 4.3 的组件库与极速工程工作顺延为 4.4。
 
 来自 2026-12-05 的外部优化方案（Batch 1–3），各条前提已对照 `8893a1f5` 核实，过时或有意设计的条目在任务说明中更正后剔除（`IF..THEN` 分句本就正确、`TracedReadBound` 按设计、`OpenProject` 的 UNC 有意放行且有测试固定、安装器只加单步超时不改去重和版本界）。断言改动按 [ADR 0043](../standards/decisions/0043-recording-maintainer-approvals.md) 登记在 `41c84b50`。
 
@@ -462,11 +464,13 @@ GA-LOWS 由离线测试和 V17 真实复验数据的回放覆盖，不在真机�
 | FIX-CI-DOC-42 | CI 补跑 operator-host、updater、shared-session、plugin-launcher 套件；验证页 studio-gui 最低数更正 | 已合并 `da5c310a`（2026-12-05） |
 | 真机状态表刷新 | 用 `bin-build/vm-test` 中 4.1–4.2 的复测记录刷新[真机工具状态表](../reference/real-machine-status.md) | 未开始（主机任务） |
 
-后续（维护者 2026-12-05 决定）：全部版本都报 `UNSUPPORTED_CAPABILITY` 的 13 个工具在 4.3 按 [ADR 0041](../standards/decisions/0041-unregister-cfc-chart-protection.md) 的做法撤下注册，并收紧 `RunToolTransaction.calls` 的参数结构；两者都改变对外契约，须重新捕获八版基线并登记批准。
+后续（维护者 2026-12-05 决定）：全部版本都报 `UNSUPPORTED_CAPABILITY` 的 13 个工具在 4.4 按 [ADR 0041](../standards/decisions/0041-unregister-cfc-chart-protection.md) 的做法撤下注册，并收紧 `RunToolTransaction.calls` 的参数结构；两者都改变对外契约，须重新捕获八版基线并登记批准。
 
-## 4.3
+## 4.4
 
 ### 外挂组件库、工作台组件库页与极速工程闭环（维护者 2026-12-05 批准）
+
+原定为 4.3，4.3.0 改为发布修复批后顺延为 4.4（2026-12-05）；交接文件和批准记录中的“4.3 交接授权 N”名称不变。第 0 批 DOCS-README 已随 4.3.0 发布。
 
 来自 2026-12-05 的交接（收件箱 `bin-build/refactor/tasks/WORKBENCH-LIBRARY-AND-SPEED-HANDOFF.md`）。维护者 2026-12-05 在 v4.2.0 公开后明确批准交接头部的四项授权，原话见下；转写时按 [ADR 0043](../standards/decisions/0043-recording-maintainer-approvals.md) 记下日期和依据。四项授权批准方向和接口扩展；各批任务中因设计有意改变而需要改动的检查、断言或基线，仍逐条以“Record maintainer approval”提交登记，依据写“维护者 2026-12-05 批准 4.3 交接授权 N”，不在授权范围内的检查改动先问维护者。交接中的前提在写任务说明前逐条对照当时的 master 核实，过时的在任务说明中更正。
 
@@ -492,7 +496,7 @@ GA-LOWS 由离线测试和 V17 真实复验数据的回放覆盖，不在真机�
 | FEAT-MECH-a | 库块伴随的 `plantModel` 模板和硬件特征到库驱动块的推荐配对 | 第 4 批 | 未开始 |
 | FEAT-PROD-c | 见 4.2 表；方案与工具名已批准，等 VM 上的真实 XLSX 列布局 | 第 4 批 | 等样本 |
 
-4.2 的遗留（C4a、LOWS-43、FEAT-AUDIT-b2、生态目录刷新）由另一会话按 4.2 表推进；两边一次只跑一个主机门禁。FEAT-MIG-b、FEAT-VC-d 仍等 VM 样本。
+4.2 的遗留（C4a、LOWS-43、FEAT-AUDIT-b2、生态目录刷新）已合并，随 4.3.0 发布；两边一次只跑一个主机门禁。FEAT-MIG-b、FEAT-VC-d 仍等 VM 样本。
 
 ## 调查提议（2026-11-04 已排期）
 

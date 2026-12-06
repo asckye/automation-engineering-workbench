@@ -5,7 +5,7 @@
 An MCP server and Windows desktop Workbench for Siemens TIA Portal Openness across eight exact releases: **V14 SP1, V15.1, and V16–V21**. Whether you are troubleshooting an unfamiliar legacy project, auditing hardware I/O tables, generating PLC/HMI code with AI coding agents, running hardware-free virtual commissioning, or migrating S7-300 / Classic HMI logic, writes are guarded by default by read-only previews, Workbench human approvals, and hash-chained audit logs.
 
 > [!NOTE]
-> **Name and release status:** Formerly **TIA Portal Openness MCP**. Executables (`TiaOpenness.exe`), the Claude Code plugin ID `tia-portal-openness-mcp`, and the MCP server name `tia-portal` keep their original names so existing configurations continue to work. GitHub redirects old repository links. This page documents the 4.x source (current release: [v4.2.0](docs/releases/v4.2.0.md), GitHub **Latest**). The 3.3 updater does not offer 4.x; install it side by side as described in the [3.3 to 4.0 migration guide](docs/guides/migrate-3.3-to-4.0.md). For a downloaded release, use the documentation bundled inside its archive.
+> **Name and release status:** Formerly **TIA Portal Openness MCP**. Executables (`TiaOpenness.exe`), the Claude Code plugin ID `tia-portal-openness-mcp`, and the MCP server name `tia-portal` keep their original names so existing configurations continue to work. GitHub redirects old repository links. This page documents the 4.x source (current release: [v4.3.0](docs/releases/v4.3.0.md), GitHub **Latest**). The 3.3 updater does not offer 4.x; install it side by side as described in the [3.3 to 4.0 migration guide](docs/guides/migrate-3.3-to-4.0.md). For a downloaded release, use the documentation bundled inside its archive.
 
 ![AI MCP clients and the Workbench Project page share a FoundationHost session with an isolated version-matched PLC worker](docs/assets/architecture.svg)
 
@@ -39,7 +39,7 @@ An MCP server and Windows desktop Workbench for Siemens TIA Portal Openness acro
 One bilingual (English / Chinese) desktop window (`TiaOpenness.exe`) provides seven top-level pages—**Project** (blocks and version control), **Agent** (pending approvals and AI call journal), **MCP**, **Clients**, **Doctor**, **Audit**, and **Logs**—plus **Prefs** (Settings & Safety). Engineers can attach to an active AI MCP session or work standalone without any AI client.
 
 > [!IMPORTANT]
-> Download the delivery ZIP and its `.sha256` sidecar from [Releases](https://github.com/asckye/automation-engineering-workbench/releases), then extract the entire archive to a short, permanent directory. For a beta or rc, select the entry marked **Pre-release**. Final releases appear under **Latest** as `TIA_MCP_v<version>_<date>.zip`, for example `TIA_MCP_v4.2.0_<date>.zip`. GitHub's `Source code` archives contain no runtime binaries. Because executables are unsigned, Windows SmartScreen may warn on first launch.
+> Download the delivery ZIP and its `.sha256` sidecar from [Releases](https://github.com/asckye/automation-engineering-workbench/releases), then extract the entire archive to a short, permanent directory. For a beta or rc, select the entry marked **Pre-release**. Final releases appear under **Latest** as `TIA_MCP_v<version>_<date>.zip`, for example `TIA_MCP_v4.3.0_<date>.zip`. GitHub's `Source code` archives contain no runtime binaries. Because executables are unsigned, Windows SmartScreen may warn on first launch.
 
 4.x packages omit Siemens TIA Portal assemblies and load Openness from your own TIA installation. Existing 3.x release assets stay as published. The delivery package bundles runtime binaries, user documentation, templates, the Claude Code plugin, and ecosystem resources; development sources, build scripts, and validation tools stay in this repository.
 
@@ -95,10 +95,10 @@ Some cells use records from an older candidate, marked ᵒ in the full table.
 
 ## Development
 
-`master` is the maintained branch, and runtime binaries are distributed as release assets rather than tracked Git files. From a clean checkout with the documented SDK layout and pinned companion Python environment, build and package all eight releases using the version in `Version.props` (currently `4.2.0`):
+`master` is the maintained branch, and runtime binaries are distributed as release assets rather than tracked Git files. From a clean checkout with the documented SDK layout and pinned companion Python environment, build and package all eight releases using the version in `Version.props` (currently `4.3.0`):
 
 ```powershell
-dotnet run --project build-tools/release -- prepare -Version 4.2.0 -BuildOnly -PublicApiRoot <SDK-root> -Python <python.exe>
+dotnet run --project build-tools/release -- prepare -Version 4.3.0 -BuildOnly -PublicApiRoot <SDK-root> -Python <python.exe>
 ```
 
 `-BuildOnly` compiles and packages all eight versions without running the full validation gates or creating a publishable candidate.

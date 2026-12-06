@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-05
+
 ### Added
 
 - Across all eight releases, `AnalyzePlcReferences` action `stateMachines` lists SCL CASE states and transitions with source lines and a Mermaid diagram for each sequence.
