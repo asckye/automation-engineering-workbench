@@ -10942,6 +10942,33 @@
           "identifier": "/entries:bb4cd4e5a3d3a2e3fadc75eb668e718482aab7e20a2452191aae2f411684e4eb:1"
         }
       ]
+    },
+    {
+      "task": "FIX-REDACT-1",
+      "maintainerDate": "2026-12-03",
+      "reason": "维护者 2026-12-03 常设批准（按主导代理推荐方案执行，事后报告）. Intended strengthening: the shared assignment markers gain passphrase and cookie, so the four composed pair-pattern pins in SensitiveNamesTests are replaced by pins of the new literals ending in |passphrase|cookie (same assertions, same count). More text is masked; an independent review and a golden comparison against master show nothing went from masked to visible.",
+      "items": [
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/SensitiveNamesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.SensitiveNamesTests/Composed_pair_patterns_equal_the_previous_literals( ):1f3e2c92122c1bac884e1f9af089fa1cc14e4894cef88827c33ef0db6c70ef70:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/SensitiveNamesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.SensitiveNamesTests/Composed_pair_patterns_equal_the_previous_literals( ):be6c39b284684cb4a3bc794106d2362ed7b18fcc0d80e08d876e9501474b833a:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/SensitiveNamesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.SensitiveNamesTests/Composed_pair_patterns_equal_the_previous_literals( ):cfeed9227fee15a49a1c9b8c4ea1af6ebe7f569144fd7c256c59bf50dbc86f44:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/SensitiveNamesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.SensitiveNamesTests/Composed_pair_patterns_equal_the_previous_literals( ):217976f62030ecedb448d0a33541500e77e572a09ee0b4c41e8c3a9f120248e0:1"
+        }
+      ]
     }
   ]
 }
