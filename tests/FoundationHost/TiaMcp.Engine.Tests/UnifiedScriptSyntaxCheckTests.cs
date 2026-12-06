@@ -78,7 +78,7 @@ namespace TiaMcp.Engine.Tests
             // 这两个文件依赖 Siemens.Engineering / MCP SDK，链不进这个套件，只能读源码盯形状。
             // Unified HMI 族由 UnifiedHmiService / UnifiedHmiTools 提供。
             var portalSource = FindSource(Path.Combine("Adapters", "Native", "Hmi", "UnifiedHmiAdapter.cs"));
-            var toolSource = FindSource(Path.Combine("Shared", "UnifiedHmiTools.cs"));
+            var toolSource = FindSource(Path.Combine("Host", "Tools", "Hmi", "UnifiedHmiTools.cs"));
             var policySource = FindSource(Path.Combine("Adapters", "Native", "Hmi", "HmiExchangePolicy.cs"));
 
             if (portalSource == null || toolSource == null || policySource == null)
