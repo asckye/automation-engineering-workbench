@@ -275,6 +275,40 @@ public sealed class PackageDependencyTests
         Assert.Empty(PackageDependencies.Check(fixture.DirectoryPath, rules.Delivered));
     }
 
+    [Fact]
+    public void StudioBridgeAdaptersRequireTheirNonSiemensReferencesInTheBridgeFolder()
+    {
+        using var fixture = new OfflineFixtures();
+        const string adapter = "runtime/studio/bridge/adapters/v21/TiaOpenness.Openness.dll";
+        Assembly(fixture.DirectoryPath, "runtime/studio/bridge/TiaOpenness.Bridge.exe", "mscorlib/b77a5c561934e089");
+        Assembly(fixture.DirectoryPath, adapter, "mscorlib/b77a5c561934e089", "TiaMcp.Adapters.Contracts",
+            "Siemens.Engineering.Base/29bfe5fdf4ba5d3b");
+        var errors = PackageDependencies.Check(fixture.DirectoryPath, _ => true);
+        Assert.Contains(errors, error => error.Contains(adapter, StringComparison.Ordinal) &&
+            error.Contains("missing assembly TiaMcp.Adapters.Contracts", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, error => error.Contains("Siemens", StringComparison.Ordinal));
+        Assembly(fixture.DirectoryPath, "runtime/studio/bridge/TiaMcp.Adapters.Contracts.dll");
+        Assert.Empty(PackageDependencies.Check(fixture.DirectoryPath, _ => true));
+    }
+
+    [Fact]
+    public void StudioBridgeAdapterClosureIsTransitiveAndHonoursDeliveryAndTheAdapterFolder()
+    {
+        using var fixture = new OfflineFixtures();
+        const string adapter = "runtime/studio/bridge/adapters/v16/TiaOpenness.Openness.dll";
+        const string contracts = "runtime/studio/bridge/TiaMcp.Adapters.Contracts.dll";
+        Assembly(fixture.DirectoryPath, "runtime/studio/bridge/TiaOpenness.Bridge.exe");
+        Assembly(fixture.DirectoryPath, adapter, "TiaMcp.Adapters.Contracts", "AdapterLocal", "Siemens.Engineering/d29ec89bac048f84");
+        Assembly(fixture.DirectoryPath, "runtime/studio/bridge/adapters/v16/AdapterLocal.dll");
+        Assembly(fixture.DirectoryPath, contracts, "TiaMcp.Core.Security");
+        Assert.Contains(PackageDependencies.Check(fixture.DirectoryPath, _ => true),
+            error => error.Contains(adapter, StringComparison.Ordinal) && error.Contains("TiaMcp.Core.Security", StringComparison.Ordinal));
+        Assembly(fixture.DirectoryPath, "runtime/studio/bridge/TiaMcp.Core.Security.dll");
+        Assert.Empty(PackageDependencies.Check(fixture.DirectoryPath, _ => true));
+        Assert.Contains(PackageDependencies.Check(fixture.DirectoryPath, path => path != contracts),
+            error => error.Contains(adapter, StringComparison.Ordinal) && error.Contains("TiaMcp.Adapters.Contracts", StringComparison.Ordinal));
+    }
+
     private static void Assembly(string root, string relative, params string[] references)
     {
         var path = Path.Combine(root, relative); Directory.CreateDirectory(Path.GetDirectoryName(path)!);
