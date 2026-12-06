@@ -6,6 +6,7 @@
 
 ## 当前状态
 
+- **架构重构阶段 1 第三步已合并（2026-12-06）。** 52 个 HMI 宿主工具源文件从 `src/Shared` 原样移到 `src/Host/Tools/Hmi`（ARCH-1B-2，`a6240ee2` 纯移动、`b110f00c` 接线与测试、`6348b3dd` 文档与归档链接目标）；编译输入内容哈希一致，排序后类型与成员清单一致（仅 44 个编译器生成的匿名类型序号与 `UnifiedHmiTools` 两组方法的先后变化），12 份目录输出和八版契约基线一致；14 处 KeptCode 编译路径按 ADR 0043 登记（`ef49e92b`）。主机 `merge-check` 通过。
 - **架构重构阶段 1 第二步已合并（2026-12-05）。** 22 个 MCP 管线源文件从 `src/Shared` 原样移到 `src/Host/Pipeline`，仍编入 `TiaMcp.ToolPipeline`；只被宿主程序编译的 `InstallPlcToolsCommand.cs` 移到 `src/FoundationHost/Cli`（ARCH-1B-1，`4d4b0e07` 纯移动、`d1237266` 接线与检查、`59c055b9` 文档）。源码索引递归读取 `src/Host`，merge-check 的传输、worker 与审批触发包含 `src/Host` 与 `src/Core`；编译输入内容哈希、两个程序集排序后的类型与成员清单、12 份目录输出和八版契约基线全部一致；9 项路径等价变更按 ADR 0043 登记（`04a8efc1`）。主机 `merge-check` 通过。
 - **架构重构阶段 1 第一步已合并（2026-12-05）。** 六个共用 MSBuild 配置（CodeAnalysis、DependencyVersions、ReproducibleBuild、TiaFeatures、TiaPublicApi、TiaSharedAdapterPaths）从 `src/Shared` 移到 `eng/msbuild`（ARCH-1A-1，`2debf958` 只改路径、`5b8ba02e` 改引用、`23e3a279` 文档）；168 次 Debug/Release 项目求值只有被移动文件自身的路径不同，Logic 与 V21 适配器的 Release 产物 SHA-256 不变；merge-check 对 `eng/msbuild` 的 props 仍选中审批、传输和 worker 门禁；一处测试路径字面量按 ADR 0043 登记。主机 `merge-check` 通过。
 - **架构重构第 0 步已合并（2026-12-05，未发布）。** `stateMachines` 每个状态机最多列 2,000 条转换（`transitionsTruncated`），与图中“任意状态”节点同名的状态不再失败，Mermaid 标签折叠换行，分支内的时间字面量、GOTO 标号和 REGION 标题不再被当作 CASE 标签，SimaticML SCL 渲染保留跳转标号名；`SafeXml` 源码契约改为逐个调用点检查并要求 `XmlResolver = null` 与 `MaxCharactersInDocument`，补齐 4 处读取器；删除无调用的 `SwallowedExceptions` 及其 7 个测试（C4 D3，`87af0868`）（FIX-SM-43，`15744e08`）。主机 `merge-check` 通过。下一步独占执行阶段 1。
