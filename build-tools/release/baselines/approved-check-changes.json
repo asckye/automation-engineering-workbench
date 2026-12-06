@@ -10885,6 +10885,63 @@
           "identifier": "TiaMcp.SourceContracts.Tests.LowBetaFindingsSources/Write_warnings_use_plain_text_and_separate_sentences( string path ):faf8607ab23465dc78c1389a25d3340ec731ad149413768c95ab32b1cc89f0a3:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-1B-5",
+      "maintainerDate": "2026-12-06",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056). 49 online, ecosystem and generation host tool sources moved byte-identically from src/Shared to src/Host/Tools; the ten analyzer rows for ClassicHmiTemporaryImportPreflightSuite (7), GenerationRecordTools (2) and GenerationExecutionTools (1) keep every field except path and the path-derived fingerprint (recomputed and re-verified for all 193 rows by independent review). Path-only.",
+      "items": [
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:08ccd4c70dc42a366651ac69e9357e5d689419455cb74c64e90016cd381e3828:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:0f6ddff2e8f8aaa34d16b2daba35f2eb1cff878ccecfc213802bc4a06b21f18c:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:2d217a7d875675f9d6c6d56f422a55c020e63d05796e3f5288ab16571af88c98:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:2d4257989a77a8b39e94388e40425ba8ed8e587b73eec05bde9be482d34c4593:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:2dd52cbc45544245d067b0a0f6929e6c571ecbdd2f5d8f26ea66be524bc9ec72:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:417611c891a5ccb09119bf604e3bfb821a8e322c00ba22c21df48a459690b7d9:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:65b985d093da9c0fe940cd3af5db047bc2b9607734424d346f94cf77ea96238d:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:71bae618dc46609fa10351680953538893fca9b0c41bdd03f6a48fcd88c331a1:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:a64db6584ab12c88e12d24d6e1f531aca6708eecfae2af5f12daf4d9d7a3f244:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:bb4cd4e5a3d3a2e3fadc75eb668e718482aab7e20a2452191aae2f411684e4eb:1"
+        }
+      ]
     }
   ]
 }
