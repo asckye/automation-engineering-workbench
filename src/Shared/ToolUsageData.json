@@ -38109,11 +38109,32 @@
               },
               "meaning": "Preview remove; execute only with the returned expectedPlanHash and Workbench approval.",
               "argumentsMode": "complete"
+            },
+            "enable": {
+              "arguments": {
+                "action": "enable",
+                "packageId": "example.components",
+                "version": "1.0.0",
+                "dryRun": true
+              },
+              "meaning": "Preview allowing AI use of this component library. Execute with the reviewed plan hash and Workbench approval.",
+              "argumentsMode": "complete"
+            },
+            "disable": {
+              "arguments": {
+                "action": "disable",
+                "packageId": "example.components",
+                "version": "1.0.0",
+                "dryRun": true
+              },
+              "meaning": "Preview disabling AI use of this component library. Execute with the reviewed plan hash and Workbench approval.",
+              "argumentsMode": "complete"
             }
           },
-          "note": "Preview each FILE operation, copy data.planHash, then merge dryRun=false and expectedPlanHash. Existing approval and audit apply. No overwrite; repository removal is refused; notices retained.",
+          "note": "Preview each FILE operation, copy data.planHash, then merge dryRun=false and expectedPlanHash. Existing approval and audit apply. No package overwrite; repository removal is refused; notices retained.",
           "validation": "Offline contract and regression checks; native acceptance NOT RUN. No Openness calls.",
           "resultReading": [
+            "data.enabledForAi gives the current switch value on preview and the saved value after execution.",
             "Read ok/error and meta.outcome/execution. data.contentHash binds every package resource; data.machineHash binds the complete canonical machine. A preview has executed=false. Inputs/target changes invalidate data.planHash; re-preview before execution."
           ],
           "parameters": {
@@ -75093,11 +75114,32 @@
               },
               "meaning": "Preview remove; execute only with the returned expectedPlanHash and Workbench approval.",
               "argumentsMode": "complete"
+            },
+            "enable": {
+              "arguments": {
+                "action": "enable",
+                "packageId": "example.components",
+                "version": "1.0.0",
+                "dryRun": true
+              },
+              "meaning": "Preview allowing AI use of this component library. Execute with the reviewed plan hash and Workbench approval.",
+              "argumentsMode": "complete"
+            },
+            "disable": {
+              "arguments": {
+                "action": "disable",
+                "packageId": "example.components",
+                "version": "1.0.0",
+                "dryRun": true
+              },
+              "meaning": "Preview disabling AI use of this component library. Execute with the reviewed plan hash and Workbench approval.",
+              "argumentsMode": "complete"
             }
           },
-          "note": "Preview each FILE operation, copy data.planHash, then merge dryRun=false and expectedPlanHash. Existing approval and audit apply. No overwrite; repository removal is refused; notices retained.",
+          "note": "Preview each FILE operation, copy data.planHash, then merge dryRun=false and expectedPlanHash. Existing approval and audit apply. No package overwrite; repository removal is refused; notices retained.",
           "validation": "Offline contract and regression checks; native acceptance NOT RUN. No Openness calls.",
           "resultReading": [
+            "data.enabledForAi gives the current switch value on preview and the saved value after execution.",
             "Read ok/error and meta.outcome/execution. data.contentHash binds every package resource; data.machineHash binds the complete canonical machine. A preview has executed=false. Inputs/target changes invalidate data.planHash; re-preview before execution."
           ],
           "parameters": {

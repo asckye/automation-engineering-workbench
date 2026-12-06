@@ -7,6 +7,12 @@
     "schemaVersion": {
       "const": 1
     },
+    "kind": {
+      "enum": [
+        "standardPackage",
+        "componentLibrary"
+      ]
+    },
     "id": {
       "$ref": "common.schema.json#/$defs/id"
     },

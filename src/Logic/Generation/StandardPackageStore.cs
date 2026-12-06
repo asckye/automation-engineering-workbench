@@ -11,11 +11,13 @@ using TiaOpenness.Shared;
 namespace TiaMcp.Logic.Generation
 {
     // Inventories are loaded afresh for each request; callers never receive mutable cached resources.
-    public sealed class StandardPackageStore
+    public sealed partial class StandardPackageStore
     {
         public string RepositoryRoot { get; }
         public string UserRoot { get; }
         private const int MaximumPackages = 256;
+        private const string PackageNextStep =
+            "Repeat the package action with dryRun=false and expectedPlanHash set to planHash. Omit expectedProjectFile for this file operation.";
 
         public static StandardPackageStore Create()
         {
@@ -36,22 +38,44 @@ namespace TiaMcp.Logic.Generation
         public JsonObject List()
         {
             var items = new JsonArray();
-            foreach (var entry in Inventory())
+            var invalid = new List<JsonObject>();
+            var entries = Inventory(invalid);
+            var state = ReadLibraryState();
+            foreach (var entry in entries)
             {
                 var row = Summary(entry.Package);
                 row["source"] = entry.Repository ? "repository" : "user";
                 row["readOnly"] = entry.Repository;
                 row["path"] = entry.Path;
                 row["valid"] = true;
+                if (IsComponentLibrary(entry.Package))
+                {
+                    row["kind"] = "componentLibrary";
+                    row["enabledForAi"] = state.Enabled(LibraryKey(entry.Package));
+                }
                 items.Add(row);
             }
-            return new JsonObject { ["items"] = items, ["repositoryRoot"] = RepositoryRoot, ["userRoot"] = UserRoot };
+            foreach (var row in invalid) items.Add(row);
+            var result = new JsonObject { ["items"] = items, ["repositoryRoot"] = RepositoryRoot, ["userRoot"] = UserRoot };
+            if (state.Error != null) result["stateError"] = state.Error;
+            return result;
         }
 
         public StandardPackage Load(string id, string version) => Find(id, version).Package;
 
+        private static bool IsComponentLibrary(StandardPackage package) => package.Manifest.Kind == "componentLibrary";
+
+        internal StandardPackage GenerationPackage(string id, string version)
+        {
+            var package = Load(id, version);
+            if (IsComponentLibrary(package))
+                throw CanonicalJson.Failure("/standard/package", "kind", "Select a standard package; component libraries are not machine packages.");
+            return Effective(package);
+        }
+
         public StandardPackage Effective(StandardPackage package)
         {
+            if (IsComponentLibrary(package)) return package;
             var available = Inventory().Select(e => e.Package).ToArray();
             var pinned = new Dictionary<string, StandardPackage>(StringComparer.Ordinal);
             var visiting = new HashSet<string>(StringComparer.Ordinal);
@@ -60,16 +84,20 @@ namespace TiaMcp.Logic.Generation
 
             void Visit(StandardPackage item)
             {
-                var key = item.Manifest.Id + "@" + item.Manifest.Version;
+                var manifest = item.Manifest;
+                var key = manifest.Id + "@" + manifest.Version;
                 if (!visiting.Add(key)) throw CanonicalJson.Failure("/dependsOn", "dependency", "Cyclic package dependencies.");
-                foreach (var reference in (item.Manifest.DependsOn ?? new List<PackageReference>())
-                    .Concat(item.Manifest.Extends == null ? Array.Empty<PackageReference>() : new[] { item.Manifest.Extends }))
+                foreach (var reference in (manifest.DependsOn ?? new List<PackageReference>())
+                    .Concat(manifest.Extends == null ? Array.Empty<PackageReference>() : new[] { manifest.Extends }))
                 {
                     var matches = available.Where(p => p.Manifest.Id == reference.Package
                         && GenerationPlanner.VersionMatches(reference.Version, p.Manifest.Version)).ToArray();
                     if (matches.Length != 1) throw CanonicalJson
                         .Failure("/dependsOn", "dependency", "Pin exactly one installed version satisfying " + reference.Package + " " + reference.Version
                             + ".");
+                    if (IsComponentLibrary(matches[0]))
+                        throw CanonicalJson.Failure(reference == manifest.Extends ? "/extends" : "/dependsOn", "kind",
+                            "Component libraries are not generation dependencies.");
                     if (pinned.TryGetValue(reference.Package, out var previous) && previous.ContentHash != matches[0].ContentHash)
                         throw CanonicalJson.Failure("/dependsOn", "dependency", "Conflicting dependency versions.");
                     pinned[reference.Package] = matches[0];
@@ -85,11 +113,12 @@ namespace TiaMcp.Logic.Generation
             var package = Effective(original);
             var result = Summary(original);
             result["effectiveHash"] = package.ContentHash;
-            result["deviceTypes"] = new JsonArray((package.Manifest.Parts.Rules ?? new List<string>())
+            bool component = IsComponentLibrary(package);
+            if (!component) result["deviceTypes"] = new JsonArray((package.Manifest.Parts.Rules ?? new List<string>())
                 .Select(path => JsonNode.Parse(package.Documents[path].GetRawText())).ToArray());
             result["naming"] = Part(package, "naming");
             result["library"] = Part(package, "library");
-            result["cpuSelection"] = new JsonObject {
+            if (!component) result["cpuSelection"] = new JsonObject {
                 ["parameter"] = "devices[].params.programAlarm", ["default"] = false,
                 ["S7-1200"] = "Keep programAlarm=false; the basic controls do not require Program_Alarm.",
                 ["S7-1500"] = "programAlarm=true selects the isolated Program_Alarm adapter. CPU firmware and native import/compile remain NOT RUN."
@@ -110,7 +139,7 @@ namespace TiaMcp.Logic.Generation
             result["effectiveHash"] = package.ContentHash;
             result["coverage"] = Coverage(package);
             result["errors"] = new JsonArray();
-            result["selfChecks"] = SelfChecks(package);
+            result["selfChecks"] = IsComponentLibrary(package) ? new JsonArray() : SelfChecks(package);
             result["nativeAcceptance"] = "NOT RUN";
             return result;
         }
@@ -156,12 +185,14 @@ namespace TiaMcp.Logic.Generation
         public JsonObject Manage(string action, string id, string version, string sourcePath, string outputPath,
             string newId, string newVersion, bool dryRun, string expectedPlanHash)
         {
-            if (!new[] { "import", "export", "copy", "fork", "remove" }.Contains(action))
+            if (!new[] { "import", "export", "copy", "fork", "remove", "enable", "disable" }.Contains(action))
                 throw new ArgumentException("Unknown package action.", nameof(action));
             if (action == "import" && (id.Length != 0 || version.Length != 0 || newId.Length != 0 || newVersion.Length != 0 || outputPath.Length != 0)
                 || action != "import" && sourcePath.Length != 0 || action != "export" && outputPath.Length != 0
                 || action is not ("copy" or "fork") && (newId.Length != 0 || newVersion.Length != 0))
                 throw new ArgumentException("Arguments do not belong to this package action.", nameof(action));
+            if (action is "enable" or "disable")
+                return WithLibraryStateLock(!dryRun, () => SwitchLibrary(action, id, version, dryRun, expectedPlanHash));
             var entry = action == "import" ? null : Find(id, version);
             var package = entry?.Package ?? LoadSource(sourcePath);
             if (action is "copy" or "fork")
@@ -206,8 +237,7 @@ namespace TiaMcp.Logic.Generation
             RequirePlan(dryRun, expectedPlanHash, hash);
             if (dryRun)
             {
-                result["nextStep"] =
-                    "Repeat the package action with dryRun=false and expectedPlanHash set to planHash. Omit expectedProjectFile for this file operation.";
+                result["nextStep"] = PackageNextStep;
                 return result;
             }
             Safe(target);
@@ -216,6 +246,8 @@ namespace TiaMcp.Logic.Generation
                 using var file = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None);
                 file.Write(zip!, 0, zip!.Length); file.Flush(true);
             }
+            else if (IsComponentLibrary(package))
+                WithLibraryStateLock(true, () => PublishOrRemoveLibrary(package, target, action == "remove" ? entry : null));
             else if (action == "remove") Remove(entry!);
             else Publish(package, target);
             result["executed"] = true;
@@ -236,7 +268,7 @@ namespace TiaMcp.Logic.Generation
             if (action == "import" && machine.Length != 0 || action != "import" && inputPath.Length != 0
                 || action == "exportTemplate" && machine.Length != 0 || action == "validate" && outputPath.Length != 0)
                 throw new ArgumentException("Arguments do not belong to this machine action.", nameof(action));
-            var package = Effective(Load(id, version));
+            var package = GenerationPackage(id, version);
             if (action == "import") machine = format == "json" ? ReadJson(inputPath) : MachineCsv.Import(package, inputPath);
             if (action == "exportTemplate")
             {
@@ -289,22 +321,58 @@ namespace TiaMcp.Logic.Generation
             internal bool Repository;
             internal StandardPackage Package = null!;
         }
-        private Entry[] Inventory()
+        private Entry[] Inventory(List<JsonObject>? invalid = null)
         {
             var entries = new List<Entry>();
+            var identities = new HashSet<string>(StringComparer.Ordinal);
+            int count = 0;
             Add(RepositoryRoot, true, 0); Add(UserRoot, false, 0);
             return entries.OrderBy(e => e.Package.Manifest.Id, StringComparer.Ordinal).ThenBy(e => e.Package.Manifest.Version, StringComparer.Ordinal)
                 .ToArray();
             void Add(string root, bool repository, int depth)
             {
-                Safe(root);
-                if (!Directory.Exists(root)) return;
-                if (File.Exists(Path.Combine(root, "package.json")))
+                try { Scan(root, repository, depth); }
+                catch (GenerationValidationException ex) when (!repository && depth > 0)
                 {
-                    if (entries.Count >= MaximumPackages) throw new ArgumentException("Too many installed packages.");
+                    Invalid(root, ex.Errors);
+                }
+                catch (ArgumentException ex) when (!repository && depth > 0 && ex.ParamName == "path")
+                {
+                    Invalid(root, new[] { new GenerationValidationError(root, "link", ex.Message) });
+                }
+                catch (Exception ex) when (!repository && depth > 0 && (ex is IOException || ex is UnauthorizedAccessException))
+                {
+                    Invalid(root, new[] { new GenerationValidationError(root, "io", ex.Message) });
+                }
+            }
+            void Invalid(string root, IReadOnlyList<GenerationValidationError> errors)
+            {
+                CheckCapacity();
+                count++;
+                invalid?.Add(new JsonObject { ["source"] = "user", ["path"] = root, ["valid"] = false,
+                    ["errors"] = new JsonArray(errors.Select(e => (JsonNode)new JsonObject { ["path"] = e.Path, ["rule"] = e.Rule, ["message"] = e.Message })
+                        .ToArray()), ["message"] = "Delete this directory manually; it is not loaded." });
+            }
+            void CheckCapacity()
+            {
+                if (count >= MaximumPackages) throw new ArgumentException("Too many installed packages.");
+            }
+            void Scan(string root, bool repository, int depth)
+            {
+                Safe(root);
+                if (Attributes(root) == null) return;
+                if (Attributes(Path.Combine(root, "package.json")) != null)
+                {
+                    CheckCapacity();
                     var package = StandardPackageLoader.LoadDirectory(root);
-                    if (entries.Any(e => e.Package.Manifest.Id == package.Manifest.Id && e.Package.Manifest.Version == package.Manifest.Version))
-                        throw new ArgumentException("Duplicate installed package identity.");
+                    if (IsComponentLibrary(package) && (repository || depth == 0))
+                        throw CanonicalJson.Failure("/kind", "kind", "Install component libraries in a directory under the user package store.");
+                    if (!identities.Add(LibraryKey(package)))
+                    {
+                        if (repository) throw new ArgumentException("Duplicate installed package identity.");
+                        throw CanonicalJson.Failure("/id", "duplicate-id", "Duplicate installed package identity.");
+                    }
+                    count++;
                     entries.Add(new Entry { Path = root, Repository = repository, Package = package }); return;
                 }
                 if (depth >= 2) return;
@@ -438,9 +506,18 @@ namespace TiaMcp.Logic.Generation
         }
         internal static void Safe(string path)
         {
-            for (var current = path; !string.IsNullOrEmpty(current); current = Path.GetDirectoryName(current))
-                if ((File.Exists(current) || Directory.Exists(current)) && (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
-                    throw new ArgumentException("Links and reparse points are prohibited.", nameof(path));
+            var parent = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(parent)) Safe(parent);
+            if (Attributes(path, optionalProbe: true) is FileAttributes attributes && (attributes & FileAttributes.ReparsePoint) != 0)
+                throw new ArgumentException("Links and reparse points are prohibited.", nameof(path));
+        }
+        private static FileAttributes? Attributes(string path, bool optionalProbe = false)
+        {
+            try { return File.GetAttributes(path); }
+            catch (IOException ex) when (optionalProbe || ex is FileNotFoundException or DirectoryNotFoundException)
+            { /* swallow(probe-optional): missing paths have no attributes. Safe also treats failed existence probes as absent. */ return null; }
+            catch (UnauthorizedAccessException) when (optionalProbe)
+            { /* swallow(probe-optional): Safe treats inaccessible paths as absent. Inventory and state reads propagate access failures. */ return null; }
         }
         private static bool Within(string path, string root) => path.Equals(root, StringComparison.OrdinalIgnoreCase)
             || path

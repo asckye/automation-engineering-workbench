@@ -137,6 +137,9 @@ internal sealed class CatalogCallHarness : IDisposable
                     File.WriteAllBytes(file, removable.ReadFile(entry));
                 }
                 break;
+            case "ManageStandardPackage" when (string?)args["action"] is "enable" or "disable":
+                TiaMcp.Generation.Tests.ComponentLibraryFixture.Install(StandardPackageStore.Create().UserRoot);
+                break;
             case "GetGenerationRun" or "PublishGenerationRecord" when Guid.TryParseExact((string?)args["runId"], "N", out var runId):
                 string runsRoot = Directory.CreateDirectory(Path.Combine(DataLocations.Current.Root, "generation/runs")).FullName;
                 string id = runId.ToString("N");

@@ -6,6 +6,7 @@ namespace TiaMcp.Logic.Generation
     public sealed class StandardPackageManifest
     {
         public int SchemaVersion { get; set; }
+        public string? Kind { get; set; }
         public string Id { get; set; } = "";
         public string Version { get; set; } = "";
         public Dictionary<string, string> Title { get; set; } = new Dictionary<string, string>();

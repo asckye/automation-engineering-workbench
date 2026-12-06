@@ -8,6 +8,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../../src/Logic/TiaMcp.Logic.csproj" />
+    <None Include="../../FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/SimaticMl/17/MCP_RC_FB.xml"
+          Link="Fixtures/SimaticMl/17/MCP_RC_FB.xml" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Examples/*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../templates/standards/tiamcp.basic/**/*" Link="BasicPackage/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

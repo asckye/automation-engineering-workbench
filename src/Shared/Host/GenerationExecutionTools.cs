@@ -36,7 +36,7 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("Exact existing unknown-outcome object keys personally verified for adoption; never permits overwriting.")] string[]? adopt = null)
             =>
                 Execute("PlanProjectGeneration", () => ExecutionSession
-                    .Plan(store().Effective(store().Load(packageId, version)), machine.Json.GetRawText(), adopt));
+                    .Plan(store().GenerationPackage(packageId, version), machine.Json.GetRawText(), adopt));
 
         [McpServerTool(Name = "ApplyGenerationPlan"),
                 Description("[L1][Project][WRITE] Preview a stored generation plan by default. Execute with dryRun=false, exact fresh expectedPlanHash and " +

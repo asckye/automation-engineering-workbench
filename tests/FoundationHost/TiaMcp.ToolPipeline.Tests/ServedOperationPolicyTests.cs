@@ -76,6 +76,7 @@ public sealed class ServedOperationPolicyTests
             var store = new StandardPackageStore(repository, Path.Combine(root, "fresh"));
             var seeded = new StandardPackageStore(repository, Path.Combine(root, "seeded"));
             var userOnly = new StandardPackageStore(Path.Combine(root, "empty"), seeded.UserRoot);
+            TiaMcp.Generation.Tests.ComponentLibraryFixture.Install(seeded.UserRoot);
             var fork = seeded.Manage("fork", "tiamcp.basic", "1.0.0", "", "", "example.basic", "1.0.0", true, "");
             seeded.Manage("fork", "tiamcp.basic", "1.0.0", "", "", "example.basic", "1.0.0", false, (string)fork["planHash"]!);
             using (var file = File.Create(Path.Combine(root, "example.zip"))) store.Load("tiamcp.basic", "1.0.0").WriteCanonicalZip(file);
@@ -101,8 +102,9 @@ public sealed class ServedOperationPolicyTests
                 else
                 {
                     Assert.True((bool?)args["dryRun"]);
-                    var preview = (action is "import" or "remove" ? userOnly : store).Manage(action, Text("packageId"), Text("version"),
-                        BindPath("sourcePath"), BindPath("outputPath"), Text("newId"), Text("newVersion"), true, Text("expectedPlanHash"));
+                    var target = action is "import" or "remove" or "enable" or "disable" ? userOnly : store;
+                    var preview = target.Manage(action, Text("packageId"), Text("version"), BindPath("sourcePath"), BindPath("outputPath"),
+                        Text("newId"), Text("newVersion"), true, Text("expectedPlanHash"));
                     Assert.False((bool?)preview["executed"]);
                 }
             }

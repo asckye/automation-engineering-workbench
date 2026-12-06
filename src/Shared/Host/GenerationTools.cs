@@ -29,11 +29,12 @@ namespace TiaMcpServer.ModelContextProtocol
 
         [McpServerTool(Name = "ManageStandardPackage"),
                 Description("[L1][Project][FILE] Offline standard package import (directory or bounded zip), export (new canonical zip), copy/fork (new id " +
-                "and version), or remove (user packages only). Exact identities; no overwrite. Source/licence notices and immutable inventories retained; " +
+                "and version), remove (user packages only), or enable/disable (component libraries' AI switch). Exact identities; no package overwrite. " +
+                "Source/licence notices and immutable inventories retained; " +
                 "JSON canonicalized, resource bytes preserved. Preview defaults true; writes require dryRun=false and expectedPlanHash from preview, with " +
                 "existing approval/audit. Zip limits: 1024 files, 2048 entries, 16 MiB/file, 64 MiB total, 32 MiB archive. No TIA calls.")]
         public CallToolResult ManageStandardPackage(
-            [Description("import, export, copy, fork or remove.")] string action,
+            [Description("import, export, copy, fork, remove, or enable/disable (component libraries' AI switch).")] string action,
             [Description("Exact installed package id; empty for import.")] string packageId = "",
             [Description("Exact installed SemVer version; empty for import.")] string version = "",
             [Description("Existing absolute local package directory or zip; import only.")] string sourcePath = "",

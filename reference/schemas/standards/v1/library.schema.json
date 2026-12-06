@@ -89,6 +89,7 @@
                 "kind": {
                   "enum": [
                     "sclSource",
+                    "plcDocument",
                     "globalLibrary",
                     "masterCopy"
                   ]
@@ -138,7 +139,10 @@
                   "if": {
                     "properties": {
                       "kind": {
-                        "const": "sclSource"
+                        "enum": [
+                          "sclSource",
+                          "plcDocument"
+                        ]
                       }
                     }
                   },

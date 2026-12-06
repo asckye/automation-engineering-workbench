@@ -4,6 +4,13 @@ These offline JSON Schema 2020-12 files are shipped with the bundle and embedded
 `TiaMcp.Logic`. Their HTTPS `$id` values identify schemas; validation never fetches
 them. All `$ref` targets resolve to these bundled files.
 
+The default package kind, `standardPackage`, supports machine generation. A user-installed
+`componentLibrary` contains only a library part with FB, FC or UDT types. Its `plcDocument`
+implementations list one block per SCL, S7DCL or SimaticML file. Reference locally installed
+global library types by `library` and `typePath`. Siemens library files are never packaged.
+Libraries start enabled for AI use. `ManageStandardPackage` saves switch changes in
+`data/standards/library-state.json`.
+
 | Schema | Document |
 |---|---|
 | [package](package.schema.json) | Standard package manifest, SemVer, targets, dependencies, languages and file inventory |

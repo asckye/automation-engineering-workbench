@@ -27,7 +27,7 @@ internal sealed class GenerationTool : McpServerTool
         if (schema["properties"]?["machine"] is System.Text.Json.Nodes.JsonObject machine) machine["type"] = "object";
         if (schema["properties"]?["action"] is System.Text.Json.Nodes.JsonObject action)
             action["enum"] = name == "ManageGenerationArtifacts" ? new System.Text.Json.Nodes.JsonArray("list", "cleanup")
-                : name == "ManageStandardPackage" ? new System.Text.Json.Nodes.JsonArray("import", "export", "copy", "fork", "remove")
+                : name == "ManageStandardPackage" ? new System.Text.Json.Nodes.JsonArray("import", "export", "copy", "fork", "remove", "enable", "disable")
                 : new System.Text.Json.Nodes.JsonArray("validate", "import", "export", "exportTemplate");
         if (schema["properties"]?["format"] is System.Text.Json.Nodes.JsonObject format) format["enum"] = new System.Text.Json.Nodes.JsonArray("json", "csv");
         tool = new Tool { Name = name, Description = inner.ProtocolTool.Description, InputSchema = JsonSerializer.SerializeToElement(schema) };

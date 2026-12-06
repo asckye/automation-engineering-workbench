@@ -8,6 +8,8 @@
 
 - `AuditEngineeringExports` has an opt-in `preflight` input (and optional `schemaDirectory`) for checking a directory before a batch import: SCL syntax lint, SimaticML fragment XSD against the local PublicAPI schemas, duplicate block names and numbers, and the semantic rules. `data.preflight` gives a verdict per check and lists what was not run. Default output is unchanged.
 - `AuditEngineeringExports` 新增可选输入 `preflight`（及可选的 `schemaDirectory`），在批量导入前检查目录：SCL 语法检查、按本机 PublicAPI 架构做 SimaticML 片段 XSD 校验、块名和块号重复、语义规则。`data.preflight` 给出每项检查的结论并列出未运行的部分。默认输出不变。
+- The standard package store accepts component libraries (`kind: componentLibrary`): a library part only, block sources as SCL, S7DCL or SimaticML files, or references to a locally installed global library. `ManageStandardPackage` gains `enable` and `disable`, which set whether the AI may use a component library. An invalid package dropped into the user store is listed as invalid and no longer blocks other packages.
+- 标准包存储支持组件库包（`kind: componentLibrary`）：只含库部分，块源可为 SCL、S7DCL 或 SimaticML 文件，或引用本机安装的全局库。`ManageStandardPackage` 新增 `enable` 和 `disable`，设置 AI 是否可以使用某个组件库。放入用户存储的无效包会列为无效，不再影响其他包。
 
 ## [4.3.0] - 2026-12-05
 

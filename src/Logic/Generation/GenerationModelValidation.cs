@@ -209,6 +209,14 @@ namespace TiaMcp.Logic.Generation
             var errors = new List<GenerationValidationError>();
             void Error(string path, string rule, string message) => errors.Add(new GenerationValidationError(path, rule, message));
             var parts = manifest.GetProperty("parts");
+            bool component = manifest.TryGetProperty("kind", out var kind) && kind.GetString() == "componentLibrary";
+            if (component)
+            {
+                if (!parts.TryGetProperty("library", out _) || parts.EnumerateObject().Count() != 1)
+                    Error("/parts", "kind", "Component libraries must contain only the library part.");
+                foreach (var name in new[] { "extends", "dependsOn" })
+                    if (manifest.TryGetProperty(name, out _)) Error("/" + name, "kind", "Component libraries cannot declare generation dependencies.");
+            }
             var inherited = manifest.TryGetProperty("extends", out var parent) && parent.ValueKind != JsonValueKind.Null;
             JsonElement Part(string name) => parts.TryGetProperty(name, out var path) ? documents[path.GetString()!] : default;
             JsonElement[] Entries(string part, string entries) => Part(part).ValueKind == JsonValueKind.Object && Part(part)
@@ -225,6 +233,8 @@ namespace TiaMcp.Logic.Generation
             var releases = manifest.GetProperty("targets").GetProperty("releases").EnumerateArray().Select(r => r.GetString()!).ToArray();
             foreach (var type in Entries("library", "types"))
             {
+                if (component && type.GetProperty("kind").GetString() is not ("FB" or "FC" or "UDT"))
+                    Error("/parts/library/types/kind", "kind", "Component libraries support FB, FC and UDT types only.");
                 var implementations = type.GetProperty("implementations").EnumerateArray().ToArray();
                 foreach (var release in releases)
                     if (!implementations.Any(i => ReleaseMatches(i.GetProperty("releases"), release)))
@@ -232,15 +242,27 @@ namespace TiaMcp.Logic.Generation
                             + release + ".");
                 foreach (var implementation in implementations)
                 {
+                    bool document = implementation.GetProperty("kind").GetString() == "plcDocument";
+                    if (document && !component) Error("/parts/library/types/implementations/kind", "kind", "Only component libraries support plcDocument.");
                     if (implementation.TryGetProperty("files", out var sources)) foreach (var source in sources.EnumerateArray())
-                        FileReference(source.GetString()!, "/parts/library/types/implementations/files");
+                    {
+                        string name = source.GetString()!;
+                        const string path = "/parts/library/types/implementations/files";
+                        FileReference(name, path);
+                        if (document && System.IO.Path.GetExtension(name).ToLowerInvariant() is not (".scl" or ".s7dcl" or ".xml"))
+                            Error(path, "extension", "A PLC document must use .scl, .s7dcl or .xml.");
+                    }
                     if (implementation.TryGetProperty("library", out var library) && !inherited && !libraries.Contains(library.GetString()!))
                         Error("/parts/library/types/implementations/library", "reference", "Unknown library.");
                 }
             }
             foreach (var library in Entries("library", "libraries"))
-                if (library.GetProperty("provision").GetString() == "bundled") foreach (var file in library.GetProperty("fileNames").EnumerateObject())
-                    FileReference(file.Value.GetString()!, "/parts/library/libraries/fileNames");
+                if (library.GetProperty("provision").GetString() == "bundled")
+                {
+                    if (component) Error("/parts/library/libraries/provision", "kind", "Component libraries must reference external global libraries.");
+                    foreach (var file in library.GetProperty("fileNames").EnumerateObject())
+                        FileReference(file.Value.GetString()!, "/parts/library/libraries/fileNames");
+                }
             foreach (var model in Entries("modes", "models"))
                 foreach (var name in new[] { "implementationType", "dataType" })
                     if (!inherited && !types.Contains(model.GetProperty(name).GetString()!))
