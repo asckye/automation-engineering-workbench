@@ -1,8 +1,8 @@
 # Shared host utilities
 
-Status: Current · Last checked: 2026-11-04, master `871d54da`
+Status: Current · Last checked: 2026-12-05, master `8c8e68ff`
 
-This directory contains source shared by host, worker, adapter and Workbench projects. Consumers select the files they compile; native implementations are in [Adapters/Native](../Adapters/Native). [Host](Host) contains shared MCP declarations and host support. API-independent contracts live in [Adapters.Contracts](../Adapters.Contracts).
+This directory contains source shared by host, worker, adapter and Workbench projects. Consumers select the files they compile. [Host](Host) contains the host declarations and support code still in this directory. [ToolPipeline](../ToolPipeline/TiaMcp.ToolPipeline.csproj) compiles the [MCP pipeline](../Host/Pipeline). Native implementations live in [Adapters/Native](../Adapters/Native) and API-independent contracts in [Adapters.Contracts](../Adapters.Contracts).
 
 All eight releases use FoundationHost with a PLC worker per MCP session and public profile `plc-foundation`. The Workbench project UI uses the MCP operator channel; the retained Studio bridge still calls Openness for its legacy path. [PrepareBuild](../../build-tools/release/PrepareBuild.cs) builds the matching hosts, workers, adapters and desktop. Registered suites run under `merge-check`; `prepare` builds, packages and checks the ZIP before candidate publication.
 

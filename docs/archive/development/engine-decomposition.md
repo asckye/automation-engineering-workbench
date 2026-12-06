@@ -128,7 +128,7 @@ J 表示需要设计判断，M 表示可按说明机械执行。
 | `ToolUsage.cs` | [ToolUsageTools](../../../src/ToolPipeline/ModelContextProtocol/Tools/ToolUsageTools.cs) | 1 |
 | `PlcSoftware.OfflineSuites.cs` | [OfflineSuiteTools](../../../src/Shared/Host/OfflineSuiteTools.cs) | 16 |
 
-试点工具直接使用 [OfflineToolExecution](../../../src/Shared/Host/OfflineToolExecution.cs)
+试点工具直接使用 [OfflineToolExecution](../../../src/Host/Pipeline/OfflineToolExecution.cs)
 与 [XmlBuildResults](../../../src/ToolPipeline/ModelContextProtocol/Tools/XmlBuildResults.cs)；目录查询和工具构造仍由 MCP 宿主提供。
 P6-07 将指南和配方统一为 `GetToolUsage` 的语言/示例选择器，已删除不再注册工具的指南类。
 这些试点工具没有 CLI 静态调用点；CLI 的同名报告命令直接使用既有构造器。

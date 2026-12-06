@@ -85,7 +85,7 @@
 - `ONLINE-WRITE` 的预览 `planHash` 默认 900 秒到期；`approval.settings` 可由本机维护者增加 `onlinePlanLifetimeSeconds=1..86400`，MCP 不能改写。计划绑定原始参数与目标指纹并按宿主会话记录；前半有效期内相同参数与目标的预览复用原哈希且不续期，超过半有效期后的显式预览生成新哈希与期限；原哈希只保留原到期时间，内部审批预览不发新哈希。过期、宿主重启或换会话后以 `PLAN_STALE`、reason `expired` 拒绝。执行前再次检查，防止等待审批期间到期。
 - ConnectOnlinePlc / DownloadPlc 在调用前读取本机网卡 IPv4、掩码和运行状态，结果 `data.localNetwork` 只列出 Up 且与目标同子网的网卡地址，不报告 down、VPN、隧道、环回或不匹配地址的清单；所有状态的非 PLCSIM 接口（包括未公开的 down、VPN、环回接口）只要子网覆盖目标，仍阻止模拟器判定；0.0.0.0、比 /8 更宽或不连续的 PLCSIM 掩码不能证明模拟器子网。不发探测包、不做 DNS 解析。没有匹配子网时警告并要求核对 PG/PC 路由；静态网卡不包含路由和 PLCSIM Softbus 的可达性证据，因此不据此拒绝。此警告不证明可达或安全。
 - 宿主生成请求 nonce，MCP 参数和元数据都不能充当审批令牌；重复的请求号被拒绝；迟到、不匹配或格式错误的决定一律按拒绝处理。
-- 实现：`src/Shared/ApprovalSettings.cs`、`src/Shared/ApprovalPipe.cs`、`src/Shared/ApprovalProtocol.cs`、`src/FoundationHost/FoundationTools.cs`、`src/Logic/V4/HostBehavior.cs`、`src/Logic/V4/OnlinePlanLifetime.cs`、`src/Shared/Host/McpServer.ToolBridge.cs`、`src/Adapters/Native/Online/OnlineDownloadAdapter.Download.cs`。
+- 实现：`src/Shared/ApprovalSettings.cs`、`src/Shared/ApprovalPipe.cs`、`src/Shared/ApprovalProtocol.cs`、`src/FoundationHost/FoundationTools.cs`、`src/Logic/V4/HostBehavior.cs`、`src/Logic/V4/OnlinePlanLifetime.cs`、`src/Host/Pipeline/McpServer.ToolBridge.cs`、`src/Adapters/Native/Online/OnlineDownloadAdapter.Download.cs`。
 - 测试：`tests/FoundationHost/TiaMcp.FoundationHost.Tests/OutputRootApprovalTests.cs`、`tests/KeptCode/TiaMcp.KeptCode.Tests/CallerInputFilesTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/ApprovalHostTests.cs`、`tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/DownloadSafetyPolicyTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/DownloadSafetyHostTests.cs`、`tests/Adapters/TiaMcp.Adapters.Contracts.Tests/DownloadProjectPolicyTests.cs`。
 
 ### SEC-02 控制通道和操作端不能审批
@@ -211,7 +211,7 @@
 - 八版 `GetApprovalStatus` 为 L0/Diagnostics/READ 的宿主工具，不进入 Openness 通道，审批等待期间仍可读取。仅人工工作台可决定审批，此工具不接受审批或设置修改参数。
 - 状态板以宿主审批会话对象为弱引用键，记录当前 pending 和最近 16 个审批结果；仅保留请求 ID、工具、风险、风险动作、期限及开始/结束时间，不保留参数、工程路径或机密值。共享管线与 Foundation 直接审批写入同一状态板；其他会话不可见。普通审批关闭而直接执行的写入不保留为 recent，避免挤出人工决定；审批和在线计划路径在缺少活动会话时仍拒绝，只有此状态工具允许返回空状态板。
 - 返回普通审批开关、等待时间和在线写入计划有效期，另明确返回不能通过普通开关关闭的物理在线写入审批规则。白名单只返回格式化条目。
-- 实现：`src/Shared/ApprovalStatusBoard.cs`、`src/Shared/Host/McpServer.Worker.cs`、`src/ToolPipeline/ModelContextProtocol/Tools/McpServer.Approval.cs`、`src/FoundationHost/FoundationV4Tool.cs`。设置编辑器：`src/Studio/Gui/Services/SafetySettingsService.cs`、`src/Studio/Gui/Views/SettingsView.Safety.cs`。测试：`ApprovalStatusTests`、`SafetySettingsServiceTests`、`SafetySettingsViewTests`。
+- 实现：`src/Shared/ApprovalStatusBoard.cs`、`src/Host/Pipeline/McpServer.Worker.cs`、`src/ToolPipeline/ModelContextProtocol/Tools/McpServer.Approval.cs`、`src/FoundationHost/FoundationV4Tool.cs`。设置编辑器：`src/Studio/Gui/Services/SafetySettingsService.cs`、`src/Studio/Gui/Views/SettingsView.Safety.cs`。测试：`ApprovalStatusTests`、`SafetySettingsServiceTests`、`SafetySettingsViewTests`。
 
 ### SEC-18 AI 调用的输入文件只用本地路径
 

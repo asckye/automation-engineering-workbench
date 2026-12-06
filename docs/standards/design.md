@@ -50,7 +50,7 @@
 | MUST：每个 MCP 会话一个 worker：stdio 是一个会话一个 worker，HTTP 的 N 个存活会话对应 N 个 worker | [ADR 0007](decisions/0007-one-worker-per-mcp-session.md) |
 | MUST：只有 worker 接触 Siemens 对象；宿主与 worker 之间只用 worker 协议 2（第 5 节）；Siemens 对象不跨请求持有、不跨进程传递 | 1.1 VND-01 |
 | MUST：worker 在所属线程上串行原生调用，V14 SP1–V19 为 STA，V20/V21 为 MTA（`src/Adapters/Policy/PlcLifecyclePolicy.cs`）；不得通过替换某个工具的名称或线程原语改变一个版本的所属单元 | 1.1 VND-02 |
-| MUST：每个会话一条 Openness 通道，原生调用在会话内串行；不调用 TIA 的工具登记在 `ToolTaxonomy.WithoutTia`，走并发的本地通道，不等待正在运行的原生调用 | `src/Shared/Host/ToolDispatchLanes.cs` |
+| MUST：每个会话一条 Openness 通道，原生调用在会话内串行；不调用 TIA 的工具登记在 `ToolTaxonomy.WithoutTia`，走并发的本地通道，不等待正在运行的原生调用 | `src/Host/Pipeline/ToolDispatchLanes.cs` |
 | MUST：一个 TIA 进程同时只租给一个 MCP 会话（第 2.4 节） | [ADR 0011](decisions/0011-tia-process-lease-on-all-releases.md) |
 | MUST：MCP 写调用默认在工作台审批，先预检再审批，批准后复核再执行（第 4.10 节） | [ADR 0003](decisions/0003-workbench-approval-for-mcp-writes.md)、[ADR 0004](decisions/0004-precheck-before-approval.md)、SEC-01 |
 | MUST：worker 调用按类超时；超时、卡死、退出或坏帧使 worker 代次失效，从不重放（第 5 节） | [ADR 0008](decisions/0008-worker-timeouts-and-faults.md) |
@@ -155,8 +155,8 @@
 | 宿主入口、选项、传输 | `src/FoundationHost/Program.cs`、`HostOptions.cs`、`EngineReleaseHost.cs`（`SharedReleaseHost`） |
 | 会话对象、人与 AI 归属、会话视图 | `src/FoundationHost/HostSession.cs`、`SharedSessionState.cs`、`src/Shared/ActorScope.cs` |
 | 工具注册与准入、结果映射 | `src/FoundationHost/FoundationPassiveDiagnostics.cs`（`LegacyHostToolRegistry`）、`FoundationV4Tool.cs`、`FoundationV4Result.cs`、`PortedToolContract.cs`、`src/Logic/V4/HostBehavior.cs`、`src/Shared/SessionBehavior.cs` |
-| 桥接、批次、导出句柄 | `src/ToolPipeline/EngineHostPipeline.cs`、`src/Shared/Host/McpServer.{ToolBridge,Batch,Exports}.cs`（`Engine` 前缀是历史名称） |
-| Openness 通道 | `src/Shared/Host/ToolDispatchLanes.cs` |
+| 桥接、批次、导出句柄 | `src/ToolPipeline/EngineHostPipeline.cs`、`src/Host/Pipeline/McpServer.{ToolBridge,Batch,Exports}.cs`（`Engine` 前缀是历史名称） |
+| Openness 通道 | `src/Host/Pipeline/ToolDispatchLanes.cs` |
 | worker 客户端与 job object | `src/FoundationHost/WorkerClient.cs`、`WorkerJob.cs` |
 | worker 协议 | `src/WorkerChannel/` |
 | PLC worker 与租约 | `src/PlcWorker/Program.cs`、`FoundationWorkerDispatcher.cs`、`FoundationProcessLease.cs`、`src/Logic/Siemens/PortalProcessLease.cs` |
@@ -338,7 +338,7 @@ runtime/v<发布键>/        （八个发布键相同）
 
 ## 4 V4 协议
 
-V4 协议是全部 MCP 工具结果的形状，也被 CLI、批次、worker 通道、审批和审计复用。证据来源是 `src/Logic/V4/`（信封、错误、校验、编解码、分页、计划）、`src/Shared/HostFailurePolicy.cs` 与 `src/Shared/Host/McpServer.{ToolBridge,Batch,Exports}.cs`。1.1 [领域 A](https://github.com/asckye/engineering-standards/blob/ec8e722f332cf4ca2091501896037f350bbeb53f/handbook/domains/a-mcp.md) 的通用规则在此不重复。
+V4 协议是全部 MCP 工具结果的形状，也被 CLI、批次、worker 通道、审批和审计复用。证据来源是 `src/Logic/V4/`（信封、错误、校验、编解码、分页、计划）、`src/Shared/HostFailurePolicy.cs` 与 `src/Host/Pipeline/McpServer.{ToolBridge,Batch,Exports}.cs`。1.1 [领域 A](https://github.com/asckye/engineering-standards/blob/ec8e722f332cf4ca2091501896037f350bbeb53f/handbook/domains/a-mcp.md) 的通用规则在此不重复。
 
 ### 4.1 MCP 修订与 V4 会话
 
