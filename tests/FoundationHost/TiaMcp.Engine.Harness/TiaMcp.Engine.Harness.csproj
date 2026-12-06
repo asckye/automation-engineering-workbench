@@ -16,7 +16,7 @@
   <ItemGroup><PackageReference Include="System.Text.Json" IncludeAssets="compile;buildTransitive" /></ItemGroup>
   <ItemGroup><Compile Include="../TiaMcp.Engine.Tests/HmiScreenTraversalTests.cs" Link="HmiScreenTraversalTests.cs" /></ItemGroup>
   <Import Project="../../Shared/HostDomainBuild.targets" />
-  <ItemGroup><ProjectReference Include="../../../src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" Private="false" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../../src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" Private="false" /><ProjectReference Include="../../../src/Core/Security/TiaMcp.Core.Security.csproj" Private="false" /></ItemGroup>
   <ItemGroup>
     <Compile Include="../../Shared/FixtureCrashGuard.cs" Link="Shared/FixtureCrashGuard.cs" />
     <Compile Include="../../Shared/FixtureExit.cs" Link="Shared/FixtureExit.cs" />

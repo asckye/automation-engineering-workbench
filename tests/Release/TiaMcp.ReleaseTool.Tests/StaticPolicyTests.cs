@@ -208,6 +208,20 @@ public sealed class StaticPolicyTests
         tree.Write("src/Adapters/Native.cs", "using System.Text.Json;");
         Assert.Single(AdapterBoundary.Check(tree.Root));
     }
+
+    [Fact]
+    public void AdapterBoundaryScansTheCoreSecurityLibrary()
+    {
+        using var tree = new StaticTree();
+        tree.Write("src/Core/Security/Library.csproj", "<Project />");
+        tree.Write("src/Core/Security/Primitive.cs", "namespace TiaMcp.Core.Security;");
+        Assert.Empty(AdapterBoundary.Check(tree.Root));
+        tree.Write("src/Core/Security/Primitive.cs", "using System.Text.Json;");
+        Assert.Single(AdapterBoundary.Check(tree.Root));
+        tree.Write("src/Core/Security/Primitive.cs", "namespace TiaMcp.Core.Security;");
+        tree.Write("src/Core/Security/Library.csproj", "<Project><ItemGroup><PackageReference Include=\"Newtonsoft.Json\" /></ItemGroup></Project>");
+        Assert.Single(AdapterBoundary.Check(tree.Root));
+    }
     [Fact]
     public void ExternalInstallerMatchesUpstreamToml()
     {

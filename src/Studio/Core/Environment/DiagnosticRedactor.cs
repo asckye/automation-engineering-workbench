@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
+using TiaMcp.Core.Security;
 
 namespace TiaOpenness.Core.Environment
 {

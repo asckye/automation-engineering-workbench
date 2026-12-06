@@ -32,7 +32,7 @@ internal static class AdapterBoundary
                 }
             }
         }
-        foreach (var folder in new[] { "src/Adapters", "src/Adapters.Contracts" })
+        foreach (var folder in new[] { "src/Adapters", "src/Adapters.Contracts", "src/Core/Security" })
             foreach (var path in Directory.Exists(Path.Combine(root, folder)) ? Directory.EnumerateFiles(Path.Combine(root, folder), "*", SearchOption.AllDirectories) : [])
             {
                 if (Relative(path).Split('/').Any(p => p is "bin" or "obj")) continue;

@@ -21,7 +21,7 @@ if (args.Length > 0 && args[0] == "--relay")
     try
     {
         if (args.Length != 2) throw new ArgumentException("Use --relay <HTTP(S) endpoint> without other host options.");
-        var endpoint = TiaOpenness.Shared.HttpEndpoint.Parse(args[1]);
+        var endpoint = TiaMcp.Core.Security.HttpEndpoint.Parse(args[1]);
         Console.CancelKeyPress += (_, e) => { e.Cancel = true; stopping.Cancel(); };
         using var input = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));
         return await StdioHttpRelay.Run(endpoint, input, Console.Out, token: stopping.Token);

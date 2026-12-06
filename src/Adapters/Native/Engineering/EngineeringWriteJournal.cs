@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Globalization;
 using System.IO;
 using System.Runtime.CompilerServices;
+using TiaMcp.Core.Security;
 
 namespace TiaMcp.Adapters.Native.Engineering
 {

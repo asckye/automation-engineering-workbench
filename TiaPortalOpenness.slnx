@@ -4,6 +4,7 @@
        Registered xunit suites use the release-tool test-suites command; unregistered console suites require dotnet run. -->
   <Folder Name="/Engine/">
     <Project Path="src/WorkerChannel/TiaMcp.WorkerChannel.csproj" />
+    <Project Path="src/Core/Security/TiaMcp.Core.Security.csproj" />
     <Project Path="src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
     <Project Path="src/Logic/TiaMcp.Logic.csproj" />
     <Project Path="src/FoundationHost/TiaMcp.FoundationHost.csproj" />

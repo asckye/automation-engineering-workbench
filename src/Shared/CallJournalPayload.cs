@@ -8,7 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Threading;
-using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
+using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
 
 namespace TiaOpenness.Shared
 {

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http;
+using TiaMcp.Core.Security;
 using TiaOpenness.Shared;
 
 namespace TiaMcp.FoundationHost;

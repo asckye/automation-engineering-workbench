@@ -20,6 +20,7 @@ using System.Windows.Threading;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+using TiaMcp.Core.Security;
 using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.Versioning;
 using TiaMcpConfigurator;

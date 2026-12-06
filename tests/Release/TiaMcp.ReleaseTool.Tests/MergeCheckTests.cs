@@ -758,6 +758,7 @@ public sealed class MergeCheckTests
     [InlineData("src/Adapters/V17/x.cs")]
     [InlineData("src/Adapters/Native/x.cs")]
     [InlineData("src/PlcWorker/new.cs")]
+    [InlineData("src/Core/Security/LocalPipeSecurity.cs")]
     public void AdapterChangesBuildEightReleasesAndSelectSourceReaders(string path)
     {
         var plan = Select([path]);
@@ -766,6 +767,16 @@ public sealed class MergeCheckTests
         foreach (var name in new[] { "foundation-api", "adapter-contracts", "kept-code", "plc-exchange-worker-v20", "plc-exchange-worker-v21" }) Assert.Contains(name, plan.Suites.Keys);
         Assert.Contains(MergeCheck.ConfigurationProject, Select([path], closures: new() { ["configuration-page"] = new() { path } }).Builds.Keys);
         Assert.Equal(path.StartsWith("src/Adapters/", StringComparison.Ordinal), plan.Builds.ContainsKey(MergeCheck.DiagnosticsProject));
+    }
+
+    [Theory]
+    [InlineData("src/Core/Security/JournalFileLock.cs")]
+    [InlineData("src/Core/Security/SensitiveNames.cs")]
+    public void CoreLibraryChangesSelectAdapterInputsAndWorkerIsolation(string path)
+    {
+        var plan = Select([path]);
+        Assert.False(plan.Wide);
+        foreach (var name in new[] { "adapter-inputs", "worker-isolation" }) Assert.Single(plan.Checks, job => job.Name == name);
     }
 
     [Fact]

@@ -11,6 +11,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Native.Plc;
 using TiaMcp.Adapters.Hardware;
 using TiaMcp.Adapters.Native.Hmi;
+using TiaMcp.Core.Security;
 using Xunit;
 using Xunit.Abstractions;
 

@@ -209,6 +209,295 @@
     },
     {
       "rule": "CA1416",
+      "path": "src/Core/Security/JournalFileLock.cs",
+      "line": 27,
+      "column": 13,
+      "endLine": 27,
+      "endColumn": 62,
+      "message": "This call site is reachable on all platforms. \u0027NativeOverlapped\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcp . Core . Security/JournalFileLock/Acquire( string path , bool readOnly = false )",
+      "anchor": "Marshal . StructureToPtr ( overlapped , memory , false ) ",
+      "fingerprint": "bb77436001a5fc7d2964c860a83c45ce3003f35c4a1e023feb5756eb38b40805",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Core/Security/JournalFileLock.cs",
+      "line": 25,
+      "column": 53,
+      "endLine": 25,
+      "endColumn": 64,
+      "message": "This call site is reachable on all platforms. \u0027NativeOverlapped.EventHandle\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcp . Core . Security/JournalFileLock/Acquire( string path , bool readOnly = false )",
+      "anchor": "EventHandle ",
+      "fingerprint": "c5f3996d5c42faf6c4af15f3b026a70bd93c922da2971002c044a79ace273c83",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Core/Security/JournalFileLock.cs",
+      "line": 25,
+      "column": 30,
+      "endLine": 25,
+      "endColumn": 137,
+      "message": "This call site is reachable on all platforms. \u0027NativeOverlapped\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcp . Core . Security/JournalFileLock/Acquire( string path , bool readOnly = false )",
+      "anchor": "new NativeOverlapped { EventHandle = new IntPtr ( ready . SafeWaitHandle . DangerousGetHandle ( ) . ToInt64 ( ) | 1L ) } ",
+      "fingerprint": "f8b4cd89ebfa625a866d1757901132c7aabfd0923fa76aa670035171230fa119",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 110,
+      "column": 51,
+      "endLine": 110,
+      "endColumn": 79,
+      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.GetCurrent()\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/CurrentUserSid( )",
+      "anchor": "WindowsIdentity . GetCurrent ( ) ",
+      "fingerprint": "0d48bbd32e4f9ccf99bc940d58c7a49216fd317b15f390fad91da3646e44f871",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 110,
+      "column": 51,
+      "endLine": 110,
+      "endColumn": 84,
+      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.User\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/CurrentUserSid( )",
+      "anchor": "WindowsIdentity . GetCurrent ( ) . User ",
+      "fingerprint": "31df115abe3c9d5ce15e9bbdb14c70f5f51b81e25d08a2bca0151836cd572aa4",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 110,
+      "column": 85,
+      "endLine": 110,
+      "endColumn": 91,
+      "message": "This call site is reachable on all platforms. \u0027SecurityIdentifier.Value\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/CurrentUserSid( )",
+      "anchor": ". Value ",
+      "fingerprint": "46313bb91ae6d6e852f94e5db0619f6827bf45fbfc0f7c741e448f035e6044d5",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 36,
+      "column": 43,
+      "endLine": 36,
+      "endColumn": 76,
+      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.User\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/PeerIsCurrentUser( NamedPipeServerStream pipe , string sid )",
+      "anchor": "WindowsIdentity . GetCurrent ( ) . User ",
+      "fingerprint": "867a02835cf2ce698455dd29d7c61db6fa3d4c23fdd371396e73f571a76e208f",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 36,
+      "column": 43,
+      "endLine": 36,
+      "endColumn": 71,
+      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.GetCurrent()\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/PeerIsCurrentUser( NamedPipeServerStream pipe , string sid )",
+      "anchor": "WindowsIdentity . GetCurrent ( ) ",
+      "fingerprint": "8f871fff28c47909937f5eac1de7a3bf4fc7136c37c32063242b90c7c5156412",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 36,
+      "column": 77,
+      "endLine": 36,
+      "endColumn": 83,
+      "message": "This call site is reachable on all platforms. \u0027SecurityIdentifier.Value\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/PeerIsCurrentUser( NamedPipeServerStream pipe , string sid )",
+      "anchor": ". Value ",
+      "fingerprint": "aac93110814c019d88166c99e2c5f3c108c7e7a2ac26d41c1411b6c88c307a4a",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 81,
+      "column": 25,
+      "endLine": 81,
+      "endColumn": 38,
+      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.User\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/ProcessMatches( uint pid , string sid , string expectedImagePath )",
+      "anchor": "identity . User ",
+      "fingerprint": "37a3141566743cb95363bb4fcb4ef8d0840a418f8bd6f0f1c8297a9e7a3c1b3c",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 79,
+      "column": 39,
+      "endLine": 79,
+      "endColumn": 86,
+      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/ProcessMatches( uint pid , string sid , string expectedImagePath )",
+      "anchor": "new WindowsIdentity ( token . DangerousGetHandle ( ) ) ",
+      "fingerprint": "b0cd940f550f592ada191cb3521e44a4cd96d2638964d0045307e885f68924c7",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 81,
+      "column": 39,
+      "endLine": 81,
+      "endColumn": 45,
+      "message": "This call site is reachable on all platforms. \u0027SecurityIdentifier.Value\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/ProcessMatches( uint pid , string sid , string expectedImagePath )",
+      "anchor": ". Value ",
+      "fingerprint": "d67abba914d50915f0ddf03642cfeed0388690004beedf039a670371a8119f2b",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 15,
+      "column": 71,
+      "endLine": 15,
+      "endColumn": 98,
+      "message": "This call site is reachable on all platforms. \u0027SecurityIdentifier\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/SecurityDescriptor( string sid )",
+      "anchor": "new SecurityIdentifier ( sid ) ",
+      "fingerprint": "0d4b5e919846328f40498591e84beb9407cca0d7afa93fb24ba55c36f564482c",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 15,
+      "column": 71,
+      "endLine": 15,
+      "endColumn": 104,
+      "message": "This call site is reachable on all platforms. \u0027SecurityIdentifier.Value\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/SecurityDescriptor( string sid )",
+      "anchor": "new SecurityIdentifier ( sid ) . Value ",
+      "fingerprint": "63c28926c915bbd81cf9a601eedf0d5655352a7cc4c5ddc7d16ef1e5cfecae30",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 46,
+      "column": 109,
+      "endLine": 46,
+      "endColumn": 115,
+      "message": "This call site is reachable on all platforms. \u0027SecurityIdentifier.Value\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/ServerIsCurrentUser( NamedPipeClientStream pipe , string sid )",
+      "anchor": ". Value ",
+      "fingerprint": "2d1a9a8f291f08671e15b5befe3519c842c0493578886d87c3af54ef4de3315a",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 46,
+      "column": 39,
+      "endLine": 46,
+      "endColumn": 86,
+      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/ServerIsCurrentUser( NamedPipeClientStream pipe , string sid )",
+      "anchor": "new WindowsIdentity ( token . DangerousGetHandle ( ) ) ",
+      "fingerprint": "30da281428b061456bf94d3219fd7246262da8d4bff32542cd8098028eb9fca6",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 46,
+      "column": 95,
+      "endLine": 46,
+      "endColumn": 108,
+      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.User\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/ServerIsCurrentUser( NamedPipeClientStream pipe , string sid )",
+      "anchor": "identity . User ",
+      "fingerprint": "a3e45dd7432fd801f17cc0667ca71cb90df5f22c537a12d98dd72f7bb816ef2d",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
       "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
       "line": 105,
       "column": 38,
@@ -591,295 +880,6 @@
       "contexts": [
         "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
         "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/JournalFileLock.cs",
-      "line": 25,
-      "column": 53,
-      "endLine": 25,
-      "endColumn": 64,
-      "message": "This call site is reachable on all platforms. \u0027NativeOverlapped.EventHandle\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaOpenness . Shared/JournalFileLock/Acquire( string path , bool readOnly = false )",
-      "anchor": "EventHandle ",
-      "fingerprint": "1b40e31b17fec4bbcd1c625c55e980d7b6ca6ca3ea4805c3f0654d80a28e6e68",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/JournalFileLock.cs",
-      "line": 27,
-      "column": 13,
-      "endLine": 27,
-      "endColumn": 62,
-      "message": "This call site is reachable on all platforms. \u0027NativeOverlapped\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaOpenness . Shared/JournalFileLock/Acquire( string path , bool readOnly = false )",
-      "anchor": "Marshal . StructureToPtr ( overlapped , memory , false ) ",
-      "fingerprint": "4e45b96a9fd24940ddee47c30fb9f468f06de2ef72cb817fa0b1908d2ea209ea",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/JournalFileLock.cs",
-      "line": 25,
-      "column": 30,
-      "endLine": 25,
-      "endColumn": 137,
-      "message": "This call site is reachable on all platforms. \u0027NativeOverlapped\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaOpenness . Shared/JournalFileLock/Acquire( string path , bool readOnly = false )",
-      "anchor": "new NativeOverlapped { EventHandle = new IntPtr ( ready . SafeWaitHandle . DangerousGetHandle ( ) . ToInt64 ( ) | 1L ) } ",
-      "fingerprint": "ebbd5b250368d317d5842897bdf34e687adf4f5d945f268baae798aaab8e5a8c",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 14,
-      "column": 80,
-      "endLine": 14,
-      "endColumn": 86,
-      "message": "This call site is reachable on all platforms. \u0027SecurityIdentifier.Value\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/CurrentSid",
-      "anchor": ". Value ",
-      "fingerprint": "5e99032bfc4c621d3ef790fabbf1f9df5ce33be54108a6860e46a326ef97b6aa",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 14,
-      "column": 46,
-      "endLine": 14,
-      "endColumn": 74,
-      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.GetCurrent()\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/CurrentSid",
-      "anchor": "WindowsIdentity . GetCurrent ( ) ",
-      "fingerprint": "839e86d6c5dee4f0c7a69743da9ff359ce1b9463f0c787cb150fe90ac15bb9be",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 14,
-      "column": 46,
-      "endLine": 14,
-      "endColumn": 79,
-      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.User\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/CurrentSid",
-      "anchor": "WindowsIdentity . GetCurrent ( ) . User ",
-      "fingerprint": "db94686b729567104617a2068403d7195940dca64c70072d59abf52922b9561d",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 36,
-      "column": 77,
-      "endLine": 36,
-      "endColumn": 83,
-      "message": "This call site is reachable on all platforms. \u0027SecurityIdentifier.Value\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/PeerIsCurrentUser( NamedPipeServerStream pipe , string sid )",
-      "anchor": ". Value ",
-      "fingerprint": "683b187be6595bc14607d28893744d1c77ad7517e081e0e27d3f2cb8c60c3122",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 36,
-      "column": 43,
-      "endLine": 36,
-      "endColumn": 76,
-      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.User\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/PeerIsCurrentUser( NamedPipeServerStream pipe , string sid )",
-      "anchor": "WindowsIdentity . GetCurrent ( ) . User ",
-      "fingerprint": "94ad6e23e1bcd619abe2115d6ef6185f266cf795ece56e75dde1d920cb7c86f2",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 36,
-      "column": 43,
-      "endLine": 36,
-      "endColumn": 71,
-      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.GetCurrent()\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/PeerIsCurrentUser( NamedPipeServerStream pipe , string sid )",
-      "anchor": "WindowsIdentity . GetCurrent ( ) ",
-      "fingerprint": "cb531034aff45631c452a559d1ff80476e4cc853e788120b10f41710b757d820",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 81,
-      "column": 25,
-      "endLine": 81,
-      "endColumn": 38,
-      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.User\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/ProcessMatches( uint pid , string sid , string expectedImagePath )",
-      "anchor": "identity . User ",
-      "fingerprint": "9448e5532e52661c09a1e7cfd9d47d977a9408c1b465810f7d9c056d84ad162d",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 81,
-      "column": 39,
-      "endLine": 81,
-      "endColumn": 45,
-      "message": "This call site is reachable on all platforms. \u0027SecurityIdentifier.Value\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/ProcessMatches( uint pid , string sid , string expectedImagePath )",
-      "anchor": ". Value ",
-      "fingerprint": "d2d40011e24e6f6a3dc0e7aa725335c73707b1b2488b438c61b4854e39a75199",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 79,
-      "column": 39,
-      "endLine": 79,
-      "endColumn": 86,
-      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/ProcessMatches( uint pid , string sid , string expectedImagePath )",
-      "anchor": "new WindowsIdentity ( token . DangerousGetHandle ( ) ) ",
-      "fingerprint": "fc4e0689db603bb8cbb07e41f3586cfe641a5c1bfb5ba6172e0b81f398a1c054",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 15,
-      "column": 73,
-      "endLine": 15,
-      "endColumn": 100,
-      "message": "This call site is reachable on all platforms. \u0027SecurityIdentifier\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/SecurityDescriptor( string sid )",
-      "anchor": "new SecurityIdentifier ( sid ) ",
-      "fingerprint": "8ccdf5f2f8d3b0649bd334701b60f70131434c0990f9f41ce6ede7cc2fdbb029",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 15,
-      "column": 73,
-      "endLine": 15,
-      "endColumn": 106,
-      "message": "This call site is reachable on all platforms. \u0027SecurityIdentifier.Value\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/SecurityDescriptor( string sid )",
-      "anchor": "new SecurityIdentifier ( sid ) . Value ",
-      "fingerprint": "c14f1f13ebcec32aa11b632cf266f268ea8b751245dc01778b25f415735f0c51",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 46,
-      "column": 95,
-      "endLine": 46,
-      "endColumn": 108,
-      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.User\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/ServerIsCurrentUser( NamedPipeClientStream pipe , string sid )",
-      "anchor": "identity . User ",
-      "fingerprint": "41a3e96c78bed28e5724e2ca86dc22696390c2ebf9d2e13546740639204f2185",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 46,
-      "column": 109,
-      "endLine": 46,
-      "endColumn": 115,
-      "message": "This call site is reachable on all platforms. \u0027SecurityIdentifier.Value\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/ServerIsCurrentUser( NamedPipeClientStream pipe , string sid )",
-      "anchor": ". Value ",
-      "fingerprint": "7ab58de31277ca416ba215644e6058d3f1204a2c86279798bfbcfdcaf477ee1b",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 46,
-      "column": 39,
-      "endLine": 46,
-      "endColumn": 86,
-      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/ServerIsCurrentUser( NamedPipeClientStream pipe , string sid )",
-      "anchor": "new WindowsIdentity ( token . DangerousGetHandle ( ) ) ",
-      "fingerprint": "d60b6b88059aaacf3d19117831cfa49a8173fe3243c5210bdeb73e0d4e191833",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE"
       ]
     },
     {
@@ -2514,6 +2514,204 @@
     },
     {
       "rule": "CA5392",
+      "path": "src/Core/Security/JournalFileLock.cs",
+      "line": 54,
+      "column": 36,
+      "endLine": 54,
+      "endColumn": 46,
+      "message": "The method CancelIoEx didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
+      "member": "TiaMcp . Core . Security/JournalFileLock/CancelIoEx( SafeFileHandle file , IntPtr overlapped )",
+      "anchor": "CancelIoEx ",
+      "fingerprint": "52d83d9acbe39b6d4f4de1dd426f97d6afbf848c93fb8d5f415e89dcfe5b63b3",
+      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
+      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE",
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA5392",
+      "path": "src/Core/Security/JournalFileLock.cs",
+      "line": 52,
+      "column": 36,
+      "endLine": 52,
+      "endColumn": 55,
+      "message": "The method GetOverlappedResult didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
+      "member": "TiaMcp . Core . Security/JournalFileLock/GetOverlappedResult( SafeFileHandle file , IntPtr overlapped , out uint transferred , bool wait )",
+      "anchor": "GetOverlappedResult ",
+      "fingerprint": "bdbb52380f7679bb880f832aab331dc12ecac27fa1d60e9ebd58939a2eb8e366",
+      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
+      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE",
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA5392",
+      "path": "src/Core/Security/JournalFileLock.cs",
+      "line": 50,
+      "column": 36,
+      "endLine": 50,
+      "endColumn": 46,
+      "message": "The method LockFileEx didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
+      "member": "TiaMcp . Core . Security/JournalFileLock/LockFileEx( SafeFileHandle file , uint flags , uint reserved , uint low , uint high , IntPtr overlapped )",
+      "anchor": "LockFileEx ",
+      "fingerprint": "2b1c3561ef1f0dd917095d54375caff8dddda124bbc8566f56d87acb3bdeaf94",
+      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
+      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE",
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA5392",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 92,
+      "column": 76,
+      "endLine": 92,
+      "endColumn": 127,
+      "message": "The method ConvertStringSecurityDescriptorToSecurityDescriptor didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/ConvertStringSecurityDescriptorToSecurityDescriptor( string text , uint revision , out IntPtr descriptor , out uint size )",
+      "anchor": "ConvertStringSecurityDescriptorToSecurityDescriptor ",
+      "fingerprint": "00885f7bf0675782e94e1ae87c35c51088d33276bfeaaa6d3071fd44220b70a8",
+      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
+      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE",
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA5392",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 95,
+      "column": 46,
+      "endLine": 95,
+      "endColumn": 61,
+      "message": "The method CreateNamedPipe didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/CreateNamedPipe( string name , uint mode , uint pipeMode , uint instances , uint outputSize , uint inputSize , uint timeout , ref SecurityAttributes attributes )",
+      "anchor": "CreateNamedPipe ",
+      "fingerprint": "13e3b7580e5393aea874c08960871305946802363aecac32a4beca31428efbc4",
+      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
+      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE",
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA5392",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 101,
+      "column": 76,
+      "endLine": 101,
+      "endColumn": 103,
+      "message": "The method GetNamedPipeClientProcessId didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/GetNamedPipeClientProcessId( SafePipeHandle pipe , out uint pid )",
+      "anchor": "GetNamedPipeClientProcessId ",
+      "fingerprint": "82e7fc75cf16553071d96b458adf92c7aa7bb4db0d1596efc04679400ae924d9",
+      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
+      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE",
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA5392",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 99,
+      "column": 76,
+      "endLine": 99,
+      "endColumn": 103,
+      "message": "The method GetNamedPipeServerProcessId didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/GetNamedPipeServerProcessId( SafePipeHandle pipe , out uint pid )",
+      "anchor": "GetNamedPipeServerProcessId ",
+      "fingerprint": "9838927e72f3a7021c003d9aaeee37f43eb731ebde60674aae51e01382024bf0",
+      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
+      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE",
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA5392",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 97,
+      "column": 66,
+      "endLine": 97,
+      "endColumn": 75,
+      "message": "The method LocalFree didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/LocalFree( IntPtr memory )",
+      "anchor": "LocalFree ",
+      "fingerprint": "630657bd285318626e6509b36ae5f1c98bf6a5ab9d5d3d51adcc3c5e5e557d6e",
+      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
+      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE",
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA5392",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 105,
+      "column": 98,
+      "endLine": 105,
+      "endColumn": 109,
+      "message": "The method OpenProcess didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/OpenProcess( uint access , [ MarshalAs ( UnmanagedType . Bool ) ] bool inherit , uint pid )",
+      "anchor": "OpenProcess ",
+      "fingerprint": "374beb9f65f357f2862f30b163062ebd7affc437b4a169a02b0154724c146f96",
+      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
+      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE",
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA5392",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 108,
+      "column": 76,
+      "endLine": 108,
+      "endColumn": 92,
+      "message": "The method OpenProcessToken didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/OpenProcessToken( IntPtr process , uint access , out SafeAccessTokenHandle token )",
+      "anchor": "OpenProcessToken ",
+      "fingerprint": "dc8c383c946a12aa3ce1e179a50b07314f01fa481cc2a12ce725aff2cdddbcbf",
+      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
+      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE",
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA5392",
+      "path": "src/Core/Security/LocalPipeSecurity.cs",
+      "line": 103,
+      "column": 76,
+      "endLine": 103,
+      "endColumn": 101,
+      "message": "The method QueryFullProcessImageName didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
+      "member": "TiaMcp . Core . Security/LocalPipeSecurity/QueryFullProcessImageName( SafeProcessHandle process , uint flags , StringBuilder image , ref uint size )",
+      "anchor": "QueryFullProcessImageName ",
+      "fingerprint": "e9faeccd7e57a1e56beb93c9259e80b15b850280800c77b2cd6fc59d5b45d15f",
+      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
+      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
+      "contexts": [
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE",
+        "ordinary|src/Core/Security/TiaMcp.Core.Security.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA5392",
       "path": "src/FoundationHost/WorkerJob.cs",
       "line": 57,
       "column": 32,
@@ -2761,221 +2959,6 @@
         "ordinary|src/PlcWorker/TiaMcp.PlcWorker.csproj|net48|,NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,PROJECT_SCAFFOLD,RELEASE,TIA_PLC_WORKER_OPENNESS_GROUP,TRACE,WORKER_PROPERTY_ADMISSION,WORKER_SESSION_LIFECYCLE",
         "ordinary|tests/Fixtures/TiaMcp.Offline.Fixtures/TiaMcp.Offline.Fixtures.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE",
         "ordinary|tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_ADAPTER_INTERNAL_VERSIONING,TRACE"
-      ]
-    },
-    {
-      "rule": "CA5392",
-      "path": "src/Shared/JournalFileLock.cs",
-      "line": 54,
-      "column": 36,
-      "endLine": 54,
-      "endColumn": 46,
-      "message": "The method CancelIoEx didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Shared/JournalFileLock/CancelIoEx( SafeFileHandle file , IntPtr overlapped )",
-      "anchor": "CancelIoEx ",
-      "fingerprint": "dc4985020fda7fa111ef373a24cb62b054e8280ded51ddd2f66f7570e9c3877f",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Studio/Core/TiaOpenness.Core.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER",
-        "ordinary|src/Studio/Core/TiaOpenness.Core.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE",
-        "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
-      ]
-    },
-    {
-      "rule": "CA5392",
-      "path": "src/Shared/JournalFileLock.cs",
-      "line": 52,
-      "column": 36,
-      "endLine": 52,
-      "endColumn": 55,
-      "message": "The method GetOverlappedResult didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Shared/JournalFileLock/GetOverlappedResult( SafeFileHandle file , IntPtr overlapped , out uint transferred , bool wait )",
-      "anchor": "GetOverlappedResult ",
-      "fingerprint": "2f47412dd188ce09de052db8eaba3203d555a27e5946d47e4b317766ad6675ec",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Studio/Core/TiaOpenness.Core.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER",
-        "ordinary|src/Studio/Core/TiaOpenness.Core.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE",
-        "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
-      ]
-    },
-    {
-      "rule": "CA5392",
-      "path": "src/Shared/JournalFileLock.cs",
-      "line": 50,
-      "column": 36,
-      "endLine": 50,
-      "endColumn": 46,
-      "message": "The method LockFileEx didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Shared/JournalFileLock/LockFileEx( SafeFileHandle file , uint flags , uint reserved , uint low , uint high , IntPtr overlapped )",
-      "anchor": "LockFileEx ",
-      "fingerprint": "9b2cb1e8a454506112186a890b091ac1c9fe93d05b918b742cd01bcc6977b3e9",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Studio/Core/TiaOpenness.Core.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER",
-        "ordinary|src/Studio/Core/TiaOpenness.Core.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE",
-        "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
-      ]
-    },
-    {
-      "rule": "CA5392",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 92,
-      "column": 76,
-      "endLine": 92,
-      "endColumn": 127,
-      "message": "The method ConvertStringSecurityDescriptorToSecurityDescriptor didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/ConvertStringSecurityDescriptorToSecurityDescriptor( string text , uint revision , out IntPtr descriptor , out uint size )",
-      "anchor": "ConvertStringSecurityDescriptorToSecurityDescriptor ",
-      "fingerprint": "4b26e9de9964d2fa332cfc692f2f05c25c71484703dbf7b0bd7cd6f2c6816bea",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
-      ]
-    },
-    {
-      "rule": "CA5392",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 95,
-      "column": 46,
-      "endLine": 95,
-      "endColumn": 61,
-      "message": "The method CreateNamedPipe didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/CreateNamedPipe( string name , uint mode , uint pipeMode , uint instances , uint outputSize , uint inputSize , uint timeout , ref SecurityAttributes attributes )",
-      "anchor": "CreateNamedPipe ",
-      "fingerprint": "25b76f2dbe718260bfc2cde00e2ced04932c290444eec76b452352c15fb82e73",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
-      ]
-    },
-    {
-      "rule": "CA5392",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 101,
-      "column": 76,
-      "endLine": 101,
-      "endColumn": 103,
-      "message": "The method GetNamedPipeClientProcessId didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/GetNamedPipeClientProcessId( SafePipeHandle pipe , out uint pid )",
-      "anchor": "GetNamedPipeClientProcessId ",
-      "fingerprint": "8939022056bcb8a30714f978d281426578eca2bc60fa2d6d19cb8f0a4df6b0d0",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
-      ]
-    },
-    {
-      "rule": "CA5392",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 99,
-      "column": 76,
-      "endLine": 99,
-      "endColumn": 103,
-      "message": "The method GetNamedPipeServerProcessId didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/GetNamedPipeServerProcessId( SafePipeHandle pipe , out uint pid )",
-      "anchor": "GetNamedPipeServerProcessId ",
-      "fingerprint": "adddc990eaf4d48fa67b77420ecf7c6c54fc23437465a3c335b983b10b7923d9",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
-      ]
-    },
-    {
-      "rule": "CA5392",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 97,
-      "column": 66,
-      "endLine": 97,
-      "endColumn": 75,
-      "message": "The method LocalFree didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/LocalFree( IntPtr memory )",
-      "anchor": "LocalFree ",
-      "fingerprint": "7b9e5a7c505aa808877daf2b44ba6c8128a3243610600870d3f2c445414c2f56",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
-      ]
-    },
-    {
-      "rule": "CA5392",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 105,
-      "column": 98,
-      "endLine": 105,
-      "endColumn": 109,
-      "message": "The method OpenProcess didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/OpenProcess( uint access , [ MarshalAs ( UnmanagedType . Bool ) ] bool inherit , uint pid )",
-      "anchor": "OpenProcess ",
-      "fingerprint": "e988775ca3ff9402ecf5855b8198184a3c1a54e82dd5329a27d73b3b16ef7741",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
-      ]
-    },
-    {
-      "rule": "CA5392",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 108,
-      "column": 76,
-      "endLine": 108,
-      "endColumn": 92,
-      "message": "The method OpenProcessToken didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/OpenProcessToken( IntPtr process , uint access , out SafeAccessTokenHandle token )",
-      "anchor": "OpenProcessToken ",
-      "fingerprint": "5b17af2669b51c30fb8599e937f1e0bcfde96156a0995a67052f38859c66645f",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
-      ]
-    },
-    {
-      "rule": "CA5392",
-      "path": "src/Shared/LocalPipeSecurity.cs",
-      "line": 103,
-      "column": 76,
-      "endLine": 103,
-      "endColumn": 101,
-      "message": "The method QueryFullProcessImageName didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Shared/LocalPipeSecurity/QueryFullProcessImageName( SafeProcessHandle process , uint flags , StringBuilder image , ref uint size )",
-      "anchor": "QueryFullProcessImageName ",
-      "fingerprint": "845a66e5d27e755ab4659e84144a6c0695322d04b01c7e9fa1abce981f779c09",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
       ]
     },
     {
@@ -3451,7 +3434,8 @@
       "contexts": [
         "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
       ]
-    }],
+    }
+  ],
   "initializedRules": [
     "CA2100",
     "CA2303",

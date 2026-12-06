@@ -11,6 +11,7 @@ using System.Text.Json.Nodes;
 using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
+using TiaMcp.Core.Security;
 using TiaOpenness.Shared;
 
 namespace TiaOpenness.Gui.Services;

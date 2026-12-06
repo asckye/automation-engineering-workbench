@@ -11,7 +11,7 @@ using JournalPayload = TiaOpenness.Shared.ApprovalJournalPayload;
 #else
 using JournalPayload = TiaOpenness.Shared.CallJournalPayload;
 #endif
-using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
+using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
 
 namespace TiaMcp.Logic.V4
 {

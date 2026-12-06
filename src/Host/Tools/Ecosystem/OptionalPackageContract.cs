@@ -11,7 +11,7 @@ using TiaMcpServer.Siemens;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 using TiaMcpServer.Siemens.Services;
-using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
+using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
 namespace TiaMcpServer.ModelContextProtocol
 {
     internal static class OptionalPackageContract

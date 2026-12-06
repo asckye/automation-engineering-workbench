@@ -145,7 +145,7 @@ internal sealed class HostOptions
         var allowedOrigins = Value("--http-allowed-origins").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         foreach (string allowed in allowedOrigins)
         {
-            var origin = TiaOpenness.Shared.HttpEndpoint.Parse(allowed);
+            var origin = TiaMcp.Core.Security.HttpEndpoint.Parse(allowed);
             if (origin.AbsolutePath != "/") throw new ArgumentException("Allowed HTTP origins must be HTTP(S) authorities without a path.");
         }
         if (transport == "http")
@@ -153,7 +153,7 @@ internal sealed class HostOptions
             if (!Uri.TryCreate(prefix, UriKind.Absolute, out var uri) || uri.Scheme != "http" || uri.AbsolutePath != "/" || !System.Net.IPAddress
                     .TryParse(uri.Host, out var address) || uri.Query.Length != 0 || uri.Fragment.Length != 0 || uri.UserInfo.Length != 0)
                 throw new ArgumentException("HTTP prefix must be an explicit IP address and port at the root path.");
-            if (!TiaOpenness.Shared.RemoteProxyPolicy.BindAddressAllowed(address))
+            if (!TiaMcp.Core.Security.RemoteProxyPolicy.BindAddressAllowed(address))
                 throw new ArgumentException("--http-prefix requires a loopback, private, link-local or shared (CGNAT) IP address.");
         }
         var api = Value("--public-api");

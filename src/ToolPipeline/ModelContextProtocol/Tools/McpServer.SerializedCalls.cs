@@ -172,7 +172,7 @@ namespace TiaMcpServer.ModelContextProtocol
 #if TIA_ENGINE_HOST
             using var digestScope = TiaMcp.FoundationHost.WriteDigest.Enter();
 #endif
-            using var actor = TiaOpenness.Shared.ActorScope.EnterCall(request?.Server?.SessionId, request?.Server);
+            using var actor = TiaMcp.Core.Security.ActorScope.EnterCall(request?.Server?.SessionId, request?.Server);
             using var stagingSession = ImportStagingTools.UseSession(request);
             if (string.Equals(ProtocolTool.Name, "CallTool", StringComparison.OrdinalIgnoreCase))
             {
@@ -218,7 +218,7 @@ namespace TiaMcpServer.ModelContextProtocol
 #if TIA_ENGINE_HOST
             using var digestScope = TiaMcp.FoundationHost.WriteDigest.Enter();
 #endif
-            using var actor = TiaOpenness.Shared.ActorScope.EnterCall(request?.Server?.SessionId, request?.Server);
+            using var actor = TiaMcp.Core.Security.ActorScope.EnterCall(request?.Server?.SessionId, request?.Server);
             using var progressRequest = McpServer.UseProgressRequest(request, cancellationToken);
             using var heartbeat = ProgressHeartbeat.Begin(request);
             string? correlation = null;

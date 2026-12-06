@@ -11,7 +11,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcpServer.Runtime;
-using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
+using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

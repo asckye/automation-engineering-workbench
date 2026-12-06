@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Text.RegularExpressions;
 using TiaMcp.Adapters.Contracts;
+using TiaMcp.Core.Security;
 using TiaMcp.Logic.Exchange;
 using TiaOpenness.Shared;
 

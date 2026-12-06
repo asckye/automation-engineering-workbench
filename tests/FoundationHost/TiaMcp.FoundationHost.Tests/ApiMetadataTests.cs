@@ -134,6 +134,7 @@ internal static class ApiMetadataTests
             }
             check(md.AssemblyReferences.Select(md.GetAssemblyReference).Any(a=>md.GetString(a.Name)=="TiaMcp.Adapters.Contracts"),"Adapter PE references shared contracts "+key);
             check(File.Exists(Path.Combine(workerDirectory,"TiaMcp.Adapters.Contracts.dll")),"Worker deployment includes shared contracts "+key);
+            check(File.Exists(Path.Combine(workerDirectory,"TiaMcp.Core.Security.dll")),"Worker deployment includes the core security library "+key);
             foreach(var nativeRef in md.AssemblyReferences.Select(md.GetAssemblyReference).Where(a=>md.GetString(a.Name).StartsWith("Siemens.Engineering",StringComparison.Ordinal)))
             {
                 var expected=AssemblyName.GetAssemblyName(Path.Combine(apiRoot,directory,md.GetString(nativeRef.Name)+".dll"));

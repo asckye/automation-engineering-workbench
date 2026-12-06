@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4;
 using TiaMcpServer.Siemens;
-using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
+using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
 namespace TiaMcpServer.ModelContextProtocol
 {
     internal static class HmiInspectionContract

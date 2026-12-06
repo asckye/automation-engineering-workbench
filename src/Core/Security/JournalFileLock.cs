@@ -7,12 +7,12 @@ using System.Text;
 using Microsoft.Win32.SafeHandles;
 using System.Threading;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Core.Security
 {
     // The persistent file is never deleted: all linked assemblies/processes lock the same inode.
-    internal static class JournalFileLock
+    public static class JournalFileLock
     {
-        internal static FileStream Acquire(string path, bool readOnly = false)
+        public static FileStream Acquire(string path, bool readOnly = false)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
             path = Path.GetFullPath(path);
@@ -68,7 +68,7 @@ namespace TiaOpenness.Shared
         private sealed class PortableLockStream : FileStream
         {
             private Mutex? mutex;
-            internal PortableLockStream(string path, bool readOnly, Mutex mutex)
+            public PortableLockStream(string path, bool readOnly, Mutex mutex)
                 : base(path, FileMode.OpenOrCreate, readOnly ? FileAccess.Read : FileAccess.ReadWrite, FileShare.ReadWrite) { this.mutex = mutex; }
             protected override void Dispose(bool disposing)
             {

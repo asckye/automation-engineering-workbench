@@ -13,6 +13,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../Logic/ModelContextProtocol/Builders/PlcDeclarationXmlFormat.cs" Link="PlcDeclarationXmlFormat.cs" />
+    <ProjectReference Include="../Core/Security/TiaMcp.Core.Security.csproj" />
   </ItemGroup>
   <!-- Include resolved references so transitive JSON/native dependencies also fail the build. -->
   <Target Name="RejectNativeAndJsonDependencies" BeforeTargets="CoreCompile" DependsOnTargets="ResolveReferences">

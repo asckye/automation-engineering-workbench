@@ -7,14 +7,14 @@ using System.Security.Principal;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Core.Security
 {
-    internal static class LocalPipeSecurity
+    public static class LocalPipeSecurity
     {
-        internal static string CurrentSid => WindowsIdentity.GetCurrent().User?.Value ?? throw new IOException("No current user SID.");
-        internal static string SecurityDescriptor(string sid) => "O:" + new SecurityIdentifier(sid).Value + "D:P(A;;GA;;;" + sid + ")";
+        public static string CurrentSid => CurrentUserSid();
+        public static string SecurityDescriptor(string sid) => "O:" + new SecurityIdentifier(sid).Value + "D:P(A;;GA;;;" + sid + ")";
 
-        internal static NamedPipeServerStream CreateServer(string name, string sid, bool first, int maxInstances)
+        public static NamedPipeServerStream CreateServer(string name, string sid, bool first, int maxInstances)
         {
             if (maxInstances < 1 || maxInstances > 255) throw new ArgumentOutOfRangeException(nameof(maxInstances));
             if (!ConvertStringSecurityDescriptorToSecurityDescriptor(SecurityDescriptor(sid), 1, out var descriptor, out _))
@@ -30,13 +30,13 @@ namespace TiaOpenness.Shared
             }
             finally { LocalFree(descriptor); }
         }
-        internal static bool PeerIsCurrentUser(NamedPipeServerStream pipe, string sid)
+        public static bool PeerIsCurrentUser(NamedPipeServerStream pipe, string sid)
         {
             string? peer = null;
             pipe.RunAsClient(() => peer = WindowsIdentity.GetCurrent().User?.Value);
             return peer == sid;
         }
-        internal static bool ServerIsCurrentUser(NamedPipeClientStream pipe, string sid)
+        public static bool ServerIsCurrentUser(NamedPipeClientStream pipe, string sid)
         {
             if (!GetNamedPipeServerProcessId(pipe.SafePipeHandle, out uint pid)) return false;
             using (var process = OpenProcess(0x1000, false, pid))
@@ -47,10 +47,10 @@ namespace TiaOpenness.Shared
             }
         }
         // Control callers require both checks. Approval keeps its original SID-only behavior.
-        internal static bool PeerMatches(NamedPipeServerStream pipe, string sid, string expectedImagePath)
+        public static bool PeerMatches(NamedPipeServerStream pipe, string sid, string expectedImagePath)
             => PeerIsCurrentUser(pipe, sid) && GetNamedPipeClientProcessId(pipe.SafePipeHandle, out uint pid)
                 && ImageMatches(pid, expectedImagePath);
-        internal static bool ServerMatches(NamedPipeClientStream pipe, string sid, string expectedImagePath)
+        public static bool ServerMatches(NamedPipeClientStream pipe, string sid, string expectedImagePath)
             => ServerIsCurrentUser(pipe, sid) && GetNamedPipeServerProcessId(pipe.SafePipeHandle, out uint pid)
                 && ImageMatches(pid, expectedImagePath);
         private static bool ImageMatches(uint pid, string expectedImagePath)
@@ -65,11 +65,11 @@ namespace TiaOpenness.Shared
                     && string.Equals(Path.GetFullPath(image.ToString()), Path.GetFullPath(expectedImagePath), StringComparison.OrdinalIgnoreCase);
             }
         }
-        internal static int? VerifiedClientProcessId(NamedPipeServerStream pipe, string sid, string image)
+        public static int? VerifiedClientProcessId(NamedPipeServerStream pipe, string sid, string image)
             => GetNamedPipeClientProcessId(pipe.SafePipeHandle, out uint pid) && ProcessMatches(pid, sid, image) ? (int?)pid : null;
-        internal static bool ServerProcessMatches(NamedPipeClientStream pipe, string sid, string image, int expectedPid)
+        public static bool ServerProcessMatches(NamedPipeClientStream pipe, string sid, string image, int expectedPid)
             => GetNamedPipeServerProcessId(pipe.SafePipeHandle, out uint pid) && pid == expectedPid && ProcessMatches(pid, sid, image);
-        internal static bool ProcessMatches(uint pid, string sid, string expectedImagePath)
+        public static bool ProcessMatches(uint pid, string sid, string expectedImagePath)
         {
             if (string.IsNullOrWhiteSpace(expectedImagePath) || !Path.IsPathRooted(expectedImagePath)) return false;
             using (var process = OpenProcess(0x1000, false, pid))
@@ -87,7 +87,7 @@ namespace TiaOpenness.Shared
             }
         }
         [StructLayout(LayoutKind.Sequential)] private struct SecurityAttributes
-        { internal int Length; internal IntPtr Descriptor; [MarshalAs(UnmanagedType.Bool)] internal bool Inherit; }
+        { public int Length; public IntPtr Descriptor; [MarshalAs(UnmanagedType.Bool)] public bool Inherit; }
         [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)] private static extern bool ConvertStringSecurityDescriptorToSecurityDescriptor(string text, uint revision,
                 out IntPtr descriptor, out uint size);
@@ -106,6 +106,8 @@ namespace TiaOpenness.Shared
                 [MarshalAs(UnmanagedType.Bool)] bool inherit, uint pid);
         [DllImport("advapi32.dll", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)] private static extern bool OpenProcessToken(IntPtr process, uint access, out SafeAccessTokenHandle token);
+        // A property getter must not throw IOException (CA1065); the helper keeps the exception callers already handle.
+        private static string CurrentUserSid() => WindowsIdentity.GetCurrent().User?.Value ?? throw new IOException("No current user SID.");
     }
 
 }

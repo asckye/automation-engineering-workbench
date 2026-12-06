@@ -5,6 +5,7 @@ using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+using TiaMcp.Core.Security;
 using TiaOpenness.Shared;
 using Xunit;
 using Xunit.Abstractions;

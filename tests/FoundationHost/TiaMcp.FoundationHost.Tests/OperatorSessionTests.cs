@@ -1,5 +1,6 @@
 extern alias foundationhost;
 extern alias toolpipeline;
+using TiaMcp.Core.Security;
 using TiaMcp.Engine.Tests.Shared;
 using System.IO.Pipelines;
 using System.Text.Json;

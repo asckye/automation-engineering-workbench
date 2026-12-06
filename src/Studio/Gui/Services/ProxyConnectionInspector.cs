@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using Microsoft.Win32;
+using TiaMcp.Core.Security;
 using TiaOpenness.Core.Environment;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Shared;

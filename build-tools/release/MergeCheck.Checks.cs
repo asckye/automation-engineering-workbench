@@ -38,7 +38,7 @@ internal static partial class MergeCheck
         }
         if (plan.Builds.ContainsKey(ConfigurationProject)) plan.Checks.Add(new("configuration-page", dotnet,
             ["run", "--project", ConfigurationProject, "-c", "Release", "--no-build", "--no-restore", "--", Path.Combine(output, "configuration")]));
-        if (plan.Wide || changes.Any(path => new[] { "src/Adapters", "src/Adapters.Contracts", "src/PlcWorker" }.Any(dir => Under(path, dir))))
+        if (plan.Wide || changes.Any(path => new[] { "src/Adapters", "src/Adapters.Contracts", "src/PlcWorker", "src/Core" }.Any(dir => Under(path, dir))))
         {
             plan.Checks.Add(new("adapter-inputs", dotnet, ["run", "--no-build", "-c", "Release", "src/Adapters/build/Test-AdapterInputs.cs", "--", "--source-root", "src", "--public-api-root", api, "--evidence-directory", Path.Combine(output, "adapter-inputs")], true));
             plan.Checks.Add(new("worker-isolation", dotnet, ["run", "--no-build", "-c", "Release", "src/Adapters/build/Test-WorkerIsolation.cs", "--", "--evidence-directory", Path.Combine(output, "worker-isolation"), "--native-call-weaver", "build-tools/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll"], true));

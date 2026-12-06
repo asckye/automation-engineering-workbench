@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using TiaMcp.Core.Security;
 using TiaOpenness.Shared;
 
 namespace TiaMcp.Logic.Generation

@@ -26,6 +26,7 @@
       <_Parameter1>TiaMcp.ToolPipeline.Tests</_Parameter1>
     </AssemblyAttribute>
     <ProjectReference Include="../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
+    <ProjectReference Include="../Core/Security/TiaMcp.Core.Security.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
     <PackageReference Include="Esprima" />
     <PackageReference Include="System.Text.Json" />
     <ProjectReference Include="../../third_party/TiaGitAddIn.Core/TiaGitAddIn.Core.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />

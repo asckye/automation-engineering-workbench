@@ -11,6 +11,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
+using TiaMcp.Core.Security;
 using TiaOpenness.Shared;
 
 namespace TiaOpenness.Gui.Services;

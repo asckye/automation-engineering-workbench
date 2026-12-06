@@ -12,6 +12,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Shared/CallJournalPayload.cs" Link="Shared/CallJournalPayload.cs" />
-    <Compile Include="../../Adapters.Contracts/SensitiveNames.cs" Link="Shared/SensitiveNames.cs" />
+    <Compile Include="../../Core/Security/SensitiveNames.cs" Link="Shared/SensitiveNames.cs" />
   </ItemGroup>
 </Project>

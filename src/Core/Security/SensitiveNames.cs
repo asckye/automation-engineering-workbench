@@ -2,17 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace TiaMcp.Adapters.Contracts;
+namespace TiaMcp.Core.Security;
 
 // One source for the sensitive-name terms, normalisers and mask texts. Each consumer keeps its own predicate, exclusions,
 // traversal and choice of mask. IsCredentialName is the reference credential-name rule: the journal digest rule,
-// diagnostic bundles and rollback cleanup mask at least what it masks. Studio Core, WriteGuard and the VCI fixture link
+// diagnostic bundles and rollback cleanup mask at least what it masks. WriteGuard and the VCI fixture link
 // this file because they do not reference this assembly.
-#if TIA_STANDALONE_VERSION_CATALOG
-internal static class SensitiveNames
-#else
 public static class SensitiveNames
-#endif
 {
     // Mask texts.
     public const string Bullet = "••••";

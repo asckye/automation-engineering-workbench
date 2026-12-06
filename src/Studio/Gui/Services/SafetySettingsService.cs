@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TiaMcp.Adapters.Contracts;
+using TiaMcp.Core.Security;
 using TiaOpenness.Shared;
 
 namespace TiaOpenness.Gui.Services;

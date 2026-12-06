@@ -8,6 +8,7 @@ using System.Net.Sockets;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using TiaMcp.Core.Security;
 using TiaOpenness.Gui.ViewModels;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Shared;

@@ -3,6 +3,7 @@
     "path": "../TiaPortalOpenness.slnx",
     "projects": [
       "src/WorkerChannel/TiaMcp.WorkerChannel.csproj",
+      "src/Core/Security/TiaMcp.Core.Security.csproj",
       "src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj",
       "src/Logic/TiaMcp.Logic.csproj",
       "src/FoundationHost/TiaMcp.FoundationHost.csproj",

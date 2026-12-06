@@ -12,6 +12,7 @@ using System.IO.Pipes;
 using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
+using TiaMcp.Core.Security;
 
 namespace TiaOpenness.Shared
 {

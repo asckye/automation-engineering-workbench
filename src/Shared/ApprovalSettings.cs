@@ -5,6 +5,7 @@ using System.IO;
 using System.Text;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
+using TiaMcp.Core.Security;
 
 namespace TiaOpenness.Shared
 {

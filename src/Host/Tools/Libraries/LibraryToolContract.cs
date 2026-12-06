@@ -19,7 +19,7 @@ using TiaMcpServer.Siemens;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 using VciResult = TiaMcp.Adapters.Contracts.VersionControlResult;
-using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
+using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

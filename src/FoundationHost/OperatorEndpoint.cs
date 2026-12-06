@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO.Pipes;
 using ModelContextProtocol;
+using TiaMcp.Core.Security;
 using TiaOpenness.Shared;
 
 namespace TiaMcp.FoundationHost;

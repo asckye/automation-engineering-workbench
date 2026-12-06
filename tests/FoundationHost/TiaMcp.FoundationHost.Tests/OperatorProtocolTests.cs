@@ -1,4 +1,5 @@
 extern alias foundationhost;
+using TiaMcp.Core.Security;
 using TiaMcp.Engine.Tests.Shared;
 using System.Diagnostics;
 using System.IO.Pipes;

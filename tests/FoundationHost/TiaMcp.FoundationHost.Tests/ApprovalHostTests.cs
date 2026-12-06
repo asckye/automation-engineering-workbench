@@ -5,6 +5,7 @@ using CloseHost = foundationhost::TiaMcp.FoundationHost;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
+using TiaMcp.Core.Security;
 using TiaMcp.Logic.V4;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;

@@ -1,4 +1,5 @@
 extern alias toolpipeline;
+using TiaMcp.Core.Security;
 using TiaMcp.Engine.Tests.Shared;
 using System.IO.Pipes;
 using System.Reflection;

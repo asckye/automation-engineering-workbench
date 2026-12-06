@@ -3,6 +3,7 @@ using System.IO;
 using System.IO.Pipes;
 using System.Security.Cryptography;
 using System.Text;
+using TiaMcp.Core.Security;
 
 namespace TiaOpenness.Shared
 {

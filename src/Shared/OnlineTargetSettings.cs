@@ -6,6 +6,7 @@ using System.Text;
 using System.Security.Cryptography;
 using System.Globalization;
 using TiaMcp.Adapters.Contracts;
+using TiaMcp.Core.Security;
 
 namespace TiaOpenness.Shared
 {

@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 using Xunit;
 using Xunit.Abstractions;
 using Relay = foundationhost::TiaMcp.FoundationHost.StdioHttpRelay;
-using Policy = foundationhost::TiaOpenness.Shared.RemoteProxyPolicy;
+using Policy = TiaMcp.Core.Security.RemoteProxyPolicy;
 
 public sealed class HttpRelayTests(ITestOutputHelper output)
 {

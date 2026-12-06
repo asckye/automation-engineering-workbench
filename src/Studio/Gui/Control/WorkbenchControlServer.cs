@@ -9,6 +9,7 @@ using System.Threading.Channels;
 using System.Threading.Tasks;
 using System.Windows.Threading;
 using Microsoft.Win32.SafeHandles;
+using TiaMcp.Core.Security;
 using TiaOpenness.Shared;
 
 namespace TiaOpenness.Gui.ControlChannel;

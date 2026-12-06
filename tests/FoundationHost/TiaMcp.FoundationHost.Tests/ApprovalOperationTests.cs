@@ -1,6 +1,7 @@
 extern alias toolpipeline;
 extern alias adaptertests;
 
+using TiaMcp.Core.Security;
 using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.FoundationHost;

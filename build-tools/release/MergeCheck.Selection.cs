@@ -153,7 +153,8 @@ internal static partial class MergeCheck
                 else if (name == "native-diagnostics") Reason(plan.Builds, DiagnosticsProject, path);
                 else Suite(name, path);
             }
-            bool product = new[] { "src/Adapters", "src/Adapters.Contracts", "src/PlcWorker", "src/Studio/Openness", "build-tools/native-call-weaver", "sdk" }.Any(dir => Under(path, dir));
+            bool product = new[] { "src/Adapters", "src/Adapters.Contracts", "src/Core/Security", "src/PlcWorker", "src/Studio/Openness",
+                "build-tools/native-call-weaver", "sdk" }.Any(dir => Under(path, dir));
             if (product)
             {
                 mapped = true;

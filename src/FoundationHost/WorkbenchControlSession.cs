@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using TiaMcp.Core.Security;
 using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
 

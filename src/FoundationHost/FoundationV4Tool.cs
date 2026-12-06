@@ -216,7 +216,7 @@ internal sealed class FoundationV4Tool : McpServerTool
         }
         using var digestScope = WriteDigest.Enter();
         using var heartbeat = ProgressHeartbeat.Begin(request);
-        using var actor = TiaOpenness.Shared.ActorScope.EnterCall(request.Server?.SessionId, request.Server);
+        using var actor = TiaMcp.Core.Security.ActorScope.EnterCall(request.Server?.SessionId, request.Server);
         if (inner is WorkbenchControlTool control)
         {
             string controlId = Meta.Correlate(sharedSession ? TiaMcpServer.ModelContextProtocol.InvocationJournal.CorrelationId : null);

@@ -82,6 +82,7 @@ internal sealed class PrepareBuild
     internal static readonly string[] SharedProjects =
     [
         "build-tools/native-call-weaver/NativeCallWeaver.csproj",
+        "src/Core/Security/TiaMcp.Core.Security.csproj",
         "src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj",
         "src/WorkerChannel/TiaMcp.WorkerChannel.csproj",
         "src/OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj",

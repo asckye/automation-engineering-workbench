@@ -7,8 +7,15 @@
         "requested": "[1.0.3, )",
         "resolved": "1.0.3",
         "contentHash": "zMk4D+9zyiEWByyQ7oPImPN/Jhpj166Ky0Nlla4eXlNL8hI/BtSJsgR8Inldd4NNpIAH3oh8yym0W2DrhXdSLQ=="
+      },
+      "tiamcp.core.security": {
+        "type": "Project"
       }
     },
-    "net10.0": {}
+    "net10.0": {
+      "tiamcp.core.security": {
+        "type": "Project"
+      }
+    }
   }
 }

@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using System.Threading;
+using TiaMcp.Core.Security;
 using TiaMcp.Logic.V4;
 
 namespace TiaOpenness.Shared

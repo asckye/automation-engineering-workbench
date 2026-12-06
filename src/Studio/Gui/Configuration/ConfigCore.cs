@@ -35,10 +35,10 @@ namespace TiaMcpConfigurator
         public static string ClaudePath { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".claude.json"); } }
         public static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLength = 32 * 1024 * 1024, RecursionLimit = 256 }; }
 
-        public static string Prefix(string address, int port) => EndpointPrefix(address, port, TiaOpenness.Shared.RemoteProxyPolicy.BindAddressAllowed);
+        public static string Prefix(string address, int port) => EndpointPrefix(address, port, TiaMcp.Core.Security.RemoteProxyPolicy.BindAddressAllowed);
 
         private static string RelayPrefix(string address, int port) => EndpointPrefix(address, port,
-            ip => TiaOpenness.Shared.RemoteProxyPolicy.BindAddressAllowed(ip)
+            ip => TiaMcp.Core.Security.RemoteProxyPolicy.BindAddressAllowed(ip)
                 || ip.AddressFamily == AddressFamily.InterNetwork && !ip.Equals(IPAddress.Any) && !ip.Equals(IPAddress.Broadcast));
 
         internal static string EndpointPrefix(string address, int port, Func<IPAddress, bool> allowed = null)

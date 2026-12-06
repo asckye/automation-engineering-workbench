@@ -11,6 +11,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
+using TiaMcp.Core.Security;
 using TiaMcp.Logic.V4;
 
 namespace TiaOpenness.Shared

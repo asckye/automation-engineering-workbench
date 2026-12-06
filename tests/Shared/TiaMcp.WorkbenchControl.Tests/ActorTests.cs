@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json.Nodes;
+using TiaMcp.Core.Security;
 using TiaOpenness.Shared;
 using Xunit;
 

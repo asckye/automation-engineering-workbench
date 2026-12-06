@@ -61,7 +61,9 @@ namespace TiaOpenness.Core.Environment
                 yield return Path.ChangeExtension(host, ".runtimeconfig.json");
                 yield return TiaOpenness.Shared.BundleLayout.WorkerPath(root, key);
                 yield return Path.Combine(directory, "TiaMcp.WorkerChannel.dll");
+                yield return Path.Combine(directory, "TiaMcp.Core.Security.dll");
                 yield return Path.Combine(directory, "worker", "TiaMcp.Adapters.Contracts.dll");
+                yield return Path.Combine(directory, "worker", "TiaMcp.Core.Security.dll");
                 yield return Path.Combine(directory, "worker", "TiaMcp.Adapter." + key + ".dll");
                 yield return TiaOpenness.Shared.BundleLayout.WorkerPath(root, key) + ".config";
                 // Every release loads the same host dependency graph, including the runtime assembly.

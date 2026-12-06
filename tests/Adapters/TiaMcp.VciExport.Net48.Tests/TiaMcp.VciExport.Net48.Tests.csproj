@@ -53,7 +53,7 @@
     <Compile Include="../../../src/Adapters/Native/Vci/VciExportAttempts.cs" />
     <Compile Include="../../../src/Adapters/Native/Vci/VciSyncTarget.cs" />
     <Compile Include="../../../src/Adapters.Contracts/NativeFailureText.cs" />
-    <Compile Include="../../../src/Adapters.Contracts/SensitiveNames.cs" />
+    <Compile Include="../../../src/Core/Security/SensitiveNames.cs" />
     <Compile Include="../../../src/Adapters.Contracts/NativeRefusalProbe.cs" />
     <Compile Include="../../../src/Adapters.Contracts/HmiReadPolicy.cs" />
     <Compile Include="../../../src/Adapters.Contracts/AdapterPreconditionException.cs" />

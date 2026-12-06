@@ -9,6 +9,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Contracts.Candidates;
+using TiaMcp.Core.Security;
 using TiaMcp.Logic.Generation;
 using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;

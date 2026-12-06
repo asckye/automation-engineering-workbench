@@ -3,15 +3,15 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Core.Security
 {
     // Never send local/private destinations to a forward proxy. Other destinations retain env/WinINET policy.
-    internal sealed class RemoteProxyPolicy : IWebProxy
+    public sealed class RemoteProxyPolicy : IWebProxy
     {
         private readonly Func<string, string?> environment;
         private readonly IWebProxy system;
         private readonly Func<string, IPAddress[]> resolve;
-        internal RemoteProxyPolicy(Func<string, string?>? environment = null, IWebProxy? system = null, Func<string, IPAddress[]>? resolve = null)
+        public RemoteProxyPolicy(Func<string, string?>? environment = null, IWebProxy? system = null, Func<string, IPAddress[]>? resolve = null)
         {
             this.environment = environment ?? Environment.GetEnvironmentVariable;
             this.system = system ?? WebRequest.GetSystemWebProxy();
@@ -38,7 +38,7 @@ namespace TiaOpenness.Shared
             }
         }
 
-        internal static bool PrivateAddress(IPAddress address)
+        public static bool PrivateAddress(IPAddress address)
         {
             if (address.IsIPv4MappedToIPv6) address = address.MapToIPv4();
             if (IPAddress.IsLoopback(address)) return true;
@@ -49,14 +49,14 @@ namespace TiaOpenness.Shared
             return address.IsIPv6LinkLocal || (bytes[0] & 0xfe) == 0xfc;
         }
 
-        internal static bool BindAddressAllowed(IPAddress address)
+        public static bool BindAddressAllowed(IPAddress address)
         {
             if (address.IsIPv4MappedToIPv6) address = address.MapToIPv4();
             var bytes = address.GetAddressBytes();
             return PrivateAddress(address) || bytes.Length == 4 && bytes[0] == 100 && (bytes[1] & 0xc0) == 64;
         }
 
-        internal bool PrivateDestination(Uri destination)
+        public bool PrivateDestination(Uri destination)
         {
             string host = destination.DnsSafeHost;
             if (host.Equals("localhost", StringComparison.OrdinalIgnoreCase) || host.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase)) return true;
@@ -67,7 +67,7 @@ namespace TiaOpenness.Shared
 
         private string Variable(string name) => environment(name.ToLowerInvariant()) ?? environment(name) ?? "";
 
-        internal bool Excluded(Uri destination)
+        public bool Excluded(Uri destination)
         {
             foreach (string item in Variable("NO_PROXY").Split(','))
             {
@@ -90,7 +90,7 @@ namespace TiaOpenness.Shared
             return false;
         }
 
-        internal Uri ConventionalProxy(Uri destination)
+        public Uri ConventionalProxy(Uri destination)
         {
             if (Excluded(destination)) return destination;
             string value = Variable(destination.Scheme == "https" ? "HTTPS_PROXY" : "HTTP_PROXY");

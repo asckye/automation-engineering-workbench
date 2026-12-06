@@ -13,7 +13,6 @@
   <ItemGroup Condition="'$(TiaSharedAdapterPaths)' != 'true'">
     <Compile Remove="Adapters/**/*.cs" />
     <Compile Include="../../Adapters.Contracts/ArgumentRefusal.cs" Link="V4/ArgumentRefusal.cs" />
-    <Compile Include="../../Adapters.Contracts/SensitiveNames.cs" Link="Shared/SensitiveNames.cs" />
     <Compile Include="../../Adapters.Contracts/SafeXml.cs" Link="Environment/SafeXml.cs" />
     <Compile Include="../../Adapters.Contracts/OpennessApi.AssemblyIdentity.cs" Link="Versioning/OpennessApi.AssemblyIdentity.cs" />
   </ItemGroup>
@@ -22,6 +21,7 @@
     <Compile Include="../../Logic/V4/Envelope.cs;../../Logic/V4/Error.cs;../../Logic/V4/Paging.cs;../../Logic/V4/Plan.cs;../../Logic/V4/ResultMapping.cs;../../Logic/V4/V4Json.cs;../../Logic/V4/V4Validation.cs;../../Logic/V4/ConsumerEnvelope.cs;../../Logic/V4/DiagnosticVocabulary.cs" LinkBase="V4" />
     <ProjectReference Include="../Contracts/TiaOpenness.Contracts.csproj" />
     <ProjectReference Include="../../WorkerChannel/TiaMcp.WorkerChannel.csproj" />
+    <ProjectReference Include="../../Core/Security/TiaMcp.Core.Security.csproj" />
     <Compile Include="../../Logic/Siemens/TiaVersionCatalog.cs" Link="Versioning/TiaVersionCatalog.cs" />
   </ItemGroup>
   <ItemGroup><Compile Include="../../Shared/LocalProcess.cs" Link="Shared/LocalProcess.cs" /></ItemGroup>
