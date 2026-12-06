@@ -10650,6 +10650,18 @@
           "identifier": "compile-include:dd0a2a549d10e8858c688c9dbef6db3d7d6c636eb1e7fa00e8f2b2a57d0beb5d"
         }
       ]
+    },
+    {
+      "task": "ARCH-1A-1",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056). The six shared MSBuild props moved from src/Shared to eng/msbuild; the assertion still checks that CodeAnalysis.props declares CustomAdditionalCompileInputs, now at the moved path. Path literal only, same strength.",
+      "items": [
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/ReviewRoundTwoTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.ReviewRoundTwoTests/SecurityConfigurationContainsAllOneHundredRules( ):ff24e85216db1148cf6113a436ec13d40c96f155695bd8bae039fa7875c2a2ff:1"
+        }
+      ]
     }
   ]
 }
