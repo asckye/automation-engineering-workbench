@@ -109,7 +109,7 @@ internal sealed class CatalogData
             StringComparison.Ordinal), "GetCallResult classification differs");
         HostOnly.Add("ConvertEngineeringTable", "FILE");
         CatalogJson.Require(metadata.Contains("[\"ConvertEngineeringTable\"] = new Classification(\"L2\", \"PLC-Builders\", \"FILE\",",
-            StringComparison.Ordinal) && CatalogJson.Source(root, "src/Shared/PlcOfflineTools.cs")
+            StringComparison.Ordinal) && CatalogJson.Source(root, "src/Host/Tools/Plc/PlcOfflineTools.cs")
                 .Contains("McpServerTool(Name = \"ConvertEngineeringTable\")", StringComparison.Ordinal), "Table exchange registration differs");
         foreach (var (name, row) in EngineSource["registrations"]!.AsObject())
             Registrations.Add(name, (CatalogJson.Text(row!["path"]), CatalogJson.Text(row["method"]), CatalogJson.Text(row["domain"])));

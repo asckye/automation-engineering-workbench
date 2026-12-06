@@ -415,7 +415,7 @@ public sealed class ReadOnlySourceContracts
         Contains(adapter, ": error is AdapterPreconditionException ? \"PRECONDITION_FAILED\"");
         Contains(Read("src/Adapters/Native/Vci/LegacyVciPortPrimitives.cs"), "internal static DeviceSystemGroup UngroupedDevicesGroup(Project project) => project.UngroupedDevicesGroup;");
         Contains(Read("src/Adapters/Native/Vci/VersionControlPrimitives.cs"), "public static DeviceSystemGroup UngroupedDevicesGroup(ProjectBase project) => project.UngroupedDevicesGroup;");
-        Contains(Read("src/Shared/VersionControlTools.cs"), "fixed workspace folder 'UngroupedDevices'");
+        Contains(Read("src/Host/Tools/VersionControl/VersionControlTools.cs"), "fixed workspace folder 'UngroupedDevices'");
     }
 
     [Fact]

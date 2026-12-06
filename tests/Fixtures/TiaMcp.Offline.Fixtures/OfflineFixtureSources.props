@@ -34,7 +34,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Pipeline/McpServer.ToolBridge.Search.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Pipeline/McpServer.ToolBridge.Preflight.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/InvocationJournal.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/PlcToolContract.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Tools/Plc/PlcToolContract.cs" />
   </ItemGroup>
   <Target Name="RejectProductionEngineFixtureDependencies" BeforeTargets="CoreCompile" DependsOnTargets="ResolveReferences">
     <ItemGroup>

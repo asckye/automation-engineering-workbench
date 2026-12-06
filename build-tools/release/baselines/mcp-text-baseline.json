@@ -762,7 +762,7 @@
     {
       "kind": "description",
       "fingerprint": "2d0f20cb6f33350670db4c44413906c5fee2e40927419cfe38bafcb5e13a2f1f",
-      "path": "src/Shared/PlcCausalTraceTools.cs",
+      "path": "src/Host/Tools/Plc/PlcCausalTraceTools.cs",
       "line": 25,
       "cjk": 2,
       "literal": "\"softwarePath: PLC software path from GetProjectTree, e.g. '安全PLC'.\"",
@@ -772,7 +772,7 @@
     {
       "kind": "description",
       "fingerprint": "2d0f20cb6f33350670db4c44413906c5fee2e40927419cfe38bafcb5e13a2f1f",
-      "path": "src/Shared/PlcCausalTraceTools.cs",
+      "path": "src/Host/Tools/Plc/PlcCausalTraceTools.cs",
       "line": 49,
       "cjk": 2,
       "literal": "\"softwarePath: PLC software path from GetProjectTree, e.g. '安全PLC'.\"",
@@ -822,7 +822,7 @@
     {
       "kind": "description",
       "fingerprint": "2e7d80f72060668ed10e48cb138fe3f2d3e41149c03c43313d8f9d59458f0633",
-      "path": "src/Shared/PlcOrganisationTools.cs",
+      "path": "src/Host/Tools/Plc/PlcOrganisationTools.cs",
       "line": 328,
       "cjk": 8,
       "literal": "\"groupPath: '/'-separated group path under Program blocks, e.g. '01_手动控制/手动意图'\"",
@@ -2990,7 +2990,7 @@
     {
       "kind": "description",
       "fingerprint": "ccda1bac67b8f4ad9f423fb711bc5620e3f7d22cae92ec7ec2d38db182106f14",
-      "path": "src/Shared/PlcReadModifyTools.cs",
+      "path": "src/Host/Tools/Plc/PlcReadModifyTools.cs",
       "line": 320,
       "cjk": 1,
       "literal": "\"softwarePath: PLC software path, e.g. '5T车' or 'PLC_1' (from GetProjectTree)\"",
@@ -3408,7 +3408,7 @@
     {
       "kind": "message",
       "fingerprint": "e9db4f5755648e978e9843c3703cb9a0ed377f080161b81f77bd7a049d1894af",
-      "path": "src/Shared/PlcReadModifyTools.cs",
+      "path": "src/Host/Tools/Plc/PlcReadModifyTools.cs",
       "line": 355,
       "cjk": 2,
       "literal": [
@@ -3556,7 +3556,7 @@
     {
       "kind": "description",
       "fingerprint": "f7afa87e5a223bc09476ad8fffa7a0ff457da9b5ddeac61d7c9adb77ebf93e2f",
-      "path": "src/Shared/PlcOrganisationTools.cs",
+      "path": "src/Host/Tools/Plc/PlcOrganisationTools.cs",
       "line": 364,
       "cjk": 5,
       "literal": "\"targetGroupPath: '/'-separated destination group under Program blocks, e.g. '02_手自动接口'\"",
@@ -3666,7 +3666,7 @@
     {
       "kind": "description",
       "fingerprint": "fb61772739783bb9b8dc88d08c044dd86063c0ed325c030303c5f9a99b95098d",
-      "path": "src/Shared/PlcCausalTraceTools.cs",
+      "path": "src/Host/Tools/Plc/PlcCausalTraceTools.cs",
       "line": 26,
       "cjk": 4,
       "literal": "\"tag: symbol to trace. Accepts a full path ('Crew_Data.Saddle_locationX') or a member name ('故障代码'). Quotes/whitespace are ignored.\"",
