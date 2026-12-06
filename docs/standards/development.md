@@ -70,7 +70,7 @@
 | U-19 | MUST NOT | 在 UI 线程或同步上下文中同步等待异步操作（`.Result`、`.Wait()`、`GetAwaiter().GetResult()`）；允许的位置（进程入口与 CLI 主流程、所属线程上包装同步原生 API、SDK 同步回调）写注释说明 |
 | U-23 | MUST | 线上、日志和持久化的时间戳用 `DateTimeOffset.UtcNow`，时长用 `Stopwatch`；`DateTime.Now` 只用于本地显示和文件名。冻结的旧 meta 时间戳在旧族移除前不改（CS-44） |
 | U-24 | SHOULD NOT | 引入可变静态状态；必需的进程级钩子只在启动时设置一次，并说明线程安全 |
-| U-26 | MUST [P] | 版本条件编译只用 [`TiaFeatures.props`](../../src/Shared/TiaFeatures.props) 的特性符号、SDK 框架符号（`NET`、`NETFRAMEWORK`、`NET48`）和文档化的构建角色符号，不新增临时版本宏（`check-tia-features` 核对） |
+| U-26 | MUST [P] | 版本条件编译只用 [`TiaFeatures.props`](../../eng/msbuild/TiaFeatures.props) 的特性符号、SDK 框架符号（`NET`、`NETFRAMEWORK`、`NET48`）和文档化的构建角色符号，不新增临时版本宏（`check-tia-features` 核对） |
 | NR-01 | MUST | 新工程 `<Nullable>enable</Nullable>`；文件级 `#nullable disable` 只用于链接进禁用工程的旧源码，并在同一行写明原因 |
 | NR-04 | MUST [P] | 可空注解不改变线上形状；JSON 中“缺失”与 `null` 的区别由契约基线决定 |
 
@@ -160,15 +160,15 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 ### 2.8 依赖
 
 - 新增依赖先写明用途、许可证、维护状况和更轻的替代；运行时依赖由维护者批准（通用规范 [第 14 节](https://github.com/asckye/engineering-standards/blob/v2.0/general/14-dependencies.md#deps)）。随包组件的许可证见 [`docs/licenses`](../licenses) 和 [NOTICE.md](../../NOTICE.md)。
-- NuGet 包版本统一在根目录 `Directory.Packages.props`；.NET 运行时对齐值保留在 `src/Shared/DependencyVersions.props`（与 `build-tools/bundled-dotnet.json` 的运行时一致）；`global.json` 固定 SDK。
+- NuGet 包版本统一在根目录 `Directory.Packages.props`；.NET 运行时对齐值保留在 `eng/msbuild/DependencyVersions.props`（与 `build-tools/bundled-dotnet.json` 的运行时一致）；`global.json` 固定 SDK。
 - 分析器只用 .NET SDK 自带的代码样式规则、NetAnalyzers 和 `dotnet format`；不引入新的分析器包（StyleCop、VS Threading Analyzers 等）。
 - B-06（MUST）：契约程序集不引用 Siemens 或 JSON 库；`TiaMcp.Logic` 不引用 Siemens 或 MCP SDK；Siemens 引用只出现在适配器（含工作台的 `src/Studio/Openness`）和 PlcWorker 中（契约工程中的 MSBuild 目标 `RejectNativeAndJsonDependencies`）。
-- Siemens PublicAPI 是本机构建输入，不入库、不分发：默认查找 `sdk/` 下的八版 `TIA_V*_PublicAPI`，也可以用 `TiaPublicApiRoot` 指定其父目录；单个工程显式给出的 `SiemensEngineeringDirectory` 优先（[`TiaPublicApi.props`](../../src/Shared/TiaPublicApi.props)）。
+- Siemens PublicAPI 是本机构建输入，不入库、不分发：默认查找 `sdk/` 下的八版 `TIA_V*_PublicAPI`，也可以用 `TiaPublicApiRoot` 指定其父目录；单个工程显式给出的 `SiemensEngineeringDirectory` 优先（[`TiaPublicApi.props`](../../eng/msbuild/TiaPublicApi.props)）。
 - B-08（MUST）：第三方源码保留原样式和许可证，不受本规范约束；`.editorconfig` 对 `third_party/`、`reference/`、`sdk/` 关闭全部诊断。上游地址、版本和本地修改记在组件目录的 `UPSTREAM.json`。
 
 ### 2.9 分析器、棘轮与工程规则
 
-- 分析器设置在 [`src/Shared/CodeAnalysis.props`](../../src/Shared/CodeAnalysis.props)，由根 `Directory.Build.props` 导入，net48 和 netstandard2.0 目标同样运行 NetAnalyzers。常规规则严重性在根 `.editorconfig` 中维护；38 条发布数据流安全规则由同一 props 的条目表生成 profile 配置，只分析物理 `src/`，不在工程中散布 `NoWarn`。
+- 分析器设置在 [`eng/msbuild/CodeAnalysis.props`](../../eng/msbuild/CodeAnalysis.props)，由根 `Directory.Build.props` 导入，net48 和 netstandard2.0 目标同样运行 NetAnalyzers。常规规则严重性在根 `.editorconfig` 中维护；38 条发布数据流安全规则由同一 props 的条目表生成 profile 配置，只分析物理 `src/`，不在工程中散布 `NoWarn`。
 - 新代码零新增警告（通用规范 [Q-15](https://github.com/asckye/engineering-standards/blob/v2.0/general/04-quality.md#quality-analysis)）：`check-analyzer-warnings` 与审查过的基线比较，基线只能删除已消失的条目（`-UpdateBaseline -Complete`）。
 - 确需抑制时用 `[SuppressMessage(..., Justification = "...")]` 或 `.editorconfig` 的路径段，并写明偏差编号；严重性只升不降。
 - 与项目棘轮的约定：CA1031 关闭（与 swallowed 棘轮重复）；CA1303 关闭（与“MCP 响应不做本地化”冲突）；IDE0090 和 IDE0300 系列保持 silent，不批量自动修复（会改变 envelopes 清单统计的令牌模式）。
@@ -191,6 +191,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 |---|---|
 | `src/` | 产品源码：八个发布键共用的 FoundationHost 宿主、PlcWorker、按发布键编译的适配器及其契约、WorkerChannel、OnlineChannels、纯逻辑库 `Logic`、共享源码 `Shared`、工作台 `Studio`、Updater 和随包工具。`src/Engine` 残余源码已由 Q2 删除；`src/ToolPipeline` 是八版共享的工具流程代码 |
 | `tests/` | 测试工程，按 Shared、FoundationHost、Adapters、WorkerChannel、Studio、Generation、Release、Tools、Updater 等分组；`tests/FoundationHost/` 保留迁移工程的命名空间，共享工具流程测试的工程、程序集与套件现分别为 `TiaMcp.ToolPipeline.Tests`、`TiaMcp.ToolPipeline.Tests` 和 `tool-pipeline`；`tests/test-suites.json` 是套件注册表 |
+| `eng/` | `msbuild/` 存放跨工程共享的 MSBuild 属性文件 |
 | `build-tools/` | 全部 C# 构建、检查与发布自动化：`release`（唯一入口）、`common`、`native-call-weaver` |
 | `scripts/` | 只放随包交付的 Python 和手动诊断脚本；开发用的 Python 检查和生成器（`scripts/checks`、`scripts/generate`）正由 P8-10 移植到 `build-tools/release` |
 | `reference/` | 生成器输入和随包参考数据：`tool-examples`（调用、语言文件、结果解释、调用顺序）、`tool-catalog`、固定来源的 Siemens 官方示例与授权记录、`version-feature-matrix.json`、`v21-ecosystem.json`、`schemas/standards/` |

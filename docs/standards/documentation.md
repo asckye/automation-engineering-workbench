@@ -27,7 +27,7 @@
 | 手册 | `docs/manuals/`：`workflow.md`、`validation.md`、`release.md`、`real-machine-testing.md` | 否 |
 | 历史资料 | `docs/archive/` | 否 |
 | 代理说明 | `AGENTS.md`、`CLAUDE.md`、`plugin/skill/SKILL.md` | 只有 `SKILL.md`（随插件） |
-| 代码旁说明 | `src/**`、`tests/**`、`build-tools/**` 下的 `README.md` | 否 |
+| 代码旁说明 | `src/**`、`tests/**`、`build-tools/**`、`eng/**` 下的 `README.md` | 否 |
 
 | 级别 | 规则 |
 |---|---|
@@ -50,7 +50,7 @@
 | 代理说明 | `CLAUDE.md`、`AGENTS.md` | 中文 |
 | MCP 可见文本与插件技能 | 工具描述、`GetToolUsage`、`plugin/skill/SKILL.md` | 英文 |
 | GitHub 社区文件 | `.github/*.md`、PR 与 Issue 模板 | 英文，写明欢迎中文 |
-| 代码旁说明 | `src/**`、`tests/**`、`build-tools/**` 下的 README | 英文 |
+| 代码旁说明 | `src/**`、`tests/**`、`build-tools/**`、`eng/**` 下的 README | 英文 |
 | 冻结文件 | `docs/archive/`、`manifest/history/contracts-v3/README.md` 等 | 保持原样 |
 
 - MUST：只有入口说明提供两种语言：英文为 `<name>.md`，中文为 `<name>.zh-CN.md`。
