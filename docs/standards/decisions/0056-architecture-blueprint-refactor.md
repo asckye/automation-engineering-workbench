@@ -60,6 +60,7 @@
   - 同时被 net48 worker/适配器和 net10.0 宿主编译的文件迁入多目标的 `src/Core` 类库。
   - 审批与审计原语依赖 `Logic.V4` 的类型；拆到 `src/Core/Security` 之前先把所需的 V4 基础类型下移，具体方案在该子批的任务说明中定。
   - 测试工程的 `extern alias` 随阶段 5 的测试重整移除。
+  - 1A-3 建立 `TiaMcp.Core.Security`（net48;net10.0，不依赖 JSON）：宿主、worker 和 Studio 目录各新增一个 DLL。
 - 可执行文件名和 Claude Code 插件 ID 不变。
 - 每个阶段分成若干子批。每个子批写任务说明前，先对照当时的 master 核实前提，过时的前提在说明中更正。
 - 每次交回由独立的 AI 审查，再通过主机 `merge-check` 合并。
