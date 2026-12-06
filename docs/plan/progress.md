@@ -1,11 +1,12 @@
 # 开发进度
 
-状态：现行 · 最后核对：2026-12-05，master `5faec33b`；v4.2.0 是最新发布（2026-12-05，功能版，GitHub latest），4.3.0 准备发布
+状态：现行 · 最后核对：2026-12-05，master `de5db366`；v4.3.0 是最新发布（2026-12-05，修复与功能版，GitHub latest）
 
 本页记录当前 worktree 基线包含的实现和测试者反馈，范围、顺序与放行门槛见[开发计划](plan.md)。本页的集成记录不证明已发布或已通过真机验收。
 
 ## 当前状态
 
+- **v4.3.0 已于 2026-12-05 发布（`de5db366`，修复与功能版，GitHub latest）。** 4.2.0 之后的全部内容：审查修复（引用分析不区分大小写与 InOut 计为读写、PLCSIM 设备模型与迁移检查边界、XML 统一经 `SafeXml` 与诊断默认遮蔽、白名单先审计、输入路径拒绝设备名和跳到网络共享的链接、更新链接固定、过期导入计划统一 `PLAN_STALE`、安装器单步限时、审批凭据绑定）；`AnalyzePlcReferences` 新动作 `stateMachines`；`DeletePlcTagTable` 预览；生态目录 99 条；README 重写。原定 4.2.1，因含新功能按语义化版本改为 4.3.0，原 4.3 的组件库工作顺延为 4.4。发布前第一次 `merge-check -All`（并行 20）因 `CatalogApprovalSafetyTests` 两个用例在负载下超过 5 分钟挂起判定而中止（0 个断言失败；该类单独运行 32/32 通过），以 `-MaxParallelism 12` 重跑通过，问题记入收件箱；`prepare` 完成，`publish-prepared` 6.8 秒。本版内容未在 VM 或真实 PLC 上运行。[发布说明](../releases/v4.3.0.md)。
 - **4.3.0 修复批已合并到 master（2026-12-05，未发布；原定 4.2.1）。** 外部优化方案中核实成立的问题：`AnalyzePlcReferences` 与跨块检查不区分大小写并把 SCL InOut 实参计为读写（`dddcec41`）；PLCSIM 设备模型、STL、签名比较和 Unified JS 检查的边界情况（`badbfbc6`）；所有 XML 经 `SafeXml` 解析，诊断脱敏改为默认屏蔽（`9a860fc7`）；在线目标白名单先审计后改写、输入路径拒绝设备名和跳到其他共享的链接、更新链接固定到本项目、过期导入计划统一 `PLAN_STALE`、安装器单步限时、审批凭据绑定动作和访问级别（`aa3bc3f3`）；CI 补跑四个套件（`da5c310a`）。4 处断言改动按 ADR 0043 登记（`41c84b50`）。主机 `merge-check` 通过（预跑时 GUI 编译器和一个测试宿主各崩溃一次，0xC0000005，正式门禁未复现）。没有改变工具名称和参数，契约基线不变。master 另含 `stateMachines` 新动作等 4.3 第一批内容，按语义化版本规则维护者 2026-12-05 决定改发 4.3.0，原定 4.3 的组件库工作顺延为 4.4。下一步准备 4.3.0 发布；真机状态表刷新未做。[开发计划](plan.md#430)。
 - **4.3 第一批已合并到 master（2026-12-05，未发布）。** `AnalyzePlcReferences` 新增 `stateMachines`：从 SimaticML、`.s7dcl`、`.scl` 导出中列出 SCL CASE 步序的状态与转换，标出无出口、无入口和未定义的目标步，并给出 Mermaid 状态图（FEAT-AUDIT-b2，`27f57192`）；`DeletePlcTagTable` 预览读不到字段时列出字段名并标为不完整，不再显示为 0（C4a，`43842a5e`）；PLCSIM Advanced 设备模型每个变化的输出只写一次，PROFIdrive 模型在 STW1 位 10 为 0 时不理会控制字，主窗口与配置页按所在显示器限制初始尺寸，生态目录 11 个旧工具名已更正（LOWS-43，`2aea5a08`；维护者 2026-12-05 批准 PLCSIM 写入调用序列调整与 3 处断言修正）。八版契约基线与工具清单已重新捕获，主机 `merge-check` 通过。随后 ECO-REFRESH（`ec45e6c5`）按上游证据刷新 V21 生态目录：新增 13 条（共 99 条），修正旧条目的工具对应和许可证判断，核对过的条目带 `checkedAt`。
 - **4.2 第二批已合并到 master（2026-12-05，未发布）。** V21 lite 工具列表从 598,997 字节降到 507,111 字节，错误码、结果字段和安全说明不变（U2，`84608030`）；PLCSIM Advanced 单步场景可用 `plantModel` 模拟数字反馈、气缸、一阶惯性、积分和 PROFIdrive 握手，并可用 `fault` 步骤注入或清除故障（FEAT-VC-c，`d917773e`）；`AnalyzePlcReferences` 新增 `unusedDefinitions`、`readOnlyUnwritten` 两个动作（FEAT-AUDIT-b1，`055495b6`）；`AnalyzePlcSclSource` 新增可选 `language`，拆解 STL/AWL 网络、跳转与寻址风险，提示 Unified JavaScript 中的 Classic/浏览器遗留写法，`ComparePlcBlockDocuments` 可比较 `.awl` 接口签名（FEAT-MIG-a1，`33bcf997`）。GUI 测试先等 WPF 布局完成再测量，宿主注册等待以挂起上限为界（`2b332ed4`、`605df614`），修复第一批负载下的字体测试偶发失败。八版契约基线与工具清单已重新捕获，主机 `merge-check` 通过。AUDIT-b2 状态机图、MIG-a2 和 VM 核对未做。
