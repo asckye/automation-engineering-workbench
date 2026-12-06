@@ -10662,6 +10662,58 @@
           "identifier": "TiaMcp.ReleaseTool.Tests.ReviewRoundTwoTests/SecurityConfigurationContainsAllOneHundredRules( ):ff24e85216db1148cf6113a436ec13d40c96f155695bd8bae039fa7875c2a2ff:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-1B-1",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056). 22 MCP pipeline sources moved byte-identically from src/Shared to src/Host/Pipeline and InstallPlcToolsCommand.cs to src/FoundationHost/Cli. The seven test Compile Includes are re-added at the new paths (equal compile-input hash multisets); the CA5386 analyzer row keeps every field except path and its path-derived fingerprint; the StaticPolicyTests csproj-link assertion is replaced by file-exists plus no EnableDefaultCompileItems/Compile Remove, and the host build compiles the installer through HostCliCommands. Independent review confirmed all nine as path-only or equivalent.",
+      "items": [
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:693f3e6b819242462292ac2c72dce370d88b714060b023dcf5ef86ab3ddd4d66:1"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:0e521850f6f563979f9d3fabd10a8f367181e06374fe5df66551cb842732236d"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:1f134dc55244190954104be6b84126f0cc7d1f45ebae3b3ee570f6ab400a1bf3"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:2567eb9a36c4a9664ff879dc8cc05489da3221da174e825fbf1db3835c3a0b1e"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:51340692773075bc6138bc98553b87e51e313ff2655ce80dfa046992db9b2b7c"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:5cd0e16ec3627dbbecebd08ad3d34dba51fd940ad8a221c105dc0e024cf86d78"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:de3b7e9543130f5db819040c5d702cd905dc13a7673ac8484c21f55efc4adccc"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:161ee2e5586e48002eccc7c6a6c32fd5cbaf15229fe623adc26af4ce7f45aab3"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/StaticPolicyTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.StaticPolicyTests/Package_cli_targets_the_host_subset_and_the_host_ships_the_installer( ):905e1cdade51eda1bc99abfe9b7e5856ae0530f76e4bdf869d26a282f58dd24a:1"
+        }
+      ]
     }
   ]
 }
