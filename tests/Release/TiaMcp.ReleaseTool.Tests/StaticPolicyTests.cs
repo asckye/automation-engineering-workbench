@@ -212,7 +212,7 @@ public sealed class StaticPolicyTests
     public void ExternalInstallerMatchesUpstreamToml()
     {
         var expected = Directory.EnumerateFiles(Path.Combine(Root, "third_party/siemens-plc-tools"), "pyproject.toml", SearchOption.AllDirectories).SelectMany(p => ProjectDependencies.Read(Repository.ReadSource(p))).ToHashSet();
-        var installer = Source("src/Shared/Host/InstallPlcToolsCommand.cs");
+        var installer = Source("src/FoundationHost/Cli/InstallPlcToolsCommand.cs");
         var actual = Regex.Match(installer, @"ExternalPackages\s*=\s*\{(.*?)\n\s*\};", RegexOptions.Singleline);
         Assert.True(actual.Success);
         Assert.True(expected.SetEquals(Regex.Matches(actual.Groups[1].Value, "\"([^\"\\n]+)\"").Select(m => m.Groups[1].Value)));
@@ -230,7 +230,10 @@ public sealed class StaticPolicyTests
         Assert.Equal("rejected, doctor not ready or no successful config writes", (string?)cli["exitCodes"]?["2"]);
         Assert.Contains("install-plc-tools preserves pip's exit status.", (string?)cli["description"]);
         // P8-04l: the engine projects that also linked the installer are deleted; the host keeps it.
-        Assert.Contains("../Shared/Host/InstallPlcToolsCommand.cs", Source("src/FoundationHost/TiaMcp.FoundationHost.csproj"));
+        Assert.True(File.Exists(Path.Combine(Root, "src/FoundationHost/Cli/InstallPlcToolsCommand.cs")));
+        var hostProject = Source("src/FoundationHost/TiaMcp.FoundationHost.csproj");
+        Assert.DoesNotContain("EnableDefaultCompileItems", hostProject, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Compile Remove", hostProject, StringComparison.OrdinalIgnoreCase);
         foreach (var project in new[] { "src/Engine/TiaMcp.Engine.V20.csproj", "src/Engine/TiaMcp.Engine.V21.csproj" })
             Assert.False(File.Exists(Path.Combine(Root, project)));
         Assert.Contains("WriteHostCli(package[\"cli\"]!.AsObject())", Source("build-tools/release/CatalogGenerator.cs"));

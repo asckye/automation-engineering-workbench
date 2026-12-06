@@ -15,6 +15,7 @@
     <PackageReference Include="Sharp7" />
     <PackageReference Include="ModelContextProtocol" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <Compile Include="../Host/Pipeline/**/*.cs;../Host/Tools/**/*.cs" Link="Host/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="../Shared/InvocationJournal.cs" Link="Shared/InvocationJournal.cs" />
     <Compile Include="../Shared/CallJournalPayload.cs" Link="Shared/CallJournalPayload.cs" />
     <Compile Include="../Shared/ImportDependencyPlanner.cs" Link="Shared/ImportDependencyPlanner.cs" />

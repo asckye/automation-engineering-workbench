@@ -716,6 +716,7 @@ public sealed class MergeCheckTests
     [InlineData("src/WorkerChannel/Channel.cs")]
     [InlineData("src/PlcWorker/Program.cs")]
     [InlineData("src/Shared/ProgressHeartbeat.cs")]
+    [InlineData("src/Host/Pipeline/ProgressHeartbeat.cs")]
     [InlineData("tests/WorkerChannel/TiaMcp.WorkerChannel.TransportFixture/Program.cs")]
     [InlineData("scripts/checks/Test-FoundationTransport.py")]
     [InlineData("scripts/checks/Test-ResourceDiscovery.py")]
@@ -736,6 +737,21 @@ public sealed class MergeCheckTests
         Assert.Contains(MergeCheck.TransportFixtureProject, plan.Builds.Keys);
         Assert.Contains(plan.Checks, candidate => candidate.Name == "foundation-transport");
         Assert.Contains(plan.Checks, candidate => candidate.Name == "foundation-transport-plc");
+    }
+
+    [Theory]
+    [InlineData("src/Shared/Host/McpServer.Worker.cs")]
+    [InlineData("src/Host/Pipeline/McpServer.Worker.cs")]
+    public void PipelineInputsSelectWorkerAndApprovalChecks(string path)
+    {
+        var plan = Select([path], closures: new() { ["foundation-api"] = new() { path } });
+        Assert.False(plan.Wide);
+        Assert.Contains("foundation-api", plan.Suites.Keys);
+        foreach (var key in new[] { "20", "21" })
+        {
+            Assert.Contains(plan.Checks, job => job.Name == "native-safety-v" + key + "-plc");
+            Assert.Contains(plan.Checks, job => job.Name == "approval-v" + key + "-host");
+        }
     }
 
     [Theory]

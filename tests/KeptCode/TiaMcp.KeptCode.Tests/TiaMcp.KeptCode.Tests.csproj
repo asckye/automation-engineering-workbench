@@ -104,7 +104,7 @@
     <Compile Include="../../../src/Shared/MotionProDiagClassicHmiLogic.cs" />
     <Compile Include="../../../src/Shared/PlcVerifiedImport.cs" />
     <Compile Include="../../../src/PlcWorker/PlcVerifiedImportBridge.cs" />
-    <Compile Include="../../../src/Shared/ProgressHeartbeat.cs" />
+    <Compile Include="../../../src/Host/Pipeline/ProgressHeartbeat.cs" />
     <Compile Include="../../../src/Shared/UnifiedHmiPropertyAdmission.cs" />
     <Compile Include="../../../src/Shared/UnifiedHmiPropertyPolicy.cs" />
     <Compile Include="../../../src/Shared/UnifiedScreenItemsTools.cs" />

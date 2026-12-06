@@ -822,7 +822,7 @@ def current_parameters(root):
     renames = json.loads((root / 'reference/tool-catalog/v3-v4-renames.json').read_text(encoding='utf-8'))
     params = {('full-engine', renames.get(name, name)): {key: row.get('value') for key, row in tool['parameters'].items()}
               for name, tool in frozen['registrations'].items()}
-    host_tools = (root / 'src/Shared/Host/McpServer.Worker.cs').read_text(encoding='utf-8-sig')
+    host_tools = (root / 'src/Host/Pipeline/McpServer.Worker.cs').read_text(encoding='utf-8-sig')
     call_result = re.search(
         r'McpServerTool\(Name\s*=\s*"GetCallResult"\)[\s\S]*?public\s+static\s+CallToolResult\s+GetCallResult\('
         r'\s*\[Description\("[^"\n]*"\)\]\s+string\s+requestId\s*\)', host_tools)

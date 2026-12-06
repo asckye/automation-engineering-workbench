@@ -69,6 +69,16 @@ public sealed class RatchetPolicyTests
         }
     }
     [Fact]
+    public void HostPipelineSourceIsScannedOnce()
+    {
+        using var tree = new StaticTree(); Roots(tree);
+        const string path = "src/Host/Pipeline/Example.cs";
+        tree.Write(path, "class Example { }");
+        var errors = new List<string>();
+        Assert.Equal(path, Assert.Single(SourceCheck.Sources(tree.Root, errors)).Path);
+        Assert.Empty(errors);
+    }
+    [Fact]
     public void SourceScanExclusionsAndMissingRootsMatchPython()
     {
         using var tree = new StaticTree(); Roots(tree);

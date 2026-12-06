@@ -2378,7 +2378,7 @@
     },
     {
       "rule": "CA5386",
-      "path": "src/Shared/Host/McpServer.Maintenance.cs",
+      "path": "src/Host/Pipeline/McpServer.Maintenance.cs",
       "line": 42,
       "column": 53,
       "endLine": 42,
@@ -2386,7 +2386,7 @@
       "message": "Avoid hardcoding SecurityProtocolType Tls12, and instead use SecurityProtocolType.SystemDefault to allow the operating system to choose the best Transport Layer Security protocol to use.",
       "member": "TiaMcpServer . ModelContextProtocol/McpServer/CreateUpdateClient( )",
       "anchor": "SecurityProtocolType . Tls12 ",
-      "fingerprint": "15a5d6b5677963653065c189d14bca750933b06de15eecd7d4dec9acbca9e3e0",
+      "fingerprint": "693f3e6b819242462292ac2c72dce370d88b714060b023dcf5ef86ab3ddd4d66",
       "reason": "net48 must request TLS 1.2 itself: the framework default can negotiate lower on older Windows",
       "retirement": "",
       "contexts": [

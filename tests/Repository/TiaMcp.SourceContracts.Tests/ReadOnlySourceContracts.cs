@@ -93,6 +93,14 @@ public sealed class ReadOnlySourceContracts
 
     private static readonly string Root = Repository.FindRoot(AppContext.BaseDirectory);
     private static readonly EngineSources Sources = new(Root);
+
+    [Fact]
+    public void Pipeline_source_is_available_to_member_lookup()
+    {
+        Assert.Contains(Sources.Sources.Keys, path => path.Replace('\\', '/').EndsWith("/src/Host/Pipeline/EngineeringFileNames.cs", StringComparison.Ordinal));
+        Assert.Contains("Path.GetInvalidFileNameChars()", Sources.Member("MakeSafeFileName", owner: "EngineeringFileNames"));
+    }
+
     private static string Read(string path) => SourceFamily.Read(Path.Combine(Root, path));
     private static void Contains(string source, params string[] values) { foreach (var value in values) Assert.Contains(value, source, StringComparison.Ordinal); }
     private static void Excludes(string source, params string[] values) { foreach (var value in values) Assert.DoesNotContain(value, source, StringComparison.Ordinal); }
@@ -166,7 +174,7 @@ public sealed class ReadOnlySourceContracts
         Count(doctor, "ReadOpennessGroup(", 2); Count(doctor, "ReadPortalState()", 1);
         Contains(EngineSources.BlockAfter(doctor, "if (Runtime.OpennessReadiness.Ready)"), "ReadPortalState()");
         Contains(doctorGroup, "HostToolServices.Observe(fix ? \"group.fix\" : \"group\", new JsonObject())"); Excludes(doctorGroup, "Siemens.Openness.");
-        var doctorSource = Read("src/Shared/Host/McpServer.Doctor.cs");
+        var doctorSource = Read("src/Host/Pipeline/McpServer.Doctor.cs");
         Assert.Matches(@"\[MethodImpl\(MethodImplOptions\.NoInlining\)\]\s+private static \(bool Connected, string\? ProjectName\) ReadPortalState", doctorSource);
         Contains(EngineSources.BlockAfter(doctorSource, "private static (bool Connected, string? ProjectName) ReadPortalState()"), "HostToolServices.Observe(\"session.GetState\", new JsonObject())");
         Excludes(doctorSource, "EngineServices.", "Siemens.Portal");

@@ -15,7 +15,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/ToolPipeline/ModelContextProtocol/Tools/ToolDescriptor.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/ToolPipeline/ModelContextProtocol/Tools/ToolUsageTools.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/CallJournalPayload.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/DeclaredToolMetadata.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Pipeline/DeclaredToolMetadata.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/HardwareAddressingService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/HardwareAddressTools.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/HardwareAmlService.cs" />
@@ -28,11 +28,11 @@
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/HardwareServicesPortService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/HardwareToolContract.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/Host/EnvironmentDoctor.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/Host/McpServer.Batch.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/Host/McpServer.ExportFailure.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/Host/McpServer.ToolBridge.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/Host/McpServer.ToolBridge.Search.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/Host/McpServer.ToolBridge.Preflight.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Pipeline/McpServer.Batch.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Pipeline/McpServer.ExportFailure.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Pipeline/McpServer.ToolBridge.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Pipeline/McpServer.ToolBridge.Search.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Pipeline/McpServer.ToolBridge.Preflight.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/InvocationJournal.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/PlcToolContract.cs" />
   </ItemGroup>

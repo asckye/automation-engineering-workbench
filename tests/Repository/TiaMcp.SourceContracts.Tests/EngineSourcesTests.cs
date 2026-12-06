@@ -90,10 +90,10 @@ public sealed class EngineSourcesTests : IDisposable
     [Fact]
     public void SharedAndHostSourcesParticipateInMoveIndependentLookup()
     {
-        foreach (var folder in new[] { "src/Shared", "src/Shared/Host" })
+        foreach (var folder in new[] { "src/Shared", "src/Shared/Host", "src/Host/Pipeline", "src/Host/Tools/Example" })
         {
             var directory = Directory.CreateDirectory(Path.Combine(scratch.DirectoryPath, folder)).FullName;
-            var name = folder.EndsWith("Host", StringComparison.Ordinal) ? "HostMember" : "SharedMember";
+            var name = Path.GetFileName(folder) + "Member";
             File.WriteAllText(Path.Combine(directory, name + ".cs"), "class " + name + " { public void " + name + "Call() { } }");
             Assert.Contains("public void " + name + "Call()", Sources().Member(name + "Call"));
         }

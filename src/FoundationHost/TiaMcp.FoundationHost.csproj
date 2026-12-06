@@ -10,7 +10,6 @@
   <ItemGroup>
     <Compile Include="../Shared/HttpEndpoint.cs" Link="Shared/HttpEndpoint.cs" />
     <Compile Include="../Shared/RemoteProxyPolicy.cs" Link="Shared/RemoteProxyPolicy.cs" />
-    <Compile Include="../Shared/Host/InstallPlcToolsCommand.cs" Link="Cli/InstallPlcToolsCommand.cs" />
     <ProjectReference Include="../WorkerChannel/TiaMcp.WorkerChannel.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier" />
     <ProjectReference Include="../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

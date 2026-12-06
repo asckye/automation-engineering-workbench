@@ -131,7 +131,7 @@ public sealed class PlcSoftwareAuditWiring
     [Fact]
     public void Compatibility_names_share_the_foundation_bridge_approval_boundary()
     {
-        var bridge = Read("src/Shared/Host/McpServer.ToolBridge.cs");
+        var bridge = Read("src/Host/Pipeline/McpServer.ToolBridge.cs");
         Assert.Contains("PortedFamilies.CompatibilityTargets.ContainsKey(name)", bridge, StringComparison.Ordinal);
         var declarations = Read("src/Adapters/Native/Plc/PlcTagDefinitions.cs");
         Assert.DoesNotContain("table.Tags.Create(", declarations, StringComparison.Ordinal);
