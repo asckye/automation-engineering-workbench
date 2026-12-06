@@ -1634,7 +1634,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "6777ac0155929de00df13ff3b955a8e90690a628dbd7b2854472dbdb2d3531c4",
+      "descriptionSha256": "9e1df49c0d3796b0e0ff74a079feb7e384f518344d288cd666080b8e51edf7b7",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1651,6 +1651,11 @@
             "default": 100,
             "description": "Maximum networks per block before a warning, 1..10000.",
             "type": "integer"
+          },
+          "preflight": {
+            "default": false,
+            "description": "true runs the offline import preflight: SCL syntax lint, SimaticML XSD (with schemaDirectory), duplicate block names and numbers, and the semantic rules. Read data.preflight.passed, each check and notRun. Checks files only; the import preview still checks the project. A passing verdict with notRun entries covers only the checks that ran.",
+            "type": "boolean"
           },
           "reportPath": {
             "default": "",
@@ -1709,6 +1714,11 @@
             "maxItems": 50,
             "minItems": 0,
             "type": "array"
+          },
+          "schemaDirectory": {
+            "default": "",
+            "description": "Absolute local PublicAPI Schemas folder of the target release, used by preflight for fragment XSD checks; empty skips them. Siemens schemas are not shipped. Requires preflight=true; <=128 XSD files, no reparse paths.",
+            "type": "string"
           },
           "semanticRules": {
             "default": false,
@@ -20282,18 +20292,20 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "cd813b232d261ecf5a249bf9aa0a3c0767a4a74952951a5c64bc4134448c61c2",
+      "descriptionSha256": "9a2f3b421dc8385788566bf0a77644ca39d6a48fe7187c62b3a5a55c85f11f15",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "action": {
-            "description": "import, export, copy, fork or remove.",
+            "description": "import, export, copy, fork, remove, or enable/disable (component libraries' AI switch).",
             "enum": [
               "import",
               "export",
               "copy",
               "fork",
-              "remove"
+              "remove",
+              "enable",
+              "disable"
             ],
             "type": "string"
           },

@@ -18194,6 +18194,18 @@
           "default": "false",
           "description": "true adds semantic hazard rules: stateful-on-temp (timers, counters, edge detectors or edge memory in Temp) and state-machine-deadend (CASE jumps to an undefined state, or a state without exit). Opt-in; default output is unchanged.",
           "value": false
+        },
+        "preflight": {
+          "type": "bool",
+          "default": "false",
+          "description": "true runs the offline import preflight: SCL syntax lint, SimaticML XSD (with schemaDirectory), duplicate block names and numbers, and the semantic rules. Read data.preflight.passed, each check and notRun. Checks files only; the import preview still checks the project. A passing verdict with notRun entries covers only the checks that ran.",
+          "value": false
+        },
+        "schemaDirectory": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "Absolute local PublicAPI Schemas folder of the target release, used by preflight for fragment XSD checks; empty skips them. Siemens schemas are not shipped. Requires preflight=true; <=128 XSD files, no reparse paths.",
+          "value": ""
         }
       }
     },

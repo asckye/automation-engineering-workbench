@@ -9,13 +9,13 @@
   "toolCount": 524,
   "note": "Full product roster. Lite advertises the unified proposal, shared Foundation tools, F00, discovery bridge and host-only tools intersected with this release. Withdrawn lifecycle tools are absent. Runtime tools/list is authoritative.",
   "callDiscipline": {
-    "parameters": 2938,
+    "parameters": 2940,
     "parametersUndocumented": 769,
     "parametersFromVocabulary": 769,
     "toolsWithUndocumentedParameters": 203,
     "toolsWithEnumHints": 175,
     "enumHints": 273,
-    "defaultHints": 1698,
+    "defaultHints": 1700,
     "examplesCurated": 524,
     "recipes": 55
   },
@@ -4701,7 +4701,7 @@
         "expectedPlanHash",
         "exportFile"
       ],
-      "description": "[L1][Project][FILE] Offline standard package import (directory or bounded zip), export (new canonical zip), copy/fork (new id and version), or remove (user packages only). Exact identities; no overwrite. Source/licence notices and immutable inventories retained; JSON canonicalized, resource bytes preserved. Preview defaults true; writes require dryRun=false and expectedPlanHash from preview, with existing approval/audit. Zip limits: 1024 files, 2048 entries, 16 MiB/file, 64 MiB total, 32 MiB archive. No TIA calls. Examples: GetToolUsage(toolName). outputPath and exportFile are mutually exclusive.",
+      "description": "[L1][Project][FILE] Offline standard package import (directory or bounded zip), export (new canonical zip), copy/fork (new id and version), remove (user packages only), or enable/disable (component libraries' AI switch). Exact identities; no package overwrite. Source/licence notices and immutable inventories retained; JSON canonicalized, resource bytes preserved. Preview defaults true; writes require dryRun=false and expectedPlanHash from preview, with existing approval/audit. Zip limits: 1024 files, 2048 entries, 16 MiB/file, 64 MiB total, 32 MiB archive. No TIA calls. Examples: GetToolUsage(toolName). outputPath and exportFile are mutually exclusive.",
       "example": "{\"action\":\"fork\",\"packageId\":\"tiamcp.basic\",\"version\":\"1.0.0\",\"newId\":\"example.basic\",\"newVersion\":\"1.0.0\",\"dryRun\":true}"
     },
     {
@@ -7000,9 +7000,11 @@
         "maxNetworks",
         "reportPath",
         "semanticRules",
+        "preflight",
+        "schemaDirectory",
         "rules"
       ],
-      "description": "[L2][Validation][FILE] Independent offline engineering quality checks: block names (optional regex policy), duplicate names, block/network comments, metadata, network count, plus configurable XML XPath rules for hardware, library or other export metadata. rules=[{id,files?:regex,xpath:element-selector,minCount?:0,maxCount?:number,valuePattern?:regex,severity?:info|warning|error}]. Use local-name() in XPath for namespaced XML. Unmatched rules are explicitly notEvaluated. Bounded 1000 files/2000 findings; failures and truncation mark dataComplete=false. Optional NEW absolute .html or .pdf report; PDF requires the companion Python environment (ReportLab). success means the audit executed; qualityPassed is the policy verdict. Does not query native cross references, connect to TIA, certify hardware or compile. Enable semanticRules to check for stateful instances or edge memory in Temp and CASE state-machine dead ends. Supply exports from one PLC per directory. multi-assign-coil checks global operands (DB members and PLC tags) only. It warns on repeated LAD/FBD assign coils on the same element or slice. It excludes variable or expression indices, set/reset coils, SCL assignments (statement nesting is not tracked), and call or part outputs. cross-ob-shared-write compares only ProgramCycle and CyclicInterrupt OB call trees. It warns when both access overlapping global operands and either writes. It excludes unknown access directions and interrupt-to-interrupt comparisons. Startup and PullOrPlugOfModules are excluded. semanticScope.semanticNotCovered lists the remaining OB classes, including error OBs. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "description": "[L2][Validation][FILE] Independent offline engineering quality checks: block names (optional regex policy), duplicate names, block/network comments, metadata, network count, plus configurable XML XPath rules for hardware, library or other export metadata. rules=[{id,files?:regex,xpath:element-selector,minCount?:0,maxCount?:number,valuePattern?:regex,severity?:info|warning|error}]. Use local-name() in XPath for namespaced XML. Unmatched rules are explicitly notEvaluated. Bounded 1000 files/2000 findings; failures and truncation mark dataComplete=false. Optional NEW absolute .html or .pdf report; PDF requires the companion Python environment (ReportLab). success means the audit executed; qualityPassed is the policy verdict. Does not query native cross references, connect to TIA, certify hardware or compile. Enable semanticRules to check for stateful instances or edge memory in Temp and CASE state-machine dead ends. Supply exports from one PLC per directory. multi-assign-coil checks global operands (DB members and PLC tags) only. It warns on repeated LAD/FBD assign coils on the same element or slice. It excludes variable or expression indices, set/reset coils, SCL assignments (statement nesting is not tracked), and call or part outputs. cross-ob-shared-write compares only ProgramCycle and CyclicInterrupt OB call trees. It warns when both access overlapping global operands and either writes. It excludes unknown access directions and interrupt-to-interrupt comparisons. Startup and PullOrPlugOfModules are excluded. semanticScope.semanticNotCovered lists the remaining OB classes, including error OBs. preflight=true is the offline check before a directory batch import. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
       "example": "{\"directoryPath\":\"C:\\\\Examples\"}"
     },
     {
