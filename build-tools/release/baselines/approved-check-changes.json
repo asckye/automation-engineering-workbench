@@ -10791,6 +10791,18 @@
           "identifier": "compile-include:ee17b50bf0c3ae815ae9103270978f4ae4f9a540ddd78161b891ad3fd76f5524"
         }
       ]
+    },
+    {
+      "task": "ARCH-1B-3",
+      "maintainerDate": "2026-12-06",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056). 44 PLC, library and version-control host tool sources moved byte-identically from src/Shared to src/Host; the Offline fixture include of PlcToolContract.cs is re-added at src/Host/Tools/Plc for the same file (identifier recomputed by independent review). Path-only.",
+      "items": [
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:37edc162373beb235e36b2bf230cf354ffdb81d991f14fca477dd5b638a1a000"
+        }
+      ]
     }
   ]
 }
