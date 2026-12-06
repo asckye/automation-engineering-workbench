@@ -10714,6 +10714,83 @@
           "identifier": "TiaMcp.ReleaseTool.Tests.StaticPolicyTests/Package_cli_targets_the_host_subset_and_the_host_ships_the_installer( ):905e1cdade51eda1bc99abfe9b7e5856ae0530f76e4bdf869d26a282f58dd24a:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-1B-2",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056). 52 HMI host tool sources moved byte-identically from src/Shared to src/Host/Tools/Hmi; the 14 KeptCode Compile Includes are re-added at the new folder for the same files (identifier = SHA-256 of the removed Include, recomputed by independent review). Path-only.",
+      "items": [
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:dfd0be9bb54a7c59658cab269d7ac04a7b2358690be675e497c8e8a3c38f8fc9"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:e54d8bd14cb69a3336a536a39553d42dc0a50f300baaa6ff77f2741458c7f593"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:0389f1d1eeda722a33eb1d9b9368e9edcf4cf871e7018cf5eb541fa658058403"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:37b906461d7bb2057b1f38c36ba2818ccb85ff1e40eceb527a2f63127c3a86c8"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:105f26d5dfe0831790268e4922a19e668b6b594efbe310031cdfbcdb92707769"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:b1cfe2f9a8bc72c878f4b8a14f72069cf0ced16289a6d7ce658b98d5e4d54aed"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:aa851778219f7c32a74bf998d0d8e8ac96118d413572066e45a4ff298491c663"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:67059522adf972e865f8b4bed8c22ad95ff83259e2c4be8d4f9585c64ce59fe1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:6eff2da4a5ed033b5fe0425d1245c525703100ab6940e1ed4c2be2c21da1e7b6"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:69f60bec11cb1f4ea9b8adc7d0841ef9be5214ab1f477fab77b0fb389dec3540"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:340b4edeb77017def17f4634cce1e419662df5d75b71c7273db8f7e3297a1685"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:851a4a09b9478154dce7155d2b58cad4b98072581d8190eee78a253f9a121f8d"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:0d815bd7609f4a78be2dacf9122832ec6c802de2d1ccba176acad3d209bcd7f2"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:ee17b50bf0c3ae815ae9103270978f4ae4f9a540ddd78161b891ad3fd76f5524"
+        }
+      ]
     }
   ]
 }
