@@ -10616,6 +10616,18 @@
           "identifier": "TiaMcp.Engine.Tests.BatchReplacementPolicyTests/State_is_bound_only_for_replacements_and_checked_after_every_backup_before_any_import( bool program ):1c9fecfc795146d1bd466c9c354d20e84b9921e4c1fd4e7b0178f063bbb333ea:1"
         }
       ]
+    },
+    {
+      "task": "BATCH-LIB-SPEED",
+      "maintainerDate": "2026-12-05",
+      "reason": "Maintainer standing approval of 2026-12-03 (apply the lead's recommendations, including check changes for intended behaviour). The real-machine status manifest was regenerated on 2026-12-05 with the official generator, which no longer imports records of the withdrawn ManageCfcChartProtection (ADR 0041); the replay test still asserts the diagnostic for the tool it removes, and only the incidental ManageCfcChartProtection lines leave the expected list.",
+      "items": [
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/RealMachineStatusTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.RealMachineStatusTests/DefaultReplayRendersWithoutVmFilesAndNamesToolsRemovedFromOneRelease( ):6d31196b81ea62c4a52aeef16f24a5ebb3011ae7852a61e1d43e9d3aad46b6b9:1"
+        }
+      ]
     }
   ]
 }
