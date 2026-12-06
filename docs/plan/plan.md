@@ -509,9 +509,9 @@ FEAT-LIB-a 和 FEAT-SPEED-a1 已交给 Codex（2026-12-05）；FEAT-LIB-b、FEAT
 | 编号 | 内容 | 与 4.4 的关系 | 状态 |
 |---|---|---|---|
 | FIX-SM-43 | 阶段 0：`stateMachines` 转换数上限与 `transitionsTruncated`、哨兵状态与用户状态分开；Mermaid 标签折叠换行并转义；SCL 词法识别时间字面量和语句标号；`SafeXml` 源码契约逐个调用点检查并要求 `MaxCharactersInDocument`；删除零调用的 `SwallowedExceptions.Note` | 与 FEAT-LIB-a、FEAT-SPEED-a1 并行 | 未开始 |
-| ARCH-1A | 阶段 1：`src/Shared/*.props` 移到 `eng/msbuild/`；审计、审批、本机管道安全、操作端和工作台控制原语收敛为多目标类库 `src/Core/Security`，脱敏只保留一套引擎 | 独占，FEAT-LIB-a、FEAT-SPEED-a1 合入后 | 未开始 |
-| ARCH-1B | 阶段 1：仅宿主编译的工具与服务从 `src/Shared` 迁入 `src/Host/Tools/<领域>/`，删除 `ToolPipelineSources.props` 显式清单和相关 `extern alias` | 独占 | 未开始 |
-| ARCH-1C | 阶段 1：`src/Adapters.Contracts` 与 `TiaMcp.FoundationHost.Tests` 按领域和 Admission/Approval/Catalog/Transport 子目录归位 | 独占 | 未开始 |
+| ARCH-1A | 阶段 1：`src/Shared/*.props` 移到 `eng/msbuild/`（1A-1）；统一脱敏词表，输出逐字节不变（1A-2）；无依赖的安全原语收敛为多目标类库 `src/Core/Security`（1A-3）；审批与审计原语在下移所需的 V4 基础类型后迁入（1A-4） | 独占，FEAT-LIB-a、FEAT-SPEED-a1 合入后 | 未开始 |
+| ARCH-1B | 阶段 1：212 个仅宿主编译的文件按领域迁入 `src/Host/Tools/<领域>/` 与 `src/Host/Pipeline/`，仍编入 `TiaMcp.ToolPipeline`；依次为 1B-1 骨架、检查工具路径与管线（23）、1B-2 HMI（52）、1B-3 PLC/库/版本控制（44）、1B-4 硬件/会话（45）、1B-5 在线/生态/生成（49）并删除 `ToolPipelineSources.props`；严格先后执行 | 独占 | 未开始 |
+| ARCH-1C | 阶段 1：1D 收尾（删除 4 个无工程编译的孤立文件，worker/适配器专用文件归位）；1C-1 `src/Adapters.Contracts` 按领域归位；1C-2a/2b `TiaMcp.FoundationHost.Tests` 按领域和 Admission/Approval/Catalog/Transport 子目录归位（命名空间不变） | 独占 | 未开始 |
 | ARCH-2A | 阶段 2：V16–V19 工作台版本控制页改走 Operator 管道，去掉对 `TiaOpenness.Bridge.exe` 的运行时回退 | 与 4.4 第 1 批后半并行 | 未开始 |
 | ARCH-2B | 阶段 2：删除 `src/Studio/Bridge`、`src/Studio/Client` 和 8 个 `src/Studio/Openness/*` 工程，`runtime/studio/bridge/` 列入 `legacyCleanup`（并入 P8-21f） | 同上 | 未开始 |
 | ARCH-3A | 阶段 3：`src/Studio` 迁为 `src/Workbench/{Core,App}`，工作台与更新器全面启用 Nullable，更新器中断恢复与回滚改用切换日志 | 与 4.4 第 2 批并行，第 3 批前合入 | 未开始 |

@@ -36,7 +36,8 @@
    - `manifest/*`、`hooks/hooks.json`、`.claude-plugin/*`，以及 `delivery-files.json` 列出的其余文件。
 
    源码目录搬到 `eng/`、`content/` 之后，由发布工具中声明式的“源码路径 → 包内路径”映射表生成交付包。
-   - 每次改动打包路径的子批都要证明交付包的文件清单与改动前一致。
+   - 每次改动打包路径的子批都要对比改动前后的交付包文件清单：已有路径一个不少，入口文件名不变。
+   - 把散装源码收敛为类库时可以新增程序集文件（例如 `runtime/v<key>/` 或 worker 目录中的新 DLL）；新增的文件在 `delivery-files.json` 中列出，并在报告中逐项写明。
    - `delivery-files.json` 中的 `legacyCleanup` 只能增加条目。
 2. **MCP 协议和本机进程间通信的线格式不变。** 以下内容不变：工具名、参数名、V4 信封的 JSON 字段名、三条命名管道名（`TiaMcp.{Approval,Workbench,Operator}.v1.<sha256>`）、Worker 协议 2 的线格式。例外只有 4.4 中已单独批准的改动：撤下 13 个在所有版本都报 `UNSUPPORTED_CAPABILITY` 的工具、收紧 `RunToolTransaction.calls`、新增工具。重构子批的八版契约基线必须逐字节不变。
 3. **Openness 的线程和织入不变量不变。** 以下内容不变：
@@ -54,6 +55,11 @@
 其他约定：
 
 - 内部根命名空间保留 `TiaMcp` 前缀，统一为 `TiaMcp.<Layer>.<Domain>`。
+- 阶段 1 的实施决定（2026-12-05，主导代理按维护者的常设批准采用建议）：
+  - 宿主工具源码迁入 `src/Host/Tools/<领域>/` 后仍编入 `TiaMcp.ToolPipeline` 程序集，因为 `McpServer`、`InvocationJournal` 是跨文件的 partial 类型；MCP 管线代码放 `src/Host/Pipeline/`。
+  - 同时被 net48 worker/适配器和 net10.0 宿主编译的文件迁入多目标的 `src/Core` 类库。
+  - 审批与审计原语依赖 `Logic.V4` 的类型；拆到 `src/Core/Security` 之前先把所需的 V4 基础类型下移，具体方案在该子批的任务说明中定。
+  - 测试工程的 `extern alias` 随阶段 5 的测试重整移除。
 - 可执行文件名和 Claude Code 插件 ID 不变。
 - 每个阶段分成若干子批。每个子批写任务说明前，先对照当时的 master 核实前提，过时的前提在说明中更正。
 - 每次交回由独立的 AI 审查，再通过主机 `merge-check` 合并。
