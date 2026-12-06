@@ -209,6 +209,132 @@
     },
     {
       "rule": "CA1416",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "line": 105,
+      "column": 38,
+      "endLine": 105,
+      "endColumn": 74,
+      "message": "This call site is reachable on all platforms. \u0027IdentityReference.Value\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcpServer . ModelContextProtocol/ClassicHmiTemporaryImportPreflightSuite/BuildEnvironmentPreflight( )",
+      "anchor": "g . Translate ( typeof ( NTAccount ) ) . Value ",
+      "fingerprint": "08ccd4c70dc42a366651ac69e9357e5d689419455cb74c64e90016cd381e3828",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
+        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "line": 100,
+      "column": 32,
+      "endLine": 100,
+      "endColumn": 60,
+      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.GetCurrent()\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcpServer . ModelContextProtocol/ClassicHmiTemporaryImportPreflightSuite/BuildEnvironmentPreflight( )",
+      "anchor": "WindowsIdentity . GetCurrent ( ) ",
+      "fingerprint": "2d217a7d875675f9d6c6d56f422a55c020e63d05796e3f5288ab16571af88c98",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
+        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "line": 105,
+      "column": 38,
+      "endLine": 105,
+      "endColumn": 68,
+      "message": "This call site is reachable on all platforms. \u0027IdentityReference.Translate(Type)\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcpServer . ModelContextProtocol/ClassicHmiTemporaryImportPreflightSuite/BuildEnvironmentPreflight( )",
+      "anchor": "g . Translate ( typeof ( NTAccount ) ) ",
+      "fingerprint": "2dd52cbc45544245d067b0a0f6929e6c571ecbdd2f5d8f26ea66be524bc9ec72",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
+        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "line": 106,
+      "column": 115,
+      "endLine": 106,
+      "endColumn": 122,
+      "message": "This call site is reachable on all platforms. \u0027IdentityReference.Value\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcpServer . ModelContextProtocol/ClassicHmiTemporaryImportPreflightSuite/BuildEnvironmentPreflight( )",
+      "anchor": "g . Value ",
+      "fingerprint": "417611c891a5ccb09119bf604e3bfb821a8e322c00ba22c21df48a459690b7d9",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
+        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "line": 103,
+      "column": 21,
+      "endLine": 107,
+      "endColumn": 23,
+      "message": "This call site is reachable on all platforms. \u0027IdentityReference\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcpServer . ModelContextProtocol/ClassicHmiTemporaryImportPreflightSuite/BuildEnvironmentPreflight( )",
+      "anchor": ". Select ( g =\u003E { try { return g . Translate ( typeof ( NTAccount ) ) . Value ; } catch { return g . Value ; } } ) ",
+      "fingerprint": "65b985d093da9c0fe940cd3af5db047bc2b9607734424d346f94cf77ea96238d",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
+        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "line": 101,
+      "column": 31,
+      "endLine": 101,
+      "endColumn": 44,
+      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.Name\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcpServer . ModelContextProtocol/ClassicHmiTemporaryImportPreflightSuite/BuildEnvironmentPreflight( )",
+      "anchor": "identity . Name ",
+      "fingerprint": "71bae618dc46609fa10351680953538893fca9b0c41bdd03f6a48fcd88c331a1",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
+        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "line": 102,
+      "column": 30,
+      "endLine": 102,
+      "endColumn": 45,
+      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.Groups\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcpServer . ModelContextProtocol/ClassicHmiTemporaryImportPreflightSuite/BuildEnvironmentPreflight( )",
+      "anchor": "identity . Groups ",
+      "fingerprint": "a64db6584ab12c88e12d24d6e1f531aca6708eecfae2af5f12daf4d9d7a3f244",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
+        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
       "path": "src/Logic/Siemens/Engineering.cs",
       "line": 121,
       "column": 49,
@@ -375,132 +501,6 @@
       "retirement": "",
       "contexts": [
         "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
-      "line": 100,
-      "column": 32,
-      "endLine": 100,
-      "endColumn": 60,
-      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.GetCurrent()\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaMcpServer . ModelContextProtocol/ClassicHmiTemporaryImportPreflightSuite/BuildEnvironmentPreflight( )",
-      "anchor": "WindowsIdentity . GetCurrent ( ) ",
-      "fingerprint": "545517d6cb6cdc266e24ef2106da70cd8fde9d10ece3a35ff800078e521bab6e",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
-        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
-      "line": 102,
-      "column": 30,
-      "endLine": 102,
-      "endColumn": 45,
-      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.Groups\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaMcpServer . ModelContextProtocol/ClassicHmiTemporaryImportPreflightSuite/BuildEnvironmentPreflight( )",
-      "anchor": "identity . Groups ",
-      "fingerprint": "73f49c39fa406854febb02a2e8e4e7080bad94061c65de85336af6a04632372e",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
-        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
-      "line": 103,
-      "column": 21,
-      "endLine": 107,
-      "endColumn": 23,
-      "message": "This call site is reachable on all platforms. \u0027IdentityReference\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaMcpServer . ModelContextProtocol/ClassicHmiTemporaryImportPreflightSuite/BuildEnvironmentPreflight( )",
-      "anchor": ". Select ( g =\u003E { try { return g . Translate ( typeof ( NTAccount ) ) . Value ; } catch { return g . Value ; } } ) ",
-      "fingerprint": "829dd4998fb4bc4e8125cca22766f403ec50880d6539cb76d993a1407ac0d1c9",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
-        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
-      "line": 101,
-      "column": 31,
-      "endLine": 101,
-      "endColumn": 44,
-      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.Name\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaMcpServer . ModelContextProtocol/ClassicHmiTemporaryImportPreflightSuite/BuildEnvironmentPreflight( )",
-      "anchor": "identity . Name ",
-      "fingerprint": "9ab07a9c03548bebe1f9f61c988021609d971029e761e72d5634ffcb66bc4971",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
-        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
-      "line": 105,
-      "column": 38,
-      "endLine": 105,
-      "endColumn": 68,
-      "message": "This call site is reachable on all platforms. \u0027IdentityReference.Translate(Type)\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaMcpServer . ModelContextProtocol/ClassicHmiTemporaryImportPreflightSuite/BuildEnvironmentPreflight( )",
-      "anchor": "g . Translate ( typeof ( NTAccount ) ) ",
-      "fingerprint": "b21992cb0f2387132bb7d1849af2bc69337a877eae65a70ce598178a30e55da8",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
-        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
-      "line": 106,
-      "column": 115,
-      "endLine": 106,
-      "endColumn": 122,
-      "message": "This call site is reachable on all platforms. \u0027IdentityReference.Value\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaMcpServer . ModelContextProtocol/ClassicHmiTemporaryImportPreflightSuite/BuildEnvironmentPreflight( )",
-      "anchor": "g . Value ",
-      "fingerprint": "be2f938b7de0b75cda65534e6634532785c3393b8ed97a3dab834a3c33e1fa82",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
-        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
-      "line": 105,
-      "column": 38,
-      "endLine": 105,
-      "endColumn": 74,
-      "message": "This call site is reachable on all platforms. \u0027IdentityReference.Value\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaMcpServer . ModelContextProtocol/ClassicHmiTemporaryImportPreflightSuite/BuildEnvironmentPreflight( )",
-      "anchor": "g . Translate ( typeof ( NTAccount ) ) . Value ",
-      "fingerprint": "d3cf57bdf325d8bcff7fca7bf46b8f6352e4501d1825ea16d148450ca5f607ed",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
-        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
       ]
     },
     {
@@ -1398,6 +1398,40 @@
     },
     {
       "rule": "CA2208",
+      "path": "src/Host/Tools/Generation/GenerationRecordTools.cs",
+      "line": 154,
+      "column": 45,
+      "endLine": 154,
+      "endColumn": 145,
+      "message": "Method Publish passes \u0027expectedPlanHash\u0027 as the paramName argument to a ArgumentException constructor. Replace this argument with one of the method\u0027s parameter names. Note that the provided parameter name should have the exact casing as declared on the method.",
+      "member": "TiaMcpServer . ModelContextProtocol/GenerationExecutionSession/Publish( string recordPath , string planId , string runId , bool preview , string hash )",
+      "anchor": "new ArgumentException ( \u0022Generation publication preview is stale; preview again.\u0022 , \u0022expectedPlanHash\u0022 ) ",
+      "fingerprint": "0f6ddff2e8f8aaa34d16b2daba35f2eb1cff878ccecfc213802bc4a06b21f18c",
+      "reason": "json-field-name",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE"
+      ]
+    },
+    {
+      "rule": "CA2208",
+      "path": "src/Host/Tools/Generation/GenerationRecordTools.cs",
+      "line": 151,
+      "column": 43,
+      "endLine": 151,
+      "endColumn": 139,
+      "message": "Method Publish passes \u0027expectedPlanHash\u0027 as the paramName argument to a ArgumentException constructor. Replace this argument with one of the method\u0027s parameter names. Note that the provided parameter name should have the exact casing as declared on the method.",
+      "member": "TiaMcpServer . ModelContextProtocol/GenerationExecutionSession/Publish( string recordPath , string planId , string runId , bool preview , string hash )",
+      "anchor": "new ArgumentException ( \u0022Project binding changed while collecting witnesses.\u0022 , \u0022expectedPlanHash\u0022 ) ",
+      "fingerprint": "2d4257989a77a8b39e94388e40425ba8ed8e587b73eec05bde9be482d34c4593",
+      "reason": "json-field-name",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE"
+      ]
+    },
+    {
+      "rule": "CA2208",
       "path": "src/Logic/Generation/GenerationArtifacts.cs",
       "line": 36,
       "column": 49,
@@ -2190,40 +2224,6 @@
     },
     {
       "rule": "CA2208",
-      "path": "src/Shared/Host/GenerationRecordTools.cs",
-      "line": 154,
-      "column": 45,
-      "endLine": 154,
-      "endColumn": 145,
-      "message": "Method Publish passes \u0027expectedPlanHash\u0027 as the paramName argument to a ArgumentException constructor. Replace this argument with one of the method\u0027s parameter names. Note that the provided parameter name should have the exact casing as declared on the method.",
-      "member": "TiaMcpServer . ModelContextProtocol/GenerationExecutionSession/Publish( string recordPath , string planId , string runId , bool preview , string hash )",
-      "anchor": "new ArgumentException ( \u0022Generation publication preview is stale; preview again.\u0022 , \u0022expectedPlanHash\u0022 ) ",
-      "fingerprint": "7a2b4edcd47b17fce703292f651299a695021e86ce1b39290b1b9de2e5a126ab",
-      "reason": "json-field-name",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE"
-      ]
-    },
-    {
-      "rule": "CA2208",
-      "path": "src/Shared/Host/GenerationRecordTools.cs",
-      "line": 151,
-      "column": 43,
-      "endLine": 151,
-      "endColumn": 139,
-      "message": "Method Publish passes \u0027expectedPlanHash\u0027 as the paramName argument to a ArgumentException constructor. Replace this argument with one of the method\u0027s parameter names. Note that the provided parameter name should have the exact casing as declared on the method.",
-      "member": "TiaMcpServer . ModelContextProtocol/GenerationExecutionSession/Publish( string recordPath , string planId , string runId , bool preview , string hash )",
-      "anchor": "new ArgumentException ( \u0022Project binding changed while collecting witnesses.\u0022 , \u0022expectedPlanHash\u0022 ) ",
-      "fingerprint": "c5d4475133795a718af73f666e621dc2050f27966005260c4de01ac50c157131",
-      "reason": "json-field-name",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE"
-      ]
-    },
-    {
-      "rule": "CA2208",
       "path": "tests/FoundationHost/TiaMcp.Engine.Tests/CodeDesignTests.cs",
       "line": 66,
       "column": 22,
@@ -2292,7 +2292,7 @@
     },
     {
       "rule": "CA2219",
-      "path": "src/Shared/Host/GenerationExecutionTools.cs",
+      "path": "src/Host/Tools/Generation/GenerationExecutionTools.cs",
       "line": 459,
       "column": 59,
       "endLine": 459,
@@ -2300,7 +2300,7 @@
       "message": "Do not raise an exception from within a finally clause",
       "member": "TiaMcpServer . ModelContextProtocol/GenerationExecutionSession/Apply( string planId , string hash , string expectedProject , string [  ] ? phases , bool preview )",
       "anchor": "throw new GenerationPersistenceUnknownException ( runId , ex ) ; ",
-      "fingerprint": "5bf009cdd1e62adb6b111b419462b37df69d41ad53bcd5eba3e4ee15d2e84711",
+      "fingerprint": "bb4cd4e5a3d3a2e3fadc75eb668e718482aab7e20a2452191aae2f411684e4eb",
       "reason": "post-native-cleanup-evidence",
       "retirement": "",
       "contexts": [
@@ -3451,8 +3451,7 @@
       "contexts": [
         "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
       ]
-    }
-  ],
+    }],
   "initializedRules": [
     "CA2100",
     "CA2303",

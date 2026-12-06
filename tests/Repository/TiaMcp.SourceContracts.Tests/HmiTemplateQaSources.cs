@@ -9,7 +9,7 @@ public sealed class HmiTemplateQaSources
     public void Template_apply_design_passes_its_fallbacks_to_the_layout_check()
     {
         string source = System.Text.RegularExpressions.Regex.Replace(Repository.ReadSource(
-            Path.Combine(Repository.FindRoot(AppContext.BaseDirectory), "src/Shared/Host/OfflineSuiteTools.UnifiedTemplates.cs")), @"\s+", " ");
+            Path.Combine(Repository.FindRoot(AppContext.BaseDirectory), "src/Host/Tools/Generation/OfflineSuiteTools.UnifiedTemplates.cs")), @"\s+", " ");
         string[] calls = source.Split("HmiTemplateLayoutAnalyzer.AnalyzeFile(templateFile, path =>", StringSplitOptions.None);
         Assert.Equal(3, calls.Length);
         foreach (string call in calls.Skip(1))

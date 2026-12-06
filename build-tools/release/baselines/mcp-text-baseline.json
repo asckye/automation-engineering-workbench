@@ -6,7 +6,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "010eb48b6539b1b21a5f6e34ea66de332feed08cf915a1846b7b881ef698829a",
-      "path": "src/Shared/Host/OfflineReleaseValidationSuite.cs",
+      "path": "src/Host/Tools/Generation/OfflineReleaseValidationSuite.cs",
       "line": 54,
       "cjk": 4,
       "literal": "\"Unified HMI 模板布局 QA\"",
@@ -254,7 +254,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "0f5c44cdf9c0339ed38134c5a3efd856f24d92ba6c339a587a388945bf6014f5",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
       "line": 41,
       "cjk": 2,
       "literal": "\"TIA V21 PublicAPI net48 可用\"",
@@ -332,7 +332,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "154ee398ecf30b0d1b01a3b015f194f8342c4fad39fb0b6ab87ac0870cbc1918",
-      "path": "src/Shared/Host/OfflineReleaseValidationSuite.cs",
+      "path": "src/Host/Tools/Generation/OfflineReleaseValidationSuite.cs",
       "line": 57,
       "cjk": 10,
       "literal": "\"在线监视安全红线自检\"",
@@ -352,7 +352,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "15af5411a941deed17a0bbd7795e5ef93e2860aa9a91b2b4514c9cf772404b42",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
       "line": 143,
       "cjk": 11,
       "literal": "\"确认 tag、ControllerTag、动态绑定和按钮事件。\"",
@@ -372,7 +372,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "1a680e0f2b075d68df6ca614e18f6b3e2a3447e58308c0aa4fa19ac255ab4f77",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
       "line": 47,
       "cjk": 14,
       "literal": "\"导入顺序已明确：变量表先于画面\"",
@@ -502,7 +502,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "2351d41a45c0f3f4c64f9d0f0f7b4b5262719b3a5346d87f7dab8b06fe7e97b2",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
       "line": 60,
       "cjk": 19,
       "literal": "\"临时导入预检：不连接 TIA Portal，不创建项目，不导入 HMI/PLC 对象。\"",
@@ -612,7 +612,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "25f7ff074c15edafa09a1509ae269e74fde6a3ec3dd1ce865e2b0f04d410fa2c",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
       "line": 140,
       "cjk": 9,
       "literal": "\"只使用临时工程硬件。\"",
@@ -632,7 +632,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "26f175558f10da5044d65ba4421bb62d67b3c29286731fcc4828b0b87f5ad652",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
       "line": 144,
       "cjk": 18,
       "literal": "\"未确认 API 前只允许发现，不允许保存真实工程。\"",
@@ -832,7 +832,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "2f2a0989effe5f3a00898c591bc4f7d16ec59b12cfcf4e9435c72da854058b5c",
-      "path": "src/Shared/Host/OfflineReleaseValidationSuite.cs",
+      "path": "src/Host/Tools/Generation/OfflineReleaseValidationSuite.cs",
       "line": 50,
       "cjk": 4,
       "literal": "\"PLC Builder 离线套件\"",
@@ -912,7 +912,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "385fc897b84fb0f76b7488578efed6a62c214d633232d650d8b438cf67f52a35",
-      "path": "src/Shared/Host/OfflineReleaseValidationSuite.cs",
+      "path": "src/Host/Tools/Generation/OfflineReleaseValidationSuite.cs",
       "line": 71,
       "cjk": 22,
       "literal": "\"只写 reports 目录下的套件文件和报告，不修改工程、reference 或交付包。\"",
@@ -1032,7 +1032,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "3f8e6cbf83f8989f3d4611e8afb6aabd49bb2ba3c94d9a00458e3e53fc52d91e",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
       "line": 139,
       "cjk": 10,
       "literal": "\"只在临时目录创建项目。\"",
@@ -1430,7 +1430,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "5a703e5a77229c11c43e7a1dc8a1b0dc7a54b44f23c62633d24fe253fd5492a8",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
       "line": 42,
       "cjk": 7,
       "literal": "\"TIA Portal V21 可执行文件可用\"",
@@ -1500,7 +1500,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "609d04689abccb72e93af4cc8a82cf6edccc241560c813018d6d5d53e8e2d065",
-      "path": "src/Shared/Host/OfflineReleaseValidationSuite.cs",
+      "path": "src/Host/Tools/Generation/OfflineReleaseValidationSuite.cs",
       "line": 70,
       "cjk": 20,
       "literal": "\"发布级离线验收：不连接 TIA Portal，不打开工程，不导入 PLC/HMI 对象。\"",
@@ -1620,7 +1620,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "6739bd18cb4c460e2f2d3a63f36a1641a875c3569f36821864b022adcb6078d9",
-      "path": "src/Shared/Host/OfflineReleaseValidationSuite.cs",
+      "path": "src/Host/Tools/Generation/OfflineReleaseValidationSuite.cs",
       "line": 56,
       "cjk": 8,
       "literal": "\"Unified HMI 模板 PLC 符号同步预检\"",
@@ -1640,7 +1640,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "67a9d2728a2475b9a8e0f572227049e357902e168a31b6444d5bf978a2eec568",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
       "line": 145,
       "cjk": 5,
       "literal": "\"仅临时工程。\"",
@@ -1730,7 +1730,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "6d346d1177edf4a89b52edc2d254ac09b40eb3e63f3fa453b480a797ec3bfe9f",
-      "path": "src/Shared/Host/OfflineReleaseValidationSuite.cs",
+      "path": "src/Host/Tools/Generation/OfflineReleaseValidationSuite.cs",
       "line": 52,
       "cjk": 6,
       "literal": "\"Classic HMI 临时导入预检\"",
@@ -1760,7 +1760,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "6dd8318c7ccd532826310a21a2627d353ed1f5cd63fcb8c56eec87051379eeb8",
-      "path": "src/Shared/Host/OfflineReleaseValidationSuite.cs",
+      "path": "src/Host/Tools/Generation/OfflineReleaseValidationSuite.cs",
       "line": 244,
       "cjk": 25,
       "literal": "\"- 在线监视仅执行静态安全自检，确认无 Force 工具并保留只读红线。\"",
@@ -1770,7 +1770,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "6e346e6ef6cdc2bd594230a0c93f33cdd7f2e3aaa05501f100cc250083641c4e",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
       "line": 44,
       "cjk": 9,
       "literal": "\"Classic HMI 文件包齐全且 XML 可解析\"",
@@ -2186,7 +2186,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "8f893e5a52f52b8e0c95e74eea48487510417918ddc9dabb976384bddb840977",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
       "line": 205,
       "cjk": 22,
       "literal": "\"- 只写 reports 目录下的预检文件和报告，不修改工程、reference 或交付包。\"",
@@ -2226,7 +2226,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "93aefd50165abdbee5be09bb3d68a5128d8167f6ff8dc5f764073ed44ec00dab",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
       "line": 43,
       "cjk": 7,
       "literal": "\"当前用户属于 Siemens TIA Openness 组\"",
@@ -2464,7 +2464,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "a2b05c820d0a4f3e654c1329e7c05c0bfde9d8325526f93100af7738400a50a3",
-      "path": "src/Shared/Host/OfflineReleaseValidationSuite.cs",
+      "path": "src/Host/Tools/Generation/OfflineReleaseValidationSuite.cs",
       "line": 242,
       "cjk": 20,
       "literal": "\"- 发布级离线验收，不连接 TIA Portal，不打开工程，不导入 PLC/HMI 对象。\"",
@@ -2624,7 +2624,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "b19dd848215be3dc7d580ee0eaedf8baf58b65e4a82428b1ad615b2d7671e74b",
-      "path": "src/Shared/Host/OfflineReleaseValidationSuite.cs",
+      "path": "src/Host/Tools/Generation/OfflineReleaseValidationSuite.cs",
       "line": 51,
       "cjk": 4,
       "literal": "\"Classic HMI 离线套件\"",
@@ -2634,7 +2634,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "b1f71f144383f850074fc062b150f16573f0f12aec82e0449ee64f422ef678e6",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
       "line": 204,
       "cjk": 15,
       "literal": "\"- 预检不连接 TIA Portal，不创建项目，不导入 HMI/PLC 对象。\"",
@@ -2734,7 +2734,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "b82c8f106f08ade4b6f6b9001d486cc0d3196f8fb5bc0fa0d41a7837bbc111ff",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
       "line": 61,
       "cjk": 22,
       "literal": "\"只写 reports 目录下的预检文件和报告，不修改工程、reference 或交付包。\"",
@@ -2764,7 +2764,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "b9af5bf711b6545ca1c72e5fb6cc65f6129c24ed98016759ebd9255ec571e397",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
       "line": 45,
       "cjk": 7,
       "literal": "\"PLC XML 可提取符号清单\"",
@@ -2784,7 +2784,7 @@
     {
       "kind": "description",
       "fingerprint": "bc70d3300fb780fba02f311fdde4276c732adc2b36cd85cc3ef4b80700588e0f",
-      "path": "src/Shared/PlcWatchTools.cs",
+      "path": "src/Host/Tools/Online/PlcWatchTools.cs",
       "line": 484,
       "cjk": 2,
       "literal": "\"softwarePath: PLC software path, e.g. '安全PLC'.\"",
@@ -2804,7 +2804,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "be3a875530bda736d1ccaf823317eeec261615dae1dfd7362ccc2197f26f51b2",
-      "path": "src/Shared/Host/OfflineReleaseValidationSuite.cs",
+      "path": "src/Host/Tools/Generation/OfflineReleaseValidationSuite.cs",
       "line": 72,
       "cjk": 26,
       "literal": "\"在线监视仅执行静态安全自检，确认没有 Force 工具并保留只读红线。\"",
@@ -2900,7 +2900,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "c8f725eab1e4713bcc1b5b94f883886703d902ff6f922391c20971197209a2a3",
-      "path": "src/Shared/Host/OfflineReleaseValidationSuite.cs",
+      "path": "src/Host/Tools/Generation/OfflineReleaseValidationSuite.cs",
       "line": 53,
       "cjk": 8,
       "literal": "\"PLC 符号清单提取探针\"",
@@ -2960,7 +2960,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "ca57baaa8ea9b88df4d58b9146e595cc59a65e3294f91f9ca45235f90aceb87e",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
       "line": 62,
       "cjk": 37,
       "literal": "\"只有所有 gate 通过后，才允许进入临时工程导入/读回/编译诊断执行链；真实工程仍需二次确认。\"",
@@ -3160,7 +3160,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "d91652885aa3f5032c1c811962d06d0f8e95a31fc6715d03b96256859a1f0d28",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
       "line": 46,
       "cjk": 8,
       "literal": "\"HMI ControllerTag 均存在于 PLC 符号清单\"",
@@ -3280,7 +3280,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "e15c4fed99736c2abc3a5e97ece516aa98d3ca29a35c3cb0da0f0f6f017e804b",
-      "path": "src/Shared/Host/OfflineReleaseValidationSuite.cs",
+      "path": "src/Host/Tools/Generation/OfflineReleaseValidationSuite.cs",
       "line": 243,
       "cjk": 22,
       "literal": "\"- 只写 reports 目录下的套件文件和报告，不修改工程、reference 或交付包。\"",
@@ -3486,7 +3486,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "f334998129450d87cc52cdddf983fee21ebc07b18dd1623804e792dfc51bd1cb",
-      "path": "src/Shared/Host/OfflineReleaseValidationSuite.cs",
+      "path": "src/Host/Tools/Generation/OfflineReleaseValidationSuite.cs",
       "line": 55,
       "cjk": 8,
       "literal": "\"HMI 动作脚本配方探针\"",
@@ -3496,7 +3496,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "f41da0c07f76279a400bb828c618fa264ec2241219456f402e6f2e255d9198de",
-      "path": "src/Shared/Host/OfflineReleaseValidationSuite.cs",
+      "path": "src/Host/Tools/Generation/OfflineReleaseValidationSuite.cs",
       "line": 263,
       "cjk": 32,
       "literal": "\"- 该套件通过后，下一步仍需执行临时 TIA 工程导入/读回/编译诊断，补齐真实 Openness 验证链。\"",
@@ -3586,7 +3586,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "f828c26db74b3b3f6b9d059c74c5c16e92ef9b18263202d8a0553b51e14e50a1",
-      "path": "src/Shared/Host/ClassicHmiTemporaryImportPreflightSuite.cs",
+      "path": "src/Host/Tools/Generation/ClassicHmiTemporaryImportPreflightSuite.cs",
       "line": 155,
       "cjk": 36,
       "literal": "\"当前预检只生成执行计划；真正执行应在临时工程中导入本预检输出的 tag table 与 screen XML，并读回验证。\"",

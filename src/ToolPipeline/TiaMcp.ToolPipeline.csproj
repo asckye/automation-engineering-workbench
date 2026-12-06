@@ -8,7 +8,6 @@
     <LangVersion>latest</LangVersion>
     <DefineConstants>$(DefineConstants);TIA_ENGINE_HOST</DefineConstants>
   </PropertyGroup>
-  <Import Project="ToolPipelineSources.props" />
   <ItemGroup>
     <ProjectReference Include="../Logic/TiaMcp.Logic.csproj" />
     <ProjectReference Include="../OnlineChannels/TiaMcp.OnlineChannels.csproj" />
@@ -16,6 +15,9 @@
     <PackageReference Include="ModelContextProtocol" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
     <Compile Include="../Host/Pipeline/**/*.cs;../Host/Tools/**/*.cs" Link="Host/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../Logic/Siemens/StartdriveLogic.cs" Link="ToolPipeline/StartdriveLogic.cs" />
+    <Compile Include="../Shared/Host/EnvironmentDoctor.cs" Link="ToolPipeline/EnvironmentDoctor.cs" />
+    <Compile Include="../Shared/UnifiedHmiPropertyPolicy.cs" Link="ToolPipeline/UnifiedHmiPropertyPolicy.cs" />
     <Compile Include="../Shared/InvocationJournal.cs" Link="Shared/InvocationJournal.cs" />
     <Compile Include="../Shared/CallJournalPayload.cs" Link="Shared/CallJournalPayload.cs" />
     <Compile Include="../Shared/ImportDependencyPlanner.cs" Link="Shared/ImportDependencyPlanner.cs" />

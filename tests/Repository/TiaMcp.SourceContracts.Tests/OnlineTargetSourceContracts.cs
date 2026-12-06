@@ -92,7 +92,7 @@ public sealed class OnlineTargetSourceContracts
     public void Frozen_online_declarations_match_current_signatures_and_required_address_parameters(string tool, string name, string parameter)
     {
         string root = Repository.FindRoot(AppContext.BaseDirectory);
-        string source = File.ReadAllText(Path.Combine(root, "src/Shared/OnlineDownloadTools.cs"));
+        string source = File.ReadAllText(Path.Combine(root, "src/Host/Tools/Online/OnlineDownloadTools.cs"));
         var method = CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
             .Single(method => method.Identifier.ValueText == name);
         using var catalog = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "reference/tool-catalog/engine-source.json")));
