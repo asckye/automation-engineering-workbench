@@ -10628,6 +10628,28 @@
           "identifier": "TiaMcp.ReleaseTool.Tests.RealMachineStatusTests/DefaultReplayRendersWithoutVmFilesAndNamesToolsRemovedFromOneRelease( ):6d31196b81ea62c4a52aeef16f24a5ebb3011ae7852a61e1d43e9d3aad46b6b9:1"
         }
       ]
+    },
+    {
+      "task": "FIX-SM-43",
+      "maintainerDate": "2026-12-05",
+      "reason": "Maintainer C4 decision D3 of 2026-12-05 (docs/plan/plan.md row C4): delete the uncalled SwallowedExceptions.Note and its orphaned tests. The class had no production caller; its 7 tests and the two KeptCode compile links go with it (kept-code 6,737 -> 6,730 passed, minimum 5,155 unchanged). Architecture stage 0 under ADR 0056.",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Tests/SwallowedExceptionsTests.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:e5ce0d37bb6e2bcc1cbc56a47ec8aee22430aea031ee11c433a372c6c293722d"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:92bef5497e6be344b44892427814a906b17aa644fb47d90c310d795fb3b52b76"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:dd0a2a549d10e8858c688c9dbef6db3d7d6c636eb1e7fa00e8f2b2a57d0beb5d"
+        }
+      ]
     }
   ]
 }
