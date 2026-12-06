@@ -19,6 +19,8 @@
 - 文档导出和 `ComparePlcBlockDocuments` 中 SimaticML SCL 的渲染保留跳转标号名（GOTO 目标和标号声明）。
 - Call journals, approval previews, error text, diagnostic bundles, rollback evidence and security tool replies now also mask passphrases, cookies, names containing `Pwd`, signing and secret keys and the bare name `sk`; security tool replies drop token and cookie fields. Generation plans saved by an earlier version whose step arguments contain passphrase, cookie or `…Pwd` values must be planned again.
 - 调用日志、审批预览、错误文本、诊断包、回滚证据和安全工具回复现在也会遮蔽口令短语（passphrase）、Cookie、名称含 `Pwd` 的字段、签名密钥和机密密钥以及名为 `sk` 的字段；安全工具回复不再包含 token 和 Cookie 字段。旧版本保存的生成计划若步骤参数含 passphrase、Cookie 或 `…Pwd` 值，须重新生成计划。
+- Studio version control (map, status, sync) on V16–V21 no longer fails with a missing `TiaMcp.Adapters.Contracts` assembly; the Studio bridge now ships that library, and the release check verifies the dependencies of the bridge adapters.
+- V16–V21 上 Studio 的版本控制（映射、状态、同步）不再因缺少 `TiaMcp.Adapters.Contracts` 程序集而失败；Studio 桥接进程现在随附该库，发布检查也会核对桥接适配器的依赖。
 
 ## [4.3.0] - 2026-12-05
 

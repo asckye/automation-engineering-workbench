@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net48</TargetFramework><OutputType>Exe</OutputType><PlatformTarget>x64</PlatformTarget><AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects></PropertyGroup>
   <ItemGroup><ProjectReference Include="../Core/TiaOpenness.Core.csproj" /></ItemGroup>
+  <!-- Native adapters loaded by the bridge reference this library; ship it in the bridge folder. -->
+  <ItemGroup><ProjectReference Include="../../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" /></ItemGroup>
   <ItemGroup><Compile Include="../../Shared/BundleLayout.cs" Link="Shared/BundleLayout.cs" /></ItemGroup>
 </Project>

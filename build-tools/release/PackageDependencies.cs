@@ -10,6 +10,8 @@ internal static class PackageDependencies
 {
     private static readonly Lazy<HashSet<string>> Framework = new(FrameworkAssemblies);
     private static readonly string[] BundledRuntimePrefixes = ["runtime/dotnet/", "runtime/decoder-python/"];
+    private const string StudioBridge = "runtime/studio/bridge";
+    private const string StudioAdapters = StudioBridge + "/adapters/";
 
     internal static IReadOnlyList<string> Check(string root, Func<string, bool> delivered)
     {
@@ -26,7 +28,57 @@ internal static class PackageDependencies
             try { CheckProgram(root, program, files, framework, errors); }
             catch (Exception ex) { errors.Add($"Dependency closure: {program}: {ex.Message}"); }
         }
+        // The bridge loads each native adapter with Assembly.LoadFrom; its non-Siemens references
+        // must resolve from the adapter folder or the bridge's own probe paths.
+        foreach (var adapter in files.Where(IsStudioAdapter).Order(StringComparer.Ordinal))
+        {
+            try { CheckStudioAdapter(root, adapter, files, framework, errors); }
+            catch (Exception ex) { errors.Add($"Dependency closure: {adapter}: {ex.Message}"); }
+        }
         return errors;
+    }
+
+    private static bool IsStudioAdapter(string path) =>
+        path.StartsWith(StudioAdapters + "v", StringComparison.OrdinalIgnoreCase) &&
+        path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) && path[StudioAdapters.Length..].Split('/').Length == 2;
+
+    private static void CheckStudioAdapter(string root, string adapter, HashSet<string> files,
+        HashSet<string> framework, List<string> errors)
+    {
+        var probes = new List<string> { Path.GetDirectoryName(adapter)!.Replace('\\', '/'), StudioBridge };
+        var bridgeConfig = StudioBridge + "/TiaOpenness.Bridge.exe.config";
+        if (files.Contains(bridgeConfig)) probes.AddRange(PrivateProbes(root, StudioBridge, bridgeConfig));
+        var queue = new Queue<string>([adapter]);
+        var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        while (queue.TryDequeue(out var path))
+        {
+            if (!visited.Add(path)) continue;
+            var references = ReadReferences(Path.Combine(root, path)) ?? throw new ReleaseException("Not a managed assembly: " + path);
+            foreach (var reference in references)
+            {
+                // The bridge's OpennessAssemblyResolver supplies every Siemens.* assembly from the selected TIA installation.
+                if (InstalledAssembly(reference, framework) || reference.Name!.StartsWith("Siemens.", StringComparison.OrdinalIgnoreCase)) continue;
+                var found = probes.SelectMany(probe => new[] { ".dll", ".exe" }.SelectMany(extension => new[]
+                    { probe + "/" + reference.Name + extension, probe + "/" + reference.Name + "/" + reference.Name + extension }))
+                    .FirstOrDefault(files.Contains);
+                if (found is not null) queue.Enqueue(found);
+                else errors.Add($"Dependency closure: {adapter}: missing assembly {reference.Name} (probes: {string.Join(", ", probes)})");
+            }
+        }
+    }
+
+    private static IEnumerable<string> PrivateProbes(string root, string directory, string configPath)
+    {
+        var config = XDocument.Load(Path.Combine(root, configPath));
+        foreach (var value in config.Descendants().Where(node => node.Name.LocalName == "probing")
+                     .SelectMany(node => ((string?)node.Attribute("privatePath") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries)))
+        {
+            var path = Path.GetFullPath(Path.Combine(root, directory, value));
+            var relative = Path.GetRelativePath(root, path).Replace('\\', '/');
+            if (relative.StartsWith("../", StringComparison.Ordinal) || Path.IsPathRooted(relative))
+                throw new ReleaseException("Assembly probing path escapes bundle: " + value);
+            yield return relative;
+        }
     }
 
     private static void CheckProgram(string root, string program, HashSet<string> files,
@@ -63,19 +115,7 @@ internal static class PackageDependencies
 
         var probes = new List<string> { directory };
         var configPath = program + ".config";
-        if (!modern && files.Contains(configPath))
-        {
-            var config = XDocument.Load(Path.Combine(root, configPath));
-            foreach (var value in config.Descendants().Where(node => node.Name.LocalName == "probing")
-                         .SelectMany(node => ((string?)node.Attribute("privatePath") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries)))
-            {
-                var path = Path.GetFullPath(Path.Combine(root, directory, value));
-                var relative = Path.GetRelativePath(root, path).Replace('\\', '/');
-                if (relative.StartsWith("../", StringComparison.Ordinal) || Path.IsPathRooted(relative))
-                    throw new ReleaseException("Assembly probing path escapes bundle: " + value);
-                probes.Add(relative);
-            }
-        }
+        if (!modern && files.Contains(configPath)) probes.AddRange(PrivateProbes(root, directory, configPath));
 
         var queue = new Queue<string>();
         var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

@@ -389,6 +389,7 @@
     "runtime/studio/TiaMcp.Core.Security.dll",
     "runtime/studio/bridge/TiaOpenness.Bridge.exe",
     "runtime/studio/bridge/TiaMcp.Core.Security.dll",
+    "runtime/studio/bridge/TiaMcp.Adapters.Contracts.dll",
     "runtime/tools/TiaMcp.PluginLauncher.exe",
     "runtime/tools/TiaMcp.PluginLauncher.dll",
     "runtime/tools/TiaMcp.PluginLauncher.deps.json",
