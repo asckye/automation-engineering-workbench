@@ -484,9 +484,9 @@ GA-LOWS 由离线测试和 V17 真实复验数据的回放覆盖，不在真机�
 | 编号 | 内容 | 批次 | 状态 |
 |---|---|---|---|
 | DOCS-README | 套用中英文 README 重写稿，核对功能说法；同步本页状态头 | 第 0 批 | 已合并（2026-12-05；稿中功能说法经独立核对后改正，未交付的状态机提取不写） |
-| FEAT-LIB-a | 在 `StandardPackageStore` 上支持轻量外挂组件包（`componentLibrary` 与现有整机标准包两档）、启用状态持久化、空库静默；不附带西门子库文件 | 第 1 批 | 未开始 |
+| FEAT-LIB-a | 在 `StandardPackageStore` 上支持轻量外挂组件包（`componentLibrary` 与现有整机标准包两档）、启用状态持久化、空库静默；不附带西门子库文件 | 第 1 批 | 进行中（Codex，2026-12-05） |
 | FEAT-LIB-b | 库块接口卡（引脚、依赖闭包、可选防呆调用契约）索引器；lite 档库检索入口、`GetSessionState` 库摘要、服务器说明的复用提示 | 第 1 批 | 未开始 |
-| FEAT-SPEED-a | 目录批量导入前的本地四重预检（语法、XSD 与重名、语义规则、库调用契约）和固化的批量工作流示例 | 第 1 批 | 未开始 |
+| FEAT-SPEED-a | 目录批量导入前的本地四重预检（语法、XSD 与重名、语义规则、库调用契约）和固化的批量工作流示例 | 第 1 批 | a1 进行中（Codex，2026-12-05）；a2 在架构阶段 1 后 |
 | FEAT-LIB-c | 激活 P8-31f：生成计划中的 `globalLibrary`、`masterCopy` 条目按依赖顺序落位，一次预览一次审批 | 第 2 批 | 未开始 |
 | FEAT-LIB-d | 从工程导出中筛选无硬件地址、无业务全局 DB 耦合的块，求依赖闭包并打包为外挂组件包 | 第 2 批 | 未开始 |
 | FEAT-PROD-d | 本机 TIA 离线帮助检索（只读扫描本机合法安装，本地带上限的索引，按指令名、参数名和状态码中英文检索） | 第 2 批 | 未开始 |
@@ -496,7 +496,35 @@ GA-LOWS 由离线测试和 V17 真实复验数据的回放覆盖，不在真机�
 | FEAT-MECH-a | 库块伴随的 `plantModel` 模板和硬件特征到库驱动块的推荐配对 | 第 4 批 | 未开始 |
 | FEAT-PROD-c | 见 4.2 表；方案与工具名已批准，等 VM 上的真实 XLSX 列布局 | 第 4 批 | 等样本 |
 
-4.2 的遗留（C4a、LOWS-43、FEAT-AUDIT-b2、生态目录刷新）已合并，随 4.3.0 发布；两边一次只跑一个主机门禁。FEAT-MIG-b、FEAT-VC-d 仍等 VM 样本。
+FEAT-LIB-a 和 FEAT-SPEED-a1 已交给 Codex（2026-12-05）；FEAT-LIB-b、FEAT-SPEED-a2 等[架构蓝图重构](#架构蓝图重构)阶段 1 合入后开始。4.2 的遗留（C4a、LOWS-43、FEAT-AUDIT-b2、生态目录刷新）已合并，随 4.3.0 发布；两边一次只跑一个主机门禁。FEAT-MIG-b、FEAT-VC-d 仍等 VM 样本。
+
+## 架构蓝图重构
+
+### 全仓重构与 4.4 穿插（维护者 2026-12-05 批准）
+
+维护者 2026-12-05 批准按外部方案 `claude_blueprint_refactor_plan.md` 的完整架构蓝图推进全仓重构，与 4.4 协同排期；决定、四条外部兼容红线（交付 ZIP 内部路径、MCP 与进程间通信线格式、Openness 线程与织入不变量、检查强度只增不减）和阶段顺序见 [ADR 0056](../standards/decisions/0056-architecture-blueprint-refactor.md)。每个子批写任务说明前对照当时的 master 核实前提；因搬迁、合并工程和重命名引起的等价映射（`tests/test-suites.json`、`CheckLoosening`、`analyzer-warnings-baseline.json`、契约基线）逐批单独提交“Record maintainer approval …”，依据写“维护者 2026-12-05 批准全新架构蓝图重构”；降低最低通过数、删除断言或放宽阈值不在批准范围内。
+
+排期：4.4 第 1 批的 FEAT-LIB-a、FEAT-SPEED-a1 已在批准前交给 Codex（2026-12-05），与阶段 0 并行；两者合入后立即独占执行阶段 1，FEAT-LIB-b、FEAT-SPEED-a2 在阶段 1 合入后从新的目录结构开分支。两条线一次只跑一个主机门禁。
+
+| 编号 | 内容 | 与 4.4 的关系 | 状态 |
+|---|---|---|---|
+| FIX-SM-43 | 阶段 0：`stateMachines` 转换数上限与 `transitionsTruncated`、哨兵状态与用户状态分开；Mermaid 标签折叠换行并转义；SCL 词法识别时间字面量和语句标号；`SafeXml` 源码契约逐个调用点检查并要求 `MaxCharactersInDocument`；删除零调用的 `SwallowedExceptions.Note` | 与 FEAT-LIB-a、FEAT-SPEED-a1 并行 | 未开始 |
+| ARCH-1A | 阶段 1：`src/Shared/*.props` 移到 `eng/msbuild/`；审计、审批、本机管道安全、操作端和工作台控制原语收敛为多目标类库 `src/Core/Security`，脱敏只保留一套引擎 | 独占，FEAT-LIB-a、FEAT-SPEED-a1 合入后 | 未开始 |
+| ARCH-1B | 阶段 1：仅宿主编译的工具与服务从 `src/Shared` 迁入 `src/Host/Tools/<领域>/`，删除 `ToolPipelineSources.props` 显式清单和相关 `extern alias` | 独占 | 未开始 |
+| ARCH-1C | 阶段 1：`src/Adapters.Contracts` 与 `TiaMcp.FoundationHost.Tests` 按领域和 Admission/Approval/Catalog/Transport 子目录归位 | 独占 | 未开始 |
+| ARCH-2A | 阶段 2：V16–V19 工作台版本控制页改走 Operator 管道，去掉对 `TiaOpenness.Bridge.exe` 的运行时回退 | 与 4.4 第 1 批后半并行 | 未开始 |
+| ARCH-2B | 阶段 2：删除 `src/Studio/Bridge`、`src/Studio/Client` 和 8 个 `src/Studio/Openness/*` 工程，`runtime/studio/bridge/` 列入 `legacyCleanup`（并入 P8-21f） | 同上 | 未开始 |
+| ARCH-3A | 阶段 3：`src/Studio` 迁为 `src/Workbench/{Core,App}`，工作台与更新器全面启用 Nullable，更新器中断恢复与回滚改用切换日志 | 与 4.4 第 2 批并行，第 3 批前合入 | 未开始 |
+| ARCH-3B | 阶段 3：按一级页面拆分 `FeaturePagesViewModel` 和页面目录；`ConfigurationView` 改为强类型 ViewModel 绑定，非路由 `async void` 改为受控命令 | 同上 | 未开始 |
+| ARCH-3C | 阶段 3：`build-tools/{common,native-call-weaver,release}` 迁入 `eng/`，发布工具按门禁、打包、静态检查、生成器、记分卡分目录 | 同上 | 未开始 |
+| ARCH-4A–4D | 阶段 4：提取 `OpennessSessionContext`，把 `PlcFoundationEngine`（89 个 partial 文件，14,897 行）拆成 8 个领域适配器；每批八版编译并核对织入调用点清单 | 与 4.4 第 3 批并行 | 未开始 |
+| ARCH-4E | 阶段 4：8 个 `Adapter.*.csproj` 收敛为一个参数化工程 | 同上 | 未开始 |
+| ARCH-5A | 阶段 5：子进程夹具、FakeApi 等统一迁入 `tests/TestFixtures/` | 与 4.4 第 4 批并行 | 未开始 |
+| ARCH-5B | 阶段 5：自写控制台断言工程迁入注册的 xUnit 套件 | 同上 | 未开始 |
+| ARCH-6A | 阶段 6：静态资产迁到 `content/`，发布工具建“源码路径 → 包内路径”映射表，证明交付包文件清单不变 | 4.4 第 4 批合入后独占 | 未开始 |
+| ARCH-6B | 阶段 6：清除 `TiaMcpServer`、`TiaMcpConfigurator`、`Engine*`、`Ported*`、`KeptCode`、`Studio` 等历史名称 | 独占 | 未开始 |
+| ARCH-6C | 阶段 6：启用 `UseArtifactsOutput`，构建输出统一到 `artifacts/` | 独占 | 未开始 |
+| ARCH-6D | 阶段 6：更新 AGENTS.md、CLAUDE.md 和规范中的路径表；`merge-check -All` 与完整 `prepare` 验收 | 独占 | 未开始 |
 
 ## 调查提议（2026-11-04 已排期）
 
