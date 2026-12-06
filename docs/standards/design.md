@@ -169,7 +169,7 @@
 | 审批 | `src/Shared/ApprovalPipe.cs`、`ApprovalProtocol.cs`、`ApprovalSettings.cs`；工作台 `src/Studio/Gui/Services/ApprovalService.cs` |
 | 审计链与调用日志 | `src/Shared/AuditLog.cs`、`AuditInvocation.cs`、`InvocationJournal.cs`、`JournalRetention.cs`、`build-tools/native-call-weaver` |
 | 工作台控制与操作端 | `src/Shared/WorkbenchControl*.cs`、`OperatorPipe.cs`、`OperatorProtocol.cs`、`LocalPipeSecurity.cs`；`src/FoundationHost/WorkbenchControl*.cs`、`OperatorEndpoint.cs`、`HostRegistration.cs`；`src/Studio/Gui/Control/` |
-| 生成框架 | `src/Logic/Generation/`、`src/Shared/Host/Generation*.cs`、`reference/schemas/standards/v1/`、`templates/standards/` |
+| 生成框架 | `src/Logic/Generation/`、`src/Host/Tools/Generation/`、`reference/schemas/standards/v1/`、`templates/standards/` |
 | 导入暂存 | `src/Logic/ModelContextProtocol/ImportStagingStore.cs` |
 | 运行时通道（S7、OPC UA、Web API、Open Pipe） | `src/OnlineChannels/` |
 
@@ -849,7 +849,7 @@ stdout 只输出一份信封 JSON，诊断写 stderr；用户要求的人类可�
 
 ### 8.2 规划与执行
 
-流程是：`PlanProjectGeneration`（只读）→ 预览 → `ApplyGenerationPlan`（一次审批）→ `GetGenerationRun` → `PublishGenerationRecord`。编排器在宿主内，八版相同，步骤是否可用取决于该版目录（`src/Shared/Host/GenerationExecutionTools.cs`）。
+流程是：`PlanProjectGeneration`（只读）→ 预览 → `ApplyGenerationPlan`（一次审批）→ `GetGenerationRun` → `PublishGenerationRecord`。编排器在宿主内，八版相同，步骤是否可用取决于该版目录（`src/Host/Tools/Generation/GenerationExecutionTools.cs`）。
 
 | 编号 | 必须保持的安全性质 |
 |---|---|

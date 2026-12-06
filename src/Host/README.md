@@ -1,8 +1,8 @@
 # Host sources
 
-Status: Current · Last checked: 2026-12-06, master `74baa393`
+Status: Current · Last checked: 2026-12-06, master `2e24e8ab`
 
-[TiaMcp.ToolPipeline](../ToolPipeline/TiaMcp.ToolPipeline.csproj) compiles the MCP pipeline and the generic export-handle tools in [Pipeline](Pipeline) and host tool sources as they move into `Tools/<domain>/`.
+[TiaMcp.ToolPipeline](../ToolPipeline/TiaMcp.ToolPipeline.csproj) compiles the MCP pipeline and the generic export-handle tools in [Pipeline](Pipeline) and the host tool sources in `Tools/<domain>/`. It also compiles three files that stay shared with other projects: [EnvironmentDoctor](../Shared/Host/EnvironmentDoctor.cs), [UnifiedHmiPropertyPolicy](../Shared/UnifiedHmiPropertyPolicy.cs) and [StartdriveLogic](../Logic/Siemens/StartdriveLogic.cs).
 
 [Tools/Hmi](Tools/Hmi) contains the Classic and Unified HMI host tools and their supporting services.
 
@@ -15,3 +15,9 @@ Status: Current · Last checked: 2026-12-06, master `74baa393`
 [Tools/Hardware](Tools/Hardware) contains the hardware configuration tools and their supporting services and contracts.
 
 [Tools/Session](Tools/Session) contains the engineering session, project lifecycle, security and reflection tools and their supporting services and contracts.
+
+[Tools/Online](Tools/Online) contains the runtime, online data, download, PLCSIM Advanced, PLC watch and native exchange tools and their supporting services and contracts.
+
+[Tools/Ecosystem](Tools/Ecosystem) contains the Python ecosystem bridge (`EcosystemTools.cs`, `V21EcosystemTools.cs`), the optional engineering and product port tools (CFC, DCC, SIVARC, Startdrive, Teamcenter, test suite and drive options) and their supporting services and contracts.
+
+[Tools/Generation](Tools/Generation) contains the project generation, template, XML builder and offline suite tools and their supporting scaffolding.

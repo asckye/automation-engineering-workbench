@@ -118,15 +118,15 @@ J 表示需要设计判断，M 表示可按说明机械执行。
 
 | 原试点文件（`McpServer.` 前缀） | 实例工具类 | 工具数 |
 |---|---|---|
-| `Ecosystem.cs`、`EcosystemFiles.cs` | [EcosystemTools](../../../src/Shared/Host/EcosystemTools.cs) | 3 |
-| `V21Ecosystem.cs` | [V21EcosystemTools](../../../src/Shared/Host/V21EcosystemTools.cs) | 4 |
+| `Ecosystem.cs`、`EcosystemFiles.cs` | [EcosystemTools](../../../src/Host/Tools/Ecosystem/EcosystemTools.cs) | 3 |
+| `V21Ecosystem.cs` | [V21EcosystemTools](../../../src/Host/Tools/Ecosystem/V21EcosystemTools.cs) | 4 |
 | `GitWorkflow.cs` | [GitWorkflowTools](../../../src/Host/Tools/VersionControl/GitWorkflowTools.cs) | 1 |
-| `PlcTemplates.cs` | [TemplateTools](../../../src/Shared/Host/TemplateTools.cs) | 2 |
+| `PlcTemplates.cs` | [TemplateTools](../../../src/Host/Tools/Generation/TemplateTools.cs) | 2 |
 | `QualityAudit.cs` | [QualityAuditTools](../../../src/Host/Tools/Plc/QualityAuditTools.cs) | 1 |
 | `ImportOrder.cs` | [ImportOrderTools](../../../src/ToolPipeline/ModelContextProtocol/Tools/ImportOrderTools.cs) | 1 |
 | `Guides.cs` | P6-07 已并入 [ToolUsageTools](../../../src/ToolPipeline/ModelContextProtocol/Tools/ToolUsageTools.cs)，原独立入口删除 | 0 |
 | `ToolUsage.cs` | [ToolUsageTools](../../../src/ToolPipeline/ModelContextProtocol/Tools/ToolUsageTools.cs) | 1 |
-| `PlcSoftware.OfflineSuites.cs` | [OfflineSuiteTools](../../../src/Shared/Host/OfflineSuiteTools.cs) | 16 |
+| `PlcSoftware.OfflineSuites.cs` | [OfflineSuiteTools](../../../src/Host/Tools/Generation/OfflineSuiteTools.cs) | 16 |
 
 试点工具直接使用 [OfflineToolExecution](../../../src/Host/Pipeline/OfflineToolExecution.cs)
 与 [XmlBuildResults](../../../src/ToolPipeline/ModelContextProtocol/Tools/XmlBuildResults.cs)；目录查询和工具构造仍由 MCP 宿主提供。
@@ -141,7 +141,7 @@ TiaMcp.Engine.Harness 的 `engineering-api-only` 检查真实实例归属、单�
 
 CFC 的现行实现为 [CfcAdapter](../../../src/Adapters/Native/Options/CfcAdapter.cs)，命名空间为
 `TiaMcp.Adapters.Native.Options`，通过 `OptionalProductSession` 复用会话的 worker lane 和工程访问。
-[CfcTools](../../../src/Shared/CfcTools.cs) 与 [CfcPortService](../../../src/Shared/CfcPortService.cs) 在 Shared；
+[CfcTools](../../../src/Host/Tools/Ecosystem/CfcTools.cs) 与 [CfcPortService](../../../src/Host/Tools/Ecosystem/CfcPortService.cs) 在 Shared；
 托管 port 持有 worker delegate，不持有原生 `IEngineeringSession`。请求/返回为 Contracts DTO，
 宿主按 release 注册工具并投影通用 missing-portal 拒绝。工具与 port 保持非 `IDisposable` 单例，
 无静态 CLI 转发。V18 及以后由共享 `CfcSafetyPolicy` 在 provider 访问前拒绝不安全的导出和保护操作，导入保留。
@@ -318,7 +318,7 @@ CLI 使用的 `DescribeObjectProperty`、`GetObjectProperty`、`ListObjectChildr
 |---|---|---|
 | 库 | [LibraryPortService](../../../src/Host/Tools/Libraries/LibraryPortService.cs) / [LibraryTools](../../../src/Host/Tools/Libraries/LibraryTools.cs)，原生实现 [LibraryService](../../../src/Adapters/Native/Libraries/LibraryService.cs) | 14 |
 | VCI | [VersionControlService](../../../src/Adapters/Native/Vci/VersionControlAdapter.cs) / [VersionControlTools](../../../src/Host/Tools/VersionControl/VersionControlTools.cs) | 5 |
-| SiVArc | [SivarcPortService](../../../src/Shared/SivarcPortService.cs) / [SivarcTools](../../../src/Shared/SivarcTools.cs)，原生实现 [SivarcAdapter](../../../src/Adapters/Native/Optional/SivarcAdapter.cs) | 9 |
+| SiVArc | [SivarcPortService](../../../src/Host/Tools/Ecosystem/SivarcPortService.cs) / [SivarcTools](../../../src/Host/Tools/Ecosystem/SivarcTools.cs)，原生实现 [SivarcAdapter](../../../src/Adapters/Native/Optional/SivarcAdapter.cs) | 9 |
 
 库生命周期、类型和主副本工具从混合工具文件一并迁入；SiVArc 的注册工具为 `GenerateSivarc`，其实现方法保留 `GenerateSiVArc` 标识符。
 VCI 的 `_vciOwnerProject`、`_vciCached`、`_vciKeepAlive` 成为服务实例字段，保留原有获取、保活和失效清理顺序。
@@ -339,8 +339,8 @@ VCI 的 `_vciOwnerProject`、`_vciCached`、`_vciKeepAlive` 成为服务实例�
 
 | 领域 | 服务 / 工具类 | 工具数 |
 |---|---|---|
-| 报警 | [AlarmsService](../../../src/Shared/PlcB5Services.cs) / [AlarmsTools](../../../src/Host/Tools/Plc/AlarmsTools.cs) | 8 |
-| OPC UA | [OpcUaService](../../../src/Shared/PlcB5Services.cs) / [OpcUaTools](../../../src/Host/Tools/Plc/OpcUaTools.cs) | 8 |
+| 报警 | [AlarmsService](../../../src/Host/Tools/Online/PlcB5Services.cs) / [AlarmsTools](../../../src/Host/Tools/Plc/AlarmsTools.cs) | 8 |
+| OPC UA | [OpcUaService](../../../src/Host/Tools/Online/PlcB5Services.cs) / [OpcUaTools](../../../src/Host/Tools/Plc/OpcUaTools.cs) | 8 |
 | 工艺对象 | [TechnologyObjectsService](https://github.com/asckye/TIA_Portal_Openness_MCP/blob/ab5a89af/src/Engine/Siemens/Services/TechnologyObjectsService.cs) / [TechnologyObjectsTools](https://github.com/asckye/TIA_Portal_Openness_MCP/blob/ab5a89af/src/Engine/ModelContextProtocol/Tools/TechnologyObjectsTools.cs) | 7 |
 
 报警服务包括 `Step7Leftovers` 中的 XLSX 交换以及 `PlcBlockServices` 中的实例文本导入、文本列表管理；
@@ -366,11 +366,11 @@ OPC UA 服务包括 `HardwareServices` 中的访问控制；工艺对象工具�
 
 | 领域 | 服务 / 工具类 | 工具数 |
 |---|---|---|
-| TestSuite | [TestSuiteAdapter](../../../src/Adapters/Native/Options/TestSuiteAdapter.cs) + [TestSuitePortService](../../../src/Shared/TestSuitePortService.cs) / [TestSuiteTools](../../../src/Shared/TestSuiteTools.cs) | 4 |
-| V20Options | [OptionalProductsAdapter](../../../src/Adapters/Native/Options/OptionalProductsAdapter.cs) + [OptionalProductsPortService](../../../src/Shared/OptionalProductsPortService.cs) / [V20OptionsTools](../../../src/Shared/V20OptionsTools.cs) | 5 |
-| OptionalEngineering | [OptionalEngineeringPortService](../../../src/Shared/OptionalEngineeringPortService.cs) / [OptionalEngineeringTools](../../../src/Shared/OptionalEngineeringTools.cs)，原生实现 [OptionalEngineeringAdapter](../../../src/Adapters/Native/Optional/OptionalEngineeringAdapter.cs) | 2 |
-| SpecializedExchange | [SpecializedExchangeService](../../../src/Shared/PlcB5Services.cs) / [SpecializedExchangeTools](../../../src/Host/Tools/Plc/SpecializedExchangeTools.cs) | 1 |
-| SoftwareUnitDeep | [SoftwareUnitDeepService](../../../src/Shared/PlcB5Services.cs) / [SoftwareUnitDeepTools](../../../src/Host/Tools/Plc/SoftwareUnitDeepTools.cs) | 7 |
+| TestSuite | [TestSuiteAdapter](../../../src/Adapters/Native/Options/TestSuiteAdapter.cs) + [TestSuitePortService](../../../src/Host/Tools/Ecosystem/TestSuitePortService.cs) / [TestSuiteTools](../../../src/Host/Tools/Ecosystem/TestSuiteTools.cs) | 4 |
+| V20Options | [OptionalProductsAdapter](../../../src/Adapters/Native/Options/OptionalProductsAdapter.cs) + [OptionalProductsPortService](../../../src/Host/Tools/Ecosystem/OptionalProductsPortService.cs) / [V20OptionsTools](../../../src/Host/Tools/Ecosystem/V20OptionsTools.cs) | 5 |
+| OptionalEngineering | [OptionalEngineeringPortService](../../../src/Host/Tools/Ecosystem/OptionalEngineeringPortService.cs) / [OptionalEngineeringTools](../../../src/Host/Tools/Ecosystem/OptionalEngineeringTools.cs)，原生实现 [OptionalEngineeringAdapter](../../../src/Adapters/Native/Optional/OptionalEngineeringAdapter.cs) | 2 |
+| SpecializedExchange | [SpecializedExchangeService](../../../src/Host/Tools/Online/PlcB5Services.cs) / [SpecializedExchangeTools](../../../src/Host/Tools/Plc/SpecializedExchangeTools.cs) | 1 |
+| SoftwareUnitDeep | [SoftwareUnitDeepService](../../../src/Host/Tools/Online/PlcB5Services.cs) / [SoftwareUnitDeepTools](../../../src/Host/Tools/Plc/SoftwareUnitDeepTools.cs) | 7 |
 
 Motion、HMI、库及 SiVArc 生成工具已归入所属实例工具类；
 `ManagePlcSoftwareUnit` 归入 `SoftwareUnitDeepTools`。
@@ -395,9 +395,9 @@ V20Options 的原生实现仅在 `TIA_V20` 分支编译；V21 仍注册五个工
 
 | 领域 | 服务 / 工具类 | 工具数 |
 |---|---|---|
-| DCC | [DccPortService](../../../src/Shared/DccPortService.cs) / [DccTools](../../../src/Shared/DccTools.cs)，原生实现 [DccAdapter](../../../src/Adapters/Native/Optional/DccAdapter.cs) | 8 |
-| Teamcenter | [TeamcenterService](../../../src/Adapters/Native/Collaboration/TeamcenterAdapter.cs) / [TeamcenterTools](../../../src/Shared/TeamcenterTools.cs) | 3 |
-| Startdrive | [StartdrivePortService](../../../src/Shared/StartdrivePortService.cs) / [StartdriveTools](../../../src/Shared/StartdriveTools.cs)，原生实现 [StartdriveAdapter](../../../src/Adapters/Native/Optional/StartdriveAdapter.cs) | 11 |
+| DCC | [DccPortService](../../../src/Host/Tools/Ecosystem/DccPortService.cs) / [DccTools](../../../src/Host/Tools/Ecosystem/DccTools.cs)，原生实现 [DccAdapter](../../../src/Adapters/Native/Optional/DccAdapter.cs) | 8 |
+| Teamcenter | [TeamcenterService](../../../src/Adapters/Native/Collaboration/TeamcenterAdapter.cs) / [TeamcenterTools](../../../src/Host/Tools/Ecosystem/TeamcenterTools.cs) | 3 |
+| Startdrive | [StartdrivePortService](../../../src/Host/Tools/Ecosystem/StartdrivePortService.cs) / [StartdriveTools](../../../src/Host/Tools/Ecosystem/StartdriveTools.cs)，原生实现 [StartdriveAdapter](../../../src/Adapters/Native/Optional/StartdriveAdapter.cs) | 11 |
 
 这些工具没有 CLI 静态调用点，继续按约定注册为单例。Teamcenter 的 `_teamcenterConnection` 与
 `_teamcenterConnectionLabel` 随方法迁入服务，不增加连接、断开或清理动作。
@@ -509,7 +509,7 @@ TiaMcp.Engine.Harness 保留全部既有断言，另检查两个领域的工具�
 包括迁入的 `ListTransferRoutes`。
 原 `Portal.Online.cs`、`Portal.DeviceTransfer.cs` 与 `McpServer.DeviceTransfer.cs` 已删除；
 下载提示处理位于 [OnlineDownloadService](../../../src/Adapters/Native/Online/OnlineDownloadAdapter.cs)，
-工具位于 [OnlineDownloadTools](../../../src/Shared/OnlineDownloadTools.cs)。
+工具位于 [OnlineDownloadTools](../../../src/Host/Tools/Online/OnlineDownloadTools.cs)。
 原 `McpServer.PlcSoftware.Online.cs` 的五个硬件工具已迁入 Addresses、Devices、HardwareNetwork、HardwareServices；
 跨领域的 `IsOnlineModeError`、
 `WithAutoOffline` 保持原入口，后者通过容器取得同一服务，保留下线后仅重试一次的行为。
@@ -693,9 +693,9 @@ CLI 直接解析 `UnifiedHmiTools` 调用以下 13 个入口：
 原生调用顺序、参数与线程归属保持不变；上述离线证明不替代真机验收。
 ### 运行时通道与实例工具（P3-16a）
 
-18 个工具分别位于 [RuntimeTools](../../../src/Shared/Host/RuntimeTools.cs)（5）、
-[RuntimeChannelTools](../../../src/Shared/Host/RuntimeChannelTools.cs)（8）和
-[PlcSimAdvancedTools](../../../src/Shared/PlcSimAdvancedTools.cs)（5）。
+18 个工具分别位于 [RuntimeTools](../../../src/Host/Tools/Online/RuntimeTools.cs)（5）、
+[RuntimeChannelTools](../../../src/Host/Tools/Online/RuntimeChannelTools.cs)（8）和
+[PlcSimAdvancedTools](../../../src/Host/Tools/Online/PlcSimAdvancedTools.cs)（5）。
 RuntimeTools 和 RuntimeChannelTools 在 .NET 10 host 上执行；PLCSIM 的五个声明通过端口在 net48 worker 上执行。
 三个工具类按约定注册为非 IDisposable 单例，没有 CLI 静态调用点或 McpServer 转发。
 
