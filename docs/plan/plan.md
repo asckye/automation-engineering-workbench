@@ -462,7 +462,7 @@ GA-LOWS 由离线测试和 V17 真实复验数据的回放覆盖，不在真机�
 | FIX-XML-42 | 所有 XML 解析经 `SafeXml`（禁止 DTD、大小上限）并由源码契约测试固定；诊断脱敏默认屏蔽，只放行发行版密钥、进程密钥、宿主会话密钥和公钥令牌 | 已合并 `9a860fc7`（2026-12-05） |
 | FIX-SEC-42 | 在线目标白名单先审计后改写；输入路径拒绝 DOS 设备名和指向其他网络共享的链接（映射盘照常）；更新链接只认本项目发布页；过期导入计划统一 `PLAN_STALE`；安装器单步 300 秒；审批凭据绑定动作和访问级别 | 已合并 `aa3bc3f3`（2026-12-05）；DFS 映射盘若最终路径指向别的服务器会被拒绝，记为已知限制 |
 | FIX-CI-DOC-42 | CI 补跑 operator-host、updater、shared-session、plugin-launcher 套件；验证页 studio-gui 最低数更正 | 已合并 `da5c310a`（2026-12-05） |
-| 真机状态表刷新 | 用 `bin-build/vm-test` 中 4.1–4.2 的复测记录刷新[真机工具状态表](../reference/real-machine-status.md) | 未开始（主机任务） |
+| 真机状态表刷新 | 用 `bin-build/vm-test` 中 4.1–4.2 的复测记录刷新[真机工具状态表](../reference/real-machine-status.md) | 已完成（2026-12-05）：从 2026-12-01 备份的 `bin-build/vm-test` 补录 rc.1–rc.8 八版复验，加上 V21 上 4.1.0（`d9294e95`）和 4.1.1（`5fbf8d0c`）两次复测，共新增 48 次候选记录；有记录的工具与版本组合 3205 → 3226/3251，有失败的从 647 降到 262。原有 13 次候选的记录逐条不变；已撤下或当前未注册的工具的旧记录不再列入 |
 
 后续（维护者 2026-12-05 决定）：全部版本都报 `UNSUPPORTED_CAPABILITY` 的 13 个工具在 4.4 按 [ADR 0041](../standards/decisions/0041-unregister-cfc-chart-protection.md) 的做法撤下注册，并收紧 `RunToolTransaction.calls` 的参数结构；两者都改变对外契约，须重新捕获八版基线并登记批准。
 
