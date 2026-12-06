@@ -143,11 +143,7 @@ public sealed class RealMachineStatusTests
         using var diagnostics = new StringWriter();
         var table = Read(tree.Root, diagnostics);
         Assert.Equal(new[] {
-            "Dropped unregistered tool: 18/ManageCfcChartProtection",
-            "Dropped unregistered tool: 19/ManageCfcChartProtection",
-            "Dropped unregistered tool: 20/ManageCfcChartProtection",
-            "Dropped unregistered tool: 21/GetSessionState",
-            "Dropped unregistered tool: 21/ManageCfcChartProtection"
+            "Dropped unregistered tool: 21/GetSessionState"
         }, diagnostics.ToString().TrimEnd().Split(Environment.NewLine));
         Assert.DoesNotContain(tool, table.Cells("21").Keys);
         Assert.Equal(before.Summarize("21").Recorded - 1, table.Summarize("21").Recorded);
