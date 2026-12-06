@@ -34,7 +34,7 @@ GitHub CI 保留独立检查，但不阻塞合并，也不代替本机检查。�
 
 Windows CI 的 `foundation-suites` 作业运行 `operator-host`、`updater`、`shared-session` 和 `shared-lifecycle-plc` 等套件。`shared-session` 运行整个测试项目，已覆盖 `shared-lifecycle` 的用例。`validate-bundle` 作业在同一步运行 `write-guard` 和 `plugin-launcher`。
 
-Codex 沙箱只构建受影响的 Debug 项目并运行涉及的测试类；例如把 `<测试类全名>` 替换为实际改动的类名：
+实现代理只构建受影响的 Debug 项目并运行涉及的测试类；例如把 `<测试类全名>` 替换为实际改动的类名：
 
 ```powershell
 dotnet build tests/WorkerChannel/TiaMcp.WorkerChannel.Tests/TiaMcp.WorkerChannel.Tests.csproj -c Debug

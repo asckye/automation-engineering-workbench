@@ -14,14 +14,14 @@
 |---|---|---|
 | 维护者 | 维护者 | 批准 ADR、检查与断言或阈值的改变、每次发布 |
 | 主导代理 | Claude | 不写新功能代码，合并时的一行变基修正和文档笔误除外 |
-| 实现代理 | Codex | 规则见 [AGENTS.md](../../AGENTS.md) |
+| 实现代理 | Claude Code 实现子代理（独立 worktree；2026-12-06 起取代 Codex） | 规则见 [AGENTS.md](../../AGENTS.md) |
 
 ## 2 任务生命周期
 
 1. 新事项先进 `bin-build/refactor/tasks/followups.md`（不入库），当天转写到[开发计划](../plan/plan.md)或 ADR；任务说明只引用开发计划的编号。
-2. Claude 定位根因后写任务说明：按通用规范模板 [T.4](https://github.com/asckye/engineering-standards/blob/v2.0/general/appendix/t-templates.md#tpl-task)，另写 Siemens SDK 路径（`-p:SiemensEngineeringDirectory=<绝对路径>`）、点名的套件、生成器与要重新捕获的基线、留给主机的检查。Codex 的执行规则只在 AGENTS.md 中维护，不复制进说明。
-3. 从当前 master 建 worktree 和 `refactor/<任务 ID>` 分支；Codex 实现，运行涉及的测试类和 Debug 项目构建，文档变更运行 `check-repository -NoBinaries`。
-4. 独立 AI 先审查交付，Claude 再审查 diff 并在主机运行 `merge-check` 和其余涉及的检查；失败先定位，再带具体问题退回同一 Codex 会话，不反复重跑完整门禁。
+2. Claude 定位根因后写任务说明：按通用规范模板 [T.4](https://github.com/asckye/engineering-standards/blob/v2.0/general/appendix/t-templates.md#tpl-task)，另写 Siemens SDK 路径（`-p:SiemensEngineeringDirectory=<绝对路径>`）、点名的套件、生成器与要重新捕获的基线、留给主机的检查。实现代理的执行规则只在 AGENTS.md 中维护，不复制进说明。
+3. 从当前 master 建 worktree 和 `refactor/<任务 ID>` 分支；实现代理实现，运行涉及的测试类和 Debug 项目构建，文档变更运行 `check-repository -NoBinaries`。
+4. 独立 AI 先审查交付，Claude 再审查 diff 并在主机运行 `merge-check` 和其余涉及的检查；失败先定位，再带具体问题退回同一实现代理，不反复重跑完整门禁。
 5. 用明确路径提交，变基到 master，通过合并门后快进推送，删除任务分支；更新[开发进度](../plan/progress.md)和任务状态。
 
 ## 3 变更级别与完成条件
@@ -40,7 +40,7 @@
 
 | 阶段 | 何时 | 入口 | 判定 |
 |---|---|---|---|
-| 开发自检 | 开发中、Codex 交付前 | 涉及的测试类、Debug 项目构建；文档用 `check-repository -NoBinaries` | 列出通过、失败、阻塞和沙箱限制，不作为可公开候选 |
+| 开发自检 | 开发中、实现代理交付前 | 涉及的测试类、Debug 项目构建；文档用 `check-repository -NoBinaries` | 列出通过、失败、阻塞和沙箱限制，不作为可公开候选 |
 | 合并门 | 每次合并前，在主机上 | `merge-check` | 普通构建、受影响的测试与生成/仓库检查通过，宽范围改动实测约 21–28 分钟 |
 | 完整准备 | 发布前提前运行 | `prepare -Version <版本>` | 候选前运行 `merge-check -All`；`prepare` 构建、打包并检查 ZIP，包与测试字节一致，封存候选并上传私有草稿（实测约 6 分钟） |
 | 公开 | 维护者确认后 | 已构建工具的 `publish-prepared -Version <版本>` | 300 秒内核对候选、推送、打标签和公开；不构建、不测试、不打包 |
@@ -53,7 +53,7 @@
 - 构建与发布自动化只在 `build-tools/release` 中用 C# 维护；仓库拒绝新增 PowerShell、batch 和 cmd 文件。
 - 文档改动核对链接、路径、工具适用版本和引用，并运行 `dotnet run --project build-tools/release -- check-repository -NoBinaries`。
 - 每次发布前由维护者确认，发布期间不改代码；4.0 预发布见 [ADR 0020](../standards/decisions/0020-prereleases-tested-by-users.md)，正式版条件见 [ADR 0023](../standards/decisions/0023-release-4-0-final-criteria.md)。
-- Codex 并行数由维护者决定，有依赖的任务串行；只结束自己启动并核对过可执行文件路径的进程，不按名称或模糊匹配结束进程。
+- 实现代理并行数由维护者决定，有依赖的任务串行；只结束自己启动并核对过可执行文件路径的进程，不按名称或模糊匹配结束进程。
 
 ## 附录 工具规格模板
 

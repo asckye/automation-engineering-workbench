@@ -1,6 +1,6 @@
 # 仓库规则（所有 AI 代理）
 
-本文件是 Claude 与 Codex 共用的仓库规则；Claude 的分工和合并、发布职责另见 [CLAUDE.md](CLAUDE.md)。
+本文件是主导代理（Claude）与实现代理共用的仓库规则；实现代理自 2026-12-06 起是 Claude Code 在独立 worktree 中运行的实现子代理（此前为 Codex）；Claude 的分工和合并、发布职责另见 [CLAUDE.md](CLAUDE.md)。
 
 ## 通用
 
@@ -11,9 +11,9 @@
 - 产品或测试源码变动后按 [docs/manuals/validation.md](docs/manuals/validation.md) 完成对应构建和检查。任何检查、断言和阈值只在维护者批准后才能删除、跳过或放宽。文档变动核对链接、路径、工具适用版本和引用；不手工改测试哈希。
 - 构建和发布自动化维护在 `build-tools/release`；不新增受跟踪的 `.ps1`、`.psm1`、`.bat` 或 `.cmd` 文件。运行二进制不进 Git；提交信息用英文，不添加 AI 署名。
 
-## Codex 实现规则
+## 实现代理规则
 
-新代码由 Codex 按任务说明实现；每次执行完成任务说明中的全部内容，一份说明可以包含多个计划编号。
+新代码由实现代理按任务说明实现；每次执行完成任务说明中的全部内容，一份说明可以包含多个计划编号。
 
 ### 范围
 
@@ -29,7 +29,7 @@
 
 ### 验证
 
-- Codex 在沙箱中不运行注册套件、`merge-check`、`prepare` 或解决方案构建；只运行改动涉及的测试类和 Debug 项目构建，报告通过、失败与阻塞数。主导代理在主机运行其余检查，以 `dotnet run --project build-tools/release -- merge-check` 为合并门；发布前提前 `prepare`，维护者确认后 `publish-prepared`，没有 nightly。
+- 实现代理不运行注册套件、`merge-check`、`prepare` 或解决方案构建；只运行改动涉及的测试类和 Debug 项目构建，报告通过、失败与阻塞数。主导代理在主机运行其余检查，以 `dotnet run --project build-tools/release -- merge-check` 为合并门；发布前提前 `prepare`，维护者确认后 `publish-prepared`，没有 nightly。
 - 替换代码路径时补对等测试；新命令至少真实运行一次；夹具使用真实格式的数据。
 - 主机套件以 `tests/test-suites.json` 为准，用 `dotnet run --project build-tools/release -- test-suites -Suite <name>` 执行并检查 trx 最低通过数和最大跳过数；沙箱用 `dotnet test <csproj> -c Debug --filter <测试类>`。未注册的控制台工程用 `dotnet run --project <csproj> -c Debug`，`dotnet test` 不执行其断言。
 - 文档变更和删除、移动或新增文件的任务都要运行 `dotnet run --project build-tools/release -- check-repository -NoBinaries`，核对链接、路径和交付必需文件。

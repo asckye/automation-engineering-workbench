@@ -345,19 +345,19 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 
 ## 7 AI 分工
 
-角色表见 [开发流程](../manuals/workflow.md) 第 1 节，Codex 的执行规则见 [AGENTS.md](../../AGENTS.md)，通用规则见通用规范 [第 19 节](https://github.com/asckye/engineering-standards/blob/v2.0/general/19-ai.md#ai)。
+角色表见 [开发流程](../manuals/workflow.md) 第 1 节，实现代理的执行规则见 [AGENTS.md](../../AGENTS.md)，通用规则见通用规范 [第 19 节](https://github.com/asckye/engineering-standards/blob/v2.0/general/19-ai.md#ai)。
 
 | 角色 | 负责 | 不做 |
 |---|---|---|
 | 维护者 | 范围、优先级和设计取舍；批准 ADR、检查或阈值的改变、发布 | 不需要亲自运行检查 |
 | Claude | 研究、诊断、方案比较；任务说明和 ADR 草稿；审查；主机检查；提交、变基、合并；交接与计划 | 不写新功能代码；变基时的一行修正和文档笔误除外 |
-| Codex | 在独立 worktree 的沙箱中按任务说明写全部新代码和测试，运行涉及的测试类与 Debug 项目构建，列出留给主机的检查 | 不提交、不推送、不合并；不连接 TIA、PLC、虚拟机或外部网络 |
+| 实现代理 | Claude Code 在独立 worktree 中运行的实现子代理（维护者 2026-12-06 起，取代 Codex）；按任务说明写全部新代码和测试，运行涉及的测试类与 Debug 项目构建，列出留给主机的检查 | 不提交、不推送、不合并；不连接 TIA、PLC、虚拟机或外部网络 |
 
-- 研究、分析和方案比较由 Claude 完成，不交给 Codex。
+- 研究、分析和方案比较由主导代理完成，不交给实现代理。
 - 任务说明按通用规范模板 [T.4](https://github.com/asckye/engineering-standards/blob/v2.0/general/appendix/t-templates.md#tpl-task)，写明根因、涉及的文件和函数、预期设计、允许修改的路径、修改前失败而修改后通过的测试、验证命令和时间预算；需要维护者批准的断言或阈值改变在说明中事先写明。
-- 每次 Codex 交付先由独立的 AI 审查一次（维护者 2026-11-02），再由 Claude 审查 diff 并在主机上运行受影响的检查。
-- 主机检查失败时先定位原因，再带具体问题退回同一 Codex 会话；不反复重跑完整门禁，Claude 不自行打补丁。
-- 同时运行的 Codex 任务数由维护者决定；有依赖的任务串行。
+- 每次实现代理交付先由独立的 AI 审查一次（维护者 2026-11-02），再由 Claude 审查 diff 并在主机上运行受影响的检查。
+- 主机检查失败时先定位原因，再带具体问题退回同一实现代理；不反复重跑完整门禁，Claude 不自行打补丁。
+- 同时运行的实现任务数由维护者决定；有依赖的任务串行。
 
 ## 8 偏差登记
 
