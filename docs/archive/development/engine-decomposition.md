@@ -445,10 +445,10 @@ P3-11a 将 22 个工具迁入五个单例领域；网络工具及硬件服务留
 | 领域 | 服务 / 工具类 | 工具数 |
 |---|---|---|
 | Devices | [DevicesService](https://github.com/asckye/TIA_Portal_Openness_MCP/blob/ab5a89af/src/Engine/Siemens/Services/DevicesService.cs) / [DevicesTools](https://github.com/asckye/TIA_Portal_Openness_MCP/blob/ab5a89af/src/Engine/ModelContextProtocol/Tools/DevicesTools.cs) | 14 |
-| HardwareManagement | [HardwareManagementService](../../../src/Shared/HardwareManagementService.cs) / [HardwareManagementTools](../../../src/Shared/HardwareManagementTools.cs) | 1 |
-| HardwareAml | [HardwareAmlService](../../../src/Shared/HardwareAmlService.cs) / [HardwareAmlTools](../../../src/Shared/HardwareAmlTools.cs) | 3 |
-| Modules | [ModulesService](../../../src/Shared/HardwareModulesService.cs) / [ModulesTools](../../../src/Shared/ModulesTools.cs) | 2 |
-| Addresses（P8-02 已迁） | [Foundation native](../../../src/Adapters/Native/Hardware/HardwareAddressing.cs) / [共享声明](../../../src/Shared/HardwareAddressTools.cs) | 2（原引擎文件已删除） |
+| HardwareManagement | [HardwareManagementService](../../../src/Host/Tools/Hardware/HardwareManagementService.cs) / [HardwareManagementTools](../../../src/Host/Tools/Hardware/HardwareManagementTools.cs) | 1 |
+| HardwareAml | [HardwareAmlService](../../../src/Host/Tools/Hardware/HardwareAmlService.cs) / [HardwareAmlTools](../../../src/Host/Tools/Hardware/HardwareAmlTools.cs) | 3 |
+| Modules | [ModulesService](../../../src/Host/Tools/Hardware/HardwareModulesService.cs) / [ModulesTools](../../../src/Host/Tools/Hardware/ModulesTools.cs) | 2 |
+| Addresses（P8-02 已迁） | [Foundation native](../../../src/Adapters/Native/Hardware/HardwareAddressing.cs) / [共享声明](../../../src/Host/Tools/Hardware/HardwareAddressTools.cs) | 2（原引擎文件已删除） |
 
 `ModulesService` 通过构造器接收同一容器的 `DevicesService` 单例以复用目录查询；模块地址读取复用
 `AddressesService.ReadAddresses`，订货号格式化复用 DevicesService 的静态辅助。四个领域结果 DTO
