@@ -11,6 +11,7 @@ using JournalPayload = TiaOpenness.Shared.ApprovalJournalPayload;
 #else
 using JournalPayload = TiaOpenness.Shared.CallJournalPayload;
 #endif
+using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
 
 namespace TiaMcp.Logic.V4
 {
@@ -129,8 +130,8 @@ namespace TiaMcp.Logic.V4
             }
         }
 
-        private const string CredentialPair =
-            @"(?i)\b(?<name>[\w.-]*(?:password|passwd|pwd|secret|token|key|credential)[\w.-]*)\s*(?::=|[=:])\s*"
+        internal const string CredentialPair =
+            @"(?i)\b(?<name>[\w.-]*(?:" + SensitiveNames.AssignmentMarkerAlternation + @")[\w.-]*)\s*(?::=|[=:])\s*"
             + @"(?<value>""[^""]*""|'[^']*'|[^\s&;,""'<>]+)";
         private static readonly JsonSerializerOptions DiagnosticJson = new JsonSerializerOptions {
             Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
@@ -140,7 +141,7 @@ namespace TiaMcp.Logic.V4
             System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double number)
             && !double.IsNaN(number) && !double.IsInfinity(number);
         private static bool PolicyScalar(string name, string value) =>
-            new[] { "Validity", "Count", "Length", "Attempts", "Enabled" }.Any(suffix => name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+            SensitiveNames.PolicyScalarSuffixes.Any(suffix => name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
             && NumericOrBoolean(value);
 
         private static string ReplaceSecrets(string text, IEnumerable<string> secrets)
@@ -174,7 +175,7 @@ namespace TiaMcp.Logic.V4
             return Regex.Replace(text, pattern, match => {
                 if (forms[match.Value] && (WordAt(match.Index - 1) || WordAt(match.Index + match.Length))) return match.Value;
                 bool multiline = match.Value.IndexOfAny(new[] { '\r', '\n', '\u0085', '\u2028', '\u2029' }) >= 0;
-                return multiline ? "••••\n" : "••••";
+                return multiline ? SensitiveNames.Bullet + "\n" : SensitiveNames.Bullet;
             }, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
         }
 
@@ -182,8 +183,8 @@ namespace TiaMcp.Logic.V4
         {
             var prefix = Regex.Match(text, @"^[A-Za-z_][\w.`+]*(?:Exception|Error):\s", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
             if (prefix.Value.EndsWith("Error: ", StringComparison.Ordinal) && prefix.Value != "KeyNotFoundError: "
-                && new[] { "password", "passwd", "pwd", "secret", "token", "key", "credential" }
-                    .Any(marker => prefix.Value.IndexOf(marker, StringComparison.OrdinalIgnoreCase) >= 0)) prefix = Match.Empty;
+                && SensitiveNames.AssignmentMarkers.Any(marker => prefix.Value.IndexOf(marker, StringComparison.OrdinalIgnoreCase) >= 0))
+                prefix = Match.Empty;
             return prefix;
         }
 
@@ -203,7 +204,7 @@ namespace TiaMcp.Logic.V4
                 string raw = value.Value;
                 string? secret = raw[0] == '"' ? JsonSerializer.Deserialize<string>(raw)
                     : raw[0] == '\'' ? raw.Substring(1, raw.Length - 2) : PolicyScalar(name, raw) ? null : raw;
-                if (!string.IsNullOrEmpty(secret) && secret != "••••")
+                if (!string.IsNullOrEmpty(secret) && secret != SensitiveNames.Bullet)
                 {
                     secrets.Add(secret!);
                     if (raw[0] == '"') secrets.Add(raw.Substring(1, raw.Length - 2));
@@ -228,21 +229,21 @@ namespace TiaMcp.Logic.V4
                     string remainder = text.Substring(jsonPrefix.Length);
                     if (remainder.TrimStart().StartsWith("{", StringComparison.Ordinal)
                         || remainder.TrimStart().StartsWith("[", StringComparison.Ordinal))
-                        text = jsonPrefix.Value + (Text(remainder, depth + 1, secrets) ?? "••••");
+                        text = jsonPrefix.Value + (Text(remainder, depth + 1, secrets) ?? SensitiveNames.Bullet);
                 }
                 var severity = Regex.Match(text, @"^\[(?:Error|Warning|Information|Info|Success)\]\s+",
                     RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
                 if (severity.Success)
                 {
-                    if (depth >= 16) return "••••";
-                    text = severity.Value + (Text(text.Substring(severity.Length), depth + 1, secrets, labelled: true) ?? "••••");
+                    if (depth >= 16) return SensitiveNames.Bullet;
+                    text = severity.Value + (Text(text.Substring(severity.Length), depth + 1, secrets, labelled: true) ?? SensitiveNames.Bullet);
                 }
                 else if (text.TrimStart().StartsWith("{", StringComparison.Ordinal) || text.TrimStart().StartsWith("[", StringComparison.Ordinal))
                 {
-                    if (depth >= 16) return "••••";
+                    if (depth >= 16) return SensitiveNames.Bullet;
                     JsonNode? embedded;
                     try { embedded = JsonNode.Parse(text); }
-                    catch (JsonException) /* swallow(privacy): malformed embedded JSON is hidden at the diagnostic boundary */ { return "••••"; }
+                    catch (JsonException) /* swallow(privacy): malformed embedded JSON is hidden at the diagnostic boundary */ { return SensitiveNames.Bullet; }
                     Collect(JsonSerializer.SerializeToElement(embedded), secrets, false);
                     Scrub(embedded, depth + 1, secrets, labelled);
                     text = embedded?.ToJsonString(DiagnosticJson) ?? "null";
@@ -251,17 +252,17 @@ namespace TiaMcp.Logic.V4
                 {
                     // Only a complete JSON payload can be scrubbed structurally. Prose may contain a fragment or a quoted JSON string.
                     if (text.IndexOfAny(new[] { '{', '[' }) >= 0 || text.Contains("\\\"") || text.TrimStart().StartsWith("\"", StringComparison.Ordinal))
-                        return "••••";
+                        return SensitiveNames.Bullet;
                     // The ordinary text scrubber handles explicit credential assignments. Other mentions have no reliable value boundary.
                     string prose = Regex.Replace(text, CredentialPair, " ", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
                     // An unquoted value can contain spaces, so text after the pair may still be part of the credential.
-                    if (Regex.IsMatch(text, CredentialPair + @"\s+\S", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1))) return "••••";
+                    if (Regex.IsMatch(text, CredentialPair + @"\s+\S", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1))) return SensitiveNames.Bullet;
                     if (Regex.Matches(prose, @"[\w.-]+", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)).Cast<Match>().Any(m => Credential(m.Value)))
-                        return "••••";
+                        return SensitiveNames.Bullet;
                 }
-                text = Regex.Replace(text, @"-----BEGIN [^-]*PRIVATE KEY-----[\s\S]*?-----END [^-]*PRIVATE KEY-----", "••••",
+                text = Regex.Replace(text, @"-----BEGIN [^-]*PRIVATE KEY-----[\s\S]*?-----END [^-]*PRIVATE KEY-----", SensitiveNames.Bullet,
                     RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
-                if (!CollectQuotedCredentials(text, secrets)) return "••••";
+                if (!CollectQuotedCredentials(text, secrets)) return SensitiveNames.Bullet;
                 text = ReplaceSecrets(text, secrets);
                 int end = text.IndexOfAny(new[] { '\r', '\n', '\u0085', '\u2028', '\u2029' });
                 if (end >= 0) text = text.Substring(0, end);
@@ -286,11 +287,12 @@ namespace TiaMcp.Logic.V4
                         string value = match.Groups["value"].Value;
                         bool quoted = value.StartsWith("\"", StringComparison.Ordinal) || value.StartsWith("'", StringComparison.Ordinal);
                         if (!quoted && PolicyScalar(match.Groups["name"].Value, value)) return match.Value;
-                        return match.Value.Substring(0, match.Groups["value"].Index - match.Index) + "••••";
+                        return match.Value.Substring(0, match.Groups["value"].Index - match.Index) + SensitiveNames.Bullet;
                     }, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
-                body = Regex.Replace(body, @"(?i)\b(Bearer|Basic)\s+[^\s""'<>\\,;]+", "$1 ••••",
+                body = Regex.Replace(body, @"(?i)\b(Bearer|Basic)\s+[^\s""'<>\\,;]+", "$1 " + SensitiveNames.Bullet,
                     RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
-                body = Regex.Replace(body, @"(?i)(https?://)[^/\s@]+@", "$1••••@", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+                body = Regex.Replace(body, @"(?i)(https?://)[^/\s@]+@", "$1" + SensitiveNames.Bullet + "@", RegexOptions.CultureInvariant,
+                    TimeSpan.FromSeconds(1));
                 body = Regex.Replace(body, @"(?i)(?<![\w])(?:[a-z]:[\\/]|\\\\)[^\r\n""<>|;]*", "<path>",
                     RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
                 text = prefix.Value + body;
@@ -336,14 +338,14 @@ namespace TiaMcp.Logic.V4
             catch (Exception error) when (error is JsonException || error is ArgumentException)
             {
                 /* swallow(privacy): ambiguous or malformed evidence cannot be scrubbed structurally */
-                return JsonSerializer.SerializeToElement(new { redacted = "••••" });
+                return JsonSerializer.SerializeToElement(new { redacted = SensitiveNames.Bullet });
             }
         }
 
         private static void Scrub(JsonNode? node, int depth, IEnumerable<string> secrets, bool labelled = false)
         {
             string? ScrubString(string value) => labelled && value.IndexOfAny(new[] { '{', '[' }) >= 0
-                ? "••••" : Text(value, depth, secrets, labelled);
+                ? SensitiveNames.Bullet : Text(value, depth, secrets, labelled);
             if (node is JsonObject obj)
             {
                 bool named = obj.Any(p => (p.Key.Equals("name", StringComparison.OrdinalIgnoreCase)
@@ -353,17 +355,17 @@ namespace TiaMcp.Logic.V4
                 {
                     if (pair.Key.IndexOf("stack", StringComparison.OrdinalIgnoreCase) >= 0) obj.Remove(pair.Key);
                     else if (Credential(pair.Key) || named && pair.Key.Equals("value", StringComparison.OrdinalIgnoreCase))
-                        obj[pair.Key] = "••••";
+                        obj[pair.Key] = SensitiveNames.Bullet;
                     else if (pair.Value is JsonValue scalar && scalar.TryGetValue<string>(out var text))
                         obj[pair.Key] = ScrubString(text);
-                    else if (depth >= 16) obj[pair.Key] = "••••";
+                    else if (depth >= 16) obj[pair.Key] = SensitiveNames.Bullet;
                     else Scrub(pair.Value, depth + 1, secrets, labelled);
                 }
             }
             else if (node is JsonArray array)
                 for (int index = 0; index < array.Count; index++)
                     if (array[index] is JsonValue scalar && scalar.TryGetValue<string>(out var text)) array[index] = ScrubString(text);
-                    else if (depth >= 16) array[index] = "••••";
+                    else if (depth >= 16) array[index] = SensitiveNames.Bullet;
                     else Scrub(array[index], depth + 1, secrets, labelled);
         }
     }

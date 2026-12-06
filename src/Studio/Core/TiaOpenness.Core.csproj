@@ -13,6 +13,7 @@
   <ItemGroup Condition="'$(TiaSharedAdapterPaths)' != 'true'">
     <Compile Remove="Adapters/**/*.cs" />
     <Compile Include="../../Adapters.Contracts/ArgumentRefusal.cs" Link="V4/ArgumentRefusal.cs" />
+    <Compile Include="../../Adapters.Contracts/SensitiveNames.cs" Link="Shared/SensitiveNames.cs" />
     <Compile Include="../../Adapters.Contracts/SafeXml.cs" Link="Environment/SafeXml.cs" />
     <Compile Include="../../Adapters.Contracts/OpennessApi.AssemblyIdentity.cs" Link="Versioning/OpennessApi.AssemblyIdentity.cs" />
   </ItemGroup>

@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4;
+using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -248,7 +249,7 @@ namespace TiaMcpServer.ModelContextProtocol
             if (node is JsonObject obj)
                 foreach (var pair in obj.ToArray())
                 {
-                    if (pair.Key.IndexOf("password", StringComparison.OrdinalIgnoreCase) >= 0
+                    if (pair.Key.IndexOf(SensitiveNames.PasswordField, StringComparison.OrdinalIgnoreCase) >= 0
                         || pair.Key.IndexOf("stack", StringComparison.OrdinalIgnoreCase) >= 0) obj.Remove(pair.Key);
                     else Clean(pair.Value);
                 }

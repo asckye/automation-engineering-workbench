@@ -11,6 +11,7 @@ using TiaMcpServer.Siemens;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 using TiaMcpServer.Siemens.Services;
+using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
 namespace TiaMcpServer.ModelContextProtocol
 {
     internal static class OptionalPackageContract
@@ -202,7 +203,7 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 if (pair.Key == "timestamp" || pair.Key == "tool" || pair.Key == "messageData" || pair.Key == "detailMessageData" || pair.Key == "lastFailure"
                     || pair.Key.IndexOf("stack", StringComparison.OrdinalIgnoreCase) >= 0 || pair.Key
-                        .IndexOf("password", StringComparison.OrdinalIgnoreCase) >= 0) obj.Remove(pair.Key);
+                        .IndexOf(SensitiveNames.PasswordField, StringComparison.OrdinalIgnoreCase) >= 0) obj.Remove(pair.Key);
                 else if (pair.Key == "error" || pair.Key.EndsWith("Error", StringComparison.Ordinal)) obj[pair.Key] =
                     "Native diagnostic details are retained in the server log.";
                 else Clean(pair.Value);

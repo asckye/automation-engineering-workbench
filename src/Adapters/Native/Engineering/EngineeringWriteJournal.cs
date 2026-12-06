@@ -490,11 +490,11 @@ namespace TiaMcp.Adapters.Native.Engineering
         private static Dictionary<string, object?> Cleanup(string target, object? previous, string reason)
         {
             bool sensitive = false;
-            foreach (string marker in new[] { "password", "secret", "token", "credential" })
+            foreach (string marker in SensitiveNames.RollbackCleanupContains)
                 sensitive |= target.IndexOf(marker, StringComparison.OrdinalIgnoreCase) >= 0;
             return new Dictionary<string, object?> { ["target"] = target, ["reason"] = reason,
                 ["previousType"] = previous?.GetType().FullName,
-                ["previousValue"] = sensitive ? "(redacted; recover from retained backup)" : previous == null ? null
+                ["previousValue"] = sensitive ? SensitiveNames.CleanupNotice : previous == null ? null
                     : previous is string || previous.GetType().IsPrimitive || previous.GetType().IsEnum || previous is decimal || previous is DateTime
                         || previous is TimeSpan || previous is Guid || previous is Version
                         ? Convert.ToString(previous, CultureInfo.InvariantCulture) : "(non-scalar; recover from retained before evidence)" };

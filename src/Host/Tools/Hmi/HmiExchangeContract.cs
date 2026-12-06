@@ -17,6 +17,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using TiaMcpServer.Siemens;
+using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
 
 
 namespace TiaMcpServer.ModelContextProtocol
@@ -211,7 +212,8 @@ namespace TiaMcpServer.ModelContextProtocol
             if (!(node is JsonObject obj)) return;
             foreach (var pair in obj.ToArray())
             {
-                if (pair.Key.IndexOf("stack", StringComparison.OrdinalIgnoreCase) >= 0 || pair.Key.Equals("password", StringComparison.OrdinalIgnoreCase)) obj
+                if (pair.Key.IndexOf("stack", StringComparison.OrdinalIgnoreCase) >= 0
+                    || pair.Key.Equals(SensitiveNames.PasswordField, StringComparison.OrdinalIgnoreCase)) obj
                     .Remove(pair.Key);
                 else Clean(pair.Value);
             }

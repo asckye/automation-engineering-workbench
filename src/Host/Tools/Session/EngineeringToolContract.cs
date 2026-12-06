@@ -18,6 +18,7 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using TiaMcpServer.Siemens;
 using TiaMcpServer.Siemens.Services;
+using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -218,7 +219,7 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 if (pair.Key == "timestamp" || pair.Key == "messageData" || pair.Key == "detailMessageData" || pair.Key == "lastFailure"
                     || pair.Key.IndexOf("stack", StringComparison.OrdinalIgnoreCase) >= 0 || pair.Key
-                        .Equals("password", StringComparison.OrdinalIgnoreCase)) obj.Remove(pair.Key);
+                        .Equals(SensitiveNames.PasswordField, StringComparison.OrdinalIgnoreCase)) obj.Remove(pair.Key);
                 else if (pair.Key == "error" && importFailures != null && obj.Parent == importFailures)
                     obj[pair.Key] = HostBehavior.SafeDiagnostic(pair.Value?.ToString());
                 else if (pair.Key == "error" || pair.Key.EndsWith("Error", StringComparison.Ordinal)) obj[pair.Key] =

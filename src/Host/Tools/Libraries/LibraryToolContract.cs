@@ -19,6 +19,7 @@ using TiaMcpServer.Siemens;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 using VciResult = TiaMcp.Adapters.Contracts.VersionControlResult;
+using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -312,7 +313,7 @@ namespace TiaMcpServer.ModelContextProtocol
             foreach (var pair in obj.ToArray())
             {
                 if (pair.Key == "timestamp" || pair.Key == "lastFailure"
-                    || pair.Key.IndexOf("stack", StringComparison.OrdinalIgnoreCase) >= 0 || pair.Key.Equals("password",
+                    || pair.Key.IndexOf("stack", StringComparison.OrdinalIgnoreCase) >= 0 || pair.Key.Equals(SensitiveNames.PasswordField,
                         StringComparison.OrdinalIgnoreCase)) obj.Remove(pair.Key);
                 else if (diagnostic && (pair.Key == "text" || pair.Key == "detailText") && pair.Value is JsonValue text &&
                     text.TryGetValue<string>(out var detail))

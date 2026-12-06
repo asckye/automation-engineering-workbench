@@ -8,6 +8,10 @@ namespace TiaMcp.Adapters.Contracts;
 
 public static class NativeFailureText
 {
+    // Credential assignments; quoted values may be unterminated at a compiler line boundary.
+    internal const string AssignmentPairs = @"(?i)\b([\w.-]*(?:" + SensitiveNames.AssignmentMarkerAlternation + @")[\w.-]*\s*(?::=|[=:])\s*)"
+        + @"(?:""([^""]*)""?|'([^']*)'?|([^\s&;,""'<>]+))";
+
     public static string BoundedDiagnostic(Exception error)
     {
         var message = Compose(error.Message, null, Array.Empty<string>());
@@ -67,7 +71,8 @@ public static class NativeFailureText
                 if (line.Length == 0 || sanitizeLine(line) is not string safe) continue;
                 yield return safe;
                 // A masked structured fragment may continue on subsequent lines.
-                if (safe == "••••" || safe.EndsWith("••••", StringComparison.Ordinal) && (line.Contains("{") || line.IndexOf('[', 1) >= 0)) yield break;
+                if (safe == SensitiveNames.Bullet
+                    || safe.EndsWith(SensitiveNames.Bullet, StringComparison.Ordinal) && (line.Contains("{") || line.IndexOf('[', 1) >= 0)) yield break;
             }
         }
         try { return string.Join(" ", BoundedLines(Lines(), WithoutLocalPaths)); }
@@ -80,12 +85,10 @@ public static class NativeFailureText
         var prefix = Regex.Match(text, @"^(?:[A-Za-z_][\w.`]*Exception|KeyNotFoundError):\s",
             RegexOptions.CultureInvariant, timeout);
         string value = text.Substring(prefix.Length);
-        value = Regex.Replace(value, @"-----BEGIN [^-]*PRIVATE KEY-----[\s\S]*?-----END [^-]*PRIVATE KEY-----", "••••",
+        value = Regex.Replace(value, @"-----BEGIN [^-]*PRIVATE KEY-----[\s\S]*?-----END [^-]*PRIVATE KEY-----", SensitiveNames.Bullet,
             RegexOptions.CultureInvariant, timeout);
-        const string pairs = @"(?i)\b([\w.-]*(?:password|passwd|pwd|secret|token|key|credential)[\w.-]*\s*(?::=|[=:])\s*)"
-            + @"(?:""([^""]*)""?|'([^']*)'?|([^\s&;,""'<>]+))";
         const string authorization = @"(?i)\b(?:Bearer|Basic)\s+([^\s""'<>\\,;]+)";
-        var secrets = Regex.Matches(value, pairs, RegexOptions.CultureInvariant, timeout).Cast<Match>()
+        var secrets = Regex.Matches(value, AssignmentPairs, RegexOptions.CultureInvariant, timeout).Cast<Match>()
             .SelectMany(match => match.Groups.Cast<Group>().Skip(2).Where(group => group.Success && group.Length != 0).Select(group => group.Value))
             .Concat(Regex.Matches(value, authorization, RegexOptions.CultureInvariant, timeout).Cast<Match>().Select(match => match.Groups[1].Value))
             .Distinct(StringComparer.Ordinal).OrderByDescending(secret => secret.Length).ToArray();
@@ -98,9 +101,9 @@ public static class NativeFailureText
                 bool single = secret.Length == 1 || secret.Length == 2 && char.IsSurrogatePair(secret, 0);
                 return single ? @"(?<![\p{L}\p{N}_])" + literal + @"(?![\p{L}\p{N}_])" : literal;
             }
-            value = Regex.Replace(value, string.Join("|", secrets.Select(Pattern)), "••••", RegexOptions.CultureInvariant, timeout);
+            value = Regex.Replace(value, string.Join("|", secrets.Select(Pattern)), SensitiveNames.Bullet, RegexOptions.CultureInvariant, timeout);
         }
-        value = Regex.Replace(value, @"(?i)(https?://)[^/\s@]+@", "$1••••@", RegexOptions.CultureInvariant, timeout);
+        value = Regex.Replace(value, @"(?i)(https?://)[^/\s@]+@", "$1" + SensitiveNames.Bullet + "@", RegexOptions.CultureInvariant, timeout);
         return prefix.Value + value;
     }
 }

@@ -11,6 +11,7 @@ using TiaMcpServer.Siemens;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 using TiaMcpServer.Siemens.Services;
+using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
 namespace TiaMcpServer.ModelContextProtocol
 {
     internal static class DriveToolContract
@@ -180,7 +181,8 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 if (pair.Key == "messageData" || pair.Key == "detailMessageData" || pair.Key == "lastFailure"
                     || pair.Key.IndexOf("stack", StringComparison.OrdinalIgnoreCase) >= 0
-                    || pair.Key.Equals("password", StringComparison.OrdinalIgnoreCase) || pair.Key.Equals("token", StringComparison.OrdinalIgnoreCase)) obj
+                    || pair.Key.Equals(SensitiveNames.PasswordField, StringComparison.OrdinalIgnoreCase)
+                    || pair.Key.Equals(SensitiveNames.TokenField, StringComparison.OrdinalIgnoreCase)) obj
                         .Remove(pair.Key);
                 else if (pair.Key == "error" || pair.Key == "message" || pair.Key.EndsWith("Error", StringComparison.Ordinal))
                     obj[pair.Key] = "Native diagnostic details are retained in the server log.";

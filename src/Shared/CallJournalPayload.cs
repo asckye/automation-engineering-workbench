@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Threading;
+using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
 
 namespace TiaOpenness.Shared
 {
@@ -24,11 +25,13 @@ namespace TiaOpenness.Shared
         // Sensitive keys, including keys in embedded JSON, have no size exemption.
         internal const int ArgumentTextLimit = 4096;
         private const int ReviewDepthLimit = 16;
-        public const string Hidden = "••••";
+        public const string Hidden = SensitiveNames.Bullet;
         public const string Truncated = "\n… [truncated]";
-        private static readonly string[] PairMarkers = { "password", "passwd", "pwd", "secret", "token", "key", "credential" };
         internal static bool IsCredentialPairName(string name)
-            => PairMarkers.Any(marker => name.IndexOf(marker, StringComparison.OrdinalIgnoreCase) >= 0);
+            => SensitiveNames.AssignmentMarkers.Any(marker => name.IndexOf(marker, StringComparison.OrdinalIgnoreCase) >= 0);
+        // Journal rows keep this pair regex and its one-second timeout; the bounded approval path scans pair names linearly.
+        internal const string PairSecretPattern = @"(?i)\b[\w.-]*(?:" + SensitiveNames.AssignmentMarkerAlternation + @")[\w.-]*\s*[=:]\s*([^\s&;,""'<>]+)";
+        internal const string PairReplacePattern = @"(?i)\b([\w.-]*(?:" + SensitiveNames.AssignmentMarkerAlternation + @")[\w.-]*\s*[=:]\s*)[^\s&;,""'<>]+";
         private static readonly JsonSerializerOptions DisplayOptions = new JsonSerializerOptions
         { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
@@ -159,11 +162,12 @@ namespace TiaOpenness.Shared
                 .Replace("-", "").ToLowerInvariant())!;
         }
         internal static JsonNode? RedactGuardArguments(JsonNode? node)
-            => TransformArguments(node, _ => JsonValue.Create("<redacted>"),
-                name => IsCredentialName(name) || name.IndexOf("token", StringComparison.OrdinalIgnoreCase) >= 0, guard: true);
+            => TransformArguments(node, _ => JsonValue.Create(SensitiveNames.Guard),
+                name => IsCredentialName(name) || name.IndexOf(SensitiveNames.TokenField, StringComparison.OrdinalIgnoreCase) >= 0, guard: true);
 
         private static string RedactGuardText(string prefix, bool truncated)
-            => LooksLikeJson(prefix) ? "<redacted>" : RedactFreeText(prefix, _ => "<redacted>", linearPairs: true, guard: true, truncated: truncated);
+            => LooksLikeJson(prefix) ? SensitiveNames.Guard
+                : RedactFreeText(prefix, _ => SensitiveNames.Guard, linearPairs: true, guard: true, truncated: truncated);
 
         private static JsonNode? TransformArguments(JsonNode? node, Func<JsonNode?, JsonNode> secret, Func<string, bool> sensitive,
             bool guard = false, int? approvalDepth = null)
@@ -216,7 +220,8 @@ namespace TiaOpenness.Shared
             => Sanitize(json, boundedText, forDisplay, Sensitive);
 
         public static string SanitizeApprovalCard(string json, bool forDisplay = false)
-            => Sanitize(json, boundedText: true, forDisplay, key => IsCredentialName(key) || key.Equals("previewToken", StringComparison.OrdinalIgnoreCase));
+            => Sanitize(json, boundedText: true, forDisplay,
+                key => IsCredentialName(key) || key.Equals(SensitiveNames.PreviewTokenField, StringComparison.OrdinalIgnoreCase));
 
         private static string Sanitize(string json, bool boundedText, bool forDisplay, Func<string, bool> sensitive)
         {
@@ -281,17 +286,19 @@ namespace TiaOpenness.Shared
             return text.Substring(0, count) + Truncated;
         }
 
-        private static string NormalizeName(string key) => new string(key.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+        private static string NormalizeName(string key) => SensitiveNames.LettersAndDigitsLower(key);
 
-        private static bool PasswordName(string name) => name.Contains("password") || name.Contains("passwd") || name == "pwd" || name == "sk";
+        private static bool ContainsAny(string name, IReadOnlyList<string> terms) => terms.Any(term => name.Contains(term));
 
-        private static bool BroadCredentialName(string name) => name.Contains("secret") || name.Contains("credential") || name.Contains("authorization");
+        private static bool EndsWithAny(string name, IReadOnlyList<string> suffixes) => suffixes.Any(suffix => name.EndsWith(suffix, StringComparison.Ordinal));
+
+        private static bool PasswordName(string name)
+            => ContainsAny(name, SensitiveNames.JournalPasswordContains) || SensitiveNames.JournalPasswordExact.Contains(name);
+
+        private static bool BroadCredentialName(string name) => ContainsAny(name, SensitiveNames.JournalBroadContains);
 
         private static bool ResponseCredentialName(string name)
-            => PasswordName(name) || name.Contains("passphrase") || name.EndsWith("apikey", StringComparison.Ordinal)
-                || name.EndsWith("accesskey", StringComparison.Ordinal) || name.EndsWith("privatekey", StringComparison.Ordinal)
-                || name.EndsWith("secretkey", StringComparison.Ordinal) || name.EndsWith("signingkey", StringComparison.Ordinal)
-                || name.EndsWith("clientsecret", StringComparison.Ordinal);
+            => PasswordName(name) || ContainsAny(name, SensitiveNames.JournalResponseContains) || EndsWithAny(name, SensitiveNames.JournalResponseSuffixes);
 
         internal static bool IsResponseCredentialName(string key) => ResponseCredentialName(NormalizeName(key));
 
@@ -304,9 +311,9 @@ namespace TiaOpenness.Shared
         internal static bool Sensitive(string key)
         {
             string name = NormalizeName(key);
-            if (name == "releasekey") return false;
-            return PasswordName(name) || BroadCredentialName(name) || name.Contains("token")
-                || name.EndsWith("key", StringComparison.Ordinal) || name.EndsWith("keys", StringComparison.Ordinal);
+            if (SensitiveNames.JournalDigestExclusions.Contains(name)) return false;
+            return PasswordName(name) || BroadCredentialName(name) || ContainsAny(name, SensitiveNames.JournalDigestContains)
+                || EndsWithAny(name, SensitiveNames.JournalDigestSuffixes);
         }
 
         private static bool NamedSecret(JsonObject obj, Func<string, bool> sensitive) => obj.Any(p =>
@@ -360,9 +367,7 @@ namespace TiaOpenness.Shared
             foreach (Match match in Regex.Matches(text, @"(?i)\b(?:Bearer|Basic)\s+([^\s""'<>\\,;]+)", options, timeout))
                 if (match.Groups[1].Value != Hidden) secrets.Add(match.Groups[1].Value);
             if (boundedText) { RedactPairs(text, secrets); return; }
-            foreach (Match match in Regex
-                    .Matches(text, @"(?i)\b[\w.-]*(?:password|passwd|pwd|secret|token|key|credential)[\w.-]*\s*[=:]\s*([^\s&;,""'<>]+)", RegexOptions.None,
-                        TimeSpan.FromSeconds(1)))
+            foreach (Match match in Regex.Matches(text, PairSecretPattern, RegexOptions.None, TimeSpan.FromSeconds(1)))
                 if (match.Groups[1].Value != Hidden) secrets.Add(match.Groups[1].Value);
         }
 
@@ -431,10 +436,8 @@ namespace TiaOpenness.Shared
             text = Regex.Replace(text, @"(?i)\b(Bearer|Basic)\s+[^\s""'<>\\,;]+",
                 match => match.Groups[1].Value + " " + replaceSecret(match.Value.Substring(match.Groups[1].Length).TrimStart()), options, timeout);
             text = linearPairs ? RedactPairs(text, null, replaceSecret, guard)
-                : Regex
-                    .Replace(text, @"(?i)\b([\w.-]*(?:password|passwd|pwd|secret|token|key|credential)[\w.-]*\s*[=:]\s*)[^\s&;,""'<>]+",
-                        match => match.Groups[1].Value + replaceSecret(match.Value.Substring(match.Groups[1].Length)),
-                        RegexOptions.None, timeout);
+                : Regex.Replace(text, PairReplacePattern, match => match.Groups[1].Value + replaceSecret(match.Value.Substring(match.Groups[1].Length)),
+                    RegexOptions.None, timeout);
             // A prefix boundary may conceal the closing @ or PEM footer.
             string userInfo = truncated ? @"(?i)(https?://)[^/\s@]+(?:@|\z)" : @"(?i)(https?://)[^/\s@]+@";
             text = Regex.Replace(text, userInfo, match => match.Groups[1].Value

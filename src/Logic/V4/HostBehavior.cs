@@ -357,7 +357,8 @@ namespace TiaMcp.Logic.V4
 
         // Evidence historically omits the exact password field regardless of its type.
         internal static bool IsEvidenceCredential(KeyValuePair<string, JsonNode?> member)
-            => member.Key.Equals("password", StringComparison.OrdinalIgnoreCase) ? !IsMaskedPlanArgument(member.Value) : IsResponseCredential(member);
+            => member.Key.Equals(SensitiveNames.PasswordField, StringComparison.OrdinalIgnoreCase) ? !IsMaskedPlanArgument(member.Value)
+                : IsResponseCredential(member);
 
         internal static bool IsResponseCredential(KeyValuePair<string, JsonNode?> member)
         {
@@ -365,7 +366,7 @@ namespace TiaMcp.Logic.V4
             if (member.Value is JsonValue value && value.TryGetValue<string>(out _)) return !IsMaskedPlanArgument(value);
             if (member.Value is not JsonArray array || !array.All(item => item is JsonValue scalar && scalar.TryGetValue<string>(out _))) return false;
             // The PLC provider returns its forbidden character alphabet as individual strings.
-            return member.Key != "invalidPasswordCharacters" || array.Any(item => item!.GetValue<string>().Length != 1);
+            return member.Key != SensitiveNames.InvalidPasswordCharactersField || array.Any(item => item!.GetValue<string>().Length != 1);
         }
 
         internal static void RemoveResponseCredentials(JsonNode? node)

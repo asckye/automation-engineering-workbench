@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4;
 using TiaMcpServer.Siemens;
+using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
 namespace TiaMcpServer.ModelContextProtocol
 {
     internal static class HmiInspectionContract
@@ -196,7 +197,8 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             if (node is JsonObject obj)
                 foreach (var pair in obj.ToArray())
-                    if (pair.Key.IndexOf("stack", StringComparison.OrdinalIgnoreCase) >= 0 || pair.Key.Equals("password", StringComparison.OrdinalIgnoreCase)
+                    if (pair.Key.IndexOf("stack", StringComparison.OrdinalIgnoreCase) >= 0
+                        || pair.Key.Equals(SensitiveNames.PasswordField, StringComparison.OrdinalIgnoreCase)
                         || pair.Key == "error" || pair.Key == "exception") obj.Remove(pair.Key);
                     else Clean(pair.Value);
             else if (node is JsonArray array) foreach (var item in array) Clean(item);

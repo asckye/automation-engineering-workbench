@@ -11,6 +11,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcpServer.Runtime;
+using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -335,8 +336,8 @@ namespace TiaMcpServer.ModelContextProtocol
                     }
                     obj.Remove(pair.Key);
                 }
-                else if (pair.Key == "skippedLines" || pair.Key.Equals("password", StringComparison.OrdinalIgnoreCase)
-                    || pair.Key.Equals("token", StringComparison.OrdinalIgnoreCase) && pair.Value is JsonObject) obj.Remove(pair.Key);
+                else if (pair.Key == "skippedLines" || pair.Key.Equals(SensitiveNames.PasswordField, StringComparison.OrdinalIgnoreCase)
+                    || pair.Key.Equals(SensitiveNames.TokenField, StringComparison.OrdinalIgnoreCase) && pair.Value is JsonObject) obj.Remove(pair.Key);
                 // The Open Pipe message identifies the command; its request and response contain protocol data.
                 else if (field is null or "request" or "response" || openPipeCommand && pair.Key == "message") Sanitize(pair.Value, null);
                 else Sanitize(pair.Value, pair.Key);

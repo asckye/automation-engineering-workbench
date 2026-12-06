@@ -21,7 +21,7 @@ namespace TiaOpenness.Core.Environment
     // Used for logs, configurations, check evidence and manifest paths. Never record secret values.
     public sealed class DiagnosticRedactor
     {
-        public const string Mask = "[REDACTED]";
+        public const string Mask = SensitiveNames.Bracketed;
         private readonly HashSet<string> knownSecrets = new HashSet<string>(StringComparer.Ordinal);
         private readonly string profileDirectory;
         private readonly string accountName;
@@ -41,14 +41,10 @@ namespace TiaOpenness.Core.Environment
         // JSON, XML and free-form text share the four public identifier suffixes.
         public static bool SecretField(string name)
         {
-            string normalized = new string(name.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
-            if (normalized.EndsWith("releasekey", StringComparison.Ordinal) || normalized.EndsWith("processkey", StringComparison.Ordinal)
-                || normalized.EndsWith("hostsessionkey", StringComparison.Ordinal) || normalized.EndsWith("publickeytoken", StringComparison.Ordinal))
+            string normalized = SensitiveNames.LettersAndDigitsLower(name);
+            if (SensitiveNames.DiagnosticExclusionSuffixes.Any(suffix => normalized.EndsWith(suffix, StringComparison.Ordinal)))
                 return false;
-            return normalized.Contains("pwd") || normalized.Contains("key") || normalized.Contains("token")
-                || normalized.Contains("password") || normalized.Contains("passwd") || normalized.Contains("passphrase")
-                || normalized.Contains("secret") || normalized.Contains("credential") || normalized.Contains("authorization")
-                || normalized.Contains("cookie");
+            return SensitiveNames.DiagnosticContains.Any(term => normalized.Contains(term));
         }
 
         // A key beside a value names the setting. A bare credential stored in that label is caught only if its value was remembered.
@@ -58,7 +54,7 @@ namespace TiaOpenness.Core.Environment
         private static bool IsAccountField(string field, bool hasPath = false)
         {
             string name = field.ToLowerInvariant();
-            return name is "user" or "username" or "account" || name == "name" && hasPath;
+            return SensitiveNames.DiagnosticAccountFields.Contains(name) || name == SensitiveNames.DiagnosticAccountPathField && hasPath;
         }
 
         private static string RedactNamedValues(string text, Regex prefixes, Regex values, string mask, Action count)

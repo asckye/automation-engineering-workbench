@@ -9,6 +9,7 @@ using TiaMcp.Logic.V4.Inputs;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 using TiaMcpServer.Siemens.Services;
+using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
 namespace TiaMcpServer.ModelContextProtocol
 {
     internal static class SecurityToolContract
@@ -171,9 +172,7 @@ namespace TiaMcpServer.ModelContextProtocol
             foreach (var pair in obj.ToArray())
             {
                 string key = pair.Key.ToLowerInvariant();
-                if (key == "password" || key == "serverpassword" || key == "newpassword" || key == "privatekey"
-                    || key == "rawdata" || key == "pem" || key == "certificatedata" || key == "messagedata"
-                    || key == "detailmessagedata" || key == "lastfailure") obj.Remove(pair.Key);
+                if (SensitiveNames.SecurityReplyFields.Contains(key)) obj.Remove(pair.Key);
                 else if (key == "error" || pair.Key.EndsWith("Error", StringComparison.Ordinal)) obj[pair.Key] = "Native observation failed.";
                 else if (pair.Key.EndsWith("Failures", StringComparison.OrdinalIgnoreCase) && pair.Value is JsonObject failures)
                     foreach (var failure in failures.ToArray()) failures[failure.Key] = "Native observation failed.";
@@ -185,7 +184,7 @@ namespace TiaMcpServer.ModelContextProtocol
         private static string Redact(string text, string[] secrets)
         {
             foreach (string secret in secrets.Where(s => !string.IsNullOrEmpty(s)))
-                text = text.Replace(secret, "[redacted]");
+                text = text.Replace(secret, SensitiveNames.LowerBracketed);
             return text;
         }
 

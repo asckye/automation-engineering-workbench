@@ -12,6 +12,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -222,7 +223,8 @@ namespace TiaMcpServer.ModelContextProtocol
             if (node is JsonArray array) foreach (var child in array) Clean(child);
             if (node is not JsonObject obj) return;
             foreach (var pair in obj.ToArray())
-                if (pair.Key.IndexOf("stack", StringComparison.OrdinalIgnoreCase) >= 0 || pair.Key.Equals("password", StringComparison.OrdinalIgnoreCase)) obj
+                if (pair.Key.IndexOf("stack", StringComparison.OrdinalIgnoreCase) >= 0
+                    || pair.Key.Equals(SensitiveNames.PasswordField, StringComparison.OrdinalIgnoreCase)) obj
                     .Remove(pair.Key);
                 else Clean(pair.Value);
         }

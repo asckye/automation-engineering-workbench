@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
 
 namespace TiaOpenness.Gui.Services;
 
@@ -32,14 +33,14 @@ public static class FeatureJson
         if (node is not JsonObject fields) return;
         foreach (var field in fields.ToArray())
         {
-            if (IsCredential(field.Key)) fields[field.Key] = "••••";
+            if (IsCredential(field.Key)) fields[field.Key] = SensitiveNames.Bullet;
             else MaskCredentials(field.Value);
         }
     }
 
     private static bool IsCredential(string name)
     {
-        string normalized = name.Replace("_", "").Replace("-", "").ToLowerInvariant();
+        string normalized = SensitiveNames.WithoutSeparatorsLower(name);
         if (DeclaredCredential(normalized)) return true;
         if (name.Length == 0 || !char.IsAsciiLetterLower(name[0]) || !name.All(char.IsAsciiLetterOrDigit)) return false;
 
@@ -61,8 +62,8 @@ public static class FeatureJson
     {
         foreach (string field in CredentialFields)
             if (name.SequenceEqual(field)) return true;
-        return name is "key" or "keys" or "accesskey" or "privatekey" or "protectedkey" or "apikey" or "xapikey" or "token" or "accesstoken" or "refreshtoken"
-            or "apikeys" or "accesskeys" or "privatekeys" or "passwd" or "pwd" or "passphrase" or "secret" or "clientsecret"
-            or "credential" or "credentials" or "authorization" or "proxyauthorization" or "cookie";
+        foreach (string field in SensitiveNames.ApprovalParameterNames)
+            if (name.SequenceEqual(field)) return true;
+        return false;
     }
 }

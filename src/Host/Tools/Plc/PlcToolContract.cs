@@ -12,6 +12,7 @@ using System.Threading.Tasks;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
+using SensitiveNames = TiaMcp.Adapters.Contracts.SensitiveNames;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -266,7 +267,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 foreach (var pair in obj.ToArray())
                 {
                     if (pair.Key.IndexOf("stack", StringComparison.OrdinalIgnoreCase) >= 0
-                        || pair.Key.Equals("password", StringComparison.OrdinalIgnoreCase))
+                        || pair.Key.Equals(SensitiveNames.PasswordField, StringComparison.OrdinalIgnoreCase))
                         obj.Remove(pair.Key);
                     else Clean(pair.Value);
                 }
