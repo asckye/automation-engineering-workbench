@@ -10969,6 +10969,168 @@
           "identifier": "TiaMcp.Engine.Tests.SensitiveNamesTests/Composed_pair_patterns_equal_the_previous_literals( ):217976f62030ecedb448d0a33541500e77e572a09ee0b4c41e8c3a9f120248e0:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-1A-3",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056). Seven security primitives moved from src/Shared and src/Adapters.Contracts into the new TiaMcp.Core.Security library (namespace TiaMcp.Core.Security, internal to public). The 28 analyzer rows for JournalFileLock (6) and LocalPipeSecurity (22) keep rule, message, anchor, reason, retirement and count; path, member (namespace), fingerprint and contexts (now the library's net48/net10.0) change, and three CA1416 rows move to the private CurrentUserSid() helper added to fix CA1065 in code (same expression, exception and message); fingerprints were recomputed and re-verified by independent review, total stays 193. The three removed test links (VciExport.Net48.Tests SensitiveNames old path, FoundationHost.Tests HttpEndpoint and RemoteProxyPolicy) are replaced by the new link path and by the library reference; no test or assertion was removed. V21 weaver coverage loses exactly the two non-Openness Dispose sites inside JournalFileLock, which left the adapter.",
+      "items": [
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:00885f7bf0675782e94e1ae87c35c51088d33276bfeaaa6d3071fd44220b70a8:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:0d48bbd32e4f9ccf99bc940d58c7a49216fd317b15f390fad91da3646e44f871:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:0d4b5e919846328f40498591e84beb9407cca0d7afa93fb24ba55c36f564482c:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:13e3b7580e5393aea874c08960871305946802363aecac32a4beca31428efbc4:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:2b1c3561ef1f0dd917095d54375caff8dddda124bbc8566f56d87acb3bdeaf94:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:2d1a9a8f291f08671e15b5befe3519c842c0493578886d87c3af54ef4de3315a:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:30da281428b061456bf94d3219fd7246262da8d4bff32542cd8098028eb9fca6:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:31df115abe3c9d5ce15e9bbdb14c70f5f51b81e25d08a2bca0151836cd572aa4:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:374beb9f65f357f2862f30b163062ebd7affc437b4a169a02b0154724c146f96:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:37a3141566743cb95363bb4fcb4ef8d0840a418f8bd6f0f1c8297a9e7a3c1b3c:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:46313bb91ae6d6e852f94e5db0619f6827bf45fbfc0f7c741e448f035e6044d5:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:52d83d9acbe39b6d4f4de1dd426f97d6afbf848c93fb8d5f415e89dcfe5b63b3:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:630657bd285318626e6509b36ae5f1c98bf6a5ab9d5d3d51adcc3c5e5e557d6e:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:63c28926c915bbd81cf9a601eedf0d5655352a7cc4c5ddc7d16ef1e5cfecae30:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:82e7fc75cf16553071d96b458adf92c7aa7bb4db0d1596efc04679400ae924d9:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:867a02835cf2ce698455dd29d7c61db6fa3d4c23fdd371396e73f571a76e208f:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:8f871fff28c47909937f5eac1de7a3bf4fc7136c37c32063242b90c7c5156412:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:9838927e72f3a7021c003d9aaeee37f43eb731ebde60674aae51e01382024bf0:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:a3e45dd7432fd801f17cc0667ca71cb90df5f22c537a12d98dd72f7bb816ef2d:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:aac93110814c019d88166c99e2c5f3c108c7e7a2ac26d41c1411b6c88c307a4a:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:b0cd940f550f592ada191cb3521e44a4cd96d2638964d0045307e885f68924c7:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:bb77436001a5fc7d2964c860a83c45ce3003f35c4a1e023feb5756eb38b40805:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:bdbb52380f7679bb880f832aab331dc12ecac27fa1d60e9ebd58939a2eb8e366:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:c5f3996d5c42faf6c4af15f3b026a70bd93c922da2971002c044a79ace273c83:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:d67abba914d50915f0ddf03642cfeed0388690004beedf039a670371a8119f2b:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:dc8c383c946a12aa3ce1e179a50b07314f01fa481cc2a12ce725aff2cdddbcbf:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:e9faeccd7e57a1e56beb93c9259e80b15b850280800c77b2cd6fc59d5b45d15f:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:f8b4cd89ebfa625a866d1757901132c7aabfd0923fa76aa670035171230fa119:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:5c5d539ea7487831cd6859e28cbb74e7b6122afadc314fc82f989d9d9faa730e"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:0d6df16c84c781b084594d59e0a174903414edeb84760b210b2ebc37f4506758"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:7b96d212d7a9474a7aa096686472d02af17289c94f184edce288e6a7497b7d80"
+        }
+      ]
     }
   ]
 }
