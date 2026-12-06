@@ -120,9 +120,9 @@ J 表示需要设计判断，M 表示可按说明机械执行。
 |---|---|---|
 | `Ecosystem.cs`、`EcosystemFiles.cs` | [EcosystemTools](../../../src/Shared/Host/EcosystemTools.cs) | 3 |
 | `V21Ecosystem.cs` | [V21EcosystemTools](../../../src/Shared/Host/V21EcosystemTools.cs) | 4 |
-| `GitWorkflow.cs` | [GitWorkflowTools](../../../src/Shared/Host/GitWorkflowTools.cs) | 1 |
+| `GitWorkflow.cs` | [GitWorkflowTools](../../../src/Host/Tools/VersionControl/GitWorkflowTools.cs) | 1 |
 | `PlcTemplates.cs` | [TemplateTools](../../../src/Shared/Host/TemplateTools.cs) | 2 |
-| `QualityAudit.cs` | [QualityAuditTools](../../../src/Shared/Host/QualityAuditTools.cs) | 1 |
+| `QualityAudit.cs` | [QualityAuditTools](../../../src/Host/Tools/Plc/QualityAuditTools.cs) | 1 |
 | `ImportOrder.cs` | [ImportOrderTools](../../../src/ToolPipeline/ModelContextProtocol/Tools/ImportOrderTools.cs) | 1 |
 | `Guides.cs` | P6-07 已并入 [ToolUsageTools](../../../src/ToolPipeline/ModelContextProtocol/Tools/ToolUsageTools.cs)，原独立入口删除 | 0 |
 | `ToolUsage.cs` | [ToolUsageTools](../../../src/ToolPipeline/ModelContextProtocol/Tools/ToolUsageTools.cs) | 1 |
@@ -316,8 +316,8 @@ CLI 使用的 `DescribeObjectProperty`、`GetObjectProperty`、`ListObjectChildr
 
 | 领域 | 服务 / 工具类 | 工具数 |
 |---|---|---|
-| 库 | [LibraryPortService](../../../src/Shared/LibraryPortService.cs) / [LibraryTools](../../../src/Shared/LibraryTools.cs)，原生实现 [LibraryService](../../../src/Adapters/Native/Libraries/LibraryService.cs) | 14 |
-| VCI | [VersionControlService](../../../src/Adapters/Native/Vci/VersionControlAdapter.cs) / [VersionControlTools](../../../src/Shared/VersionControlTools.cs) | 5 |
+| 库 | [LibraryPortService](../../../src/Host/Tools/Libraries/LibraryPortService.cs) / [LibraryTools](../../../src/Host/Tools/Libraries/LibraryTools.cs)，原生实现 [LibraryService](../../../src/Adapters/Native/Libraries/LibraryService.cs) | 14 |
+| VCI | [VersionControlService](../../../src/Adapters/Native/Vci/VersionControlAdapter.cs) / [VersionControlTools](../../../src/Host/Tools/VersionControl/VersionControlTools.cs) | 5 |
 | SiVArc | [SivarcPortService](../../../src/Shared/SivarcPortService.cs) / [SivarcTools](../../../src/Shared/SivarcTools.cs)，原生实现 [SivarcAdapter](../../../src/Adapters/Native/Optional/SivarcAdapter.cs) | 9 |
 
 库生命周期、类型和主副本工具从混合工具文件一并迁入；SiVArc 的注册工具为 `GenerateSivarc`，其实现方法保留 `GenerateSiVArc` 标识符。
@@ -339,8 +339,8 @@ VCI 的 `_vciOwnerProject`、`_vciCached`、`_vciKeepAlive` 成为服务实例�
 
 | 领域 | 服务 / 工具类 | 工具数 |
 |---|---|---|
-| 报警 | [AlarmsService](../../../src/Shared/PlcB5Services.cs) / [AlarmsTools](../../../src/Shared/AlarmsTools.cs) | 8 |
-| OPC UA | [OpcUaService](../../../src/Shared/PlcB5Services.cs) / [OpcUaTools](../../../src/Shared/OpcUaTools.cs) | 8 |
+| 报警 | [AlarmsService](../../../src/Shared/PlcB5Services.cs) / [AlarmsTools](../../../src/Host/Tools/Plc/AlarmsTools.cs) | 8 |
+| OPC UA | [OpcUaService](../../../src/Shared/PlcB5Services.cs) / [OpcUaTools](../../../src/Host/Tools/Plc/OpcUaTools.cs) | 8 |
 | 工艺对象 | [TechnologyObjectsService](https://github.com/asckye/TIA_Portal_Openness_MCP/blob/ab5a89af/src/Engine/Siemens/Services/TechnologyObjectsService.cs) / [TechnologyObjectsTools](https://github.com/asckye/TIA_Portal_Openness_MCP/blob/ab5a89af/src/Engine/ModelContextProtocol/Tools/TechnologyObjectsTools.cs) | 7 |
 
 报警服务包括 `Step7Leftovers` 中的 XLSX 交换以及 `PlcBlockServices` 中的实例文本导入、文本列表管理；
@@ -369,8 +369,8 @@ OPC UA 服务包括 `HardwareServices` 中的访问控制；工艺对象工具�
 | TestSuite | [TestSuiteAdapter](../../../src/Adapters/Native/Options/TestSuiteAdapter.cs) + [TestSuitePortService](../../../src/Shared/TestSuitePortService.cs) / [TestSuiteTools](../../../src/Shared/TestSuiteTools.cs) | 4 |
 | V20Options | [OptionalProductsAdapter](../../../src/Adapters/Native/Options/OptionalProductsAdapter.cs) + [OptionalProductsPortService](../../../src/Shared/OptionalProductsPortService.cs) / [V20OptionsTools](../../../src/Shared/V20OptionsTools.cs) | 5 |
 | OptionalEngineering | [OptionalEngineeringPortService](../../../src/Shared/OptionalEngineeringPortService.cs) / [OptionalEngineeringTools](../../../src/Shared/OptionalEngineeringTools.cs)，原生实现 [OptionalEngineeringAdapter](../../../src/Adapters/Native/Optional/OptionalEngineeringAdapter.cs) | 2 |
-| SpecializedExchange | [SpecializedExchangeService](../../../src/Shared/PlcB5Services.cs) / [SpecializedExchangeTools](../../../src/Shared/SpecializedExchangeTools.cs) | 1 |
-| SoftwareUnitDeep | [SoftwareUnitDeepService](../../../src/Shared/PlcB5Services.cs) / [SoftwareUnitDeepTools](../../../src/Shared/SoftwareUnitDeepTools.cs) | 7 |
+| SpecializedExchange | [SpecializedExchangeService](../../../src/Shared/PlcB5Services.cs) / [SpecializedExchangeTools](../../../src/Host/Tools/Plc/SpecializedExchangeTools.cs) | 1 |
+| SoftwareUnitDeep | [SoftwareUnitDeepService](../../../src/Shared/PlcB5Services.cs) / [SoftwareUnitDeepTools](../../../src/Host/Tools/Plc/SoftwareUnitDeepTools.cs) | 7 |
 
 Motion、HMI、库及 SiVArc 生成工具已归入所属实例工具类；
 `ManagePlcSoftwareUnit` 归入 `SoftwareUnitDeepTools`。
