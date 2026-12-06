@@ -40,6 +40,7 @@
   </Target>
   <ItemGroup>
     <Compile Include="../V4Fixtures.cs" Link="V4Fixtures.cs" />
+    <Compile Include="../../Shared/Redaction/RedactionGolden.cs" Link="Shared/RedactionGolden.cs" />
     <EmbeddedResource Include="../V4Supplemental.json" Link="V4Supplemental.json" />
     <EmbeddedResource Include="McpReviewedSchemas.json" />
   </ItemGroup>

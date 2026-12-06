@@ -20,6 +20,9 @@ tests/FoundationHost/TiaMcp.Engine.Tests/Fixtures/PlcRender/** -text
 
 # LAD candidate goldens compare the existing composer's exact output bytes.
 tests/FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/LadRung/**/*.xml -text
+# Redaction corpus and goldens are compared byte for byte; keep their LF bytes on every checkout.
+tests/Shared/Redaction/** -text
+tests/**/Fixtures/Redaction/** -text
 tests/FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/SimaticSd/** -text whitespace=cr-at-eol
 tests/FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/ReferenceAudit/*.xml -text whitespace=cr-at-eol
 
