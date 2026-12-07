@@ -133,10 +133,10 @@ public sealed class VciPanelTests(WpfContext wpf)
     }
 
     [Theory]
-    [InlineData(AppLanguage.English, "an AI client connected to the MCP service")]
-    [InlineData(AppLanguage.Chinese, "已连接到 MCP 服务的 AI 客户端")]
-    public void Read_only_notice_identifies_the_MCP_connection(AppLanguage language, string connection)
-        => wpf.RunWithLanguage(language, () => Assert.Contains(connection, Loc.Current["Vc.ReadOnlyBridge"]));
+    [InlineData(AppLanguage.English, "MCP session")]
+    [InlineData(AppLanguage.Chinese, "MCP 会话")]
+    public void Missing_tools_notice_names_the_MCP_session(AppLanguage language, string session)
+        => wpf.RunWithLanguage(language, () => Assert.Contains(session, Loc.Current["Vc.ToolsUnavailable"]));
 
     [Fact]
     public void Unknown_release_is_displayed_verbatim()
@@ -155,13 +155,13 @@ public sealed class VciPanelTests(WpfContext wpf)
     [Theory]
     [InlineData("14sp1", "Vc.Unavailable")]
     [InlineData("15.1", "Vc.Unavailable")]
-    [InlineData("16", "Vc.ReadOnlyBridge")]
-    [InlineData("17", "Vc.ReadOnlyBridge")]
-    [InlineData("18", "Vc.ReadOnlyBridge")]
-    [InlineData("19", "Vc.ReadOnlyBridge")]
-    [InlineData("20", "Vc.ReaderUnavailable")]
-    [InlineData("21", "Vc.ReaderUnavailable")]
-    public void Fallback_notice_follows_the_bound_release_without_reading_the_project(string release, string expected)
+    [InlineData("16", "Vc.ToolsUnavailable")]
+    [InlineData("17", "Vc.ToolsUnavailable")]
+    [InlineData("18", "Vc.ToolsUnavailable")]
+    [InlineData("19", "Vc.ToolsUnavailable")]
+    [InlineData("20", "Vc.ToolsUnavailable")]
+    [InlineData("21", "Vc.ToolsUnavailable")]
+    public void Missing_VCI_tools_notice_follows_the_bound_release_without_reading_the_project(string release, string expected)
     {
         wpf.Run(() =>
         {
@@ -176,30 +176,54 @@ public sealed class VciPanelTests(WpfContext wpf)
                 Assert.Equal(Loc.Current.T(expected, displayName), model.AccessNotice);
             }
             else Assert.Equal(Loc.Current[expected], model.AccessNotice);
+            Assert.False(model.VcRefresh.CanExecute(null));
+            Assert.Empty(session.Calls);
+        });
+    }
+
+    [Theory]
+    [InlineData("16")][InlineData("17")][InlineData("18")][InlineData("19")][InlineData("20")][InlineData("21")]
+    public void Older_release_session_without_VCI_tools_reads_nothing_and_never_uses_the_bridge(string release)
+    {
+        wpf.Run(() =>
+        {
+            var session = new ProjectPageInteractionTests.DocumentSession((_, _) => throw new NotSupportedException())
+                { Release = release, AdvertiseTools = false };
+            using var project = new McpProjectClient(session);
+            using var vci = new McpVersionControlClient(project);
+            Assert.False(vci.CanRead); Assert.False(vci.CanWrite);
+            var supported = vci.VcSupportedAsync(); WpfContext.Complete(supported); Assert.False(supported.Result);
+            Assert.Throws<InvalidOperationException>(() => WpfContext.Complete(vci.VcListWorkspacesAsync()));
+            Assert.Throws<InvalidOperationException>(() => WpfContext.Complete(vci.VcStatusAsync("git", false)));
+            Assert.Throws<InvalidOperationException>(() => WpfContext.Complete(vci.VcDiffAsync("git", null)));
             Assert.Empty(session.Calls);
         });
     }
 
     [Fact]
-    public void Background_VCI_reads_take_immutable_snapshots_on_the_owning_dispatcher()
+    public void Workbench_assembly_cannot_construct_the_bridge_client()
     {
-        wpf.Run(() =>
+        var assembly = typeof(MainViewModel).Assembly;
+        var forbidden = new[] { typeof(TiaOpenness.Client.TiaClient), typeof(TiaOpenness.Client.BridgeClient) }
+            .Select(type => (type.Namespace ?? "", type.Name)).ToArray();
+        // Every IL or signature use of another assembly's type, including generic arguments, casts and locals, needs a TypeRef row.
+        using (var stream = File.OpenRead(assembly.Location))
+        using (var pe = new System.Reflection.PortableExecutable.PEReader(stream))
         {
-            var session = new ProjectPageInteractionTests.DocumentSession((_, _) => throw new NotSupportedException()) { Release = "17" };
-            using var bridge = new ReadOnlyVciBridge(session);
-            var first = Task.Run(() => bridge.Snapshot(default));
-            WpfContext.Complete(first);
-            session.Release = "21"; session.Epoch++;
-            var second = Task.Run(() => bridge.Snapshot(default));
-            WpfContext.Complete(second);
-            Assert.True(first.Result.Readable); Assert.Equal("17", first.Result.Release);
-            Assert.False(second.Result.Readable); Assert.NotEqual(first.Result.Lease, second.Result.Lease);
-            // Wait for the pool caller to return its task while this UI thread still owns the session.
-            var issued = Task.Factory.StartNew(bridge.VcSupportedAsync, default, TaskCreationOptions.None, TaskScheduler.Default);
-            var read = issued.WaitAsync(TestDeadlines.Hang).GetAwaiter().GetResult();
-            Assert.False(read.IsCompleted);
-            Assert.Contains("attached and idle", Assert.Throws<InvalidOperationException>(() => WpfContext.Complete(read)).Message);
-        });
+            var metadata = System.Reflection.Metadata.PEReaderExtensions.GetMetadataReader(pe);
+            var references = metadata.TypeReferences.Select(metadata.GetTypeReference)
+                .Select(reference => (metadata.GetString(reference.Namespace), metadata.GetString(reference.Name))).ToArray();
+            Assert.NotEmpty(references);
+            foreach (var type in forbidden) Assert.DoesNotContain(type, references);
+        }
+        Assert.DoesNotContain(assembly.GetTypes(), type => type.Name is "ReadOnlyVciBridge" or "StudioClient");
+        var tokens = new[] { "TiaClient", "BridgeClient", "RequireWorkbenchBridge", "WorkbenchBridgePath", "StudioBridgeExecutable",
+            "TiaOpenness.Bridge", "vc.attachReadOnly", "AttachVciReadOnlyAsync", "VciReadOnlyBinding" };
+        var code = SourceScan.Code.ToArray();
+        Assert.NotEmpty(code);
+        foreach (var file in code)
+            foreach (string token in tokens)
+                Assert.False(file.Text.Contains(token, StringComparison.Ordinal), $"{file.Name} contains {token}.");
     }
 
     [Fact]
@@ -255,11 +279,12 @@ public sealed class VciPanelTests(WpfContext wpf)
             reads.BindProject(); await using var client = reads.Client();
             await client.AttachAsync(Assert.Single(await client.DiscoverAsync(release)));
             using var project = new McpProjectClient(client);
-            var bridge = new ReadFixture(); using var vci = new McpVersionControlClient(project, bridge);
+            using var vci = new McpVersionControlClient(project);
             Assert.True(vci.CanRead); Assert.True(vci.CanWrite); Assert.True(await vci.VcSupportedAsync());
             Assert.Equal("git", Assert.Single(await vci.VcListWorkspacesAsync()).Name);
             Assert.Equal("Main", Assert.Single((await vci.VcStatusAsync("git", false)).Items).Name);
-            Assert.Equal(0, bridge.Reads); Assert.Equal(0, bridge.Writes);
+            Assert.Contains(reads.Calls, c => c.Name == "ListVersionControlWorkspaces");
+            Assert.Contains(reads.Calls, c => c.Name == "GetVersionControlStatus");
         }
         foreach (string tool in new[] { "CreateVersionControlWorkspace", "ConnectProjectToWorkspace", "SynchronizeVersionControlWorkspace" })
         {
@@ -267,7 +292,7 @@ public sealed class VciPanelTests(WpfContext wpf)
             host.BindProject(); await using var client = host.Client();
             await client.AttachAsync(Assert.Single(await client.DiscoverAsync(release)));
             using var project = new McpProjectClient(client);
-            var bridge = new ReadFixture(); using var vci = new McpVersionControlClient(project, bridge);
+            using var vci = new McpVersionControlClient(project);
             ApprovalRequest? request = null; host.ApprovalRequested = r => request = r;
             Task pending = tool switch
             {
@@ -286,7 +311,7 @@ public sealed class VciPanelTests(WpfContext wpf)
                 Assert.Equal(new string('a', 64), (string?)host.Calls.Last().Arguments["expectedPlanHash"]);
             }
             host.Approval.TrySetResult(true); await pending;
-            Assert.Equal(1, host.ExecutedWrites); Assert.Equal(0, bridge.Reads); Assert.Equal(0, bridge.Writes);
+            Assert.Equal(1, host.ExecutedWrites);
         }
     }
 
@@ -508,11 +533,11 @@ public sealed class VciPanelTests(WpfContext wpf)
     {
         await using var host = new McpOperatorFixture(release);
         host.BindProject(); await using var client = host.Client(); await client.AttachAsync(Assert.Single(await client.DiscoverAsync(release)));
-        var bridge = new ReadFixture(); Task? pending = null; ApprovalRequest? request = null;
+        Task? pending = null; ApprovalRequest? request = null;
         host.ApprovalRequested = r => request = r;
         wpf.Run(() =>
         {
-            var project = new McpProjectClient(client); var vci = new McpVersionControlClient(project, bridge);
+            var project = new McpProjectClient(client); var vci = new McpVersionControlClient(project);
             var model = new MainViewModel(project, new FakeDialogService(), versionControl: vci);
             var window = new MainWindow(model, false, new ApprovalServiceStub(), new FeaturePageFixtures.Diagnostics());
             try
@@ -539,7 +564,6 @@ public sealed class VciPanelTests(WpfContext wpf)
             }
             finally { window.Close(); }
         });
-        Assert.Equal(0, bridge.Reads); Assert.Equal(0, bridge.Writes);
         Assert.Contains(host.Calls, c => c.Name == "ListVersionControlWorkspaces");
         Assert.Contains(host.Calls, c => c.Name == "GetVersionControlStatus");
         Assert.Contains(host.Calls, c => c.Name == "SynchronizeVersionControlWorkspace");
@@ -569,20 +593,4 @@ public sealed class VciPanelTests(WpfContext wpf)
         }
         finally { window.Close(); }
     });
-
-    private sealed class ReadFixture : IVersionControlClient
-    {
-        public int Reads, Writes;
-        public bool CanRead => true;
-        public bool CanWrite => false;
-        public Task<bool> VcSupportedAsync() { Reads++; return Task.FromResult(true); }
-        public Task<List<WorkspaceInfo>> VcListWorkspacesAsync() { Reads++; return Task.FromResult(new List<WorkspaceInfo> { new() { Name = "git", RootPath = "D:\\fixture" } }); }
-        public Task<WorkspaceStatusReport> VcStatusAsync(string? name, bool changedOnly) { Reads++; return Task.FromResult(new WorkspaceStatusReport()); }
-        public Task<WorkspaceDiff> VcDiffAsync(string? name, string? file) { Reads++; return Task.FromResult(new WorkspaceDiff()); }
-        private InvalidOperationException Write() { Writes++; return new("Unexpected bridge write."); }
-        public Task<WorkspaceInfo> VcCreateWorkspaceAsync(string name, string folderPath) => throw Write();
-        public Task<MappingResult> VcMapProjectAsync(string? name, string? device, bool dryRun) => throw Write();
-        public Task<SyncResult> VcSyncAsync(string? name, SyncDirection direction, bool dryRun) => throw Write();
-        public void Dispose() { }
-    }
 }

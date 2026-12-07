@@ -33,7 +33,8 @@ public sealed class OperatorSessionTestsPlc
         using (new Fixture("20")) { }
         Assert.Equal("offline session fixture", File.ReadAllText(adapter));
     }
-    [Theory, InlineData("14sp1"), InlineData("19"), InlineData("21")]
+    [Theory, InlineData("14sp1"), InlineData("15.1"), InlineData("16"), InlineData("17")]
+    [InlineData("18"), InlineData("19"), InlineData("20"), InlineData("21")]
     public async Task Lite_ai_host_exposes_the_full_roster_only_to_its_operator(string release)
     {
         using var fixture = new Fixture(release, "lite");
@@ -52,6 +53,18 @@ public sealed class OperatorSessionTestsPlc
         Assert.Equal(lite, session.Tools.Select(tool => tool.ProtocolTool.Name).Order(StringComparer.Ordinal));
         Assert.Contains("GeneratePlcSourceFromBlocks", full);
         Assert.DoesNotContain("GeneratePlcSourceFromBlocks", lite);
+        // The Workbench version-control page relies on the operator roster carrying the five VCI tools on every VCI release.
+        bool vci = release is "16" or "17" or "18" or "19" or "20" or "21";
+        var operatorTools = (await panel.ListTools()).Select(tool => tool.Name).ToArray();
+        var aiTools = (await ai.ListTools()).Select(tool => tool.Name).ToArray();
+        foreach (string tool in new[] { "ListVersionControlWorkspaces", "GetVersionControlStatus", "CreateVersionControlWorkspace",
+            "ConnectProjectToWorkspace", "SynchronizeVersionControlWorkspace" })
+        {
+            Assert.Equal(vci, full.Contains(tool));
+            Assert.Equal(vci, operatorTools.Contains(tool));
+            Assert.DoesNotContain(tool, lite);
+            Assert.DoesNotContain(tool, aiTools);
+        }
     }
 
     [Theory, InlineData("14sp1"), InlineData("15.1"), InlineData("16"), InlineData("17"), InlineData("18"), InlineData("19"), InlineData("20"), InlineData("21")]

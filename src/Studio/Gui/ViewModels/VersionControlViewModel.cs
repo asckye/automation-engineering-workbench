@@ -70,19 +70,17 @@ public sealed class VersionControlViewModel : ObservableObject, IDisposable
     public AsyncCommand VcPush { get; }
     public AsyncCommand VcPull { get; }
 
-    internal bool CancelBridgeRead() => _client is McpVersionControlClient mcp && mcp.CancelRead();
-
     internal void RefreshCommands() => RaiseVcCommands();
     public bool IsReadOnly => _client.CanRead && !_client.CanWrite;
     public string AccessNotice
     {
         get
         {
-            if (_client is not McpVersionControlClient { UsesFallback: true } session)
+            if (_client is not McpVersionControlClient { ToolsMissing: true } session)
                 return IsReadOnly ? Loc.Current["Vc.ReadOnlySession"] : "";
             if (session.BoundReleaseKey is { } release && !OpennessApi.VersionControl.Includes(release))
                 return Loc.Current.T("Vc.Unavailable", TiaVersionCatalog.All.FirstOrDefault(version => version.Key == release)?.DisplayName ?? release);
-            return _client.CanRead ? Loc.Current["Vc.ReadOnlyBridge"] : Loc.Current["Vc.ReaderUnavailable"];
+            return Loc.Current["Vc.ToolsUnavailable"];
         }
     }
 

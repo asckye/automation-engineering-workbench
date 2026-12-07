@@ -60,14 +60,13 @@ public sealed class McpSessionPanel : ObservableObject, IDisposable
     public AsyncCommand Create { get; }
     public AsyncCommand Detach { get; }
     public System.Windows.Input.ICommand Cancel { get; }
-    public McpSessionPanel(IMcpSessionClient client, Func<string> release, WorkbenchActivity activity, Func<JsonObject?, Task> apply,
-        Func<bool>? cancelBridgeRead = null)
+    public McpSessionPanel(IMcpSessionClient client, Func<string> release, WorkbenchActivity activity, Func<JsonObject?, Task> apply)
     {
         this.client = client; this.release = release; this.activity = activity; this.apply = apply;
         state = client.State;
         Cancel = new AsyncCommand(() =>
         {
-            if (cancelBridgeRead?.Invoke() != true) client.CancelPending();
+            client.CancelPending();
             return Task.CompletedTask;
         });
         Refresh = new(() => Guard(async () =>

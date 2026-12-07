@@ -36,13 +36,14 @@ public sealed class MainViewModel : ObservableObject, IDisposable, IAsyncDisposa
                 () => Engineering.SelectedDevice?.Name, () => SelectedReleaseKey)
             : client is McpProjectClient vcProject
             ? new VersionControlViewModel(new McpVersionControlClient(vcProject), dialogs, Activity, () => null)
-            : new VersionControlViewModel(client as IStudioClient ?? new StudioClient(), dialogs, Activity,
-                () => { if (!client.IsRunning) client.Start(false, SelectedReleaseKey); }, () => Engineering.SelectedDevice?.Id, legacyAccess
-                    : client is IStudioClient, releaseKey: () => SelectedReleaseKey);
+            : client is IStudioClient studio ? new VersionControlViewModel(studio, dialogs, Activity,
+                () => { if (!client.IsRunning) client.Start(false, SelectedReleaseKey); }, () => Engineering.SelectedDevice?.Id,
+                releaseKey: () => SelectedReleaseKey)
+            : throw new ArgumentException("The Workbench project client must be the MCP operator client.", nameof(client));
         if (client is McpProjectClient project)
         {
             _mcp = project.Session;
-            Panel = new McpSessionPanel(_mcp, () => SelectedReleaseKey, Activity, Session.ApplySharedStateAsync, VersionControl.CancelBridgeRead);
+            Panel = new McpSessionPanel(_mcp, () => SelectedReleaseKey, Activity, Session.ApplySharedStateAsync);
             project.ResultChanged += OnMcpResult;
         }
         Session.PropertyChanged += OnSessionChanged;
