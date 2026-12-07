@@ -330,6 +330,7 @@
         "AnalyzePlcSclSource",
         "AuditEngineeringExports",
         "ComparePlcBlockDocuments",
+        "ComparePlcBlockWithLibrary",
         "ConvertEngineeringTable",
         "DecodePlcSimaticMl",
         "ExtractPlcBlockMetrics",
@@ -7318,6 +7319,62 @@
         "type": "object"
       },
       "name": "ComparePlcBlockDocuments",
+      "outputSchemaSha256": "ad7dbb0cd0995f75c79c80524e10f48dbc51236beb673e58fd1514003bb7dda1"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "descriptionSha256": "60d575f9678b36476017178cb8568a8acf8f31920f440f0592657f0186602da8",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "blockPath": {
+            "default": "",
+            "description": "blockPath: exact group-qualified block path in the open project; empty for file mode.",
+            "type": "string"
+          },
+          "filePath": {
+            "default": "",
+            "description": "filePath: absolute exported FB/FC document (.xml, .scl or .s7dcl); mutually exclusive with blockPath.",
+            "type": "string"
+          },
+          "guidelineProfile": {
+            "default": "plc-core",
+            "description": "guidelineProfile: plc-core (default) adds programming-guideline hints for the block; empty skips them.",
+            "type": "string"
+          },
+          "libraryBlock": {
+            "description": "libraryBlock: card ref lib:<packageId>/<name> from ListStandardPackages(query) data.matches[].ref; the highest enabled version is used.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 100,
+            "description": "limit: line hunks per page (1-500).",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "description": "offset: zero-based offset into the line hunks.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "softwarePath": {
+            "default": "",
+            "description": "softwarePath: exact PLC software path when blockPath is used.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "libraryBlock"
+        ],
+        "type": "object"
+      },
+      "name": "ComparePlcBlockWithLibrary",
       "outputSchemaSha256": "ad7dbb0cd0995f75c79c80524e10f48dbc51236beb673e58fd1514003bb7dda1"
     },
     {
