@@ -78,7 +78,7 @@
 - MCP 向调用方指定的输出根之外写文件也须审批，包含 UNC 目标；根内路径若含重解析点仍按根外处理。输出根为 `<包根>/exports`（checkout 为 `bin-build/exports`）、显式数据目录下的 `exports`，或 `%LOCALAPPDATA%/TiaMcp/exports`；无法创建时所有目标均按根外处理。预览、产品自行选择的输出位置、工作台操作端和已批准的生成计划步骤沿用原行为；空参数由其他调用方输入派生位置时仍检查实际目录。MCP 的 Git stage/commit 无论目录是否在根内均须审批。通过 `GetSessionState data.outputRoot` 查询实际目录。审批卡片对每个文件系统路径分别展示并绑定 `Path.GetFullPath` 规范化后的完整路径，路径不做凭据片段脱敏；其他参数继续脱敏。所有这些路径（包括根内目标、WRITE 和 SESSION 工具路径）带首尾空白时，在发卡前返回 `INVALID_ARGUMENT`。长路径在审批卡片中换行展示。须审批的规范化目标超过 4096 个字符时，在发卡前返回 `INVALID_ARGUMENT`。`BuildReleaseHandoffArtifacts` 省略 `exportDirectory` 时使用会话输出目录，兼容 `outputDirectory` 别名，显式根外目标仍须审批。
 - 在 V17–V21，携带安全（F）程序密码的编译在启用写入审批时须经工作台批准，审批卡上的密码脱敏。在 V14 SP1、V15.1 和 V16，携带该密码的编译预览与执行均在审批前返回 `UNSUPPORTED_CAPABILITY`。不带安全密码的普通编译不须审批（维护者 2026-11-23 决定，REV-AUTH）。
 - 审批默认开启；`approval.settings` 缺失或格式无效时按开启处理。开关变化写入审计；审计记录写不进时，关闭审批被拒绝，打开审批照常并记录警告。工具不能写 `approval.settings`，包括经短文件名、链接或文件 ID 的写法。
-- [SessionStateTests](../../tests/FoundationHost/TiaMcp.FoundationHost.Tests/SessionStateTests.cs) 验证绑定已打开的工程前后审批设置的文件字节和开关值一致，并验证格式错误的设置仍会让写调用等待审批。
+- [SessionStateTests](../../tests/FoundationHost/TiaMcp.FoundationHost.Tests/Session/SessionStateTests.cs) 验证绑定已打开的工程前后审批设置的文件字节和开关值一致，并验证格式错误的设置仍会让写调用等待审批。
 - 即使审批开关关闭，所有非预览 `ONLINE-WRITE` 仍须 Workbench 人工审批；仅 `ManagePlcSimAdvancedInstance`、`WritePlcSimAdvancedTags`、`RunPlcSimAdvancedTestScenario` 和已核实模拟器目标的 `DownloadPlc` 例外。`DownloadPlc` 归为模拟器须同时满足：PG/PC 接口显式指定 PLCSIM 虚拟网卡或 PLCSIM/Softbus（空接口始终按真实 PLC，即使运行中实例具有相同 IP；自动选路可经真实网卡和网关到达真实 PLC）；目标不落入任何运行状态（含 Up、Down、Dormant、Unknown、Testing）的非 PLCSIM 网卡 IPv4 子网；且目标匹配现有实例列表中 Run 且无 stateError 的 controllerIP 数组任一地址，或落入 Up 的 PLCSIM 虚拟网卡独占子网（掩码须连续且为 /8 或更窄）。实例地址或接口名称单独不能证明目标类型；实例行格式错误不提供证据，网卡清单不完整按真实 PLC。宿主和 worker 使用同一判定。完整工具集以 `ToolTaxonomy.OperationOf` 的 `ONLINE-WRITE` 分类为准，包括 DownloadPlc、ManageOnlineDriveFunctions、ManagePlcDataBlockSnapshot、RunPlcCompanionTool、RunTestSuiteCase、SetPlcWatchTableModifyValue、SetPlcWebOperatingMode、UploadDeviceParameters、UploadStationFromPlc、WritePlcWebVars、InvokeUnifiedOpenPipe 和 WriteUnifiedRuntimeTags。拒绝、超时或工作台不可用均在实际写入派发前返回 `CONFIRMATION_REQUIRED`；强制审批结果不标为审批关闭。`GetSessionState` 仍报告原始开关值。
 - `DownloadPlc` 的真实目标执行还须 `confirmPhysicalTarget=true`，缺少确认在审批与 worker 前拒绝；worker 在原生派发前独立核实目标并再次检查确认，不能通过绕过宿主准入取消此要求。预览报告 `targetKind` 和 `requiresPhysicalConfirmation`。审批卡的 `onlineTarget` 显示种类、目标地址、接口或 automatic、R/H 目标；真实目标的中英文后果提示明确指出地址及人员风险。
 - 下载在离线检查后读取 `Project.IsModified` 与块/类型一致性：未保存以 `project-saved` 拒绝，已知不一致以 `plc-compiled` 拒绝，未知一致性记录 `meta.consistency=unknown`。先 CompilePlcSoftware（或 CompileDevice），再显式 SaveProject，然后预览与执行；不自动保存或编译。
@@ -86,7 +86,7 @@
 - ConnectOnlinePlc / DownloadPlc 在调用前读取本机网卡 IPv4、掩码和运行状态，结果 `data.localNetwork` 只列出 Up 且与目标同子网的网卡地址，不报告 down、VPN、隧道、环回或不匹配地址的清单；所有状态的非 PLCSIM 接口（包括未公开的 down、VPN、环回接口）只要子网覆盖目标，仍阻止模拟器判定；0.0.0.0、比 /8 更宽或不连续的 PLCSIM 掩码不能证明模拟器子网。不发探测包、不做 DNS 解析。没有匹配子网时警告并要求核对 PG/PC 路由；静态网卡不包含路由和 PLCSIM Softbus 的可达性证据，因此不据此拒绝。此警告不证明可达或安全。
 - 宿主生成请求 nonce，MCP 参数和元数据都不能充当审批令牌；重复的请求号被拒绝；迟到、不匹配或格式错误的决定一律按拒绝处理。
 - 实现：`src/Core/Protocol/Settings/ApprovalSettings.cs`、`src/Shared/ApprovalPipe.cs`、`src/Shared/ApprovalProtocol.cs`、`src/FoundationHost/FoundationTools.cs`、`src/Logic/V4/HostBehavior.cs`、`src/Logic/V4/OnlinePlanLifetime.cs`、`src/Host/Pipeline/McpServer.ToolBridge.cs`、`src/Adapters/Native/Online/OnlineDownloadAdapter.Download.cs`。
-- 测试：`tests/FoundationHost/TiaMcp.FoundationHost.Tests/OutputRootApprovalTests.cs`、`tests/KeptCode/TiaMcp.KeptCode.Tests/CallerInputFilesTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/ApprovalHostTests.cs`、`tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/DownloadSafetyPolicyTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/DownloadSafetyHostTests.cs`、`tests/Adapters/TiaMcp.Adapters.Contracts.Tests/DownloadProjectPolicyTests.cs`。
+- 测试：`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Approval/OutputRootApprovalTests.cs`、`tests/KeptCode/TiaMcp.KeptCode.Tests/CallerInputFilesTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Approval/ApprovalHostTests.cs`、`tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Online/DownloadSafetyPolicyTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Online/DownloadSafetyHostTests.cs`、`tests/Adapters/TiaMcp.Adapters.Contracts.Tests/DownloadProjectPolicyTests.cs`。
 
 ### SEC-02 控制通道和操作端不能审批
 
@@ -108,7 +108,7 @@
 - HTTP 调用的审计记录包含客户端的远程地址；stdio 调用没有该字段（REV-AUTH）。
 - 限制：有效的链只能发现保留记录的篡改、缺失和插入，不能证明日志完整。
 - 实现：`src/Core/Protocol/Audit/AuditLog.cs`、`src/Core/Protocol/Audit/AuditCli.cs`、`src/Core/Protocol/Audit/AuditInvocation.cs`、`src/Core/Protocol/Settings/ApprovalSettings.cs`；远程地址的实现文件待核对（REV-AUTH 合并后补）。
-- 测试：`tests/FoundationHost/TiaMcp.Engine.Diagnostics.Tests/AuditLogTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/SessionAuditHostTests.cs`、`tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalTests.cs`。
+- 测试：`tests/FoundationHost/TiaMcp.Engine.Diagnostics.Tests/AuditLogTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Approval/SessionAuditHostTests.cs`、`tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalTests.cs`。
 
 ### SEC-05 HTTP 传输
 
@@ -119,7 +119,7 @@
 - 配置网络时，以提升权限添加只授予当前用户的 URL ACL，并添加只允许本地子网（`LocalSubnet`）的入站防火墙规则；规则对全部网络配置文件生效，含公用网络。
 - 远程客户端使用随包 stdio 中继连接远程 HTTP 端点，中继不添加 HTTP 访问密钥。工具调用可能包含 PLC 或工程凭据。私网、回环和链路本地地址绕过代理，其他地址遵守环境/系统代理及 NO_PROXY。不跟随重定向，不记录 HTTP 异常正文或凭据，不自动重放请求。
 - 实现：`src/FoundationHost/HostOptions.cs`、`EngineReleaseHost.cs`、`HttpRequestBoundary.cs`、`StdioHttpRelay.cs`、`src/Core/Security/HttpEndpoint.cs`、`RemoteProxyPolicy.cs`、`src/Studio/Gui/Configuration/ConfigCore.cs`、`src/Shared/WindowsFirewallRule.cs`。
-- 测试：`tests/FoundationHost/TiaMcp.FoundationHost.Tests/EngineHttpSessionTests.cs`、`HttpHostOptionsTests.cs`、`HttpRequestBoundaryTests.cs`、`HttpRelayTests.cs`、`tests/Studio/TiaOpenness.Gui.Tests/RemoteConfigurationTests.cs`、`tests/Studio/TiaOpenness.Core.Tests/WindowsFirewallRuleTests.cs`。
+- 测试：`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Transport/EngineHttpSessionTests.cs`、`HttpHostOptionsTests.cs`、`HttpRequestBoundaryTests.cs`、`HttpRelayTests.cs`、`tests/Studio/TiaOpenness.Gui.Tests/RemoteConfigurationTests.cs`、`tests/Studio/TiaOpenness.Core.Tests/WindowsFirewallRuleTests.cs`。
 
 ### SEC-06 敏感值与诊断信息不外泄
 
@@ -131,7 +131,7 @@
 - 审批卡沿用调用日志的敏感名称规则遮蔽参数，无论值是字符串、数值、数组还是其他 JSON 类型。批次子调用的 `arguments` 字段名不区分大小写。`customIdentityKey`、`entryKey`、`outputReleaseKey` 和已批准预览的持有者令牌 `previewToken` 均被遮蔽。工程记录以 `name` 或 `key` 标识数据时，凭据属性的 `value` 仍被遮蔽，`Door_Key`、`TokenCount` 等变量显示实际写入值。
 - 审批摘要用宿主进程随机密钥计算 HMAC-SHA-256，绑定结构化敏感值（含内嵌 JSON）和自由文本中的凭据片段，如 `password=…`、`token: …`。无法解析的 JSON 文本、超过审阅深度的字符串和超过扫描长度的自由文本按整串计算 HMAC。卡片继续遮蔽凭据片段。已批准的值变化或宿主重启后须重新请求审批。
 - 实现：`src/Shared/CallJournalPayload.cs`、`src/Shared/ApprovalProtocol.cs`、`src/Host/Tools/Plc/PlcToolContract.cs`、`src/Logic/V4/HostBehavior.cs`、`src/Studio/Gui/Services/DiagnosticBundleService.cs`、`src/Studio/Core/Environment/DiagnosticRedactor.cs`。
-- 测试：`tests/FoundationHost/TiaMcp.FoundationHost.Tests/SessionAuditHostTests.cs`、`tests/Studio/TiaOpenness.Core.Tests/DiagnosticRedactorTests.cs`。
+- 测试：`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Approval/SessionAuditHostTests.cs`、`tests/Studio/TiaOpenness.Core.Tests/DiagnosticRedactorTests.cs`。
 
 ### SEC-07 worker 身份核对
 
@@ -149,7 +149,7 @@
 
 - 暂存根目录是 `<包根>/staging/<会话>/`。文件数、批次数、单文件和每批次大小都有上限；文件名不能含分隔符、`..` 或保留名，扩展名必须与文件类别一致；路径中任何一级是重解析点时拒绝；XML 禁用 DTD 且不使用解析器；源文件必须是 ASCII。
 - 实现：`src/Logic/ModelContextProtocol/ImportStagingStore.cs`。
-- 测试：`tests/KeptCode/TiaMcp.KeptCode.Tests/ImportStagingTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/ImportStagingHostTests.cs`。
+- 测试：`tests/KeptCode/TiaMcp.KeptCode.Tests/ImportStagingTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/PlcExchange/ImportStagingHostTests.cs`。
 
 ### SEC-10 子进程不经 shell
 
@@ -173,8 +173,8 @@
 - 写入、传输或 worker 通道中断时返回 `OUTCOME_UNKNOWN`，会话按需要锁定，恢复前拒绝后续原生调用；宿主和客户端都不得自动重放写调用（[ADR 0008](decisions/0008-worker-timeouts-and-faults.md)，[设计规范](design.md) 第 4.11 节）。TIA 进程租约把一个 TIA 进程保留给一个 MCP 会话（[ADR 0011](decisions/0011-tia-process-lease-on-all-releases.md)）。
 - 写入可能已派发之后发生的异常（包括非 Foundation 内部工具，例如 `ApplyGenerationPlan` 调用的工具）报告 `OUTCOME_UNKNOWN`；只有能证明未开始时才报未开始。
 - 实现：`src/Logic/V4/HostBehavior.cs`、`src/Logic/ModelContextProtocol/RecoveryHints.cs`、`src/PlcWorker/FoundationProcessLease.cs`、`src/FoundationHost/FoundationV4Tool.cs`。
-- 测试：`tests/FoundationHost/TiaMcp.FoundationHost.Tests/FoundationProcessLeaseTests.cs`；注册套件 `worker-robustness`。
-- [B6TransactionRoutingTests](../../tests/FoundationHost/TiaMcp.FoundationHost.Tests/B6TransactionRoutingTests.cs) 验证事务关闭异常后的未决状态，以及八个版本的 `GetToolUsage` 均提示核查工程、避免重放。
+- 测试：`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/FoundationProcessLeaseTests.cs`；注册套件 `worker-robustness`。
+- [B6TransactionRoutingTests](../../tests/FoundationHost/TiaMcp.FoundationHost.Tests/HostPorts/B6TransactionRoutingTests.cs) 验证事务关闭异常后的未决状态，以及八个版本的 `GetToolUsage` 均提示核查工程、避免重放。
 
 ### SEC-13 客户端侧的在线写入防护
 
@@ -190,7 +190,7 @@
 - MCP 不能写入 `online-targets.settings`，包括短文件名和文件身份别名。人工保存白名单使用文件锁及原子替换，只审计设置变更事件，不记录地址。在同一把锁内先追加审计，再创建、替换或删除白名单；审计失败时向调用方报错并保留原文件状态。若审计写入后替换或删除文件失败，日志会多记一次未生效的变更，每次生效的变更都有审计记录。工作台在设置的 AI 控制分区提供人工编辑入口；添加或移除后须显式保存，空列表明确提示拒绝全部目标。无效或不可读文件锁定编辑区，只有明确确认替换才解锁；保存锁内比对加载时的时间和摘要，并发变化会拒绝保存并提示重新加载。
 - V14 SP1 不再注册 `ConnectOnlinePlc`；`GetOnlineState`、断开和在线比较等原有入口保留。V15.1–V20 连接先成功应用调用方的地址再调用无地址重载；V21 使用地址重载。R/H 在 V15.1–V20 同样先应用精确地址，V21 只用地址重载。已在线的标准 PLC 保留当前连接并报告此前状态。
 - 实现：`src/Adapters.Contracts/Online/OnlineTargetPolicy.cs`、`src/Core/Protocol/Settings/OnlineTargetSettings.cs`、`src/Studio/Gui/Services/SafetySettingsService.cs`、`src/Studio/Gui/Views/SettingsView.Safety.cs`、`src/Core/Protocol/Settings/ApprovalSettings.cs`、`src/FoundationHost/PortedToolContract.cs`、`src/Adapters/Native/Online/OnlineDownloadAdapter.cs`。
-- 测试：`tests/Adapters/TiaMcp.Adapters.Contracts.Tests/OnlineTargetPolicyTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/OnlineTargetAdmissionTests.cs`、`OnlineTargetSettingsTests.cs`、`VersionControlAdmissionTests.cs` 与 `tests/Repository/TiaMcp.SourceContracts.Tests/OnlineTargetSourceContracts.cs`。原生连接尚待八版真机验收，见[真机台账](../reference/real-machine-ledger.md)。
+- 测试：`tests/Adapters/TiaMcp.Adapters.Contracts.Tests/OnlineTargetPolicyTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Online/OnlineTargetAdmissionTests.cs`、`OnlineTargetSettingsTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Ecosystem/VersionControlAdmissionTests.cs` 与 `tests/Repository/TiaMcp.SourceContracts.Tests/OnlineTargetSourceContracts.cs`。原生连接尚待八版真机验收，见[真机台账](../reference/real-machine-ledger.md)。
 
 ### SEC-15 运行时通道复用在线地址白名单
 

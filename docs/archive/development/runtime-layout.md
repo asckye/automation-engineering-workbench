@@ -279,7 +279,7 @@ HMI 模板还要求 `--hmi-template-directory <absolute-directory>`，组件目�
 [Core 布局测试](../../../tests/Studio/TiaOpenness.Core.Tests/StudioBundleLayoutTests.cs)、
 [GUI 布局测试](../../../tests/Studio/TiaOpenness.Gui.Tests/StudioBundleLayoutTests.cs)，覆盖安装、开发输出、worktree、CI、仅 runtime、嵌套暂存、
 空格/中文/尾分隔符、缺文件及显式覆盖。
-Foundation 的 [BundleRootTests.cs](../../../tests/FoundationHost/TiaMcp.FoundationHost.Tests/BundleRootTests.cs)
+Foundation 的 [BundleRootTests.cs](../../../tests/FoundationHost/TiaMcp.FoundationHost.Tests/Host/BundleRootTests.cs)
 覆盖八个 release-key、相邻版本文件、默认 worker、显式 `--worker-exe`，以及 V20/V21 拒绝已退役的 `--engine-*` 选项。
 
 G7-1 已将 `GetOpennessGuidance`、`GetV21EcosystemCatalog` 和 bin 布局的 `CheckProductUpdate` 加入 P0-06。
