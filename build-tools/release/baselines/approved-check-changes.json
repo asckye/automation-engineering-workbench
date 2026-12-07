@@ -11449,6 +11449,123 @@
           "identifier": "TiaMcp.ReleaseTool.Tests.TidyToolTests/ExcludedFilesStayUntouched( string path ):3084867eeabc8f8f8b003fdba1e517eaaa807c4cdce560e6c36c639bdb59f7ea:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-1D",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056). Four src/Shared files that no project compiled were deleted; nine PlcWorker-only sources moved to src/PlcWorker and five adapter-only sources to src/Adapters/Diagnostics, src/Adapters/Native/Session and src/Adapters/Session as pure renames (namespaces, Links and compile order unchanged). The 20 removed test Compile Include links are re-added for the same file at the new path with the same Link and position; the two CA5392 WindowsOpennessGroupPlatform rows keep rule, member, anchor, message, line, column and reason, only path and fingerprint change; the row count stays 193. Ordered compile inputs of all 109 evaluations, adapter DLLs and native-call coverage for keys 21/20/16/14sp1 are identical; DeadToolReferences and merge-check transport selection now also cover the new folders. Verified by independent review.",
+      "items": [
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:89931f1aaa64659eb7c01dc0a28f822721239ec55f578091648a3e189f97b609:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:a7c690cd556bfcd71fc3782afaac88ce3f341a85fe5fd571c7f9a2fbd3c3280f:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:48dadd11a8b68177d385f07b2c49fde046cea0d360dc8761126daee823112b37"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:bf14ecea0e3ea94a970fe9d9b2c1feed37688da23b869134a8bd0f4814363a30"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:f8248f3c15efa7e7933e8f5caed48efbd653d4e00b5b8773edeb9783f651f498"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/TiaMcp.Adapters.Diagnostics.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:55e95eef81cc2f03fa00f0a5bcc47e7c7311913dbbeb8358447a72a22deedb9b"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/TiaMcp.Adapters.Diagnostics.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:73b91be3abe38904149612db499f7f3bbddb898878769e0b33bfd07b24add1f4"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.DiagnosticMembership.Tests/TiaMcp.Engine.DiagnosticMembership.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:d32b6a315ad62a5793465e2b7c21bfa4ea11ebbf36907c06412813e303437513"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.DiagnosticMembership.Tests/TiaMcp.Engine.DiagnosticMembership.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:d598872fec54de5ad8dae5da7b6a69d25f6678963db8ef5d9dbf4e15f7b91438"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Diagnostics.Tests/TiaMcp.Engine.Diagnostics.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:55e95eef81cc2f03fa00f0a5bcc47e7c7311913dbbeb8358447a72a22deedb9b"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Diagnostics.Tests/TiaMcp.Engine.Diagnostics.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:73b91be3abe38904149612db499f7f3bbddb898878769e0b33bfd07b24add1f4"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:5d65f895a9a03e1831a091d14817a17b963b3d1b0d29546ff8878dfda8ca8dfe"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:a96d9c9a4db651216bd1ae5d40013ab9194e8b4cfd649c2225da4711ea956817"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:acdc4ef7d0127da53d39aea373ad5d8b8955c8cefc7d99199c37150918483620"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:d598872fec54de5ad8dae5da7b6a69d25f6678963db8ef5d9dbf4e15f7b91438"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:01b96d04c033d880a5a561c1b8d5d7c4029974a1e7445ed3f1b945e2b4d58505"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:5d65f895a9a03e1831a091d14817a17b963b3d1b0d29546ff8878dfda8ca8dfe"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:a96d9c9a4db651216bd1ae5d40013ab9194e8b4cfd649c2225da4711ea956817"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:acdc4ef7d0127da53d39aea373ad5d8b8955c8cefc7d99199c37150918483620"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.VerifiedImport.Net48.Tests/TiaMcp.VerifiedImport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:5d65f895a9a03e1831a091d14817a17b963b3d1b0d29546ff8878dfda8ca8dfe"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.VerifiedImport.Net48.Tests/TiaMcp.VerifiedImport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:acdc4ef7d0127da53d39aea373ad5d8b8955c8cefc7d99199c37150918483620"
+        },
+        {
+          "path": "tests/WorkerChannel/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:d598872fec54de5ad8dae5da7b6a69d25f6678963db8ef5d9dbf4e15f7b91438"
+        }
+      ]
     }
   ]
 }
