@@ -11297,6 +11297,158 @@
           "identifier": "/entries:feb7e9bf1b33a9dc44bcf909d18dffffd1199f24f230ec448eca5f160ae3b7c7:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-1C",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056). ARCH-1C-1 moves the 137 src/Adapters.Contracts root files and ARCH-1C-2 the 305 tests/FoundationHost/TiaMcp.FoundationHost.Tests root files into domain folders as pure renames; namespaces and class names are unchanged, so suite filters and test identities stay. The 23 removed test Compile Include links are re-added at the new folder paths in the same projects with the same Link; the TidyToolTests InlineData row repoints PortedFamilies.cs to Releases/; the five analyzer rows (three CA1065, two CA5392) keep rule, member, anchor, message, line, column and reason, only path and fingerprint change; the row count stays 193. The Contracts assembly reflection dump (types, members, signatures, attributes), the offline catalogs and the eight contract baselines are unchanged. Verified by independent review.",
+      "items": [
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:2113ae33bd023a514df61e23c980e36daf449052af74a9d650327060685813a3:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:35f7053c19e6c73e00cce60d744eeebee03f4dd583c2e7b0d1683443cb1e9fe8:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:5d4f201ced4efd83f1394d208189f117ea3c1a6d2f1c996e495d5a038b5dbf2f:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:6ac4e5c546c6f010babef3ea4e2eae03d00ee4e667140084ea0f39de84683f7a:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:a0aa93bc0efadc3b518a8feeee4aea987a82bbf87f3c92cf93c899421600d159:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:26faaf01717b4212cc96e4a586a290e8d3f3f7426011fbdd2f104550f63b86bf"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:31410408613c1b3f78174cd56f4d087b9a40d77f87a36c878c23e5a4aadc5a01"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:3b486a4ac974567e6a97b302cd73ab7d91986d3ac58470ff7dee293bdcd38b81"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:3c51be215910e6cb3b9a6721dc6d45a1c4d91ed018b2d337d6f99c4699cb2082"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:430a895f5be8779bf66e0f15b84f723f25c4b90df7ab85bb204a31e2776b055d"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:4d2fe7ba6c7f9366f859944bdf602e8617be5152b043c8ebbee0f3a160e62873"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:4d8a70ede6fb8176d67d5159085ae6d09fc78b66918a63364b4ee2e8d64562dc"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:5101eecc3249ec954fa2796e698073846b7615e7dead3a5e5eeae5923e6e0c4e"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:78fd7bf34f357b4bf06bb8154cd878c4cd3888b658f98dea8593e87d66708adf"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:7dce709c0e18da05bb6653695bf22a4f8bb2bb3b9f67567a4359f6dc112db270"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:841f2bda7f08b70f2b24f72ba075d361e16b95b30e0e974d26b8336ae179c494"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:90b74103e5342738c991e575f5a5d4b44f2a9dff5bed6b89a175040cf3506dd4"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:a38abf7d4bda4ed84c836ed8ff83f2685b1e4c7867e733dae7805574afc67c8e"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:b502905880fd8a3e0278e9b4573a0aa358e155a6932d95ac21870a8d3aebc8f5"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:c3611727364dc988221daa600647003173451c504e8dc2915f25c789e9b62b5f"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:c4d47b38e8808b8343480f0f6371c9dd7bb55b6b1c88c8ee29f24a8e21cf88e5"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:fb727822c255cf3a1ac9080f542a1010ab79f5b1107d48857c719a5240d83eea"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.NativeWrites.Fixture/TiaMcp.NativeWrites.Fixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:28bbd5bc9afed7803a35e0321ee62450c2346ae23c1cd5b431cc6fc3a98bc45c"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.NativeWrites.Fixture/TiaMcp.NativeWrites.Fixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:49f0297afe2649e688e1a61725edcbb54177b8fe7aed86acbf3f4e52b72dd7eb"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/TiaMcp.Engine.ApiCompileChecks.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:0703090d562150334ac2d21e8dd4d1f8f12e4d345c6d890f0f04ec8871c6cb21"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/TiaMcp.Engine.ApiCompileChecks.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:3c51be215910e6cb3b9a6721dc6d45a1c4d91ed018b2d337d6f99c4699cb2082"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/TiaMcp.Engine.ApiCompileChecks.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:5101eecc3249ec954fa2796e698073846b7615e7dead3a5e5eeae5923e6e0c4e"
+        },
+        {
+          "path": "tests/Updater/TiaMcp.Updater.Tests/TiaMcp.Updater.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:0703090d562150334ac2d21e8dd4d1f8f12e4d345c6d890f0f04ec8871c6cb21"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/TidyToolTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.TidyToolTests/ExcludedFilesStayUntouched( string path ):3084867eeabc8f8f8b003fdba1e517eaaa807c4cdce560e6c36c639bdb59f7ea:1"
+        }
+      ]
     }
   ]
 }
