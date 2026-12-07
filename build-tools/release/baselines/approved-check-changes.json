@@ -12042,6 +12042,18 @@
           "identifier": "/vci-read-only-binding:fafcca94a39dd48d732e33ebd28585508129633240fee65cddb2447058281b0c"
         }
       ]
+    },
+    {
+      "task": "ARCH-2B-2-followup",
+      "maintainerDate": "2026-12-07",
+      "reason": "维护者 2026-12-07 在对话中确认：按 2026-12-03 常设批准直接删除 Studio 桥接。ARCH-2B-2 removed the registered suite vci-read-only-binding (approved there), so PrepareChecksTests' exact count of registered suites follows it from 38 to 37; the assertion stays an exact equality. The ARCH-2B-2 gate did not select this test; found by the next gate.",
+      "items": [
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepareChecksTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepareChecksTests/ComposedInventoryContainsExactlyTheRetainedChecks( ):0116d83bb59a7c296d7e4842d68e04041f053ffbec20d9cf1f232ff8c48f0ce3:1"
+        }
+      ]
     }
   ]
 }
