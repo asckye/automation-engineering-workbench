@@ -11622,7 +11622,7 @@
           "argumentsMode": "complete",
           "arguments": {
             "directoryPath": "C:\\Examples",
-            "guidelineProfile": "plc-core"
+            "guidelineProfile": "plc-core,wincc-unified"
           }
         }
       },
@@ -37429,7 +37429,7 @@
               "argumentsMode": "complete",
               "arguments": {
                 "directoryPath": "C:\\Examples",
-                "guidelineProfile": "plc-core"
+                "guidelineProfile": "plc-core,wincc-unified"
               }
             }
           },
@@ -37447,8 +37447,9 @@
             "Supply exports from one PLC per directory. Duplicate block names can indicate multiple PLCs or units and results may mix programs. Startup and PullOrPlugOfModules are excluded. semanticScope.semanticNotCovered lists the remaining OB classes, including error OBs. It also lists this directory-level gap, text sources, and unresolved calls or unread networks reachable from a classified OB.",
             "blockName and symbol locate each semantic finding. Network numbers start at one. CASE line numbers point to the original .scl file or the rendered SimaticML network, starting at one.",
             "When semanticRules is true, semanticScope.skipped lists each CASE that could not be evaluated, its location and the reason. A skipped CASE suppresses undefined-target warnings for its variable in that block. If its selector is not a plain variable, it suppresses those warnings for every variable in the block.",
-            "Read data.guideline.findings per rule with its domain tag and SIOS 81318674. These hints never change qualityPassed.",
+            "Read data.guideline.findings per rule with its domain tag and SIOS entry ID (81318674 plc-core, 109827603 wincc-unified). These hints never change qualityPassed.",
             "data.guideline.notRun lists blocks a rule could not check; rules[].blocksChecked shows coverage. Reserved profile names are refused.",
+            "wincc-unified reads .js/.hmi.js files: data.guideline.scripts counts them, and a script that does not parse lists the loop and blocking rules in notRun.",
             "PDF reports include data.preflight but omit data.guideline; use the JSON result or the HTML report for the guideline hints.",
             "This release retains its full catalog. Discovery and CallTool reach only this exact release's registered tools. Native block-path analysis is unsupported before V20; supply exported file paths. Unified offline artifacts require V19 or later and do not establish native import compatibility."
           ]
@@ -54343,7 +54344,7 @@
               "argumentsMode": "complete",
               "arguments": {
                 "directoryPath": "C:\\Examples",
-                "guidelineProfile": "plc-core"
+                "guidelineProfile": "plc-core,wincc-unified"
               }
             }
           },
@@ -54361,8 +54362,9 @@
             "Supply exports from one PLC per directory. Duplicate block names can indicate multiple PLCs or units and results may mix programs. Startup and PullOrPlugOfModules are excluded. semanticScope.semanticNotCovered lists the remaining OB classes, including error OBs. It also lists this directory-level gap, text sources, and unresolved calls or unread networks reachable from a classified OB.",
             "blockName and symbol locate each semantic finding. Network numbers start at one. CASE line numbers point to the original .scl file or the rendered SimaticML network, starting at one.",
             "When semanticRules is true, semanticScope.skipped lists each CASE that could not be evaluated, its location and the reason. A skipped CASE suppresses undefined-target warnings for its variable in that block. If its selector is not a plain variable, it suppresses those warnings for every variable in the block.",
-            "Read data.guideline.findings per rule with its domain tag and SIOS 81318674. These hints never change qualityPassed.",
+            "Read data.guideline.findings per rule with its domain tag and SIOS entry ID (81318674 plc-core, 109827603 wincc-unified). These hints never change qualityPassed.",
             "data.guideline.notRun lists blocks a rule could not check; rules[].blocksChecked shows coverage. Reserved profile names are refused.",
+            "wincc-unified reads .js/.hmi.js files: data.guideline.scripts counts them, and a script that does not parse lists the loop and blocking rules in notRun.",
             "PDF reports include data.preflight but omit data.guideline; use the JSON result or the HTML report for the guideline hints."
           ]
         },
