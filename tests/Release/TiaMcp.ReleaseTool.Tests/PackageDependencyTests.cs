@@ -128,7 +128,7 @@ public sealed class PackageDependencyTests
     [InlineData("runtime/v14sp1/worker/TiaMcp.PlcWorker.14sp1.exe")]
     [InlineData("runtime/v20/worker/TiaMcp.PlcWorker.20.exe")]
     [InlineData("runtime/studio/TiaOpenness.exe")]
-    [InlineData("runtime/studio/bridge/TiaOpenness.Bridge.exe")]
+    [InlineData("runtime/v21/worker/TiaMcp.PlcWorker.21.exe")]
     [InlineData("runtime/tools/TiaMcp.Updater.exe")]
     [InlineData("runtime/tools/TiaMcp.WriteGuard.exe")]
     [InlineData("runtime/tools/TiaMcp.PluginLauncher.exe")]
@@ -276,37 +276,15 @@ public sealed class PackageDependencyTests
     }
 
     [Fact]
-    public void StudioBridgeAdaptersRequireTheirNonSiemensReferencesInTheBridgeFolder()
+    public void RetiredStudioBridgeIsNotDeliveredAndIsCleanedUp()
     {
-        using var fixture = new OfflineFixtures();
-        const string adapter = "runtime/studio/bridge/adapters/v21/TiaOpenness.Openness.dll";
-        Assembly(fixture.DirectoryPath, "runtime/studio/bridge/TiaOpenness.Bridge.exe", "mscorlib/b77a5c561934e089");
-        Assembly(fixture.DirectoryPath, adapter, "mscorlib/b77a5c561934e089", "TiaMcp.Adapters.Contracts",
-            "Siemens.Engineering.Base/29bfe5fdf4ba5d3b");
-        var errors = PackageDependencies.Check(fixture.DirectoryPath, _ => true);
-        Assert.Contains(errors, error => error.Contains(adapter, StringComparison.Ordinal) &&
-            error.Contains("missing assembly TiaMcp.Adapters.Contracts", StringComparison.Ordinal));
-        Assert.DoesNotContain(errors, error => error.Contains("Siemens", StringComparison.Ordinal));
-        Assembly(fixture.DirectoryPath, "runtime/studio/bridge/TiaMcp.Adapters.Contracts.dll");
-        Assert.Empty(PackageDependencies.Check(fixture.DirectoryPath, _ => true));
-    }
-
-    [Fact]
-    public void StudioBridgeAdapterClosureIsTransitiveAndHonoursDeliveryAndTheAdapterFolder()
-    {
-        using var fixture = new OfflineFixtures();
-        const string adapter = "runtime/studio/bridge/adapters/v16/TiaOpenness.Openness.dll";
-        const string contracts = "runtime/studio/bridge/TiaMcp.Adapters.Contracts.dll";
-        Assembly(fixture.DirectoryPath, "runtime/studio/bridge/TiaOpenness.Bridge.exe");
-        Assembly(fixture.DirectoryPath, adapter, "TiaMcp.Adapters.Contracts", "AdapterLocal", "Siemens.Engineering/d29ec89bac048f84");
-        Assembly(fixture.DirectoryPath, "runtime/studio/bridge/adapters/v16/AdapterLocal.dll");
-        Assembly(fixture.DirectoryPath, contracts, "TiaMcp.Core.Security");
-        Assert.Contains(PackageDependencies.Check(fixture.DirectoryPath, _ => true),
-            error => error.Contains(adapter, StringComparison.Ordinal) && error.Contains("TiaMcp.Core.Security", StringComparison.Ordinal));
-        Assembly(fixture.DirectoryPath, "runtime/studio/bridge/TiaMcp.Core.Security.dll");
-        Assert.Empty(PackageDependencies.Check(fixture.DirectoryPath, _ => true));
-        Assert.Contains(PackageDependencies.Check(fixture.DirectoryPath, path => path != contracts),
-            error => error.Contains(adapter, StringComparison.Ordinal) && error.Contains("TiaMcp.Adapters.Contracts", StringComparison.Ordinal));
+        var rules = DeliveryRules.Load(Repository.FindRoot(AppContext.BaseDirectory));
+        Assert.False(rules.Delivered("runtime/studio/bridge/TiaOpenness.Bridge.exe"));
+        Assert.False(rules.Delivered("runtime/studio/bridge/adapters/v21/TiaOpenness.Openness.dll"));
+        Assert.False(rules.Delivered("runtime/studio/TiaOpenness.Client.dll"));
+        Assert.True(rules.Delivered("runtime/studio/TiaOpenness.exe"));
+        Assert.Contains("runtime/studio/bridge/", DeliveryRules.Strings(rules.Data["legacyCleanup"]!["prefixes"]));
+        Assert.Contains("runtime/studio/TiaOpenness.Client.dll", DeliveryRules.Strings(rules.Data["legacyCleanup"]!["files"]));
     }
 
     private static void Assembly(string root, string relative, params string[] references)

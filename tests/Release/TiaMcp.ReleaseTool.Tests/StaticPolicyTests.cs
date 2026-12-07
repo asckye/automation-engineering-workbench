@@ -143,10 +143,18 @@ public sealed class StaticPolicyTests
     }
 
     [Fact]
+    public void TiaFeatureCasesNoLongerIncludeStudioOpennessProjects()
+    {
+        var cases = TiaFeatures.ProjectCases(StaticCheckVectorTests.Root);
+        Assert.Contains(cases, row => row.Project.StartsWith("src/Adapters/", StringComparison.Ordinal));
+        Assert.DoesNotContain(cases, row => row.Project.StartsWith("src/Studio/", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void CSharpFeatureCasesDeduplicateExactConfigurationsAndKeepDifferentProperties()
     {
         using var tree = new StaticTree();
-        Directory.CreateDirectory(Path.Combine(tree.Root, "src/Adapters")); Directory.CreateDirectory(Path.Combine(tree.Root, "src/Studio/Openness"));
+        Directory.CreateDirectory(Path.Combine(tree.Root, "src/Adapters"));
         const string project = "tests/unit/unit.csproj";
         tree.Write(project, "<Project><PropertyGroup><DefineConstants>FIXTURE</DefineConstants></PropertyGroup></Project>");
         var suites = new JsonObject

@@ -176,6 +176,58 @@ namespace TiaMcp.Updater.Tests
             Assert.Equal(before.OrderBy(row => row.Key), fixture.CurrentInventory().OrderBy(row => row.Key));
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void Retired_studio_bridge_is_removed_by_an_update_and_restored_by_rollback(bool modified)
+        {
+            using var fixture = new Fixture();
+            const string bridge = "runtime/studio/bridge/";
+            const string client = "runtime/studio/TiaOpenness.Client.dll";
+            const string config = bridge + "TiaOpenness.Bridge.exe.config";
+            fixture.Write("runtime/studio/TiaOpenness.exe", "old-studio");
+            fixture.Write(client, "old-client");
+            foreach (string name in new[] { "TiaOpenness.Bridge.exe", "TiaOpenness.Bridge.exe.config", "TiaOpenness.Core.dll",
+                "TiaMcp.Adapters.Contracts.dll", "adapters/v16/TiaOpenness.Openness.dll", "adapters/v21/TiaOpenness.Openness.dll" })
+                fixture.Write(bridge + name, "old-bridge: " + name);
+            fixture.Write("manifest/release-file-hashes.json", JsonSerializer.Serialize(new { files = fixture.CurrentInventory() }));
+            if (modified) fixture.Write(config, "edited by user");
+            var before = fixture.CurrentInventory();
+            var messages = new List<string>();
+            Assert.Equal(0, UpdaterEngine.Run(fixture.Options(), messages.Add, null));
+
+            var after = fixture.CurrentInventory();
+            Assert.Equal(modified ? new[] { config } : Array.Empty<string>(),
+                after.Keys.Where(path => path.StartsWith(bridge, StringComparison.Ordinal)).ToArray());
+            if (modified)
+            {
+                Assert.Equal("edited by user", fixture.Text(config));
+                Assert.Contains(messages, message => message.Contains("preserving modified file", StringComparison.Ordinal)
+                    && message.Contains(config, StringComparison.Ordinal));
+            }
+            else Assert.False(Directory.Exists(Path.Combine(fixture.Root, "runtime", "studio", "bridge")));
+            Assert.False(fixture.Exists(client));
+            using var rules = JsonDocument.Parse(File.ReadAllText(Path.Combine(Fixture.FindRepositoryRoot(), "scripts/operations/delivery-files.json")));
+            string[] Rows(string group, string kind) =>
+                rules.RootElement.GetProperty(group).GetProperty(kind).EnumerateArray().Select(row => row.GetString()).ToArray();
+            string[] required = rules.RootElement.GetProperty("requiredFiles").EnumerateArray().Select(row => row.GetString()).ToArray();
+            Assert.NotEmpty(required);
+            foreach (string path in required) Assert.True(fixture.Exists(path), path);
+            Assert.Equal("fixture-studio", fixture.Text("runtime/studio/TiaOpenness.exe"));
+            Assert.Equal("kept", fixture.Text("data/config/user.json"));
+            Assert.Equal("unknown", fixture.Text("notes.txt"));
+
+            Assert.Contains(bridge, Rows("legacyCleanup", "prefixes"));
+            Assert.Contains(bridge, Rows("exclude", "prefixes"));
+            Assert.Contains(client, Rows("legacyCleanup", "files"));
+            Assert.Contains(client, Rows("exclude", "files"));
+            Assert.DoesNotContain(required, path => path.StartsWith(bridge, StringComparison.Ordinal));
+            Assert.DoesNotContain(Rows("include", "files"), path => path.StartsWith(bridge, StringComparison.Ordinal));
+
+            Assert.Equal(0, fixture.Run(rollback: true));
+            Assert.Equal(before.OrderBy(row => row.Key), fixture.CurrentInventory().OrderBy(row => row.Key));
+        }
+
         private static void PreviousEngineLayout(Fixture fixture, bool oldRecordOnly)
         {
             fixture.Write("manifest/delivery.json", "{\"release\":\"4.0.0\",\"package\":\"TIA_MCP_Delivery_v4.0.0_pre_engine\",\"engineRelease\":\"4.0.0\"}");

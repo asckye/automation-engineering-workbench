@@ -310,7 +310,9 @@ public sealed class PrepareTests
                 new XAttribute("Lines", "$(SiemensEngineeringDirectory)"), new XAttribute("Overwrite", "true"))))).ToString());
         var context = Context(tree.Root);
         var projects = PrepareBuild.VersionProjects(context).ToArray();
-        Assert.Equal(24, projects.Length);
+        Assert.Equal(16, projects.Length);
+        Assert.DoesNotContain(projects, row => row.Kind == "Studio");
+        Assert.DoesNotContain("src/Studio/Core/TiaOpenness.Core.csproj", PrepareBuild.SharedProjects);
         Assert.All(PrepareBuild.VersionProjects(context with { Root = StaticCheckVectorTests.Root }), project => Assert.True(File.Exists(project.Path), project.Path));
         var workers = projects.Where(row => row.Kind == "Worker").Select(row => row with { Path = fixture }).ToArray();
         var table = tree.Write("table.proj", PrepareBuild.BuildTableDocument(workers).ToString());

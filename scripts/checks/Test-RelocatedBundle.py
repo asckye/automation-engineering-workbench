@@ -738,12 +738,8 @@ sealed class ProductLoadContext(string directory) : AssemblyLoadContext("product
     protected override Assembly? Load(AssemblyName name)
     {
         if (String.IsNullOrEmpty(name.Name) || name.Name.EndsWith(".resources", StringComparison.OrdinalIgnoreCase)) return null;
-        foreach (var folder in new[] { directory, Path.Combine(directory, "bridge") })
-        {
-            var path = Path.Combine(folder, name.Name + ".dll");
-            if (File.Exists(path)) return LoadFromAssemblyPath(path);
-        }
-        return null;
+        var path = Path.Combine(directory, name.Name + ".dll");
+        return File.Exists(path) ? LoadFromAssemblyPath(path) : null;
     }
 }
 ''', encoding="utf-8")
