@@ -11275,6 +11275,28 @@
           "identifier": "TiaOpenness.Gui.Tests.UiSettingsTests/Core_and_gui_share_the_process_data_root_even_after_environment_changes( ):9a8d8bb4adca1384633c1a25baada64dba374ef58b21c87ee35a2b52dd9dfd3e:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-1A-4c-2",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056). AuditLog, AuditInvocation, AuditCli, ApprovalSettings, OnlineTargetSettings and WorkbenchControlPipe moved from src/Shared into TiaMcp.Core.Protocol (Audit/, Settings/) and are compiled once there instead of per consumer. The three CA5392 rows (AuditLog GetFileInformationByHandle, ApprovalSettings OpenIdentity and ReadIdentity) keep rule, member, anchor, message, reason and retirement; path, line, fingerprint and contexts (now the Protocol library's net48/net10.0) change; the row count stays 193. No test, assertion or link was removed; the BundleLayoutChecks enum match became stricter. Verified by independent review.",
+      "items": [
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:c1d18ae04098081a6bd32e26ffa31a430a65160836631f91ca12d3b0a3e6bb76:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:dab979cf0dc18b163d23cd6af6c982a5525102a8546fa2d2007d93ea1feb0f2b:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:feb7e9bf1b33a9dc44bcf909d18dffffd1199f24f230ec448eca5f160ae3b7c7:1"
+        }
+      ]
     }
   ]
 }
