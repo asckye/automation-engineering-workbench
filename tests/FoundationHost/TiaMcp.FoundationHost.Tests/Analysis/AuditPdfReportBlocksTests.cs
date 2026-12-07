@@ -21,10 +21,13 @@ public sealed class AuditPdfReportBlocksTests
             start.ArgumentList.Add(argument);
         using var process = Process.Start(start)!;
         var error = process.StandardError.ReadToEndAsync();
-        string output = process.StandardOutput.ReadToEnd();
+        var output = process.StandardOutput.ReadToEndAsync();
+        bool exited = process.WaitForExit(60_000);
+        if (!exited) process.Kill(true);
+        Assert.True(exited, "The bridge did not exit within 60 s.");
         process.WaitForExit();
         Assert.True(process.ExitCode == 0, error.Result);
-        return JsonNode.Parse(output)!.AsArray().Select(b => b!.AsArray().Select(t => (string)t!).ToArray()).ToArray();
+        return JsonNode.Parse(output.Result)!.AsArray().Select(b => b!.AsArray().Select(t => (string)t!).ToArray()).ToArray();
     }
 
     private static JsonObject Report() => new()

@@ -195,6 +195,39 @@ public sealed class LibraryContractPreflightTests : IDisposable
     }
 
     [Fact]
+    public void Scl_expression_starting_with_true_is_not_constant_true()
+    {
+        // Start := TRUE AND #a, in the Blank/Token/Access shapes of the real V21 export in SymbolQuotingReadbackTests.
+        const string end = "</Parameter>\n      <Token Text=\",\" UId=\"112\" />";
+        Own("FB_SclCaller.xml", Replace(end, "<Blank UId=\"300\" /><Token Text=\"AND\" UId=\"301\" /><Blank UId=\"302\" />"
+            + "<Access Scope=\"LocalVariable\" UId=\"303\"><Symbol UId=\"304\"><Component Name=\"a\" UId=\"305\" /></Symbol></Access>\n      " + end));
+        Assert.Empty(Library(Audit(Index()), "library-contract-trigger"));
+    }
+
+    [Fact]
+    public void Negated_graphical_pin_is_not_constant_true()
+    {
+        // LADFBD Call: CallInfo, then the Negated elements of PartSequence_G.
+        Own("FB_FbdCaller.xml", Replace("</CallInfo>\n                </Call>",
+            "</CallInfo>\n                  <Negated Name=\"OpenFeedback\" />\n                </Call>"));
+        Assert.Empty(Library(Audit(Index()), "library-contract-exclusive"));
+    }
+
+    [Fact]
+    public void Malformed_card_fails_the_check_instead_of_the_audit()
+    {
+        Own("FB_SclCaller.xml");
+        var index = Index();
+        index.Cards.Single(c => c.Name == "MCP_RC_FB").Json["callContract"]!["trigger"]!["kind"] = new JsonObject();
+        var report = Audit(index);
+        Assert.Equal("failed", (string?)Row(report)!["status"]);
+        Assert.False((bool)report["preflight"]!["passed"]!);
+        var failure = Assert.Single(report["failures"]!.AsArray().OfType<JsonObject>());
+        Assert.Equal(Exports, (string?)failure["file"]);
+        Assert.False(string.IsNullOrEmpty((string?)failure["error"]));
+    }
+
+    [Fact]
     public void Mutually_exclusive_pins_both_true_is_an_error()
     {
         Own("FB_FbdCaller.xml");
@@ -224,14 +257,17 @@ public sealed class LibraryContractPreflightTests : IDisposable
     [Fact]
     public void Text_instance_db_call_is_resolved_and_unknown_instances_are_counted_not_run()
     {
-        string text = Own("FB_TextCaller.scl", Replace("\"DB_TextValve\"(Permit := #p);", "\"DB_TextValve\"(Permit := #p, Missing := #p);"));
+        string text = Own("FB_TextCaller.scl", Replace("\"DB_TextValve\"(Permit := #p);",
+            "\"DB_TextValve\"(Permit := #p, Missing := #p);\n    \"DB_Absent\"(Permit := #p);\n    \"FC_Absent\"(IN := #p);"));
         Own("DB_TextValve.s7dcl");
         Own("DB_SclValve.scl");
         var report = Audit(Index());
         var resolved = Library(report, "library-contract-pin").Single(r => (string?)r["symbol"] == "Missing");
         AssertRow(resolved, "library-contract-pin", "error", "FB_TextCaller", "Missing", null, Line(text, "\"DB_TextValve\"("), Valve);
         Assert.DoesNotContain(Library(report), r => (int?)r["line"] == Line(text, "\"DB_SclValve\"("));
-        Assert.Contains("1 calls with an unresolved instance", NotRun(report));
+        // DB_SclValve (in the directory, type unread) and DB_Absent (DB-shaped) are instance misses; FC_Absent is just outside the directory.
+        Assert.Contains("2 calls with an unresolved instance", NotRun(report));
+        Assert.Contains("1 text calls to blocks not in the directory", NotRun(report));
     }
 
     [Fact]

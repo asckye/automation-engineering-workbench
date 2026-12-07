@@ -118,7 +118,18 @@ namespace TiaMcpServer.ModelContextProtocol
                 foreach (var finding in PlcCrossBlockHazardAnalyzer.Analyze(index, notCovered))
                     SemanticFinding(finding);
                 if (contracts != null)
-                    foreach (var row in contracts.Finish(index)) LibraryFinding(row);
+                {
+                    List<JsonObject> rows;
+                    try { rows = contracts.Finish(index).ToList(); }
+                    catch (Exception ex)
+                    {
+                        // A malformed card must not abort the audit; the check fails and names the reason.
+                        import!.LibraryContracts.Failed = true;
+                        failures.Add(new JsonObject { ["file"] = directory, ["error"] = ex.Message });
+                        rows = new List<JsonObject>();
+                    }
+                    foreach (var row in rows) LibraryFinding(row);
+                }
             }
 
             void Inspect(string file, bool indexNames)

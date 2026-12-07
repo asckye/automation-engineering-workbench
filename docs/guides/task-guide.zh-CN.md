@@ -133,7 +133,7 @@
 ```text
 读工程中超过 2 个块时，先用 AnalyzePlcCrossReferences 导出并建索引一次，之后用 AnalyzePlcReferences 在本地查询，不要逐块读取。
 写新功能时，有已启用的组件库就先用 ListStandardPackages(query) 找可复用的块，按返回的接口卡和调用约定调用；没有组件库时照常编写。顺序是自己的组件库、组件库中引用的西门子全局库，最后才手写衔接代码。被调用的库块须已在目标 PLC 中（由工程师放入），本流程只导入调用方的 SimaticML 文件。
-新建或修改 2 个及以上对象时，把文件写到同一暂存目录，先 AuditEngineeringExports(preflight=true)，data.preflight.passed 为真后按示例预览、一次批准导入，再编译。V20/V21 查 sequence/library-first-batch-generate，其余版本查 sequence/library-first-batch-generate-plc-foundation，均用 GetToolUsage 按示例 ID 读取。
+新建或修改 2 个及以上对象时，把文件写到同一暂存目录，先 AuditEngineeringExports(preflight=true)，data.preflight.passed 为真后按示例预览、一次批准导入，再编译。V20/V21 查 sequence/library-first-batch-generate，其余版本查 sequence/library-first-batch-generate-plc-foundation，均用 GetToolUsage 按示例 ID 读取。要替换工程中已有的对象时，V20/V21 改按 sequence/stage-program-overwrite，其余版本按 sequence/stage-program-overwrite-plc-foundation。
 ```
 
 成功标志是预检的 `data.preflight.passed` 为真，一次批准后导入预览中的全部对象，且实际编译结束、错误数为 0。
@@ -141,7 +141,7 @@
 | 现象 | 原因 | 怎么做 |
 |---|---|---|
 | `libraryContracts` 报告引脚不在接口卡上 | 引脚名称拼错，或调用的是另一版本的库块 | 按 `ListStandardPackages` 返回的接口卡核对引脚名称和方向，改好文件后重新暂存和预检。 |
-| 边沿触发的引脚恒为 TRUE | 库块只在该引脚的上升沿或下降沿动作，恒为 TRUE 时只动作一次 | 改接实际的命令信号。 |
+| 边沿触发的引脚恒为 TRUE | 库块只在该引脚的上升沿或下降沿动作，恒为 TRUE 时上升沿最多在首次扫描动作一次，下降沿永不动作 | 改接实际的命令信号。 |
 | 预检通过，但导入预览报冲突 | 预检只检查文件，不读工程 | 以导入预览为准：处理同名对象或依赖后重新预览。 |
 
 ## 导出程序与比较

@@ -28,6 +28,7 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             internal string File = "", Caller = "", Callee = "", PendingDb = "", Form = "";
             internal int? Network, Line;
+            internal bool Instance;
             internal List<CallPin> Pins = new List<CallPin>();
         }
 
@@ -38,7 +39,7 @@ namespace TiaMcpServer.ModelContextProtocol
         private readonly Dictionary<string, string> instanceDbs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private readonly List<CallSite> sites = new List<CallSite>();
         private readonly List<string> noInterface = new List<string>();
-        private int unresolved;
+        private int unresolved, outside;
         private bool untypedCalls, constantPins, pinsWithoutSection, sdGraphicalCalls, obClassGaps;
         private readonly SortedSet<string> unclassifiedObs = new SortedSet<string>(StringComparer.Ordinal);
 
@@ -114,8 +115,13 @@ namespace TiaMcpServer.ModelContextProtocol
                     var call = ReadCall(info);
                     var site = new CallSite { File = doc.SourcePath, Caller = doc.BlockName, Network = network, Form = scl ? "sclXml" : "graphical" };
                     if (call.Callee.Length != 0) site.Callee = call.Callee;
-                    else if (call.InstancePath?.Length > 0 && !call.LocalInstance) site.PendingDb = call.InstancePath!;
-                    else { unresolved++; continue; }
+                    else if (call.InstancePath?.Length > 0 && !call.LocalInstance) { site.PendingDb = call.InstancePath!; site.Instance = true; }
+                    else
+                    {
+                        // Only an FB call through #inst with no type is an instance miss; other unnamed calls cannot reach a card.
+                        if (call.LocalInstance) unresolved++;
+                        continue;
+                    }
                     if (scl) SclPins(info, site);
                     else GraphicalPins(info, site);
                     sites.Add(site);
@@ -129,9 +135,13 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 string name = (string?)parameter.Attribute("Name") ?? "";
                 if (Ignored(name)) continue;
-                string token = (string?)parameter.Elements().FirstOrDefault(e => e.Name.LocalName == "Token")?.Attribute("Text") ?? "";
+                var tokenElement = parameter.Elements().FirstOrDefault(e => e.Name.LocalName == "Token");
+                string token = (string?)tokenElement?.Attribute("Text") ?? "";
+                // Only a value that is exactly one TRUE literal counts; TRUE AND #x is an expression.
+                var value = tokenElement?.ElementsAfterSelf()
+                    .Where(e => e.Name.LocalName is not ("Blank" or "NewLine" or "LineComment" or "Comment")).ToArray();
                 site.Pins.Add(new CallPin { Name = name, Direction = token == ":=" ? "in" : token == "=>" ? "out" : "",
-                    ConstTrue = IsTrue(parameter.Elements().FirstOrDefault(e => e.Name.LocalName == "Access")) });
+                    ConstTrue = value?.Length == 1 && value[0].Name.LocalName == "Access" && IsTrue(value[0]) });
             }
         }
 
@@ -149,7 +159,9 @@ namespace TiaMcpServer.ModelContextProtocol
                 var pin = new CallPin { Name = name, Section = (string?)parameter.Attribute("Section") ?? "",
                     Type = (string?)parameter.Attribute("Type") ?? "" };
                 if (pin.Section.Length == 0) pinsWithoutSection = true;
-                foreach (var wire in wires.Where(w => w.Elements().Any(c => c.Name.LocalName == "NameCon"
+                // A negated pin receives FALSE from a TRUE source.
+                bool negated = call?.Elements().Any(e => e.Name.LocalName == "Negated" && (string?)e.Attribute("Name") == name) == true;
+                foreach (var wire in wires.Where(w => !negated && w.Elements().Any(c => c.Name.LocalName == "NameCon"
                     && (string?)c.Attribute("UId") == uid && (string?)c.Attribute("Name") == name)))
                     foreach (var source in wire.Elements())
                         if (source.Name.LocalName == "Powerrail") pin.ConstTrue = true;
@@ -246,7 +258,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 {
                     if (instanceDbs.TryGetValue(site.PendingDb, out var fb)) site.Callee = fb;
                     else if (blockTypes.TryGetValue(site.PendingDb, out var type) && type is not ("GlobalDB" or "InstanceDB")) continue;
-                    else { unresolved++; continue; }
+                    else if (type != null || site.Instance || DbShaped(site.PendingDb)) { unresolved++; continue; }
+                    else { outside++; continue; }
                 }
                 if (!cards.TryGetValue(site.Callee, out var card)) continue;
                 if (site.Form != "graphical") untypedCalls = true;
@@ -258,6 +271,10 @@ namespace TiaMcpServer.ModelContextProtocol
             if (obCalls.Count > 0) rows.AddRange(ObClasses(index, obCalls));
             return rows;
         }
+
+        // Instance DB naming: DB_x, DB12, IDB_x, x_DB, x_IDB.
+        private static bool DbShaped(string name) =>
+            System.Text.RegularExpressions.Regex.IsMatch(name, @"^(I?DB(_|\d|$)|.*_I?DB$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
         private void Check(CallSite site, LibraryCard card, JsonObject? contract, List<JsonObject> rows)
         {
@@ -368,6 +385,7 @@ namespace TiaMcpServer.ModelContextProtocol
             notRun.AddRange(ambiguity);
             notRun.AddRange(noInterface.Select(r => "card " + r + " has no interface"));
             if (unresolved > 0) notRun.Add(unresolved + " calls with an unresolved instance");
+            if (outside > 0) notRun.Add(outside + " text calls to blocks not in the directory");
             if (sdGraphicalCalls) notRun.Add("calls in .s7dcl LAD/FBD networks");
             if (untypedCalls) notRun.Add("pin types of SCL and text calls");
             if (pinsWithoutSection) notRun.Add("graphical pins without Section");
