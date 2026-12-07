@@ -8,6 +8,8 @@
 
 - `ListStandardPackages` has an optional `query` and is in the lite profile on all eight releases: it searches enabled component libraries and returns interface cards with pins, start values, dependencies and an optional call contract. `GetSessionState` lists enabled component libraries in `data.libraries` (at most 200 bytes, absent when there are none), and the server instructions ask the AI to reuse them. Validation and import report component-library blocks that cannot be indexed; such packages stay installed and appear under `issues` in search.
 - `ListStandardPackages` 新增可选输入 `query`，并在八个版本加入 lite 档：检索已启用的组件库，返回接口卡（引脚、初始值、依赖和可选的调用约定）。`GetSessionState` 在 `data.libraries` 中列出已启用的组件库（不超过 200 字节，没有时不出现），服务器说明提示 AI 优先复用。校验和导入会报告无法索引的组件库块；这类包仍可安装，在检索结果的 `issues` 中列出。
+- `AuditEngineeringExports` has an optional `guidelineProfile` input. `plc-core` adds offline hints after the Siemens S7-1200/1500 programming guideline and style guide (SIOS 81318674): optimized block access, structured Input/Output parameters copied on every call, Temp variables read before they are assigned, absolute addresses, direct global data access in FB/FC, and the execute/enable handshake of FBs with a CASE state machine. The hints are in a separate `data.guideline` section and do not affect `qualityPassed`. Default output is unchanged.
+- `AuditEngineeringExports` 新增可选输入 `guidelineProfile`。`plc-core` 按西门子 S7-1200/1500 编程指南和编程风格指南（SIOS 81318674）给出离线提示：块的优化访问、每次调用都会复制的结构化 Input/Output 参数、赋值前读取的 Temp 变量、绝对地址、FB/FC 直接访问全局数据，以及含 CASE 状态机的 FB 的 execute/enable 握手约定。提示放在单独的 `data.guideline` 部分，不影响 `qualityPassed`。默认输出不变。
 
 ### Removed
 
