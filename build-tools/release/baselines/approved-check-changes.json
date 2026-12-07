@@ -12054,6 +12054,88 @@
           "identifier": "TiaMcp.ReleaseTool.Tests.PrepareChecksTests/ComposedInventoryContainsExactlyTheRetainedChecks( ):0116d83bb59a7c296d7e4842d68e04041f053ffbec20d9cf1f232ff8c48f0ce3:1"
         }
       ]
+    },
+    {
+      "task": "FEAT-LIB-b-S4",
+      "maintainerDate": "2026-12-03",
+      "reason": "维护者 2026-12-03 常设批准（按主导代理推荐方案执行，事后报告）; tool approved by 维护者 2026-12-06 批准 4.5 补充授权 and the 2026-12-07 decision (new read-only tool ComparePlcBlockWithLibrary, all eight releases, not lite). The exact-count assertions follow the added tool and stay exact: FoundationV4ContractsTests 14sp1-19 tool counts +1 (288/329/355/378/403/479 -> 289/330/356/379/404/480), ServedToolUsageBudgetTests 524 -> 525, ToolSearchRankingTests compile/export-block/plc columns +1 on all eight releases because the new description mentions compiled and exported PLC blocks. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Catalog/ServedToolUsageBudgetTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ServedToolUsageBudgetTests/Reviewed_examples_are_served_on_every_registered_release( string release ):75cd5f41ded2f8b95e3af6398697b1278e0a635057a24b7d2ae5f62be57ef079:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Catalog/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):1a0200d9b7d2ec8c21a3b2c92f3cf0804819eb302f71f503b40269b13a9b5393:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Catalog/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):49516d2f095f7bc94f19c34cca96e93a0dbaa066aed876acfbc02018624a3ff2:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Catalog/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):517ae61798a4c52db163f25fff1ec2368c1b5310ed094a90f9c0913534d797a7:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Catalog/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):84e1a21397f913ea1f2c1aae28878dbe9cc35d3a3cb38e58f3eac3db12bdaf4a:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Catalog/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):8cc7c4282b1be4739af43a22622e1e7042c08031b62f5a6adc2f85bbc3658132:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Catalog/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):9a4511c26671fc9d2dab8f956d7673694f692efce1d335d176b05becdc46ce5d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Catalog/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):a3bff5a5b4b3b2948c852183ff694604402d436ec8ca2b8993c50465e7f965b8:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Catalog/ToolSearchRankingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ToolSearchRankingTests/English_queries_keep_their_matching_sets_and_rank_core_tools_first( string release , int connect , int compile , int download , int watchTable , int tagTable , int exportBlock , int plc ):f1fecc9d153ca09a0896372f7a3f7d325f79dfcda38f5fd77e9645c90a50f023:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):3859a7cea0f0395a7a5e44a17a7f100c95e6159a7b2664012c2bc1621817aeb3:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):746c7130dfad90f178a2cb5cb3231907ca22f819158b615c4ab2b2e0aad68350:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):a231daafaf964782900e2b3832009984061840e446358d134835c2eb3a4a6b35:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):cadf89fd033e390b29f9b6546f50aa3cc8e7208d5e27ba1a44bfc7926ab3e999:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):cd4165bd5664fad85094d4838ef6b0a2ecdcebc66f9bfec4e6c1feda38931c33:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):d423665d64def7fe5d168ca50bd8ba2fc462ac29e18c05a5caed9f8b37b2e008:1"
+        }
+      ]
     }
   ]
 }
