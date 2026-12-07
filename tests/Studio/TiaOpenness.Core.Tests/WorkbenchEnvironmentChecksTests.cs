@@ -140,6 +140,62 @@ public sealed class WorkbenchEnvironmentChecksTests
     }
 
     [Theory]
+    [InlineData("Entry", "Entry (1)", false)]
+    [InlineData("Entry (1)", "Entry", false)]
+    [InlineData("Entry", "Entry (1)", true)]
+    public void V16_finds_the_current_worker_alongside_an_older_registration(string first, string second, bool staleUnversioned)
+    {
+        var fixture = new ProbeFixture();
+        fixture.Report.Installations = [new() { Version = "16.0.0.0" }];
+        string worker = EnvironmentBundleFiles.WorkerExecutable("16");
+        var current = fixture.Sources.AllowListEntry(worker);
+        var old = OpennessAllowList.Expected(Path.Combine("old", worker), ProbeFixture.Modified.AddDays(-1), new byte[32]);
+        const string key = @"SOFTWARE\Siemens\Automation\Openness\16.0\Whitelist\TiaMcp.PlcWorker.16.exe";
+        var entries = new Dictionary<string, AllowListEntry> { [key + @"\Entry"] = old, [key + @"\Entry (1)"] = current };
+        fixture.Sources.AllowListEntry = _ => staleUnversioned ? old : null;
+        fixture.Sources.V16WhitelistEntries = name => OpennessAllowList.ReadV16Entries(name,
+            path => { Assert.Equal(key, path); return [first, second]; }, path => entries[path]);
+        var finding = fixture.Check("openness-allowlist");
+        Assert.Equal(EnvironmentFindingStatus.Pass, finding.Status);
+        Assert.Contains(worker + ": allowed", finding.Evidence);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void V16_requires_all_identity_fields_in_one_recognised_entry(bool staleUnversioned)
+    {
+        var fixture = new ProbeFixture();
+        fixture.Report.Installations = [new() { Version = "16.0.0.0" }];
+        string worker = EnvironmentBundleFiles.WorkerExecutable("16");
+        var current = fixture.Sources.AllowListEntry(worker);
+        var wrongHash = new AllowListEntry { Path = current.Path, DateModified = current.DateModified, FileHash = "old hash" };
+        var wrongPath = new AllowListEntry { Path = "old path", DateModified = current.DateModified, FileHash = current.FileHash };
+        fixture.Sources.AllowListEntry = _ => staleUnversioned ? wrongHash : null;
+        fixture.Sources.V16WhitelistEntries = name => OpennessAllowList.ReadV16Entries(name,
+            _ => ["Entry", "Entry (1)", "Entry (12)", "Backup", "Entry (1) copy"], path => path.Split('\\').Last() switch
+            {
+                "Entry" => wrongHash, "Entry (1)" => wrongPath, "Entry (12)" => null, _ => current
+            });
+        var finding = fixture.Check("openness-allowlist");
+        Assert.Equal(EnvironmentFindingStatus.Fail, finding.Status);
+        Assert.Contains(worker + ": AllowList entry differs", finding.Evidence);
+        Assert.Contains("Yes to all", finding.Evidence);
+        Assert.DoesNotContain("Windows Registry Editor", finding.Evidence);
+    }
+
+    [Fact]
+    public void V16_retains_a_matching_unversioned_entry_and_reports_an_unreadable_fallback_as_unknown()
+    {
+        var fixture = new ProbeFixture();
+        fixture.Report.Installations = [new() { Version = "16.0.0.0" }];
+        fixture.Sources.V16WhitelistEntries = _ => throw new UnauthorizedAccessException("fixture denied");
+        Assert.Equal(EnvironmentFindingStatus.Pass, fixture.Check("openness-allowlist").Status);
+        fixture.Sources.AllowListEntry = _ => null;
+        Assert.Equal(EnvironmentFindingStatus.Unknown, fixture.Check("openness-allowlist").Status);
+    }
+
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void AllowList_checks_only_the_V21_worker_when_only_V21_is_installed(bool registered)
@@ -148,6 +204,7 @@ public sealed class WorkbenchEnvironmentChecksTests
         string worker = EnvironmentBundleFiles.WorkerExecutable("21");
         var allowed = fixture.Sources.AllowListEntry;
         var queried = new List<string>();
+        fixture.Sources.V16WhitelistEntries = _ => throw new InvalidOperationException("Unexpected V16 lookup");
         fixture.Sources.AllowListEntry = name => { queried.Add(name); return registered && name == worker ? allowed(name) : null; };
         var finding = fixture.Check("openness-allowlist");
         Assert.Equal(registered ? EnvironmentFindingStatus.Pass : EnvironmentFindingStatus.Fail, finding.Status);

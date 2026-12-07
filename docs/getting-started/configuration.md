@@ -33,6 +33,10 @@
 
 用户应属于 `Siemens TIA Openness` 组，添加后注销重登，并处理首次 TIA 访问提示。“网络权限”配置所选 HTTP 地址和本地子网入站规则。
 
+V16 的 Openness 允许列表检查会读取 64 位注册表中 `Openness\AllowList` 下的现有条目，
+也会核对 `Openness\16.0\Whitelist` 中该 worker 的 `Entry` 和 `Entry (1)` 等编号条目。
+同一条记录的路径、UTC 修改时间和 SHA-256 均匹配当前文件时，该 worker 即通过。旧版授权记录可以保留。
+
 ### AI 所在电脑：写入连接
 
 1. 打开工作台，选择相同模式，填写 TIA 电脑的 IPv4 和端口。

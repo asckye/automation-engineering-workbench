@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The Workbench recognises V16 worker registrations in numbered entries under `16.0\Whitelist`, including when an older entry is still present.
+- V16 环境检查识别 `16.0\Whitelist` 中与当前 worker 匹配的编号条目，旧版记录可以与新版记录并存。
+
 ## [4.4.0] - 2026-12-06
 
 ### Added

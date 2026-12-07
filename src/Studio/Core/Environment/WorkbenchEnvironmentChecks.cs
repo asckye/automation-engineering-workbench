@@ -115,6 +115,7 @@ namespace TiaOpenness.Core.Environment
         public Func<string, bool?> FirewallAllowed { get; set; }
         // Openness firewall AllowList (read only): the entry for one application name, null when absent.
         public Func<string, AllowListEntry> AllowListEntry { get; set; }
+        internal Func<string, IEnumerable<AllowListEntry>> V16WhitelistEntries { get; set; }
         // UTC modification time and SHA-256 of a file, as the Openness firewall computes them.
         public Func<string, KeyValuePair<DateTime, byte[]>> FileIdentity { get; set; }
         public Func<string[], EnvironmentFinding> ProxyConnection { get; set; }
@@ -268,13 +269,26 @@ namespace TiaOpenness.Core.Environment
                 var identity = sources.FileIdentity(worker);
                 var expected = OpennessAllowList.Expected(worker, identity.Key, identity.Value);
                 string name = Path.GetFileName(worker);
-                string state = OpennessAllowList.Compare(expected, sources.AllowListEntry(name));
+                string state = WorkerAllowListState(name, expected);
                 lines.Add(name + ": " + (state == "match" ? "allowed" : state == "missing" ? "no AllowList entry" : "AllowList entry differs (" + state + ")"));
                 if (state != "match") missing.Add(new KeyValuePair<string, AllowListEntry>(name, expected));
             }
             string evidence = string.Join("\n", lines) + skippedLine;
             if (missing.Count == 0) return finding(EnvironmentFindingStatus.Pass, "Pass", evidence);
             return finding(EnvironmentFindingStatus.Fail, "Fail", evidence + "\n" + OpennessAllowList.AdministratorSteps(missing));
+        }
+
+        private string WorkerAllowListState(string name, AllowListEntry expected)
+        {
+            string state = OpennessAllowList.Compare(expected, sources.AllowListEntry(name));
+            if (state == "match" || name != EnvironmentBundleFiles.WorkerExecutable("16") || sources.V16WhitelistEntries == null) return state;
+            foreach (var entry in sources.V16WhitelistEntries(name))
+            {
+                string candidate = OpennessAllowList.Compare(expected, entry);
+                if (candidate == "match") return candidate;
+                if (state == "missing") state = candidate;
+            }
+            return state;
         }
     }
 }
