@@ -222,7 +222,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 1. 判断是否需要新工具：只为官方 Openness API 支持的能力注册；先考虑给现有工具加动作或可选参数（[设计规范](design.md) 第 6.1 节）。
 2. 写工具规格：新工具和契约变化属于 L2，按 [开发流程](../manuals/workflow.md#附录-工具规格模板) 附录的模板把规格写进任务说明，审查后再实现；改变契约政策或安全边界属于 L3，另需 ADR。
 3. 声明与实现：按第 4.1 节放置代码；入口方法显式写 `Name`（N-12），参数按 [设计规范](design.md) 第 6.4 节，文本用英文（第 2.5 节），错误走 V4 工具契约（第 2.7 节），写入工具提供预览并经工作台审批（[安全标准](security.md) SEC-01）。
-4. 运行时资源：随包指南、模板或伴随脚本用 [`BundleLayout.cs`](../../src/Shared/BundleLayout.cs) 的资源表定位包根；包根只由 `--bundle-root`、`TIA_MCP_BUNDLE_ROOT` 或已知安装锚点决定，不新增向上探测仓库的逻辑。`reference/v21-ecosystem.json` 嵌入宿主程序集，修改后须重新构建。
+4. 运行时资源：随包指南、模板或伴随脚本用 [`BundleLayout.cs`](../../src/Core/Protocol/Locations/BundleLayout.cs) 的资源表定位包根；包根只由 `--bundle-root`、`TIA_MCP_BUNDLE_ROOT` 或已知安装锚点决定，不新增向上探测仓库的逻辑。`reference/v21-ecosystem.json` 嵌入宿主程序集，修改后须重新构建。
 5. 示例：在 `reference/tool-examples` 中维护调用、语言文件、参数来源、结果解释和调用顺序，参数须经真机核对（[设计规范](design.md) 第 6.6 节）；`GetToolUsage` 按版本返回这些数据。
 6. 生成：依次运行 `generate-catalogs`、`generate-tool-usage`、`generate-tool-counts`，改名时再运行 `generate-release-migration`；各自的 `-Check` 逐字节核对。生成文件不手改（第 5.5 节）。
 7. 测试：主要路径测试加第 5.6 节中相关的失败路径；构建受影响的发布键，用正式工具重新生成契约基线并逐项说明差异（第 5.5 节）。

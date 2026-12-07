@@ -162,12 +162,12 @@
 | PLC worker 与租约 | `src/PlcWorker/Program.cs`、`FoundationWorkerDispatcher.cs`、`FoundationProcessLease.cs`、`src/Logic/Siemens/PortalProcessLease.cs` |
 | 族与发布键注册表 | `src/Adapters.Contracts/PortedFamilies.cs` |
 | Foundation 适配器 | `src/Adapters/Native/`、`src/Adapters/Policy/`、`src/Adapters/build/Adapter.Sources.props` |
-| 版本目录与编译特性 | `src/Logic/Siemens/TiaVersionCatalog.cs`、`eng/msbuild/TiaFeatures.props`、`eng/msbuild/TiaPublicApi.props` |
+| 版本目录与编译特性 | `src/Core/Protocol/Locations/TiaVersionCatalog.cs`、`eng/msbuild/TiaFeatures.props`、`eng/msbuild/TiaPublicApi.props` |
 | V4 信封、错误、计划 | `src/Core/Protocol/V4/` |
 | 工具分类、执行位置、档案、用法 | `src/Logic/ModelContextProtocol/ToolTaxonomy.cs`、`ToolMetadata.cs`、`ToolExecution.cs`、`ToolProfiles.resx`；`src/Shared/ToolUsageCatalog.cs` |
-| 安装布局与数据目录 | `src/Shared/BundleLayout.cs`、`src/Shared/DataLocations.cs` |
+| 安装布局与数据目录 | `src/Core/Protocol/Locations/BundleLayout.cs`、`src/Core/Protocol/Locations/DataLocations.cs` |
 | 审批 | `src/Shared/ApprovalPipe.cs`、`ApprovalProtocol.cs`、`ApprovalSettings.cs`；工作台 `src/Studio/Gui/Services/ApprovalService.cs` |
-| 审计链与调用日志 | `src/Shared/AuditLog.cs`、`AuditInvocation.cs`、`InvocationJournal.cs`、`JournalRetention.cs`、`build-tools/native-call-weaver` |
+| 审计链与调用日志 | `src/Shared/AuditLog.cs`、`AuditInvocation.cs`、`InvocationJournal.cs`、`src/Core/Protocol/Locations/JournalRetention.cs`、`build-tools/native-call-weaver` |
 | 工作台控制与操作端 | `src/Shared/WorkbenchControlPipe.cs`；`src/Core/Protocol/WorkbenchControl*.cs`、`OperatorProtocol.cs`；`src/Core/Security/OperatorPipe.cs`、`LocalPipeSecurity.cs`；`src/FoundationHost/WorkbenchControl*.cs`、`OperatorEndpoint.cs`、`HostRegistration.cs`；`src/Studio/Gui/Control/` |
 | 生成框架 | `src/Logic/Generation/`、`src/Host/Tools/Generation/`、`reference/schemas/standards/v1/`、`templates/standards/` |
 | 导入暂存 | `src/Logic/ModelContextProtocol/ImportStagingStore.cs` |
@@ -249,7 +249,7 @@ runtime/v<发布键>/        （八个发布键相同）
 
 ### 3.2 包根与资源定位
 
-[`BundleLayout.cs`](../../src/Shared/BundleLayout.cs) 以 `manifest/package-manifest.json` 为包根标记，维护资源相对路径和同级产品路由；宿主（含命令行）、工作台和适配器使用同一解析规则。
+[`BundleLayout.cs`](../../src/Core/Protocol/Locations/BundleLayout.cs) 以 `manifest/package-manifest.json` 为包根标记，维护资源相对路径和同级产品路由；宿主（含命令行）、工作台和适配器使用同一解析规则。
 
 - 选择顺序：`--bundle-root <绝对路径>` → `TIA_MCP_BUNDLE_ROOT` → 正式安装或开发锚点；两项显式输入并存时命令行优先。相对路径或缺参数是语法错误（命令行退出 64）；目录不存在或缺根标记退出 70。显式根无效时立即报 `RESOURCE_UNAVAILABLE`，不尝试其他根，不启动工具。启动时选定的根供资源、数据目录和路由共用，并传给子进程。
 - 解析不依赖当前工作目录、`.git` 或写权限，不向祖先目录查找资源，也不读取已退役的 `TIA_MCP_REPOSITORY_ROOT`；资源缺失由 `RequirePath`/`RequireResource` 报 `RESOURCE_UNAVAILABLE`，携带选定根下的预期路径。
@@ -286,7 +286,7 @@ runtime/v<发布键>/        （八个发布键相同）
 
 #### 软件自身的数据目录
 
-[`DataLocations.cs`](../../src/Shared/DataLocations.cs) 在进程首次使用时确定一个数据根，并在链接该源码的程序集之间共享；之后不因环境变量或目录权限变化重新选择：
+[`DataLocations.cs`](../../src/Core/Protocol/Locations/DataLocations.cs) 在进程首次使用时确定一个数据根；宿主、工作台和 Studio 桥接进程只用 `TiaMcp.Core.Protocol` 中的一份，worker 和适配器链接的副本经 AppDomain 数据共享同一选择；之后不因环境变量或目录权限变化重新选择：
 
 1. 非空的 `TIA_MCP_DATA_DIRECTORY`：必须是绝对路径；无效或不可写时报错，不静默回退。
 2. 启动时选定包根下的 `data`：创建目录并写入、删除一个小探测文件，成功才采用。
@@ -809,7 +809,7 @@ stdout 只输出一份信封 JSON，诊断写 stderr；用户要求的人类可�
 
 | 规则 | 位置 |
 |---|---|
-| MUST：一个进程只使用一个准确的 API 身份；解析器核对所选目录和程序集身份（包括 V21 拆分的程序集）。选择发布键不转换 XML、不升级项目，也不让该版不可用的工具变得可用 | `src/Logic/Siemens/TiaVersionCatalog.cs`、`eng/msbuild/TiaPublicApi.props` |
+| MUST：一个进程只使用一个准确的 API 身份；解析器核对所选目录和程序集身份（包括 V21 拆分的程序集）。选择发布键不转换 XML、不升级项目，也不让该版不可用的工具变得可用 | `src/Core/Protocol/Locations/TiaVersionCatalog.cs`、`eng/msbuild/TiaPublicApi.props` |
 | MUST：注册、发现、用法、桥接和被动诊断共用逐工具、逐发布键的支持表；部分动作缺 API 的工具保留，并在原生调用前对该动作返回 `UNSUPPORTED_CAPABILITY`；已知但本版不可用的名称与完全未知的名称可区分 | `src/Adapters.Contracts/PortedFamilies.cs` |
 | MUST：编译期差异只用 `eng/msbuild/TiaFeatures.props` 的特性符号表达（如过程映像服务只在 V21），适配器按精确 PublicAPI 编译八次；运行期不靠工具名或相邻版本推断能力。`TiaFeatureProfile` 选择消费方：`Adapter` 启用 `PLC_*`，`Studio` 启用 `STUDIO_*` | `eng/msbuild/TiaFeatures.props` |
 | MUST：特性符号表的任何变化都要显式审查期望差异：`check-tia-features` 在 Release 配置下求值八版 `DefineConstants`，与提交的期望比较，不还原、不编译、不加载 Siemens API；捕获只写候选文件，从不自动更新期望 | `scripts/checks/tia-feature-expectations.json` |

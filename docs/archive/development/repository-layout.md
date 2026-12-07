@@ -53,7 +53,7 @@ Siemens PublicAPI 是本机构建输入，默认查找仓库根目录下的八�
 
 ## 运行时资源定位
 
-引擎与 Studio 使用 [`BundleLayout.cs`](../../../src/Shared/BundleLayout.cs) 从已知安装/开发输出定位
+引擎与 Studio 使用 [`BundleLayout.cs`](../../../src/Core/Protocol/Locations/BundleLayout.cs) 从已知安装/开发输出定位
 含 `manifest/package-manifest.json` 的包根。完整包放在仓库外仍可使用，无需 `.git`。
 指南、Python 桥接和 CLI 模板相对包根读取；V21 生态目录嵌入宿主程序集 `TiaMcp.EngineHost`（引擎兼容副本同样嵌入），随包 JSON 仅是参考副本。
 包根只由 `--bundle-root`、`TIA_MCP_BUNDLE_ROOT` 或已知安装锚点决定（见[运行时布局](runtime-layout.md)）；旧 `TIA_MCP_REPOSITORY_ROOT` 已删除。

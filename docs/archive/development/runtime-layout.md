@@ -123,7 +123,7 @@ G7-1…G7-7 已完成。完整交付包可放在仓库之外；安装根不需�
 `Package-Release.py`（历史文件，已退役） 按 [`delivery-files.json`](../../../scripts/operations/delivery-files.json) 过滤 Git 文件集，再加入清单中的运行文件，
 排除 `runtime/verification/`。交付包保留资源、用户文档、插件及桥接所用 Python 源码；开发源码、检查脚本和开发文档不分发，不能只复制 EXE。
 
-[`BundleLayout.cs`](../../../src/Shared/BundleLayout.cs) 以 `manifest/package-manifest.json` 为根标记，
+[`BundleLayout.cs`](../../../src/Core/Protocol/Locations/BundleLayout.cs) 以 `manifest/package-manifest.json` 为根标记，
 维护资源相对路径和同级产品路由。公共实现由 `TiaMcp.Logic` 导出，Foundation 宿主（含命令行）与引擎兼容副本共用；
 Studio 与适配器的链接副本保留内部可见性，跨程序集通过 AppDomain 中的字符串共享启动时的选择。
 
@@ -187,7 +187,7 @@ Python 解释器由 `TIA_MCP_PLC_TOOLS_PYTHON` 覆盖；缺省环境位于用户
 
 ### 软件自身的数据目录
 
-[`DataLocations.cs`](../../../src/Shared/DataLocations.cs) 在进程首次使用时确定一个数据根，并在链接该源码的
+[`DataLocations.cs`](../../../src/Core/Protocol/Locations/DataLocations.cs) 在进程首次使用时确定一个数据根，并在链接该源码的
 程序集之间共享缓存；之后不会因环境变量或目录权限变化重新选择。顺序如下：
 
 1. 非空 `TIA_MCP_DATA_DIRECTORY`：必须为绝对路径；无效值报错，不静默回退。
