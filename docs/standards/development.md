@@ -50,7 +50,7 @@
 |---|---|---|
 | T-03 | MUST [P] | A 级的公共 DTO、异常、特性和值对象 `sealed`：默认密封，按设计开放 |
 | T-08 | MUST [P] | 跨版本边界用接口（`IOpennessAdapter` 及各 facet），扩展面不可用时为 `null`；每个抽象至少有一个实现、一个使用方和测试。给已有 facet 增加成员时，八个适配器和所有宿主在同一提交内实现 |
-| T-09 | SHOULD | 值对象和 V4 契约类型不可变：只读属性加构造函数校验（范例 [`Envelope.cs`](../../src/Logic/V4/Envelope.cs)）；线上 DTO 可按序列化器需要保留 setter |
+| T-09 | SHOULD | 值对象和 V4 契约类型不可变：只读属性加构造函数校验（范例 [`Envelope.cs`](../../src/Core/Protocol/V4/Envelope.cs)）；线上 DTO 可按序列化器需要保留 setter |
 | T-10 | SHOULD NOT [P] | 用新增的 `partial` 扩大已有的大类型；`partial` 只用于 XAML、生成代码和文档化的拆分 |
 | T-11 | MUST NOT | 在两个程序集中重复定义同一 DTO、枚举或异常；共享类型放在 A 级契约程序集 |
 | M-05 | SHOULD | 新的内部 API 有两个以上布尔参数时改用枚举或请求对象。[P] MCP 工具参数及镜像它们的 facet（`dryRun`、`confirm`、`overwrite`、`preservePath` 等）是线上形状，保持布尔 |

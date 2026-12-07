@@ -163,7 +163,7 @@
 | 族与发布键注册表 | `src/Adapters.Contracts/PortedFamilies.cs` |
 | Foundation 适配器 | `src/Adapters/Native/`、`src/Adapters/Policy/`、`src/Adapters/build/Adapter.Sources.props` |
 | 版本目录与编译特性 | `src/Logic/Siemens/TiaVersionCatalog.cs`、`eng/msbuild/TiaFeatures.props`、`eng/msbuild/TiaPublicApi.props` |
-| V4 信封、错误、计划 | `src/Logic/V4/` |
+| V4 信封、错误、计划 | `src/Core/Protocol/V4/` |
 | 工具分类、执行位置、档案、用法 | `src/Logic/ModelContextProtocol/ToolTaxonomy.cs`、`ToolMetadata.cs`、`ToolExecution.cs`、`ToolProfiles.resx`；`src/Shared/ToolUsageCatalog.cs` |
 | 安装布局与数据目录 | `src/Shared/BundleLayout.cs`、`src/Shared/DataLocations.cs` |
 | 审批 | `src/Shared/ApprovalPipe.cs`、`ApprovalProtocol.cs`、`ApprovalSettings.cs`；工作台 `src/Studio/Gui/Services/ApprovalService.cs` |
@@ -338,7 +338,7 @@ runtime/v<发布键>/        （八个发布键相同）
 
 ## 4 V4 协议
 
-V4 协议是全部 MCP 工具结果的形状，也被 CLI、批次、worker 通道、审批和审计复用。证据来源是 `src/Logic/V4/`（信封、错误、校验、编解码、分页、计划）、`src/Shared/HostFailurePolicy.cs` 与 `src/Host/Pipeline/McpServer.{ToolBridge,Batch,Exports}.cs`。1.1 [领域 A](https://github.com/asckye/engineering-standards/blob/ec8e722f332cf4ca2091501896037f350bbeb53f/handbook/domains/a-mcp.md) 的通用规则在此不重复。
+V4 协议是全部 MCP 工具结果的形状，也被 CLI、批次、worker 通道、审批和审计复用。证据来源是 `src/Core/Protocol/V4/`（信封、错误、校验、编解码、分页、计划）、`src/Logic/V4/`（宿主行为与其他策略）、`src/Shared/HostFailurePolicy.cs` 与 `src/Host/Pipeline/McpServer.{ToolBridge,Batch,Exports}.cs`。1.1 [领域 A](https://github.com/asckye/engineering-standards/blob/ec8e722f332cf4ca2091501896037f350bbeb53f/handbook/domains/a-mcp.md) 的通用规则在此不重复。
 
 ### 4.1 MCP 修订与 V4 会话
 

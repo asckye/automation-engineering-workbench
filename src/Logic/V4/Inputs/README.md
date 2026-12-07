@@ -19,7 +19,7 @@ object. Where a native scalar string is allowed, its contents remain literal tex
 items and properties as read-only projections without a second value model.
 
 All serialization uses `V4Json`, including converters' supplied options. The one
-new internal `V4Json.ParseInput` hook uses a bounded reader depth of 65 (the largest
+public `V4Json.ParseInput` hook (protocol library) uses a bounded reader depth of 65 (the largest
 family depth budget, 64, plus one). The adapter checks raw character length before
 parsing, then checks parsed elements iteratively. Reader depth failures become
 `LIMIT_EXCEEDED`; their `actual:65` reports a reached lower bound, not the full

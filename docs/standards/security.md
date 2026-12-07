@@ -31,7 +31,7 @@
 
 | 边界 | 穿过边界的内容 | 主要控制 | 代码 |
 |---|---|---|---|
-| MCP 客户端与模型 → FoundationHost | 工具调用、参数、批次 | V4 准入与类型化参数；写调用审批；预览不执行 | `src/Logic/V4/`、`src/FoundationHost/FoundationTools.cs` |
+| MCP 客户端与模型 → FoundationHost | 工具调用、参数、批次 | V4 准入与类型化参数；写调用审批；预览不执行 | `src/Core/Protocol/V4/`（信封、错误与校验）、`src/Logic/V4/`（参数准入与宿主行为）、`src/FoundationHost/FoundationTools.cs` |
 | 项目内容、导入文件 → 模型 | 块注释、变量名、导出的 XML 与源 | 作为数据返回，不作为指令执行；写入仍须审批 | 同上 |
 | 宿主机 → 虚拟机中的 HTTP 端点 | MCP over HTTP | 可信局域网或虚拟机仅主机网络；绑定的 IP 字面量与 Host/Origin 校验；防火墙规则只开放本地子网 | `src/FoundationHost/EngineReleaseHost.cs`、`src/FoundationHost/HostOptions.cs`、`src/Shared/WindowsFirewallRule.cs` |
 | FoundationHost ↔ 工作台审批管道 | 待批请求与决定 | 受保护 DACL、拒绝远程客户端、双方核对 SID；宿主生成 nonce；重放请求被拒绝 | `src/Core/Security/LocalPipeSecurity.cs`、`src/Shared/ApprovalPipe.cs` |
