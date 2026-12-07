@@ -13,6 +13,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using TiaMcp.Core.Security;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 
 namespace TiaOpenness.Gui.Services;
 

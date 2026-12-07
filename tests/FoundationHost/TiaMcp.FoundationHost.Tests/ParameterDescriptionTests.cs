@@ -25,7 +25,7 @@ public sealed class ParameterDescriptionTests : IDisposable
         {
             string id = $"{release}/{descriptor.Name}/{property.Name}";
             string? text = property.Value.TryGetProperty("description", out var description) ? description.GetString()?.Trim() : null;
-            if (TiaOpenness.Shared.CredentialParameters.IsCredential(descriptor.Name, property.Name))
+            if (TiaMcp.Core.Protocol.CredentialParameters.IsCredential(descriptor.Name, property.Name))
                 Assert.Contains("Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.", text);
             Assert.False(string.IsNullOrEmpty(text), id + " is missing a description.");
             Assert.False(text.StartsWith("Exact foundation argument", StringComparison.OrdinalIgnoreCase), id + " has a placeholder.");

@@ -5,6 +5,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4.Inputs;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 using Xunit;
 using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
 using Services = toolpipeline::TiaMcpServer.Siemens.Services;

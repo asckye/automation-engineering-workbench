@@ -12,6 +12,7 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using TiaMcp.Core.Security;
+using TiaMcp.Core.Protocol;
 #if TIA_APPROVAL_PRIVATE_JOURNAL
 using ApprovalDisplayPayload = TiaOpenness.Shared.ApprovalJournalPayload;
 #else

@@ -2,7 +2,6 @@
   <Import Project="../../Shared/AuditSources.props" />
   <Import Project="../../Shared/ApprovalSources.props" />
   <Import Project="../../Shared/WorkbenchControlSources.props" />
-  <Import Project="../../Shared/OperatorSources.props" />
   <ItemGroup><PackageReference Include="ModelContextProtocol.Core" /></ItemGroup>
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -21,6 +20,7 @@
   <ItemGroup><Resource Include="../../../build-tools/assets/AppIcon.ico" Link="Assets/AppIcon.ico" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../../Logic/TiaMcp.Logic.csproj" Aliases="PlcRendering" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../../Core/Security/TiaMcp.Core.Security.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../Core/Protocol/TiaMcp.Core.Protocol.csproj" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../Bridge/TiaOpenness.Bridge.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" /></ItemGroup>
   <ItemGroup>
     <Compile Include="../../Shared/OpennessEnvironment.cs" Link="Configuration/OpennessEnvironment.cs" />

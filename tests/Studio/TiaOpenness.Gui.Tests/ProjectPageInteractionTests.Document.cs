@@ -193,8 +193,8 @@ public sealed partial class ProjectPageInteractionTests
             var (window, _, _) = WorkbenchControlTests.Window();
             try
             {
-                var request = WorkbenchControlTests.Request(TiaOpenness.Shared.WorkbenchControlOperation.PrefillForm);
-                Assert.Equal(TiaOpenness.Shared.WorkbenchControlStatus.Done, window.ApplyControl(request).Status);
+                var request = WorkbenchControlTests.Request(TiaMcp.Core.Protocol.WorkbenchControlOperation.PrefillForm);
+                Assert.Equal(TiaMcp.Core.Protocol.WorkbenchControlStatus.Done, window.ApplyControl(request).Status);
                 var notice = window.FindToastCard("ai-prefill")!.Notice;
                 void CheckCard()
                 {

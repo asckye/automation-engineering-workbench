@@ -46,7 +46,7 @@ public sealed class WorkbenchApprovalConfirmationTests(WpfContext wpf)
             try
             {
                 var chip = window.ApprovalStatusButton;
-                Assert.Equal(TiaOpenness.Shared.WorkbenchControlStatus.Done, window.ApplyControl(WorkbenchControlTests.Request()).Status);
+                Assert.Equal(TiaMcp.Core.Protocol.WorkbenchControlStatus.Done, window.ApplyControl(WorkbenchControlTests.Request()).Status);
                 Assert.True(guard.ShouldBlock(chip));
                 UnifiedDesktopTests.ClickControl(chip);
                 Assert.True(window.Approvals.Enabled);

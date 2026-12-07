@@ -1,6 +1,7 @@
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 
 namespace TiaMcp.FoundationHost;
 

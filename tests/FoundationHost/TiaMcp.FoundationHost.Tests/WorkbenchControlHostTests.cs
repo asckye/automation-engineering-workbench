@@ -11,6 +11,7 @@ using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 using Xunit;
 using Taxonomy = TiaMcpServer.ModelContextProtocol.ToolTaxonomy;
 using Descriptor = toolpipeline::TiaMcpServer.ModelContextProtocol.ToolDescriptor;

@@ -14,6 +14,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaOpenness.Gui.Services;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 
 namespace TiaOpenness.Gui.Tests;
 

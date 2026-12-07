@@ -133,7 +133,7 @@ public sealed class LateCalls
     {
         var result = ReadStored(release, id, unsettled, out var bytes);
         if (bytes != null) result = JsonSerializer.Deserialize<CallToolResult>(bytes, ModelContextProtocol.McpJsonUtilities.DefaultOptions);
-        TiaOpenness.Shared.ToolCallTiming.Active?.PreserveRetrievedResult(result?.StructuredContent);
+        TiaMcp.Core.Protocol.ToolCallTiming.Active?.PreserveRetrievedResult(result?.StructuredContent);
         if (Current.Value is { } call && ReferenceEquals(call.owner, this))
         {
             var meta = (result?.StructuredContent as JsonObject)?["meta"] as JsonObject;

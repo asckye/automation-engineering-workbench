@@ -11,6 +11,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using TiaOpenness.Gui.ControlChannel;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 using Xunit;
 using static TiaOpenness.Gui.Tests.WorkbenchControlTests;
 

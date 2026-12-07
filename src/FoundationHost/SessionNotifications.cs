@@ -3,6 +3,7 @@ using System.Threading.Channels;
 using ModelContextProtocol.Server;
 using ModelContextProtocol;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 
 namespace TiaMcp.FoundationHost;
 

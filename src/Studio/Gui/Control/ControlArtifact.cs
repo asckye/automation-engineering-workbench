@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 
 namespace TiaOpenness.Gui.ControlChannel;
 

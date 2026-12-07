@@ -6,6 +6,7 @@ using TiaMcp.Core.Security;
 using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 
 namespace TiaMcp.FoundationHost;
 

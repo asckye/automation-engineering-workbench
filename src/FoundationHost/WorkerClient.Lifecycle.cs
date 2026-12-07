@@ -92,7 +92,7 @@ internal sealed partial class WorkerClient
                 process.BeginErrorReadLine();
                 channel=new ChannelClient(process.StandardOutput.BaseStream,process.StandardInput.BaseStream,
                     new ChannelIdentity(releaseKey,workerHash,adapterHash,process.Id,nonce)) {
-                    UnsettledRequests = UnsettledRequestIds, ObserveReplyTime = TiaOpenness.Shared.ToolCallTiming.RecordWorkerReply,
+                    UnsettledRequests = UnsettledRequestIds, ObserveReplyTime = TiaMcp.Core.Protocol.ToolCallTiming.RecordWorkerReply,
                     ObserveWriteDispatch = DispatchJournal.NativeCallStarted };
             }
         }

@@ -69,6 +69,8 @@ public sealed class StaticCheckVectorTests
     public void DeadReferenceCheckIncludesFoundationHostRegistrations()
         => Assert.Equal(0, DeadToolReferences.Run(Root, false));
     [Fact]
+    public void DeadReferenceCheckScansTheCoreLibraries() => Assert.Contains("src/Core", DeadToolReferences.Roots);
+    [Fact]
     public void GenericDictionaryUsesPythonMappingSemantics() => Assert.Equal("{\"a\": 1}", PythonJson.Dumps(new Dictionary<string, int> { ["a"] = 1 }));
 
     internal static CommandResult RunCommand(string command, string[] arguments)

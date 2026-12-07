@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.FoundationHost;
 using TiaMcpServer.ModelContextProtocol;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
 using Xunit;
 

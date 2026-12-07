@@ -62,6 +62,7 @@ namespace TiaOpenness.Core.Environment
                 yield return TiaOpenness.Shared.BundleLayout.WorkerPath(root, key);
                 yield return Path.Combine(directory, "TiaMcp.WorkerChannel.dll");
                 yield return Path.Combine(directory, "TiaMcp.Core.Security.dll");
+                yield return Path.Combine(directory, "TiaMcp.Core.Protocol.dll");
                 yield return Path.Combine(directory, "worker", "TiaMcp.Adapters.Contracts.dll");
                 yield return Path.Combine(directory, "worker", "TiaMcp.Core.Security.dll");
                 yield return Path.Combine(directory, "worker", "TiaMcp.Adapter." + key + ".dll");

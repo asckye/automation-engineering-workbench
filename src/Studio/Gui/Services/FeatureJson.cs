@@ -57,7 +57,7 @@ public static class FeatureJson
         return false;
     }
 
-    private static readonly string[] CredentialFields = TiaOpenness.Shared.CredentialParameters.Names.Select(field => field.ToLowerInvariant()).ToArray();
+    private static readonly string[] CredentialFields = TiaMcp.Core.Protocol.CredentialParameters.Names.Select(field => field.ToLowerInvariant()).ToArray();
 
     private static bool DeclaredCredential(ReadOnlySpan<char> name)
     {

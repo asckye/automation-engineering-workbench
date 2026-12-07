@@ -9,6 +9,7 @@ using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 using Xunit;
 using Engine = toolpipeline::TiaMcp.FoundationHost;
 using Session = foundationhost::TiaMcp.FoundationHost.HostSession;

@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.Core.Security;
 using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 
 namespace TiaMcp.FoundationHost;
 

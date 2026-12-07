@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Text.Json.Nodes;
 using System.Threading;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Core.Protocol
 {
     // A tools/call can span several worker requests and Workbench decisions.
-    internal sealed class ToolCallTiming : IDisposable
+    public sealed class ToolCallTiming : IDisposable
     {
         private static readonly AsyncLocal<ToolCallTiming?> Current = new();
-        internal static ToolCallTiming? Active => Current.Value;
+        public static ToolCallTiming? Active => Current.Value;
         private readonly ToolCallTiming? previous = Current.Value;
         private readonly Func<TimeSpan> elapsed;
         private readonly object gate = new();
@@ -20,25 +20,25 @@ namespace TiaOpenness.Shared
         private bool missingWorkerTime;
         private HashSet<(string? Tool, string? RequestId)>? retrievedResults;
 
-        internal ToolCallTiming(Func<TimeSpan> elapsed)
+        public ToolCallTiming(Func<TimeSpan> elapsed)
         {
             this.elapsed = elapsed;
             Current.Value = this;
         }
 
         // Leave space when fitting a page before the outer host stamps its final times.
-        internal static int ReservedJsonChars => Current.Value == null ? 0 :
+        public static int ReservedJsonChars => Current.Value == null ? 0 :
             ",\"elapsedMs\":,\"approvalWaitMs\":,\"workerElapsedMs\":".Length + 3 * 19;
 
-        internal static JsonObject? Meta(JsonNode? body) => body is JsonObject envelope && envelope["schemaVersion"] is JsonValue version
+        public static JsonObject? Meta(JsonNode? body) => body is JsonObject envelope && envelope["schemaVersion"] is JsonValue version
             && version.TryGetValue<int>(out var number) && number == 4 ? envelope["meta"] as JsonObject : null;
 
-        internal static IDisposable? BeginApprovalWait() => Current.Value is { } timing ? new ApprovalWait(timing) : null;
+        public static IDisposable? BeginApprovalWait() => Current.Value is { } timing ? new ApprovalWait(timing) : null;
 
         private sealed class ApprovalWait : IDisposable
         {
             private readonly ToolCallTiming timing;
-            internal ApprovalWait(ToolCallTiming timing)
+            public ApprovalWait(ToolCallTiming timing)
             {
                 this.timing = timing;
                 lock (timing.gate)
@@ -52,7 +52,7 @@ namespace TiaOpenness.Shared
             }
         }
 
-        internal static void RecordWorkerReply(long? milliseconds)
+        public static void RecordWorkerReply(long? milliseconds)
         {
             if (Current.Value is not { } timing) return;
             lock (timing.gate)
@@ -64,13 +64,13 @@ namespace TiaOpenness.Shared
         }
 
         // Lookup can return a copy, a running snapshot or an evicted summary, including through CallTool.
-        internal void PreserveRetrievedResult(JsonNode? body)
+        public void PreserveRetrievedResult(JsonNode? body)
         {
             if (Meta(body) is not { } meta) return;
             lock (gate) (retrievedResults ??= new()).Add(((string?)meta["tool"], (string?)meta["requestId"]));
         }
 
-        internal bool TryWrite(JsonObject meta)
+        public bool TryWrite(JsonObject meta)
         {
             lock (gate)
             {

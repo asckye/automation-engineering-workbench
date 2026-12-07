@@ -1,5 +1,0 @@
-<Project>
-  <ItemGroup>
-    <Compile Include="$(MSBuildThisFileDirectory)OperatorProtocol.cs" Link="Shared/OperatorProtocol.cs" />
-  </ItemGroup>
-</Project>

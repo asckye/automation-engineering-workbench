@@ -38,7 +38,7 @@ namespace TiaMcpServer.ModelContextProtocol
             _ = TiaMcp.FoundationHost.CanonicalParameterTool.ApplyDefaults(name, args, out var defaultError, prepareDirectory: false);
             if (defaultError != null) return V4Reject("PreviewToolCall", defaultError);
 #endif
-            bool referenced = TiaOpenness.Shared.CredentialParameters.ReadReferences(name, args.Json, "", out _).Length != 0;
+            bool referenced = TiaMcp.Core.Protocol.CredentialParameters.ReadReferences(name, args.Json, "", out _).Length != 0;
             var error = ToolInvoker.Bind(name, args, out _);
             var result = await AnalyzePreview(name, args, error).ConfigureAwait(false);
             return CredentialScope.Finish(result, referenced);

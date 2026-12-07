@@ -12,6 +12,7 @@ using MotionInputs = toolpipeline::TiaMcpServer.Siemens.MotionProDiagClassicHmiL
 using StartdriveLogic = toolpipeline::TiaMcpServer.Siemens.StartdriveLogic;
 using TiaMcpServer.Siemens;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 using Xunit;
 
 namespace TiaMcp.EngineHost.Tests;

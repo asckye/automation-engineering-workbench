@@ -17,6 +17,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

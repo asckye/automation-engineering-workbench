@@ -11,6 +11,7 @@ using System.Windows.Threading;
 using Microsoft.Win32.SafeHandles;
 using TiaMcp.Core.Security;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 
 namespace TiaOpenness.Gui.ControlChannel;
 

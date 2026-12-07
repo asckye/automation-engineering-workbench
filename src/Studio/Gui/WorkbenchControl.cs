@@ -14,6 +14,7 @@ using TiaOpenness.Gui.Localization;
 using TiaOpenness.Gui.Services;
 using TiaOpenness.Gui.ViewModels;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 
 namespace TiaOpenness.Gui;
 

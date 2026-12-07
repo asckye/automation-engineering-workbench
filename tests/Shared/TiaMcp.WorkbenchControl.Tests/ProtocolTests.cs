@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 using Xunit;
 
 namespace TiaMcp.WorkbenchControl.Tests;
@@ -26,6 +27,19 @@ public sealed class ProtocolTests
     {
         using var stream = Frame(json);
         await Assert.ThrowsAsync<InvalidDataException>(() => WorkbenchControlFrames.Read<WorkbenchControlRequest>(stream, default));
+    }
+    [Fact]
+    public void OriginReleaseKeysMatchTheVersionCatalogInOrder()
+    {
+        var field = typeof(WorkbenchControlProtocol).GetField("ReleaseKeys",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+        Assert.NotNull(field);
+        Assert.Equal(TiaMcp.Versioning.TiaVersionCatalog.All.Select(release => release.Key), (string[])field.GetValue(null)!);
+        foreach (var key in TiaMcp.Versioning.TiaVersionCatalog.All.Select(release => release.Key))
+        {
+            var request = Request(); request.Origin.ReleaseKey = key;
+            WorkbenchControlProtocol.Validate(request);
+        }
     }
     public static IEnumerable<object[]> Operations()
     {

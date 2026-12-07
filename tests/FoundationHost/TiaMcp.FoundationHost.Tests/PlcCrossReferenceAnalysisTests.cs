@@ -70,10 +70,11 @@ public sealed class PlcCrossReferenceAnalysisTests
     [Fact]
     public void Human_consent_is_absent_from_control_and_approval_contracts_and_file_tools_cannot_target_it()
     {
-        Assert.DoesNotContain(Enum.GetNames<TiaOpenness.Shared.WorkbenchControlOperation>(), n => n.Contains("CrossReference", StringComparison.OrdinalIgnoreCase));
-        Assert.DoesNotContain(Enum.GetNames<TiaOpenness.Shared.WorkbenchPage>(), n => n.Contains("Settings", StringComparison.OrdinalIgnoreCase));
-        Assert.DoesNotContain(Enum.GetNames<TiaOpenness.Shared.WorkbenchPrefillForm>(), n => n.Contains("Settings", StringComparison.OrdinalIgnoreCase));
-        foreach (var type in new[] { typeof(TiaOpenness.Shared.WorkbenchControlRequest), typeof(TiaOpenness.Shared.ApprovalSettings) })
+        Assert.DoesNotContain(Enum.GetNames<TiaMcp.Core.Protocol.WorkbenchControlOperation>(),
+            n => n.Contains("CrossReference", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(Enum.GetNames<TiaMcp.Core.Protocol.WorkbenchPage>(), n => n.Contains("Settings", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(Enum.GetNames<TiaMcp.Core.Protocol.WorkbenchPrefillForm>(), n => n.Contains("Settings", StringComparison.OrdinalIgnoreCase));
+        foreach (var type in new[] { typeof(TiaMcp.Core.Protocol.WorkbenchControlRequest), typeof(TiaOpenness.Shared.ApprovalSettings) })
             Assert.DoesNotContain(type.GetProperties(), p => p.Name.Contains("CrossReference", StringComparison.OrdinalIgnoreCase));
         string name = "native-cross-references-" + Guid.NewGuid().ToString("N") + ".settings";
         string file = Path.Combine(Path.GetTempPath(), "approval.settings.sessions", name);
@@ -121,7 +122,7 @@ public sealed class PlcCrossReferenceAnalysisTests
             using var session = new ConsentSession(peer == "foreign-owner");
             using var member = registration.Register(session);
             using var stream = new MemoryStream();
-            await TiaOpenness.Shared.OperatorProtocol.Write(stream, new TiaOpenness.Shared.OperatorHandshake {
+            await TiaMcp.Core.Protocol.OperatorProtocol.Write(stream, new TiaMcp.Core.Protocol.OperatorHandshake {
                 Action = "native-cross-references", SessionKey = session.SessionKey,
                 Workbench = new() { Pid = peer == "spoofed" ? Environment.ProcessId + 1 : Environment.ProcessId, Version = "fixture" } }, CancellationToken.None);
             long requestBytes = stream.Length; stream.Position = 0;
@@ -149,13 +150,13 @@ public sealed class PlcCrossReferenceAnalysisTests
     public async Task Consent_cannot_be_added_to_an_ordinary_operator_handshake(string action)
     {
         using var stream = new MemoryStream();
-        await TiaOpenness.Shared.OperatorProtocol.Write(stream, new {
+        await TiaMcp.Core.Protocol.OperatorProtocol.Write(stream, new {
             protocol = "tiamcp.operator", version = 1, action, sessionKey = action == "attach" ? Guid.NewGuid().ToString("N") : null,
             nativeCrossReferencesAllowed = true, workbench = new { pid = Environment.ProcessId, version = "fixture" }
         }, CancellationToken.None);
         stream.Position = 0;
         var error = await Assert.ThrowsAsync<InvalidDataException>(() =>
-            TiaOpenness.Shared.OperatorProtocol.Read<TiaOpenness.Shared.OperatorHandshake>(stream, CancellationToken.None));
+            TiaMcp.Core.Protocol.OperatorProtocol.Read<TiaMcp.Core.Protocol.OperatorHandshake>(stream, CancellationToken.None));
         Assert.IsType<JsonException>(error.InnerException);
     }
 

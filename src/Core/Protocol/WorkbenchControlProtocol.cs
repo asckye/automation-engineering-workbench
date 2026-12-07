@@ -5,23 +5,23 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Core.Protocol
 {
-    internal enum WorkbenchControlOperation { DisplayPage, DisplayBlock, DisplayCall, DisplayLadder, DisplayAtlas, ReadState, ReadSelection, PrefillForm }
-    internal enum WorkbenchPage { Overview, Blocks, VersionControl, Calls, Audit, Environment, Log }
-    internal enum WorkbenchControlStatus { Done, Refused, Failed }
-    internal enum WorkbenchControlError {
+    public enum WorkbenchControlOperation { DisplayPage, DisplayBlock, DisplayCall, DisplayLadder, DisplayAtlas, ReadState, ReadSelection, PrefillForm }
+    public enum WorkbenchPage { Overview, Blocks, VersionControl, Calls, Audit, Environment, Log }
+    public enum WorkbenchControlStatus { Done, Refused, Failed }
+    public enum WorkbenchControlError {
         ResourceUnavailable, AccessDenied, UnsupportedCapability, PreconditionFailed, IdentityMismatch, NotFound, TargetAmbiguous, Timeout, InternalError,
             InvalidArgument
     }
-    internal enum WorkbenchPrefillForm { InspectionRules, BlockFilter, BlockSelection, ConnectProject, ExportBlocks, ImportBlocks }
-    internal enum WorkbenchPrefillMode { Set, Clear }
-    internal enum WorkbenchSessionSource { WorkbenchBridge, SharedMcpSession }
-    internal enum WorkbenchControlNotificationKind { StateChanged }
-    internal enum WorkbenchRenderKind { Ladder, Atlas }
+    public enum WorkbenchPrefillForm { InspectionRules, BlockFilter, BlockSelection, ConnectProject, ExportBlocks, ImportBlocks }
+    public enum WorkbenchPrefillMode { Set, Clear }
+    public enum WorkbenchSessionSource { WorkbenchBridge, SharedMcpSession }
+    public enum WorkbenchControlNotificationKind { StateChanged }
+    public enum WorkbenchRenderKind { Ladder, Atlas }
 
     [JsonConverter(typeof(WorkbenchControlRequestConverter))]
-    internal sealed class WorkbenchControlRequest
+    public sealed class WorkbenchControlRequest
     {
         public string Protocol { get; set; } = WorkbenchControlProtocol.Name;
         public int Version { get; set; } = WorkbenchControlProtocol.Version;
@@ -30,13 +30,13 @@ namespace TiaOpenness.Shared
         public WorkbenchControlOrigin Origin { get; set; } = new WorkbenchControlOrigin();
         public WorkbenchControlOperation Operation { get; set; }
         public WorkbenchControlArguments Arguments { get; set; } = new WorkbenchReadStateArguments();
-        internal int TimeoutSeconds => Operation == WorkbenchControlOperation.ReadState || Operation == WorkbenchControlOperation.ReadSelection ? 2 : 5;
-        internal WorkbenchControlError? CheckDeadline(DateTimeOffset now)
+        public int TimeoutSeconds => Operation == WorkbenchControlOperation.ReadState || Operation == WorkbenchControlOperation.ReadSelection ? 2 : 5;
+        public WorkbenchControlError? CheckDeadline(DateTimeOffset now)
             => DeadlineUtc <= now ? WorkbenchControlError.Timeout
                 : DeadlineUtc > now.AddSeconds(TimeoutSeconds) ? WorkbenchControlError.InvalidArgument : (WorkbenchControlError?)null;
     }
 
-    internal sealed class WorkbenchControlOrigin
+    public sealed class WorkbenchControlOrigin
     {
         [JsonRequired] public string Host { get; set; } = "foundation";
         [JsonRequired] public string ReleaseKey { get; set; } = "";
@@ -45,72 +45,72 @@ namespace TiaOpenness.Shared
         [JsonRequired] public string ClientName { get; set; } = "";
         [JsonRequired] public string? BoundProjectFile { get; set; }
     }
-    internal abstract class WorkbenchControlArguments { }
-    internal sealed class WorkbenchDisplayPageArguments : WorkbenchControlArguments
+    public abstract class WorkbenchControlArguments { }
+    public sealed class WorkbenchDisplayPageArguments : WorkbenchControlArguments
     { [JsonRequired] public WorkbenchPage Page { get; set; } }
-    internal sealed class WorkbenchDisplayBlockArguments : WorkbenchControlArguments
+    public sealed class WorkbenchDisplayBlockArguments : WorkbenchControlArguments
     {
         [JsonRequired] public string SoftwarePath { get; set; } = "";
         [JsonRequired] public string BlockPath { get; set; } = "";
     }
-    internal sealed class WorkbenchDisplayCallArguments : WorkbenchControlArguments
+    public sealed class WorkbenchDisplayCallArguments : WorkbenchControlArguments
     { [JsonRequired] public string RequestId { get; set; } = ""; }
-    internal sealed class WorkbenchDisplayLadderArguments : WorkbenchControlArguments
+    public sealed class WorkbenchDisplayLadderArguments : WorkbenchControlArguments
     {
         [JsonRequired] public string SoftwarePath { get; set; } = "";
         [JsonRequired] public string BlockPath { get; set; } = "";
         public string? RenderRequestId { get; set; }
         public WorkbenchRenderArtifact? Artifact { get; set; }
     }
-    internal sealed class WorkbenchDisplayAtlasArguments : WorkbenchControlArguments
+    public sealed class WorkbenchDisplayAtlasArguments : WorkbenchControlArguments
     {
         public string? RenderRequestId { get; set; }
         public WorkbenchRenderArtifact? Artifact { get; set; }
     }
-    internal sealed class WorkbenchRenderArtifact
+    public sealed class WorkbenchRenderArtifact
     {
         [JsonRequired] public string RequestId { get; set; } = "";
         [JsonRequired] public string Path { get; set; } = "";
         [JsonRequired] public string Sha256 { get; set; } = "";
         [JsonRequired] public WorkbenchRenderKind Kind { get; set; }
     }
-    internal sealed class WorkbenchReadStateArguments : WorkbenchControlArguments { }
-    internal sealed class WorkbenchReadSelectionArguments : WorkbenchControlArguments
+    public sealed class WorkbenchReadStateArguments : WorkbenchControlArguments { }
+    public sealed class WorkbenchReadSelectionArguments : WorkbenchControlArguments
     {
         public int Offset { get; set; }
         public int Limit { get; set; } = 100;
     }
     [JsonConverter(typeof(WorkbenchPrefillArgumentsConverter))]
-    internal sealed class WorkbenchPrefillArguments : WorkbenchControlArguments
+    public sealed class WorkbenchPrefillArguments : WorkbenchControlArguments
     {
         public WorkbenchPrefillForm Form { get; set; }
         public WorkbenchPrefillMode Mode { get; set; }
         public WorkbenchPrefillFields Fields { get; set; } = new WorkbenchInspectionRulesFields();
     }
-    internal abstract class WorkbenchPrefillFields { }
-    internal sealed class WorkbenchInspectionRulesFields : WorkbenchPrefillFields
+    public abstract class WorkbenchPrefillFields { }
+    public sealed class WorkbenchInspectionRulesFields : WorkbenchPrefillFields
     { public string? NamePattern { get; set; } }
-    internal sealed class WorkbenchBlockFilterFields : WorkbenchPrefillFields
+    public sealed class WorkbenchBlockFilterFields : WorkbenchPrefillFields
     { public string? Filter { get; set; } }
-    internal sealed class WorkbenchBlockSelectionFields : WorkbenchPrefillFields
+    public sealed class WorkbenchBlockSelectionFields : WorkbenchPrefillFields
     {
         public string? SoftwarePath { get; set; }
         public string[]? BlockPaths { get; set; }
     }
-    internal sealed class WorkbenchConnectProjectFields : WorkbenchPrefillFields
+    public sealed class WorkbenchConnectProjectFields : WorkbenchPrefillFields
     { public string? ProjectPath { get; set; } }
-    internal sealed class WorkbenchExportBlocksFields : WorkbenchPrefillFields
+    public sealed class WorkbenchExportBlocksFields : WorkbenchPrefillFields
     {
         public string? OutputDirectory { get; set; }
         public string? Format { get; set; }
     }
-    internal sealed class WorkbenchImportBlocksFields : WorkbenchPrefillFields
+    public sealed class WorkbenchImportBlocksFields : WorkbenchPrefillFields
     {
         public string[]? Paths { get; set; }
         public bool? Overwrite { get; set; }
     }
 
-    internal sealed class WorkbenchControlResponse
+    public sealed class WorkbenchControlResponse
     {
         [JsonRequired] public string Protocol { get; set; } = WorkbenchControlProtocol.Name;
         [JsonRequired] public int Version { get; set; } = WorkbenchControlProtocol.Version;
@@ -120,7 +120,7 @@ namespace TiaOpenness.Shared
         [JsonRequired] public WorkbenchControlRefusal? Refusal { get; set; }
         [JsonRequired] public WorkbenchControlInfo Workbench { get; set; } = new WorkbenchControlInfo();
     }
-    internal sealed class WorkbenchControlInfo
+    public sealed class WorkbenchControlInfo
     {
         [JsonRequired] public string Version { get; set; } = "";
         [JsonRequired] public int[] Contracts { get; set; } = new[] { 1 };
@@ -128,7 +128,7 @@ namespace TiaOpenness.Shared
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? BlockedBy { get; set; }
     }
-    internal sealed class WorkbenchControlRefusal
+    public sealed class WorkbenchControlRefusal
     {
         [JsonRequired] public WorkbenchControlError Code { get; set; }
         [JsonRequired] public string Condition { get; set; } = "";
@@ -144,7 +144,7 @@ namespace TiaOpenness.Shared
         public string? Resource { get; set; }
     }
     // A closed result shape covers the eight operations; UI snapshots contain no native proxies.
-    internal sealed class WorkbenchControlData
+    public sealed class WorkbenchControlData
     {
         public WorkbenchPage? Page { get; set; }
         public WorkbenchPage? PreviousPage { get; set; }
@@ -169,51 +169,51 @@ namespace TiaOpenness.Shared
         public string[]? Applied { get; set; }
         public bool? AwaitingConfirmation { get; set; }
     }
-    internal sealed class WorkbenchDevice
+    public sealed class WorkbenchDevice
     {
         [JsonRequired] public string Id { get; set; } = "";
         [JsonRequired] public string DisplayName { get; set; } = "";
     }
-    internal sealed class WorkbenchBlock
+    public sealed class WorkbenchBlock
     {
         [JsonRequired] public string Path { get; set; } = "";
         public string? Name { get; set; }
         [JsonRequired] public string Kind { get; set; } = "";
         [JsonRequired] public int Number { get; set; }
     }
-    internal sealed class WorkbenchSession
+    public sealed class WorkbenchSession
     {
         [JsonRequired] public WorkbenchSessionSource Source { get; set; }
         [JsonRequired] public bool Connected { get; set; }
         [JsonRequired] public WorkbenchProject? Project { get; set; }
         public string? SessionKey { get; set; }
     }
-    internal sealed class WorkbenchProject
+    public sealed class WorkbenchProject
     {
         [JsonRequired] public string Name { get; set; } = "";
         [JsonRequired] public string Path { get; set; } = "";
     }
     [JsonConverter(typeof(WorkbenchPrefillStateConverter))]
-    internal sealed class WorkbenchPrefillState
+    public sealed class WorkbenchPrefillState
     {
         public WorkbenchPrefillForm Form { get; set; }
         public WorkbenchPrefillFields Fields { get; set; } = new WorkbenchInspectionRulesFields();
         [JsonRequired] public WorkbenchControlOrigin Origin { get; set; } = new WorkbenchControlOrigin();
     }
-    internal sealed class WorkbenchCall
+    public sealed class WorkbenchCall
     {
         [JsonRequired] public string RequestId { get; set; } = "";
         [JsonRequired] public string Tool { get; set; } = "";
         [JsonRequired] public string Result { get; set; } = "";
     }
-    internal sealed class WorkbenchPaging
+    public sealed class WorkbenchPaging
     {
         [JsonRequired] public int Offset { get; set; }
         [JsonRequired] public int Limit { get; set; }
         [JsonRequired] public int Total { get; set; }
     }
     // Snapshot notification DTO only; v1's per-call transport does not subscribe or push it.
-    internal sealed class WorkbenchControlNotification
+    public sealed class WorkbenchControlNotification
     {
         [JsonRequired] public string Protocol { get; set; } = WorkbenchControlProtocol.Name;
         [JsonRequired] public int Version { get; set; } = WorkbenchControlProtocol.Version;
@@ -221,13 +221,13 @@ namespace TiaOpenness.Shared
         [JsonRequired] public WorkbenchControlData State { get; set; } = new WorkbenchControlData();
     }
 
-    internal static class WorkbenchControlProtocol
+    public static class WorkbenchControlProtocol
     {
-        private static readonly string[] ReleaseKeys = TiaMcp.Versioning.TiaVersionCatalog.All.Select(release => release.Key).ToArray();
+        private static readonly string[] ReleaseKeys = TiaMcp.Adapters.Contracts.ReleaseRange.All;
 
-        internal const string Name = "tiamcp.workbench-control";
-        internal const int Version = 1;
-        internal static readonly JsonSerializerOptions Json = CreateOptions();
+        public const string Name = "tiamcp.workbench-control";
+        public const int Version = 1;
+        public static readonly JsonSerializerOptions Json = CreateOptions();
         private static JsonSerializerOptions CreateOptions()
         {
             var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -249,7 +249,7 @@ namespace TiaOpenness.Shared
             options.Converters.Add(new WorkbenchClosedEnum<WorkbenchRenderKind>("ladder", "atlas"));
             return options;
         }
-        internal static Type ArgumentType(WorkbenchControlOperation operation)
+        public static Type ArgumentType(WorkbenchControlOperation operation)
         {
             switch (operation)
             {
@@ -264,7 +264,7 @@ namespace TiaOpenness.Shared
                 default: throw new InvalidDataException("Invalid control operation.");
             }
         }
-        internal static Type FieldType(WorkbenchPrefillForm form)
+        public static Type FieldType(WorkbenchPrefillForm form)
         {
             switch (form)
             {
@@ -277,10 +277,10 @@ namespace TiaOpenness.Shared
                 default: throw new InvalidDataException("Invalid prefill form.");
             }
         }
-        internal static bool IsHex(string? text, int length) => text != null && text.Length == length && text.All(c => "0123456789abcdef".Contains(c));
-        internal static void Require(bool condition)
+        public static bool IsHex(string? text, int length) => text != null && text.Length == length && text.All(c => "0123456789abcdef".Contains(c));
+        public static void Require(bool condition)
         { if (!condition) throw new InvalidDataException("Invalid workbench control frame."); }
-        internal static void Validate(object frame)
+        public static void Validate(object frame)
         {
             if (frame is WorkbenchControlRequest request)
             {
@@ -374,7 +374,7 @@ namespace TiaOpenness.Shared
                 ValidateOrigin(data.Prefill.Origin!);
             }
         }
-        internal static WorkbenchControlResponse? Negotiate(WorkbenchControlRequest request, string workbenchVersion)
+        public static WorkbenchControlResponse? Negotiate(WorkbenchControlRequest request, string workbenchVersion)
         {
             Validate(request);
             if (request.Version == Version) return null;
@@ -384,11 +384,11 @@ namespace TiaOpenness.Shared
                 Workbench = new WorkbenchControlInfo { Version = workbenchVersion, Contracts = new[] { Version } } };
         }
     }
-    internal sealed class WorkbenchClosedEnum<T> : JsonConverter<T> where T : struct, Enum
+    public sealed class WorkbenchClosedEnum<T> : JsonConverter<T> where T : struct, Enum
     {
         private readonly T[] values = (T[])Enum.GetValues(typeof(T));
         private readonly string[] names;
-        internal WorkbenchClosedEnum(params string[] names) { this.names = names; }
+        public WorkbenchClosedEnum(params string[] names) { this.names = names; }
         public override T Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
         {
             if (reader.TokenType != JsonTokenType.String) throw new JsonException("Expected a closed control enum.");
@@ -402,9 +402,9 @@ namespace TiaOpenness.Shared
             writer.WriteStringValue(names[index]);
         }
     }
-    internal sealed class WorkbenchControlRequestConverter : JsonConverter<WorkbenchControlRequest>
+    public sealed class WorkbenchControlRequestConverter : JsonConverter<WorkbenchControlRequest>
     {
-        internal sealed class Wire
+        public sealed class Wire
         {
             [JsonRequired] public string Protocol { get; set; } = "";
             [JsonRequired] public int Version { get; set; }
@@ -433,9 +433,9 @@ namespace TiaOpenness.Shared
             writer.WriteEndObject();
         }
     }
-    internal sealed class WorkbenchPrefillArgumentsConverter : JsonConverter<WorkbenchPrefillArguments>
+    public sealed class WorkbenchPrefillArgumentsConverter : JsonConverter<WorkbenchPrefillArguments>
     {
-        internal sealed class Wire
+        public sealed class Wire
         {
             [JsonRequired] public WorkbenchPrefillForm Form { get; set; }
             [JsonRequired] public WorkbenchPrefillMode Mode { get; set; }
@@ -456,9 +456,9 @@ namespace TiaOpenness.Shared
             writer.WriteEndObject();
         }
     }
-    internal sealed class WorkbenchPrefillStateConverter : JsonConverter<WorkbenchPrefillState>
+    public sealed class WorkbenchPrefillStateConverter : JsonConverter<WorkbenchPrefillState>
     {
-        internal sealed class Wire
+        public sealed class Wire
         {
             [JsonRequired] public WorkbenchPrefillForm Form { get; set; }
             [JsonRequired] public JsonElement Fields { get; set; }

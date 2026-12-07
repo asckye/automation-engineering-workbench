@@ -6,13 +6,13 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Core.Protocol
 {
     // This parser deliberately shares neither DTOs nor framing code with other channels.
-    internal static class WorkbenchControlFrames
+    public static class WorkbenchControlFrames
     {
-        internal const int MaximumBytes = 256 * 1024;
-        internal static async Task Write<T>(Stream stream, T frame, CancellationToken token)
+        public const int MaximumBytes = 256 * 1024;
+        public static async Task Write<T>(Stream stream, T frame, CancellationToken token)
         {
             if (frame == null) throw new InvalidDataException("Missing workbench control frame.");
             WorkbenchControlProtocol.Validate(frame);
@@ -25,7 +25,7 @@ namespace TiaOpenness.Shared
             await stream.WriteAsync(data, 0, data.Length, token).ConfigureAwait(false);
             await stream.FlushAsync(token).ConfigureAwait(false);
         }
-        internal static async Task<T> Read<T>(Stream stream, CancellationToken token)
+        public static async Task<T> Read<T>(Stream stream, CancellationToken token)
         {
             byte[] header = new byte[4]; await Exact(stream, header, token).ConfigureAwait(false);
             int size = header[0] | header[1] << 8 | header[2] << 16 | header[3] << 24;
@@ -48,7 +48,7 @@ namespace TiaOpenness.Shared
             catch (JsonException error) { throw new InvalidDataException("Invalid workbench control frame.", error); }
             catch (DecoderFallbackException error) { throw new InvalidDataException("Invalid workbench control UTF-8.", error); }
         }
-        internal static async Task<WorkbenchControlResponse> ReadResponse(Stream stream, string requestId, CancellationToken token)
+        public static async Task<WorkbenchControlResponse> ReadResponse(Stream stream, string requestId, CancellationToken token)
         {
             var response = await Read<WorkbenchControlResponse>(stream, token).ConfigureAwait(false);
             if (response.RequestId != requestId) throw new InvalidDataException("Mismatched workbench control response.");

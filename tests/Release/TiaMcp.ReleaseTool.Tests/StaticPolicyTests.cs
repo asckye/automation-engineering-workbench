@@ -222,6 +222,31 @@ public sealed class StaticPolicyTests
         tree.Write("src/Core/Security/Library.csproj", "<Project><ItemGroup><PackageReference Include=\"Newtonsoft.Json\" /></ItemGroup></Project>");
         Assert.Single(AdapterBoundary.Check(tree.Root));
     }
+
+    [Fact]
+    public void AdapterBoundaryRejectsTheJsonProtocolLibraryInTheAdapterClosure()
+    {
+        using var tree = new StaticTree();
+        tree.Write("src/Adapters/Adapter.csproj", "<Project />");
+        tree.Write("src/Core/Protocol/TiaMcp.Core.Protocol.csproj",
+            "<Project><ItemGroup><PackageReference Include=\"System.Text.Json\" /></ItemGroup></Project>");
+        Assert.Empty(AdapterBoundary.Check(tree.Root));
+        tree.Write("src/Adapters/Adapter.csproj",
+            "<Project><ItemGroup><ProjectReference Include=\"../Core/Protocol/TiaMcp.Core.Protocol.csproj\" /></ItemGroup></Project>");
+        tree.Write("src/Core/Protocol/TiaMcp.Core.Protocol.csproj",
+            "<Project><ItemGroup><PackageReference Include=\"System.Text.Json\" /></ItemGroup></Project>");
+        Assert.Single(AdapterBoundary.Check(tree.Root));
+    }
+
+    [Fact]
+    public void ContractsAndAdaptersDoNotReferenceTheProtocolLibrary()
+    {
+        foreach (var folder in new[] { "src/Adapters", "src/Adapters.Contracts", "src/Core/Security" })
+            foreach (var path in Directory.EnumerateFiles(Path.Combine(Root, folder), "*", SearchOption.AllDirectories)
+                .Where(p => Path.GetExtension(p) is ".csproj" or ".props" or ".targets"
+                    && !Path.GetRelativePath(Root, p).Replace('\\', '/').Split('/').Any(part => part is "bin" or "obj")))
+                Assert.DoesNotContain("TiaMcp.Core.Protocol", Repository.ReadSource(path), StringComparison.OrdinalIgnoreCase);
+    }
     [Fact]
     public void ExternalInstallerMatchesUpstreamToml()
     {

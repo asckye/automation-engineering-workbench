@@ -7,9 +7,9 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using CredentialField = (string Pointer, string Value, bool Batch, string Tool, string Action, string Field);
 
-namespace TiaOpenness.Shared;
+namespace TiaMcp.Core.Protocol;
 
-internal static class CredentialParameters
+public static class CredentialParameters
 {
     private static readonly Dictionary<string, string[]> ToolsByField = new(StringComparer.Ordinal)
     {
@@ -26,22 +26,22 @@ internal static class CredentialParameters
         ["newPassword"] = ["ManagePlcBlockWriteProtection", "ManagePlcProtection"],
         ["serverPassword"] = ["ManageUmcUsers"]
     };
-    internal static IEnumerable<(string Tool, string Field)> Pairs => ToolsByField.SelectMany(entry =>
+    public static IEnumerable<(string Tool, string Field)> Pairs => ToolsByField.SelectMany(entry =>
         entry.Value.Select(tool => (tool, entry.Key)));
     private static readonly HashSet<string> Tools = new(Pairs.Select(pair => pair.Tool), StringComparer.Ordinal);
     private static readonly Regex NamePattern = new(@"\A[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\z", RegexOptions.CultureInvariant);
-    internal static IReadOnlyCollection<string> Names => ToolsByField.Keys;
-    internal static bool IsCredential(string tool, string field) => ToolsByField.TryGetValue(field, out var tools) && tools.Contains(tool);
-    internal static bool IsValidName(string? name) => name != null && NamePattern.IsMatch(name);
-    internal static bool AcceptsReferences(string tool) => Tools.Contains(tool);
+    public static IReadOnlyCollection<string> Names => ToolsByField.Keys;
+    public static bool IsCredential(string tool, string field) => ToolsByField.TryGetValue(field, out var tools) && tools.Contains(tool);
+    public static bool IsValidName(string? name) => name != null && NamePattern.IsMatch(name);
+    public static bool AcceptsReferences(string tool) => Tools.Contains(tool);
 
     private const string ReferenceHint = "Or pass workbench:<name>; the value is then typed in the Workbench approval card and never passes through the AI.";
 
-    internal static string Describe(string tool, string field, string description) =>
+    public static string Describe(string tool, string field, string description) =>
         !IsCredential(tool, field) || description.EndsWith(ReferenceHint, StringComparison.Ordinal) ? description
         : description.Length == 0 ? ReferenceHint : description + " " + ReferenceHint;
 
-    internal static void DescribeFields(string tool, JsonObject schema)
+    public static void DescribeFields(string tool, JsonObject schema)
     {
         if (!AcceptsReferences(tool) || schema["properties"] is not JsonObject properties) return;
         foreach (var name in Names)
@@ -75,24 +75,24 @@ internal static class CredentialParameters
         }
     }
 
-    internal static string? VaultPointer(string tool, JsonElement args, string path) =>
+    public static string? VaultPointer(string tool, JsonElement args, string path) =>
         Fields(tool, args, path).FirstOrDefault(field => field.Value.StartsWith("vault:", StringComparison.Ordinal)).Pointer;
 
-    internal static (string Pointer, string Name)[] References(string tool, JsonElement args, string path = "")
+    public static (string Pointer, string Name)[] References(string tool, JsonElement args, string path = "")
     {
         var references = ReadReferences(tool, args, path, out var error);
         if (error != null) throw error;
         return references;
     }
 
-    internal static bool OnlyReferencedFields(JsonNode? details, IEnumerable<string> pointers)
+    public static bool OnlyReferencedFields(JsonNode? details, IEnumerable<string> pointers)
     {
         bool Referenced(JsonNode? field) => field is JsonValue value && value.TryGetValue<string>(out var name)
             && pointers.Contains(name.StartsWith("/", StringComparison.Ordinal) ? name : "/" + name, StringComparer.Ordinal);
         return Referenced(details?["parameter"]) && (details?["parameters"] is not JsonArray fields || fields.All(Referenced));
     }
 
-    internal static (string Pointer, string Name)[] ReadReferences(string tool, JsonElement args, string path, out ArgumentException? error,
+    public static (string Pointer, string Name)[] ReadReferences(string tool, JsonElement args, string path, out ArgumentException? error,
         Action<string, string, string, string>? validateAction = null)
     {
         const string prefix = "workbench:";

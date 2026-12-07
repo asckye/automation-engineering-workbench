@@ -790,6 +790,18 @@ public sealed class MergeCheckTests
         Assert.Contains("kept-code", plan.Suites.Keys);
     }
 
+    [Fact]
+    public void ProtocolLibraryInTheFoundationClosureSelectsTransportAndApprovalChecks()
+    {
+        const string path = "src/Core/Protocol/ToolCallTiming.cs";
+        var plan = Select([path], closures: new() { ["foundation-api"] = new() { path } });
+        Assert.False(plan.Wide);
+        Assert.Contains("foundation-api", plan.Suites.Keys);
+        Assert.Contains(plan.Checks, job => job.Name == "foundation-transport");
+        Assert.Contains(plan.Checks, job => job.Name == "foundation-transport-plc");
+        foreach (var key in new[] { "20", "21" }) Assert.Contains(plan.Checks, job => job.Name == "approval-v" + key + "-host");
+    }
+
     [Theory]
     [InlineData("src/Logic/a.cs", false)]
     [InlineData("src/FoundationHost/a.cs", false)]

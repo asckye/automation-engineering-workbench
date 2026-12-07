@@ -9,6 +9,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 using Xunit;
 
 public sealed class CredentialParametersTests

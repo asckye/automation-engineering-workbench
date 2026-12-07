@@ -10,6 +10,7 @@ using System.Threading.Channels;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 using Xunit;
 using Connection = foundationhost::TiaMcp.FoundationHost.OperatorConnection;
 using Endpoint = foundationhost::TiaMcp.FoundationHost.OperatorEndpoint;

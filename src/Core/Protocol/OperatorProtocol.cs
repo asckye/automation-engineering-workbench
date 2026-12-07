@@ -8,10 +8,10 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Core.Protocol
 {
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-    internal sealed class OperatorHandshake
+    public sealed class OperatorHandshake
     {
         [JsonRequired] public string Protocol { get; set; } = "tiamcp.operator";
         [JsonRequired] public int Version { get; set; } = 1;
@@ -20,13 +20,13 @@ namespace TiaOpenness.Shared
         [JsonRequired] public OperatorWorkbench Workbench { get; set; } = null!;
     }
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-    internal sealed class OperatorWorkbench
+    public sealed class OperatorWorkbench
     {
         [JsonRequired] public int Pid { get; set; }
         [JsonRequired] public string Version { get; set; } = "";
     }
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-    internal sealed class OperatorHandshakeResult
+    public sealed class OperatorHandshakeResult
     {
         [JsonRequired] public string Protocol { get; set; } = "tiamcp.operator";
         [JsonRequired] public int Version { get; set; } = 1;
@@ -35,18 +35,18 @@ namespace TiaOpenness.Shared
         public string? SessionKey { get; set; }
         public JsonObject[] Sessions { get; set; } = Array.Empty<JsonObject>();
     }
-    internal static class OperatorProtocol
+    public static class OperatorProtocol
     {
-        internal const string SessionStateNotification = "notifications/tiamcp/sessionState";
-        internal const int MaximumBytes = 256 * 1024;
-        internal static readonly JsonSerializerOptions Json = new JsonSerializerOptions
+        public const string SessionStateNotification = "notifications/tiamcp/sessionState";
+        public const int MaximumBytes = 256 * 1024;
+        public static readonly JsonSerializerOptions Json = new JsonSerializerOptions
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
             UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
             MaxDepth = 32
         };
-        internal static void Validate(OperatorHandshake request)
+        public static void Validate(OperatorHandshake request)
         {
             if (request.Protocol != "tiamcp.operator" || request.Version < 1
                 || request.Workbench == null || request.Workbench.Pid <= 0
@@ -57,7 +57,7 @@ namespace TiaOpenness.Shared
             if (request.Action == "attach" ? !Guid.TryParseExact(request.SessionKey, "N", out _) : request.SessionKey != null)
                 throw new InvalidDataException("Invalid operator session key.");
         }
-        internal static async Task Write<T>(Stream stream, T frame, CancellationToken token)
+        public static async Task Write<T>(Stream stream, T frame, CancellationToken token)
         {
             byte[] data = JsonSerializer.SerializeToUtf8Bytes(frame, Json);
             if (data.Length < 1 || data.Length > MaximumBytes) throw new InvalidDataException("Operator frame exceeds its budget.");
@@ -66,7 +66,7 @@ namespace TiaOpenness.Shared
             await stream.WriteAsync(data, 0, data.Length, token).ConfigureAwait(false);
             await stream.FlushAsync(token).ConfigureAwait(false);
         }
-        internal static async Task<T> Read<T>(Stream stream, CancellationToken token)
+        public static async Task<T> Read<T>(Stream stream, CancellationToken token)
         {
             var header = new byte[4]; await Exact(stream, header, token).ConfigureAwait(false);
             int size = header[0] | header[1] << 8 | header[2] << 16 | header[3] << 24;

@@ -10,6 +10,7 @@ using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 using Xunit;
 using Session = foundationhost::TiaMcp.FoundationHost.HostSession;
 using Registration = foundationhost::TiaMcp.FoundationHost.HostRegistration;

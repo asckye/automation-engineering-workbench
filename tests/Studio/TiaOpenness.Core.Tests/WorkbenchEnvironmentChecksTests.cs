@@ -279,6 +279,7 @@ public sealed class WorkbenchEnvironmentChecksTests
     [InlineData("TiaMcp.WorkerChannel.dll", "engine-14sp1")]
     [InlineData("TiaMcp.Adapters.Contracts.dll", "engine-15.1")]
     [InlineData("TiaMcp.Core.Security.dll", "engine-17")]
+    [InlineData("TiaMcp.Core.Protocol.dll", "engine-17")]
     public void An_executable_alone_does_not_pass_when_its_bootstrap_dependencies_are_missing(string missing, string id)
     {
         var fixture = new ProbeFixture(); fixture.Sources.FileExists = path => Path.GetFileName(path) != missing;

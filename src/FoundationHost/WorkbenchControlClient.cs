@@ -2,6 +2,7 @@ using System.IO.Pipes;
 using System.Security.Principal;
 using TiaMcp.Core.Security;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 
 namespace TiaMcp.FoundationHost;
 

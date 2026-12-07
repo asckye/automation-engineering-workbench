@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 
 namespace TiaOpenness.Gui.ControlChannel;
 

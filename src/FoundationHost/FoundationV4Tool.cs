@@ -84,7 +84,7 @@ internal sealed class FoundationV4Tool : McpServerTool
         if (inner is WorkbenchControlTool) { tool = source; return; }
         var schema = JsonNode.Parse(source.InputSchema.GetRawText())!.AsObject();
         SchemaHintsLogic.DeclareArgumentEnums(source.Name, schema);
-        TiaOpenness.Shared.CredentialParameters.DescribeFields(source.Name, schema);
+        TiaMcp.Core.Protocol.CredentialParameters.DescribeFields(source.Name, schema);
         PlcSoftwareUnitSchema.Apply(schema, source.Name, release);
         if (inner is FoundationTool { Ported: true })
         {
@@ -487,7 +487,7 @@ internal sealed class FoundationV4Tool : McpServerTool
                         }
                         if (blocked != null)
                             refusal = CredentialScope.Finish(FoundationV4Result.Reject(release, tool.Name, id, blocked, true),
-                                TiaOpenness.Shared.CredentialParameters.References(tool.Name, argumentsInput).Length != 0);
+                                TiaMcp.Core.Protocol.CredentialParameters.References(tool.Name, argumentsInput).Length != 0);
                         if (refusal.StructuredContent?["ok"]?.GetValue<bool>() != true
                             && !(ranPreview && blocked == null && pending.WarnAboutCredentialPrecheck(arguments, refusal.StructuredContent)))
                         {
@@ -555,7 +555,7 @@ internal sealed class FoundationV4Tool : McpServerTool
             }
             JsonElement? diagnosticArguments = null;
             credentials = CredentialScope.Enter(approval);
-            if (TiaOpenness.Shared.CredentialParameters.AcceptsReferences(tool.Name))
+            if (TiaMcp.Core.Protocol.CredentialParameters.AcceptsReferences(tool.Name))
             {
                 var (hasDryRun, defaultPreview) = PreviewPolicy(tool);
                 bool preview = internalPrecheck || hasDryRun && HostBehavior.IsPreview(arguments, defaultPreview);

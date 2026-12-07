@@ -63,7 +63,7 @@ public partial class MainWindow
         };
         BlocksContent.AtlasNotice += ShowToast;
         BlocksContent.ClearAtlasNotice += () => _toasts.Remove("atlas");
-        OperationsContent.PendingTransfer = () => _prefills.Latest?.Form == TiaOpenness.Shared.WorkbenchPrefillForm.ImportBlocks ? "Import" : "Export";
+        OperationsContent.PendingTransfer = () => _prefills.Latest?.Form == TiaMcp.Core.Protocol.WorkbenchPrefillForm.ImportBlocks ? "Import" : "Export";
         OperationsContent.TagsTab = ((Views.PlcTagsView)PlcTagsContent.Content).TagsTab;
         ProjectExplorer.OptionsRequested += (_, _) => OperationsContent.ShowProjectOptions();
         ProjectExplorer.OpenPage = OpenTreePage;
