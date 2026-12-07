@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- `ListStandardPackages` has an optional `query` and is in the lite profile on all eight releases: it searches enabled component libraries and returns interface cards with pins, start values, dependencies and an optional call contract. `GetSessionState` lists enabled component libraries in `data.libraries` (at most 200 bytes, absent when there are none), and the server instructions ask the AI to reuse them. Validation and import report component-library blocks that cannot be indexed; such packages stay installed and appear under `issues` in search.
+- `ListStandardPackages` 新增可选输入 `query`，并在八个版本加入 lite 档：检索已启用的组件库，返回接口卡（引脚、初始值、依赖和可选的调用约定）。`GetSessionState` 在 `data.libraries` 中列出已启用的组件库（不超过 200 字节，没有时不出现），服务器说明提示 AI 优先复用。校验和导入会报告无法索引的组件库块；这类包仍可安装，在检索结果的 `issues` 中列出。
+
 ## [4.4.0] - 2026-12-06
 
 ### Added
