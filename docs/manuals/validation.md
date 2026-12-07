@@ -157,13 +157,12 @@ dotnet run --project build-tools/release -- scorecard -Base v4.0.0-beta.2 -Outpu
 | `workbench-control-host` | 98 | 0 |
 | `mcp-panel` | 48 | 0 |
 | `workbench-vci-prefill` | 63 | 0 |
-| `vci-read-only-binding` | 13 | 0 |
 | `plugin-launcher` | 32 | 0 |
 | `plc-exchange-worker-v20` | 128 | 0 |
 | `plc-exchange-worker-v21` | 128 | 0 |
 | `shared-lifecycle-plc` | 46 | 0 |
 | `worker-progress-foundation` | 3 | 0 |
-| `studio-core` | 512 | 0 |
+| `studio-core` | 553 | 0 |
 | `studio-gui` | 1,692 | 4 |
 
 ### 保留检查的执行位置

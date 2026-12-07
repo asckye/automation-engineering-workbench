@@ -2172,7 +2172,7 @@
         "T:Siemens.Engineering.VersionControl.VersionControlInterface"
       ],
       "sourceFiles": [
-        "src/Studio/Openness/OpennessSession.cs",
+        "src/Adapters/Native/Studio/OpennessSession.cs",
         "src/FoundationHost/FoundationTools.cs"
       ],
       "nextStep": "Reuse the existing Studio workflow/contract where independent of Siemens types; compile native operations against each API.",
