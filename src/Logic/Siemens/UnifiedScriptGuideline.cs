@@ -38,7 +38,8 @@ namespace TiaMcpServer.Siemens
         internal static List<Hit> Analyze(string text, out string? notParsed)
         {
             var hits = new List<Hit>();
-            foreach (var hint in UnifiedScriptHints.Hints(text))
+            string masked = UnifiedScriptHints.Mask(text, out var closing);
+            foreach (var hint in UnifiedScriptHints.Hints(text, masked, closing))
             {
                 string rule = (string)hint["rule"]!;
                 string? equivalent = (string?)hint["unifiedEquivalent"];
@@ -46,7 +47,7 @@ namespace TiaMcpServer.Siemens
                     Severity = rule == "UJS007" ? "info" : "warning",
                     Message = rule + ": " + (string)hint["message"]! + (equivalent == null ? "" : " Suggested: " + equivalent + ".") });
             }
-            var tree = Parse(text, out notParsed);
+            var tree = Parse(text, masked, out notParsed);
             if (tree == null) return hits;
             hits.AddRange(Ordered(TagLoops(tree)));
             hits.AddRange(Ordered(BlockingLoops(tree)));
@@ -55,7 +56,7 @@ namespace TiaMcpServer.Siemens
 
         private static IEnumerable<Hit> Ordered(IEnumerable<Hit> hits) => hits.OrderBy(h => h.Line).ThenBy(h => h.Column);
 
-        private static Node? Parse(string text, out string? notParsed)
+        private static Node? Parse(string text, string masked, out string? notParsed)
         {
             notParsed = null;
             if (text.Length > MaxParsedLength)
@@ -63,13 +64,9 @@ namespace TiaMcpServer.Siemens
                 notParsed = "Script has more than 262,144 characters and was not parsed; loop and blocking rules need a parsed script.";
                 return null;
             }
-            int depth = 0, deepest = 0;
-            foreach (char c in UnifiedScriptHints.Mask(text, out _))
-            {
-                if (c is '(' or '[' or '{') deepest = Math.Max(deepest, ++depth);
-                else if (c is ')' or ']' or '}' && depth > 0) depth--;
-            }
-            if (deepest > MaxNesting)
+            // The mask does not know regex literals (/[/*]/ reads as a comment), so the raw text is counted as well; a script can still hide
+            // nesting from both counts by closing each level in a string literal behind such a regex, and the dedicated parser stack covers that.
+            if (Math.Max(Deepest(masked), Deepest(text)) > MaxNesting)
             {
                 notParsed = "Bracket nesting is deeper than 256; the script was not parsed.";
                 return null;
@@ -84,7 +81,7 @@ namespace TiaMcpServer.Siemens
                 // A script the parser rejects must only skip the loop and blocking rules; the error becomes the notRun reason.
                 try { tree = parser.ParseModule(text); }
                 catch (Exception ex) { error = ex; }
-            }, ParserStack);
+            }, ParserStack) { IsBackground = true };
             thread.Start();
             thread.Join();
             if (error != null || tree == null)
@@ -95,6 +92,17 @@ namespace TiaMcpServer.Siemens
                 return null;
             }
             return tree;
+        }
+
+        private static int Deepest(string text)
+        {
+            int depth = 0, deepest = 0;
+            foreach (char c in text)
+            {
+                if (c is '(' or '[' or '{') deepest = Math.Max(deepest, ++depth);
+                else if (c is ')' or ']' or '}' && depth > 0) depth--;
+            }
+            return deepest;
         }
 
         private static List<Hit> TagLoops(Node tree)
@@ -170,13 +178,15 @@ namespace TiaMcpServer.Siemens
                 if ((node is ForStatement && test == null || test is Literal { BooleanValue: true } or Literal { NumericValue: 1d }) && !HasExit(node))
                     hit.Message = "The " + kind + " on line " + line + " has no exit and never awaits, so it keeps the script busy. Run the work "
                         + "from a timer or a tag change event instead.";
-                else if (test != null && First(test, ClockSymbol) is { } clock)
+                // A polling loop that calls work in its body is a work loop, not a busy wait.
+                else if (test == null || Walk(LoopBody(node)!).Any(n => n is CallExpression)) continue;
+                else if (First(test, ClockSymbol) is { } clock)
                 {
                     hit.Symbol = clock.Symbol;
                     hit.Message = "The " + kind + " on line " + line + " waits by polling the clock (" + clock.Symbol + "), which keeps the script "
                         + "busy. Avoid busy-wait loops; schedule the follow-up step instead.";
                 }
-                else if (test != null && First(test, TagRead) is { } poll)
+                else if (First(test, TagRead) is { } poll)
                 {
                     hit.Symbol = poll.Symbol;
                     hit.Message = "The " + kind + " on line " + line + " polls a tag with Tags().Read() in its condition, which keeps the script "
@@ -274,7 +284,13 @@ namespace TiaMcpServer.Siemens
         private static bool Awaits(Node loop)
         {
             if (loop is ForOfStatement { Await: true }) return true;
-            foreach (var part in new[] { LoopTest(loop), LoopBody(loop) })
+            var parts = loop switch {
+                ForStatement f => new Node?[] { f.Init, f.Test, f.Update, f.Body },
+                ForInStatement f => new Node?[] { f.Right, f.Body },
+                ForOfStatement f => new Node?[] { f.Right, f.Body },
+                _ => new[] { LoopTest(loop), LoopBody(loop) }
+            };
+            foreach (var part in parts)
                 if (part != null && Walk(part).Any(n => n is AwaitExpression or YieldExpression)) return true;
             return false;
         }

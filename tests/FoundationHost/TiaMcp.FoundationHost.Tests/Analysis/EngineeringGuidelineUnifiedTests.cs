@@ -287,6 +287,20 @@ public sealed class EngineeringGuidelineUnifiedTests : IDisposable
     }
 
     [Fact]
+    public void Script_findings_past_the_cap_are_counted_but_not_kept()
+    {
+        File.WriteAllText(In("Alerts.js"), string.Concat(Enumerable.Repeat("alert(1);", 1048576 / 9)));
+        Assert.True(new FileInfo(In("Alerts.js")).Length <= 1048576);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var guideline = Guideline();
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(30), watch.Elapsed.ToString());
+        Assert.Equal(2000, guideline["findings"]!.AsArray().Count);
+        Assert.Equal(1048576 / 9, (int)guideline["totalFindings"]!);
+        Assert.True((bool)guideline["truncated"]!);
+        Assert.All(guideline["findings"]!.AsArray(), f => Assert.Equal(Legacy, (string?)f!["rule"]));
+    }
+
+    [Fact]
     public void At_most_1000_script_files_are_read()
     {
         for (int i = 0; i < 1001; i++)

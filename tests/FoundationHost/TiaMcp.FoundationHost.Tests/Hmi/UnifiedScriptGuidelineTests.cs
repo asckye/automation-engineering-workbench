@@ -62,6 +62,24 @@ public sealed class UnifiedScriptGuidelineTests
     }
 
     [Fact]
+    public void Awaits_in_for_init_or_update_are_not_blocking()
+    {
+        Assert.Empty(Analyze("async function f() { for (;; await tick()) {} }"));
+        Assert.Empty(Analyze("async function f(d) { for (let t = await start(); Date.now() < d;) {} }"));
+        Assert.Empty(Analyze("function* g(d) { for (;; yield d) {} }"));
+    }
+
+    [Fact]
+    public void Polling_loops_that_call_work_are_not_blocking()
+    {
+        Assert.Empty(Analyze("while (Date.now() < deadline) { processNext(); }"));
+        Assert.Empty(Analyze("while (!Tags(\"Ready\").Read()) { step(); }"));
+        Assert.Equal("Date.now()", Single("while (Date.now() < deadline);", UnifiedScriptGuideline.Blocking).Symbol);
+        Assert.Equal("Date.now()", Single("while (Date.now() < deadline) { n++; }", UnifiedScriptGuideline.Blocking).Symbol);
+        Assert.Equal("Ready", Single("while (!Tags(\"Ready\").Read()) { const f = () => g(); }", UnifiedScriptGuideline.Blocking).Symbol);
+    }
+
+    [Fact]
     public void Clock_polling_names_the_first_clock_call()
     {
         var hit = Single("const t = performance.now();\nwhile (performance.now() - t < 5 && Date.now() > 0) {}", UnifiedScriptGuideline.Blocking);
@@ -69,6 +87,30 @@ public sealed class UnifiedScriptGuidelineTests
         Assert.Equal("performance.now()", hit.Symbol);
         Assert.Equal("The while loop on line 2 waits by polling the clock (performance.now()), which keeps the script busy. Avoid busy-wait loops; "
             + "schedule the follow-up step instead.", hit.Message);
+    }
+
+    [Fact]
+    public void Regex_literal_cannot_hide_deep_nesting_from_the_guard()
+    {
+        // The hint mask reads /[/*]/ as the start of a block comment; the raw bracket count still sees the nesting.
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var hits = UnifiedScriptGuideline.Analyze("var r = /[/*]/;\n" + new string('{', 262_000), out string? notParsed);
+        Assert.Equal("Bracket nesting is deeper than 256; the script was not parsed.", notParsed);
+        Assert.Empty(hits);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(30), watch.Elapsed.ToString());
+    }
+
+    [Fact]
+    public void String_closers_between_levels_hidden_by_a_regex_literal_reach_the_parser()
+    {
+        // Residual: each level's opener is balanced by a closer in a string literal, and the regex literal hides the rest from the mask,
+        // so both counts stay low; the parser then runs on its dedicated stack and the call still returns.
+        string text = "var r = /[/*]/;\n" + string.Concat(Enumerable.Repeat("{\")\";", 50_000));
+        Assert.True(text.Length <= 262_144);
+        UnifiedScriptGuideline.Analyze(text, out string? notParsed);
+        Assert.StartsWith("JavaScript parse failed (", notParsed, StringComparison.Ordinal);
+        UnifiedScriptGuideline.Analyze("x = " + string.Concat(Enumerable.Repeat("(\")\",", 300)) + "1;", out string? masked);
+        Assert.Equal("Bracket nesting is deeper than 256; the script was not parsed.", masked);
     }
 
     [Fact]

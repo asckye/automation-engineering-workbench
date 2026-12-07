@@ -56,6 +56,7 @@ namespace TiaMcpServer.ModelContextProtocol
         private readonly List<(string Name, string Type, string InstanceOf)> declared = new List<(string, string, string)>();
         private readonly List<Entry> entries = new List<Entry>();
         private readonly List<JsonObject> notRun = new List<JsonObject>();
+        private int totalFindings;
 
         private EngineeringGuidelineAudit(IReadOnlyList<string> profiles, string directory)
         {
@@ -112,6 +113,7 @@ namespace TiaMcpServer.ModelContextProtocol
         internal JsonObject Result()
         {
             var findings = new List<JsonObject>();
+            totalFindings = 0;
             var selected = Rules.Where(r => profiles.Contains(r.Profile, StringComparer.Ordinal)).ToArray();
             var checkedBlocks = selected.ToDictionary(r => r.Id, _ => 0, StringComparer.Ordinal);
             if (plcCore) CheckBlocks(findings, checkedBlocks);
@@ -121,9 +123,9 @@ namespace TiaMcpServer.ModelContextProtocol
                 result["source"] = new JsonObject { ["siosEntryId"] = SiosEntryId, ["documents"] = new JsonArray(
                     "Programming Guideline for S7-1200/1500", "Programming Style Guide for S7-1200/1500") };
             if (scripts != null) result["scripts"] = scripts;
-            result["findings"] = new JsonArray(findings.Take(MaxFindings).Select(f => (JsonNode)f).ToArray());
-            result["totalFindings"] = findings.Count;
-            result["truncated"] = findings.Count > MaxFindings || notRun.Count > MaxNotRun || (int?)scripts?["filesFound"] > MaxScriptFiles;
+            result["findings"] = new JsonArray(findings.Select(f => (JsonNode)f).ToArray());
+            result["totalFindings"] = totalFindings;
+            result["truncated"] = totalFindings > MaxFindings || notRun.Count > MaxNotRun || (int?)scripts?["filesFound"] > MaxScriptFiles;
             result["rules"] = new JsonArray(selected.Select(r => (JsonNode)new JsonObject {
                 ["id"] = r.Id, ["domain"] = r.Domain, ["siosEntryId"] = r.SiosEntryId,
                 ["guidelineRules"] = new JsonArray(r.GuidelineRules.Select(g => (JsonNode)g).ToArray()), ["blocksChecked"] = checkedBlocks[r.Id] })
@@ -140,6 +142,13 @@ namespace TiaMcpServer.ModelContextProtocol
                     "read scripts stored in screen or YAML files.");
             result["scope"] = string.Join(" ", scope);
             return result;
+        }
+
+        // Counts every finding; at most MaxFindings rows are kept across PLC and script findings.
+        private bool KeepNextFinding(List<JsonObject> findings)
+        {
+            totalFindings++;
+            return findings.Count < MaxFindings;
         }
 
         private void CheckBlocks(List<JsonObject> findings, Dictionary<string, int> checkedBlocks)
@@ -164,7 +173,8 @@ namespace TiaMcpServer.ModelContextProtocol
                         };
                         if (evaluated) evaluatedRules.Add(rule.Id);
                     }
-                    findings.AddRange(blockFindings);
+                    foreach (var row in blockFindings)
+                        if (KeepNextFinding(findings)) findings.Add(row);
                     foreach (string id in evaluatedRules) checkedBlocks[id]++;
                 }
                 catch (Exception ex)
@@ -196,7 +206,9 @@ namespace TiaMcpServer.ModelContextProtocol
                     if (notParsed != null)
                         foreach (string rule in new[] { UnifiedScriptGuideline.TagInLoop, UnifiedScriptGuideline.Blocking })
                             NotRun(rule, file, blockName, notParsed);
-                    findings.AddRange(hits.Select(h => Finding(file, blockName, h.Rule, h.Severity, h.Message, null, h.Line, h.Symbol)));
+                    // Rows past the cap are only counted, never built.
+                    foreach (var h in hits)
+                        if (KeepNextFinding(findings)) findings.Add(Finding(file, blockName, h.Rule, h.Severity, h.Message, null, h.Line, h.Symbol));
                     read++;
                     if (notParsed == null) parsed++;
                 }
