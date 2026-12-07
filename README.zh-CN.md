@@ -90,7 +90,7 @@
 
 ## 环境要求与验收边界
 
-- **运行环境**：需本机独立安装对应版本的 TIA Portal、Openness 组件及许可证，并将当前 Windows 账户加入 `Siemens TIA Openness` 用户组。工作台与宿主所需的 .NET 10 运行时已随包附带（`runtime/dotnet`）；桥接进程与 PLC worker 使用系统自带的 .NET Framework 4.8（Windows 10 1903 及以上）。目录约定见[运行时布局](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/standards/design.md#3-运行时布局)。
+- **运行环境**：需本机独立安装对应版本的 TIA Portal、Openness 组件及许可证，并将当前 Windows 账户加入 `Siemens TIA Openness` 用户组。工作台与宿主所需的 .NET 10 运行时已随包附带（`runtime/dotnet`）；PLC worker 使用系统自带的 .NET Framework 4.8（Windows 10 1903 及以上）。目录约定见[运行时布局](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/standards/design.md#3-运行时布局)。
 - **验证透明度**：八版编译、契约、XSD 与离线测试同真实 TIA Portal 工程验收严格分开记录；未在真机台账中验证的新增能力保持标注 **NOT RUN**。构建或离线检查通过不代表在所有 CPU 型号、固件及补丁级别上均已完成真机验证，边界说明见[能力与验收说明](docs/reference/capabilities.md)。
 
 ## 开发和维护

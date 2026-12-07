@@ -99,8 +99,8 @@ Workbench fix items come from `bin-build/refactor/P8-73b.result.md` and item O1 
    credentials on 15.1-21; the exception type TIA throws without credentials (if it is not `EngineeringSecurityException`, the
    outcome stays unknown); on 17-21 whether `TiaPortal.Authentication` is raised in a headless session and whether
    `AuthenticationEventArgs.UmacCredentials` is non-null for the handler; `Global` users through a UMC server.
-3. P8-81c VM item 3 · session.md F3: V20/V21 Studio bridge on its MTA owner thread (attach, open, export, VCI); the V14 SP1-V19
-   PlcWorker and bridge on their console STA without a pump (the planned eight-release MTA check).
+3. P8-81c VM item 3 · session.md F3: the V14 SP1-V19 PlcWorker on its console STA without a pump (the planned eight-release MTA
+   check).
 4. P8-81c VM item 4 · session.md F4: the actual exceptions for a firewall denial on Attach, missing products on Open/Retrieve, a
    missing licence and a MultiuserException; partial commit after a MultiuserException from CloseAndCommit (what was committed or
    closed; the MCP keeps OUTCOME_UNKNOWN and requires a session reset); "process has ProjectPath, Projects empty" on a project with

@@ -7,7 +7,7 @@
 ## Affected components
 
 - [ ] MCP host / PLC workers (exact releases: )
-- [ ] Studio / its version adapters
+- [ ] Workbench
 - [ ] Configurator
 - [ ] Build, packaging or CI
 - [ ] Documentation, examples or templates

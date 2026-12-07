@@ -142,7 +142,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 |---|---|---|
 | L1 组件内部 | 领域服务、适配器、Logic、WorkerChannel | 抛异常；可预期的输入拒绝可以用结果类型（如 V4 `InputContract.Validate`） |
 | L2 工具边界 | `*ToolContract.Run`/`RunAsync`、`FoundationV4Tool`、[`HostFailurePolicy`](../../src/Shared/HostFailurePolicy.cs)、`HostBehavior` | 把异常和原生结果证据转为 V4 信封（`ok=false`、`error.code`、`meta.outcome`、`meta.execution`、`meta.completeness`）；异常类型到错误码的映射只在这里维护 |
-| L3 进程通道 | WorkerChannel 协议 2、工作台桥接进程 | 错误作为数据（`error.data = {outcome, evidence}`）；通道故障使会话失效，不重放 |
+| L3 进程通道 | WorkerChannel 协议 2 | 错误作为数据（`error.data = {outcome, evidence}`）；通道故障使会话失效，不重放 |
 
 | ID | 级别 | 规则 |
 |---|---|---|
@@ -162,7 +162,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 - 新增依赖先写明用途、许可证、维护状况和更轻的替代；运行时依赖由维护者批准（通用规范 [第 14 节](https://github.com/asckye/engineering-standards/blob/v2.0/general/14-dependencies.md#deps)）。随包组件的许可证见 [`docs/licenses`](../licenses) 和 [NOTICE.md](../../NOTICE.md)。
 - NuGet 包版本统一在根目录 `Directory.Packages.props`；.NET 运行时对齐值保留在 `eng/msbuild/DependencyVersions.props`（与 `build-tools/bundled-dotnet.json` 的运行时一致）；`global.json` 固定 SDK。
 - 分析器只用 .NET SDK 自带的代码样式规则、NetAnalyzers 和 `dotnet format`；不引入新的分析器包（StyleCop、VS Threading Analyzers 等）。
-- B-06（MUST）：契约程序集不引用 Siemens 或 JSON 库；`TiaMcp.Logic` 不引用 Siemens 或 MCP SDK；Siemens 引用只出现在适配器（含工作台的 `src/Studio/Openness`）和 PlcWorker 中（契约工程中的 MSBuild 目标 `RejectNativeAndJsonDependencies`）。
+- B-06（MUST）：契约程序集不引用 Siemens 或 JSON 库；`TiaMcp.Logic` 不引用 Siemens 或 MCP SDK；Siemens 引用只出现在适配器和 PlcWorker 中（契约工程中的 MSBuild 目标 `RejectNativeAndJsonDependencies`）。
 - Siemens PublicAPI 是本机构建输入，不入库、不分发：默认查找 `sdk/` 下的八版 `TIA_V*_PublicAPI`，也可以用 `TiaPublicApiRoot` 指定其父目录；单个工程显式给出的 `SiemensEngineeringDirectory` 优先（[`TiaPublicApi.props`](../../eng/msbuild/TiaPublicApi.props)）。
 - B-08（MUST）：第三方源码保留原样式和许可证，不受本规范约束；`.editorconfig` 对 `third_party/`、`reference/`、`sdk/` 关闭全部诊断。上游地址、版本和本地修改记在组件目录的 `UPSTREAM.json`。
 
@@ -395,7 +395,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 | CS-42 | 不同步等待异步（U-19） | 80 处，37 个文件 | 4.0 前审查工作台与 HTTP 宿主路径中的子集，其余 4.0 后；P8-62 后的状态待核对 |
 | CS-45 | 字符串比较与解析（U-06、U-07） | 文化敏感的比较约 80 处，无区域参数的解析 119 处 | 4.0 前机械修改；P8-62 后的剩余量待核对（CA1310、CA1305 仍为 suggestion） |
 | CS-46 | 缓存 `JsonSerializerOptions` | 每次调用新建 66 处，含 `PlcToolContract.Map` | 4.0 后，须证明缓存后的选项完全相同 |
-| CS-47 | 启用可空（NR-01） | 工作台 Bridge、Client、Contracts、Openness 和 Updater 关闭可空；另有 20 个 `#nullable disable` 文件 | 4.0 后（工作台阶段） |
+| CS-47 | 启用可空（NR-01） | 工作台 Contracts 和 Updater 关闭可空；另有 20 个 `#nullable disable` 文件 | 4.0 后（工作台阶段） |
 | CS-48 | Dispose 模式 | 未密封且无 `Dispose(bool)` 的可释放类型 2 个（`Portal`、`BlocksView`） | 4.0 后改为 `sealed` |
 | CS-50 | 不重复定义类型（T-11） | 工作台 DTO 和枚举两份，`SessionPreconditionException` 两份 | 4.0 后合并为一份 |
 | CS-52 | 安全的 XML 处理（U-14） | 引擎 CLI 中 `new XmlDocument` 6 处 | 已随 `src/Engine` 删除（Q2） |
