@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
@@ -66,7 +67,8 @@ namespace TiaMcp.Logic.Generation
                     if (reason != null) errors.Add(Failure(draft, reason));
                     else drafts.Add(draft);
                 }
-                catch (Exception ex) when (ex is ArgumentException || ex is XmlException || ex is FormatException || ex is GenerationValidationException)
+                catch (Exception ex) when (ex is ArgumentException || ex is XmlException || ex is FormatException || ex is GenerationValidationException
+                    || ex is InvalidDataException || ex is InvalidOperationException)
                 {
                     errors.Add(Failure(draft, "its source could not be parsed: " + ex.Message));
                 }
@@ -160,10 +162,11 @@ namespace TiaMcp.Logic.Generation
             draft.Name = name!;
             var declared = type.Interface;
             bool hasDeclared = PinSections.Any(s => (Declared(declared, s) ?? new List<InterfaceMember>()).Count != 0);
+            bool returnDiffers = type.ReturnType != null && sourcePins != null && !SameType(type.ReturnType, sourceReturn ?? "Void");
             if (hasDeclared)
             {
                 var differences = sourcePins == null ? new List<string>() : Differences(declared, type.Kind, draft.Document!);
-                if (type.ReturnType != null && sourcePins != null && !SameType(type.ReturnType, sourceReturn ?? "Void")) differences.Add("return");
+                if (returnDiffers) differences.Add("return");
                 if (differences.Count == 0)
                 {
                     draft.InterfaceSource = "declared";
@@ -185,6 +188,7 @@ namespace TiaMcp.Logic.Generation
             }
             else if (sourcePins != null)
             {
+                if (returnDiffers) draft.Warnings.Add("The declared interface differs from the source at return; this card lists the source pins.");
                 draft.InterfaceSource = "source";
                 draft.Interface = sourcePins;
             }

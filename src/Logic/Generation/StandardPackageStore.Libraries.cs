@@ -115,33 +115,55 @@ namespace TiaMcp.Logic.Generation
             {
                 if (summaryMemo is { } memo && memo.Root == userRoot && memo.Stamp == stamp)
                     return memo.Json == null ? null : JsonNode.Parse(memo.Json)!.AsObject();
-                string? json = ComputeSummary(userRoot, directories, skipped);
-                summaryMemo = (userRoot, stamp, json);
+                string? json = ComputeSummary(userRoot, directories, skipped, out bool complete);
+                // A failed entry or a version directory without package.json may be a package still being copied in place,
+                // which the first-level stamp does not see: recompute next time.
+                summaryMemo = complete ? (userRoot, stamp, json) : null;
                 return json == null ? null : JsonNode.Parse(json)!.AsObject();
             }
         }
 
-        private static string? ComputeSummary(string userRoot, string[] directories, IList<string>? skipped)
+        private static string? ComputeSummary(string userRoot, string[] directories, IList<string>? skipped, out bool complete)
         {
+            complete = true;
             var state = ReadLibraryState(Path.Combine(userRoot, "library-state.json"));
             if (state.Error != null) { skipped?.Add((string?)state.Error["message"] ?? "Unreadable library state."); return null; }
             var entries = new SortedDictionary<string, int>(StringComparer.Ordinal);
             int walked = 0;
             foreach (var directory in directories)
             {
-                if (Path.GetFileName(directory).StartsWith(".pending-", StringComparison.Ordinal)) continue;
+                if (Pending(directory)) continue;
+                if (++walked > MaximumPackages) return Overflow();
+                if (!Walkable(directory)) continue;
+                var packages = new List<string>();
                 try
                 {
-                    if (!Walkable(directory, ref walked)) continue;
-                    if (File.Exists(Path.Combine(directory, "package.json"))) { Count(directory); continue; }
-                    foreach (var child in Directory.EnumerateDirectories(directory).Take(MaximumPackages + 1).OrderBy(p => p, StringComparer.Ordinal))
-                        if (!Path.GetFileName(child).StartsWith(".pending-", StringComparison.Ordinal) && Walkable(child, ref walked)
-                            && File.Exists(Path.Combine(child, "package.json"))) Count(child);
+                    if (File.Exists(Path.Combine(directory, "package.json"))) packages.Add(directory);
+                    else
+                        foreach (var child in Directory.EnumerateDirectories(directory).Take(MaximumPackages + 1).OrderBy(p => p, StringComparer.Ordinal))
+                        {
+                            if (Pending(child)) continue;
+                            if (++walked > MaximumPackages) return Overflow();
+                            if (!Walkable(child)) continue;
+                            if (File.Exists(Path.Combine(child, "package.json"))) packages.Add(child);
+                            else complete = false;
+                        }
                 }
-                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is JsonException
-                    || ex is InvalidOperationException || ex is KeyNotFoundException)
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException)
                 {
                     skipped?.Add(directory + ": " + ex.Message);
+                    complete = false;
+                    continue;
+                }
+                foreach (var package in packages)
+                {
+                    try { Count(package); }
+                    catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is JsonException
+                        || ex is InvalidDataException || ex is InvalidOperationException || ex is KeyNotFoundException || ex is GenerationValidationException)
+                    {
+                        skipped?.Add(package + ": " + ex.Message);
+                        complete = false;
+                    }
                 }
             }
             if (entries.Count == 0) return null;
@@ -155,6 +177,12 @@ namespace TiaMcp.Logic.Generation
             }
             return null;
 
+            string? Overflow()
+            {
+                skipped?.Add(userRoot + ": Too many package directories.");
+                return null;
+            }
+
             void Count(string directory)
             {
                 using var manifest = JsonDocument.Parse(ReadBounded(Path.Combine(directory, "package.json")));
@@ -162,18 +190,19 @@ namespace TiaMcp.Logic.Generation
                 if (!root.TryGetProperty("kind", out var kind) || kind.ValueKind != JsonValueKind.String || kind.GetString() != "componentLibrary") return;
                 string key = root.GetProperty("id").GetString() + "@" + root.GetProperty("version").GetString();
                 if (!state.Enabled(key)) return;
-                string part = root.GetProperty("parts").GetProperty("library").GetString()!;
+                if (!root.TryGetProperty("parts", out var parts) || parts.ValueKind != JsonValueKind.Object || !parts.TryGetProperty("library", out var library)
+                    || library.ValueKind != JsonValueKind.String) throw new InvalidDataException("parts.library is not a package path.");
+                string part = library.GetString()!;
                 StandardPackageLoader.ValidatePath(part);
-                using var library = JsonDocument.Parse(ReadBounded(Path.Combine(directory, part.Replace('/', Path.DirectorySeparatorChar))));
-                entries[key] = library.RootElement.GetProperty("types").GetArrayLength();
+                using var types = JsonDocument.Parse(ReadBounded(Path.Combine(directory, part.Replace('/', Path.DirectorySeparatorChar))));
+                entries[key] = types.RootElement.GetProperty("types").GetArrayLength();
             }
         }
 
-        private static bool Walkable(string directory, ref int walked)
-        {
-            if (++walked > MaximumPackages) throw new ArgumentException("Too many package directories.");
-            return Attributes(directory, optionalProbe: true) is FileAttributes attributes && (attributes & FileAttributes.ReparsePoint) == 0;
-        }
+        private static bool Pending(string directory) => Path.GetFileName(directory).StartsWith(".pending-", StringComparison.Ordinal);
+
+        private static bool Walkable(string directory) =>
+            Attributes(directory, optionalProbe: true) is FileAttributes attributes && (attributes & FileAttributes.ReparsePoint) == 0;
 
         private static byte[] ReadBounded(string path)
         {
@@ -206,7 +235,16 @@ namespace TiaMcp.Logic.Generation
             }
             // A release ranks above its pre-releases.
             if (a.Pre.Length == 0 || b.Pre.Length == 0) return a.Pre.Length == b.Pre.Length ? 0 : a.Pre.Length == 0 ? 1 : -1;
-            return string.CompareOrdinal(a.Pre, b.Pre);
+            // SemVer precedence: numeric identifiers compare as numbers and rank below alphanumeric ones; more identifiers rank higher.
+            var x = a.Pre.Split('.'); var y = b.Pre.Split('.');
+            for (int i = 0; i < Math.Min(x.Length, y.Length); i++)
+            {
+                bool xNumeric = long.TryParse(x[i], NumberStyles.None, CultureInfo.InvariantCulture, out var xValue);
+                bool yNumeric = long.TryParse(y[i], NumberStyles.None, CultureInfo.InvariantCulture, out var yValue);
+                int order = xNumeric && yNumeric ? xValue.CompareTo(yValue) : xNumeric ? -1 : yNumeric ? 1 : string.CompareOrdinal(x[i], y[i]);
+                if (order != 0) return order;
+            }
+            return x.Length.CompareTo(y.Length);
         }
     }
 }

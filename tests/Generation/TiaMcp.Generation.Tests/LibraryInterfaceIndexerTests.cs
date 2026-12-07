@@ -118,6 +118,30 @@ public sealed class LibraryInterfaceIndexerTests : IDisposable
     }
 
     [Fact]
+    public void Declared_return_type_that_differs_from_the_source_warns_without_declared_pins()
+    {
+        var function = Card(Index((m, l) => {
+            // The V21 SIMATIC SD FC returns Int; the type declares Real and no pins.
+            foreach (var name in new[] { "FC_B2_Calc.s7dcl", "FC_B2_Calc.s7res" })
+                File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "SimaticSd", "21", name), Path.Combine(Source, name));
+            l["types"]!.AsArray().Add(new JsonObject { ["id"] = "fc.b2", ["kind"] = "FC", ["version"] = PackageVersion, ["interface"] = new JsonObject(),
+                ["returnType"] = "Real", ["implementations"] = new JsonArray(new JsonObject { ["releases"] = m["targets"]!["releases"]!.DeepClone(),
+                    ["kind"] = "plcDocument", ["files"] = new JsonArray("FC_B2_Calc.s7dcl") }) });
+        }), "fc.b2");
+        Assert.Equal("source", (string?)function["interfaceSource"]);
+        Assert.Equal("Int", (string?)function["interface"]!["return"]);
+        Assert.Contains("return", (string?)Assert.Single(function["warnings"]!.AsArray()));
+    }
+
+    [Fact]
+    public void Pre_release_identifiers_follow_semver_precedence()
+    {
+        var ordered = new[] { "1.0.0-1", "1.0.0-alpha", "1.0.0-alpha.1", "1.0.0-beta.2", "1.0.0-beta.9", "1.0.0-beta.10", "1.0.0-beta.10.1", "1.0.0" };
+        Assert.Equal(ordered, ordered.Reverse().OrderBy(v => v, StandardPackageStore.SemVerComparer));
+        Assert.True(StandardPackageStore.SemVerComparer.Compare("1.0.0-beta.10", "1.0.0-beta.9") > 0);
+    }
+
+    [Fact]
     public void Declared_and_source_interface_mismatch_gives_a_source_card_with_a_warning()
     {
         var card = Card(Index((_, l) => Type(l, "fb.valve2Pos")["interface"]!["in"]![3]!["type"] = "Int"), "fb.valve2Pos");
@@ -354,9 +378,48 @@ public sealed class LibraryInterfaceIndexerTests : IDisposable
         string broken = Path.Combine(UserRoot, "broken", PackageVersion);
         Directory.CreateDirectory(broken);
         File.WriteAllText(Path.Combine(broken, "package.json"), "{not json");
+        // Library part paths that are not portable package paths, and a null part, are skipped too.
+        string?[] parts = { "library\\types.json", "../library.json", "C:/library.json", "/library.json", null };
+        for (int i = 0; i < parts.Length; i++)
+        {
+            string id = "lib.bad" + i.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string directory = Path.Combine(UserRoot, id, PackageVersion);
+            Write(directory, (m, _) => m["id"] = id);
+            string manifest = Path.Combine(directory, "package.json");
+            var json = JsonNode.Parse(File.ReadAllText(manifest))!;
+            json["parts"]!["library"] = parts[i];
+            File.WriteAllText(manifest, json.ToJsonString());
+        }
         var skipped = new List<string>();
         Assert.Equal("""{"enabled":["example.components@1.0.0:6"]}""", StandardPackageStore.LibrarySummary(UserRoot, skipped)!.ToJsonString());
-        Assert.Contains("broken", Assert.Single(skipped));
+        Assert.Equal(1 + parts.Length, skipped.Count);
+        Assert.Contains(skipped, s => s.Contains("broken", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Summary_is_null_when_version_directories_exceed_the_package_limit()
+    {
+        Install(UserRoot);
+        for (int i = 0; i < 260; i++)
+            Directory.CreateDirectory(Path.Combine(UserRoot, "many", i.ToString("000", System.Globalization.CultureInfo.InvariantCulture)));
+        var skipped = new List<string>();
+        Assert.Null(StandardPackageStore.LibrarySummary(UserRoot, skipped));
+        Assert.Contains("Too many", Assert.Single(skipped));
+    }
+
+    [Fact]
+    public void Summary_sees_a_package_copied_into_an_existing_version_directory()
+    {
+        Install(UserRoot);
+        string version = Path.Combine(UserRoot, "lib.late", PackageVersion);
+        Directory.CreateDirectory(version);
+        Assert.Equal("""{"enabled":["example.components@1.0.0:6"]}""", StandardPackageStore.LibrarySummary(UserRoot)!.ToJsonString());
+        // The copy finishes inside the version directory; the first-level directories keep their times.
+        var directories = new[] { UserRoot, Path.Combine(UserRoot, "lib.late") };
+        var times = directories.Select(Directory.GetLastWriteTimeUtc).ToArray();
+        Write(version, (m, _) => m["id"] = "lib.late");
+        for (int i = 0; i < directories.Length; i++) Directory.SetLastWriteTimeUtc(directories[i], times[i]);
+        Assert.Equal("""{"enabled":["example.components@1.0.0:6","lib.late@1.0.0:6"]}""", StandardPackageStore.LibrarySummary(UserRoot)!.ToJsonString());
     }
 
     [Fact]
