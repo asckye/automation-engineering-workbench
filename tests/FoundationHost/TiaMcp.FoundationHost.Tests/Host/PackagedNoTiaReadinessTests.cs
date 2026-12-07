@@ -105,7 +105,8 @@ public sealed class PackagedNoTiaReadinessTests
     // Independent audit of host implementations with a worker path, including conditional branches.
     private static readonly string[] HostedWorkerTools = {
         "RestartOpennessWorker", "RunPlcTestLibrary", "RunOnlineMonitoringSafetySelfTest", "GenerateAcceptanceReport",
-        "RunOfflineReleaseValidationSuite", "ComparePlcBlockDocuments", "RenderPlcBlockDocument", "PreviewToolBatch", "ApplyToolBatch", "RunReadOnlyToolBatch"
+        "RunOfflineReleaseValidationSuite", "ComparePlcBlockDocuments", "RenderPlcBlockDocument", "PreviewToolBatch", "ApplyToolBatch", "RunReadOnlyToolBatch",
+        "ComparePlcBlockWithLibrary"
     };
 
     public static IEnumerable<object[]> WorkerCases() => ReleaseRange.All.SelectMany(release =>
@@ -122,6 +123,8 @@ public sealed class PackagedNoTiaReadinessTests
             "RunOfflineReleaseValidationSuite" => new JsonObject { ["workspaceRoot"] = host.Scratch, ["reportDirectory"] = host.Scratch },
             "ComparePlcBlockDocuments" => new JsonObject { ["softwarePath"] = "PLC_1", ["leftBlockPath"] = "Main", ["rightBlockPath"] = "Other" },
             "RenderPlcBlockDocument" => new JsonObject { ["softwarePath"] = "PLC_1", ["blockPath"] = "Main" },
+            "ComparePlcBlockWithLibrary" => new JsonObject { ["libraryBlock"] = "lib:example.components/FB_Valve2Pos", ["softwarePath"] = "PLC_1",
+                ["blockPath"] = "Main" },
             "RunReadOnlyToolBatch" => JsonSerializer.SerializeToNode(new { expectedProject = "Example", operations = new[] {
                 new { name = "GetSessionState", arguments = new { } } } })!.AsObject(),
             "PreviewToolBatch" => JsonSerializer.SerializeToNode(new { expectedProject = "Example", operations = new[] {
@@ -165,11 +168,14 @@ public sealed class PackagedNoTiaReadinessTests
              "scenario":{"instance":"PLC_1","mode":"default","steps":[{"assert":{"Ready":true}}]}}
             """));
         var file = Path.Combine(AppContext.BaseDirectory, "Fixtures", "SimaticMl", "17", "MCP_RC_FC.xml");
+        TiaMcp.Generation.Tests.ComponentLibraryFixture.Install(Path.Combine(DataLocations.Current.Root!, "standards"));
         foreach (var (name, args) in new (string, JsonObject)[] {
             ("ManagePlcTestLibrary", new() { ["action"] = "read", ["id"] = "ready" }),
             ("RunPlcTestLibrary", new() { ["ids"] = new JsonArray("ready") }),
             ("RenderPlcBlockDocument", new() { ["filePath"] = file }),
-            ("ComparePlcBlockDocuments", new() { ["leftFilePath"] = file, ["rightFilePath"] = file })
+            ("ComparePlcBlockDocuments", new() { ["leftFilePath"] = file, ["rightFilePath"] = file }),
+            ("ComparePlcBlockWithLibrary", new() { ["libraryBlock"] = "lib:example.components/FB_Valve2Pos",
+                ["filePath"] = Path.Combine(AppContext.BaseDirectory, "Fixtures", "LibraryCompare", "FB_ValveCopy.scl") })
         })
         foreach (var route in new[] { name, "CallTool" })
         {

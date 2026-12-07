@@ -234,7 +234,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 return Result(tool, data, rejection, Outcome.RejectedBeforeOperation, Completeness.None, current);
             if (writes && !completedReport && (!before || success == null))
                 return Result(tool, data, Unknown(data), Outcome.Unknown, Completeness.Unknown, current);
-            string? reason = tool == "ComparePlcBlockDocuments" ? HostBehavior.SafeDiagnostic((string?)evidence["nativeMessage"]) : null;
+            string? reason = tool is "ComparePlcBlockDocuments" or "ComparePlcBlockWithLibrary"
+                ? HostBehavior.SafeDiagnostic((string?)evidence["nativeMessage"]) : null;
             var details = new NativeOperationFailedDetails(null, reason, data.ToDictionary(p => p.Key, p => JsonSerializer.SerializeToElement(p.Value)));
             return Result(tool, data, new Error(reason ?? "The operation did not satisfy its completion criteria.", details),
                 writes ? Outcome.Failed : Outcome.ReadFailed, incomplete ? Completeness.Partial : Completeness.Complete, current);

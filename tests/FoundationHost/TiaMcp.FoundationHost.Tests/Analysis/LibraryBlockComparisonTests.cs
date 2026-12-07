@@ -1,0 +1,252 @@
+using System.Text.Json.Nodes;
+using TiaMcp.Adapters.Contracts;
+using TiaMcp.Generation.Tests;
+using TiaMcp.Logic.Generation;
+using TiaMcpServer.ModelContextProtocol;
+using Xunit;
+
+public sealed class LibraryBlockComparisonTests : IDisposable
+{
+    internal const string Valve = "lib:example.components/FB_Valve2Pos";
+    private readonly string root = Path.Combine(AppContext.BaseDirectory, "library-compare", Guid.NewGuid().ToString("N"));
+    private StandardPackageStore Store => new(Path.GetDirectoryName(ComponentLibraryFixture.Basic)!, Path.Combine(root, "standards"));
+
+    public LibraryBlockComparisonTests() => ComponentLibraryFixture.Install(Store.UserRoot);
+    public void Dispose() { if (Directory.Exists(root)) Directory.Delete(root, true); }
+
+    internal static string Fixture(string name) => Path.Combine(AppContext.BaseDirectory, "Fixtures", "LibraryCompare", name);
+    private static string SimaticMl(string release, string name) => Path.Combine(AppContext.BaseDirectory, "Fixtures", "SimaticMl", release, name);
+
+    private JsonObject Compare(string reference, string path, string profile = "plc-core", int offset = 0, int limit = 100)
+    {
+        LibraryBlockComparison.ValidateArguments(reference, profile, offset, limit);
+        return LibraryBlockComparison.Compare(LibraryBlockComparison.Resolve(Store, reference), path, "filePath", profile, offset, limit);
+    }
+
+    private static IEnumerable<JsonObject> Items(JsonObject result, string id) =>
+        result["optimizations"]!.AsArray().Select(o => o!.AsObject()).Where(o => (string?)o["id"] == id);
+
+    private string Write(string name, string text)
+    {
+        Directory.CreateDirectory(root);
+        string path = Path.Combine(root, name);
+        File.WriteAllText(path, text);
+        return path;
+    }
+
+    [Fact]
+    public void Valve_copy_against_library_valve_reports_pin_gaps()
+    {
+        var result = Compare(Valve, Fixture("FB_ValveCopy.scl"));
+        var gaps = result["interfaceGaps"]!;
+        Assert.True((bool?)gaps["compared"]);
+        Assert.Equal(
+            "[{\"kind\":\"typeDiffers\",\"pin\":\"CycleMs\",\"librarySection\":\"in\",\"blockSection\":\"in\",\"libraryType\":\"DInt\",\"blockType\":\"Int\"},"
+            + "{\"kind\":\"missing\",\"pin\":\"TravelTimeoutMs\",\"librarySection\":\"in\",\"libraryType\":\"DInt\"},"
+            + "{\"kind\":\"directionDiffers\",\"pin\":\"CloseCommand\",\"librarySection\":\"out\",\"blockSection\":\"inOut\","
+            + "\"libraryType\":\"Bool\",\"blockType\":\"Bool\"},"
+            + "{\"kind\":\"missing\",\"pin\":\"Hmi\",\"librarySection\":\"static\",\"libraryType\":\"UDT_Valve2PosHmi\"},"
+            + "{\"kind\":\"extra\",\"pin\":\"Mode\",\"blockSection\":\"in\",\"blockType\":\"Int\"}]",
+            gaps["gaps"]!.ToJsonString());
+        Assert.Equal("{\"missing\":2,\"extra\":1,\"typeDiffers\":1,\"directionDiffers\":1,\"defaultDiffers\":0,\"returnDiffers\":0}",
+            gaps["counts"]!.ToJsonString());
+        Assert.False((bool?)gaps["truncated"]);
+        Assert.True((bool?)result["blockTypeMatches"]);
+        Assert.Equal("1.0.0", (string?)result["library"]!["version"]);
+        Assert.Equal("sclSource", (string?)result["library"]!["implementation"]);
+        Assert.Empty(Items(result, "compare-reuse"));
+        Assert.Single(Items(result, "compare-pin-type"));
+        Assert.Single(Items(result, "compare-pin-missing"));
+        Assert.Single(Items(result, "compare-static-missing"));
+        Assert.Equal("Pin CloseCommand is out in the library block and inOut here.", (string?)Items(result, "compare-pin-direction").Single()["message"]);
+        Assert.Contains("(Mode)", (string?)Items(result, "compare-pin-extra").Single()["message"]);
+    }
+
+    [Fact]
+    public void Valve_copy_metrics_and_state_machines()
+    {
+        var result = Compare(Valve, Fixture("FB_ValveCopy.scl"));
+        var metrics = result["metrics"]!;
+        int block = (int)metrics["block"]!["maxNesting"]!, library = (int)metrics["library"]!["maxNesting"]!;
+        Assert.True(block > library, metrics.ToJsonString());
+        Assert.Equal(block - library, (int)metrics["delta"]!["maxNesting"]!);
+        Assert.Single(Items(result, "compare-nesting"));
+
+        var machines = result["stateMachines"]!;
+        var machine = Assert.Single(machines["block"]!.AsArray())!;
+        // The analyzer reports the selector without its # prefix.
+        Assert.Equal("statStep", (string?)machine["variable"]);
+        Assert.Equal("[\"3\"]", machine["deadSteps"]!.ToJsonString());
+        Assert.Equal("[\"2\"]", machine["deadEnds"]!.ToJsonString());
+        Assert.Equal("[9]", machine["undefinedTargets"]!.ToJsonString());
+        var finding = Assert.Single(machines["findings"]!.AsArray(), f => (string?)f!["severity"] == "warning")!;
+        Assert.Equal("state-machine-deadend", (string?)finding["rule"]);
+        Assert.Contains("undefined state 9", (string?)finding["message"]);
+        Assert.Null(finding["file"]);
+        Assert.Single(Items(result, "compare-dead-step"));
+        var deadEnd = Assert.Single(Items(result, "compare-dead-end"));
+        Assert.DoesNotContain("9", (string?)deadEnd["message"]);
+        Assert.Equal("[\"DA009\"]", Items(result, "compare-dead-step").Single()["guidelineRules"]!.ToJsonString());
+        Assert.Single(Items(result, "compare-undefined-target"));
+        // FB_Valve2Pos has an SCL network but no CASE selector: no machine and no notRun row.
+        Assert.Empty(machines["library"]!.AsArray());
+        Assert.DoesNotContain(result["notRun"]!.AsArray(), r => ((string?)r!["part"])!.StartsWith("stateMachines", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Guideline_hints_join_the_improvement_points()
+    {
+        var result = Compare(Valve, Fixture("FB_ValveCopy.scl"));
+        Assert.Equal("[\"plc-core\"]", result["guideline"]!["profiles"]!.ToJsonString());
+        Assert.Equal("warning", (string?)Items(result, "guide-optimized-access").Single()["severity"]);
+        Assert.Equal("%M10.0", (string?)Items(result, "guide-absolute-address").Single()["symbol"]);
+        Assert.Single(Items(result, "guide-async-handshake"));
+        foreach (var item in result["optimizations"]!.AsArray().Where(o => ((string)o!["id"]!).StartsWith("guide-", StringComparison.Ordinal)))
+        {
+            Assert.Equal("guideline", (string?)item!["basis"]);
+            Assert.Equal("81318674", (string?)item["siosEntryId"]);
+            Assert.NotEmpty(item["guidelineRules"]!.AsArray());
+            Assert.Null(item["file"]);
+        }
+        Assert.Equal("[\"RU006\"]", Items(result, "guide-absolute-address").Single()["guidelineRules"]!.ToJsonString());
+
+        var plain = Compare(Valve, Fixture("FB_ValveCopy.scl"), "");
+        Assert.False(plain.ContainsKey("guideline"));
+        Assert.DoesNotContain(plain["optimizations"]!.AsArray(), o => ((string)o!["id"]!).StartsWith("guide-", StringComparison.Ordinal));
+        foreach (var value in new[] { result, plain })
+            foreach (var key in new[] { "optimizations", "totalOptimizations", "guideline" }) value.Remove(key);
+        Assert.Equal(result.ToJsonString(), plain.ToJsonString());
+    }
+
+    [Fact]
+    public void Identical_simaticml_block_matches_the_library_card()
+    {
+        var result = Compare("lib:example.components/MCP_RC_FB", SimaticMl("17", "MCP_RC_FB.xml"));
+        Assert.Empty(result["interfaceGaps"]!["gaps"]!.AsArray());
+        Assert.True((bool?)result["interfaceGaps"]!["compared"]);
+        Assert.True((bool?)result["diff"]!["identicalAfterNormalization"]);
+        Assert.False((bool?)result["diff"]!["formatMismatch"]);
+        Assert.Single(Items(result, "compare-reuse"));
+        Assert.NotNull(result["metrics"]!["library"]);
+        Assert.NotNull(result["metrics"]!["block"]);
+        Assert.Equal("plcDocument", (string?)result["library"]!["implementation"]);
+        Assert.Equal("SimaticML", (string?)result["library"]!["format"]);
+    }
+
+    [Fact]
+    public void Global_library_card_compares_declared_card_only()
+    {
+        var result = Compare("lib:example.components/FC_External", Fixture("FB_ValveCopy.scl"));
+        Assert.Null(result["diff"]);
+        Assert.Null(result["metrics"]!["library"]);
+        Assert.Null(result["metrics"]!["delta"]);
+        Assert.NotNull(result["metrics"]!["block"]);
+        Assert.False((bool?)result["interfaceGaps"]!["compared"]);
+        Assert.Equal(new[] { "interfaceGaps", "metrics.library", "stateMachines.library", "diff" },
+            result["notRun"]!.AsArray().Select(r => (string?)r!["part"]));
+        Assert.Contains("globalLibrary", (string?)result["notRun"]![1]!["reason"]);
+        Assert.False((bool?)result["blockTypeMatches"]);
+        Assert.Equal("The library block is an FC; this block is an FB. Callers of the library block expect its block type.",
+            (string?)Items(result, "compare-block-type").Single()["message"]);
+        Assert.Single(result["stateMachines"]!["block"]!.AsArray());
+        Assert.Null(result["library"]!["format"]);
+    }
+
+    [Theory]
+    [InlineData("", "plc-core", 0, 100, "libraryBlock")]
+    [InlineData("FB_Valve2Pos", "plc-core", 0, 100, "libraryBlock")]
+    [InlineData("lib:x", "plc-core", 0, 100, "libraryBlock")]
+    [InlineData("lib:a/b@1.0.0", "plc-core", 0, 100, "libraryBlock")]
+    [InlineData(Valve, "PLC-core", 0, 100, "guidelineProfile")]
+    [InlineData(Valve, "wincc-unified", 0, 100, "guidelineProfile")]
+    [InlineData(Valve, "plc-core,library-unit", 0, 100, "guidelineProfile")]
+    [InlineData(Valve, "plc-core,", 0, 100, "guidelineProfile")]
+    [InlineData(Valve, "plc-core", 0, 0, "limit")]
+    [InlineData(Valve, "plc-core", 0, 501, "limit")]
+    [InlineData(Valve, "plc-core", -1, 100, "offset")]
+    public void Refusals(string reference, string profile, int offset, int limit, string parameter)
+    {
+        var error = Assert.Throws<AdapterPreconditionException>(() => LibraryBlockComparison.ValidateArguments(reference, profile, offset, limit));
+        Assert.Equal(parameter, error.ParamName);
+    }
+
+    [Fact]
+    public void Refusals_of_long_refs_store_states_and_documents()
+    {
+        void Refused(Action action, string parameter, string? text = null)
+        {
+            var error = Assert.Throws<AdapterPreconditionException>(action);
+            Assert.Equal(parameter, error.ParamName);
+            if (text != null) Assert.Contains(text, error.Message);
+        }
+        Refused(() => LibraryBlockComparison.ValidateArguments("lib:a/" + new string('b', 295), "", 0, 100), "libraryBlock");
+        // Duplicates collapse under the audit grammar.
+        LibraryBlockComparison.ValidateArguments(Valve, "plc-core,plc-core", 0, 100);
+        Refused(() => LibraryBlockComparison.Resolve(Store, "lib:example.components/FB_Unknown"), "libraryBlock", "ListStandardPackages(query)");
+        Refused(() => LibraryBlockComparison.Resolve(Store, "lib:example.components/UDT_BasicStatus"), "libraryBlock", "PLC data type");
+        var card = LibraryBlockComparison.Resolve(Store, Valve);
+        Refused(() => LibraryBlockComparison.Compare(card, Write("FB_Valve.awl", "FUNCTION_BLOCK FB_Valve\nBEGIN\nEND_FUNCTION_BLOCK\n"), "filePath",
+            "", 0, 100), "filePath");
+        Refused(() => LibraryBlockComparison.Compare(card, SimaticMl("21", "OB_Main.xml"), "filePath", "", 0, 100), "filePath");
+        string text = File.ReadAllText(Fixture("FB_ValveCopy.scl"));
+        Refused(() => LibraryBlockComparison.Compare(card, Write("Two.scl", text + "\n" + text.Replace("FB_ValveCopy", "FB_Second")), "filePath", "",
+            0, 100), "filePath", "one block per file");
+        Refused(() => LibraryBlockComparison.Compare(card, SimaticMl("21", "OB_Main.xml"), "blockPath", "", 0, 100), "blockPath");
+
+        var preview = Store.Manage("disable", ComponentLibraryFixture.Id, ComponentLibraryFixture.PackageVersion, "", "", "", "", true, "");
+        Store.Manage("disable", ComponentLibraryFixture.Id, ComponentLibraryFixture.PackageVersion, "", "", "", "", false, (string)preview["planHash"]!);
+        Refused(() => LibraryBlockComparison.Resolve(Store, Valve), "libraryBlock", "ListStandardPackages(query)");
+    }
+
+    [Fact]
+    public void Unindexable_package_is_named_instead_of_an_unknown_ref()
+    {
+        ComponentLibraryFixture.Write(Path.Combine(Store.UserRoot, "example.broken", "1.0.0"), (manifest, library) =>
+        {
+            manifest["id"] = "example.broken";
+            // An sclSource type whose file declares no block of its kind cannot be indexed.
+            var type = library["types"]!.AsArray().Single(t => (string?)t!["id"] == "fb.valve2Pos")!;
+            type["implementations"]![0]!["files"] = new JsonArray("sources/plc/UDT_BasicStatus.scl");
+        });
+        var error = Assert.Throws<AdapterPreconditionException>(() => LibraryBlockComparison.Resolve(Store, "lib:example.broken/FB_Valve2Pos"));
+        Assert.Equal("libraryBlock", error.ParamName);
+        Assert.Contains("Component library example.broken cannot be indexed", error.Message);
+    }
+
+    [Fact]
+    public void Paging_and_caps()
+    {
+        // The library source with two statements changed far apart gives more than one hunk.
+        string source = File.ReadAllText(Path.Combine(ComponentLibraryFixture.Basic, "sources", "plc", "FB_Valve2Pos.scl"));
+        source = source.Replace("#FaultLatch := FALSE;", "#FaultLatch := 0 <> 0;")
+            .Replace("#Hmi.Status.Basic.ErrorCode := 1;", "#Hmi.Status.Basic.ErrorCode := 2;");
+        var page = Compare(Valve, Write("FB_Valve2Pos.scl", source), "", limit: 1);
+        var diff = page["diff"]!;
+        Assert.Single(diff["hunks"]!.AsArray());
+        Assert.True((int)diff["hunkCount"]! > 1);
+        Assert.False((bool?)diff["dataComplete"]);
+
+        var inputs = string.Join("\n", Enumerable.Range(0, 300).Select(i => "    Extra" + i + " : Bool;"));
+        var path = Write("FB_Many.scl", "FUNCTION_BLOCK \"FB_Many\"\nVERSION : 0.1\nVAR_INPUT\n" + inputs + "\nEND_VAR\nBEGIN\n    ;\nEND_FUNCTION_BLOCK\n");
+        var result = Compare(Valve, path, "");
+        var gaps = result["interfaceGaps"]!;
+        Assert.Equal(256, gaps["gaps"]!.AsArray().Count);
+        Assert.Equal(300, (int)gaps["counts"]!["extra"]!);
+        Assert.True((bool?)gaps["truncated"]);
+        var extra = Items(result, "compare-pin-extra").Single();
+        Assert.StartsWith("This block has 300 pin(s) the library block does not have (" + string.Join(", ", Enumerable.Range(0, 10).Select(i => "Extra" + i))
+            + ").", (string?)extra["message"]);
+    }
+
+    [Fact]
+    public void Diff_bound_is_reported_not_thrown()
+    {
+        var notRun = new JsonArray();
+        var diff = LibraryBlockComparison.LineDiff(
+            () => throw new ArgumentException("Documents exceed the diff bound of 60000 normalized lines per side."), notRun);
+        Assert.Null(diff);
+        Assert.Equal("{\"part\":\"diff\",\"reason\":\"Documents exceed the diff bound of 60000 normalized lines per side.\"}",
+            Assert.Single(notRun)!.ToJsonString());
+        Assert.Throws<ArgumentException>(() => LibraryBlockComparison.LineDiff(() => throw new ArgumentException("Other failure."), new JsonArray()));
+    }
+}

@@ -76,6 +76,7 @@ namespace TiaMcpServer.ModelContextProtocol
             ["CompareLibraries"] = new Classification("L2", "Library", "READ", false, true, false),
             ["CompareLibraryObjects"] = new Classification("L2", "Library", "READ", false, true, false),
             ["ComparePlcBlockDocuments"] = new Classification("L2", "Validation", "READ", false, true, false),
+            ["ComparePlcBlockWithLibrary"] = new Classification("L2", "Validation", "READ", false, true, false),
             ["CompareProjects"] = new Classification("L2", "Project", "READ", false, true, false),
             ["CompareSoftwareToOnline"] = new Classification("L2", "PLC-Online", "ONLINE", false, false, false, true, false, true, true),
             ["CompareUnifiedGraphicSelections"] = new Classification("L2", "HMI-Unified", "READ", false, true, false),

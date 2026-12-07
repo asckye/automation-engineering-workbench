@@ -24,7 +24,8 @@ namespace TiaMcpServer.Dispatch
             // The Foundation target checks readiness after capability admission.
             if (McpServer.CatalogView.Find(name)?.Execution == "foundation") return false;
             if (name is "RestartOpennessWorker" or "RunPlcTestLibrary" or "ManagePlcTestLibrary" or "RunOnlineMonitoringSafetySelfTest"
-                or "GenerateAcceptanceReport" or "RunOfflineReleaseValidationSuite" or "ComparePlcBlockDocuments" or "RenderPlcBlockDocument"
+                or "GenerateAcceptanceReport" or "RunOfflineReleaseValidationSuite" or "ComparePlcBlockDocuments" or "ComparePlcBlockWithLibrary"
+                or "RenderPlcBlockDocument"
                 or "PreviewToolBatch" or "ApplyToolBatch" or "RunReadOnlyToolBatch")
                 return McpServer.Worker.RequiresOpennessInstallation;
             // Reviewed host operations with no Openness dependency. Keep their dispatch lanes
@@ -73,6 +74,7 @@ namespace TiaMcpServer.Dispatch
             // Only execution of a test library or export of a project block calls the worker.
             if (name == "RunPlcTestLibrary" && field("dryRun").ValueKind != JsonValueKind.False
                 || name == "ComparePlcBlockDocuments" && !HasText("leftBlockPath") && !HasText("rightBlockPath")
+                || name == "ComparePlcBlockWithLibrary" && !HasText("blockPath")
                 || name == "RenderPlcBlockDocument" && !HasText("blockPath")) return null;
 #endif
             return RequiresOpenness(name) ? name : null;

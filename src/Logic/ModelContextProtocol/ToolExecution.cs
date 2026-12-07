@@ -68,6 +68,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 ["CompareLibraries"] = "foundation",
                 ["CompareLibraryObjects"] = "foundation",
                 ["ComparePlcBlockDocuments"] = "host",
+                ["ComparePlcBlockWithLibrary"] = "host",
                 ["CompareProjects"] = "foundation",
                 ["CompareSoftwareToOnline"] = "foundation",
                 ["CompareUnifiedGraphicSelections"] = "worker",

@@ -22,6 +22,7 @@ namespace TiaMcp.Logic.V4
             ["BuildAndImportPlcArtifact.softwarePath"] = "PLC",
             ["CheckDownloadReadiness.softwarePath"] = "PLC",
             ["ComparePlcBlockDocuments.softwarePath"] = "PLC",
+            ["ComparePlcBlockWithLibrary.softwarePath"] = "PLC",
             ["CompareProjects.softwarePath"] = "PLC",
             ["CompareSoftwareToOnline.softwarePath"] = "PLC",
             ["CompileHmiDiagnostics.softwarePath"] = "HMI software; not a PLC target.",

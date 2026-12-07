@@ -729,6 +729,7 @@ public sealed class GeneratorTests
         var (input, sdk, _) = WriteNativeAuditInputs(tree);
         foreach (var file in Repository.GitFiles(Root, "Version.props", "src/FoundationHost/*.cs", "src/Adapters.Contracts/Releases/PortedFamilies.cs",
             "src/Logic/Siemens/ToolVersionPolicy.cs", "src/Logic/ModelContextProtocol/ToolMetadata.Classifications.cs", "src/Host/Tools/Plc/PlcOfflineTools.cs",
+            "src/Host/Tools/Plc/OfflineAnalysisTools.LibraryCompare.cs",
             "src/ToolPipeline/SharedToolCatalog.cs", "reference/tool-catalog/*.json", "manifest/history/contracts-v3/baseline/*.json"))
             tree.Copy(file);
 

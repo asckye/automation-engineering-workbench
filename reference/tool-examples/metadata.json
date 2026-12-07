@@ -654,6 +654,9 @@
     "AnalyzePlcIoList": {
       "input": "READ. Select the PLC software and the address-controller CPU from GetProjectTree. The four report files are retained in the session output directory. Inspect scope, counts, the three discrepancy lists and notRead before using the workbook."
     },
+    "ComparePlcBlockWithLibrary": {
+      "input": "READ; one exported FB/FC file or one block exported to a temporary directory, and one enabled component-library card. No save, compile, import or library write."
+    },
     "AnalyzePlcCrossReferences": {
       "input": "READ; existing XML export plus offline reference engine. Retained session exports, bounded ordinary software/group scope. No native CrossReferenceService, compile or save. Always partial; inspect export and indexing failures. Blocks not exported are not analysed."
     }

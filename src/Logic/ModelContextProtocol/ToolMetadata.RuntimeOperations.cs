@@ -49,6 +49,7 @@ namespace TiaMcpServer.ModelContextProtocol
             ["CompareLibraries"] = "READ",
             ["CompareLibraryObjectsV4"] = "READ",
             ["ComparePlcBlockDocumentsV4"] = "READ",
+            ["ComparePlcBlockWithLibraryV4"] = "READ",
             ["CompareProjects"] = "READ",
             ["CompareSoftwareToOnlineV4"] = "ONLINE",
             ["CompareUnifiedGraphicSelectionsV4"] = "READ",

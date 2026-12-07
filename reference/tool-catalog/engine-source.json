@@ -17632,6 +17632,56 @@
         }
       }
     },
+    "ComparePlcBlockWithLibrary": {
+      "method": "ComparePlcBlockWithLibraryV4",
+      "path": "src/Host/Tools/Plc/OfflineAnalysisTools.LibraryCompare.cs",
+      "owner": "OfflineAnalysisTools",
+      "domain": "Validation",
+      "signature": "public CallToolResult ComparePlcBlockWithLibraryV4(\n            [Description(\"libraryBlock: card ref lib:<packageId>/<name> from ListStandardPackages(query) data.matches[].ref; the highest enabled version is used.\")] string libraryBlock,\n            [Description(\"filePath: absolute exported FB/FC document (.xml, .scl or .s7dcl); mutually exclusive with blockPath.\")] string filePath = \"\",\n            [Description(\"softwarePath: exact PLC software path when blockPath is used.\")] string softwarePath = \"\",\n            [Description(\"blockPath: exact group-qualified block path in the open project; empty for file mode.\")] string blockPath = \"\",\n            [Description(\"guidelineProfile: plc-core (default) adds programming-guideline hints for the block; empty skips them.\")] string guidelineProfile = \"plc-core\",\n            [Description(\"offset: zero-based offset into the line hunks.\")] int offset = 0,\n            [Description(\"limit: line hunks per page (1-500).\")] int limit = 100)",
+      "parameters": {
+        "libraryBlock": {
+          "type": "string",
+          "default": null,
+          "description": "libraryBlock: card ref lib:<packageId>/<name> from ListStandardPackages(query) data.matches[].ref; the highest enabled version is used."
+        },
+        "filePath": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "filePath: absolute exported FB/FC document (.xml, .scl or .s7dcl); mutually exclusive with blockPath.",
+          "value": ""
+        },
+        "softwarePath": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "softwarePath: exact PLC software path when blockPath is used.",
+          "value": ""
+        },
+        "blockPath": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "blockPath: exact group-qualified block path in the open project; empty for file mode.",
+          "value": ""
+        },
+        "guidelineProfile": {
+          "type": "string",
+          "default": "\"plc-core\"",
+          "description": "guidelineProfile: plc-core (default) adds programming-guideline hints for the block; empty skips them.",
+          "value": "plc-core"
+        },
+        "offset": {
+          "type": "int",
+          "default": "0",
+          "description": "offset: zero-based offset into the line hunks.",
+          "value": 0
+        },
+        "limit": {
+          "type": "int",
+          "default": "100",
+          "description": "limit: line hunks per page (1-500).",
+          "value": 100
+        }
+      }
+    },
     "ScanPlcSourceAnnotations": {
       "method": "ScanPlcSourceAnnotationsV4",
       "path": "src/Shared/Host/OfflineAnalysisTools.cs",
@@ -19608,6 +19658,7 @@
     "CheckDownloadReadiness": "Preset by the server: softwarePath. Equal normalized values are accepted; different values are refused.",
     "CloseProject": "Preset by the server: expectedProjectFile. Equal normalized values are accepted; different values are refused. Read-only secondary open/close (where available) keeps the preset primary binding; expectedProjectFile identifies the secondary file.",
     "ComparePlcBlockDocuments": "Preset by the server: softwarePath. Equal normalized values are accepted; different values are refused.",
+    "ComparePlcBlockWithLibrary": "Preset by the server: softwarePath. Equal normalized values are accepted; different values are refused.",
     "CompareProjects": "Preset by the server: softwarePath. Equal normalized values are accepted; different values are refused.",
     "CompareSoftwareToOnline": "Preset by the server: softwarePath. Equal normalized values are accepted; different values are refused.",
     "CompileDevice": "Preset by the server: expectedProjectFile. Equal normalized values are accepted; different values are refused.",

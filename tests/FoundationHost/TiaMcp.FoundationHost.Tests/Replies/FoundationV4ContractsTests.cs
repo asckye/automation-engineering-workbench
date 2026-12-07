@@ -314,8 +314,9 @@ public sealed class FoundationV4ContractsTests
     // VMFIX-15 moves the two standalone alarm XLSX exports from V16 to V17.
     // VMFIX-17B withholds the two SiVArc block definition entries on V17 through V19.
     // FEAT-IOLIST adds AnalyzePlcIoList on every release.
-    [InlineData("14sp1", 288)] [InlineData("15.1", 329)] [InlineData("16", 355)]
-    [InlineData("17", 378)] [InlineData("18", 403)] [InlineData("19", 479)]
+    // FEAT-LIB-b2 adds ComparePlcBlockWithLibrary on every release.
+    [InlineData("14sp1", 289)] [InlineData("15.1", 330)] [InlineData("16", 356)]
+    [InlineData("17", 379)] [InlineData("18", 404)] [InlineData("19", 480)]
     public async Task EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection(string release, int count)
     {
         var worker = new FakeWorker();

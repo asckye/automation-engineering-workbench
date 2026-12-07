@@ -111,6 +111,10 @@ internal sealed class CatalogData
         CatalogJson.Require(metadata.Contains("[\"ConvertEngineeringTable\"] = new Classification(\"L2\", \"PLC-Builders\", \"FILE\",",
             StringComparison.Ordinal) && CatalogJson.Source(root, "src/Host/Tools/Plc/PlcOfflineTools.cs")
                 .Contains("McpServerTool(Name = \"ConvertEngineeringTable\")", StringComparison.Ordinal), "Table exchange registration differs");
+        HostOnly.Add("ComparePlcBlockWithLibrary", "READ");
+        CatalogJson.Require(metadata.Contains("[\"ComparePlcBlockWithLibrary\"] = new Classification(\"L2\", \"Validation\", \"READ\",",
+            StringComparison.Ordinal) && CatalogJson.Source(root, "src/Host/Tools/Plc/OfflineAnalysisTools.LibraryCompare.cs")
+                .Contains("McpServerTool(Name = \"ComparePlcBlockWithLibrary\")", StringComparison.Ordinal), "Library block comparison registration differs");
         foreach (var (name, row) in EngineSource["registrations"]!.AsObject())
             Registrations.Add(name, (CatalogJson.Text(row!["path"]), CatalogJson.Text(row["method"]), CatalogJson.Text(row["domain"])));
         var full = CatalogJson.Set(Registrations.Keys.Except(HostOnly.Keys));
@@ -194,7 +198,8 @@ internal sealed class CatalogData
             ["ListStandardPackages"] = ("P8-31d", "READ"), ["ManageStandardPackage"] = ("P8-31d", "FILE"), ["ValidateStandardPackage"] = ("P8-31d", "OFFLINE"), ["DescribeStandardPackage"] = ("P8-31d", "READ"), ["ManageMachineDescription"] = ("P8-31d", "FILE"),
             ["PlanProjectGeneration"] = ("P8-31e", "READ"), ["ApplyGenerationPlan"] = ("P8-31e", "WRITE"), ["GetGenerationRun"] = ("P8-31e", "READ"),
             ["AnalyzePlcCrossReferences"] = ("XREF", "READ"),
-            ["AnalyzePlcIoList"] = ("IOLIST", "READ")
+            ["AnalyzePlcIoList"] = ("IOLIST", "READ"),
+            ["ComparePlcBlockWithLibrary"] = ("FEAT-LIB-b2", "READ")
         };
         foreach (var (name, node) in additions)
         {

@@ -7151,6 +7151,15 @@
     },
     {
       "releaseKey": "14sp1",
+      "entry": "ComparePlcBlockWithLibrary",
+      "family": "F02",
+      "example": {
+        "libraryBlock": "lib:example.components/FB_Valve2Pos",
+        "filePath": "C:\\Examples\\exports\\FB_ValveCopy.scl"
+      }
+    },
+    {
+      "releaseKey": "14sp1",
       "entry": "ConvertEngineeringTable",
       "family": "F02",
       "example": {
@@ -9624,6 +9633,15 @@
       "example": {
         "leftFilePath": "C:\\Examples\\before\\Main.xml",
         "rightFilePath": "C:\\Examples\\after\\Main.xml"
+      }
+    },
+    {
+      "releaseKey": "15.1",
+      "entry": "ComparePlcBlockWithLibrary",
+      "family": "F02",
+      "example": {
+        "libraryBlock": "lib:example.components/FB_Valve2Pos",
+        "filePath": "C:\\Examples\\exports\\FB_ValveCopy.scl"
       }
     },
     {
@@ -12515,6 +12533,15 @@
       "example": {
         "leftFilePath": "C:\\Examples\\before\\Main.xml",
         "rightFilePath": "C:\\Examples\\after\\Main.xml"
+      }
+    },
+    {
+      "releaseKey": "16",
+      "entry": "ComparePlcBlockWithLibrary",
+      "family": "F02",
+      "example": {
+        "libraryBlock": "lib:example.components/FB_Valve2Pos",
+        "filePath": "C:\\Examples\\exports\\FB_ValveCopy.scl"
       }
     },
     {
@@ -15660,6 +15687,15 @@
       "example": {
         "leftFilePath": "C:\\Examples\\before\\Main.xml",
         "rightFilePath": "C:\\Examples\\after\\Main.xml"
+      }
+    },
+    {
+      "releaseKey": "17",
+      "entry": "ComparePlcBlockWithLibrary",
+      "family": "F02",
+      "example": {
+        "libraryBlock": "lib:example.components/FB_Valve2Pos",
+        "filePath": "C:\\Examples\\exports\\FB_ValveCopy.scl"
       }
     },
     {
@@ -19128,6 +19164,15 @@
       "example": {
         "leftFilePath": "C:\\Examples\\before\\Main.xml",
         "rightFilePath": "C:\\Examples\\after\\Main.xml"
+      }
+    },
+    {
+      "releaseKey": "18",
+      "entry": "ComparePlcBlockWithLibrary",
+      "family": "F02",
+      "example": {
+        "libraryBlock": "lib:example.components/FB_Valve2Pos",
+        "filePath": "C:\\Examples\\exports\\FB_ValveCopy.scl"
       }
     },
     {
@@ -22770,6 +22815,15 @@
       "example": {
         "leftFilePath": "C:\\Examples\\before\\Main.xml",
         "rightFilePath": "C:\\Examples\\after\\Main.xml"
+      }
+    },
+    {
+      "releaseKey": "19",
+      "entry": "ComparePlcBlockWithLibrary",
+      "family": "F02",
+      "example": {
+        "libraryBlock": "lib:example.components/FB_Valve2Pos",
+        "filePath": "C:\\Examples\\exports\\FB_ValveCopy.scl"
       }
     },
     {
@@ -27490,6 +27544,15 @@
       "example": {
         "leftFilePath": "C:\\Examples\\before\\Main.xml",
         "rightFilePath": "C:\\Examples\\after\\Main.xml"
+      }
+    },
+    {
+      "releaseKey": "20",
+      "entry": "ComparePlcBlockWithLibrary",
+      "family": "F02",
+      "example": {
+        "libraryBlock": "lib:example.components/FB_Valve2Pos",
+        "filePath": "C:\\Examples\\exports\\FB_ValveCopy.scl"
       }
     },
     {
@@ -32540,6 +32603,15 @@
       "example": {
         "leftFilePath": "C:\\Examples\\before\\Main.xml",
         "rightFilePath": "C:\\Examples\\after\\Main.xml"
+      }
+    },
+    {
+      "releaseKey": "21",
+      "entry": "ComparePlcBlockWithLibrary",
+      "family": "F02",
+      "example": {
+        "libraryBlock": "lib:example.components/FB_Valve2Pos",
+        "filePath": "C:\\Examples\\exports\\FB_ValveCopy.scl"
       }
     },
     {
@@ -41410,6 +41482,21 @@
         "arguments": {
           "leftFilePath": "C:\\Examples\\before\\Main.xml",
           "rightFilePath": "C:\\Examples\\after\\Main.xml"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "full-engine"
+      },
+      {
+        "name": "ComparePlcBlockWithLibrary",
+        "currentName": "ComparePlcBlockWithLibrary",
+        "sourceName": "ComparePlcBlockWithLibrary",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "libraryBlock": "lib:example.components/FB_Valve2Pos",
+          "filePath": "C:\\Examples\\exports\\FB_ValveCopy.scl"
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
@@ -51126,6 +51213,21 @@
         "exampleSource": "full-engine"
       },
       {
+        "name": "ComparePlcBlockWithLibrary",
+        "currentName": "ComparePlcBlockWithLibrary",
+        "sourceName": "ComparePlcBlockWithLibrary",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "libraryBlock": "lib:example.components/FB_Valve2Pos",
+          "filePath": "C:\\Examples\\exports\\FB_ValveCopy.scl"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "full-engine"
+      },
+      {
         "name": "CompareProjects",
         "currentName": "CompareProjects",
         "sourceName": "CompareProjects",
@@ -60466,6 +60568,21 @@
         "exampleSource": "full-engine"
       },
       {
+        "name": "ComparePlcBlockWithLibrary",
+        "currentName": "ComparePlcBlockWithLibrary",
+        "sourceName": "ComparePlcBlockWithLibrary",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "libraryBlock": "lib:example.components/FB_Valve2Pos",
+          "filePath": "C:\\Examples\\exports\\FB_ValveCopy.scl"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "full-engine"
+      },
+      {
         "name": "CompareProjects",
         "currentName": "CompareProjects",
         "sourceName": "CompareProjects",
@@ -65947,6 +66064,21 @@
         "arguments": {
           "leftFilePath": "C:\\Examples\\before\\Main.xml",
           "rightFilePath": "C:\\Examples\\after\\Main.xml"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "full-engine"
+      },
+      {
+        "name": "ComparePlcBlockWithLibrary",
+        "currentName": "ComparePlcBlockWithLibrary",
+        "sourceName": "ComparePlcBlockWithLibrary",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "libraryBlock": "lib:example.components/FB_Valve2Pos",
+          "filePath": "C:\\Examples\\exports\\FB_ValveCopy.scl"
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
@@ -72115,6 +72247,21 @@
         "arguments": {
           "leftFilePath": "C:\\Examples\\before\\Main.xml",
           "rightFilePath": "C:\\Examples\\after\\Main.xml"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "full-engine"
+      },
+      {
+        "name": "ComparePlcBlockWithLibrary",
+        "currentName": "ComparePlcBlockWithLibrary",
+        "sourceName": "ComparePlcBlockWithLibrary",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "libraryBlock": "lib:example.components/FB_Valve2Pos",
+          "filePath": "C:\\Examples\\exports\\FB_ValveCopy.scl"
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
@@ -78747,6 +78894,21 @@
         "arguments": {
           "leftFilePath": "C:\\Examples\\before\\Main.xml",
           "rightFilePath": "C:\\Examples\\after\\Main.xml"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "full-engine"
+      },
+      {
+        "name": "ComparePlcBlockWithLibrary",
+        "currentName": "ComparePlcBlockWithLibrary",
+        "sourceName": "ComparePlcBlockWithLibrary",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "libraryBlock": "lib:example.components/FB_Valve2Pos",
+          "filePath": "C:\\Examples\\exports\\FB_ValveCopy.scl"
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
@@ -85815,6 +85977,21 @@
         "arguments": {
           "leftFilePath": "C:\\Examples\\before\\Main.xml",
           "rightFilePath": "C:\\Examples\\after\\Main.xml"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "full-engine"
+      },
+      {
+        "name": "ComparePlcBlockWithLibrary",
+        "currentName": "ComparePlcBlockWithLibrary",
+        "sourceName": "ComparePlcBlockWithLibrary",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "libraryBlock": "lib:example.components/FB_Valve2Pos",
+          "filePath": "C:\\Examples\\exports\\FB_ValveCopy.scl"
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
@@ -93518,6 +93695,21 @@
         "arguments": {
           "leftFilePath": "C:\\Examples\\before\\Main.xml",
           "rightFilePath": "C:\\Examples\\after\\Main.xml"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "full-engine"
+      },
+      {
+        "name": "ComparePlcBlockWithLibrary",
+        "currentName": "ComparePlcBlockWithLibrary",
+        "sourceName": "ComparePlcBlockWithLibrary",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "libraryBlock": "lib:example.components/FB_Valve2Pos",
+          "filePath": "C:\\Examples\\exports\\FB_ValveCopy.scl"
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"

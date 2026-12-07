@@ -1,0 +1,42 @@
+FUNCTION_BLOCK "FB_ValveCopy"
+{ S7_Optimized_Access := 'FALSE' }
+VERSION : 0.1
+VAR_INPUT
+    Permit : Bool;
+    OpenFeedback : Bool;
+    ClosedFeedback : Bool;
+    CycleMs : Int;
+    Mode : Int;
+END_VAR
+VAR_OUTPUT
+    OpenCommand : Bool;
+END_VAR
+VAR_IN_OUT
+    CloseCommand : Bool;
+END_VAR
+VAR
+    statStep : Int;
+    TravelMs : DInt;
+END_VAR
+BEGIN
+    // Self-built valve sequence compared with the library valve block.
+    CASE #statStep OF
+        0:  IF #Permit THEN
+                #statStep := 1;
+            END_IF;
+        1:  IF #OpenFeedback THEN
+                IF #Mode > 0 THEN
+                    IF #CycleMs > 0 THEN
+                        IF #TravelMs < 1000 THEN
+                            #TravelMs := #TravelMs + #CycleMs;
+                        END_IF;
+                    END_IF;
+                END_IF;
+                #statStep := 2;
+            END_IF;
+        2:  #OpenCommand := TRUE;
+        3:  #statStep := 9;
+    END_CASE;
+    #CloseCommand := #ClosedFeedback;
+    %M10.0 := #Permit;
+END_FUNCTION_BLOCK
