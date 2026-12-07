@@ -9,6 +9,11 @@
 - `ListStandardPackages` has an optional `query` and is in the lite profile on all eight releases: it searches enabled component libraries and returns interface cards with pins, start values, dependencies and an optional call contract. `GetSessionState` lists enabled component libraries in `data.libraries` (at most 200 bytes, absent when there are none), and the server instructions ask the AI to reuse them. Validation and import report component-library blocks that cannot be indexed; such packages stay installed and appear under `issues` in search.
 - `ListStandardPackages` 新增可选输入 `query`，并在八个版本加入 lite 档：检索已启用的组件库，返回接口卡（引脚、初始值、依赖和可选的调用约定）。`GetSessionState` 在 `data.libraries` 中列出已启用的组件库（不超过 200 字节，没有时不出现），服务器说明提示 AI 优先复用。校验和导入会报告无法索引的组件库块；这类包仍可安装，在检索结果的 `issues` 中列出。
 
+### Removed
+
+- The package no longer contains the retired Studio bridge (`runtime/studio/bridge/`: `TiaOpenness.Bridge.exe` and its eight version adapters) or `runtime/studio/TiaOpenness.Client.dll`; nothing has started them since the version-control page moved to the MCP operator session. Updating an existing installation removes them, except files you changed there; `--rollback` restores them.
+- 交付包不再包含已退役的 Studio 桥接（`runtime/studio/bridge/`：`TiaOpenness.Bridge.exe` 及其 8 个版本适配器）和 `runtime/studio/TiaOpenness.Client.dll`；自版本控制页改走 MCP 操作员会话后已无组件启动它们。更新现有安装时会删除这些文件（本地改动过的文件保留）；`--rollback` 可恢复。
+
 ## [4.4.0] - 2026-12-06
 
 ### Added
