@@ -189,7 +189,7 @@
 - 白名单位于数据配置目录的 `online-targets.settings`，每行 `target=<IPv4>` 或 `target=<IPv4>/<0..32>`；支持空行和 `#` 注释。文件不存在时不限制合法显式地址，读取不创建目录或锁文件，非地址工具不读取该文件；已保存的空文件拒绝全部地址；文件格式无效或无法读取时按 `online-target-list-invalid` 拒绝，未列出的地址按 `online-target-not-allowed` 拒绝，不返回列表内容。
 - MCP 不能写入 `online-targets.settings`，包括短文件名和文件身份别名。人工保存白名单使用文件锁及原子替换，只审计设置变更事件，不记录地址。在同一把锁内先追加审计，再创建、替换或删除白名单；审计失败时向调用方报错并保留原文件状态。若审计写入后替换或删除文件失败，日志会多记一次未生效的变更，每次生效的变更都有审计记录。工作台在设置的 AI 控制分区提供人工编辑入口；添加或移除后须显式保存，空列表明确提示拒绝全部目标。无效或不可读文件锁定编辑区，只有明确确认替换才解锁；保存锁内比对加载时的时间和摘要，并发变化会拒绝保存并提示重新加载。
 - V14 SP1 不再注册 `ConnectOnlinePlc`；`GetOnlineState`、断开和在线比较等原有入口保留。V15.1–V20 连接先成功应用调用方的地址再调用无地址重载；V21 使用地址重载。R/H 在 V15.1–V20 同样先应用精确地址，V21 只用地址重载。已在线的标准 PLC 保留当前连接并报告此前状态。
-- 实现：`src/Adapters.Contracts/OnlineTargetPolicy.cs`、`src/Core/Protocol/Settings/OnlineTargetSettings.cs`、`src/Studio/Gui/Services/SafetySettingsService.cs`、`src/Studio/Gui/Views/SettingsView.Safety.cs`、`src/Core/Protocol/Settings/ApprovalSettings.cs`、`src/FoundationHost/PortedToolContract.cs`、`src/Adapters/Native/Online/OnlineDownloadAdapter.cs`。
+- 实现：`src/Adapters.Contracts/Online/OnlineTargetPolicy.cs`、`src/Core/Protocol/Settings/OnlineTargetSettings.cs`、`src/Studio/Gui/Services/SafetySettingsService.cs`、`src/Studio/Gui/Views/SettingsView.Safety.cs`、`src/Core/Protocol/Settings/ApprovalSettings.cs`、`src/FoundationHost/PortedToolContract.cs`、`src/Adapters/Native/Online/OnlineDownloadAdapter.cs`。
 - 测试：`tests/Adapters/TiaMcp.Adapters.Contracts.Tests/OnlineTargetPolicyTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/OnlineTargetAdmissionTests.cs`、`OnlineTargetSettingsTests.cs`、`VersionControlAdmissionTests.cs` 与 `tests/Repository/TiaMcp.SourceContracts.Tests/OnlineTargetSourceContracts.cs`。原生连接尚待八版真机验收，见[真机台账](../reference/real-machine-ledger.md)。
 
 ### SEC-15 运行时通道复用在线地址白名单
@@ -198,7 +198,7 @@
 - 文件不存在时保留通道原有的地址行为；配置后仅接受白名单内的完整 IPv4 字面量，不解析 DNS。Web 的可选端口和 OPC UA 的端口、路径不参与地址匹配；缩写、十六进制和带前导零的 IPv4 不会经 URL 标准化变成可放行地址。空列表拒绝全部地址，无效或不可读列表关闭准入；错误码与条件沿用 SEC-14，不回显列表。
 - `TraceTagCauseLive` 的 `channel=plcsimAdvanced`、其他 PLCSIM Advanced 工具与 Unified Open Pipe 都没有 PLC 地址，不读取此列表。此限制不改变通道的认证、TLS、写入确认、审批或原生调用顺序。
 - OPC UA 使用 Workstation.UaClient 3.2.3 的字符串 URL 构造入口；该入口保留请求的完整 URL，只从 discovery 回复复制安全与身份元数据。离线 UA TCP 协议夹具返回不同主机、端口和路径的 EndpointUrl，核对库入口及实际工具的两次 HEL 仍连接原地址，替代监听器没有收到连接；`OpcUaEndpointAuthorityTests` 守住此依赖行为。
-- 实现：`src/Adapters.Contracts/OnlineTargetPolicy.cs`、`src/Core/Protocol/Settings/OnlineTargetSettings.cs`、`src/ToolPipeline/WorkerToolInvoker.cs`、`src/FoundationHost/PortedToolContract.cs`。测试：`RuntimeOnlineTargetPolicyTests`、`RuntimeOnlineTargetAdmissionTests`；注入 S7、Web API、OPC UA 客户端工厂，拒绝路径不创建客户端或打开套接字。工作台编辑路径复用 SEC-14 的 `SafetySettingsService` 和 `SettingsView.Safety.cs`，不改变运行时准入规则。实机验收仍为 **NOT RUN**，见[真机台账](../reference/real-machine-ledger.md)。
+- 实现：`src/Adapters.Contracts/Online/OnlineTargetPolicy.cs`、`src/Core/Protocol/Settings/OnlineTargetSettings.cs`、`src/ToolPipeline/WorkerToolInvoker.cs`、`src/FoundationHost/PortedToolContract.cs`。测试：`RuntimeOnlineTargetPolicyTests`、`RuntimeOnlineTargetAdmissionTests`；注入 S7、Web API、OPC UA 客户端工厂，拒绝路径不创建客户端或打开套接字。工作台编辑路径复用 SEC-14 的 `SafetySettingsService` 和 `SettingsView.Safety.cs`，不改变运行时准入规则。实机验收仍为 **NOT RUN**，见[真机台账](../reference/real-machine-ledger.md)。
 ### SEC-16 工作台凭据引用
 
 - 31 个指定凭据参数支持 `workbench:<名称>`。工作台在审批卡上以密码框收集请求列出的值。即使关闭写入审批，解析引用的每次调用（含读取）仍须人工确认。预览及审批预检派发空字符串并附警告。预检中的原生认证失败、可能由空密码引起的原生失败或引用字段校验失败会显示脱敏警告；显式禁止执行、无关参数及前置条件错误仍会拒绝调用。
@@ -219,7 +219,7 @@
 - 盘符映射到 DFS 命名空间时，若文件最终路径的服务器名与映射根的服务器名不同，该输入会被拒绝，可将目标共享直接映射为盘符或使用本地副本。
 - 此策略限制远程位置，最终路径检查和文件读取会按同一路径名分别打开一次，有输入目录写权限的本地进程在两次打开之间替换链接时，检查无法察觉。
 - 用户提供的 XML 文件经共用的安全读取器读取：禁止 DTD，不使用解析器。
-- 实现：`src/Logic/V4/CallerInputFiles.cs`、`src/Shared/NativeInputPolicy.cs`、`src/Adapters.Contracts/SafeXml.cs`。
+- 实现：`src/Logic/V4/CallerInputFiles.cs`、`src/Shared/NativeInputPolicy.cs`、`src/Adapters.Contracts/Common/SafeXml.cs`。
 - 测试：`tests/KeptCode/TiaMcp.KeptCode.Tests/CallerInputFilesTests.cs`、`tests/Adapters/TiaMcp.Adapters.Contracts.Tests/HmiAuditRegressionTests.cs`。
 
 ### SEC-19 覆盖导入先备份

@@ -1,6 +1,6 @@
 # Adapter contracts (steps B, D and G)
 
-Status: Current · Last checked: 2026-10-11, master `578a05ee`
+Status: Current · Last checked: 2026-12-07, ARCH-1C-1 domain folders
 
 
 Targets: net48 and net10.0. No Siemens or JSON dependency. Existing declarations keep
@@ -15,6 +15,25 @@ The `Studio/` values preserve the original Studio DTO shapes in a distinct
 namespace; Core and bridge keep using their original DTOs until the host switch.
 
 This component is part of the shared FoundationHost and per-session worker architecture. Ported native tools live in `src/Adapters/Native`; shared declarations and host mappings live in `src/Shared`. Historical step tables below record the original migration. Current ownership and acceptance follow the architecture specification and generated catalogs.
+
+## Layout
+
+Sources are grouped by domain folders that mirror `src/Adapters/Native` and `src/Host/Tools`. Namespaces do not follow folders; they keep their original values (`TiaMcp.Adapters.Contracts`, `TiaMcp.Adapters`, `.Candidates`, `.Paging`, `.Studio`, `TiaMcpServer.Siemens`).
+
+- `Common/`: adapter exceptions, shared adapter interfaces, refusal and result-state helpers, safe XML, path and file-name encoding.
+- `Legacy/`: portal error types and legacy response metadata (`TiaMcpServer.Siemens`).
+- `Releases/`: Openness API identity, assembly names, ported families, release range.
+- `Session/`: session rules, project file identity and canonicalization, PLC and project lifecycle contracts, target-state policy.
+- `Candidates/`: candidate contracts, import files, observations and sessions.
+- `Plc/`: PLC read, compile, software, protection, watch and block-paging contracts and policies.
+- `PlcExchange/`: PLC document, batch, external source, SimaticML and watch-table import and export contracts.
+- `Hardware/`: device creation, addressing, AML, module, network and catalog contracts.
+- `Hmi/`: HMI and Unified contracts, capabilities, defaults and codecs.
+- `Online/`: online capabilities, completion, offline, target and transition policies, PLCSIM instance names.
+- `Libraries/`, `Engineering/`, `Optional/`, `Safety/`, `Security/`, `Vci/`: the matching library, engineering-services, optional product, safety, security and version-control contracts.
+- `Studio/`: Studio DTOs, enums, process selection, version control and `StudioInterfaces`.
+
+`AssemblyInfo.cs`, `README.md`, the project file, `packages.lock.json` and `VendorDiagnostics.resx` stay at the project root: the resx manifest name `TiaMcp.Adapters.Contracts.VendorDiagnostics` depends on its folder and `PlcAlarmExportPolicy` loads it by that literal name.
 
 ## Moved declarations
 
