@@ -441,4 +441,18 @@ public sealed class LibraryInterfaceIndexerTests : IDisposable
         Execute("disable");
         Assert.Null(StandardPackageStore.LibrarySummary(UserRoot));
     }
+
+    [Fact]
+    public void Summary_sees_a_removed_version_under_an_id_that_keeps_another_version()
+    {
+        Install(UserRoot);
+        Write(Path.Combine(UserRoot, Id, "1.1.0"), (m, _) => m["version"] = "1.1.0");
+        // Read twice: the second stamp is taken after the first walk opened the id directory.
+        for (int i = 0; i < 2; i++)
+            Assert.Equal("""{"enabled":["example.components@1.0.0:6","example.components@1.1.0:6"]}""",
+                StandardPackageStore.LibrarySummary(UserRoot)!.ToJsonString());
+        // Only the id directory changes; the store root's directory listing may still carry its old time.
+        Assert.True((bool?)Execute("remove")["executed"]);
+        Assert.Equal("""{"enabled":["example.components@1.1.0:6"]}""", StandardPackageStore.LibrarySummary(UserRoot)!.ToJsonString());
+    }
 }

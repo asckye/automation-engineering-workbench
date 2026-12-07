@@ -101,10 +101,11 @@ namespace TiaMcp.Logic.Generation
                 var first = root.EnumerateDirectories().Take(MaximumPackages + 1).ToArray();
                 if (first.Length > MaximumPackages) throw new ArgumentException("Too many package directories.");
                 directories = first.Select(d => d.FullName).OrderBy(p => p, StringComparer.Ordinal).ToArray();
+                // Times in the parent's directory listing lag behind on NTFS: query each first-level directory itself.
                 stamp = string.Join("|", new[] { state.Exists ? state.LastWriteTimeUtc.Ticks + ":" + state.Length : "-",
                     root.LastWriteTimeUtc.Ticks.ToString(CultureInfo.InvariantCulture) }
-                    .Concat(first.OrderBy(d => d.Name, StringComparer.Ordinal)
-                        .Select(d => d.Name + ":" + d.LastWriteTimeUtc.Ticks.ToString(CultureInfo.InvariantCulture))));
+                    .Concat(first.OrderBy(d => d.Name, StringComparer.Ordinal).Select(d =>
+                        d.Name + ":" + Directory.GetLastWriteTimeUtc(d.FullName).Ticks.ToString(CultureInfo.InvariantCulture))));
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException)
             {
