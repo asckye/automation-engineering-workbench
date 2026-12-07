@@ -168,7 +168,7 @@
 | 安装布局与数据目录 | `src/Shared/BundleLayout.cs`、`src/Shared/DataLocations.cs` |
 | 审批 | `src/Shared/ApprovalPipe.cs`、`ApprovalProtocol.cs`、`ApprovalSettings.cs`；工作台 `src/Studio/Gui/Services/ApprovalService.cs` |
 | 审计链与调用日志 | `src/Shared/AuditLog.cs`、`AuditInvocation.cs`、`InvocationJournal.cs`、`JournalRetention.cs`、`build-tools/native-call-weaver` |
-| 工作台控制与操作端 | `src/Shared/WorkbenchControl*.cs`、`OperatorProtocol.cs`；`src/Core/Security/OperatorPipe.cs`、`LocalPipeSecurity.cs`；`src/FoundationHost/WorkbenchControl*.cs`、`OperatorEndpoint.cs`、`HostRegistration.cs`；`src/Studio/Gui/Control/` |
+| 工作台控制与操作端 | `src/Shared/WorkbenchControlPipe.cs`；`src/Core/Protocol/WorkbenchControl*.cs`、`OperatorProtocol.cs`；`src/Core/Security/OperatorPipe.cs`、`LocalPipeSecurity.cs`；`src/FoundationHost/WorkbenchControl*.cs`、`OperatorEndpoint.cs`、`HostRegistration.cs`；`src/Studio/Gui/Control/` |
 | 生成框架 | `src/Logic/Generation/`、`src/Host/Tools/Generation/`、`reference/schemas/standards/v1/`、`templates/standards/` |
 | 导入暂存 | `src/Logic/ModelContextProtocol/ImportStagingStore.cs` |
 | 运行时通道（S7、OPC UA、Web API、Open Pipe） | `src/OnlineChannels/` |

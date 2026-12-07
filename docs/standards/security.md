@@ -35,7 +35,7 @@
 | 项目内容、导入文件 → 模型 | 块注释、变量名、导出的 XML 与源 | 作为数据返回，不作为指令执行；写入仍须审批 | 同上 |
 | 宿主机 → 虚拟机中的 HTTP 端点 | MCP over HTTP | 可信局域网或虚拟机仅主机网络；绑定的 IP 字面量与 Host/Origin 校验；防火墙规则只开放本地子网 | `src/FoundationHost/EngineReleaseHost.cs`、`src/FoundationHost/HostOptions.cs`、`src/Shared/WindowsFirewallRule.cs` |
 | FoundationHost ↔ 工作台审批管道 | 待批请求与决定 | 受保护 DACL、拒绝远程客户端、双方核对 SID；宿主生成 nonce；重放请求被拒绝 | `src/Core/Security/LocalPipeSecurity.cs`、`src/Shared/ApprovalPipe.cs` |
-| AI → 工作台控制通道 | 显示、读取、预填 | 同上，另核对工作台映像路径；协议中没有审批操作 | `src/Shared/WorkbenchControlPipe.cs`、`src/Shared/WorkbenchControlProtocol.cs`、`src/Studio/Gui/WorkbenchControl.cs` |
+| AI → 工作台控制通道 | 显示、读取、预填 | 同上，另核对工作台映像路径；协议中没有审批操作 | `src/Shared/WorkbenchControlPipe.cs`、`src/Core/Protocol/WorkbenchControlProtocol.cs`、`src/Studio/Gui/WorkbenchControl.cs` |
 | 工作台 ↔ MCP 会话（操作端管道） | 项目页发起的调用 | 同上，另核对映像路径；发起的写调用同样须审批 | `src/Core/Security/OperatorPipe.cs` |
 | FoundationHost ↔ PLC worker | JSON-RPC 帧（STDIO） | 启动前计算 worker 与适配器的 SHA-256，`hello` 帧必须回显协议、发布键、两个哈希、PID 和 32 字节 nonce；作业对象在宿主退出时结束 worker | `src/FoundationHost/WorkerClient.cs`、`src/WorkerChannel/ChannelCodec.cs`、`src/FoundationHost/WorkerJob.cs` |
 | 标准包 zip → 生成框架 | 包清单、分部文件 | 只在内存中读取；路径、数量与大小限制；逐个按 JSON Schema 校验；不执行包内代码 | `src/Logic/Generation/StandardPackageLoader.cs`、`reference/schemas/standards/v1/README.md` |
@@ -92,7 +92,7 @@
 
 - 工作台控制协议只有显示、读取和预填操作，没有审批操作。审批或设置抽屉打开时，控制请求被拒绝；控制通道不能显示待批调用的详情。
 - 项目页经操作端管道发起的写调用走同一审批路径。
-- 实现：`src/Shared/WorkbenchControlProtocol.cs`、`src/Studio/Gui/WorkbenchControl.cs`、`src/Core/Security/OperatorPipe.cs`。
+- 实现：`src/Core/Protocol/WorkbenchControlProtocol.cs`、`src/Studio/Gui/WorkbenchControl.cs`、`src/Core/Security/OperatorPipe.cs`。
 - 测试：`tests/Studio/TiaOpenness.Gui.Tests/WorkbenchControlPipeTests.cs`、`tests/Shared/TiaMcp.WorkbenchControl.Tests/PipeSecurityTests.cs`。
 
 ### SEC-03 本机管道只接受当前用户
