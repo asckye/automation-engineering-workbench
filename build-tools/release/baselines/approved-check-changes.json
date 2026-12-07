@@ -11566,6 +11566,83 @@
           "identifier": "compile-include:d598872fec54de5ad8dae5da7b6a69d25f6678963db8ef5d9dbf4e15f7b91438"
         }
       ]
+    },
+    {
+      "task": "ARCH-2A",
+      "maintainerDate": "2026-12-03",
+      "reason": "维护者 2026-12-03 常设批准（按主导代理推荐方案执行，事后报告）; ADR 0056 stage 2. The Workbench version-control page now uses only the MCP operator session on every release and the read-only bridge fallback (ReadOnlyVciBridge, StudioClient) is deleted. The six InlineData rows of the renamed notice test now expect the new Vc.ToolsUnavailable key and the test also asserts the refresh command is disabled; the read-only-notice test is replaced by one asserting the new notice names the MCP session in both languages; the dispatcher-snapshot test and the six 'bridge never read/wrote' assertions lose their subject and are replaced by a structural test that the Workbench assembly references neither TiaClient nor BridgeClient (metadata and source scan), a V16-V21 test that a session without the VCI tools reads nothing, explicit MCP read-call assertions, and an eight-release operator roster test; VciPanelTests grows from 56 to 62 passing cases. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/VciPanelTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.VciPanelTests/Fallback_notice_follows_the_bound_release_without_reading_the_project( string release , string expected ):021de1c91c764706441aa63ab99f186f9ecadbf67cf914d459c0b0e9e54fa74c:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/VciPanelTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.VciPanelTests/Fallback_notice_follows_the_bound_release_without_reading_the_project( string release , string expected ):65fea83df2aad6d7c1a7510c819a0984140c87365efdd4f15d08db1653d05463:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/VciPanelTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.VciPanelTests/Fallback_notice_follows_the_bound_release_without_reading_the_project( string release , string expected ):702716f9d5f8131b48b85b671c44ed28ca9e83fdefa4d5fc97f7541a85c713c6:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/VciPanelTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.VciPanelTests/Fallback_notice_follows_the_bound_release_without_reading_the_project( string release , string expected ):7862b4c93f9b028edd2a9d891c1650a2675c741b5598abe7fd1717e2edf131a6:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/VciPanelTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.VciPanelTests/Fallback_notice_follows_the_bound_release_without_reading_the_project( string release , string expected ):acfabe7cdcda4db32f6525ed36be8e4305662e9a453f9a6d49d9a39de850f5d8:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/VciPanelTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.VciPanelTests/Fallback_notice_follows_the_bound_release_without_reading_the_project( string release , string expected ):e1969a24a7b7be26027e4d63ad8c7cf4f9ae051a5ea3c3c096067b6aa9550d94:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/VciPanelTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.VciPanelTests/Older_real_window_registered_reads_and_writes_are_enabled_and_writes_require_approval( string release ):ac82ff739bfd8eb9db74d139d24d350264ec0d9c7fa8a3e492fc8aa569c351ac:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/VciPanelTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.VciPanelTests/Older_real_window_registered_reads_and_writes_are_enabled_and_writes_require_approval( string release ):eb7f14b17fb4e786c793964500463860409aa417a3e5ea35a268380ac245fd5a:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/VciPanelTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.VciPanelTests/Registered_older_release_tools_use_MCP_reads_and_approval_gated_writes( string release , bool candidate ):ac82ff739bfd8eb9db74d139d24d350264ec0d9c7fa8a3e492fc8aa569c351ac:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/VciPanelTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.VciPanelTests/Registered_older_release_tools_use_MCP_reads_and_approval_gated_writes( string release , bool candidate ):ac82ff739bfd8eb9db74d139d24d350264ec0d9c7fa8a3e492fc8aa569c351ac:2"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/VciPanelTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.VciPanelTests/Registered_older_release_tools_use_MCP_reads_and_approval_gated_writes( string release , bool candidate ):eb7f14b17fb4e786c793964500463860409aa417a3e5ea35a268380ac245fd5a:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/VciPanelTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.VciPanelTests/Registered_older_release_tools_use_MCP_reads_and_approval_gated_writes( string release , bool candidate ):eb7f14b17fb4e786c793964500463860409aa417a3e5ea35a268380ac245fd5a:2"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/VciPanelTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaOpenness.Gui.Tests.VciPanelTests/Background_VCI_reads_take_immutable_snapshots_on_the_owning_dispatcher( ):6cd270ab1c1e17cee6ecee9ea3664c6f2fd684efa332fd3d309f9a61aa4f8e0a"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/VciPanelTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaOpenness.Gui.Tests.VciPanelTests/Read_only_notice_identifies_the_MCP_connection( AppLanguage language , string connection ):3461c1b4fec717cc15025a5e1509f9cee34b76847fcd5d0a9a77cc43559488eb"
+        }
+      ]
     }
   ]
 }
