@@ -1660,7 +1660,7 @@
           },
           "preflight": {
             "default": false,
-            "description": "true runs the offline import preflight: SCL syntax lint, SimaticML XSD (with schemaDirectory), duplicate block names and numbers, and the semantic rules. Read data.preflight.passed, each check and notRun. Checks files only; the import preview still checks the project. A passing verdict with notRun entries covers only the checks that ran.",
+            "description": "true runs the offline import preflight: SCL syntax lint, SimaticML XSD (with schemaDirectory), duplicate block names and numbers, and the semantic rules. Read data.preflight.passed, each check and notRun. Checks files only; the import preview still checks the project. A passing verdict with notRun entries covers only the checks that ran. With enabled component libraries it also checks calls to their blocks against the interface cards and call contracts.",
             "type": "boolean"
           },
           "reportPath": {
