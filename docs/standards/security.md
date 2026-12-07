@@ -35,7 +35,7 @@
 | 项目内容、导入文件 → 模型 | 块注释、变量名、导出的 XML 与源 | 作为数据返回，不作为指令执行；写入仍须审批 | 同上 |
 | 宿主机 → 虚拟机中的 HTTP 端点 | MCP over HTTP | 可信局域网或虚拟机仅主机网络；绑定的 IP 字面量与 Host/Origin 校验；防火墙规则只开放本地子网 | `src/FoundationHost/EngineReleaseHost.cs`、`src/FoundationHost/HostOptions.cs`、`src/Shared/WindowsFirewallRule.cs` |
 | FoundationHost ↔ 工作台审批管道 | 待批请求与决定 | 受保护 DACL、拒绝远程客户端、双方核对 SID；宿主生成 nonce；重放请求被拒绝 | `src/Core/Security/LocalPipeSecurity.cs`、`src/Shared/ApprovalPipe.cs` |
-| AI → 工作台控制通道 | 显示、读取、预填 | 同上，另核对工作台映像路径；协议中没有审批操作 | `src/Shared/WorkbenchControlPipe.cs`、`src/Core/Protocol/WorkbenchControlProtocol.cs`、`src/Studio/Gui/WorkbenchControl.cs` |
+| AI → 工作台控制通道 | 显示、读取、预填 | 同上，另核对工作台映像路径；协议中没有审批操作 | `src/Core/Protocol/WorkbenchControlPipe.cs`、`src/Core/Protocol/WorkbenchControlProtocol.cs`、`src/Studio/Gui/WorkbenchControl.cs` |
 | 工作台 ↔ MCP 会话（操作端管道） | 项目页发起的调用 | 同上，另核对映像路径；发起的写调用同样须审批 | `src/Core/Security/OperatorPipe.cs` |
 | FoundationHost ↔ PLC worker | JSON-RPC 帧（STDIO） | 启动前计算 worker 与适配器的 SHA-256，`hello` 帧必须回显协议、发布键、两个哈希、PID 和 32 字节 nonce；作业对象在宿主退出时结束 worker | `src/FoundationHost/WorkerClient.cs`、`src/WorkerChannel/ChannelCodec.cs`、`src/FoundationHost/WorkerJob.cs` |
 | 标准包 zip → 生成框架 | 包清单、分部文件 | 只在内存中读取；路径、数量与大小限制；逐个按 JSON Schema 校验；不执行包内代码 | `src/Logic/Generation/StandardPackageLoader.cs`、`reference/schemas/standards/v1/README.md` |
@@ -85,7 +85,7 @@
 - `ONLINE-WRITE` 的预览 `planHash` 默认 900 秒到期；`approval.settings` 可由本机维护者增加 `onlinePlanLifetimeSeconds=1..86400`，MCP 不能改写。计划绑定原始参数与目标指纹并按宿主会话记录；前半有效期内相同参数与目标的预览复用原哈希且不续期，超过半有效期后的显式预览生成新哈希与期限；原哈希只保留原到期时间，内部审批预览不发新哈希。过期、宿主重启或换会话后以 `PLAN_STALE`、reason `expired` 拒绝。执行前再次检查，防止等待审批期间到期。
 - ConnectOnlinePlc / DownloadPlc 在调用前读取本机网卡 IPv4、掩码和运行状态，结果 `data.localNetwork` 只列出 Up 且与目标同子网的网卡地址，不报告 down、VPN、隧道、环回或不匹配地址的清单；所有状态的非 PLCSIM 接口（包括未公开的 down、VPN、环回接口）只要子网覆盖目标，仍阻止模拟器判定；0.0.0.0、比 /8 更宽或不连续的 PLCSIM 掩码不能证明模拟器子网。不发探测包、不做 DNS 解析。没有匹配子网时警告并要求核对 PG/PC 路由；静态网卡不包含路由和 PLCSIM Softbus 的可达性证据，因此不据此拒绝。此警告不证明可达或安全。
 - 宿主生成请求 nonce，MCP 参数和元数据都不能充当审批令牌；重复的请求号被拒绝；迟到、不匹配或格式错误的决定一律按拒绝处理。
-- 实现：`src/Shared/ApprovalSettings.cs`、`src/Shared/ApprovalPipe.cs`、`src/Shared/ApprovalProtocol.cs`、`src/FoundationHost/FoundationTools.cs`、`src/Logic/V4/HostBehavior.cs`、`src/Logic/V4/OnlinePlanLifetime.cs`、`src/Host/Pipeline/McpServer.ToolBridge.cs`、`src/Adapters/Native/Online/OnlineDownloadAdapter.Download.cs`。
+- 实现：`src/Core/Protocol/Settings/ApprovalSettings.cs`、`src/Shared/ApprovalPipe.cs`、`src/Shared/ApprovalProtocol.cs`、`src/FoundationHost/FoundationTools.cs`、`src/Logic/V4/HostBehavior.cs`、`src/Logic/V4/OnlinePlanLifetime.cs`、`src/Host/Pipeline/McpServer.ToolBridge.cs`、`src/Adapters/Native/Online/OnlineDownloadAdapter.Download.cs`。
 - 测试：`tests/FoundationHost/TiaMcp.FoundationHost.Tests/OutputRootApprovalTests.cs`、`tests/KeptCode/TiaMcp.KeptCode.Tests/CallerInputFilesTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/ApprovalHostTests.cs`、`tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/DownloadSafetyPolicyTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/DownloadSafetyHostTests.cs`、`tests/Adapters/TiaMcp.Adapters.Contracts.Tests/DownloadProjectPolicyTests.cs`。
 
 ### SEC-02 控制通道和操作端不能审批
@@ -107,7 +107,7 @@
 - 写入不绕过审计：写调用的审计开始记录无法写入时，写入在派发前被拒绝，读取照常（失败即关闭）。审批开关的审计规则见 SEC-01。
 - HTTP 调用的审计记录包含客户端的远程地址；stdio 调用没有该字段（REV-AUTH）。
 - 限制：有效的链只能发现保留记录的篡改、缺失和插入，不能证明日志完整。
-- 实现：`src/Shared/AuditLog.cs`、`src/Shared/AuditCli.cs`、`src/Shared/AuditInvocation.cs`、`src/Shared/ApprovalSettings.cs`；远程地址的实现文件待核对（REV-AUTH 合并后补）。
+- 实现：`src/Core/Protocol/Audit/AuditLog.cs`、`src/Core/Protocol/Audit/AuditCli.cs`、`src/Core/Protocol/Audit/AuditInvocation.cs`、`src/Core/Protocol/Settings/ApprovalSettings.cs`；远程地址的实现文件待核对（REV-AUTH 合并后补）。
 - 测试：`tests/FoundationHost/TiaMcp.Engine.Diagnostics.Tests/AuditLogTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/SessionAuditHostTests.cs`、`tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalTests.cs`。
 
 ### SEC-05 HTTP 传输
@@ -189,7 +189,7 @@
 - 白名单位于数据配置目录的 `online-targets.settings`，每行 `target=<IPv4>` 或 `target=<IPv4>/<0..32>`；支持空行和 `#` 注释。文件不存在时不限制合法显式地址，读取不创建目录或锁文件，非地址工具不读取该文件；已保存的空文件拒绝全部地址；文件格式无效或无法读取时按 `online-target-list-invalid` 拒绝，未列出的地址按 `online-target-not-allowed` 拒绝，不返回列表内容。
 - MCP 不能写入 `online-targets.settings`，包括短文件名和文件身份别名。人工保存白名单使用文件锁及原子替换，只审计设置变更事件，不记录地址。在同一把锁内先追加审计，再创建、替换或删除白名单；审计失败时向调用方报错并保留原文件状态。若审计写入后替换或删除文件失败，日志会多记一次未生效的变更，每次生效的变更都有审计记录。工作台在设置的 AI 控制分区提供人工编辑入口；添加或移除后须显式保存，空列表明确提示拒绝全部目标。无效或不可读文件锁定编辑区，只有明确确认替换才解锁；保存锁内比对加载时的时间和摘要，并发变化会拒绝保存并提示重新加载。
 - V14 SP1 不再注册 `ConnectOnlinePlc`；`GetOnlineState`、断开和在线比较等原有入口保留。V15.1–V20 连接先成功应用调用方的地址再调用无地址重载；V21 使用地址重载。R/H 在 V15.1–V20 同样先应用精确地址，V21 只用地址重载。已在线的标准 PLC 保留当前连接并报告此前状态。
-- 实现：`src/Adapters.Contracts/OnlineTargetPolicy.cs`、`src/Shared/OnlineTargetSettings.cs`、`src/Studio/Gui/Services/SafetySettingsService.cs`、`src/Studio/Gui/Views/SettingsView.Safety.cs`、`src/Shared/ApprovalSettings.cs`、`src/FoundationHost/PortedToolContract.cs`、`src/Adapters/Native/Online/OnlineDownloadAdapter.cs`。
+- 实现：`src/Adapters.Contracts/OnlineTargetPolicy.cs`、`src/Core/Protocol/Settings/OnlineTargetSettings.cs`、`src/Studio/Gui/Services/SafetySettingsService.cs`、`src/Studio/Gui/Views/SettingsView.Safety.cs`、`src/Core/Protocol/Settings/ApprovalSettings.cs`、`src/FoundationHost/PortedToolContract.cs`、`src/Adapters/Native/Online/OnlineDownloadAdapter.cs`。
 - 测试：`tests/Adapters/TiaMcp.Adapters.Contracts.Tests/OnlineTargetPolicyTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/OnlineTargetAdmissionTests.cs`、`OnlineTargetSettingsTests.cs`、`VersionControlAdmissionTests.cs` 与 `tests/Repository/TiaMcp.SourceContracts.Tests/OnlineTargetSourceContracts.cs`。原生连接尚待八版真机验收，见[真机台账](../reference/real-machine-ledger.md)。
 
 ### SEC-15 运行时通道复用在线地址白名单
@@ -198,7 +198,7 @@
 - 文件不存在时保留通道原有的地址行为；配置后仅接受白名单内的完整 IPv4 字面量，不解析 DNS。Web 的可选端口和 OPC UA 的端口、路径不参与地址匹配；缩写、十六进制和带前导零的 IPv4 不会经 URL 标准化变成可放行地址。空列表拒绝全部地址，无效或不可读列表关闭准入；错误码与条件沿用 SEC-14，不回显列表。
 - `TraceTagCauseLive` 的 `channel=plcsimAdvanced`、其他 PLCSIM Advanced 工具与 Unified Open Pipe 都没有 PLC 地址，不读取此列表。此限制不改变通道的认证、TLS、写入确认、审批或原生调用顺序。
 - OPC UA 使用 Workstation.UaClient 3.2.3 的字符串 URL 构造入口；该入口保留请求的完整 URL，只从 discovery 回复复制安全与身份元数据。离线 UA TCP 协议夹具返回不同主机、端口和路径的 EndpointUrl，核对库入口及实际工具的两次 HEL 仍连接原地址，替代监听器没有收到连接；`OpcUaEndpointAuthorityTests` 守住此依赖行为。
-- 实现：`src/Adapters.Contracts/OnlineTargetPolicy.cs`、`src/Shared/OnlineTargetSettings.cs`、`src/ToolPipeline/WorkerToolInvoker.cs`、`src/FoundationHost/PortedToolContract.cs`。测试：`RuntimeOnlineTargetPolicyTests`、`RuntimeOnlineTargetAdmissionTests`；注入 S7、Web API、OPC UA 客户端工厂，拒绝路径不创建客户端或打开套接字。工作台编辑路径复用 SEC-14 的 `SafetySettingsService` 和 `SettingsView.Safety.cs`，不改变运行时准入规则。实机验收仍为 **NOT RUN**，见[真机台账](../reference/real-machine-ledger.md)。
+- 实现：`src/Adapters.Contracts/OnlineTargetPolicy.cs`、`src/Core/Protocol/Settings/OnlineTargetSettings.cs`、`src/ToolPipeline/WorkerToolInvoker.cs`、`src/FoundationHost/PortedToolContract.cs`。测试：`RuntimeOnlineTargetPolicyTests`、`RuntimeOnlineTargetAdmissionTests`；注入 S7、Web API、OPC UA 客户端工厂，拒绝路径不创建客户端或打开套接字。工作台编辑路径复用 SEC-14 的 `SafetySettingsService` 和 `SettingsView.Safety.cs`，不改变运行时准入规则。实机验收仍为 **NOT RUN**，见[真机台账](../reference/real-machine-ledger.md)。
 ### SEC-16 工作台凭据引用
 
 - 31 个指定凭据参数支持 `workbench:<名称>`。工作台在审批卡上以密码框收集请求列出的值。即使关闭写入审批，解析引用的每次调用（含读取）仍须人工确认。预览及审批预检派发空字符串并附警告。预检中的原生认证失败、可能由空密码引起的原生失败或引用字段校验失败会显示脱敏警告；显式禁止执行、无关参数及前置条件错误仍会拒绝调用。

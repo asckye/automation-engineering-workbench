@@ -63,6 +63,7 @@
   - 1A-3 建立 `TiaMcp.Core.Security`（net48;net10.0，不依赖 JSON）：宿主、worker 和 Studio 目录各新增一个 DLL。
   - 1A-4 分为 4a/4b/4c：4a 建立 `TiaMcp.Core.Protocol`（net48;net10.0，使用 System.Text.Json，Contracts、Foundation 适配器和 PLC 工作进程不得引用；Studio Openness 适配器经 Studio Core 引用），收入工作台控制、操作端、调用计时和凭据引用原语；宿主和 Studio 目录各新增一个 DLL。4b 下移 V4 基础类型，4c 处理 DataLocations 和 Audit*：4c-1 把 TiaVersionCatalog、BundleLayout、DataLocations、JournalRetention 移入 `src/Core/Protocol/Locations`，宿主、工作台和桥接进程只保留一份（适配器、worker 等仍链接内部副本），4c-2 处理 Audit 与设置。
   - 1A-4b 把 9 个 V4 基础类型文件（信封、错误、分页、计划、编解码、校验、结果映射、消费端信封、诊断词表）移到 `src/Core/Protocol/V4/`，命名空间 `TiaMcp.Logic.V4` 保留到阶段 5；Studio Core 改为引用协议类库，Studio 桥接目录新增 `TiaMcp.Core.Protocol.dll`；不改任何 MCP 输出。
+  - 1A-4c-2 把审计链（AuditLog、AuditInvocation、AuditCli）、审批与在线目标设置（ApprovalSettings、OnlineTargetSettings）和 WorkbenchControlPipe 共 6 个文件移入 `src/Core/Protocol` 的 `Audit/`、`Settings/` 和根目录，改为公开类型；删除审计链和控制管道名的两个链接清单（`src/Shared/*Sources.props`），命名空间 `TiaOpenness.Shared` 保留到阶段 5；不新增 DLL，不改审计文件、设置文件格式和管道名。
 - 可执行文件名和 Claude Code 插件 ID 不变。
 - 每个阶段分成若干子批。每个子批写任务说明前，先对照当时的 master 核实前提，过时的前提在说明中更正。
 - 每次交回由独立的 AI 审查，再通过主机 `merge-check` 合并。
