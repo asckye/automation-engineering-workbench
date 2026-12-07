@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using TiaOpenness.Client;
 using TiaOpenness.Contracts.Models;
 
 namespace TiaOpenness.Gui.Services;

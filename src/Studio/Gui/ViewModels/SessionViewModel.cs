@@ -375,8 +375,8 @@ public sealed class SessionViewModel : ObservableObject, IDisposable
     });
 
     /// <summary>
-    /// Starts the bridge on first use rather than at construction, so the window opens even
-    /// when the bridge is missing and the error lands in the log instead of a startup crash.
+    /// Starts or attaches the session on first use rather than at construction, so the window opens even
+    /// when the session cannot start and the error lands in the log instead of a startup crash.
     /// </summary>
     public void EnsureBridge()
     {

@@ -304,8 +304,10 @@ public sealed class ReadOnlySourceContracts
         // F15: the exclusive-access text names the running tool.
         foreach (var file in new[] { "src/Adapters/Session/WorkerSessionCallbacks.cs", "src/Adapters/Native/Hardware/HardwareNetworkPrimitives.cs", "src/Adapters/Native/Hardware/HardwareAddressingSteps.cs" })
         { var source = Read(file); Excludes(source, "MCP: verifying a precise HMI operation"); Contains(source, "ExclusiveAccess(ExclusiveAccessText())"); }
-        // F3: the V20/V21 Studio bridge owns an MTA thread; the guard follows the release.
-        Contains(Read("src/Studio/Bridge/Program.cs"), "owner.SetApartmentState(System.Threading.ApartmentState.MTA);", "return key == \"20\" || key == \"21\";");
+        // F3: the Studio bridge and its client are deleted (ARCH-2B); the Studio guard follows the release.
+        Assert.False(File.Exists(Path.Combine(Root, "src/Studio/Bridge/Program.cs")));
+        Assert.False(Directory.Exists(Path.Combine(Root, "src/Studio/Bridge")));
+        Assert.False(Directory.Exists(Path.Combine(Root, "src/Studio/Client")));
         Contains(Read("src/Adapters/Policy/StudioThreadGuard.cs"), "apartment = PlcLifecyclePolicy.OwnerApartment(releaseKey);");
         // F10-F12: Studio attaches only to an exact process, never starts TIA after a denial, keeps ownership, cleans its source.
         var studio = Read("src/Adapters/Native/Studio/OpennessSession.cs");
@@ -329,9 +331,9 @@ public sealed class ReadOnlySourceContracts
             "if (loose) devices = path.Length == 2 ? ungrouped?.Devices : null;",
             "var group = groups?.FirstOrDefault(g => Same(g.Name, path[0]));",
             "group = group.Groups.FirstOrDefault(g => Same(g.Name, path[i]));", "devices = group?.Devices;");
-        // One source file, linked into every assembly that walks devices: adapter (all eight) and Studio (all eight); the engine is deleted (P8-04l).
+        // One source file, linked into every assembly that walks devices: adapter (all eight); the Studio Openness projects and the engine are deleted.
         Contains(Read("src/Adapters/build/Adapter.Sources.props"), "Adapters/Native/Hardware/ProjectDeviceWalk.cs");
-        Contains(Read("src/Studio/Openness/Studio.Common.props"), "Adapters/Native/Hardware/ProjectDeviceWalk.cs");
+        Assert.False(Directory.Exists(Path.Combine(Root, "src/Studio/Openness")));
         foreach (var engineProject in new[] { "src/Engine/TiaMcp.Engine.V20.csproj", "src/Engine/TiaMcp.Engine.V21.csproj" })
             Assert.False(File.Exists(Path.Combine(Root, engineProject)));
         const string Uses = "ProjectDeviceWalk.";

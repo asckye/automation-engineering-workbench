@@ -5,7 +5,6 @@ using System.ComponentModel;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
-using TiaOpenness.Client;
 using TiaOpenness.Gui.Common;
 using TiaOpenness.Gui.Services;
 

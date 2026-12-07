@@ -1,12 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using TiaOpenness.Client;
 using TiaOpenness.Contracts.Models;
 
 namespace TiaOpenness.Gui.Services;
 
-/// <summary>The local bridge operations used by the workbench, injectable for offline UI tests.</summary>
+/// <summary>Direct-session test seam used only by offline UI tests; production uses the MCP operator session.</summary>
 public interface IStudioClient : IDisposable
 {
     public bool IsRunning { get; }

@@ -8,8 +8,6 @@
       "src/Core/Protocol/TiaMcp.Core.Protocol.csproj",
       "src/Logic/TiaMcp.Logic.csproj",
       "src/FoundationHost/TiaMcp.FoundationHost.csproj",
-      "src/Studio/Bridge/TiaOpenness.Bridge.csproj",
-      "src/Studio/Client/TiaOpenness.Client.csproj",
       "src/Studio/Contracts/TiaOpenness.Contracts.csproj",
       "src/Studio/Core/TiaOpenness.Core.csproj",
       "src/Studio/Gui/TiaOpenness.Gui.csproj",

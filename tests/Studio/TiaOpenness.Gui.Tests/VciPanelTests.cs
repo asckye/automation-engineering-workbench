@@ -204,8 +204,7 @@ public sealed class VciPanelTests(WpfContext wpf)
     public void Workbench_assembly_cannot_construct_the_bridge_client()
     {
         var assembly = typeof(MainViewModel).Assembly;
-        var forbidden = new[] { typeof(TiaOpenness.Client.TiaClient), typeof(TiaOpenness.Client.BridgeClient) }
-            .Select(type => (type.Namespace ?? "", type.Name)).ToArray();
+        var forbidden = new[] { ("TiaOpenness.Client", "TiaClient"), ("TiaOpenness.Client", "BridgeClient") };
         // Every IL or signature use of another assembly's type, including generic arguments, casts and locals, needs a TypeRef row.
         using (var stream = File.OpenRead(assembly.Location))
         using (var pe = new System.Reflection.PortableExecutable.PEReader(stream))
@@ -215,10 +214,15 @@ public sealed class VciPanelTests(WpfContext wpf)
                 .Select(reference => (metadata.GetString(reference.Namespace), metadata.GetString(reference.Name))).ToArray();
             Assert.NotEmpty(references);
             foreach (var type in forbidden) Assert.DoesNotContain(type, references);
+            Assert.DoesNotContain(references, reference => reference.Item1 == "TiaOpenness.Client");
+            var assemblies = metadata.AssemblyReferences.Select(handle => metadata.GetString(metadata.GetAssemblyReference(handle).Name)).ToArray();
+            Assert.NotEmpty(assemblies);
+            Assert.DoesNotContain("TiaOpenness.Client", assemblies);
+            Assert.DoesNotContain("TiaOpenness.Bridge", assemblies);
         }
         Assert.DoesNotContain(assembly.GetTypes(), type => type.Name is "ReadOnlyVciBridge" or "StudioClient");
         var tokens = new[] { "TiaClient", "BridgeClient", "RequireWorkbenchBridge", "WorkbenchBridgePath", "StudioBridgeExecutable",
-            "TiaOpenness.Bridge", "vc.attachReadOnly", "AttachVciReadOnlyAsync", "VciReadOnlyBinding" };
+            "TiaOpenness.Bridge", "TiaOpenness.Client", "vc.attachReadOnly", "AttachVciReadOnlyAsync", "VciReadOnlyBinding" };
         var code = SourceScan.Code.ToArray();
         Assert.NotEmpty(code);
         foreach (var file in code)

@@ -8,7 +8,6 @@ using System.Reflection;
 using System.Text.Json;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using TiaOpenness.Client;
 using TiaOpenness.Contracts.Models;
 using TiaOpenness.Contracts.Rpc;
 using TiaOpenness.Core.Abstractions;
@@ -165,23 +164,6 @@ public sealed class BridgeJsonGoldenTests
         var expected = JObject.Parse(json).ToObject<ProjectInfo>(Newtonsoft.Json.JsonSerializer.Create(Legacy.BridgeJson.Settings))!;
         var actual = BridgeJson.DeserializeClient<ProjectInfo>(BridgeJson.Deserialize<JsonElement>(json));
         EqualObjects(expected, actual);
-    }
-
-    [Theory]
-    [InlineData("null")]
-    [InlineData("{\"type\":\"NativeFailure\",\"stack\":\"original\\r\\nstack\",\"inner\":\"inner 轴\"}")]
-    [InlineData("{\"type\":\"NativeFailure\",\"stack\":null}")]
-    [InlineData("{\"type\":\"NativeFailure\",\"stack\":null,\"inner\":\"2026-01-02T03:04:05+05:30\"}")]
-    public void Error_diagnostics_and_UI_message_match_the_old_client(string data)
-    {
-        var json = "{\"code\":-32002,\"message\":\"故障\",\"data\":" + data + "}";
-        var expected = JObject.Parse(json).ToObject<Legacy.RpcError>(Newtonsoft.Json.JsonSerializer.Create(Legacy.BridgeJson.Settings))!;
-        var actual = new BridgeRpcException("block.export", BridgeJson.Deserialize<RpcError>(json));
-        Assert.Equal("block.export failed (-32002): 故障", actual.Message);
-        Assert.Equal(expected.Data?.ToString(), actual.Data2);
-        Assert.Equal(expected.Code, actual.Code);
-        Assert.Equal("block.export", actual.Method);
-        Assert.Equal(Parse(json).ToString(), Parse(BridgeJson.Serialize(BridgeJson.Deserialize<RpcError>(json))).ToString());
     }
 
     [Fact]

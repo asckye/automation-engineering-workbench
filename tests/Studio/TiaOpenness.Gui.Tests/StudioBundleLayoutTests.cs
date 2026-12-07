@@ -178,18 +178,6 @@ public sealed class StudioBundleLayoutTests(WpfContext wpf) : IDisposable
     }
 
     [Fact]
-    public void Bridge_start_uses_the_explicit_bundle_before_launching_a_child()
-    {
-        Bundle();
-        using var client = new TiaOpenness.Client.BridgeClient(new[] { "--bundle-root", scratch });
-        // Client links its own BundleLayout; exception identity differs across assemblies.
-        var error = Assert.ThrowsAny<IOException>(() => client.Start(forceMock: true));
-        Assert.Equal(typeof(BundleResourceUnavailableException).FullName, error.GetType().FullName);
-        Assert.Contains(At(scratch, "runtime/studio/bridge/TiaOpenness.Bridge.exe"), error.Message);
-        Assert.False(client.IsRunning);
-    }
-
-    [Fact]
     public void Migration_refuses_missing_target_or_stale_preview_and_rolls_back_write_failure()
     {
         Bundle();
