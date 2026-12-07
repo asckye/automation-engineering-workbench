@@ -118,13 +118,16 @@ namespace TiaMcpServer.ModelContextProtocol
                     for (; i < next - 1; i++) depth = Depth(tokens[i + 1], depth);
                     continue;
                 }
-                if (!token.Name || token.Text[0] != '"') continue;
+                // A quoted name after "." is a member of the preceding operand, not a global root.
+                if (!token.Name || token.Text[0] != '"' || i > 0 && tokens[i - 1].Text == ".") continue;
                 int end = QuotedEnd(token.Text);
                 if (end < 0) continue;
                 bool member = end + 1 < token.Text.Length;
                 bool indexed = i + 1 < tokens.Count && tokens[i + 1].Text == "[";
                 if (i + 1 < tokens.Count && tokens[i + 1].Text == "(") continue;
-                result.Add(new Coupling { Kind = CouplingKind.GlobalData, Operand = token.Text, Root = Unquote(token.Text.Substring(0, end + 1)),
+                int last = SkipSelectors(tokens, i + 1);
+                string path = string.Concat(tokens.Skip(i).Take(last - i).Select(t => t.Text));
+                result.Add(new Coupling { Kind = CouplingKind.GlobalData, Operand = path, Root = Unquote(token.Text.Substring(0, end + 1)),
                     Network = network.Index, Line = token.Line, Access = Direction(tokens, i, i + 1, depth), SingleComponent = !member && !indexed });
             }
         }

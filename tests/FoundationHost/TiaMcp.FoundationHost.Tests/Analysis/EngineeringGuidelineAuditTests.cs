@@ -231,6 +231,57 @@ public sealed class EngineeringGuidelineAuditTests : IDisposable
             message, StringComparison.Ordinal);
     }
 
+    private JsonObject[] HandshakeRows(string name, string inputs, string outputs)
+    {
+        File.WriteAllText(Path.Combine(root, name + ".scl"), "FUNCTION_BLOCK \"" + name + "\"\nVERSION : 0.1\nVAR_INPUT\n" + inputs + "END_VAR\n" +
+            "VAR_OUTPUT\n" + outputs + "END_VAR\nVAR\n    statStep : Int;\nEND_VAR\nBEGIN\n    CASE #statStep OF\n        0:\n" +
+            "            #statStep := 10;\n        10:\n            #statStep := 0;\n    END_CASE;\nEND_FUNCTION_BLOCK\n");
+        return Rows(Guideline(), name, Handshake);
+    }
+
+    [Fact]
+    public void Enable_only_handshake_accepts_done_or_valid()
+    {
+        var row = Assert.Single(HandshakeRows("FB_Enable", "    enable : Bool;\n", "    o : Bool;\n"));
+        AssertRow(row, Handshake, "DA", "info", null, null, null);
+        string message = (string)row["message"]!;
+        Assert.StartsWith("FB FB_Enable runs a CASE state machine over several calls but lacks the Bool/Word outputs busy, error, status, "
+            + "done or valid. ", message, StringComparison.Ordinal);
+        Assert.DoesNotContain("has no execute", message, StringComparison.Ordinal);
+        Assert.Empty(HandshakeRows("FB_EnableValid", "    enable : Bool;\n",
+            "    valid : Bool;\n    busy : Bool;\n    error : Bool;\n    status : Word;\n"));
+    }
+
+    [Fact]
+    public void Execute_handshake_reports_each_missing_output()
+    {
+        var row = Assert.Single(HandshakeRows("FB_Execute", "    execute : Bool;\n",
+            "    done : Bool;\n    error : Bool;\n    status : Word;\n"));
+        Assert.StartsWith("FB FB_Execute runs a CASE state machine over several calls but lacks the Bool/Word outputs busy. ",
+            (string)row["message"]!, StringComparison.Ordinal);
+        Assert.Empty(HandshakeRows("FB_ExecuteDone", "    execute : Bool;\n",
+            "    done : Bool;\n    busy : Bool;\n    error : Bool;\n    status : Word;\n"));
+    }
+
+    [Fact]
+    public void A_block_that_fails_mid_way_keeps_no_partial_findings_or_counts()
+    {
+        var audit = EngineeringGuidelineAudit.Create(Profile)!;
+        var doc = new OfflineAnalysisLogic.BlockDocument { Format = "SCL", BlockName = "FB_Throw", BlockType = "FB" };
+        // Standard access gives the first rule a finding; the null data type then fails the structured-parameter rule.
+        doc.Attributes["MemoryLayout"] = "Standard";
+        doc.Members.Add(new OfflineAnalysisLogic.InterfaceMember { Section = "Input", Path = "p", Datatype = null! });
+        audit.Inspect(Path.Combine(root, "FB_Throw.scl"), doc, null);
+        var guideline = audit.Result();
+        Assert.Empty(guideline["findings"]!.AsArray());
+        Assert.Equal(0, (int)guideline["totalFindings"]!);
+        Assert.All(guideline["rules"]!.AsArray(), r => Assert.Equal(0, (int)r!["blocksChecked"]!));
+        var notRun = Assert.Single(guideline["notRun"]!.AsArray())!;
+        Assert.Equal("*", (string?)notRun["rule"]);
+        Assert.Equal("FB_Throw", (string?)notRun["blockName"]);
+        Assert.StartsWith("Guideline analysis failed: ", (string)notRun["reason"]!, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Clean_block_and_composition_blocks_follow_the_exceptions()
     {

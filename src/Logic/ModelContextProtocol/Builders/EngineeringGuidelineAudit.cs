@@ -102,18 +102,23 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 try
                 {
+                    // A block's findings and counts are kept only when all its rules complete.
+                    var blockFindings = new List<JsonObject>();
+                    var evaluatedRules = new List<string>();
                     foreach (var rule in PlcCoreRules)
                     {
                         bool evaluated = rule.Id switch {
-                            OptimizedAccess => CheckOptimizedAccess(entry, blockTypes, findings),
-                            StructuredByValue => CheckStructuredByValue(entry, blockTypes, findings),
-                            TempReadBeforeWrite => CheckTempReadBeforeWrite(entry, findings),
-                            AbsoluteAddress => CheckAbsoluteAddress(entry, findings),
-                            GlobalDataAccess => CheckGlobalDataAccess(entry, blockTypes, findings),
-                            _ => CheckAsyncHandshake(entry, findings)
+                            OptimizedAccess => CheckOptimizedAccess(entry, blockTypes, blockFindings),
+                            StructuredByValue => CheckStructuredByValue(entry, blockTypes, blockFindings),
+                            TempReadBeforeWrite => CheckTempReadBeforeWrite(entry, blockFindings),
+                            AbsoluteAddress => CheckAbsoluteAddress(entry, blockFindings),
+                            GlobalDataAccess => CheckGlobalDataAccess(entry, blockTypes, blockFindings),
+                            _ => CheckAsyncHandshake(entry, blockFindings)
                         };
-                        if (evaluated) checkedBlocks[rule.Id]++;
+                        if (evaluated) evaluatedRules.Add(rule.Id);
                     }
+                    findings.AddRange(blockFindings);
+                    foreach (string id in evaluatedRules) checkedBlocks[id]++;
                 }
                 catch (Exception ex)
                 {

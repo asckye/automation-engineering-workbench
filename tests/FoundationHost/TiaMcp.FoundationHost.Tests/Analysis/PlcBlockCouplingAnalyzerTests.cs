@@ -78,12 +78,13 @@ public sealed class PlcBlockCouplingAnalyzerTests : IDisposable
     public void Text_directions_cover_slices_indexes_and_call_outputs()
     {
         var records = ReadScl("    \"Tag\".%X0 := TRUE;\n    \"DB\".a[1].b := 1;\n    \"FC\"(x => \"Out\".y, z := \"In\".v);\n    #w := %DB1.DBW2;\n" +
-            "    %Q0.1 := \"Flag\";\n    #w := %IW4;");
-        Assert.Equal(new[] { "\"Tag\"", "\"DB\".a", "\"Out\".y", "\"In\".v", "%DB1.DBW2", "%Q0.1", "\"Flag\"", "%IW4" },
-            records.Select(r => r.Operand));
-        Assert.Equal(new[] { "write", "write", "write", "read", "read", "write", "read", "read" }, records.Select(r => r.Access));
-        Assert.Equal(new[] { true, false, false, false, false, false, true, false }, records.Select(r => r.SingleComponent));
-        Assert.Equal(new[] { "Tag", "DB", "Out", "In", "", "", "Flag", "" }, records.Select(r => r.Root));
+            "    %Q0.1 := \"Flag\";\n    #w := %IW4;\n    #arr[1].\"x\".y := 1;\n    #w := \"DB\".arr[1].\"x\";");
+        Assert.Equal(new[] { "\"Tag\".%X0", "\"DB\".a[1].b", "\"Out\".y", "\"In\".v", "%DB1.DBW2", "%Q0.1", "\"Flag\"", "%IW4",
+            "\"DB\".arr[1].\"x\"" }, records.Select(r => r.Operand));
+        Assert.Equal(new[] { "write", "write", "write", "read", "read", "write", "read", "read", "read" }, records.Select(r => r.Access));
+        Assert.Equal(new[] { true, false, false, false, false, false, true, false, false }, records.Select(r => r.SingleComponent));
+        Assert.Equal(new[] { "Tag", "DB", "Out", "In", "", "", "Flag", "", "DB" }, records.Select(r => r.Root));
+        Assert.DoesNotContain(records, r => r.Kind == CouplingKind.GlobalData && r.Root == "x");
     }
 
     [Fact]
