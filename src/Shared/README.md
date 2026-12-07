@@ -1,6 +1,6 @@
 # Shared host utilities
 
-Status: Current · Last checked: 2026-12-06, master `2e24e8ab`
+Status: Current · Last checked: 2026-12-07, master `a9fba739`
 
 This directory contains source shared by host, worker, adapter and Workbench projects. Consumers select the files they compile. [Host](Host) contains only [EnvironmentDoctor](Host/EnvironmentDoctor.cs); the host tool sources are in [Host sources](../Host). [ToolPipeline](../ToolPipeline/TiaMcp.ToolPipeline.csproj) compiles the [MCP pipeline](../Host/Pipeline). Native implementations live in [Adapters/Native](../Adapters/Native) and API-independent contracts in [Adapters.Contracts](../Adapters.Contracts).
 

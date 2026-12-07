@@ -241,17 +241,17 @@
   },
   "workbench-control-protocol": {
     "project": "tests/Shared/TiaMcp.WorkbenchControl.Tests/TiaMcp.WorkbenchControl.Tests.csproj",
-    "minimumPassed": 94,
+    "minimumPassed": 111,
     "maximumSkipped": 0,
     "arguments": [],
     "platforms": {
       "linux": {
-        "minimumPassed": 91,
+        "minimumPassed": 101,
         "maximumSkipped": 3,
         "reason": "Three SID/ACL/image-path tests require Windows; counts are identical with or without Siemens SDKs."
       },
       "macos": {
-        "minimumPassed": 91,
+        "minimumPassed": 101,
         "maximumSkipped": 3,
         "reason": "Three SID/ACL/image-path tests require Windows; counts are identical with or without Siemens SDKs."
       }

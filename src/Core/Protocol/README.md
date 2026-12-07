@@ -1,6 +1,6 @@
 # Core protocol library
 
-Status: Current · Last checked: 2026-12-07, base `4b0add58`
+Status: Current · Last checked: 2026-12-07, master `a9fba739`
 
 `TiaMcp.Core.Protocol` (net48 and net10.0) holds the host and Workbench protocol primitives that use System.Text.Json: the Workbench control DTOs and framing ([WorkbenchControlProtocol](WorkbenchControlProtocol.cs), [WorkbenchControlFrames](WorkbenchControlFrames.cs)), the operator handshake ([OperatorProtocol](OperatorProtocol.cs)), per-call timing ([ToolCallTiming](ToolCallTiming.cs)) and Workbench credential references ([CredentialParameters](CredentialParameters.cs)).
 The [V4](V4/) folder holds the V4 result contract every tool reply is built from: envelope, meta, errors and error details, paging, plans, JSON encoding, validation, result mapping, the consumer envelope and the diagnostic vocabulary. These types keep the namespace `TiaMcp.Logic.V4` until stage 5 of ADR 0056; `src/Logic/V4/` keeps the host behaviour, input admission and the other policies.
