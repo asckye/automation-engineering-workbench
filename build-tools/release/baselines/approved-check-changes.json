@@ -11168,6 +11168,113 @@
           "identifier": "TiaOpenness.Gui.Tests.WorkbenchApprovalConfirmationTests/Status_chip_allows_local_click_and_space_and_refuses_the_control_guard( ):84e889ea5ea13c6a18a674bdeb546ad5f28f24e5dd5be8f6fe00f6ad1c77e53e:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-1A-4c-1",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056). TiaVersionCatalog, BundleLayout, DataLocations and JournalRetention moved to src/Core/Protocol/Locations and are compiled once in TiaMcp.Core.Protocol for Logic, GUI, Studio Core and the bridge. The two CA2002 DataLocations rows keep rule, member, anchor, message, column and reason; path, line, fingerprint and contexts (now the Protocol library's net48/net10.0) change. The 13 removed test Compile Include links are re-added at the new src/Core/Protocol/Locations path in the same projects. The five assertion rows repoint path pins to the new location (MergeCheckTests, TidyToolTests, WrapLongLinesTests, VersionCatalogXmlWiring, whose DoesNotContain now matches any TiaVersionCatalog.cs path) and replace the UiSettingsTests reflection read of Studio Core's private copy with the public single copy plus new single-copy assertions; no test, row or count was dropped. BundleLayoutChecks keeps a single exact enum match and now also rejects duplicated enums. Verified by independent review.",
+      "items": [
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:74af1d25da92c67cea231ef62b837364c57e6552c3750aeb7e8131c23241b084:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:a090c6aaa3450e60f613cac81954aaf1260522bf4d407de9298de9a04f1db49b:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:057bd0810ca15a557ba5b64df33ff0cd5eb00fbe935b065ac02748794203da5c"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:42e4eeb43e709baa4093fbdcfddba37beb75ed02e1891db7db5e21b08c1ff4c8"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:90488c87e0fc4ebba19f4e37d8f5faa977d5ae5fa7df70de888231869bc7ef16"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.NativeWrites.Fixture/TiaMcp.NativeWrites.Fixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:057bd0810ca15a557ba5b64df33ff0cd5eb00fbe935b065ac02748794203da5c"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.NativeWrites.Fixture/TiaMcp.NativeWrites.Fixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:42e4eeb43e709baa4093fbdcfddba37beb75ed02e1891db7db5e21b08c1ff4c8"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.NativeWrites.Fixture/TiaMcp.NativeWrites.Fixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:90488c87e0fc4ebba19f4e37d8f5faa977d5ae5fa7df70de888231869bc7ef16"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/TiaMcp.Engine.ApiCompileChecks.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:90488c87e0fc4ebba19f4e37d8f5faa977d5ae5fa7df70de888231869bc7ef16"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SoftwareRead.Tests/TiaMcp.FoundationHost.SoftwareRead.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:90488c87e0fc4ebba19f4e37d8f5faa977d5ae5fa7df70de888231869bc7ef16"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/TiaMcp.FoundationHost.SpecialExportShape.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:90488c87e0fc4ebba19f4e37d8f5faa977d5ae5fa7df70de888231869bc7ef16"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.VerifiedImport.Net48.Tests/TiaMcp.VerifiedImport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:90488c87e0fc4ebba19f4e37d8f5faa977d5ae5fa7df70de888231869bc7ef16"
+        },
+        {
+          "path": "tests/Updater/TiaMcp.Updater.Tests/TiaMcp.Updater.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:42e4eeb43e709baa4093fbdcfddba37beb75ed02e1891db7db5e21b08c1ff4c8"
+        },
+        {
+          "path": "tests/Updater/TiaMcp.Updater.Tests/TiaMcp.Updater.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:90488c87e0fc4ebba19f4e37d8f5faa977d5ae5fa7df70de888231869bc7ef16"
+        },
+        {
+          "path": "tests/WorkerChannel/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:90488c87e0fc4ebba19f4e37d8f5faa977d5ae5fa7df70de888231869bc7ef16"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/LogicFoundationAndSharedClosureReachTheWholeTable( ):bba98cf0f3855b1c858d10423d91707251cb36ad056a2e1cde2dc878abe47a63:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/TidyToolTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.TidyToolTests/ExcludedFilesStayUntouched( string path ):4e58aaa1ca0a2e20844a3f81825d8329cf153e22cfb0d6ef532574443d58ee2a:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/WrapLongLinesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.WrapLongLinesTests/GeneratedFilesAndSourceTablesAreExcludedInBothModes( string path , string prefix ):8ab33124fb6d67a876d4c1595f1cf6742c2b57ae27fac479f2ac8a7e1aa6c2c7:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/VersionCatalogXmlWiring.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.VersionCatalogWiring/SharedSourceBuildAndPackageInputs( ):85b8eb10448d4f7c20a295185dd4fe4988709f76fd40d61895a4b126a25633a2:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/UiSettingsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.UiSettingsTests/Core_and_gui_share_the_process_data_root_even_after_environment_changes( ):9a8d8bb4adca1384633c1a25baada64dba374ef58b21c87ee35a2b52dd9dfd3e:1"
+        }
+      ]
     }
   ]
 }
