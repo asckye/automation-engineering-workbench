@@ -11131,6 +11131,43 @@
           "identifier": "compile-include:7b96d212d7a9474a7aa096686472d02af17289c94f184edce288e6a7497b7d80"
         }
       ]
+    },
+    {
+      "task": "ARCH-1A-4a",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056). OperatorProtocol, WorkbenchControlFrames, WorkbenchControlProtocol, ToolCallTiming and CredentialParameters moved from src/Shared into the new TiaMcp.Core.Protocol library; the six listed assertions only change the namespace text from TiaOpenness.Shared to TiaMcp.Core.Protocol (one is wrapped for the line-length rule); same assertion kind, operands and count. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/PlcCrossReferenceAnalysisTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcCrossReferenceAnalysisTests/Consent_cannot_be_added_to_an_ordinary_operator_handshake( string action ):cd3830826472a8787c5694ceb0f5b634bb2d0896d91e74ff23c640c4bb40d04f:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/PlcCrossReferenceAnalysisTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcCrossReferenceAnalysisTests/Human_consent_is_absent_from_control_and_approval_contracts_and_file_tools_cannot_target_it( ):3d8aaf21183a606f062a554b9771b41d78b2686632ccbd9919c7ee95ae222627:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/PlcCrossReferenceAnalysisTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcCrossReferenceAnalysisTests/Human_consent_is_absent_from_control_and_approval_contracts_and_file_tools_cannot_target_it( ):afd843f73edfb6e70bc8cf093ec883e20227e47531d24df5fb6c3670fa5f421b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/PlcCrossReferenceAnalysisTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcCrossReferenceAnalysisTests/Human_consent_is_absent_from_control_and_approval_contracts_and_file_tools_cannot_target_it( ):be3673f7fbddea459fd24af691d1484c2d66eefe3825dd8bbf90d9b61dfab95d:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/ProjectPageInteractionTests.Document.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.ProjectPageInteractionTests/Project_documents_keep_the_pending_prefill_in_the_shell_notification_stack( ):996b68fc02e09ade1b0dd0241c4939a91cf7391897a955b9cc18885b150d8adb:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/WorkbenchApprovalConfirmationTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.WorkbenchApprovalConfirmationTests/Status_chip_allows_local_click_and_space_and_refuses_the_control_guard( ):84e889ea5ea13c6a18a674bdeb546ad5f28f24e5dd5be8f6fe00f6ad1c77e53e:1"
+        }
+      ]
     }
   ]
 }
