@@ -18213,6 +18213,12 @@
           "default": "\"\"",
           "description": "Absolute local PublicAPI Schemas folder of the target release, used by preflight for fragment XSD checks; empty skips them. Siemens schemas are not shipped. Requires preflight=true; <=128 XSD files, no reparse paths.",
           "value": ""
+        },
+        "guidelineProfile": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "Optional comma-separated guideline profiles; plc-core adds offline hints after the Siemens S7-1200/1500 programming guideline and style guide (SIOS 81318674) in data.guideline. Hints never change findings or qualityPassed. Empty (default) adds nothing.",
+          "value": ""
         }
       }
     },

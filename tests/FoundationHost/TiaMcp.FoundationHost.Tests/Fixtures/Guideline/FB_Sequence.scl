@@ -1,0 +1,41 @@
+// Authored in the FB_DelayPulse.scl source layout for the guideline audit tests.
+// Standard block access, a CASE sequence without handshake outputs, a Temp read before its assignment, coupling sites and guards.
+FUNCTION_BLOCK "FB_Sequence"
+{ S7_Optimized_Access := 'FALSE' }
+VERSION : 0.1
+VAR_INPUT
+    start : Bool;
+END_VAR
+VAR_OUTPUT
+    ready : Bool;
+END_VAR
+VAR
+    statStep : Int;
+    statWord : Word;
+END_VAR
+VAR_TEMP
+    tempIndex : Int;
+    tempDone : Bool;
+END_VAR
+BEGIN
+    // %Q0.0 "Plant_DB".x is only a comment.
+    CASE #statStep OF
+        0:
+            IF #start THEN
+                #statStep := 10;
+            END_IF;
+        10:
+            #statStep := 20;
+        20:
+            #statStep := 0;
+    END_CASE;
+    #ready := #tempIndex > 0;
+    #tempIndex := 1;
+    #tempDone := TRUE;
+    IF #tempDone THEN
+        %M10.0 := TRUE;
+    END_IF;
+    #statStep := "Recipe_DB".step;
+    #statWord.%X0 := #start;
+    "FC_Helper"(text := '%I0.0');
+END_FUNCTION_BLOCK

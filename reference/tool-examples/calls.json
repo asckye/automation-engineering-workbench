@@ -6726,6 +6726,9 @@
             "exampleValue": "<absolute PublicAPI Schemas folder for the selected TIA release>",
             "requiresBinding": true
           },
+          "guidelineProfile": {
+            "exampleValue": "plc-core"
+          },
           "semanticRules": {
             "exampleValue": true,
             "description": "Enable block-local and cross-block semantic hazard rules. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it."
@@ -6745,6 +6748,13 @@
               "directoryPath": "C:\\Examples",
               "semanticRules": true
             }
+          },
+          "guidelineProfile": {
+            "argumentsMode": "complete",
+            "arguments": {
+              "directoryPath": "C:\\Examples",
+              "guidelineProfile": "plc-core"
+            }
           }
         },
         "validation": "Schema/managed fixture checks only. Newly enabled release behaviorPolicy=current / NOT RUN; VM acceptance pending.",
@@ -6759,6 +6769,9 @@
           "Supply exports from one PLC per directory. Duplicate block names can indicate multiple PLCs or units and results may mix programs. Startup and PullOrPlugOfModules are excluded. semanticScope.semanticNotCovered lists the remaining OB classes, including error OBs. It also lists this directory-level gap, text sources, and unresolved calls or unread networks reachable from a classified OB.",
           "blockName and symbol locate each semantic finding. Network numbers start at one. CASE line numbers point to the original .scl file or the rendered SimaticML network, starting at one.",
           "When semanticRules is true, semanticScope.skipped lists each CASE that could not be evaluated, its location and the reason. A skipped CASE suppresses undefined-target warnings for its variable in that block. If its selector is not a plain variable, it suppresses those warnings for every variable in the block.",
+          "Read data.guideline.findings per rule with its domain tag and SIOS 81318674. These hints never change qualityPassed.",
+          "data.guideline.notRun lists blocks a rule could not check; rules[].blocksChecked shows coverage. Reserved profile names are refused.",
+          "PDF reports omit data.guideline; use the JSON result or the HTML report.",
           "This release retains its full catalog. Discovery and CallTool reach only this exact release's registered tools. Native block-path analysis is unsupported before V20; supply exported file paths. Unified offline artifacts require V19 or later and do not establish native import compatibility."
         ]
       },
@@ -23578,6 +23591,9 @@
             "exampleValue": "<absolute PublicAPI Schemas folder for the selected TIA release>",
             "requiresBinding": true
           },
+          "guidelineProfile": {
+            "exampleValue": "plc-core"
+          },
           "semanticRules": {
             "exampleValue": true,
             "description": "Enable block-local and cross-block semantic hazard rules. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it."
@@ -23597,6 +23613,13 @@
               "directoryPath": "C:\\Examples",
               "semanticRules": true
             }
+          },
+          "guidelineProfile": {
+            "argumentsMode": "complete",
+            "arguments": {
+              "directoryPath": "C:\\Examples",
+              "guidelineProfile": "plc-core"
+            }
           }
         },
         "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN.",
@@ -23610,7 +23633,10 @@
           "cross-ob-shared-write compares only ProgramCycle and CyclicInterrupt OB call trees. It reports an overlapping global symbol when either context writes. The location points to a writer. Interrupt-to-interrupt comparisons and unknown access directions are excluded.",
           "Supply exports from one PLC per directory. Duplicate block names can indicate multiple PLCs or units and results may mix programs. Startup and PullOrPlugOfModules are excluded. semanticScope.semanticNotCovered lists the remaining OB classes, including error OBs. It also lists this directory-level gap, text sources, and unresolved calls or unread networks reachable from a classified OB.",
           "blockName and symbol locate each semantic finding. Network numbers start at one. CASE line numbers point to the original .scl file or the rendered SimaticML network, starting at one.",
-          "When semanticRules is true, semanticScope.skipped lists each CASE that could not be evaluated, its location and the reason. A skipped CASE suppresses undefined-target warnings for its variable in that block. If its selector is not a plain variable, it suppresses those warnings for every variable in the block."
+          "When semanticRules is true, semanticScope.skipped lists each CASE that could not be evaluated, its location and the reason. A skipped CASE suppresses undefined-target warnings for its variable in that block. If its selector is not a plain variable, it suppresses those warnings for every variable in the block.",
+          "Read data.guideline.findings per rule with its domain tag and SIOS 81318674. These hints never change qualityPassed.",
+          "data.guideline.notRun lists blocks a rule could not check; rules[].blocksChecked shows coverage. Reserved profile names are refused.",
+          "PDF reports omit data.guideline; use the JSON result or the HTML report."
         ]
       },
       "BindUnifiedHmiButtonPressedTag": {

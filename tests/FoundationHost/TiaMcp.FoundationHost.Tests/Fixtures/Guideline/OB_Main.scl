@@ -1,0 +1,9 @@
+// Authored in the FB_DelayPulse.scl source layout for the guideline audit tests.
+// The cycle OB composes the program and reads an absolute input.
+ORGANIZATION_BLOCK "OB_Main"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+BEGIN
+    "FC_Organizer"();
+    "Line_DB".enable := %I0.0;
+END_ORGANIZATION_BLOCK

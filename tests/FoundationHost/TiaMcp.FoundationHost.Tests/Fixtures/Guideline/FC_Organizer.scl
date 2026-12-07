@@ -1,0 +1,9 @@
+// Authored in the FB_DelayPulse.scl source layout for the guideline audit tests.
+// A function without parameters that couples to a global data block and an absolute output.
+FUNCTION "FC_Organizer" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+BEGIN
+    "Line_DB".run := "Line_DB".enable;
+    %Q4.0 := "Line_DB".run;
+END_FUNCTION

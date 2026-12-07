@@ -19,7 +19,7 @@ namespace TiaMcpServer.ModelContextProtocol
             @"(?<number>(?:U?[SDL]?INT#[+-]?)?(?:16#[0-9A-F_]+|8#[0-7_]+|2#[01_]+|[0-9][0-9_]*))|" +
             @"(?<name>#?" + Identifier + @"(?:\." + Identifier + @")*)|:=|\.\.|\S", IgnoreCase);
 
-        private readonly struct Token
+        internal readonly struct Token
         {
             internal readonly string Text;
             internal readonly int Line, Index;
@@ -37,7 +37,7 @@ namespace TiaMcpServer.ModelContextProtocol
             internal string VariableName(bool textSource) => textSource ? Text.TrimStart('#') : Text;
         }
 
-        private static List<Token> Tokens(NetworkInfo network, out string source, HashSet<string> gotoTargets)
+        internal static List<Token> Tokens(NetworkInfo network, out string source, HashSet<string> gotoTargets)
         {
             var tokens = new List<Token>();
             var lines = network.OmittedCommentDelimiters is { } delimiters

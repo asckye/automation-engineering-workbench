@@ -1,0 +1,11 @@
+// Authored in the FB_DelayPulse.scl source layout for the guideline audit tests.
+// A global data block with standard access.
+DATA_BLOCK "Line_DB"
+{ S7_Optimized_Access := 'FALSE' }
+VERSION : 0.1
+VAR
+    run : Bool;
+    enable : Bool;
+END_VAR
+BEGIN
+END_DATA_BLOCK

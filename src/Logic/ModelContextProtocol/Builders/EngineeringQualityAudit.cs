@@ -17,7 +17,7 @@ namespace TiaMcpServer.ModelContextProtocol
     public static partial class EngineeringQualityAudit
     {
         public static JsonObject Audit(string directory, string rulesJson, string blockNamePattern, int maxNetworks, bool semanticRules = false,
-            bool preflight = false, string schemaDirectory = "")
+            bool preflight = false, string schemaDirectory = "", string guidelineProfile = "")
         {
             if (!preflight && !string.IsNullOrEmpty(schemaDirectory))
                 throw new AdapterPreconditionException("schemaDirectory belongs to preflight.", "schemaDirectory");
@@ -26,6 +26,7 @@ namespace TiaMcpServer.ModelContextProtocol
             if (!Path.IsPathRooted(directory) || !Directory.Exists(directory))
                 throw new AdapterPreconditionException("Supply an existing absolute export directory.", "directoryPath");
             if (maxNetworks < 1 || maxNetworks > 10000) throw new AdapterPreconditionException("Set maxNetworks to 1..10000.", "maxNetworks");
+            var guideline = EngineeringGuidelineAudit.Create(guidelineProfile);
             Regex? names;
             try { names = string.IsNullOrEmpty(blockNamePattern) ? null : Pattern(blockNamePattern); }
             catch (ArgumentException) { throw new AdapterPreconditionException("Supply a valid naming-policy regular expression.", "blockNamePattern"); }
@@ -168,6 +169,7 @@ namespace TiaMcpServer.ModelContextProtocol
                         if (doc.BlockType == "FB" && doc.BlockName.Length != 0) fbNames.Add(doc.BlockName);
                         return;
                     }
+                    guideline?.Inspect(file, doc, xml);
                     if (import != null)
                     {
                         if (extension == ".scl" || extension == ".s7dcl") import.HasTextSources = true;
@@ -235,6 +237,7 @@ namespace TiaMcpServer.ModelContextProtocol
             if (semanticRules)
                 report["semanticScope"] = new JsonObject { ["semanticRules"] = true, ["skipped"] = skipped, ["semanticNotCovered"] = notCovered };
             if (import != null) report["preflight"] = import.Result(blocks.Count, skipped.Count, files.Count > 1000, totalFindings > findings.Count);
+            if (guideline != null) report["guideline"] = guideline.Result();
             return report;
         }
         private static Regex Pattern(string value) => new Regex(value, RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(250));
