@@ -2721,7 +2721,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "9e1df49c0d3796b0e0ff74a079feb7e384f518344d288cd666080b8e51edf7b7",
+      "descriptionSha256": "a3a4a57f8ec37b40ac739f71329e44c5587f551b930058d7651c8e4d909d841e",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2732,6 +2732,11 @@
           },
           "directoryPath": {
             "description": "Existing absolute directory of exported XML/SCL/S7DCL/AML files.",
+            "type": "string"
+          },
+          "guidelineProfile": {
+            "default": "",
+            "description": "Optional comma-separated guideline profiles; plc-core adds offline hints after the Siemens S7-1200/1500 programming guideline and style guide (SIOS 81318674) in data.guideline. Hints never change findings or qualityPassed. Empty (default) adds nothing.",
             "type": "string"
           },
           "maxNetworks": {
