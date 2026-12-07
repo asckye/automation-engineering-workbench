@@ -1,10 +1,14 @@
 # Release adapters and PLC workers
 
-Status: Current · Last checked: 2026-11-04, master `871d54da`
+Status: Current · Last checked: 2026-12-07, master `e115c60e`
 
 All eight releases (`14sp1`, `15.1`, `16`, `17`, `18`, `19`, `20`, `21`) use FoundationHost and a PLC worker per MCP session. Each worker loads its matching adapter. The public profile is `plc-foundation`, with a lite catalog by default and a full roster available on every release. Native calls run on STA for V14 SP1–V19 and MTA for V20/V21; changing that thread model remains planned work.
 
 Native implementations live in [Native](Native), API-independent DTOs and interfaces in [Adapters.Contracts](../Adapters.Contracts), and source selection in [Adapter.Sources.props](build/Adapter.Sources.props). Each version's `Release.props` and project select the exact SDK; [Adapter.Common.props](build/Adapter.Common.props) supplies shared build settings. The version feature symbols come from [TiaFeatures.props](../../eng/msbuild/TiaFeatures.props).
+
+## Layout
+
+[Native](Native) and [Policy](Policy) hold allowlisted sources only: each file is an `AdapterSource` item or a shared-native primitive (`TiaSharedNativePrimitive`), enforced by `AdapterSourceClosureTests` and `ReadOnlySourceContracts`. [Diagnostics](Diagnostics) and [Session](Session) hold engine parts that the adapter build compiles through explicit, ordered `Compile` items in [Adapter.Sources.props](build/Adapter.Sources.props) and [session-callbacks.props](../Shared/shared-native/session-callbacks.props). Namespaces and type names in these parts stay as they are, because the native-call weaver keys on them.
 
 ## Build and validation
 

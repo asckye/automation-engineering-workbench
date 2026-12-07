@@ -212,7 +212,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 
 ### 4.1 现行工具归属
 
-- MCP 管线位于 `src/Host/Pipeline`，宿主工具按领域放在 `src/Host/Tools`，均编入 ToolPipeline。仍被其他工程编译的共用源码留在 `src/Shared`，其中 `src/Shared/Host` 只剩 `EnvironmentDoctor.cs`。FoundationHost 引用 ToolPipeline，八个发布键共用一份逻辑（[ADR 0022](decisions/0022-engine-retirement-and-eight-release-unification.md)）。
+- MCP 管线位于 `src/Host/Pipeline`，宿主工具按领域放在 `src/Host/Tools`，均编入 ToolPipeline。仍被其他工程编译的共用源码留在 `src/Shared`，其中 `src/Shared/Host` 只剩 `EnvironmentDoctor.cs`；只由 PlcWorker 编译的源码在 `src/PlcWorker`，只由适配器编译的原生调用诊断和会话接线在 `src/Adapters/Diagnostics`、`src/Adapters/Session`（会话原语在 `src/Adapters/Native/Session`）。FoundationHost 引用 ToolPipeline，八个发布键共用一份逻辑（[ADR 0022](decisions/0022-engine-retirement-and-eight-release-unification.md)）。
 - 原生实现在 `src/Adapters/Native`，经 `IOpennessAdapter` 的 facet 暴露，按发布键编译；版本 API 差异只放在适配器中，用 `TiaFeatures.props` 的特性符号区分（U-26）。
 - 工具分类在 [`ToolMetadata`](../../src/Logic/ModelContextProtocol/ToolMetadata.cs) 或 `[ToolClassification]` 中显式登记。
 - 注册与动作范围以生成目录为准：一个工具在某个发布键上至少有一个动作能在该版 API 上运行时才注册，不支持的动作明确拒绝（[ADR 0012](decisions/0012-old-release-tool-registration.md)、[ADR 0014](decisions/0014-tool-counts-follow-official-api.md)）。
