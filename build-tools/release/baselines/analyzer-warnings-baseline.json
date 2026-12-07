@@ -2508,6 +2508,60 @@
     },
     {
       "rule": "CA5392",
+      "path": "src/Core/Protocol/Audit/AuditLog.cs",
+      "line": 142,
+      "column": 36,
+      "endLine": 142,
+      "endColumn": 62,
+      "message": "The method GetFileInformationByHandle didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
+      "member": "TiaOpenness . Shared/AuditLog/GetFileInformationByHandle( SafeFileHandle file , out FileInformation information )",
+      "anchor": "GetFileInformationByHandle ",
+      "fingerprint": "c1d18ae04098081a6bd32e26ffa31a430a65160836631f91ca12d3b0a3e6bb76",
+      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
+      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
+      "contexts": [
+        "ordinary|src/Core/Protocol/TiaMcp.Core.Protocol.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_CORE_PROTOCOL,TRACE",
+        "ordinary|src/Core/Protocol/TiaMcp.Core.Protocol.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TIA_CORE_PROTOCOL,TRACE"
+      ]
+    },
+    {
+      "rule": "CA5392",
+      "path": "src/Core/Protocol/Settings/ApprovalSettings.cs",
+      "line": 104,
+      "column": 46,
+      "endLine": 104,
+      "endColumn": 58,
+      "message": "The method OpenIdentity didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
+      "member": "TiaOpenness . Shared/ApprovalSettings/OpenIdentity( string path , uint access , uint share , IntPtr security , uint creation , uint flags , IntPtr template )",
+      "anchor": "OpenIdentity ",
+      "fingerprint": "dab979cf0dc18b163d23cd6af6c982a5525102a8546fa2d2007d93ea1feb0f2b",
+      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
+      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
+      "contexts": [
+        "ordinary|src/Core/Protocol/TiaMcp.Core.Protocol.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_CORE_PROTOCOL,TRACE",
+        "ordinary|src/Core/Protocol/TiaMcp.Core.Protocol.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TIA_CORE_PROTOCOL,TRACE"
+      ]
+    },
+    {
+      "rule": "CA5392",
+      "path": "src/Core/Protocol/Settings/ApprovalSettings.cs",
+      "line": 106,
+      "column": 76,
+      "endLine": 106,
+      "endColumn": 88,
+      "message": "The method ReadIdentity didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
+      "member": "TiaOpenness . Shared/ApprovalSettings/ReadIdentity( SafeFileHandle handle , out FileIdentity identity )",
+      "anchor": "ReadIdentity ",
+      "fingerprint": "feb7e9bf1b33a9dc44bcf909d18dffffd1199f24f230ec448eca5f160ae3b7c7",
+      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
+      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
+      "contexts": [
+        "ordinary|src/Core/Protocol/TiaMcp.Core.Protocol.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_CORE_PROTOCOL,TRACE",
+        "ordinary|src/Core/Protocol/TiaMcp.Core.Protocol.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TIA_CORE_PROTOCOL,TRACE"
+      ]
+    },
+    {
+      "rule": "CA5392",
       "path": "src/Core/Security/JournalFileLock.cs",
       "line": 54,
       "column": 36,
@@ -2846,65 +2900,6 @@
       "contexts": [
         "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
         "ordinary|src/Logic/TiaMcp.Logic.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE"
-      ]
-    },
-    {
-      "rule": "CA5392",
-      "path": "src/Shared/ApprovalSettings.cs",
-      "line": 92,
-      "column": 46,
-      "endLine": 92,
-      "endColumn": 58,
-      "message": "The method OpenIdentity didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Shared/ApprovalSettings/OpenIdentity( string path , uint access , uint share , IntPtr security , uint creation , uint flags , IntPtr template )",
-      "anchor": "OpenIdentity ",
-      "fingerprint": "ee2e32b69f6193f86d324e7a0f8b5f078f3c779b8275516bf780c241c4436c08",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
-      ]
-    },
-    {
-      "rule": "CA5392",
-      "path": "src/Shared/ApprovalSettings.cs",
-      "line": 94,
-      "column": 76,
-      "endLine": 94,
-      "endColumn": 88,
-      "message": "The method ReadIdentity didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Shared/ApprovalSettings/ReadIdentity( SafeFileHandle handle , out FileIdentity identity )",
-      "anchor": "ReadIdentity ",
-      "fingerprint": "da203ff724755f1470c404b609e08921efeb16248d238bc0231f7430da466cdc",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
-      ]
-    },
-    {
-      "rule": "CA5392",
-      "path": "src/Shared/AuditLog.cs",
-      "line": 135,
-      "column": 36,
-      "endLine": 135,
-      "endColumn": 62,
-      "message": "The method GetFileInformationByHandle didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Shared/AuditLog/GetFileInformationByHandle( SafeFileHandle file , out FileInformation information )",
-      "anchor": "GetFileInformationByHandle ",
-      "fingerprint": "5c69e9d6efc7f68e09400cb81e07c703f4fae5dd7013fc3d1f42f408ee1a9474",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Logic/TiaMcp.Logic.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TIA_APPROVAL_PRIVATE_JOURNAL,TIA_BUNDLE_LAYOUT_PUBLIC,TIA_GENERATION_PLANNER,TRACE",
-        "ordinary|src/Studio/Core/TiaOpenness.Core.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER",
-        "ordinary|src/Studio/Core/TiaOpenness.Core.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE",
-        "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
       ]
     },
     {

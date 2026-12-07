@@ -248,9 +248,18 @@ public sealed class UiSettingsTests : IDisposable
         // Studio Core, the GUI and Logic compile no copy of their own: there is one process selection, override and log gate.
         Assert.Equal("TiaMcp.Core.Protocol", typeof(TiaOpenness.Shared.DataLocations).Assembly.GetName().Name);
         foreach (var assembly in new[] { typeof(TiaOpenness.Core.Mock.MockTiaSession).Assembly, typeof(UiSettings).Assembly,
-            System.Reflection.Assembly.Load("TiaMcp.Logic") })
+            System.Reflection.Assembly.Load("TiaMcp.Logic"), typeof(TiaOpenness.Client.TiaClient).Assembly })
             foreach (var name in new[] { "TiaOpenness.Shared.DataLocations", "TiaOpenness.Shared.DataLocationIOException", "TiaOpenness.Shared.BundleLayout",
-                "TiaOpenness.Shared.JournalRetention", "TiaMcp.Versioning.TiaVersionCatalog" })
+                "TiaOpenness.Shared.JournalRetention", "TiaMcp.Versioning.TiaVersionCatalog", "TiaOpenness.Shared.BundleResource",
+                "TiaOpenness.Shared.BundleResourceUnavailableException", "TiaOpenness.Shared.JournalCoverage", "TiaMcp.Versioning.TiaVersionDescriptor" })
+                Assert.Null(assembly.GetType(name, throwOnError: false));
+        // The audit chain, the approval and online-target settings and the control pipe name are compiled only in the protocol library too.
+        foreach (var assembly in new[] { typeof(TiaOpenness.Core.Mock.MockTiaSession).Assembly, typeof(UiSettings).Assembly,
+            System.Reflection.Assembly.Load("TiaMcp.Logic"), typeof(TiaOpenness.Client.TiaClient).Assembly })
+            foreach (var name in new[] { "TiaOpenness.Shared.AuditRecord", "TiaOpenness.Shared.AuditVerificationReport", "TiaOpenness.Shared.AuditLog",
+                "TiaOpenness.Shared.AuditStartException", "TiaOpenness.Shared.AuditInvocation", "TiaOpenness.Shared.AuditCli",
+                "TiaOpenness.Shared.ApprovalSettings", "TiaOpenness.Shared.OnlineTargetSettings",
+                "TiaOpenness.Shared.OnlineTargetSettingsChangedException", "TiaOpenness.Shared.WorkbenchControlPipe" })
                 Assert.Null(assembly.GetType(name, throwOnError: false));
     }
 }

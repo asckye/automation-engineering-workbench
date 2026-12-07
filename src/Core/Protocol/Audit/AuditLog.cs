@@ -16,30 +16,30 @@ using TiaMcp.Logic.V4;
 
 namespace TiaOpenness.Shared
 {
-    internal sealed class AuditRecord
+    public sealed class AuditRecord
     {
-        internal long Index { get; set; }
-        internal string Utc { get; set; } = "";
-        internal string Event { get; set; } = "";
-        internal string RequestId { get; set; } = "";
-        internal string Host { get; set; } = "";
-        internal string Release { get; set; } = "";
-        internal string Tool { get; set; } = "";
-        internal string? Outcome { get; set; }
-        internal Stages? Stages { get; set; }
-        internal string? PlanHash { get; set; }
-        internal bool? ApprovalEnabled { get; set; }
-        internal int ProcessId { get; set; }
-        internal string PreviousHash { get; set; } = "";
-        internal string? RemoteAddress { get; set; }
-        internal string? Actor { get; set; }
-        internal string? PlanId { get; set; }
-        internal string? StepId { get; set; }
-        internal string? RunId { get; set; }
-        internal string? ParentRequestId { get; set; }
+        public long Index { get; set; }
+        public string Utc { get; set; } = "";
+        public string Event { get; set; } = "";
+        public string RequestId { get; set; } = "";
+        public string Host { get; set; } = "";
+        public string Release { get; set; } = "";
+        public string Tool { get; set; } = "";
+        public string? Outcome { get; set; }
+        public Stages? Stages { get; set; }
+        public string? PlanHash { get; set; }
+        public bool? ApprovalEnabled { get; set; }
+        public int ProcessId { get; set; }
+        public string PreviousHash { get; set; } = "";
+        public string? RemoteAddress { get; set; }
+        public string? Actor { get; set; }
+        public string? PlanId { get; set; }
+        public string? StepId { get; set; }
+        public string? RunId { get; set; }
+        public string? ParentRequestId { get; set; }
     }
 
-    internal sealed class AuditVerificationReport
+    public sealed class AuditVerificationReport
     {
         public string? Chain { get; set; }
         public bool Passed { get; set; }
@@ -50,9 +50,9 @@ namespace TiaOpenness.Shared
     }
 
     // An independent, append-only chain. Journal retention never removes audit files.
-    internal sealed class AuditLog
+    public sealed class AuditLog
     {
-        internal const string Genesis = "0000000000000000000000000000000000000000000000000000000000000000";
+        public const string Genesis = "0000000000000000000000000000000000000000000000000000000000000000";
         private static readonly string[] Events = { "request", "start", "end", "approval-granted", "approval-denied", "approval-timeout", "approval-switch",
             "online-targets-change", "secret-vault-change" };
         private readonly string directory;
@@ -64,15 +64,15 @@ namespace TiaOpenness.Shared
             internal long Length, Index;
             internal DateTime LastWrite;
         }
-        internal static AuditLog Current => new AuditLog(DataLocations.Current.WritableAuditDirectory);
-        internal AuditLog(string directory, long maxBytes = 10 * 1024 * 1024)
+        public static AuditLog Current => new AuditLog(DataLocations.Current.WritableAuditDirectory);
+        public AuditLog(string directory, long maxBytes = 10 * 1024 * 1024)
         {
             this.directory = Path.GetFullPath(directory);
             if (maxBytes < 1) throw new ArgumentOutOfRangeException(nameof(maxBytes));
             this.maxBytes = maxBytes;
         }
 
-        internal AuditRecord Append(string kind, string requestId, string host, string release, string tool,
+        public AuditRecord Append(string kind, string requestId, string host, string release, string tool,
             string? outcome = null, string? planHash = null, bool? approvalEnabled = null, string? actor = null,
             string? planId = null, string? stepId = null, string? runId = null, string? parentRequestId = null, Stages? stages = null)
         {
@@ -125,7 +125,7 @@ namespace TiaOpenness.Shared
             }
         }
 
-        internal static string? Identity(FileStream stream)
+        public static string? Identity(FileStream stream)
         {
             if (Environment.OSVersion.Platform != PlatformID.Win32NT || !GetFileInformationByHandle(stream.SafeFileHandle, out var info)) return null;
             return info.Volume.ToString("x8", CultureInfo.InvariantCulture) + ":" + info.IndexHigh.ToString("x8", CultureInfo.InvariantCulture)
@@ -142,18 +142,18 @@ namespace TiaOpenness.Shared
         private static extern bool GetFileInformationByHandle(SafeFileHandle file, out FileInformation information);
 
         // Public-to-the-host API for P6-44; no approval decision or channel is implemented here.
-        internal void Approval(string requestId, string host, string release, string tool, string decision, string? planHash = null, string? actor = null)
+        public void Approval(string requestId, string host, string release, string tool, string decision, string? planHash = null, string? actor = null)
         {
             if (decision != "granted" && decision != "denied" && decision != "timeout")
                 throw new ArgumentException("Invalid approval decision.", nameof(decision));
             Append("approval-" + decision, requestId, host, release, tool, planHash: planHash, actor: actor ?? ActorScope.Actor);
         }
-        internal void ApprovalSwitch(string host, bool enabled) =>
+        public void ApprovalSwitch(string host, bool enabled) =>
             Append("approval-switch", "", host, "", "", approvalEnabled: enabled, actor: ActorScope.Workbench);
 
-        internal AuditVerificationReport Verify() => Verify(null, CancellationToken.None);
+        public AuditVerificationReport Verify() => Verify(null, CancellationToken.None);
 
-        internal AuditVerificationReport Verify(Action<double>? recordProgress, CancellationToken cancellationToken)
+        public AuditVerificationReport Verify(Action<double>? recordProgress, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var report = new AuditVerificationReport { Chain = directory, Passed = true };
@@ -201,7 +201,7 @@ namespace TiaOpenness.Shared
             return report;
         }
 
-        internal IReadOnlyList<AuditRecord> Read()
+        public IReadOnlyList<AuditRecord> Read()
         {
             using (JournalFileLock.Acquire(Path.Combine(directory, ".audit.lock"), readOnly: true))
             {
@@ -227,12 +227,12 @@ namespace TiaOpenness.Shared
         private static AuditVerificationReport Broken(AuditVerificationReport report, long index, string? file, string reason)
         { report.Passed = false; report.BreakIndex = index; report.File = file == null ? null : Path.GetFileName(file); report.Reason = reason; return report; }
 
-        internal static string Hash(AuditRecord row)
+        public static string Hash(AuditRecord row)
         {
             using (var sha = SHA256.Create())
                 return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(Canonical(row)))).Replace("-", "").ToLowerInvariant();
         }
-        internal static string Canonical(AuditRecord row)
+        public static string Canonical(AuditRecord row)
         {
             using (var stream = new MemoryStream())
             {
@@ -267,7 +267,7 @@ namespace TiaOpenness.Shared
                 return Encoding.UTF8.GetString(stream.ToArray());
             }
         }
-        internal static AuditRecord Parse(string line)
+        public static AuditRecord Parse(string line)
         {
             using (var document = JsonDocument.Parse(line))
             {

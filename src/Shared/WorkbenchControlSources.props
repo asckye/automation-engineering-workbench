@@ -1,5 +1,0 @@
-<Project>
-  <ItemGroup>
-    <Compile Include="$(MSBuildThisFileDirectory)WorkbenchControlPipe.cs" Link="Shared/WorkbenchControlPipe.cs" />
-  </ItemGroup>
-</Project>

@@ -8,12 +8,12 @@ using TiaMcp.Logic.V4;
 
 namespace TiaOpenness.Shared
 {
-    internal sealed class AuditStartException : IOException
+    public sealed class AuditStartException : IOException
     {
-        internal AuditStartException(Exception cause) : base("Write refused because the audit start record could not be written.", cause) { }
+        public AuditStartException(Exception cause) : base("Write refused because the audit start record could not be written.", cause) { }
     }
 
-    internal sealed class AuditInvocation : IDisposable
+    public sealed class AuditInvocation : IDisposable
     {
         private AuditLog? log;
         private readonly string requestId, host, release, tool, actor;
@@ -23,7 +23,7 @@ namespace TiaOpenness.Shared
         private static readonly AsyncLocal<AuditLog?> LogOverride = new AsyncLocal<AuditLog?>();
         private static readonly AsyncLocal<int> PreviewDepth = new AsyncLocal<int>();
         private static readonly AsyncLocal<string[]?> Generation = new AsyncLocal<string[]?>();
-        internal static IDisposable GenerationStep(string planId, string stepId, string runId, string parentRequestId, string? toolHash, string requestId)
+        public static IDisposable GenerationStep(string planId, string stepId, string runId, string parentRequestId, string? toolHash, string requestId)
         {
             var previous = Generation.Value;
             Generation.Value = new[] { planId, stepId, runId, parentRequestId, toolHash ?? "", requestId };
@@ -35,8 +35,8 @@ namespace TiaOpenness.Shared
             internal GenerationScope(Action restore) { this.restore = restore; }
             public void Dispose() => restore();
         }
-        internal static bool IsReadOnlyPreview => PreviewDepth.Value > 0;
-        internal static IDisposable ReadOnlyPreview() => new PreviewScope();
+        public static bool IsReadOnlyPreview => PreviewDepth.Value > 0;
+        public static IDisposable ReadOnlyPreview() => new PreviewScope();
         private sealed class PreviewScope : IDisposable
         {
             private readonly int previous = PreviewDepth.Value;
@@ -48,16 +48,16 @@ namespace TiaOpenness.Shared
             this.log = log; this.requestId = requestId; this.host = host; this.release = release; this.tool = tool; this.actor = actor; previous = Current
                 .Value; Current.Value = this;
         }
-        internal string RequestId => requestId;
-        internal static string? CurrentRequestId => Generation.Value?[5] ?? Current.Value?.requestId;
-        internal static AuditLog? CurrentLog => Current.Value?.log ?? LogOverride.Value;
-        internal static AuditInvocation
+        public string RequestId => requestId;
+        public static string? CurrentRequestId => Generation.Value?[5] ?? Current.Value?.requestId;
+        public static AuditLog? CurrentLog => Current.Value?.log ?? LogOverride.Value;
+        public static AuditInvocation
             ? Begin(bool write, string host, string release, string tool, string? requestId = null, AuditLog? log = null, string? actor = null)
         {
             if (!write || PreviewDepth.Value > 0) return null;
             return new AuditInvocation(log ?? CurrentLog, requestId ?? Guid.NewGuid().ToString("N"), host, release, tool, actor ?? ActorScope.Actor);
         }
-        internal static IDisposable UseLog(AuditLog log)
+        public static IDisposable UseLog(AuditLog log)
         {
             var previous = LogOverride.Value;
             LogOverride.Value = log ?? throw new ArgumentNullException(nameof(log));
@@ -70,20 +70,20 @@ namespace TiaOpenness.Shared
             internal LogScope(AuditLog? previous) { this.previous = previous; }
             public void Dispose() { if (!disposed) { disposed = true; LogOverride.Value = previous; } }
         }
-        internal void RecordRequest(string? planHash = null)
+        public void RecordRequest(string? planHash = null)
         {
             if (requestWritten) return;
             requestWritten = true;
             Emit("request", planHash: planHash);
         }
-        internal static void RecordCurrentRequest(string? planHash = null) { if (PreviewDepth.Value == 0) Current.Value?.RecordRequest(planHash); }
-        internal void Start()
+        public static void RecordCurrentRequest(string? planHash = null) { if (PreviewDepth.Value == 0) Current.Value?.RecordRequest(planHash); }
+        public void Start()
         {
             if (started || completed) return;
             RecordRequest(); Emit("start"); started = true;
         }
-        internal static void StartCurrent() { if (PreviewDepth.Value == 0) Current.Value?.Start(); }
-        internal void Complete(string? json)
+        public static void StartCurrent() { if (PreviewDepth.Value == 0) Current.Value?.Start(); }
+        public void Complete(string? json)
         {
             string outcome = "unknown";
             Stages? stages = null;
@@ -108,7 +108,7 @@ namespace TiaOpenness.Shared
                 outcome = "unknown";
             RecordRequest(); End(outcome, stages);
         }
-        internal void End(string outcome, Stages? stages = null)
+        public void End(string outcome, Stages? stages = null)
         {
             if (completed) return;
             RecordRequest(); completed = true; Emit("end", outcome, stages: stages);

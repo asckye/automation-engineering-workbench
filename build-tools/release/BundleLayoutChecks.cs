@@ -39,9 +39,11 @@ internal static class BundleLayoutChecks
     internal static string[] ResourcePaths(string source)
     {
         var table = Regex.Match(source, @"new Dictionary<BundleResource, string>\s*\{(.*?)\};", RegexOptions.Singleline);
-        // The protocol library compiles the enum public; linked copies keep it internal behind the same #if.
-        const string Switch = @"(?:#if TIA_CORE_PROTOCOL\s+public enum BundleResource\s+#else\s+)?";
-        var enumerations = Regex.Matches(source, Switch + @"internal enum BundleResource\s*(?:#endif\s*)?\{(.*?)\}", RegexOptions.Singleline);
+        // The protocol library compiles the enum public; linked copies keep it internal behind the same #if. The #endif belongs
+        // to that switch only: a plain declaration is followed by its body directly.
+        const string Switch = @"(?:#if TIA_CORE_PROTOCOL\s+public enum BundleResource\s+#else\s+internal enum BundleResource\s*#endif"
+            + @"|internal enum BundleResource)";
+        var enumerations = Regex.Matches(source, Switch + @"\s*\{(.*?)\}", RegexOptions.Singleline);
         if (!table.Success || enumerations.Count != 1
             || Regex.Matches(source, @"\benum\s+BundleResource\b").Count != Regex.Matches(enumerations[0].Value, @"\benum\s+BundleResource\b").Count)
             throw new ReleaseException("Missing BundleResource enum or literal resource table");

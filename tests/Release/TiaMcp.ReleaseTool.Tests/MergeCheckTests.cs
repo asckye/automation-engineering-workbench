@@ -175,6 +175,8 @@ public sealed class MergeCheckTests
     [InlineData("scripts/checks/Test-ReleaseApprovalGate.py", false)]
     [InlineData("scripts/checks/Test-ResourceDiscovery.py", false)]
     [InlineData("build-tools/release/ApprovalChecks.cs", true)]
+    [InlineData("src/Core/Protocol/Audit/AuditLog.cs", true)]
+    [InlineData("src/Core/Protocol/Settings/ApprovalSettings.cs", true)]
     public void ApprovalHostChecksFollowAffectedInputs(string path, bool expected)
     {
         var plan = Select([path]);
@@ -784,7 +786,7 @@ public sealed class MergeCheckTests
     {
         Assert.True(Select(["src/Logic/a.cs"], closures: new() { ["foundation-api"] = new() { "src/Logic/a.cs" } }).Table);
         Assert.True(Select(["src/Core/Protocol/Locations/BundleLayout.cs"],
-            closures: new(){ ["table:0"] = new() { "src/Core/Protocol/Locations/BundleLayout.cs" } }).Table);
+            closures: new() { ["table:0"] = new() { "src/Core/Protocol/Locations/BundleLayout.cs" } }).Table);
         var plan = Select(["named-source.cs"], mentions: (name, _) => name == "named-source.cs");
         Assert.True(plan.Wide);
         Assert.Equal(Catalog().Count, plan.Suites.Count);
@@ -807,6 +809,7 @@ public sealed class MergeCheckTests
     [InlineData("src/Logic/a.cs", false)]
     [InlineData("src/FoundationHost/a.cs", false)]
     [InlineData("src/Core/Protocol/V4/a.cs", true)]
+    [InlineData("src/Core/Protocol/Audit/AuditLog.cs", true)]
     [InlineData("src/Studio/a.cs", true)]
     [InlineData("src/Shared/a.cs", true)]
     [InlineData("Directory.Build.props", true)]

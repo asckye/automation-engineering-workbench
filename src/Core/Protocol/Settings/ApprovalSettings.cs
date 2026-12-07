@@ -9,15 +9,15 @@ using TiaMcp.Core.Security;
 
 namespace TiaOpenness.Shared
 {
-    internal sealed class ApprovalSettings
+    public sealed class ApprovalSettings
     {
-        internal bool Enabled { get; }
-        internal int TimeoutSeconds { get; }
-        internal int OnlinePlanLifetimeSeconds { get; }
-        internal ApprovalSettings WithRequiredApproval(bool required)
+        public bool Enabled { get; }
+        public int TimeoutSeconds { get; }
+        public int OnlinePlanLifetimeSeconds { get; }
+        public ApprovalSettings WithRequiredApproval(bool required)
             => new ApprovalSettings(required, TimeoutSeconds, OnlinePlanLifetimeSeconds);
-        internal static string SettingsPath => Path.Combine(DataLocations.Current.ConfigDirectory, "approval.settings");
-        internal static bool IsNativeCrossReferenceTarget(string path)
+        public static string SettingsPath => Path.Combine(DataLocations.Current.ConfigDirectory, "approval.settings");
+        public static bool IsNativeCrossReferenceTarget(string path)
         {
             if (string.IsNullOrWhiteSpace(path)) return false;
             path = Path.GetFullPath(path.Trim());
@@ -49,7 +49,7 @@ namespace TiaOpenness.Shared
             }
             return false;
         }
-        internal static bool IsAdministrativeTarget(string path)
+        public static bool IsAdministrativeTarget(string path)
         {
             if (string.IsNullOrWhiteSpace(path)) return false;
             path = Path.GetFullPath(path.Trim());
@@ -104,14 +104,14 @@ namespace TiaOpenness.Shared
         private static extern SafeFileHandle OpenIdentity(string path, uint access, uint share, IntPtr security, uint creation, uint flags, IntPtr template);
         [DllImport("kernel32.dll", EntryPoint = "GetFileInformationByHandle", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)] private static extern bool ReadIdentity(SafeFileHandle handle, out FileIdentity identity);
-        internal ApprovalSettings(bool enabled = true, int timeoutSeconds = 120, int onlinePlanLifetimeSeconds = 900)
+        public ApprovalSettings(bool enabled = true, int timeoutSeconds = 120, int onlinePlanLifetimeSeconds = 900)
         {
             if (timeoutSeconds < 1 || timeoutSeconds > 3600) throw new ArgumentOutOfRangeException(nameof(timeoutSeconds));
             if (onlinePlanLifetimeSeconds < 1 || onlinePlanLifetimeSeconds > 86400)
                 throw new ArgumentOutOfRangeException(nameof(onlinePlanLifetimeSeconds));
             Enabled = enabled; TimeoutSeconds = timeoutSeconds; OnlinePlanLifetimeSeconds = onlinePlanLifetimeSeconds;
         }
-        internal static ApprovalSettings Load(string path)
+        public static ApprovalSettings Load(string path)
         {
             try
             {
@@ -137,7 +137,7 @@ namespace TiaOpenness.Shared
             return new ApprovalSettings(lines[0] == "enabled=true", seconds, lifetime);
         }
 
-        internal void Save(string path, AuditLog? audit = null)
+        public void Save(string path, AuditLog? audit = null)
         {
             using (JournalFileLock.Acquire(path + ".lock"))
             {

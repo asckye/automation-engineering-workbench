@@ -10,17 +10,17 @@ using TiaMcp.Core.Security;
 
 namespace TiaOpenness.Shared
 {
-    internal static class OnlineTargetSettings
+    public static class OnlineTargetSettings
     {
-        internal static string SettingsPath => Path.Combine(DataLocations.Current.ConfigDirectory, "online-targets.settings");
+        public static string SettingsPath => Path.Combine(DataLocations.Current.ConfigDirectory, "online-targets.settings");
 
-        internal static (string Parameter, string? Condition, string Message)? RuntimeRefusal(string operation, string target)
+        public static (string Parameter, string? Condition, string Message)? RuntimeRefusal(string operation, string target)
         {
             if (OnlineTargetPolicy.AddressParameter(operation) is not ("ip" or "host" or "endpointUrl")) return null;
             return OnlineTargetPolicy.RuntimeRefusal(operation, target, LoadRuntimeTargets());
         }
 
-        internal static (string Condition, string Message)? CompanionRefusal(string mode)
+        public static (string Condition, string Message)? CompanionRefusal(string mode)
         {
             if (mode != "run") return null;
             var targets = LoadRuntimeTargets();
@@ -37,10 +37,10 @@ namespace TiaOpenness.Shared
             return targets;
         }
 
-        internal static FileStream OpenRead(string path)
+        public static FileStream OpenRead(string path)
             => new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
-        internal static OnlineTargetList? Load(string path)
+        public static OnlineTargetList? Load(string path)
         {
             try
             {
@@ -60,7 +60,7 @@ namespace TiaOpenness.Shared
             }
         }
 
-        internal static (OnlineTargetList? List, string Revision, string? Problem) ReadSnapshot(string path)
+        public static (OnlineTargetList? List, string Revision, string? Problem) ReadSnapshot(string path)
         {
             try
             {
@@ -90,10 +90,10 @@ namespace TiaOpenness.Shared
             return File.GetLastWriteTimeUtc(path).Ticks.ToString(CultureInfo.InvariantCulture) + ":" + Convert.ToBase64String(hash.ComputeHash(bytes));
         }
 
-        internal static void Save(string path, OnlineTargetList list, AuditLog? audit = null)
+        public static void Save(string path, OnlineTargetList list, AuditLog? audit = null)
             => SaveCore(path, list, audit, null);
 
-        internal static string SaveChecked(string path, OnlineTargetList list, string expectedRevision, AuditLog? audit = null)
+        public static string SaveChecked(string path, OnlineTargetList list, string expectedRevision, AuditLog? audit = null)
             => SaveCore(path, list, audit, expectedRevision);
 
         private static string SaveCore(string path, OnlineTargetList list, AuditLog? audit, string? expectedRevision)
@@ -121,8 +121,8 @@ namespace TiaOpenness.Shared
         }
     }
 
-    internal sealed class OnlineTargetSettingsChangedException : IOException
+    public sealed class OnlineTargetSettingsChangedException : IOException
     {
-        internal OnlineTargetSettingsChangedException() : base("The online-target file changed. Reload before saving.") { }
+        public OnlineTargetSettingsChangedException() : base("The online-target file changed. Reload before saving.") { }
     }
 }

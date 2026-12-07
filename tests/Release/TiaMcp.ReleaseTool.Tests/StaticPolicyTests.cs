@@ -379,6 +379,8 @@ public sealed class StaticPolicyTests
         Assert.Throws<ReleaseException>(() => BundleLayoutChecks.ResourcePaths(layout.Replace("enum BundleResource", "enum BundleResourceKind")));
         Assert.Throws<ReleaseException>(() => BundleLayoutChecks.ResourcePaths(layout + "\ninternal enum BundleResource { Extra }\n"));
         Assert.Throws<ReleaseException>(() => BundleLayoutChecks.ResourcePaths(layout.Replace("#else\n    internal enum BundleResource\n#endif\n", "")));
+        Assert.Throws<ReleaseException>(() =>
+            BundleLayoutChecks.ResourcePaths(layout.Replace("#if TIA_CORE_PROTOCOL\n    public enum BundleResource\n#else\n", "")));
         Assert.Throws<ReleaseException>(() => BundleLayoutChecks.ValidatedPaths(validator.Replace("=> BundleResourcePaths", "=> Array.Empty<string>()")));
     }
 

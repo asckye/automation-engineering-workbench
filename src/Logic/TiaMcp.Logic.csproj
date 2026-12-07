@@ -1,7 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="DefineConstants">
-  <Import Project="../Shared/AuditSources.props" />
   <Import Project="../Shared/ApprovalSources.props" />
-  <Import Project="../Shared/WorkbenchControlSources.props" />
   <Import Project="$(MSBuildThisFileDirectory)../../Version.props" />
   <PropertyGroup>
     <DefineConstants>$(DefineConstants);TIA_APPROVAL_PRIVATE_JOURNAL</DefineConstants>
