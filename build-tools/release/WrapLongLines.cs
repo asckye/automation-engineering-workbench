@@ -17,7 +17,7 @@ internal static partial class WrapLongLines
         // ToolsListChecks.Classifier splits single-line conditions on ||.
         "src/Logic/ModelContextProtocol/ToolTaxonomy.cs",
         // BuildCommon/PortedFamilies and ported_families.py read the source table.
-        "src/Adapters.Contracts/PortedFamilies.cs",
+        "src/Adapters.Contracts/Releases/PortedFamilies.cs",
         // BundleLayoutChecks reads the resource table.
         "src/Core/Protocol/Locations/BundleLayout.cs"
     ];

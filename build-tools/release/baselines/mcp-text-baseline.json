@@ -1970,7 +1970,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "7fb96b26654a0f6a6c51ee0d3b23f2249fd6bb1bede87880cf2818d52a66476e",
-      "path": "src/Adapters.Contracts/UnifiedHmiDefaults.cs",
+      "path": "src/Adapters.Contracts/Hmi/UnifiedHmiDefaults.cs",
       "line": 5,
       "cjk": 5,
       "literal": "\"默认变量表\"",
@@ -2644,7 +2644,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "b2c848ccacf535a4a019ddc31aba8097bd101c3ea65e381a32175d5f51ffa733",
-      "path": "src/Adapters.Contracts/PlcOrganisationPaths.cs",
+      "path": "src/Adapters.Contracts/Plc/PlcOrganisationPaths.cs",
       "line": 7,
       "cjk": 3,
       "literal": "\"程序块\"",
@@ -3120,7 +3120,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "d67e33a9a3776a09a78e9b7433e468bdc65ceaa581113a0657c13b103b38f459",
-      "path": "src/Adapters.Contracts/PlcOrganisationPaths.cs",
+      "path": "src/Adapters.Contracts/Plc/PlcOrganisationPaths.cs",
       "line": 11,
       "cjk": 4,
       "literal": "\"PLC 数据类型\"",

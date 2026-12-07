@@ -28,7 +28,7 @@
     <Compile Include="../../../src/Adapters.Contracts/Studio/Dto.cs" />
     <Compile Include="../../../src/Adapters.Contracts/Studio/Enums.cs" />
     <Compile Include="../../../src/Adapters.Contracts/Studio/VersionControl.cs" />
-    <Compile Include="../../../src/Adapters.Contracts/StudioInterfaces.cs" />
+    <Compile Include="../../../src/Adapters.Contracts/Studio/StudioInterfaces.cs" />
     <Compile Include="../../../src/Shared/NativePathSelection.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -40,29 +40,29 @@
     <Compile Include="../../../src/Adapters/Native/Vci/VersionControlAdapter.cs" />
     <Compile Include="../../../src/Adapters/Native/Vci/VersionControlAdapter.Connect.cs" />
     <Compile Include="../../../src/Adapters/Native/Vci/VciExportPolicy.cs" />
-    <Compile Include="../../../src/Adapters.Contracts/CandidateImportFiles.cs" />
-    <Compile Include="../../../src/Adapters.Contracts/CandidateObservations.cs" />
-    <Compile Include="../../../src/Adapters.Contracts/CandidateContracts.cs" />
-    <Compile Include="../../../src/Adapters.Contracts/PlcImportOptionPolicy.cs" />
-    <Compile Include="../../../src/Adapters.Contracts/OpennessApi.cs" />
-    <Compile Include="../../../src/Adapters.Contracts/ReleaseRange.cs" />
+    <Compile Include="../../../src/Adapters.Contracts/Candidates/CandidateImportFiles.cs" />
+    <Compile Include="../../../src/Adapters.Contracts/Candidates/CandidateObservations.cs" />
+    <Compile Include="../../../src/Adapters.Contracts/Candidates/CandidateContracts.cs" />
+    <Compile Include="../../../src/Adapters.Contracts/PlcExchange/PlcImportOptionPolicy.cs" />
+    <Compile Include="../../../src/Adapters.Contracts/Releases/OpennessApi.cs" />
+    <Compile Include="../../../src/Adapters.Contracts/Releases/ReleaseRange.cs" />
     <Compile Include="../../../src/Adapters/Native/Vci/VciContentProof.cs" />
     <Compile Include="../../../src/Adapters/Native/Vci/VciStoredEqual.cs" />
     <Compile Include="../../../src/Adapters/Native/Vci/VersionControlAdapter.Policy.cs" />
     <Compile Include="../../../src/Adapters/Native/Vci/VciSyncAttempts.cs" />
     <Compile Include="../../../src/Adapters/Native/Vci/VciExportAttempts.cs" />
     <Compile Include="../../../src/Adapters/Native/Vci/VciSyncTarget.cs" />
-    <Compile Include="../../../src/Adapters.Contracts/NativeFailureText.cs" />
+    <Compile Include="../../../src/Adapters.Contracts/Common/NativeFailureText.cs" />
     <Compile Include="../../../src/Core/Security/SensitiveNames.cs" />
-    <Compile Include="../../../src/Adapters.Contracts/NativeRefusalProbe.cs" />
-    <Compile Include="../../../src/Adapters.Contracts/HmiReadPolicy.cs" />
-    <Compile Include="../../../src/Adapters.Contracts/AdapterPreconditionException.cs" />
-    <Compile Include="../../../src/Adapters.Contracts/VersionControlContracts.cs" />
-    <Compile Include="../../../src/Adapters.Contracts/VciWorkspaceLayout.cs" />
-    <Compile Include="../../../src/Adapters.Contracts/IWorkerOperationReply.cs" />
-    <Compile Include="../../../src/Adapters.Contracts/LegacyResponseMetadata.cs" />
-    <Compile Include="../../../src/Adapters.Contracts/PortalErrorCode.cs" />
-    <Compile Include="../../../src/Adapters.Contracts/PortalException.cs" />
+    <Compile Include="../../../src/Adapters.Contracts/Common/NativeRefusalProbe.cs" />
+    <Compile Include="../../../src/Adapters.Contracts/Hmi/HmiReadPolicy.cs" />
+    <Compile Include="../../../src/Adapters.Contracts/Common/AdapterPreconditionException.cs" />
+    <Compile Include="../../../src/Adapters.Contracts/Vci/VersionControlContracts.cs" />
+    <Compile Include="../../../src/Adapters.Contracts/Vci/VciWorkspaceLayout.cs" />
+    <Compile Include="../../../src/Adapters.Contracts/Common/IWorkerOperationReply.cs" />
+    <Compile Include="../../../src/Adapters.Contracts/Legacy/LegacyResponseMetadata.cs" />
+    <Compile Include="../../../src/Adapters.Contracts/Legacy/PortalErrorCode.cs" />
+    <Compile Include="../../../src/Adapters.Contracts/Legacy/PortalException.cs" />
     <None Include="../../FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/SimaticMl/17/MCP_RC_FC.xml" Link="MCP_RC_FC.xml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../reference/tool-examples/languages/FC_Add_SD.s7dcl" Link="FC_Add_SD.s7dcl" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

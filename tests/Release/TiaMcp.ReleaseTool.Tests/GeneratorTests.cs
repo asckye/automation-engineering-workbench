@@ -727,7 +727,7 @@ public sealed class GeneratorTests
     {
         using var tree = new StaticTree();
         var (input, sdk, _) = WriteNativeAuditInputs(tree);
-        foreach (var file in Repository.GitFiles(Root, "Version.props", "src/FoundationHost/*.cs", "src/Adapters.Contracts/PortedFamilies.cs",
+        foreach (var file in Repository.GitFiles(Root, "Version.props", "src/FoundationHost/*.cs", "src/Adapters.Contracts/Releases/PortedFamilies.cs",
             "src/Logic/Siemens/ToolVersionPolicy.cs", "src/Logic/ModelContextProtocol/ToolMetadata.Classifications.cs", "src/Host/Tools/Plc/PlcOfflineTools.cs",
             "src/ToolPipeline/SharedToolCatalog.cs", "reference/tool-catalog/*.json", "manifest/history/contracts-v3/baseline/*.json"))
             tree.Copy(file);

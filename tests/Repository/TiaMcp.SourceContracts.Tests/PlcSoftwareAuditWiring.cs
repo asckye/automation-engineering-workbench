@@ -170,7 +170,7 @@ public sealed class PlcSoftwareAuditWiring
     public void A_move_accepts_import_consistency_and_cleans_up_before_restoration(string scenario)
     {
         var body = Member(ORGANISATION, "public HardwareAddressingReply MoveBlockToGroup(");
-        var policy = Read("src/Adapters.Contracts/PlcMovePolicy.cs");
+        var policy = Read("src/Adapters.Contracts/Plc/PlcMovePolicy.cs");
         if (scenario == "inconsistent")
         {
             Assert.DoesNotContain("!candidate.IsConsistent", body, StringComparison.Ordinal);

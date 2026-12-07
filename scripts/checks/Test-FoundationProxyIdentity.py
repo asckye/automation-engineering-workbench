@@ -124,8 +124,8 @@ def main():
     links = ['src/Adapters/Native/Plc/PlcExternalSourceImport.cs', 'src/Adapters/Native/Plc/PlcExternalSourceImportPolicy.cs',
              'src/Adapters/Native/Plc/PlcExternalSourceDelete.cs', 'src/Adapters/Native/Plc/PlcExternalSourceDeletePolicy.cs',
              'src/Adapters/Native/Plc/PlcReadPathPolicy.cs', 'src/Adapters/Native/Session/MutationIdentityPolicy.cs',
-             'src/Adapters.Contracts/AdapterPreconditionException.cs', 'src/Adapters.Contracts/ExternalSourceImportContract.cs',
-             'src/Adapters.Contracts/PlcExternalSourceImportContracts.cs', 'src/Adapters.Contracts/PlcExternalSourceDeleteContracts.cs']
+             'src/Adapters.Contracts/Common/AdapterPreconditionException.cs', 'src/Adapters.Contracts/PlcExchange/ExternalSourceImportContract.cs',
+             'src/Adapters.Contracts/PlcExchange/PlcExternalSourceImportContracts.cs', 'src/Adapters.Contracts/PlcExchange/PlcExternalSourceDeleteContracts.cs']
     project = work / 'ProxyChecks.csproj'
     project.write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework>'
                        '<Nullable>enable</Nullable></PropertyGroup><ItemGroup>' + ''.join(f'<Compile Include="{ROOT / p}" />' for p in links)

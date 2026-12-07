@@ -918,7 +918,7 @@ def self_test(args):
     from unittest.mock import patch
     root = ROOT
     import ported_families
-    availability = (root / 'src/Adapters.Contracts/PortedFamilies.cs').read_text(encoding='utf-8-sig')
+    availability = (root / 'src/Adapters.Contracts/Releases/PortedFamilies.cs').read_text(encoding='utf-8-sig')
     parsed = ported_families.parse(availability)
     assert parsed['F20']['tool_releases']['ListCommunicationConnections'] == ['21']
     snapshots = load_snapshots(root / 'manifest/contracts/v4/baseline')

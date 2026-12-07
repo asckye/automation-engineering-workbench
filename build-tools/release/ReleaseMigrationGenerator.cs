@@ -77,7 +77,7 @@ internal static class ReleaseMigrationGenerator
                 "Historical names below are not registered as aliases.",
                 ""
         };
-        var compatibilitySource = Source(root, "src/Adapters.Contracts/PortedFamilies.cs").Split("CompatibilityTargets =", 2)[1].Split("};", 2)[0];
+        var compatibilitySource = Source(root, "src/Adapters.Contracts/Releases/PortedFamilies.cs").Split("CompatibilityTargets =", 2)[1].Split("};", 2)[0];
         var compatibility = System.Text.RegularExpressions.Regex.Matches(compatibilitySource, "\\[\"([^\"]+)\"\\]\\s*=\\s*\"([^\"]+)\"")
             .ToDictionary(match => match.Groups[1].Value, match => match.Groups[2].Value);
         lines

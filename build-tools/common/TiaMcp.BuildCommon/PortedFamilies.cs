@@ -10,8 +10,10 @@ public static class PortedFamilies
         public Dictionary<string, string> UnavailableReasons { get; } = new(StringComparer.Ordinal);
     }
     private const string ReleaseListPattern = """(?:new\[\]\s*\{[^}]+\}|ReleaseRange\.(?:All\b|Since\("[^"\n]+"\)|Between\("[^"\n]+",\s*"[^"\n]+"\)))""";
-    public static Dictionary<string, Family> Load(string root, IReadOnlyList<string> releaseKeys) => Parse(Repository.ReadSource(Path.Combine(root, "src/Adapters.Contracts/PortedFamilies.cs")), releaseKeys);
-    public static HashSet<string> FoundationCandidates(string root, IReadOnlyList<string> releaseKeys) => ParseFoundationCandidates(Repository.ReadSource(Path.Combine(root, "src/Adapters.Contracts/PortedFamilies.cs")), releaseKeys);
+    public static Dictionary<string, Family> Load(string root, IReadOnlyList<string> releaseKeys) =>
+        Parse(Repository.ReadSource(Path.Combine(root, "src/Adapters.Contracts/Releases/PortedFamilies.cs")), releaseKeys);
+    public static HashSet<string> FoundationCandidates(string root, IReadOnlyList<string> releaseKeys) =>
+        ParseFoundationCandidates(Repository.ReadSource(Path.Combine(root, "src/Adapters.Contracts/Releases/PortedFamilies.cs")), releaseKeys);
     public static HashSet<string> ParseFoundationCandidates(string source, IReadOnlyList<string> releaseKeys)
     {
         var declarations = Regex.Matches(source, @"\bFoundationCandidates\s*=\s*(?:\{(?<body>[^}]+)\}|Array\.AsReadOnly\(new string\[\]\s*\{(?<body>[^}]+)\}\s*\))\s*;");

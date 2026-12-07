@@ -12,7 +12,7 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="TiaMcp.ShippedTools.Tests" />
-    <Compile Include="../../Adapters.Contracts/OpennessApi.AssemblyIdentity.cs" Link="Versioning/OpennessApi.AssemblyIdentity.cs" />
+    <Compile Include="../../Adapters.Contracts/Releases/OpennessApi.AssemblyIdentity.cs" Link="Versioning/OpennessApi.AssemblyIdentity.cs" />
     <Compile Include="../../Core/Protocol/Locations/TiaVersionCatalog.cs" Link="Versioning/TiaVersionCatalog.cs" />
     <Compile Include="../../Core/Protocol/Locations/BundleLayout.cs;../../Shared/OpennessEnvironment.cs;../../Shared/ProcessArguments.cs" LinkBase="Shared" />
     <Compile Include="../../Studio/Core/Environment/WorkbenchReleaseSelection.cs;../../Studio/Core/Environment/OpennessLocator.cs" LinkBase="Environment" />

@@ -121,7 +121,21 @@ internal static class Program {
     }
 }
 """".Replace("BATCH_RETURNED_GROUP", batch[start..end]);
-return ExtractedChecks.Run(root, work, program, links: ["src/Adapters/Native/Plc/PlcExternalSourceImport.cs", "src/Adapters/Native/Plc/PlcExternalSourceImportPolicy.cs", "src/Adapters/Native/Plc/PlcExternalSourceDelete.cs", "src/Adapters/Native/Plc/PlcExternalSourceDeletePolicy.cs", "src/Adapters/Native/Plc/PlcReadPathPolicy.cs", "src/Adapters/Native/Session/MutationIdentityPolicy.cs", "src/Adapters.Contracts/AdapterPreconditionException.cs", "src/Adapters.Contracts/ExternalSourceImportContract.cs", "src/Adapters.Contracts/PlcExternalSourceImportContracts.cs", "src/Adapters.Contracts/PlcExternalSourceDeleteContracts.cs", "src/Adapters.Contracts/IWorkerOperationReply.cs", "src/Shared/NativePathSelection.cs", "src/Shared/NativeInputPolicy.cs"]);
+return ExtractedChecks.Run(root, work, program, links: [
+    "src/Adapters/Native/Plc/PlcExternalSourceImport.cs",
+    "src/Adapters/Native/Plc/PlcExternalSourceImportPolicy.cs",
+    "src/Adapters/Native/Plc/PlcExternalSourceDelete.cs",
+    "src/Adapters/Native/Plc/PlcExternalSourceDeletePolicy.cs",
+    "src/Adapters/Native/Plc/PlcReadPathPolicy.cs",
+    "src/Adapters/Native/Session/MutationIdentityPolicy.cs",
+    "src/Adapters.Contracts/Common/AdapterPreconditionException.cs",
+    "src/Adapters.Contracts/PlcExchange/ExternalSourceImportContract.cs",
+    "src/Adapters.Contracts/PlcExchange/PlcExternalSourceImportContracts.cs",
+    "src/Adapters.Contracts/PlcExchange/PlcExternalSourceDeleteContracts.cs",
+    "src/Adapters.Contracts/Common/IWorkerOperationReply.cs",
+    "src/Shared/NativePathSelection.cs",
+    "src/Shared/NativeInputPolicy.cs"
+]);
 
 static string FindRoot() => Repository.FindRoot();
 static string? Take(List<string> values, params string[] names)

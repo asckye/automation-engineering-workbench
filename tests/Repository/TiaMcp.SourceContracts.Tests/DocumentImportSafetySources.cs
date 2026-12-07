@@ -57,7 +57,7 @@ public sealed class DocumentImportSafetySources
         Assert.True(Find(program, "MutationIdentityPolicy.ValidateTarget") < Find(program, "method.Invoke(engine, call)"));
         Assert.Contains("if (result is IWorkerOperationReply reply && !readOnly && reply.OutcomeUnknown)", program, StringComparison.Ordinal);
         Assert.Contains("sessionOutcome.MarkUncertain();", program, StringComparison.Ordinal);
-        var batch_reply = Read(Path.Combine(ROOT, "src/Adapters.Contracts/PlcBatchDocumentImportContracts.cs"));
+        var batch_reply = Read(Path.Combine(ROOT, "src/Adapters.Contracts/PlcExchange/PlcBatchDocumentImportContracts.cs"));
         Assert.Contains("public sealed class PlcBatchDocumentImportResult : TiaMcp.Adapters.Contracts.IWorkerOperationReply", batch_reply, StringComparison.Ordinal);
         Assert.Contains("public bool OutcomeUnknown {get;internal set;}", batch_reply, StringComparison.Ordinal);
         Assert.DoesNotContain("batchOutcomeUnknown", program, StringComparison.Ordinal);
