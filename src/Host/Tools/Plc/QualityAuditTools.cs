@@ -33,8 +33,10 @@ namespace TiaMcpServer.ModelContextProtocol
             "Absolute local PublicAPI Schemas folder of the target release, used by preflight for fragment XSD checks; empty skips them. " +
             "Siemens schemas are not shipped. Requires preflight=true; <=128 XSD files, no reparse paths.";
         private const string GuidelineProfileDescription =
-            "Optional comma-separated guideline profiles; plc-core adds offline hints after the Siemens S7-1200/1500 programming guideline and " +
-            "style guide (SIOS 81318674) in data.guideline. Hints never change findings or qualityPassed. Empty (default) adds nothing.";
+            "Optional comma-separated guideline profiles. plc-core adds offline hints after the Siemens S7-1200/1500 programming guideline and " +
+            "style guide (SIOS 81318674). wincc-unified also reads .js/.hmi.js script files and adds hints after the WinCC Unified engineering " +
+            "guideline (SIOS 109827603) and HMI style guide (SIOS 81318674). Hints go to data.guideline and never change findings or qualityPassed. " +
+            "Empty (default) adds nothing.";
 
         [McpServerTool(Name = "AuditEngineeringExports"),
                 Description("[L2][Validation][FILE] Independent offline engineering quality checks: block names (optional regex policy), duplicate names, " +
@@ -44,7 +46,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 "truncation mark dataComplete=false. Optional NEW absolute .html or .pdf report; PDF requires the companion Python environment (ReportLab). " +
                 "success means the audit executed; qualityPassed is the policy verdict. Does not query native cross references, connect to TIA, certify " +
                 "hardware or compile. Enable semanticRules to check for stateful instances or edge memory in Temp and CASE state-machine dead ends. " +
-                CrossBlockRulesDescription + " guidelineProfile=plc-core adds programming-guideline hints in data.guideline, outside qualityPassed. " +
+                CrossBlockRulesDescription + " guidelineProfile=plc-core adds programming-guideline hints and " +
+                "wincc-unified adds Unified script hints for .js files in data.guideline, outside qualityPassed. " +
                 "preflight=true is the offline check before a directory batch import.")]
         public CallToolResult AuditEngineeringExportsV4(
             [Description("Existing absolute directory of exported XML/SCL/S7DCL/AML files.")] string directoryPath,

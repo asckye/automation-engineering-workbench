@@ -18267,7 +18267,7 @@
         "guidelineProfile": {
           "type": "string",
           "default": "\"\"",
-          "description": "Optional comma-separated guideline profiles; plc-core adds offline hints after the Siemens S7-1200/1500 programming guideline and style guide (SIOS 81318674) in data.guideline. Hints never change findings or qualityPassed. Empty (default) adds nothing.",
+          "description": "Optional comma-separated guideline profiles. plc-core adds offline hints after the Siemens S7-1200/1500 programming guideline and style guide (SIOS 81318674). wincc-unified also reads .js/.hmi.js script files and adds hints after the WinCC Unified engineering guideline (SIOS 109827603) and HMI style guide (SIOS 81318674). Hints go to data.guideline and never change findings or qualityPassed. Empty (default) adds nothing.",
           "value": ""
         }
       }

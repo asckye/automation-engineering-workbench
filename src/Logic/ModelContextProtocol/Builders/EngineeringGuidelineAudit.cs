@@ -1,34 +1,41 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
+using TiaMcpServer.Siemens;
 using static TiaMcpServer.ModelContextProtocol.OfflineAnalysisLogic;
 using static TiaMcpServer.ModelContextProtocol.PlcBlockCouplingAnalyzer;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
-    /// <summary>Opt-in offline hints after the Siemens S7-1200/1500 programming guideline and style guide; never part of qualityPassed.</summary>
+    /// <summary>Opt-in offline hints after Siemens programming and WinCC Unified guidelines; never part of qualityPassed.</summary>
     internal sealed class EngineeringGuidelineAudit
     {
-        private const string SiosEntryId = "81318674";
-        private const int MaxFindings = 2000, MaxNotRun = 500;
+        private const string SiosEntryId = "81318674", UnifiedSiosEntryId = "109827603";
+        private const string PlcCore = "plc-core", WinccUnified = "wincc-unified";
+        private const int MaxFindings = 2000, MaxNotRun = 500, MaxScriptFiles = 1000, MaxScriptBytes = 1024 * 1024;
         private const string OptimizedAccess = "guide-optimized-access", StructuredByValue = "guide-structured-by-value",
             TempReadBeforeWrite = "guide-temp-read-before-write", AbsoluteAddress = "guide-absolute-address",
             GlobalDataAccess = "guide-global-data-access", AsyncHandshake = "guide-async-handshake";
-        private static readonly string[] AcceptedProfiles = { "plc-core" };
-        private static readonly string[] ReservedProfiles = { "wincc-unified", "library-unit", "safety-f", "s7-migration", "cybersecurity-diag" };
-        private static readonly (string Id, string Domain, string[] GuidelineRules)[] PlcCoreRules =
+        private static readonly string[] AcceptedProfiles = { PlcCore, WinccUnified };
+        private static readonly string[] ReservedProfiles = { "library-unit", "safety-f", "s7-migration", "cybersecurity-diag" };
+        private static readonly (string Id, string Profile, string Domain, string SiosEntryId, string[] GuidelineRules)[] Rules =
         {
-            (OptimizedAccess, "DA", new[] { "DA003", "PE003" }),
-            (StructuredByValue, "PE", new[] { "PE003", "DA007" }),
-            (TempReadBeforeWrite, "SE", new[] { "SE002" }),
-            (AbsoluteAddress, "RU", new[] { "RU006" }),
-            (GlobalDataAccess, "RU", new[] { "RU004", "DA005" }),
-            (AsyncHandshake, "DA", new[] { "DA010", "DA011", "DA012", "DA013", "DA014" }),
+            (OptimizedAccess, PlcCore, "DA", SiosEntryId, new[] { "DA003", "PE003" }),
+            (StructuredByValue, PlcCore, "PE", SiosEntryId, new[] { "PE003", "DA007" }),
+            (TempReadBeforeWrite, PlcCore, "SE", SiosEntryId, new[] { "SE002" }),
+            (AbsoluteAddress, PlcCore, "RU", SiosEntryId, new[] { "RU006" }),
+            (GlobalDataAccess, PlcCore, "RU", SiosEntryId, new[] { "RU004", "DA005" }),
+            (AsyncHandshake, PlcCore, "DA", SiosEntryId, new[] { "DA010", "DA011", "DA012", "DA013", "DA014" }),
+            (UnifiedScriptGuideline.LegacyApi, WinccUnified, "ES", UnifiedSiosEntryId, Array.Empty<string>()),
+            (UnifiedScriptGuideline.TagInLoop, WinccUnified, "PE", UnifiedSiosEntryId, Array.Empty<string>()),
+            (UnifiedScriptGuideline.Blocking, WinccUnified, "PE", UnifiedSiosEntryId, Array.Empty<string>()),
         };
         private const RegexOptions IgnoreCase = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
         private static readonly Regex StringType = new Regex(@"^W?String\s*(?:\[\s*(?<length>[^\]]*?)\s*\])?$", IgnoreCase);
@@ -44,24 +51,32 @@ namespace TiaMcpServer.ModelContextProtocol
         }
 
         private readonly IReadOnlyList<string> profiles;
+        private readonly string directory;
+        private readonly bool plcCore, unified;
         private readonly List<(string Name, string Type, string InstanceOf)> declared = new List<(string, string, string)>();
         private readonly List<Entry> entries = new List<Entry>();
         private readonly List<JsonObject> notRun = new List<JsonObject>();
 
-        private EngineeringGuidelineAudit(IReadOnlyList<string> profiles) => this.profiles = profiles;
+        private EngineeringGuidelineAudit(IReadOnlyList<string> profiles, string directory)
+        {
+            this.profiles = profiles;
+            this.directory = directory;
+            plcCore = profiles.Contains(PlcCore, StringComparer.Ordinal);
+            unified = profiles.Contains(WinccUnified, StringComparer.Ordinal);
+        }
 
         /// <summary>Parses guidelineProfile; empty selects nothing. Tokens are checked in input order and the first bad one decides.</summary>
         internal static IReadOnlyList<string> Parse(string value)
         {
             if (string.IsNullOrEmpty(value)) return Array.Empty<string>();
-            const string Unknown = "Set guidelineProfile to plc-core, or leave it empty.";
+            const string Unknown = "Set guidelineProfile to plc-core, wincc-unified or plc-core,wincc-unified, or leave it empty.";
             if (value.Length > 200) throw new AdapterPreconditionException(Unknown, "guidelineProfile");
             var selected = new HashSet<string>(StringComparer.Ordinal);
             foreach (string part in value.Split(','))
             {
                 string token = part.Trim(' ', '\t', '\r', '\n', '\v', '\f');
                 if (ReservedProfiles.Contains(token, StringComparer.Ordinal))
-                    throw new AdapterPreconditionException("Guideline profile " + token + " is reserved for a later release. Use plc-core.",
+                    throw new AdapterPreconditionException("Guideline profile " + token + " is reserved for a later release. Use plc-core or wincc-unified.",
                         "guidelineProfile");
                 if (!AcceptedProfiles.Contains(token, StringComparer.Ordinal)) throw new AdapterPreconditionException(Unknown, "guidelineProfile");
                 selected.Add(token);
@@ -69,14 +84,15 @@ namespace TiaMcpServer.ModelContextProtocol
             return AcceptedProfiles.Where(selected.Contains).ToArray();
         }
 
-        internal static EngineeringGuidelineAudit? Create(string value)
+        internal static EngineeringGuidelineAudit? Create(string value, string directory = "")
         {
             var parsed = Parse(value);
-            return parsed.Count == 0 ? null : new EngineeringGuidelineAudit(parsed);
+            return parsed.Count == 0 ? null : new EngineeringGuidelineAudit(parsed, directory);
         }
 
         internal void Inspect(string file, BlockDocument doc, XDocument? xml)
         {
+            if (!plcCore) return;
             if (doc.BlockName.Length == 0) return;
             try
             {
@@ -95,9 +111,40 @@ namespace TiaMcpServer.ModelContextProtocol
 
         internal JsonObject Result()
         {
-            var blockTypes = BlockTypes(declared);
             var findings = new List<JsonObject>();
-            var checkedBlocks = PlcCoreRules.ToDictionary(r => r.Id, _ => 0, StringComparer.Ordinal);
+            var selected = Rules.Where(r => profiles.Contains(r.Profile, StringComparer.Ordinal)).ToArray();
+            var checkedBlocks = selected.ToDictionary(r => r.Id, _ => 0, StringComparer.Ordinal);
+            if (plcCore) CheckBlocks(findings, checkedBlocks);
+            JsonObject? scripts = unified ? CheckScripts(findings, checkedBlocks) : null;
+            var result = new JsonObject { ["profiles"] = new JsonArray(profiles.Select(p => (JsonNode)p).ToArray()) };
+            if (plcCore)
+                result["source"] = new JsonObject { ["siosEntryId"] = SiosEntryId, ["documents"] = new JsonArray(
+                    "Programming Guideline for S7-1200/1500", "Programming Style Guide for S7-1200/1500") };
+            if (scripts != null) result["scripts"] = scripts;
+            result["findings"] = new JsonArray(findings.Take(MaxFindings).Select(f => (JsonNode)f).ToArray());
+            result["totalFindings"] = findings.Count;
+            result["truncated"] = findings.Count > MaxFindings || notRun.Count > MaxNotRun || (int?)scripts?["filesFound"] > MaxScriptFiles;
+            result["rules"] = new JsonArray(selected.Select(r => (JsonNode)new JsonObject {
+                ["id"] = r.Id, ["domain"] = r.Domain, ["siosEntryId"] = r.SiosEntryId,
+                ["guidelineRules"] = new JsonArray(r.GuidelineRules.Select(g => (JsonNode)g).ToArray()), ["blocksChecked"] = checkedBlocks[r.Id] })
+                .ToArray());
+            result["notRun"] = new JsonArray(notRun.Take(MaxNotRun).Select(n => (JsonNode)n).ToArray());
+            var scope = new List<string>();
+            if (plcCore)
+                scope.Add("Offline hints after the Siemens programming guideline and style guide for S7-1200/1500 (SIOS " + SiosEntryId + "). Not " +
+                    "counted in findings or qualityPassed and not a certification. The CPU family is not part of block exports; optimized-access " +
+                    "hints assume an S7-1200/1500 target.");
+            if (unified)
+                scope.Add("Unified script hints read .js and .hmi.js files in this directory after the WinCC Unified engineering guideline (SIOS " +
+                    UnifiedSiosEntryId + ") and the HMI style guide (SIOS " + SiosEntryId + "). They are syntactic, never run a script and do not " +
+                    "read scripts stored in screen or YAML files.");
+            result["scope"] = string.Join(" ", scope);
+            return result;
+        }
+
+        private void CheckBlocks(List<JsonObject> findings, Dictionary<string, int> checkedBlocks)
+        {
+            var blockTypes = BlockTypes(declared);
             foreach (var entry in entries)
             {
                 try
@@ -105,7 +152,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     // A block's findings and counts are kept only when all its rules complete.
                     var blockFindings = new List<JsonObject>();
                     var evaluatedRules = new List<string>();
-                    foreach (var rule in PlcCoreRules)
+                    foreach (var rule in Rules.Where(r => r.Profile == PlcCore))
                     {
                         bool evaluated = rule.Id switch {
                             OptimizedAccess => CheckOptimizedAccess(entry, blockTypes, blockFindings),
@@ -126,21 +173,47 @@ namespace TiaMcpServer.ModelContextProtocol
                     NotRun("*", entry.File, entry.Block.BlockName, "Guideline analysis failed: " + ex.Message);
                 }
             }
+        }
+
+        // Unified script files are enumerated here, apart from the audit's own file list, so its counts and caps stay unchanged.
+        private JsonObject CheckScripts(List<JsonObject> findings, Dictionary<string, int> checkedBlocks)
+        {
+            var files = EnumerateDocuments(directory, true, new[] { ".js" });
+            int read = 0, parsed = 0;
+            foreach (string file in files.Take(MaxScriptFiles))
+            {
+                string name = Path.GetFileName(file);
+                string blockName = name.EndsWith(".hmi.js", StringComparison.OrdinalIgnoreCase) ? name.Substring(0, name.Length - 7)
+                    : name.Substring(0, name.Length - 3);
+                try
+                {
+                    if (new FileInfo(file).Length > MaxScriptBytes)
+                    {
+                        NotRun("*", file, blockName, "Script file is larger than 1 MiB and was not read.");
+                        continue;
+                    }
+                    var hits = UnifiedScriptGuideline.Analyze(File.ReadAllText(file, new UTF8Encoding(false)), out string? notParsed);
+                    if (notParsed != null)
+                        foreach (string rule in new[] { UnifiedScriptGuideline.TagInLoop, UnifiedScriptGuideline.Blocking })
+                            NotRun(rule, file, blockName, notParsed);
+                    findings.AddRange(hits.Select(h => Finding(file, blockName, h.Rule, h.Severity, h.Message, null, h.Line, h.Symbol)));
+                    read++;
+                    if (notParsed == null) parsed++;
+                }
+                catch (Exception ex)
+                {
+                    // Same as in Inspect: a script that cannot be read or analysed is reported here and never reaches the audit failures.
+                    NotRun("*", file, blockName, "Guideline analysis failed: " + ex.Message);
+                }
+            }
+            checkedBlocks[UnifiedScriptGuideline.LegacyApi] = read;
+            checkedBlocks[UnifiedScriptGuideline.TagInLoop] = parsed;
+            checkedBlocks[UnifiedScriptGuideline.Blocking] = parsed;
             return new JsonObject {
-                ["profiles"] = new JsonArray(profiles.Select(p => (JsonNode)p).ToArray()),
-                ["source"] = new JsonObject { ["siosEntryId"] = SiosEntryId, ["documents"] = new JsonArray(
-                    "Programming Guideline for S7-1200/1500", "Programming Style Guide for S7-1200/1500") },
-                ["findings"] = new JsonArray(findings.Take(MaxFindings).Select(f => (JsonNode)f).ToArray()),
-                ["totalFindings"] = findings.Count,
-                ["truncated"] = findings.Count > MaxFindings || notRun.Count > MaxNotRun,
-                ["rules"] = new JsonArray(PlcCoreRules.Select(r => (JsonNode)new JsonObject {
-                    ["id"] = r.Id, ["domain"] = r.Domain, ["siosEntryId"] = SiosEntryId,
-                    ["guidelineRules"] = new JsonArray(r.GuidelineRules.Select(g => (JsonNode)g).ToArray()), ["blocksChecked"] = checkedBlocks[r.Id] })
-                    .ToArray()),
-                ["notRun"] = new JsonArray(notRun.Take(MaxNotRun).Select(n => (JsonNode)n).ToArray()),
-                ["scope"] = "Offline hints after the Siemens programming guideline and style guide for S7-1200/1500 (SIOS " + SiosEntryId + "). Not " +
-                    "counted in findings or qualityPassed and not a certification. The CPU family is not part of block exports; optimized-access " +
-                    "hints assume an S7-1200/1500 target."
+                ["sources"] = new JsonArray(
+                    new JsonObject { ["siosEntryId"] = UnifiedSiosEntryId, ["document"] = "WinCC Unified Engineering Guideline" },
+                    new JsonObject { ["siosEntryId"] = SiosEntryId, ["document"] = "HMI Styleguide" }),
+                ["filesFound"] = files.Count, ["filesRead"] = read, ["parsed"] = parsed
             };
         }
 
@@ -322,14 +395,18 @@ namespace TiaMcpServer.ModelContextProtocol
         private static int? Network(Entry entry, Coupling coupling) => entry.Block.Format == "SimaticML" ? coupling.Network : null;
 
         private static JsonObject Finding(Entry entry, string rule, string severity, string message, int? network = null, int? line = null,
-            string? symbol = null)
+            string? symbol = null) => Finding(entry.File, entry.Block.BlockName, rule, severity, message, network, line, symbol);
+
+        private static JsonObject Finding(string file, string blockName, string rule, string severity, string message, int? network, int? line,
+            string? symbol)
         {
-            var row = new JsonObject { ["file"] = entry.File, ["blockName"] = entry.Block.BlockName };
+            var row = new JsonObject { ["file"] = file, ["blockName"] = blockName };
             if (network.HasValue) row["network"] = network.Value;
             if (line.HasValue) row["line"] = line.Value;
             row["rule"] = rule;
-            row["domain"] = PlcCoreRules.First(r => r.Id == rule).Domain;
-            row["siosEntryId"] = SiosEntryId;
+            var entry = Rules.First(r => r.Id == rule);
+            row["domain"] = entry.Domain;
+            row["siosEntryId"] = entry.SiosEntryId;
             row["severity"] = severity;
             if (symbol != null) row["symbol"] = symbol;
             row["message"] = message;

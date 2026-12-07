@@ -34,7 +34,7 @@ namespace TiaMcpServer.ModelContextProtocol
             if (!Path.IsPathRooted(directory) || !Directory.Exists(directory))
                 throw new AdapterPreconditionException("Supply an existing absolute export directory.", "directoryPath");
             if (maxNetworks < 1 || maxNetworks > 10000) throw new AdapterPreconditionException("Set maxNetworks to 1..10000.", "maxNetworks");
-            var guideline = EngineeringGuidelineAudit.Create(guidelineProfile);
+            var guideline = EngineeringGuidelineAudit.Create(guidelineProfile, directory);
             Regex? names;
             try { names = string.IsNullOrEmpty(blockNamePattern) ? null : Pattern(blockNamePattern); }
             catch (ArgumentException) { throw new AdapterPreconditionException("Supply a valid naming-policy regular expression.", "blockNamePattern"); }
