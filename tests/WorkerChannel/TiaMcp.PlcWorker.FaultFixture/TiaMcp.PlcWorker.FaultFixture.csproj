@@ -50,7 +50,7 @@
     <Compile Include="../../../src/Adapters/Native/Hmi/HmiValues.cs" Link="HmiValues.cs" />
     <Compile Include="../../../src/Shared/SafetyPolicy.cs" Link="SafetyPolicy.cs" />
     <Compile Include="../../../src/Logic/ModelContextProtocol/ResponseClock.cs" Link="ResponseClock.cs" />
-    <Compile Include="../../../src/Shared/WindowsOpennessGroup.cs" Link="WindowsOpennessGroup.cs" />
+    <Compile Include="../../../src/PlcWorker/WindowsOpennessGroup.cs" Link="WindowsOpennessGroup.cs" />
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute" Condition="'$(TiaMcpPlcWorkerSdkFixture)' == 'true'">
       <_Parameter1>TiaMcpPlcWorkerSdkFixture</_Parameter1><_Parameter2>true</_Parameter2>
     </AssemblyAttribute>

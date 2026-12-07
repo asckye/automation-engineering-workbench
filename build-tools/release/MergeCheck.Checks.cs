@@ -60,9 +60,10 @@ internal static partial class MergeCheck
     {
         bool transport = plan.Wide || changes.Any(path =>
             new[] { "src/FoundationHost", "src/ToolPipeline", "src/WorkerChannel", "src/PlcWorker", "src/Shared", "src/Host", "src/Core", "eng/msbuild",
-                "tests/WorkerChannel/TiaMcp.WorkerChannel.TransportFixture" }.Any(dir => Under(path, dir))
+                "src/Adapters/Diagnostics", "src/Adapters/Session", "tests/WorkerChannel/TiaMcp.WorkerChannel.TransportFixture" }.Any(dir => Under(path, dir))
             || path is "scripts/checks/Test-FoundationTransport.py" or "scripts/checks/Test-ResourceDiscovery.py"
-                or "scripts/checks/Test-StdioFraming.py");
+                or "scripts/checks/Test-StdioFraming.py" or "src/Adapters/Native/Session/SessionCallbackPrimitives.cs"
+                or "src/Adapters/Native/Session/SessionProcessIdentity.cs");
         bool worker = plan.Wide || changes.Any(path =>
             new[] { "src/PlcWorker", "src/WorkerChannel", "src/Adapters", "src/Adapters.Contracts", "src/ToolPipeline", "src/FoundationHost",
                 "src/Shared", "src/Host", "src/Core", "eng/msbuild", "reference/tool-catalog", "reference/tool-examples", "build-tools/native-call-weaver",

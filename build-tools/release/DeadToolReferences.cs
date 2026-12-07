@@ -153,7 +153,8 @@ internal static class DeadToolReferences
         foreach (var edit in edits.AsEnumerable().Reverse()) source = source[..edit.Start] + edit.Value + source[edit.End..];
         return (source, events);
     }
-    internal static readonly string[] Roots = ["src/ToolPipeline", "src/FoundationHost", "src/Logic", "src/Shared", "src/Host", "src/Core"];
+    internal static readonly string[] Roots = ["src/ToolPipeline", "src/FoundationHost", "src/Logic", "src/Shared", "src/Host", "src/Core",
+        "src/PlcWorker", "src/Adapters/Diagnostics", "src/Adapters/Session", "src/Adapters/Native/Session"];
     internal static int Run(string root, bool fix)
     {
         var sources = new Dictionary<string, string>();

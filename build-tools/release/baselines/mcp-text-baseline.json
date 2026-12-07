@@ -362,7 +362,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "1a2f3926a2633aad4ecedc39c4a8683076b34d6c8ecdf867ef3dfc1064fe2ec1",
-      "path": "src/Shared/CompilerDiagnostics.cs",
+      "path": "src/PlcWorker/CompilerDiagnostics.cs",
       "line": 131,
       "cjk": 2,
       "literal": "@\"warnings?|Warnungen?|警告\"",
@@ -3080,7 +3080,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "d2c79ba79416248a5483a8d202e5a2679cc76c983fa4500c6b8713900a1bccbf",
-      "path": "src/Shared/CompilerDiagnostics.cs",
+      "path": "src/PlcWorker/CompilerDiagnostics.cs",
       "line": 131,
       "cjk": 2,
       "literal": "@\"errors?|Fehler|错误\"",
@@ -3328,7 +3328,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "e470c719c594f32add44d4eb3b675542ca9c7464fc7b2946073740fd3d229bed",
-      "path": "src/Shared/CompilerDiagnostics.cs",
+      "path": "src/PlcWorker/CompilerDiagnostics.cs",
       "line": 133,
       "cjk": 1,
       "literal": "@\"(?i)(\\d+)\\s*(?:个\\s*)?(?:\"",
@@ -3646,7 +3646,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "fa5c30a1b9a184b6cc55a29c037d287ecf5c045a2a64c0ba04dbecdc07af3474",
-      "path": "src/Shared/CompilerDiagnostics.cs",
+      "path": "src/PlcWorker/CompilerDiagnostics.cs",
       "line": 110,
       "cjk": 14,
       "literal": "@\"(?i)(maximum|maximal|limit|truncat|最多|最大|上限|超过).{0,100}(1[,.]?000|display|显示|messages|meldungen)|1[,.]?000.{0,60}(maximum|limit|最多|最大)\"",

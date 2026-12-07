@@ -302,7 +302,7 @@ public sealed class ReadOnlySourceContracts
             Excludes(source, "#if PLC_SAFETY\nusing EngineeringProject", "#if PLC_SAFETY\n                localSession", "#if PLC_SAFETY\n            localSession");
         }
         // F15: the exclusive-access text names the running tool.
-        foreach (var file in new[] { "src/Shared/shared-native/WorkerSessionCallbacks.cs", "src/Adapters/Native/Hardware/HardwareNetworkPrimitives.cs", "src/Adapters/Native/Hardware/HardwareAddressingSteps.cs" })
+        foreach (var file in new[] { "src/Adapters/Session/WorkerSessionCallbacks.cs", "src/Adapters/Native/Hardware/HardwareNetworkPrimitives.cs", "src/Adapters/Native/Hardware/HardwareAddressingSteps.cs" })
         { var source = Read(file); Excludes(source, "MCP: verifying a precise HMI operation"); Contains(source, "ExclusiveAccess(ExclusiveAccessText())"); }
         // F3: the V20/V21 Studio bridge owns an MTA thread; the guard follows the release.
         Contains(Read("src/Studio/Bridge/Program.cs"), "owner.SetApartmentState(System.Threading.ApartmentState.MTA);", "return key == \"20\" || key == \"21\";");

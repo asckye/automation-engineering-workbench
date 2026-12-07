@@ -12,9 +12,9 @@
     <Compile Include="../../FoundationHost/TiaMcp.Engine.Diagnostics.Tests/InvocationJournalGoldenTests.cs" Link="InvocationJournalGoldenTests.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="../../../src/Adapters/Diagnostics/InvocationJournal.cs" Link="InvocationJournal.cs" />
-    <Compile Include="../../../src/Shared/NativeCallDiagnostics.Journal.cs" Link="NativeCallDiagnostics.cs" />
+    <Compile Include="../../../src/Adapters/Diagnostics/NativeCallDiagnostics.Journal.cs" Link="NativeCallDiagnostics.cs" />
   </ItemGroup>
-  <ItemGroup><Compile Include="../../../src/Shared/NativeCallDiagnostics.cs" Link="Shared/NativeCallDiagnostics.Shared.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../../../src/Adapters/Diagnostics/NativeCallDiagnostics.cs" Link="Shared/NativeCallDiagnostics.Shared.cs" /></ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../../src/Logic/TiaMcp.Logic.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
   </ItemGroup>

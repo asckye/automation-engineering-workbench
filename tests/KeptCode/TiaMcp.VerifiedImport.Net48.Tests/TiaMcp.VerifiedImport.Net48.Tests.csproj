@@ -18,14 +18,14 @@
     <Compile Include="../../Adapters/TiaMcp.Adapters.Contracts.Tests/PlcArtifactRefusalTests.cs" />
     <Compile Include="../../Adapters/TiaMcp.Adapters.Contracts.Tests/EngineeringNotSupportedException.cs" />
     <Compile Include="../../../src/Logic/ModelContextProtocol/Builders/PlcDocumentEditing.cs" />
-    <Compile Include="../../../src/Shared/CompilerDiagnostics.cs" />
+    <Compile Include="../../../src/PlcWorker/CompilerDiagnostics.cs" />
     <Compile Include="../../../src/Shared/HostFailurePolicy.cs" />
     <Compile Include="../../../src/Logic/ModelContextProtocol/ResponseClock.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/HmiEngineeringSteps.cs" />
     <ProjectReference Include="../../../src/WorkerChannel/TiaMcp.WorkerChannel.csproj" />
     <Compile Include="../../../src/PlcWorker/WorkerFailurePolicy.cs" />
     <Compile Include="../../../src/PlcWorker/WorkerJson.cs" />
-    <Compile Include="../../../src/Shared/PlcVerifiedImport.cs" />
+    <Compile Include="../../../src/PlcWorker/PlcVerifiedImport.cs" />
     <Compile Include="../../../src/Shared/ProcessLossPolicy.cs" />
     <Compile Include="../../../src/PlcWorker/PlcVerifiedImportBridge.cs" />
     <Compile Include="../TiaMcp.KeptCode.Tests/VerifiedExportStyleTests.cs" />

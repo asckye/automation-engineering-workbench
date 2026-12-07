@@ -70,6 +70,26 @@ public sealed class StaticCheckVectorTests
         => Assert.Equal(0, DeadToolReferences.Run(Root, false));
     [Fact]
     public void DeadReferenceCheckScansTheCoreLibraries() => Assert.Contains("src/Core", DeadToolReferences.Roots);
+    [Theory]
+    [InlineData("src/PlcWorker/CompilerDiagnostics.cs")]
+    [InlineData("src/PlcWorker/OpcUaModelledNative.cs")]
+    [InlineData("src/PlcWorker/PlcVerifiedImport.cs")]
+    [InlineData("src/PlcWorker/UnifiedDocumentCodec.cs")]
+    [InlineData("src/PlcWorker/UnifiedHmiPropertyAdmission.cs")]
+    [InlineData("src/PlcWorker/UnifiedScriptFileCodec.cs")]
+    [InlineData("src/PlcWorker/UnifiedWorkerCodecs.cs")]
+    [InlineData("src/PlcWorker/WindowsOpennessGroup.cs")]
+    [InlineData("src/PlcWorker/WindowsOpennessGroupPlatform.cs")]
+    [InlineData("src/Adapters/Diagnostics/NativeCallDiagnostics.cs")]
+    [InlineData("src/Adapters/Diagnostics/NativeCallDiagnostics.Journal.cs")]
+    [InlineData("src/Adapters/Native/Session/SessionCallbackPrimitives.cs")]
+    [InlineData("src/Adapters/Native/Session/SessionProcessIdentity.cs")]
+    [InlineData("src/Adapters/Session/WorkerSessionCallbacks.cs")]
+    public void DeadReferenceCheckScansTheFilesMovedOutOfShared(string path)
+    {
+        Assert.True(File.Exists(Path.Combine(Root, path)), path);
+        Assert.Contains(DeadToolReferences.Roots, root => path.StartsWith(root + "/", StringComparison.Ordinal));
+    }
     [Fact]
     public void GenericDictionaryUsesPythonMappingSemantics() => Assert.Equal("{\"a\": 1}", PythonJson.Dumps(new Dictionary<string, int> { ["a"] = 1 }));
 

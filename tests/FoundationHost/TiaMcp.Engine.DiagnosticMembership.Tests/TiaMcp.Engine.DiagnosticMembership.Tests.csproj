@@ -7,7 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../../src/FoundationHost/TiaMcp.FoundationHost.csproj" Aliases="foundationhost" />
-    <Compile Include="../../../src/Shared/WindowsOpennessGroup.cs" Link="WindowsOpennessGroup.cs" />
-    <Compile Include="../../../src/Shared/WindowsOpennessGroupPlatform.cs" Link="WindowsOpennessGroupPlatform.cs" />
+    <Compile Include="../../../src/PlcWorker/WindowsOpennessGroup.cs" Link="WindowsOpennessGroup.cs" />
+    <Compile Include="../../../src/PlcWorker/WindowsOpennessGroupPlatform.cs" Link="WindowsOpennessGroupPlatform.cs" />
   </ItemGroup>
 </Project>

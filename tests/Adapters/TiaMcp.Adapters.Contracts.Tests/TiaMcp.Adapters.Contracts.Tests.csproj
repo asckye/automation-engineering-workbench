@@ -89,9 +89,9 @@
     <Compile Include="../../../src/Adapters/Native/Hmi/HmiValues.cs" Link="Hmi/HmiValues.cs" />
     <Compile Include="../../../src/PlcWorker/WorkerProjectScaffold.cs" Link="WorkerProjectScaffold.cs" />
     <Compile Include="../../../src/Logic/ModelContextProtocol/Builders/S7ResScanner.cs" Link="S7ResScanner.cs" />
-    <Compile Include="../../../src/Shared/shared-native/SessionCallbackPrimitives.cs" Link="Session/SessionCallbackPrimitives.cs" />
-    <Compile Include="../../../src/Shared/shared-native/SessionProcessIdentity.cs" Link="Session/SessionProcessIdentity.cs" />
-    <Compile Include="../../../src/Shared/shared-native/WorkerSessionCallbacks.cs" Link="Session/WorkerSessionCallbacks.cs" />
+    <Compile Include="../../../src/Adapters/Native/Session/SessionCallbackPrimitives.cs" Link="Session/SessionCallbackPrimitives.cs" />
+    <Compile Include="../../../src/Adapters/Native/Session/SessionProcessIdentity.cs" Link="Session/SessionProcessIdentity.cs" />
+    <Compile Include="../../../src/Adapters/Session/WorkerSessionCallbacks.cs" Link="Session/WorkerSessionCallbacks.cs" />
     <Compile Include="../../../src/Adapters/Native/Session/ProjectLifecycleWorker.cs" Link="Session/ProjectLifecycleWorker.cs" />
     <Compile Include="../../../src/Adapters/Native/Session/PlcSecondaryProjects.cs" Link="Session/PlcSecondaryProjects.cs" />
     <Compile Include="../../../src/Adapters/Native/Session/PlcFoundationEngine.CloseProject.cs" Link="Session/PlcFoundationEngine.CloseProject.cs" />

@@ -27,17 +27,17 @@
     <DefineConstants>$(DefineConstants);HMI_UNIFIED</DefineConstants>
   </PropertyGroup>
   <ItemGroup Condition="'$(TiaReleaseKey)' == '19' Or '$(TiaReleaseKey)' == '20' Or '$(TiaReleaseKey)' == '21'">
-    <Compile Include="../Shared/UnifiedScriptFileCodec.cs" />
+    <Compile Include="$(WorkerSourceRoot)/UnifiedScriptFileCodec.cs" />
     <Compile Include="../Shared/NativeInputPolicy.cs" />
     <Compile Include="../Shared/NativePathSelection.cs" />
-    <Compile Include="../Shared/UnifiedDocumentCodec.cs" />
-    <Compile Include="../Shared/UnifiedWorkerCodecs.cs" />
+    <Compile Include="$(WorkerSourceRoot)/UnifiedDocumentCodec.cs" />
+    <Compile Include="$(WorkerSourceRoot)/UnifiedWorkerCodecs.cs" />
     <Compile Include="../Logic/Siemens/JavaScriptEvidence.cs" />
     <PackageReference Include="Esprima" />
     <PackageReference Include="YamlDotNet" />
   </ItemGroup>
   <ItemGroup Condition="'$(TiaReleaseKey)' != '14sp1'">
-    <Compile Include="../Shared/OpcUaModelledNative.cs" Link="Shared/OpcUaModelledNative.cs" />
+    <Compile Include="$(WorkerSourceRoot)/OpcUaModelledNative.cs" Link="Shared/OpcUaModelledNative.cs" />
     <Compile Include="../../third_party/SiemensOpcUaModelled/**/*.cs" LinkBase="SiemensOpcUaModelled" />
     <Compile Include="../Logic/Siemens/NativeFileOutput.cs" Link="NativeFileOutput.cs" />
     <Compile Include="../Logic/Siemens/ArgumentRules.cs" Link="ArgumentRules.cs" />
@@ -49,8 +49,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../Shared/WorkerRequestIdentity.cs" Link="Shared/WorkerRequestIdentity.cs" />
-    <Compile Include="../Shared/WindowsOpennessGroup.cs" Link="Shared/WindowsOpennessGroup.cs" />
-    <Compile Include="../Shared/WindowsOpennessGroupPlatform.cs" Link="Shared/WindowsOpennessGroupPlatform.cs" />
+    <Compile Include="$(WorkerSourceRoot)/WindowsOpennessGroup.cs" Link="Shared/WindowsOpennessGroup.cs" />
+    <Compile Include="$(WorkerSourceRoot)/WindowsOpennessGroupPlatform.cs" Link="Shared/WindowsOpennessGroupPlatform.cs" />
     <Reference Include="Siemens.Engineering" Condition="'$(TiaReleaseKey)' == '14sp1'"><HintPath>$(SiemensEngineeringDirectory)/Siemens.Engineering.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
   <ItemGroup>
@@ -58,8 +58,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="PlcVerifiedImportBridge.cs" />
-    <Compile Include="../Shared/CompilerDiagnostics.cs" Link="CompilerDiagnostics.cs" />
-    <Compile Include="../Shared/PlcVerifiedImport.cs" Link="PlcVerifiedImport.cs" />
+    <Compile Include="$(WorkerSourceRoot)/CompilerDiagnostics.cs" Link="CompilerDiagnostics.cs" />
+    <Compile Include="$(WorkerSourceRoot)/PlcVerifiedImport.cs" Link="PlcVerifiedImport.cs" />
     <Compile Include="../Logic/ModelContextProtocol/Builders/PlcDocumentEditing.cs" Link="PlcDocumentEditing.cs" />
     <ProjectReference Include="../OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj" Aliases="plcsim" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier;TiaMcpPlcWorkerSdkFixture;TiaMcpPlcWorkerFixtureRoot" />
     <ProjectReference Include="../WorkerChannel/TiaMcp.WorkerChannel.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier;TiaMcpPlcWorkerSdkFixture;TiaMcpPlcWorkerFixtureRoot" />
@@ -89,7 +89,7 @@
     <Compile Include="../Core/Protocol/Locations/BundleLayout.cs" Link="Shared/BundleLayout.cs" />
     <Compile Include="../Core/Protocol/Locations/TiaVersionCatalog.cs" Link="Shared/TiaVersionCatalog.cs" />
     <Compile Include="$(WorkerSourceRoot)/WorkerJson.cs" Link="WorkerJson.cs" />
-    <Compile Include="../Shared/UnifiedHmiPropertyAdmission.cs" Link="Shared/UnifiedHmiPropertyAdmission.cs" />
+    <Compile Include="$(WorkerSourceRoot)/UnifiedHmiPropertyAdmission.cs" Link="Shared/UnifiedHmiPropertyAdmission.cs" />
     <Compile Include="$(WorkerSourceRoot)/WorkerOperations.cs" Link="WorkerOperations.cs" />
     <Compile Include="$(WorkerSourceRoot)/WorkerProjectScaffold.cs" Link="WorkerProjectScaffold.cs" />
     <Compile Include="../Logic/ModelContextProtocol/Builders/S7ResScanner.cs" Link="S7ResScanner.cs" />

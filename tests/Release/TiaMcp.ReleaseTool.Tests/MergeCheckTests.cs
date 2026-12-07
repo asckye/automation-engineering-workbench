@@ -723,6 +723,10 @@ public sealed class MergeCheckTests
     [InlineData("scripts/checks/Test-FoundationTransport.py")]
     [InlineData("scripts/checks/Test-ResourceDiscovery.py")]
     [InlineData("scripts/checks/Test-StdioFraming.py")]
+    [InlineData("src/Adapters/Diagnostics/NativeCallDiagnostics.cs")]
+    [InlineData("src/Adapters/Session/WorkerSessionCallbacks.cs")]
+    [InlineData("src/Adapters/Native/Session/SessionCallbackPrimitives.cs")]
+    [InlineData("src/Adapters/Native/Session/SessionProcessIdentity.cs")]
     public void TransportInputsSelectTheRealStdioFramingJob(string path)
     {
         var plan = Select([path], closures: new() { ["foundation-api"] = new(StringComparer.OrdinalIgnoreCase) { path } });
