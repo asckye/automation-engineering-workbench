@@ -176,7 +176,7 @@ Foundation 保留 EXE 旁 `release-key.txt` 的版本选择/一致性校验，�
 工作台（Studio）的配置页、客户端桥接与更新探测由 P6-38 改用同一规则：`BundleLayout.ResolveWorkbenchRoot` /
 `RequireWorkbenchRoot`（显式根、`TIA_MCP_BUNDLE_ROOT`、已知锚点；无效显式根不回退），宿主、bridge 与 adapter 位置取自产品表
 （`GetProduct`、`WorkbenchEnginePath`、`WorkbenchBridgePath`；方法名沿用旧称）；缺目标版本宿主即拒绝，源码 worktree 拒绝安装更新。
-Studio 的共享数据目录副本通过 `TIA_BUNDLE_LAYOUT_STUDIO` 使用 `FindWorkbenchRoot`，采用同一启动选择与 Workbench 锚点；原生路径选择不变。
+Studio 进程使用 `TiaMcp.Core.Protocol` 中同一份 `DataLocations`，采用同一启动选择与 Workbench 锚点；原生路径选择不变。
 正式相邻 bridge/adapters 部署保持，`TiaSharedAdapterPaths` 默认 false，仍遵守 G3/J 原生验收边界。
 根启动器仍只启动 `runtime/studio/TiaOpenness.exe`。
 
