@@ -85,6 +85,8 @@ namespace TiaMcpServer.ModelContextProtocol
             public string Datatype = "";
             public string Traits = "";
             internal bool IsDeclared = true;
+            // Library interface cards read pin defaults here; no existing output includes it.
+            internal string StartValue = "";
         }
 
         public sealed class NetworkInfo

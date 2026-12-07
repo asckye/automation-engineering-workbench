@@ -231,10 +231,12 @@ namespace TiaMcp.Logic.Generation
                 if (!deviceTypes.Add(rule.GetProperty("deviceType").GetString()!)) Error("/parts/rules", "duplicate-id", "Duplicate device type.");
             var files = new HashSet<string>(fileNames, StringComparer.Ordinal);
             var releases = manifest.GetProperty("targets").GetProperty("releases").EnumerateArray().Select(r => r.GetString()!).ToArray();
+            var typeIndex = 0;
             foreach (var type in Entries("library", "types"))
             {
                 if (component && type.GetProperty("kind").GetString() is not ("FB" or "FC" or "UDT"))
                     Error("/parts/library/types/kind", "kind", "Component libraries support FB, FC and UDT types only.");
+                LibraryCardFields(type, "/parts/library/types/" + typeIndex++);
                 var implementations = type.GetProperty("implementations").EnumerateArray().ToArray();
                 foreach (var release in releases)
                     if (!implementations.Any(i => ReleaseMatches(i.GetProperty("releases"), release)))
@@ -289,6 +291,33 @@ namespace TiaMcp.Logic.Generation
             }
             if (errors.Count != 0) throw new GenerationValidationException(errors);
 
+            void LibraryCardFields(JsonElement type, string location)
+            {
+                if (type.TryGetProperty("returnType", out _) && type.GetProperty("kind").GetString() != "FC")
+                    Error(location + "/returnType", "kind", "Only FC types declare returnType.");
+                if (type.TryGetProperty("requires", out var required))
+                    foreach (var id in required.EnumerateArray())
+                        if (!types.Contains(id.GetString()!)) Error(location + "/requires", "reference", "Unknown library type: " + id.GetString() + ".");
+                if (!type.TryGetProperty("callContract", out var contract)) return;
+                if (!component) { Error(location + "/callContract", "kind", "Only component libraries declare a call contract."); return; }
+                var declared = type.GetProperty("interface");
+                string[] Pins(params string[] sections) => sections.SelectMany(section => declared.TryGetProperty(section, out var members)
+                    ? members.EnumerateArray().Select(m => m.GetProperty("name").GetString()!) : Array.Empty<string>()).ToArray();
+                // Source-derived interfaces are checked by the library indexer instead.
+                if (Pins("in", "out", "inOut", "static").Length == 0) return;
+                var inputs = new HashSet<string>(Pins("in"), StringComparer.OrdinalIgnoreCase);
+                var settable = new HashSet<string>(Pins("in", "inOut"), StringComparer.OrdinalIgnoreCase);
+                if (contract.TryGetProperty("trigger", out var trigger) && !inputs.Contains(trigger.GetProperty("pin").GetString()!))
+                    Error(location + "/callContract/trigger/pin", "reference", "The trigger pin must be an in pin.");
+                if (contract.TryGetProperty("mutuallyExclusivePins", out var groups))
+                    foreach (var pin in groups.EnumerateArray().SelectMany(g => g.EnumerateArray()))
+                        if (!settable.Contains(pin.GetString()!))
+                            Error(location + "/callContract/mutuallyExclusivePins", "reference", "Unknown in or inOut pin: " + pin.GetString() + ".");
+                if (contract.TryGetProperty("recommendedDefaults", out var defaults))
+                    foreach (var pin in defaults.EnumerateObject())
+                        if (!settable.Contains(pin.Name))
+                            Error(location + "/callContract/recommendedDefaults", "reference", "Unknown in or inOut pin: " + pin.Name + ".");
+            }
             void FileReference(string path, string location)
             {
                 StandardPackageLoader.ValidatePath(path);

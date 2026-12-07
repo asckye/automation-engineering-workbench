@@ -185,10 +185,11 @@ namespace TiaMcpServer.ModelContextProtocol
                             var name = MemberPathSegment(m.Groups[1].Value.Trim('"'));
                             var typeText = m.Groups[3].Value;
                             var assign = typeText.IndexOf(":=", StringComparison.Ordinal);
+                            var startValue = assign >= 0 ? typeText.Substring(assign + 2).Trim().TrimEnd(';').Trim() : "";
                             if (assign >= 0) typeText = typeText.Substring(0, assign);
                             typeText = typeText.Trim().TrimEnd(';').Trim();
                             var path = structPrefix.Count == 0 ? name : string.Join(".", structPrefix) + "." + name;
-                            doc.Members.Add(new InterfaceMember { Section = section, Path = path, Datatype = typeText });
+                            doc.Members.Add(new InterfaceMember { Section = section, Path = path, Datatype = typeText, StartValue = startValue });
                             if (InlineStruct.IsMatch(typeText)) structPrefix.Add(name);
                         }
                         continue;

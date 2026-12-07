@@ -59,7 +59,7 @@ internal sealed class SharedSessionState
         bool sameProject = pid != null && file != null && JsonNode.DeepEquals(pid, cached?["ProcessId"])
             && JsonNode.DeepEquals(file, cached?["ProjectFile"]);
         string? identityStatus = JsonNode.DeepEquals(pid, cached?["ProcessId"]) ? (string?)cached?["IdentityStatus"] : null;
-        return new JsonObject {
+        var data = new JsonObject {
             ["releaseKey"] = release, ["isAttached"] = attached, ["processId"] = pid?.DeepClone(), ["projectFile"] = file?.DeepClone(),
             ["ownsProject"] = sameProject && (bool?)cached?["OwnsProject"] == true,
             ["isLocalSession"] = sameProject && (bool?)cached?["IsLocalSession"] == true,
@@ -69,6 +69,11 @@ internal sealed class SharedSessionState
             ["sessionState"] = state, ["outputRoot"] = DataLocations.Current.OutputRoot,
             ["presets"] = System.Text.Json.JsonSerializer.SerializeToNode(
                 EngineHostConfiguration.CurrentOrNull?.Presets ?? TiaMcp.Logic.V4.ParameterPresets.Empty) };
+        // Silent unless a component library is enabled for AI use; never loads or hashes packages here.
+        if (DataLocations.Current.Root is string root
+            && TiaMcp.Logic.Generation.StandardPackageStore.LibrarySummary(Path.Combine(root, "standards")) is JsonObject libraries)
+            data["libraries"] = libraries;
+        return data;
     }
     private JsonObject Snapshot(string release, JsonObject transport)
     {

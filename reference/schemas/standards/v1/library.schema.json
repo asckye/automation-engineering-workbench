@@ -26,6 +26,12 @@
           "version": {
             "$ref": "common.schema.json#/$defs/semver"
           },
+          "title": {
+            "$ref": "common.schema.json#/$defs/localized"
+          },
+          "description": {
+            "$ref": "common.schema.json#/$defs/localized"
+          },
           "interface": {
             "type": "object",
             "properties": {
@@ -187,6 +193,96 @@
             },
             "minItems": 1,
             "maxItems": 10000
+          },
+          "returnType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "requires": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            "minItems": 1,
+            "maxItems": 256,
+            "uniqueItems": true
+          },
+          "callContract": {
+            "type": "object",
+            "properties": {
+              "trigger": {
+                "type": "object",
+                "properties": {
+                  "pin": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "level",
+                      "risingEdge",
+                      "fallingEdge"
+                    ]
+                  }
+                },
+                "required": [
+                  "pin",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              "requiredObClasses": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z]+$"
+                },
+                "minItems": 1,
+                "maxItems": 16,
+                "uniqueItems": true
+              },
+              "mutuallyExclusivePins": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+                  },
+                  "minItems": 2,
+                  "maxItems": 8,
+                  "uniqueItems": true
+                },
+                "minItems": 1,
+                "maxItems": 16,
+                "uniqueItems": true
+              },
+              "recommendedDefaults": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "maxProperties": 64
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "minProperties": 1
           }
         },
         "required": [
