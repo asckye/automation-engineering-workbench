@@ -25,8 +25,6 @@
   <ItemGroup>
     <Compile Include="../../Shared/OpennessEnvironment.cs" Link="Configuration/OpennessEnvironment.cs" />
     <Compile Include="../../Shared/WindowsFirewallRule.cs" Link="Configuration/WindowsFirewallRule.cs" />
-    <Compile Include="../../Shared/BundleLayout.cs" Link="Configuration/BundleLayout.cs" />
-    <Compile Include="../../Shared/DataLocations.cs" Link="Configuration/DataLocations.cs" />
   </ItemGroup>
   <Target Name="CopyNativeBridge" AfterTargets="Build">
     <ItemGroup><BridgePayload Include="../Bridge/bin/$(Configuration)/$(StudioOutputSubdirectory)net48/*.exe;../Bridge/bin/$(Configuration)/$(StudioOutputSubdirectory)net48/*.dll;../Bridge/bin/$(Configuration)/$(StudioOutputSubdirectory)net48/*.config" /></ItemGroup>

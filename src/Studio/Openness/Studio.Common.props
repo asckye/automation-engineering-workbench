@@ -48,8 +48,6 @@
   </ItemGroup>
   <ItemGroup Condition="$(DefineConstants.Contains('STUDIO_VCI'))">
     <Compile Include="$(MSBuildThisFileDirectory)../../Adapters/Native/Vci/VciContentProof.cs" Link="VciContentProof.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/BundleLayout.cs" Link="BundleLayout.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/DataLocations.cs" Link="DataLocations.cs" />
   </ItemGroup>
   <Target Name="RequireMatchingPublicApi" BeforeTargets="ResolveReferences">
     <Error Condition="'$(SiemensEngineeringDirectory)' == ''" Text="Supply the official matching PublicAPI directory with SiemensEngineeringDirectory." />

@@ -314,7 +314,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcOfflinePolicy.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcNativeReadContracts.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcReadPathPolicy.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Logic/Siemens/TiaVersionCatalog.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Core/Protocol/Locations/TiaVersionCatalog.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Logic/Siemens/EngineeringAssemblyIdentity.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Policy/OpennessReleaseContract.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcSupplementaryRead.cs" />
@@ -397,9 +397,9 @@
     <Compile Include="$(MSBuildThisFileDirectory)../../Shared/NativeCallDiagnostics.cs" Link="Diagnostics/NativeCallDiagnostics.Shared.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../Shared/NativeCallDiagnostics.Journal.cs" Link="Diagnostics/NativeCallDiagnostics.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../Shared/InvocationJournal.cs" Link="Diagnostics/InvocationJournal.Shared.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/JournalRetention.cs" Link="Diagnostics/JournalRetention.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/DataLocations.cs" Link="Diagnostics/DataLocations.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/BundleLayout.cs" Link="Diagnostics/BundleLayout.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Core/Protocol/Locations/JournalRetention.cs" Link="Diagnostics/JournalRetention.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Core/Protocol/Locations/DataLocations.cs" Link="Diagnostics/DataLocations.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Core/Protocol/Locations/BundleLayout.cs" Link="Diagnostics/BundleLayout.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../Diagnostics/InvocationJournal.cs" Link="Diagnostics/InvocationJournal.cs" />
     <Compile Include="$(AdapterSourceRoot)/Logic/ModelContextProtocol/ResponseClock.cs" Link="Diagnostics/ResponseClock.cs" />
     <Compile Include="$(AdapterSourceRoot)/Logic/ModelContextProtocol/PortalFailureClassifier.cs" Link="Diagnostics/PortalFailureClassifier.cs" />

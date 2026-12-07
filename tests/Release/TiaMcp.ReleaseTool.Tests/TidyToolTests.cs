@@ -93,7 +93,7 @@ public sealed class TidyToolTests
     [InlineData("src/Logic/ModelContextProtocol/ToolMetadataCore.cs")]
     [InlineData("src/Logic/ModelContextProtocol/ToolTaxonomy.cs")]
     [InlineData("src/Adapters.Contracts/PortedFamilies.cs")]
-    [InlineData("src/Shared/BundleLayout.cs")]
+    [InlineData("src/Core/Protocol/Locations/BundleLayout.cs")]
     public void ExcludedFilesStayUntouched(string path)
     {
         const string source = "Call(FirstLongArgumentName, SecondLongArgumentName);";

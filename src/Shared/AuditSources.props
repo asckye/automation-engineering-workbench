@@ -3,6 +3,5 @@
     <Compile Include="$(MSBuildThisFileDirectory)AuditLog.cs" Link="Shared/AuditLog.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)AuditInvocation.cs" Link="Shared/AuditInvocation.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)AuditCli.cs" Link="Shared/AuditCli.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)JournalRetention.cs" Link="Shared/JournalRetention.cs" />
   </ItemGroup>
 </Project>

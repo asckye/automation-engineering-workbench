@@ -37,7 +37,7 @@
     <Compile Include="../../../src/Adapters/Native/Plc/PlcExternalSourceWorkflowPolicy.cs" Link="PlcExternalSourceWorkflowPolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcCompilePolicy.cs" Link="PlcCompilePolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcObjectPath.cs" Link="PlcObjectPath.cs" />
-    <Compile Include="../../../src/Logic/Siemens/TiaVersionCatalog.cs" Link="TiaVersionCatalog.cs" />
+    <Compile Include="../../../src/Core/Protocol/Locations/TiaVersionCatalog.cs" Link="TiaVersionCatalog.cs" />
     <Compile Include="../../../src/Shared/OpennessEnvironment.cs" Link="OpennessEnvironment.cs" />
     <Compile Include="../../../src/Logic/Siemens/EngineeringAssemblyIdentity.cs" Link="EngineeringAssemblyIdentity.cs" />
     <Compile Include="../../../src/Adapters/Native/Engineering/EngineeringWriteJournal.cs" Link="EngineeringWriteJournal.cs" />

@@ -40,7 +40,7 @@
     <Compile Include="../../../src/Adapters/Native/Online/OnlineDownloadAdapter.Transfer.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcTagWrites.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcFoundationPolicy.cs" />
-    <Compile Include="../../../src/Logic/Siemens/TiaVersionCatalog.cs" />
+    <Compile Include="../../../src/Core/Protocol/Locations/TiaVersionCatalog.cs" />
     <Compile Include="../../../src/Shared/NativePathSelection.cs" />
     <Compile Include="../../../src/Shared/NativeInputPolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Session/PlcFoundationEngine.Software.Import.cs" />

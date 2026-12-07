@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 
 RELEASES = tuple(re.findall(r'(?:Foundation|new TiaVersionDescriptor)\("([0-9.a-z]+)",',
-                           (Path(__file__).resolve().parents[2] / 'src/Logic/Siemens/TiaVersionCatalog.cs').read_text('utf-8-sig')))
+                           (Path(__file__).resolve().parents[2] / 'src/Core/Protocol/Locations/TiaVersionCatalog.cs').read_text('utf-8-sig')))
 RELEASE_LIST_PATTERN = r'(?:new\[\]\s*\{[^}]+\}|ReleaseRange\.(?:All\b|Since\("[^"\n]+"\)|Between\("[^"\n]+",\s*"[^"\n]+"\)))'
 
 

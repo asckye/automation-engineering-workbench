@@ -242,12 +242,15 @@ public sealed class UiSettingsTests : IDisposable
         try
         {
             Environment.SetEnvironmentVariable("TIA_MCP_DATA_DIRECTORY", Path.GetDirectoryName(_path));
-            var core = typeof(TiaOpenness.Core.Mock.MockTiaSession).Assembly;
-            var type = core.GetType("TiaOpenness.Shared.DataLocations", throwOnError: true)!;
-            var locations = type.GetProperty("Current", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetValue(null);
-            var root = type.GetProperty("Root", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(locations);
-            Assert.Equal(first, root);
+            Assert.Equal(first, TiaOpenness.Shared.DataLocations.Current.Root);
         }
         finally { Environment.SetEnvironmentVariable("TIA_MCP_DATA_DIRECTORY", previous); }
+        // Studio Core, the GUI and Logic compile no copy of their own: there is one process selection, override and log gate.
+        Assert.Equal("TiaMcp.Core.Protocol", typeof(TiaOpenness.Shared.DataLocations).Assembly.GetName().Name);
+        foreach (var assembly in new[] { typeof(TiaOpenness.Core.Mock.MockTiaSession).Assembly, typeof(UiSettings).Assembly,
+            System.Reflection.Assembly.Load("TiaMcp.Logic") })
+            foreach (var name in new[] { "TiaOpenness.Shared.DataLocations", "TiaOpenness.Shared.DataLocationIOException", "TiaOpenness.Shared.BundleLayout",
+                "TiaOpenness.Shared.JournalRetention", "TiaMcp.Versioning.TiaVersionCatalog" })
+                Assert.Null(assembly.GetType(name, throwOnError: false));
     }
 }

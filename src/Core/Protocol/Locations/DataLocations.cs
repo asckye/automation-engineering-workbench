@@ -10,22 +10,30 @@ using System.Text.RegularExpressions;
 
 namespace TiaOpenness.Shared
 {
+#if TIA_CORE_PROTOCOL
+    public sealed class DataLocationIOException : IOException
+#else
     internal sealed class DataLocationIOException : IOException
+#endif
     {
-        internal string TargetPath { get; }
-        internal DataLocationIOException(string path, string message) : base("IO_FAILED: " + message + ": " + path) { TargetPath = path; }
+        public string TargetPath { get; }
+        public DataLocationIOException(string path, string message) : base("IO_FAILED: " + message + ": " + path) { TargetPath = path; }
     }
     // Linked assemblies share only BCL values so the engine and its adapters probe once.
+#if TIA_CORE_PROTOCOL
+    public sealed class DataLocations
+#else
     internal sealed class DataLocations
+#endif
     {
         private const string ProcessCacheKey = "TiaOpenness.Shared.DataLocations.v1";
         private static readonly Lazy<DataLocations> ProcessLocations = new Lazy<DataLocations>(ForProcess);
-        internal static readonly string ProcessKey = Process.GetCurrentProcess().Id + "-"
+        public static readonly string ProcessKey = Process.GetCurrentProcess().Id + "-"
             + Process.GetCurrentProcess().StartTime.ToUniversalTime().ToString("yyyyMMdd-HHmmss-fffffff", CultureInfo.InvariantCulture) + "-" + Guid.NewGuid()
                 .ToString("N");
         private const string HostKey = "TiaOpenness.Shared.DataLocations.host";
-        internal static string HostReleaseKey => AppDomain.CurrentDomain.GetData(HostKey) as string ?? "studio";
-        internal static void InitializeHost(string releaseKey)
+        public static string HostReleaseKey => AppDomain.CurrentDomain.GetData(HostKey) as string ?? "studio";
+        public static void InitializeHost(string releaseKey)
         {
             TiaMcp.Versioning.TiaVersionCatalog.RequireRunnable(releaseKey);
             AppDomain.CurrentDomain.SetData(HostKey, releaseKey);
@@ -39,15 +47,15 @@ namespace TiaOpenness.Shared
         private readonly Lazy<string> outputRoot;
         private readonly Lazy<string> uiFilePath;
 
-        internal static readonly System.Threading.AsyncLocal<DataLocations> OverrideForTests = new System.Threading.AsyncLocal<DataLocations>();
-        internal static DataLocations Current => OverrideForTests.Value ?? ProcessLocations.Value;
-        internal string Root { get; }
-        internal string RecoveryAttemptedPath => Path.Combine(Root ?? primaryDataRoot ?? AppContext.BaseDirectory, "recovery");
-        internal string WorkbenchDataDirectory => Root ?? Path.Combine(localApplicationData, "TiaOpennessStudio", "data");
-        internal string LocalApplicationDataDirectory => localApplicationData;
-        internal static string RoamingApplicationDataDirectory => Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        internal static string UserProfileDirectory => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        internal string SystemTempDirectory => temporaryDirectory;
+        public static readonly System.Threading.AsyncLocal<DataLocations> OverrideForTests = new System.Threading.AsyncLocal<DataLocations>();
+        public static DataLocations Current => OverrideForTests.Value ?? ProcessLocations.Value;
+        public string Root { get; }
+        public string RecoveryAttemptedPath => Path.Combine(Root ?? primaryDataRoot ?? AppContext.BaseDirectory, "recovery");
+        public string WorkbenchDataDirectory => Root ?? Path.Combine(localApplicationData, "TiaOpennessStudio", "data");
+        public string LocalApplicationDataDirectory => localApplicationData;
+        public static string RoamingApplicationDataDirectory => Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        public static string UserProfileDirectory => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        public string SystemTempDirectory => temporaryDirectory;
 
         private DataLocations(string root, string localApplicationData, string temporaryDirectory, bool explicitDataRoot = false, string primaryDataRoot = null)
         {
@@ -87,7 +95,7 @@ namespace TiaOpenness.Shared
         }
 
         // Explicit inputs let offline tests exercise isolated layouts without changing the host cache.
-        internal static DataLocations Resolve(string baseDirectory, string configured, string localApplicationData, string temporaryDirectory)
+        public static DataLocations Resolve(string baseDirectory, string configured, string localApplicationData, string temporaryDirectory)
         {
             string root = null, primary = null;
             if (!string.IsNullOrWhiteSpace(configured))
@@ -100,11 +108,7 @@ namespace TiaOpenness.Shared
             }
             else
             {
-#if TIA_BUNDLE_LAYOUT_STUDIO
-                var bundle = BundleLayout.FindWorkbenchRoot(baseDirectory);
-#else
                 var bundle = BundleLayout.FindRoot(baseDirectory) ?? BundleLayout.FindWorkbenchRoot(baseDirectory);
-#endif
                 if (bundle != null)
                 {
                     primary = File.Exists(Path.Combine(bundle, "TiaPortalOpenness.slnx"))
@@ -133,25 +137,25 @@ namespace TiaOpenness.Shared
             }
         }
 
-        internal string DiagnosticsDirectory => Diagnostics(Environment.GetEnvironmentVariable("TIA_MCP_DIAGNOSTICS_DIRECTORY"));
-        internal string Diagnostics(string configured) => !string.IsNullOrWhiteSpace(configured) ? configured :
+        public string DiagnosticsDirectory => Diagnostics(Environment.GetEnvironmentVariable("TIA_MCP_DIAGNOSTICS_DIRECTORY"));
+        public string Diagnostics(string configured) => !string.IsNullOrWhiteSpace(configured) ? configured :
             Root != null ? Path.Combine(Root, "diagnostics") : UserPath(localApplicationData, "TiaMcp/diagnostics", "DIAGNOSTIC_WRITE_FAILED");
         private const string LeaseFolder = "leases", FallbackLeaseFolder = "instance-leases", SpillFolder = "worker-spills";
-        internal string LeasesDirectory => At(LeaseFolder, Path.Combine(localApplicationData, "TiaMcp", FallbackLeaseFolder));
-        internal string ConfigDirectory => configDirectory.Value;
-        internal string OutputRoot => outputRoot.Value;
+        public string LeasesDirectory => At(LeaseFolder, Path.Combine(localApplicationData, "TiaMcp", FallbackLeaseFolder));
+        public string ConfigDirectory => configDirectory.Value;
+        public string OutputRoot => outputRoot.Value;
         private string PrepareOutputRoot()
         {
             string primary = Root == null ? null : Path.Combine(explicitDataRoot ? Root : Path.GetDirectoryName(Root), "exports");
             try { return WritableDirectory(primary, FallbackPath(localApplicationData, "TiaMcp/exports"), "IO_FAILED"); }
             catch (IOException) /* swallow(env-probe): no usable output root means every caller target needs approval */ { return null; }
         }
-        internal string UiFilePath => uiFilePath.Value;
-        internal string LogsDirectory =>
+        public string UiFilePath => uiFilePath.Value;
+        public string LogsDirectory =>
             WritableDirectory(Root == null ? null : Path.Combine(Root, "logs"), FallbackPath(temporaryDirectory, "TiaMcp/logs"), "IO_FAILED");
-        internal string[] LogReadRoots =>
+        public string[] LogReadRoots =>
             ReadRoots(primaryDataRoot == null ? null : Path.Combine(primaryDataRoot, "logs"), FallbackPath(temporaryDirectory, "TiaMcp/logs"));
-        internal string[] AuditReadRoots
+        public string[] AuditReadRoots
         {
             get
             {
@@ -170,30 +174,30 @@ namespace TiaOpenness.Shared
             if (!explicitDataRoot && fallback != null && Path.IsPathRooted(fallback) && fallback != primary) roots.Add(fallback);
             return roots.ToArray();
         }
-        internal string AuditDirectory => Root != null ? Path.Combine(Root, "logs", "audit")
+        public string AuditDirectory => Root != null ? Path.Combine(Root, "logs", "audit")
             : UserPath(localApplicationData, "TiaMcp/logs/audit", "DIAGNOSTIC_WRITE_FAILED");
-        internal string WritableAuditDirectory => WritableDirectory(Root == null ? null : Path.Combine(Root, "logs", "audit"),
+        public string WritableAuditDirectory => WritableDirectory(Root == null ? null : Path.Combine(Root, "logs", "audit"),
             FallbackPath(localApplicationData, "TiaMcp/logs/audit"), "DIAGNOSTIC_WRITE_FAILED");
-        internal string LogDirectory(string releaseKey)
+        public string LogDirectory(string releaseKey)
         {
             if (releaseKey != "studio") TiaMcp.Versioning.TiaVersionCatalog.RequireRunnable(releaseKey);
             return WritableDirectory(Root == null ? null : Path.Combine(Root, "logs", releaseKey),
                 FallbackPath(temporaryDirectory, "TiaMcp/logs/" + releaseKey), "IO_FAILED");
         }
-        internal string LogFile(string name, string releaseKey, string session = null)
+        public string LogFile(string name, string releaseKey, string session = null)
         {
             if (Path.GetFileName(name) != name || string.IsNullOrWhiteSpace(name)) throw new ArgumentException("A log filename is required.");
             if (session != null && !Guid.TryParseExact(session, "N", out _)) throw new ArgumentException("Session must be a GUID.");
             return Path.Combine(LogDirectory(releaseKey), Path.GetFileNameWithoutExtension(name) + "-" + ProcessKey
                 + (session == null ? "" : "-" + session) + Path.GetExtension(name));
         }
-        internal void AppendLog(string name, string releaseKey, string message)
+        public void AppendLog(string name, string releaseKey, string message)
         {
             lock (LogGate)
                 File.AppendAllText(LogFile(name, releaseKey), message + Environment.NewLine, new System.Text.UTF8Encoding(false));
         }
         private const string FailureCacheKey = "TiaOpenness.Shared.DataLocations.logFailures";
-        internal static void ReportLogFailure(string purpose, Exception error)
+        public static void ReportLogFailure(string purpose, Exception error)
         {
             // Linked copies share the suppression set as well as the selected paths.
             lock (string.Intern(FailureCacheKey))
@@ -204,7 +208,7 @@ namespace TiaOpenness.Shared
             }
             ReportFailure("IO_FAILED", error);
         }
-        internal static void ReportFailure(string code, Exception error)
+        public static void ReportFailure(string code, Exception error)
         {
             string message = code + ": " + error.Message;
             try
@@ -221,16 +225,16 @@ namespace TiaOpenness.Shared
             catch (Exception) /* swallow(logging-failure): unavailable stderr must not replace the original file-write failure */ { }
         }
 
-        internal const int PlainLogCopies = 32;
+        public const int PlainLogCopies = 32;
         private static readonly Regex PlainLogName =
             new Regex(@"^(?<purpose>TiaMcpServer(?:\.hmi-read|\.native-export)?|TiaOpenness\.crash)-(?<pid>[1-9][0-9]*)-(?<start>[0-9]{8}-[0-9]{6}-[0-9]{7})-[a-f0-9]{32}(?:-[a-f0-9]{32})?\.log$",
                 RegexOptions.CultureInvariant);
-        internal static void PruneLogsAtStartup()
+        public static void PruneLogsAtStartup()
         {
             try { Current.PruneLogs(); }
             catch (Exception ex) { ReportLogFailure("plain-log-retention", ex); }
         }
-        internal void PruneLogs()
+        public void PruneLogs()
         {
             // Retention examines both product roots even when an explicit data root disables write fallback.
             var roots = new[] { primaryDataRoot == null ? null : Path.Combine(primaryDataRoot, "logs"), FallbackPath(temporaryDirectory, "TiaMcp/logs") };
@@ -280,11 +284,11 @@ namespace TiaOpenness.Shared
             catch (System.ComponentModel.Win32Exception) /* swallow(logging-failure): retain a file when its process start time cannot be inspected */ { return true; }
             catch (SecurityException) /* swallow(logging-failure): retain a file when process inspection is denied */ { return true; }
         }
-        internal string ReportsDirectory => At("reports", Path.Combine(temporaryDirectory, "TiaMcpReports"));
-        internal string TestLibraryDirectory => At("test-library", Path.Combine(localApplicationData, "TiaMcp", "test-library"));
-        internal string TestRunsDirectory => At("test-runs", Path.Combine(localApplicationData, "TiaMcp", "test-runs"));
-        internal string TempDirectory => Ensure(At("temp", temporaryDirectory));
-        internal string WorkerSpillsDirectory => Ensure(At(SpillFolder, Path.Combine(localApplicationData, "TiaMcp", SpillFolder)));
+        public string ReportsDirectory => At("reports", Path.Combine(temporaryDirectory, "TiaMcpReports"));
+        public string TestLibraryDirectory => At("test-library", Path.Combine(localApplicationData, "TiaMcp", "test-library"));
+        public string TestRunsDirectory => At("test-runs", Path.Combine(localApplicationData, "TiaMcp", "test-runs"));
+        public string TempDirectory => Ensure(At("temp", temporaryDirectory));
+        public string WorkerSpillsDirectory => Ensure(At(SpillFolder, Path.Combine(localApplicationData, "TiaMcp", SpillFolder)));
 
         // Longest worker-written relative file per use, in UTF-16 units. For a user-chosen
         // block, trace or script name only its fixed directory, separators and extension count.
@@ -322,7 +326,7 @@ namespace TiaOpenness.Shared
             CfcPreflightPath, UnifiedReadPath, OpcUaInterfacePath, PlcImportPath, WatchTablePath, TracePath, MoveRecoveryPath, ImportRecoveryPath
         }.Max(path => path.Length);
 
-        internal string Net48WorkerDataRootRefusal()
+        public string Net48WorkerDataRootRefusal()
         {
             string root = Path.GetFullPath(Root ?? Path.Combine(localApplicationData, "TiaMcp"));
             // MAX_PATH includes the terminating NUL. Reserve one separator between the root and the relative filename.
@@ -349,7 +353,7 @@ namespace TiaOpenness.Shared
             throw new IOException(code + ": No writable directory: " + primary + "; fallback: " + (fallback ?? "<missing>"));
         }
 
-        internal static string EcosystemPython(string configured, string localApplicationData)
+        public static string EcosystemPython(string configured, string localApplicationData)
         {
             if (configured != null)
             {
@@ -368,7 +372,7 @@ namespace TiaOpenness.Shared
             if (!File.Exists(python)) throw new DataLocationIOException(python, "Python executable is unavailable");
             return python;
         }
-        internal string EcosystemPythonExecutable => EcosystemPython(Environment.GetEnvironmentVariable("TIA_MCP_PLC_TOOLS_PYTHON"), localApplicationData);
+        public string EcosystemPythonExecutable => EcosystemPython(Environment.GetEnvironmentVariable("TIA_MCP_PLC_TOOLS_PYTHON"), localApplicationData);
         private static string Ensure(string directory)
         {
             Directory.CreateDirectory(directory);

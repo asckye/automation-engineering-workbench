@@ -23,10 +23,10 @@ FoundationHost/ExternalSourceWorkflowContract.cs|"14sp1" or "15.1" or "16" or "1
 FoundationHost/SpecialExportContract.cs|"14sp1" or "15.1" or "16" or "17" or "18" or "19" or "20" or "21"
 FoundationHost/SupplementaryReadContract.cs|"14sp1" or "15.1" or "16" or "17" or "18" or "19" or "20" or "21"
 Logic/Generation/GenerationProjectPath.cs|suffix != "19" && suffix != "20" && suffix != "21")
-Logic/Siemens/TiaVersionCatalog.cs|Foundation("20", "V20", 20)
-Logic/Siemens/TiaVersionCatalog.cs|Foundation("21", "V21", 21)
-Shared/BundleLayout.cs|{ "20", new Product("20", "TiaMcp.FoundationHost.exe", "--release-key") }
-Shared/BundleLayout.cs|{ "21", new Product("21", "TiaMcp.FoundationHost.exe", "--release-key") }
+Core/Protocol/Locations/TiaVersionCatalog.cs|Foundation("20", "V20", 20)
+Core/Protocol/Locations/TiaVersionCatalog.cs|Foundation("21", "V21", 21)
+Core/Protocol/Locations/BundleLayout.cs|{ "20", new Product("20", "TiaMcp.FoundationHost.exe", "--release-key") }
+Core/Protocol/Locations/BundleLayout.cs|{ "21", new Product("21", "TiaMcp.FoundationHost.exe", "--release-key") }
 Studio/Openness/V20/StudioRelease.cs|internal const string Key = "20";
 Studio/Openness/V21/StudioRelease.cs|internal const string Key = "21";
 # Explicit output formats (U7), builder defaults and validation fixtures.
@@ -154,4 +154,4 @@ Logic/Siemens/EngineeringAuditLogic.cs|if (major == 20 && (installedUpdate == nu
 Logic/Siemens/EngineeringAuditLogic.cs|if (major == 20)
 Logic/Siemens/EngineeringAuditLogic.cs|["patchSupportKnown"] = major > 20 || major == 20 && installedUpdate >= 4,
 Logic/Siemens/LibraryDeepLogic.cs|if (major != 21 || !properties.Contains("Name", StringComparer.Ordinal)) return;
-Logic/Siemens/TiaVersionCatalog.cs|get { return MajorVersion == 20 || MajorVersion == 21 ? ApartmentState.MTA : ApartmentState.STA; }
+Core/Protocol/Locations/TiaVersionCatalog.cs|get { return MajorVersion == 20 || MajorVersion == 21 ? ApartmentState.MTA : ApartmentState.STA; }

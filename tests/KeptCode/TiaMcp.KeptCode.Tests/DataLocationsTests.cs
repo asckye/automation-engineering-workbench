@@ -348,7 +348,7 @@ namespace TiaOpenness.Shared.Tests
                     if (relative.Split('/').Any(p => p == "bin" || p == "bin-v20" || p == "obj" || p == "obj-v20" || p == "Generated") ||
                         relative.EndsWith(".g.cs", StringComparison.Ordinal) || relative.EndsWith(".g.i.cs", StringComparison.Ordinal) ||
                         relative.EndsWith(".generated.cs", StringComparison.Ordinal) || relative.EndsWith(".designer.cs", StringComparison.Ordinal) ||
-                        relative == "src/Shared/DataLocations.cs") continue;
+                        relative == "src/Core/Protocol/Locations/DataLocations.cs") continue;
                     int count = pattern.Matches(File.ReadAllText(path)).Count;
                     allowed.TryGetValue(relative, out int maximum);
                     Assert.True(count <= maximum, relative + ": direct per-user/temp path uses " + count + " > " + maximum);

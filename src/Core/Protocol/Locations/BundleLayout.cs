@@ -7,7 +7,11 @@ using TiaMcp.Versioning;
 
 namespace TiaOpenness.Shared
 {
+#if TIA_CORE_PROTOCOL
+    public enum BundleResource
+#else
     internal enum BundleResource
+#endif
     {
         PackageManifest,
         DeliveryManifest,
@@ -22,7 +26,7 @@ namespace TiaOpenness.Shared
         Templates
     }
 
-#if TIA_BUNDLE_LAYOUT_PUBLIC
+#if TIA_CORE_PROTOCOL
     public sealed class BundleResourceUnavailableException : IOException
 #else
     internal sealed class BundleResourceUnavailableException : IOException
@@ -34,7 +38,7 @@ namespace TiaOpenness.Shared
     }
 
     // All linked copies share the startup selection using only BCL values.
-#if TIA_BUNDLE_LAYOUT_PUBLIC
+#if TIA_CORE_PROTOCOL
     public static class BundleLayout
 #else
     internal static class BundleLayout
@@ -87,7 +91,7 @@ namespace TiaOpenness.Shared
         }
 
         // Update commands describe the host installation, never its session worker directory.
-        internal static string FindInstallRoot(string hostBaseDirectory, string explicitRoot = null)
+        public static string FindInstallRoot(string hostBaseDirectory, string explicitRoot = null)
         {
             var root = FindRoot(hostBaseDirectory, explicitRoot);
             if (root == null) return null;
@@ -142,12 +146,12 @@ namespace TiaOpenness.Shared
                 { BundleResource.Templates, "templates" }
             };
 
-        internal static string RelativePath(BundleResource resource)
+        public static string RelativePath(BundleResource resource)
         {
             return ResourcePaths[resource];
         }
 
-        internal static string FindResource(BundleResource resource, string baseDirectory, string explicitRoot = null)
+        public static string FindResource(BundleResource resource, string baseDirectory, string explicitRoot = null)
         {
             var relative = RelativePath(resource);
             var root = FindRoot(baseDirectory, explicitRoot);
@@ -165,13 +169,13 @@ namespace TiaOpenness.Shared
 
         // Studio keeps its pre-P6-37 null/error policy until P6-38. Do not consume
         // the engine's startup selection or environment override at this entry point.
-        internal static string FindRootForStudio(string baseDirectory, string explicitRoot = null)
+        public static string FindRootForStudio(string baseDirectory, string explicitRoot = null)
         {
             if (!string.IsNullOrWhiteSpace(explicitRoot)) return HasMarker(explicitRoot) ? explicitRoot : null;
             return FindAnchorRoot(baseDirectory, true);
         }
 
-        internal static string FindResourceForStudio(BundleResource resource, string baseDirectory, string explicitRoot = null)
+        public static string FindResourceForStudio(BundleResource resource, string baseDirectory, string explicitRoot = null)
         {
             var root = FindRootForStudio(baseDirectory, explicitRoot);
             if (root == null) return null;
@@ -234,7 +238,7 @@ namespace TiaOpenness.Shared
             return null;
         }
 
-        internal static string RequireResource(BundleResource resource, string baseDirectory, string explicitRoot = null)
+        public static string RequireResource(BundleResource resource, string baseDirectory, string explicitRoot = null)
         {
             return RequirePath(RequireRoot(baseDirectory, explicitRoot), RelativePath(resource),
                 resource == BundleResource.OpennessGuides || resource == BundleResource.Templates);
@@ -283,7 +287,7 @@ namespace TiaOpenness.Shared
             public string Executable { get; private set; }
             public string VersionOption { get; private set; }
             public string WorkerExecutable { get { return "TiaMcp.PlcWorker." + ReleaseKey + ".exe"; } }
-            internal Product(string key, string executable, string option)
+            public Product(string key, string executable, string option)
             {
                 ReleaseKey = key;
                 RuntimeDirectory = TiaVersionCatalog.RequireRunnable(key).RuntimeDirectory;

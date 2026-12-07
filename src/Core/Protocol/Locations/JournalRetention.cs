@@ -8,22 +8,26 @@ using TiaMcp.Core.Security;
 
 namespace TiaOpenness.Shared
 {
+#if TIA_CORE_PROTOCOL
+    public sealed class JournalRetention
+#else
     internal sealed class JournalRetention
+#endif
     {
-        internal const int DefaultFileSizeMb = 50;
-        internal const int DefaultCopies = 16;
-        internal int FileSizeMb { get; }
-        internal int Copies { get; }
-        internal static string SettingsPath => Path.Combine(DataLocations.Current.ConfigDirectory, "journal-retention.settings");
+        public const int DefaultFileSizeMb = 50;
+        public const int DefaultCopies = 16;
+        public int FileSizeMb { get; }
+        public int Copies { get; }
+        public static string SettingsPath => Path.Combine(DataLocations.Current.ConfigDirectory, "journal-retention.settings");
 
-        internal JournalRetention(int fileSizeMb = DefaultFileSizeMb, int copies = DefaultCopies)
+        public JournalRetention(int fileSizeMb = DefaultFileSizeMb, int copies = DefaultCopies)
         {
             if (fileSizeMb < 1 || fileSizeMb > 1024) throw new ArgumentOutOfRangeException(nameof(fileSizeMb));
             if (copies < 1 || copies > 256) throw new ArgumentOutOfRangeException(nameof(copies));
             FileSizeMb = fileSizeMb; Copies = copies;
         }
 
-        internal static JournalRetention Load(string path)
+        public static JournalRetention Load(string path)
         {
             try
             {
@@ -48,7 +52,7 @@ namespace TiaOpenness.Shared
             }
         }
 
-        internal void Save(string path)
+        public void Save(string path)
         {
             using (JournalFileLock.Acquire(path + ".lock"))
             using (var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read))
@@ -62,7 +66,7 @@ namespace TiaOpenness.Shared
         }
 
         // Copies includes the active file. This policy applies only to invocation journals.
-        internal void Rotate(string path, int nextBytes)
+        public void Rotate(string path, int nextBytes)
         {
             string previous = path + ".previous";
             if (File.Exists(previous))
@@ -84,7 +88,7 @@ namespace TiaOpenness.Shared
             if (Copies == 1) File.Delete(path);
         }
 
-        internal static JournalCoverage Coverage(string directory)
+        public static JournalCoverage Coverage(string directory)
         {
             DateTimeOffset? first = null, last = null;
             if (!Directory.Exists(directory)) return new JournalCoverage(first, last);
@@ -135,7 +139,7 @@ namespace TiaOpenness.Shared
                 "O", CultureInfo.InvariantCulture, DateTimeStyles.None, out time);
         }
 
-        internal static string LastCompleteLine(FileStream stream)
+        public static string LastCompleteLine(FileStream stream)
         {
             // Ignore an interrupted final line. Seek backwards in chunks, avoiding a full-file scan.
             long position = stream.Length;
@@ -159,14 +163,18 @@ namespace TiaOpenness.Shared
         }
     }
 
+#if TIA_CORE_PROTOCOL
+    public sealed class JournalCoverage
+#else
     internal sealed class JournalCoverage
+#endif
     {
-        internal DateTimeOffset? Start { get; }
-        internal DateTimeOffset? End { get; }
-        internal long? Bytes { get; }
-        internal int Files { get; }
-        internal int Journals { get; }
-        internal JournalCoverage(DateTimeOffset? start, DateTimeOffset? end, long? bytes = 0, int files = 0, int journals = 0)
+        public DateTimeOffset? Start { get; }
+        public DateTimeOffset? End { get; }
+        public long? Bytes { get; }
+        public int Files { get; }
+        public int Journals { get; }
+        public JournalCoverage(DateTimeOffset? start, DateTimeOffset? end, long? bytes = 0, int files = 0, int journals = 0)
         {
             Start = start; End = end; Bytes = bytes; Files = files; Journals = journals;
         }

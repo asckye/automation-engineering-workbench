@@ -376,6 +376,9 @@ public sealed class StaticPolicyTests
         foreach (var path in new[] { "../outside", "/absolute", "C:/absolute", "manifest//file", "manifest/./file" }) Assert.Throws<ReleaseException>(() => BundleLayoutChecks.ResourcePaths(layout.Replace("manifest/package-manifest.json", path)));
         Assert.Throws<ReleaseException>(() => BundleLayoutChecks.ResourcePaths(layout.Replace("{ BundleResource.PackageManifest,", "{ BundleResource.Templates,")));
         Assert.Throws<ReleaseException>(() => BundleLayoutChecks.ResourcePaths(layout.Replace("\"manifest/package-manifest.json\"", "ComputePath()")));
+        Assert.Throws<ReleaseException>(() => BundleLayoutChecks.ResourcePaths(layout.Replace("enum BundleResource", "enum BundleResourceKind")));
+        Assert.Throws<ReleaseException>(() => BundleLayoutChecks.ResourcePaths(layout + "\ninternal enum BundleResource { Extra }\n"));
+        Assert.Throws<ReleaseException>(() => BundleLayoutChecks.ResourcePaths(layout.Replace("#else\n    internal enum BundleResource\n#endif\n", "")));
         Assert.Throws<ReleaseException>(() => BundleLayoutChecks.ValidatedPaths(validator.Replace("=> BundleResourcePaths", "=> Array.Empty<string>()")));
     }
 

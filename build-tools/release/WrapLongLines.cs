@@ -19,7 +19,7 @@ internal static partial class WrapLongLines
         // BuildCommon/PortedFamilies and ported_families.py read the source table.
         "src/Adapters.Contracts/PortedFamilies.cs",
         // BundleLayoutChecks reads the resource table.
-        "src/Shared/BundleLayout.cs"
+        "src/Core/Protocol/Locations/BundleLayout.cs"
     ];
 
     internal static readonly string[] NoLiteralSplitFiles =

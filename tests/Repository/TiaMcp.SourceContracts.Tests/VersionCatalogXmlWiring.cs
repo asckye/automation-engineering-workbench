@@ -37,8 +37,9 @@ public sealed partial class VersionCatalogWiring
         var references = project.Descendants("ProjectReference").Concat(fixture.Descendants("ProjectReference"))
             .Select(n => (n.Attribute("Include")?.Value ?? "").Replace('\\', '/')).ToArray();
         Assert.Contains(references, p => p.EndsWith("/Logic/TiaMcp.Logic.csproj", StringComparison.Ordinal));
-        foreach (var suffix in new[] { "Siemens/TiaVersionCatalog.cs", "Siemens/Capability.cs", "CliOptions.cs" })
-        { Assert.DoesNotContain(linked, p => p.EndsWith(suffix, StringComparison.Ordinal)); Assert.True(File.Exists(Path.Combine(LOGIC, suffix)), suffix); }
+        foreach (var (suffix, home) in new[] { ("TiaVersionCatalog.cs", Path.Combine(ROOT, "src/Core/Protocol/Locations/TiaVersionCatalog.cs")),
+            ("Siemens/Capability.cs", Path.Combine(LOGIC, "Siemens/Capability.cs")), ("CliOptions.cs", Path.Combine(LOGIC, "CliOptions.cs")) })
+        { Assert.DoesNotContain(linked, p => p.EndsWith(suffix, StringComparison.Ordinal)); Assert.True(File.Exists(home), suffix); }
         Assert.Contains("CheckSuite.Run(nameof(TiaVersionCatalogTests), Run)", Read(Path.Combine(ROOT, "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaVersionCatalogTests.cs")));
     }
 }

@@ -7,6 +7,7 @@
     <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
     <UseReferenceAssemblyPackage Condition="'$(UseReferenceAssemblyPackage)' == ''">true</UseReferenceAssemblyPackage>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <DefineConstants>$(DefineConstants);TIA_CORE_PROTOCOL</DefineConstants>
   </PropertyGroup>
   <!-- Host and Workbench protocol primitives that use System.Text.Json. Contracts, Foundation adapters and PLC workers must never
        reference this library: their closure stays JSON-free (check-adapter-boundary). Studio Openness adapters reach it through Studio Core. -->

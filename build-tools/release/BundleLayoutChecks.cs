@@ -31,7 +31,7 @@ internal sealed class DeliveryRules
 
 internal static class BundleLayoutChecks
 {
-    internal const string Source = "src/Shared/BundleLayout.cs";
+    internal const string Source = "src/Core/Protocol/Locations/BundleLayout.cs";
     internal const string Validator = "build-tools/release/BundleManifestRequirements.cs";
     internal const string Launcher = "src/Studio/Launcher/Launcher.cs";
     internal const string GuiProject = "src/Studio/Gui/TiaOpenness.Gui.csproj";
@@ -39,8 +39,13 @@ internal static class BundleLayoutChecks
     internal static string[] ResourcePaths(string source)
     {
         var table = Regex.Match(source, @"new Dictionary<BundleResource, string>\s*\{(.*?)\};", RegexOptions.Singleline);
-        var enumeration = Regex.Match(source, @"internal enum BundleResource\s*\{(.*?)\}", RegexOptions.Singleline);
-        if (!table.Success || !enumeration.Success) throw new ReleaseException("Missing BundleResource enum or literal resource table");
+        // The protocol library compiles the enum public; linked copies keep it internal behind the same #if.
+        const string Switch = @"(?:#if TIA_CORE_PROTOCOL\s+public enum BundleResource\s+#else\s+)?";
+        var enumerations = Regex.Matches(source, Switch + @"internal enum BundleResource\s*(?:#endif\s*)?\{(.*?)\}", RegexOptions.Singleline);
+        if (!table.Success || enumerations.Count != 1
+            || Regex.Matches(source, @"\benum\s+BundleResource\b").Count != Regex.Matches(enumerations[0].Value, @"\benum\s+BundleResource\b").Count)
+            throw new ReleaseException("Missing BundleResource enum or literal resource table");
+        var enumeration = enumerations[0];
         var pattern = new Regex("\\{ BundleResource\\.(\\w+), \"([^\"\\\\]+)\" \\}\\s*,?");
         var entries = pattern.Matches(table.Groups[1].Value).Cast<Match>().ToArray();
         if (pattern.Replace(table.Groups[1].Value, "").Trim().Length > 0) throw new ReleaseException("Resource table contains an unrecognized row");

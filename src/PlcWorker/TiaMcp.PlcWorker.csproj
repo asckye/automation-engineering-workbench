@@ -85,9 +85,9 @@
     <Reference Include="System.IO.Compression" />
     <Compile Include="$(WorkerSourceRoot)/FoundationProcessLease.cs" Link="FoundationProcessLease.cs" />
     <Compile Include="../Logic/Siemens/PortalProcessLease.cs" Link="Shared/PortalProcessLease.cs" />
-    <Compile Include="../Shared/DataLocations.cs" Link="Shared/DataLocations.cs" />
-    <Compile Include="../Shared/BundleLayout.cs" Link="Shared/BundleLayout.cs" />
-    <Compile Include="../Logic/Siemens/TiaVersionCatalog.cs" Link="Shared/TiaVersionCatalog.cs" />
+    <Compile Include="../Core/Protocol/Locations/DataLocations.cs" Link="Shared/DataLocations.cs" />
+    <Compile Include="../Core/Protocol/Locations/BundleLayout.cs" Link="Shared/BundleLayout.cs" />
+    <Compile Include="../Core/Protocol/Locations/TiaVersionCatalog.cs" Link="Shared/TiaVersionCatalog.cs" />
     <Compile Include="$(WorkerSourceRoot)/WorkerJson.cs" Link="WorkerJson.cs" />
     <Compile Include="../Shared/UnifiedHmiPropertyAdmission.cs" Link="Shared/UnifiedHmiPropertyAdmission.cs" />
     <Compile Include="$(WorkerSourceRoot)/WorkerOperations.cs" Link="WorkerOperations.cs" />

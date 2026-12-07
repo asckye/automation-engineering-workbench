@@ -43,8 +43,7 @@ public sealed class WorkerRobustnessTests
 
     private static string HostDiagnosticsDirectory()
     {
-        var type = typeof(Foundation.WorkerClient).Assembly.GetType("TiaOpenness.Shared.DataLocations")
-            ?? typeof(EnvelopeSchema).Assembly.GetType("TiaOpenness.Shared.DataLocations", true)!;
+        var type = typeof(TiaOpenness.Shared.DataLocations);
         const BindingFlags flags = BindingFlags.Static | BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
         var current = type.GetProperty("Current", flags)!.GetValue(null)!;
         return (string)type.GetProperty("DiagnosticsDirectory", flags)!.GetValue(current)!;

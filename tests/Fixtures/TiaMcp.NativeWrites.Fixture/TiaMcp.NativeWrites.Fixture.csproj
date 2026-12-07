@@ -46,11 +46,11 @@
     <Compile Include="../../../src/Adapters/Native/Plc/PlcGroupCreation.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwarePath.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareServicesPolicy.cs" />
-    <Compile Include="../../../src/Shared/DataLocations.cs" />
+    <Compile Include="../../../src/Core/Protocol/Locations/DataLocations.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/UnifiedObjectAddress.cs" />
     <Compile Include="../../../src/Adapters.Contracts/HmiScalarPolicy.cs" />
-    <Compile Include="../../../src/Logic/Siemens/TiaVersionCatalog.cs" />
-    <Compile Include="../../../src/Shared/BundleLayout.cs" />
+    <Compile Include="../../../src/Core/Protocol/Locations/TiaVersionCatalog.cs" />
+    <Compile Include="../../../src/Core/Protocol/Locations/BundleLayout.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/HmiScalar.Values.cs" />
     <Compile Include="../../../src/Adapters.Contracts/PlcOpcUaImportDocument.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/UnifiedRequestScalar.cs" />

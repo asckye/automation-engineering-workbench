@@ -783,7 +783,8 @@ public sealed class MergeCheckTests
     public void LogicFoundationAndSharedClosureReachTheWholeTable()
     {
         Assert.True(Select(["src/Logic/a.cs"], closures: new() { ["foundation-api"] = new() { "src/Logic/a.cs" } }).Table);
-        Assert.True(Select(["src/Shared/BundleLayout.cs"], closures: new() { ["table:0"] = new() { "src/Shared/BundleLayout.cs" } }).Table);
+        Assert.True(Select(["src/Core/Protocol/Locations/BundleLayout.cs"],
+            closures: new(){ ["table:0"] = new() { "src/Core/Protocol/Locations/BundleLayout.cs" } }).Table);
         var plan = Select(["named-source.cs"], mentions: (name, _) => name == "named-source.cs");
         Assert.True(plan.Wide);
         Assert.Equal(Catalog().Count, plan.Suites.Count);

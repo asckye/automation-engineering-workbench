@@ -93,7 +93,7 @@ public sealed partial class VersionCatalogWiring
     [Fact]
     public void PreciseKeysAndExistingEngines()
     {
-        var source = Read(Path.Combine(LOGIC, "Siemens/TiaVersionCatalog.cs"));
+        var source = Read(Path.Combine(ROOT, "src/Core/Protocol/Locations/TiaVersionCatalog.cs"));
         var keys = FindAll("(?:Foundation|new TiaVersionDescriptor)\\(\"([0-9.a-z]+)\",", source);
         Assert.Equal(new[] { "14sp1", "15.1", "16", "17", "18", "19", "20", "21" }, keys);
 
