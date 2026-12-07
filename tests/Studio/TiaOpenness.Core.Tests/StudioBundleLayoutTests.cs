@@ -38,6 +38,12 @@ public sealed class StudioBundleLayoutTests : IDisposable
         }
         foreach (var configuration in new[] { "Release", "Debug" })
             yield return new object[] { "src/Studio/Gui/bin/" + configuration + "/shared-adapter/net10.0-windows" };
+        foreach (var harness in new[] { "TiaOpenness.Core.Tests", "TiaOpenness.Gui.Tests", "TiaOpenness.Configuration.Tests" })
+        foreach (var configuration in new[] { "Release", "Debug" })
+        {
+            yield return new object[] { "tests/Studio/" + harness + "/bin/" + configuration + "/net10.0-windows/bridge" };
+            yield return new object[] { "tests/Studio/" + harness + "/bin/" + configuration + "/shared-adapter/net10.0-windows" };
+        }
     }
 
     [Theory]

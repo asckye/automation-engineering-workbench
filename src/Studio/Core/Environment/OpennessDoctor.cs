@@ -53,7 +53,7 @@ namespace TiaOpenness.Core.Environment
                 Status = ok ? CheckStatus.Pass : CheckStatus.Fail,
                 Detail = ok ? "x64" : "x86",
                 Remedy = ok ? null
-                    : "Siemens.Engineering.dll is x64-only. Start the 64-bit Workbench from the delivery package.",
+                    : "The Workbench and its PLC workers must run as 64-bit processes; start TiaOpenness.exe from the delivery package.",
             };
         }
 
