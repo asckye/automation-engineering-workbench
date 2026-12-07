@@ -32,7 +32,7 @@ MCP 的 `WRITE` / `ONLINE-WRITE` 调用默认先由 工作台 审批再派发；
 | `ManagePlcGitRepository` | 导出/VCI 目录的状态、历史、差异、暂存和提交；只提交指定文件。 |
 | `RunPlcCompanionTool` | 调用已登记的 PLC Tools CLI；具体命令由工具读取当前清单。命令可能读写文件或访问配置中的设备，需先明确目标。 |
 | `GenerateOpcUaModelledInterface` | 从选定 PLC/软件单元生成接口 XML；需另行导入并编译。 |
-| `AuditEngineeringExports` | 输入导出的命名、元数据、结构及自定义规则审计。`qualityPassed` 才是规则结果，`success` 只代表检查运行完成。`guidelineProfile=plc-core` 另在 `data.guideline` 给出编程指南提示，不计入 `qualityPassed`。 |
+| `AuditEngineeringExports` | 输入导出的命名、元数据、结构及自定义规则审计。`qualityPassed` 才是规则结果，`success` 只代表检查运行完成。`guidelineProfile=plc-core` 另在 `data.guideline` 给出编程指南提示，不计入 `qualityPassed`。启用组件库后，`preflight` 还在 `libraryContracts` 中检查对库块的调用。 |
 | `InstantiatePlcTemplates` / `BuildPlcAliasAlarmLad` | 模板展开和限定的 V21 布尔 LAD 网络生成；不自动导入、保存或下载。 |
 | `ValidatePlcDocumentSchemas` | 用本地匹配版本 XSD 检查识别出的 XML 片段。`fragmentSchemasPassed` 不等于整文档可导入。 |
 | `DecodePlcSimaticMl` | V21 FC/FB 的可读逻辑与元数据分析；V20、S7DCL 和未知语义有明确限制。 |
