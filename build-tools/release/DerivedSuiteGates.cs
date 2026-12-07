@@ -14,7 +14,7 @@ internal static class DerivedSuiteGates
         ["workbench-control-host"] = "foundation-api", ["shared-pipeline"] = "foundation-api", ["shared-lifecycle-plc"] = "foundation-api",
         ["workbench-control"] = "studio-gui", ["mcp-panel"] = "studio-gui",
         ["workbench-vci-prefill"] = "studio-gui", ["crash-evidence"] = "studio-gui",
-        ["vci-read-only-binding"] = "studio-core", ["shared-lifecycle"] = "shared-session",
+        ["shared-lifecycle"] = "shared-session",
     };
 
     private static readonly XNamespace Ns = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010";

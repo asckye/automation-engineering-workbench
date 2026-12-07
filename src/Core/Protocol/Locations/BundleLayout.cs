@@ -202,8 +202,6 @@ namespace TiaOpenness.Shared
             if (toolsRoot != null) return toolsRoot;
             var studioRoot = FromAnchor(directory, "runtime/studio");
             if (studioRoot != null) return studioRoot;
-            studioRoot = FromAnchor(directory, "runtime/studio/bridge");
-            if (studioRoot != null) return studioRoot;
 
             foreach (var configuration in new[] { "Release", "Debug" })
             {
@@ -215,11 +213,6 @@ namespace TiaOpenness.Shared
                 var gui = "src/Studio/Gui/bin/" + configuration + "/net10.0-windows";
                 var guiRoot = FromAnchor(directory, gui);
                 if (guiRoot != null) return guiRoot;
-                guiRoot = FromAnchor(directory, gui + "/bridge");
-                if (guiRoot != null) return guiRoot;
-                var bridgeRoot = FromAnchor(directory,
-                    "src/Studio/Bridge/bin/" + configuration + "/net48");
-                if (bridgeRoot != null) return bridgeRoot;
                 if (!studio)
                 {
                     var foundationRoot = FromAnchor(directory,
@@ -308,7 +301,6 @@ namespace TiaOpenness.Shared
             { "20", new Product("20", "TiaMcp.FoundationHost.exe", "--release-key") },
             { "21", new Product("21", "TiaMcp.FoundationHost.exe", "--release-key") }
         };
-        public const string StudioBridgeExecutable = "TiaOpenness.Bridge.exe";
 
         public static Product GetProduct(string releaseKey)
         {
@@ -321,8 +313,7 @@ namespace TiaOpenness.Shared
             var root = ResolveRoot(baseDirectory, explicitRoot, environmentRoot);
             if (root != null || explicitRoot != null || environmentRoot != null) return root;
             foreach (var configuration in new[] { "Release", "Debug" })
-            foreach (var variant in new[] { "", "shared-adapter/" })
-                if ((root = WorkbenchDevelopmentRoot(baseDirectory, configuration, variant)) != null) return root;
+                if ((root = WorkbenchDevelopmentRoot(baseDirectory, configuration)) != null) return root;
             return null;
         }
 
@@ -346,18 +337,15 @@ namespace TiaOpenness.Shared
             return root;
         }
 
-        private static string WorkbenchDevelopmentRoot(string baseDirectory, string configuration, string variant)
+        private static string WorkbenchDevelopmentRoot(string baseDirectory, string configuration)
         {
             if (string.IsNullOrWhiteSpace(baseDirectory) || !Path.IsPathRooted(baseDirectory)) return null;
             var output = new DirectoryInfo(baseDirectory);
-            var gui = "src/Studio/Gui/bin/" + configuration + "/" + variant + "net10.0-windows";
-            var root = FromAnchor(output, gui) ?? FromAnchor(output, gui + "/bridge")
-                ?? FromAnchor(output, "src/Studio/Bridge/bin/" + configuration + "/" + variant + "net48");
+            var root = FromAnchor(output, "src/Studio/Gui/bin/" + configuration + "/net10.0-windows");
             if (root != null) return root;
             foreach (var harness in new[] { "TiaOpenness.Core.Tests", "TiaOpenness.Gui.Tests", "TiaOpenness.Configuration.Tests" })
             {
-                var anchor = "tests/Studio/" + harness + "/bin/" + configuration + "/" + variant + "net10.0-windows";
-                root = FromAnchor(output, anchor) ?? FromAnchor(output, anchor + "/bridge");
+                root = FromAnchor(output, "tests/Studio/" + harness + "/bin/" + configuration + "/net10.0-windows");
                 if (root != null) return root;
             }
             return null;
@@ -368,8 +356,7 @@ namespace TiaOpenness.Shared
             var product = GetProduct(releaseKey);
             var version = TiaVersionCatalog.RequireRunnable(releaseKey);
             foreach (var configuration in new[] { "Release", "Debug" })
-            foreach (var variant in new[] { "", "shared-adapter/" })
-                if (SameRoot(WorkbenchDevelopmentRoot(baseDirectory, configuration, variant), root))
+                if (SameRoot(WorkbenchDevelopmentRoot(baseDirectory, configuration), root))
                     return Combine(root, "src/FoundationHost/bin/" + configuration + "/net10.0/" + product.Executable);
             // Preserve the engine/CLI's formal development anchors as well.
             var enginePath = EngineExecutablePath(root, releaseKey, baseDirectory);
@@ -398,42 +385,6 @@ namespace TiaOpenness.Shared
             var path = EngineWorkerPath(RequireRoot(baseDirectory, explicitRoot), releaseKey, baseDirectory);
             if (!File.Exists(path)) throw new BundleResourceUnavailableException(path);
             return path;
-        }
-
-        public static string WorkbenchBridgePath(string root, string baseDirectory)
-        {
-            foreach (var configuration in new[] { "Release", "Debug" })
-            foreach (var variant in new[] { "", "shared-adapter/" })
-            {
-                if (!SameRoot(WorkbenchDevelopmentRoot(baseDirectory, configuration, variant), root)) continue;
-                var bridge = "src/Studio/Bridge/bin/" + configuration + "/" + variant + "net48";
-                foreach (var harness in new[] { "TiaOpenness.Core.Tests", "TiaOpenness.Gui.Tests", "TiaOpenness.Configuration.Tests" })
-                {
-                    var anchor = "tests/Studio/" + harness + "/bin/" + configuration + "/" + variant + "net10.0-windows";
-                    if (SameRoot(FromAnchor(new DirectoryInfo(baseDirectory), anchor), root)
-                        || SameRoot(FromAnchor(new DirectoryInfo(baseDirectory), anchor + "/bridge"), root))
-                        return Combine(root, anchor + "/bridge/" + StudioBridgeExecutable);
-                }
-                return Combine(root, (SameRoot(FromAnchor(new DirectoryInfo(baseDirectory), bridge), root)
-                    ? bridge : "src/Studio/Gui/bin/" + configuration + "/" + variant + "net10.0-windows/bridge")
-                    + "/" + StudioBridgeExecutable);
-            }
-            return Combine(root, "runtime/studio/bridge/" + StudioBridgeExecutable);
-        }
-
-        public static string RequireWorkbenchBridge(string baseDirectory, string explicitRoot = null)
-        {
-            var path = WorkbenchBridgePath(RequireWorkbenchRoot(baseDirectory, explicitRoot), baseDirectory);
-            if (!File.Exists(path)) throw new BundleResourceUnavailableException(path);
-            return path;
-        }
-
-        public static string WorkbenchAdapterPath(string baseDirectory, string releaseKey, string executable, string explicitRoot = null)
-        {
-            GetProduct(releaseKey);
-            var root = RequireWorkbenchRoot(baseDirectory, explicitRoot);
-            return Combine(Path.GetDirectoryName(WorkbenchBridgePath(root, baseDirectory)),
-                "adapters/v" + releaseKey + "/" + executable);
         }
 
         public static bool IsSourceCheckout(string root)

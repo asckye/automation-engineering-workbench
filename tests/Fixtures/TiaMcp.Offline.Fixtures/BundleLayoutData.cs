@@ -21,11 +21,8 @@ namespace TiaOpenness.Shared.Tests
                 yield return new object[] { "tests/FoundationHost/TiaMcp.FoundationHost.Tests/bin/" + configuration + "/net10.0" };
                 yield return new object[] { "tests/FoundationHost/TiaMcp.Engine.Tests/bin/" + configuration + "/net10.0" };
                 yield return new object[] { "src/Studio/Gui/bin/" + configuration + "/net10.0-windows" };
-                yield return new object[] { "src/Studio/Gui/bin/" + configuration + "/net10.0-windows/bridge" };
-                yield return new object[] { "src/Studio/Bridge/bin/" + configuration + "/net48" };
             }
             yield return new object[] { "runtime/studio" };
-            yield return new object[] { "runtime/studio/bridge" };
         }
 
     }

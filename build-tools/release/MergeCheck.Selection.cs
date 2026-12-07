@@ -139,15 +139,13 @@ internal static partial class MergeCheck
         {
             if (Documentation(path)) continue;
             bool mapped = false;
-            foreach (var (name, inputs) in closures.Where(pair => pair.Value.Contains(path)))
+            foreach (var name in closures.Where(pair => pair.Value.Contains(path)).Select(pair => pair.Key))
             {
                 mapped = true;
                 if (name.StartsWith("table:", StringComparison.Ordinal))
                 {
                     Reason(plan.Builds, "eight-release-table", path);
-                    // Studio adapter references do not select PLC source-reader suites.
-                    if (inputs.Any(input => Under(input, "src/Adapters") || Under(input, "src/PlcWorker")))
-                        foreach (var suite in catalog.Select(pair => pair.Key).Where(IsAdapterSuite)) Suite(suite, path);
+                    foreach (var suite in catalog.Select(pair => pair.Key).Where(IsAdapterSuite)) Suite(suite, path);
                 }
                 else if (name == "configuration-page") Reason(plan.Builds, ConfigurationProject, path);
                 else if (name == "native-diagnostics") Reason(plan.Builds, DiagnosticsProject, path);

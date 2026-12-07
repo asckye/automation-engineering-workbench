@@ -151,6 +151,16 @@ public sealed class StaticPolicyTests
     }
 
     [Fact]
+    public void SharedAdapterPathSwitchIsDeletedFromTheBuild()
+    {
+        var root = StaticCheckVectorTests.Root;
+        Assert.False(File.Exists(Path.Combine(root, "eng/msbuild/TiaSharedAdapterPaths.props")));
+        foreach (var file in new[] { "build-tools/release/PrepareBuild.cs", "src/Studio/Directory.Build.props",
+            "src/Studio/Core/TiaOpenness.Core.csproj", ".github/workflows/offline-checks.yml" })
+            Assert.DoesNotContain("TiaSharedAdapterPaths", File.ReadAllText(Path.Combine(root, file)), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void CSharpFeatureCasesDeduplicateExactConfigurationsAndKeepDifferentProperties()
     {
         using var tree = new StaticTree();

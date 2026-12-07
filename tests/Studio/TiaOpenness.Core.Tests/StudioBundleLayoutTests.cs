@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TiaMcp.Versioning;
 using TiaOpenness.Shared;
 using Xunit;
@@ -22,14 +23,21 @@ public sealed class StudioBundleLayoutTests : IDisposable
     {
         yield return new object[] { "" };
         yield return new object[] { "runtime/studio" };
+        foreach (var configuration in new[] { "Release", "Debug" })
+            yield return new object[] { "src/Studio/Gui/bin/" + configuration + "/net10.0-windows" };
+    }
+
+    public static IEnumerable<object[]> RetiredBridgeAnchors()
+    {
         yield return new object[] { "runtime/studio/bridge" };
         foreach (var configuration in new[] { "Release", "Debug" })
         foreach (var variant in new[] { "", "shared-adapter/" })
         {
-            yield return new object[] { "src/Studio/Gui/bin/" + configuration + "/" + variant + "net10.0-windows" };
             yield return new object[] { "src/Studio/Gui/bin/" + configuration + "/" + variant + "net10.0-windows/bridge" };
             yield return new object[] { "src/Studio/Bridge/bin/" + configuration + "/" + variant + "net48" };
         }
+        foreach (var configuration in new[] { "Release", "Debug" })
+            yield return new object[] { "src/Studio/Gui/bin/" + configuration + "/shared-adapter/net10.0-windows" };
     }
 
     [Theory]
@@ -63,19 +71,10 @@ public sealed class StudioBundleLayoutTests : IDisposable
 
     [Theory]
     [MemberData(nameof(Anchors))]
-    public void Products_bridge_and_adapters_have_one_path_per_selected_layout(string anchor)
+    public void Products_and_engines_have_one_path_per_selected_layout(string anchor)
     {
         Put(scratch, "manifest/package-manifest.json");
         string output = Directory.CreateDirectory(At(scratch, anchor)).FullName;
-        string bridge = BundleLayout.WorkbenchBridgePath(scratch, output);
-        string expectedBridge = anchor.StartsWith("src/Studio/Gui/", StringComparison.Ordinal)
-            ? Path.Combine(output, anchor.EndsWith("/bridge", StringComparison.Ordinal) ? "" : "bridge", "TiaOpenness.Bridge.exe")
-            : anchor.StartsWith("src/Studio/Bridge/", StringComparison.Ordinal) ? Path.Combine(output, "TiaOpenness.Bridge.exe")
-            : At(scratch, "runtime/studio/bridge/TiaOpenness.Bridge.exe");
-        Assert.Equal(expectedBridge, bridge);
-        Assert.Throws<BundleResourceUnavailableException>(() => BundleLayout.RequireWorkbenchBridge(output, scratch));
-        Put(scratch, Path.GetRelativePath(scratch, bridge));
-        Assert.Equal(bridge, BundleLayout.RequireWorkbenchBridge(output, scratch));
         foreach (var release in TiaVersionCatalog.Runnable)
         {
             var product = BundleLayout.GetProduct(release.Key);
@@ -88,24 +87,29 @@ public sealed class StudioBundleLayoutTests : IDisposable
                 : At(scratch, "runtime/v" + release.Key + "/" + product.Executable);
             Assert.Equal(expectedEngine, BundleLayout.WorkbenchEnginePath(scratch, release.Key, output));
             Assert.Equal(At(scratch, "runtime/v" + release.Key + "/worker/" + product.WorkerExecutable), BundleLayout.WorkerPath(scratch, release.Key));
-            Assert.Equal(Path.Combine(Path.GetDirectoryName(bridge)!, "adapters", "v" + release.Key, "TiaOpenness.Openness.dll"),
-                BundleLayout.WorkbenchAdapterPath(output, release.Key, "TiaOpenness.Openness.dll", scratch));
-            Assert.Equal(Path.Combine(Path.GetDirectoryName(bridge)!, "adapters", "v" + release.Key, "TiaMcp.Adapter." + release.Key + ".dll"),
-                BundleLayout.WorkbenchAdapterPath(output, release.Key, "TiaMcp.Adapter." + release.Key + ".dll", scratch));
         }
         Assert.Throws<ArgumentException>(() => BundleLayout.GetProduct("15"));
     }
 
-    [Fact]
-    public void Nested_incomplete_bundle_never_borrows_outer_bridge()
+    [Theory]
+    [MemberData(nameof(RetiredBridgeAnchors))]
+    public void Retired_bridge_and_shared_adapter_outputs_are_not_anchors(string anchor)
     {
         Put(scratch, "manifest/package-manifest.json");
-        Put(scratch, "runtime/studio/bridge/TiaOpenness.Bridge.exe");
-        string nested = At(scratch, "bin-build/staging");
-        Put(nested, "manifest/package-manifest.json");
-        string output = Directory.CreateDirectory(At(nested, "runtime/studio")).FullName;
-        var error = Assert.Throws<BundleResourceUnavailableException>(() => BundleLayout.RequireWorkbenchBridge(output, nested));
-        Assert.Equal(At(nested, "runtime/studio/bridge/TiaOpenness.Bridge.exe"), error.Resource);
+        string output = Directory.CreateDirectory(At(scratch, anchor)).FullName;
+        foreach (string suffix in new[] { "", "\\", "/" })
+        {
+            Assert.Null(BundleLayout.ResolveRoot(output + suffix, null!, null!));
+            Assert.Null(BundleLayout.ResolveWorkbenchRoot(output + suffix, null!, null!));
+        }
+    }
+
+    [Fact]
+    public void Bundle_layout_has_no_bridge_members()
+    {
+        var names = typeof(BundleLayout).GetMembers().Select(member => member.Name).ToHashSet(StringComparer.Ordinal);
+        foreach (var retired in new[] { "WorkbenchBridgePath", "RequireWorkbenchBridge", "WorkbenchAdapterPath", "StudioBridgeExecutable" })
+            Assert.DoesNotContain(retired, names);
     }
 
     [Fact]
