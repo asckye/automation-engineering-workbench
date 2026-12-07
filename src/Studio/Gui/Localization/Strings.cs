@@ -44,7 +44,7 @@ internal static partial class Strings
                 "离线演示：仅提供调用、审计、环境与日志页，会话操作不可用。"),
         ("Blocks.Overwrite", "Overwrite existing blocks", "覆盖已有程序块"),
         ("Vc.Unavailable", "Version control is not available on TIA Portal {0}.", "TIA Portal {0} 不支持版本控制。"),
-        ("Vc.ToolsUnavailable", "This MCP session does not offer the version-control tools. Attach a session of this Workbench's MCP service.",
+        ("Vc.ToolsUnavailable", "This MCP session does not offer the version-control tools. Attach to a session of this Workbench's MCP service.",
             "此 MCP 会话未提供版本控制工具。请附着到本工作台 MCP 服务的会话。"),
         ("Vc.ReadOnlySession", "This page is read-only in this session. Make changes with the MCP version-control tools.",
             "当前会话中此页为只读。请使用 MCP 版本控制工具进行更改。"),

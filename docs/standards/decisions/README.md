@@ -78,7 +78,7 @@
 | B04 | 2026-10-03 | PLC 名称解析（G9）：非空名称在读写中都只接受精确或别名匹配，否则返回 NotFound 与候选路径；空名称只在工程内唯一 PLC 时选中 | `engine-decomposition.md`“G9”；`phase6-review.md` §6 决策 5 | 已采纳 | 否 |
 | B06 | 2026-10-03 | 所有 worker 与适配器统一为 .NET Framework 4.8；删除未接线的预览 worker 协议，PLC worker 与 Studio 桥接统一使用 WorkerChannel 协议 2 | `adapter-merge.md`“待维护者决定”D4、D7 | 已采纳 | 否 |
 | B12 | 2026-10-07 | 4.0 保留 Foundation 宿主与 V20/V21 引擎（当时称“完整引擎”）两个程序，两类宿主共用一份行为规则，合并推迟到 4.x | `refactor-plan.md` P6-65 | 已被 0005 取代 | 否（回溯） |
-| B20 | 2026-10-08 | 审计链只记录写调用与审批；工作台控制调用只进调用日志与工作台控制日志；迁移期 V16–V19 版本控制页经 Studio 桥接只读 VCI；`--mock` 演示只显示离线页面 | `phase8-workbench-control.md`“维护者决定”与 §5.6 | 已采纳 | 否 |
+| B20 | 2026-10-08 | 审计链只记录写调用与审批；工作台控制调用只进调用日志与工作台控制日志；迁移期 V16–V19 版本控制页经 Studio 桥接只读 VCI（ARCH-2A 于 2026-12-07 结束，现只走 MCP 操作员会话）；`--mock` 演示只显示离线页面 | `phase8-workbench-control.md`“维护者决定”与 §5.6 | 已采纳 | 否 |
 | B23 | 2026-10-08 | 首批标准包为中性基础包 `tiamcp.basic` 与自写的状态模型包；专有标准不入库，只能由用户自备 | `phase8-generation-framework.md`“维护者决定”§5 | 已采纳 | 否 |
 | B27 | 未决 | 维护者自用的编程规范是否作为第一个企业标准包试点、是否入库 | `phase8-generation-framework.md`“维护者决定”末条 | 提议（待决定后再写） | 否 |
 | B30 | 2026-10-06 | 构建、发布与检查自动化只用 C#（`build-tools/release`），仓库拒绝新增 PowerShell、batch、cmd 文件；2026-10-08 起自有 Python 也分批改为 C# | `CLAUDE.md`；`refactor-plan.md` P6-50–P6-53、P8-10；`phase8-python-plan.md` | 已采纳 | 否 |
