@@ -40,7 +40,7 @@
 | MCP 宿主 | `runtime/v<发布键>/TiaMcp.FoundationHost.exe` 与 `release-key.txt` | net10，随包 .NET 10 | MCP 传输、工具目录、参数校验、预检、审批、审计、调用日志、Openness 通道和宿主本地工具 |
 | PLC worker | `runtime/v<发布键>/worker/TiaMcp.PlcWorker.<发布键>.exe` | net48 | 每个 MCP 会话一个，是唯一接触 Siemens 对象的进程 |
 | Foundation 适配器 | `worker/TiaMcp.Adapter.<发布键>.dll` | net48 | 同一份源码按各版精确 PublicAPI 编译八次 |
-| Studio 桥接 | `runtime/studio/bridge/` | net48 | 迁移期遗留，只供 V16–V19 版本控制页只读 VCI（第 2.7 节） |
+| Studio 桥接 | `runtime/studio/bridge/` | net48 | 迁移期遗留，已无运行时使用者（版本控制页自 ARCH-2A 起在所有版本只走操作端会话）；ARCH-2B 删除（第 2.7 节） |
 | 更新器 | `runtime/tools/TiaMcp.Updater.exe` | net48 | 交付包更新与回滚（第 3.5 节） |
 | 写入防护钩子 | `runtime/tools/TiaMcp.WriteGuard.exe` | net10 | Claude Code 插件的客户端侧写入钩子（SEC-13） |
 
@@ -178,7 +178,7 @@
 | 项目 | 现状 | 计划 |
 |---|---|---|
 | 引擎残留 | 引擎程序已删除，宿主以退出码 64 拒绝 `--engine-*`；Q2/Q3 已删除 `src/Engine` 残余源码、宿主引擎客户端和死条件分支；worker 协议的 `ChannelProfile.Engine` 仍在；共享工具流程目录已改为 `src/ToolPipeline` | 后续精简（[开发计划](../plan/plan.md)） |
-| Studio 桥接与 Studio 适配器 | 工作台项目与版本控制页使用 MCP 操作端；保留的桥接仍使用 WorkerChannel 的 Studio profile，旧桥接与适配器代码待清理 | P8-21f |
+| Studio 桥接与 Studio 适配器 | 工作台项目页与版本控制页在所有版本只使用 MCP 操作端会话，运行时不再启动桥接；保留的桥接（仍使用 WorkerChannel 的 Studio profile）与 Studio 适配器代码只是构建和打包残留，待 ARCH-2B 清理 | ARCH-2B（并入 P8-21f） |
 | 八版对外呈现 | 八版默认精简目录、共用服务器说明，公开档案名统一为 `plc-foundation`；工具集合按各版能力提供 | P8-04n1 已合并（N1-PORT）；行为路由统一仍见 UNIFY-1 |
 | 一项功能一个实现 | V21 上部分重复的旧工具失败 | DES-2 |
 | 工作台控制端到端 | 真实宿主加真实工作台的验收未完成 | P8-20e |

@@ -1,6 +1,6 @@
 # Automation Engineering Workbench desktop
 
-Status: Current · Last checked: 2026-11-04, master `871d54da`
+Status: Current · Last checked: 2026-12-07, master `01a262a10`
 
 The WPF Workbench runs on .NET 10 and supports English and Chinese. The root `TiaOpenness.exe` launcher starts the desktop from `runtime/studio`; the bundle supplies .NET 10 in `runtime/dotnet`. The launcher also checks for .NET Framework 4.8, which the PLC workers and retained Studio bridge require.
 
@@ -8,7 +8,7 @@ Upstream: `asckye/tia-openness-studio`, commit `87099c576fbc06e6b6ac523ddbf763fe
 
 ## Sessions and interface
 
-[MainViewModel](Gui/ViewModels/MainViewModel.cs) uses [McpProjectClient](Gui/Services/McpProjectClient.cs) and [McpSessionClient](Gui/Services/McpSessionClient.cs) for project operations. The Workbench attaches to a host session through the operator pipe; the host shares tools, approvals and audit with MCP clients. It can also start its own operator host when needed. Multiple running TIA processes are presented for explicit PID selection.
+[MainViewModel](Gui/ViewModels/MainViewModel.cs) uses [McpProjectClient](Gui/Services/McpProjectClient.cs) and [McpSessionClient](Gui/Services/McpSessionClient.cs) for project operations. The Workbench attaches to a host session through the operator pipe; the host shares tools, approvals and audit with MCP clients. It can also start its own operator host when needed. Multiple running TIA processes are presented for explicit PID selection. The version-control page calls the five VCI MCP tools over the operator session on V16–V21 and is hidden on V14 SP1 and V15.1; nothing starts the retained bridge.
 
 All eight releases use FoundationHost with a PLC worker per MCP session. The public profile is `plc-foundation`; all releases have lite and full rosters. Native calls currently use STA for V14 SP1–V19 and MTA for V20/V21. The retained Framework bridge and `StudioOpenness.V*` assemblies are separate legacy components; the current project UI must not be described as a direct bridge UI. `TiaSharedAdapterPaths` still selects the optional Studio adapter path, and release preparation sets it to `false`.
 
