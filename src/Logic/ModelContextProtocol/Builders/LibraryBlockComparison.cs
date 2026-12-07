@@ -25,7 +25,7 @@ namespace TiaMcpServer.ModelContextProtocol
         private const int ContextLines = 2;
         private const string SiosEntryId = "81318674";
         private const string DiffBound = "Documents exceed the diff bound";
-        private static readonly Regex Reference = new Regex(@"^lib:[^/\s]+/[^/@\s]+$", RegexOptions.CultureInvariant);
+        private static readonly Regex Reference = new Regex(@"^lib:[^/\s]+/[^/@\s]+\z", RegexOptions.CultureInvariant);
         private static readonly string[] PinSections = { "in", "out", "inOut", "static" };
         private static readonly string[] GapKinds = { "missing", "extra", "typeDiffers", "directionDiffers", "defaultDiffers", "returnDiffers" };
 
@@ -43,13 +43,14 @@ namespace TiaMcpServer.ModelContextProtocol
             ValidatePage(offset, limit);
         }
 
-        // The audit grammar applies (duplicates collapse, same messages); this tool then accepts plc-core only.
+        // The audit grammar applies (duplicates collapse); this tool accepts plc-core only and words every other refusal itself.
         private static bool GuidelineSelected(string guidelineProfile)
         {
             const string Only = "Set guidelineProfile to plc-core or leave it empty for this tool.";
             IReadOnlyList<string> profiles;
             try { profiles = EngineeringGuidelineAudit.Parse(guidelineProfile); }
-            catch (AdapterPreconditionException error) when (error.Message.IndexOf("reserved", StringComparison.Ordinal) >= 0)
+            catch (AdapterPreconditionException error) when (error.ParamName == "guidelineProfile"
+                && guidelineProfile.Split(',').Any(t => t.Trim() != "plc-core"))
             {
                 throw new AdapterPreconditionException(Only, "guidelineProfile");
             }
@@ -128,7 +129,8 @@ namespace TiaMcpServer.ModelContextProtocol
             if (guidelineSelected)
             {
                 var audit = EngineeringGuidelineAudit.Create("plc-core")!;
-                audit.Inspect(documentPath, block, xml);
+                // The block name labels the audit entry so no temporary export path can reach its rows.
+                audit.Inspect(block.BlockName, block, xml);
                 var audited = audit.Result();
                 var rules = audited["rules"]!.AsArray().Select(r => r!.AsObject()).ToList();
                 foreach (var finding in audited["findings"]!.AsArray().Select(f => f!.AsObject()))
@@ -249,7 +251,8 @@ namespace TiaMcpServer.ModelContextProtocol
             gaps = new List<Gap>();
             var counts = new JsonObject();
             var declared = card.Json["interface"] as JsonObject;
-            if (declared == null || declared.Count == 0)
+            // A card without a pin section (for example a global-library card with only a return type) has no pins to compare.
+            if (declared == null || (string?)card.Json["interfaceSource"] == "none" || !PinSections.Any(s => declared[s] is JsonArray))
             {
                 NotRun(notRun, "interfaceGaps", "The library card declares no interface; pins are not compared.");
                 foreach (var kind in GapKinds) counts[kind] = 0;

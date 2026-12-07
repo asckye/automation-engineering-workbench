@@ -60,6 +60,23 @@ public sealed class ComparePlcBlockWithLibraryToolTests(ITestOutputHelper output
             Assert.Equal(5, data["interfaceGaps"]!["gaps"]!.AsArray().Count);
             Assert.StartsWith("Compared FB_ValveCopy with lib:example.components/FB_Valve2Pos (1.0.0): 5 interface gap(s), ",
                 (string?)data["summary"]);
+            // The envelope pages the line hunks: meta.paging replaces the top-level offset and limit.
+            string source = File.ReadAllText(Path.Combine(ComponentLibraryFixture.Basic, "sources", "plc", "FB_Valve2Pos.scl"))
+                .Replace("#FaultLatch := FALSE;", "#FaultLatch := 0 <> 0;").Replace("#Hmi.Status.Basic.ErrorCode := 1;", "#Hmi.Status.Basic.ErrorCode := 2;");
+            string twoHunks = Path.Combine(root, "FB_Valve2Pos.scl");
+            File.WriteAllText(twoHunks, source);
+            var page = await host.Call(Name, new { libraryBlock = "lib:example.components/FB_Valve2Pos", filePath = twoHunks, guidelineProfile = "",
+                limit = 1 });
+            Assert.True((bool?)page["ok"], page.ToJsonString());
+            int hunks = (int)page["data"]!["diff"]!["hunkCount"]!;
+            Assert.True(hunks > 1, page.ToJsonString());
+            var paging = page["meta"]!["paging"]!;
+            Assert.Equal(0, (int)paging["offset"]!);
+            Assert.Equal(1, (int)paging["limit"]!);
+            Assert.Equal(1, (int)paging["nextOffset"]!);
+            Assert.False((bool)paging["complete"]!);
+            Assert.False(page["data"]!.AsObject().ContainsKey("offset"));
+            Assert.False(page["data"]!.AsObject().ContainsKey("limit"));
             var usage = await host.Call("GetToolUsage", new { toolName = Name });
             int usageLength = usage["data"]!.ToJsonString().Length;
             Assert.True(usageLength < ToolUsageCatalog.UsageCharacterLimit, "GetToolUsage: " + usageLength);

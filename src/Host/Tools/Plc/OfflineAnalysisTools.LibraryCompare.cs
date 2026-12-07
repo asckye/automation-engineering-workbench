@@ -1,6 +1,7 @@
 using ModelContextProtocol.Protocol;
 using System.ComponentModel;
 using System.Linq;
+using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.Generation;
@@ -51,6 +52,8 @@ namespace TiaMcpServer.ModelContextProtocol
                     var result = OfflineToolExecution.ReadDocument(temp == null ? nameof(filePath) : null,
                         () => LibraryBlockComparison.Compare(card, path, parameter, guidelineProfile, offset, limit));
                     foreach (var kv in result.ToList()) meta[kv.Key] = kv.Value?.DeepClone();
+                    // The envelope pages by a top-level hunk count, as for ComparePlcBlockDocuments.
+                    if (result["diff"] is JsonObject d) meta["hunkCount"] = d["hunkCount"]!.DeepClone();
                     meta["apiCallSuccess"] = true;
                     int gaps = result["interfaceGaps"]!["counts"]!.AsObject().Sum(c => c.Value!.GetValue<int>());
                     var diff = result["diff"];

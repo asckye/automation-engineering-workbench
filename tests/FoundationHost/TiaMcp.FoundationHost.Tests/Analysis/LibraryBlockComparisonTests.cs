@@ -161,6 +161,7 @@ public sealed class LibraryBlockComparisonTests : IDisposable
     [InlineData(Valve, "wincc-unified", 0, 100, "guidelineProfile")]
     [InlineData(Valve, "plc-core,library-unit", 0, 100, "guidelineProfile")]
     [InlineData(Valve, "plc-core,", 0, 100, "guidelineProfile")]
+    [InlineData("lib:a/b\n", "plc-core", 0, 100, "libraryBlock")]
     [InlineData(Valve, "plc-core", 0, 0, "limit")]
     [InlineData(Valve, "plc-core", 0, 501, "limit")]
     [InlineData(Valve, "plc-core", -1, 100, "offset")]
@@ -248,5 +249,132 @@ public sealed class LibraryBlockComparisonTests : IDisposable
         Assert.Equal("{\"part\":\"diff\",\"reason\":\"Documents exceed the diff bound of 60000 normalized lines per side.\"}",
             Assert.Single(notRun)!.ToJsonString());
         Assert.Throws<ArgumentException>(() => LibraryBlockComparison.LineDiff(() => throw new ArgumentException("Other failure."), new JsonArray()));
+    }
+
+    [Fact]
+    public void Refusals_use_this_tools_wording()
+    {
+        foreach (var profile in new[] { "PLC-core", "wincc-unified", "plc-core,library-unit", "plc-core,", "unknown" })
+        {
+            var error = Assert.Throws<AdapterPreconditionException>(() => LibraryBlockComparison.ValidateArguments(Valve, profile, 0, 100));
+            Assert.Equal("guidelineProfile", error.ParamName);
+            Assert.StartsWith("Set guidelineProfile to plc-core or leave it empty for this tool.", error.Message);
+        }
+        var reference = Assert.Throws<AdapterPreconditionException>(() => LibraryBlockComparison.ValidateArguments("lib:a/b\n", "", 0, 100));
+        Assert.StartsWith("Set libraryBlock to a card ref lib:<packageId>/<name>", reference.Message);
+    }
+
+    [Fact]
+    public void Return_only_card_compares_no_pins()
+    {
+        ComponentLibraryFixture.Write(Path.Combine(Store.UserRoot, "example.returns", "1.0.0"), (manifest, library) =>
+        {
+            manifest["id"] = "example.returns";
+            library["types"]!.AsArray().Single(t => (string?)t!["id"] == "fc.external")!["returnType"] = "Int";
+        });
+        const string Reference = "lib:example.returns/FC_External";
+        Assert.Equal("{\"return\":\"Int\"}", LibraryBlockComparison.Resolve(Store, Reference).Json["interface"]!.ToJsonString());
+        var path = Write("FC_Copy.scl", "FUNCTION \"FC_Copy\" : Int\nVERSION : 0.1\nVAR_INPUT\n    Value : Int;\nEND_VAR\nBEGIN\n"
+            + "    #FC_Copy := #Value;\nEND_FUNCTION\n");
+        var result = Compare(Reference, path, "");
+        Assert.Equal("none", (string?)result["library"]!["interfaceSource"]);
+        var gaps = result["interfaceGaps"]!;
+        Assert.False((bool?)gaps["compared"]);
+        Assert.Empty(gaps["gaps"]!.AsArray());
+        Assert.True((bool?)result["blockTypeMatches"]);
+        Assert.Empty(Items(result, "compare-pin-extra"));
+        Assert.Empty(Items(result, "compare-reuse"));
+        Assert.Equal("The library card declares no interface; pins are not compared.",
+            (string?)result["notRun"]!.AsArray().Single(r => (string?)r!["part"] == "interfaceGaps")!["reason"]);
+    }
+
+    [Theory]
+    [InlineData("risingEdge", "DA012")]
+    [InlineData("fallingEdge", "DA012")]
+    [InlineData("level", "DA011")]
+    public void Call_contract_direction_default_comment_and_return_items(string trigger, string triggerRule)
+    {
+        string directory = Path.Combine(Store.UserRoot, "example.contract", "1.0.0");
+        ComponentLibraryFixture.Write(directory, (manifest, library) =>
+        {
+            manifest["id"] = "example.contract";
+            var types = library["types"]!.AsArray();
+            var valve = types.Single(t => (string?)t!["id"] == "fb.valve2Pos")!;
+            // Pins come from the edited source: a Start trigger, an inOut pin, a pin default and comments.
+            valve["interface"] = new JsonObject();
+            valve["callContract"] = new JsonObject { ["trigger"] = new JsonObject { ["pin"] = "Start", ["kind"] = trigger },
+                ["recommendedDefaults"] = new JsonObject { ["CycleMs"] = "100" } };
+            string source = Path.Combine(directory, "sources", "plc", "FB_Valve2Pos.scl");
+            string comments = string.Concat(Enumerable.Range(0, 12).Select(i => "    // Library note " + i + ".\n"));
+            File.WriteAllText(source, File.ReadAllText(source).Replace("Permit : Bool;", "Start : Bool;\n    Permit : Bool;")
+                .Replace("CycleMs : DInt;", "CycleMs : DInt := 100;")
+                .Replace("VAR_OUTPUT", "VAR_IN_OUT\n    Shared : Bool;\nEND_VAR\nVAR_OUTPUT")
+                .Replace("BEGIN\n", "BEGIN\n" + comments));
+            File.WriteAllText(Path.Combine(directory, "sources", "plc", "FC_Scale.scl"),
+                "FUNCTION \"FC_Scale\" : Real\nVERSION : 1.0\nVAR_INPUT\n    Raw : Int;\nEND_VAR\nBEGIN\n    #FC_Scale := INT_TO_REAL(#Raw);\nEND_FUNCTION\n");
+            types.Add(new JsonObject { ["id"] = "fc.scale", ["kind"] = "FC", ["version"] = "1.0.0", ["interface"] = new JsonObject(),
+                ["implementations"] = new JsonArray(new JsonObject { ["kind"] = "sclSource", ["files"] = new JsonArray("sources/plc/FC_Scale.scl"),
+                    ["releases"] = valve["implementations"]![0]!["releases"]!.DeepClone() }) });
+        });
+
+        var block = Write("FB_Contract.scl", "FUNCTION_BLOCK \"FB_Contract\"\nVERSION : 0.1\nVAR_INPUT\n    Permit : Bool;\n    OpenFeedback : Bool;\n"
+            + "    ClosedFeedback : Bool;\n    CycleMs : DInt := 50;\n    TravelTimeoutMs : DInt;\n    Shared : Bool;\nEND_VAR\nVAR_OUTPUT\n"
+            + "    OpenCommand : Bool;\n    CloseCommand : Bool;\nEND_VAR\nBEGIN\n    #OpenCommand := #Permit;\n    #CloseCommand := NOT #Permit;\n"
+            + "END_FUNCTION_BLOCK\n");
+        var result = Compare("lib:example.contract/FB_Valve2Pos", block, "");
+        Assert.Equal("source", (string?)result["library"]!["interfaceSource"]);
+        Assert.Equal("{\"missing\":1,\"extra\":0,\"typeDiffers\":0,\"directionDiffers\":1,\"defaultDiffers\":1,\"returnDiffers\":0}",
+            result["interfaceGaps"]!["counts"]!.ToJsonString());
+        Assert.Equal("{\"kind\":\"defaultDiffers\",\"pin\":\"CycleMs\",\"librarySection\":\"in\",\"blockSection\":\"in\",\"libraryDefault\":\"100\","
+            + "\"blockDefault\":\"50\"}", result["interfaceGaps"]!["gaps"]!.AsArray().Single(g => (string?)g!["kind"] == "defaultDiffers")!.ToJsonString());
+
+        void Cited(string id, string domain, string? rule, string? symbol)
+        {
+            var item = Assert.Single(Items(result, id));
+            Assert.Equal(domain, (string?)item["domain"]);
+            Assert.Equal("library", (string?)item["basis"]);
+            Assert.Equal(symbol, (string?)item["symbol"]);
+            if (rule == null)
+            {
+                Assert.Null(item["guidelineRules"]);
+                Assert.Null(item["siosEntryId"]);
+                return;
+            }
+            Assert.Equal("[\"" + rule + "\"]", item["guidelineRules"]!.ToJsonString());
+            Assert.Equal("81318674", (string?)item["siosEntryId"]);
+        }
+        Cited("compare-trigger", "DA", triggerRule, "Start");
+        Assert.Equal("The library block is started by Start (" + trigger + "). Provide a Bool input Start with the same trigger so the block can be "
+            + "swapped.", (string?)Items(result, "compare-trigger").Single()["message"]);
+        Cited("compare-pin-direction", "PE", "PE003", "Shared");
+        Assert.Equal("Pin Shared is inOut in the library block and in here. Structured data is passed by reference as InOut.",
+            (string?)Items(result, "compare-pin-direction").Single()["message"]);
+        Cited("compare-comments", "NF", "NF002", null);
+        Cited("compare-recommended-default", "DA", null, "CycleMs");
+        Assert.Equal("The library recommends CycleMs := 100; this block starts with 50.",
+            (string?)Items(result, "compare-recommended-default").Single()["message"]);
+        Cited("compare-pin-missing", "DA", null, "Start");
+        Assert.Empty(Items(result, "compare-return"));
+
+        var scale = Compare("lib:example.contract/FC_Scale", Write("FC_Scale.scl", "FUNCTION \"FC_Scale\" : Int\nVERSION : 0.1\nVAR_INPUT\n"
+            + "    Raw : Int;\nEND_VAR\nBEGIN\n    #FC_Scale := #Raw;\nEND_FUNCTION\n"), "");
+        Assert.Equal("{\"kind\":\"returnDiffers\",\"pin\":\"Ret_Val\",\"libraryType\":\"Real\",\"blockType\":\"Int\"}",
+            Assert.Single(scale["interfaceGaps"]!["gaps"]!.AsArray())!.ToJsonString());
+        var returns = Assert.Single(Items(scale, "compare-return"));
+        Assert.Equal("warning", (string?)returns["severity"]);
+        Assert.Null(returns["guidelineRules"]);
+        Assert.Equal("The library function returns Real; this block returns Int.", (string?)returns["message"]);
+        Assert.Empty(Items(scale, "compare-reuse"));
+    }
+
+    [Fact]
+    public void Block_mode_keeps_the_export_path_out_of_the_result()
+    {
+        string export = Write("FB_ValveCopy.scl", File.ReadAllText(Fixture("FB_ValveCopy.scl")));
+        var result = LibraryBlockComparison.Compare(LibraryBlockComparison.Resolve(Store, Valve), export, "blockPath", "plc-core", 0, 100);
+        Assert.NotNull(result["guideline"]);
+        string text = result.ToJsonString();
+        Assert.DoesNotContain(root.Replace("\\", "\\\\"), text);
+        Assert.DoesNotContain(Path.GetFileName(root), text);
     }
 }
