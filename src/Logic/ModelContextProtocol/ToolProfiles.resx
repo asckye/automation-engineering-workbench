@@ -45927,6 +45927,7 @@
         "sourceName": "ListStandardPackages",
         "profiles": [
           "full",
+          "lite",
           "plc-foundation"
         ],
         "arguments": {},
@@ -55647,6 +55648,7 @@
         "sourceName": "ListStandardPackages",
         "profiles": [
           "full",
+          "lite",
           "plc-foundation"
         ],
         "arguments": {},
@@ -63149,6 +63151,7 @@
         "sourceName": "ListStandardPackages",
         "profiles": [
           "full",
+          "lite",
           "plc-foundation"
         ],
         "arguments": {},
@@ -68994,6 +68997,7 @@
         "sourceName": "ListStandardPackages",
         "profiles": [
           "full",
+          "lite",
           "plc-foundation"
         ],
         "arguments": {},
@@ -75365,6 +75369,7 @@
         "sourceName": "ListStandardPackages",
         "profiles": [
           "full",
+          "lite",
           "plc-foundation"
         ],
         "arguments": {},
@@ -82201,6 +82206,7 @@
         "sourceName": "ListStandardPackages",
         "profiles": [
           "full",
+          "lite",
           "plc-foundation"
         ],
         "arguments": {},
@@ -89398,6 +89404,7 @@
         "sourceName": "ListStandardPackages",
         "profiles": [
           "full",
+          "lite",
           "plc-foundation"
         ],
         "arguments": {},
@@ -97850,6 +97857,7 @@
         "sourceName": "ListStandardPackages",
         "profiles": [
           "full",
+          "lite",
           "plc-foundation"
         ],
         "arguments": {},

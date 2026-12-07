@@ -32979,7 +32979,8 @@
             "Read ok, error and meta.outcome/execution/completeness first. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs.",
             "Retain data.evidence, data.executed and per-item result envelopes. Native behaviorPolicy=current carries UNVERIFIED_BEHAVIOR until acceptance.",
             "On a project-authored precondition refusal, read error.message and error.details.parameter for the exact reason and argument. Native or unknown exceptions retain generic privacy-safe messages; inspect the structured evidence without inferring unreported native details.",
-            "After attachment, verify data.projectFile exactly matches the selected discovery projectPath. Use that same exact value as expectedProjectFile on every real call."
+            "After attachment, verify data.projectFile exactly matches the selected discovery projectPath. Use that same exact value as expectedProjectFile on every real call.",
+            "data.libraries appears only when component libraries are enabled for AI use; search them with ListStandardPackages(query)."
           ],
           "note": "Call with no arguments. Reads this session’s cached attachment and project binding. After attachment, verify data.projectFile exactly matches the selected discovery projectPath. Use that same exact value as expectedProjectFile on every real call.",
           "verified": {
@@ -38009,11 +38010,27 @@
         },
         "ListStandardPackages": {
           "arguments": {},
-          "operations": {},
-          "note": "Call with no arguments. Lists the validated standard packages available to this host. Offline inventory. Repository packages are read-only; exact installed id/version and canonical hashes are returned.",
+          "parameters": {
+            "query": {
+              "meaning": "Words from the block name, title, description or pin names; empty lists packages.",
+              "exampleValue": "valve",
+              "requiresBinding": false
+            }
+          },
+          "operations": {
+            "query": {
+              "argumentsMode": "complete",
+              "arguments": {
+                "query": "valve"
+              },
+              "meaning": "Search enabled component libraries for reusable blocks; returns interface cards."
+            }
+          },
+          "note": "Call with no arguments to list the validated standard packages, or with query to search enabled component libraries. Offline inventory. Repository packages are read-only; exact installed id/version and canonical hashes are returned.",
           "validation": "Offline contract and regression checks; native acceptance NOT RUN. No Openness calls.",
           "resultReading": [
-            "Read ok/error and meta.outcome/execution. data.contentHash binds every package resource; data.machineHash binds the complete canonical machine. A preview has executed=false. Inputs/target changes invalidate data.planHash; re-preview before execution."
+            "Read ok/error and meta.outcome/execution. data.contentHash binds every package resource; data.machineHash binds the complete canonical machine. A preview has executed=false. Inputs/target changes invalidate data.planHash; re-preview before execution.",
+            "With query, data.matches are interface cards: interface.in/out/inOut pins with type, optional default and comment; interfaceSource is declared, source or none; requires lists package blocks to import first and unresolved names outside the package; callContract states trigger, OB classes, exclusive pins and recommended defaults. Empty matches with an empty store is normal. issues lists packages that could not be indexed."
           ]
         },
         "DescribeStandardPackage": {
@@ -59132,7 +59149,8 @@
             "Read ok, error and meta.outcome/execution/completeness first. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs.",
             "Retain data.evidence, data.executed and per-item result envelopes. Native behaviorPolicy=current carries UNVERIFIED_BEHAVIOR until acceptance.",
             "On a project-authored precondition refusal, read error.message and error.details.parameter for the exact reason and argument. Native or unknown exceptions retain generic privacy-safe messages; inspect the structured evidence without inferring unreported native details.",
-            "After attachment, verify data.projectFile exactly matches the selected discovery projectPath. Use that same exact value as expectedProjectFile on every real call."
+            "After attachment, verify data.projectFile exactly matches the selected discovery projectPath. Use that same exact value as expectedProjectFile on every real call.",
+            "data.libraries appears only when component libraries are enabled for AI use; search them with ListStandardPackages(query)."
           ],
           "note": "Call with no arguments. Reads this session’s cached attachment and project binding. After attachment, verify data.projectFile exactly matches the selected discovery projectPath. Use that same exact value as expectedProjectFile on every real call.",
           "verified": {
@@ -75014,11 +75032,27 @@
         },
         "ListStandardPackages": {
           "arguments": {},
-          "operations": {},
-          "note": "Call with no arguments. Lists the validated standard packages available to this host. Offline inventory. Repository packages are read-only; exact installed id/version and canonical hashes are returned.",
+          "parameters": {
+            "query": {
+              "meaning": "Words from the block name, title, description or pin names; empty lists packages.",
+              "exampleValue": "valve",
+              "requiresBinding": false
+            }
+          },
+          "operations": {
+            "query": {
+              "argumentsMode": "complete",
+              "arguments": {
+                "query": "valve"
+              },
+              "meaning": "Search enabled component libraries for reusable blocks; returns interface cards."
+            }
+          },
+          "note": "Call with no arguments to list the validated standard packages, or with query to search enabled component libraries. Offline inventory. Repository packages are read-only; exact installed id/version and canonical hashes are returned.",
           "validation": "Offline contract and regression checks; native acceptance NOT RUN. No Openness calls.",
           "resultReading": [
-            "Read ok/error and meta.outcome/execution. data.contentHash binds every package resource; data.machineHash binds the complete canonical machine. A preview has executed=false. Inputs/target changes invalidate data.planHash; re-preview before execution."
+            "Read ok/error and meta.outcome/execution. data.contentHash binds every package resource; data.machineHash binds the complete canonical machine. A preview has executed=false. Inputs/target changes invalidate data.planHash; re-preview before execution.",
+            "With query, data.matches are interface cards: interface.in/out/inOut pins with type, optional default and comment; interfaceSource is declared, source or none; requires lists package blocks to import first and unresolved names outside the package; callContract states trigger, OB classes, exclusive pins and recommended defaults. Empty matches with an empty store is normal. issues lists packages that could not be indexed."
           ]
         },
         "DescribeStandardPackage": {

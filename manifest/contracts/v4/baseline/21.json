@@ -935,6 +935,7 @@
     "ListPlcWatchTables",
     "ListPortalProcessProjects",
     "ListStagedImportFiles",
+    "ListStandardPackages",
     "ListTechnologyObjects",
     "ListToolCategories",
     "OpenProject",
@@ -28205,10 +28206,16 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "descriptionSha256": "07f2f1da39e6a169b0556f64fa47861239990d2f60beeee6a02e400a7e3df648",
+      "descriptionSha256": "459f8d8bebe5c230243993f41f299f326f71509706833cf159c96a88d4ea516a",
       "inputSchema": {
         "additionalProperties": false,
-        "properties": {},
+        "properties": {
+          "query": {
+            "default": "",
+            "description": "Optional search over enabled component libraries (1-200 characters; every whitespace-separated term must match a block name, type id, title, description or pin). Empty lists packages.",
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "name": "ListStandardPackages",

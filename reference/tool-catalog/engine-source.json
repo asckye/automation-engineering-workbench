@@ -17136,8 +17136,15 @@
       "path": "src/Shared/Host/GenerationTools.cs",
       "owner": "GenerationTools",
       "domain": "Project",
-      "signature": "public CallToolResult ListStandardPackages()",
-      "parameters": {}
+      "signature": "public CallToolResult ListStandardPackages(\n            [Description(\"Optional search over enabled component libraries (1-200 characters; every whitespace-separated term must match a \"\n                + \"block name, type id, title, description or pin). Empty lists packages.\")] string query = \"\")",
+      "parameters": {
+        "query": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "Optional search over enabled component libraries (1-200 characters; every whitespace-separated term must match a block name, type id, title, description or pin). Empty lists packages.",
+          "value": ""
+        }
+      }
     },
     "ManageStandardPackage": {
       "method": "ManageStandardPackage",

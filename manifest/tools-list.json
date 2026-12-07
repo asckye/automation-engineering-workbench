@@ -9,13 +9,13 @@
   "toolCount": 524,
   "note": "Full product roster. Lite advertises the unified proposal, shared Foundation tools, F00, discovery bridge and host-only tools intersected with this release. Withdrawn lifecycle tools are absent. Runtime tools/list is authoritative.",
   "callDiscipline": {
-    "parameters": 2940,
+    "parameters": 2941,
     "parametersUndocumented": 769,
     "parametersFromVocabulary": 769,
     "toolsWithUndocumentedParameters": 203,
     "toolsWithEnumHints": 175,
     "enumHints": 273,
-    "defaultHints": 1700,
+    "defaultHints": 1701,
     "examplesCurated": 524,
     "recipes": 55
   },
@@ -2470,8 +2470,10 @@
       "operationInferred": false,
       "method": "FoundationV4Tool.InvokeAsync",
       "returnType": "CallToolResult",
-      "parameters": [],
-      "description": "[L1][Project][READ] List validated repository and user standard packages with exact id/version, canonical content hash, inventory and release targets. Repository templates/standards is read-only; user packages live under bundle data/standards. Offline on all eight releases; no Openness calls. Examples: GetToolUsage(toolName).",
+      "parameters": [
+        "query"
+      ],
+      "description": "[L1][Project][READ] List validated repository and user standard packages with exact id/version, canonical content hash, inventory and release targets. Repository templates/standards is read-only; user packages live under bundle data/standards. query searches enabled component libraries and returns interface cards (pins, defaults, dependencies, call contract) for reuse. Offline on all eight releases; no Openness calls. Examples: GetToolUsage(toolName).",
       "example": "{}"
     },
     {
