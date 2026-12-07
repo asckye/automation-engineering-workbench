@@ -11810,6 +11810,238 @@
           "identifier": "/studio-gui/minimumPassed:1693->1692"
         }
       ]
+    },
+    {
+      "task": "ARCH-2B-2",
+      "maintainerDate": "2026-12-07",
+      "reason": "维护者 2026-12-07 在对话中确认：按 2026-12-03 常设批准直接删除 Studio 桥接（ADR 0056 阶段表 :77 与 plan.md ARCH-2B 行）。 The bridge-only residue in Studio Core is deleted (RpcDispatcher, BridgeChannel, VciReadOnlyBinding, session factories, loader and resolver, mock session), together with the TiaSharedAdapterPaths switch and the BundleLayout bridge helpers and anchors. Removed only because their subject code is deleted: the registered suite vci-read-only-binding (13 cases), five test files, ten tests and 29 data rows or assertions (dispatcher golden rows, bridge anchor rows, the PortalProcess dispatcher proxy assertion). New negative tests prove Studio Core has no bridge types, BundleLayout has no bridge members or anchors, the switch is gone and the environment doctor no longer mentions the bridge. No minimum is lowered: studio-core rises from 512 to 553 (571 pass after the change) and kept-code stays 5155. Native-call coverage of the V21 and V14 SP1 adapters keeps the same Openness call-site set; only four non-Siemens enumerator sites in BundleLayout.FindAnchorRoot move IL offset. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/BundleLayoutData.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:656b7d1ee511b4227be9cdcde19117ae9b7bc762b27e0b653369b74809df04af:1"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/BundleLayoutData.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:67d8ec83db95f03ab502369efb6c1a95e55fd69bf88a12db214611d68f8ebc00:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/BundleLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:1d252d7f609d9c31be06a4334262b57f831f030cea93d9b19538dbc60496d0ef:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/BundleLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:656b7d1ee511b4227be9cdcde19117ae9b7bc762b27e0b653369b74809df04af:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/BundleLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:67d8ec83db95f03ab502369efb6c1a95e55fd69bf88a12db214611d68f8ebc00:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/AdapterTiaSessionTests.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:d6acca31c43cdb1a3e6e31ef978f5e7ed79d4e7e8cee883efd3d241832d157ea"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:076de6e730df0b4c3860877a0f619c6ac11f8aefd78313ac793a2a703c026869:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:082e9a64c3c2a6f58c59b88666595fee7bada73d9ce15b32889da7d6fb10e2d3:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:0d6290b37534c42784e0bd5b1c0d46f29e23e3bbe3852433434de8c86d5d8a7e:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:18d10c7d2b4b04aaf04254d1ae5d655a5dc0407cbcdd5a8c3986e985370f36ee:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:23c65e1c85c1665e790e41adec6896a2f5353e09cce2f75bb0307c5670a93035:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:2a982415611b582a7aec5f980b428438dec2f1b3feea16415407c62bcf203a55:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:33dc81806add73396351eb9873006f45ac8f4a5998a6180801df45ac5d04e8b2:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:6a96dfab1c1e23e22883a1f04b1c2ee5bd3dc485a0e10740b4b4757ab818d22c:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:8bacbf15a33959ee066af7a77e9ef87e393725f4d28307d3f1496fb2c47b0d36:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:98089e6d36f78e9766c9ea34d5acb3611f3a92cd81c5eb102095d924ffc7d08b:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:b321c6ee31e5eed802d3d6a16cecf3ae3762665a993cdffbe69b0617bd263da2:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:b3283bf184bb082f364b8537776bc6b15fce2ff9f9acb3fb11ae87da394bfd4b:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:bb74d26a0dedc050716bdebe432157bb41b96d77e1da3d1955b1877dd7990540:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:c0a74127044da5bbefaeae8f5664aa6b382afc20f0c85fa5bb8a0af669cbba57:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:c89a148be40e6752261e3038609a4b68de22fa3bfdaf32f884edffb8480b9bbe:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:ca3bf600db1cec7f9cf30bfb65a9b1d4beba1f503d13ddb995de687b1a4529b1:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:ce1ea9cfc0beb7ab144d68aaa297fda1d40f52fe860fe5d2739c9646f35cc0c9:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:d9b10c22349801a27018e79df0959529b16ff9950542e68b2d03c274bdda87ee:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:e547d6af3a49d879600d5964d029e624555468ffb818632337a84bb497f4d07b:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:f072cbec3bf8841871d4284230c5e983dc211a56837aed862487148f947d1a1f:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:fc5d84498df2a33daa70f837cfa4f73eba8cd8c564816337be050307d081cb2c:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaOpenness.Core.Tests.BridgeJsonGoldenTests/Dispatcher_keeps_the_original_exception_type_stack_and_inner_message( ):7dd21e0b138bbdee6fd8bb286bd03e5d24af345fea67ce93024e194c669273d3"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaOpenness.Core.Tests.BridgeJsonGoldenTests/Every_RPC_method_matches_the_old_request_result_arguments_and_progress( string method ):17258b832840c9de7b6f09f04c619d01c1b65625147825780e7cfbd08b7e72ed"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/BridgeJsonGoldenTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaOpenness.Core.Tests.BridgeJsonGoldenTests/Parameter_defaults_coercions_and_error_texts_match_the_old_dispatcher( string method , string parameters ):c1a47b018330042c5dbe30664921decacf3d0cc29b0eb9d9408f1a9993ac45ff"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/LegacyRpcDispatcher.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:3741535d16ca855ee7dfc53178c9d9c6801bfa6a8a58221c99657e929d9708dc"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/MockJsonPersistenceTests.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:d63266a6f3f732296bb63db7c02405fc7d83dca723e8dcf3d2de6b2df5e8f03f"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/MockTiaSessionTests.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:54c38830044aa6e984c4df5f1d3b8a4bcc19d50b84b0548d4f9f1f3d88d9d8ee"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/PortalProcessConnectionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Core.Tests.PortalProcessConnectionTests.SessionProxy/Invoke( MethodInfo method , object [  ] args ):a373380f1f6b761915d55fd381c4e0dbcf8aecff1a0ce37519deaf4572a002bd:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/PortalProcessConnectionTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaOpenness.Core.Tests.PortalProcessConnectionTests/Bridge_forwards_the_optional_PID_once_and_preserves_other_arguments( string json , int ? expected ):d1a8971225abf25d906b037a0ce22bab0f7012c39e5e5cf78930166af9857b59"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/PortalProcessConnectionTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaOpenness.Core.Tests.PortalProcessConnectionTests/Bridge_preserves_refusal_without_retry_or_start( string reason ):9b2d8accad0ca877431b428dfffc07912d017553b1f8474cdcf71219ec70d883"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/PortalProcessConnectionTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaOpenness.Core.Tests.PortalProcessConnectionTests/Bridge_reports_all_candidate_fields_as_structured_error_data( ):d6ec7c65bf42efda1c6f35da03120e0f291189eb30a160023d88afa831709e2c"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/PortalProcessConnectionTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaOpenness.Core.Tests.PortalProcessConnectionTests/Bridge_validates_PID_before_resolving_or_entering_the_backend( string json ):5eb91fa3a1068a9b8a3bd9eeac44d88108368d61b2de465c608205a9cfe76c56"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/PortalProcessConnectionTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaOpenness.Core.Tests.PortalProcessConnectionTests/Process_selection_channel_reply_is_a_known_refusal_and_the_selected_retry_advances_binding_once( ):03977e95284e29919d19172353515ac5001091f0a848f11227288eaca4a1f443"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/StudioBundleLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:1d252d7f609d9c31be06a4334262b57f831f030cea93d9b19538dbc60496d0ef:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/StudioBundleLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:78f04303ffda70f4b18d7a0d1bc7afc9dd5be3ae38c04a148e5ac583f4d303cd:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/StudioBundleLayoutTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaOpenness.Core.Tests.StudioBundleLayoutTests/Nested_incomplete_bundle_never_borrows_outer_bridge( ):e4d983d78a3f2f0f34bc3371d8c5c9516eac27d5d94ad98a353dd37b5b064128"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/StudioBundleLayoutTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaOpenness.Core.Tests.StudioBundleLayoutTests/Products_bridge_and_adapters_have_one_path_per_selected_layout( string anchor ):20782f6736c75784a18bb16553b39d84b20ab7f33a532205741c6703d6148ecc"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/VciReadOnlyBindingTests.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:d5abe5160c8ee23dc146d0852c105d67e2850635bf263bc2fe62d11e12178782"
+        },
+        {
+          "path": "tests/test-suites.json",
+          "kind": "suite-removed",
+          "identifier": "/vci-read-only-binding:fafcca94a39dd48d732e33ebd28585508129633240fee65cddb2447058281b0c"
+        }
+      ]
     }
   ]
 }
