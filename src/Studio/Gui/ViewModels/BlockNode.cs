@@ -12,7 +12,7 @@ namespace TiaOpenness.Gui.ViewModels;
 /// <see cref="BlockRow"/> the export works from.
 ///
 /// The tree mirrors the TIA project tree — the categories, then the block folders as the engineer
-/// made them — rather than the slash-separated paths the bridge speaks in. Those paths are how the
+/// made them — rather than the slash-separated paths the MCP tools speak in. Those paths are how the
 /// protocol addresses a block; they are not how anyone thinks about their program.
 ///
 /// Folders own no selection state of their own. Ticking one ticks the blocks underneath, and a

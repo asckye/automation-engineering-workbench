@@ -53,7 +53,7 @@ namespace TiaOpenness.Core.Environment
                 Status = ok ? CheckStatus.Pass : CheckStatus.Fail,
                 Detail = ok ? "x64" : "x86",
                 Remedy = ok ? null
-                    : "Siemens.Engineering.dll is x64-only. Build the bridge with <PlatformTarget>x64</PlatformTarget>.",
+                    : "Siemens.Engineering.dll is x64-only. Start the 64-bit Workbench from the delivery package.",
             };
         }
 
@@ -69,7 +69,7 @@ namespace TiaOpenness.Core.Environment
                 Title = ".NET Framework 4.8 or later",
                 Status = ok ? CheckStatus.Pass : CheckStatus.Fail,
                 Detail = release == 0 ? "not detected" : "Release " + release,
-                Remedy = ok ? null : "Install the .NET Framework 4.8 runtime, then restart the bridge.",
+                Remedy = ok ? null : "Install the .NET Framework 4.8 runtime, then restart the Workbench. The PLC workers need it.",
             };
         }
 
@@ -84,7 +84,7 @@ namespace TiaOpenness.Core.Environment
                     Status = CheckStatus.Fail,
                     Detail = "no installation found",
                     Remedy = "Install TIA Portal V14 SP1, V15.1 or V16-V21 with the Openness option enabled. " +
-                             "The bridge looks in HKLM\\SOFTWARE\\Siemens\\Automation\\Openness and in " +
+                             "The Workbench looks in HKLM\\SOFTWARE\\Siemens\\Automation\\Openness and in " +
                              "%ProgramFiles%\\Siemens\\Automation\\Portal V**\\PublicAPI.",
                 };
             }
@@ -128,8 +128,8 @@ namespace TiaOpenness.Core.Environment
             if (installations.Count > 1 && installations.Any(i => i.IsModular) && installations.Any(i => !i.IsModular))
             {
                 check.Status = CheckStatus.Warn;
-                check.Remedy = "Both layouts are installed. One bridge process binds one version; " +
-                               "pass --openness-version to choose the matching prebuilt adapter.";
+                check.Remedy = "Both layouts are installed. Each PLC worker binds one version; " +
+                               "select the release that matches the project.";
             }
             return check;
         }
@@ -199,8 +199,8 @@ namespace TiaOpenness.Core.Environment
                     Title = "TIA Portal process",
                     Status = CheckStatus.Pass,
                     Detail = running
-                        ? "running, " + processes.Length + " instance(s) - the bridge can attach"
-                        : "not running - the bridge will start one on connect",
+                        ? "running, " + processes.Length + " instance(s) - the MCP operator session can attach"
+                        : "not running - start TIA Portal before attaching",
                 };
             }
             finally
@@ -226,7 +226,7 @@ namespace TiaOpenness.Core.Environment
             };
         }
 
-        /// <summary>Human-readable console rendering used by the CLI and the bridge banner.</summary>
+        /// <summary>Human-readable console rendering of the report.</summary>
         public static string Format(DoctorReport report)
         {
             var sb = new System.Text.StringBuilder();
