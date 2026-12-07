@@ -10,6 +10,7 @@ using System.Xml;
 using System.Xml.Linq;
 using System.Xml.XPath;
 using TiaMcp.Adapters.Contracts;
+using TiaMcp.Logic.Generation;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -17,11 +18,18 @@ namespace TiaMcpServer.ModelContextProtocol
     public static partial class EngineeringQualityAudit
     {
         public static JsonObject Audit(string directory, string rulesJson, string blockNamePattern, int maxNetworks, bool semanticRules = false,
-            bool preflight = false, string schemaDirectory = "", string guidelineProfile = "")
+            bool preflight = false, string schemaDirectory = "", string guidelineProfile = "", bool componentLibraries = false) =>
+            Audit(directory, rulesJson, blockNamePattern, maxNetworks, semanticRules, preflight, schemaDirectory, guidelineProfile,
+                preflight && componentLibraries ? PlcLibraryContractAnalyzer.LoadEnabled() : null);
+
+        // libraries: the enabled component-library cards; null leaves the preflight without the libraryContracts check.
+        internal static JsonObject Audit(string directory, string rulesJson, string blockNamePattern, int maxNetworks, bool semanticRules,
+            bool preflight, string schemaDirectory, string guidelineProfile, LibraryIndex? libraries)
         {
             if (!preflight && !string.IsNullOrEmpty(schemaDirectory))
                 throw new AdapterPreconditionException("schemaDirectory belongs to preflight.", "schemaDirectory");
             var import = preflight ? new ImportPreflight(schemaDirectory) : null;
+            var contracts = import != null && libraries != null ? new PlcLibraryContractAnalyzer(libraries) : null;
             semanticRules |= preflight;
             if (!Path.IsPathRooted(directory) || !Directory.Exists(directory))
                 throw new AdapterPreconditionException("Supply an existing absolute export directory.", "directoryPath");
@@ -86,6 +94,11 @@ namespace TiaMcpServer.ModelContextProtocol
                 import?.Semantic.Record(row["severity"]!.GetValue<string>());
                 if (KeepNextFinding()) findings.Add(row);
             }
+            void LibraryFinding(JsonObject row)
+            {
+                import!.LibraryContracts.Record(row["severity"]!.GetValue<string>());
+                if (KeepNextFinding()) findings.Add(row);
+            }
             var fbNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var skipped = new JsonArray();
             var notCovered = new JsonArray();
@@ -104,6 +117,8 @@ namespace TiaMcpServer.ModelContextProtocol
                         + ") suggest more than one PLC or unit in this directory. Cross-block results may mix programs." });
                 foreach (var finding in PlcCrossBlockHazardAnalyzer.Analyze(index, notCovered))
                     SemanticFinding(finding);
+                if (contracts != null)
+                    foreach (var row in contracts.Finish(index)) LibraryFinding(row);
             }
 
             void Inspect(string file, bool indexNames)
@@ -211,6 +226,11 @@ namespace TiaMcpServer.ModelContextProtocol
                         foreach (var finding in PlcSemanticHazardAnalyzer.Analyze(doc, xml, fbNames, skipped))
                             SemanticFinding(finding);
                     }
+                    if (contracts != null)
+                    {
+                        activeCheck = import!.LibraryContracts;
+                        contracts.Collect(file, doc, xml);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -236,7 +256,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 };
             if (semanticRules)
                 report["semanticScope"] = new JsonObject { ["semanticRules"] = true, ["skipped"] = skipped, ["semanticNotCovered"] = notCovered };
-            if (import != null) report["preflight"] = import.Result(blocks.Count, skipped.Count, files.Count > 1000, totalFindings > findings.Count);
+            if (import != null) report["preflight"] = import.Result(blocks.Count, skipped.Count, files.Count > 1000, totalFindings > findings.Count,
+                contracts?.NotRun());
             if (guideline != null) report["guideline"] = guideline.Result();
             return report;
         }

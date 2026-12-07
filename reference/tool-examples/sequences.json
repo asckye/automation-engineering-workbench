@@ -2742,6 +2742,222 @@
     ]
   },
   {
+    "id": "sequence/library-first-batch-generate-plc-foundation",
+    "topic": "library-first-batch-generate",
+    "purpose": "Write several new PLC objects that call enabled component-library blocks, preflight them offline and import them in one approved batch.",
+    "preconditions": "The library blocks the callers use already exist in the target PLC (placed by the engineer, for example from a global library); this sequence does not place library blocks. Stage only complete exact-release SimaticML caller exports; library sources are never staged.",
+    "notes": "GetSessionState lists enabled libraries in data.libraries; without one, skip ListStandardPackages and write the code directly. Use the card's exact pin names and callContract. Never import file by file when two or more objects change: stage all files, preflight the directory and import them in one approved batch. compileAfter stays false; compile after the apply. To replace existing objects follow sequence/stage-program-overwrite.",
+    "releaseKeys": [
+      "14sp1",
+      "15.1",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21"
+    ],
+    "profile": "plc-foundation",
+    "kind": "call-sequence",
+    "validation": "Offline fixture/contract checked; native acceptance NOT RUN.",
+    "steps": [
+      {
+        "tool": "ListStandardPackages",
+        "arguments": {
+          "query": "valve"
+        },
+        "expect": "Pick a card from data.matches; use its exact pin names, types and callContract. Empty matches with an empty store is normal."
+      },
+      {
+        "tool": "StageImportFiles",
+        "arguments": {
+          "files": [
+            {
+              "fileName": "FB_Station.xml",
+              "kind": "simaticml",
+              "content": "<complete exact-release native Document XML for FB_Station>"
+            },
+            {
+              "fileName": "DB_Station.xml",
+              "kind": "simaticml",
+              "content": "<complete exact-release native Document XML for DB_Station>"
+            }
+          ],
+          "dryRun": false
+        },
+        "expect": "Approve staging of all caller files in one owned directory; retain the directory."
+      },
+      {
+        "tool": "AuditEngineeringExports",
+        "arguments": {
+          "directoryPath": "<directory from staging>",
+          "preflight": true
+        },
+        "expect": "Read data.preflight.passed and each check; with enabled libraries the libraryContracts row lists pin, type, trigger, exclusive-pin and OB-class findings. Fix the files and stage again before importing."
+      },
+      {
+        "tool": "ImportPlcProgramFromDirectory",
+        "arguments": {
+          "softwarePath": "<exact softwarePath from GetProjectTree>",
+          "sourceDir": "<directory from staging>",
+          "overwrite": false,
+          "importOrder": [
+            "FB_Station.xml",
+            "DB_Station.xml"
+          ],
+          "compileAfter": false,
+          "stopOnImportFailure": true,
+          "dryRun": true,
+          "regexName": "^[A-Za-z0-9_]+\\.xml$"
+        },
+        "expect": "Preview the create-only batch; retain planHash and data.importOrder."
+      },
+      {
+        "tool": "ImportPlcProgramFromDirectory",
+        "arguments": {
+          "softwarePath": "<exact softwarePath from GetProjectTree>",
+          "sourceDir": "<directory from staging>",
+          "overwrite": false,
+          "importOrder": [
+            "FB_Station.xml",
+            "DB_Station.xml"
+          ],
+          "compileAfter": false,
+          "stopOnImportFailure": true,
+          "dryRun": false,
+          "confirm": true,
+          "expectedProjectFile": "<exact bound project file>",
+          "expectedPlanHash": "<planHash from this same preview>",
+          "regexName": "^[A-Za-z0-9_]+\\.xml$"
+        },
+        "expect": "Approve the whole batch once with the preview hash and importOrder; newly imported objects can remain inconsistent until compiled."
+      },
+      {
+        "tool": "CompilePlcDiagnostics",
+        "arguments": {
+          "softwarePath": "<exact softwarePath from GetProjectTree>",
+          "dryRun": false,
+          "confirm": true,
+          "expectedProjectFile": "<exact bound project file from GetSessionState>"
+        },
+        "expect": "After the final successful generation/import, compile and inspect native state, errorCount and nested diagnostics before displaying the result. Stop on a failed or unknown write; never replay it."
+      },
+      {
+        "tool": "ShowObjectInEditor",
+        "arguments": {
+          "kind": "plcBlock",
+          "softwarePath": "<exact softwarePath from GetProjectTree>",
+          "objectPath": "FB_Station",
+          "dryRun": false
+        },
+        "expect": "After a successful write and compile/readback, show the result to the engineer watching TIA Portal. Skip this UI-only step when TIA runs without user interface. No approval or project change; use the exact written object path from readback (MIN-ESCAPE). Do not open an old object after a preview-only, refused or unknown write."
+      }
+    ]
+  },
+  {
+    "id": "sequence/library-first-batch-generate",
+    "topic": "library-first-batch-generate",
+    "purpose": "Write several new PLC objects that call enabled component-library blocks, preflight them offline and import them in one approved batch.",
+    "preconditions": "The library blocks the callers use already exist in the target PLC (placed by the engineer, for example from a global library); this sequence does not place library blocks. Stage only complete exact-release SimaticML caller exports; library sources are never staged.",
+    "notes": "GetSessionState lists enabled libraries in data.libraries; without one, skip ListStandardPackages and write the code directly. Use the card's exact pin names and callContract. Never import file by file when two or more objects change: stage all files, preflight the directory and import them in one approved batch. compileAfter stays false; compile after the apply. To replace existing objects follow sequence/stage-program-overwrite.",
+    "releaseKeys": [
+      "20",
+      "21"
+    ],
+    "profile": "full-engine",
+    "kind": "call-sequence",
+    "validation": "Offline fixture/contract checked; native acceptance NOT RUN.",
+    "steps": [
+      {
+        "tool": "ListStandardPackages",
+        "arguments": {
+          "query": "valve"
+        },
+        "expect": "Pick a card from data.matches; use its exact pin names, types and callContract. Empty matches with an empty store is normal."
+      },
+      {
+        "tool": "StageImportFiles",
+        "arguments": {
+          "files": [
+            {
+              "fileName": "FB_Station.xml",
+              "kind": "simaticml",
+              "content": "<complete exact-release native Document XML for FB_Station>"
+            },
+            {
+              "fileName": "DB_Station.xml",
+              "kind": "simaticml",
+              "content": "<complete exact-release native Document XML for DB_Station>"
+            }
+          ],
+          "dryRun": false
+        },
+        "expect": "Approve staging of all caller files in one owned directory; retain the directory."
+      },
+      {
+        "tool": "AuditEngineeringExports",
+        "arguments": {
+          "directoryPath": "<directory from staging>",
+          "preflight": true
+        },
+        "expect": "Read data.preflight.passed and each check; with enabled libraries the libraryContracts row lists pin, type, trigger, exclusive-pin and OB-class findings. Fix the files and stage again before importing."
+      },
+      {
+        "tool": "ImportPlcProgramFromDirectory",
+        "arguments": {
+          "softwarePath": "<exact softwarePath from GetProjectTree>",
+          "sourceDir": "<directory from staging>",
+          "overwrite": false,
+          "compileAfter": false,
+          "stopOnImportFailure": true,
+          "dryRun": true,
+          "regexName": "^[A-Za-z0-9_]+\\.xml$"
+        },
+        "expect": "Preview the create-only batch; retain planHash and data.importOrder."
+      },
+      {
+        "tool": "ImportPlcProgramFromDirectory",
+        "arguments": {
+          "softwarePath": "<exact softwarePath from GetProjectTree>",
+          "sourceDir": "<directory from staging>",
+          "overwrite": false,
+          "importOrder": [
+            "FB_Station.xml",
+            "DB_Station.xml"
+          ],
+          "compileAfter": false,
+          "stopOnImportFailure": true,
+          "dryRun": false,
+          "confirm": true,
+          "expectedProjectFile": "<exact bound project file>",
+          "expectedPlanHash": "<planHash from this same preview>",
+          "regexName": "^[A-Za-z0-9_]+\\.xml$"
+        },
+        "expect": "Approve the whole batch once with the preview hash and importOrder; newly imported objects can remain inconsistent until compiled."
+      },
+      {
+        "tool": "CompilePlcDiagnostics",
+        "arguments": {
+          "softwarePath": "<exact softwarePath from GetProjectTree>",
+          "dryRun": false,
+          "confirm": true,
+          "expectedProjectFile": "<exact bound project file from GetSessionState>"
+        },
+        "expect": "After the final successful generation/import, compile and inspect native state, errorCount and nested diagnostics before displaying the result. Stop on a failed or unknown write; never replay it."
+      },
+      {
+        "tool": "ShowObjectInEditor",
+        "arguments": {
+          "kind": "plcBlock",
+          "softwarePath": "<exact softwarePath from GetProjectTree>",
+          "objectPath": "FB_Station",
+          "dryRun": false
+        },
+        "expect": "After a successful write and compile/readback, show the result to the engineer watching TIA Portal. Skip this UI-only step when TIA runs without user interface. No approval or project change; use the exact written object path from readback (MIN-ESCAPE). Do not open an old object after a preview-only, refused or unknown write."
+      }
+    ]
+  },
+  {
     "id": "sequence/device-add-foundation",
     "topic": "device-add-foundation",
     "purpose": "Add one exact catalog device to the explicitly bound V19 project.",

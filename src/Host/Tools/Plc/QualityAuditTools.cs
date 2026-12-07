@@ -27,7 +27,8 @@ namespace TiaMcpServer.ModelContextProtocol
         private const string PreflightDescription =
             "true runs the offline import preflight: SCL syntax lint, SimaticML XSD (with schemaDirectory), duplicate block names and numbers, " +
             "and the semantic rules. Read data.preflight.passed, each check and notRun. Checks files only; the import preview still checks the project. " +
-            "A passing verdict with notRun entries covers only the checks that ran.";
+            "A passing verdict with notRun entries covers only the checks that ran. With enabled component libraries it also checks calls to their " +
+            "blocks against the interface cards and call contracts.";
         private const string SchemaDirectoryDescription =
             "Absolute local PublicAPI Schemas folder of the target release, used by preflight for fragment XSD checks; empty skips them. " +
             "Siemens schemas are not shipped. Requires preflight=true; <=128 XSD files, no reparse paths.";
@@ -79,7 +80,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (output != null && !pdf && !reportPath.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
                     throw new AdapterPreconditionException("Set reportPath to a new .html or .pdf file.", "reportPath");
                 var result = EngineeringQualityAudit.Audit(directoryPath, rulesJson, blockNamePattern, maxNetworks, semanticRules, preflight, schemaDirectory,
-                    guidelineProfile);
+                    guidelineProfile, componentLibraries: true);
                 foreach (var item in result) meta[item.Key] = item.Value?.DeepClone();
                 if (output != null)
                 {

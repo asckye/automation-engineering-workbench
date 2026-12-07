@@ -32,7 +32,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
         private sealed class ImportPreflight
         {
-            internal readonly Check Syntax = new Check(), SchemaAndNames = new Check(), Semantic = new Check();
+            internal readonly Check Syntax = new Check(), SchemaAndNames = new Check(), Semantic = new Check(), LibraryContracts = new Check();
             private readonly PlcSchemaValidation.LocalSchemas? schemas;
             private readonly Dictionary<(string Space, int Number), List<(string File, bool Auto)>> numbers = new();
             private int validatedFragments, skippedFragments;
@@ -77,7 +77,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 prior.Add((block.SourcePath, auto));
             }
 
-            internal JsonObject Result(int blocks, int skipped, bool filesTruncated, bool findingsTruncated)
+            // libraryNotRun is null when no component library is enabled: the output is then unchanged.
+            internal JsonObject Result(int blocks, int skipped, bool filesTruncated, bool findingsTruncated, JsonArray? libraryNotRun = null)
             {
                 var notRun = new JsonArray();
                 if (schemas == null) notRun.Add("xsd: no schemaDirectory");
@@ -88,10 +89,13 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (skippedFragments > 0) schemaNotRun.Add($"xsd: {skippedFragments} fragments without an exact schema");
                 if (validatedFragments == 0) schemaNotRun.Add("xsd: no fragment validated");
                 if (HasTextSources) schemaNotRun.Add("block numbers of text sources");
+                var checks = new JsonArray(Syntax.Result("syntax", new JsonArray("SCL lint of .s7dcl / SimaticML SCL networks")),
+                    SchemaAndNames.Result("schemaAndNames", schemaNotRun), Semantic.Result("semantic"));
+                if (libraryNotRun != null) checks.Add(LibraryContracts.Result("libraryContracts", libraryNotRun));
                 return new JsonObject {
-                    ["passed"] = blocks > 0 && !Syntax.Failed && !SchemaAndNames.Failed && !Semantic.Failed && !filesTruncated && !findingsTruncated,
-                    ["checks"] = new JsonArray(Syntax.Result("syntax", new JsonArray("SCL lint of .s7dcl / SimaticML SCL networks")),
-                        SchemaAndNames.Result("schemaAndNames", schemaNotRun), Semantic.Result("semantic")),
+                    ["passed"] = blocks > 0 && !Syntax.Failed && !SchemaAndNames.Failed && !Semantic.Failed && !filesTruncated && !findingsTruncated
+                        && !(libraryNotRun != null && LibraryContracts.Failed),
+                    ["checks"] = checks,
                     ["notRun"] = notRun
                 };
             }

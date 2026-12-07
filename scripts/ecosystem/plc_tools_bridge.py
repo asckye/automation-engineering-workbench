@@ -46,6 +46,31 @@ def catalog(command, path=()):
     return rows
 
 
+def audit_report_blocks(report):
+    """Text blocks of the audit PDF as (style, text) pairs; pure, so it can be checked without ReportLab."""
+    blocks = [("Title", "Engineering quality report")]
+    for key in ("filesFound", "filesInspected", "blocksInspected", "totalFindings", "dataComplete", "qualityPassed", "scope"):
+        blocks.append(("BodyText", f"{key}: {report.get(key)}"))
+    preflight = report.get("preflight")
+    if isinstance(preflight, dict):
+        blocks.append(("Heading2", "preflight"))
+        blocks.append(("BodyText", f"passed: {preflight.get('passed')}"))
+        for check in preflight.get("checks", []):
+            line = f"{check.get('id')}: {check.get('status')}, findings {check.get('findings')}"
+            if check.get("notRun"):
+                line += ", not run: " + "; ".join(str(n) for n in check["notRun"])
+            blocks.append(("BodyText", line))
+        if preflight.get("notRun"):
+            blocks.append(("BodyText", "notRun: " + "; ".join(str(n) for n in preflight["notRun"])))
+        if isinstance(report.get("semanticScope"), dict):
+            blocks.append(("BodyText", "semanticScope: " + json.dumps(report["semanticScope"], ensure_ascii=False)))
+    for section in ("findings", "failures", "rules"):
+        blocks.append(("Heading2", section))
+        for item in report.get(section, []):
+            blocks.append(("BodyText", json.dumps(item, ensure_ascii=False)))
+    return blocks
+
+
 def main():
     import click
     request = json.load(sys.stdin)
@@ -70,13 +95,11 @@ def main():
         styles = getSampleStyleSheet()
         for style in styles.byName.values():
             style.fontName = "STSong-Light"
-        story = [Paragraph("Engineering quality report", styles["Title"]), Spacer(1, 14)]
-        for key in ("filesFound", "filesInspected", "blocksInspected", "totalFindings", "dataComplete", "qualityPassed", "scope"):
-            story.extend([Paragraph(escape(f"{key}: {report.get(key)}"), styles["BodyText"]), Spacer(1, 6)])
-        for section in ("findings", "failures", "rules"):
-            story.append(Paragraph(section, styles["Heading2"]))
-            for item in report.get(section, []):
-                story.extend([Paragraph(escape(json.dumps(item, ensure_ascii=False)).replace("\n", "<br/>"), styles["BodyText"]), Spacer(1, 6)])
+        story = []
+        for style, text in audit_report_blocks(report):
+            story.append(Paragraph(escape(text).replace("\n", "<br/>"), styles[style]))
+            if style != "Heading2":
+                story.append(Spacer(1, 14 if style == "Title" else 6))
         buffer = io.BytesIO()
         SimpleDocTemplate(buffer, title="Engineering quality report", author="TIA MCP").build(story)
         with output.open("xb") as stream:

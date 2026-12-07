@@ -1,0 +1,275 @@
+{
+  "filesFound": 8,
+  "filesInspected": 8,
+  "blocksInspected": 8,
+  "findings": [
+    {
+      "file": "$FIXTURE/FB_Cyclic.xml",
+      "rule": "network-comment",
+      "severity": "info",
+      "message": "Network 1 has no title/comment."
+    },
+    {
+      "file": "$FIXTURE/FB_Cyclic.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "$FIXTURE/FB_Cyclic.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "$FIXTURE/FB_Cyclic.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "$FIXTURE/FB_Main.xml",
+      "rule": "duplicate-block-number",
+      "severity": "warning",
+      "message": "FB 1 also present in $FIXTURE/FB_Cyclic.xml."
+    },
+    {
+      "file": "$FIXTURE/FB_Main.xml",
+      "rule": "network-comment",
+      "severity": "info",
+      "message": "Network 1 has no title/comment."
+    },
+    {
+      "file": "$FIXTURE/FB_Main.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "$FIXTURE/FB_Main.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "$FIXTURE/FB_Main.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "$FIXTURE/FC_CoilA.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "$FIXTURE/FC_CoilA.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "$FIXTURE/FC_CoilA.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "$FIXTURE/FC_CoilB.xml",
+      "rule": "duplicate-block-number",
+      "severity": "warning",
+      "message": "FC 4201 also present in $FIXTURE/FC_CoilA.xml."
+    },
+    {
+      "file": "$FIXTURE/FC_CoilB.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "$FIXTURE/FC_CoilB.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "$FIXTURE/FC_CoilB.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "$FIXTURE/FC_Latch.xml",
+      "rule": "duplicate-block-number",
+      "severity": "warning",
+      "message": "FC 4201 also present in $FIXTURE/FC_CoilA.xml."
+    },
+    {
+      "file": "$FIXTURE/FC_Latch.xml",
+      "rule": "duplicate-block-number",
+      "severity": "warning",
+      "message": "FC 4201 also present in $FIXTURE/FC_CoilB.xml."
+    },
+    {
+      "file": "$FIXTURE/FC_Latch.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "$FIXTURE/FC_Latch.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "$FIXTURE/FC_Latch.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "$FIXTURE/OB_Cyclic.xml",
+      "rule": "network-comment",
+      "severity": "info",
+      "message": "Network 1 has no title/comment."
+    },
+    {
+      "file": "$FIXTURE/OB_Cyclic.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "$FIXTURE/OB_Cyclic.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "$FIXTURE/OB_Cyclic.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "$FIXTURE/OB_Main.xml",
+      "rule": "network-comment",
+      "severity": "info",
+      "message": "Network 1 has no title/comment."
+    },
+    {
+      "file": "$FIXTURE/OB_Main.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "$FIXTURE/OB_Main.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "$FIXTURE/OB_Main.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "$FIXTURE/OB_Unknown.xml",
+      "rule": "duplicate-block-number",
+      "severity": "warning",
+      "message": "OB 123 also present in $FIXTURE/OB_Main.xml."
+    },
+    {
+      "file": "$FIXTURE/OB_Unknown.xml",
+      "rule": "network-comment",
+      "severity": "info",
+      "message": "Network 1 has no title/comment."
+    },
+    {
+      "file": "$FIXTURE/OB_Unknown.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "$FIXTURE/OB_Unknown.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "$FIXTURE/OB_Unknown.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "$FIXTURE/FC_CoilB.xml",
+      "rule": "multi-assign-coil",
+      "severity": "warning",
+      "message": "Assign coils drive \u0022DB_Out\u0022.\u0022Lamp\u0022 at FC_CoilA (FC_CoilA.xml, network 1), FC_CoilB (FC_CoilB.xml, network 1).",
+      "blockName": "FC_CoilB",
+      "network": 1,
+      "symbol": "\u0022DB_Out\u0022.\u0022Lamp\u0022"
+    },
+    {
+      "file": "$FIXTURE/FB_Cyclic.xml",
+      "rule": "cross-ob-shared-write",
+      "severity": "warning",
+      "message": "Interrupt OB OB_Cyclic (OB_Cyclic.xml): FB_Cyclic (Write) accesses \u0022DB_Shared\u0022.\u0022Value\u0022; cycle block FB_Main (Read) accesses \u0022DB_Shared\u0022.\u0022Value\u0022.\u0022Hi\u0022.",
+      "blockName": "FB_Cyclic",
+      "network": 1,
+      "symbol": "\u0022DB_Shared\u0022.\u0022Value\u0022"
+    }
+  ],
+  "totalFindings": 36,
+  "failures": [],
+  "rules": [],
+  "dataComplete": true,
+  "qualityPassed": false,
+  "scope": "Only supplied export documents and selected policies. Not a Siemens style-guide certification, native compilation, hardware safety check or complete project/reference analysis. Unmatched custom rules are not evaluated, not passed.",
+  "semanticScope": {
+    "semanticRules": true,
+    "skipped": [],
+    "semanticNotCovered": [
+      {
+        "block": "OB_Unknown.xml",
+        "blockName": "OB_Unknown",
+        "reason": "Missing OB SecondaryType"
+      }
+    ]
+  },
+  "preflight": {
+    "passed": false,
+    "checks": [
+      {
+        "id": "syntax",
+        "status": "passed",
+        "findings": 0,
+        "notRun": [
+          "SCL lint of .s7dcl / SimaticML SCL networks"
+        ]
+      },
+      {
+        "id": "schemaAndNames",
+        "status": "failed",
+        "findings": 5,
+        "notRun": [
+          "xsd: no fragment validated"
+        ]
+      },
+      {
+        "id": "semantic",
+        "status": "failed",
+        "findings": 2
+      }
+    ],
+    "notRun": [
+      "xsd: no schemaDirectory"
+    ]
+  }
+}

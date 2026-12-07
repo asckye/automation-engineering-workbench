@@ -37431,6 +37431,8 @@
             "Read data.preflight.passed before a directory batch import. An empty directory or a truncated audit cannot pass.",
             "Each data.preflight.checks[].status gives the syntax, schemaAndNames or semantic verdict. Read findings for the affected files and lines.",
             "Read data.preflight.notRun and each check's notRun for gaps. A passing verdict with gaps covers only the checks that ran. The import preview checks conflicts with the project.",
+            "With enabled component libraries, data.preflight.checks has a libraryContracts row: library-contract-pin, -type, -trigger and -exclusive are errors in a call, library-contract-ob is a warning for a calling block reached from an OB class the card does not allow.",
+            "Without an enabled library the row is absent. Its notRun lists unindexed libraries, unresolved instances and pins that cannot be checked offline.",
             "stateful-on-temp is an error. Inspect the Temp instance or the edge-memory operand on the indicated bit pin.",
             "state-machine-deadend is a warning for a CASE jump to an undefined state and info for a branch without an exit. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it.",
             "multi-assign-coil checks global operands (DB members and PLC tags) only. It warns once per extra LAD/FBD assign coil on the same element or slice, including tag aliases at a %Q/%M address. The message lists the coil sites. Variable or expression indices, set/reset coils, SCL assignments and call or part outputs are excluded.",
@@ -37440,7 +37442,7 @@
             "When semanticRules is true, semanticScope.skipped lists each CASE that could not be evaluated, its location and the reason. A skipped CASE suppresses undefined-target warnings for its variable in that block. If its selector is not a plain variable, it suppresses those warnings for every variable in the block.",
             "Read data.guideline.findings per rule with its domain tag and SIOS 81318674. These hints never change qualityPassed.",
             "data.guideline.notRun lists blocks a rule could not check; rules[].blocksChecked shows coverage. Reserved profile names are refused.",
-            "PDF reports omit data.guideline; use the JSON result or the HTML report.",
+            "PDF reports include data.preflight but omit data.guideline; use the JSON result or the HTML report for the guideline hints.",
             "This release retains its full catalog. Discovery and CallTool reach only this exact release's registered tools. Native block-path analysis is unsupported before V20; supply exported file paths. Unified offline artifacts require V19 or later and do not establish native import compatibility."
           ]
         },
@@ -54296,6 +54298,8 @@
             "Read data.preflight.passed before a directory batch import. An empty directory or a truncated audit cannot pass.",
             "Each data.preflight.checks[].status gives the syntax, schemaAndNames or semantic verdict. Read findings for the affected files and lines.",
             "Read data.preflight.notRun and each check's notRun for gaps. A passing verdict with gaps covers only the checks that ran. The import preview checks conflicts with the project.",
+            "With enabled component libraries, data.preflight.checks has a libraryContracts row: library-contract-pin, -type, -trigger and -exclusive are errors in a call, library-contract-ob is a warning for a calling block reached from an OB class the card does not allow.",
+            "Without an enabled library the row is absent. Its notRun lists unindexed libraries, unresolved instances and pins that cannot be checked offline.",
             "stateful-on-temp is an error. Inspect the Temp instance or the edge-memory operand on the indicated bit pin.",
             "state-machine-deadend is a warning for a CASE jump to an undefined state and info for a branch without an exit. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it.",
             "multi-assign-coil checks global operands (DB members and PLC tags) only. It warns once per extra LAD/FBD assign coil on the same element or slice, including tag aliases at a %Q/%M address. The message lists the coil sites. Variable or expression indices, set/reset coils, SCL assignments and call or part outputs are excluded.",
@@ -54305,7 +54309,7 @@
             "When semanticRules is true, semanticScope.skipped lists each CASE that could not be evaluated, its location and the reason. A skipped CASE suppresses undefined-target warnings for its variable in that block. If its selector is not a plain variable, it suppresses those warnings for every variable in the block.",
             "Read data.guideline.findings per rule with its domain tag and SIOS 81318674. These hints never change qualityPassed.",
             "data.guideline.notRun lists blocks a rule could not check; rules[].blocksChecked shows coverage. Reserved profile names are refused.",
-            "PDF reports omit data.guideline; use the JSON result or the HTML report."
+            "PDF reports include data.preflight but omit data.guideline; use the JSON result or the HTML report for the guideline hints."
           ]
         },
         "BindUnifiedHmiButtonPressedTag": {
@@ -80245,6 +80249,222 @@
             "kind": "plcBlock",
             "softwarePath": "<exact softwarePath from GetProjectTree>",
             "objectPath": "Main",
+            "dryRun": false
+          },
+          "expect": "After a successful write and compile/readback, show the result to the engineer watching TIA Portal. Skip this UI-only step when TIA runs without user interface. No approval or project change; use the exact written object path from readback (MIN-ESCAPE). Do not open an old object after a preview-only, refused or unknown write."
+        }
+      ]
+    },
+    {
+      "id": "sequence/library-first-batch-generate-plc-foundation",
+      "topic": "library-first-batch-generate",
+      "purpose": "Write several new PLC objects that call enabled component-library blocks, preflight them offline and import them in one approved batch.",
+      "preconditions": "The library blocks the callers use already exist in the target PLC (placed by the engineer, for example from a global library); this sequence does not place library blocks. Stage only complete exact-release SimaticML caller exports; library sources are never staged.",
+      "notes": "GetSessionState lists enabled libraries in data.libraries; without one, skip ListStandardPackages and write the code directly. Use the card's exact pin names and callContract. Never import file by file when two or more objects change: stage all files, preflight the directory and import them in one approved batch. compileAfter stays false; compile after the apply. To replace existing objects follow sequence/stage-program-overwrite.",
+      "releaseKeys": [
+        "14sp1",
+        "15.1",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21"
+      ],
+      "profile": "plc-foundation",
+      "kind": "call-sequence",
+      "validation": "Offline fixture/contract checked; native acceptance NOT RUN.",
+      "steps": [
+        {
+          "tool": "ListStandardPackages",
+          "arguments": {
+            "query": "valve"
+          },
+          "expect": "Pick a card from data.matches; use its exact pin names, types and callContract. Empty matches with an empty store is normal."
+        },
+        {
+          "tool": "StageImportFiles",
+          "arguments": {
+            "files": [
+              {
+                "fileName": "FB_Station.xml",
+                "kind": "simaticml",
+                "content": "<complete exact-release native Document XML for FB_Station>"
+              },
+              {
+                "fileName": "DB_Station.xml",
+                "kind": "simaticml",
+                "content": "<complete exact-release native Document XML for DB_Station>"
+              }
+            ],
+            "dryRun": false
+          },
+          "expect": "Approve staging of all caller files in one owned directory; retain the directory."
+        },
+        {
+          "tool": "AuditEngineeringExports",
+          "arguments": {
+            "directoryPath": "<directory from staging>",
+            "preflight": true
+          },
+          "expect": "Read data.preflight.passed and each check; with enabled libraries the libraryContracts row lists pin, type, trigger, exclusive-pin and OB-class findings. Fix the files and stage again before importing."
+        },
+        {
+          "tool": "ImportPlcProgramFromDirectory",
+          "arguments": {
+            "softwarePath": "<exact softwarePath from GetProjectTree>",
+            "sourceDir": "<directory from staging>",
+            "overwrite": false,
+            "importOrder": [
+              "FB_Station.xml",
+              "DB_Station.xml"
+            ],
+            "compileAfter": false,
+            "stopOnImportFailure": true,
+            "dryRun": true,
+            "regexName": "^[A-Za-z0-9_]+\\.xml$"
+          },
+          "expect": "Preview the create-only batch; retain planHash and data.importOrder."
+        },
+        {
+          "tool": "ImportPlcProgramFromDirectory",
+          "arguments": {
+            "softwarePath": "<exact softwarePath from GetProjectTree>",
+            "sourceDir": "<directory from staging>",
+            "overwrite": false,
+            "importOrder": [
+              "FB_Station.xml",
+              "DB_Station.xml"
+            ],
+            "compileAfter": false,
+            "stopOnImportFailure": true,
+            "dryRun": false,
+            "confirm": true,
+            "expectedProjectFile": "<exact bound project file>",
+            "expectedPlanHash": "<planHash from this same preview>",
+            "regexName": "^[A-Za-z0-9_]+\\.xml$"
+          },
+          "expect": "Approve the whole batch once with the preview hash and importOrder; newly imported objects can remain inconsistent until compiled."
+        },
+        {
+          "tool": "CompilePlcDiagnostics",
+          "arguments": {
+            "softwarePath": "<exact softwarePath from GetProjectTree>",
+            "dryRun": false,
+            "confirm": true,
+            "expectedProjectFile": "<exact bound project file from GetSessionState>"
+          },
+          "expect": "After the final successful generation/import, compile and inspect native state, errorCount and nested diagnostics before displaying the result. Stop on a failed or unknown write; never replay it."
+        },
+        {
+          "tool": "ShowObjectInEditor",
+          "arguments": {
+            "kind": "plcBlock",
+            "softwarePath": "<exact softwarePath from GetProjectTree>",
+            "objectPath": "FB_Station",
+            "dryRun": false
+          },
+          "expect": "After a successful write and compile/readback, show the result to the engineer watching TIA Portal. Skip this UI-only step when TIA runs without user interface. No approval or project change; use the exact written object path from readback (MIN-ESCAPE). Do not open an old object after a preview-only, refused or unknown write."
+        }
+      ]
+    },
+    {
+      "id": "sequence/library-first-batch-generate",
+      "topic": "library-first-batch-generate",
+      "purpose": "Write several new PLC objects that call enabled component-library blocks, preflight them offline and import them in one approved batch.",
+      "preconditions": "The library blocks the callers use already exist in the target PLC (placed by the engineer, for example from a global library); this sequence does not place library blocks. Stage only complete exact-release SimaticML caller exports; library sources are never staged.",
+      "notes": "GetSessionState lists enabled libraries in data.libraries; without one, skip ListStandardPackages and write the code directly. Use the card's exact pin names and callContract. Never import file by file when two or more objects change: stage all files, preflight the directory and import them in one approved batch. compileAfter stays false; compile after the apply. To replace existing objects follow sequence/stage-program-overwrite.",
+      "releaseKeys": [
+        "20",
+        "21"
+      ],
+      "profile": "full-engine",
+      "kind": "call-sequence",
+      "validation": "Offline fixture/contract checked; native acceptance NOT RUN.",
+      "steps": [
+        {
+          "tool": "ListStandardPackages",
+          "arguments": {
+            "query": "valve"
+          },
+          "expect": "Pick a card from data.matches; use its exact pin names, types and callContract. Empty matches with an empty store is normal."
+        },
+        {
+          "tool": "StageImportFiles",
+          "arguments": {
+            "files": [
+              {
+                "fileName": "FB_Station.xml",
+                "kind": "simaticml",
+                "content": "<complete exact-release native Document XML for FB_Station>"
+              },
+              {
+                "fileName": "DB_Station.xml",
+                "kind": "simaticml",
+                "content": "<complete exact-release native Document XML for DB_Station>"
+              }
+            ],
+            "dryRun": false
+          },
+          "expect": "Approve staging of all caller files in one owned directory; retain the directory."
+        },
+        {
+          "tool": "AuditEngineeringExports",
+          "arguments": {
+            "directoryPath": "<directory from staging>",
+            "preflight": true
+          },
+          "expect": "Read data.preflight.passed and each check; with enabled libraries the libraryContracts row lists pin, type, trigger, exclusive-pin and OB-class findings. Fix the files and stage again before importing."
+        },
+        {
+          "tool": "ImportPlcProgramFromDirectory",
+          "arguments": {
+            "softwarePath": "<exact softwarePath from GetProjectTree>",
+            "sourceDir": "<directory from staging>",
+            "overwrite": false,
+            "compileAfter": false,
+            "stopOnImportFailure": true,
+            "dryRun": true,
+            "regexName": "^[A-Za-z0-9_]+\\.xml$"
+          },
+          "expect": "Preview the create-only batch; retain planHash and data.importOrder."
+        },
+        {
+          "tool": "ImportPlcProgramFromDirectory",
+          "arguments": {
+            "softwarePath": "<exact softwarePath from GetProjectTree>",
+            "sourceDir": "<directory from staging>",
+            "overwrite": false,
+            "importOrder": [
+              "FB_Station.xml",
+              "DB_Station.xml"
+            ],
+            "compileAfter": false,
+            "stopOnImportFailure": true,
+            "dryRun": false,
+            "confirm": true,
+            "expectedProjectFile": "<exact bound project file>",
+            "expectedPlanHash": "<planHash from this same preview>",
+            "regexName": "^[A-Za-z0-9_]+\\.xml$"
+          },
+          "expect": "Approve the whole batch once with the preview hash and importOrder; newly imported objects can remain inconsistent until compiled."
+        },
+        {
+          "tool": "CompilePlcDiagnostics",
+          "arguments": {
+            "softwarePath": "<exact softwarePath from GetProjectTree>",
+            "dryRun": false,
+            "confirm": true,
+            "expectedProjectFile": "<exact bound project file from GetSessionState>"
+          },
+          "expect": "After the final successful generation/import, compile and inspect native state, errorCount and nested diagnostics before displaying the result. Stop on a failed or unknown write; never replay it."
+        },
+        {
+          "tool": "ShowObjectInEditor",
+          "arguments": {
+            "kind": "plcBlock",
+            "softwarePath": "<exact softwarePath from GetProjectTree>",
+            "objectPath": "FB_Station",
             "dryRun": false
           },
           "expect": "After a successful write and compile/readback, show the result to the engineer watching TIA Portal. Skip this UI-only step when TIA runs without user interface. No approval or project change; use the exact written object path from readback (MIN-ESCAPE). Do not open an old object after a preview-only, refused or unknown write."

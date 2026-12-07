@@ -6762,6 +6762,8 @@
           "Read data.preflight.passed before a directory batch import. An empty directory or a truncated audit cannot pass.",
           "Each data.preflight.checks[].status gives the syntax, schemaAndNames or semantic verdict. Read findings for the affected files and lines.",
           "Read data.preflight.notRun and each check's notRun for gaps. A passing verdict with gaps covers only the checks that ran. The import preview checks conflicts with the project.",
+          "With enabled component libraries, data.preflight.checks has a libraryContracts row: library-contract-pin, -type, -trigger and -exclusive are errors in a call, library-contract-ob is a warning for a calling block reached from an OB class the card does not allow.",
+          "Without an enabled library the row is absent. Its notRun lists unindexed libraries, unresolved instances and pins that cannot be checked offline.",
           "stateful-on-temp is an error. Inspect the Temp instance or the edge-memory operand on the indicated bit pin.",
           "state-machine-deadend is a warning for a CASE jump to an undefined state and info for a branch without an exit. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it.",
           "multi-assign-coil checks global operands (DB members and PLC tags) only. It warns once per extra LAD/FBD assign coil on the same element or slice, including tag aliases at a %Q/%M address. The message lists the coil sites. Variable or expression indices, set/reset coils, SCL assignments and call or part outputs are excluded.",
@@ -6771,7 +6773,7 @@
           "When semanticRules is true, semanticScope.skipped lists each CASE that could not be evaluated, its location and the reason. A skipped CASE suppresses undefined-target warnings for its variable in that block. If its selector is not a plain variable, it suppresses those warnings for every variable in the block.",
           "Read data.guideline.findings per rule with its domain tag and SIOS 81318674. These hints never change qualityPassed.",
           "data.guideline.notRun lists blocks a rule could not check; rules[].blocksChecked shows coverage. Reserved profile names are refused.",
-          "PDF reports omit data.guideline; use the JSON result or the HTML report.",
+          "PDF reports include data.preflight but omit data.guideline; use the JSON result or the HTML report for the guideline hints.",
           "This release retains its full catalog. Discovery and CallTool reach only this exact release's registered tools. Native block-path analysis is unsupported before V20; supply exported file paths. Unified offline artifacts require V19 or later and do not establish native import compatibility."
         ]
       },
@@ -23627,6 +23629,8 @@
           "Read data.preflight.passed before a directory batch import. An empty directory or a truncated audit cannot pass.",
           "Each data.preflight.checks[].status gives the syntax, schemaAndNames or semantic verdict. Read findings for the affected files and lines.",
           "Read data.preflight.notRun and each check's notRun for gaps. A passing verdict with gaps covers only the checks that ran. The import preview checks conflicts with the project.",
+          "With enabled component libraries, data.preflight.checks has a libraryContracts row: library-contract-pin, -type, -trigger and -exclusive are errors in a call, library-contract-ob is a warning for a calling block reached from an OB class the card does not allow.",
+          "Without an enabled library the row is absent. Its notRun lists unindexed libraries, unresolved instances and pins that cannot be checked offline.",
           "stateful-on-temp is an error. Inspect the Temp instance or the edge-memory operand on the indicated bit pin.",
           "state-machine-deadend is a warning for a CASE jump to an undefined state and info for a branch without an exit. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it.",
           "multi-assign-coil checks global operands (DB members and PLC tags) only. It warns once per extra LAD/FBD assign coil on the same element or slice, including tag aliases at a %Q/%M address. The message lists the coil sites. Variable or expression indices, set/reset coils, SCL assignments and call or part outputs are excluded.",
@@ -23636,7 +23640,7 @@
           "When semanticRules is true, semanticScope.skipped lists each CASE that could not be evaluated, its location and the reason. A skipped CASE suppresses undefined-target warnings for its variable in that block. If its selector is not a plain variable, it suppresses those warnings for every variable in the block.",
           "Read data.guideline.findings per rule with its domain tag and SIOS 81318674. These hints never change qualityPassed.",
           "data.guideline.notRun lists blocks a rule could not check; rules[].blocksChecked shows coverage. Reserved profile names are refused.",
-          "PDF reports omit data.guideline; use the JSON result or the HTML report."
+          "PDF reports include data.preflight but omit data.guideline; use the JSON result or the HTML report for the guideline hints."
         ]
       },
       "BindUnifiedHmiButtonPressedTag": {
