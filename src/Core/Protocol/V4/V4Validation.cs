@@ -8,22 +8,22 @@ namespace TiaMcp.Logic.V4
 {
     // Construction and deserialization use the same invariants. Domain policies still own
     // capability verification, redaction, page-size budgets and native execution evidence.
-    internal static class V4Validation
+    public static class V4Validation
     {
-        private static readonly string[] ReleaseKeys = TiaMcp.Versioning.TiaVersionCatalog.All.Select(release => release.Key).ToArray();
+        private static readonly string[] ReleaseKeys = TiaMcp.Adapters.Contracts.ReleaseRange.All;
 
-        internal static void Require(bool condition, string message)
+        public static void Require(bool condition, string message)
         {
             if (!condition) throw new ArgumentException(message);
         }
 
-        internal static void Text(string? value, string name) =>
+        public static void Text(string? value, string name) =>
             Require(!string.IsNullOrWhiteSpace(value), name + " must not be empty.");
 
-        internal static void Defined<T>(T value) where T : struct, Enum =>
+        public static void Defined<T>(T value) where T : struct, Enum =>
             Require(Enum.IsDefined(typeof(T), value), "Unknown " + typeof(T).Name + " value.");
 
-        internal static IReadOnlyList<T> List<T>(IReadOnlyList<T> values)
+        public static IReadOnlyList<T> List<T>(IReadOnlyList<T> values)
         {
             Require(values != null, "An array must be present, even when empty.");
             var copy = values!.ToArray();
@@ -31,7 +31,7 @@ namespace TiaMcp.Logic.V4
             return Array.AsReadOnly(copy);
         }
 
-        internal static IReadOnlyDictionary<string, JsonElement> Object(IReadOnlyDictionary<string, JsonElement> values)
+        public static IReadOnlyDictionary<string, JsonElement> Object(IReadOnlyDictionary<string, JsonElement> values)
         {
             Require(values != null, "An object must be present, even when empty.");
             var copy = new SortedDictionary<string, JsonElement>(StringComparer.Ordinal);
@@ -43,7 +43,7 @@ namespace TiaMcp.Logic.V4
             return new ReadOnlyDictionary<string, JsonElement>(copy);
         }
 
-        internal static IReadOnlyDictionary<string, string> Hashes(IReadOnlyDictionary<string, string> values)
+        public static IReadOnlyDictionary<string, string> Hashes(IReadOnlyDictionary<string, string> values)
         {
             Require(values != null, "Input hashes must be present.");
             var copy = new SortedDictionary<string, string>(StringComparer.Ordinal);
@@ -56,13 +56,13 @@ namespace TiaMcp.Logic.V4
             return new ReadOnlyDictionary<string, string>(copy);
         }
 
-        internal static void Hash(string value) => Require(value != null && value.Length == 64
+        public static void Hash(string value) => Require(value != null && value.Length == 64
             && value.All(c => c >= '0' && c <= '9' || c >= 'a' && c <= 'f'), "SHA-256 must be 64 lowercase hexadecimal characters.");
 
-        internal static void Release(string? value) => Require(value == null ||
+        public static void Release(string? value) => Require(value == null ||
             ReleaseKeys.Contains(value), "Unknown release key.");
 
-        internal static void Json(JsonElement value)
+        public static void Json(JsonElement value)
         {
             switch (value.ValueKind)
             {
@@ -86,7 +86,7 @@ namespace TiaMcp.Logic.V4
             }
         }
 
-        internal static void Envelope(Envelope value, int schemaVersion)
+        public static void Envelope(Envelope value, int schemaVersion)
         {
             Require(schemaVersion == 4, "schemaVersion must be 4.");
             Require(value.Meta != null, "meta is required.");
@@ -113,7 +113,7 @@ namespace TiaMcp.Logic.V4
                     "TIMEOUT and CANCELLED may only represent a read or an operation that has not started.");
         }
 
-        internal static void Meta(Meta value)
+        public static void Meta(Meta value)
         {
             Release(value.ReleaseKey);
             Text(value.Tool, "tool");
@@ -153,13 +153,13 @@ namespace TiaMcp.Logic.V4
         }
 
         // The legacy flag is carried until the wire-field migration; it does not describe session admission.
-        internal static void Envelope(Envelope value, int schemaVersion, bool nativeIssued, bool mutation)
+        public static void Envelope(Envelope value, int schemaVersion, bool nativeIssued, bool mutation)
             => Envelope(value, schemaVersion);
 
-        internal static void Envelope(Envelope value, int schemaVersion, bool sessionLocked)
+        public static void Envelope(Envelope value, int schemaVersion, bool sessionLocked)
             => Envelope(value, schemaVersion);
 
-        internal static void Details(ErrorDetails value)
+        public static void Details(ErrorDetails value)
         {
             switch (value)
             {
@@ -206,7 +206,7 @@ namespace TiaMcp.Logic.V4
             }
         }
 
-        internal static void Paging(Paging value)
+        public static void Paging(Paging value)
         {
             Defined(value.Mode);
             Defined(value.Unit);
@@ -229,7 +229,7 @@ namespace TiaMcp.Logic.V4
             }
         }
 
-        internal static void Plan(Plan value)
+        public static void Plan(Plan value)
         {
             Hash(value.Hash);
             Hash(value.ArgumentsHash);
@@ -239,7 +239,7 @@ namespace TiaMcp.Logic.V4
             Require(value.Identity != null, "Plan identity is required.");
         }
 
-        internal static void Identity(PlanIdentity value)
+        public static void Identity(PlanIdentity value)
         {
             if (value.WorkspaceRoot != null)
             {
@@ -255,7 +255,7 @@ namespace TiaMcp.Logic.V4
             }
         }
 
-        internal static void Batch(Envelope envelope, BatchData data)
+        public static void Batch(Envelope envelope, BatchData data)
         {
             bool unknown = data.Items.Any(i => i.Result.Meta.Outcome == Outcome.Unknown);
             bool partial = data.Items.Any(i => i.Result.Meta.Outcome == Outcome.Partial)
@@ -267,7 +267,7 @@ namespace TiaMcp.Logic.V4
                 "The batch outcome must preserve its failed children.");
         }
 
-        internal static void Preview(Envelope envelope, PreviewData data)
+        public static void Preview(Envelope envelope, PreviewData data)
         {
             Require(envelope.Ok && envelope.Meta.Execution == Execution.ReadOnly, "A generated preview is a read-only success.");
             Require(envelope.Meta.Tool == data.Plan.Tool && envelope.Meta.ReleaseKey == data.Plan.ReleaseKey,

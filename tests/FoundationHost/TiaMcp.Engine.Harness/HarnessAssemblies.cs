@@ -36,7 +36,7 @@ internal static partial class Program
         if (direct != null) return direct;
 
         // Shared logic can be a transitive worker dependency.
-        var references = new[] { new AssemblyName("TiaMcp.Logic"), new AssemblyName("TiaMcp.Adapters.Contracts") }
+        var references = new[] { new AssemblyName("TiaMcp.Logic"), new AssemblyName("TiaMcp.Core.Protocol"), new AssemblyName("TiaMcp.Adapters.Contracts") }
             .Concat(server.GetReferencedAssemblies());
         foreach (var reference in references)
         {

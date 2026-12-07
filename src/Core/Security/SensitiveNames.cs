@@ -6,8 +6,9 @@ namespace TiaMcp.Core.Security;
 
 // One source for the sensitive-name terms, normalisers and mask texts. Each consumer keeps its own predicate, exclusions,
 // traversal and choice of mask. IsCredentialName is the reference credential-name rule: the journal digest rule,
-// diagnostic bundles and rollback cleanup mask at least what it masks. WriteGuard and the VCI fixture link
-// this file because they do not reference this assembly.
+// diagnostic bundles and rollback cleanup mask at least what it masks. IsJournalDigestName is the shared
+// journal-digest predicate of the call journal and the V4 native failure diagnostics. WriteGuard and the VCI fixture
+// link this file because they do not reference this assembly.
 public static class SensitiveNames
 {
     // Mask texts.
@@ -34,7 +35,7 @@ public static class SensitiveNames
     public static readonly IReadOnlyList<string> JournalResponseContains = List("passphrase");
     public static readonly IReadOnlyList<string> JournalResponseSuffixes = List("apikey", "accesskey", "privatekey", "secretkey", "signingkey",
         "clientsecret");
-    // The journal digest rule (Sensitive) adds these to IsCredentialName and excludes the release key and the Open Pipe
+    // The journal digest rule (IsJournalDigestName) adds these to IsCredentialName and excludes the release key and the Open Pipe
     // request-correlation id (clientCookie, declared in every contract baseline).
     public static readonly IReadOnlyList<string> JournalDigestContains = List("token", "cookie");
     public static readonly IReadOnlyList<string> JournalDigestSuffixes = List("key", "keys");
@@ -87,6 +88,24 @@ public static class SensitiveNames
     // Response credential rule (journal V1e): the reference rule without the secret, credential and authorization names,
     // which replies also use for states and options.
     public static bool IsResponseCredentialName(string name) => ResponseCredential(LettersAndDigitsLower(name));
+
+    // Journal digest rule: IsCredentialName plus token, cookie and key names, without the digest exclusions.
+    public static bool IsJournalDigestName(string key)
+    {
+        string name = LettersAndDigitsLower(key);
+        if (JournalDigestExclusions.Contains(name)) return false;
+        return IsCredentialName(key) || JournalDigestContains.Any(term => name.Contains(term))
+            || JournalDigestSuffixes.Any(suffix => name.EndsWith(suffix, StringComparison.Ordinal));
+    }
+
+    // Start of a pair value after optional whitespace, one '=' or ':' and optional whitespace; -1 without a separator.
+    public static int PairValueStart(string text, int offset)
+    {
+        while (offset < text.Length && char.IsWhiteSpace(text[offset])) offset++;
+        if (offset == text.Length || text[offset] != '=' && text[offset] != ':') return -1;
+        do { offset++; } while (offset < text.Length && char.IsWhiteSpace(text[offset]));
+        return offset;
+    }
 
     private static bool ResponseCredential(string normalized)
         => JournalPasswordContains.Any(term => normalized.Contains(term)) || JournalPasswordExact.Contains(normalized)

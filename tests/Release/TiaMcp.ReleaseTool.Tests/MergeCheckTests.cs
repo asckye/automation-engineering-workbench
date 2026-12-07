@@ -805,6 +805,7 @@ public sealed class MergeCheckTests
     [Theory]
     [InlineData("src/Logic/a.cs", false)]
     [InlineData("src/FoundationHost/a.cs", false)]
+    [InlineData("src/Core/Protocol/V4/a.cs", true)]
     [InlineData("src/Studio/a.cs", true)]
     [InlineData("src/Shared/a.cs", true)]
     [InlineData("Directory.Build.props", true)]

@@ -6,11 +6,6 @@ using System;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Threading;
-#if TIA_APPROVAL_PRIVATE_JOURNAL
-using JournalPayload = TiaOpenness.Shared.ApprovalJournalPayload;
-#else
-using JournalPayload = TiaOpenness.Shared.CallJournalPayload;
-#endif
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
 
 namespace TiaMcp.Logic.V4
@@ -57,7 +52,7 @@ namespace TiaMcp.Logic.V4
     }
 
     // Invocation-local values are captured before dispatch and restored for nested calls.
-    // This boundary is also linked into Studio Core, so it has no host dependencies.
+    // This boundary lives in the protocol library shared with Studio Core, so it has no host dependencies.
     public static class NativeFailureDiagnostics
     {
         private static readonly AsyncLocal<Scope?> Current = new AsyncLocal<Scope?>();
@@ -92,7 +87,7 @@ namespace TiaMcp.Logic.V4
             public void Dispose() => Current.Value = previous;
         }
 
-        private static bool Credential(string name) => JournalPayload.Sensitive(name);
+        private static bool Credential(string name) => SensitiveNames.IsJournalDigestName(name);
 
         private static void Collect(JsonElement value, HashSet<string> secrets, bool credential)
         {
@@ -130,7 +125,7 @@ namespace TiaMcp.Logic.V4
             }
         }
 
-        internal const string CredentialPair =
+        public const string CredentialPair =
             @"(?i)\b(?<name>[\w.-]*(?:" + SensitiveNames.AssignmentMarkerAlternation + @")[\w.-]*)\s*(?::=|[=:])\s*"
             + @"(?<value>""[^""]*""|'[^']*'|[^\s&;,""'<>]+)";
         private static readonly JsonSerializerOptions DiagnosticJson = new JsonSerializerOptions {
@@ -198,7 +193,7 @@ namespace TiaMcp.Logic.V4
             {
                 string name = pair.Groups["name"].Value;
                 if (!Credential(name)) continue;
-                int start = JournalPayload.PairValueStart(text, pair.Index + pair.Length);
+                int start = SensitiveNames.PairValueStart(text, pair.Index + pair.Length);
                 var value = QuotedCredentialValue.Match(text, start);
                 if (!value.Success) return false;
                 string raw = value.Value;
@@ -307,7 +302,7 @@ namespace TiaMcp.Logic.V4
             }
         }
 
-        internal static Error? Complete(Error? error, JsonElement? data, string requestId)
+        public static Error? Complete(Error? error, JsonElement? data, string requestId)
         {
             if (error?.Details is not NativeOperationFailedDetails details) return error;
             JsonElement source = data ?? default;
@@ -325,7 +320,7 @@ namespace TiaMcp.Logic.V4
                 error.Innererror?.HResult ?? completed.Diagnostic?.HResult, requestId));
         }
 
-        internal static JsonElement Evidence(JsonElement value)
+        public static JsonElement Evidence(JsonElement value)
         {
             try
             {
@@ -400,11 +395,15 @@ namespace TiaMcp.Logic.V4
             V4Validation.Details(this);
         }
 
-        internal static string Segment(string name) => name.Replace("~", "~0").Replace("/", "~1");
-        internal static string Pointer(string name) => name.Length == 0 || name.StartsWith("/", System.StringComparison.Ordinal)
+        // Static accessors keep the flag off the wire: STJ, EnvelopeSchema and ErrorConverter see instance properties only.
+        public static void MarkWholeArgument(InvalidArgumentDetails details) => details.WholeArgumentValidation = true;
+        public static bool IsWholeArgument(InvalidArgumentDetails details) => details.WholeArgumentValidation;
+
+        public static string Segment(string name) => name.Replace("~", "~0").Replace("/", "~1");
+        public static string Pointer(string name) => name.Length == 0 || name.StartsWith("/", System.StringComparison.Ordinal)
             ? name : "/" + Segment(name);
 
-        internal static Error Prefix(Error error, string prefix)
+        public static Error Prefix(Error error, string prefix)
         {
             if (error.Details is not InvalidArgumentDetails details) return error;
             var pointers = details.Parameters.Select(p => prefix + p).ToArray();
@@ -436,7 +435,7 @@ namespace TiaMcp.Logic.V4
         public static string MessageFor(string release, string tool, string? action, string? reason)
         {
             string subject = string.IsNullOrEmpty(action) ? tool : tool + "." + action;
-            string displayName = TiaMcp.Versioning.TiaVersionCatalog.All.FirstOrDefault(v => v.Key == release)?.DisplayName ?? release;
+            string? displayName = TiaMcp.Adapters.Contracts.ReleaseRange.DisplayName(release);
             return subject + " is unavailable on TIA " + displayName + "."
                 + (string.IsNullOrEmpty(reason) ? "" : " " + reason);
         }

@@ -286,24 +286,12 @@ namespace TiaOpenness.Shared
             return text.Substring(0, count) + Truncated;
         }
 
-        private static string NormalizeName(string key) => SensitiveNames.LettersAndDigitsLower(key);
-
-        private static bool ContainsAny(string name, IReadOnlyList<string> terms) => terms.Any(term => name.Contains(term));
-
-        private static bool EndsWithAny(string name, IReadOnlyList<string> suffixes) => suffixes.Any(suffix => name.EndsWith(suffix, StringComparison.Ordinal));
-
         internal static bool IsResponseCredentialName(string key) => SensitiveNames.IsResponseCredentialName(key);
 
         internal static bool IsCredentialName(string key) => SensitiveNames.IsCredentialName(key);
 
         // The digest rule masks every credential name and also tokens, cookies and key names.
-        internal static bool Sensitive(string key)
-        {
-            string name = NormalizeName(key);
-            if (SensitiveNames.JournalDigestExclusions.Contains(name)) return false;
-            return SensitiveNames.IsCredentialName(key) || ContainsAny(name, SensitiveNames.JournalDigestContains)
-                || EndsWithAny(name, SensitiveNames.JournalDigestSuffixes);
-        }
+        internal static bool Sensitive(string key) => SensitiveNames.IsJournalDigestName(key);
 
         private static bool NamedSecret(JsonObject obj, Func<string, bool> sensitive) => obj.Any(p =>
             (p.Key.Equals("name", StringComparison.OrdinalIgnoreCase) || p.Key.Equals("key", StringComparison.OrdinalIgnoreCase))
@@ -438,13 +426,7 @@ namespace TiaOpenness.Shared
                 .Replace(text, privateKey, match => replaceSecret(match.Value), options, timeout);
         }
 
-        internal static int PairValueStart(string text, int offset)
-        {
-            while (offset < text.Length && char.IsWhiteSpace(text[offset])) offset++;
-            if (offset == text.Length || text[offset] != '=' && text[offset] != ':') return -1;
-            do { offset++; } while (offset < text.Length && char.IsWhiteSpace(text[offset]));
-            return offset;
-        }
+        internal static int PairValueStart(string text, int offset) => SensitiveNames.PairValueStart(text, offset);
 
         private static string RedactPairs(string text, HashSet<string>? secrets, Func<string, string>? replaceSecret = null, bool guard = false)
         {

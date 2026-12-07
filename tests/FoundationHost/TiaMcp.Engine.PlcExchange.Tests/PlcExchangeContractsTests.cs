@@ -190,7 +190,7 @@ namespace PlcExchangeTests
             var values = parameters.Select((p, i) => i < args.Length ? args[i] : p.DefaultValue).ToArray();
             return Body((CallToolResult)method.Invoke(Instance(method.DeclaringType!), values)!);
         }
-        private static object SharedMapContract() => typeof(V4Json).Assembly.GetType("TiaMcp.Logic.V4.Inputs.TypedToolInput", true)!
+        private static object SharedMapContract() => typeof(InputSchema).Assembly.GetType("TiaMcp.Logic.V4.Inputs.TypedToolInput", true)!
             .GetMethod("For", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, new object[] { typeof(AttributeMap<Scalar>) })!;
 
         [Fact]

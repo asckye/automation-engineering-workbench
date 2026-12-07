@@ -591,7 +591,7 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             var target = CatalogView.Find(name);
             if (target == null || error.Details is not InvalidArgumentDetails argument
-                || argument.Parameter != "" && !argument.WholeArgumentValidation) return error;
+                || argument.Parameter != "" && !InvalidArgumentDetails.IsWholeArgument(argument)) return error;
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (arguments.Json.EnumerateObject().Any(p => !names.Add(p.Name))) return error;
             var schema = new InputSchema(target.Tool.InputSchema);

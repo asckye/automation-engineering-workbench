@@ -64,13 +64,13 @@ namespace TiaMcp.Logic.V4
             return new ConsumerEnvelope(document.RootElement);
         }
 
-        internal const int MaximumInputDepth = 64;
+        public const int MaximumInputDepth = 64;
 
-        internal sealed class InputDepthException : JsonException { }
+        public sealed class InputDepthException : JsonException { }
 
         // One extra level lets adapters diagnose their own depth budget. For deeper
         // input, identify the reader boundary without relying on localized messages.
-        internal static JsonElement ParseInput(string json)
+        public static JsonElement ParseInput(string json)
         {
             try
             {

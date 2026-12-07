@@ -9,6 +9,10 @@ namespace TiaMcp.Adapters.Contracts
 
         public static string[] All => (string[])Keys.Clone();
 
+        /// <summary>TIA display name of a release key ("V14 SP1", "V15.1", "V16" ...); other keys and null are returned unchanged.</summary>
+        public static string? DisplayName(string? key)
+            => key == "14sp1" ? "V14 SP1" : key != null && Array.IndexOf(Keys, key) >= 0 ? "V" + key : key;
+
         public static string[] Since(string first) => Between(first, Keys[Keys.Length - 1]);
 
         public static string[] Before(int firstMajor)

@@ -8,8 +8,8 @@
     <UseReferenceAssemblyPackage Condition="'$(UseReferenceAssemblyPackage)' == ''">true</UseReferenceAssemblyPackage>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
-  <!-- Host and Workbench protocol primitives that use System.Text.Json. Contracts, adapters and workers must never reference
-       this library: the adapter closure stays JSON-free (check-adapter-boundary). -->
+  <!-- Host and Workbench protocol primitives that use System.Text.Json. Contracts, Foundation adapters and PLC workers must never
+       reference this library: their closure stays JSON-free (check-adapter-boundary). Studio Openness adapters reach it through Studio Core. -->
   <ItemGroup>
     <PackageReference Include="System.Text.Json" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48' and '$(UseReferenceAssemblyPackage)' == 'true'" />

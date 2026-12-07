@@ -153,7 +153,7 @@ namespace TiaMcp.Logic.V4.Inputs
                 if (reportFields && value.ValueKind == JsonValueKind.Object
                     && error.Details is InvalidArgumentDetails details)
                 {
-                    if (ex.HasLocation) details.WholeArgumentValidation = true;
+                    if (ex.HasLocation) InvalidArgumentDetails.MarkWholeArgument(details);
                     return new Error(FieldReport(value), details);
                 }
                 return error;

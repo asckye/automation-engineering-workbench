@@ -7,7 +7,6 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Reflection;
 using TiaMcp.Logic.V4.Inputs;
 
 if (args is ["--self-test"]) return CampaignInputChecks.SelfTest();
@@ -16,10 +15,7 @@ return CampaignInputChecks.Run(args[0], File.ReadAllText(args[1]), File.ReadAllT
 
 internal static class CampaignInputChecks
 {
-    // Keep the harness's exact input budget/parser without making a product API public.
-    private static readonly MethodInfo Parser = typeof(InputSchema).Assembly.GetType("TiaMcp.Logic.V4.V4Json", true)!
-        .GetMethod("ParseInput", BindingFlags.NonPublic | BindingFlags.Static)!;
-    private static JsonElement Parse(string text) => (JsonElement)Parser.Invoke(null, new object[] { text })!;
+    private static JsonElement Parse(string text) => TiaMcp.Logic.V4.V4Json.ParseInput(text);
 
     internal static int Run(string release, string catalog, string inputs, string resultPath)
     {

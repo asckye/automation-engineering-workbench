@@ -10,6 +10,27 @@ public sealed class ReleaseRangeTests
         => Assert.Equal(TiaVersionCatalog.All.Select(release => release.Key), ReleaseRange.All);
 
     [Fact]
+    public void DisplayNameMatchesVersionCatalogForEveryRelease()
+    {
+        Assert.Equal(8, TiaVersionCatalog.All.Count());
+        foreach (var release in TiaVersionCatalog.All)
+            Assert.Equal(release.DisplayName, ReleaseRange.DisplayName(release.Key));
+    }
+
+    [Theory]
+    [InlineData("14sp1", "V14 SP1")]
+    [InlineData("15.1", "V15.1")]
+    [InlineData("16", "V16")]
+    [InlineData("21", "V21")]
+    [InlineData("99", "99")]
+    [InlineData("V21", "V21")]
+    [InlineData("14SP1", "14SP1")]
+    [InlineData("", "")]
+    [InlineData(null, null)]
+    public void DisplayNameKeepsUnknownKeysAndNull(string? key, string? expected)
+        => Assert.Equal(expected, ReleaseRange.DisplayName(key));
+
+    [Fact]
     public void AllReturnsIndependentCopies()
     {
         var first = ReleaseRange.All;

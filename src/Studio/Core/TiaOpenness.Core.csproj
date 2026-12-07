@@ -1,24 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <Import Project="../../Shared/AuditSources.props" />
   <PropertyGroup><TargetFrameworks>net48;net10.0-windows</TargetFrameworks><Nullable>annotations</Nullable></PropertyGroup>
-  <PropertyGroup Condition="'$(TiaSharedAdapterPaths)' != 'true'">
-    <DefineConstants>$(DefineConstants);TIA_STANDALONE_VERSION_CATALOG</DefineConstants>
-  </PropertyGroup>
   <ItemGroup Condition="'$(TiaSharedAdapterPaths)' == 'true'">
-    <ProjectReference Include="../../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
     <!-- Keep the original compilation units byte-identical in the default build.
          The switched loader/channel copies are checked against those originals. -->
     <Compile Remove="Abstractions/SessionFactoryLoader.cs;Rpc/BridgeChannel.cs" />
   </ItemGroup>
   <ItemGroup Condition="'$(TiaSharedAdapterPaths)' != 'true'">
     <Compile Remove="Adapters/**/*.cs" />
-    <Compile Include="../../Adapters.Contracts/ArgumentRefusal.cs" Link="V4/ArgumentRefusal.cs" />
-    <Compile Include="../../Adapters.Contracts/SafeXml.cs" Link="Environment/SafeXml.cs" />
-    <Compile Include="../../Adapters.Contracts/OpennessApi.AssemblyIdentity.cs" Link="Versioning/OpennessApi.AssemblyIdentity.cs" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Only the V4 result contract; the D1 candidate policies in the same folder belong to the engines and hosts. -->
-    <Compile Include="../../Logic/V4/Envelope.cs;../../Logic/V4/Error.cs;../../Logic/V4/Paging.cs;../../Logic/V4/Plan.cs;../../Logic/V4/ResultMapping.cs;../../Logic/V4/V4Json.cs;../../Logic/V4/V4Validation.cs;../../Logic/V4/ConsumerEnvelope.cs;../../Logic/V4/DiagnosticVocabulary.cs" LinkBase="V4" />
+    <!-- The V4 result contract comes from the protocol library, which also brings Adapters.Contracts. -->
+    <ProjectReference Include="../../Core/Protocol/TiaMcp.Core.Protocol.csproj" />
+    <ProjectReference Include="../../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
     <ProjectReference Include="../Contracts/TiaOpenness.Contracts.csproj" />
     <ProjectReference Include="../../WorkerChannel/TiaMcp.WorkerChannel.csproj" />
     <ProjectReference Include="../../Core/Security/TiaMcp.Core.Security.csproj" />
