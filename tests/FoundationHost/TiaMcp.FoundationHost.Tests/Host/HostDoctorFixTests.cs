@@ -24,7 +24,7 @@ namespace TiaMcp.FoundationHost.Tests;
 public sealed class HostDoctorFixTests : IDisposable
 {
     private readonly string scratch = Path.Combine(Root(), "bin-build", "doctor-fix-" + Guid.NewGuid().ToString("N"));
-    private static string Root([CallerFilePath] string file = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, "../../.."));
+    private static string Root([CallerFilePath] string file = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, "../../../.."));
     private static string HostPath => Environment.GetEnvironmentVariable("TIA_MCP_TEST_HOST_PATH")
         ?? Path.Combine(Root(), "src/FoundationHost/bin/Release/net10.0/TiaMcp.FoundationHost.exe");
     private static string Fixture => TiaMcp.Engine.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");

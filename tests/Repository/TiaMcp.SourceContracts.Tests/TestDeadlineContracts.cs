@@ -16,28 +16,28 @@ public sealed class TestDeadlineContracts
         "tests/Repository/TiaMcp.SourceContracts.Tests/NotFoundSources.cs",
         "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/ConcurrencyTests.cs",
         "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/PipelineTests.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ConcurrencyTests.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/EngineHttpSessionTests.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/EngineHttpTakeoverTests.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/EngineWorkerClientTests.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ExportPublicationTests.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/FixR1RegressionTests.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/FoundationProcessLeaseTests.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/FixtureSessionClock.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/NoLockTakeoverTests.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/OfflineSymbolManifestTests.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/OperatorProtocolTests.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/OperatorSessionTests.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/PlcWorkerTimeoutTests.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/PortedPortalAdmissionTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/ConcurrencyTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Transport/EngineHttpSessionTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Transport/EngineHttpTakeoverTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/EngineWorkerClientTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/PlcExchange/ExportPublicationTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Regression/FixR1RegressionTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/FoundationProcessLeaseTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Infrastructure/FixtureSessionClock.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Session/NoLockTakeoverTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Analysis/OfflineSymbolManifestTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Transport/OperatorProtocolTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Transport/OperatorSessionTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/PlcWorkerTimeoutTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Admission/PortedPortalAdmissionTests.cs",
         "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Program.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/RuntimeChannelDiagnosticsTests.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/SessionStateTests.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/UnknownSettlementTests.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/UnknownSettlementBudgetTests.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/SharedWorkerRegressionTests.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/WorkbenchControlHostTests.cs",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/WorkerClientTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Online/RuntimeChannelDiagnosticsTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Session/SessionStateTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Outcomes/UnknownSettlementTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Outcomes/UnknownSettlementBudgetTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/SharedWorkerRegressionTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Transport/WorkbenchControlHostTests.cs",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/WorkerClientTests.cs",
         "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/StudioThreadGuardTests.cs",
         "tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalTests.cs",
         "tests/KeptCode/TiaMcp.KeptCode.Tests/ImportStagingTests.cs",
@@ -68,7 +68,7 @@ public sealed class TestDeadlineContracts
     private static readonly HashSet<string> Remains = new(StringComparer.Ordinal)
     {
         // D3, maintainer-approved 2026-11-26
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/EngineHttpSessionTests.cs|" +
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Transport/EngineHttpSessionTests.cs|" +
             "Assert.True(process.WaitForExit(10_000), \"Owned fixture host did not exit.\");",
         "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/PipelineTests.cs|while (duration.Elapsed < TimeSpan.FromSeconds(5))",
         "tests/WorkerChannel/TiaMcp.WorkerChannel.Tests/ProtocolTests.cs|await " +
@@ -77,9 +77,11 @@ public sealed class TestDeadlineContracts
         "tests/Studio/TiaOpenness.Gui.Tests/WorkbenchControlTests.cs|entered.Set(); release.Wait(TimeSpan.FromSeconds(4));",
         "tests/Tools/TiaMcp.ShippedTools.Tests/PluginLauncherTests.cs|process.Kill(); process.WaitForExit(15000);",
         // Review M4 approves these two native-delay measurement bounds.
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/PlcWorkerTimeoutTests.cs|Assert.True(elapsed.Elapsed < TimeSpan.FromMilliseconds(1300), \"The " +
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/PlcWorkerTimeoutTests.cs|" +
+            "Assert.True(elapsed.Elapsed < TimeSpan.FromMilliseconds(1300), \"The " +
             "default budget must detach before the former 1300 ms native reply.\");",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/PlcWorkerTimeoutTests.cs|Assert.True(elapsed.Elapsed < TimeSpan.FromMilliseconds(1300), \"The " +
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/PlcWorkerTimeoutTests.cs|" +
+            "Assert.True(elapsed.Elapsed < TimeSpan.FromMilliseconds(1300), \"The " +
             "compile or environment budget must detach before 1300 ms.\");",
     };
 

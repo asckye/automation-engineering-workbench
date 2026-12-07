@@ -19,7 +19,7 @@ public sealed class V4ConstructionFoundationTests
     private const string Call = """{"callName":"调用FC","parameters":[{"name":"In","section":"Input","dataType":"Int","sourceKind":"constant","value":"42"},{"name":"Out","section":"Output","dataType":"Bool","symbolPath":["数据","Ready"]}]}""";
     private const string Block = """{"blockName":"Test","blockNumber":1,"inputs":[],"outputs":[],"structuredText":{"operations":[{"op":"assignment","target":"#Ready","value":"TRUE"}]}}""";
     private static string Lad(string call) => """{"blockName":"Caller","blockNumber":42,"networks":[{"callJson":CALL}]}""".Replace("CALL", call);
-    private static string Source(string file, int line) => "tests/FoundationHost/TiaMcp.FoundationHost.Tests/" + file + ".cs:" + line;
+    private static string Source(string file, int line) => "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Generation/" + file + ".cs:" + line;
     private static readonly JsonSerializerOptions Compact = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     private static string Legacy(string kind, string json, string release = "21", bool innerOnly = false)

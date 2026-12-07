@@ -32,7 +32,7 @@ public sealed class NoSessionLockSources
     public void Recovery_tests_use_production_budgets()
     {
         string root = Repository.FindRoot(AppContext.BaseDirectory);
-        string source = Repository.ReadSource(Path.Combine(root, "tests/FoundationHost/TiaMcp.FoundationHost.Tests/NoLockRecoveryTests.cs"));
+        string source = Repository.ReadSource(Path.Combine(root, "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Session/NoLockRecoveryTests.cs"));
         var methods = CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
             .Where(method => method.ToString().Contains("Worker.Call(", StringComparison.Ordinal)
                 && (method.ToString().Contains("StopOwnedChild()", StringComparison.Ordinal)

@@ -182,7 +182,7 @@ public sealed class BundleRootTests : IDisposable
     }
 
     private static string RepositoryRoot([CallerFilePath] string file = "") =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, "../../.."));
+        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, "../../../.."));
 
     [Theory]
     [InlineData("14sp1", ".ap14")]

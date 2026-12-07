@@ -644,7 +644,7 @@ public sealed class EnforcedParameterPresetTests
         File.ReadAllText(Path.Combine(Root(), "manifest/contracts/v4/baseline/21.json")))!["tools"]!.AsArray()
         .Single(tool => (string?)tool!["name"] == name)!["inputSchema"]);
     private static ToolArguments Arguments(JsonObject arguments) => new(JsonSerializer.SerializeToElement(arguments));
-    private static string Root([CallerFilePath] string file = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, "../../.."));
+    private static string Root([CallerFilePath] string file = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, "../../../.."));
     private static RequestContext<CallToolRequestParams> Request(McpServerTool tool, JsonObject arguments) =>
         new(DispatchProxy.Create<IMcpServer, ServerProxy>()) { Params = new() { Name = tool.ProtocolTool.Name,
             Arguments = arguments.Deserialize<Dictionary<string, JsonElement>>() } };

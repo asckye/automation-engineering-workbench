@@ -71,24 +71,7 @@
     },
     {
       "rule": "CA1065",
-      "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/ExternalSourceDeletePolicyTests.cs",
-      "line": 42,
-      "column": 86,
-      "endLine": 42,
-      "endColumn": 152,
-      "message": "Equals creates an exception of type InvalidOperationException. Exceptions should not be raised in this type of method. If this exception instance might be raised, change this method\u0027s logic so it no longer raises an exception.",
-      "member": "ExternalSourceDeletePolicyTests/ThrowingProxy/Equals( object ? other )",
-      "anchor": "throw new InvalidOperationException ( \u0022native equality unavailable\u0022 ) ",
-      "fingerprint": "7dcded3dc08a26294a36fa8b91310f30cf8c680f38fea3afb5dc5e1f42ebe49c",
-      "reason": "fault-injection",
-      "retirement": "",
-      "contexts": [
-        "ordinary|tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_FOUNDATION_TEST_HOST,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1065",
-      "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/OfflineCoverageBoundaryTests.cs",
+      "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Catalog/OfflineCoverageBoundaryTests.cs",
       "line": 14,
       "column": 31,
       "endLine": 14,
@@ -96,7 +79,7 @@
       "message": "Equals creates an exception of type ApplicationException. Exceptions should not be raised in this type of method. If this exception instance might be raised, change this method\u0027s logic so it no longer raises an exception.",
       "member": "OfflineCoverageBoundaryTests/Item/Equals( object ? other )",
       "anchor": "throw new ApplicationException ( ) ; ",
-      "fingerprint": "b4d1dd5d4892c4ba9664f52ad3ebd1ac320075edc7cd918d35d3d3b6c553f83d",
+      "fingerprint": "2113ae33bd023a514df61e23c980e36daf449052af74a9d650327060685813a3",
       "reason": "fault-injection",
       "retirement": "",
       "contexts": [
@@ -105,7 +88,7 @@
     },
     {
       "rule": "CA1065",
-      "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/OfflineCoverageBoundaryTests.cs",
+      "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Catalog/OfflineCoverageBoundaryTests.cs",
       "line": 29,
       "column": 31,
       "endLine": 29,
@@ -113,7 +96,24 @@
       "message": "Equals creates an exception of type ApplicationException. Exceptions should not be raised in this type of method. If this exception instance might be raised, change this method\u0027s logic so it no longer raises an exception.",
       "member": "OfflineCoverageBoundaryTests/SoftwareIdentity/Equals( object ? other )",
       "anchor": "throw new ApplicationException ( ) ; ",
-      "fingerprint": "5a338a146ae73101de39ee552f0b2ef9d07cf17071eafaaece02025454a1f6f9",
+      "fingerprint": "6ac4e5c546c6f010babef3ea4e2eae03d00ee4e667140084ea0f39de84683f7a",
+      "reason": "fault-injection",
+      "retirement": "",
+      "contexts": [
+        "ordinary|tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TIA_FOUNDATION_TEST_HOST,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1065",
+      "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/PlcExchange/ExternalSourceDeletePolicyTests.cs",
+      "line": 42,
+      "column": 86,
+      "endLine": 42,
+      "endColumn": 152,
+      "message": "Equals creates an exception of type InvalidOperationException. Exceptions should not be raised in this type of method. If this exception instance might be raised, change this method\u0027s logic so it no longer raises an exception.",
+      "member": "ExternalSourceDeletePolicyTests/ThrowingProxy/Equals( object ? other )",
+      "anchor": "throw new InvalidOperationException ( \u0022native equality unavailable\u0022 ) ",
+      "fingerprint": "5d4f201ced4efd83f1394d208189f117ea3c1a6d2f1c996e495d5a038b5dbf2f",
       "reason": "fault-injection",
       "retirement": "",
       "contexts": [
@@ -3324,7 +3324,7 @@
     },
     {
       "rule": "CA5392",
-      "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/VersionControlAdmissionTests.cs",
+      "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Ecosystem/VersionControlAdmissionTests.cs",
       "line": 436,
       "column": 32,
       "endLine": 436,
@@ -3332,7 +3332,7 @@
       "message": "The method CreateHardLink didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
       "member": "VersionControlAdmissionTests/CreateHardLink( string fileName , string existingFileName , IntPtr securityAttributes )",
       "anchor": "CreateHardLink ",
-      "fingerprint": "02c01a3a54d3e18b50b1bb03a6652aaaa6f5c593ad551ff294726a502a66220e",
+      "fingerprint": "35f7053c19e6c73e00cce60d744eeebee03f4dd583c2e7b0d1683443cb1e9fe8",
       "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
       "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
       "contexts": [
@@ -3341,7 +3341,7 @@
     },
     {
       "rule": "CA5392",
-      "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/VersionControlAdmissionTests.cs",
+      "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Ecosystem/VersionControlAdmissionTests.cs",
       "line": 438,
       "column": 32,
       "endLine": 438,
@@ -3349,7 +3349,7 @@
       "message": "The method GetShortPathName didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
       "member": "VersionControlAdmissionTests/GetShortPathName( string longPath , StringBuilder shortPath , uint bufferLength )",
       "anchor": "GetShortPathName ",
-      "fingerprint": "917db31db6d53bf6c104835db830bb010d5e699bd92231fbeba7b11e124a378a",
+      "fingerprint": "a0aa93bc0efadc3b518a8feeee4aea987a82bbf87f3c92cf93c899421600d159",
       "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
       "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
       "contexts": [

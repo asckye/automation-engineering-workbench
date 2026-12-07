@@ -10,7 +10,7 @@ internal static class AdapterSourceClosureTests
     // Source inventory plus actual MSBuild item evaluation; never substitutes for a typed native build.
     internal static void Run(Action<bool,string> check,[CallerFilePath] string currentFile="")
     {
-        var src=Path.GetFullPath(Path.Combine(Path.GetDirectoryName(currentFile)!,"../../../src"));
+        var src=Path.GetFullPath(Path.Combine(Path.GetDirectoryName(currentFile)!,"../../../../src"));
         var props=XDocument.Load(Path.Combine(src,"Adapters/build/Adapter.Sources.props"));
         var files=props.Descendants("AdapterSource").Select(x=>(string)x.Attribute("Include")!).Select(path=>
         {

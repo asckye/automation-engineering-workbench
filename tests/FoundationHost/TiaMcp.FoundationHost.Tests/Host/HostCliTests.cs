@@ -103,7 +103,7 @@ public sealed class HostCliTests : IDisposable
         => Assert.Throws<ArgumentException>(() => HostCliOptions.Parse(args, Root()));
 
     private readonly string scratch = Path.Combine(Root(), "bin-build", "cli-test-" + Guid.NewGuid().ToString("N"));
-    private static string Root([CallerFilePath] string file = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, "../../.."));
+    private static string Root([CallerFilePath] string file = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, "../../../.."));
     private static string HostDirectory => Path.Combine(Root(), "src/FoundationHost/bin/Release/net10.0");
     public static IEnumerable<object[]> Releases() => TiaVersionCatalog.All.Select(release => new object[] { release.Key });
 
