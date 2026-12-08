@@ -933,6 +933,7 @@
     "SaveExportContent",
     "SaveProject",
     "SearchHardwareCatalog",
+    "SearchOfflineHelp",
     "ShowWorkbenchAtlas",
     "ShowWorkbenchBlock",
     "ShowWorkbenchCall",
@@ -37608,6 +37609,51 @@
         "type": "object"
       },
       "name": "SearchInstalledGsdDevices",
+      "outputSchemaSha256": "ad7dbb0cd0995f75c79c80524e10f48dbc51236beb673e58fd1514003bb7dda1"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "descriptionSha256": "7d42f18549cf8aab9604c974559a64eabe24601872ce3419920c9e5b113834f3",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "culture": {
+            "default": "",
+            "description": "Help culture such as en-US or zh-CN; empty uses the UI culture if installed (zh-CN for Chinese queries), else en-US.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 10,
+            "description": "Maximum hits, 1-50.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "query": {
+            "description": "Words to find, 1-256 characters: instruction or parameter names, status codes, or Chinese terms.",
+            "type": "string"
+          },
+          "source": {
+            "default": "all",
+            "description": "all searches TIA help and manuals; tiaHelp or manuals searches one.",
+            "enum": [
+              "all",
+              "tiaHelp",
+              "manuals"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "name": "SearchOfflineHelp",
       "outputSchemaSha256": "ad7dbb0cd0995f75c79c80524e10f48dbc51236beb673e58fd1514003bb7dda1"
     },
     {

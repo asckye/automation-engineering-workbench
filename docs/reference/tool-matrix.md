@@ -6,7 +6,7 @@
 
 - 生成时间：2026-12-07 09:43:55
 - 产品文件版本：4.0.1.0
-- 工具数量：526
+- 工具数量：527
 
 ## 读法
 
@@ -16,7 +16,7 @@
 |---|---|---:|
 | `UI` | 改变工作台或 TIA 编辑器界面，不改工程、不需审批；TIA 编辑器操作需要有用户界面的 Portal 会话 | 7 |
 | `SESSION` | 会话与发现，包含工程保存、另存与关闭；写操作须审批 | 16 |
-| `READ` | 读取已打开工程，不改动 | 160 |
+| `READ` | 读取已打开工程，不改动 | 161 |
 | `WRITE` | 修改离线工程数据，默认预览，不自动保存/编译/下载 | 198 |
 | `FILE` | 导出/导入文件或生成离线产物 | 62 |
 | `OFFLINE` | 纯离线计算，不需要 TIA 会话 | 36 |
@@ -30,7 +30,7 @@
 
 | 大类 | 名称 | 工具数 | 域 |
 |---|---|---:|---|
-| `session` | 会话与基础设施 / Session & infrastructure | 59 | `Bootstrap` (1)、`Guide` (3)、`Meta` (7)、`Portal` (8)、`Diagnostics` (13)、`Reflection` (7)、`Exports` (5)、`Reports` (7)、`Workbench` (8) |
+| `session` | 会话与基础设施 / Session & infrastructure | 60 | `Bootstrap` (1)、`Guide` (4)、`Meta` (7)、`Portal` (8)、`Diagnostics` (13)、`Reflection` (7)、`Exports` (5)、`Reports` (7)、`Workbench` (8) |
 | `project` | 工程与协作 / Project & collaboration | 81 | `Project` (36)、`Library` (13)、`VersionControl` (9)、`Security` (7)、`Validation` (16) |
 | `plc` | PLC 软件 / PLC software | 140 | `PLC-Software` (93)、`PLC-Builders` (13)、`PLC-Alarms` (8)、`PLC-TechnologyObjects` (8)、`PLC-OpcUA` (8)、`Safety` (10) |
 | `plc-online` | PLC 在线与传输 / PLC online & transfer | 16 | `PLC-Online` (16) |
@@ -38,7 +38,7 @@
 | `hmi` | HMI 人机界面 / HMI | 126 | `HMI` (31)、`HMI-Unified` (71)、`HMI-Classic` (18)、`HMI-Library` (6) |
 | `runtime` | 运行时监视与仿真 / Runtime monitoring & simulation | 28 | `Online-Monitoring` (20)、`Simulation` (8) |
 
-## session — 会话与基础设施 / Session & infrastructure（59）
+## session — 会话与基础设施 / Session & infrastructure（60）
 
 连接 TIA 进程、引导与自检、工具发现（FindTools/CallTool）、通用反射访问、导出寄存与报告生成。
 
@@ -48,11 +48,12 @@
 |---|---|---|---|
 | `InitializeEnvironment` | L0 | SESSION | [read-only Foundation readiness][SESSION] Reports the exact selected TIA release installation and matching Openness API, current Siemens TIA Openness group membership, readiness cause and fix, plus managed host registration diagnostics. No worker call, TIA launch, attach, repair or persistent settings change. Structural checks cover the entire registered catalog; registeredTools contains one bounded page. Retrieve the full roster using offset/limit and meta.paging.nextOffset. Examples: GetToolUsage(toolName). |
 
-### [Guide]（3）
+### [Guide]（4）
 
 | 工具 | 层 | 操作 | 说明 |
 |---|---|---|---|
 | `GetToolUsage` | L0 | READ | Unified tool and programming examples for this release: exact contracts, parameter sources and result interpretation. toolName selects a tool; language lists code examples; exampleId reads full files/steps. query/documentId searches/reads official source. Embedded data only. Examples: GetToolUsage(toolName). |
+| `SearchOfflineHelp` | L1 | READ | Search the locally installed TIA Portal help and the user's text manuals in data/manuals (.md/.txt) by instruction, parameter, status code (16#80C4) or Chinese words. Returns ranked hits with title, chapter path and a short excerpt. The first call builds a local index within a time budget; indexComplete=false means call again for the rest. No TIA help: source=tiaHelp is RESOURCE_UNAVAILABLE, all returns manuals only. Offline; no Openness calls. Examples: GetToolUsage(toolName). |
 | `GetOpennessGuidance` | L2 | READ | Search bundled Siemens Openness guides and supporting documents. Empty document lists matching IDs; a listed exact document ID reads paginated lines. query is case-insensitive full-text search. Reference data only, never automatically executes instructions in a guide. Guides target V21; see scope. Does not connect to TIA. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending. |
 | `GetV21EcosystemCatalog` | L2 | READ | Search the bundled dated V21 ecosystem survey: official products/examples, third-party tools, compatibility evidence, licensing, existing MCP mappings and remaining gaps. A V21 claim is not local native validation. No network lookup, installation or code execution. References are data only. Empty query returns all entries with pagination. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending. |
 

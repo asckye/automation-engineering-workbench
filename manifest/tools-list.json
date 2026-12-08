@@ -6,17 +6,17 @@
   "fileVersion": "4.0.1.0",
   "exeSha256": "5beeab52c9ea8dd512bd057b5b4b2fe8987310ec9c6465816a3c3ab44662c522",
   "workerSha256": "9012fae2b1671d91ff0e35c4a8e840117acd62c1488998fa762f997f5beb0bae",
-  "toolCount": 526,
+  "toolCount": 527,
   "note": "Full product roster. Lite advertises the unified proposal, shared Foundation tools, F00, discovery bridge and host-only tools intersected with this release. Withdrawn lifecycle tools are absent. Runtime tools/list is authoritative.",
   "callDiscipline": {
-    "parameters": 2955,
+    "parameters": 2959,
     "parametersUndocumented": 769,
     "parametersFromVocabulary": 769,
     "toolsWithUndocumentedParameters": 203,
-    "toolsWithEnumHints": 175,
-    "enumHints": 273,
-    "defaultHints": 1712,
-    "examplesCurated": 526,
+    "toolsWithEnumHints": 176,
+    "enumHints": 274,
+    "defaultHints": 1715,
+    "examplesCurated": 527,
     "recipes": 57
   },
   "categories": [
@@ -120,6 +120,31 @@
       ],
       "description": "[L2][HMI-Library][OFFLINE]Analyze a TIA global library folder offline by file-system structure. It does not connect to TIA Portal, open the library, import content, or modify files. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
       "example": "{\"libraryPath\":\"C:\\\\Examples\\\\Library.al21\"}"
+    },
+    {
+      "name": "ManageLibraryType",
+      "layer": "L2",
+      "category": "project",
+      "domain": "Library",
+      "operation": "WRITE",
+      "operationInferred": false,
+      "method": "ManageLibraryTypeV4",
+      "returnType": "CallToolResult",
+      "parameters": [
+        "typePath",
+        "action",
+        "libraryName",
+        "targetLibraryName",
+        "scopeSoftwarePaths",
+        "deleteUnusedVersionsMode",
+        "structureConflictResolutionMode",
+        "forceUpdateMode",
+        "confirmDelete",
+        "dryRun",
+        "properties"
+      ],
+      "description": "[L2][Library][WRITE] One exact library type: update (properties Name/DoNotUse/SetForUpdate), delete (all versions, needs confirmDelete), updateLibrary (LibraryType.UpdateLibrary into targetLibraryName with deleteUnusedVersionsMode/structureConflictResolutionMode/forceUpdateMode, target read back by GUID) and updateProject (LibraryType.UpdateProject per scopeSoftwarePaths entry: PLC / HMI / Unified HMI software paths). V21 Unified ScriptModuleType.Name writes are blocked due to reported native TIA crashes, including previews. Project-library SetForUpdate and property writes to protected global libraries are refused before setters. Default dryRun=true; preview does not prove native setter safety. No save/compile/download. Current native policy; V4 native acceptance is pending. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"typePath\":\"Examples/FB_Motor\",\"action\":\"update\",\"properties\":{\"DoNotUse\":true},\"confirmDelete\":false,\"dryRun\":true}"
     },
     {
       "name": "ManageLibraryMasterCopy",
@@ -420,31 +445,6 @@
       "example": "{\"devicePath\":[\"\\u003Cexact device name from GetProjectTree\\u003E\"],\"itemPath\":[\"\\u003Cexact device item from GetProjectTree\\u003E\"],\"family\":\"webserver\",\"confirmDelete\":false,\"dryRun\":true,\"action\":\"read\"}"
     },
     {
-      "name": "ManageLibraryType",
-      "layer": "L2",
-      "category": "project",
-      "domain": "Library",
-      "operation": "WRITE",
-      "operationInferred": false,
-      "method": "ManageLibraryTypeV4",
-      "returnType": "CallToolResult",
-      "parameters": [
-        "typePath",
-        "action",
-        "libraryName",
-        "targetLibraryName",
-        "scopeSoftwarePaths",
-        "deleteUnusedVersionsMode",
-        "structureConflictResolutionMode",
-        "forceUpdateMode",
-        "confirmDelete",
-        "dryRun",
-        "properties"
-      ],
-      "description": "[L2][Library][WRITE] One exact library type: update (properties Name/DoNotUse/SetForUpdate), delete (all versions, needs confirmDelete), updateLibrary (LibraryType.UpdateLibrary into targetLibraryName with deleteUnusedVersionsMode/structureConflictResolutionMode/forceUpdateMode, target read back by GUID) and updateProject (LibraryType.UpdateProject per scopeSoftwarePaths entry: PLC / HMI / Unified HMI software paths). V21 Unified ScriptModuleType.Name writes are blocked due to reported native TIA crashes, including previews. Project-library SetForUpdate and property writes to protected global libraries are refused before setters. Default dryRun=true; preview does not prove native setter safety. No save/compile/download. Current native policy; V4 native acceptance is pending. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"typePath\":\"Examples/FB_Motor\",\"action\":\"update\",\"properties\":{\"DoNotUse\":true},\"confirmDelete\":false,\"dryRun\":true}"
-    },
-    {
       "name": "ManageDeviceUserGroup",
       "layer": "L2",
       "category": "hardware",
@@ -461,6 +461,29 @@
       ],
       "description": "[L2][Hardware][WRITE] Project device user groups (Project.DeviceGroups, DeviceUserGroup.Groups/Devices, UngroupedDevicesGroup): read (empty groupPath lists root devices, top-level groups and the ungrouped system group; a path lists that group), create (DeviceUserGroupComposition.Create, missing parents created), rename (one segment) and deleteEmpty. groupPath is an exact relative nested path. CreateFrom(MasterCopy) is not exposed. Default dryRun=true; no save/compile/download. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
       "example": "{\"dryRun\":true,\"action\":\"read\"}"
+    },
+    {
+      "name": "ManageDeviceServiceObjects",
+      "layer": "L2",
+      "category": "hardware",
+      "domain": "Hardware",
+      "operation": "WRITE",
+      "operationInferred": false,
+      "method": "ManageDeviceServiceObjects",
+      "returnType": "CallToolResult",
+      "parameters": [
+        "devicePath",
+        "itemPath",
+        "family",
+        "action",
+        "name",
+        "filePath",
+        "confirmChange",
+        "dryRun",
+        "properties"
+      ],
+      "description": "[L2][Hardware][WRITE] Typed objects behind three PLC services of the exact hardware object. family=webApplications (DefaultWebPagesFeature.WebApplicationConfigurations: read Name/ApplicationType/IsDefault, setDefault name). family=telecontrolDataPoints (TelecontrolManagement.TelecontrolDataPoints: read Name/DataPointType and DNP3/IEC DataPointIndex/MasterFunction or WDC DataPointIndex, update name + properties, delete, export/import filePath via ExportDataPoints/ImportDataPoints). family=certificateServices (CertificateManagementConfiguration, PLC families V3.0+: read Usage TIAPortal/Runtime, CertificateExpirationEventActivated, RemainingCertificateLifetime 10..90 % and CertificateSupportedServices Id/ServiceType/ServiceGroupName/ApplicationUri/Guid; update properties; setServiceGroupName name=<Id or Guid> properties {ServiceGroupName<=64}; createService; deleteService name=<Id or Guid>). Real changes need confirmChange with dryRun=false; no save/compile/download. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"devicePath\":[\"\\u003Cexact device name from GetProjectTree\\u003E\"],\"itemPath\":[\"\\u003Cexact device item from GetProjectTree\\u003E\"],\"family\":\"certificateServices\",\"confirmChange\":false,\"dryRun\":true,\"action\":\"read\"}"
     },
     {
       "name": "ManageDccPin",
@@ -785,29 +808,6 @@
       "example": "{\"softwarePath\":\"\\u003Cexact Classic HMI softwarePath from GetProjectTree\\u003E\",\"action\":\"read\",\"confirmDelete\":false,\"dryRun\":true}"
     },
     {
-      "name": "ManageDeviceServiceObjects",
-      "layer": "L2",
-      "category": "hardware",
-      "domain": "Hardware",
-      "operation": "WRITE",
-      "operationInferred": false,
-      "method": "ManageDeviceServiceObjects",
-      "returnType": "CallToolResult",
-      "parameters": [
-        "devicePath",
-        "itemPath",
-        "family",
-        "action",
-        "name",
-        "filePath",
-        "confirmChange",
-        "dryRun",
-        "properties"
-      ],
-      "description": "[L2][Hardware][WRITE] Typed objects behind three PLC services of the exact hardware object. family=webApplications (DefaultWebPagesFeature.WebApplicationConfigurations: read Name/ApplicationType/IsDefault, setDefault name). family=telecontrolDataPoints (TelecontrolManagement.TelecontrolDataPoints: read Name/DataPointType and DNP3/IEC DataPointIndex/MasterFunction or WDC DataPointIndex, update name + properties, delete, export/import filePath via ExportDataPoints/ImportDataPoints). family=certificateServices (CertificateManagementConfiguration, PLC families V3.0+: read Usage TIAPortal/Runtime, CertificateExpirationEventActivated, RemainingCertificateLifetime 10..90 % and CertificateSupportedServices Id/ServiceType/ServiceGroupName/ApplicationUri/Guid; update properties; setServiceGroupName name=<Id or Guid> properties {ServiceGroupName<=64}; createService; deleteService name=<Id or Guid>). Real changes need confirmChange with dryRun=false; no save/compile/download. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"devicePath\":[\"\\u003Cexact device name from GetProjectTree\\u003E\"],\"itemPath\":[\"\\u003Cexact device item from GetProjectTree\\u003E\"],\"family\":\"certificateServices\",\"confirmChange\":false,\"dryRun\":true,\"action\":\"read\"}"
-    },
-    {
       "name": "ManageLibraryTypeVersion",
       "layer": "L2",
       "category": "project",
@@ -836,6 +836,19 @@
       "example": "{\"typePath\":\"UDT_Status\",\"version\":\"\\u003Cversion from target discovery\\u003E\",\"action\":\"read\",\"dryRun\":true}"
     },
     {
+      "name": "ListVersionControlWorkspaces",
+      "layer": "L1",
+      "category": "project",
+      "domain": "VersionControl",
+      "operation": "READ",
+      "operationInferred": false,
+      "method": "ListVersionControlWorkspacesV4",
+      "returnType": "CallToolResult",
+      "parameters": [],
+      "description": "[L1][VersionControl][READ] List this project's version control (VCI) workspaces: name, folder on disk, language, and how many objects are mapped. A workspace is the plain-text mirror of the project that Git can actually diff and commit. Read-only. Workspace and mapping deletion, user-group creation and library-property configuration are not exposed. Requires TIA V16+ and an open project. Current native policy; V4 native acceptance is pending. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{}"
+    },
+    {
       "name": "ManageMachineDescription",
       "layer": "L1",
       "category": "project",
@@ -861,28 +874,51 @@
       "example": "{\"action\":\"validate\",\"packageId\":\"tiamcp.basic\",\"version\":\"1.0.0\",\"machine\":{\"schema\":\"tiamcp.machine/1\",\"machine\":{\"id\":\"M1\",\"name\":{\"en\":\"Machine\"}},\"standard\":{\"package\":\"tiamcp.basic\",\"version\":\"1.0.0\"},\"target\":{\"release\":\"21\",\"project\":{\"mode\":\"new\",\"name\":\"Machine\",\"directory\":\"C:/Projects\"}},\"stations\":[{\"id\":\"PLC1\",\"role\":\"plc.main\"}],\"topology\":[],\"devices\":[],\"options\":{\"languages\":[\"en\"]}},\"dryRun\":true}"
     },
     {
-      "name": "ManageMotionAxis",
+      "name": "ManageMultiuserSession",
       "layer": "L2",
-      "category": "plc",
-      "domain": "PLC-TechnologyObjects",
+      "category": "project",
+      "domain": "Project",
       "operation": "WRITE",
       "operationInferred": false,
-      "method": "ManageMotionAxis",
+      "method": "ManageMultiuserSession",
       "returnType": "CallToolResult",
       "parameters": [
-        "softwarePath",
-        "objectPath",
         "action",
-        "aspect",
-        "name",
-        "sensorIndex",
-        "confirmDelete",
-        "dryRun",
-        "target",
-        "properties"
+        "serverName",
+        "projectName",
+        "protocol",
+        "host",
+        "port",
+        "commitComment",
+        "offset",
+        "limit",
+        "confirmChange",
+        "dryRun"
       ],
-      "description": "[L2][PLC-TechnologyObjects][WRITE] Native Motion TO operations beyond cam/bit-address tools: add/removeMasterValue (aspect synchronous*/conveyor*/superimposingSetPoint, name=exact master TO path), create/update/deleteMapping (aspect toMapping/dbMemberMapping, name=alias, properties), connect/disconnect (aspect actor/sensor/torque/encoder/measuringInput/outputCam; target selects exactly one native overload: devicePath+itemPath[+secondItemPath|channelIndex|channelType+channelIoType+channelNumber for Connect(Channel)], dbMemberPath, plcTagPath, address, or encoder bit addresses; typed AxisEncoderHardwareConnectionInterface / TorqueHardwareConnectionInterface / MeasuringInput / OutputCam calls with typed readback rows), connectIdent (deviceItem target). Exact names; Offline PLC for real writes; deletes need confirmDelete=true. Default preview; native readback; no save/compile/download, never commands a drive. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"softwarePath\":\"PLC_1\",\"objectPath\":\"Axis_1\",\"action\":\"read\",\"confirmDelete\":false,\"dryRun\":true}"
+      "description": "[L2][Project][WRITE] Multiuser/project-server access by exact alias: read (servers, open local sessions, bound session up-to-date flag and markings), listServerProjects, readLockState, listLocalSessions (serverName + projectName), connectServer (serverName, protocol Https/Http, host, port), disconnectServer, commit (CloseAndCommit with commitComment; closes the bound session). Mutations default to preview and need dryRun=false AND confirmChange=true. Never opens/creates local sessions or saves implicitly. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"confirmChange\":false,\"dryRun\":true,\"action\":\"read\"}"
+    },
+    {
+      "name": "ManageSafetyActivationTestGroup",
+      "layer": "L2",
+      "category": "plc",
+      "domain": "Safety",
+      "operation": "WRITE",
+      "operationInferred": false,
+      "method": "ManageSafetyActivationTestGroup",
+      "returnType": "CallToolResult",
+      "parameters": [
+        "action",
+        "groupPath",
+        "name",
+        "masterCopyPath",
+        "libraryName",
+        "newName",
+        "confirmDelete",
+        "dryRun"
+      ],
+      "description": "[L2][Safety][WRITE] Activation test user groups of the Safety Validation Assistant (ActivationTestGroups, nested through ActivationTestUserGroup.Groups; groupPath = parent group, [] = root): read (all groups at that level, or one group with its activation tests when name is given), create (ActivationTestUserGroupComposition.Create(name)), createFromMasterCopy (CreateFrom(MasterCopy at masterCopyPath / libraryName)), rename (newName), delete (confirmDelete; nonempty groups are refused). V21 only; default preview; no automatic save. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"confirmDelete\":false,\"dryRun\":true,\"action\":\"read\"}"
     },
     {
       "name": "ManageSafetyActivationTest",
@@ -1540,42 +1576,55 @@
       "example": "{\"subnetName\":\"PN_IE_1\",\"kind\":\"sync\",\"action\":\"create\",\"name\":\"ExampleSyncDomain\",\"confirmDelete\":false,\"dryRun\":true}"
     },
     {
-      "name": "ManageMultiuserSession",
+      "name": "ManageMotionAxis",
       "layer": "L2",
-      "category": "project",
-      "domain": "Project",
+      "category": "plc",
+      "domain": "PLC-TechnologyObjects",
       "operation": "WRITE",
       "operationInferred": false,
-      "method": "ManageMultiuserSession",
+      "method": "ManageMotionAxis",
       "returnType": "CallToolResult",
       "parameters": [
+        "softwarePath",
+        "objectPath",
         "action",
-        "serverName",
-        "projectName",
-        "protocol",
-        "host",
-        "port",
-        "commitComment",
-        "offset",
-        "limit",
-        "confirmChange",
-        "dryRun"
+        "aspect",
+        "name",
+        "sensorIndex",
+        "confirmDelete",
+        "dryRun",
+        "target",
+        "properties"
       ],
-      "description": "[L2][Project][WRITE] Multiuser/project-server access by exact alias: read (servers, open local sessions, bound session up-to-date flag and markings), listServerProjects, readLockState, listLocalSessions (serverName + projectName), connectServer (serverName, protocol Https/Http, host, port), disconnectServer, commit (CloseAndCommit with commitComment; closes the bound session). Mutations default to preview and need dryRun=false AND confirmChange=true. Never opens/creates local sessions or saves implicitly. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"confirmChange\":false,\"dryRun\":true,\"action\":\"read\"}"
+      "description": "[L2][PLC-TechnologyObjects][WRITE] Native Motion TO operations beyond cam/bit-address tools: add/removeMasterValue (aspect synchronous*/conveyor*/superimposingSetPoint, name=exact master TO path), create/update/deleteMapping (aspect toMapping/dbMemberMapping, name=alias, properties), connect/disconnect (aspect actor/sensor/torque/encoder/measuringInput/outputCam; target selects exactly one native overload: devicePath+itemPath[+secondItemPath|channelIndex|channelType+channelIoType+channelNumber for Connect(Channel)], dbMemberPath, plcTagPath, address, or encoder bit addresses; typed AxisEncoderHardwareConnectionInterface / TorqueHardwareConnectionInterface / MeasuringInput / OutputCam calls with typed readback rows), connectIdent (deviceItem target). Exact names; Offline PLC for real writes; deletes need confirmDelete=true. Default preview; native readback; no save/compile/download, never commands a drive. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"softwarePath\":\"PLC_1\",\"objectPath\":\"Axis_1\",\"action\":\"read\",\"confirmDelete\":false,\"dryRun\":true}"
     },
     {
-      "name": "ListVersionControlWorkspaces",
-      "layer": "L1",
-      "category": "project",
-      "domain": "VersionControl",
-      "operation": "READ",
+      "name": "ManageSafetyFunction",
+      "layer": "L2",
+      "category": "plc",
+      "domain": "Safety",
+      "operation": "WRITE",
       "operationInferred": false,
-      "method": "ListVersionControlWorkspacesV4",
+      "method": "ManageSafetyFunction",
       "returnType": "CallToolResult",
-      "parameters": [],
-      "description": "[L1][VersionControl][READ] List this project's version control (VCI) workspaces: name, folder on disk, language, and how many objects are mapped. A workspace is the plain-text mirror of the project that Git can actually diff and commit. Read-only. Workspace and mapping deletion, user-group creation and library-property configuration are not exposed. Requires TIA V16+ and an open project. Current native policy; V4 native acceptance is pending. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{}"
+      "parameters": [
+        "activationTest",
+        "action",
+        "groupPath",
+        "name",
+        "sourceName",
+        "filePath",
+        "exportOptions",
+        "documentInfoOptions",
+        "importOptions",
+        "confirmDelete",
+        "dryRun",
+        "signals",
+        "properties"
+      ],
+      "description": "[L2][Safety][WRITE] Safety functions (test cases) of one activation test (activationTest + groupPath): read (all, or one by name - the generated SafetyFunction.Name or a unique TestName - with conditions and trace configuration: IsTraced, PretriggerTime, RecordingDuration, Signals), create (SafetyFunctionComposition.Create() then properties {testName, description}), createFrom (CreateFrom(source named by sourceName)), update (properties {testName, description}; official: attributes are editable only while the function has no test result), resetTestResult (ResetTestResult()), checkValidity / checkTraceValidity (TestValidity.CheckValidity on the function / its TraceConfiguration), setTrace (properties {isTraced, pretriggerTime, recordingDuration} + optional signals string[] -> TraceConfiguration.IsTraced + SetAttribute with readback; dynamic names/types PretriggerTime/RecordingDuration/Signals await native confirmation and must be readable on the target before any write), export (Export(FileInfo, ExportOptions[, DocumentInfoOptions]) -> new XML file), import (SafetyFunctionComposition.Import(file, importOptions None|Override|SkipInactiveCultures|ActivateInactiveCultures)), delete (confirmDelete). V21 only; default preview; no automatic save. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"activationTest\":\"Acceptance_1\",\"confirmDelete\":false,\"dryRun\":true,\"action\":\"read\"}"
     },
     {
       "name": "ListUnifiedTagDefinitions",
@@ -1594,26 +1643,6 @@
         "budgetMs"
       ],
       "description": "[L2][HMI-Unified][READ]Resume recursive root/table/group/UDT/array member definitions. Returns path-addressed records, own API fields and separately labelled root source inference. Unknown bounds remain gaps. limit counts evidence records, not tags. Follow nextCursor until null; inspect cumulative failures. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"softwarePath\":\"HMI_RT_1\",\"expectedProject\":\"Example\"}"
-    },
-    {
-      "name": "ListUnifiedLibraryFolderEntries",
-      "layer": "L2",
-      "category": "hmi",
-      "domain": "HMI-Unified",
-      "operation": "READ",
-      "operationInferred": false,
-      "method": "ListUnifiedLibraryFolderV4",
-      "returnType": "CallToolResult",
-      "parameters": [
-        "softwarePath",
-        "expectedProject",
-        "folderPath",
-        "cursor",
-        "limit",
-        "budgetMs"
-      ],
-      "description": "[L2][HMI-Unified][READ]Page only direct type/folder names in ONE exact project-library folder, for locating a referenced script/faceplate. No recursive search or default-version substitution. / selects root. Inspect returned folders before choosing the next exact path. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
       "example": "{\"softwarePath\":\"HMI_RT_1\",\"expectedProject\":\"Example\"}"
     },
     {
@@ -2267,26 +2296,24 @@
       "example": "{\"softwarePath\":\"HMI_RT_1\"}"
     },
     {
-      "name": "ManageSafetyActivationTestGroup",
+      "name": "ListUnifiedLibraryFolderEntries",
       "layer": "L2",
-      "category": "plc",
-      "domain": "Safety",
-      "operation": "WRITE",
+      "category": "hmi",
+      "domain": "HMI-Unified",
+      "operation": "READ",
       "operationInferred": false,
-      "method": "ManageSafetyActivationTestGroup",
+      "method": "ListUnifiedLibraryFolderV4",
       "returnType": "CallToolResult",
       "parameters": [
-        "action",
-        "groupPath",
-        "name",
-        "masterCopyPath",
-        "libraryName",
-        "newName",
-        "confirmDelete",
-        "dryRun"
+        "softwarePath",
+        "expectedProject",
+        "folderPath",
+        "cursor",
+        "limit",
+        "budgetMs"
       ],
-      "description": "[L2][Safety][WRITE] Activation test user groups of the Safety Validation Assistant (ActivationTestGroups, nested through ActivationTestUserGroup.Groups; groupPath = parent group, [] = root): read (all groups at that level, or one group with its activation tests when name is given), create (ActivationTestUserGroupComposition.Create(name)), createFromMasterCopy (CreateFrom(MasterCopy at masterCopyPath / libraryName)), rename (newName), delete (confirmDelete; nonempty groups are refused). V21 only; default preview; no automatic save. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"confirmDelete\":false,\"dryRun\":true,\"action\":\"read\"}"
+      "description": "[L2][HMI-Unified][READ]Page only direct type/folder names in ONE exact project-library folder, for locating a referenced script/faceplate. No recursive search or default-version substitution. / selects root. Inspect returned folders before choosing the next exact path. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"softwarePath\":\"HMI_RT_1\",\"expectedProject\":\"Example\"}"
     },
     {
       "name": "ListHmiScreenPaths",
@@ -2828,31 +2855,29 @@
       "example": "{\"softwarePath\":\"HMI_RT_1\"}"
     },
     {
-      "name": "ManageSafetyFunction",
-      "layer": "L2",
+      "name": "ImportPlcBlock",
+      "layer": "L1",
       "category": "plc",
-      "domain": "Safety",
+      "domain": "PLC-Software",
       "operation": "WRITE",
       "operationInferred": false,
-      "method": "ManageSafetyFunction",
+      "method": "FoundationV4Tool.InvokeAsync",
       "returnType": "CallToolResult",
       "parameters": [
-        "activationTest",
-        "action",
+        "softwarePath",
         "groupPath",
-        "name",
-        "sourceName",
-        "filePath",
-        "exportOptions",
-        "documentInfoOptions",
-        "importOptions",
-        "confirmDelete",
+        "importPath",
+        "overwrite",
         "dryRun",
-        "signals",
-        "properties"
+        "unitName",
+        "swImportOptions",
+        "importOptions",
+        "expectedPlanHash",
+        "confirm",
+        "expectedProjectFile"
       ],
-      "description": "[L2][Safety][WRITE] Safety functions (test cases) of one activation test (activationTest + groupPath): read (all, or one by name - the generated SafetyFunction.Name or a unique TestName - with conditions and trace configuration: IsTraced, PretriggerTime, RecordingDuration, Signals), create (SafetyFunctionComposition.Create() then properties {testName, description}), createFrom (CreateFrom(source named by sourceName)), update (properties {testName, description}; official: attributes are editable only while the function has no test result), resetTestResult (ResetTestResult()), checkValidity / checkTraceValidity (TestValidity.CheckValidity on the function / its TraceConfiguration), setTrace (properties {isTraced, pretriggerTime, recordingDuration} + optional signals string[] -> TraceConfiguration.IsTraced + SetAttribute with readback; dynamic names/types PretriggerTime/RecordingDuration/Signals await native confirmation and must be readable on the target before any write), export (Export(FileInfo, ExportOptions[, DocumentInfoOptions]) -> new XML file), import (SafetyFunctionComposition.Import(file, importOptions None|Override|SkipInactiveCultures|ActivateInactiveCultures)), delete (confirmDelete). V21 only; default preview; no automatic save. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"activationTest\":\"Acceptance_1\",\"confirmDelete\":false,\"dryRun\":true,\"action\":\"read\"}"
+      "description": "[PLC foundation; native unverified][WRITE] [v17-exchange-safe-v1] Native XML import into exact group; V14 SCL interface-only XML cannot restore or replace full programs; empty group means root. No version rewrite or fallback. Preview by default; overwrite defaults false. Optional unitName selects an exact standard software unit on V16–V21; group paths are relative to its root. Root behavior is unchanged when absent. Explicit swImportOptions and culture importOptions default empty and appear in preview; unsupported combinations return UNSUPPORTED_CAPABILITY. data.evidence.targetState[].fingerprintStatus: available|unsupported-release|unavailable|unavailable-inconsistent|not-applicable|not-read-blocked. Backup blockers: recoveryWarning/recoverySkipped. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"softwarePath\":\"\\u003Cexact softwarePath from GetProjectTree\\u003E\",\"groupPath\":\"\",\"importPath\":\"\\u003Cdata.outputFile from completed ExportPlcBlock\\u003E\",\"dryRun\":true,\"confirm\":false,\"overwrite\":false}"
     },
     {
       "name": "ManageSafetyFunctionCondition",
@@ -2879,21 +2904,27 @@
       "example": "{\"activationTest\":\"Acceptance_1\",\"safetyFunction\":\"Function_1\",\"action\":\"read\",\"dryRun\":true}"
     },
     {
-      "name": "ManageSafetyGlobalSettings",
+      "name": "ManageSivarcBlockDefinition",
       "layer": "L2",
       "category": "plc",
-      "domain": "Safety",
+      "domain": "PLC-Software",
       "operation": "WRITE",
       "operationInferred": false,
-      "method": "ManageSafetyGlobalSettings",
+      "method": "ManageSivarcBlockDefinitionV4",
       "returnType": "CallToolResult",
       "parameters": [
+        "softwarePath",
+        "blockPath",
+        "kind",
+        "name",
         "action",
+        "confirmDelete",
         "dryRun",
-        "properties"
+        "properties",
+        "texts"
       ],
-      "description": "[L2][Safety][WRITE] Official Safety GlobalSettings service of the connected TIA Portal (portal-wide, no project needed): read/update SafetyModificationsPossible, GenerationOfDefaultFailsafeProgram, ManagementOfFailsafeInSoftwareUnitsEnvironment, UsernameForFChangeHistory (<=256 chars; empty resets). properties holds only those four names. dryRun=true default; update reads every value back. SafetyModificationsPossible=false locks all F-program changes in TIA regardless of login. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"dryRun\":true,\"action\":\"read\"}"
+      "description": "[L2][PLC-Software][WRITE] One SiVArc definition of a code block: kind tagDefinition (Name / Value / Comment; create / update / delete), textDefinition (Name / Expression / Comment plus texts {de-DE: text} per project language; create / update / delete), tagMemberSettings (UseCommonConfiguration; update), commonParameters or blockParameter=name (AcquisitionCycle, AcquisitionMode None|CyclicContinuous|CyclicInOperation|OnDemand, Comment; update; V21). delete needs confirmDelete when real. Default preview; real edits need the SiVArc licence; never saves. Available from V21 because accessing SivarcDataProvider definitions on earlier releases can crash TIA Portal. Current native policy; V4 native acceptance is pending. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"softwarePath\":\"PLC_1\",\"blockPath\":\"FC_1\",\"kind\":\"tagDefinition\",\"confirmDelete\":false,\"dryRun\":true,\"action\":\"read\",\"name\":\"Example_1\"}"
     },
     {
       "name": "SetUnifiedHmiRuntimeState",
@@ -3211,6 +3242,24 @@
       "example": "{\"plcSoftwarePath\":\"PLC_1\",\"hmiSoftwarePath\":\"HMI_RT_1\",\"referenceDir\":\"C:\\\\Examples\\\\reference\",\"dryRun\":true}"
     },
     {
+      "name": "SearchOfflineHelp",
+      "layer": "L1",
+      "category": "session",
+      "domain": "Guide",
+      "operation": "READ",
+      "operationInferred": false,
+      "method": "FoundationV4Tool.InvokeAsync",
+      "returnType": "CallToolResult",
+      "parameters": [
+        "query",
+        "source",
+        "culture",
+        "limit"
+      ],
+      "description": "[L1][Guide][READ] Search the locally installed TIA Portal help and the user's text manuals in data/manuals (.md/.txt) by instruction, parameter, status code (16#80C4) or Chinese words. Returns ranked hits with title, chapter path and a short excerpt. The first call builds a local index within a time budget; indexComplete=false means call again for the rest. No TIA help: source=tiaHelp is RESOURCE_UNAVAILABLE, all returns manuals only. Offline; no Openness calls. Examples: GetToolUsage(toolName).",
+      "example": "{\"query\":\"MB_CLIENT 16#80C4\",\"source\":\"manuals\"}"
+    },
+    {
       "name": "SearchInstalledGsdDevices",
       "layer": "L2",
       "category": "hardware",
@@ -3449,25 +3498,6 @@
       "example": "{\"scenario\":{\"instance\":\"MCP_SIM\",\"mode\":\"default\",\"steps\":[{\"write\":{\"MCP_SimDB.Start\":true}},{\"waitMs\":300},{\"assert\":{\"MCP_SimDB.Running\":true}}]},\"dryRun\":true,\"confirmRun\":false}"
     },
     {
-      "name": "RunPlcCompanionTool",
-      "layer": "L2",
-      "category": "runtime",
-      "domain": "Simulation",
-      "operation": "ONLINE-WRITE",
-      "operationInferred": false,
-      "method": "RunPlcCompanionToolV4",
-      "returnType": "CallToolResult",
-      "parameters": [
-        "workingDirectory",
-        "mode",
-        "arguments",
-        "dryRun",
-        "timeoutSeconds"
-      ],
-      "description": "[L2][Simulation][ONLINE-WRITE] Pinned MIT siemens-plc-tools companion: code (SCL lint/transpile/test/docs/diff/xref/drawio/PDF/parameters/trace), iol (XML/Excel import/export/compare/validate), net, sim (OPC UA/Modbus), sup and trace. mode catalog/help inspects commands without invoking callbacks; mode run needs dryRun=false. arguments is a string array, e.g. [\"code\",\"lint\",\"--help\"]. Use catalog for exact commands/options. Requires Python 3.12+ and dependencies installed with `tia install-plc-tools`; set TIA_MCP_PLC_TOOLS_PYTHON to its absolute python.exe. Run may write files, execute project tests/scripts, connect to equipment, or write PLC values depending on the selected command/config. It is not a sandbox. No automatic connection/download. Finite timeout kills the command tree; partial effects are possible. Long-running web/monitor commands end at timeout. While an online-target list is configured, mode=run is refused because the companion cannot be limited to listed hosts; catalog/help remain allowed. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"workingDirectory\":\"C:\\\\Examples\",\"dryRun\":true}"
-    },
-    {
       "name": "SetUnifiedLogDuration",
       "layer": "L2",
       "category": "hmi",
@@ -3491,17 +3521,23 @@
       "example": "{\"softwarePath\":\"HMI_RT_1\",\"durationPath\":[{\"property\":\"DataLogs\",\"name\":\"ExampleLog\"},{\"property\":\"Settings\"},{\"property\":\"LogTimePeriod\"}],\"kind\":\"log\",\"days\":1,\"hours\":1,\"minutes\":1,\"seconds\":1,\"hundredNanoseconds\":1,\"dryRun\":true}"
     },
     {
-      "name": "RunOnlineMonitoringSafetySelfTest",
-      "layer": "L0",
-      "category": "session",
-      "domain": "Diagnostics",
-      "operation": "EXECUTE",
+      "name": "RunPlcCompanionTool",
+      "layer": "L2",
+      "category": "runtime",
+      "domain": "Simulation",
+      "operation": "ONLINE-WRITE",
       "operationInferred": false,
-      "method": "RunOnlineMonitoringSafetySelfTestV4",
+      "method": "RunPlcCompanionToolV4",
       "returnType": "CallToolResult",
-      "parameters": [],
-      "description": "[L0][Diagnostics][EXECUTE]Check the online monitoring tool inventory and safeguards against PLC force writes and watch table changes. This read-only self-test requires a ready TIA Openness environment so the worker can inspect the reflection guard. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{}"
+      "parameters": [
+        "workingDirectory",
+        "mode",
+        "arguments",
+        "dryRun",
+        "timeoutSeconds"
+      ],
+      "description": "[L2][Simulation][ONLINE-WRITE] Pinned MIT siemens-plc-tools companion: code (SCL lint/transpile/test/docs/diff/xref/drawio/PDF/parameters/trace), iol (XML/Excel import/export/compare/validate), net, sim (OPC UA/Modbus), sup and trace. mode catalog/help inspects commands without invoking callbacks; mode run needs dryRun=false. arguments is a string array, e.g. [\"code\",\"lint\",\"--help\"]. Use catalog for exact commands/options. Requires Python 3.12+ and dependencies installed with `tia install-plc-tools`; set TIA_MCP_PLC_TOOLS_PYTHON to its absolute python.exe. Run may write files, execute project tests/scripts, connect to equipment, or write PLC values depending on the selected command/config. It is not a sandbox. No automatic connection/download. Finite timeout kills the command tree; partial effects are possible. Long-running web/monitor commands end at timeout. While an online-target list is configured, mode=run is refused because the companion cannot be limited to listed hosts; catalog/help remain allowed. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"workingDirectory\":\"C:\\\\Examples\",\"dryRun\":true}"
     },
     {
       "name": "SetUnifiedMultilingualProperty",
@@ -4081,58 +4117,72 @@
       "example": "{\"softwarePath\":\"HMI_RT_1\",\"dryRun\":true,\"objectPath\":[{\"property\":\"ScreenGroups\",\"name\":\"Production\"},{\"property\":\"Screens\",\"name\":\"Overview\"},{\"property\":\"ScreenItems\",\"name\":\"StartButton\"}],\"properties\":{\"\\u003Cexact supported field from this operation/read result\\u003E\":\"\\u003Cvalue of that field\\u0027s documented type\\u003E\"}}"
     },
     {
-      "name": "ImportPlcBlock",
-      "layer": "L1",
+      "name": "ManageSafetyGlobalSettings",
+      "layer": "L2",
       "category": "plc",
-      "domain": "PLC-Software",
+      "domain": "Safety",
       "operation": "WRITE",
       "operationInferred": false,
-      "method": "FoundationV4Tool.InvokeAsync",
+      "method": "ManageSafetyGlobalSettings",
       "returnType": "CallToolResult",
       "parameters": [
-        "softwarePath",
-        "groupPath",
-        "importPath",
-        "overwrite",
+        "action",
         "dryRun",
-        "unitName",
-        "swImportOptions",
-        "importOptions",
-        "expectedPlanHash",
-        "confirm",
-        "expectedProjectFile"
+        "properties"
       ],
-      "description": "[PLC foundation; native unverified][WRITE] [v17-exchange-safe-v1] Native XML import into exact group; V14 SCL interface-only XML cannot restore or replace full programs; empty group means root. No version rewrite or fallback. Preview by default; overwrite defaults false. Optional unitName selects an exact standard software unit on V16–V21; group paths are relative to its root. Root behavior is unchanged when absent. Explicit swImportOptions and culture importOptions default empty and appear in preview; unsupported combinations return UNSUPPORTED_CAPABILITY. data.evidence.targetState[].fingerprintStatus: available|unsupported-release|unavailable|unavailable-inconsistent|not-applicable|not-read-blocked. Backup blockers: recoveryWarning/recoverySkipped. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"softwarePath\":\"\\u003Cexact softwarePath from GetProjectTree\\u003E\",\"groupPath\":\"\",\"importPath\":\"\\u003Cdata.outputFile from completed ExportPlcBlock\\u003E\",\"dryRun\":true,\"confirm\":false,\"overwrite\":false}"
+      "description": "[L2][Safety][WRITE] Official Safety GlobalSettings service of the connected TIA Portal (portal-wide, no project needed): read/update SafetyModificationsPossible, GenerationOfDefaultFailsafeProgram, ManagementOfFailsafeInSoftwareUnitsEnvironment, UsernameForFChangeHistory (<=256 chars; empty resets). properties holds only those four names. dryRun=true default; update reads every value back. SafetyModificationsPossible=false locks all F-program changes in TIA regardless of login. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"dryRun\":true,\"action\":\"read\"}"
     },
     {
-      "name": "RunOfflineReleaseValidationSuite",
+      "name": "RunOnlineMonitoringSafetySelfTest",
+      "layer": "L0",
+      "category": "session",
+      "domain": "Diagnostics",
+      "operation": "EXECUTE",
+      "operationInferred": false,
+      "method": "RunOnlineMonitoringSafetySelfTestV4",
+      "returnType": "CallToolResult",
+      "parameters": [],
+      "description": "[L0][Diagnostics][EXECUTE]Check the online monitoring tool inventory and safeguards against PLC force writes and watch table changes. This read-only self-test requires a ready TIA Openness environment so the worker can inspect the reflection guard. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{}"
+    },
+    {
+      "name": "RunHmiTemplatePlcSyncPrecheckSuite",
       "layer": "L2",
       "category": "project",
       "domain": "Validation",
       "operation": "EXECUTE",
       "operationInferred": false,
-      "method": "RunOfflineReleaseValidationSuiteV4",
+      "method": "RunHmiTemplatePlcSyncPrecheckSuiteV4",
       "returnType": "CallToolResult",
       "parameters": [
-        "workspaceRoot",
-        "reportDirectory"
+        "templateDirectory",
+        "plcXmlPath",
+        "reportDirectory",
+        "mappingFilePath"
       ],
-      "description": "[L2][Validation][EXECUTE]Run release smoke checks for PLC Builder, Classic HMI, PLC symbol extraction, Unified HMI template layout, HMI action recipes, and online monitoring safeguards. The safety check requires a ready TIA Openness environment so the worker can inspect the reflection guard. The suite writes its results to reportDirectory without modifying projects. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"workspaceRoot\":\"C:\\\\Examples\\\\work\",\"reportDirectory\":\"C:\\\\\\u003Cdirectory under GetSessionState data.outputRoot\\u003E\"}"
+      "description": "[L2][Validation][EXECUTE]Offline-only helper: verify Unified HMI template RequiredTags against real PLC tag/DB-member XML symbols before any HMI binding. It does not connect to TIA Portal or modify projects. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"templateDirectory\":\"C:\\\\Examples\\\\templates\",\"plcXmlPath\":\"C:\\\\Examples\\\\snapshot\",\"reportDirectory\":\"C:\\\\\\u003Cdirectory under GetSessionState data.outputRoot\\u003E\"}"
     },
     {
-      "name": "RunHmiActionScriptRecipeSafetySelfTest",
+      "name": "MonitorPlcWatchTableS7",
       "layer": "L2",
-      "category": "session",
-      "domain": "Diagnostics",
-      "operation": "EXECUTE",
+      "category": "runtime",
+      "domain": "Online-Monitoring",
+      "operation": "ONLINE",
       "operationInferred": false,
-      "method": "RunHmiActionScriptRecipeSafetySelfTestV4",
+      "method": "MonitorWatchTableLiveS7V4",
       "returnType": "CallToolResult",
-      "parameters": [],
-      "description": "[L2][Diagnostics][EXECUTE]Offline-only helper: prove deterministic HMI button action scripts are allowed only for safe set/reset/toggle bit recipes, while high-risk writes and unverified navigation/popup recipes are blocked. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{}"
+      "parameters": [
+        "softwarePath",
+        "watchTableName",
+        "ip",
+        "rack",
+        "slot",
+        "expectModuleContains"
+      ],
+      "description": "[L2][Online-Monitoring][ONLINE] Read-only: live-monitor an existing TIA watch table. Reads the table's entry addresses (Openness, read-only) and live-reads them over the S7 protocol (port 102). Returns name/address/value rows. Never edits the watch table, writes, or forces. Absolute-address entries (e.g. %DB1.DBW0, %MW4) are read; symbolic/optimized entries are listed as unresolved (use OPC UA for those). Identity guard via expectModuleContains. Use ListPlcWatchTables to list table names. Current native policy; V4 safety behavior is not yet accepted. When the online-target list is configured, the target host must be a listed IPv4 literal (no DNS lookup). Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"softwarePath\":\"PLC_1\",\"watchTableName\":\"Watch_1\",\"ip\":\"192.0.2.10\"}"
     },
     {
       "name": "ManageWatchForceTableWebAccess",
@@ -4792,67 +4842,6 @@
       "example": "{\"category\":\"screens\",\"name\":\"Example_1\",\"action\":\"create\",\"dryRun\":true,\"collectionPath\":[{\"property\":\"Tables\",\"name\":\"ExampleTable\"},{\"property\":\"RuleGroups\",\"name\":\"ExampleGroup\"},{\"property\":\"Rules\"}]}"
     },
     {
-      "name": "ManageSivarcBlockDefinition",
-      "layer": "L2",
-      "category": "plc",
-      "domain": "PLC-Software",
-      "operation": "WRITE",
-      "operationInferred": false,
-      "method": "ManageSivarcBlockDefinitionV4",
-      "returnType": "CallToolResult",
-      "parameters": [
-        "softwarePath",
-        "blockPath",
-        "kind",
-        "name",
-        "action",
-        "confirmDelete",
-        "dryRun",
-        "properties",
-        "texts"
-      ],
-      "description": "[L2][PLC-Software][WRITE] One SiVArc definition of a code block: kind tagDefinition (Name / Value / Comment; create / update / delete), textDefinition (Name / Expression / Comment plus texts {de-DE: text} per project language; create / update / delete), tagMemberSettings (UseCommonConfiguration; update), commonParameters or blockParameter=name (AcquisitionCycle, AcquisitionMode None|CyclicContinuous|CyclicInOperation|OnDemand, Comment; update; V21). delete needs confirmDelete when real. Default preview; real edits need the SiVArc licence; never saves. Available from V21 because accessing SivarcDataProvider definitions on earlier releases can crash TIA Portal. Current native policy; V4 native acceptance is pending. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"softwarePath\":\"PLC_1\",\"blockPath\":\"FC_1\",\"kind\":\"tagDefinition\",\"confirmDelete\":false,\"dryRun\":true,\"action\":\"read\",\"name\":\"Example_1\"}"
-    },
-    {
-      "name": "MonitorPlcWatchTableS7",
-      "layer": "L2",
-      "category": "runtime",
-      "domain": "Online-Monitoring",
-      "operation": "ONLINE",
-      "operationInferred": false,
-      "method": "MonitorWatchTableLiveS7V4",
-      "returnType": "CallToolResult",
-      "parameters": [
-        "softwarePath",
-        "watchTableName",
-        "ip",
-        "rack",
-        "slot",
-        "expectModuleContains"
-      ],
-      "description": "[L2][Online-Monitoring][ONLINE] Read-only: live-monitor an existing TIA watch table. Reads the table's entry addresses (Openness, read-only) and live-reads them over the S7 protocol (port 102). Returns name/address/value rows. Never edits the watch table, writes, or forces. Absolute-address entries (e.g. %DB1.DBW0, %MW4) are read; symbolic/optimized entries are listed as unresolved (use OPC UA for those). Identity guard via expectModuleContains. Use ListPlcWatchTables to list table names. Current native policy; V4 safety behavior is not yet accepted. When the online-target list is configured, the target host must be a listed IPv4 literal (no DNS lookup). Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"softwarePath\":\"PLC_1\",\"watchTableName\":\"Watch_1\",\"ip\":\"192.0.2.10\"}"
-    },
-    {
-      "name": "RunHmiTemplatePlcSyncPrecheckSuite",
-      "layer": "L2",
-      "category": "project",
-      "domain": "Validation",
-      "operation": "EXECUTE",
-      "operationInferred": false,
-      "method": "RunHmiTemplatePlcSyncPrecheckSuiteV4",
-      "returnType": "CallToolResult",
-      "parameters": [
-        "templateDirectory",
-        "plcXmlPath",
-        "reportDirectory",
-        "mappingFilePath"
-      ],
-      "description": "[L2][Validation][EXECUTE]Offline-only helper: verify Unified HMI template RequiredTags against real PLC tag/DB-member XML symbols before any HMI binding. It does not connect to TIA Portal or modify projects. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"templateDirectory\":\"C:\\\\Examples\\\\templates\",\"plcXmlPath\":\"C:\\\\Examples\\\\snapshot\",\"reportDirectory\":\"C:\\\\\\u003Cdirectory under GetSessionState data.outputRoot\\u003E\"}"
-    },
-    {
       "name": "MovePlcBlockToGroup",
       "layer": "L2",
       "category": "plc",
@@ -4875,24 +4864,70 @@
       "example": "{\"softwarePath\":\"PLC_1\",\"blockName\":\"FC_Example\",\"targetGroupPath\":\"Examples\",\"autoCreateGroup\":false,\"dryRun\":true,\"confirm\":false}"
     },
     {
-      "name": "PatchPlcBlockDocument",
+      "name": "RunOfflineReleaseValidationSuite",
       "layer": "L2",
-      "category": "plc",
-      "domain": "PLC-Builders",
-      "operation": "FILE",
+      "category": "project",
+      "domain": "Validation",
+      "operation": "EXECUTE",
       "operationInferred": false,
-      "method": "PatchPlcBlockDocumentV4",
+      "method": "RunOfflineReleaseValidationSuiteV4",
       "returnType": "CallToolResult",
       "parameters": [
-        "filePath",
-        "expectedDocumentHash",
-        "outputPath",
-        "dryRun",
-        "changes",
-        "exportFile"
+        "workspaceRoot",
+        "reportDirectory"
       ],
-      "description": "[L2][PLC-Builders][FILE] Patch an exported single-block or single-UDT SimaticML file into a NEW file, preserving all unrelated XML. Requires expectedDocumentHash from GetPlcBlockEditCapabilities. changes array: setBlockText(field Title/Comment,culture,expectedValue,value), setNetworkText(same plus zero-based networkIndex), setMemberStartValue(section,memberPath slash-separated,expectedValue,value), setMemberComment(section,memberPath,culture,expectedValue,value), e.g. Static/Motor/Speed in zh-CN with expectedValue=\"\". Copy section and memberPath from the same capabilities row. An expanded UDT member can use section None with memberPath Grp/Inner/Speed. StartValue and block/network text must exist; member comments may be added or removed. Use a culture contained in the export, or an explicit culture when it contains none; no guessed defaults, library-connected blocks or read-only members. UDTs return with ImportPlcType overwrite=true; overwrite makes dependent DBs and blocks inconsistent until compiled. Default dryRun=true previews; false writes outputPath. No native calls/import/compile; input remains unchanged. Examples: GetToolUsage(toolName). outputPath and exportFile are mutually exclusive. Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"filePath\":\"C:\\\\Examples\\\\exports\\\\MotorDB.xml\",\"expectedDocumentHash\":\"\\u003Cfingerprint from GetPlcBlockEditCapabilities\\u003E\",\"dryRun\":true,\"changes\":[{\"action\":\"setMemberComment\",\"section\":\"Static\",\"memberPath\":\"Motor/Speed\",\"culture\":\"zh-CN\",\"expectedValue\":\"\",\"value\":\"Motor speed\"}]}"
+      "description": "[L2][Validation][EXECUTE]Run release smoke checks for PLC Builder, Classic HMI, PLC symbol extraction, Unified HMI template layout, HMI action recipes, and online monitoring safeguards. The safety check requires a ready TIA Openness environment so the worker can inspect the reflection guard. The suite writes its results to reportDirectory without modifying projects. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"workspaceRoot\":\"C:\\\\Examples\\\\work\",\"reportDirectory\":\"C:\\\\\\u003Cdirectory under GetSessionState data.outputRoot\\u003E\"}"
+    },
+    {
+      "name": "OpenProject",
+      "layer": "L1",
+      "category": "project",
+      "domain": "Project",
+      "operation": "SESSION",
+      "operationInferred": false,
+      "method": "FoundationV4Tool.InvokeAsync",
+      "returnType": "CallToolResult",
+      "parameters": [
+        "path",
+        "dryRun",
+        "umacUserName",
+        "umacPassword",
+        "umacUserType",
+        "openMode",
+        "confirm",
+        "expectedProjectFile"
+      ],
+      "description": "[PLC foundation; native unverified][SESSION] [v17-project-safe-v1] Preview opening an exact-version .ap file or API-supported .als local session. No replacement, upgrade, server-open or commit. Refused while the TIA instance already has an open project or local session. This refusal applies to openMode=primary (default). openMode=secondary (V15.1–V21) requires a bound primary project and opens another exact-version .ap file read-only without changing the binding. CloseProject secondaryProjectFile closes only the secondary project this worker opened. Protected (UMAC) projects: pass umacUserName and umacPassword (umacUserType Project or Global); without them a protected project is refused as PRECONDITION_FAILED naming the missing credentials. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"path\":\"\\u003Cexact caller-selected closed project file for this release\\u003E\",\"dryRun\":true,\"confirm\":false}"
+    },
+    {
+      "name": "PlanArtifactImportOrder",
+      "layer": "L2",
+      "category": "project",
+      "domain": "Validation",
+      "operation": "READ",
+      "operationInferred": false,
+      "method": "FoundationV4Tool.InvokeAsync",
+      "returnType": "CallToolResult",
+      "parameters": [
+        "artifacts"
+      ],
+      "description": "[L2][Validation][READ] Offline dependency-first import planning. artifacts is a typed array of {id, target?, priority?, dependencies?}; 1..256 unique IDs, no missing or cyclic dependencies. No worker or file operations. Examples: GetToolUsage(toolName).",
+      "example": "{\"artifacts\":[{\"id\":\"UDT_Status\"},{\"id\":\"FB_Motor\",\"dependencies\":[\"UDT_Status\"]}]}"
+    },
+    {
+      "name": "RunHmiActionScriptRecipeSafetySelfTest",
+      "layer": "L2",
+      "category": "session",
+      "domain": "Diagnostics",
+      "operation": "EXECUTE",
+      "operationInferred": false,
+      "method": "RunHmiActionScriptRecipeSafetySelfTestV4",
+      "returnType": "CallToolResult",
+      "parameters": [],
+      "description": "[L2][Diagnostics][EXECUTE]Offline-only helper: prove deterministic HMI button action scripts are allowed only for safe set/reset/toggle bit recipes, while high-risk writes and unverified navigation/popup recipes are blocked. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{}"
     },
     {
       "name": "RunClassicHmiTemporaryImportPreflight",
@@ -5392,41 +5427,49 @@
       "example": "{\"libraryPath\":\"C:\\\\Examples\\\\Library.al21\"}"
     },
     {
-      "name": "PlanArtifactImportOrder",
+      "name": "PatchPlcBlockDocument",
       "layer": "L2",
-      "category": "project",
-      "domain": "Validation",
-      "operation": "READ",
+      "category": "plc",
+      "domain": "PLC-Builders",
+      "operation": "FILE",
       "operationInferred": false,
-      "method": "FoundationV4Tool.InvokeAsync",
+      "method": "PatchPlcBlockDocumentV4",
       "returnType": "CallToolResult",
       "parameters": [
-        "artifacts"
+        "filePath",
+        "expectedDocumentHash",
+        "outputPath",
+        "dryRun",
+        "changes",
+        "exportFile"
       ],
-      "description": "[L2][Validation][READ] Offline dependency-first import planning. artifacts is a typed array of {id, target?, priority?, dependencies?}; 1..256 unique IDs, no missing or cyclic dependencies. No worker or file operations. Examples: GetToolUsage(toolName).",
-      "example": "{\"artifacts\":[{\"id\":\"UDT_Status\"},{\"id\":\"FB_Motor\",\"dependencies\":[\"UDT_Status\"]}]}"
+      "description": "[L2][PLC-Builders][FILE] Patch an exported single-block or single-UDT SimaticML file into a NEW file, preserving all unrelated XML. Requires expectedDocumentHash from GetPlcBlockEditCapabilities. changes array: setBlockText(field Title/Comment,culture,expectedValue,value), setNetworkText(same plus zero-based networkIndex), setMemberStartValue(section,memberPath slash-separated,expectedValue,value), setMemberComment(section,memberPath,culture,expectedValue,value), e.g. Static/Motor/Speed in zh-CN with expectedValue=\"\". Copy section and memberPath from the same capabilities row. An expanded UDT member can use section None with memberPath Grp/Inner/Speed. StartValue and block/network text must exist; member comments may be added or removed. Use a culture contained in the export, or an explicit culture when it contains none; no guessed defaults, library-connected blocks or read-only members. UDTs return with ImportPlcType overwrite=true; overwrite makes dependent DBs and blocks inconsistent until compiled. Default dryRun=true previews; false writes outputPath. No native calls/import/compile; input remains unchanged. Examples: GetToolUsage(toolName). outputPath and exportFile are mutually exclusive. Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"filePath\":\"C:\\\\Examples\\\\exports\\\\MotorDB.xml\",\"expectedDocumentHash\":\"\\u003Cfingerprint from GetPlcBlockEditCapabilities\\u003E\",\"dryRun\":true,\"changes\":[{\"action\":\"setMemberComment\",\"section\":\"Static\",\"memberPath\":\"Motor/Speed\",\"culture\":\"zh-CN\",\"expectedValue\":\"\",\"value\":\"Motor speed\"}]}"
     },
     {
-      "name": "OpenProject",
-      "layer": "L1",
-      "category": "project",
-      "domain": "Project",
-      "operation": "SESSION",
+      "name": "ManageSinumerikArchive",
+      "layer": "L2",
+      "category": "hardware",
+      "domain": "Hardware",
+      "operation": "WRITE",
       "operationInferred": false,
-      "method": "FoundationV4Tool.InvokeAsync",
+      "method": "ManageSinumerikArchive",
       "returnType": "CallToolResult",
       "parameters": [
-        "path",
-        "dryRun",
-        "umacUserName",
-        "umacPassword",
-        "umacUserType",
-        "openMode",
-        "confirm",
-        "expectedProjectFile"
+        "action",
+        "filePath",
+        "devicePath",
+        "itemPath",
+        "modifiedDevicePath",
+        "modifiedItemPath",
+        "mode",
+        "comment",
+        "author",
+        "password",
+        "dryRun"
       ],
-      "description": "[PLC foundation; native unverified][SESSION] [v17-project-safe-v1] Preview opening an exact-version .ap file or API-supported .als local session. No replacement, upgrade, server-open or commit. Refused while the TIA instance already has an open project or local session. This refusal applies to openMode=primary (default). openMode=secondary (V15.1–V21) requires a bound primary project and opens another exact-version .ap file read-only without changing the binding. CloseProject secondaryProjectFile closes only the secondary project this worker opened. Protected (UMAC) projects: pass umacUserName and umacPassword (umacUserType Project or Global); without them a protected project is refused as PRECONDITION_FAILED naming the missing credentials. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"path\":\"\\u003Cexact caller-selected closed project file for this release\\u003E\",\"dryRun\":true,\"confirm\":false}"
+      "description": "[L2][Hardware][WRITE] SINUMERIK Project.HwUtilities archive/retrieve/fAddressArchive (.dsf). Exact device/item paths are Arrays. archive mode OnlyHardware/HardwareAndAllProgramBlocks; F-address archive selects productive and modified PLC items. Optional comment/author/password; passwords are not logged. dryRun defaults true. Existing output files refused; outputs hashed. Retrieve inserts a device without save; V16 returns void and provides no device identity, V17 and later return its name. Available on V16-V20. F-address archive is unavailable on V17. Password Archive/F-address overloads require V19; password Retrieve requires V20. Requires SINUMERIK option; no API in the supplied V21 SDK. Native behaviorPolicy=current; V4 native acceptance is pending. Examples: GetToolUsage(toolName).",
+      "example": "{\"action\":\"archive\",\"filePath\":\"C:\\\\Examples\\\\exports\\\\Example.dsf\",\"dryRun\":true,\"devicePath\":[\"\\u003Cexact SINUMERIK device from GetProjectTree\\u003E\"],\"itemPath\":[\"\\u003Cexact NCU PLC item\\u003E\"]}"
     },
     {
       "name": "ImportPlcAlarmInstanceTexts",
@@ -5445,26 +5488,6 @@
       ],
       "description": "[L2][PLC-Alarms][WRITE] Native PlcAlarmTextProvider.ImportInstanceTextsFromXlsx for one exact PLC from an existing absolute xlsx and a JSON array of exact project culture names (each must be a project language). Returns native state and log file path; text changes need separate export/readback. Default preview; execution requires Offline PLC. No save/compile/download. Current native policy; V4 safety behavior is not yet accepted. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
       "example": "{\"softwarePath\":\"PLC_1\",\"filePath\":\"C:\\\\Examples\\\\exports\\\\AlarmTexts.xlsx\",\"dryRun\":true,\"cultures\":[\"en-US\",\"zh-CN\"]}"
-    },
-    {
-      "name": "ImportOpcUaInterface",
-      "layer": "L2",
-      "category": "plc",
-      "domain": "PLC-OpcUA",
-      "operation": "WRITE",
-      "operationInferred": false,
-      "method": "ImportOpcUaInterfaceV4",
-      "returnType": "CallToolResult",
-      "parameters": [
-        "softwarePath",
-        "importPath",
-        "interfaceType",
-        "dryRun",
-        "expectedPlanHash",
-        "expectedProjectFile"
-      ],
-      "description": "[L2][Category:PLC-OpcUA][PreCondition:ConnectPortal+OpenProject][WRITE] Import an OPC UA server interface or reference namespace from an XML file. If an interface with the same name (derived from the file name) already exists, it is updated in place. Otherwise a new interface is created. Download to PLC after import to apply changes to the CPU. interfaceType: 'ServerInterface' (default), 'ReferenceNamespace'. Current native policy; V4 safety behavior is not yet accepted. Default dryRun=true returns a planHash for the normalized arguments and target identity; execution requires dryRun=false, expectedPlanHash from this preview, and the exact bound expectedProjectFile. Existing approval and native checks remain. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"softwarePath\":\"PLC_1\",\"importPath\":\"C:\\\\Examples\\\\exports\\\\Main.xml\",\"dryRun\":true}"
     },
     {
       "name": "ImportMasterCopyFromGlobalLibrary",
@@ -7914,29 +7937,24 @@
       "example": "{\"spec\":\"{\\u0022projectName\\u0022:\\u0022Demo\\u0022,\\u0022directoryPath\\u0022:\\u0022C:\\\\\\\\Projects\\u0022,\\u0022plcName\\u0022:\\u0022PLC_1\\u0022,\\u0022plcFamily\\u0022:\\u0022S7-1500\\u0022,\\u0022plcMlfb\\u0022:\\u00226ES7 513-1AM03-0AB0\\u0022,\\u0022plcVersion\\u0022:\\u0022V3.0\\u0022}\",\"dryRun\":true}"
     },
     {
-      "name": "ManageSinumerikArchive",
+      "name": "ImportOpcUaInterface",
       "layer": "L2",
-      "category": "hardware",
-      "domain": "Hardware",
+      "category": "plc",
+      "domain": "PLC-OpcUA",
       "operation": "WRITE",
       "operationInferred": false,
-      "method": "ManageSinumerikArchive",
+      "method": "ImportOpcUaInterfaceV4",
       "returnType": "CallToolResult",
       "parameters": [
-        "action",
-        "filePath",
-        "devicePath",
-        "itemPath",
-        "modifiedDevicePath",
-        "modifiedItemPath",
-        "mode",
-        "comment",
-        "author",
-        "password",
-        "dryRun"
+        "softwarePath",
+        "importPath",
+        "interfaceType",
+        "dryRun",
+        "expectedPlanHash",
+        "expectedProjectFile"
       ],
-      "description": "[L2][Hardware][WRITE] SINUMERIK Project.HwUtilities archive/retrieve/fAddressArchive (.dsf). Exact device/item paths are Arrays. archive mode OnlyHardware/HardwareAndAllProgramBlocks; F-address archive selects productive and modified PLC items. Optional comment/author/password; passwords are not logged. dryRun defaults true. Existing output files refused; outputs hashed. Retrieve inserts a device without save; V16 returns void and provides no device identity, V17 and later return its name. Available on V16-V20. F-address archive is unavailable on V17. Password Archive/F-address overloads require V19; password Retrieve requires V20. Requires SINUMERIK option; no API in the supplied V21 SDK. Native behaviorPolicy=current; V4 native acceptance is pending. Examples: GetToolUsage(toolName).",
-      "example": "{\"action\":\"archive\",\"filePath\":\"C:\\\\Examples\\\\exports\\\\Example.dsf\",\"dryRun\":true,\"devicePath\":[\"\\u003Cexact SINUMERIK device from GetProjectTree\\u003E\"],\"itemPath\":[\"\\u003Cexact NCU PLC item\\u003E\"]}"
+      "description": "[L2][Category:PLC-OpcUA][PreCondition:ConnectPortal+OpenProject][WRITE] Import an OPC UA server interface or reference namespace from an XML file. If an interface with the same name (derived from the file name) already exists, it is updated in place. Otherwise a new interface is created. Download to PLC after import to apply changes to the CPU. interfaceType: 'ServerInterface' (default), 'ReferenceNamespace'. Current native policy; V4 safety behavior is not yet accepted. Default dryRun=true returns a planHash for the normalized arguments and target identity; execution requires dryRun=false, expectedPlanHash from this preview, and the exact bound expectedProjectFile. Existing approval and native checks remain. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"softwarePath\":\"PLC_1\",\"importPath\":\"C:\\\\Examples\\\\exports\\\\Main.xml\",\"dryRun\":true}"
     },
     {
       "name": "ExportDeviceAml",
