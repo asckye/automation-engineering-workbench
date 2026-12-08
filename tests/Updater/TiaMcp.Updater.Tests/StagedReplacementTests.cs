@@ -1044,6 +1044,28 @@ public sealed class StagedReplacementTests
     }
 
     [Fact]
+    public void Backup_excludes_staging_and_exports_and_rollback_keeps_their_newer_content()
+    {
+        using var f = new Fixture();
+        f.Write("staging/session/A.scl", "original staged content");
+        f.Write("exports/A.scl", "original output");
+        Assert.Equal(0, f.Run());
+        string backup = Assert.Single(Directory.GetDirectories(Path.Combine(f.Root, ".previous")));
+        Assert.False(Directory.Exists(Path.Combine(backup, "staging")));
+        Assert.False(Directory.Exists(Path.Combine(backup, "exports")));
+        Assert.Equal("old-launcher", File.ReadAllText(Path.Combine(backup, "TiaOpenness.exe")));
+
+        f.Write("staging/session/A.scl", "new staged content");
+        f.Write("exports/A.scl", "new output");
+        f.Write("TiaOpenness.exe", "new owned content");
+        Assert.Equal(0, UpdaterEngine.Run(RollbackOptions(f), _ => { }, _ => Array.Empty<string>()));
+        Assert.Equal("3.3.0", f.Json("manifest/delivery.json").GetProperty("release").GetString());
+        Assert.Equal("new staged content", f.Text("staging/session/A.scl"));
+        Assert.Equal("new output", f.Text("exports/A.scl"));
+        Assert.Equal("old-launcher", f.Text("TiaOpenness.exe"));
+    }
+
+    [Fact]
     public void A_crash_while_a_same_named_backup_is_set_aside_keeps_it_for_the_next_rollback()
     {
         using var f = new Fixture();
