@@ -192,13 +192,8 @@ public partial class MainWindow
             if (!_controlClosing) ControlSurface.Publish(CaptureControlSnapshot());
         }));
     }
-    private WorkbenchPage? ControlPage => _page switch
-    {
-        "Blocks" => WorkbenchPage.Blocks, "VersionControl" => WorkbenchPage.VersionControl,
-        "Calls" => WorkbenchPage.Calls, "Audit" => WorkbenchPage.Audit, "Environment" => WorkbenchPage.Environment,
-        "Log" => WorkbenchPage.Log, "Engineering" => WorkbenchPage.Overview, _ => null,
-    };
-    private static string ShellPage(WorkbenchPage page) => page == WorkbenchPage.Overview ? "Engineering" : page.ToString();
+    private WorkbenchPage? ControlPage => WorkbenchPages.ToProtocol(_page);
+    private static string ShellPage(WorkbenchPage page) => WorkbenchPages.FromProtocol(page);
     private static WorkbenchBlock ControlBlock(BlockRow row)
         => new() { Path = row.Path, Name = row.Name, Kind = row.Kind, Number = row.Info.Number ?? 0 };
     private WorkbenchDevice? ControlDevice => _model.Engineering.SelectedDevice is { } device

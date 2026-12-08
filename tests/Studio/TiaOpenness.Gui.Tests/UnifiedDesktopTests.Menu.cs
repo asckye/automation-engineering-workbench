@@ -206,6 +206,7 @@ public sealed partial class UnifiedDesktopTests
                     }
                     foreach (var key in new[] { Key.D1, Key.D2, Key.D3, Key.D4, Key.D5, Key.D6, Key.D7, Key.O, Key.S, Key.B, Key.OemComma, Key.K })
                         Assert.True(Handled(key), key.ToString());
+                    foreach (var page in WorkbenchPages.All) Assert.True(Handled(page.Shortcut), page.Id);
                     Assert.False(Handled(Key.D8));
                     overlay.Visibility = Visibility.Collapsed;
                     Assert.False(Handled(Key.D1));

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -283,9 +284,12 @@ public partial class MainWindow : Window
             return;
         }
         bool modal = ShellModalOpen;
-        if (modal && e.KeyboardDevice.Modifiers.HasFlag(ModifierKeys.Control)
-            && e.Key is Key.O or Key.S or Key.B or Key.K or Key.OemComma or >= Key.D1 and <= Key.D7) e.Handled = true;
+        if (modal && e.KeyboardDevice.Modifiers.HasFlag(ModifierKeys.Control) && SuppressedInModal(e.Key)) e.Handled = true;
     }
+
+    /// <summary>Ctrl shortcuts a shell modal swallows: the window commands and every catalogue page shortcut.</summary>
+    internal static bool SuppressedInModal(Key key)
+        => key is Key.O or Key.S or Key.B or Key.K || WorkbenchPages.All.Any(page => page.Shortcut == key);
 
     protected override void OnKeyDown(KeyEventArgs e)
     {

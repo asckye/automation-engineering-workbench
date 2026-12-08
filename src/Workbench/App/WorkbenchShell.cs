@@ -24,7 +24,8 @@ public partial class MainWindow
     private long? _verificationStartHead;
     private long? _verifiedHead;
     private bool DetailDocked => DockedInspector.Visibility == Visibility.Visible;
-    private RadioButton[] RailItems => [RailEngineering, RailAgent, RailMcp, RailClients, RailEnvironment, RailAudit, RailLog, SettingsButton];
+    private RadioButton[] RailItems => WorkbenchPages.All.OrderBy(page => page.RailOrder)
+        .Select(page => (RadioButton)FindName(page.RailName)).ToArray();
     partial void OpenCommandPalette();
     partial void ToggleSessionPopover();
     private bool _shellQueued;
@@ -276,13 +277,7 @@ public partial class MainWindow
         UpdateAuditHead();
         UpdateLeftPane();
         BlocksContent.Visibility = _page == "Engineering" && HasProject ? Visibility.Visible : Visibility.Collapsed;
-        string crumb = Loc.Current[_page switch
-        {
-            "Approvals" => "Shell.Approvals",
-            "Clients" => "Shell.Clients", "Mcp" => "Desktop.Configuration", "VersionControl" => "Shell.Engineering",
-            "Calls" => "Shell.Approvals", "Audit" => "Shell.Audit", "Environment" => "Shell.Environment", "Log" => "Shell.Logs",
-            _ => "Shell.Engineering",
-        }];
+        string crumb = Loc.Current[WorkbenchPages.ForView(_page)?.TitleKey ?? "Shell.Engineering"];
         CurrentPageTitle.Text = HasProject && _page is ("Engineering" or "VersionControl") ? crumb + " · " + ProjectFileName
             : _page == "Engineering" && !_model.Session.IsConnected ? crumb + " · " + Loc.Current["Shell.Disconnected"] : crumb;
         Title = CurrentPageTitle.Text + " – " + Loc.Current["App.Title"];
@@ -326,7 +321,7 @@ public partial class MainWindow
 
     private LocalizedText? PageUnavailable(string page)
     {
-        if (_model.OfflineDemo && page is not ("Calls" or "Audit" or "Environment" or "Log"))
+        if (_model.OfflineDemo && WorkbenchPages.View(page)?.AvailableOffline != true)
             return LocalizedText.Key("Shell.OfflineUnavailable");
         if (page == "VersionControl" && !_model.VersionControlPageVisible)
             return LocalizedText.Key("Shell.VersionControlUnavailable");
@@ -334,11 +329,10 @@ public partial class MainWindow
         return null;
     }
 
-    private string ResolvePage(string page) => page switch
+    private string ResolvePage(string page) => WorkbenchPages.ResolveAlias(page) switch
     {
-        "Blocks" => "Engineering",
-        "Agent" => Approvals.PendingCount > 0 ? "Approvals" : _lastAgentPage,
-        _ => page,
+        WorkbenchPages.Agent => Approvals.PendingCount > 0 ? "Approvals" : _lastAgentPage,
+        var resolved => resolved,
     };
 
     internal void Navigate(string page, bool userNavigation = true)
@@ -358,7 +352,7 @@ public partial class MainWindow
         _leftPaneFlyoutOpen = false;
         if (_page != page) RestoreDismissedPrefill();
         _page = page;
-        if (page is "Calls" or "Approvals") _lastAgentPage = page;
+        if (WorkbenchPages.ForView(page)?.Id == WorkbenchPages.Agent) _lastAgentPage = page;
         Features.SetVisibility(page == "Calls", page == "Audit", page == "Approvals");
         OperationsContent.Visibility = page == "Engineering" ? Visibility.Visible : Visibility.Collapsed;
         BlocksContent.Visibility = page == "Engineering" && HasProject ? Visibility.Visible : Visibility.Collapsed;
@@ -430,12 +424,8 @@ public partial class MainWindow
         if (_page == "Environment" && EnvironmentContent.IsVisible && needsRecheck) EnvironmentContent.Recheck();
     }
 
-    private RadioButton CurrentRail => _page switch
-    {
-        "Approvals" or "Calls" => RailAgent,
-        "VersionControl" => RailEngineering,
-        _ => (RadioButton)FindName("Rail" + _page),
-    };
+    // An unknown id has no rail button (null), as before the catalogue.
+    private RadioButton CurrentRail => WorkbenchPages.ForView(_page)?.RailName is { } rail ? (RadioButton)FindName(rail) : null!;
 
     internal void OpenSettings() => Navigate("Settings");
 
