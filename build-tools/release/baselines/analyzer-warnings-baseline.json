@@ -3306,24 +3306,6 @@
     },
     {
       "rule": "CA5392",
-      "path": "src/Workbench/Core/Environment/WindowsEnvironmentSources.cs",
-      "line": 180,
-      "column": 35,
-      "endLine": 180,
-      "endColumn": 58,
-      "message": "The method NetLocalGroupGetMembers didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Core . Environment/WindowsEnvironmentSources/NetLocalGroupGetMembers( string serverName , string groupName , int level , out IntPtr buffer , int preferredMaximumLength , out int entriesRead , out int totalEntries , ref IntPtr resumeHandle )",
-      "anchor": "NetLocalGroupGetMembers ",
-      "fingerprint": "f05c91ebaeed6dac561a824ecef790fb0e4450178905fc1c6e3251fabb49afd7",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Workbench/Core/TiaOpenness.Core.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER",
-        "ordinary|src/Workbench/Core/TiaOpenness.Core.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE"
-      ]
-    },
-    {
-      "rule": "CA5392",
       "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Ecosystem/VersionControlAdmissionTests.cs",
       "line": 436,
       "column": 32,

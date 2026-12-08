@@ -211,6 +211,7 @@ namespace TiaOpenness.Core.Environment
         private struct LocalGroupMember0 { internal IntPtr Sid; }
 
         [DllImport("Netapi32.dll", CharSet = CharSet.Unicode)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         private static extern int NetLocalGroupGetMembers(string? serverName, string groupName, int level, out IntPtr buffer,
             int preferredMaximumLength, out int entriesRead, out int totalEntries, ref IntPtr resumeHandle);
 
