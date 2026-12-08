@@ -11,4 +11,9 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <NuGetAudit>true</NuGetAudit>
   </PropertyGroup>
+  <!-- The product projects analyse nullability and fail on it. tests/Studio imports this file and keeps its own settings. -->
+  <PropertyGroup Condition="'$(TiaWorkbenchTests)' != 'true'">
+    <Nullable>enable</Nullable>
+    <WarningsAsErrors>$(WarningsAsErrors);nullable</WarningsAsErrors>
+  </PropertyGroup>
 </Project>

@@ -32,7 +32,7 @@ namespace TiaOpenness.Core.Environment
         };
 
         // Read only, 64-bit registry view (TIA Portal is a 64-bit application). A missing key is null; access errors propagate.
-        private static AllowListEntry ReadAllowListEntry(string application)
+        private static AllowListEntry? ReadAllowListEntry(string application)
         {
             using (var root = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64))
             using (var entry = root.OpenSubKey(OpennessAllowList.RegistryKey + "\\" + application + "\\Entry", false))
@@ -80,8 +80,8 @@ namespace TiaOpenness.Core.Environment
                         if (status != 0 && status != 234) throw new Win32Exception(status);
                         for (int index = 0; index < read; index++)
                         {
-                            var row = (LocalGroupMember0)Marshal.PtrToStructure(IntPtr.Add(buffer, index * IntPtr.Size), typeof(LocalGroupMember0));
-                            if (row.Sid != IntPtr.Zero && new SecurityIdentifier(row.Sid).Equals(identity.User)) return true;
+                            var row = Marshal.PtrToStructure<LocalGroupMember0>(IntPtr.Add(buffer, index * IntPtr.Size));
+                            if (row.Sid != IntPtr.Zero && new SecurityIdentifier(row.Sid).Equals((object?)identity.User)) return true;
                         }
                         if (status == 0) return false;
                     }
@@ -127,7 +127,7 @@ namespace TiaOpenness.Core.Environment
                         long scope = unchecked((uint)Marshal.ReadInt32(row, 16));
                         address = new IPAddress(bytes, scope);
                     }
-                    string executablePath = ProcessImagePath(pid);
+                    string? executablePath = ProcessImagePath(pid);
                     string processName = executablePath == null ? ProcessName(pid) : Path.GetFileNameWithoutExtension(executablePath);
                     owners.Add(new PortOwner(new IPEndPoint(address, localPort).ToString(), pid, processName, executablePath));
                 }
@@ -135,7 +135,7 @@ namespace TiaOpenness.Core.Environment
             finally { Marshal.FreeHGlobal(table); }
         }
 
-        private static string ProcessImagePath(int pid)
+        private static string? ProcessImagePath(int pid)
         {
             const uint queryLimitedInformation = 0x1000;
             using var process = OpenProcess(queryLimitedInformation, false, pid);
@@ -155,10 +155,10 @@ namespace TiaOpenness.Core.Environment
             }
         }
 
-        private static string ResolveFinalPath(string path)
+        private static string? ResolveFinalPath(string path)
         {
             const uint backupSemantics = 0x02000000; // Allows a directory handle for the bundle root.
-            if (path.Length > Path.GetPathRoot(path).Length) path = path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            if (path.Length > (Path.GetPathRoot(path)?.Length ?? 0)) path = path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             using var handle = CreateFile(path, 0, FileShare.ReadWrite | FileShare.Delete, IntPtr.Zero, FileMode.Open, backupSemantics, IntPtr.Zero);
             if (handle.IsInvalid) return null;
             var final = new StringBuilder(32768);
@@ -180,7 +180,7 @@ namespace TiaOpenness.Core.Environment
             using (var identity = WindowsIdentity.GetCurrent())
             {
                 var principal = new WindowsPrincipal(identity);
-                return UrlAclAllows(match.Value, sid => sid.Equals(identity.User) || principal.IsInRole(sid));
+                return UrlAclAllows(match.Value, sid => sid.Equals((object?)identity.User) || principal.IsInRole(sid));
             }
         }
 
@@ -211,7 +211,7 @@ namespace TiaOpenness.Core.Environment
         private struct LocalGroupMember0 { internal IntPtr Sid; }
 
         [DllImport("Netapi32.dll", CharSet = CharSet.Unicode)]
-        private static extern int NetLocalGroupGetMembers(string serverName, string groupName, int level, out IntPtr buffer,
+        private static extern int NetLocalGroupGetMembers(string? serverName, string groupName, int level, out IntPtr buffer,
             int preferredMaximumLength, out int entriesRead, out int totalEntries, ref IntPtr resumeHandle);
 
         [DllImport("Netapi32.dll")]

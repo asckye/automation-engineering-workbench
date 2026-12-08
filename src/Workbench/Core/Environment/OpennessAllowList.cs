@@ -12,9 +12,9 @@ namespace TiaOpenness.Core.Environment
     // V21 Openness firewall topic shows. This check only reads the registry (API audit 2026-10-19, F6).
     public sealed class AllowListEntry
     {
-        public string Path { get; set; }
-        public string DateModified { get; set; }
-        public string FileHash { get; set; }
+        public string? Path { get; set; }
+        public string? DateModified { get; set; }
+        public string? FileHash { get; set; }
     }
 
     public static class OpennessAllowList
@@ -33,7 +33,7 @@ namespace TiaOpenness.Core.Environment
         }
 
         // "match", "missing", or the first differing value: "path", "date", "hash".
-        public static string Compare(AllowListEntry expected, AllowListEntry actual)
+        public static string Compare(AllowListEntry expected, AllowListEntry? actual)
         {
             if (actual == null) return "missing";
             if (!string.Equals(expected.Path, actual.Path, StringComparison.OrdinalIgnoreCase)) return "path";
@@ -53,7 +53,7 @@ namespace TiaOpenness.Core.Environment
             {
                 text.AppendLine();
                 text.AppendLine("[HKEY_LOCAL_MACHINE\\" + RegistryKey + "\\" + entry.Key + "\\Entry]");
-                text.AppendLine("\"Path\"=\"" + entry.Value.Path.Replace("\\", "\\\\") + "\"");
+                text.AppendLine("\"Path\"=\"" + (entry.Value.Path ?? "").Replace("\\", "\\\\") + "\"");
                 text.AppendLine("\"DateModified\"=\"" + entry.Value.DateModified + "\"");
                 text.AppendLine("\"FileHash\"=\"" + entry.Value.FileHash + "\"");
             }

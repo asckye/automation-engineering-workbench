@@ -24,7 +24,7 @@ namespace TiaOpenness.Core.Inspection
     {
         /// <param name="root">The workspace folder — normally a Git working tree.</param>
         /// <param name="file">One file to diff, or null for every change in the workspace.</param>
-        public static WorkspaceDiff Read(string workspaceName, string root, string file)
+        public static WorkspaceDiff Read(string workspaceName, string root, string? file)
         {
             var diff = new WorkspaceDiff { WorkspaceName = workspaceName, RootPath = root };
 
@@ -100,9 +100,9 @@ namespace TiaOpenness.Core.Inspection
         /// wildcard matches whichever extension it got. The path is also made relative, because a
         /// pathspec is resolved against the repository, not the caller's working directory.
         /// </summary>
-        private static string PathSpec(string root, string file)
+        private static string? PathSpec(string root, string? file)
         {
-            if (string.IsNullOrWhiteSpace(file)) return null;
+            if (file == null || string.IsNullOrWhiteSpace(file)) return null;
 
             var path = file.Trim();
             var rooted = root.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
@@ -120,7 +120,7 @@ namespace TiaOpenness.Core.Inspection
         /// A file Git has never seen produces no diff at all, which reads as "no change" when the
         /// truth is "all of it is new". Comparing it against nothing says so.
         /// </summary>
-        private static string UntrackedDiff(string root, string pathspec)
+        private static string UntrackedDiff(string root, string? pathspec)
         {
             // Let Git expand the VCI pathspec, then compare actual filenames. --no-index does
             // not expand a wildcard, and a new workspace may contain several untracked files.
@@ -147,7 +147,7 @@ namespace TiaOpenness.Core.Inspection
             }
 
             // A trailing newline produces one empty line that means nothing.
-            if (lines.Count > 0 && lines[lines.Count - 1].Text.Length == 0) lines.RemoveAt(lines.Count - 1);
+            if (lines.Count > 0 && lines[lines.Count - 1].Text?.Length == 0) lines.RemoveAt(lines.Count - 1);
             return lines;
         }
 

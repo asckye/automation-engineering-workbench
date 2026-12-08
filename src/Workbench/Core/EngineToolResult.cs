@@ -10,10 +10,10 @@ namespace TiaOpenness.Core
     {
         public Envelope Envelope { get; }
         public JsonElement? Data => Envelope.Data;
-        public Error Error => Envelope.Error;
+        public Error? Error => Envelope.Error;
         public Meta Meta => Envelope.Meta;
         public IReadOnlyList<Warning> Warnings => Meta.Warnings;
-        public Paging Paging => Meta.Paging;
+        public Paging? Paging => Meta.Paging;
         public bool IsCompleteSuccess => Envelope.Ok && Meta.Outcome == Outcome.Succeeded
             && (Meta.Execution == Execution.ReadOnly || Meta.Execution == Execution.Completed)
             && Meta.Completeness == Completeness.Complete;
@@ -31,7 +31,7 @@ namespace TiaOpenness.Core
             : outcome == Outcome.Succeeded && !(ok && (execution == Execution.ReadOnly || execution == Execution.Completed)
                 && completeness == Completeness.Complete) ? "read-failed" : WireName(outcome);
 
-        public string ErrorCode => Error == null ? null : WireName(Error.Code);
+        public string? ErrorCode => Error == null ? null : WireName(Error.Code);
         public JsonElement? ErrorDetails => Error == null ? (JsonElement?)null
             : V4Json.Deserialize<JsonElement>(V4Json.Serialize(Error)).GetProperty("details").Clone();
 
@@ -43,14 +43,14 @@ namespace TiaOpenness.Core
         {
             using var document = JsonDocument.Parse(json);
             var result = document.RootElement;
-            EngineToolResult parsed = null;
+            EngineToolResult? parsed = null;
             if (result.TryGetProperty("structuredContent", out var structured)) parsed = Read(structured.GetRawText());
             if (result.TryGetProperty("content", out var content))
             {
                 if (content.ValueKind != JsonValueKind.Array || content.GetArrayLength() != 1
                     || content[0].GetProperty("type").GetString() != "text")
                     throw new JsonException("Expected one V4 text content block.");
-                var text = Read(content[0].GetProperty("text").GetString());
+                var text = Read(content[0].GetProperty("text").GetString() ?? "");
                 if (parsed != null && !JsonElement.DeepEquals(V4Json.Deserialize<JsonElement>(V4Json.Serialize(parsed.Envelope)),
                     V4Json.Deserialize<JsonElement>(V4Json.Serialize(text.Envelope))))
                     throw new JsonException("V4 structured content and text disagree.");

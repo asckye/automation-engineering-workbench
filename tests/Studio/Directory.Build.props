@@ -1,4 +1,5 @@
 <Project>
+  <PropertyGroup><TiaWorkbenchTests>true</TiaWorkbenchTests></PropertyGroup>
   <Import Project="../../src/Workbench/Directory.Build.props" />
   <PropertyGroup><IsPackable>false</IsPackable><IsTestProject>true</IsTestProject></PropertyGroup>
   <ItemGroup>

@@ -93,7 +93,7 @@ namespace TiaOpenness.Core.Environment
                 return Regex.Replace(value, pattern, match => { Count(rule); return replacement(match); },
                     RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, RegexTimeout);
             }
-            void MaskJsonFields(JsonNode node, HashSet<JsonNode> labels, bool insideSecret = false)
+            void MaskJsonFields(JsonNode? node, HashSet<JsonNode?> labels, bool insideSecret = false)
             {
                 if (node is JsonObject obj)
                 {
@@ -120,7 +120,7 @@ namespace TiaOpenness.Core.Environment
                     foreach (var child in array) MaskJsonFields(child, labels, insideSecret);
                 else if (insideSecret && node is JsonValue value && value.TryGetValue<string>(out var textValue)) Remember(textValue);
             }
-            JsonNode ScrubContent(JsonNode node, bool accountField = false)
+            JsonNode? ScrubContent(JsonNode? node, bool accountField = false)
             {
                 if (node is JsonValue scalar)
                 {
@@ -155,9 +155,9 @@ namespace TiaOpenness.Core.Environment
                     }
                 return node;
             }
-            JsonNode Scrub(JsonNode node)
+            JsonNode? Scrub(JsonNode? node)
             {
-                MaskJsonFields(node, new HashSet<JsonNode>());
+                MaskJsonFields(node, new HashSet<JsonNode?>());
                 return ScrubContent(node);
             }
             string MaskAccount() { Count("user-name"); return "[USER]"; }

@@ -39,7 +39,7 @@ namespace TiaOpenness.Core.Environment
         private const string ModularSubfolder = "net48";
 
         /// <summary>Explicit local SDK directory for an offline invocation.</summary>
-        public static string PublicApiDirectory { get; set; }
+        public static string? PublicApiDirectory { get; set; }
 
         /// <summary>All installations found, newest version first.</summary>
         public static IReadOnlyList<OpennessInstallation> FindAll()
@@ -81,7 +81,7 @@ namespace TiaOpenness.Core.Environment
         }
 
         /// <summary>The installation matching <paramref name="version"/>, or the newest one when null.</summary>
-        public static OpennessInstallation Resolve(string version)
+        public static OpennessInstallation? Resolve(string? version)
         {
             var all = FindAll();
             if (all.Count == 0) return null;
@@ -95,11 +95,12 @@ namespace TiaOpenness.Core.Environment
         {
             try
             {
-                var identity = System.Reflection.AssemblyName.GetAssemblyName(install.EngineeringDllPath);
-                install.Version = identity.Version.ToString();
-                if (found.ContainsKey(install.Version)) return;
+                var identity = System.Reflection.AssemblyName.GetAssemblyName(install.EngineeringDllPath ?? string.Empty);
+                var version = identity.Version?.ToString();
+                if (version == null || found.ContainsKey(version)) return;
+                install.Version = version;
                 FillAssemblies(install);
-                found.Add(install.Version, install);
+                found.Add(version, install);
             }
             catch (IOException) /* swallow(env-probe): an unreadable SDK candidate is skipped while other registry and filesystem candidates are inspected */ { }
             catch (BadImageFormatException) /* swallow(env-probe): a candidate without valid managed assembly metadata cannot identify an Openness installation */ { }
@@ -110,7 +111,7 @@ namespace TiaOpenness.Core.Environment
 
         private static IEnumerable<OpennessInstallation> FromRegistry(RegistryView view)
         {
-            RegistryKey root;
+            RegistryKey? root;
             try
             {
                 root = TiaOpenness.Shared.OpennessEnvironment.OpenLocalMachineKey(view, OpennessKey);
@@ -168,7 +169,7 @@ namespace TiaOpenness.Core.Environment
             }
 
             var direct = versionKey.GetValue("LibraryPath") as string;
-            if (!string.IsNullOrWhiteSpace(direct))
+            if (direct != null && !string.IsNullOrWhiteSpace(direct))
             {
                 var path = direct.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)
                     ? direct
@@ -179,13 +180,13 @@ namespace TiaOpenness.Core.Environment
         }
 
         /// <summary>V21+: <c>PublicAPI\21.0.0.0\net48</c>, value <c>Siemens.Engineering.Base</c>.</summary>
-        private static OpennessInstallation ReadModular(RegistryKey apiKey, string versionName)
+        private static OpennessInstallation? ReadModular(RegistryKey apiKey, string versionName)
         {
             using (var net48 = apiKey.OpenSubKey(ModularSubfolder))
             {
                 var path = net48?.GetValue("Siemens.Engineering.Base") as string;
                 if (string.IsNullOrWhiteSpace(path)) path = net48?.GetValue(null) as string;
-                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return null;
+                if (path == null || string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return null;
 
                 return new OpennessInstallation
                 {
@@ -200,11 +201,11 @@ namespace TiaOpenness.Core.Environment
         }
 
         /// <summary>V15.1 - V20: the DLL path is the API key's default value.</summary>
-        private static OpennessInstallation ReadMonolithic(RegistryKey apiKey, string versionName)
+        private static OpennessInstallation? ReadMonolithic(RegistryKey apiKey, string versionName)
         {
             var path = apiKey.GetValue(null) as string;
             if (string.IsNullOrWhiteSpace(path)) path = apiKey.GetValue("Siemens.Engineering") as string;
-            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return null;
+            if (path == null || string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return null;
 
             return Monolithic(versionName, path, "Registry");
         }
@@ -238,7 +239,7 @@ namespace TiaOpenness.Core.Environment
                 @"D:\Program Files",
             };
 
-            foreach (var root in roots.Where(r => !string.IsNullOrWhiteSpace(r)).Distinct())
+            foreach (var root in roots.OfType<string>().Where(r => !string.IsNullOrWhiteSpace(r)).Distinct())
             {
                 var automation = Path.Combine(root, "Siemens", "Automation");
                 if (!SafeDirExists(automation)) continue;
@@ -283,14 +284,14 @@ namespace TiaOpenness.Core.Environment
             try
             {
                 install.Assemblies = Directory
-                    .GetFiles(install.PublicApiDirectory, "Siemens.Engineering*.dll")
-                    .Select(Path.GetFileName)
+                    .GetFiles(install.PublicApiDirectory ?? string.Empty, "Siemens.Engineering*.dll")
+                    .Select(p => Path.GetFileName(p) ?? string.Empty)
                     .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
                     .ToList();
             }
             catch (Exception) /* swallow(env-probe): if sibling DLL enumeration fails, retain the known primary assembly for installation diagnostics */
             {
-                install.Assemblies = new List<string> { install.PrimaryAssembly };
+                install.Assemblies = install.PrimaryAssembly is { } primary ? new List<string> { primary } : new List<string>();
             }
         }
 
@@ -315,15 +316,15 @@ namespace TiaOpenness.Core.Environment
             catch (Exception) /* swallow(env-probe): an unenumerable SDK search directory contributes no candidates to installation discovery */ { return Enumerable.Empty<string>(); }
         }
 
-        private static string Normalize(string version)
+        private static string Normalize(string? version)
         {
-            try { return TiaMcp.Versioning.TiaVersionCatalog.FromApiVersion(version).ApiVersion; }
+            try { return TiaMcp.Versioning.TiaVersionCatalog.FromApiVersion(version ?? string.Empty).ApiVersion; }
             catch (ArgumentException) /* swallow(parse-fallback): an unrecognized version keeps its original text for exact installation matching */ { return version ?? string.Empty; }
         }
 
-        private static Version ParseVersion(string version)
+        private static Version ParseVersion(string? version)
         {
-            Version parsed;
+            Version? parsed;
             return Version.TryParse(Normalize(version), out parsed) ? parsed : new Version(0, 0);
         }
     }

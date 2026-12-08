@@ -15,8 +15,8 @@ namespace TiaOpenness.Core.Environment
         public EnvironmentFindingStatus Status { get; }
         public string Result { get; }
         public string Evidence { get; }
-        public EnvironmentFinding(string id, EnvironmentFindingStatus status, string result, string evidence = "")
-        { Id = id; Status = status; Result = result; Evidence = evidence; }
+        public EnvironmentFinding(string id, EnvironmentFindingStatus status, string result, string? evidence = "")
+        { Id = id; Status = status; Result = result; Evidence = evidence ?? ""; }
     }
 
     // Environment checks use the same product table as client configuration.
@@ -27,28 +27,28 @@ namespace TiaOpenness.Core.Environment
 
         public static string WorkerExecutable(string key) { return TiaOpenness.Shared.BundleLayout.GetProduct(key).WorkerExecutable; }
 
-        public static string Host(string root, string key)
+        public static string Host(string? root, string key)
         { return TiaOpenness.Shared.BundleLayout.WorkbenchEnginePath(root, key, root); }
 
-        public static string SelectHost(string root, string releaseKey, Func<string, bool> exists)
+        public static string? SelectHost(string? root, string? releaseKey, Func<string, bool> exists)
         {
             var key = SelectHostRelease(root, releaseKey, exists);
             return key == null ? null : Host(root, key);
         }
 
         // The release key of the host SelectHost returns; the doctor fix passes it as --release-key.
-        public static string SelectHostRelease(string root, string releaseKey, Func<string, bool> exists)
+        public static string? SelectHostRelease(string? root, string? releaseKey, Func<string, bool> exists)
         {
             if (string.IsNullOrEmpty(root)) return null;
-            var keys = string.IsNullOrEmpty(releaseKey) ? TiaVersionCatalog.Runnable.Select(v => v.Key) : new[] { releaseKey };
+            IEnumerable<string> keys = releaseKey is { Length: > 0 } ? new[] { releaseKey } : TiaVersionCatalog.Runnable.Select(v => v.Key);
             return keys.FirstOrDefault(key => exists(Host(root, key)));
         }
 
-        public static IEnumerable<string> Required(string root, string key)
+        public static IEnumerable<string> Required(string? root, string key)
         {
             var release = TiaVersionCatalog.Get(key);
             var host = Host(root, key);
-            var directory = Path.GetDirectoryName(host);
+            var directory = Path.GetDirectoryName(host) ?? string.Empty;
             yield return host;
             yield return Path.Combine(directory, "TiaMcp.Logic.dll");
             yield return Path.Combine(directory, "ModelContextProtocol.dll");
@@ -75,49 +75,52 @@ namespace TiaOpenness.Core.Environment
 
     public sealed class EnvironmentCheckContext
     {
-        public string ReleaseKey { get; set; }
-        public string BundleRoot { get; set; }
-        public string DataRoot { get; set; }
-        public string ConfigDirectory { get; set; }
-        public string LogsDirectory { get; set; }
-        public string DiagnosticsDirectory { get; set; }
-        public string AuditDirectory { get; set; }
-        public string[] LogReadRoots { get; set; }
-        public string[] AuditReadRoots { get; set; }
+        public string? ReleaseKey { get; set; }
+        public string? BundleRoot { get; set; }
+        public string? DataRoot { get; set; }
+        public string? ConfigDirectory { get; set; }
+        public string? LogsDirectory { get; set; }
+        public string? DiagnosticsDirectory { get; set; }
+        public string? AuditDirectory { get; set; }
+        public string[]? LogReadRoots { get; set; }
+        public string[]? AuditReadRoots { get; set; }
         public bool UserFallback { get; set; }
-        public string HttpPrefix { get; set; }
-        public string HttpConfigurationPath { get; set; }
-        public string HttpEndpointError { get; set; }
+        public string? HttpPrefix { get; set; }
+        public string? HttpConfigurationPath { get; set; }
+        public string? HttpEndpointError { get; set; }
         public string[] RemoteEndpoints { get; set; } = Array.Empty<string>();
     }
 
-    public readonly struct PortOwner(string endpoint, int processId, string processName, string executablePath)
+    public readonly struct PortOwner(string endpoint, int processId, string processName, string? executablePath)
     {
         // A tab separates the banner label from the diagnostic path. Windows filenames cannot contain tabs.
         public const char EvidenceSeparator = '\t';
         public int ProcessId { get; } = processId;
-        public string ExecutablePath { get; } = executablePath;
+        public string? ExecutablePath { get; } = executablePath;
         public override string ToString() => FormattableString.Invariant(
             $"{endpoint} PID={ProcessId} {processName}{EvidenceSeparator}({ExecutablePath ?? "path unavailable"})");
     }
 
     // The same policies run with Windows sources and isolated offline fakes.
+    // A probe a caller does not set fails when the check reaches it; the check turns that into an Unknown finding.
     public sealed class EnvironmentProbeSources
     {
-        public Func<DoctorReport> Doctor { get; set; }
-        public Func<bool?> ListedGroupMember { get; set; }
-        public Func<string, bool> FileExists { get; set; }
-        public Func<string, IEnumerable<string>> Directories { get; set; }
-        public Func<string, bool> Writable { get; set; }
-        public Func<int, PortOwner[]> PortOwners { get; set; }
-        public Func<string, string> ResolveFinalPath { get; set; }
-        public Func<string, bool?> UrlReserved { get; set; }
-        public Func<string, bool?> FirewallAllowed { get; set; }
+        private static Exception Unconfigured() => new InvalidOperationException("The environment probe is not configured.");
+
+        public Func<DoctorReport> Doctor { get; set; } = () => throw Unconfigured();
+        public Func<bool?> ListedGroupMember { get; set; } = () => throw Unconfigured();
+        public Func<string, bool> FileExists { get; set; } = _ => throw Unconfigured();
+        public Func<string, IEnumerable<string>> Directories { get; set; } = _ => throw Unconfigured();
+        public Func<string, bool> Writable { get; set; } = _ => throw Unconfigured();
+        public Func<int, PortOwner[]> PortOwners { get; set; } = _ => throw Unconfigured();
+        public Func<string, string?>? ResolveFinalPath { get; set; }
+        public Func<string, bool?> UrlReserved { get; set; } = _ => throw Unconfigured();
+        public Func<string, bool?> FirewallAllowed { get; set; } = _ => throw Unconfigured();
         // Openness firewall AllowList (read only): the entry for one application name, null when absent.
-        public Func<string, AllowListEntry> AllowListEntry { get; set; }
+        public Func<string, AllowListEntry?>? AllowListEntry { get; set; }
         // UTC modification time and SHA-256 of a file, as the Openness firewall computes them.
-        public Func<string, KeyValuePair<DateTime, byte[]>> FileIdentity { get; set; }
-        public Func<string[], EnvironmentFinding> ProxyConnection { get; set; }
+        public Func<string, KeyValuePair<DateTime, byte[]>>? FileIdentity { get; set; }
+        public Func<string[], EnvironmentFinding>? ProxyConnection { get; set; }
     }
 
     public sealed class WorkbenchEnvironmentChecks
@@ -133,18 +136,18 @@ namespace TiaOpenness.Core.Environment
 
         public IReadOnlyList<EnvironmentFinding> Run()
         {
-            DoctorReport doctor = null;
+            DoctorReport? doctor = null;
             string doctorError = "";
             try { doctor = sources.Doctor(); }
             catch (Exception ex) { doctorError = ex.Message; }
             return Ids.Select(id => Inspect(id, doctor, doctorError)).ToArray();
         }
 
-        private EnvironmentFinding Inspect(string id, DoctorReport doctor, string doctorError)
+        private EnvironmentFinding Inspect(string id, DoctorReport? doctor, string doctorError)
         {
-            EnvironmentFinding Finding(EnvironmentFindingStatus status, string result, string evidence = "")
+            EnvironmentFinding Finding(EnvironmentFindingStatus status, string result, string? evidence = "")
                 => new EnvironmentFinding(id, status, result, evidence);
-            EnvironmentFinding Known(bool pass, string evidence = "")
+            EnvironmentFinding Known(bool pass, string? evidence = "")
                 => Finding(pass ? EnvironmentFindingStatus.Pass : EnvironmentFindingStatus.Fail, pass ? "Pass" : "Fail", evidence);
             try
             {
@@ -180,7 +183,7 @@ namespace TiaOpenness.Core.Environment
                     return listed == true ? Finding(EnvironmentFindingStatus.Fail, "NewLogon", check.Detail)
                         : listed == false ? Known(false, check.Detail) : Finding(EnvironmentFindingStatus.Unknown, "Unknown", check.Detail);
                 }
-                if (id == "data") return sources.Writable(context.DataRoot)
+                if (id == "data") return sources.Writable(context.DataRoot ?? string.Empty)
                     ? Finding(EnvironmentFindingStatus.Pass, context.UserFallback ? "Fallback" : "Pass", context.DataRoot + "\n" + context.ConfigDirectory
                             + "\n" + context.LogsDirectory)
                     : Known(false, context.DataRoot);
@@ -217,14 +220,15 @@ namespace TiaOpenness.Core.Environment
                     return ownService ? Finding(EnvironmentFindingStatus.Pass, "OwnService", evidence)
                         : Finding(EnvironmentFindingStatus.Fail, "PortUsed", evidence);
                 }
-                bool? present = id == "url" ? sources.UrlReserved(context.HttpPrefix) : sources.FirewallAllowed(context.HttpPrefix);
+                bool? present = id == "url"
+                    ? sources.UrlReserved(context.HttpPrefix ?? string.Empty) : sources.FirewallAllowed(context.HttpPrefix ?? string.Empty);
                 return present.HasValue ? Known(present.Value, context.HttpPrefix + "\n" + context.HttpConfigurationPath)
                     : Finding(EnvironmentFindingStatus.Unknown, "Unknown", context.HttpPrefix + "\n" + context.HttpConfigurationPath);
             }
             catch (Exception ex) { return Finding(EnvironmentFindingStatus.Unknown, "Unknown", ex.Message); }
         }
 
-        private bool IsBundleExecutable(string executablePath)
+        private bool IsBundleExecutable(string? executablePath)
         {
             if (string.IsNullOrEmpty(context.BundleRoot) || string.IsNullOrEmpty(executablePath)) return false;
             static bool Under(string root, string path) => path.StartsWith(
@@ -237,20 +241,20 @@ namespace TiaOpenness.Core.Environment
                 if (Under(root, path)) return true;
                 var resolve = sources.ResolveFinalPath;
                 if (resolve == null) return false;
-                string finalRoot = resolve(root);
-                return !string.IsNullOrEmpty(finalRoot) && resolve(path) is string finalPath && Under(finalRoot, finalPath);
+                string? finalRoot = resolve(root);
+                return finalRoot is { Length: > 0 } && resolve(path) is { } finalPath && Under(finalRoot, finalPath);
             }
             catch (Exception) /* swallow(probe-optional): an unreadable path or unresolved alias is not the workbench's own service. */
             { return false; }
         }
 
         // Openness checks the current path, date and hash of the worker used by each installed release. Never writes the registry.
-        private EnvironmentFinding AllowList(DoctorReport doctor, string doctorError,
-            Func<EnvironmentFindingStatus, string, string, EnvironmentFinding> finding)
+        private EnvironmentFinding AllowList(DoctorReport? doctor, string doctorError,
+            Func<EnvironmentFindingStatus, string, string?, EnvironmentFinding> finding)
         {
             if (doctor == null) return finding(EnvironmentFindingStatus.Unknown, "Unknown",
                 string.IsNullOrEmpty(doctorError) ? "No environment doctor report is available." : doctorError);
-            var installed = new HashSet<string>(doctor.Installations.Select(i => TiaVersionCatalog.FromApiVersion(i.Version).Key));
+            var installed = new HashSet<string>(doctor.Installations.Select(i => TiaVersionCatalog.FromApiVersion(i.Version ?? string.Empty).Key));
             var skipped = TiaVersionCatalog.Runnable.Where(v => !installed.Contains(v.Key)).Select(v => v.DisplayName).ToArray();
             string skippedLine = skipped.Length == 0 ? "" : "\nNot checked (not installed): " + string.Join(", ", skipped);
             EnvironmentFinding Unknown(string reason) => finding(EnvironmentFindingStatus.Unknown, "Unknown", reason + skippedLine);

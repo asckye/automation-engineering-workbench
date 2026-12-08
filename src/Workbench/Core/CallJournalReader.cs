@@ -13,24 +13,24 @@ namespace TiaOpenness.Core
 {
     public sealed class JournalCall
     {
-        public string Identity { get; internal set; }
-        public string RequestId { get; internal set; }
+        public string Identity { get; internal set; } = "";
+        public string RequestId { get; internal set; } = "";
         public DateTimeOffset Time { get; internal set; }
-        public string Host { get; internal set; }
-        public string Release { get; internal set; }
-        public string Tool { get; internal set; }
+        public string Host { get; internal set; } = "";
+        public string Release { get; internal set; } = "";
+        public string Tool { get; internal set; } = "";
         public bool IsWrite { get; internal set; }
-        public string Outcome { get; internal set; }
-        public string Execution { get; internal set; }
-        public string Completeness { get; internal set; }
-        public string DisplayOutcome { get; internal set; }
+        public string Outcome { get; internal set; } = "";
+        public string Execution { get; internal set; } = "";
+        public string Completeness { get; internal set; } = "";
+        public string DisplayOutcome { get; internal set; } = "";
         public int? DurationMs { get; internal set; }
-        public string Target { get; internal set; }
-        public string Arguments { get; internal set; }
-        public string Result { get; internal set; }
-        public string ErrorCode { get; internal set; }
-        public string Actor { get; internal set; }
-        public string McpSession { get; internal set; }
+        public string Target { get; internal set; } = "";
+        public string Arguments { get; internal set; } = "";
+        public string Result { get; internal set; } = "";
+        public string ErrorCode { get; internal set; } = "";
+        public string Actor { get; internal set; } = "";
+        public string McpSession { get; internal set; } = "";
         public bool ArgumentsTruncated { get; internal set; }
         public bool ResultTruncated { get; internal set; }
         public DateTimeOffset Updated { get; internal set; }
@@ -46,13 +46,13 @@ namespace TiaOpenness.Core
         private readonly object sync = new object();
         private readonly string directory;
         private readonly Dictionary<string, FileCursor> files = new Dictionary<string, FileCursor>(StringComparer.OrdinalIgnoreCase);
-        private readonly Timer timer;
+        private readonly Timer? timer;
         private JournalCall[] calls = Array.Empty<JournalCall>();
         private bool disposed;
         public IReadOnlyList<JournalCall> Calls => Volatile.Read(ref calls);
-        public event EventHandler Changed;
+        public event EventHandler? Changed;
 
-        public CallJournalReader(string directory = null, bool live = true, bool initialRead = true)
+        public CallJournalReader(string? directory = null, bool live = true, bool initialRead = true)
         {
             this.directory = directory ?? DataLocations.Current.DiagnosticsDirectory;
             if (!Path.IsPathRooted(this.directory)) throw new ArgumentException("Journal directory must be absolute.", nameof(directory));
@@ -114,7 +114,7 @@ namespace TiaOpenness.Core
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             // A rotated name can be recreated with the old creation time (NTFS tunnelling, coarse timestamps) and a larger
             // length, so the file identity decides whether the cursor still belongs to this file.
-            string identity = AuditLog.Identity(stream);
+            string? identity = AuditLog.Identity(stream);
             bool replaced = cursor.Identity != null && identity != null && identity != cursor.Identity;
             if (replaced) { cursor.Position = 0; cursor.Pending.Clear(); cursor.Oversized = false; cursor.Rows.Clear(); }
             cursor.Identity = identity;
@@ -131,7 +131,7 @@ namespace TiaOpenness.Core
                     byte value = buffer[i];
                     if (value == 10)
                     {
-                        if (!cursor.Oversized && TryRead(Encoding.UTF8.GetString(cursor.Pending.ToArray()), out var row)) cursor.Rows[row.Identity] = row;
+                        if (!cursor.Oversized && TryRead(Encoding.UTF8.GetString(cursor.Pending.ToArray())) is { } row) cursor.Rows[row.Identity] = row;
                         cursor.Pending.Clear(); cursor.Oversized = false;
                     }
                     else if (!cursor.Oversized)
@@ -146,15 +146,14 @@ namespace TiaOpenness.Core
             return replaced;
         }
 
-        private static bool TryRead(string line, out JournalCall row)
+        private static JournalCall? TryRead(string line)
         {
-            row = null;
             try
             {
                 using var document = JsonDocument.Parse(line);
                 var value = document.RootElement;
-                if (!value.TryGetProperty("callProjection", out var projection) || projection.GetInt32() != 1) return false;
-                string Text(string key) => value.TryGetProperty(key, out var field) && field.ValueKind == JsonValueKind.String ? field.GetString() : "";
+                if (!value.TryGetProperty("callProjection", out var projection) || projection.GetInt32() != 1) return null;
+                string Text(string key) => value.TryGetProperty(key, out var field) && field.ValueKind == JsonValueKind.String ? field.GetString() ?? "" : "";
                 bool Flag(string key) => value.TryGetProperty(key, out var field) && field.ValueKind == JsonValueKind.True;
                 string outcome = Text("outcome"), execution = Text("execution"), completeness = Text("completeness");
                 string display = Text("phase") == "BEFORE" ? "executing" : "unknown";
@@ -166,7 +165,7 @@ namespace TiaOpenness.Core
                 bool argumentsCut = Flag("argumentsTruncated"), resultCut = Flag("resultTruncated");
                 // A truncated JSON prefix cannot safely be parsed again. Only producer-marked previews are retained.
                 string Preview(string text, bool cut) => cut ? CallJournalPayload.Bound(text) : CallJournalPayload.Redact(text);
-                row = new JournalCall
+                var row = new JournalCall
                 {
                     Identity = value.GetProperty("mcpProcessId").GetInt32().ToString(CultureInfo.InvariantCulture) + ":" + Text("id") + ":" + Text("tool"),
                     RequestId = Text("requestId"), Time = DateTimeOffset.Parse(Text("startedUtc"), CultureInfo.InvariantCulture),
@@ -179,11 +178,11 @@ namespace TiaOpenness.Core
                     ArgumentsTruncated = argumentsCut, ResultTruncated = resultCut, ErrorCode = Text("errorCode"),
                     Actor = Text("actor"), McpSession = Text("mcpSession")
                 };
-                return row.RequestId.Length > 0 && row.Tool.Length > 0;
+                return row.RequestId.Length > 0 && row.Tool.Length > 0 ? row : null;
             }
             catch (Exception ex) when (ex is JsonException || ex is ArgumentException || ex is InvalidOperationException || ex is FormatException
                     || ex is OverflowException)
-            { return false; }
+            { return null; }
         }
 
         public void Dispose() { lock (sync) { disposed = true; timer?.Dispose(); } }
@@ -192,7 +191,7 @@ namespace TiaOpenness.Core
         {
             internal long Position;
             internal DateTime Created, Modified;
-            internal string Identity;
+            internal string? Identity;
             internal bool Oversized;
             internal readonly List<byte> Pending = new List<byte>();
             internal readonly Dictionary<string, JournalCall> Rows = new Dictionary<string, JournalCall>(StringComparer.Ordinal);

@@ -6,13 +6,13 @@ namespace TiaOpenness.Contracts.Models
     public class OpennessInstallation
     {
         /// <summary>Openness API version, e.g. "21.0".</summary>
-        public string Version { get; set; }
+        public string? Version { get; set; }
         /// <summary>Full path to the assembly that anchors the API for this version.</summary>
-        public string EngineeringDllPath { get; set; }
+        public string? EngineeringDllPath { get; set; }
         /// <summary>Directory holding the public API assemblies.</summary>
-        public string PublicApiDirectory { get; set; }
+        public string? PublicApiDirectory { get; set; }
         /// <summary>How the entry was found: "Registry" or "Probe".</summary>
-        public string DiscoveredBy { get; set; }
+        public string? DiscoveredBy { get; set; }
 
         /// <summary>
         /// True from V21 on, where Siemens split the monolithic Siemens.Engineering.dll into
@@ -23,7 +23,7 @@ namespace TiaOpenness.Contracts.Models
         public bool IsModular { get; set; }
 
         /// <summary>File name of the anchor assembly: Siemens.Engineering.Base.dll from V21, else Siemens.Engineering.dll.</summary>
-        public string PrimaryAssembly { get; set; }
+        public string? PrimaryAssembly { get; set; }
 
         /// <summary>Every Siemens.Engineering* assembly in <see cref="PublicApiDirectory"/>.</summary>
         public List<string> Assemblies { get; set; } = new List<string>();

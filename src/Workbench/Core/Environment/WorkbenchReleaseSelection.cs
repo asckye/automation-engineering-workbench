@@ -8,15 +8,15 @@ namespace TiaOpenness.Core.Environment
 {
     public static class WorkbenchReleaseSelection
     {
-        public static string DefaultKey(string bundleRoot = null) => DefaultKey(bundleRoot, null);
+        public static string DefaultKey(string? bundleRoot = null) => DefaultKey(bundleRoot, null);
 
-        public static string DefaultKey(string bundleRoot, IEnumerable<string> installedVersions)
+        public static string DefaultKey(string? bundleRoot, IEnumerable<string>? installedVersions)
         {
             var root = bundleRoot ?? TiaOpenness.Shared.BundleLayout.FindWorkbenchRoot(AppContext.BaseDirectory);
             var bundled = TiaVersionCatalog.Runnable.Where(v => root != null
                 && File.Exists(TiaOpenness.Shared.BundleLayout.WorkbenchEnginePath(root, v.Key, root))
                 && File.Exists(TiaOpenness.Shared.BundleLayout.WorkerPath(root, v.Key))).Select(v => v.Key);
-            return Select(installedVersions ?? OpennessLocator.FindAll().Select(i => i.Version), bundled);
+            return Select(installedVersions ?? OpennessLocator.FindAll().Select(i => i.Version).OfType<string>(), bundled);
         }
 
         public static string Select(IEnumerable<string> installedVersions, IEnumerable<string> bundledKeys)

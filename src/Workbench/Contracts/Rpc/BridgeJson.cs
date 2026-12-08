@@ -49,25 +49,25 @@ namespace TiaOpenness.Contracts.Rpc
             return options;
         }
 
-        public static string Serialize(object value, bool indented = false)
+        public static string Serialize(object? value, bool indented = false)
             => JsonSerializer.Serialize(value, indented ? IndentedOptions : Options);
 
-        public static JsonElement ToElement(object value) => JsonSerializer.SerializeToElement(value, Options);
+        public static JsonElement ToElement(object? value) => JsonSerializer.SerializeToElement(value, Options);
 
-        public static T Deserialize<T>(string json) => JsonSerializer.Deserialize<T>(json, Options);
+        public static T? Deserialize<T>(string json) => JsonSerializer.Deserialize<T>(json, Options);
 
-        public static T Deserialize<T>(JsonElement json) => json.Deserialize<T>(Options);
+        public static T? Deserialize<T>(JsonElement json) => json.Deserialize<T>(Options);
 
-        public static T DeserializeClient<T>(JsonElement json) => json.Deserialize<T>(ClientOptions);
+        public static T? DeserializeClient<T>(JsonElement json) => json.Deserialize<T>(ClientOptions);
 
         public static bool IsDateToken(JsonElement json)
         {
             if (json.ValueKind != JsonValueKind.String) return false;
             var text = json.GetString();
-            return text.Length >= 19 && text[10] == 'T' && json.TryGetDateTimeOffset(out _);
+            return text != null && text.Length >= 19 && text[10] == 'T' && json.TryGetDateTimeOffset(out _);
         }
 
-        public static string DiagnosticText(JsonElement? data)
+        public static string? DiagnosticText(JsonElement? data)
         {
             if (!data.HasValue) return null;
             switch (data.Value.ValueKind)
@@ -126,12 +126,12 @@ namespace TiaOpenness.Contracts.Rpc
 
         private sealed class ClientStringConverter : JsonConverter<string>
         {
-            public override string Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
+            public override string? Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
             {
                 if (reader.TokenType == JsonTokenType.String)
                 {
                     var text = reader.GetString();
-                    return text.Length >= 19 && text[10] == 'T' && reader.TryGetDateTime(out var date)
+                    return text != null && text.Length >= 19 && text[10] == 'T' && reader.TryGetDateTime(out var date)
                         ? date.ToString(CultureInfo.InvariantCulture) : text;
                 }
                 using (var document = JsonDocument.ParseValue(ref reader))
@@ -140,7 +140,7 @@ namespace TiaOpenness.Contracts.Rpc
                 }
             }
 
-            public override void Write(Utf8JsonWriter writer, string value, JsonSerializerOptions options)
+            public override void Write(Utf8JsonWriter writer, string? value, JsonSerializerOptions options)
                 => writer.WriteStringValue(value);
         }
     }

@@ -4,7 +4,7 @@ namespace TiaOpenness.Core.Abstractions
     public class InspectionOptions
     {
         /// <summary>Regex every block name must match. Null disables the rule.</summary>
-        public string BlockNamePattern { get; set; }
+        public string? BlockNamePattern { get; set; }
         /// <summary>Flag blocks whose header author is empty (not the block comment).</summary>
         public bool RequireBlockComment { get; set; } = true;
         /// <summary>Flag blocks that no other block calls.</summary>

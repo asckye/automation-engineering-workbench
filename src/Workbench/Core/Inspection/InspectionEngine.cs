@@ -20,7 +20,7 @@ namespace TiaOpenness.Core.Inspection
         /// the dead-code rule rather than reporting every block as unused.
         /// </param>
         public static InspectionReport Run(string deviceId, IReadOnlyList<BlockInfo> blocks,
-            InspectionOptions options, ISet<string> referencedNames = null)
+            InspectionOptions options, ISet<string>? referencedNames = null)
         {
             options = options ?? new InspectionOptions();
 
@@ -31,7 +31,7 @@ namespace TiaOpenness.Core.Inspection
                 BlocksScanned = blocks.Count,
             };
 
-            Regex namePattern = null;
+            Regex? namePattern = null;
             if (!string.IsNullOrWhiteSpace(options.BlockNamePattern))
             {
                 try
@@ -47,7 +47,7 @@ namespace TiaOpenness.Core.Inspection
 
             foreach (var block in blocks)
             {
-                if (namePattern != null && !namePattern.IsMatch(block.Name))
+                if (namePattern != null && !namePattern.IsMatch(block.Name ?? ""))
                 {
                     report.Findings.Add(new InspectionFinding
                     {
@@ -100,7 +100,7 @@ namespace TiaOpenness.Core.Inspection
             {
                 foreach (var block in blocks.Where(b => IsCallable(b.Kind) && !IsEntryPoint(b)))
                 {
-                    if (referencedNames.Contains(block.Name)) continue;
+                    if (referencedNames.Contains(block.Name ?? "")) continue;
 
                     report.Findings.Add(new InspectionFinding
                     {
