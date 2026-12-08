@@ -56,6 +56,7 @@
     <Compile Include="../../../src/Core/Security/SensitiveNames.cs" />
     <Compile Include="../../../src/Adapters.Contracts/Common/NativeRefusalProbe.cs" />
     <Compile Include="../../../src/Adapters.Contracts/Hmi/HmiReadPolicy.cs" />
+    <Compile Include="../../../src/Adapters.Contracts/Releases/OpennessAssemblyNames.cs" />
     <Compile Include="../../../src/Adapters.Contracts/Common/AdapterPreconditionException.cs" />
     <Compile Include="../../../src/Adapters.Contracts/Vci/VersionControlContracts.cs" />
     <Compile Include="../../../src/Adapters.Contracts/Vci/VciWorkspaceLayout.cs" />

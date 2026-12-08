@@ -35,12 +35,25 @@ namespace TiaMcp.Adapters.Contracts
 
         public static string? SkipReason(Type type, string property)
         {
+            if (property == "ConfirmationType" && IsV21UnifiedTag(type))
+                return "Read quarantined: a V21 Portal exit was observed in the HMI tag audit confirmation reader (#18).";
             if (property == "ScriptDiagnosisOverviewText" &&
                 (type.FullName == "Siemens.Engineering.HmiUnified.UI.Controls.HmiSystemDiagnosisControl"
                  || type.FullName == "Siemens.Engineering.HmiUnified.ModernUI.Controls.HmiSystemDiagnosisControl"))
                 return "Read quarantined: two V21 captures failed at this getter immediately before disposed-handle errors. "
                     + "Causality is unconfirmed. Getter was not invoked; content remains unknown pending Siemens diagnosis.";
             return null;
+        }
+
+        private static bool IsV21UnifiedTag(Type type)
+        {
+            for (Type? current = type; current != null; current = current.BaseType)
+            {
+                if (current.FullName != "Siemens.Engineering.HmiUnified.HmiTags.HmiTag") continue;
+                var sdk = current.Assembly.GetName();
+                return sdk.Name == "Siemens.Engineering.WinCCUnified" && sdk.Version?.Major == OpennessAssemblyNames.V21Core.Version!.Major;
+            }
+            return false;
         }
 
         public static void RequireReadable(Type type, string property)
