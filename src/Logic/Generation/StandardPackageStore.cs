@@ -508,28 +508,10 @@ namespace TiaMcp.Logic.Generation
             if ((!dryRun || expected.Length != 0) && expected != actual)
                 throw new ArgumentException("Use expectedPlanHash from a fresh preview; inputs or target changed.", "expectedPlanHash");
         }
-        internal static string Absolute(string path, string parameter)
-        {
-            if (string.IsNullOrWhiteSpace(path) || !Path.IsPathRooted(path) || path.StartsWith("\\\\", StringComparison.Ordinal)
-                || Path.DirectorySeparatorChar == '\\' && (path.Length < 3 || path[1] != ':' || path[2] is not ('\\' or '/')))
-                throw new ArgumentException("An absolute local path is required.", parameter);
-            return Path.GetFullPath(path);
-        }
-        internal static void Safe(string path)
-        {
-            var parent = Path.GetDirectoryName(path);
-            if (!string.IsNullOrEmpty(parent)) Safe(parent);
-            if (Attributes(path, optionalProbe: true) is FileAttributes attributes && (attributes & FileAttributes.ReparsePoint) != 0)
-                throw new ArgumentException("Links and reparse points are prohibited.", nameof(path));
-        }
-        private static FileAttributes? Attributes(string path, bool optionalProbe = false)
-        {
-            try { return File.GetAttributes(path); }
-            catch (IOException ex) when (optionalProbe || ex is FileNotFoundException or DirectoryNotFoundException)
-            { /* swallow(probe-optional): missing paths have no attributes. Safe also treats failed existence probes as absent. */ return null; }
-            catch (UnauthorizedAccessException) when (optionalProbe)
-            { /* swallow(probe-optional): Safe treats inaccessible paths as absent. Inventory and state reads propagate access failures. */ return null; }
-        }
+        // The path rules live in LocalPathGuard (shared with the offline documentation index); behaviour is unchanged.
+        internal static string Absolute(string path, string parameter) => LocalPathGuard.Absolute(path, parameter);
+        internal static void Safe(string path) => LocalPathGuard.Safe(path);
+        private static FileAttributes? Attributes(string path, bool optionalProbe = false) => LocalPathGuard.Attributes(path, optionalProbe);
         private static bool Within(string path, string root) => path.Equals(root, StringComparison.OrdinalIgnoreCase)
             || path
                 .StartsWith(root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison
