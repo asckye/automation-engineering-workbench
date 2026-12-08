@@ -22,10 +22,10 @@ public partial class EnvironmentView : UserControl
             Recheck();
         };
     }
-    private FeaturePagesViewModel Model => (FeaturePagesViewModel)DataContext;
+    private CheckViewModel Model => (CheckViewModel)DataContext;
     internal void Recheck()
     {
-        if (DataContext is not FeaturePagesViewModel model) return;
+        if (DataContext is not CheckViewModel model) return;
         HasChecked = true;
         model.Run(model.Environment.Recheck);
     }

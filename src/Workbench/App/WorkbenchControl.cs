@@ -135,12 +135,12 @@ public partial class MainWindow
                 ConfirmControlPrefill();
             }
         }
-        if (sender == _controlFeatures && e.PropertyName == nameof(FeaturePagesViewModel.SelectedCall)) UpdateControlDetail();
+        if (sender == _controlFeatures && e.PropertyName == nameof(CollaborationViewModel.SelectedCall)) UpdateControlDetail();
         QueueControlSnapshot();
     }
     private async void UpdateControlDetail()
     {
-        string? id = _controlDetailRequestId = Features.SelectedCall?.Record.RequestId;
+        string? id = _controlDetailRequestId = Features.CollaborationPage.SelectedCall?.Record.RequestId;
         CallDetailContent.SetControlActivity("");
         if (id == null) return;
         await ReadControlDetailAsync(id, () => WorkbenchControlLog.ReadActivity(id));
@@ -241,7 +241,7 @@ public partial class MainWindow
             Page = ControlPage, Device = ControlDevice,
             FocusedBlock = BlocksContent.ControlFocusedBlock is { } row ? ControlBlock(row) : null,
             CheckedBlocks = _model.Engineering.Blocks.Where(row => row.Selected).Select(ControlBlock).ToArray(),
-            SelectedCall = Features.SelectedCall is { } call ? new() { RequestId = call.Record.RequestId,
+            SelectedCall = Features.CollaborationPage.SelectedCall is { } call ? new() { RequestId = call.Record.RequestId,
                 Tool = call.Record.Tool, Result = call.Record.Result.ToString().ToLowerInvariant() } : null,
         });
     }
@@ -302,12 +302,12 @@ public partial class MainWindow
                 if (matches.Length != 1) return ControlResponse.Refuse(request, "call-not-found",
                     matches.Length == 0 ? WorkbenchControlError.NotFound : WorkbenchControlError.TargetAmbiguous, "call");
                 // Clear presentation filters, then open only the ordinary detail drawer.
-                Features.ClearCallFilters(); Features.ReleaseOnly = false; Features.Search = "";
-                if (!Features.FollowLatest) Features.ToggleFollow();
+                Features.CollaborationPage.ClearCallFilters(); Features.CollaborationPage.ReleaseOnly = false; Features.CollaborationPage.Search = "";
+                if (!Features.CollaborationPage.FollowLatest) Features.CollaborationPage.ToggleFollow();
                 Navigate("Calls");
-                var target = Features.Calls.First(row => row.Record.JournalKey == matches[0].JournalKey);
+                var target = Features.CollaborationPage.Calls.First(row => row.Record.JournalKey == matches[0].JournalKey);
                 CallsContent.LocateControlCall(target);
-                Features.OpenCall(target);
+                Features.CollaborationPage.OpenCall(target);
                 // Navigate closes this exact modal on the next successful control navigation.
                 // A drawer opened later by the operator has a different focus scope.
                 _controlCallDrawer = _drawerFocus;

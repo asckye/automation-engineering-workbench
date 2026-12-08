@@ -32,7 +32,7 @@ public sealed class AuditDetailsCloseButton : ToggleButton
 public partial class AuditLogView : UserControl
 {
     public AuditLogView() { InitializeComponent(); DataContext = null; }
-    private FeaturePagesViewModel Model => (FeaturePagesViewModel)DataContext;
+    private AuditViewModel Model => (AuditViewModel)DataContext;
     private void OnPageSizeChanged(object sender, SizeChangedEventArgs e)
     {
         // The shell's content starts after the 60 epx activity rail, before the page margins.

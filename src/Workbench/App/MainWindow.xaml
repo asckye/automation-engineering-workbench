@@ -349,7 +349,7 @@
       </Border>
     </Grid>
     <StackPanel x:Name="ToastStack" Width="336" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="16,0,16,36">
-      <Border x:Name="DiagnosticProgressCard" DataContext="{Binding DataContext,ElementName=CallsContent}"
+      <Border x:Name="DiagnosticProgressCard" DataContext="{Binding DataContext,ElementName=EnvironmentContent}"
         Style="{StaticResource Primer.Container}" Padding="14,10" Margin="0,0,0,6"
         Visibility="{Binding DiagnosticRunning, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
         <StackPanel>

@@ -78,13 +78,14 @@ public partial class ApprovalsDrawer : UserControl
         if (button.DataContext is not ApprovalRow { AuditDecision: { } record }) return;
         WorkbenchCommands.Navigate.Execute(button.CommandParameter, button);
         if (Window.GetWindow(this) is not MainWindow { CurrentPage: "Audit" } window) return;
-        Model.AuditSearch = "";
-        if (Model.AuditRows.FirstOrDefault(row => row.Record == record) is not { } found) return;
-        Model.SelectedAudit = found;
+        var audit = (AuditViewModel)window.AuditContent.DataContext;
+        audit.AuditSearch = "";
+        if (audit.AuditRows.FirstOrDefault(row => row.Record == record) is not { } found) return;
+        audit.SelectedAudit = found;
         window.AuditContent.DetailsToggle.IsChecked = true;
         window.AuditContent.AuditList.ScrollIntoView(found);
     }
-    private FeaturePagesViewModel Model => (FeaturePagesViewModel)DataContext;
+    private CollaborationViewModel Model => (CollaborationViewModel)DataContext;
     private void DecisionChanged() { decisionVersion++; DecisionGuard.UiChanged(); }
     private long PressVersion => GuardedByTime ? -1 : decisionVersion;
     private bool Guarded => GuardedByTime || (releaseVersion ?? mouseVersion ?? decisionVersion) != decisionVersion
@@ -182,21 +183,21 @@ public partial class ApprovalsDrawer : UserControl
     }
     private void OnModelChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
-        if (e.OldValue is FeaturePagesViewModel previous) previous.PropertyChanged -= OnModelPropertyChanged;
-        if (e.NewValue is FeaturePagesViewModel model) model.PropertyChanged += OnModelPropertyChanged;
-        EmptyRequests.ActionCommand = e.NewValue is FeaturePagesViewModel { HandledRequests: false } ? _openHistory : null;
+        if (e.OldValue is CollaborationViewModel previous) previous.PropertyChanged -= OnModelPropertyChanged;
+        if (e.NewValue is CollaborationViewModel model) model.PropertyChanged += OnModelPropertyChanged;
+        EmptyRequests.ActionCommand = e.NewValue is CollaborationViewModel { HandledRequests: false } ? _openHistory : null;
         SelectRow();
     }
     private void OnModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(FeaturePagesViewModel.Requests) && IsVisible) DecisionChanged();
-        if (e.PropertyName == nameof(FeaturePagesViewModel.SelectedRequest)) SelectRow();
-        if (e.PropertyName == nameof(FeaturePagesViewModel.HandledRequests))
+        if (e.PropertyName == nameof(CollaborationViewModel.Requests) && IsVisible) DecisionChanged();
+        if (e.PropertyName == nameof(CollaborationViewModel.SelectedRequest)) SelectRow();
+        if (e.PropertyName == nameof(CollaborationViewModel.HandledRequests))
             EmptyRequests.ActionCommand = Model.HandledRequests ? null : _openHistory;
     }
     private void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (RequestList.SelectedItem is ApprovalRow row && DataContext is FeaturePagesViewModel model && row != model.SelectedRequest)
+        if (RequestList.SelectedItem is ApprovalRow row && DataContext is CollaborationViewModel model && row != model.SelectedRequest)
         {
             model.HandledRequests = !row.Pending;
             model.SelectedRequest = row;
@@ -212,7 +213,7 @@ public partial class ApprovalsDrawer : UserControl
 
     private void SelectRow()
     {
-        var next = (DataContext as FeaturePagesViewModel)?.SelectedRequest;
+        var next = (DataContext as CollaborationViewModel)?.SelectedRequest;
         if (ReferenceEquals(next, _row)) return;
         DecisionChanged();
         CloseConfirmation();

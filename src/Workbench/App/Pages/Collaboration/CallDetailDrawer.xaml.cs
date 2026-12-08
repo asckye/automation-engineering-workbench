@@ -60,7 +60,7 @@ public partial class CallDetailDrawer : UserControl
     internal void SetControlActivity(string text) => ControlActivity.Text = text;
     private void OnCopy(object sender, RoutedEventArgs e)
     {
-        var model = (FeaturePagesViewModel)DataContext;
+        var model = (CollaborationViewModel)DataContext;
         if (model.SelectedCall is { } call) model.Copy(call.Parameters);
     }
 }

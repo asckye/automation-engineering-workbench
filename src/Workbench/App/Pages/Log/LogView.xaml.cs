@@ -17,7 +17,7 @@ public partial class LogView : UserControl
     private bool _followQueued;
     private int _level;
     private readonly System.Windows.Input.RoutedCommand _storage = new();
-    private FeaturePagesViewModel? _features;
+    private CheckViewModel? _features;
     public static readonly DependencyProperty LogRowsProperty = DependencyProperty.Register(
         nameof(LogRows), typeof(ICollectionView), typeof(LogView));
     public ICollectionView? LogRows => (ICollectionView?)GetValue(LogRowsProperty);
@@ -30,7 +30,7 @@ public partial class LogView : UserControl
     }
     private void OnLanguageChanged(object? sender, EventArgs e) => UpdateCounts();
     private MainViewModel Model => (MainViewModel)DataContext;
-    internal void SetFeatures(FeaturePagesViewModel? features)
+    internal void SetFeatures(CheckViewModel? features)
     {
         if (_features != null) _features.PropertyChanged -= OnFeatureChanged;
         _features = features;
@@ -39,7 +39,7 @@ public partial class LogView : UserControl
     }
     private void OnFeatureChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(FeaturePagesViewModel.DiagnosticCanStart)) UpdateGenerateState();
+        if (e.PropertyName == nameof(CheckViewModel.DiagnosticCanStart)) UpdateGenerateState();
     }
     private void UpdateGenerateState() => GenerateButton.IsEnabled = _features?.DiagnosticCanStart ?? false;
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)

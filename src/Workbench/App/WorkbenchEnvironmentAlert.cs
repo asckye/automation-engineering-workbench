@@ -14,7 +14,7 @@ public partial class MainWindow
 
     private void UpdateEnvironmentAlert(bool findingsRefreshed = false)
     {
-        var rows = Features.EnvironmentRows;
+        var rows = Features.CheckPage.EnvironmentRows;
         var issues = rows.Select(row => row.Check.Issue).OfType<EnvironmentIssue>().ToArray();
         if (!rows.Any(row => row.Check.Status == CheckStatus.Checking))
             _dismissedIssues.RemoveWhere(key => !issues.Any(issue => (issue.Id, issue.Endpoint) == key));
@@ -44,7 +44,7 @@ public partial class MainWindow
             {
                 NavigateGuarded("Environment");
                 if (_page == "Environment")
-                    Features.SelectedEnvironment = Features.EnvironmentRows.FirstOrDefault(row => row.Check.Id == issue.Id);
+                    Features.CheckPage.SelectedEnvironment = Features.CheckPage.EnvironmentRows.FirstOrDefault(row => row.Check.Id == issue.Id);
                 return;
             }
             NavigateGuarded("Mcp");

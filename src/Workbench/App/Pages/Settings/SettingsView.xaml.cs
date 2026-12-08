@@ -18,7 +18,8 @@ namespace TiaOpenness.Gui.Views;
 public partial class SettingsView : UserControl
 {
     private IApprovalService? _approvals;
-    private FeaturePagesViewModel? _features;
+    private AuditViewModel? _audit;
+    private CheckViewModel? _check;
     internal event EventHandler? ControlEnabledChanged;
 
     public SettingsView()
@@ -50,14 +51,17 @@ public partial class SettingsView : UserControl
         ControlEnabled.IsChecked = App.Settings.WorkbenchControlEnabled;
     }
 
-    internal void SetFeatures(FeaturePagesViewModel? features)
+    /// <summary>The storage section shows the audit retention (Audit page model) and the diagnostics bundle (Check page model).</summary>
+    internal void SetFeatures(AuditViewModel? audit, CheckViewModel? check)
     {
-        if (_features != null) _features.PropertyChanged -= OnFeatureChanged;
-        _features = features;
-        StorageTools.DataContext = features;
-        if (features != null)
+        if (_audit != null) _audit.PropertyChanged -= OnFeatureChanged;
+        _audit = audit;
+        _check = check;
+        StorageTools.DataContext = check;
+        RetentionDetails.DataContext = RetentionUsageBar.DataContext = audit;
+        if (audit != null)
         {
-            features.PropertyChanged += OnFeatureChanged;
+            audit.PropertyChanged += OnFeatureChanged;
             UpdateRetention();
             if (ServiceSection.IsSelected) RefreshVisibleSection();
         }
@@ -65,17 +69,17 @@ public partial class SettingsView : UserControl
 
     private void OnFeatureChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(FeaturePagesViewModel.RetentionSize) or nameof(FeaturePagesViewModel.RetentionCopies))
+        if (e.PropertyName is nameof(AuditViewModel.RetentionSize) or nameof(AuditViewModel.RetentionCopies))
             UpdateRetention();
     }
 
     private void UpdateRetention()
     {
-        if (_features == null) return;
+        if (_audit == null) return;
         foreach (var button in new[] { Size5, Size10, Size50 })
-            button.IsChecked = int.Parse((string)button.Tag, System.Globalization.CultureInfo.InvariantCulture) == _features.RetentionSize;
+            button.IsChecked = int.Parse((string)button.Tag, System.Globalization.CultureInfo.InvariantCulture) == _audit.RetentionSize;
         foreach (var button in new[] { Copies3, Copies5, Copies10 })
-            button.IsChecked = int.Parse((string)button.Tag, System.Globalization.CultureInfo.InvariantCulture) == _features.RetentionCopies;
+            button.IsChecked = int.Parse((string)button.Tag, System.Globalization.CultureInfo.InvariantCulture) == _audit.RetentionCopies;
     }
 
     internal void LoadPaths()
@@ -112,7 +116,7 @@ public partial class SettingsView : UserControl
     {
         if (!IsVisible) return;
         if (AiSection.IsSelected) _ = LoadSafetyAsync();
-        else if (ServiceSection.IsSelected && _features?.Audit is Services.AuditLogService audit) _ = audit.RefreshAsync();
+        else if (ServiceSection.IsSelected && _audit?.Audit is Services.AuditLogService audit) _ = audit.RefreshAsync();
     }
 
     internal void SetUpdateAvailability(bool hasInstalledVersion, bool sourceCheckout)
@@ -142,7 +146,7 @@ public partial class SettingsView : UserControl
 
     internal void Dispose()
     {
-        SetFeatures(null);
+        SetFeatures(null, null);
         DetachApprovals();
     }
 
@@ -226,15 +230,15 @@ public partial class SettingsView : UserControl
         UpdateApproval();
     }
 
-    private void OnSize(object sender, RoutedEventArgs e) => _features?
+    private void OnSize(object sender, RoutedEventArgs e) => _audit?
         .SetRetention(int.Parse((string)((RadioButton)sender).Tag, System.Globalization.CultureInfo.InvariantCulture), true);
 
-    private void OnCopies(object sender, RoutedEventArgs e) => _features?
+    private void OnCopies(object sender, RoutedEventArgs e) => _audit?
         .SetRetention(int.Parse((string)((RadioButton)sender).Tag, System.Globalization.CultureInfo.InvariantCulture), false);
 
-    private void OnRetentionFolder(object sender, RoutedEventArgs e) { if (_features != null) _features.Run(_features.Audit.OpenFolder); }
-    private void OnGenerateDiagnostics(object sender, RoutedEventArgs e) => _features?.Export();
-    private void OnOpenDiagnosticsFolder(object sender, RoutedEventArgs e) { if (_features != null) _features.Run(_features.Diagnostics.OpenFolder); }
+    private void OnRetentionFolder(object sender, RoutedEventArgs e) { if (_audit != null) _audit.Run(_audit.Audit.OpenFolder); }
+    private void OnGenerateDiagnostics(object sender, RoutedEventArgs e) => _check?.Export();
+    private void OnOpenDiagnosticsFolder(object sender, RoutedEventArgs e) { if (_check != null) _check.Run(_check.Diagnostics.OpenFolder); }
 
     private void OnControlEnabledClick(object sender, RoutedEventArgs e)
     {
@@ -250,7 +254,7 @@ public partial class SettingsView : UserControl
 
     private void OnCopyPath(object sender, RoutedEventArgs e)
     {
-        if (sender is Button { Tag: string path }) _features?.Copy(path);
+        if (sender is Button { Tag: string path }) _check?.Copy(path);
     }
 
     private void OnOpenPath(object sender, RoutedEventArgs e)

@@ -20,7 +20,7 @@ public partial class AiCallsView : UserControl
         CommandBindings.Add(new System.Windows.Input.CommandBinding(_configureClients, (_, _) => WorkbenchCommands.Navigate.Execute("Clients", this)));
         AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(OnScrollChanged));
     }
-    private FeaturePagesViewModel Model => (FeaturePagesViewModel)DataContext;
+    private CollaborationViewModel Model => (CollaborationViewModel)DataContext;
     internal void LocateControlCall(CallRow row)
     {
         CallList.SetCurrentValue(ListBox.SelectedItemProperty, row);
@@ -28,10 +28,10 @@ public partial class AiCallsView : UserControl
     }
     private void OnModelChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
-        EmptyCalls.ActionCommand = e.NewValue is FeaturePagesViewModel { JournalEmpty: true } ? _configureClients : null;
-        if (e.OldValue is FeaturePagesViewModel old) {
+        EmptyCalls.ActionCommand = e.NewValue is CollaborationViewModel { JournalEmpty: true } ? _configureClients : null;
+        if (e.OldValue is CollaborationViewModel old) {
             old.PropertyChanged -= OnChanged; ((INotifyCollectionChanged)old.Calls).CollectionChanged -= OnRowsChanged; }
-        if (e.NewValue is FeaturePagesViewModel model) {
+        if (e.NewValue is CollaborationViewModel model) {
             model.PropertyChanged += OnChanged; ((INotifyCollectionChanged)model.Calls).CollectionChanged += OnRowsChanged; }
     }
     private void OnChanged(object? sender, PropertyChangedEventArgs e)
@@ -51,7 +51,7 @@ public partial class AiCallsView : UserControl
         Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
         {
             _followQueued = false;
-            if (DataContext is FeaturePagesViewModel model && model.FollowLatest && _atTop && model.Calls.Count > 0) CallList.ScrollIntoView(model.Calls[0]);
+            if (DataContext is CollaborationViewModel model && model.FollowLatest && _atTop && model.Calls.Count > 0) CallList.ScrollIntoView(model.Calls[0]);
         }));
     }
     private void OnFiltersOpened(object sender, EventArgs e) =>

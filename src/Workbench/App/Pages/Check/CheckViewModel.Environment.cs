@@ -9,7 +9,7 @@ using TiaOpenness.Shared;
 
 namespace TiaOpenness.Gui.ViewModels;
 
-public sealed partial class FeaturePagesViewModel
+public sealed partial class CheckViewModel
 {
     public string LastEnvironmentCheck => Environment.LastChecked is { } when
         ? Loc.Current.T("Env.LastChecked", when.ToLocalTime().ToString("T", CultureInfo.GetCultureInfo(Loc.Current.IsChinese ? "zh-CN" : "en-US")))
@@ -19,7 +19,7 @@ public sealed partial class FeaturePagesViewModel
     {
         get
         {
-            var release = TiaVersionCatalog.Get(Release);
+            var release = TiaVersionCatalog.Get(Host.Release);
             var redactor = new DiagnosticRedactor();
             string Result(string id) => EnvironmentRows.FirstOrDefault(row => row.Check.Id == id)?.Result ?? Loc.Current["Env.Unchecked"];
             KeyValuePair<string, string> Row(string label, string value) => new(label, redactor.Redact(value).Text);

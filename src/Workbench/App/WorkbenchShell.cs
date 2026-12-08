@@ -52,7 +52,6 @@ public partial class MainWindow
         ConfirmationFrameScrim.SetBinding(VisibilityProperty, new Binding(nameof(Visibility)) { Source = ApprovalsContent.ConfirmationSheet });
         Approvals = approvals ?? (_model.OfflineDemo ? new ApprovalServiceStub() : new Services.ApprovalService());
         _diagnostics = diagnostics ?? new Services.DiagnosticBundleService();
-        CallsContent.DataContextChanged += OnFeatureContextChanged;
         InitializeFeaturePages();
         SettingsContent.Initialize(Approvals, _model.Panel);
         SettingsContent.CloseSettingsButton.Click += (_, _) => CloseSettings();
@@ -76,7 +75,6 @@ public partial class MainWindow
         _drawerFocus?.Dispose();
         DisposeControl();
         DisposeFeaturePages();
-        CallsContent.DataContextChanged -= OnFeatureContextChanged;
         SettingsContent.Dispose();
         if (_model.Panel != null) _model.Panel.PropertyChanged -= OnShellSessionChanged;
         EngineeringSideContent.InspectionRulesRequested -= OnInspectionRulesRequested;
@@ -152,17 +150,20 @@ public partial class MainWindow
 
     private bool CanDockDetail => _page == "Calls" && Root.ActualWidth - Sider.Width >= 1200;
 
-    private void OnFeatureContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+    /// <summary>Moves the shell's audit-head and environment-alert hooks to the new feature pages, when the pages are bound.</summary>
+    private void ReplaceShellFeatures(FeaturePagesViewModel? old, FeaturePagesViewModel? current)
     {
-        if (e.OldValue is FeaturePagesViewModel old)
+        if (old != null)
         {
-            old.PropertyChanged -= OnVerificationChanged;
+            old.CheckPage.PropertyChanged -= OnVerificationChanged;
+            old.AuditPage.PropertyChanged -= OnVerificationChanged;
             old.Audit.PropertyChanged -= OnAuditChanged;
         }
         _verifiedHead = _verificationStartHead = null;
-        if (e.NewValue is FeaturePagesViewModel current)
+        if (current != null)
         {
-            current.PropertyChanged += OnVerificationChanged;
+            current.CheckPage.PropertyChanged += OnVerificationChanged;
+            current.AuditPage.PropertyChanged += OnVerificationChanged;
             current.Audit.PropertyChanged += OnAuditChanged;
             UpdateAuditHead();
             UpdateEnvironmentAlert();
@@ -171,16 +172,17 @@ public partial class MainWindow
 
     private void OnVerificationChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(Features.EnvironmentRows)) UpdateEnvironmentAlert(findingsRefreshed: true);
-        if (e.PropertyName == nameof(Features.Verifying) && Features.Verifying)
+        var audit = Features.AuditPage;
+        if (e.PropertyName == nameof(CheckViewModel.EnvironmentRows)) UpdateEnvironmentAlert(findingsRefreshed: true);
+        if (e.PropertyName == nameof(AuditViewModel.Verifying) && audit.Verifying)
         {
             _verificationStartHead = AuditIndex;
             _verifiedHead = null;
         }
-        else if (e.PropertyName == nameof(Features.HasVerification))
+        else if (e.PropertyName == nameof(AuditViewModel.HasVerification))
         {
-            if (!Features.HasVerification || Features.VerificationBroken) _verifiedHead = null;
-            else if (Features.Verifying && Features.VerificationTone == FeatureTone.Success) _verifiedHead = _verificationStartHead;
+            if (!audit.HasVerification || audit.VerificationBroken) _verifiedHead = null;
+            else if (audit.Verifying && audit.VerificationTone == FeatureTone.Success) _verifiedHead = _verificationStartHead;
         }
         else return;
         UpdateAuditHead();
@@ -199,7 +201,8 @@ public partial class MainWindow
         if (_featuresDisposed) return;
         var index = AuditIndex;
         AuditHead.Visibility = index.HasValue ? Visibility.Visible : Visibility.Collapsed;
-        string verified = index.HasValue && index == _verifiedHead && Features.HasVerification && !Features.VerificationBroken ? " ✓" : "";
+        var audit = Features.AuditPage;
+        string verified = index.HasValue && index == _verifiedHead && audit.HasVerification && !audit.VerificationBroken ? " ✓" : "";
         AuditHead.Text = index.HasValue ? $"Audit #{index}{verified}" : "";
         AuditHead.Tag = index.HasValue ? Loc.Current.T("Shell.AuditHead", index) + verified : "";
     }
@@ -284,10 +287,10 @@ public partial class MainWindow
         UpdateEnvironmentAlert();
         if (_drawer != null || DetailDocked)
         {
-            DrawerTitle.Text = Features.SelectedCall?.Tool ?? Loc.Current["Calls.Detail"];
+            DrawerTitle.Text = Features.CollaborationPage.SelectedCall?.Tool ?? Loc.Current["Calls.Detail"];
             DrawerTitle.SetResourceReference(TextBlock.FontFamilyProperty, "Ui.FontMono");
         }
-        Features.Release = _model.SelectedReleaseKey;
+        Features.CollaborationPage.Release = _model.SelectedReleaseKey;
     }
 
     private void UpdateSnapshotAlert()
@@ -400,8 +403,8 @@ public partial class MainWindow
             NavigateGuarded("Approvals");
             if (_page == "Approvals" && !ShellModalOpen)
             {
-                Features.HandledRequests = page == "ApprovalHistory";
-                Features.HistoryDetailOpen = false;
+                Features.CollaborationPage.HandledRequests = page == "ApprovalHistory";
+                Features.CollaborationPage.HistoryDetailOpen = false;
             }
         }
         else NavigateGuarded(page);
@@ -584,6 +587,6 @@ public partial class MainWindow
 
     private void OnDiagnostics(object sender, RoutedEventArgs e)
     {
-        Features.Export();
+        Features.CheckPage.Export();
     }
 }

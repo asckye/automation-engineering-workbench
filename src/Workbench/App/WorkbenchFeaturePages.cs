@@ -38,12 +38,16 @@ public partial class MainWindow
             (Features.Audit as IDisposable)?.Dispose();
         }
         if (notification != null) { _approvalNotification.Dispose(); _approvalNotification = notification; }
+        FeaturePagesViewModel? previous = Features;
         Features = new FeaturePagesViewModel(Approvals, journal, audit, environment, _diagnostics, now) { Release = _model.SelectedReleaseKey };
-        DrawerHeading.DataContext = CallsContent.DataContext = AuditContent.DataContext = EnvironmentContent.DataContext = ApprovalsContent.DataContext =
-            CallDetailContent.DataContext = Features;
-        OperationsContent.Options.RunEnvironmentItem.DataContext = Features;
-        LogContent.SetFeatures(Features);
-        SettingsContent.SetFeatures(Features);
+        CallDetailContent.DataContext = ApprovalsContent.DataContext = Features.CollaborationPage;
+        EnvironmentContent.DataContext = Features.CheckPage;
+        AuditContent.DataContext = Features.AuditPage;
+        ReplaceShellFeatures(previous, Features);
+        DrawerHeading.DataContext = CallsContent.DataContext = Features.CollaborationPage;
+        OperationsContent.Options.RunEnvironmentItem.DataContext = Features.CheckPage;
+        LogContent.SetFeatures(Features.CheckPage);
+        SettingsContent.SetFeatures(Features.AuditPage, Features.CheckPage);
         Features.DrawerRequested += OnFeatureDrawer;
         Features.Feedback += OnFeatureFeedback;
         Features.CallCompleted += OnCallCompleted;
@@ -56,7 +60,7 @@ public partial class MainWindow
         if (e.PropertyName == nameof(MainViewModel.Busy)) UpdateSessionGlyph();
         if (e.PropertyName == nameof(MainViewModel.SelectedReleaseKey))
         {
-            Features.Release = _model.SelectedReleaseKey;
+            Features.CollaborationPage.Release = _model.SelectedReleaseKey;
             UpdateProjectReview();
             if (Features.Journal is CallJournalService journal) journal.SetRelease(_model.SelectedReleaseKey);
         }
@@ -69,7 +73,7 @@ public partial class MainWindow
     }
     private void OnFeatureFeedback(object? sender, FeatureFeedback feedback)
     {
-        if (feedback.Source == nameof(FeaturePagesViewModel.Decide))
+        if (feedback.Source == nameof(CollaborationViewModel.Decide))
         {
             Controls.AccessibleStatus.Announce(ApprovalsContent);
             return;
@@ -90,7 +94,7 @@ public partial class MainWindow
         ShowToast(kind, text, "ai-calls", () =>
         {
             Navigate("Calls");
-            if (!Features.OpenCompletedCall(call)) { Navigate("Log"); LogContent.ShowMessage(text.Resolve()); }
+            if (!Features.CollaborationPage.OpenCompletedCall(call)) { Navigate("Log"); LogContent.ShowMessage(text.Resolve()); }
         }, actionShowsDetails: true);
     }
 
@@ -127,11 +131,12 @@ public partial class MainWindow
         Features.DrawerRequested -= OnFeatureDrawer;
         Features.Feedback -= OnFeatureFeedback;
         Features.CallCompleted -= OnCallCompleted;
-        DrawerHeading.DataContext = CallsContent.DataContext = AuditContent.DataContext = EnvironmentContent.DataContext = ApprovalsContent.DataContext =
-            CallDetailContent.DataContext = null;
+        AuditContent.DataContext = EnvironmentContent.DataContext = ApprovalsContent.DataContext = CallDetailContent.DataContext = null;
+        ReplaceShellFeatures(Features, null);
+        DrawerHeading.DataContext = CallsContent.DataContext = null;
         OperationsContent.Options.RunEnvironmentItem.DataContext = null;
         LogContent.SetFeatures(null);
-        SettingsContent.SetFeatures(null);
+        SettingsContent.SetFeatures(null, null);
         Features.Dispose(); (Features.Journal as IDisposable)?.Dispose(); (Features.Audit as IDisposable)?.Dispose(); _approvalNotification.Dispose();
     }
 }
