@@ -12332,6 +12332,48 @@
           "identifier": "data-row:f749aba1a003588d88cc5b801d26c8a8217c0aa8204cfd697d8cdab8f74386fd:1"
         }
       ]
+    },
+    {
+      "task": "FEAT-LIB-d2",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准 4.3 交接授权 3. The new FILE tool ExtractComponentLibrary is registered on all eight releases, so the exact per-release registered-tool counts in FoundationV4ContractsTests (14sp1 289->290, 15.1 330->331, 16 356->357, 17 379->380, 18 404->405, 19 480->481) and the served-example matrix count in ServedToolUsageBudgetTests (525->526) each rise by exactly one; the assertions stay exact. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Catalog/ServedToolUsageBudgetTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ServedToolUsageBudgetTests/Reviewed_examples_are_served_on_every_registered_release( string release ):3ba728b98c76fac5b84ca7e4e59a0570cfaf5b5c9a17b174d947ec80e2c6059b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):1537695dc60d6cad4f06fc8b11298858745ae3971efe63b5e7c465e1d9169945:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):23ea175307cd47a060bf5dcffaefaa62ae9ace2d093b881964508a8b99ab2db2:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):67c6971d9026571b6e535dfe2ce1851180a207fd153d67021796684cd576feaf:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):cf8618511d49db04ff590bb1b5504ddd56039b047d9a73e0ecefb3eead5963c9:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):f7c9e3d6192e50671cacdd491338fa10f951b9d4fed8a96f4a8fbca2aacb78a6:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):f85a30f1b09fbf312d1313ba04420437220b1ac74b87ec3a1a7c8669e41f13a0:1"
+        }
+      ]
     }
   ]
 }
