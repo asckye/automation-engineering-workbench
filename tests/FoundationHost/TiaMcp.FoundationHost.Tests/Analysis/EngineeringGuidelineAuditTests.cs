@@ -12,7 +12,8 @@ using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
 public sealed class EngineeringGuidelineAuditTests : IDisposable
 {
     private const string Profile = "plc-core", Sios = "81318674";
-    private const string Unknown = "Set guidelineProfile to plc-core, wincc-unified or plc-core,wincc-unified, or leave it empty.";
+    private const string Unknown = "Set guidelineProfile to plc-core, wincc-unified or library-unit, combine them with commas (for example "
+        + "plc-core,library-unit), or leave it empty.";
     private const string Optimized = "guide-optimized-access", ByValue = "guide-structured-by-value", TempRead = "guide-temp-read-before-write",
         Absolute = "guide-absolute-address", Global = "guide-global-data-access", Handshake = "guide-async-handshake";
     private const string Reusable = "Pass the data through the block interface (InOut) to keep the block reusable.";
@@ -143,14 +144,15 @@ public sealed class EngineeringGuidelineAuditTests : IDisposable
     }
 
     [Theory]
-    [InlineData("wincc-unified,library-unit", "library-unit"), InlineData("library-unit", "library-unit"), InlineData("safety-f", "safety-f"),
+    [InlineData("wincc-unified,s7-migration", "s7-migration"), InlineData("library-unit,safety-f", "safety-f"), InlineData("safety-f", "safety-f"),
         InlineData("s7-migration", "s7-migration"), InlineData("cybersecurity-diag", "cybersecurity-diag"), InlineData("plc-core,safety-f", "safety-f")]
     public void Reserved_profiles_are_refused(string value, string name)
     {
         var error = Assert.Throws<AdapterPreconditionException>(() =>
             EngineeringQualityAudit.Audit(root, "[]", "", 100, guidelineProfile: value));
         Assert.Equal("guidelineProfile", error.ParamName);
-        Assert.Equal("Guideline profile " + name + " is reserved for a later release. Use plc-core or wincc-unified. (Parameter 'guidelineProfile')",
+        Assert.Equal("Guideline profile " + name + " is reserved for a later release. Use plc-core, wincc-unified or library-unit, "
+            + "or combine them with commas. (Parameter 'guidelineProfile')",
             error.Message);
     }
 

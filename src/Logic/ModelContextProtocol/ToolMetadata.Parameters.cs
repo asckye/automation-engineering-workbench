@@ -46,7 +46,7 @@ namespace TiaMcpServer.ModelContextProtocol
             ["AuditEngineeringExports.preflight"] = new ParameterHint("true"),
             ["AuditEngineeringExports.schemaDirectory"] = new ParameterHint("\"C:\\\\Temp\\\\ValidatePlcDocumentSchemas\""),
             ["AuditEngineeringExports.reportPath"] = new ParameterHint("\"\\u003CFolder/Name\\u003E\""),
-            ["AuditEngineeringExports.guidelineProfile"] = new ParameterHint("\"plc-core\""),
+            ["AuditEngineeringExports.guidelineProfile"] = new ParameterHint("\"plc-core,library-unit\""),
             ["BindUnifiedHmiButtonPressedTag.hmiSoftwarePath"] = new ParameterHint("\"HMI_RT_1\""),
             ["BindUnifiedHmiButtonPressedTag.screenName"] = new ParameterHint("\"\\u003CscreenName\\u003E\""),
             ["BindUnifiedHmiButtonPressedTag.buttonName"] = new ParameterHint("\"\\u003CbuttonName\\u003E\""),

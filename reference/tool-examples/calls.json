@@ -6774,6 +6774,7 @@
           "Read data.guideline.findings per rule with its domain tag and SIOS entry ID (81318674 plc-core, 109827603 wincc-unified). These hints never change qualityPassed.",
           "data.guideline.notRun lists blocks a rule could not check; rules[].blocksChecked shows coverage. Reserved profile names are refused.",
           "wincc-unified reads .js/.hmi.js files: data.guideline.scripts counts them, and a script that does not parse lists the loop and blocking rules in notRun.",
+          "library-unit (SIOS 109747503) reports guide-library-closure for each FB or FC whose call or PLC data type closure needs a block or type that is not in the directory; data.guideline.library counts the exports it read.",
           "PDF reports include data.preflight but omit data.guideline; use the JSON result or the HTML report for the guideline hints.",
           "This release retains its full catalog. Discovery and CallTool reach only this exact release's registered tools. Native block-path analysis is unsupported before V20; supply exported file paths. Unified offline artifacts require V19 or later and do not establish native import compatibility."
         ]
@@ -23689,6 +23690,7 @@
           "Read data.guideline.findings per rule with its domain tag and SIOS entry ID (81318674 plc-core, 109827603 wincc-unified). These hints never change qualityPassed.",
           "data.guideline.notRun lists blocks a rule could not check; rules[].blocksChecked shows coverage. Reserved profile names are refused.",
           "wincc-unified reads .js/.hmi.js files: data.guideline.scripts counts them, and a script that does not parse lists the loop and blocking rules in notRun.",
+          "library-unit (SIOS 109747503) reports guide-library-closure for each FB or FC whose call or PLC data type closure needs a block or type that is not in the directory; data.guideline.library counts the exports it read.",
           "PDF reports include data.preflight but omit data.guideline; use the JSON result or the HTML report for the guideline hints."
         ]
       },
