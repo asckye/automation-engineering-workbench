@@ -12445,6 +12445,48 @@
           "identifier": "/updater/platforms/macos/maximumSkipped:1->11"
         }
       ]
+    },
+    {
+      "task": "ARCH-3A-2",
+      "maintainerDate": "2026-12-03",
+      "reason": "维护者 2026-12-03 常设批准（按主导代理建议执行检查调整，事后报告）. ARCH-3A-2 enables Nullable for the workbench Contracts and Core, so seven Gui.Tests assertions only gain a null-forgiving operator (!) on an argument (FilePath!, Error!, ExecutablePath!, hmi.Id!, BackupPath!); each assertion is otherwise byte-identical and checks the same value. Verified by diff review.",
+      "items": [
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/AccessibilityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.AccessibilityTests/Visible_page_access_keys_are_unique_and_match_the_accessible_labels( AppLanguage language ):a84c3ae42c01424f33d96f144a529bd8a6584c92b11192750a0d6c429e85e334:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/EngineResultTextTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.EngineResultTextTests/EveryV4CodeIsLocalizedInBothLanguagesAndInTheCallRow( string json ):fc137c45415fdab96bb99a4d1516ee367498d142c32391a29c8fa235726c4674:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/FeaturePageTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.FeaturePageTests/Chinese_port_banner_lists_the_owners_and_keeps_path_details_in_the_evidence( ):4189a52fc5b189dfd42bbcb33a19cc667e81ed301982a28aa11b9fce9051b273:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/ProjectPageInteractionTests.Host.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.ProjectPageInteractionTests/Native_inventories_remain_scoped_paged_and_release_aware( ):e2f441f029cdfa421456529e001a822af91481f2b05d59a31f54c0c3f6947e15:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/StudioBundleLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.StudioBundleLayoutTests/Every_client_and_release_preserves_server_url_auth_and_schema_during_migration( bool atomicWriter ):452411659ac2d3e05d5f1a27eed2783429fd8d7da415edc12034bb584795a3d8:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/StudioBundleLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.StudioBundleLayoutTests/Migration_refuses_missing_target_or_stale_preview_and_rolls_back_write_failure( ):2c68de6037c4bb4a71817f44370d76990e637f1a865bb92dffd0b873fd0d5b90:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/StudioBundleLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.StudioBundleLayoutTests/Migration_refuses_missing_target_or_stale_preview_and_rolls_back_write_failure( ):93f85d27ec15fe42d66cd455036ecad0d219b7c1d48b010f99f58b841ad2bc1b:1"
+        }
+      ]
     }
   ]
 }
