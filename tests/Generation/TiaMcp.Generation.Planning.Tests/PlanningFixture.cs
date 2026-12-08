@@ -87,6 +87,29 @@ namespace TiaMcp.Generation.Planning.Tests
             return StandardPackageLoader.LoadZip(stream);
         }
 
+        // A UDT and a callee FC from an open global library and a caller FB from a master copy (P8-31f); the FB requires both.
+        public void AddLibraryTypes()
+        {
+            var library = Documents["library.json"];
+            var types = library["types"]!.AsArray();
+            types.Add(JsonNode.Parse("""
+                {"id":"udt.status","kind":"UDT","version":"1.0.0","interface":{},
+                 "implementations":[{"releases":"*","kind":"globalLibrary","library":"lib.std","typePath":"Types/UDT_Status","versionRange":"^1"}]}
+                """));
+            types.Add(JsonNode.Parse("""
+                {"id":"fc.helper","kind":"FC","version":"1.0.0","interface":{},"requires":["udt.status"],
+                 "implementations":[{"releases":"*","kind":"globalLibrary","library":"lib.std","typePath":"Types/FC_Helper","versionRange":">=1.0"}]}
+                """));
+            types.Add(JsonNode.Parse("""
+                {"id":"fb.valve","kind":"FB","version":"1.0.0","interface":{},"requires":["fc.helper","udt.status"],
+                 "implementations":[{"releases":"*","kind":"masterCopy","library":"lib.std","masterCopyPath":"Blocks/FB_Valve"}]}
+                """));
+            library["libraries"] = JsonNode.Parse("""
+                [{"id":"lib.std","provision":"external","fileNames":{"17":"libs/Std_V17.al17","20":"libs/Std_V20.al20","21":"libs/Std_V21.al21"}}]
+                """);
+            Emits.Add(JsonNode.Parse("""{"kind":"plc.type","type":"lib:fixture.planning/fb.valve@^1"}"""));
+        }
+
         public GenerationPlanningResult Build() => GenerationPlanner.Build(Package(), GenerationDocuments.Canonical(Machine), Observed, Options);
         public JsonArray Emits => Documents["rules/motor.json"]["emit"]!.AsArray();
         public JsonArray Signals => Documents["rules/motor.json"]["signals"]!.AsArray();

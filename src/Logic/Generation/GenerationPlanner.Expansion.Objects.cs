@@ -74,27 +74,145 @@ namespace TiaMcp.Logic.Generation
                             throw CanonicalJson
                                 .Failure("/library/interface/" + member.Name, "reference", "Logical interface does not match the primary SCL declaration.");
                 }
-                else
-                {
-                    var path = implementation.TypePath ?? implementation.MasterCopyPath!;
-                    var name = path.Split('/').Last();
-                    ProjectObject model = type.Kind == "UDT" ? new ProjectType {
-                        Station = station, Name = name, Group = group, InterfaceFingerprint = CanonicalJson
-                            .Hash(JsonSerializer.SerializeToElement(type.Interface))
-                    }
-                        : new ProjectBlock {
-                            Station = station, Name = name, Kind = type.Kind, Group = group, LibraryTypeFingerprint = CanonicalJson
-                                .Hash(JsonSerializer.SerializeToElement(implementation))
-                        };
-                    primary =
-                        Add(model, "plcLibrary", type.Kind, implementation.Kind == "globalLibrary" ? "PlaceLibraryType" : "CreateFromMasterCopy", Args(), type
-                            .Kind == "UDT" ? "ListPlcTypes" : "ListPlcBlocks");
-                    primary.Unavailable =
-                        "Library placement requires P8-31f and an observed external library/type version; no tool or exact version is inferred.";
-                }
+                // Machine packages admit sclSource, globalLibrary and masterCopy; plcDocument is refused outside component libraries.
+                else primary = LibraryObject(station, type, implementation, group);
                 found = (type, primary); types.Add(key, found); return found;
             }
 
+            // Places a type from an already-open global library or one of its master copies (P8-31f). Only observed facts select the
+            // library and version; anything not observed makes the entry unavailable with the read that is missing.
+            private Entry LibraryObject(string station, LibraryPartTypesItem type, LibraryPartTypesItemImplementationsItem implementation, string group)
+            {
+                bool master = implementation.Kind == "masterCopy", udt = type.Kind == "UDT";
+                string path = master ? implementation.MasterCopyPath! : implementation.TypePath!;
+                var declared = library.Libraries.SingleOrDefault(l => l.Id == implementation.Library) ?? throw CanonicalJson
+                    .Failure("/library/" + type.Id, "reference", "Implementation library " + implementation.Library + " is not declared in libraries.");
+                string? file = declared.FileNames.TryGetValue(machine.Target.Release, out var named) ? named : null;
+                string? libraryName = null, version = null, unavailable = null;
+                var observations = options.LibraryObservations;
+                string key = GenerationLibraryObservations.Key(declared.Id, path), read = master ? "ManageLibraryMasterCopy(action=read)" : "GetLibraryType";
+                if (file == null) unavailable = "Library " + declared.Id + " declares no file for release " + machine.Target.Release + ".";
+                else
+                {
+                    if (!libraryRequests.Any(r => r.Kind == implementation.Kind && r.Library == declared.Id && r.Path == path))
+                        libraryRequests.Add(new GenerationLibraryRequest { Kind = implementation.Kind, Library = declared.Id, FileName = file, Path = path });
+                    if (observations == null)
+                        unavailable = "Library " + file + " was not observed; plan with PlanProjectGeneration while the library is open.";
+                    else if (observations.Failures.TryGetValue(declared.Id, out var libraryFailure)) unavailable = libraryFailure;
+                    else if (!observations.OpenLibraries.TryGetValue(declared.Id, out libraryName))
+                        unavailable = "Open library " + file + " with ManageGlobalLibrary(action=open, openMode=ReadOnly) and replan. "
+                            + LibraryMatch(file);
+                    else if (observations.Failures.TryGetValue(key, out var readFailure)) unavailable = readFailure;
+                    else if (master)
+                    {
+                        if (!observations.MasterCopies.Contains(key))
+                            unavailable = read + " found no master copy " + path + " in library " + libraryName + ".";
+                        // GetLibraryOverview lists the contained objects; exactly the one block the plan expects may be inside.
+                        else if (observations.MasterCopyContents.TryGetValue(key, out var contents)
+                                && (contents.Count != 1 || contents[0] != path.Split('/').Last()))
+                            unavailable = "GetLibraryOverview shows master copy " + path + " in library " + libraryName + " contains "
+                                + (contents.Count == 0 ? "no object" : string.Join(", ", contents)) + "; the plan expects exactly the block "
+                                + path.Split('/').Last() + ".";
+                    }
+                    else if (!observations.TypeVersions.TryGetValue(key, out var versions))
+                        unavailable = read + " found no type " + path + " in library " + libraryName + ".";
+                    else
+                    {
+                        // Q5: the highest Committed version inside versionRange; never inferred.
+                        version = versions.Where(v => v.State == "Committed" && Version.TryParse(v.Version, out _)
+                                && VersionMatches(implementation.VersionRange!, v.Version))
+                            .OrderByDescending(v => Version.Parse(v.Version)).Select(v => v.Version).FirstOrDefault();
+                        if (version == null)
+                            unavailable = read + " found no Committed version of " + path + " in library " + libraryName + " within "
+                                + implementation.VersionRange + "; observed: "
+                                + (versions.Count == 0 ? "none" : string.Join(", ", versions.Select(v => v.Version + " " + v.State))) + ".";
+                    }
+                }
+                string name = path.Split('/').Last();
+                // The observed library name and version stay out of the fingerprint: a replan with the library closed or a newer version
+                // must not turn placed objects into regeneration-required. The step arguments carry them, so the plan hash still changes.
+                string fingerprint = CanonicalJson.Hash(JsonSerializer.SerializeToElement(implementation));
+                ProjectObject model = udt ? new ProjectType {
+                    Station = station, Name = name, Group = group, InterfaceFingerprint = CanonicalJson.Hash(JsonSerializer.SerializeToElement(type.Interface)),
+                    LibraryTypeFingerprint = fingerprint }
+                    : new ProjectBlock { Station = station, Name = name, Kind = type.Kind, Group = group, LibraryTypeFingerprint = fingerprint };
+                string software = Software(station);
+                // copyMode and updatePathsMode stay empty: a name clash is refused natively, never replaced.
+                var arguments = udt
+                    ? master
+                        ? Args(("softwarePath", software), ("action", "createFromMasterCopy"), ("objectKind", "type"), ("name", name), ("groupPath", group),
+                            ("libraryName", libraryName ?? ""), ("masterCopyPath", path), ("copyMode", ""), ("dryRun", false))
+                        : Args(("softwarePath", software), ("action", "createFromLibraryType"), ("objectKind", "type"), ("name", name), ("groupPath", group),
+                            ("libraryName", libraryName ?? ""), ("typePath", path), ("version", version ?? ""), ("updatePathsMode", ""), ("dryRun", false))
+                    : master
+                        ? Args(("sourcePath", path), ("action", "instantiate"), ("libraryName", libraryName ?? ""), ("targetKind", "block"),
+                            ("targetSoftwarePath", software), ("targetGroupPath", group), ("copyMode", ""), ("dryRun", false))
+                        : Args(("typePath", path), ("version", version ?? ""), ("action", "instantiate"), ("libraryName", libraryName ?? ""),
+                            ("targetSoftwarePath", software), ("targetGroupPath", group), ("updatePathsMode", ""), ("dryRun", false));
+                var entry = Add(model, udt ? LibraryTypesPhase : "plcLibrary", type.Kind,
+                    udt ? "ManagePlcDocuments" : master ? "ManageLibraryMasterCopy" : "ManageLibraryTypeVersion", arguments,
+                    udt ? "ListPlcTypes" : "ListPlcBlocks");
+                entry.Unavailable = unavailable;
+                if (group.Length != 0) entry.Dependencies.Add(Group(station, udt ? "types" : "blocks", group).Key);
+                foreach (var required in type.Requires ?? new List<string>()) libraryRequires.Add((station, type.Id, entry, required));
+                return entry;
+            }
+
+            // The list read has no file paths, so an open library matches when its name equals the file name without extension.
+            private static string LibraryMatch(string file) => "Open libraries are matched by name: the name must equal "
+                + System.IO.Path.GetFileNameWithoutExtension(file.Replace('\\', '/').Split('/').Last()) + " (the file name without extension).";
+
+            // Library types follow their declared requires, so existing ordering yields UDT -> callee -> caller. A required type that no
+            // device emits is placed at the root (PLC data types or program blocks), never in a requiring block's group. The edges are added
+            // in LibraryCycles, once SCL references are known.
+            private void LibraryRequires()
+            {
+                for (var i = 0; i < libraryRequires.Count; i++)
+                {
+                    var (station, id, entry, required) = libraryRequires[i];
+                    var definition = library.Types.SingleOrDefault(t => t.Id == required) ?? throw CanonicalJson
+                        .Failure("/library/" + required, "reference", "Required type is not in the package.");
+                    var target = types.TryGetValue(station + "/" + required, out var found) ? found
+                        : Type(station, "lib:" + manifest.Id + "/" + required + "@" + definition.Version, "");
+                    libraryEdges.Add((id, entry, target.Entry));
+                }
+            }
+
+            // A requires edge that closes a cycle in the whole dependency graph (other requires, SCL references, calls) is not added; its
+            // library entry becomes unavailable with the cycle named, so the plan stays orderable.
+            private void LibraryCycles()
+            {
+                foreach (var edge in libraryEdges)
+                {
+                    var cycle = Path(edge.To.Key, edge.From.Key);
+                    if (cycle == null) { edge.From.Dependencies.Add(edge.To.Key); continue; }
+                    var names = new[] { edge.From.Object.Name }.Concat(cycle.Where(k => entries[k].Object is not ProjectExternalSource)
+                        .Select(k => entries[k].Object.Name)).ToArray();
+                    edge.From.Unavailable = (edge.From.Unavailable == null ? "" : edge.From.Unavailable + " ") + "Library type " + edge.FromId
+                        + " requires a dependency cycle " + string.Join(" -> ", names) + "; a requires cycle cannot be ordered.";
+                }
+                // Entry keys from one entry to another along dependencies and requires (just the target when they are the same), or null.
+                List<string>? Path(string from, string to)
+                {
+                    if (string.Equals(from, to, StringComparison.OrdinalIgnoreCase)) return new List<string> { to };
+                    var previous = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    var queue = new Queue<string>(new[] { from });
+                    while (queue.Count != 0)
+                    {
+                        var current = queue.Dequeue();
+                        var next = (entries.TryGetValue(current, out var entry) ? entry.Dependencies : Enumerable.Empty<string>())
+                            .Concat(libraryEdges.Where(e => string.Equals(e.From.Key, current, StringComparison.OrdinalIgnoreCase)).Select(e => e.To.Key));
+                        foreach (var key in next)
+                            if (!string.Equals(key, from, StringComparison.OrdinalIgnoreCase) && !previous.ContainsKey(key))
+                            { previous[key] = current; queue.Enqueue(key); }
+                    }
+                    if (!previous.ContainsKey(to)) return null;
+                    var path = new List<string>();
+                    for (var at = to; !string.Equals(at, from, StringComparison.OrdinalIgnoreCase); at = previous[at]) path.Insert(0, at);
+                    path.Insert(0, from);
+                    return path;
+                }
+            }
             private Entry Source(ProjectObject model, string phase, string namingKind, string content)
             {
                 var group = model is ProjectBlock block ? block.Group : ((ProjectType)model).Group;
@@ -134,7 +252,7 @@ namespace TiaMcp.Logic.Generation
             {
                 foreach (var step in plan.Steps)
                 {
-                    if (step.Tool is "CreateDevice" or "MovePlcBlockToGroup" or "EnsureSubnet" or "AttachDeviceNodeToSubnet")
+                    if (StepReviewRules.WritePreviewTool(step.Tool))
                         step.Review = new GenerationStepReview { Rule = StepReviewRules.WritePreview,
                             Expect = Args(("projectFile", plan.Target.ProjectIdentity)),
                             Witness = new Dictionary<string, string> { ["planHash"] = "sha256" } };
@@ -398,7 +516,8 @@ namespace TiaMcp.Logic.Generation
                         if (candidates.Length == 1) entry.Dependencies.Add(candidates[0].Key);
                         else throw CanonicalJson.Failure("/sources/" + name, "reference", "Quoted SCL reference does not resolve to one expected object.");
                     }
-                }
+                }                LibraryCycles();
+
                 foreach (var entry in entries.Values)
                     foreach (var dependency in entry.Dependencies)
                         if (!entries.ContainsKey(dependency)) throw CanonicalJson
@@ -407,7 +526,7 @@ namespace TiaMcp.Logic.Generation
                 {
                     var graph = ImportDependencyPlanner.BuildGeneration(entries.Values.Select(e => new ImportOrderItem
                     {
-                        Id = e.Key, Target = e.Phase, Priority = Phases.ToList().IndexOf(e.Phase), Dependencies = e.Dependencies
+                        Id = e.Key, Target = e.Phase, Priority = Ordered.IndexOf(e.Phase), Dependencies = e.Dependencies
                             .OrderBy(d => d, StringComparer.Ordinal).ToArray()
                     }).ToArray());
                     if (!graph.Valid)

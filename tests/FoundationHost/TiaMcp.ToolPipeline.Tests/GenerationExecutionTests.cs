@@ -19,6 +19,7 @@ public sealed class GenerationExecutionTests : IDisposable
     private int writes, approvals;
     private string? textTreeFirmware;
     private readonly JsonArray softwarePaths = new();
+    private readonly List<string> calls = new();
     private string bindingGeneration = "1";
     private string? approvalReason, failure;
     private int stopAt = 2;
@@ -68,6 +69,7 @@ public sealed class GenerationExecutionTests : IDisposable
         EngineHostConfiguration.Worker = new FixtureWorker();
         EngineHostConfiguration.Current.Catalog = new FixtureCatalog();
         return new GenerationExecutionSession(() => root, (name, args, check) => {
+            calls.Add(name);
             if (name == "GetSessionState") return Result(name, new JsonObject { ["sessionState"] = new JsonObject {
                 ["connected"] = !noPortal, ["binding"] = new JsonObject { ["identity"] = new JsonObject {
                 ["projectPath"] = noPortal ? null : "C:/Projects/Test.ap" + release, ["processId"] = noPortal ? null : 1234,
@@ -444,5 +446,247 @@ public sealed class GenerationExecutionTests : IDisposable
         var session = Session("19"); var first = Plan(session, "19"); Apply(session, first);
         var second = Plan(session, "19"); Assert.NotEqual((string?)first["planId"], (string?)second["planId"]);
         bindingGeneration = "2"; var third = Plan(session, "19"); Assert.NotEqual((string?)second["planId"], (string?)third["planId"]);
+    }
+    [Fact]
+    public void Plans_without_library_entries_keep_their_observation_reads()
+    {
+        var session = Session("21");
+        Plan(session, "21");
+        Assert.Equal(new[] { "GetSessionState", "GetProjectTree", "GetSoftwareTree", "ListPlcExternalSources", "ListPlcTagTables", "GetSessionState" },
+            calls);
+    }
+
+    private readonly List<(string Name, JsonObject Arguments)> libraryCalls = new();
+    private string? libraryOpen;
+    private JsonArray? masterCopyContents;
+    private bool overviewTruncated;
+    private string overviewFolder = "Blocks";
+    private JsonArray overviewRootCopies = new();
+    private bool overviewHasCopy = true;
+    private GenerationExecutionSession LibrarySession(TiaMcp.Generation.Planning.Tests.PlanningFixture fixture, string project)
+    {
+        string release = fixture.Machine.Target.Release;
+        EngineHostConfiguration.ReleaseKey = release;
+        EngineHostConfiguration.Worker = new FixtureWorker();
+        EngineHostConfiguration.Current.Catalog = new FixtureCatalog();
+        var hashes = new Dictionary<string, string>();
+        return new GenerationExecutionSession(() => root, (name, args, check) => {
+            libraryCalls.Add((name, args.DeepClone().AsObject()));
+            if (name == "GetSessionState") return Result(name, new JsonObject { ["sessionState"] = new JsonObject { ["connected"] = true,
+                ["binding"] = new JsonObject { ["identity"] = new JsonObject { ["projectPath"] = project, ["processId"] = 1234,
+                ["processStartUtc"] = "2026-10-10T00:00:00Z", ["generation"] = "1" } } } });
+            if (name == "GetProjectTree") return Result(name, new JsonObject { ["devices"] = new JsonArray(new JsonObject { ["kind"] = "device", ["name"] = "PLC1",
+                ["articleNumber"] = "synthetic.article", ["version"] = "V1" }) });
+            if (name == "GetSoftwareTree") return Result(name, new JsonObject { ["paths"] = new JsonArray() });
+            if (name.StartsWith("List", StringComparison.Ordinal)) return Result(name, new JsonObject { ["items"] = new JsonArray() });
+            if (name == "ManageGlobalLibrary") return Result(name, new JsonObject { ["evidence"] = new JsonObject { ["records"] = new JsonArray(
+                new JsonObject { ["values"] = new JsonObject { ["Name"] = libraryOpen ?? "Std_V" + release } }) } }, "partial");
+            if (name == "GetLibraryType") return Result(name, new JsonObject { ["evidence"] = new JsonObject { ["truncated"] = false, ["records"] =
+                (string?)args["typePath"] == "Types/UDT_Status"
+                    ? new JsonArray(Row("1.0.0", "Committed"), Row("1.1.0", "Committed"), Row("2.0.0", "Committed"), Row("1.2.0", "InWork"))
+                    : new JsonArray(Row("1.0.0", "Committed")) } }, "partial");
+            if (name == "ManageLibraryMasterCopy" && (string?)args["action"] == "read") return Result(name,
+                new JsonObject { ["evidence"] = new JsonObject { ["before"] = new JsonObject { ["values"] = new JsonObject { ["Name"] = "FB_Valve" } } } });
+            // The adapter's ReadLibraryOverview shape: masterCopyFolder tree with MasterCopyRow entries (name, contents[contentName, contentType]).
+            if (name == "GetLibraryOverview") return Result(name, new JsonObject { ["evidence"] = new JsonObject {
+                ["library"] = new JsonObject { ["name"] = libraryOpen ?? "Std_V" + release }, ["masterCopyItems"] = 1, ["truncated"] = overviewTruncated,
+                ["masterCopyFolder"] = new JsonObject { ["path"] = "", ["name"] = "Master copies", ["folderClass"] = "MasterCopySystemFolder",
+                    ["masterCopies"] = overviewRootCopies.DeepClone(), ["folders"] = new JsonArray(new JsonObject { ["path"] = overviewFolder,
+                        ["name"] = overviewFolder,
+                        ["folderClass"] = "MasterCopyUserFolder", ["masterCopies"] = overviewTruncated || !overviewHasCopy ? new JsonArray() : new JsonArray(new JsonObject {
+                            ["name"] = "FB_Valve", ["author"] = "fixture", ["creationDate"] = "2026-10-10T00:00:00Z",
+                            ["contents"] = masterCopyContents?.DeepClone() ?? new JsonArray(new JsonObject { ["contentName"] = "FB_Valve",
+                                ["contentType"] = "Siemens.Engineering.SW.Blocks.FB" }) }),
+                        ["masterCopiesTruncated"] = overviewTruncated, ["folders"] = new JsonArray() }) } } }, overviewTruncated ? "partial" : "complete");
+            if ((bool?)args["dryRun"] == true)
+            {
+                // A native WritePreview: the tool's own plan hash and target identity.
+                string hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(name + args.ToJsonString())))
+                    .ToLowerInvariant();
+                hashes[name] = hash;
+                return Result(name, new JsonObject { ["planHash"] = hash, ["targetIdentity"] = new JsonObject { ["projectPath"] = project } });
+            }
+            if (check?.Invoke() is { } refused) return refused;
+            if (name is "ManageLibraryTypeVersion" or "ManageLibraryMasterCopy")
+                Assert.Equal(hashes[name], (string?)args["expectedPlanHash"]);
+            return Result(name, new JsonObject());
+        }, name => Descriptor(name), (pending, _, _) => {
+            approvals++; pending.Validate(); Assert.Equal("plan", pending.Kind);
+            return Task.FromResult(new ApprovalOutcome(pending, false, null));
+        }, () => clock);
+        static JsonObject Row(string version, string state) => new() { ["versionNumber"] = version, ["state"] = state };
+    }
+    private static TiaMcp.Generation.Planning.Tests.PlanningFixture LibraryFixture(string project, string release = "21")
+    {
+        var fixture = new TiaMcp.Generation.Planning.Tests.PlanningFixture(release);
+        fixture.Emits.Clear();
+        fixture.AddLibraryTypes();
+        fixture.Machine.Target.Project.ProjectIdentity = project;
+        return fixture;
+    }
+
+    [Fact]
+    public void Library_entries_are_observed_read_only_and_apply_with_one_approval_and_their_own_previews()
+    {
+        const string project = "C:/Projects/Library.ap21";
+        var fixture = LibraryFixture(project);
+        var session = LibrarySession(fixture, project);
+        var plan = session.Plan(fixture.Package(), GenerationDocuments.Canonical(fixture.Machine)).StructuredContent!["data"]!["plan"]!.AsObject();
+        Assert.Empty(plan["unavailable"]!.AsArray());
+        Assert.Equal(new[] { "ManageGlobalLibrary", "GetLibraryOverview", "ManageLibraryMasterCopy", "GetLibraryType", "GetLibraryType" },
+            libraryCalls.Select(c => c.Name).Where(n => n.Contains("Library", StringComparison.Ordinal)));
+        Assert.Equal("list", (string?)libraryCalls.Single(c => c.Name == "ManageGlobalLibrary").Arguments["action"]);
+        Assert.Equal("read", (string?)libraryCalls.Single(c => c.Name == "ManageLibraryMasterCopy").Arguments["action"]);
+        var overview = libraryCalls.Single(c => c.Name == "GetLibraryOverview").Arguments;
+        Assert.Equal(("Std_V21", false, true), ((string?)overview["libraryName"], (bool?)overview["includeTypes"], (bool?)overview["includeMasterCopies"]));
+        Assert.All(libraryCalls.Where(c => c.Name == "GetLibraryType"), c => Assert.Equal("Std_V21", (string?)c.Arguments["libraryName"]));
+        var steps = plan["steps"]!.AsArray().Select(s => s!.AsObject()).ToArray();
+        var udt = steps.Single(s => (string?)s["tool"] == "ManagePlcDocuments");
+        Assert.Equal("1.1.0", (string?)udt["arguments"]!["version"]);
+        Assert.Equal("Std_V21", (string?)udt["arguments"]!["libraryName"]);
+        Assert.Equal("1.0.0", (string?)steps.Single(s => (string?)s["tool"] == "ManageLibraryTypeVersion")["arguments"]!["version"]);
+        Assert.Equal("Blocks/FB_Valve", (string?)steps.Single(s => (string?)s["tool"] == "ManageLibraryMasterCopy")["arguments"]!["sourcePath"]);
+
+        libraryCalls.Clear();
+        var result = session.Apply((string)plan["planId"]!, (string)plan["planHash"]!, project, new[] { "project", "plcLibraryTypes", "plcLibrary" }, false);
+        Assert.Equal("succeeded", (string?)result.StructuredContent!["data"]!["status"]);
+        Assert.Equal(1, approvals);
+        var writes = libraryCalls.Where(c => c.Name is "ManagePlcDocuments" or "ManageLibraryTypeVersion" or "ManageLibraryMasterCopy").ToArray();
+        Assert.Equal(new[] { ("ManagePlcDocuments", false), ("ManageLibraryTypeVersion", true), ("ManageLibraryTypeVersion", false),
+            ("ManageLibraryMasterCopy", true), ("ManageLibraryMasterCopy", false) }, writes.Select(c => (c.Name, (bool?)c.Arguments["dryRun"] == true)));
+        Assert.All(writes.Where(c => (bool?)c.Arguments["dryRun"] == true), c => Assert.Null(c.Arguments["expectedPlanHash"]));
+        Assert.Null(writes[0].Arguments["expectedPlanHash"]);
+    }
+
+    [Fact]
+    public void A_global_library_that_is_not_open_is_never_opened_and_leaves_its_entries_unavailable()
+    {
+        const string project = "C:/Projects/Library.ap21";
+        libraryOpen = "Other";
+        var fixture = LibraryFixture(project);
+        var session = LibrarySession(fixture, project);
+        var plan = session.Plan(fixture.Package(), GenerationDocuments.Canonical(fixture.Machine)).StructuredContent!["data"]!["plan"]!.AsObject();
+        Assert.Contains("Open library libs/Std_V21.al21 with ManageGlobalLibrary(action=open, openMode=ReadOnly) and replan.",
+            plan["unavailable"]!.ToJsonString());
+        Assert.Equal(new[] { "ManageGlobalLibrary" }, libraryCalls.Select(c => c.Name).Where(n => n.Contains("Library", StringComparison.Ordinal)));
+        Assert.DoesNotContain(plan["steps"]!.AsArray(), s => ((string?)s!["tool"])!.Contains("Library", StringComparison.Ordinal)
+            || (string?)s["tool"] == "ManagePlcDocuments");
+    }
+
+    [Theory, InlineData("20"), InlineData("21")]
+    public void Library_steps_bind_to_the_real_schemas_validators_and_release_capabilities(string release)
+    {
+        string project = "C:/Projects/Library.ap" + release;
+        var fixture = LibraryFixture(project, release);
+        var plan = LibrarySession(fixture, project).Plan(fixture.Package(), GenerationDocuments.Canonical(fixture.Machine))
+            .StructuredContent!["data"]!["plan"]!.AsObject();
+        Assert.Empty(plan["unavailable"]!.AsArray());
+        var steps = plan["steps"]!.AsArray().Select(s => s!.AsObject())
+            .Where(s => (string?)s["tool"] is "ManagePlcDocuments" or "ManageLibraryTypeVersion" or "ManageLibraryMasterCopy").ToArray();
+        Assert.Equal(new[] { "ManageLibraryMasterCopy", "ManageLibraryTypeVersion", "ManagePlcDocuments" },
+            steps.Select(s => (string)s["tool"]!).OrderBy(n => n, StringComparer.Ordinal));
+        foreach (var step in steps)
+        {
+            string tool = (string)step["tool"]!;
+            var args = step["arguments"]!.AsObject().DeepClone().AsObject();
+            if (tool != "ManagePlcDocuments") args["expectedPlanHash"] = new string('0', 64);
+            var descriptor = Descriptor(tool)!;
+            var bound = CanonicalParameterTool.ApplyDefaults(tool, new TiaMcp.Logic.V4.Inputs.ToolArguments(JsonSerializer.SerializeToElement(args)),
+                out var defaultError, prepareDirectory: false);
+            Assert.Null(defaultError);
+            Assert.Null(new TiaMcp.Logic.V4.Inputs.InputSchema(descriptor.Tool.InputSchema)
+                .Validate(CanonicalParameterTool.PublicArguments(descriptor, bound).Json, "arguments"));
+            Assert.Null(ReleaseCapabilityQuery.Problem(tool, release, args));
+            var method = tool == "ManagePlcDocuments" ? typeof(SoftwareUnitDeepTools).GetMethod("ManagePlcDocumentsV4")!
+                : typeof(LibraryTools).GetMethod(tool + "V4")!;
+            // Every argument the tool reads, from the step or from the tool's own default.
+            string Text(string name) => args[name] is JsonValue value ? value.ToString()
+                : (string)method.GetParameters().Single(p => p.Name == name).DefaultValue!;
+            Assert.All(method.GetParameters().Where(p => !p.HasDefaultValue), p => Assert.True(args.ContainsKey(p.Name!), tool + " misses " + p.Name));
+            Assert.False((bool)args["dryRun"]!);
+            Assert.Equal("Std_V" + release, Text("libraryName"));
+            if (tool == "ManagePlcDocuments")
+                Assert.True(TiaMcpServer.Siemens.SoftwareUnitDeepLogic.ValidateDocumentRequest(Text("action"), Text("objectKind"), Text("name"),
+                    Text("unitName"), Text("unitKind"), Text("directoryPath"), Text("importOption"), Text("libraryName"), Text("masterCopyPath"),
+                    Text("copyMode"), Text("typePath"), Text("version"), Text("updatePathsMode"), false));
+            else
+            {
+                Assert.Equal("instantiate", Text("action"));
+                TiaMcp.Adapters.Libraries.LibraryPolicy.ValidateInstantiationTarget(tool == "ManageLibraryMasterCopy" ? Text("targetKind") : "block",
+                    Text("targetSoftwarePath"), Text("targetGroupPath"), tool == "ManageLibraryMasterCopy" ? Text("copyMode") : "");
+                if (tool == "ManageLibraryTypeVersion")
+                {
+                    Assert.Equal("block", TiaMcp.Adapters.Libraries.LibraryPolicy.InstantiationVersionKind("CodeBlockLibraryTypeVersion", Text("updatePathsMode")));
+                    Assert.NotEqual("", Text("typePath")); Assert.NotEqual("", Text("version"));
+                }
+                else Assert.NotEqual("", Text("sourcePath"));
+            }
+        }
+    }
+
+    [Fact]
+    public void A_master_copy_overview_listing_other_contents_leaves_the_block_unavailable()
+    {
+        const string project = "C:/Projects/Library.ap21";
+        masterCopyContents = new JsonArray(new JsonObject { ["contentName"] = "FB_Valve", ["contentType"] = "Siemens.Engineering.SW.Blocks.FB" },
+            new JsonObject { ["contentName"] = "DB_Valve", ["contentType"] = "Siemens.Engineering.SW.Blocks.InstanceDB" });
+        var fixture = LibraryFixture(project);
+        var plan = LibrarySession(fixture, project).Plan(fixture.Package(), GenerationDocuments.Canonical(fixture.Machine))
+            .StructuredContent!["data"]!["plan"]!.AsObject();
+        Assert.Contains("shows master copy Blocks/FB_Valve in library Std_V21 contains FB_Valve, DB_Valve; the plan expects exactly the block FB_Valve.",
+            (string?)plan["unavailable"]!.AsArray().Single(u => (string?)u!["phase"] == "plcLibrary")!["reason"]);
+        Assert.DoesNotContain(plan["steps"]!.AsArray(), s => (string?)s!["tool"] == "ManageLibraryMasterCopy");
+    }
+
+    [Fact]
+    public void Plans_without_master_copies_make_no_overview_read()
+    {
+        const string project = "C:/Projects/Library.ap21";
+        var fixture = LibraryFixture(project);
+        fixture.Emits.Clear();
+        fixture.Emits.Add(JsonNode.Parse("""{"kind":"plc.type","type":"lib:fixture.planning/fc.helper@^1"}"""));
+        var plan = LibrarySession(fixture, project).Plan(fixture.Package(), GenerationDocuments.Canonical(fixture.Machine))
+            .StructuredContent!["data"]!["plan"]!.AsObject();
+        Assert.Empty(plan["unavailable"]!.AsArray());
+        Assert.Equal(new[] { "ManageGlobalLibrary", "GetLibraryType", "GetLibraryType" },
+            libraryCalls.Select(c => c.Name).Where(n => n.Contains("Library", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void A_truncated_overview_that_misses_the_master_copy_is_a_precise_reason()
+    {
+        const string project = "C:/Projects/Library.ap21";
+        overviewTruncated = true;
+        var fixture = LibraryFixture(project);
+        var plan = LibrarySession(fixture, project).Plan(fixture.Package(), GenerationDocuments.Canonical(fixture.Machine))
+            .StructuredContent!["data"]!["plan"]!.AsObject();
+        Assert.Contains("GetLibraryOverview listed only part of the master copies of library Std_V21 (more than 5000 items or 16 folder levels) and not " +
+            "Blocks/FB_Valve", (string?)plan["unavailable"]!.AsArray().Single(u => (string?)u!["phase"] == "plcLibrary")!["reason"]);
+        Assert.DoesNotContain(plan["steps"]!.AsArray(), s => (string?)s!["tool"] == "ManageLibraryMasterCopy");
+    }
+
+    [Theory, InlineData(true), InlineData(false)]
+    public void Overview_master_copies_match_sourcePath_segments_by_name_including_percent_and_slash_names(bool present)
+    {
+        const string project = "C:/Projects/Library.ap21";
+        overviewFolder = "Valves 100%";
+        overviewHasCopy = present;
+        // A root copy whose own name contains '/' has the same joined text as Valves 100%/FB_Valve but is not addressable by sourcePath.
+        overviewRootCopies = new JsonArray(new JsonObject { ["name"] = "Valves 100%/FB_Valve", ["contents"] = new JsonArray(
+            new JsonObject { ["contentName"] = "Other", ["contentType"] = "Siemens.Engineering.SW.Blocks.FB" }) });
+        var fixture = LibraryFixture(project);
+        fixture.Documents["library.json"]["types"]!.AsArray().Single(t => (string?)t!["id"] == "fb.valve")!["implementations"]![0]!["masterCopyPath"] =
+            "Valves 100%/FB_Valve";
+        var plan = LibrarySession(fixture, project).Plan(fixture.Package(), GenerationDocuments.Canonical(fixture.Machine))
+            .StructuredContent!["data"]!["plan"]!.AsObject();
+        if (!present)
+        {
+            Assert.Contains("GetLibraryOverview does not list master copy Valves 100%/FB_Valve in library Std_V21",
+                (string?)plan["unavailable"]!.AsArray().Single(u => (string?)u!["phase"] == "plcLibrary")!["reason"]);
+            return;
+        }
+        Assert.Empty(plan["unavailable"]!.AsArray());
+        Assert.Equal("Valves 100%/FB_Valve", (string?)plan["steps"]!.AsArray()
+            .Single(s => (string?)s!["tool"] == "ManageLibraryMasterCopy")!["arguments"]!["sourcePath"]);
     }
 }

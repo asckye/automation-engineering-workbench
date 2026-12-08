@@ -210,6 +210,12 @@ namespace TiaMcpServer.ModelContextProtocol
             var observed = newProject ? new ProjectModel { ProjectIdentity = project } : Observe(machine, before.Project, options);
             LoadOwnership(project, release, observed, options);
             var result = GenerationPlanner.Build(package, machineJson, observed, options, useBoundProjectIdentity: true);
+            // Only plans that place library objects read libraries; every other plan keeps its observation sequence.
+            if (result.LibraryRequests.Count != 0)
+            {
+                options.LibraryObservations = ObserveLibraries(result.LibraryRequests);
+                result = GenerationPlanner.Build(package, machineJson, observed, options, useBoundProjectIdentity: true);
+            }
             result.Plan.PlanId = "gen-"
                 + Digest(CanonicalJson.Hash(JsonSerializer.SerializeToElement(new { plannerId = result.Plan.PlanId, binding = before.Binding })));
             foreach (var record in result.Plan.Steps.Where(s => s.Tool == "PublishGenerationRecord")) record.Arguments["planId"] = JsonSerializer
@@ -359,6 +365,110 @@ namespace TiaMcpServer.ModelContextProtocol
                 }
             }
             return observed;
+        }
+        // READ-only library facts (Q1, Q5): the open global libraries, every version of each library type, and each master copy. Nothing is
+        // opened, upgraded, saved or archived; the planner turns missing facts into precise unavailable reasons.
+        private GenerationLibraryObservations ObserveLibraries(IReadOnlyList<GenerationLibraryRequest> requests)
+        {
+            var observations = new GenerationLibraryObservations();
+            var list = ReadData("ManageGlobalLibrary", new JsonObject { ["action"] = "list" }, false, out var listBody);
+            var open = list == null ? null : Records(list).OfType<JsonObject>()
+                .Select(r => (string?)r["values"]?["Name"] ?? (string?)r["name"]).Where(n => !string.IsNullOrEmpty(n)).Select(n => n!).ToArray();
+            foreach (var library in requests.GroupBy(r => r.Library, StringComparer.Ordinal))
+            {
+                string file = library.First().FileName;
+                if (open == null)
+                {
+                    observations.Failures[library.Key] = "ManageGlobalLibrary(action=list) could not read the open global libraries"
+                        + Failure(listBody) + "; replan when the read succeeds.";
+                    continue;
+                }
+                string stem = Path.GetFileNameWithoutExtension(file.Replace('\\', '/').Split('/').Last());
+                var matches = open.Where(n => string.Equals(n, stem, StringComparison.OrdinalIgnoreCase)).Distinct(StringComparer.Ordinal).ToArray();
+                if (matches.Length > 1)
+                    observations.Failures[library.Key] = "ManageGlobalLibrary(action=list) shows several open libraries named " + stem + " ("
+                        + string.Join(", ", matches) + "); the list has no file paths, so libraries are matched by name (the file name " + file
+                        + " without extension). Close all but the one for " + file + " and replan.";
+                if (matches.Length != 1) continue;
+                string name = matches[0];
+                observations.OpenLibraries[library.Key] = name;
+                // One overview per library with master copies: its master-copy tree lists each copy's ContentDescriptions.
+                (List<(string[] Segments, List<string> Contents)> Copies, bool Truncated, string? Failure)? copies =
+                    library.Any(r => r.Kind == "masterCopy") ? MasterCopyContents(name) : null;
+                foreach (var request in library)
+                {
+                    string key = GenerationLibraryObservations.Key(request.Library, request.Path);
+                    if (request.Kind == "masterCopy")
+                    {
+                        var copy = ReadData("ManageLibraryMasterCopy", new JsonObject { ["sourcePath"] = request.Path, ["action"] = "read",
+                            ["libraryName"] = name }, false, out var body);
+                        if (copy == null)
+                            observations.Failures[key] = "ManageLibraryMasterCopy(action=read) did not find master copy " + request.Path + " in library "
+                                + name + Failure(body) + ".";
+                        else if (copies!.Value.Failure != null) observations.Failures[key] = copies.Value.Failure;
+                        else if (copies.Value.Copies.Where(c => SameMasterCopyPath(c.Segments, request.Path)).ToArray() is { Length: > 0 } found)
+                        {
+                            if (found.Length > 1) observations.Failures[key] = "GetLibraryOverview lists several master copies at " + request.Path
+                                + " in library " + name + " (names compare case-insensitively); rename them and replan.";
+                            else
+                            {
+                                observations.MasterCopies.Add(key);
+                                observations.MasterCopyContents[key] = found[0].Contents;
+                            }
+                        }
+                        else observations.Failures[key] = copies.Value.Truncated
+                            ? "GetLibraryOverview listed only part of the master copies of library " + name + " (more than 5000 items or 16 folder levels)"
+                                + " and not " + request.Path + "; move the master copy higher or split the library and replan."
+                            : "GetLibraryOverview does not list master copy " + request.Path + " in library " + name
+                                + " although ManageLibraryMasterCopy(action=read) found it; replan.";
+                        continue;
+                    }
+                    var type = ReadData("GetLibraryType", new JsonObject { ["libraryName"] = name, ["typePath"] = request.Path, ["limit"] = 500 }, false,
+                        out var typeBody);
+                    if (type == null || (bool?)type["evidence"]?["truncated"] == true)
+                    {
+                        observations.Failures[key] = "GetLibraryType did not return every version of " + request.Path + " in library " + name
+                            + Failure(typeBody) + ".";
+                        continue;
+                    }
+                    observations.TypeVersions[key] = Records(type).OfType<JsonObject>().Select(v => new GenerationLibraryTypeVersion {
+                        Version = (string?)v["versionNumber"] ?? "", State = (string?)v["state"] ?? "" }).ToList();
+                }
+            }
+            return observations;
+
+            // GetLibraryOverview evidence.masterCopyFolder: { name, masterCopies: [{ name, contents: [{ contentName }] }], folders: [...] }, with
+            // *Truncated flags and evidence.truncated when maxDepth/maxItems cut the tree. Each copy keeps its folder and own names as segments:
+            // the tree's joined `path` text is not escaped, so a name containing '/' would be ambiguous there.
+            (List<(string[] Segments, List<string> Contents)> Copies, bool Truncated, string? Failure) MasterCopyContents(string library)
+            {
+                var overview = ReadData("GetLibraryOverview", new JsonObject { ["libraryName"] = library, ["includeTypes"] = false,
+                    ["includeMasterCopies"] = true, ["maxDepth"] = 16, ["maxItems"] = 5000 }, false, out var body);
+                var copies = new List<(string[] Segments, List<string> Contents)>();
+                if (overview?["evidence"]?["masterCopyFolder"] is not JsonObject root)
+                    return (copies, false, "GetLibraryOverview could not list the master copies of library " + library + Failure(body)
+                        + "; replan when the read succeeds.");
+                bool truncated = (bool?)overview["evidence"]?["truncated"] == true;
+                var folders = new Stack<(JsonObject Folder, string[] Segments)>(new[] { (root, Array.Empty<string>()) });
+                while (folders.Count != 0)
+                {
+                    var (folder, segments) = folders.Pop();
+                    truncated |= folder.Any(p => p.Key.EndsWith("Truncated", StringComparison.Ordinal) && (bool?)p.Value == true);
+                    foreach (var copy in (folder["masterCopies"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+                        copies.Add((segments.Append((string)copy["name"]!).ToArray(),
+                            (copy["contents"] as JsonArray ?? new JsonArray()).OfType<JsonObject>().Select(c => (string?)c["contentName"] ?? "").ToList()));
+                    foreach (var child in (folder["folders"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+                        folders.Push((child, segments.Append((string)child["name"]!).ToArray()));
+                }
+                return (copies, truncated, null);
+            }
+            // ManageLibraryMasterCopy sourcePath has no segment escaping: the adapter splits it at '/' and '\' (HardwarePath.Parts) and finds
+            // each folder and the copy by exact name, ignoring case (PlcGroupOperations.Find). A name that contains a separator therefore
+            // never matches, and '%' is an ordinary character.
+            static bool SameMasterCopyPath(string[] segments, string sourcePath)
+                => sourcePath.Replace('\\', '/').Split('/').SequenceEqual(segments, StringComparer.OrdinalIgnoreCase);
+            static JsonArray Records(JsonObject data) => (data["evidence"]?["records"] ?? data["records"]) as JsonArray ?? new JsonArray();
+            static string Failure(JsonObject? body) => (string?)body?["error"]?["message"] is { Length: > 0 } message ? " (" + message + ")" : "";
         }
         private void ObserveTextStation(string tree, string station, ProjectModel observed)
         {
