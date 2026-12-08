@@ -1,0 +1,47 @@
+// Authored in the FB_DelayPulse.scl source layout for the guideline audit tests.
+// Clean control: optimized access, execute/done/busy/error/status handshake, Temp assigned first, no global data.
+FUNCTION_BLOCK "FB_Axis"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+VAR_INPUT
+    execute : Bool;
+END_VAR
+VAR_OUTPUT
+    done : Bool;
+    busy : Bool;
+    error : Bool;
+    status : Word;
+END_VAR
+VAR
+    statState : Int;
+    instTimer : TON_TIME;
+END_VAR
+VAR_TEMP
+    tempStart : Bool;
+END_VAR
+BEGIN
+    #tempStart := #execute AND #statState = 0;
+    #instTimer(IN := #tempStart, PT := T#1s);
+    CASE #statState OF
+        0:
+            #done := FALSE;
+            #status := 16#7000;
+            IF #tempStart THEN
+                #statState := 1;
+            END_IF;
+        1:
+            #busy := TRUE;
+            #status := 16#7002;
+            IF #instTimer.Q THEN
+                #statState := 2;
+            END_IF;
+        2:
+            #busy := FALSE;
+            #done := TRUE;
+            #status := 16#0000;
+            IF NOT #execute THEN
+                #statState := 0;
+            END_IF;
+    END_CASE;
+    #error := FALSE;
+END_FUNCTION_BLOCK

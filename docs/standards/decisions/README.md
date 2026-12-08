@@ -78,12 +78,12 @@
 | B04 | 2026-10-03 | PLC 名称解析（G9）：非空名称在读写中都只接受精确或别名匹配，否则返回 NotFound 与候选路径；空名称只在工程内唯一 PLC 时选中 | `engine-decomposition.md`“G9”；`phase6-review.md` §6 决策 5 | 已采纳 | 否 |
 | B06 | 2026-10-03 | 所有 worker 与适配器统一为 .NET Framework 4.8；删除未接线的预览 worker 协议，PLC worker 与 Studio 桥接统一使用 WorkerChannel 协议 2 | `adapter-merge.md`“待维护者决定”D4、D7 | 已采纳 | 否 |
 | B12 | 2026-10-07 | 4.0 保留 Foundation 宿主与 V20/V21 引擎（当时称“完整引擎”）两个程序，两类宿主共用一份行为规则，合并推迟到 4.x | `refactor-plan.md` P6-65 | 已被 0005 取代 | 否（回溯） |
-| B20 | 2026-10-08 | 审计链只记录写调用与审批；工作台控制调用只进调用日志与工作台控制日志；迁移期 V16–V19 版本控制页经 Studio 桥接只读 VCI；`--mock` 演示只显示离线页面 | `phase8-workbench-control.md`“维护者决定”与 §5.6 | 已采纳 | 否 |
+| B20 | 2026-10-08 | 审计链只记录写调用与审批；工作台控制调用只进调用日志与工作台控制日志；迁移期 V16–V19 版本控制页经 Studio 桥接只读 VCI（ARCH-2A 于 2026-12-07 结束，现只走 MCP 操作员会话）；`--mock` 演示只显示离线页面 | `phase8-workbench-control.md`“维护者决定”与 §5.6 | 已采纳 | 否 |
 | B23 | 2026-10-08 | 首批标准包为中性基础包 `tiamcp.basic` 与自写的状态模型包；专有标准不入库，只能由用户自备 | `phase8-generation-framework.md`“维护者决定”§5 | 已采纳 | 否 |
 | B27 | 未决 | 维护者自用的编程规范是否作为第一个企业标准包试点、是否入库 | `phase8-generation-framework.md`“维护者决定”末条 | 提议（待决定后再写） | 否 |
 | B30 | 2026-10-06 | 构建、发布与检查自动化只用 C#（`build-tools/release`），仓库拒绝新增 PowerShell、batch、cmd 文件；2026-10-08 起自有 Python 也分批改为 C# | `CLAUDE.md`；`refactor-plan.md` P6-50–P6-53、P8-10；`phase8-python-plan.md` | 已采纳 | 否 |
 | B31 | 2026-10-03 | 源码哈希只在发布时严格校验，日常 CI 只校验 manifest 结构与版本一致；manifest 与测试哈希只由构建生成 | `refactor-plan.md` 约束 2、P1-01；`CLAUDE.md` | 已采纳 | 否 |
-| B32 | 2026-10-03 | 改变原生路径的共享适配器原语用构建开关 `TiaSharedAdapterPaths` 隔离在发布二进制之外，默认关闭，真机验收后才开启 | `adapter-merge.md`“迁移顺序”与 D2；`refactor-plan.md` 阶段 4、6 | 已采纳 | 否 |
+| B32 | 2026-10-03 | 改变原生路径的共享适配器原语用构建开关 `TiaSharedAdapterPaths` 隔离在发布二进制之外，默认关闭，真机验收后才开启 | `adapter-merge.md`“迁移顺序”与 D2；`refactor-plan.md` 阶段 4、6 | 已撤销（ARCH-2B-2 于 2026-12-07 删除开关与桥接路线，ADR 0056） | 否 |
 | B34 | 2026-10-08 | 原定 4.0 之后的工作立即作为阶段 8 并行开展；4.0 照常在 V20/V21 真机验收后发布 | `refactor-plan.md` 阶段 8 开头；`roadmap.md`“阶段 8” | 已被 0013 取代 | 否（回溯） |
 | B35 | 2026-10-10 | 合并门禁：合并前只跑快速闸门，原先合并前的全部检查在合并后对合并提交运行，失败在 master 上向前修复；完整发布候选只在改动发布链时运行，最后再生成一次虚拟机测试包 | `handoff.md`（2026-10-10 的门禁调整）；仓库外的任务说明；时间目标仅协调记录 | 已被 0024 取代 | 否（回溯） |
 | B37 | 2026-10-11 | 实现代理在独立 worktree 的沙箱中工作，不提交；审查者复跑完整检查集后提交并合并；代理可以在 127.0.0.1 上启动测试夹具；研究与方案由 Claude 完成，代码任务交给 Codex | `AGENTS.md`；提交 `c1bdd1ec`；`refactor-plan.md`“任务流程” | 已采纳 | 否 |

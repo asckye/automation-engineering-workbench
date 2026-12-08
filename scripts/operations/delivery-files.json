@@ -205,14 +205,16 @@
       "runtime/studio/Fonts/NotoSansSC-OFL.txt",
       "docs/licenses/MapleMono-CN-OFL.txt",
       "scripts/operations/Update-Engine.ps1",
-      "manifest/configurator-build.json"
+      "manifest/configurator-build.json",
+      "runtime/studio/TiaOpenness.Client.dll"
     ],
     "prefixes": [
       "runtime/verification/",
       "scripts/operations/vci-watch/",
       "runtime/v20/plc-worker/",
       "runtime/v21/plc-worker/",
-      "runtime/studio/Fonts/"
+      "runtime/studio/Fonts/",
+      "runtime/studio/bridge/"
     ]
   },
   "legacyCleanup": {
@@ -280,7 +282,8 @@
       "runtime/v21/worker/ModelContextProtocol.Core.dll",
       "manifest/release-build.json",
       "manifest/configurator-build.json",
-      "runtime/README.md"
+      "runtime/README.md",
+      "runtime/studio/TiaOpenness.Client.dll"
     ],
     "prefixes": [
       "tools/",
@@ -303,7 +306,8 @@
       "runtime/v20/plc-worker/",
       "runtime/v21/worker/",
       "runtime/v21/plc-worker/",
-      "schemas/"
+      "schemas/",
+      "runtime/studio/bridge/"
     ]
   },
   "requiredFiles": [
@@ -396,10 +400,6 @@
     "runtime/studio/TiaOpenness.exe",
     "runtime/studio/TiaMcp.Core.Security.dll",
     "runtime/studio/TiaMcp.Core.Protocol.dll",
-    "runtime/studio/bridge/TiaOpenness.Bridge.exe",
-    "runtime/studio/bridge/TiaMcp.Core.Security.dll",
-    "runtime/studio/bridge/TiaMcp.Core.Protocol.dll",
-    "runtime/studio/bridge/TiaMcp.Adapters.Contracts.dll",
     "runtime/tools/TiaMcp.PluginLauncher.exe",
     "runtime/tools/TiaMcp.PluginLauncher.dll",
     "runtime/tools/TiaMcp.PluginLauncher.deps.json",

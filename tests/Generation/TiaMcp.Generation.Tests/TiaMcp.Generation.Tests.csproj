@@ -10,6 +10,8 @@
     <ProjectReference Include="../../../src/Logic/TiaMcp.Logic.csproj" />
     <None Include="../../FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/SimaticMl/17/MCP_RC_FB.xml"
           Link="Fixtures/SimaticMl/17/MCP_RC_FB.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/SimaticSd/21/FB_B2_Scl.s7*;../../FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/SimaticSd/21/FC_B2_Calc.s7*"
+          Link="Fixtures/SimaticSd/21/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Examples/*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../templates/standards/tiamcp.basic/**/*" Link="BasicPackage/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

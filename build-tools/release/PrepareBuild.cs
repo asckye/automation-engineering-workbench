@@ -22,7 +22,7 @@ internal sealed class PrepareBuild
         ProcessRunner.RequireSuccess(revision, "Read prepared source revision");
         var nuget = context.NuGetConfig ?? Path.Combine(context.OutputDirectory, "offline.nuget.config");
         properties = ["-p:TiaSecurityAnalysisProfile=release", "-p:NuGetAudit=false", "-p:UseSharedCompilation=false", "-p:RestoreLockedMode=true",
-            "-p:TiaSharedAdapterPaths=false", "-p:TiaPublicApiRoot=" + context.PublicApiRoot,
+            "-p:TiaPublicApiRoot=" + context.PublicApiRoot,
             "-p:SourceRevisionId=" + revision.StandardOutput.Trim(),
             "-p:Version=" + context.Version, "-p:FileVersion=" + ReleaseVersions.FileVersionOf(context.Version),
             "-p:RestoreConfigFile=" + nuget];
@@ -55,7 +55,6 @@ internal sealed class PrepareBuild
             foreach (var key in PlcWorkerFixtures.Keys)
                 VerifyAdapter(Path.Combine(context.Root, $"src/PlcWorker/bin/{key}/Release/net48/TiaMcp.Adapter.{key}.dll"), "copied-adapter-" + key,
                     Path.Combine(VersionAuditDirectory, $"coverage-{key}.json"));
-            BuildTable("studio-adapters", table.Where(row => row.Kind == "Studio"));
         });
         Prepare.Timed("host", Host);
         Prepare.Timed("studio", Studio);
@@ -85,8 +84,7 @@ internal sealed class PrepareBuild
         "src/Core/Security/TiaMcp.Core.Security.csproj",
         "src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj",
         "src/WorkerChannel/TiaMcp.WorkerChannel.csproj",
-        "src/OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj",
-        "src/Studio/Core/TiaOpenness.Core.csproj"
+        "src/OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj"
     ];
 
     internal static string AdapterFolder(string key) => key switch { "14sp1" => "V14Sp1", "15.1" => "V15_1", _ => "V" + key };
@@ -100,7 +98,6 @@ internal sealed class PrepareBuild
             var properties = $"TiaReleaseKey={key};SiemensEngineeringDirectory={Path.Combine(context.PublicApiRoot, ReleaseCommands.PlcWorkerApi(key).Directory)}";
             yield return new("Adapter", Path.Combine(context.Root, $"src/Adapters/{folder}/Adapter.{key}.csproj"), properties);
             yield return new("Worker", Path.Combine(context.Root, "src/PlcWorker/TiaMcp.PlcWorker.csproj"), properties);
-            yield return new("Studio", Path.Combine(context.Root, $"src/Studio/Openness/{folder}/StudioOpenness.{folder}.csproj"), properties);
         }
     }
 
@@ -171,20 +168,6 @@ internal sealed class PrepareBuild
     {
         var output = Path.Combine(context.Root, "runtime/studio");
         Publish("src/Studio/Gui/TiaOpenness.Gui.csproj", output, "studio");
-        // The GUI's build copies the bridge but its publish target does not publish
-        // those loose files. Install that runtime and each exact native adapter.
-        var bridge = Path.Combine(output, "bridge");
-        Directory.CreateDirectory(bridge);
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(context.Root, "src/Studio/Gui/bin/Release/net10.0-windows/bridge"))
-                     .Where(file => Path.GetExtension(file) is ".exe" or ".dll" or ".config"))
-            File.Copy(file, Path.Combine(bridge, Path.GetFileName(file)), true);
-        foreach (var key in PlcWorkerFixtures.Keys)
-        {
-            var source = Path.Combine(context.Root, $"src/Studio/Openness/{AdapterFolder(key)}/bin/Release/net48/TiaOpenness.Openness.dll");
-            var target = Path.Combine(output, "bridge/adapters/v" + key);
-            Directory.CreateDirectory(target);
-            File.Copy(source, Path.Combine(target, Path.GetFileName(source)), true);
-        }
     }
 
     private void BundledDotnet()

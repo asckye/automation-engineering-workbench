@@ -17136,8 +17136,15 @@
       "path": "src/Shared/Host/GenerationTools.cs",
       "owner": "GenerationTools",
       "domain": "Project",
-      "signature": "public CallToolResult ListStandardPackages()",
-      "parameters": {}
+      "signature": "public CallToolResult ListStandardPackages(\n            [Description(\"Optional search over enabled component libraries (1-200 characters; every whitespace-separated term must match a \"\n                + \"block name, type id, title, description or pin). Empty lists packages.\")] string query = \"\")",
+      "parameters": {
+        "query": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "Optional search over enabled component libraries (1-200 characters; every whitespace-separated term must match a block name, type id, title, description or pin). Empty lists packages.",
+          "value": ""
+        }
+      }
     },
     "ManageStandardPackage": {
       "method": "ManageStandardPackage",
@@ -17622,6 +17629,56 @@
           "default": "2",
           "description": "contextLines: lines of context around each difference.",
           "value": 2
+        }
+      }
+    },
+    "ComparePlcBlockWithLibrary": {
+      "method": "ComparePlcBlockWithLibraryV4",
+      "path": "src/Host/Tools/Plc/OfflineAnalysisTools.LibraryCompare.cs",
+      "owner": "OfflineAnalysisTools",
+      "domain": "Validation",
+      "signature": "public CallToolResult ComparePlcBlockWithLibraryV4(\n            [Description(\"libraryBlock: card ref lib:<packageId>/<name> from ListStandardPackages(query) data.matches[].ref; the highest enabled version is used.\")] string libraryBlock,\n            [Description(\"filePath: absolute exported FB/FC document (.xml, .scl or .s7dcl); mutually exclusive with blockPath.\")] string filePath = \"\",\n            [Description(\"softwarePath: exact PLC software path when blockPath is used.\")] string softwarePath = \"\",\n            [Description(\"blockPath: exact group-qualified block path in the open project; empty for file mode.\")] string blockPath = \"\",\n            [Description(\"guidelineProfile: plc-core (default) adds programming-guideline hints for the block; empty skips them.\")] string guidelineProfile = \"plc-core\",\n            [Description(\"offset: zero-based offset into the line hunks.\")] int offset = 0,\n            [Description(\"limit: line hunks per page (1-500).\")] int limit = 100)",
+      "parameters": {
+        "libraryBlock": {
+          "type": "string",
+          "default": null,
+          "description": "libraryBlock: card ref lib:<packageId>/<name> from ListStandardPackages(query) data.matches[].ref; the highest enabled version is used."
+        },
+        "filePath": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "filePath: absolute exported FB/FC document (.xml, .scl or .s7dcl); mutually exclusive with blockPath.",
+          "value": ""
+        },
+        "softwarePath": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "softwarePath: exact PLC software path when blockPath is used.",
+          "value": ""
+        },
+        "blockPath": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "blockPath: exact group-qualified block path in the open project; empty for file mode.",
+          "value": ""
+        },
+        "guidelineProfile": {
+          "type": "string",
+          "default": "\"plc-core\"",
+          "description": "guidelineProfile: plc-core (default) adds programming-guideline hints for the block; empty skips them.",
+          "value": "plc-core"
+        },
+        "offset": {
+          "type": "int",
+          "default": "0",
+          "description": "offset: zero-based offset into the line hunks.",
+          "value": 0
+        },
+        "limit": {
+          "type": "int",
+          "default": "100",
+          "description": "limit: line hunks per page (1-500).",
+          "value": 100
         }
       }
     },
@@ -18198,13 +18255,19 @@
         "preflight": {
           "type": "bool",
           "default": "false",
-          "description": "true runs the offline import preflight: SCL syntax lint, SimaticML XSD (with schemaDirectory), duplicate block names and numbers, and the semantic rules. Read data.preflight.passed, each check and notRun. Checks files only; the import preview still checks the project. A passing verdict with notRun entries covers only the checks that ran.",
+          "description": "true runs the offline import preflight: SCL syntax lint, SimaticML XSD (with schemaDirectory), duplicate block names and numbers, and the semantic rules. Read data.preflight.passed, each check and notRun. Checks files only; the import preview still checks the project. A passing verdict with notRun entries covers only the checks that ran. With enabled component libraries it also checks calls to their blocks against the interface cards and call contracts.",
           "value": false
         },
         "schemaDirectory": {
           "type": "string",
           "default": "\"\"",
           "description": "Absolute local PublicAPI Schemas folder of the target release, used by preflight for fragment XSD checks; empty skips them. Siemens schemas are not shipped. Requires preflight=true; <=128 XSD files, no reparse paths.",
+          "value": ""
+        },
+        "guidelineProfile": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "Optional comma-separated guideline profiles. plc-core adds offline hints after the Siemens S7-1200/1500 programming guideline and style guide (SIOS 81318674). wincc-unified also reads .js/.hmi.js script files and adds hints after the WinCC Unified engineering guideline (SIOS 109827603) and HMI style guide (SIOS 81318674). Hints go to data.guideline and never change findings or qualityPassed. Empty (default) adds nothing.",
           "value": ""
         }
       }
@@ -19595,6 +19658,7 @@
     "CheckDownloadReadiness": "Preset by the server: softwarePath. Equal normalized values are accepted; different values are refused.",
     "CloseProject": "Preset by the server: expectedProjectFile. Equal normalized values are accepted; different values are refused. Read-only secondary open/close (where available) keeps the preset primary binding; expectedProjectFile identifies the secondary file.",
     "ComparePlcBlockDocuments": "Preset by the server: softwarePath. Equal normalized values are accepted; different values are refused.",
+    "ComparePlcBlockWithLibrary": "Preset by the server: softwarePath. Equal normalized values are accepted; different values are refused.",
     "CompareProjects": "Preset by the server: softwarePath. Equal normalized values are accepted; different values are refused.",
     "CompareSoftwareToOnline": "Preset by the server: softwarePath. Equal normalized values are accepted; different values are refused.",
     "CompileDevice": "Preset by the server: expectedProjectFile. Equal normalized values are accepted; different values are refused.",

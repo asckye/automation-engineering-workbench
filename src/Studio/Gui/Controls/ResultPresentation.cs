@@ -67,7 +67,7 @@ public sealed class DisplayValueConverter : IValueConverter, IMultiValueConverte
 
 /// <summary>
 /// View-only projection of the existing, timestamped operation log. Never invokes an operation
-/// or treats an absent result as success. The VM and bridge remain the source of all outcomes.
+/// or treats an absent result as success. The VM and the MCP operator session remain the source of all outcomes.
 /// </summary>
 public sealed class ResultPresentation : INotifyPropertyChanged, IDisposable
 {

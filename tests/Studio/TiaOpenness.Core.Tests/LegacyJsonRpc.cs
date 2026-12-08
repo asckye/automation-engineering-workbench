@@ -117,4 +117,16 @@ namespace TiaOpenness.Core.Tests.Legacy
 
         /// <summary>Builds the Openness adapter against the local TIA installation.</summary>
     }
+
+    /// <summary>Serializer settings shared by the bridge and its clients.</summary>
+    public static class BridgeJson
+    {
+        public static readonly JsonSerializerSettings Settings = new JsonSerializerSettings
+        {
+            NullValueHandling = NullValueHandling.Include,
+            DateParseHandling = DateParseHandling.DateTimeOffset,
+            Converters = { new Newtonsoft.Json.Converters.StringEnumConverter() },
+            Formatting = Formatting.None,
+        };
+    }
 }

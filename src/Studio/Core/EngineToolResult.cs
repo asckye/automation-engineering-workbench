@@ -5,7 +5,7 @@ using TiaMcp.Logic.V4;
 
 namespace TiaOpenness.Core
 {
-    /// <summary>Engine results only; the native Studio bridge has its own DTO contract.</summary>
+    /// <summary>Engine results only; the Studio DTOs in Contracts have their own contract.</summary>
     public sealed class EngineToolResult
     {
         public Envelope Envelope { get; }

@@ -26,14 +26,17 @@ namespace TiaMcp.Logic.Generation
             internal bool Enabled(string key) => Error == null && !Disabled.Contains(key);
         }
 
-        private LibraryState ReadLibraryState()
+        private LibraryState ReadLibraryState() => ReadLibraryState(StatePath);
+
+        // Static so the session summary can read the switches without loading the store.
+        private static LibraryState ReadLibraryState(string statePath)
         {
             var state = new LibraryState();
             try
             {
-                Safe(StatePath);
-                if (!Attributes(StatePath).HasValue) return state;
-                using var stream = new FileStream(StatePath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+                Safe(statePath);
+                if (!Attributes(statePath).HasValue) return state;
+                using var stream = new FileStream(statePath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
                 using var buffer = new MemoryStream();
                 stream.CopyTo(buffer);
                 byte[] bytes = buffer.ToArray();
@@ -60,17 +63,17 @@ namespace TiaMcp.Logic.Generation
                 {
                     state.Disabled.Clear();
                     state.MalformedHash = CanonicalJson.HashBytes(bytes);
-                    state.Error = StateError(ex.Message);
+                    state.Error = StateError(statePath, ex.Message);
                 }
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException)
             {
-                state.Error = StateError(ex.Message);
+                state.Error = StateError(statePath, ex.Message);
             }
             return state;
         }
 
-        private JsonObject StateError(string message) => new JsonObject { ["path"] = StatePath, ["message"] = message };
+        private static JsonObject StateError(string statePath, string message) => new JsonObject { ["path"] = statePath, ["message"] = message };
 
         private JsonObject SwitchLibrary(string action, string packageId, string version, bool dryRun, string expectedPlanHash)
         {

@@ -127,17 +127,8 @@ internal static class AdapterSourceClosureTests
                 check(compile.Any(path=>comparer.Equals(path,Path.Combine(src,"Adapters","Native","Hardware",name))),"Device-add source survives MSBuild item evaluation: "+release+" / "+name);
         }
         var studio=Path.GetFullPath(Path.Combine(src,"Studio/Openness"));
-        var legacyProps=XDocument.Load(Path.Combine(studio,"Studio.Common.props"));
-        var legacySources=legacyProps.Descendants("Compile").Select(x=>(string)x.Attribute("Include")!).ToArray();
         foreach(var name in new[]{"EngineeringExtensions","HmiNavigator","OpennessSession","OpennessVersionControl","PlcNavigator"})
-        {
             check(!File.Exists(Path.Combine(studio,name+".cs")),"Studio native source has one owner: "+name);
-            check(legacySources.Count(path=>path.EndsWith("/Adapters/Native/Studio/"+name+".cs",StringComparison.Ordinal))==1,
-                "Legacy Studio links the moved source exactly once: "+name);
-        }
-        check(legacySources.Contains("../OpennessSessionFactory.cs"),"Legacy Studio factory remains in the original assembly");
-        check(legacySources.Count(path=>path.EndsWith("/Adapters/Native/Vci/VersionControlPrimitives.cs",StringComparison.Ordinal))==1,
-            "Legacy Studio links the shared VCI primitives exactly once");
-        check(!legacySources.Any(path=>path.EndsWith("/StudioAdapter.cs",StringComparison.Ordinal)),"Legacy Studio does not switch to the woven profile yet");
+        check(!Directory.Exists(studio),"Studio Openness projects are deleted (ARCH-2B)");
     }
 }

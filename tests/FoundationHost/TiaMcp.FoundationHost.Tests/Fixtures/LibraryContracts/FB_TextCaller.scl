@@ -1,0 +1,18 @@
+FUNCTION_BLOCK "FB_TextCaller"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+VAR_INPUT
+    p : Bool;
+END_VAR
+VAR_OUTPUT
+    x : Bool;
+END_VAR
+VAR
+    Valve : "FB_Valve2Pos";
+END_VAR
+BEGIN
+    // Calls to the FB_Valve2Pos library block through a multi-instance and two instance DBs.
+    #Valve(OpenFeedback := TRUE, ClosedFeedback := TRUE, Bogus := 1, OpenCommand := #x);
+    "DB_TextValve"(Permit := #p);
+    "DB_SclValve"(Permit := #p);
+END_FUNCTION_BLOCK

@@ -23,9 +23,13 @@ namespace TiaMcpServer.ModelContextProtocol
 
         [McpServerTool(Name = "ListStandardPackages"),
                 Description("[L1][Project][READ] List validated repository and user standard packages with exact id/version, canonical content hash, " +
-                "inventory and release targets. Repository templates/standards is read-only; user packages live under bundle data/standards. Offline on all " +
+                "inventory and release targets. Repository templates/standards is read-only; user packages live under bundle data/standards. query " +
+                "searches enabled component libraries and returns interface cards (pins, defaults, dependencies, call contract) for reuse. Offline on all " +
                 "eight releases; no Openness calls.")]
-        public CallToolResult ListStandardPackages() => Run("ListStandardPackages", false, s => s.List());
+        public CallToolResult ListStandardPackages(
+            [Description("Optional search over enabled component libraries (1-200 characters; every whitespace-separated term must match a "
+                + "block name, type id, title, description or pin). Empty lists packages.")] string query = "")
+            => Run("ListStandardPackages", false, s => query.Length == 0 ? s.List() : s.Search(query));
 
         [McpServerTool(Name = "ManageStandardPackage"),
                 Description("[L1][Project][FILE] Offline standard package import (directory or bounded zip), export (new canonical zip), copy/fork (new id " +

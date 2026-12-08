@@ -21,7 +21,6 @@ public sealed class DerivedSuiteGateTests
         "shared-lifecycle-plc" => "PlcSharedLifecycleTests", "shared-lifecycle" => "SharedLifecycleTests",
         "workbench-control" => "TiaOpenness.Gui.Tests.WorkbenchControlTests", "mcp-panel" => "TiaOpenness.Gui.Tests.McpPanelTests",
         "workbench-vci-prefill" => "TiaOpenness.Gui.Tests.VciPanelTests", "crash-evidence" => "TiaOpenness.Gui.Tests.CrashEvidencePortTests",
-        "vci-read-only-binding" => "TiaOpenness.Core.Tests.VciReadOnlyBindingTests",
         _ => throw new InvalidOperationException(name)
     };
 

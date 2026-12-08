@@ -1,6 +1,6 @@
 # Release adapters and PLC workers
 
-Status: Current · Last checked: 2026-12-07, master `e115c60e`
+Status: Current · Last checked: 2026-12-07, ARCH-2B-2
 
 All eight releases (`14sp1`, `15.1`, `16`, `17`, `18`, `19`, `20`, `21`) use FoundationHost and a PLC worker per MCP session. Each worker loads its matching adapter. The public profile is `plc-foundation`, with a lite catalog by default and a full roster available on every release. Native calls run on STA for V14 SP1–V19 and MTA for V20/V21; changing that thread model remains planned work.
 
@@ -43,6 +43,6 @@ The diagnostic console needs the eight compiled worker/adapter inputs under `src
 
 ## Retained Studio path
 
-The Workbench project UI uses the shared MCP session through its operator channel. The legacy Studio bridge and its version-specific assemblies remain. `StudioAdapter` and the Core adapter-backed path are selected by `TiaSharedAdapterPaths`; [PrepareBuild.cs](../../build-tools/release/PrepareBuild.cs) explicitly sets it to `false`. This switch is a retained Studio migration mechanism, not an alternate shipped engine profile.
+The Workbench uses only the MCP operator session; there is no Studio bridge or Studio adapter project (deleted in ARCH-2B-1). The Studio-native sources and `StudioAdapter` compiled into the eight Foundation adapters remain until ARCH-4 (P8-21f). Studio Core's switch-only adapter path and the `TiaSharedAdapterPaths` switch were removed in ARCH-2B-2.
 
 See the [architecture](../../docs/standards/design.md) and [real-machine ledger](../../docs/reference/real-machine-ledger.md) for current ownership and pending native acceptance. Historical migration counts and comparisons do not establish acceptance of the current build.

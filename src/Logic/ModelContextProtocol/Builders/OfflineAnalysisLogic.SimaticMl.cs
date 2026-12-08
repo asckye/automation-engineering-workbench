@@ -232,7 +232,7 @@ namespace TiaMcpServer.ModelContextProtocol
                         string traits = MemberTraits(child, out bool informative);
                         bool isDeclared = declared && !informative;
                         doc.Members.Add(new InterfaceMember { Section = section, Path = path, Datatype = datatype,
-                            Traits = traits, IsDeclared = isDeclared });
+                            Traits = traits, IsDeclared = isDeclared, StartValue = Child(child, "StartValue")?.Value.Trim() ?? "" });
                         ReadChildren(child, section, path, isDeclared && InlineStruct.IsMatch(datatype));
                     }
                     else if (Local(child) == "Sections")

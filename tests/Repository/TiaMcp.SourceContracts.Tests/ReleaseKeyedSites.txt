@@ -4,7 +4,6 @@ Adapters/Native/Session/PlcFoundationEngine.cs|throw new InvalidOperationExcepti
 Adapters/Policy/PlcLifecyclePolicy.cs|release == "20" || release == "21" ? System.Threading.ApartmentState.MTA
 Adapters/Policy/PlcLifecyclePolicy.cs|throw new InvalidOperationException(release == "20" || release == "21"
 PlcWorker/Program.cs|if (options.ReleaseKey != "20" && options.ReleaseKey != "21") return Run(options)
-Studio/Bridge/Program.cs|return key == "20" || key == "21";
 ToolPipeline/ReleaseCatalogData.cs|DeclaredPortReleases = TiaMcp.Adapters.Contracts.ReleaseRange.Since("20")
 # Exact SDK identities in the API table.
 Adapters.Contracts/Releases/OpennessApi.AssemblyIdentity.cs|public const string SplitAssemblyRelease = "21";
@@ -27,8 +26,6 @@ Core/Protocol/Locations/TiaVersionCatalog.cs|Foundation("20", "V20", 20)
 Core/Protocol/Locations/TiaVersionCatalog.cs|Foundation("21", "V21", 21)
 Core/Protocol/Locations/BundleLayout.cs|{ "20", new Product("20", "TiaMcp.FoundationHost.exe", "--release-key") }
 Core/Protocol/Locations/BundleLayout.cs|{ "21", new Product("21", "TiaMcp.FoundationHost.exe", "--release-key") }
-Studio/Openness/V20/StudioRelease.cs|internal const string Key = "20";
-Studio/Openness/V21/StudioRelease.cs|internal const string Key = "21";
 # Explicit output formats (U7), builder defaults and validation fixtures.
 FoundationHost/OfflineBlockCompositionBuilders.cs|if (release != "21") throw new ArgumentException("Explicit output release 21 required.")
 FoundationHost/OfflineBlockCompositionBuilders.cs|OfflineCompositionBuilders.Build("BuildStructuredText", "21",

@@ -220,7 +220,7 @@ internal static partial class MergeCheck
                 var restore = Path.Combine(output, "table-restore.proj");
                 TableRestore(table.Select(row => row with { Path = Path.Combine(root, row.Path) })).Save(restore);
                 Exec("restore-table", dotnet, ["msbuild", restore, "-t:Restore", "-m:1", "-nodeReuse:false", .. properties]);
-                foreach (var kind in new[] { "Adapter", "Worker", "Studio" })
+                foreach (var kind in new[] { "Adapter", "Worker" })
                 {
                     var document = PrepareBuild.BuildTableDocument(table.Where(row => row.Kind == kind).Select(row => row with { Path = Path.Combine(root, row.Path) }));
                     document.Descendants("MSBuild").Single().SetAttributeValue("Targets", "Build");

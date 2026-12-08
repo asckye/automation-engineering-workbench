@@ -11,14 +11,13 @@ using TiaOpenness.Core.Inspection;
 namespace TiaOpenness.Gui.Services;
 
 /// <summary>VCI follows the tool registration advertised by the attached MCP session.</summary>
-internal sealed class McpVersionControlClient(McpProjectClient project, IVersionControlClient? readBridge = null) : IVersionControlClient
+internal sealed class McpVersionControlClient(McpProjectClient project) : IVersionControlClient
 {
-    private readonly IVersionControlClient bridge = readBridge ?? new ReadOnlyVciBridge(project.Session);
     private bool McpReads => new[] { "ListVersionControlWorkspaces", "GetVersionControlStatus" }
         .All(tool => project.Session.ToolSchema(tool) != null);
     internal string? BoundReleaseKey => (string?)project.Session.State?["releaseKey"];
-    internal bool UsesFallback => !McpReads && project.Session.SessionKey != null && (int?)project.Session.State?["binding"]?["processId"] > 0;
-    public bool CanRead => project.Session.SessionKey != null && (McpReads || bridge.CanRead)
+    internal bool ToolsMissing => !McpReads && project.Session.SessionKey != null && (int?)project.Session.State?["binding"]?["processId"] > 0;
+    public bool CanRead => project.Session.SessionKey != null && McpReads
         && (int?)project.Session.State?["binding"]?["processId"] > 0;
     public bool CanWrite => CanRead && McpReads && new[] { "CreateVersionControlWorkspace", "ConnectProjectToWorkspace", "SynchronizeVersionControlWorkspace" }
         .All(tool => project.Session.ToolSchema(tool) != null);
@@ -44,7 +43,7 @@ internal sealed class McpVersionControlClient(McpProjectClient project, IVersion
     }
     private async Task<JsonObject> Write(string tool, Dictionary<string, object?> arguments, bool dryRun)
     {
-        if (!CanWrite) throw new InvalidOperationException("VCI bridge reads only; writes require the MCP VCI tools.");
+        if (!CanWrite) throw new InvalidOperationException("VCI writes require the MCP VCI tools.");
         if (!dryRun) return await Apply(tool, arguments);
         arguments = await CandidateArguments(tool, arguments);
         bool candidate = project.Session.ToolSchema(tool)?["properties"]?["mode"] != null;
@@ -81,11 +80,9 @@ internal sealed class McpVersionControlClient(McpProjectClient project, IVersion
             throw new InvalidOperationException("The shared project changed after preview.");
         return await project.Read(tool, arguments);
     }
-    public async Task<bool> VcSupportedAsync() => CanRead && (McpReads
-        ? project.Session.ToolSchema("ListVersionControlWorkspaces") != null : await bridge.VcSupportedAsync());
+    public Task<bool> VcSupportedAsync() => Task.FromResult(CanRead);
     public async Task<List<WorkspaceInfo>> VcListWorkspacesAsync()
     {
-        if (!McpReads) return await bridge.VcListWorkspacesAsync();
         var data = Evidence(await Read("ListVersionControlWorkspaces", new()));
         return (data["workspaces"] as JsonArray ?? data["items"] as JsonArray ?? new())
             .Select(McpProjectClient.Decode).OfType<JsonObject>().Select(Model<WorkspaceInfo>).ToList();
@@ -122,7 +119,6 @@ internal sealed class McpVersionControlClient(McpProjectClient project, IVersion
     }
     public async Task<WorkspaceStatusReport> VcStatusAsync(string? name, bool changedOnly)
     {
-        if (!McpReads) return await bridge.VcStatusAsync(name, changedOnly);
         const string tool = "GetVersionControlStatus";
         var arguments = Target(tool, name); arguments["changedOnly"] = changedOnly;
         var data = Evidence(await Read(tool, arguments));
@@ -145,7 +141,6 @@ internal sealed class McpVersionControlClient(McpProjectClient project, IVersion
     }
     public async Task<WorkspaceDiff> VcDiffAsync(string? name, string? file)
     {
-        if (!McpReads) return await bridge.VcDiffAsync(name, file);
         var workspace = (await VcListWorkspacesAsync()).SingleOrDefault(w => w.Name == name);
         return workspace == null ? new() { Available = false } : GitWorkspaceDiff.Read(workspace.Name, workspace.RootPath, file);
     }
@@ -179,6 +174,5 @@ internal sealed class McpVersionControlClient(McpProjectClient project, IVersion
         if (dryRun && data["wouldSynchronize"] is JsonValue planned) result.Synchronized = (int)planned;
         return result;
     }
-    internal bool CancelRead() => bridge is ReadOnlyVciBridge fallback && fallback.CancelPending();
-    public void Dispose() => bridge.Dispose();
+    public void Dispose() { }
 }

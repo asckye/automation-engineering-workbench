@@ -1,0 +1,6 @@
+DATA_BLOCK "DB_SclValve"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+"FB_Valve2Pos"
+BEGIN
+END_DATA_BLOCK

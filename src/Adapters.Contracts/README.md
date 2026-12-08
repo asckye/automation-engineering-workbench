@@ -1,6 +1,6 @@
 # Adapter contracts (steps B, D and G)
 
-Status: Current · Last checked: 2026-12-07, ARCH-1C-1 domain folders
+Status: Current · Last checked: 2026-12-07, ARCH-2B-1
 
 
 Targets: net48 and net10.0. No Siemens or JSON dependency. Existing declarations keep
@@ -12,7 +12,9 @@ facets for the opt-in `StudioAdapter`. The Foundation adapter continues returnin
 null for these surfaces. [Adapter documentation](../Adapters/README.md)
 describes the separate Studio policy, release capabilities and STA ownership.
 The `Studio/` values preserve the original Studio DTO shapes in a distinct
-namespace; Core and bridge keep using their original DTOs until the host switch.
+namespace; Studio Core keeps its original DTOs. The Workbench uses only the MCP
+operator session; the Studio bridge and Studio adapter projects are deleted
+(ARCH-2B-1), and these interfaces go with ARCH-4 (P8-21f).
 
 This component is part of the shared FoundationHost and per-session worker architecture. Ported native tools live in `src/Adapters/Native`; shared declarations and host mappings live in `src/Shared`. Historical step tables below record the original migration. Current ownership and acceptance follow the architecture specification and generated catalogs.
 

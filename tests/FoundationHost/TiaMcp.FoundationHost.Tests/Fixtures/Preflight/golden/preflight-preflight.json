@@ -1,0 +1,207 @@
+{
+  "filesFound": 4,
+  "filesInspected": 4,
+  "blocksInspected": 3,
+  "findings": [
+    {
+      "file": "$FIXTURE/FC_Add.scl",
+      "rule": "block-comment",
+      "severity": "warning",
+      "message": "No block title/comment or source comment found."
+    },
+    {
+      "file": "$FIXTURE/FC_Add.scl",
+      "rule": "network-comment",
+      "severity": "info",
+      "message": "Network 1 has no title/comment."
+    },
+    {
+      "file": "$FIXTURE/FC_Add.scl",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "$FIXTURE/FC_Add.scl",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "$FIXTURE/FC_Add.scl",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "$FIXTURE/FC_AddBroken.scl",
+      "rule": "SCL003",
+      "severity": "warning",
+      "message": "\u0027=\u0027 at statement level; SCL assignment is \u0027:=\u0027 (comparison \u0027=\u0027 is only valid inside an expression).",
+      "line": 11
+    },
+    {
+      "file": "$FIXTURE/FC_AddBroken.scl",
+      "rule": "SCL001",
+      "severity": "error",
+      "message": "END_FUNCTION closes IF opened at line 10 (expected END_IF).",
+      "line": 12
+    },
+    {
+      "file": "$FIXTURE/FC_AddBroken.scl",
+      "rule": "duplicate-block-name",
+      "severity": "warning",
+      "message": "Also present in $FIXTURE/FC_Add.scl; inspect PLC/unit namespaces before treating as a collision."
+    },
+    {
+      "file": "$FIXTURE/FC_AddBroken.scl",
+      "rule": "block-comment",
+      "severity": "warning",
+      "message": "No block title/comment or source comment found."
+    },
+    {
+      "file": "$FIXTURE/FC_AddBroken.scl",
+      "rule": "network-comment",
+      "severity": "info",
+      "message": "Network 1 has no title/comment."
+    },
+    {
+      "file": "$FIXTURE/FC_AddBroken.scl",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "$FIXTURE/FC_AddBroken.scl",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "$FIXTURE/FC_AddBroken.scl",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB.xml",
+      "rule": "block-comment",
+      "severity": "warning",
+      "message": "No block title/comment or source comment found."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB.xml",
+      "rule": "network-comment",
+      "severity": "info",
+      "message": "Network 1 has no title/comment."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB_Copy.xml",
+      "rule": "duplicate-block-number",
+      "severity": "warning",
+      "message": "FB 1 also present in $FIXTURE/MCP_RC_FB.xml."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB_Copy.xml",
+      "rule": "block-comment",
+      "severity": "warning",
+      "message": "No block title/comment or source comment found."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB_Copy.xml",
+      "rule": "network-comment",
+      "severity": "info",
+      "message": "Network 1 has no title/comment."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB_Copy.xml",
+      "rule": "metadata-Author",
+      "severity": "info",
+      "message": "Export does not contain Author."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB_Copy.xml",
+      "rule": "metadata-Family",
+      "severity": "info",
+      "message": "Export does not contain Family."
+    },
+    {
+      "file": "$FIXTURE/MCP_RC_FB_Copy.xml",
+      "rule": "metadata-Version",
+      "severity": "info",
+      "message": "Export does not contain Version."
+    }
+  ],
+  "totalFindings": 24,
+  "failures": [],
+  "rules": [],
+  "dataComplete": true,
+  "qualityPassed": false,
+  "scope": "Only supplied export documents and selected policies. Not a Siemens style-guide certification, native compilation, hardware safety check or complete project/reference analysis. Unmatched custom rules are not evaluated, not passed.",
+  "semanticScope": {
+    "semanticRules": true,
+    "skipped": [],
+    "semanticNotCovered": [
+      {
+        "block": ".",
+        "reason": "Duplicate block names (FC_Add) suggest more than one PLC or unit in this directory. Cross-block results may mix programs."
+      },
+      {
+        "block": "FC_Add.scl",
+        "reason": "Text SCL/S7DCL is not indexed"
+      },
+      {
+        "block": "FC_AddBroken.scl",
+        "reason": "Text SCL/S7DCL is not indexed"
+      }
+    ]
+  },
+  "preflight": {
+    "passed": false,
+    "checks": [
+      {
+        "id": "syntax",
+        "status": "failed",
+        "findings": 2,
+        "notRun": [
+          "SCL lint of .s7dcl / SimaticML SCL networks"
+        ]
+      },
+      {
+        "id": "schemaAndNames",
+        "status": "failed",
+        "findings": 2,
+        "notRun": [
+          "xsd: no fragment validated",
+          "block numbers of text sources"
+        ]
+      },
+      {
+        "id": "semantic",
+        "status": "passed",
+        "findings": 0
+      }
+    ],
+    "notRun": [
+      "xsd: no schemaDirectory"
+    ]
+  }
+}

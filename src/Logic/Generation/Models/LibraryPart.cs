@@ -16,6 +16,26 @@ namespace TiaMcp.Logic.Generation
         public string Version { get; set; } = "";
         public LibraryPartTypesItemInterface Interface { get; set; } = new LibraryPartTypesItemInterface();
         public List<LibraryPartTypesItemImplementationsItem> Implementations { get; set; } = new List<LibraryPartTypesItemImplementationsItem>();
+        public Dictionary<string, string>? Title { get; set; }
+        public Dictionary<string, string>? Description { get; set; }
+        public string? ReturnType { get; set; }
+        public List<string>? Requires { get; set; }
+        public LibraryPartCallContract? CallContract { get; set; }
+    }
+
+    // Component-library call contract; never part of the plan fingerprints.
+    public sealed class LibraryPartCallContract
+    {
+        public LibraryPartCallContractTrigger? Trigger { get; set; }
+        public List<string>? RequiredObClasses { get; set; }
+        public List<List<string>>? MutuallyExclusivePins { get; set; }
+        public Dictionary<string, string>? RecommendedDefaults { get; set; }
+    }
+
+    public sealed class LibraryPartCallContractTrigger
+    {
+        public string Pin { get; set; } = "";
+        public string Kind { get; set; } = "";
     }
 
     public sealed class LibraryPartTypesItemInterface

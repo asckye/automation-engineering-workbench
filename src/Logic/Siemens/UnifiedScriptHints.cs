@@ -35,7 +35,7 @@ namespace TiaMcpServer.Siemens
             @"(?<![" + IdentifierPart + @")\]]\s*)(?:\+\+|--)\s*(?:[" + IdentifierPart + @"]+\s*\.\s*)*\G", RegexOptions.RightToLeft);
         private static readonly Regex CompoundAssignment = new Regex(@"\G(?:[+\-*/%&|^]|<<|>>|>>>|\*\*|\?\?|&&|\|\|)=");
 
-        private static string Mask(string text, out Dictionary<int, int> closing)
+        internal static string Mask(string text, out Dictionary<int, int> closing)
         {
             char[] masked = text.ToCharArray();
             var open = new Stack<int>();
@@ -118,6 +118,12 @@ namespace TiaMcpServer.Siemens
         internal static IEnumerable<JsonObject> Hints(string text)
         {
             var masked = Mask(text, out var closing);
+            foreach (var hint in Hints(text, masked, closing)) yield return hint;
+        }
+
+        // masked and closing are Mask(text)'s result, for callers that also use the masked text.
+        internal static IEnumerable<JsonObject> Hints(string text, string masked, Dictionary<int, int> closing)
+        {
             int line = 1, lineStart = 0, cursor = 0, screenLine = 0;
             foreach (Match m in Pattern.Matches(masked))
             {

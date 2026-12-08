@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using TiaOpenness.Client;
 using TiaOpenness.Contracts.Models;
 using TiaOpenness.Contracts.Rpc;
 using TiaOpenness.Gui.Services;

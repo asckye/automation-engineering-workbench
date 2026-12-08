@@ -13,7 +13,7 @@ using TiaMcpServer.Siemens;
 namespace TiaMcpServer.ModelContextProtocol
 {
     [McpServerToolType]
-    internal sealed class OfflineAnalysisTools
+    internal sealed partial class OfflineAnalysisTools
     {
         [McpServerTool(Name = "ComparePlcBlockDocuments"),
                 Description("[L2][Validation][READ] Semantic diff of two exported PLC block documents (SimaticML .xml, SIMATIC SD .s7dcl with sibling " +

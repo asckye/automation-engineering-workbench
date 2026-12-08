@@ -32,7 +32,7 @@ public sealed class AtlasService : IAtlasService
         string exports = Path.Combine(directory, "exports");
         Directory.CreateDirectory(exports);
         progress.Report(new AtlasProgress(0, request.BlockPaths.Count, request.SingleBlock ? request.BlockPaths[0] : request.DeviceId));
-        // Preserve the existing client's export method, arguments and bridge-thread ownership.
+        // Preserve the existing client's export method and arguments; the MCP engine owns the Openness thread.
         var exported = await _client.ExportBlocksAsync(request.DeviceId, request.BlockPaths, exports, ExportFormat.SimaticMl);
         if (exported.Requested != request.BlockPaths.Count || exported.Failed != 0 || exported.Succeeded != request.BlockPaths.Count
             || exported.Items.Count != request.BlockPaths.Count || exported.Items.Any(item => !item.Succeeded || !File.Exists(item.FilePath)))

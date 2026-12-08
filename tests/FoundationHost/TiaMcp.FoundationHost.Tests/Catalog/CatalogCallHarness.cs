@@ -140,6 +140,9 @@ internal sealed class CatalogCallHarness : IDisposable
             case "ManageStandardPackage" when (string?)args["action"] is "enable" or "disable":
                 TiaMcp.Generation.Tests.ComponentLibraryFixture.Install(StandardPackageStore.Create().UserRoot);
                 break;
+            case "ComparePlcBlockWithLibrary":
+                TiaMcp.Generation.Tests.ComponentLibraryFixture.Install(StandardPackageStore.Create().UserRoot);
+                break;
             case "GetGenerationRun" or "PublishGenerationRecord" when Guid.TryParseExact((string?)args["runId"], "N", out var runId):
                 string runsRoot = Directory.CreateDirectory(Path.Combine(DataLocations.Current.Root, "generation/runs")).FullName;
                 string id = runId.ToString("N");

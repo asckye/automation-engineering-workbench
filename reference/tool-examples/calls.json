@@ -2317,7 +2317,8 @@
           "Read ok, error and meta.outcome/execution/completeness first. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs.",
           "Retain data.evidence, data.executed and per-item result envelopes. Native behaviorPolicy=current carries UNVERIFIED_BEHAVIOR until acceptance.",
           "On a project-authored precondition refusal, read error.message and error.details.parameter for the exact reason and argument. Native or unknown exceptions retain generic privacy-safe messages; inspect the structured evidence without inferring unreported native details.",
-          "After attachment, verify data.projectFile exactly matches the selected discovery projectPath. Use that same exact value as expectedProjectFile on every real call."
+          "After attachment, verify data.projectFile exactly matches the selected discovery projectPath. Use that same exact value as expectedProjectFile on every real call.",
+          "data.libraries appears only when component libraries are enabled for AI use; search them with ListStandardPackages(query)."
         ],
         "note": "Call with no arguments. Reads this session’s cached attachment and project binding. After attachment, verify data.projectFile exactly matches the selected discovery projectPath. Use that same exact value as expectedProjectFile on every real call.",
         "verified": {
@@ -6725,6 +6726,9 @@
             "exampleValue": "<absolute PublicAPI Schemas folder for the selected TIA release>",
             "requiresBinding": true
           },
+          "guidelineProfile": {
+            "exampleValue": "plc-core"
+          },
           "semanticRules": {
             "exampleValue": true,
             "description": "Enable block-local and cross-block semantic hazard rules. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it."
@@ -6744,6 +6748,13 @@
               "directoryPath": "C:\\Examples",
               "semanticRules": true
             }
+          },
+          "guidelineProfile": {
+            "argumentsMode": "complete",
+            "arguments": {
+              "directoryPath": "C:\\Examples",
+              "guidelineProfile": "plc-core,wincc-unified"
+            }
           }
         },
         "validation": "Schema/managed fixture checks only. Newly enabled release behaviorPolicy=current / NOT RUN; VM acceptance pending.",
@@ -6751,6 +6762,8 @@
           "Read data.preflight.passed before a directory batch import. An empty directory or a truncated audit cannot pass.",
           "Each data.preflight.checks[].status gives the syntax, schemaAndNames or semantic verdict. Read findings for the affected files and lines.",
           "Read data.preflight.notRun and each check's notRun for gaps. A passing verdict with gaps covers only the checks that ran. The import preview checks conflicts with the project.",
+          "With enabled component libraries, data.preflight.checks has a libraryContracts row: library-contract-pin, -type, -trigger and -exclusive are errors in a call, library-contract-ob is a warning for a calling block reached from an OB class the card does not allow.",
+          "Without an enabled library the row is absent. Its notRun lists unindexed libraries, unresolved instances and pins that cannot be checked offline.",
           "stateful-on-temp is an error. Inspect the Temp instance or the edge-memory operand on the indicated bit pin.",
           "state-machine-deadend is a warning for a CASE jump to an undefined state and info for a branch without an exit. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it.",
           "multi-assign-coil checks global operands (DB members and PLC tags) only. It warns once per extra LAD/FBD assign coil on the same element or slice, including tag aliases at a %Q/%M address. The message lists the coil sites. Variable or expression indices, set/reset coils, SCL assignments and call or part outputs are excluded.",
@@ -6758,6 +6771,10 @@
           "Supply exports from one PLC per directory. Duplicate block names can indicate multiple PLCs or units and results may mix programs. Startup and PullOrPlugOfModules are excluded. semanticScope.semanticNotCovered lists the remaining OB classes, including error OBs. It also lists this directory-level gap, text sources, and unresolved calls or unread networks reachable from a classified OB.",
           "blockName and symbol locate each semantic finding. Network numbers start at one. CASE line numbers point to the original .scl file or the rendered SimaticML network, starting at one.",
           "When semanticRules is true, semanticScope.skipped lists each CASE that could not be evaluated, its location and the reason. A skipped CASE suppresses undefined-target warnings for its variable in that block. If its selector is not a plain variable, it suppresses those warnings for every variable in the block.",
+          "Read data.guideline.findings per rule with its domain tag and SIOS entry ID (81318674 plc-core, 109827603 wincc-unified). These hints never change qualityPassed.",
+          "data.guideline.notRun lists blocks a rule could not check; rules[].blocksChecked shows coverage. Reserved profile names are refused.",
+          "wincc-unified reads .js/.hmi.js files: data.guideline.scripts counts them, and a script that does not parse lists the loop and blocking rules in notRun.",
+          "PDF reports include data.preflight but omit data.guideline; use the JSON result or the HTML report for the guideline hints.",
           "This release retains its full catalog. Discovery and CallTool reach only this exact release's registered tools. Native block-path analysis is unsupported before V20; supply exported file paths. Unified offline artifacts require V19 or later and do not establish native import compatibility."
         ]
       },
@@ -6814,6 +6831,53 @@
           "This release retains its full catalog. Discovery and CallTool reach only this exact release's registered tools. Native block-path analysis is unsupported before V20; supply exported file paths. Unified offline artifacts require V19 or later and do not establish native import compatibility."
         ],
         "note": "Bind leftFilePath and rightFilePath to the two XML revisions. ExportPlcBlock returns the exact path in data.outputFile. V18 planned and readback XML comparisons passed in rows 57 and 58 and returned INVALID_ARGUMENT in row 59. V14 SP1 (rows 26–27), V19 (row 150), V20 (rows 59, 66, 73) and V21 (rows 80, 84, 92) recorded refusals involving DBs with UDT members or before/after recovery files."
+      },
+      "ComparePlcBlockWithLibrary": {
+        "arguments": {
+          "libraryBlock": "lib:example.components/FB_Valve2Pos",
+          "filePath": "C:\\Examples\\exports\\FB_ValveCopy.scl"
+        },
+        "parameters": {
+          "libraryBlock": {
+            "meaning": "Copy data.matches[].ref from ListStandardPackages(query) for the reference block.",
+            "tools": [
+              "ListStandardPackages"
+            ],
+            "requiresBinding": true
+          },
+          "filePath": {
+            "meaning": "Use the exported FB/FC file of the block to check.",
+            "tools": [
+              "ExportPlcBlock"
+            ],
+            "requiresBinding": true
+          },
+          "softwarePath": {
+            "exampleValue": "PLC_1"
+          },
+          "blockPath": {
+            "exampleValue": "<blockPath from ListPlcBlocks>",
+            "requiresBinding": true
+          },
+          "guidelineProfile": {
+            "exampleValue": "plc-core"
+          },
+          "offset": {
+            "exampleValue": 0
+          },
+          "limit": {
+            "exampleValue": 100
+          }
+        },
+        "operations": {},
+        "validation": "Offline fixture comparison; native blockPath export NOT RUN.",
+        "resultReading": [
+          "interfaceGaps reads from the library block to this block: missing, extra, typeDiffers, directionDiffers, defaultDiffers and returnDiffers rows, with counts for each kind.",
+          "metrics.delta is this block minus the library block; stateMachines lists deadSteps (states never entered) and deadEnds (states never left) per CASE selector, and findings gives the dead-end lines.",
+          "optimizations are hints with style-guide domain tags: basis library items come from the comparison, basis guideline items from the plc-core profile (SIOS 81318674); none of them is a verdict.",
+          "notRun names each part that was skipped and why, for example no line diff or library metrics when the library type is a globalLibrary or masterCopy without a source."
+        ],
+        "note": "Search the reference block with ListStandardPackages(query) first; official baseline libraries are user-supplied packages, never bundled."
       },
       "ExtractPlcBlockMetrics": {
         "arguments": {
@@ -7347,11 +7411,27 @@
       },
       "ListStandardPackages": {
         "arguments": {},
-        "operations": {},
-        "note": "Call with no arguments. Lists the validated standard packages available to this host. Offline inventory. Repository packages are read-only; exact installed id/version and canonical hashes are returned.",
+        "parameters": {
+          "query": {
+            "meaning": "Words from the block name, title, description or pin names; empty lists packages.",
+            "exampleValue": "valve",
+            "requiresBinding": false
+          }
+        },
+        "operations": {
+          "query": {
+            "argumentsMode": "complete",
+            "arguments": {
+              "query": "valve"
+            },
+            "meaning": "Search enabled component libraries for reusable blocks; returns interface cards."
+          }
+        },
+        "note": "Call with no arguments to list the validated standard packages, or with query to search enabled component libraries. Offline inventory. Repository packages are read-only; exact installed id/version and canonical hashes are returned.",
         "validation": "Offline contract and regression checks; native acceptance NOT RUN. No Openness calls.",
         "resultReading": [
-          "Read ok/error and meta.outcome/execution. data.contentHash binds every package resource; data.machineHash binds the complete canonical machine. A preview has executed=false. Inputs/target changes invalidate data.planHash; re-preview before execution."
+          "Read ok/error and meta.outcome/execution. data.contentHash binds every package resource; data.machineHash binds the complete canonical machine. A preview has executed=false. Inputs/target changes invalidate data.planHash; re-preview before execution.",
+          "With query, data.matches are interface cards: interface.in/out/inOut pins with type, optional default and comment; interfaceSource is declared, source or none; requires lists package blocks to import first and unresolved names outside the package; callContract states trigger, OB classes, exclusive pins and recommended defaults. Empty matches with an empty store is normal. issues lists packages that could not be indexed. Cards also list interface.static pins; warnings names pins where the declared interface differs from the source."
         ]
       },
       "DescribeStandardPackage": {
@@ -23561,6 +23641,9 @@
             "exampleValue": "<absolute PublicAPI Schemas folder for the selected TIA release>",
             "requiresBinding": true
           },
+          "guidelineProfile": {
+            "exampleValue": "plc-core"
+          },
           "semanticRules": {
             "exampleValue": true,
             "description": "Enable block-local and cross-block semantic hazard rules. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it."
@@ -23580,6 +23663,13 @@
               "directoryPath": "C:\\Examples",
               "semanticRules": true
             }
+          },
+          "guidelineProfile": {
+            "argumentsMode": "complete",
+            "arguments": {
+              "directoryPath": "C:\\Examples",
+              "guidelineProfile": "plc-core,wincc-unified"
+            }
           }
         },
         "validation": "Parameterized project call example; checked against this engine input schema. Bind target-dependent values before calling. Native execution NOT RUN.",
@@ -23587,13 +23677,19 @@
           "Read data.preflight.passed before a directory batch import. An empty directory or a truncated audit cannot pass.",
           "Each data.preflight.checks[].status gives the syntax, schemaAndNames or semantic verdict. Read findings for the affected files and lines.",
           "Read data.preflight.notRun and each check's notRun for gaps. A passing verdict with gaps covers only the checks that ran. The import preview checks conflicts with the project.",
+          "With enabled component libraries, data.preflight.checks has a libraryContracts row: library-contract-pin, -type, -trigger and -exclusive are errors in a call, library-contract-ob is a warning for a calling block reached from an OB class the card does not allow.",
+          "Without an enabled library the row is absent. Its notRun lists unindexed libraries, unresolved instances and pins that cannot be checked offline.",
           "stateful-on-temp is an error. Inspect the Temp instance or the edge-memory operand on the indicated bit pin.",
           "state-machine-deadend is a warning for a CASE jump to an undefined state and info for a branch without an exit. Evaluated CASE branches on the same variable share labels within a block. Each undefined-target warning points to the first assignment of that target value. Each label without an exit is reported at the first branch that names it.",
           "multi-assign-coil checks global operands (DB members and PLC tags) only. It warns once per extra LAD/FBD assign coil on the same element or slice, including tag aliases at a %Q/%M address. The message lists the coil sites. Variable or expression indices, set/reset coils, SCL assignments and call or part outputs are excluded.",
           "cross-ob-shared-write compares only ProgramCycle and CyclicInterrupt OB call trees. It reports an overlapping global symbol when either context writes. The location points to a writer. Interrupt-to-interrupt comparisons and unknown access directions are excluded.",
           "Supply exports from one PLC per directory. Duplicate block names can indicate multiple PLCs or units and results may mix programs. Startup and PullOrPlugOfModules are excluded. semanticScope.semanticNotCovered lists the remaining OB classes, including error OBs. It also lists this directory-level gap, text sources, and unresolved calls or unread networks reachable from a classified OB.",
           "blockName and symbol locate each semantic finding. Network numbers start at one. CASE line numbers point to the original .scl file or the rendered SimaticML network, starting at one.",
-          "When semanticRules is true, semanticScope.skipped lists each CASE that could not be evaluated, its location and the reason. A skipped CASE suppresses undefined-target warnings for its variable in that block. If its selector is not a plain variable, it suppresses those warnings for every variable in the block."
+          "When semanticRules is true, semanticScope.skipped lists each CASE that could not be evaluated, its location and the reason. A skipped CASE suppresses undefined-target warnings for its variable in that block. If its selector is not a plain variable, it suppresses those warnings for every variable in the block.",
+          "Read data.guideline.findings per rule with its domain tag and SIOS entry ID (81318674 plc-core, 109827603 wincc-unified). These hints never change qualityPassed.",
+          "data.guideline.notRun lists blocks a rule could not check; rules[].blocksChecked shows coverage. Reserved profile names are refused.",
+          "wincc-unified reads .js/.hmi.js files: data.guideline.scripts counts them, and a script that does not parse lists the loop and blocking rules in notRun.",
+          "PDF reports include data.preflight but omit data.guideline; use the JSON result or the HTML report for the guideline hints."
         ]
       },
       "BindUnifiedHmiButtonPressedTag": {
@@ -24155,6 +24251,53 @@
         "resultReading": [
           "An .awl side adds signature. Inspect added, removed, typeChanged, sectionChanged and orderChanged for top-level Input, Output, InOut and Return members."
         ]
+      },
+      "ComparePlcBlockWithLibrary": {
+        "arguments": {
+          "libraryBlock": "lib:example.components/FB_Valve2Pos",
+          "filePath": "C:\\Examples\\exports\\FB_ValveCopy.scl"
+        },
+        "parameters": {
+          "libraryBlock": {
+            "meaning": "Copy data.matches[].ref from ListStandardPackages(query) for the reference block.",
+            "tools": [
+              "ListStandardPackages"
+            ],
+            "requiresBinding": true
+          },
+          "filePath": {
+            "meaning": "Use the exported FB/FC file of the block to check.",
+            "tools": [
+              "ExportPlcBlock"
+            ],
+            "requiresBinding": true
+          },
+          "softwarePath": {
+            "exampleValue": "PLC_1"
+          },
+          "blockPath": {
+            "exampleValue": "<blockPath from ListPlcBlocks>",
+            "requiresBinding": true
+          },
+          "guidelineProfile": {
+            "exampleValue": "plc-core"
+          },
+          "offset": {
+            "exampleValue": 0
+          },
+          "limit": {
+            "exampleValue": 100
+          }
+        },
+        "operations": {},
+        "validation": "Offline fixture comparison; native blockPath export NOT RUN.",
+        "resultReading": [
+          "interfaceGaps reads from the library block to this block: missing, extra, typeDiffers, directionDiffers, defaultDiffers and returnDiffers rows, with counts for each kind.",
+          "metrics.delta is this block minus the library block; stateMachines lists deadSteps (states never entered) and deadEnds (states never left) per CASE selector, and findings gives the dead-end lines.",
+          "optimizations are hints with style-guide domain tags: basis library items come from the comparison, basis guideline items from the plc-core profile (SIOS 81318674); none of them is a verdict.",
+          "notRun names each part that was skipped and why, for example no line diff or library metrics when the library type is a globalLibrary or masterCopy without a source."
+        ],
+        "note": "Search the reference block with ListStandardPackages(query) first; official baseline libraries are user-supplied packages, never bundled."
       },
       "CompareProjects": {
         "arguments": {
@@ -28470,7 +28613,8 @@
           "Read ok, error and meta.outcome/execution/completeness first. After OUTCOME_UNKNOWN, only that call is unknown. Inspect the target before repeating it; never replay it automatically. GetSessionState lists unsettled request IDs.",
           "Retain data.evidence, data.executed and per-item result envelopes. Native behaviorPolicy=current carries UNVERIFIED_BEHAVIOR until acceptance.",
           "On a project-authored precondition refusal, read error.message and error.details.parameter for the exact reason and argument. Native or unknown exceptions retain generic privacy-safe messages; inspect the structured evidence without inferring unreported native details.",
-          "After attachment, verify data.projectFile exactly matches the selected discovery projectPath. Use that same exact value as expectedProjectFile on every real call."
+          "After attachment, verify data.projectFile exactly matches the selected discovery projectPath. Use that same exact value as expectedProjectFile on every real call.",
+          "data.libraries appears only when component libraries are enabled for AI use; search them with ListStandardPackages(query)."
         ],
         "note": "Call with no arguments. Reads this session’s cached attachment and project binding. After attachment, verify data.projectFile exactly matches the selected discovery projectPath. Use that same exact value as expectedProjectFile on every real call.",
         "verified": {
@@ -44352,11 +44496,27 @@
       },
       "ListStandardPackages": {
         "arguments": {},
-        "operations": {},
-        "note": "Call with no arguments. Lists the validated standard packages available to this host. Offline inventory. Repository packages are read-only; exact installed id/version and canonical hashes are returned.",
+        "parameters": {
+          "query": {
+            "meaning": "Words from the block name, title, description or pin names; empty lists packages.",
+            "exampleValue": "valve",
+            "requiresBinding": false
+          }
+        },
+        "operations": {
+          "query": {
+            "argumentsMode": "complete",
+            "arguments": {
+              "query": "valve"
+            },
+            "meaning": "Search enabled component libraries for reusable blocks; returns interface cards."
+          }
+        },
+        "note": "Call with no arguments to list the validated standard packages, or with query to search enabled component libraries. Offline inventory. Repository packages are read-only; exact installed id/version and canonical hashes are returned.",
         "validation": "Offline contract and regression checks; native acceptance NOT RUN. No Openness calls.",
         "resultReading": [
-          "Read ok/error and meta.outcome/execution. data.contentHash binds every package resource; data.machineHash binds the complete canonical machine. A preview has executed=false. Inputs/target changes invalidate data.planHash; re-preview before execution."
+          "Read ok/error and meta.outcome/execution. data.contentHash binds every package resource; data.machineHash binds the complete canonical machine. A preview has executed=false. Inputs/target changes invalidate data.planHash; re-preview before execution.",
+          "With query, data.matches are interface cards: interface.in/out/inOut pins with type, optional default and comment; interfaceSource is declared, source or none; requires lists package blocks to import first and unresolved names outside the package; callContract states trigger, OB classes, exclusive pins and recommended defaults. Empty matches with an empty store is normal. issues lists packages that could not be indexed. Cards also list interface.static pins; warnings names pins where the declared interface differs from the source."
         ]
       },
       "DescribeStandardPackage": {

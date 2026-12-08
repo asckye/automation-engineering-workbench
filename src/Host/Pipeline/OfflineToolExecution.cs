@@ -176,7 +176,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
         internal static ResponseMessage AnalysisFailure(string toolName, JsonObject meta, Exception cause)
         {
-            if (toolName == "ComparePlcBlockDocuments"
+            if (toolName is "ComparePlcBlockDocuments" or "ComparePlcBlockWithLibrary"
                 && TiaMcp.Logic.V4.HostBehavior.WorkerReplyEvidence(toolName, cause)?.TryGetValue("nativeMessage", out var reason) == true
                 && reason.ValueKind == JsonValueKind.String)
                 meta["nativeMessage"] = TiaMcp.Logic.V4.HostBehavior.SafeDiagnostic(reason.GetString());

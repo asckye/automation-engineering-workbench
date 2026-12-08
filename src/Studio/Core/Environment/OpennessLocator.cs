@@ -38,7 +38,7 @@ namespace TiaOpenness.Core.Environment
         private const string ModularAssembly = "Siemens.Engineering.Base.dll";
         private const string ModularSubfolder = "net48";
 
-        /// <summary>Explicit local SDK directory for an offline bridge invocation.</summary>
+        /// <summary>Explicit local SDK directory for an offline invocation.</summary>
         public static string PublicApiDirectory { get; set; }
 
         /// <summary>All installations found, newest version first.</summary>

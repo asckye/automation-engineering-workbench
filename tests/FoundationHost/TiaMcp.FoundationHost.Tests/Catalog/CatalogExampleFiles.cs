@@ -274,6 +274,8 @@ internal sealed class CatalogExampleFiles(string release, string fixtureRoot, st
         else if (Path.GetExtension(path).Equals(".xml", StringComparison.OrdinalIgnoreCase)) WriteXml(tool, path);
         else if (Path.GetExtension(path).Equals(".awl", StringComparison.OrdinalIgnoreCase))
             File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Migration", "FB_Valve.awl"), path);
+        else if (tool == "ComparePlcBlockWithLibrary" && key == "filePath")
+            File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "LibraryCompare", "FB_ValveCopy.scl"), path);
         else if (Path.GetExtension(path) == ".scl") File.Copy(Path.Combine(Languages, "FC_Add.scl"), path);
         else if (tool == "ManageMachineDescription" && key == "inputPath")
             File.Copy(Path.Combine(Repository, "templates/standards/tiamcp.basic/examples/machine.json"), path);

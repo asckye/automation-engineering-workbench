@@ -40,7 +40,6 @@
 | MCP 宿主 | `runtime/v<发布键>/TiaMcp.FoundationHost.exe` 与 `release-key.txt` | net10，随包 .NET 10 | MCP 传输、工具目录、参数校验、预检、审批、审计、调用日志、Openness 通道和宿主本地工具 |
 | PLC worker | `runtime/v<发布键>/worker/TiaMcp.PlcWorker.<发布键>.exe` | net48 | 每个 MCP 会话一个，是唯一接触 Siemens 对象的进程 |
 | Foundation 适配器 | `worker/TiaMcp.Adapter.<发布键>.dll` | net48 | 同一份源码按各版精确 PublicAPI 编译八次 |
-| Studio 桥接 | `runtime/studio/bridge/` | net48 | 迁移期遗留，只供 V16–V19 版本控制页只读 VCI（第 2.7 节） |
 | 更新器 | `runtime/tools/TiaMcp.Updater.exe` | net48 | 交付包更新与回滚（第 3.5 节） |
 | 写入防护钩子 | `runtime/tools/TiaMcp.WriteGuard.exe` | net10 | Claude Code 插件的客户端侧写入钩子（SEC-13） |
 
@@ -178,11 +177,10 @@
 | 项目 | 现状 | 计划 |
 |---|---|---|
 | 引擎残留 | 引擎程序已删除，宿主以退出码 64 拒绝 `--engine-*`；Q2/Q3 已删除 `src/Engine` 残余源码、宿主引擎客户端和死条件分支；worker 协议的 `ChannelProfile.Engine` 仍在；共享工具流程目录已改为 `src/ToolPipeline` | 后续精简（[开发计划](../plan/plan.md)） |
-| Studio 桥接与 Studio 适配器 | 工作台项目与版本控制页使用 MCP 操作端；保留的桥接仍使用 WorkerChannel 的 Studio profile，旧桥接与适配器代码待清理 | P8-21f |
+| Studio 桥接与 Studio 适配器 | 已删除：桥接、客户端与 8 个 Studio Openness 工程（ARCH-2B-1），交付包不再含 `runtime/studio/bridge/`，更新时由更新器清除；Studio Core 内桥接残留、`TiaSharedAdapterPaths` 开关和 `BundleLayout` 桥接路径（ARCH-2B-2）；Foundation 适配器中的 Studio 原生源码随 ARCH-4（P8-21f） | ARCH-4（P8-21f） |
 | 八版对外呈现 | 八版默认精简目录、共用服务器说明，公开档案名统一为 `plc-foundation`；工具集合按各版能力提供 | P8-04n1 已合并（N1-PORT）；行为路由统一仍见 UNIFY-1 |
 | 一项功能一个实现 | V21 上部分重复的旧工具失败 | DES-2 |
 | 工作台控制端到端 | 真实宿主加真实工作台的验收未完成 | P8-20e |
-| Studio 可选共享适配器路径 | `TiaSharedAdapterPaths` 仍由 Studio 工程使用，默认 `false`，`prepare` 显式设为 `false`；它不再选择引擎路径 | 真机验收、P8-21f |
 | Foundation 绑定快照 | 观测原语已有，worker 生命周期未接入，附着仍只凭 PID（第 7 节） | 未排期 |
 | 真机验收 | 八版 D1 行为族与已移植族为 `NOT RUN`；预发布由测试者使用，我们按真机核对清单做 VM 回归 | [ADR 0020](decisions/0020-prereleases-tested-by-users.md)、[真机台账](../reference/real-machine-ledger.md) |
 
@@ -222,14 +220,14 @@ runtime/v<发布键>/        （八个发布键相同）
 
 | TIA 版本 | 注册工具数 | lite 档 |
 |---|---:|---:|
-| V14 SP1 | 288 | 93 |
-| V15.1 | 329 | 96 |
-| V16 | 355 | 96 |
-| V17 | 378 | 96 |
-| V18 | 403 | 98 |
-| V19 | 479 | 98 |
-| V20 | 500 | 101 |
-| V21 | 519 | 104 |
+| V14 SP1 | 289 | 94 |
+| V15.1 | 330 | 97 |
+| V16 | 356 | 97 |
+| V17 | 379 | 97 |
+| V18 | 404 | 99 |
+| V19 | 480 | 99 |
+| V20 | 501 | 102 |
+| V21 | 520 | 105 |
 <!-- generated:tool-counts:end -->
 
 交付包由 `prepare` 按 [`delivery-files.json`](../../scripts/operations/delivery-files.json) 过滤 Git 文件集，再加入清单中的运行文件，排除 `runtime/verification/`；开发源码、检查脚本和开发文档不分发，不能只复制 EXE。文件清单 `manifest/multi-version-build.json` 只在暂存目录生成，不入 Git；工具范围见[版本工具矩阵](../reference/version-tools.md)。已发布的归档保留各自记录的范围。
@@ -262,8 +260,8 @@ runtime/v<发布键>/        （八个发布键相同）
 | MCP 安装输出 | `runtime/v14sp1`、`runtime/v15.1`、`runtime/v16`–`runtime/v21` |
 | PLC worker 开发输出 | `src/PlcWorker/bin/<发布键>/<configuration>/net48` |
 | Foundation 开发输出 | `src/FoundationHost/bin/<configuration>/net10.0` |
-| 工作台安装输出 | `runtime/studio`、`runtime/studio/bridge` |
-| 工作台开发输出 | `src/Studio/Gui/bin/<configuration>/net10.0-windows` 及其 `bridge` 子目录 |
+| 工作台安装输出 | `runtime/studio` |
+| 工作台开发输出 | `src/Studio/Gui/bin/<configuration>/net10.0-windows` |
 | 随包独立工具与 .NET 运行时 | `runtime/tools`、`runtime/dotnet`；apphost 先找 `../dotnet`，再找 `DOTNET_ROOT` 和已安装的 .NET |
 
 | 资源 | 包根相对路径 |
@@ -286,7 +284,7 @@ runtime/v<发布键>/        （八个发布键相同）
 
 #### 软件自身的数据目录
 
-[`DataLocations.cs`](../../src/Core/Protocol/Locations/DataLocations.cs) 在进程首次使用时确定一个数据根；宿主、工作台和 Studio 桥接进程只用 `TiaMcp.Core.Protocol` 中的一份，worker 和适配器链接的副本经 AppDomain 数据共享同一选择；之后不因环境变量或目录权限变化重新选择：
+[`DataLocations.cs`](../../src/Core/Protocol/Locations/DataLocations.cs) 在进程首次使用时确定一个数据根；宿主和工作台只用 `TiaMcp.Core.Protocol` 中的一份，worker 和适配器链接的副本经 AppDomain 数据共享同一选择；之后不因环境变量或目录权限变化重新选择：
 
 1. 非空的 `TIA_MCP_DATA_DIRECTORY`：必须是绝对路径；无效或不可写时报错，不静默回退。
 2. 启动时选定包根下的 `data`：创建目录并写入、删除一个小探测文件，成功才采用。

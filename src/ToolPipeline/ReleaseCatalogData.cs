@@ -43,7 +43,9 @@ internal sealed record ReleaseCatalogData(string Instructions, bool HasLite, boo
 
     private const string DiscoveryInstructions = ToolUsageCatalog.Instructions +
         " FindTools searches the complete release catalog, including tools omitted by the lite profile; CallTool invokes a discovered tool. " +
-            "InitializeEnvironment reports the current connection and environment. " + ParameterInstructions;
+            "InitializeEnvironment reports the current connection and environment. " +
+            "When GetSessionState data.libraries lists enabled component libraries, search them with ListStandardPackages(query) and reuse a matching " +
+            "block's interface card before writing a new PLC block. " + ParameterInstructions;
 
     private static readonly Lazy<MethodInfo[]> s_attributedMethods = new(() => typeof(EngineHostPipeline).Assembly
         .GetTypes().SelectMany(type => type.GetMethods())

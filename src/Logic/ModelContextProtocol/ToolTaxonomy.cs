@@ -50,7 +50,7 @@ namespace TiaMcpServer.ModelContextProtocol
         // File analysis, update discovery and SDK type inspection do not borrow a portal.
         private static readonly HashSet<string> WithoutPortal = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            "ComparePlcBlockDocuments", "ExtractPlcBlockMetrics", "GeneratePlcDocumentation", "AuditEngineeringExports",
+            "ComparePlcBlockDocuments", "ComparePlcBlockWithLibrary", "ExtractPlcBlockMetrics", "GeneratePlcDocumentation", "AuditEngineeringExports",
             "CheckProductUpdate", "RunPlcCompanionTool", "ListUnifiedHmiApiTypes", "DescribeUnifiedScreenItemType",
             "RunHmiActionScriptRecipeSafetySelfTest", "RunClassicHmiTemporaryImportPreflight"
         };

@@ -37,21 +37,9 @@
     </Project>
   </Folder>
   <Folder Name="/Studio/">
-    <Project Path="src/Studio/Bridge/TiaOpenness.Bridge.csproj" />
-    <Project Path="src/Studio/Client/TiaOpenness.Client.csproj" />
     <Project Path="src/Studio/Contracts/TiaOpenness.Contracts.csproj" />
     <Project Path="src/Studio/Core/TiaOpenness.Core.csproj" />
     <Project Path="src/Studio/Gui/TiaOpenness.Gui.csproj" />
-  </Folder>
-  <Folder Name="/Studio/Openness/">
-    <Project Path="src/Studio/Openness/V14Sp1/StudioOpenness.V14Sp1.csproj" />
-    <Project Path="src/Studio/Openness/V15_1/StudioOpenness.V15_1.csproj" />
-    <Project Path="src/Studio/Openness/V16/StudioOpenness.V16.csproj" />
-    <Project Path="src/Studio/Openness/V17/StudioOpenness.V17.csproj" />
-    <Project Path="src/Studio/Openness/V18/StudioOpenness.V18.csproj" />
-    <Project Path="src/Studio/Openness/V19/StudioOpenness.V19.csproj" />
-    <Project Path="src/Studio/Openness/V20/StudioOpenness.V20.csproj" />
-    <Project Path="src/Studio/Openness/V21/StudioOpenness.V21.csproj" />
   </Folder>
   <Folder Name="/Tests/KeptCode/">
     <Project Path="tests/Fixtures/TiaMcp.Offline.Fixtures/TiaMcp.Offline.Fixtures.csproj" />

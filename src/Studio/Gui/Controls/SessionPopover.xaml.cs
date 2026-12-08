@@ -82,7 +82,7 @@ public partial class SessionPopover : UserControl
             panel.Selected = null;
         }
         SetHeading(_model.HasMcpPanel);
-        // Both the bridge and the shared worker use the release's Openness owner apartment.
+        // The MCP engine's PLC worker uses the release's Openness owner apartment.
         VersionMenuButton.Visibility = _model.HasMcpPanel && session.CanSelectRelease ? Visibility.Visible : Visibility.Collapsed;
         Release.Text = release.DisplayName + " · " + release.OwnerApartment;
         bool lost = !session.IsConnected && session.OpenProjectFile.Length > 0;

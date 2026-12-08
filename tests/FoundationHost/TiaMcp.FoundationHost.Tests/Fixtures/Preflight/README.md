@@ -17,4 +17,10 @@ We ran `PlcSchemaValidation.Validate` with the test's v5 schema and invariant UI
 To capture them again, build a console program against a `git archive 0f18c56e` copy of `src/Logic` and its dependencies
 (`src/Shared`, `src/Adapters.Contracts`, `third_party/TiaGitAddIn.Core`, the build props) that calls `Audit(dir, "[]", "", 100, semantic)`
 and `Validate`, replaces the prefix, and writes indented JSON with LF line endings.
+`preflight-preflight.json` and `simaticml-21-preflight.json` were captured from commit `326d1fa0f`, before the library contract check.
+That commit has neither the check nor its test, so a reduced copy of the capture branch of
+`LibraryContractPreflightTests.Without_libraries_the_output_is_byte_identical` was run against a `326d1fa0f` checkout. It calls the public
+`Audit(dir, "[]", "", 100, preflight: true)` on this directory and `SimaticMl/21`, replaces the fixture prefix with `$FIXTURE/` and writes
+indented JSON with LF line endings. The test compares the current output with these files; its `TIA_MCP_UPDATE_GOLDEN=1` branch would
+capture the current code instead.
 `golden/` holds only `.json` files, which the audit ignores; do not put `.xml`, `.scl`, `.s7dcl` or `.aml` files there.

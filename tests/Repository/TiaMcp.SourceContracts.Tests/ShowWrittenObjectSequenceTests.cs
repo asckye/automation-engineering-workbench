@@ -69,7 +69,8 @@ public sealed class ShowWrittenObjectSequenceTests
             "plc-scl-block", "plc-s7dcl-import", "plc-builder", "export-import-block", "plc-scl-block-foundation",
             "foundation-write-tags", "foundation-tag-table-round-trip", "foundation-block-round-trip", "plc-xml-round-trip",
             "stage-scl-function-plc-foundation", "stage-scl-udt-plc-foundation", "stage-program-overwrite-plc-foundation",
-            "stage-scl-function", "stage-scl-udt", "stage-program-overwrite" }.Select(id => new object[] { id });
+            "stage-scl-function", "stage-scl-udt", "stage-program-overwrite", "library-first-batch-generate-plc-foundation",
+            "library-first-batch-generate" }.Select(id => new object[] { id });
 
     [Theory, MemberData(nameof(WritingSequences))]
     public void Plc_writing_sequences_finish_by_showing_the_written_objects(string id)

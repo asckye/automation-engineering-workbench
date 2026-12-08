@@ -1,4 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><StudioReleaseKey>21</StudioReleaseKey><StudioApiVersion>21.0.0.0</StudioApiVersion></PropertyGroup>
-  <Import Project="../Studio.Common.props" />
-</Project>

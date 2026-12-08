@@ -7,7 +7,6 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using TiaOpenness.Client;
 using TiaOpenness.Contracts.Models;
 using TiaOpenness.Contracts.Models.Errors;
 using TiaOpenness.Core.Abstractions;

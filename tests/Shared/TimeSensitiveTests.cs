@@ -44,10 +44,8 @@ namespace TiaMcp.Engine.Tests.Shared
             ["TiaMcp.WorkerChannel.Tests.PreviewRuleTests"] = "40 ms dispatch deadline.",
             ["TiaMcp.WorkerChannel.Tests.EngineProfileTests"] = "Bounded channel handshake.",
             ["TiaMcp.WorkbenchControl.Tests.PipeSecurityTests"] = "Real pipe connection protected by a hang guard.",
-            ["TiaOpenness.Core.Tests.BridgeChannelTests"] = "Synthetic bridge process startup, 500 ms timeout and bounded shutdown.",
             ["TiaOpenness.Core.Tests.GitWorkspaceDiffTests"] = "Temporary repository child startup/exit within thirty seconds.",
             ["TiaOpenness.Core.Tests.CallJournalTests"] = "Live audit notification completion protected by a hang guard.",
-            ["TiaOpenness.Core.Tests.IntegrationTests"] = "Synthetic bridge process connect/dispatch budgets.",
             ["TiaOpenness.Gui.Tests.ResponsivenessTests"] = "Reader throttling, latency measurement and bounded lock recovery.",
             ["TiaOpenness.Gui.Tests.ResponsivenessHarness"] = "Opt-in dispatcher p95/max latency and idle CPU thresholds.",
             ["TiaOpenness.Gui.Tests.WorkbenchControlLoadTests"] = "Continuous dispatcher and control pressure; functional completion checks.",
@@ -274,19 +272,6 @@ namespace TiaMcp.Engine.Tests.Shared
                 "BothEndpointsRequireTheCurrentUser",
                 "BothEndpointsRequireTheExactResolvedImage"
             },
-            ["TiaOpenness.Core.Tests.BridgeChannelTests"] = new[] {
-                "Chinese_stderr_round_trips_through_the_real_bridge_start_and_log_reader",
-                "Mock_hello_refuses_wrong_identity_without_sending_a_call",
-                "Every_Studio_error_keeps_its_code_message_and_diagnostics",
-                "Cancellation_before_dispatch_does_not_send_or_consume_an_id",
-                "Mock_result_keeps_the_previous_client_date_conversion",
-                "Killed_bridge_is_never_restarted_or_replayed",
-                "Failure_after_dispatch_faults_the_session_without_replay",
-                "Bridge_killed_during_mock_import_is_not_replayed",
-                "Dispose_ends_the_owned_mock_bridge",
-                "Handled_Studio_errors_preserve_the_outcome_and_keep_the_same_bridge_usable",
-                "Raw_error_data_and_progress_payload_survive_the_channel_envelope"
-            },
             ["TiaOpenness.Core.Tests.GitWorkspaceDiffTests"] = new[] {
                 "Tracked_block_edit_reports_added_and_removed_lines",
                 "New_mapped_block_without_extension_resolves_actual_unicode_filename",
@@ -296,12 +281,6 @@ namespace TiaMcp.Engine.Tests.Shared
             },
             ["TiaOpenness.Core.Tests.CallJournalTests"] = new[] {
                 "Live_polling_and_disposal_follow_file_changes"
-            },
-            ["TiaOpenness.Core.Tests.IntegrationTests"] = new[] {
-                "Native_contract_connects_opens_browses_exports_imports_compiles_saves_and_disconnects",
-                "Native_contract_runs_workspace_preview_map_status_sync_and_local_diff",
-                "Native_errors_do_not_break_the_next_normal_request",
-                "Doctor_runs_through_real_bridge_without_loading_a_native_session"
             },
             ["TiaOpenness.Gui.Tests.ResponsivenessTests"] = new[] {
                 "Idle_services_do_not_notify_and_repeated_reads_keep_rows_and_redacted_json",

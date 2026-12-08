@@ -303,7 +303,6 @@ Official APIs in this family that no 4.0 tool uses:
 - `ProjectComposition.Retrieve` with `ProjectOpenMode` (V15.1–V21).
 - `LocalSessionComposition.OpenServerProject` and `ProjectServer.CreateLocalSession`, `AddProjectToServer`, `DeleteLocalSessionFromServer`, `SetHostName`, `SetPort`, `SetProtocol` (17-21). `ManageMultiuserSession` does not claim them.
 - `ProjectBase.ExportProjectTexts(FileInfo, Language, IEnumerable<Language>, IEnumerable<TextCategory>, IEnumerable<IEngineeringObject>)` (21 only). `ExportProjectTexts` uses the culture-pair overload that exists on all eight releases.
-- The Workbench Studio session (`TiaOpenness.Bridge`) has no process picker: with several running TIA Portal processes it refuses and lists them instead of attaching to the first one.
 
 Not verified on a real TIA Portal: every row above. In particular the headless behaviour of a protected project without credentials, the dialog texts that reach Confirmation or Notification, whether Ok-only acknowledgement and Notification.IsHandled suppress a dialog, whether the Win32 title probe identifies an unreported modal window, whether `UmacCredentials` is supplied in `AuthenticationEventArgs`, and whether a worker-started headless TIA Portal outlives the worker.
 

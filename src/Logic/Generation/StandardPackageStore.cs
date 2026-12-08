@@ -139,8 +139,16 @@ namespace TiaMcp.Logic.Generation
             result["effectiveHash"] = package.ContentHash;
             result["coverage"] = Coverage(package);
             result["errors"] = new JsonArray();
-            result["selfChecks"] = IsComponentLibrary(package) ? new JsonArray() : SelfChecks(package);
+            bool component = IsComponentLibrary(package);
+            result["selfChecks"] = component ? new JsonArray() : SelfChecks(package);
             result["nativeAcceptance"] = "NOT RUN";
+            if (component)
+            {
+                // Index findings are reported, never a validity failure: the document itself is valid.
+                var index = LibraryInterfaceIndexer.Index(package);
+                result["cards"] = index.Cards.Count;
+                result["indexErrors"] = IndexErrors(index.Errors);
+            }
             return result;
         }
 
@@ -202,6 +210,8 @@ namespace TiaMcp.Logic.Generation
                 package = Fork(package, newId, newVersion);
             }
             if (action != "remove") Effective(package);
+            var indexErrors = action == "import" && IsComponentLibrary(package) ? LibraryInterfaceIndexer.Index(package).Errors
+                : Array.Empty<GenerationValidationError>();
             string target;
             byte[]? zip = null;
             if (action == "export")
@@ -234,6 +244,7 @@ namespace TiaMcp.Logic.Generation
                 ["sourceHash"] = entry?.Package.ContentHash ?? package.ContentHash, ["archiveHash"] = zip == null ? null : CanonicalJson.HashBytes(zip) };
             string hash = CanonicalJson.Hash(CanonicalJson.Parse(plan.ToJsonString()));
             result["planHash"] = hash;
+            if (indexErrors.Count != 0) result["indexErrors"] = IndexErrors(indexErrors);
             RequirePlan(dryRun, expectedPlanHash, hash);
             if (dryRun)
             {

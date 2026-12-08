@@ -84,7 +84,7 @@ public sealed class WorkbenchActivity : ObservableObject, IDisposable
         if (kind.HasValue) Feedback?.Invoke(this, new(_status, kind.Value, _operationSource.Value ?? key));
     }
 
-    /// <summary>For text that is already final - an exception message from the bridge.</summary>
+    /// <summary>For text that is already final - an exception message from the operator session.</summary>
     private void SetStatusLiteral(string text)
     {
         _statusKey = null;

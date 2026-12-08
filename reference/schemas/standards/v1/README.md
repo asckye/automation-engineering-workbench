@@ -11,6 +11,14 @@ global library types by `library` and `typePath`. Siemens library files are neve
 Libraries start enabled for AI use. `ManageStandardPackage` saves switch changes in
 `data/standards/library-state.json`.
 
+Library types may also carry search and reuse fields: `title`, `description`, `returnType` (FC only),
+`requires` (type ids of the same package that a type without sources needs) and, in component
+libraries, `callContract` (`trigger` pin and edge, `requiredObClasses`, `mutuallyExclusivePins`,
+`recommendedDefaults`). `ListStandardPackages(query)` turns each type of an enabled component library
+into an interface card with pins, start values, dependencies and the call contract. The card `ref`
+`lib:<packageId>/<name>` is a search handle, not a type reference, and is never written into package
+documents.
+
 | Schema | Document |
 |---|---|
 | [package](package.schema.json) | Standard package manifest, SemVer, targets, dependencies, languages and file inventory |

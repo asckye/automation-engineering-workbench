@@ -156,8 +156,8 @@
     "en": "P8-81c VM item 2 · session.md F2: OpenProject/RetrieveProjectArchive of a UMAC-protected project with correct, wrong and missing credentials on 15.1-21; the exception type TIA throws without credentials (if it is not `EngineeringSecurityException`, the outcome stays unknown); on 17-21 whether `TiaPortal.Authentication` is raised in a headless session and whether `AuthenticationEventArgs.UmacCredentials` is non-null for the handler; `Global` users through a UMC server."
   },
   {
-    "zh": "P8-81c VM item 3 · session.md F3: 验证 V20/V21 Studio bridge 在 MTA 线程附加、打开、导出与 VCI；V14 SP1–V19 PlcWorker 与桥接在无消息泵的控制台 STA 上工作，纳入八版线程核对。",
-    "en": "P8-81c VM item 3 · session.md F3: V20/V21 Studio bridge on its MTA owner thread (attach, open, export, VCI); the V14 SP1-V19 PlcWorker and bridge on their console STA without a pump (the planned eight-release MTA check)."
+    "zh": "P8-81c VM item 3 · session.md F3: V14 SP1–V19 PlcWorker 在无消息泵的控制台 STA 上工作，纳入八版线程核对。",
+    "en": "P8-81c VM item 3 · session.md F3: the V14 SP1-V19 PlcWorker on its console STA without a pump (the planned eight-release MTA check)."
   },
   {
     "zh": "P8-81c VM item 4 · session.md F4: 记录 Attach 的防火墙拒绝、Open/Retrieve 缺产品、缺许可证及多用户拒绝的实际异常类型与文本。",
@@ -540,10 +540,6 @@
     "en": "**P4-I4b PLC documents and external sources**: **NOT RUN**. Check single/batch round trips, paired files, overwrite/number restoration, source import/generate/delete and group operations on supported versions. Cover unsupported options, identity mismatch, partial success, file failure and project switch. Check files, objects, order, thread and real state. Never automatically retry an unknown write."
   },
   {
-    "zh": "**Studio 可选共享适配器路径（P4-G2）**: **NOT RUN**；TiaSharedAdapterPaths 仍是 Studio 编译开关，默认 false，prepare 明确设为 false；它不再选择引擎路径。八版在可选路径启用前，以同版工程副本验收桥接会话生命周期、PLC/HMI 浏览、导入导出、编译、VCI（按能力）、STA 与回调重入、错误和部分结果、句柄失效及清理。当前工作台项目页的 MCP 操作端路径另按 P6-PRODUCT 验收。",
-    "en": "**P4-G2 optional Studio shared adapter path**: **NOT RUN**. TiaSharedAdapterPaths controls only the Studio build and defaults to false; prepare explicitly sets false. Before enabling it validate bridge session lifecycle, PLC/HMI browsing, import/export, compilation, supported VCI, STA/callback reentry, errors/partial results, handle invalidation and cleanup on same-version copies across all eight releases. P6-PRODUCT separately covers the Workbench project page's MCP operator path."
-  },
-  {
     "zh": "**20**：**NOT RUN**。在 V20 VM 连接所选 TIA 并显式绑定工程副本，核对身份与读状态。导入夹具再导出到独立目录，两端读回。编译选定 PLC 并保留完整嵌套诊断。使用获准的 worker 超时或故障夹具，核实工程状态，重启空闲 worker，重新连接并显式绑定后再次读回。",
     "en": "**20**: **NOT RUN** — On the V20 VM, connect to the intended TIA process and explicitly bind a disposable project copy; verify project identity and read state. Import one fixture and export it back to a separate directory; read back both sides. Compile the selected PLC software and record full nested diagnostics. Induce the approved worker timeout/fault fixture, inspect actual project state, restart the idle worker, connect and explicitly bind the project again, then read back state."
   },
@@ -588,20 +584,12 @@
     "en": "**P6-PRODUCT startup/binding**: **NOT RUN** across eight hosts, workers and Studio. Launch the external bundle via root TiaOpenness.exe, choose the release and verify executable/worker/adapter and hello identity. Bind, read and explicitly disconnect. Correlate fresh logs with a read-only installation. Use only the current machine and PID authorization."
   },
   {
-    "zh": "**P6-PRODUCT（14sp1、15.1、16、17、18、19、20、21）**: 用仓库外的完整 4.0 候选包启动根 `TiaOpenness.exe`；逐版选择对应 TIA；核对 hello 的 releaseKey 和新 FoundationHost/PlcWorker/adapter 身份；连接该 VM 当前 TIA 进程并显式绑定测试工程副本；读取工程树和一个 PLC 对象；显式断开并确认本次 worker/桥接退出；检查新目录日志可关联、只读安装无包内写入，且不借用历史 PID/机器授权。",
-    "en": "**P6-PRODUCT (14sp1, 15.1, 16–21)**: Launch root TiaOpenness.exe from the full candidate outside the repository. Select matching TIA and verify hello releaseKey and FoundationHost/PlcWorker/adapter. Connect to the current VM process, bind a copy, read the project tree and one PLC object, disconnect and check worker/bridge exit. Verify fresh, correlated logs and no writes to the read-only install. Historical machine identity grants no authorization."
+    "zh": "**P6-PRODUCT（14sp1、15.1、16、17、18、19、20、21）**: 用仓库外的完整 4.0 候选包启动根 `TiaOpenness.exe`；逐版选择对应 TIA；核对 hello 的 releaseKey 和新 FoundationHost/PlcWorker/adapter 身份；连接该 VM 当前 TIA 进程并显式绑定测试工程副本；读取工程树和一个 PLC 对象；显式断开并确认本次 worker 退出；检查新目录日志可关联、只读安装无包内写入，且不借用历史 PID/机器授权。",
+    "en": "**P6-PRODUCT (14sp1, 15.1, 16–21)**: Launch root TiaOpenness.exe from the full candidate outside the repository. Select matching TIA and verify hello releaseKey and FoundationHost/PlcWorker/adapter. Connect to the current VM process, bind a copy, read the project tree and one PLC object, disconnect and check worker exit. Verify fresh, correlated logs and no writes to the read-only install. Historical machine identity grants no authorization."
   },
   {
     "zh": "**P4-E1 / P4-E2 Foundation worker（14sp1、15.1、16）**: 每版用该版本真实 TIA 打开工程副本；启动 net48 worker，核对协议 2 hello 身份；读 PLC 列表和块；核对错误后会话仍可用；显式断开并确认 worker 退出。",
     "en": "**P4-E1/E2 Foundation worker (14sp1, 15.1, 16)**: Open a copy in the matching TIA, start net48 worker, verify protocol 2 hello, read PLCs/blocks and confirm session usability after an error. Explicitly disconnect and confirm worker exit."
-  },
-  {
-    "zh": "**P4-F Studio bridge（14sp1、16、21）**: 用 Studio 连接对应真实 TIA、打开工程副本、读取块列表、导出一个块；触发一次已处理错误并确认原错误文本及会话恢复；断开并确认桥接退出。",
-    "en": "**P4-F Studio bridge (14sp1, 16, 21)**: Connect Studio to matching TIA, open a copy, list and export a block, trigger a handled error and verify original text and session recovery. Disconnect and confirm bridge exit."
-  },
-  {
-    "zh": "**G3 / P4-G2 Studio 可选共享会话路径（八版）**: 在 TiaSharedAdapterPaths 启用前，对八版保留的 Studio 桥接路径分别比较默认与可选共享适配器：附加/启动、打开/保存/关闭、PLC/HMI 浏览、导入导出、编译和按能力提供的 VCI；核对 STA、回调、错误、句柄失效及清理。此开关不影响已退役引擎。",
-    "en": "**G3/P4-G2 optional Studio session (eight releases)**: Before enabling TiaSharedAdapterPaths compare default and optional shared adapter in the retained bridge: attach/start, open/save/close, PLC/HMI browse, exchange, compile and supported VCI. Verify STA, callbacks, errors, invalidated handles and cleanup. This switch does not affect the retired engine."
   },
   {
     "zh": "**P4-I1 VCI（按各版 SDK 与项目能力）**: 当前 FoundationHost/PLC worker 路径逐工具验收工作区、映射、状态和同步；覆盖 dryRun、部分失败、工程切换及文件读回，不比较已退役引擎变体。",
@@ -622,10 +610,6 @@
   {
     "zh": "**P4-I4b 文档与外部源（八版）**: 按版本能力核对往返、拒绝、精确寻址、覆盖、生成/编译、编号恢复和部分完成；回读文件/工程并显式保存，不比较旧引擎变体。",
     "en": "**P4-I4b documents/external sources (eight releases)**: Check supported round trips, refusals, exact addressing, overwrite, generate/compile, number recovery and partial completion. Read back files/project and save explicitly."
-  },
-  {
-    "zh": "**J 可选 Studio 路径后续清理**: Studio 可选路径尚待上述八版验收；TiaSharedAdapterPaths 默认保持 false。旧引擎已删除，不能再以等待此验收描述引擎退役。后续变更仍须运行适用构建、功能测试、工具定义契约和包检查；逐工具响应捕获已退役。",
-    "en": "**J optional Studio path cleanup**: The eight-release Studio acceptance is pending. TiaSharedAdapterPaths defaults to false. The engine has been removed. Later changes still require builds, functional tests, tool-definition contracts and package checks. Per-tool response capture has retired."
   },
   {
     "zh": "未发布改动的验收边界",
