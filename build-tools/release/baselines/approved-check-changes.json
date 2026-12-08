@@ -12428,6 +12428,23 @@
           "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):e7937a1db558ff34daa2bc55f1ce5268c976697e7c1b4f06c761915c70eb286e:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-3A-34",
+      "maintainerDate": "2026-12-03",
+      "reason": "维护者 2026-12-03 常设批准（按主导代理建议执行检查调整，事后报告）. ARCH-3A-3/4 adds 10 Windows-only updater tests ([WindowsFact]: Windows file locks, junctions and .NET Framework 4.8 end-to-end runs), so the Linux and macOS updater suite skip limit goes from 1 to 11 (exactly the 11 [WindowsFact] tests); the Windows limit stays 0 and every minimumPassed rises (33->47, Linux/macOS 32->43). The suite has 154 cases on Windows. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/test-suites.json",
+          "kind": "maximum-skipped-raised",
+          "identifier": "/updater/platforms/linux/maximumSkipped:1->11"
+        },
+        {
+          "path": "tests/test-suites.json",
+          "kind": "maximum-skipped-raised",
+          "identifier": "/updater/platforms/macos/maximumSkipped:1->11"
+        }
+      ]
     }
   ]
 }
