@@ -29,14 +29,8 @@ namespace TiaMcp.Adapters.Native.Hmi
                 if (offset < 0 || limit < 1 || limit > 500) throw new ArgumentException("offset >= 0, limit 1..500 required.");
                 var target = UnifiedObjectAddress.Resolve(_session.ExactUnifiedRoot(softwarePath), objectPathJson);
                 var items = target is IEnumerable && target is not string ? PlcGroupOperations.Items(target).ToArray() : new[] { target };
-                var rows =
-                    new HmiArray(items.Skip(offset).Take(limit)
-                        .Select(x => {
-                            var row = UnifiedObjectAddress.Read(x); var colors = (HmiObject)UnifiedUiModelLogic.Scalars(x).Field("values")!;
-                            foreach (var pair in colors) if (row["values"]!.Field(pair.Key) == null) ((HmiObject)row["values"]!)[pair.Key] = pair.Value?
-                                .DeepClone(); return (object)row;
-                        })
-                        .ToArray());
+                var rows = new HmiArray(items.Skip(offset).Take(limit)
+                    .Select(x => (object)UnifiedUiModelLogic.AddColorValues(x, UnifiedObjectAddress.Read(x))).ToArray());
                 meta["softwarePath"] = softwarePath; meta["objectPath"] = UnifiedObjectAddress.Parse(objectPathJson);
                 meta["scope"] =
                     "Public scalar values (colors as #AARRGGBB) plus property schema. Other complex values are excluded; explicitly address their properties " +

@@ -15,6 +15,12 @@ internal static HmiObject Read(object target)
             {
                 if (p.GetIndexParameters().Length != 0 || p.GetMethod?.IsPublic != true) continue;
                 if (!Scalar(p.PropertyType) && p.PropertyType != typeof(object)) { excluded.Add(p.Name); continue; }
+                var reason = HmiReadPolicy.SkipReason(target.GetType(), p.Name);
+                if (reason != null)
+                {
+                    failures.Add(new HmiObject { ["property"] = p.Name, ["error"] = reason });
+                    continue;
+                }
                 try {
                     var value = p.GetValue(target);
                     if (value != null && !Scalar(value.GetType())) { excluded.Add(p.Name); continue; }
