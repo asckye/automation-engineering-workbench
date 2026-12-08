@@ -365,7 +365,8 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 ["name"] = block.Name, ["kind"] = block.Kind, ["file"] = block.Id, ["pure"] = candidate.Pure, ["reasons"] = Strings(candidate.Reasons),
                 ["couplings"] = Couplings(block),
-                ["closure"] = new JsonObject { ["blocks"] = Strings(candidate.Blocks.Select(m => m.Name)), ["types"] = Strings(candidate.Types.Select(m => m.Name)) },
+                ["closure"] = new JsonObject {
+                    ["blocks"] = Strings(candidate.Blocks.Select(m => m.Name)), ["types"] = Strings(candidate.Types.Select(m => m.Name)) },
                 ["missing"] = new JsonArray(candidate.Missing.Select(m => (JsonNode)new JsonObject {
                     ["name"] = m.Name, ["kind"] = m.Kind, ["from"] = m.From, ["reason"] = m.Reason }).ToArray()),
                 ["nearCandidate"] = candidate.NearCandidate,
