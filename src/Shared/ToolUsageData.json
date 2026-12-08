@@ -85148,6 +85148,9 @@
     "ExtractComponentLibrary": {
       "input": "FILE; one local export directory of FB/FC blocks and PLC data types. Reads exports only; publishing writes only a new package under the user package store. No TIA calls."
     },
+    "SearchOfflineHelp": {
+      "input": "READ; local TIA Portal help zips under <install>\\Help\\<culture> (found without the Openness option) and .md/.txt files under data/manuals. Index files stay under data/cache/help. No TIA calls, no network; excerpts are short."
+    },
     "ComparePlcBlockWithLibrary": {
       "input": "READ; one exported FB/FC file or one block exported to a temporary directory, and one enabled component-library card. No save, compile, import or library write."
     },

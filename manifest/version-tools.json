@@ -5,7 +5,7 @@
   "releases": {
     "14sp1": {
       "profile": "plc-foundation",
-      "toolCount": 290,
+      "toolCount": 291,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -302,7 +302,7 @@
     },
     "15.1": {
       "profile": "plc-foundation",
-      "toolCount": 331,
+      "toolCount": 332,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -640,7 +640,7 @@
     },
     "16": {
       "profile": "plc-foundation",
-      "toolCount": 357,
+      "toolCount": 358,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -1004,7 +1004,7 @@
     },
     "17": {
       "profile": "plc-foundation",
-      "toolCount": 380,
+      "toolCount": 381,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -1391,7 +1391,7 @@
     },
     "18": {
       "profile": "plc-foundation",
-      "toolCount": 405,
+      "toolCount": 406,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -1803,7 +1803,7 @@
     },
     "19": {
       "profile": "plc-foundation",
-      "toolCount": 481,
+      "toolCount": 482,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -2291,7 +2291,7 @@
     },
     "20": {
       "profile": "plc-foundation",
-      "toolCount": 502,
+      "toolCount": 503,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -2800,7 +2800,7 @@
     },
     "21": {
       "profile": "plc-foundation",
-      "toolCount": 521,
+      "toolCount": 522,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -3328,7 +3328,7 @@
     }
   },
   "groupCounts": {
-    "all-releases": 289,
+    "all-releases": 290,
     "shared-subset": 213,
     "release-only": 24
   },
