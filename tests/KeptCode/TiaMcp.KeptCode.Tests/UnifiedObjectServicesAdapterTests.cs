@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
+using System.Reflection;
+using System.Reflection.Emit;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
 using Xunit;
@@ -8,6 +11,102 @@ namespace TiaMcp.Engine.Tests;
 
 public sealed class UnifiedObjectServicesAdapterTests
 {
+    public enum Confirmation { None, Signature }
+
+    // Use a versioned stand-in for the public SDK type; no Siemens code is loaded.
+    public class TagFields
+    {
+        public int ConfirmationReads, SymbolReads, ColorReads;
+        public Confirmation ConfirmationType { get { ConfirmationReads++; return Confirmation.Signature; } }
+        public string PlcTag { get { SymbolReads++; return "InputTag"; } }
+        public Color BackColor { get { ColorReads++; return Color.FromArgb(255, 1, 2, 3); } }
+        public Color this[int index] => Color.White;
+    }
+
+    private static TagFields SdkTag(int major, string typeName = "Siemens.Engineering.HmiUnified.HmiTags.HmiTag", string? subtype = null)
+    {
+        var assembly = AssemblyBuilder.DefineDynamicAssembly(
+            new AssemblyName("Siemens.Engineering.WinCCUnified") { Version = new Version(major, 0, 0, 0) }, AssemblyBuilderAccess.Run);
+        var module = assembly.DefineDynamicModule("StandIns");
+        var type = module.DefineType(typeName, TypeAttributes.Public, typeof(TagFields)).CreateType()!;
+        if (subtype != null) type = module.DefineType(subtype, TypeAttributes.Public, type).CreateType()!;
+        return (TagFields)Activator.CreateInstance(type)!;
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("DerivedTag")]
+    public void V21_tag_reports_quarantined_confirmation_without_invoking_its_getter(string? subtype)
+    {
+        var tag = SdkTag(21, subtype: subtype);
+        var row = HmiScalar.Read(tag);
+        Assert.Equal(0, tag.ConfirmationReads);
+        var values = Assert.IsType<HmiObject>(row["values"]);
+        Assert.Equal("InputTag", values["PlcTag"]);
+        Assert.False(values.ContainsKey("ConfirmationType"));
+        var skip = Assert.IsType<HmiObject>(Assert.Single(Assert.IsType<HmiArray>(row["failures"])));
+        Assert.Equal("ConfirmationType", skip["property"]);
+        Assert.Contains("quarantined", Assert.IsType<string>(skip["error"]));
+        Assert.Equal(false, row["dataComplete"]);
+        Assert.Equal(false, row["fullObjectComplete"]);
+    }
+
+    [Fact]
+    public void Other_types_and_earlier_SDKs_keep_reading_their_confirmation_property()
+    {
+        foreach (var tag in new[] { SdkTag(21, "OtherTag"), SdkTag(20) })
+        {
+            var row = HmiScalar.Read(tag);
+            Assert.Equal(1, tag.ConfirmationReads);
+            Assert.Equal("Signature", Assert.IsType<HmiObject>(row["values"])["ConfirmationType"]);
+            Assert.Equal(true, row["dataComplete"]);
+        }
+    }
+
+    [Fact]
+    public void Object_property_page_reads_each_available_value_once_and_preserves_schema_and_coverage()
+    {
+        const string path = """[{"property":"Tags"}]""";
+        var previous = UnifiedRequestValues.Inputs;
+        UnifiedRequestValues.Inputs = new Dictionary<string, object?> { [path] = new HmiArray(new HmiObject { ["property"] = "Tags" }) };
+        try
+        {
+            var tag = SdkTag(21);
+            var session = new Session(root: new { Tags = new[] { tag } });
+            var page = new UnifiedObjectServicesAdapter(session).ReadUnifiedObjectProperties("HMI", path).Meta;
+            Assert.Equal(0, tag.ConfirmationReads);
+            Assert.Equal(1, tag.SymbolReads);
+            Assert.Equal(1, tag.ColorReads);
+            var row = Assert.IsType<HmiObject>(Assert.Single(Assert.IsType<HmiArray>(page["records"])));
+            var values = Assert.IsType<HmiObject>(row["values"]);
+            Assert.Equal("InputTag", values["PlcTag"]);
+            Assert.Equal("#FF010203", values["BackColor"]);
+            Assert.False(values.ContainsKey("ConfirmationType"));
+            Assert.False(values.ContainsKey("Item"));
+            Assert.Single(Assert.IsType<HmiArray>(row["failures"]));
+            Assert.Contains(Assert.IsType<HmiArray>(row["propertySchema"]), p => p is HmiObject field && Equals(field["name"], "PlcTag"));
+            Assert.Equal(false, page["dataComplete"]);
+            Assert.Equal(false, page["fullObjectComplete"]);
+        }
+        finally { UnifiedRequestValues.Inputs = previous; }
+    }
+
+    [Fact]
+    public void Explicit_property_path_refuses_quarantined_getter_before_resolution()
+    {
+        const string path = """[{"property":"ConfirmationType"}]""";
+        var previous = UnifiedRequestValues.Inputs;
+        UnifiedRequestValues.Inputs = new Dictionary<string, object?> { [path] = new HmiArray(new HmiObject { ["property"] = "ConfirmationType" }) };
+        try
+        {
+            var tag = SdkTag(21);
+            var error = Assert.Throws<NotSupportedException>(() => UnifiedObjectAddress.Resolve(tag, path));
+            Assert.Contains("quarantined", error.Message);
+            Assert.Equal(0, tag.ConfirmationReads);
+        }
+        finally { UnifiedRequestValues.Inputs = previous; }
+    }
+
     [Fact]
     public void Named_lookup_on_a_keyless_part_reports_target_scope()
     {
@@ -76,13 +175,13 @@ public sealed class UnifiedObjectServicesAdapterTests
     }
 
     private sealed class Access : IDisposable { public void Dispose() { } }
-    private sealed class Session(PlantViews? views = null) : IUnifiedSession
+    private sealed class Session(PlantViews? views = null, object? root = null) : IUnifiedSession
     {
         internal int Resolves, EditAccess;
         public object? CurrentProject => null;
         public object? HmiReadFault => null;
         public MigrationPages MigrationPages => throw new InvalidOperationException();
-        public object ExactUnifiedRoot(string path) { Resolves++; throw new InvalidOperationException("Unexpected native target resolution."); }
+        public object ExactUnifiedRoot(string path) { Resolves++; return root ?? throw new InvalidOperationException("Unexpected native target resolution."); }
         public object ExactPlantViews() => views ?? throw new InvalidOperationException();
         public object ResolveHmiSoftwareOrThrow(string path) => ExactUnifiedRoot(path);
         public string UnifiedCollection(string category) => throw new InvalidOperationException();

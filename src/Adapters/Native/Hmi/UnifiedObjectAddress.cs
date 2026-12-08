@@ -25,6 +25,7 @@ namespace TiaMcp.Adapters.Native.Hmi
                 var property = target.GetType().GetProperty(step["property"]!.GetValue<string>(), BindingFlags.Instance | BindingFlags.Public);
                 if (property?.GetMethod?.IsPublic != true || property.GetIndexParameters().Length != 0)
                     throw new NotSupportedException("Public property not available: " + step["property"]);
+                HmiReadPolicy.RequireReadable(target.GetType(), property.Name);
                 target = property.GetValue(target) ?? throw new PlcSoftwareException("NotFound", "Null object at " + property.Name)
                     { Data = { ["parameter"] = parameter } };
                 if (step.ContainsKey("name"))

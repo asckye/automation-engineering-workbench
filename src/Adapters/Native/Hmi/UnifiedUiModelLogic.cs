@@ -155,13 +155,14 @@ namespace TiaMcp.Adapters.Native.Hmi
         }
 
         // Public scalar read plus System.Drawing.Color rendered as #AARRGGBB; Color leaves excludedComplexProperties.
-        internal static UnifiedObject Scalars(object target)
+        internal static UnifiedObject Scalars(object target) => AddColorValues(target, UnifiedScalar.Read(target));
+
+        internal static UnifiedObject AddColorValues(object target, UnifiedObject result)
         {
-            var result = UnifiedScalar.Read(target);
             var values = (UnifiedObject)result["values"]!; var excluded = (UnifiedArray)result["excludedComplexProperties"]!; var failures =
                 (UnifiedArray)result["failures"]!;
-            foreach (var p in target.GetType().GetProperties()
-                    .Where(p => IsColor(p.PropertyType) && p.GetIndexParameters().Length == 0 && p.GetMethod?.IsPublic == true))
+            foreach (var p in UnifiedScalar.DistinctProperties(target.GetType())
+                .Where(p => IsColor(p.PropertyType) && p.GetIndexParameters().Length == 0 && p.GetMethod?.IsPublic == true))
             {
                 var index = excluded.Select((n, i) => (n, i)).Where(x => x.n?.ToString() == p.Name).Select(x => x.i).DefaultIfEmpty(-1).First();
                 try { values[p.Name] = ColorText((Color)p.GetValue(target)!); if (index >= 0) excluded.RemoveAt(index); }
