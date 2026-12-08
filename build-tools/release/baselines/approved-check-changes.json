@@ -12374,6 +12374,18 @@
           "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):f85a30f1b09fbf312d1313ba04420437220b1ac74b87ec3a1a7c8669e41f13a0:1"
         }
       ]
+    },
+    {
+      "task": "FEAT-LIB-d2-followup",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准 4.3 交接授权 3. ExtractComponentLibrary is a FILE-class tool, so the exact count of catalog write-class tools in WriteStagesTests rises by exactly one (302->303); the tool has a NoStages HostState profile, and the assertion stays exact. Found by the host merge-check after the first approval record.",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Outcomes/WriteStagesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "WriteStagesTests/Every_catalog_write_class_tool_has_a_profile_or_a_reason( ):660e0cf5f668205dcb2e5d20e331cd1deb672b8f6d060e75ae01c4f2c4326ca2:1"
+        }
+      ]
     }
   ]
 }
