@@ -51,39 +51,71 @@ namespace TiaMcp.Updater
             string previousRoot = Combine(root, ".previous");
             bool createdPreviousRoot = !DirectoryExists(previousRoot);
             using var active = LockSwitch(root);
+            RequireUnchanged(root, installed);
+            string backup = SwitchStaged(root, installed, null, stagedNew =>
+            {
+                CopyPackage(package, stagedNew, verified, options.BeforeDeployFile);
+                VerifyPackage(stagedNew, rules, newFiles);
+                var oldFiles = InstalledInventory(root);
+                var removable = oldFiles.Where(file => Matches(file.Key, rules.LegacyCleanup)
+                    || file.Key.StartsWith("runtime/", StringComparison.Ordinal) || file.Key.StartsWith("manifest/", StringComparison.Ordinal))
+                    .ToDictionary(file => file.Key, file => file.Value, StringComparer.OrdinalIgnoreCase);
+                return (StageUnits(root, stagedNew, newFiles.Keys, oldFiles.Keys, new[] { removable }, say), newFiles);
+            }, now => UpdaterText.Bilingual("UpdateDone", "DONE") + ": " + installed.Release + " -> " + now.Release + "; -Rollback restores "
+                + installed.Package + ".", options, say, null, () =>
+            {
+                if (!createdPreviousRoot) return;
+                active.Dispose();
+                if (GetEntries(previousRoot).Length == 0) Directory.Delete(Prefix(previousRoot), false);
+            });
+            CleanCommittedSwitch(root, backup, null, say);
+        }
+
+        private static void RequireUnchanged(string root, DeliveryManifest installed)
+        {
             if ((HasSwitchJournal(root) && !ReadSwitchJournal(root).Committed) || ReadJson<DeliveryManifest>(DeliveryFilePath(root))?.Package != installed
                     .Package)
                 throw new IOException("The installation changed during staging. Run the updater again.");
+        }
 
+        // The one journaled switch that updates and rollbacks share. The caller holds LockSwitch. The installed version's units
+        // move to .previous/<installed package>; stage fills .staged/new and returns the units and the delivery files it staged.
+        // The backup gets two records: the receipt of the staged delivery files and the listed files the user had changed or deleted.
+        private static string SwitchStaged(string root, DeliveryManifest installed, string? operation,
+            Func<string, (List<SwitchUnit> Units, Dictionary<string, string> Delivered)> stageFiles, Func<DeliveryManifest, string> done,
+            UpdaterOptions options, Action<string> say, string? restoredBackup = null, Action? afterUndo = null)
+        {
+            string package = Present(installed.Package, "delivery package");
             string stage = CheckedPath(root, ".staged");
             string stagedNew = Combine(stage, "new");
-            string backup = CheckedPath(root, ".previous/" + installed.Package);
-            string receipt = CheckedPath(root, ".previous/" + installed.Package + ".update-receipt.json");
+            string backup = CheckedPath(root, ".previous/" + package);
+            string receipt = CheckedPath(root, ".previous/" + package + ".update-receipt.json");
+            string changedRecord = CheckedPath(root, ".previous/" + package + ChangedFilesSuffix);
             // Reuse only a fresh payload. Unrelated debris from committed cleanup can remain until cleanup is retried.
             RemoveTree(stagedNew, clearReadOnly: true);
             RemoveTree(Combine(stage, "switch.json.tmp"), clearReadOnly: true);
             SwitchJournal? journal = null;
             try
             {
-                CopyPackage(package, stagedNew, verified, options.BeforeDeployFile);
-                VerifyPackage(stagedNew, rules, newFiles);
-                var units = StageUnits(root, stagedNew, rules, newFiles, say);
+                var (units, delivered) = stageFiles(stagedNew);
+                var changed = ListedChanges(root);
                 StageRecoveryUpdater(stage);
                 say(UpdaterText.Bilingual("Backup", "backing up install") + ": " + backup);
                 RemoveTree(backup, clearReadOnly: true);
                 RetryLocked(() => File.Delete(Prefix(receipt)));
-                var plan = new SwitchJournal { Package = installed.Package, Units = units };
+                RetryLocked(() => File.Delete(Prefix(changedRecord)));
+                var plan = new SwitchJournal { Package = package, Units = units, Operation = operation, RestoredBackup = restoredBackup };
                 WriteSwitchJournal(root, plan);
                 journal = plan;
                 CreateDirectory(backup);
-                WriteJson(receipt, newFiles);
+                WriteJson(receipt, delivered);
+                WriteJson(changedRecord, changed);
 
                 say(UpdaterText.Bilingual("SwitchUnits", "switching verified delivery files and directories"));
                 SwitchUnits(root, backup, stagedNew, units, options.BeforeSwitchStep);
                 RetryLocked(() => Directory.SetLastWriteTimeUtc(Prefix(backup), DateTime.UtcNow));
                 var now = ReadJson<DeliveryManifest>(DeliveryFilePath(root)) ?? throw new InvalidDataException("Missing installed delivery manifest.");
-                say(UpdaterText.Bilingual("UpdateDone", "DONE") + ": " + installed.Release + " -> " + now.Release + "; -Rollback restores " + installed.Package
-                        + ".");
+                say(done(now));
                 journal.Committed = true;
                 WriteSwitchJournal(root, journal);
             }
@@ -94,17 +126,13 @@ namespace TiaMcp.Updater
                 {
                     if (journal != null) DiscardUndoneBackup(backup, say);
                     CleanStage(stage);
-                    if (createdPreviousRoot)
-                    {
-                        active.Dispose();
-                        if (GetEntries(previousRoot).Length == 0) Directory.Delete(Prefix(previousRoot), false);
-                    }
+                    afterUndo?.Invoke();
                 }
                 catch (Exception cleanup) when (cleanup is IOException || cleanup is UnauthorizedAccessException)
                 { say(UpdaterText.Bilingual("SwitchCleanup", "could not finish switch cleanup") + ": " + cleanup.Message); }
                 throw;
             }
-            CleanCommittedSwitch(root, backup, say);
+            return backup;
         }
 
         private static void StageRecoveryUpdater(string stage)
@@ -120,11 +148,15 @@ namespace TiaMcp.Updater
             UpdaterFileStaging.CopyTo(source, stage, "TiaMcp.Updater.exe");
         }
 
-        private static void CleanCommittedSwitch(string root, string backup, Action<string> say)
+        // A committed rollback names the backup it restored: that copy of the installed version goes first and never counts as a kept
+        // backup, so recovery after a crash keeps the same backups as an uninterrupted run.
+        private static void CleanCommittedSwitch(string root, string backup, string? restoredBackup, Action<string> say)
         {
             string previous = Combine(root, ".previous");
             string stage = Combine(root, ".staged");
-            WarnOnCleanupFailure(previous, say, () => PruneBackups(previous, backup, say));
+            string? restored = restoredBackup == null ? null : CheckedPath(previous, restoredBackup);
+            if (restored != null && DirectoryExists(restored)) WarnOnCleanupFailure(restored, say, () => RemoveBackup(restored));
+            WarnOnCleanupFailure(previous, say, () => PruneBackups(previous, backup, restored, say));
             WarnOnCleanupFailure(stage, say, () => CleanStage(stage));
         }
 
@@ -154,14 +186,14 @@ namespace TiaMcp.Updater
             }
         }
 
-        private static List<SwitchUnit> StageUnits(string root, string stagedNew, DeliveryRules rules, Dictionary<string, string> newFiles, Action<string> say)
+        // Units are the top-level names of the staged delivery and of the installed files. A live file outside the staged delivery is
+        // carried into .staged/new unless a removable record lists it with its current hash; a modified listed file is carried and reported.
+        // With keepChangedUserFiles, an unlisted live file that differs from its staged copy replaces that copy and is reported too.
+        private static List<SwitchUnit> StageUnits(string root, string stagedNew, ICollection<string> stagedFiles, IEnumerable<string> installedFiles,
+            IReadOnlyList<Dictionary<string, string>> removable, Action<string> say, bool keepChangedUserFiles = false)
         {
-            var oldFiles = InstalledInventory(root);
-            var removable = oldFiles.Where(file => Matches(file.Key, rules.LegacyCleanup)
-                || file.Key.StartsWith("runtime/", StringComparison.Ordinal) || file.Key.StartsWith("manifest/", StringComparison.Ordinal))
-                .ToDictionary(file => file.Key, file => file.Value, StringComparer.OrdinalIgnoreCase);
-            var delivered = new HashSet<string>(newFiles.Keys, StringComparer.OrdinalIgnoreCase);
-            var names = newFiles.Keys.Concat(oldFiles.Keys).Where(path => !IsProtectedRoot(path))
+            var delivered = new HashSet<string>(stagedFiles, StringComparer.OrdinalIgnoreCase);
+            var names = stagedFiles.Concat(installedFiles).Where(path => !IsProtectedRoot(path))
                 .Select(path => path.Split('/')[0]).Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(name => name.Equals("TiaOpenness.exe", StringComparison.OrdinalIgnoreCase) ? 2 :
                     name.Equals("runtime", StringComparison.OrdinalIgnoreCase) ? 1 : 0).ThenBy(name => name, StringComparer.Ordinal);
@@ -179,7 +211,8 @@ namespace TiaMcp.Updater
             {
                 string relative = RelativeTo(root, path);
                 if ((File.GetAttributes(Prefix(path)) & FileAttributes.ReparsePoint) != 0)
-                    throw new InvalidOperationException("Reparse point in package path: " + relative);
+                    throw new InvalidOperationException("The install contains a symbolic link or junction that the updater does not move: "
+                        + NormalizeForCompare(path) + ". Replace it with an ordinary file or folder and run the updater again; nothing was changed.");
                 if (DirectoryExists(path))
                 {
                     string[] entries = GetEntries(path);
@@ -187,13 +220,22 @@ namespace TiaMcp.Updater
                     foreach (string entry in entries) Carry(entry);
                     return;
                 }
-                if (delivered.Contains(relative)) return;
-                if (removable.TryGetValue(relative, out var hash))
+                var listed = removable.Select(record => record.TryGetValue(relative, out var hash) ? hash : null).OfType<string>().ToArray();
+                string target = Combine(stagedNew, relative);
+                if (delivered.Contains(relative))
                 {
-                    if (string.Equals(HashFile(path), hash, StringComparison.OrdinalIgnoreCase)) return;
+                    if (!keepChangedUserFiles || listed.Length > 0 || DirectoryExists(target) || HashFile(path) == HashFile(target)) return;
+                    say(UpdaterText.Bilingual("PreserveModified", "preserving modified file") + ": " + relative);
+                    File.SetAttributes(Prefix(target), File.GetAttributes(Prefix(target)) & ~FileAttributes.ReadOnly);
+                    RetryLocked(() => File.Copy(Prefix(path), Prefix(target), true));
+                    return;
+                }
+                if (listed.Length > 0)
+                {
+                    string actual = HashFile(path);
+                    if (listed.Any(hash => string.Equals(actual, hash, StringComparison.OrdinalIgnoreCase))) return;
                     say(UpdaterText.Bilingual("PreserveModified", "preserving modified file") + ": " + relative);
                 }
-                string target = Combine(stagedNew, relative);
                 CreateDirectory(Path.GetDirectoryName(target));
                 RetryLocked(() => File.Copy(Prefix(path), Prefix(target), false));
             }
@@ -244,7 +286,10 @@ namespace TiaMcp.Updater
             string backup = CheckedPath(root, ".previous/" + journal.Package);
             if (journal.Committed)
             {
-                CleanCommittedSwitch(root, backup, say);
+                if (journal.RestoredBackup != null && (!IsSafePackageName(journal.RestoredBackup) || IsDeletingBackup(journal.RestoredBackup)
+                        || string.Equals(journal.RestoredBackup, journal.Package, StringComparison.OrdinalIgnoreCase)))
+                    throw new InvalidDataException("Invalid restored backup in " + SwitchJournalPath);
+                CleanCommittedSwitch(root, backup, journal.RestoredBackup, say);
                 return;
             }
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -288,6 +333,7 @@ namespace TiaMcp.Updater
         {
             if (DirectoryExists(backup)) RetryLocked(() => Directory.Delete(Prefix(backup), false));
             RetryLocked(() => File.Delete(Prefix(backup + ".update-receipt.json")));
+            RetryLocked(() => File.Delete(Prefix(backup + ChangedFilesSuffix)));
             say(UpdaterText.Bilingual("InterruptedRollback", "interrupted replacement rolled back from") + " " + backup);
         }
 
@@ -337,77 +383,163 @@ namespace TiaMcp.Updater
             RetryLocked(() => { operation(); return true; });
         }
 
-        private static void RemoveOwnedFile(string root, string relative, string expected, Action<string> say)
-        {
-            string path = OwnedPath(root, relative);
-            if (!ExistsFile(path)) return;
-            if (!string.Equals(HashFile(path), expected, StringComparison.OrdinalIgnoreCase)) {
-                say(UpdaterText.Bilingual("PreserveModified", "preserving modified file") + ": " + relative); return; }
-            RetryLocked(() => File.Delete(Prefix(path)));
-            var parent = Path.GetDirectoryName(path);
-            while (parent != null && IsWithin(parent, NormalizeForCompare(root)) && !string
-                    .Equals(NormalizeForCompare(parent), NormalizeForCompare(root), StringComparison.OrdinalIgnoreCase))
-            {
-                if (GetEntries(parent).Length != 0) break;
-                RetryLocked(() => Directory.Delete(Prefix(parent), false));
-                parent = Path.GetDirectoryName(parent);
-            }
-        }
-
-        private static void RemoveAddedFiles(string root, string backup, Dictionary<string, string> receipt, Action<string> say)
-        {
-            foreach (KeyValuePair<string, string> file in receipt)
-                if (!ExistsFile(OwnedPath(backup, file.Key))) RemoveOwnedFile(root, file.Key, file.Value, say);
-        }
-
         private static int Rollback(string root, DeliveryManifest installed, string previousRoot, UpdaterOptions options, Action<string> say, Func<string,
                 IList<string>>? runningProcesses)
         {
             if (!DirectoryExists(previousRoot)) throw new InvalidOperationException("Nothing to roll back to (.previous is missing).");
-            string[] backups = GetDirectories(previousRoot).OrderByDescending(Directory.GetLastWriteTimeUtc).ToArray();
-            if (backups.Length == 0) throw new InvalidOperationException("Nothing to roll back to (.previous is empty).");
-            string backup = backups[0];
-            var prior = ReadJson<DeliveryManifest>(DeliveryFilePath(backup));
-            if (prior == null) throw new InvalidOperationException("Backup has no manifest/delivery.json: " + backup);
-            RequireStopped(root, runningProcesses);
-            say(UpdaterText.Bilingual("RollingBack", "rolling back") + ": " + installed.Release + " -> " + prior.Release + " from " + backup);
-            Dictionary<string, string> receipt = ReadReceipt(backup + ".update-receipt.json");
-            if (receipt.Count == 0) receipt = InstalledInventory(root);
-            RemoveAddedFiles(root, backup, receipt, say);
-            CopyTree(backup, root, true, null);
-            var now = ReadJson<DeliveryManifest>(DeliveryFilePath(root)) ?? throw new InvalidDataException("Missing restored delivery manifest.");
-            say(UpdaterText.Bilingual("RollbackDone", "DONE") + ": installed version is now " + now.Release + ".");
+            using (LockSwitch(root))
+            {
+                string[] backups = GetDirectories(previousRoot).Where(directory => !IsDeletingBackup(Path.GetFileName(directory)))
+                    .OrderByDescending(Directory.GetLastWriteTimeUtc).ToArray();
+                if (backups.Length == 0) throw new InvalidOperationException("Nothing to roll back to (.previous is empty).");
+                string backup = backups[0];
+                var prior = ReadJson<DeliveryManifest>(DeliveryFilePath(backup));
+                if (prior == null) throw new InvalidOperationException("Backup has no manifest/delivery.json: " + backup);
+                RequireStopped(root, runningProcesses);
+                RequireUnchanged(root, installed);
+                say(UpdaterText.Bilingual("RollingBack", "rolling back") + ": " + installed.Release + " -> " + prior.Release + " from " + backup);
+                SwitchToBackup(root, installed, backup, options, say);
+            }
             Relaunch(root, options, say);
             return 0;
         }
 
-        private static void CopyTree(string source, string destination, bool excludeUserData, Action<string>? beforeFile)
+        // The update's journaled switch, staged from a backup. The replaced version becomes the newest backup, so a second rollback
+        // rolls forward.
+        private static void SwitchToBackup(string root, DeliveryManifest installed, string backup, UpdaterOptions options, Action<string> say)
         {
-            CreateDirectory(destination);
-            string sourceRoot = NormalizeForCompare(source);
-            foreach (string directory in GetDirectories(source))
+            var expected = RequireIntactBackup(backup, say);
+            // Read the ownership records before the switch replaces the receipt of a backup named like the installed package.
+            var receipt = IgnoreCase(ReadReceipt(backup + ".update-receipt.json"));
+            var inventory = IgnoreCase(InstalledInventory(root));
+            // A forced reinstall leaves a backup named like the installed package; the switch needs that name for the installed version.
+            string replaced = CheckedPath(root, ".previous/" + installed.Package);
+            string? setAside = null;
+            if (string.Equals(NormalizeForCompare(backup), NormalizeForCompare(replaced), StringComparison.OrdinalIgnoreCase))
             {
-                string relative = RelativeTo(sourceRoot, directory);
-                if (excludeUserData && IsProtectedRoot(relative)) continue;
-                if ((File.GetAttributes(Prefix(directory)) & FileAttributes.ReparsePoint) != 0) continue;
-                CreateDirectory(Combine(destination, relative));
-                CopyTree(directory, Combine(destination, relative), excludeUserData, beforeFile);
+                setAside = CheckedPath(root, ".previous/" + installed.Package + ".rollback-" + Guid.NewGuid().ToString("N"));
+                MoveBackup(backup, setAside);
+                backup = setAside;
             }
-            foreach (string file in GetFiles(source))
+            string restored = backup;
+            string current = SwitchStaged(root, installed, "rollback", stagedNew =>
             {
-                string relative = RelativeTo(sourceRoot, file);
-                if (excludeUserData && (IsProtectedRoot(relative) || Path.GetFileName(relative).EndsWith(".log", StringComparison.OrdinalIgnoreCase))) continue;
+                var (files, directories) = StageBackup(restored, stagedNew, expected, options.BeforeDeployFile);
+                var units = StageUnits(root, stagedNew, files.Keys.Concat(directories).ToList(), inventory.Keys.Concat(receipt.Keys),
+                    new[] { inventory, receipt }, say, keepChangedUserFiles: true);
+                return (units, files);
+            }, now => UpdaterText.Bilingual("RollbackDone", "DONE") + ": installed version is now " + now.Release + "; -Rollback restores "
+                + installed.Package + ".", options, say, Path.GetFileName(restored), () =>
+            {
+                if (setAside != null) MoveBackup(setAside, replaced);
+            });
+            // The restored backup is only an older copy of the installed version now.
+            CleanCommittedSwitch(root, current, Path.GetFileName(restored), say);
+        }
+
+        // Every file that the backup's manifest/release-file-hashes.json lists must be in the backup with that hash, unless the switch
+        // that made the backup recorded it as changed or deleted by the user. A backup made by a 4.0-4.4 updater has no such record:
+        // there a changed file is accepted with a warning and only a missing one refuses. Returns the hash each listed file must have.
+        private static Dictionary<string, string> RequireIntactBackup(string backup, Action<string> say)
+        {
+            var listed = ReadListedFiles(backup);
+            var expected = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (listed == null) return expected;
+            bool hasRecord = ExistsFile(backup + ChangedFilesSuffix);
+            var recorded = ReadChangedFiles(backup + ChangedFilesSuffix);
+            var refused = new List<string>();
+            foreach (var change in ListedChanges(backup))
+            {
+                if (recorded.TryGetValue(change.Key, out var hash) && string.Equals(hash, change.Value, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!hasRecord && change.Value.Length > 0)
+                {
+                    say(UpdaterText.Bilingual("BackupFileDiffers", "differs from the release: changed by the user before the update, or damaged") + ": "
+                        + change.Key);
+                    recorded[change.Key] = change.Value;
+                    continue;
+                }
+                refused.Add(change.Key + (change.Value.Length == 0 ? " (missing)" : " (hash differs)"));
+            }
+            if (refused.Count > 0)
+                throw new InvalidDataException(UpdaterText.Bilingual("BackupDamaged", "the backup does not match its hash list; nothing was changed") + ": "
+                    + backup + ": " + string.Join(", ", refused.Take(20)) + (refused.Count > 20 ? ", +" + (refused.Count - 20) : ""));
+            foreach (var file in listed)
+                if (IsListedBackupPath(file.Key))
+                    expected[file.Key] = recorded.TryGetValue(file.Key, out var changed) ? changed : file.Value;
+            return expected;
+        }
+
+        private const string ChangedFilesSuffix = ".changed-files.json";
+
+        private static Dictionary<string, string>? ReadListedFiles(string tree)
+        {
+            string record = Combine(tree, "manifest/release-file-hashes.json");
+            if (!ExistsFile(record)) return null;
+            return ReadJson<InventoryFileList>(record)?.Files ?? throw new InvalidDataException("No delivery hash inventory in " + record);
+        }
+
+        private static bool IsListedBackupPath(string relative) => IsSafeRelativePath(relative) && !IsProtectedRoot(relative);
+
+        // Listed files whose bytes differ from manifest/release-file-hashes.json, with their current hash ("" when the file is missing).
+        private static Dictionary<string, string> ListedChanges(string tree)
+        {
+            var changes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var file in ReadListedFiles(tree) ?? new Dictionary<string, string>())
+            {
+                if (!IsListedBackupPath(file.Key)) continue;
+                string path = Combine(tree, file.Key);
+                string actual = ExistsFile(path) ? HashFile(path) : "";
+                if (!string.Equals(actual, file.Value, StringComparison.OrdinalIgnoreCase)) changes[file.Key] = actual;
+            }
+            return changes;
+        }
+
+        private static Dictionary<string, string> ReadChangedFiles(string path) =>
+            IgnoreCase(ExistsFile(path) ? ReadJson<Dictionary<string, string>>(path) ?? new Dictionary<string, string>() : new Dictionary<string, string>());
+
+        private static Dictionary<string, string> IgnoreCase(Dictionary<string, string> files)
+        {
+            var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var file in files) result[file.Key] = file.Value;
+            return result;
+        }
+
+        private static void MoveBackup(string from, string to)
+        {
+            MoveUnit(from, to);
+            foreach (string record in new[] { ".update-receipt.json", ChangedFilesSuffix })
+                if (ExistsFile(from + record)) MoveUnit(from + record, to + record);
+        }
+
+        // Copy, never move: undoing an interrupted switch deletes .staged/new, which must not hold the only copy of the backup.
+        private static (Dictionary<string, string> Files, List<string> Directories) StageBackup(string backup, string stagedNew,
+            Dictionary<string, string> expected, Action<string>? beforeFile)
+        {
+            var directories = new List<string>();
+            foreach (string directory in GetDirectoriesRecursive(backup))
+            {
+                string relative = RelativeTo(backup, directory);
+                if (IsProtectedRoot(relative) || (File.GetAttributes(Prefix(directory)) & FileAttributes.ReparsePoint) != 0) continue;
+                CreateDirectory(CheckedPath(stagedNew, relative));
+                directories.Add(relative);
+            }
+            var staged = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string file in GetFilesRecursive(backup))
+            {
+                string relative = RelativeTo(backup, file);
+                if (IsProtectedRoot(relative) || relative.EndsWith(".log", StringComparison.OrdinalIgnoreCase)) continue;
                 if ((File.GetAttributes(Prefix(file)) & FileAttributes.ReparsePoint) != 0) continue;
-                beforeFile?.Invoke(relative);
-                string target = Combine(destination, relative);
+                string target = CheckedPath(stagedNew, relative);
                 CreateDirectory(Path.GetDirectoryName(target));
-                // A carried read-only file can already be the exact backup copy.
-                if (ExistsFile(target) && (File.GetAttributes(Prefix(target)) & FileAttributes.ReadOnly) != 0
-                    && (File.GetAttributes(Prefix(file)) & FileAttributes.ReadOnly) != 0
-                    && File.GetLastWriteTimeUtc(Prefix(target)) == File.GetLastWriteTimeUtc(Prefix(file)) && HashFile(target) == HashFile(file)) continue;
-                RetryLocked(() => File.Copy(Prefix(file), Prefix(target), true));
+                RetryLocked(() => File.Copy(Prefix(file), Prefix(target), false));
                 RetryLocked(() => File.SetLastWriteTimeUtc(Prefix(target), File.GetLastWriteTimeUtc(Prefix(file))));
+                if (beforeFile != null) RetryLocked(() => beforeFile(relative));
+                string hash = HashFile(target);
+                if (expected.TryGetValue(relative, out var listed) && !string.Equals(hash, listed, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("Staged rollback file verification failed: " + relative);
+                staged[relative] = hash;
             }
+            return (staged, directories);
         }
 
         private static void CopyPackage(string package, string root, IEnumerable<string> verified, Action<string>? beforeFile)

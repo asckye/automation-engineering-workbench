@@ -383,26 +383,33 @@ namespace TiaMcp.Updater
                     + path, inner);
         }
 
-        private static void PruneBackups(string previousRoot, string keep, Action<string> say)
+        // Keeps the new backup and the newest other one. A restored backup never counts as kept; it is removed separately.
+        private static void PruneBackups(string previousRoot, string keep, string? restored, Action<string> say)
         {
-            foreach (string directory in GetDirectories(previousRoot)
-                    .Where(d => !string.Equals(NormalizeForCompare(d), NormalizeForCompare(keep), StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(Directory.GetLastWriteTimeUtc).Skip(1))
+            var backups = GetDirectories(previousRoot).Where(d => !string.Equals(NormalizeForCompare(d), NormalizeForCompare(keep),
+                StringComparison.OrdinalIgnoreCase) && (restored == null || !string.Equals(NormalizeForCompare(d), NormalizeForCompare(restored),
+                StringComparison.OrdinalIgnoreCase))).ToArray();
+            foreach (string directory in backups.Where(d => IsDeletingBackup(Path.GetFileName(d))))
+                WarnOnCleanupFailure(directory, say, () => RemoveTree(directory, clearReadOnly: true));
+            foreach (string directory in backups.Where(d => !IsDeletingBackup(Path.GetFileName(d))).OrderByDescending(Directory.GetLastWriteTimeUtc).Skip(1))
             {
-                WarnOnCleanupFailure(directory, say, () =>
-                {
-                    // A partially deleted backup must keep its place in the rollback order.
-                    var timestamp = Directory.GetLastWriteTimeUtc(Prefix(directory));
-                    try { RemoveTree(directory, clearReadOnly: true); }
-                    catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
-                    {
-                        if (DirectoryExists(directory) && Directory.GetLastWriteTimeUtc(Prefix(directory)) != timestamp)
-                            Directory.SetLastWriteTimeUtc(Prefix(directory), timestamp);
-                        throw;
-                    }
-                    RetryLocked(() => File.Delete(Prefix(directory + ".update-receipt.json")));
-                });
+                WarnOnCleanupFailure(directory, say, () => RemoveBackup(directory));
             }
+        }
+
+        private const string DeletingMarker = ".deleting-";
+
+        // Rollback never picks a backup whose deletion has started.
+        private static bool IsDeletingBackup(string name) => name.IndexOf(DeletingMarker, StringComparison.OrdinalIgnoreCase) >= 0;
+
+        private static void RemoveBackup(string directory)
+        {
+            // Rename first: a deletion interrupted half way leaves a name that rollback skips and the next pruning finishes.
+            string deleting = directory + DeletingMarker + Guid.NewGuid().ToString("N");
+            RetryLocked(() => Directory.Move(Prefix(directory), Prefix(deleting)));
+            RetryLocked(() => File.Delete(Prefix(directory + ".update-receipt.json")));
+            RetryLocked(() => File.Delete(Prefix(directory + ChangedFilesSuffix)));
+            RemoveTree(deleting, clearReadOnly: true);
         }
 
         private static void Relaunch(string root, UpdaterOptions options, Action<string> say)

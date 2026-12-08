@@ -56,6 +56,10 @@ namespace TiaMcp.Updater
         [DataMember(Name = "package", IsRequired = true)] public string? Package { get; set; }
         [DataMember(Name = "units", IsRequired = true)] public List<SwitchUnit>? Units { get; set; }
         [DataMember(Name = "committed", IsRequired = true)] public bool Committed { get; set; }
+        // Diagnostic only and not required, so a formatVersion 1 reader without it still recovers the switch.
+        [DataMember(Name = "operation", EmitDefaultValue = false)] public string? Operation { get; set; }
+        // Optional too: the backup a committed rollback restored, which cleanup removes before pruning older backups.
+        [DataMember(Name = "restoredBackup", EmitDefaultValue = false)] public string? RestoredBackup { get; set; }
     }
 
     [DataContract]

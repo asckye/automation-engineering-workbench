@@ -70,19 +70,19 @@
   },
   "updater": {
     "project": "tests/Updater/TiaMcp.Updater.Tests/TiaMcp.Updater.Tests.csproj",
-    "minimumPassed": 33,
+    "minimumPassed": 47,
     "maximumSkipped": 0,
     "arguments": [],
     "platforms": {
       "linux": {
-        "minimumPassed": 32,
-        "maximumSkipped": 1,
-        "reason": "The end-to-end updater test requires Windows and .NET Framework 4.8."
+        "minimumPassed": 43,
+        "maximumSkipped": 11,
+        "reason": "The 11 [WindowsFact] updater tests need Windows: .NET Framework 4.8 end-to-end runs, Windows file locks and junctions."
       },
       "macos": {
-        "minimumPassed": 32,
-        "maximumSkipped": 1,
-        "reason": "The end-to-end updater test requires Windows and .NET Framework 4.8."
+        "minimumPassed": 43,
+        "maximumSkipped": 11,
+        "reason": "The 11 [WindowsFact] updater tests need Windows: .NET Framework 4.8 end-to-end runs, Windows file locks and junctions."
       }
     }
   },
