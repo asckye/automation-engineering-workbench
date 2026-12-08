@@ -34,6 +34,7 @@ MCP 的 `WRITE` / `ONLINE-WRITE` 调用默认先由 工作台 审批再派发；
 | `GenerateOpcUaModelledInterface` | 从选定 PLC/软件单元生成接口 XML；需另行导入并编译。 |
 | `AuditEngineeringExports` | 输入导出的命名、元数据、结构及自定义规则审计。`qualityPassed` 才是规则结果，`success` 只代表检查运行完成。`guidelineProfile=plc-core` 另在 `data.guideline` 给出编程指南提示，不计入 `qualityPassed`。`guidelineProfile=wincc-unified` 另读取目录中的 `.js`/`.hmi.js` Unified 脚本，提示循环内逐个 `Tags()` 读写和阻塞写法；两档可组合。启用组件库后，`preflight` 还在 `libraryContracts` 中检查对库块的调用。 |
 | `ComparePlcBlockWithLibrary` | 与已启用组件库块对标：接口引脚差距、规模、状态机死步/断头路和带领域标签的优化点；结论为提示，不是西门子认证。 |
+| `ExtractComponentLibrary` | 从导出目录找出可做成库块的 FB/FC（耦合、调用与数据类型闭包、缺失成员），并把选中的纯净块连同闭包打成组件库包；预览给出 `planHash`，批准后才写入用户包存储，包内只有原始导出字节和相对文件名、SHA-256。 |
 | `InstantiatePlcTemplates` / `BuildPlcAliasAlarmLad` | 模板展开和限定的 V21 布尔 LAD 网络生成；不自动导入、保存或下载。 |
 | `ValidatePlcDocumentSchemas` | 用本地匹配版本 XSD 检查识别出的 XML 片段。`fragmentSchemasPassed` 不等于整文档可导入。 |
 | `DecodePlcSimaticMl` | V21 FC/FB 的可读逻辑与元数据分析；V20、S7DCL 和未知语义有明确限制。 |
