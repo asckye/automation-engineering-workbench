@@ -416,7 +416,7 @@ public sealed partial class ProjectPageInteractionTests
                 window.BlocksContent.LocateControlBlock(block);
                 Assert.False(button.IsVisible);
                 var match = new ApprovalRequest("matching", "MCP", "stdio", "local", "21", model.Session.OpenProjectFile,
-                    model.Engineering.SelectedDevice!.Id, [], [], "", 120, DateTimeOffset.UtcNow.AddMinutes(2),
+                    model.Engineering.SelectedDevice!.Id!, [], [], "", 120, DateTimeOffset.UtcNow.AddMinutes(2),
                     ApprovalState.Pending, new JsonObject { ["blockPath"] = block.Path }.ToJsonString());
                 approvals.Receive(match with { Id = "other", Plc = "other" });
                 Assert.False(button.IsVisible);

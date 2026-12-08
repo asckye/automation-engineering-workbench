@@ -152,7 +152,7 @@ public sealed class StudioBundleLayoutTests(WpfContext wpf) : IDisposable
                 Assert.Empty(Directory.GetFiles(Path.GetDirectoryName(path)!, Path.GetFileName(path) + ".bak_*"));
                 if (atomicWriter) change.Apply(true);
                 else change.Apply(true, File.WriteAllText); // exercise every schema even where Windows denies File.Replace
-                Assert.Equal(before, File.ReadAllBytes(change.BackupPath));
+                Assert.Equal(before, File.ReadAllBytes(change.BackupPath!));
                 Assert.Matches(@"\.bak_\d{8}T\d{13}Z$", change.BackupPath);
                 string after = File.ReadAllText(path);
                 Assert.Contains("keep-auth", after);
@@ -167,7 +167,7 @@ public sealed class StudioBundleLayoutTests(WpfContext wpf) : IDisposable
                 else
                 {
                     var document = ConfigCore.Json().Deserialize<Dictionary<string, object>>(after);
-                    var servers = (Dictionary<string, object>)document[ClientProfiles.RootKey(target)];
+                    var servers = (Dictionary<string, object>)document![ClientProfiles.RootKey(target)];
                     Assert.Equal(ConfigCore.Json().Serialize(remote), ConfigCore.Json().Serialize(servers["tia-portal-vm"]));
                     var updated = (Dictionary<string, object>)servers["tia-portal"];
                     Assert.Equal(ConfigCore.Json().Serialize(local["command"]), ConfigCore.Json().Serialize(updated["command"]));
@@ -190,7 +190,7 @@ public sealed class StudioBundleLayoutTests(WpfContext wpf) : IDisposable
             var change = ClientProfiles.PrepareSave(profile, false, null!, 0, engine, "21", "TIA");
             Assert.Throws<IOException>(() => change.Apply(true, (path, value) =>
             {
-                Assert.Equal(original, File.ReadAllText(change.BackupPath));
+                Assert.Equal(original, File.ReadAllText(change.BackupPath!));
                 File.WriteAllText(path, "partial");
                 throw new IOException("injected after write");
             }));

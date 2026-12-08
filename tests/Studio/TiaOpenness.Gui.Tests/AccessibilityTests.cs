@@ -113,7 +113,7 @@ public sealed class AccessibilityTests(WpfContext wpf)
                     {
                         var files = DesktopCapture.Descendants<Button>(window.VersionControlContent)
                             .Where(button => button.IsVisible && button.Tag is Contracts.Models.MappedObjectInfo).ToArray();
-                        Assert.Contains(files, button => ((Contracts.Models.MappedObjectInfo)button.Tag).FilePath.Contains('_'));
+                        Assert.Contains(files, button => ((Contracts.Models.MappedObjectInfo)button.Tag).FilePath!.Contains('_'));
                         foreach (var button in files)
                         {
                             var path = ((Contracts.Models.MappedObjectInfo)button.Tag).FilePath;

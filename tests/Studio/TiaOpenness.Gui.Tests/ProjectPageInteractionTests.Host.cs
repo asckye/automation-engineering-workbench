@@ -181,7 +181,7 @@ public sealed partial class ProjectPageInteractionTests
         var units = await client.ListUnitsAsync("Line/PLC");
         Assert.Equal(new[] { "Motion", "Fan" }, units.Select(x => x.Name));
         Assert.Equal("Home", Assert.Single(units[0].Children).Name);
-        Assert.Equal(new[] { "Overview", "Setup" }, await client.ListScreensAsync(hmi.Id));
+        Assert.Equal(new[] { "Overview", "Setup" }, await client.ListScreensAsync(hmi.Id!));
         Assert.Equal(((int?)3, (int?)17), await client.HmiCountsAsync(hmi));
         Assert.Equal(new BlockMember("Input", "Start", "Bool", ""), Assert.Single(await client.ReadInterfaceAsync("Line/PLC", "Mixing/Mixer")));
         Assert.All(session.Calls.Where(c => c.Tool == "ListPlcSoftwareUnits"), c => Assert.Equal("Line/PLC", c.Args["softwarePath"]));
