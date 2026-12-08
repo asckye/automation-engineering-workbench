@@ -29,7 +29,8 @@ public sealed partial class PipelineTests
             string description = (string)tool["description"]!;
             var schema = JsonSerializer.SerializeToElement(new { type = "object", properties = new { } });
             var classification = new ToolDescriptorClassification((string)tool["layer"]!, (string)tool["domain"]!, (string)tool["operation"]!, false, false);
-            all[name] = new ToolDescriptor(name, description, new ModelContextProtocol.Protocol.Tool { Name = name, Description = description, InputSchema = schema },
+            all[name] = new ToolDescriptor(name, description,
+                new ModelContextProtocol.Protocol.Tool { Name = name, Description = description, InputSchema = schema },
                 classification, name + "()", Array.Empty<ToolParameterDescriptor>(), new ToolDryRunDescriptor(false, true), null, "host");
         }
     }
@@ -163,7 +164,8 @@ public sealed partial class PipelineTests
     {
         using var fixture = new Fixture(all: true);
         UseProductCatalog(fixture);
-        var lite = (ISet<string>)typeof(McpServer).GetProperty("BridgeLiteToolNames", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.GetValue(null)!;
+        var lite = (ISet<string>)typeof(McpServer)
+            .GetProperty("BridgeLiteToolNames", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.GetValue(null)!;
         var terms = ToolSearchTerms.Expand(query, out _);
         var expected = fixture.Catalog.All.Values
             .Select(tool => (Score: MasterSearchScore(tool, query, terms, out int tokens), Lite: lite.Contains(tool.Name), Tokens: tokens, tool.Name))
