@@ -143,9 +143,8 @@ namespace TiaMcp.Generation.Tests
         public void Oversized_entries_and_zip_bombs_are_skipped_and_reported()
         {
             Directory.CreateDirectory(Culture("en-US"));
-            var random = new Random(7);
             var noise = new byte[96 * 1024];
-            random.NextBytes(noise);
+            System.Security.Cryptography.RandomNumberGenerator.Fill(noise);
             WriteZip(Culture("en-US"), "SynthCapsenUS.zip", new Dictionary<string, byte[]> {
                 ["Toc\\Default.xml"] = Toc(("synthetic-node-page-000000000000000000000000020", "Invented valve page", "outside")),
                 ["900000000020/900000000020.htm"] =
@@ -673,12 +672,12 @@ namespace TiaMcp.Generation.Tests
         public void A_zip_stops_at_its_decompression_budget()
         {
             Directory.CreateDirectory(Culture("en-US"));
-            var random = new Random(11);
             var entries = new Dictionary<string, byte[]>();
             for (int i = 0; i < 4; i++)
             {
                 var words = new StringBuilder();
-                while (words.Length < 60_000) words.Append("w").Append(random.Next(1_000_000)).Append(' ');
+                while (words.Length < 60_000)
+                    words.Append("w").Append(System.Security.Cryptography.RandomNumberGenerator.GetInt32(1_000_000)).Append(' ');
                 entries["900000000050/90000000005" + i + ".htm"] = Page("none", "Invented budget " + i, "BUDGET_Word " + words);
             }
             WriteZip(Culture("en-US"), "SynthBudgetenUS.zip", entries);
