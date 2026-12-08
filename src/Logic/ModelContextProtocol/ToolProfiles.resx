@@ -43344,6 +43344,20 @@
         "exampleSource": "full-engine"
       },
       {
+        "name": "ExtractComponentLibrary",
+        "currentName": "ExtractComponentLibrary",
+        "sourceName": "ExtractComponentLibrary",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "sourceDirectory": "C:\\Examples\\exports"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
+      },
+      {
         "name": "ExtractPlcBlockMetrics",
         "currentName": "ExtractPlcBlockMetrics",
         "sourceName": "ExtractPlcBlockMetrics",
@@ -53055,6 +53069,20 @@
         "exampleSource": "full-engine"
       },
       {
+        "name": "ExtractComponentLibrary",
+        "currentName": "ExtractComponentLibrary",
+        "sourceName": "ExtractComponentLibrary",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "sourceDirectory": "C:\\Examples\\exports"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
+      },
+      {
         "name": "ExtractPlcBlockMetrics",
         "currentName": "ExtractPlcBlockMetrics",
         "sourceName": "ExtractPlcBlockMetrics",
@@ -61519,6 +61547,20 @@
         "exampleSource": "full-engine"
       },
       {
+        "name": "ExtractComponentLibrary",
+        "currentName": "ExtractComponentLibrary",
+        "sourceName": "ExtractComponentLibrary",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "sourceDirectory": "C:\\Examples\\exports"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
+      },
+      {
         "name": "ExtractPlcBlockMetrics",
         "currentName": "ExtractPlcBlockMetrics",
         "sourceName": "ExtractPlcBlockMetrics",
@@ -67143,6 +67185,20 @@
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
+      },
+      {
+        "name": "ExtractComponentLibrary",
+        "currentName": "ExtractComponentLibrary",
+        "sourceName": "ExtractComponentLibrary",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "sourceDirectory": "C:\\Examples\\exports"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
       },
       {
         "name": "ExtractPlcBlockMetrics",
@@ -73374,6 +73430,20 @@
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
+      },
+      {
+        "name": "ExtractComponentLibrary",
+        "currentName": "ExtractComponentLibrary",
+        "sourceName": "ExtractComponentLibrary",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "sourceDirectory": "C:\\Examples\\exports"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
       },
       {
         "name": "ExtractPlcBlockMetrics",
@@ -80166,6 +80236,20 @@
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
+      },
+      {
+        "name": "ExtractComponentLibrary",
+        "currentName": "ExtractComponentLibrary",
+        "sourceName": "ExtractComponentLibrary",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "sourceDirectory": "C:\\Examples\\exports"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
       },
       {
         "name": "ExtractPlcBlockMetrics",
@@ -87321,6 +87405,20 @@
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
+      },
+      {
+        "name": "ExtractComponentLibrary",
+        "currentName": "ExtractComponentLibrary",
+        "sourceName": "ExtractComponentLibrary",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "sourceDirectory": "C:\\Examples\\exports"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
       },
       {
         "name": "ExtractPlcBlockMetrics",
@@ -95487,6 +95585,20 @@
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
+      },
+      {
+        "name": "ExtractComponentLibrary",
+        "currentName": "ExtractComponentLibrary",
+        "sourceName": "ExtractComponentLibrary",
+        "profiles": [
+          "full",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "sourceDirectory": "C:\\Examples\\exports"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
       },
       {
         "name": "ExtractPlcBlockMetrics",

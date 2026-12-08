@@ -20,6 +20,7 @@ namespace TiaMcpServer.ModelContextProtocol
             ["ValidateStandardPackage"] = new Classification("L1", "Project", "OFFLINE", false, false, false),
             ["DescribeStandardPackage"] = new Classification("L1", "Project", "READ", false, true, false),
             ["ManageMachineDescription"] = new Classification("L1", "Project", "FILE", false, false, false),
+            ["ExtractComponentLibrary"] = new Classification("L1", "Project", "FILE", false, false, false),
             ["PlanProjectGeneration"] = new Classification("L1", "Project", "READ", false, false, false),
             ["ApplyGenerationPlan"] = new Classification("L1", "Project", "WRITE", false, false, false),
             ["GetGenerationRun"] = new Classification("L1", "Project", "READ", false, true, false),

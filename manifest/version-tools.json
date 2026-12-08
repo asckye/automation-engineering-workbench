@@ -5,7 +5,7 @@
   "releases": {
     "14sp1": {
       "profile": "plc-foundation",
-      "toolCount": 289,
+      "toolCount": 290,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -91,6 +91,7 @@
         "ExportProjectTexts",
         "ExportTechnologyObject",
         "ExportTechnologyObjectsToDirectory",
+        "ExtractComponentLibrary",
         "ExtractPlcBlockMetrics",
         "FindTools",
         "GenerateAcceptanceReport",
@@ -300,7 +301,7 @@
     },
     "15.1": {
       "profile": "plc-foundation",
-      "toolCount": 330,
+      "toolCount": 331,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -395,6 +396,7 @@
         "ExportProjectTexts",
         "ExportTechnologyObject",
         "ExportTechnologyObjectsToDirectory",
+        "ExtractComponentLibrary",
         "ExtractPlcBlockMetrics",
         "FindTools",
         "GenerateAcceptanceReport",
@@ -636,7 +638,7 @@
     },
     "16": {
       "profile": "plc-foundation",
-      "toolCount": 356,
+      "toolCount": 357,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -734,6 +736,7 @@
         "ExportProjectTexts",
         "ExportTechnologyObject",
         "ExportTechnologyObjectsToDirectory",
+        "ExtractComponentLibrary",
         "ExtractPlcBlockMetrics",
         "FindTools",
         "GenerateAcceptanceReport",
@@ -998,7 +1001,7 @@
     },
     "17": {
       "profile": "plc-foundation",
-      "toolCount": 379,
+      "toolCount": 380,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -1105,6 +1108,7 @@
         "ExportScadaData",
         "ExportTechnologyObject",
         "ExportTechnologyObjectsToDirectory",
+        "ExtractComponentLibrary",
         "ExtractPlcBlockMetrics",
         "FindTools",
         "GenerateAcceptanceReport",
@@ -1383,7 +1387,7 @@
     },
     "18": {
       "profile": "plc-foundation",
-      "toolCount": 404,
+      "toolCount": 405,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -1497,6 +1501,7 @@
         "ExportScadaData",
         "ExportTechnologyObject",
         "ExportTechnologyObjectsToDirectory",
+        "ExtractComponentLibrary",
         "ExtractPlcBlockMetrics",
         "FindTools",
         "GenerateAcceptanceReport",
@@ -1793,7 +1798,7 @@
     },
     "19": {
       "profile": "plc-foundation",
-      "toolCount": 480,
+      "toolCount": 481,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -1935,6 +1940,7 @@
         "ExportScadaData",
         "ExportTechnologyObject",
         "ExportTechnologyObjectsToDirectory",
+        "ExtractComponentLibrary",
         "ExtractPlcBlockMetrics",
         "FindTools",
         "GenerateAcceptanceReport",
@@ -2279,7 +2285,7 @@
     },
     "20": {
       "profile": "plc-foundation",
-      "toolCount": 501,
+      "toolCount": 502,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -2428,6 +2434,7 @@
         "ExportTechnologyObject",
         "ExportTechnologyObjectsToDirectory",
         "ExportUnifiedEngineeringList",
+        "ExtractComponentLibrary",
         "ExtractPlcBlockMetrics",
         "FindTools",
         "GenerateAcceptanceReport",
@@ -2786,7 +2793,7 @@
     },
     "21": {
       "profile": "plc-foundation",
-      "toolCount": 520,
+      "toolCount": 521,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -2941,6 +2948,7 @@
         "ExportTechnologyObject",
         "ExportTechnologyObjectsToDirectory",
         "ExportUnifiedEngineeringList",
+        "ExtractComponentLibrary",
         "ExtractPlcBlockMetrics",
         "FindTools",
         "GenerateAcceptanceReport",
@@ -3312,7 +3320,7 @@
     }
   },
   "groupCounts": {
-    "all-releases": 288,
+    "all-releases": 289,
     "shared-subset": 213,
     "release-only": 24
   },
@@ -5323,6 +5331,21 @@
         "21"
       ],
       "group": "shared-subset",
+      "contract": "consult selected host schema; equal names do not guarantee equal contracts"
+    },
+    {
+      "name": "ExtractComponentLibrary",
+      "releases": [
+        "14sp1",
+        "15.1",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21"
+      ],
+      "group": "all-releases",
       "contract": "consult selected host schema; equal names do not guarantee equal contracts"
     },
     {

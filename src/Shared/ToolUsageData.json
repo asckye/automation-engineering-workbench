@@ -4924,6 +4924,13 @@
         }
       ]
     },
+    "ExtractComponentLibrary": {
+      "relationship": "no-direct-official-example",
+      "explanation": "This project-defined/composed or uncovered API tool has no matching direct example in the pinned official sources. Use the project contract/template; do not invent an official equivalent.",
+      "documents": [],
+      "sourceReleaseEvidence": "Pinned snippet source fixtures use .zap21; upstream README still says V20. Guides are reference patterns with no per-release acceptance. V14 SP1-V19 require the selected foundation contract; no newer-API compatibility claim.",
+      "manualReferences": []
+    },
     "ExtractPlcBlockMetrics": {
       "relationship": "no-direct-official-example",
       "explanation": "This project-defined/composed or uncovered API tool has no matching direct example in the pinned official sources. Use the project contract/template; do not invent an official equivalent.",
@@ -39416,6 +39423,53 @@
               "meaning": "Legacy spelling. Use exportFile or exportDirectory as described in this schema. Supply only one spelling for the same path."
             }
           }
+        },
+        "ExtractComponentLibrary": {
+          "arguments": {
+            "sourceDirectory": "C:\\Examples\\exports"
+          },
+          "parameters": {
+            "sourceDirectory": {
+              "meaning": "Use the directory of exported FB/FC blocks and PLC data types, for example from ExportPlcBlocks and ExportPlcTypes.",
+              "tools": [
+                "ExportPlcBlocks",
+                "ExportPlcTypes"
+              ],
+              "requiresBinding": true
+            },
+            "blockNames": {
+              "meaning": "Copy pure candidate names from data.candidates[].name of the candidate report.",
+              "requiresBinding": true
+            },
+            "packageId": {
+              "exampleValue": "example.cylinder"
+            },
+            "version": {
+              "exampleValue": "1.0.0"
+            }
+          },
+          "operations": {
+            "preview": {
+              "arguments": {
+                "sourceDirectory": "C:\\Examples\\exports",
+                "blockNames": [
+                  "FB_Cylinder"
+                ],
+                "packageId": "example.cylinder",
+                "version": "1.0.0",
+                "dryRun": true
+              },
+              "meaning": "Preview the package of FB_Cylinder and its closure; publish only with the returned expectedPlanHash and Workbench approval.",
+              "argumentsMode": "complete"
+            }
+          },
+          "note": "Run without blockNames first and select only candidates with pure=true; impure, near or incomplete selections are refused with their reasons.",
+          "validation": "Offline fixture checks with authored SCL and SimaticML exports; the published package is not imported into TIA Portal (native acceptance NOT RUN). No Openness calls.",
+          "resultReading": [
+            "Without blockNames data is the candidate report: candidates[] with pure, reasons, couplings (kind, operand, network or line), closure.blocks/types, missing and nearCandidate; knowHowProtected and failures list files that cannot be candidates.",
+            "With blockNames data previews the package: manifest (kind componentLibrary, targets.releases = this release), sources[] (relative source name, package path, sha256), cards[] as ListStandardPackages(query) shows them, indexErrors and warnings, and planHash. A preview has executed=false.",
+            "After publishing (executed=true) the package is enabled for AI and listed by ListStandardPackages; inputs or export changes invalidate planHash, so preview again before publishing."
+          ]
         },
         "CreatePlcBlockGroup": {
           "arguments": {
@@ -76503,6 +76557,53 @@
             }
           }
         },
+        "ExtractComponentLibrary": {
+          "arguments": {
+            "sourceDirectory": "C:\\Examples\\exports"
+          },
+          "parameters": {
+            "sourceDirectory": {
+              "meaning": "Use the directory of exported FB/FC blocks and PLC data types, for example from ExportPlcBlocks and ExportPlcTypes.",
+              "tools": [
+                "ExportPlcBlocks",
+                "ExportPlcTypes"
+              ],
+              "requiresBinding": true
+            },
+            "blockNames": {
+              "meaning": "Copy pure candidate names from data.candidates[].name of the candidate report.",
+              "requiresBinding": true
+            },
+            "packageId": {
+              "exampleValue": "example.cylinder"
+            },
+            "version": {
+              "exampleValue": "1.0.0"
+            }
+          },
+          "operations": {
+            "preview": {
+              "arguments": {
+                "sourceDirectory": "C:\\Examples\\exports",
+                "blockNames": [
+                  "FB_Cylinder"
+                ],
+                "packageId": "example.cylinder",
+                "version": "1.0.0",
+                "dryRun": true
+              },
+              "meaning": "Preview the package of FB_Cylinder and its closure; publish only with the returned expectedPlanHash and Workbench approval.",
+              "argumentsMode": "complete"
+            }
+          },
+          "note": "Run without blockNames first and select only candidates with pure=true; impure, near or incomplete selections are refused with their reasons.",
+          "validation": "Offline fixture checks with authored SCL and SimaticML exports; the published package is not imported into TIA Portal (native acceptance NOT RUN). No Openness calls.",
+          "resultReading": [
+            "Without blockNames data is the candidate report: candidates[] with pure, reasons, couplings (kind, operand, network or line), closure.blocks/types, missing and nearCandidate; knowHowProtected and failures list files that cannot be candidates.",
+            "With blockNames data previews the package: manifest (kind componentLibrary, targets.releases = this release), sources[] (relative source name, package path, sha256), cards[] as ListStandardPackages(query) shows them, indexErrors and warnings, and planHash. A preview has executed=false.",
+            "After publishing (executed=true) the package is enabled for AI and listed by ListStandardPackages; inputs or export changes invalidate planHash, so preview again before publishing."
+          ]
+        },
         "PlanProjectGeneration": {
           "arguments": {
             "packageId": "tiamcp.basic",
@@ -84962,6 +85063,9 @@
     },
     "AnalyzePlcIoList": {
       "input": "READ. Select the PLC software and the address-controller CPU from GetProjectTree. The four report files are retained in the session output directory. Inspect scope, counts, the three discrepancy lists and notRead before using the workbook."
+    },
+    "ExtractComponentLibrary": {
+      "input": "FILE; one local export directory of FB/FC blocks and PLC data types. Reads exports only; publishing writes only a new package under the user package store. No TIA calls."
     },
     "ComparePlcBlockWithLibrary": {
       "input": "READ; one exported FB/FC file or one block exported to a temporary directory, and one enabled component-library card. No save, compile, import or library write."

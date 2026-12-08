@@ -17326,6 +17326,50 @@
         }
       }
     },
+    "ExtractComponentLibrary": {
+      "method": "ExtractComponentLibrary",
+      "path": "src/Host/Tools/Generation/GenerationTools.Extract.cs",
+      "owner": "GenerationTools",
+      "domain": "Project",
+      "signature": "public CallToolResult ExtractComponentLibrary(\n            [Description(\"Existing absolute local directory of SimaticML .xml, SCL .scl/.udt or SIMATIC SD .s7dcl exports.\")] string sourceDirectory,\n            [Description(\"FB/FC names to package with their closure; empty returns the candidate report.\")] string[] blockNames = null!,\n            [Description(\"New package id; required with dryRun=false. Preview default components.<first block>.\")] string packageId = \"\",\n            [Description(\"New exact SemVer version; required with dryRun=false. Preview default 1.0.0.\")] string version = \"\",\n            [Description(\"true previews; false publishes the package after approval.\")] bool dryRun = true,\n            [Description(\"Exact planHash returned by a fresh preview; required for publishing.\")] string expectedPlanHash = \"\")",
+      "parameters": {
+        "sourceDirectory": {
+          "type": "string",
+          "default": null,
+          "description": "Existing absolute local directory of SimaticML .xml, SCL .scl/.udt or SIMATIC SD .s7dcl exports."
+        },
+        "blockNames": {
+          "type": "string[]",
+          "default": "null!",
+          "description": "FB/FC names to package with their closure; empty returns the candidate report.",
+          "value": null
+        },
+        "packageId": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "New package id; required with dryRun=false. Preview default components.<first block>.",
+          "value": ""
+        },
+        "version": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "New exact SemVer version; required with dryRun=false. Preview default 1.0.0.",
+          "value": ""
+        },
+        "dryRun": {
+          "type": "bool",
+          "default": "true",
+          "description": "true previews; false publishes the package after approval.",
+          "value": true
+        },
+        "expectedPlanHash": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "Exact planHash returned by a fresh preview; required for publishing.",
+          "value": ""
+        }
+      }
+    },
     "ManagePlcGitRepository": {
       "method": "ManagePlcGitRepositoryV4",
       "path": "src/Shared/Host/GitWorkflowTools.cs",

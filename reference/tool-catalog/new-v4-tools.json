@@ -348,5 +348,19 @@
       "20",
       "21"
     ]
+  },
+  "ExtractComponentLibrary": {
+    "owner": "FEAT-LIB-d",
+    "operation": "FILE",
+    "releases": [
+      "14sp1",
+      "15.1",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21"
+    ]
   }
 }

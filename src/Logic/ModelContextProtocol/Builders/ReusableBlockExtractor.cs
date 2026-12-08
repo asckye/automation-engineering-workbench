@@ -29,6 +29,11 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             internal string Id = "", Name = "", Kind = "", Path = "";
             internal bool KnowHowProtected;
+            // Line of a second block declaration in the same text source; 0 when the file declares one block.
+            internal int AdditionalDeclarationLine;
+            // The bytes that were analysed, and the companion .s7res bytes of an .s7dcl source; a package reuses them unchanged.
+            internal byte[] Bytes = Array.Empty<byte>();
+            internal byte[]? Resources;
             // Only couplings that make the block impure: absolute addresses, global/instance DB roots other than the block itself and whole
             // global PLC tags or constants. Kind: absoluteAddress | globalDb | instanceDb | globalData (DB member, DB not exported here) | globalTag.
             internal List<(Coupling Coupling, string Kind)> Couplings = new List<(Coupling, string)>();
@@ -37,7 +42,9 @@ namespace TiaMcpServer.ModelContextProtocol
             internal List<Missing> Missing = new List<Missing>();
             internal HashSet<string> GlobalInstances = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             internal PlcOfflineReferences.Entry Entry = new PlcOfflineReferences.Entry();
-            internal bool Clean => Couplings.Count == 0 && NotRead.Count == 0;
+            internal bool Clean => Couplings.Count == 0 && NotRead.Count == 0 && AdditionalDeclarationLine == 0;
+            internal string MultipleBlocks => "The file " + Id + " declares more than one block (line " + AdditionalDeclarationLine
+                + "); export one block per file.";
         }
 
         internal sealed class Missing
@@ -63,8 +70,10 @@ namespace TiaMcpServer.ModelContextProtocol
                     var reasons = new List<string>();
                     if (Block.Couplings.Count != 0) reasons.Add("The block couples to global data or addresses; see couplings.");
                     if (Block.NotRead.Count != 0) reasons.Add("Part of the block was not read; see notRead.");
+                    if (Block.AdditionalDeclarationLine != 0) reasons.Add(Block.MultipleBlocks);
                     foreach (var member in ImpureMembers)
-                        reasons.Add("Closure member " + member.Name + " couples to global data or addresses or was not read completely.");
+                        reasons.Add(member.AdditionalDeclarationLine != 0 ? "Closure member " + member.Name + ": " + member.MultipleBlocks
+                            : "Closure member " + member.Name + " couples to global data or addresses or was not read completely.");
                     foreach (var missing in Missing)
                         reasons.Add("Closure member \"" + missing.Name + "\" needed by " + missing.From + " is missing: " + missing.Reason + ".");
                     return reasons;
@@ -112,7 +121,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     if (selection.Blocks.Contains(block)) continue;
                     selection.Blocks.Add(block);
                     foreach (var member in candidate.Blocks.Concat(candidate.Types)) members[member.Id] = member;
-                    foreach (var member in candidate.Blocks.Where(m => !m.Clean))
+                    foreach (var member in candidate.Blocks.Where(m => !m.Clean).Concat(candidate.Types.Where(m => m.AdditionalDeclarationLine != 0)))
                         if (impure.Add(member.Id)) selection.Impure.Add(member);
                     foreach (var item in candidate.Missing)
                         if (missing.Add((item.From, item.Name))) selection.Missing.Add(item);
@@ -158,12 +167,20 @@ namespace TiaMcpServer.ModelContextProtocol
                     bytes += length;
                     if (bytes > MaxTotalBytes) throw new AdapterPreconditionException("Export set exceeds 64 MiB.", "directoryPath");
                     if (length > MaxFileBytes) throw new InvalidDataException("Export exceeds 16 MiB.");
-                    var doc = ParseFile(path, out string text);
+                    // One read per file: the same bytes are parsed, hashed and packaged.
+                    byte[] content = File.ReadAllBytes(path);
+                    if (content.LongLength > MaxFileBytes) throw new InvalidDataException("Export exceeds 16 MiB.");
+                    string text = Decode(content);
+                    string resourcePath = System.IO.Path.ChangeExtension(path, ".s7res");
+                    byte[]? resources = !resourcePath.Equals(path, StringComparison.OrdinalIgnoreCase) && File.Exists(resourcePath)
+                        ? File.ReadAllBytes(resourcePath) : null;
+                    var doc = ParseText(text, path, resources == null ? null : Decode(resources));
                     if (doc.BlockName.Length == 0 || !Kinds.Contains(doc.BlockType, StringComparer.Ordinal)) continue;
                     string body = text.TrimStart('\uFEFF');
                     var xml = LooksLikeXml(body) ? SafeXml.ParseDocument(body) : null;
                     var member = new Member { Id = id, Name = doc.BlockName, Kind = doc.BlockType, Path = path,
-                        KnowHowProtected = KnowHow(doc, xml == null ? text : null) };
+                        KnowHowProtected = KnowHow(doc, xml == null ? text : null), AdditionalDeclarationLine = doc.AdditionalDeclarationLine,
+                        Bytes = content, Resources = path.EndsWith(".s7dcl", StringComparison.OrdinalIgnoreCase) ? resources : null };
                     if (member.Kind is "FB" or "FC" or "OB" && !member.KnowHowProtected)
                         couplings[member] = PlcBlockCouplingAnalyzer.Analyze(doc, xml, member.NotRead);
                     if (member.KnowHowProtected) member.NotRead.Add("Know-how protected; the code cannot be read.");
@@ -221,7 +238,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 candidate.Blocks.Add(member);
                 candidate.Blocks.AddRange(closure.Where(m => m != member && m.Kind is "FB" or "FC"));
                 candidate.Types.AddRange(closure.Where(m => m.Kind == "PlcStruct"));
-                candidate.ImpureMembers.AddRange(candidate.Blocks.Where(m => m != member && !m.Clean));
+                candidate.ImpureMembers.AddRange(candidate.Blocks.Where(m => m != member && !m.Clean)
+                    .Concat(candidate.Types.Where(m => m.AdditionalDeclarationLine != 0)));
                 candidate.Missing.AddRange(new[] { member }.Concat(closure.Where(m => m != member)).SelectMany(m => m.Missing));
                 scan.Candidates.Add(candidate);
             }
@@ -253,6 +271,13 @@ namespace TiaMcpServer.ModelContextProtocol
             }
             files.Sort(StringComparer.Ordinal);
             return files;
+        }
+
+        // Same decoding as File.ReadAllText(path, Encoding.UTF8): a byte order mark selects the encoding and is removed.
+        private static string Decode(byte[] bytes)
+        {
+            using var reader = new StreamReader(new MemoryStream(bytes, false), System.Text.Encoding.UTF8, true);
+            return reader.ReadToEnd();
         }
 
         private static string InstanceOf(BlockDocument doc)

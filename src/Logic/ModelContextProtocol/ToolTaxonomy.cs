@@ -20,6 +20,7 @@ namespace TiaMcpServer.ModelContextProtocol
             "ShowWorkbenchPage", "ShowWorkbenchBlock", "ShowWorkbenchCall", "ShowWorkbenchLadder", "ShowWorkbenchAtlas",
             "GetWorkbenchState", "GetWorkbenchSelection", "PrefillWorkbenchForm",
             "ListStandardPackages", "ManageStandardPackage", "ValidateStandardPackage", "DescribeStandardPackage", "ManageMachineDescription", "ManageGenerationArtifacts",
+            "ExtractComponentLibrary",
             "InitializeEnvironment", "GetEnvironmentDiagnostics", "GetOpennessWorkerStatus",
             "GetCallResult", "GetApprovalStatus",
             "GetNativeInvocationLog", "GetOpennessCompatibility", "InspectSimaticSdCompatibility", "FindTools",

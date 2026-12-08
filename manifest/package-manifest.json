@@ -106,10 +106,10 @@
     }
   },
   "capabilities": {
-    "mcpToolCount": 525,
+    "mcpToolCount": 526,
     "mcpToolLayers": {
       "L2": 431,
-      "L1": 74,
+      "L1": 75,
       "L0": 20
     },
     "hmiTemplateJsonCount": 8,

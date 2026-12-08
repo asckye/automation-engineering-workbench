@@ -16,6 +16,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 ["ValidateStandardPackage"] = "foundation",
                 ["DescribeStandardPackage"] = "foundation",
                 ["ManageMachineDescription"] = "foundation",
+                ["ExtractComponentLibrary"] = "foundation",
                 ["AnalyzeGlobalLibraryPackage"] = "host",
                 ["AnalyzeHmiTemplateReference"] = "host",
                 ["AnalyzePlcCrossReferences"] = "foundation",

@@ -91,10 +91,13 @@ namespace TiaMcpServer.ModelContextProtocol
                 s => s.Machine(action, packageId, version, machine?.Json.GetRawText() ?? "", inputPath, outputPath, format, dryRun, expectedPlanHash, release));
 
         private CallToolResult Run(string name, bool writes, Func<StandardPackageStore, JsonObject> operation)
+            => Run(name, writes, () => operation(store()));
+
+        private CallToolResult Run(string name, bool writes, Func<JsonObject> operation)
         {
             JsonObject? data = null; Error? error = null;
             var outcome = Outcome.Succeeded; var execution = writes ? Execution.Completed : Execution.ReadOnly;
-            try { data = operation(store()); }
+            try { data = operation(); }
             catch (GenerationValidationException ex)
             {
                 data = new JsonObject {
