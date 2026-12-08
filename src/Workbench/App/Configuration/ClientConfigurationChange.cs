@@ -7,15 +7,15 @@ namespace TiaMcpConfigurator
 {
     public sealed class ClientConfigurationChange
     {
-        private readonly byte[] original;
+        private readonly byte[]? original;
         private readonly string text;
         public string Path { get; }
         public bool RequiresMigration { get; }
         public string TargetCommand { get; }
-        public string BackupPath { get; private set; }
+        public string? BackupPath { get; private set; }
         internal Action? BeforeApply { get; set; }
 
-        internal ClientConfigurationChange(string path, byte[] original, string text, bool migration, string command)
+        internal ClientConfigurationChange(string path, byte[]? original, string text, bool migration, string command)
         { Path = path; this.original = original; this.text = text; RequiresMigration = migration; TargetCommand = command; }
 
         public void Apply(bool confirmed)
@@ -40,7 +40,8 @@ namespace TiaMcpConfigurator
                 try
                 {
                     if (original == null) { if (File.Exists(Path)) File.Delete(Path); }
-                    else if (!File.Exists(Path) || !File.ReadAllBytes(Path).SequenceEqual(original)) File.Copy(BackupPath, Path, true);
+                    else if (BackupPath is { } backup
+                        && (!File.Exists(Path) || !File.ReadAllBytes(Path).SequenceEqual(original))) File.Copy(backup, Path, true);
                 }
                 catch (Exception rollback)
                 {

@@ -51,7 +51,7 @@ public sealed partial class EngineeringViewModel
         var device = SelectedDevice!;
         await _activity.Guarded("Project.Adapter", async () =>
         {
-            var routes = await DownloadHost!.DownloadAdaptersAsync(device.Id);
+            var routes = await DownloadHost!.DownloadAdaptersAsync(device.Id ?? "");
             if (SelectedDevice != device) return;
             ClearDownloadPlan();
             DownloadAdapters = routes; Raise(nameof(DownloadAdapters));
@@ -73,13 +73,13 @@ public sealed partial class EngineeringViewModel
         await _activity.Guarded("Project.Preflight", async () =>
         {
             if (!Current()) return;
-            var compiled = await _client.CompileAsync(device.Id);
+            var compiled = await _client.CompileAsync(device.Id ?? "");
             if (!Current()) return;
             PresentCompileResult(compiled);
             if (compiled.ErrorCount != 0 || compiled.State is not ("Success" or "Warning")) return;
             await _client.SaveProjectAsync();
             if (!Current()) return;
-            var plan = await host.PreviewDownloadAsync(device.Id, DownloadAddress, DownloadAdapter, AllSoftware ? "software" : "softwareOnlyChanges");
+            var plan = await host.PreviewDownloadAsync(device.Id ?? "", DownloadAddress, DownloadAdapter, AllSoftware ? "software" : "softwareOnlyChanges");
             if (!Current()) return;
             _downloadPlan = plan;
             Raise(nameof(DownloadReview)); Raise(nameof(HasDownloadPlan));

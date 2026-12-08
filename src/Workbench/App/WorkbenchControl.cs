@@ -197,7 +197,7 @@ public partial class MainWindow
     private static WorkbenchBlock ControlBlock(BlockRow row)
         => new() { Path = row.Path, Name = row.Name, Kind = row.Kind, Number = row.Info.Number ?? 0 };
     private WorkbenchDevice? ControlDevice => _model.Engineering.SelectedDevice is { } device
-        ? new() { Id = device.Id, DisplayName = device.DisplayName ?? device.Name } : null;
+        ? new() { Id = device.Id ?? "", DisplayName = device.DisplayName ?? device.Name ?? "" } : null;
     private Grid[] ControlOptionsPanels() =>
         [OperationsContent.Options.OptionsOverlay, BlocksContent.Options.OptionsOverlay, VersionControlContent.Options.OptionsOverlay];
 
@@ -365,7 +365,7 @@ public partial class MainWindow
         var devices = _model.Engineering.Devices.Where(device => device.Id == software || device.Name == software || device.DisplayName == software).ToArray();
         if (devices.Length != 1) return ControlResponse.Refuse(request, "software-not-found",
             devices.Length == 0 ? WorkbenchControlError.NotFound : WorkbenchControlError.TargetAmbiguous, "software",
-            devices.Select(device => device.Id).Distinct().Take(16).ToArray());
+            devices.Select(device => device.Id).OfType<string>().Distinct().Take(16).ToArray());
         if (devices[0] != _model.Engineering.SelectedDevice || _model.Engineering.LoadedDeviceId != devices[0].Id)
             return ControlResponse.Refuse(request, "workbench-tree-not-loaded");
         var found = new List<BlockRow>();

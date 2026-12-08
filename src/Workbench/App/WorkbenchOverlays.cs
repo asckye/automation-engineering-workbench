@@ -67,7 +67,7 @@ public partial class MainWindow
                 if (row.Info.Number.HasValue) metadata.Add(row.Kind + " " + row.Number);
                 if (!string.IsNullOrWhiteSpace(row.Info.ProgrammingLanguage)) metadata.Add(row.Language);
                 var title = metadata.Count == 0 ? row.Name : row.Name + " (" + string.Join(" · ", metadata) + ")";
-                items.Add(new(title, engineering.SelectedDevice!.Name, () =>
+                items.Add(new(title, engineering.SelectedDevice!.Name ?? "", () =>
                 {
                     if (!LoadedPlc() || !engineering.Blocks.Contains(row)) return;
                     Navigate("Blocks");

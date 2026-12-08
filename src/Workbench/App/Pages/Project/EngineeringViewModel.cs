@@ -65,14 +65,14 @@ public sealed partial class EngineeringViewModel : ObservableObject, IDisposable
         int generation = _tagGeneration;
         await _blockLoad;
         if (generation != _tagGeneration || !CanReadTags) return;
-        await ReadDocumentAsync("Project.LoadingTags", string.IsNullOrEmpty(TagTable) ? device.Name : device.Name + "/" + TagTable, async token =>
+        await ReadDocumentAsync("Project.LoadingTags", string.IsNullOrEmpty(TagTable) ? device.Name ?? "" : device.Name + "/" + TagTable, async token =>
         {
             PlcTags = [];
             TagCount = null;
             Set(ref _tagStatus, LocalizedText.Working("Project.LoadingTags"), nameof(TagStatus));
             try
             {
-                var tags = await _client.ListPlcTagsAsync(device.Id, TagTable, includeUnits: true, token);
+                var tags = await _client.ListPlcTagsAsync(device.Id ?? "", TagTable, includeUnits: true, token);
                 token.ThrowIfCancellationRequested();
                 if (generation != _tagGeneration) return;
                 PlcTags = tags;
@@ -355,7 +355,7 @@ public sealed partial class EngineeringViewModel : ObservableObject, IDisposable
         if (SelectedDevice is null) return;
 
         var device = SelectedDevice;
-        var deviceId = device.Id;
+        var deviceId = device.Id ?? "";
         if (SelectedDevice.Category == "Hmi")
         {
             int generation = ++_readGeneration;
@@ -412,8 +412,8 @@ public sealed partial class EngineeringViewModel : ObservableObject, IDisposable
         var format = SourceFormat ? ExportFormat.Source : ExportFormat.SimaticMl;
 
         var result = StripVolatile && CanStripVolatile && _client is McpProjectClient host
-            ? await host.ExportAsync(SelectedDevice!.Id, selected, OutputDirectory, format, System.Threading.CancellationToken.None, stripVolatile: true)
-            : await _client.ExportBlocksAsync(SelectedDevice!.Id, selected, OutputDirectory, format);
+            ? await host.ExportAsync(SelectedDevice!.Id ?? "", selected, OutputDirectory, format, System.Threading.CancellationToken.None, stripVolatile: true)
+            : await _client.ExportBlocksAsync(SelectedDevice!.Id ?? "", selected, OutputDirectory, format);
 
         foreach (var item in result.Items.Where(i => !i.Succeeded))
         {
@@ -453,7 +453,8 @@ public sealed partial class EngineeringViewModel : ObservableObject, IDisposable
             var device = SelectedDevice!;
             var folder = _dialogs.OpenFolder(Loc.Current["Project.ImportEvidence"]);
             if (folder == null) return;
-            bool approved = await host.ImportVerifiedAsync(device.Id, block.Path, files[0], folder, detail => FocusedBlock == block && SelectedDevice == device
+            bool approved = await host.ImportVerifiedAsync(device.Id ?? "", block.Path, files[0], folder,
+                detail => FocusedBlock == block && SelectedDevice == device
                 && _dialogs.ShowMessage(detail, Loc.Current["Project.VerifyImport"], DialogButtons.OKCancel, DialogIcon.Warning) == DialogResult.OK);
             if (approved)
             {
@@ -464,7 +465,7 @@ public sealed partial class EngineeringViewModel : ObservableObject, IDisposable
         }
 
         var result = await _client.ImportBlocksAsync(
-            SelectedDevice!.Id, files, overwrite == DialogResult.Yes);
+            SelectedDevice!.Id ?? "", files, overwrite == DialogResult.Yes);
 
         foreach (var item in result.Items.Where(i => !i.Succeeded))
         {
@@ -478,7 +479,7 @@ public sealed partial class EngineeringViewModel : ObservableObject, IDisposable
 
     private async Task CompileAsync() => await _activity.Guarded("Status.Compiling", async () =>
     {
-        var result = await _client.CompileAsync(SelectedDevice!.Id);
+        var result = await _client.CompileAsync(SelectedDevice!.Id ?? "");
         PresentCompileResult(result);
         await RefreshBlocksAsync();
     });
@@ -490,7 +491,7 @@ public sealed partial class EngineeringViewModel : ObservableObject, IDisposable
         foreach (var message in Flatten(result.Messages).Where(m => m.Severity != CompileSeverity.Information))
         {
             _activity
-                .AppendDiagnostic(message.Target, message.Description, message.Severity == CompileSeverity.Error ? WorkbenchActivity.Severity.Error
+                .AppendDiagnostic(message.Target ?? "", message.Description ?? "", message.Severity == CompileSeverity.Error ? WorkbenchActivity.Severity.Error
                     : WorkbenchActivity.Severity.Warning);
         }
 
@@ -504,12 +505,12 @@ public sealed partial class EngineeringViewModel : ObservableObject, IDisposable
 
     private async Task InspectAsync() => await _activity.Guarded("Status.Inspecting", async () =>
     {
-        var report = await _client.InspectAsync(SelectedDevice!.Id,
+        var report = await _client.InspectAsync(SelectedDevice!.Id ?? "",
             string.IsNullOrWhiteSpace(NamePattern) ? null : NamePattern);
         _activity.AppendLocalized("Log.InspectionHeader", report.DeviceId);
         foreach (var group in report.Findings.GroupBy(f => f.RuleId).OrderBy(g => g.Key, StringComparer.Ordinal))
         {
-            _activity.AppendRule(group.Key, group.Count());
+            _activity.AppendRule(group.Key ?? "", group.Count());
             foreach (var finding in group) _activity.Append($"    [{finding.Severity}] {finding.Target}: {finding.Message}");
         }
 

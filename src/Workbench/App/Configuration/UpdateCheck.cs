@@ -17,14 +17,14 @@ namespace TiaMcpConfigurator
     // the .NET Framework updater performs the stop, download + verify, backup and replacement outside the installed files.
     public sealed class UpdateInfo
     {
-        public string Installed { get; set; }
-        public string Latest { get; set; }
-        public string Tag { get; set; }
-        public string ReleaseUrl { get; set; }
-        public string ZipName { get; set; }
+        public string? Installed { get; set; }
+        public string Latest { get; set; } = "";
+        public string Tag { get; set; } = "";
+        public string ReleaseUrl { get; set; } = "";
+        public string? ZipName { get; set; }
         public long ZipSize { get; set; }
         public bool HasSha256 { get; set; }
-        public string Source { get; set; }      // api / page
+        public string Source { get; set; } = "";      // api / page
         public bool Prerelease { get; set; }    // GitHub marks the release a pre-release
         // A plain install is never offered a pre-release; an install whose own version is a pre-release is offered newer releases.
         public bool UpdateAvailable { get { return UpdateCheck.Compare(Latest, Installed) > 0 && UpdateCheck.MayOffer(Latest, Prerelease, Installed); } }
@@ -39,29 +39,29 @@ namespace TiaMcpConfigurator
         public static string ReleaseApiUrl(string repository) { return "https://api.github.com/repos/" + repository + "/releases/latest"; }
         public static string ReleasesListUrl(string repository) { return "https://api.github.com/repos/" + repository + "/releases?per_page=100"; }
         // The endpoint for an install of this version: releases/latest for a plain install, the releases list for a pre-release install.
-        public static string UpdateApiUrl(string repository, string installed) {
+        public static string UpdateApiUrl(string repository, string? installed) {
             return UsesPrereleaseChannel(installed) ? ReleasesListUrl(repository) : ReleaseApiUrl(repository); }
-        public static bool UsesPrereleaseChannel(string installed) { return IsPrerelease(installed); }
-        public static bool IsPrerelease(string version) { var release = Release(version); return release != null && release.IsPrerelease; }
-        public static bool MayOffer(string latest, bool markedPrerelease, string installed) {
+        public static bool UsesPrereleaseChannel(string? installed) { return IsPrerelease(installed); }
+        public static bool IsPrerelease(string? version) { var release = Release(version); return release != null && release.IsPrerelease; }
+        public static bool MayOffer(string latest, bool markedPrerelease, string? installed) {
             return !(markedPrerelease || IsPrerelease(latest)) || UsesPrereleaseChannel(installed); }
-        private static ProductReleaseVersion Release(string text)
+        private static ProductReleaseVersion? Release(string? text)
         {
-            ProductReleaseVersion release;
+            ProductReleaseVersion? release;
             return text != null && ProductReleaseVersion.TryParseTag(text.Trim(), out release) ? release : null;
         }
 
         // Installed version = manifest\delivery.json next to the executable (null when this is not an unpacked delivery).
-        public static string Installed(string root) { return DeliveryField(root, "release"); }
-        public static string InstalledPackage(string root) { return DeliveryField(root, "package"); }
-        private static string DeliveryField(string root, string name)
+        public static string? Installed(string root) { return DeliveryField(root, "release"); }
+        public static string? InstalledPackage(string root) { return DeliveryField(root, "package"); }
+        private static string? DeliveryField(string root, string name)
         {
             root = TiaOpenness.Shared.BundleLayout.RequireWorkbenchRoot(AppContext.BaseDirectory, root);
             string path = TiaOpenness.Shared.BundleLayout.RequirePath(root, "manifest/delivery.json");
             try
             {
                 var json = ConfigCore.Json().Deserialize<Dictionary<string, object>>(File.ReadAllText(path));
-                object value;
+                object? value;
                 return json != null && json.TryGetValue(name, out value) && value != null ? Convert.ToString(value) : null;
             }
             catch /* swallow(parse-fallback): an unreadable or malformed delivery manifest leaves the installed release or package unknown */ { return null; }
@@ -80,7 +80,7 @@ namespace TiaMcpConfigurator
 
         // Numeric MAJOR.MINOR.PATCH comparison; a leading "v" is ignored; unparsable or empty sorts lowest. When either side is a
         // pre-release (X.Y.Z-beta.N, X.Y.Z-rc.N) the Semantic Versioning precedence applies: the pre-release sorts below its plain release.
-        public static int Compare(string a, string b)
+        public static int Compare(string? a, string? b)
         {
             var ra = Release(a); var rb = Release(b);
             if (ra != null && rb != null && (ra.IsPrerelease || rb.IsPrerelease)) return Math.Sign(ra.CompareTo(rb));
@@ -90,7 +90,7 @@ namespace TiaMcpConfigurator
             if (vb == null) return 1;
             return va.CompareTo(vb);
         }
-        public static Version Parse(string text)
+        public static Version? Parse(string? text)
         {
             if (string.IsNullOrWhiteSpace(text)) return null;
             var m = Regex.Match(text.Trim(), @"^v?(\d+)\.(\d+)\.(\d+)");
@@ -100,7 +100,7 @@ namespace TiaMcpConfigurator
                     .Parse(m.Groups[3].Value, System.Globalization.CultureInfo.InvariantCulture))
                 : null;
         }
-        public static string TagFromLocation(string location)
+        public static string? TagFromLocation(string? location)
         {
             if (string.IsNullOrEmpty(location)) return null;
             var m = Regex.Match(location, @"/releases/tag/([^/?#]+)$");
@@ -108,22 +108,22 @@ namespace TiaMcpConfigurator
         }
 
         // GitHub API JSON -> UpdateInfo (tag, ZIP asset name / size, .sha256 sidecar present). Pure, so it is tested offline.
-        public static UpdateInfo ParseRelease(string json, string installed, string repository)
+        public static UpdateInfo ParseRelease(string json, string? installed, string repository)
         {
             return ParseRelease(ConfigCore.Json().Deserialize<Dictionary<string, object>>(json), installed, repository);
         }
 
         // GitHub API releases list -> the newest published release with a delivery ZIP and .sha256 (Semantic Versioning precedence).
-        public static UpdateInfo ParseReleaseList(string json, string installed, string repository)
+        public static UpdateInfo ParseReleaseList(string json, string? installed, string repository)
         {
             var releases = ConfigCore.Json().Deserialize<object[]>(json);
             if (releases == null) throw new InvalidOperationException(Loc.Current["Config.InvalidReleaseJson"]);
-            UpdateInfo best = null;
+            UpdateInfo? best = null;
             foreach (var release in releases.OfType<Dictionary<string, object>>())
             {
-                object draft;
+                object? draft;
                 if (release.TryGetValue("draft", out draft) && draft is bool && (bool)draft) continue;
-                object tagValue;
+                object? tagValue;
                 if (!release.TryGetValue("tag_name", out tagValue) || Parse(Convert.ToString(tagValue)) == null) continue;
                 var info = ParseRelease(release, installed, repository);
                 if (info.ZipName == null || !info.HasSha256) continue;
@@ -133,29 +133,29 @@ namespace TiaMcpConfigurator
             return best;
         }
 
-        private static UpdateInfo ParseRelease(Dictionary<string, object> release, string installed, string repository)
+        private static UpdateInfo ParseRelease(Dictionary<string, object>? release, string? installed, string repository)
         {
             if (release == null) throw new InvalidOperationException(Loc.Current["Config.InvalidReleaseJson"]);
-            object tagValue;
-            string tag = release.TryGetValue("tag_name", out tagValue) ? Convert.ToString(tagValue) : null;
+            object? tagValue;
+            string tag = (release.TryGetValue("tag_name", out tagValue) ? Convert.ToString(tagValue) : null) ?? "";
             if (Parse(tag) == null) throw new InvalidOperationException(Loc.Current.T("Config.InvalidReleaseTag", tag));
             var label = Release(tag);
-            object prerelease;
-            var info = new UpdateInfo { Installed = installed, Tag = tag, Latest = label != null ? label.Label : Parse(tag).ToString(), Source = "api",
+            object? prerelease;
+            var info = new UpdateInfo { Installed = installed, Tag = tag, Latest = label != null ? label.Label : Parse(tag)?.ToString() ?? tag, Source = "api",
                 Prerelease = release.TryGetValue("prerelease", out prerelease) && prerelease is bool && (bool)prerelease };
             info.ReleaseUrl = release.TryGetValue("html_url", out var url) && Uri.TryCreate(url as string, UriKind.Absolute, out var page)
                 && IsReleasePage(page, repository) ? page.AbsoluteUri : ReleaseTagUrl(repository, tag);
-            object assetsValue;
+            object? assetsValue;
             // JavaScriptSerializer hands nested arrays back as ArrayList (Deserialize<T>) or object[] (DeserializeObject).
             var assets = release.TryGetValue("assets", out assetsValue) ? assetsValue as System.Collections.IEnumerable : null;
             if (assets != null)
                 foreach (var asset in assets.OfType<Dictionary<string, object>>())
                 {
-                    object nameValue; string name = asset.TryGetValue("name", out nameValue) ? Convert.ToString(nameValue) : "";
+                    object? nameValue; string name = (asset.TryGetValue("name", out nameValue) ? Convert.ToString(nameValue) : null) ?? "";
                     if (DeliveryPackage.IsZip(name))
                     {
                         info.ZipName = name;
-                        object size; info.ZipSize = asset.TryGetValue("size", out size) && size != null ? Convert.ToInt64(size) : 0;
+                        object? size; info.ZipSize = asset.TryGetValue("size", out size) && size != null ? Convert.ToInt64(size) : 0;
                     }
                     else if (DeliveryPackage.IsSidecar(name)) info.HasSha256 = true;
                 }
@@ -198,11 +198,11 @@ namespace TiaMcpConfigurator
                 var request = (HttpWebRequest)WebRequest.Create(ReleasePageUrl(repository));
                 request.UserAgent = UserAgent(); request.Timeout = 15000; request.ReadWriteTimeout = 15000; request.AllowAutoRedirect = false;
                 string tag;
-                using (var response = (HttpWebResponse)request.GetResponse()) tag = TagFromLocation(response.Headers[HttpResponseHeader.Location]);
+                using (var response = (HttpWebResponse)request.GetResponse()) tag = TagFromLocation(response.Headers[HttpResponseHeader.Location]) ?? "";
                 if (Parse(tag) == null) throw new InvalidOperationException(Loc.Current.T("Config.MissingReleaseTag", apiError));
                 var label = Release(tag);
                 return new UpdateInfo {
-                    Installed = installed, Tag = tag, Latest = label != null ? label.Label : Parse(tag).ToString(), Source = "page", ReleaseUrl =
+                    Installed = installed, Tag = tag, Latest = label != null ? label.Label : Parse(tag)?.ToString() ?? tag, Source = "page", ReleaseUrl =
                         ReleaseTagUrl(repository, tag)
                 };
             }
@@ -219,7 +219,7 @@ namespace TiaMcpConfigurator
         private static string UserAgent() { return "TiaMcpConfigurator/" + Assembly.GetExecutingAssembly().GetName().Version; }
 
         // Engines that would make the updater refuse (it never kills them); the configurator itself is closed before launch.
-        public static List<string> RunningEngines(string root = null)
+        public static List<string> RunningEngines(string? root = null)
         {
             var list = new List<string>();
             var names = TiaMcp.Versioning.TiaVersionCatalog.Runnable
@@ -228,11 +228,11 @@ namespace TiaMcpConfigurator
                 .AddRange(TiaMcp.Versioning.TiaVersionCatalog.Runnable
                     .Select(release => Path.GetFileNameWithoutExtension(TiaOpenness.Shared.BundleLayout.GetProduct(release.Key).WorkerExecutable)).Distinct());
             names.AddRange(new[] { "TiaMcp.Engine.V20", "TiaMcp.Engine.V21" });
-            string boundary = string.IsNullOrWhiteSpace(root) ? null : Path.GetFullPath(root).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
+            string? boundary = string.IsNullOrWhiteSpace(root) ? null : Path.GetFullPath(root).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
             foreach (string name in names.Distinct())
             foreach (var p in Process.GetProcessesByName(name))
             {
-                string path = ""; try { path = p.MainModule.FileName; } catch /* swallow(env-probe): an unavailable process module path still leaves the PID visible in the updater check */ { }
+                string path = ""; try { path = p.MainModule?.FileName ?? ""; } catch /* swallow(env-probe): an unavailable process module path still leaves the PID visible in the updater check */ { }
                 if (boundary != null && path.Length > 0 && !path.StartsWith(boundary, StringComparison.OrdinalIgnoreCase)) continue;
                 list.Add(name + ".exe PID " + p.Id + (path.Length > 0 ? "（" + path + "）" : ""));
             }

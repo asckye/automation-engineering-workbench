@@ -34,7 +34,7 @@ namespace TiaMcpConfigurator
         {
             var settings = (TiaOpenness.Gui.Views.SettingsView)Window.FindName("SettingsContent");
             settings.PackageText.Text = TiaOpenness.Gui.Views.SettingsView.ReadPackageName(root);
-            string installed = preview == null ? UpdateCheck.Installed(root) : MainViewModel.AppVersion.TrimStart('v');
+            string? installed = preview == null ? UpdateCheck.Installed(root) : MainViewModel.AppVersion.TrimStart('v');
             settings.SetUpdateAvailability(installed != null, preview == null && UpdateCheck.IsSourceRepository(root));
             if (installed == null)
                 SetLocalizedText("UpdateInstalledItem", TextBlock.TextProperty, "Config.EngineOutsideBundle");
@@ -44,7 +44,7 @@ namespace TiaMcpConfigurator
         private async Task OnCheckUpdate(bool explicitRequest)
         {
             if (UpdateCheck.IsSourceRepository(root)) return;
-            string installed = UpdateCheck.Installed(root);
+            string? installed = UpdateCheck.Installed(root);
             if (installed == null) return;
             await CheckUpdateAsync(explicitRequest, installed, () => UpdateCheck.Latest(installed, UpdateCheck.Repository));
         }

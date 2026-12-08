@@ -24,7 +24,7 @@ public sealed partial class EngineeringViewModel
         var tree = new List<string>();
         foreach (var device in Devices)
         {
-            tree.Add(device.Name);
+            tree.Add(device.Name ?? "");
             if (device != SelectedDevice) continue;
             tree.AddRange(Blocks.Select(row => "    " + row.Path));
             tree.AddRange(Screens.Select(screen => "    " + screen));
@@ -94,7 +94,7 @@ public sealed partial class EngineeringViewModel
         int request = _sourceRequest;
         await ReadDocumentAsync("Project.Interface", SourcePath, async token =>
         {
-            var members = await _client.ReadInterfaceAsync(SelectedDevice.Id, row.Path, token);
+            var members = await _client.ReadInterfaceAsync(SelectedDevice.Id ?? "", row.Path, token);
             if (_sourceRequest != request) return;
             Members = members; _interfaceBlock = row;
             _activity.SetStatus("Project.InterfaceRead", kind: null, members.Count);
@@ -201,7 +201,7 @@ public sealed partial class EngineeringViewModel
         get
         {
             if (LastCompile is not { } result) return Loc.Current["Pages.CompileHint"];
-            string state = result.State is "Success" or "Warning" && result.ErrorCount == 0 ? Loc.Current["Project.Compiled"] : result.State;
+            string state = result.State is "Success" or "Warning" && result.ErrorCount == 0 ? Loc.Current["Project.Compiled"] : result.State ?? "";
             string errors = result.ErrorCount == 1 ? Loc.Current["Project.OneError"] : Loc.Current.T("Project.Errors", result.ErrorCount);
             string warnings = result.WarningCount == 1 ? Loc.Current["Project.OneWarning"] : Loc.Current.T("Project.Warnings", result.WarningCount);
             return string.Join(" · ", state, errors, warnings);
@@ -277,7 +277,7 @@ public sealed partial class EngineeringViewModel
         {
             try
             {
-                string source = await _client.DescribeBlockLogicAsync(plc.Id, row.Path, token);
+                string source = await _client.DescribeBlockLogicAsync(plc.Id ?? "", row.Path, token);
                 if (request != _sourceRequest) return;
                 if (string.IsNullOrWhiteSpace(source))
                 {
@@ -289,7 +289,7 @@ public sealed partial class EngineeringViewModel
                 string normalized = source.ReplaceLineEndings("\n");
                 if (normalized.EndsWith('\n')) normalized = normalized[..^1];
                 SetSource(normalized.Split('\n'), LocalizedText.Empty);
-                if (!token.IsCancellationRequested && Networks.Count != 0) await ResolveLadderMetadataAsync(plc.Id, request, token);
+                if (!token.IsCancellationRequested && Networks.Count != 0) await ResolveLadderMetadataAsync(plc.Id ?? "", request, token);
                 if (request != _sourceRequest) return;
                 if (SourceLines.Count == 1) _activity.SetStatus("Project.OneLine", kind: null);
                 else _activity.SetStatus("Project.Lines", kind: null, SourceLines.Count);

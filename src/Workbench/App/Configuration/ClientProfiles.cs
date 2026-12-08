@@ -73,18 +73,18 @@ namespace TiaMcpConfigurator
             }
         }
         // Tile subtitle without the detection state: the transport family plus, when the card is a model brand, the client that gets written.
-        public string CategoryBase { get { string label = ClientProfiles.ClientLabel(Client); return label == null ? Kind : Kind + " · " + label; } }
+        public string CategoryBase { get { string? label = ClientProfiles.ClientLabel(Client); return label == null ? Kind : Kind + " · " + label; } }
         public string Category { get { return CategoryBase + " · " + (Detected ? Loc.Current["Config.ClientDetected"] : Loc.Current["Config.NotDetected"]); } }
         // Tooltip: the after-save instructions plus where the client was (not) found and the file that will be written.
         public string Tooltip {
             get { return Loc.Current.T(Detected ? "Config.ClientTooltipDetected" : "Config.ClientTooltipNotDetected", Hint, Evidence, Path); } }
         public override string ToString() { return Name; }
-        public ClientProfile(string id, string name, string path, string hint, string client = null, string kind = "CLI")
+        public ClientProfile(string id, string name, string path, string hint, string? client = null, string kind = "CLI")
         {
             Id = id; Name = name; Path = path; Hint = hint; Client = client ?? id; Kind = kind; Evidence = "";
             PropertyChangedEventManager.AddHandler(Loc.Current, OnLanguageChanged, nameof(Loc.Language));
         }
-        internal ClientProfile(string id, string name, string path, LocalizedText hint, string client = null, string kind = "CLI")
+        internal ClientProfile(string id, string name, string path, LocalizedText hint, string? client = null, string kind = "CLI")
             : this(id, name, path, "", client, kind)
         {
             this.hint = hint;
@@ -120,7 +120,7 @@ namespace TiaMcpConfigurator
             if (root == null || !root.TryGetValue(RootKey(profile), out var raw) || raw is not Dictionary<string, object> servers
                 || !servers.TryGetValue("tia-portal-vm", out var entry) || entry is not Dictionary<string, object> fields) return false;
             if (new[] { "url", "httpUrl" }.Any(name => fields.TryGetValue(name, out var value) && value is string url && url == endpoint)) return true;
-            object command;
+            object? command;
             var arguments = fields.TryGetValue("args", out var args) ? args : fields.TryGetValue("command", out command) && command is not string ? command
                 : null;
             if (arguments is not System.Collections.IEnumerable values) return false;
@@ -129,7 +129,7 @@ namespace TiaMcpConfigurator
             return relay >= 0 && relay + 1 < launch.Length && launch[relay + 1] == endpoint;
         }
 
-        public static string ClientLabel(string client)
+        public static string? ClientLabel(string client)
         {
             switch (client)
             {
@@ -153,9 +153,9 @@ namespace TiaMcpConfigurator
         {
             string home = DataLocations.UserProfileDirectory;
             string app = DataLocations.RoamingApplicationDataDirectory;
-            string codex = Environment.GetEnvironmentVariable("CODEX_HOME");
+            string? codex = Environment.GetEnvironmentVariable("CODEX_HOME");
             if (string.IsNullOrWhiteSpace(codex)) codex = System.IO.Path.Combine(home, ".codex");
-            string kimi = Environment.GetEnvironmentVariable("KIMI_CODE_HOME");
+            string? kimi = Environment.GetEnvironmentVariable("KIMI_CODE_HOME");
             if (string.IsNullOrWhiteSpace(kimi)) kimi = System.IO.Path.Combine(home, ".kimi-code");
             string opencode = System.IO.Path.Combine(home, ".config", "opencode", "opencode.json");
             // VS Code: the stable user folder, or Insiders when only that one exists on this machine.
@@ -196,17 +196,17 @@ namespace TiaMcpConfigurator
             var found = new List<LocalizedText>();
             try
             {
-                string dir = System.IO.Path.GetDirectoryName(profile.Path);
+                string? dir = System.IO.Path.GetDirectoryName(profile.Path);
                 if (File.Exists(profile.Path)) found.Add(LocalizedText.Key("Config.ClientConfigFile", profile.Path));
                 else if (dir != null && Directory.Exists(dir)) found.Add(LocalizedText.Key("Config.ClientConfigDirectory", dir));
                 foreach (var exe in ExecutableNames(profile.Client))
                 {
-                    string hit = OnPath(exe);
+                    string? hit = OnPath(exe);
                     if (hit != null) { found.Add(LocalizedText.Key("Config.ClientExecutable", System.IO.Path.GetFileName(hit))); break; }
                 }
                 foreach (var folder in InstallFolders(profile.Client))
                     if (Directory.Exists(folder)) { found.Add(LocalizedText.Key("Config.ClientInstallDirectory", folder)); break; }
-                string registry = UninstallEntry(RegistryKeywords(profile.Client));
+                string? registry = UninstallEntry(RegistryKeywords(profile.Client));
                 if (registry != null) found.Add(LocalizedText.Key("Config.ClientInstalledProgram", registry));
             }
             catch (Exception) /* swallow(env-probe): client detection is advisory; retain evidence collected before a local installation probe failed */ { }
@@ -267,7 +267,7 @@ namespace TiaMcpConfigurator
         }
 
         // First file on PATH named <name> with a runnable extension (.exe / .cmd / .bat / .com), or null.
-        public static string OnPath(string name)
+        public static string? OnPath(string name)
         {
             string path = Environment.GetEnvironmentVariable("PATH") ?? "";
             var extensions = new[] { ".exe", ".cmd", ".bat", ".com" };
@@ -285,7 +285,7 @@ namespace TiaMcpConfigurator
         }
 
         // DisplayName of the first uninstall entry (HKCU / HKLM, 64- and 32-bit views) containing one of the keywords, or null.
-        private static string UninstallEntry(string[] keywords)
+        private static string? UninstallEntry(string[] keywords)
         {
             if (keywords.Length == 0) return null;
             var roots = new[] {
@@ -306,7 +306,7 @@ namespace TiaMcpConfigurator
                         {
                             using (var entry = key.OpenSubKey(sub))
                             {
-                                string display = entry == null ? null : entry.GetValue("DisplayName") as string;
+                                string? display = entry == null ? null : entry.GetValue("DisplayName") as string;
                                 if (display != null && keywords.Any(k => display.IndexOf(k, StringComparison.OrdinalIgnoreCase) >= 0)) return display;
                             }
                         }
@@ -366,7 +366,7 @@ namespace TiaMcpConfigurator
             // Invalid remote configuration must be reported before relay lookup; keep local launch validation first.
             var entry = remote ? null : Entry(profile, false, address, port, engine, version, tia);
             string name = ServerName(profile, remote);
-            byte[] original = File.Exists(profile.Path) ? File.ReadAllBytes(profile.Path) : null;
+            byte[]? original = File.Exists(profile.Path) ? File.ReadAllBytes(profile.Path) : null;
             string text = "";
             if (original != null)
                 using (var reader = new StreamReader(new MemoryStream(original), Encoding.UTF8, true)) text = reader.ReadToEnd();
@@ -381,7 +381,7 @@ namespace TiaMcpConfigurator
             var root = original != null ? ConfigCore.Json().DeserializeObject(StripJsonComments(text)) as Dictionary<string, object> : new Dictionary<string,
                 object>();
             if (root == null) throw new InvalidDataException(Loc.Current["Config.InvalidClientJson"]);
-            object raw;
+            object? raw;
             var servers = root.TryGetValue(rootKey, out raw) ? raw as Dictionary<string, object> : new Dictionary<string, object>();
             if (servers == null) throw new InvalidDataException(Loc.Current.T("Config.InvalidServerMap", rootKey));
             entry ??= Entry(profile, remote, address, port, engine, version, tia);
@@ -423,7 +423,7 @@ namespace TiaMcpConfigurator
             var header = new Regex(@"^\s*\[.*\]\s*(?:#.*)?$");
             var result = new StringBuilder();
             bool inside = false, found = false, command = false, args = false;
-            string multiline = null;
+            string? multiline = null;
             migration = false;
             string newline = text.Contains("\r\n") ? "\r\n" : "\n";
             Action finish = () =>
@@ -524,7 +524,7 @@ namespace TiaMcpConfigurator
             var target = new Regex(@"^\s*\[\s*" + mcp + @"\s*\.\s*" + token + @"\s*(?:\.[^\]]+)?\s*\]\s*(?:#.*)?$");
             var header = new Regex(@"^\s*\[.*\]\s*(?:#.*)?$");
             bool skipping = false, inParent = false;
-            string multiline = null;
+            string? multiline = null;
             var kept = new StringBuilder();
             foreach (string line in Regex.Split(text, "(?<=\n)"))
             {
@@ -552,7 +552,7 @@ namespace TiaMcpConfigurator
             return kept.ToString() + (kept.Length > 0 ? Environment.NewLine : "") + block;
         }
 
-        private static void ScanTomlStrings(string line, ref string multiline)
+        private static void ScanTomlStrings(string line, ref string? multiline)
         {
             char quote = '\0';
             for (int i = 0; i < line.Length; i++)

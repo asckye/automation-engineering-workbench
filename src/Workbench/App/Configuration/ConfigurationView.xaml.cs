@@ -38,11 +38,11 @@ namespace TiaMcpConfigurator
         internal ClientsView Clients { get; } = new();
         private readonly string root;
         private readonly string? serverStateDirectory;
-        public event EventHandler ServiceStateChanged;
-        public event EventHandler ReleaseChanged;
+        public event EventHandler? ServiceStateChanged;
+        public event EventHandler? ReleaseChanged;
         private readonly ConfigurationPreview? preview;
         private CancellationTokenSource? scanCancellation;
-        private Dictionary<string, KeyValuePair<string, string>>? releaseDetections;
+        private Dictionary<string, KeyValuePair<string?, string>>? releaseDetections;
         private string? pendingTiaPathRelease;
         internal Task InstallationScanTask { get; private set; } = Task.CompletedTask;
         private int assemblyStatusRequest;
@@ -71,15 +71,15 @@ namespace TiaMcpConfigurator
             set { Find<ComboBox>("Version").SelectedValue = TiaVersionCatalog.RequireRunnable(value).Key; }
         }
         public void SetReleaseEnabled(bool enabled) { Find<ComboBox>("Version").IsEnabled = enabled && !LocksRelease; }
-        public Func<bool> CanUpdate { get; set; }
-        private Process server;
+        public Func<bool>? CanUpdate { get; set; }
+        private Process? server;
         private int listeningPort;
-        private UpdateInfo latest;   // last successful update check
+        private UpdateInfo? latest;   // last successful update check
         private int logEntries;
         private readonly ConcurrentQueue<string> pendingLog = new();
         private int logQueued;
         private bool tiaDetected;
-        private string lastTestResult;
+        private string? lastTestResult;
         private bool lastTestFailed;
         private bool busy, closing;
         private bool updatingClientSwitch;
@@ -304,13 +304,13 @@ namespace TiaMcpConfigurator
             preview is { InstallationScan: null, Detected: true } && preview.ReleaseKey == key
                 ? preview.InstallPath : releaseDetections?.GetValueOrDefault(key).Key;
 
-        internal static Task<Dictionary<string, KeyValuePair<string, string>>> ScanInstallations(List<ClientProfile>? cards,
-            Action<ClientProfile, CancellationToken> detectClient, Func<string, KeyValuePair<string, string>> detectRelease,
+        internal static Task<Dictionary<string, KeyValuePair<string?, string>>> ScanInstallations(List<ClientProfile>? cards,
+            Action<ClientProfile, CancellationToken> detectClient, Func<string, KeyValuePair<string?, string>> detectRelease,
             CancellationToken token) => Task.Run(() =>
         {
             if (cards != null)
                 foreach (var card in cards) { token.ThrowIfCancellationRequested(); detectClient(card, token); }
-            var found = new Dictionary<string, KeyValuePair<string, string>>();
+            var found = new Dictionary<string, KeyValuePair<string?, string>>();
             foreach (var release in TiaVersionCatalog.Runnable)
             {
                 token.ThrowIfCancellationRequested();
@@ -525,7 +525,7 @@ namespace TiaMcpConfigurator
             else if (!explicitRequest) pendingTiaPathRelease = SelectedVersion;
         }
 
-        internal void PresentDetection(KeyValuePair<string, string> found, bool explicitRequest)
+        internal void PresentDetection(KeyValuePair<string?, string> found, bool explicitRequest)
         {
             tiaDetected = found.Key != null;
             SetTileDetection(SelectedReleaseTile, tiaDetected);

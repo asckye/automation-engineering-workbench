@@ -266,7 +266,7 @@ namespace TiaMcpConfigurator
         {
             string path = Path.Combine(ConfigCore.StateDirectory, "client.json");
             if (!File.Exists(path)) return;
-            var settings = ConfigCore.Json().Deserialize<ServerSettings>(File.ReadAllText(path));
+            var settings = ConfigCore.Json().Deserialize<ServerSettings>(File.ReadAllText(path)) ?? new ServerSettings();
             ConfigCore.EndpointPrefix(settings.Address, settings.Port);
             Find<TextBox>("ServerAddress").Text = settings.Address; Find<TextBox>("ServerPort").Text = settings.Port.ToString();
         }
@@ -292,7 +292,7 @@ namespace TiaMcpConfigurator
         {
             var selected = Clients.ClientChoices.SelectedItems.Cast<ClientProfile>().ToList();
             if (selected.Count == 0) throw new InvalidOperationException(Loc.Current["Config.SelectClientsFirst"]);
-            string engine = null, ip = null; int port = 0;
+            string engine, ip = ""; int port = 0;
             if (remote) {
                 ip = Text("ServerAddress"); ReadEndpoint(out port, bind: true);
                 engine = ConfigCore.Engine(root, SelectedVersion);

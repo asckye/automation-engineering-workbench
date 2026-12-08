@@ -67,7 +67,7 @@ public sealed class AtlasPresentation : ObservableObject, IDisposable
     {
         if (!CanGenerate || (singleBlock && !CanViewBlock)) return Task.CompletedTask;
         var blocks = singleBlock ? new[] { RenderBlock! }.AsEnumerable() : _model.Engineering.Blocks;
-        var request = new AtlasRequest(_model.Session.ProjectPath, _model.Engineering.SelectedDevice!.Id,
+        var request = new AtlasRequest(_model.Session.ProjectPath, _model.Engineering.SelectedDevice!.Id ?? "",
             blocks.Select(block => block.Path).ToArray(), singleBlock);
         _retryRequest = request with { BlockPaths = blocks.Where(block => !block.Info.IsKnowHowProtected).Select(block => block.Path).ToArray() };
         return GenerateAsync(request);

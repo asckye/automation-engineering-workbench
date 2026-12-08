@@ -22,11 +22,11 @@ namespace TiaMcpConfigurator
     public sealed class ServerSettings
     {
         public int Version { get; set; }
-        public string ReleaseKey { get; set; }
+        public string? ReleaseKey { get; set; }
         public string EffectiveReleaseKey { get { return string.IsNullOrEmpty(ReleaseKey) ? Version.ToString(CultureInfo.InvariantCulture) : ReleaseKey; } }
-        public string Address { get; set; }
+        public string Address { get; set; } = "";
         public int Port { get; set; }
-        public string TiaPath { get; set; }
+        public string? TiaPath { get; set; }
     }
 
     public static class ConfigCore
@@ -41,9 +41,9 @@ namespace TiaMcpConfigurator
             ip => TiaMcp.Core.Security.RemoteProxyPolicy.BindAddressAllowed(ip)
                 || ip.AddressFamily == AddressFamily.InterNetwork && !ip.Equals(IPAddress.Any) && !ip.Equals(IPAddress.Broadcast));
 
-        internal static string EndpointPrefix(string address, int port, Func<IPAddress, bool> allowed = null)
+        internal static string EndpointPrefix(string address, int port, Func<IPAddress, bool>? allowed = null)
         {
-            IPAddress ip;
+            IPAddress? ip;
             if (!IPAddress.TryParse(address, out ip) || port < 1 || port > 65535
                 || ip.AddressFamily == AddressFamily.InterNetwork && address != ip.ToString()
                 || allowed != null && !allowed(ip))
@@ -58,17 +58,17 @@ namespace TiaMcpConfigurator
             return TiaOpenness.Shared.ProcessArguments.Quote(arg);
         }
 
-        public static string Engine(string root, int version)
+        public static string Engine(string? root, int version)
         {
             return Engine(root, version.ToString(CultureInfo.InvariantCulture));
         }
 
-        public static string Engine(string root, string versionKey)
+        public static string Engine(string? root, string versionKey)
         {
             return Engine(root, versionKey, AppContext.BaseDirectory);
         }
 
-        public static string Engine(string root, string versionKey, string baseDirectory)
+        public static string Engine(string? root, string versionKey, string baseDirectory)
         {
             var version = TiaVersionCatalog.RequireRunnable(versionKey);
             root = TiaOpenness.Shared.BundleLayout.RequireWorkbenchRoot(baseDirectory, root);
@@ -80,7 +80,7 @@ namespace TiaMcpConfigurator
         public static string[] LocalArguments(string engine, string versionKey, string tia)
         {
             var product = TiaOpenness.Shared.BundleLayout.GetProduct(versionKey);
-            var directory = Path.GetDirectoryName(Path.GetFullPath(engine));
+            var directory = Path.GetDirectoryName(Path.GetFullPath(engine)) ?? string.Empty;
             var root = TiaOpenness.Shared.BundleLayout.ResolveWorkbenchRoot(directory, null, null)
                 ?? throw new TiaOpenness.Shared.BundleResourceUnavailableException(Path.Combine(directory, "manifest", "package-manifest.json"));
             var expected = Engine(root, versionKey, directory);
@@ -95,21 +95,21 @@ namespace TiaMcpConfigurator
         /// TiaPortalLocation 环境变量（须指向该版本）→ 注册表 HKLM\SOFTWARE\Siemens\Automation\_InstalledSW\TIAP{version}\TIA_Opns\Path
         /// → 默认安装目录。返回 (路径, 来源)；找不到返回 (null, 说明)。只读，不抛异常。
         /// </summary>
-        public static KeyValuePair<string, string> DetectTia(int version) { return DetectTia(version.ToString(CultureInfo.InvariantCulture)); }
-        public static KeyValuePair<string, string> DetectTia(string releaseKey)
+        public static KeyValuePair<string?, string> DetectTia(int version) { return DetectTia(version.ToString(CultureInfo.InvariantCulture)); }
+        public static KeyValuePair<string?, string> DetectTia(string releaseKey)
         {
             var descriptor = TiaVersionCatalog.RequireRunnable(releaseKey);
             int version = descriptor.MajorVersion;
-            string env = Environment.GetEnvironmentVariable("TiaPortalLocation");
+            string? env = Environment.GetEnvironmentVariable("TiaPortalLocation");
             if (!string.IsNullOrWhiteSpace(env) && Directory.Exists(env) && PathMatchesVersion(env, version) && HasOpenness(env, releaseKey))
-                return new KeyValuePair<string, string>(env, Loc.Current["Config.TiaEnvironmentSource"]);
+                return new KeyValuePair<string?, string>(env, Loc.Current["Config.TiaEnvironmentSource"]);
             try
             {
-                string regPath = TiaOpenness.Shared.OpennessEnvironment
+                string? regPath = TiaOpenness.Shared.OpennessEnvironment
                     .InstalledPath(Microsoft.Win32.RegistryView.Registry64, releaseKey == "15.1" ? "15_1" : version.ToString(CultureInfo.InvariantCulture),
                         "TIA_Opns");
                 if (!string.IsNullOrWhiteSpace(regPath) && Directory.Exists(regPath) && HasOpenness(regPath, releaseKey))
-                    return new KeyValuePair<string, string>(regPath, Loc.Current.T("Config.TiaRegistrySource", version));
+                    return new KeyValuePair<string?, string>(regPath, Loc.Current.T("Config.TiaRegistrySource", version));
             }
             catch (Exception) /* swallow(env-probe): failed registry detection falls through to the default Siemens installation directories */ { }
             foreach (var root in new[] {
@@ -117,10 +117,10 @@ namespace TiaMcpConfigurator
             {
                 if (string.IsNullOrEmpty(root)) continue;
                 string candidate = Path.Combine(root, "Siemens", "Automation", descriptor.InstallFolder);
-                if (Directory.Exists(candidate) && HasOpenness(candidate, releaseKey)) return new KeyValuePair<string,
+                if (Directory.Exists(candidate) && HasOpenness(candidate, releaseKey)) return new KeyValuePair<string?,
                     string>(candidate, Loc.Current["Config.TiaDefaultSource"]);
             }
-            return new KeyValuePair<string, string>(null, Loc.Current.T("Config.TiaNotFound", version));
+            return new KeyValuePair<string?, string>(null, Loc.Current.T("Config.TiaNotFound", version));
         }
 
         private static bool PathMatchesVersion(string path, int version)
@@ -149,9 +149,9 @@ namespace TiaMcpConfigurator
         public static void AtomicText(string path, string text)
         { AtomicText(path, text, path + ".bak_" + Guid.NewGuid().ToString("N")); }
 
-        internal static void AtomicText(string path, string text, string backupPath)
+        internal static void AtomicText(string path, string text, string? backupPath)
         {
-            string directory = Path.GetDirectoryName(Path.GetFullPath(path));
+            string directory = Path.GetDirectoryName(Path.GetFullPath(path)) ?? string.Empty;
             Directory.CreateDirectory(directory);
             string temporary = Path.Combine(directory, Guid.NewGuid().ToString("N") + ".tmp");
             try
@@ -167,8 +167,8 @@ namespace TiaMcpConfigurator
         {
             var root = File.Exists(path) ? Json().DeserializeObject(File.ReadAllText(path)) as Dictionary<string, object> : new Dictionary<string, object>();
             if (root == null) throw new InvalidDataException(Loc.Current["Config.InvalidClaudeJson"]);
-            object raw;
-            Dictionary<string, object> servers;
+            object? raw;
+            Dictionary<string, object>? servers;
             if (!root.TryGetValue("mcpServers", out raw)) servers = new Dictionary<string, object>();
             else
             {
@@ -183,7 +183,7 @@ namespace TiaMcpConfigurator
         public static Dictionary<string, object> RemoteEntry(string address, int port, string? engine = null, string version = "21")
         {
             var profile = new ClientProfile("claude-code", "Claude Code", "", "");
-            return ClientProfiles.Entry(profile, true, address, port, engine ?? Engine(null, version), version, null);
+            return ClientProfiles.Entry(profile, true, address, port, engine ?? Engine(null, version), version, "");
         }
 
         public static string[] RelayArguments(string engine, string versionKey, string address, int port)
@@ -196,13 +196,13 @@ namespace TiaMcpConfigurator
         public static string VersionArgument(string releaseKey)
         { return TiaOpenness.Shared.BundleLayout.GetProduct(releaseKey).VersionOption; }
 
-        public static string Arguments(ServerSettings settings, string bundleRoot = null)
+        public static string Arguments(ServerSettings settings, string? bundleRoot = null)
         {
             var root = TiaOpenness.Shared.BundleLayout.RequireWorkbenchRoot(AppContext.BaseDirectory, bundleRoot);
             return string
                 .Join(" ", new[] {
-                    "--bundle-root", root, VersionArgument(settings.EffectiveReleaseKey), settings.EffectiveReleaseKey, "--tia-portal-location", settings
-                        .TiaPath,
+                    "--bundle-root", root, VersionArgument(settings.EffectiveReleaseKey), settings.EffectiveReleaseKey, "--tia-portal-location",
+                    settings.TiaPath ?? throw new ArgumentException("Invalid process argument."),
                 "--transport", "http", "--http-prefix", Prefix(settings.Address, settings.Port), "--logging", "1" }.Select(Quote));
         }
 
@@ -215,9 +215,9 @@ namespace TiaMcpConfigurator
             }
         }
 
-        internal delegate Dictionary<string, object> JsonProbe(string url, ref HttpStatusCode? status);
+        internal delegate Dictionary<string, object>? JsonProbe(string url, ref HttpStatusCode? status);
 
-        private static Dictionary<string, object> GetJson(string url, ref HttpStatusCode? status)
+        private static Dictionary<string, object>? GetJson(string url, ref HttpStatusCode? status)
         {
             var request = (HttpWebRequest)WebRequest.Create(url);
             request.Proxy = null;
@@ -239,7 +239,7 @@ namespace TiaMcpConfigurator
             string prefix = RelayPrefix(address, port);
             var timer = Stopwatch.StartNew();
             HttpStatusCode? status = null;
-            Dictionary<string, object> health, ready;
+            Dictionary<string, object>? health, ready;
             try
             {
                 health = probe(prefix + "mcp/health", ref status);
@@ -255,12 +255,12 @@ namespace TiaMcpConfigurator
             {
                 reportMetrics?.Invoke(status.HasValue ? $"{(int)status.Value} {status} · {timer.ElapsedMilliseconds} ms" : $"{timer.ElapsedMilliseconds} ms");
             }
-            object isReady;
+            object? isReady;
             if (ready == null || !ready.TryGetValue("mcpHostReady", out isReady) || !(isReady is bool) || !(bool)isReady)
                 throw new InvalidOperationException(Loc.Current["Config.RemoteNotReady"]);
-            object version;
-            string versionText = health != null && health.TryGetValue("fileVersion", out version) ? Convert.ToString(version) : Loc
-                .Current["Config.UnknownVersion"];
+            object? version;
+            string versionText = (health != null && health.TryGetValue("fileVersion", out version) ? Convert.ToString(version) : null)
+                ?? Loc.Current["Config.UnknownVersion"];
             return Loc.Current.T("Config.RemoteReady", versionText);
         }
 
@@ -269,7 +269,7 @@ namespace TiaMcpConfigurator
             var childEncoding = ChildConsoleEncoding();
             var info = new ProcessStartInfo(executable, arguments) { UseShellExecute = false, CreateNoWindow = true,
                 RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = childEncoding, StandardErrorEncoding = childEncoding };
-            using (var process = Process.Start(info))
+            using (var process = Process.Start(info) ?? throw new InvalidOperationException(executable))
             {
                 var output = process.StandardOutput.ReadToEndAsync();
                 var error = process.StandardError.ReadToEndAsync();
@@ -292,7 +292,7 @@ namespace TiaMcpConfigurator
                 UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
                 StandardOutputEncoding = childEncoding, StandardErrorEncoding = childEncoding };
             string existing;
-            using (var check = Process.Start(info))
+            using (var check = Process.Start(info) ?? throw new InvalidOperationException(netsh))
             {
                 var error = check.StandardError.ReadToEndAsync();
                 existing = check.StandardOutput.ReadToEnd(); check.WaitForExit();

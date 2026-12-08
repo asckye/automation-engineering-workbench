@@ -38,9 +38,9 @@ public sealed class AtlasService : IAtlasService
             || exported.Items.Count != request.BlockPaths.Count || exported.Items.Any(item => !item.Succeeded || !File.Exists(item.FilePath)))
             return new AtlasResult(null, "SimaticML export is incomplete. No atlas was generated. Export files: " + exports);
         string prefix = Path.GetFullPath(exports) + Path.DirectorySeparatorChar;
-        if (exported.Items.Any(item => !Path.GetFullPath(item.FilePath).StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))
+        if (exported.Items.Any(item => !Path.GetFullPath(item.FilePath ?? string.Empty).StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))
             return new AtlasResult(null, "Export returned a file outside the requested directory.");
-        string input = request.SingleBlock ? exported.Items[0].FilePath : exports;
+        string input = (request.SingleBlock ? exported.Items[0].FilePath : exports) ?? exports;
         progress.Report(new AtlasProgress(exported.Succeeded, exported.Requested, input));
         string output = Path.Combine(directory, request.SingleBlock ? "block.html" : "atlas.html");
         cancellationToken.ThrowIfCancellationRequested();

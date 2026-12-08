@@ -57,7 +57,7 @@ public class EnvironmentCheckService : ObservableObject, IEnvironmentCheckServic
                 Findings = Capture();
                 Groups = CompletedGroups(Findings);
                 var context = _context();
-                LogTail = ReadLogTail(context.LogReadRoots ?? new[] { context.LogsDirectory });
+                LogTail = ReadLogTail(context.LogReadRoots ?? new[] { context.LogsDirectory }.OfType<string>().ToArray());
             }
             catch (Exception ex)
             {
@@ -251,7 +251,8 @@ public static class EnvironmentServiceContext
         try
         {
             var configurations = Directory.Exists(context.ConfigDirectory) ? Directory.GetFiles(context.ConfigDirectory, "http-v*.json") : [];
-            var client = Path.Combine(context.ConfigDirectory, "client.json");
+            var client = Path.Combine(
+                context.ConfigDirectory ?? throw new InvalidOperationException("The environment context has no ConfigDirectory."), "client.json");
             var latest = configurations.OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
             if (latest != null) context.HttpConfigurationPath = latest;
             var endpoints = new List<string>();

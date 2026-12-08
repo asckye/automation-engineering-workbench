@@ -148,7 +148,7 @@ public sealed class DeviceNode : ObservableObject
             }
         }
 
-        parent.Children.Add(new DeviceNode(device.Name, device));
+        parent.Children.Add(new DeviceNode(device.Name ?? "", device));
     }
 
     // There is deliberately no sort here. The tree used to put folders first and order each

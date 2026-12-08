@@ -86,7 +86,7 @@ public partial class EngineeringOptionsView : UserControl
         try
         {
             System.Diagnostics.Process
-                .Start(new System.Diagnostics.ProcessStartInfo(Model.VersionControl.SelectedWorkspace.RootPath) { UseShellExecute = true });
+                .Start(new System.Diagnostics.ProcessStartInfo(Model.VersionControl.SelectedWorkspace.RootPath ?? "") { UseShellExecute = true });
         }
         catch (Exception ex)
         {

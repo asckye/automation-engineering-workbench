@@ -32,7 +32,7 @@ public partial class MainWindow
     }
     private ApprovalRequest? BlockReview() => _model.Session.IsConnected && _model.Engineering.FocusedBlock is { } block
         && _model.Engineering.SelectedDevice is { } plc ? Approvals?.Requests.FirstOrDefault(request => MatchesBlockReview(request,
-            _model.SelectedReleaseKey, _model.Session.OpenProjectFile, plc.Id, block.Path)) : null;
+            _model.SelectedReleaseKey, _model.Session.OpenProjectFile, plc.Id ?? "", block.Path)) : null;
     private void UpdateProjectReview()
         => OperationsContent.BlockReviewButton.Visibility = BlockReview() == null ? Visibility.Collapsed : Visibility.Visible;
     private void OnProjectReviewsChanged(object? sender, PropertyChangedEventArgs args)

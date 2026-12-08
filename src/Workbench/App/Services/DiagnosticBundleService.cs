@@ -131,7 +131,7 @@ public class DiagnosticBundleService : ObservableObject, IDiagnosticBundleServic
                     return;
                 }
                 Update(new(DiagnosticState.Running, LocalizedText.Key("Env.BundleWrite"), 95));
-                var reports = OutputDirectory(context.DataRoot);
+                var reports = OutputDirectory(context.DataRoot ?? throw new InvalidOperationException("The environment context has no DataRoot."));
                 Directory.CreateDirectory(reports);
                 string final = Path
                     .Combine(reports, "diagnostics-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N")[..8] + ".zip");
@@ -242,7 +242,7 @@ public class DiagnosticBundleService : ObservableObject, IDiagnosticBundleServic
             if (Path.GetExtension(file).ToLowerInvariant() is ".json" or ".settings" or ".config")
                 inputs.Add(new("config", file, "config/" + Path.GetFileName(file)));
         inputs.Add(new("config", DataLocations.Current.UiFilePath, "config/ui.settings"));
-        var logRoots = context.LogReadRoots ?? new[] { context.LogsDirectory };
+        var logRoots = context.LogReadRoots ?? new[] { context.LogsDirectory }.OfType<string>().ToArray();
         for (int index = 0; index < logRoots.Length; index++)
             AddLogs(inputs, Path.Combine(logRoots[index], "studio"), "workbench-log", "logs/studio" + (logRoots.Length == 1 ? "" : "/root-" + (index + 1)));
         // The existing operation log is held by the open Workbench, rather than persisted to a file.

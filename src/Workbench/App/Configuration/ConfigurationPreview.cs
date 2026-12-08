@@ -10,4 +10,4 @@ internal sealed record ConfigurationPreview(
     bool Detected, string Secret, string Log, List<ClientProfile> Clients, InstallationScan? InstallationScan = null);
 
 internal sealed record InstallationScan(
-    Action<ClientProfile, CancellationToken> DetectClient, Func<string, KeyValuePair<string, string>> DetectRelease);
+    Action<ClientProfile, CancellationToken> DetectClient, Func<string, KeyValuePair<string?, string>> DetectRelease);

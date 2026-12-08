@@ -150,11 +150,11 @@ public sealed class VersionControlViewModel : ObservableObject, IDisposable
         public string RefreshNote => string.IsNullOrEmpty(RefreshMessage) ? "" : Loc.Current.T("Status.RefreshRefused", RefreshMessage);
     }
     public IEnumerable<SyncRow> SyncRows => SyncResult is { } result ? result.Items.Select(item =>
-        new SyncRow(item.FilePath ?? item.Name, result.DryRun ? PreviewOutcome(item) : CompletedOutcome(item.Outcome), SyncDetail(item), item.Outcome)
+        new SyncRow(item.FilePath ?? item.Name ?? "", result.DryRun ? PreviewOutcome(item) : CompletedOutcome(item.Outcome), SyncDetail(item), item.Outcome)
         { RefreshMessage = item.RefreshMessage }) : [];
 
     private static string SyncDetail(SyncItem item) => item.NotCompared is { Count: > 0 } names
-        ? (item.Error + " " + Loc.Current.T("Project.SyncNotCompared", string.Join(", ", names))).Trim() : item.Error;
+        ? (item.Error + " " + Loc.Current.T("Project.SyncNotCompared", string.Join(", ", names))).Trim() : item.Error ?? "";
 
     private static string CompletedOutcome(string? outcome) => outcome?.ToLowerInvariant() switch
     {
@@ -370,13 +370,13 @@ public sealed class VersionControlViewModel : ObservableObject, IDisposable
             foreach (var line in diff.Lines) VcDiffLines.Add(line);
 
             VcDiffCaption = VcDiffLines.Count > 0
-                ? item.Name
+                ? item.Name ?? ""
                 : Loc.Current.T("Vc.Diff.Unchanged", item.Name);
         }
         catch (Exception ex)
         {
             if (item != SelectedVcItem || workspace != SelectedWorkspace) return;
-            VcDiffCaption = item.Name;
+            VcDiffCaption = item.Name ?? "";
             _activity.Notify(ToastKind.Error, LocalizedText.Literal(ex.Message), "workspace-diff");
         }
         finally

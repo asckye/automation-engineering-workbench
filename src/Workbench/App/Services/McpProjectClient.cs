@@ -350,7 +350,7 @@ public sealed partial class McpProjectClient : IProjectClient
         if (format == ExportFormat.Source)
         {
             var sourcePaths = blocks.ToArray();
-            if (sourcePaths.Length == 0) sourcePaths = (await ListBlocksAsync(deviceId)).Select(b => b.Path).ToArray();
+            if (sourcePaths.Length == 0) sourcePaths = (await ListBlocksAsync(deviceId)).Select(b => b.Path).OfType<string>().ToArray();
             string filePath = Path.Combine(outputDirectory, "blocks.scl");
             var arguments = new Dictionary<string, object?> { ["softwarePath"] = deviceId, ["blockPaths"] = sourcePaths, ["filePath"] = filePath };
             token.ThrowIfCancellationRequested();
@@ -359,7 +359,7 @@ public sealed partial class McpProjectClient : IProjectClient
                 Items = sourcePaths.Select(path => new ExportedItem { BlockPath = path, FilePath = filePath, Succeeded = true }).ToList() };
         }
         var paths = blocks.ToArray();
-        if (paths.Length == 0) paths = (await ListBlocksAsync(deviceId)).Select(b => b.Path).ToArray();
+        if (paths.Length == 0) paths = (await ListBlocksAsync(deviceId)).Select(b => b.Path).OfType<string>().ToArray();
         var result = new ExportResult { OutputDirectory = outputDirectory, Requested = paths.Length };
         foreach (string path in paths)
         {
@@ -502,7 +502,7 @@ public sealed partial class McpProjectClient : IProjectClient
         var blocks = await ListBlocksAsync(deviceId);
         var facts = new List<BlockInfo>();
         foreach (var block in blocks)
-            facts.Add(Block(await Read("GetPlcBlockInfo", new() { ["softwarePath"] = deviceId, ["blockPath"] = block.Path }), block.Path));
+            facts.Add(Block(await Read("GetPlcBlockInfo", new() { ["softwarePath"] = deviceId, ["blockPath"] = block.Path }), block.Path ?? ""));
         return InspectionEngine.Run(deviceId, facts, new InspectionOptions { BlockNamePattern = blockNamePattern }, referencedNames: null);
     }
     public void Dispose() { Session.Detached -= OnDetached; }

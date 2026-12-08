@@ -129,7 +129,7 @@ public sealed record ProjectLadderNetwork(string Title, IReadOnlyList<LadderRung
             if (e.Operand.StartsWith('%'))
             {
                 var matches = addresses[e.Operand].ToArray();
-                return e with { Operand = matches.Length == 1 ? matches[0].Name : "", Address = e.Operand };
+                return e with { Operand = matches.Length == 1 ? matches[0].Name ?? "" : "", Address = e.Operand };
             }
             if (e.Operand.StartsWith('#')) return e;
             var sameName = names[e.Operand.Trim('"')].ToArray();

@@ -1,4 +1,3 @@
-#nullable disable
 using System;
 using System.Collections.Generic;
 using System.Text.Encodings.Web;
@@ -21,9 +20,9 @@ public sealed class JavaScriptSerializer
         Converters = { new ObjectConverter() }
     };
 
-    public string Serialize(object value) => JsonSerializer.Serialize(value, Options);
-    public object DeserializeObject(string json) => Deserialize<object>(json);
-    public T Deserialize<T>(string json)
+    public string Serialize(object? value) => JsonSerializer.Serialize(value, Options);
+    public object? DeserializeObject(string json) => Deserialize<object>(json);
+    public T? Deserialize<T>(string json)
     {
         if (json.Length > MaxJsonLength) throw new ArgumentException("JSON exceeds the configured limit.");
         return JsonSerializer.Deserialize<T>(json, Options);
@@ -31,7 +30,7 @@ public sealed class JavaScriptSerializer
 
     private sealed class ObjectConverter : JsonConverter<object>
     {
-        public override object Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
+        public override object? Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
         {
             return reader.TokenType switch
             {

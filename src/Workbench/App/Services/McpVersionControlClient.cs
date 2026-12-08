@@ -142,7 +142,7 @@ internal sealed class McpVersionControlClient(McpProjectClient project) : IVersi
     public async Task<WorkspaceDiff> VcDiffAsync(string? name, string? file)
     {
         var workspace = (await VcListWorkspacesAsync()).SingleOrDefault(w => w.Name == name);
-        return workspace == null ? new() { Available = false } : GitWorkspaceDiff.Read(workspace.Name, workspace.RootPath, file);
+        return workspace == null ? new() { Available = false } : GitWorkspaceDiff.Read(workspace.Name ?? "", workspace.RootPath ?? "", file);
     }
     public async Task<SyncResult> VcSyncAsync(string? name, SyncDirection direction, bool dryRun)
     {

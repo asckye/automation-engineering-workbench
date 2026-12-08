@@ -88,7 +88,7 @@ public partial class ProjectTreeView : UserControl
             if (model.VersionControl.HasStatus && model.Engineering.Devices.Count(device => device.Category == "Plc") == 1)
             {
                 changed.UnionWith(model.VersionControl.VcStatusItems.GroupBy(item => item.Name)
-                    .Where(group => group.Count() == 1 && group.First().CompareState == VcCompareState.Unequal).Select(group => group.Key));
+                    .Where(group => group.Count() == 1 && group.First().CompareState == VcCompareState.Unequal).Select(group => group.Key).OfType<string>());
                 changed.ExceptWith(model.Engineering.Blocks.GroupBy(row => row.Name).Where(group => group.Count() > 1).Select(group => group.Key));
             }
             foreach (var device in model.Engineering.ProjectDevices.SelectMany(node => node.DeviceNodes()))

@@ -11,8 +11,8 @@ public sealed class BlockRow(BlockInfo info) : ObservableObject
     private bool _selected;
 
     public BlockInfo Info { get; } = info;
-    public string Path => Info.Path;
-    public string Name => Info.Name;
+    public string Path => Info.Path ?? "";
+    public string Name => Info.Name ?? "";
     public string Kind => Info.Kind.ToString();
     public string Number => Info.Number?.ToString() ?? "-";
     public string Language => Info.ProgrammingLanguage ?? "-";

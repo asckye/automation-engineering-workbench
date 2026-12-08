@@ -71,7 +71,7 @@ public sealed partial class ConfigurationView
         {
             if (host.Transport != "http") throw new InvalidOperationException(Loc.Current["Hosts.Stdio"]);
             string path = Path.Combine(ConfigCore.StateDirectory, "http-v" + host.ReleaseKey + ".json");
-            var settings = ConfigCore.Json().Deserialize<ServerSettings>(File.ReadAllText(path));
+            var settings = ConfigCore.Json().Deserialize<ServerSettings>(File.ReadAllText(path)) ?? new ServerSettings();
             if (settings == null) throw new InvalidDataException(Loc.Current["Hosts.ConfigMismatch"]);
             string prefix = ConfigCore.Prefix(settings.Address, settings.Port);
             restartEndpoint = prefix;

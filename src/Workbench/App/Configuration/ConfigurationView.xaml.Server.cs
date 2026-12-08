@@ -36,7 +36,7 @@ namespace TiaMcpConfigurator
                     .InstallFolder);
             Find<TextBox>("ServerAddress").Text = ""; Find<TextBox>("ServerPort").Text = "8765";
             if (!loadExisting || !File.Exists(StatePath)) { DetectTiaPath(false); return; }
-            var settings = ConfigCore.Json().Deserialize<ServerSettings>(File.ReadAllText(StatePath));
+            var settings = ConfigCore.Json().Deserialize<ServerSettings>(File.ReadAllText(StatePath)) ?? new ServerSettings();
             ConfigCore.EndpointPrefix(settings.Address, settings.Port);
             if (settings.EffectiveReleaseKey != SelectedVersion) throw new InvalidDataException(Loc.Current["Config.SavedReleaseMismatch"]);
             Find<TextBox>("TiaPath").Text = settings.TiaPath; Find<TextBox>("ServerAddress").Text = settings.Address; Find<TextBox>("ServerPort").Text =
@@ -72,11 +72,12 @@ namespace TiaMcpConfigurator
                             .Information) != MessageBoxResult
                         .OK)
                     return;
-                var args = new[] { "--network", ip, port.ToString(), WindowsIdentity.GetCurrent().User.Value };
-                var info = new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName, string.Join(" ", args.Select(ConfigCore.Quote))) {
+                var args = new[] { "--network", ip, port.ToString(), WindowsIdentity.GetCurrent().User?.Value ?? string.Empty };
+                var info = new ProcessStartInfo(Process.GetCurrentProcess().MainModule?.FileName ?? string.Empty,
+                    string.Join(" ", args.Select(ConfigCore.Quote))) {
                     UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden };
                 SetBusy(true); SetStatus("Config.ConfiguringNetwork");
-                using (var process = Process.Start(info))
+                using (var process = Process.Start(info) ?? throw new InvalidOperationException(info.FileName))
                 {
                     await Task.Run(() => process.WaitForExit());
                     if (process.ExitCode != 0) throw new InvalidOperationException(Loc.Current["Config.NetworkIncomplete"]);
@@ -151,7 +152,7 @@ namespace TiaMcpConfigurator
             }
             finally { SetBusy(false); }
         }
-        private async void OnClosing(object sender, CancelEventArgs e)
+        private async void OnClosing(object? sender, CancelEventArgs e)
         {
             if (e.Cancel || closing) return;
             if (busy)
