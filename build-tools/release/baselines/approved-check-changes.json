@@ -12386,6 +12386,48 @@
           "identifier": "WriteStagesTests/Every_catalog_write_class_tool_has_a_profile_or_a_reason( ):660e0cf5f668205dcb2e5d20e331cd1deb672b8f6d060e75ae01c4f2c4326ca2:1"
         }
       ]
+    },
+    {
+      "task": "FEAT-PROD-d2",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准 4.3 交接授权 2 (offline help search) and 维护者 2026-12-06 批准 4.5 补充授权：官方指南规则与自封装块对标 (data/manuals). The new READ tool SearchOfflineHelp is registered on all eight releases and in lite, so the exact per-release registered-tool counts in FoundationV4ContractsTests (14sp1 290->291, 15.1 331->332, 16 357->358, 17 380->381, 18 405->406, 19 481->482) and the served-example matrix count in ServedToolUsageBudgetTests (526->527) each rise by exactly one; the assertions stay exact. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Catalog/ServedToolUsageBudgetTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ServedToolUsageBudgetTests/Reviewed_examples_are_served_on_every_registered_release( string release ):5e76781d082cc38543c738e90192389f9fd403c03f335be01f1d3ed1880aea0f:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):3cb480e92f7df1a3c7aca35a401604725bafaed38e8e33dc7fd69ae0e217d35d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):4fa375a3f3f3e53b742e6b4cc8cef8eb601db41dc02037ce4958b86c99bd17ae:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):79d3c57611fe6bbff936a7d36492cf4abac6c0e66bba6693a49d4eb257e40dc1:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):c0ef490a370a1eec4952ad0a2c71cf2ba6f6da093c8a0fd481921ccc5418f2bd:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):e31cc1893cb1a72cff98a8820f737ba09c3859f5e853bb5844f440f2325e68c5:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):e7937a1db558ff34daa2bc55f1ce5268c976697e7c1b4f06c761915c70eb286e:1"
+        }
+      ]
     }
   ]
 }
