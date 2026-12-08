@@ -135,7 +135,7 @@ dotnet run --project build-tools/release -- scorecard -Base v4.0.0-beta.2 -Outpu
 | `version-policy` | 10 | 0 |
 | `write-guard` | 8 | 0 |
 | `crash-evidence` | 7 | 0 |
-| `updater` | 33 | 0 |
+| `updater` | 47 | 0 |
 | `foundation` | 27,813 | 1 |
 | `foundation-api` | 28,805 | 1 |
 | `software-read` | 258 | 0 |
