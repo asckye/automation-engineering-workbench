@@ -6,7 +6,7 @@
 
 - 生成时间：2026-12-07 09:43:55
 - 产品文件版本：4.0.1.0
-- 工具数量：525
+- 工具数量：526
 
 ## 读法
 
@@ -18,7 +18,7 @@
 | `SESSION` | 会话与发现，包含工程保存、另存与关闭；写操作须审批 | 16 |
 | `READ` | 读取已打开工程，不改动 | 160 |
 | `WRITE` | 修改离线工程数据，默认预览，不自动保存/编译/下载 | 198 |
-| `FILE` | 导出/导入文件或生成离线产物 | 61 |
+| `FILE` | 导出/导入文件或生成离线产物 | 62 |
 | `OFFLINE` | 纯离线计算，不需要 TIA 会话 | 36 |
 | `ONLINE` | 联系 PLC/设备/运行时，只读 | 20 |
 | `ONLINE-WRITE` | 改变真实设备或运行时 | 16 |
@@ -31,7 +31,7 @@
 | 大类 | 名称 | 工具数 | 域 |
 |---|---|---:|---|
 | `session` | 会话与基础设施 / Session & infrastructure | 59 | `Bootstrap` (1)、`Guide` (3)、`Meta` (7)、`Portal` (8)、`Diagnostics` (13)、`Reflection` (7)、`Exports` (5)、`Reports` (7)、`Workbench` (8) |
-| `project` | 工程与协作 / Project & collaboration | 80 | `Project` (35)、`Library` (13)、`VersionControl` (9)、`Security` (7)、`Validation` (16) |
+| `project` | 工程与协作 / Project & collaboration | 81 | `Project` (36)、`Library` (13)、`VersionControl` (9)、`Security` (7)、`Validation` (16) |
 | `plc` | PLC 软件 / PLC software | 140 | `PLC-Software` (93)、`PLC-Builders` (13)、`PLC-Alarms` (8)、`PLC-TechnologyObjects` (8)、`PLC-OpcUA` (8)、`Safety` (10) |
 | `plc-online` | PLC 在线与传输 / PLC online & transfer | 16 | `PLC-Online` (16) |
 | `hardware` | 硬件与网络 / Hardware & network | 76 | `Hardware` (76) |
@@ -146,11 +146,11 @@
 | `ShowWorkbenchLadder` | L1 | UI | Locate a block and optionally open a ladder render registered in this MCP session. Without a render, return the human next step. Uses an already running local Workbench; no TIA calls or automatic launch. Examples: GetToolUsage(toolName). |
 | `ShowWorkbenchPage` | L1 | UI | Show an allowed Workbench page. Human activity, modal dialogs and the UI control switch can refuse the request. Uses an already running local Workbench; no TIA calls or automatic launch. Examples: GetToolUsage(toolName). |
 
-## project — 工程与协作 / Project & collaboration（80）
+## project — 工程与协作 / Project & collaboration（81）
 
 工程打开/保存/归档、多语言文本、库与主副本、版本控制接口、用户管理与证书、离线校验与文档分析。
 
-### [Project]（35）
+### [Project]（36）
 
 | 工具 | 层 | 操作 | 说明 |
 |---|---|---|---|
@@ -160,6 +160,7 @@
 | `CloseProject` | L1 | SESSION | [PLC foundation; native unverified][SESSION] [v17-project-safe-v1] Close a project opened by this worker. CloseProject never saves. By default a modified project is refused. Discarding unsaved changes requires an explicit discardChanges=true preview from the session holding the binding. The worker must have started the portal and own the ordinary primary project. Review data.projectFile, data.isModified and data.planHash. Apply with dryRun=false, confirm=true, expectedProjectFile and expectedPlanHash from that preview. Discard always requires Workbench approval. Then DisconnectPortal can release the portal. Use discardChanges=false for secondaryProjectFile. Close secondaryProjectFile only when this session records that exact secondary project (V15.1–V21); never saves it. Recovery retains its path, holding TIA PID and process start time. Close on another TIA refuses and keeps the record. On the same holding process, require IsPrimary=false; an absent exact path clears the record with data.secondaryProjectGone=true, including previews, and Executed=false. A confirmed exited or replaced holder clears the record. Close it explicitly before primary close or disconnect while the holder is alive. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending. |
 | `CreateProject` | L1 | WRITE | [PLC foundation; native unverified][WRITE] [v17-project-safe-v1] Preview creation in an existing parent directory; no project/session replacement. Refused while the TIA instance already has an open project or local session. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending. |
 | `DescribeStandardPackage` | L1 | READ | Describe exact installed standard package and resolved inheritance: device parameter schemas/signals/emits, naming rules, library implementations, release coverage and source/licence notices. Exposes basic programAlarm=false for S7-1200; true selects the isolated S7-1500 adapter, with native CPU/firmware acceptance NOT RUN. Offline, no writes or Openness calls. Examples: GetToolUsage(toolName). |
+| `ExtractComponentLibrary` | L1 | FILE | Package reusable FB/FC exports as a component library. Without blockNames: read-only candidate report (couplings, call and data-type closure, missing members). With blockNames: preview of a componentLibrary package for this release with the original export bytes, closure types and requires, relative file names and SHA-256 only; impure, missing or unknown members are refused. dryRun=false needs packageId, version and expectedPlanHash from the preview, plus approval; publishes to the user package store, never overwrites. Offline; no TIA calls. Examples: GetToolUsage(toolName). |
 | `GetGenerationRun` | L1 | READ | Read an append-only tiamcp.run/1 generation record under the host data folder, including steps, outcomes, evidence, audit requestIds and stopping reason. Survives host restarts; an interrupted step is unknown and never replayed. This reads local records only, without a bound project. Examples: GetToolUsage(toolName). |
 | `GetProjectInfo` | L1 | READ | [PLC foundation; native unverified][READ] [v17-project-safe-v1] List projects and API-supported local sessions with exact file identities and attributes. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending. |
 | `GetProjectTree` | L1 | READ | [PLC foundation; native unverified][READ] [v17-project-safe-v1] Actual device groups, devices, nested items and software, including ungrouped devices and exact software paths. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending. |

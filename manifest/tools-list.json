@@ -6,17 +6,17 @@
   "fileVersion": "4.0.1.0",
   "exeSha256": "5beeab52c9ea8dd512bd057b5b4b2fe8987310ec9c6465816a3c3ab44662c522",
   "workerSha256": "9012fae2b1671d91ff0e35c4a8e840117acd62c1488998fa762f997f5beb0bae",
-  "toolCount": 525,
+  "toolCount": 526,
   "note": "Full product roster. Lite advertises the unified proposal, shared Foundation tools, F00, discovery bridge and host-only tools intersected with this release. Withdrawn lifecycle tools are absent. Runtime tools/list is authoritative.",
   "callDiscipline": {
-    "parameters": 2949,
+    "parameters": 2955,
     "parametersUndocumented": 769,
     "parametersFromVocabulary": 769,
     "toolsWithUndocumentedParameters": 203,
     "toolsWithEnumHints": 175,
     "enumHints": 273,
-    "defaultHints": 1708,
-    "examplesCurated": 525,
+    "defaultHints": 1712,
+    "examplesCurated": 526,
     "recipes": 57
   },
   "categories": [
@@ -5429,31 +5429,6 @@
       "example": "{\"path\":\"\\u003Cexact caller-selected closed project file for this release\\u003E\",\"dryRun\":true,\"confirm\":false}"
     },
     {
-      "name": "ManageSinumerikArchive",
-      "layer": "L2",
-      "category": "hardware",
-      "domain": "Hardware",
-      "operation": "WRITE",
-      "operationInferred": false,
-      "method": "ManageSinumerikArchive",
-      "returnType": "CallToolResult",
-      "parameters": [
-        "action",
-        "filePath",
-        "devicePath",
-        "itemPath",
-        "modifiedDevicePath",
-        "modifiedItemPath",
-        "mode",
-        "comment",
-        "author",
-        "password",
-        "dryRun"
-      ],
-      "description": "[L2][Hardware][WRITE] SINUMERIK Project.HwUtilities archive/retrieve/fAddressArchive (.dsf). Exact device/item paths are Arrays. archive mode OnlyHardware/HardwareAndAllProgramBlocks; F-address archive selects productive and modified PLC items. Optional comment/author/password; passwords are not logged. dryRun defaults true. Existing output files refused; outputs hashed. Retrieve inserts a device without save; V16 returns void and provides no device identity, V17 and later return its name. Available on V16-V20. F-address archive is unavailable on V17. Password Archive/F-address overloads require V19; password Retrieve requires V20. Requires SINUMERIK option; no API in the supplied V21 SDK. Native behaviorPolicy=current; V4 native acceptance is pending. Examples: GetToolUsage(toolName).",
-      "example": "{\"action\":\"archive\",\"filePath\":\"C:\\\\Examples\\\\exports\\\\Example.dsf\",\"dryRun\":true,\"devicePath\":[\"\\u003Cexact SINUMERIK device from GetProjectTree\\u003E\"],\"itemPath\":[\"\\u003Cexact NCU PLC item\\u003E\"]}"
-    },
-    {
       "name": "ImportPlcAlarmInstanceTexts",
       "layer": "L2",
       "category": "plc",
@@ -5470,6 +5445,26 @@
       ],
       "description": "[L2][PLC-Alarms][WRITE] Native PlcAlarmTextProvider.ImportInstanceTextsFromXlsx for one exact PLC from an existing absolute xlsx and a JSON array of exact project culture names (each must be a project language). Returns native state and log file path; text changes need separate export/readback. Default preview; execution requires Offline PLC. No save/compile/download. Current native policy; V4 safety behavior is not yet accepted. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
       "example": "{\"softwarePath\":\"PLC_1\",\"filePath\":\"C:\\\\Examples\\\\exports\\\\AlarmTexts.xlsx\",\"dryRun\":true,\"cultures\":[\"en-US\",\"zh-CN\"]}"
+    },
+    {
+      "name": "ImportOpcUaInterface",
+      "layer": "L2",
+      "category": "plc",
+      "domain": "PLC-OpcUA",
+      "operation": "WRITE",
+      "operationInferred": false,
+      "method": "ImportOpcUaInterfaceV4",
+      "returnType": "CallToolResult",
+      "parameters": [
+        "softwarePath",
+        "importPath",
+        "interfaceType",
+        "dryRun",
+        "expectedPlanHash",
+        "expectedProjectFile"
+      ],
+      "description": "[L2][Category:PLC-OpcUA][PreCondition:ConnectPortal+OpenProject][WRITE] Import an OPC UA server interface or reference namespace from an XML file. If an interface with the same name (derived from the file name) already exists, it is updated in place. Otherwise a new interface is created. Download to PLC after import to apply changes to the CPU. interfaceType: 'ServerInterface' (default), 'ReferenceNamespace'. Current native policy; V4 safety behavior is not yet accepted. Default dryRun=true returns a planHash for the normalized arguments and target identity; execution requires dryRun=false, expectedPlanHash from this preview, and the exact bound expectedProjectFile. Existing approval and native checks remain. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"softwarePath\":\"PLC_1\",\"importPath\":\"C:\\\\Examples\\\\exports\\\\Main.xml\",\"dryRun\":true}"
     },
     {
       "name": "ImportMasterCopyFromGlobalLibrary",
@@ -5494,6 +5489,24 @@
       ],
       "description": "[L2][HMI-Library][WRITE] Refused: no Openness API for screen-item instantiation from a master copy. Use the documented XML/document import path (ImportHmiScreen) with a target-release document. The exact-signature allow-list is empty; no library is opened and no screen item is modified. Preview and apply both report this refusal. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
       "example": "{\"libraryPath\":\"C:\\\\Examples\\\\Library.al21\",\"masterCopyName\":\"FB_Motor\",\"hmiSoftwarePath\":\"HMI_RT_1\",\"screenName\":\"Overview\",\"dryRun\":true}"
+    },
+    {
+      "name": "DescribeHmiTag",
+      "layer": "L2",
+      "category": "hmi",
+      "domain": "HMI",
+      "operation": "READ",
+      "operationInferred": false,
+      "method": "DescribeHmiTagV4",
+      "returnType": "CallToolResult",
+      "parameters": [
+        "softwarePath",
+        "tagTableName",
+        "tagName",
+        "maxMembers"
+      ],
+      "description": "[L2][HMI][READ]Describe one HMI tag object (members/methods) by name under an HMI tag table. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"softwarePath\":\"HMI_RT_1\",\"tagTableName\":\"/Default tag table\",\"tagName\":\"Ready\"}"
     },
     {
       "name": "DescribeHmiSoftware",
@@ -5737,24 +5750,6 @@
       "example": "{\"softwarePath\":\"PLC_1\",\"groupPath\":\"Examples\",\"dryRun\":true}"
     },
     {
-      "name": "DescribeHmiTag",
-      "layer": "L2",
-      "category": "hmi",
-      "domain": "HMI",
-      "operation": "READ",
-      "operationInferred": false,
-      "method": "DescribeHmiTagV4",
-      "returnType": "CallToolResult",
-      "parameters": [
-        "softwarePath",
-        "tagTableName",
-        "tagName",
-        "maxMembers"
-      ],
-      "description": "[L2][HMI][READ]Describe one HMI tag object (members/methods) by name under an HMI tag table. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"softwarePath\":\"HMI_RT_1\",\"tagTableName\":\"/Default tag table\",\"tagName\":\"Ready\"}"
-    },
-    {
       "name": "DecodePlcSimaticMl",
       "layer": "L2",
       "category": "project",
@@ -5769,6 +5764,25 @@
       ],
       "description": "[L2][Validation][OFFLINE] Decode one V21 FC/FB SimaticML export with pinned MIT Czarnak/simaticml-decoder into readability-first SCL and metadata. Uses the bundled isolated CPython runtime; no Python installation or package download required. Does not execute project scripts, call TIA or write files. Output is analysis-only, NOT recompilable/reimportable; unknown instructions, warnings and native-format qualification gaps remain explicit. S7DCL/GRAPH/STL semantic translation is unsupported. V20 input is refused even when this tool runs in the V20 engine. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
       "example": "{\"filePath\":\"C:\\\\Examples\\\\exports\\\\Main.xml\"}"
+    },
+    {
+      "name": "CreateVersionControlWorkspace",
+      "layer": "L2",
+      "category": "project",
+      "domain": "VersionControl",
+      "operation": "WRITE",
+      "operationInferred": false,
+      "method": "CreateVersionControlWorkspaceV4",
+      "returnType": "CallToolResult",
+      "parameters": [
+        "workspaceName",
+        "folderPath",
+        "dryRun",
+        "expectedPlanHash",
+        "expectedProjectFile"
+      ],
+      "description": "[L2][VersionControl][WRITE] Create a VCI workspace pointing at a folder on disk — normally the working tree of a Git repository, so every synchronized export lands where Git can commit it. Creating the workspace does NOT map any objects into it — call ConnectProjectToWorkspace afterwards to map the whole project (or one device) automatically. Workspace-language selection at creation is not exposed. Requires TIA V16+ and an open project. Current native policy; V4 native acceptance is pending. Default dryRun=true returns a planHash for the normalized arguments and target identity; execution requires dryRun=false, expectedPlanHash from this preview, and the exact bound expectedProjectFile. Existing approval and native checks remain. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"workspaceName\":\"Engineering\",\"folderPath\":\"C:/Examples/VCI/Engineering\",\"dryRun\":true}"
     },
     {
       "name": "CreateProject",
@@ -6041,25 +6055,6 @@
       "example": "{\"kind\":\"plcTagTable\",\"direction\":\"toTable\",\"inputPath\":\"C:/Examples/exports/Tags.xml\",\"format\":\"xlsx\",\"exportFile\":\"C:/Examples/generated/Tags.xlsx\",\"dryRun\":true}"
     },
     {
-      "name": "CreateVersionControlWorkspace",
-      "layer": "L2",
-      "category": "project",
-      "domain": "VersionControl",
-      "operation": "WRITE",
-      "operationInferred": false,
-      "method": "CreateVersionControlWorkspaceV4",
-      "returnType": "CallToolResult",
-      "parameters": [
-        "workspaceName",
-        "folderPath",
-        "dryRun",
-        "expectedPlanHash",
-        "expectedProjectFile"
-      ],
-      "description": "[L2][VersionControl][WRITE] Create a VCI workspace pointing at a folder on disk — normally the working tree of a Git repository, so every synchronized export lands where Git can commit it. Creating the workspace does NOT map any objects into it — call ConnectProjectToWorkspace afterwards to map the whole project (or one device) automatically. Workspace-language selection at creation is not exposed. Requires TIA V16+ and an open project. Current native policy; V4 native acceptance is pending. Default dryRun=true returns a planHash for the normalized arguments and target identity; execution requires dryRun=false, expectedPlanHash from this preview, and the exact bound expectedProjectFile. Existing approval and native checks remain. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"workspaceName\":\"Engineering\",\"folderPath\":\"C:/Examples/VCI/Engineering\",\"dryRun\":true}"
-    },
-    {
       "name": "DescribeHmiTagTable",
       "layer": "L2",
       "category": "hmi",
@@ -6075,6 +6070,25 @@
       ],
       "description": "[L2][HMI][READ]Describe one HMI tag table object (members/methods) by name under an HMI software. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
       "example": "{\"softwarePath\":\"HMI_RT_1\",\"tagTableName\":\"/Default tag table\"}"
+    },
+    {
+      "name": "ConnectProjectToWorkspace",
+      "layer": "L2",
+      "category": "project",
+      "domain": "VersionControl",
+      "operation": "WRITE",
+      "operationInferred": false,
+      "method": "ConnectProjectToWorkspaceV4",
+      "returnType": "CallToolResult",
+      "parameters": [
+        "workspaceName",
+        "dryRun",
+        "deviceFilter",
+        "maxObjects",
+        "walkTrace"
+      ],
+      "description": "[L2][VersionControl][WRITE] Put a WHOLE project under version control automatically - no TIA UI clicks. Walks the project tree; V20+ queries Workspace.GetSupportedFileFormats, while V16-V19 maps PLC blocks/types/tag tables. V20+ uses Workspace.ExportObject for new files and ConnectObject for verified existing XML. V16-V19 uses WorkspaceMapping.Create. An existing workspace file must match the object's official export. V18+ previews name conflicting files and duplicate mappings. COARSE-FIRST: when a device or PLC software object is mappable as one unit it is mapped whole and its children are not visited, so you get the fewest mappings that still cover everything. Objects VCI does not support (typically hardware configuration) are reported, never silently dropped. Devices of Project.UngroupedDevicesGroup are walked under the fixed workspace folder 'UngroupedDevices' (the group's own name is localized); a root-level device or device group that already uses that folder name is refused before anything is mapped, and an ungrouped device that VCI refuses is reported as a failure. The default dryRun=true previews mapping. V16/V17 count existing XML in willCompare and compare it on apply. Apply evidence counts successful existing-file mappings in reused and workspace exports in exportsIssued. After a real run call SynchronizeVersionControlWorkspace(ProjectToWorkspace, dryRun=false), then git commit. Current native policy; V4 native acceptance is pending. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"dryRun\":true}"
     },
     {
       "name": "DescribeObject",
@@ -6095,23 +6109,40 @@
       "example": "{\"objectKind\":\"Project\",\"objectPath\":\"\"}"
     },
     {
-      "name": "DescribeObjectProperty",
-      "layer": "L2",
-      "category": "session",
-      "domain": "Reflection",
+      "name": "DescribePlcBlockLogic",
+      "layer": "L1",
+      "category": "plc",
+      "domain": "PLC-Software",
       "operation": "READ",
       "operationInferred": false,
-      "method": "DescribeObjectPropertyV4",
+      "method": "DescribeBlockLogicV4",
       "returnType": "CallToolResult",
       "parameters": [
-        "objectKind",
-        "objectPath",
-        "propertyPath",
         "softwarePath",
-        "maxMembers"
+        "blockPath"
       ],
-      "description": "[L2][Reflection][READ]Describe an object's nested property via reflection (members list). propertyPath supports dotted path. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"objectKind\":\"Project\",\"objectPath\":\"\",\"propertyPath\":\"Name\"}"
+      "description": "[L1][PLC-Software][READ] Read a block's LOGIC as READABLE TEXT — the fast, accurate way to analyze LADDER (LAD) without hand-parsing FlgNet XML. For each LAD network it reconstructs the power flow as a boolean-ish expression (series = ' · ', parallel = ' + '), shows coils ( )/(S)/(R), MOVE/compare/timer boxes with their operands, and — critically — FLAGS any contact whose operand is a LITERAL CONSTANT with a literal-constant marker (a normally-open contact wired to FALSE silently disables its whole rung; this is nearly impossible to spot by eye). SCL/STL networks are rendered inline as code. Use this to understand or review LAD logic before editing. Requires: ConnectPortal + OpenProject + the block consistent (compile first if IsConsistent=false; export requires offline mode). blockPath must be fully qualified 'Group/Subgroup/Name' from GetSoftwareTree; names containing '/' or other reserved characters use the encoded form printed by read tools, e.g. 'Group/A%2FB'. Current native policy; V4 safety behavior is not yet accepted. Example: {\"softwarePath\":\"PLC_1\",\"blockPath\":\"Main\"} (Sample targets require binding; GetToolUsage explains this release's parameters and results.). Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"softwarePath\":\"PLC_1\",\"blockPath\":\"Main\"}"
+    },
+    {
+      "name": "ExportAlarmInstanceTexts",
+      "layer": "L2",
+      "category": "plc",
+      "domain": "PLC-Alarms",
+      "operation": "FILE",
+      "operationInferred": false,
+      "method": "ExportAlarmInstanceTextsV4",
+      "returnType": "CallToolResult",
+      "parameters": [
+        "softwarePath",
+        "exportPath",
+        "includeInfoText",
+        "includeAdditionalTexts",
+        "includeAlarmClass",
+        "exportFile"
+      ],
+      "description": "[L2][Category:PLC-Alarms][PreCondition:ConnectPortal+OpenProject][FILE] Export PLC alarm instance texts to an XLSX file. Instance texts are the alarm messages tied to specific FB/FC instances (e.g. Motor_01.AlarmText). Options control what additional columns are included in the export. Typical use: export → fill in alarm descriptions → ImportPlcAlarmInstanceTexts (PlcAlarmTextProvider.ImportInstanceTextsFromXlsx). Current native policy; V4 safety behavior is not yet accepted. Examples: GetToolUsage(toolName). exportPath and exportFile are mutually exclusive. Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"softwarePath\":\"PLC_1\",\"exportFile\":\"C:\\\\\\u003Cdirectory under GetSessionState data.outputRoot\\u003E\\\\ExportAlarmInstanceTexts.xlsx\"}"
     },
     {
       "name": "ExportAlarmClasses",
@@ -6681,39 +6712,40 @@
       "example": "{\"objectKind\":\"Project\",\"objectPath\":\"\",\"serviceTypeSuffix\":\"\\u003Cexact service type suffix from the Siemens API reference\\u003E\"}"
     },
     {
-      "name": "DescribePlcBlockLogic",
-      "layer": "L1",
-      "category": "plc",
-      "domain": "PLC-Software",
+      "name": "DescribeObjectProperty",
+      "layer": "L2",
+      "category": "session",
+      "domain": "Reflection",
       "operation": "READ",
       "operationInferred": false,
-      "method": "DescribeBlockLogicV4",
+      "method": "DescribeObjectPropertyV4",
+      "returnType": "CallToolResult",
+      "parameters": [
+        "objectKind",
+        "objectPath",
+        "propertyPath",
+        "softwarePath",
+        "maxMembers"
+      ],
+      "description": "[L2][Reflection][READ]Describe an object's nested property via reflection (members list). propertyPath supports dotted path. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"objectKind\":\"Project\",\"objectPath\":\"\",\"propertyPath\":\"Name\"}"
+    },
+    {
+      "name": "ExportAlarmTextLists",
+      "layer": "L2",
+      "category": "plc",
+      "domain": "PLC-Alarms",
+      "operation": "FILE",
+      "operationInferred": false,
+      "method": "ExportAlarmTextListsV4",
       "returnType": "CallToolResult",
       "parameters": [
         "softwarePath",
-        "blockPath"
+        "exportPath",
+        "exportFile"
       ],
-      "description": "[L1][PLC-Software][READ] Read a block's LOGIC as READABLE TEXT — the fast, accurate way to analyze LADDER (LAD) without hand-parsing FlgNet XML. For each LAD network it reconstructs the power flow as a boolean-ish expression (series = ' · ', parallel = ' + '), shows coils ( )/(S)/(R), MOVE/compare/timer boxes with their operands, and — critically — FLAGS any contact whose operand is a LITERAL CONSTANT with a literal-constant marker (a normally-open contact wired to FALSE silently disables its whole rung; this is nearly impossible to spot by eye). SCL/STL networks are rendered inline as code. Use this to understand or review LAD logic before editing. Requires: ConnectPortal + OpenProject + the block consistent (compile first if IsConsistent=false; export requires offline mode). blockPath must be fully qualified 'Group/Subgroup/Name' from GetSoftwareTree; names containing '/' or other reserved characters use the encoded form printed by read tools, e.g. 'Group/A%2FB'. Current native policy; V4 safety behavior is not yet accepted. Example: {\"softwarePath\":\"PLC_1\",\"blockPath\":\"Main\"} (Sample targets require binding; GetToolUsage explains this release's parameters and results.). Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"softwarePath\":\"PLC_1\",\"blockPath\":\"Main\"}"
-    },
-    {
-      "name": "ConnectProjectToWorkspace",
-      "layer": "L2",
-      "category": "project",
-      "domain": "VersionControl",
-      "operation": "WRITE",
-      "operationInferred": false,
-      "method": "ConnectProjectToWorkspaceV4",
-      "returnType": "CallToolResult",
-      "parameters": [
-        "workspaceName",
-        "dryRun",
-        "deviceFilter",
-        "maxObjects",
-        "walkTrace"
-      ],
-      "description": "[L2][VersionControl][WRITE] Put a WHOLE project under version control automatically - no TIA UI clicks. Walks the project tree; V20+ queries Workspace.GetSupportedFileFormats, while V16-V19 maps PLC blocks/types/tag tables. V20+ uses Workspace.ExportObject for new files and ConnectObject for verified existing XML. V16-V19 uses WorkspaceMapping.Create. An existing workspace file must match the object's official export. V18+ previews name conflicting files and duplicate mappings. COARSE-FIRST: when a device or PLC software object is mappable as one unit it is mapped whole and its children are not visited, so you get the fewest mappings that still cover everything. Objects VCI does not support (typically hardware configuration) are reported, never silently dropped. Devices of Project.UngroupedDevicesGroup are walked under the fixed workspace folder 'UngroupedDevices' (the group's own name is localized); a root-level device or device group that already uses that folder name is refused before anything is mapped, and an ungrouped device that VCI refuses is reported as a failure. The default dryRun=true previews mapping. V16/V17 count existing XML in willCompare and compare it on apply. Apply evidence counts successful existing-file mappings in reused and workspace exports in exportsIssued. After a real run call SynchronizeVersionControlWorkspace(ProjectToWorkspace, dryRun=false), then git commit. Current native policy; V4 native acceptance is pending. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"dryRun\":true}"
+      "description": "[L2][Category:PLC-Alarms][PreCondition:ConnectPortal+OpenProject][FILE] Export all PLC alarm text lists to an XLSX (Excel) file. Text lists contain the text strings shown for each alarm condition. Supports multi-language projects — all configured languages are exported. Typical use: export → translate in Excel → ImportAlarmTextLists. Current native policy; V4 safety behavior is not yet accepted. Examples: GetToolUsage(toolName). exportPath and exportFile are mutually exclusive. Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"softwarePath\":\"PLC_1\",\"exportFile\":\"C:\\\\\\u003Cdirectory under GetSessionState data.outputRoot\\u003E\\\\ExportAlarmTextLists.xlsx\"}"
     },
     {
       "name": "ConnectPortal",
@@ -6730,29 +6762,6 @@
       ],
       "description": "[PLC foundation; native unverified][SESSION] [v17-project-safe-v1] Explicit existing process ID required; no launch or process ownership. Repeated attach refused. An idle attached MCP session in this host gives way after 10 minutes without requests, or with takeOver=true. Running calls, approval waits, Workbench sessions and worker-started portals stay protected. A first attach can wait for the TIA Portal Openness access dialog (Openness firewall); a denial (EngineeringSecurityException) is PRECONDITION_FAILED openness-access-denied with the AllowList steps. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
       "example": "{\"processId\":12345}"
-    },
-    {
-      "name": "ConnectOnlinePlc",
-      "layer": "L1",
-      "category": "plc-online",
-      "domain": "PLC-Online",
-      "operation": "ONLINE",
-      "operationInferred": false,
-      "method": "GoOnlineV4",
-      "returnType": "CallToolResult",
-      "parameters": [
-        "softwarePath",
-        "ipAddress",
-        "password",
-        "userName",
-        "userType",
-        "rhTarget",
-        "pgPcInterface",
-        "trustDeviceCertificate",
-        "allowNonTlsLogin"
-      ],
-      "description": "[L1][Category:PLC-Online][PreCondition:ConnectPortal+OpenProject][ONLINE] Establish an online connection from TIA Portal to the physical PLC. Not needed before DownloadPlc: DownloadPlc connects through its own route and refuses while the PLC is online (call DisconnectOnlinePlc first). Use it before CompareSoftwareToOnline or online monitoring. Returns State=Online on success; GoOnline returns before the connection is established, so the state is polled while it reads Connecting (up to 10 s). An already online PLC is reported as Online without applying a route (ApplyConfiguration throws while the device is online). Connects only to the given address (V21: GoOnline(ConfigurationAddress); earlier releases apply that address with ApplyConfiguration first); an address outside the Workbench online-target list is refused. The matching ConfigurationAddress comes from the route tree (target interface, subnet or gateway; created on the target interface when TIA has not seen it yet). PLCSIM Advanced uses pgPcInterface 'PLCSIM Virtual Ethernet Adapter' / 'PLCSIM'. This selects a route; the interface name does not prove that the destination is a simulator. Common failures: NotReachable (wrong IP / no cable), Protected (CPU requires authentication — supply password), Incompatible (firmware mismatch). Local adapters and subnet matches are reported before connecting; no matching local subnet is a warning (routed networks and Softbus may work). An explicitly requested route that ConnectionConfiguration.ApplyConfiguration does not apply is refused with its reason. S7-1500 FW >= 2.9 CPUs (incl. PLCSIM Advanced) ask for certificate trust on the first contact (TlsVerificationConfiguration); trustDeviceCertificate=false (default) leaves an untrusted certificate untrusted and TIA refuses the connection ('The device is not trusted'); trustDeviceCertificate=true answers Trusted for this call - the same prompt TIA shows in the UI. Meta.tlsVerification records PlcName / VerificationInfo / the selection and, on V21, the certificates the device presented. A password is sent only over a TLS-secured connection where the prompt reports IsSecureCommunication, unless allowNonTlsLogin=true. Example: {\"softwarePath\":\"PLC_1\",\"ipAddress\":\"<PLC IPv4 address from the allow-list>\",\"pgPcInterface\":\"<exact PG/PC interface name from ListTransferRoutes>\"} (Sample targets require binding; GetToolUsage explains this release's parameters and results.). Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"softwarePath\":\"PLC_1\",\"ipAddress\":\"\\u003CPLC IPv4 address from the allow-list\\u003E\",\"pgPcInterface\":\"\\u003Cexact PG/PC interface name from ListTransferRoutes\\u003E\"}"
     },
     {
       "name": "ConnectIsolatedPortal",
@@ -7305,24 +7314,27 @@
       "example": "{\"tagTable\":{\"tableName\":\"ExampleTags\",\"tags\":[{\"name\":\"Ready\",\"dataTypeName\":\"Bool\",\"logicalAddress\":\"%M0.0\"}]}}"
     },
     {
-      "name": "ExportAlarmInstanceTexts",
-      "layer": "L2",
-      "category": "plc",
-      "domain": "PLC-Alarms",
-      "operation": "FILE",
+      "name": "ConnectOnlinePlc",
+      "layer": "L1",
+      "category": "plc-online",
+      "domain": "PLC-Online",
+      "operation": "ONLINE",
       "operationInferred": false,
-      "method": "ExportAlarmInstanceTextsV4",
+      "method": "GoOnlineV4",
       "returnType": "CallToolResult",
       "parameters": [
         "softwarePath",
-        "exportPath",
-        "includeInfoText",
-        "includeAdditionalTexts",
-        "includeAlarmClass",
-        "exportFile"
+        "ipAddress",
+        "password",
+        "userName",
+        "userType",
+        "rhTarget",
+        "pgPcInterface",
+        "trustDeviceCertificate",
+        "allowNonTlsLogin"
       ],
-      "description": "[L2][Category:PLC-Alarms][PreCondition:ConnectPortal+OpenProject][FILE] Export PLC alarm instance texts to an XLSX file. Instance texts are the alarm messages tied to specific FB/FC instances (e.g. Motor_01.AlarmText). Options control what additional columns are included in the export. Typical use: export → fill in alarm descriptions → ImportPlcAlarmInstanceTexts (PlcAlarmTextProvider.ImportInstanceTextsFromXlsx). Current native policy; V4 safety behavior is not yet accepted. Examples: GetToolUsage(toolName). exportPath and exportFile are mutually exclusive. Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"softwarePath\":\"PLC_1\",\"exportFile\":\"C:\\\\\\u003Cdirectory under GetSessionState data.outputRoot\\u003E\\\\ExportAlarmInstanceTexts.xlsx\"}"
+      "description": "[L1][Category:PLC-Online][PreCondition:ConnectPortal+OpenProject][ONLINE] Establish an online connection from TIA Portal to the physical PLC. Not needed before DownloadPlc: DownloadPlc connects through its own route and refuses while the PLC is online (call DisconnectOnlinePlc first). Use it before CompareSoftwareToOnline or online monitoring. Returns State=Online on success; GoOnline returns before the connection is established, so the state is polled while it reads Connecting (up to 10 s). An already online PLC is reported as Online without applying a route (ApplyConfiguration throws while the device is online). Connects only to the given address (V21: GoOnline(ConfigurationAddress); earlier releases apply that address with ApplyConfiguration first); an address outside the Workbench online-target list is refused. The matching ConfigurationAddress comes from the route tree (target interface, subnet or gateway; created on the target interface when TIA has not seen it yet). PLCSIM Advanced uses pgPcInterface 'PLCSIM Virtual Ethernet Adapter' / 'PLCSIM'. This selects a route; the interface name does not prove that the destination is a simulator. Common failures: NotReachable (wrong IP / no cable), Protected (CPU requires authentication — supply password), Incompatible (firmware mismatch). Local adapters and subnet matches are reported before connecting; no matching local subnet is a warning (routed networks and Softbus may work). An explicitly requested route that ConnectionConfiguration.ApplyConfiguration does not apply is refused with its reason. S7-1500 FW >= 2.9 CPUs (incl. PLCSIM Advanced) ask for certificate trust on the first contact (TlsVerificationConfiguration); trustDeviceCertificate=false (default) leaves an untrusted certificate untrusted and TIA refuses the connection ('The device is not trusted'); trustDeviceCertificate=true answers Trusted for this call - the same prompt TIA shows in the UI. Meta.tlsVerification records PlcName / VerificationInfo / the selection and, on V21, the certificates the device presented. A password is sent only over a TLS-secured connection where the prompt reports IsSecureCommunication, unless allowNonTlsLogin=true. Example: {\"softwarePath\":\"PLC_1\",\"ipAddress\":\"<PLC IPv4 address from the allow-list>\",\"pgPcInterface\":\"<exact PG/PC interface name from ListTransferRoutes>\"} (Sample targets require binding; GetToolUsage explains this release's parameters and results.). Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"softwarePath\":\"PLC_1\",\"ipAddress\":\"\\u003CPLC IPv4 address from the allow-list\\u003E\",\"pgPcInterface\":\"\\u003Cexact PG/PC interface name from ListTransferRoutes\\u003E\"}"
     },
     {
       "name": "BuildPlcUdt",
@@ -7902,21 +7914,29 @@
       "example": "{\"spec\":\"{\\u0022projectName\\u0022:\\u0022Demo\\u0022,\\u0022directoryPath\\u0022:\\u0022C:\\\\\\\\Projects\\u0022,\\u0022plcName\\u0022:\\u0022PLC_1\\u0022,\\u0022plcFamily\\u0022:\\u0022S7-1500\\u0022,\\u0022plcMlfb\\u0022:\\u00226ES7 513-1AM03-0AB0\\u0022,\\u0022plcVersion\\u0022:\\u0022V3.0\\u0022}\",\"dryRun\":true}"
     },
     {
-      "name": "ExportAlarmTextLists",
+      "name": "ManageSinumerikArchive",
       "layer": "L2",
-      "category": "plc",
-      "domain": "PLC-Alarms",
-      "operation": "FILE",
+      "category": "hardware",
+      "domain": "Hardware",
+      "operation": "WRITE",
       "operationInferred": false,
-      "method": "ExportAlarmTextListsV4",
+      "method": "ManageSinumerikArchive",
       "returnType": "CallToolResult",
       "parameters": [
-        "softwarePath",
-        "exportPath",
-        "exportFile"
+        "action",
+        "filePath",
+        "devicePath",
+        "itemPath",
+        "modifiedDevicePath",
+        "modifiedItemPath",
+        "mode",
+        "comment",
+        "author",
+        "password",
+        "dryRun"
       ],
-      "description": "[L2][Category:PLC-Alarms][PreCondition:ConnectPortal+OpenProject][FILE] Export all PLC alarm text lists to an XLSX (Excel) file. Text lists contain the text strings shown for each alarm condition. Supports multi-language projects — all configured languages are exported. Typical use: export → translate in Excel → ImportAlarmTextLists. Current native policy; V4 safety behavior is not yet accepted. Examples: GetToolUsage(toolName). exportPath and exportFile are mutually exclusive. Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"softwarePath\":\"PLC_1\",\"exportFile\":\"C:\\\\\\u003Cdirectory under GetSessionState data.outputRoot\\u003E\\\\ExportAlarmTextLists.xlsx\"}"
+      "description": "[L2][Hardware][WRITE] SINUMERIK Project.HwUtilities archive/retrieve/fAddressArchive (.dsf). Exact device/item paths are Arrays. archive mode OnlyHardware/HardwareAndAllProgramBlocks; F-address archive selects productive and modified PLC items. Optional comment/author/password; passwords are not logged. dryRun defaults true. Existing output files refused; outputs hashed. Retrieve inserts a device without save; V16 returns void and provides no device identity, V17 and later return its name. Available on V16-V20. F-address archive is unavailable on V17. Password Archive/F-address overloads require V19; password Retrieve requires V20. Requires SINUMERIK option; no API in the supplied V21 SDK. Native behaviorPolicy=current; V4 native acceptance is pending. Examples: GetToolUsage(toolName).",
+      "example": "{\"action\":\"archive\",\"filePath\":\"C:\\\\Examples\\\\exports\\\\Example.dsf\",\"dryRun\":true,\"devicePath\":[\"\\u003Cexact SINUMERIK device from GetProjectTree\\u003E\"],\"itemPath\":[\"\\u003Cexact NCU PLC item\\u003E\"]}"
     },
     {
       "name": "ExportDeviceAml",
@@ -7937,23 +7957,24 @@
       "example": "{\"devicePath\":[\"PLC_1\"],\"exportFile\":\"C:\\\\\\u003Cdirectory under GetSessionState data.outputRoot\\u003E\\\\Device.aml\"}"
     },
     {
-      "name": "ExportHmiConnection",
+      "name": "ExportHmiProgram",
       "layer": "L2",
       "category": "hmi",
       "domain": "HMI",
       "operation": "FILE",
       "operationInferred": false,
-      "method": "ExportHmiConnectionV4",
+      "method": "ExportHmiProgramV4",
       "returnType": "CallToolResult",
       "parameters": [
         "softwarePath",
-        "connectionName",
-        "exportPath",
+        "exportDir",
+        "exportScreens",
+        "exportTagTables",
         "exportOptions",
-        "exportFile"
+        "exportDirectory"
       ],
-      "description": "[L2][HMI][FILE]Export one HMI connection to a file (Classic WinCC only; Unified refuses with UNSUPPORTED_CAPABILITY) Current native policy; V4 safety behavior is not yet accepted. Examples: GetToolUsage(toolName). exportPath and exportFile are mutually exclusive. Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"softwarePath\":\"HMI_RT_1\",\"connectionName\":\"PLC_Connection\",\"exportFile\":\"C:\\\\\\u003Cdirectory under GetSessionState data.outputRoot\\u003E\\\\ExportHmiConnection.xml\",\"exportOptions\":\"WithDefaults\"}"
+      "description": "[L2][HMI][FILE]Batch export classic WinCC screens/tagtables into a directory; default exportOptions=WithDefaults Current native policy; V4 safety behavior is not yet accepted. Examples: GetToolUsage(toolName). exportDir and exportDirectory are mutually exclusive. Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"softwarePath\":\"HMI_RT_1\",\"exportDirectory\":\"C:\\\\\\u003Cdirectory under GetSessionState data.outputRoot\\u003E\",\"exportOptions\":\"WithDefaults\"}"
     },
     {
       "name": "GetSoftwareInfo",
@@ -9105,24 +9126,23 @@
       "example": "{\"toolName\":\"ListPlcBlocks\",\"operation\":\"\"}"
     },
     {
-      "name": "ImportOpcUaInterface",
+      "name": "ExportHmiConnection",
       "layer": "L2",
-      "category": "plc",
-      "domain": "PLC-OpcUA",
-      "operation": "WRITE",
+      "category": "hmi",
+      "domain": "HMI",
+      "operation": "FILE",
       "operationInferred": false,
-      "method": "ImportOpcUaInterfaceV4",
+      "method": "ExportHmiConnectionV4",
       "returnType": "CallToolResult",
       "parameters": [
         "softwarePath",
-        "importPath",
-        "interfaceType",
-        "dryRun",
-        "expectedPlanHash",
-        "expectedProjectFile"
+        "connectionName",
+        "exportPath",
+        "exportOptions",
+        "exportFile"
       ],
-      "description": "[L2][Category:PLC-OpcUA][PreCondition:ConnectPortal+OpenProject][WRITE] Import an OPC UA server interface or reference namespace from an XML file. If an interface with the same name (derived from the file name) already exists, it is updated in place. Otherwise a new interface is created. Download to PLC after import to apply changes to the CPU. interfaceType: 'ServerInterface' (default), 'ReferenceNamespace'. Current native policy; V4 safety behavior is not yet accepted. Default dryRun=true returns a planHash for the normalized arguments and target identity; execution requires dryRun=false, expectedPlanHash from this preview, and the exact bound expectedProjectFile. Existing approval and native checks remain. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"softwarePath\":\"PLC_1\",\"importPath\":\"C:\\\\Examples\\\\exports\\\\Main.xml\",\"dryRun\":true}"
+      "description": "[L2][HMI][FILE]Export one HMI connection to a file (Classic WinCC only; Unified refuses with UNSUPPORTED_CAPABILITY) Current native policy; V4 safety behavior is not yet accepted. Examples: GetToolUsage(toolName). exportPath and exportFile are mutually exclusive. Native behaviorPolicy=current; V4 native acceptance is pending.",
+      "example": "{\"softwarePath\":\"HMI_RT_1\",\"connectionName\":\"PLC_Connection\",\"exportFile\":\"C:\\\\\\u003Cdirectory under GetSessionState data.outputRoot\\u003E\\\\ExportHmiConnection.xml\",\"exportOptions\":\"WithDefaults\"}"
     },
     {
       "name": "GetPlcBlockEditCapabilities",
@@ -9323,6 +9343,26 @@
       ],
       "description": "[L2][Validation][READ] Derive per-block metrics from exported PLC documents (path = absolute file or directory; recursive; extensions default [\".xml\",\".s7dcl\",\".scl\"]): network count and titles/comments, interface members per section, block calls (CallInfo / quoted calls / #instance calls), instructions (LAD/FBD Parts, SCL functions), SCL source lines, comment lines and ratio, and max IF/CASE/FOR/WHILE/REPEAT nesting where SCL text is available (null otherwise). Graphical networks contribute no source lines. The numbers describe the export only; they are NOT a Siemens quality verdict and do not replace TIA compile diagnostics or the programming guidelines. Paginated rows. No TIA Portal connection, nothing is saved, compiled or downloaded. Examples: GetToolUsage(toolName). Native behaviorPolicy=current; V4 native acceptance is pending.",
       "example": "{\"path\":\"C:\\\\Examples\\\\exports\"}"
+    },
+    {
+      "name": "ExtractComponentLibrary",
+      "layer": "L1",
+      "category": "project",
+      "domain": "Project",
+      "operation": "FILE",
+      "operationInferred": false,
+      "method": "FoundationV4Tool.InvokeAsync",
+      "returnType": "CallToolResult",
+      "parameters": [
+        "sourceDirectory",
+        "blockNames",
+        "packageId",
+        "version",
+        "dryRun",
+        "expectedPlanHash"
+      ],
+      "description": "[L1][Project][FILE] Package reusable FB/FC exports as a component library. Without blockNames: read-only candidate report (couplings, call and data-type closure, missing members). With blockNames: preview of a componentLibrary package for this release with the original export bytes, closure types and requires, relative file names and SHA-256 only; impure, missing or unknown members are refused. dryRun=false needs packageId, version and expectedPlanHash from the preview, plus approval; publishes to the user package store, never overwrites. Offline; no TIA calls. Examples: GetToolUsage(toolName).",
+      "example": "{\"sourceDirectory\":\"C:\\\\Examples\\\\exports\",\"dryRun\":true}"
     },
     {
       "name": "ExportUnifiedEngineeringList",
@@ -9762,26 +9802,6 @@
       ],
       "description": "[L2][HMI][FILE]Export one HMI screen to a file (Classic WinCC only; default exportOptions=WithDefaults) Current native policy; V4 safety behavior is not yet accepted. Example: {\"softwarePath\":\"HMI_RT_1\",\"screenName\":\"/Screen_1\",\"exportFile\":\"C:\\\\<directory under GetSessionState data.outputRoot>\\\\ExportHmiScreen.xml\",\"exportOptions\":\"WithDefaults\"} (Sample targets require binding; GetToolUsage explains this release's parameters and results.). Examples: GetToolUsage(toolName). exportPath and exportFile are mutually exclusive. Native behaviorPolicy=current; V4 native acceptance is pending.",
       "example": "{\"softwarePath\":\"HMI_RT_1\",\"screenName\":\"/Screen_1\",\"exportFile\":\"C:\\\\\\u003Cdirectory under GetSessionState data.outputRoot\\u003E\\\\ExportHmiScreen.xml\",\"exportOptions\":\"WithDefaults\"}"
-    },
-    {
-      "name": "ExportHmiProgram",
-      "layer": "L2",
-      "category": "hmi",
-      "domain": "HMI",
-      "operation": "FILE",
-      "operationInferred": false,
-      "method": "ExportHmiProgramV4",
-      "returnType": "CallToolResult",
-      "parameters": [
-        "softwarePath",
-        "exportDir",
-        "exportScreens",
-        "exportTagTables",
-        "exportOptions",
-        "exportDirectory"
-      ],
-      "description": "[L2][HMI][FILE]Batch export classic WinCC screens/tagtables into a directory; default exportOptions=WithDefaults Current native policy; V4 safety behavior is not yet accepted. Examples: GetToolUsage(toolName). exportDir and exportDirectory are mutually exclusive. Native behaviorPolicy=current; V4 native acceptance is pending.",
-      "example": "{\"softwarePath\":\"HMI_RT_1\",\"exportDirectory\":\"C:\\\\\\u003Cdirectory under GetSessionState data.outputRoot\\u003E\",\"exportOptions\":\"WithDefaults\"}"
     },
     {
       "name": "GeneratePlcSourceFromBlocks",

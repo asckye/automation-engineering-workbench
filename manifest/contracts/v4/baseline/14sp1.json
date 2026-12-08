@@ -6869,6 +6869,57 @@
     {
       "annotations": {
         "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "descriptionSha256": "ffec3750b6ac980edf6d2c447cd45b339219663fa2cdd1b658d116bf7fdc5cf4",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "blockNames": {
+            "description": "FB/FC names to package with their closure; empty returns the candidate report.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "dryRun": {
+            "default": true,
+            "description": "true previews; false publishes the package after approval.",
+            "type": "boolean"
+          },
+          "expectedPlanHash": {
+            "default": "",
+            "description": "Exact planHash returned by a fresh preview; required for publishing.",
+            "type": "string"
+          },
+          "packageId": {
+            "default": "",
+            "description": "New package id; required with dryRun=false. Preview default components.<first block>.",
+            "type": "string"
+          },
+          "sourceDirectory": {
+            "description": "Existing absolute local directory of SimaticML .xml, SCL .scl/.udt or SIMATIC SD .s7dcl exports.",
+            "type": "string"
+          },
+          "version": {
+            "default": "",
+            "description": "New exact SemVer version; required with dryRun=false. Preview default 1.0.0.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceDirectory"
+        ],
+        "type": "object"
+      },
+      "name": "ExtractComponentLibrary",
+      "outputSchemaSha256": "ad7dbb0cd0995f75c79c80524e10f48dbc51236beb673e58fd1514003bb7dda1"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false,
         "readOnlyHint": true
