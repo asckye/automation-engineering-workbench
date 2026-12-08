@@ -545,3 +545,10 @@ Execution uses one typed CreateFrom call, fresh target navigation for scalar rea
 for newly created objects. Replaced existing objects have no verified inverse and remain explicit recovery
 items on failure. SDK compilation and offline tests do not establish native acceptance; the V21/V18 project
 and open-global-library checks remain **NOT RUN** in the [real-machine ledger](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/reference/real-machine-ledger.md).
+
+Project generation (FEAT-LIB-c, 4.5) places standard-package types declared as `globalLibrary` or `masterCopy`
+through these same tools: FB/FC library types with `ManageLibraryTypeVersion instantiate`, FB/FC master copies with
+`ManageLibraryMasterCopy instantiate` (all eight releases), and UDTs with `ManagePlcDocuments createFromLibraryType`
+or `createFromMasterCopy` (V20/V21 only; other releases report the phase unavailable). Planning only reads the open
+global libraries, type versions and master copies; it never opens or upgrades a library and adds no new native call.
+Whether instantiating an FB type from an open global library also creates its UDTs in the PLC is **NOT RUN**.

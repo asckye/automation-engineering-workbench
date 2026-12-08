@@ -94,14 +94,39 @@ and identity again; it is not implemented here.
 
 Mappings with insufficient format-1 information are reported in `unavailable`,
 with their expected objects retained: IP/PROFINET writes need exact writable
-attributes; non-PLC group categories need bindings; library placement needs
-P8-31f and an observed exact version; organization blocks need concrete event
-interfaces; alarm metadata needs Program_Alarm or HMI tag/class bindings and an
-import resource; widgets need a complete screen layout/interface design. A
-`hmi.screen` emit with complete `screen`/`items` JSON expands/checks all item
-names and maps Ensure + Apply. Mode metadata is descriptive; unit rules emit its
-implementation/data types and calls. Static HMI definitions are referenced by
+attributes; non-PLC group categories need bindings; organization blocks need
+concrete event interfaces; alarm metadata needs Program_Alarm or HMI tag/class
+bindings and an import resource; widgets need a complete screen layout/interface
+design. A `hmi.screen` emit with complete `screen`/`items` JSON expands/checks all
+item names and maps Ensure + Apply. Mode metadata is descriptive; unit rules emit
+its implementation/data types and calls. Static HMI definitions are referenced by
 device emits rather than instantiated without a station/unit binding.
+
+Library placement (P8-31f) uses the existing instantiate tools. A `globalLibrary`
+FB/FC maps to `ManageLibraryTypeVersion(action=instantiate)` and a `masterCopy`
+FB/FC to `ManageLibraryMasterCopy(action=instantiate, targetKind=block)`, both
+with their own WritePreview and `planHash` inside the one approved run; library
+UDTs map to `ManagePlcDocuments(createFromLibraryType|createFromMasterCopy,
+objectKind=type, name)`, which only V20/V21 have. Library UDTs have their own
+phase `plcLibraryTypes` between `plcTypes` and `plcLibrary`, listed in a plan only
+when it is used, so an unavailable library UDT never blocks SCL UDTs; dependent
+library blocks become unavailable through their dependencies. A type's `requires`
+become step dependencies (UDT -> callee -> caller); a required type that no device
+emits is placed at the root, and a `requires` edge that closes a cycle (also through
+SCL calls) makes its library entry unavailable with the cycle named. The planner
+lists the libraries it needs in `LibraryRequests`; the host then reads
+`ManageGlobalLibrary(action=list)`, `GetLibraryType` and
+`ManageLibraryMasterCopy(action=read)` and plans again. The
+list read has no file paths, so an open library matches when its name equals the
+file name of `fileNames[release]` without extension; several matches are refused.
+The version is the highest `Committed` one inside `versionRange`. It is a step
+argument, so it changes the plan hash, but neither it nor the library name is part
+of the object fingerprint: placed objects stay owned when the library is closed
+or a newer version appears. For master copies the host reads `GetLibraryOverview`
+once per library; each master copy must contain exactly the expected block. A
+library that is not open, a missing type, version or master copy makes the entry
+unavailable with the read and the fix; generation never opens, upgrades, saves or
+archives a library, and `copyMode`/`updatePathsMode` stay empty.
 
 The planning host must call `StageArtifacts` before approval. StageImportFiles
 returns an execution-created identity, so it cannot
