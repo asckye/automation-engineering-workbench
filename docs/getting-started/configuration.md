@@ -130,6 +130,13 @@ worker 超时预算默认为 120 秒，每个代次的首次附着为 300 秒，
 
 Foundation 的单项软件工具接受工程树中的精确 `softwarePath`，也接受唯一的 PLC/device 别名；`plc` 参数使用同一规则。`table` 可传 `ListPlcTagTables` 返回的精确转义路径，或唯一的单段原始 `Name`（包含中文名称）。批量块/类型导出和目录导入保留精确软件路径及组路径要求。`ExportPlcBlock`、`ExportPlcBlocks` 与 `ExportPlcTypes` 接受已有目标目录；`ExportPlcBlock` 的实际输出文件从 `data.outputFile` 读取。变量表等单项 XML 导出的路径类型不同，按当前版本的 `GetToolUsage` 核对。
 
+## 离线帮助与自备手册
+
+`SearchOfflineHelp` 在本机检索两类资料，不联网，也不需要 Openness 选件：
+
+- 当前版本已安装的 TIA Portal 帮助，位于 `<TIA 安装目录>\Help\<语言>\*.zip`。V20/V21 已核实此布局；V14 SP1–V19 尚未核实，布局不符时返回 `helpAvailable=false` 和原因。安装目录依次取环境变量 `TiaPortalLocation`（文件夹名须与当前版本一致，例如 `Portal V21`）、注册表和默认的 `Program Files\Siemens\Automation\Portal V<版本>`，只采用含 `Help` 文件夹的候选；UNC 路径、网络驱动器和链接（联接点）不读取。首次检索时建立索引，每次调用最多用 20 秒，索引保存在数据根的 `cache\help`；返回 `indexComplete=false` 时再调用一次即可继续。
+- 数据根 `manuals` 文件夹（含子文件夹）中你自己的笔记：只读 `.md` 和 `.txt`，最多 200 个文件，每个不超过 8 MiB，合计不超过 64 MiB；Markdown 标题作为章节路径。文件夹为空或不存在时不提示。这些笔记是用户数据，不随交付包发布，也不写入示例；只放你有权使用的内容，不要放入西门子 PDF 或帮助文件。
+
 ## V4 结果、审批与审计
 
 打开受保护的工程或还原归档时，在支持 UMAC 的版本中同时传入 `umacUserName` 和 `umacPassword`。工程用户选 `umacUserType: "Project"`，UMC 用户选 `"Global"`。

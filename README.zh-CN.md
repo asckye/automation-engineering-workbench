@@ -85,7 +85,7 @@
 [查看每个工具的真机记录](docs/reference/real-machine-status.md)
 <!-- generated:real-machine-status:end -->
 
-- **精简上下文与按需发现**：八个版本默认提供 94–105 个高频工具（`lite` 档），大幅节省模型上下文开销；其余工具通过 `FindTools` 按需检索并用 `CallTool` 调用，也可通过 `--profile full` 全量开启。调用不熟悉的操作前，使用 `GetToolUsage(toolName, operation)` 获取对应版本的参数说明、完整编程示例（`language` / `exampleId`）和返回解释。
+- **精简上下文与按需发现**：八个版本默认提供 95–106 个高频工具（`lite` 档），大幅节省模型上下文开销；其余工具通过 `FindTools` 按需检索并用 `CallTool` 调用，也可通过 `--profile full` 全量开启。调用不熟悉的操作前，使用 `GetToolUsage(toolName, operation)` 获取对应版本的参数说明、完整编程示例（`language` / `exampleId`）和返回解释。
 - **八版统一宿主与会话隔离 worker**：根启动器为 `TiaOpenness.exe`，八版宿主入口为 `runtime/v<发布键>/TiaMcp.FoundationHost.exe --release-key <发布键>`；每个 MCP 会话启动独立的 `.NET Framework 4.8` 版本匹配 `PLC worker` 执行官方 Openness SDK 调用，按会话和版本隔离。注意 V14 SP1、V15.1 不等同于原版 V14、V15。详见[逐版本工具说明](docs/reference/version-tools.md)、[已接入生态工具](docs/reference/ecosystem-tools.md)与[安全标准与威胁模型](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/standards/security.md)。
 
 ## 环境要求与验收边界

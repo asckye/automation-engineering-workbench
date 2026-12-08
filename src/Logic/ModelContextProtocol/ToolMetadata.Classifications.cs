@@ -218,6 +218,7 @@ namespace TiaMcpServer.ModelContextProtocol
             ["GetOpcUaAccessControl"] = new Classification("L2", "PLC-OpcUA", "READ", false, true, false),
             ["GetOpennessCompatibility"] = new Classification("L2", "Diagnostics", "READ", false, true, false),
             ["GetOpennessGuidance"] = new Classification("L2", "Guide", "READ", false, true, false),
+            ["SearchOfflineHelp"] = new Classification("L1", "Guide", "READ", false, true, false),
             ["GetOpennessWorkerStatus"] = new Classification("L0", "Diagnostics", "READ", false, true, false),
             ["GetCallResult"] = new Classification("L0", "Diagnostics", "READ", false, true, false),
             ["GetApprovalStatus"] = new Classification("L0", "Diagnostics", "READ", false, true, false),

@@ -5,6 +5,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using TiaMcp.Logic;
 using TiaMcp.Logic.Documentation;
 using TiaMcp.Logic.Generation;
@@ -77,6 +78,19 @@ namespace TiaMcp.Generation.Tests
             Assert.True((bool)json["helpAvailable"]!);
             Assert.True((bool)json["indexComplete"]!);
             Assert.Equal("manuals", (string)json["notRun"]![0]!);
+        }
+
+        [Fact]
+        public void A_cancelled_build_stops_between_zips_and_keeps_the_zips_indexed_so_far()
+        {
+            WriteEnglishHelp();
+            using var cancel = new CancellationTokenSource();
+            var limits = new OfflineDocumentationLimits { AfterZipRead = () => cancel.Cancel() };
+            Assert.Throws<OperationCanceledException>(() => Docs(limits).Search("PID_Compact", "tiaHelp", cancellation: cancel.Token));
+            var resumed = Docs().Help("en-US").Build();
+            Assert.Equal(2, resumed.ZipsRead);
+            Assert.Equal(3, resumed.ZipsIndexed);
+            Assert.True(resumed.IndexComplete);
         }
 
         [Theory]

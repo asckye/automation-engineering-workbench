@@ -49271,6 +49271,22 @@
         "exampleSource": "full-engine"
       },
       {
+        "name": "SearchOfflineHelp",
+        "currentName": "SearchOfflineHelp",
+        "sourceName": "SearchOfflineHelp",
+        "profiles": [
+          "full",
+          "lite",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "query": "MB_CLIENT 16#80C4",
+          "source": "manuals"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
+      },
+      {
         "name": "SeedProjectFromReference",
         "currentName": "SeedProjectFromReference",
         "sourceName": "SeedProjectFromReference",
@@ -59204,6 +59220,22 @@
         "exampleSource": "full-engine"
       },
       {
+        "name": "SearchOfflineHelp",
+        "currentName": "SearchOfflineHelp",
+        "sourceName": "SearchOfflineHelp",
+        "profiles": [
+          "full",
+          "lite",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "query": "MB_CLIENT 16#80C4",
+          "source": "manuals"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
+      },
+      {
         "name": "SeedProjectFromReference",
         "currentName": "SeedProjectFromReference",
         "sourceName": "SeedProjectFromReference",
@@ -65135,6 +65167,22 @@
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
+      },
+      {
+        "name": "SearchOfflineHelp",
+        "currentName": "SearchOfflineHelp",
+        "sourceName": "SearchOfflineHelp",
+        "profiles": [
+          "full",
+          "lite",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "query": "MB_CLIENT 16#80C4",
+          "source": "manuals"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
       },
       {
         "name": "SeedProjectFromReference",
@@ -71279,6 +71327,22 @@
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
+      },
+      {
+        "name": "SearchOfflineHelp",
+        "currentName": "SearchOfflineHelp",
+        "sourceName": "SearchOfflineHelp",
+        "profiles": [
+          "full",
+          "lite",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "query": "MB_CLIENT 16#80C4",
+          "source": "manuals"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
       },
       {
         "name": "SeedProjectFromReference",
@@ -77907,6 +77971,22 @@
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
+      },
+      {
+        "name": "SearchOfflineHelp",
+        "currentName": "SearchOfflineHelp",
+        "sourceName": "SearchOfflineHelp",
+        "profiles": [
+          "full",
+          "lite",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "query": "MB_CLIENT 16#80C4",
+          "source": "manuals"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
       },
       {
         "name": "SeedProjectFromReference",
@@ -84922,6 +85002,22 @@
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
+      },
+      {
+        "name": "SearchOfflineHelp",
+        "currentName": "SearchOfflineHelp",
+        "sourceName": "SearchOfflineHelp",
+        "profiles": [
+          "full",
+          "lite",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "query": "MB_CLIENT 16#80C4",
+          "source": "manuals"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
       },
       {
         "name": "SeedProjectFromReference",
@@ -92423,6 +92519,22 @@
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
+      },
+      {
+        "name": "SearchOfflineHelp",
+        "currentName": "SearchOfflineHelp",
+        "sourceName": "SearchOfflineHelp",
+        "profiles": [
+          "full",
+          "lite",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "query": "MB_CLIENT 16#80C4",
+          "source": "manuals"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
       },
       {
         "name": "SeedProjectFromReference",
@@ -101322,6 +101434,22 @@
         },
         "envelopeVersion": 4,
         "exampleSource": "full-engine"
+      },
+      {
+        "name": "SearchOfflineHelp",
+        "currentName": "SearchOfflineHelp",
+        "sourceName": "SearchOfflineHelp",
+        "profiles": [
+          "full",
+          "lite",
+          "plc-foundation"
+        ],
+        "arguments": {
+          "query": "MB_CLIENT 16#80C4",
+          "source": "manuals"
+        },
+        "envelopeVersion": 4,
+        "exampleSource": "plc-foundation"
       },
       {
         "name": "SeedProjectFromReference",

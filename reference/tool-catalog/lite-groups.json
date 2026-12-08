@@ -1,5 +1,5 @@
 {
-  "发现、用法与完整目录调用": "FindTools GetToolUsage ListToolCategories CallTool PreviewToolCall",
+  "发现、用法与完整目录调用": "FindTools GetToolUsage ListToolCategories CallTool PreviewToolCall SearchOfflineHelp",
   "环境与会话诊断": "InitializeEnvironment GetEnvironmentDiagnostics GetSessionState GetCallResult GetApprovalStatus GetOpennessWorkerStatus RestartOpennessWorker ValidateAutomationContext",
   "工程生命周期": "ListPortalProcessProjects ConnectProject ConnectPortal AttachOpenProject DisconnectPortal OpenProject CloseProject SaveProject CreateProject ArchiveSavedProject",
   "工程和 PLC 定位": "GetProjectInfo GetProjectTree ListDevices GetSoftwareTree GetSoftwareInfo GetPlcBlockHierarchy ListPlcBlocks GetPlcBlockInfo ListPlcTypes GetPlcTypeInfo ListPlcTagTables",

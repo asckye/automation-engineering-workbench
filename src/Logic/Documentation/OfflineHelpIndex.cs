@@ -57,7 +57,7 @@ namespace TiaMcp.Logic.Documentation
         public const string InstallationNotFound = "TIA Portal installation not found";
         internal const string ManifestName = "manifest.json";
         private const int MaximumWarnings = 50;
-        private static readonly Regex CulturePattern = new Regex("^[a-z]{2,3}-[A-Z]{2}$", RegexOptions.CultureInvariant);
+        internal static readonly Regex CulturePattern = new Regex("^[a-z]{2,3}-[A-Z]{2}$", RegexOptions.CultureInvariant);
         private static readonly ConcurrentDictionary<string, object> BuildGates = new ConcurrentDictionary<string, object>(StringComparer.OrdinalIgnoreCase);
         private readonly string? installRoot;
         private readonly OfflineDocumentationLimits limits;
@@ -93,7 +93,7 @@ namespace TiaMcp.Logic.Documentation
             return cultures;
         }
 
-        public OfflineHelpBuildResult Build()
+        public OfflineHelpBuildResult Build(CancellationToken cancellation = default)
         {
             var result = new OfflineHelpBuildResult { Culture = Culture };
             string? directory = HelpDirectory(result);
@@ -115,7 +115,7 @@ namespace TiaMcp.Logic.Documentation
                     if (owner)
                     {
                         DeleteUnreferenced(entries);
-                        try { capReached = Extend(directory, entries, zips, result); }
+                        try { capReached = Extend(directory, entries, zips, result, cancellation); }
                         finally { saved = SaveManifest(directory, entries, result); }
                     }
                     result.ZipsIndexed = entries.Count;
@@ -161,7 +161,8 @@ namespace TiaMcp.Logic.Documentation
         // path. A damaged segment is deleted, its zip is reindexed on a later call, and a warning is returned; an unreadable segment is
         // skipped with a warning. A search opens every segment once (about 2,000 small files on a full V21 install); that cost is
         // accepted in exchange for a small, stateless index.
-        internal List<DocumentationHit> Search(IReadOnlyList<string> terms, int limit, int excerptLength, OfflineHelpBuildResult result)
+        internal List<DocumentationHit> Search(IReadOnlyList<string> terms, int limit, int excerptLength, OfflineHelpBuildResult result,
+            CancellationToken cancellation = default)
         {
             var hits = new List<DocumentationHit>();
             if (!result.HelpAvailable || terms.Count == 0) return hits;
@@ -179,6 +180,7 @@ namespace TiaMcp.Logic.Documentation
                     var failed = new Failures();
                     for (int e = 0; e < entries.Count; e++)
                     {
+                        cancellation.ThrowIfCancellationRequested();
                         result.SegmentsOpened++;
                         int current = e;
                         Segment(entries[e], failed, result, segment => {
@@ -400,7 +402,8 @@ namespace TiaMcp.Logic.Documentation
 
         // Indexes missing zips in name order; returns true when a cap was reached. The budget is wall time for the whole call (zip reads,
         // Toc reads, page indexing, segment writes); the caller saves the manifest once at the end.
-        private bool Extend(string directory, List<ManifestEntry> entries, List<ZipFile> zips, OfflineHelpBuildResult result)
+        private bool Extend(string directory, List<ManifestEntry> entries, List<ZipFile> zips, OfflineHelpBuildResult result,
+            CancellationToken cancellation)
         {
             var now = limits.StartClock();
             bool started = false;
@@ -409,6 +412,8 @@ namespace TiaMcp.Logic.Documentation
             foreach (var zip in zips)
             {
                 if (entries.Any(e => Same(e, zip))) continue;
+                // A cancelled call stops between zips; the zips indexed so far are kept by the manifest save in Build.
+                cancellation.ThrowIfCancellationRequested();
                 if (now() >= limits.BuildBudget) return false;
                 if (pages >= limits.MaximumPages) { result.Warnings.Add("Help index page cap " + limits.MaximumPages + " reached."); return true; }
                 if (bytes >= limits.MaximumIndexBytes)

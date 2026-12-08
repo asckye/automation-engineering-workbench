@@ -26,7 +26,7 @@ namespace TiaMcpServer.ModelContextProtocol
             "GetNativeInvocationLog", "GetOpennessCompatibility", "InspectSimaticSdCompatibility", "FindTools",
             "ListToolCategories", "GetToolUsage", "PreviewToolCall",
             "StageImportFiles", "ListStagedImportFiles", "CleanupStagedImportFiles",
-            "GetOpennessGuidance", "GetV21EcosystemCatalog", "PlanArtifactImportOrder",
+            "GetOpennessGuidance", "GetV21EcosystemCatalog", "PlanArtifactImportOrder", "SearchOfflineHelp",
             "AnalyzeGlobalLibraryPackage", "AnalyzeHmiTemplateReference", "AnalyzePlcReferences", "AnalyzePlcSclSource",
             "AnalyzeUnifiedHmiTemplateLayout", "PlanGlobalLibraryTemplateReuse",
             "BuildUnifiedHmiButtonActionScript", "BuildUnifiedHmiLayoutDesign", "BuildUnifiedHmiThemeDesign",

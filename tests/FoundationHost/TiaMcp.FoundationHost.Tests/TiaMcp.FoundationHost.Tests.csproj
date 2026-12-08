@@ -24,6 +24,7 @@
   <ItemGroup><None Update="Fixtures/Preflight/golden/*.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
   <ItemGroup><None Update="Fixtures/Migration/*" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
   <ItemGroup><None Update="Fixtures/LibraryCompare/*" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+  <ItemGroup><None Update="Fixtures/Manuals/*" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
   <ItemGroup><Compile Include="../../Shared/DownloadTargetCases.cs" Link="Shared/DownloadTargetCases.cs" /></ItemGroup>
   <PropertyGroup>
     <RootNamespace>TiaMcp.FoundationHost.Tests</RootNamespace><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><DefineConstants>$(DefineConstants);TIA_FOUNDATION_TEST_HOST</DefineConstants>
@@ -44,6 +45,8 @@
     <Compile Include="../../Generation/TiaMcp.Generation.Tests/ComponentLibraryFixture.cs" Link="Generation/ComponentLibraryFixture.cs" />
     <Compile Include="../../Generation/TiaMcp.Generation.Planning.Tests/PlanningFixture.cs" Link="Generation/PlanningFixture.cs" />
     <Compile Include="../../../src/FoundationHost/GenerationTool.cs" Link="GenerationTool.cs" />
+    <Compile Include="../../../src/FoundationHost/OfflineHelpTool.cs" Link="OfflineHelpTool.cs" />
+    <Compile Include="../../../src/FoundationHost/TiaInstallRoot.cs" Link="TiaInstallRoot.cs" />
     <ProjectReference Include="../../WorkerChannel/TiaMcp.WorkerChannel.TransportFixture/TiaMcp.WorkerChannel.TransportFixture.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../KeptCode/TiaMcp.VerifiedImport.Net48.Tests/TiaMcp.VerifiedImport.Net48.Tests.csproj"
                       ReferenceOutputAssembly="false" OutputItemType="VerifiedFixtureExe" SkipGetTargetFrameworkProperties="true"

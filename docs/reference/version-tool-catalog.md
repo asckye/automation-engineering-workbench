@@ -272,6 +272,7 @@ Groups compare current V4 tool names. Read the selected host schema; V20/V21 sha
 | `SaveProject` | 14sp1, 15.1, 16, 17, 18, 19, 20, 21 |
 | `ScanPlcSourceAnnotations` | 14sp1, 15.1, 16, 17, 18, 19, 20, 21 |
 | `SearchInstalledGsdDevices` | 14sp1, 15.1, 16, 17, 18, 19, 20, 21 |
+| `SearchOfflineHelp` | 14sp1, 15.1, 16, 17, 18, 19, 20, 21 |
 | `SeedProjectFromReference` | 14sp1, 15.1, 16, 17, 18, 19, 20, 21 |
 | `SetDeviceAddress` | 14sp1, 15.1, 16, 17, 18, 19, 20, 21 |
 | `SetDeviceItemAttribute` | 14sp1, 15.1, 16, 17, 18, 19, 20, 21 |

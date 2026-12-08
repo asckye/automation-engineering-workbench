@@ -9316,6 +9316,13 @@
       "sourceReleaseEvidence": "Pinned snippet source fixtures use .zap21; upstream README still says V20. Guides are reference patterns with no per-release acceptance. V14 SP1-V19 require the selected foundation contract; no newer-API compatibility claim.",
       "manualReferences": []
     },
+    "SearchOfflineHelp": {
+      "relationship": "no-direct-official-example",
+      "explanation": "This project-defined/composed or uncovered API tool has no matching direct example in the pinned official sources. Use the project contract/template; do not invent an official equivalent.",
+      "documents": [],
+      "sourceReleaseEvidence": "Pinned snippet source fixtures use .zap21; upstream README still says V20. Guides are reference patterns with no per-release acceptance. V14 SP1-V19 require the selected foundation contract; no newer-API compatibility claim.",
+      "manualReferences": []
+    },
     "SeedProjectFromReference": {
       "relationship": "related-api-patterns",
       "explanation": "Official topic examples, not an official implementation of this MCP wrapper. Read the full source and its setup; wrapper actions/arguments come from inputSchema.",
@@ -38116,6 +38123,43 @@
           "resultReading": [
             "Read ok/error and meta.outcome/execution. data.contentHash binds every package resource; data.machineHash binds the complete canonical machine. A preview has executed=false. Inputs/target changes invalidate data.planHash; re-preview before execution.",
             "With query, data.matches are interface cards: interface.in/out/inOut pins with type, optional default and comment; interfaceSource is declared, source or none; requires lists package blocks to import first and unresolved names outside the package; callContract states trigger, OB classes, exclusive pins and recommended defaults. Empty matches with an empty store is normal. issues lists packages that could not be indexed. Cards also list interface.static pins; warnings names pins where the declared interface differs from the source."
+          ]
+        },
+        "SearchOfflineHelp": {
+          "arguments": {
+            "query": "MB_CLIENT 16#80C4",
+            "source": "manuals"
+          },
+          "parameters": {
+            "query": {
+              "meaning": "Instruction or parameter names, status codes such as 16#80C4, or Chinese terms; every word is matched.",
+              "exampleValue": "MB_CLIENT 16#80C4",
+              "requiresBinding": false
+            },
+            "source": {
+              "meaning": "all searches the installed TIA help and data/manuals; tiaHelp or manuals searches one."
+            },
+            "culture": {
+              "meaning": "Installed help culture folder such as en-US or zh-CN; empty selects the UI culture, zh-CN for Chinese queries, else en-US."
+            }
+          },
+          "operations": {
+            "chinese": {
+              "argumentsMode": "complete",
+              "arguments": {
+                "query": "通信 超时",
+                "source": "manuals",
+                "limit": 5
+              },
+              "meaning": "Chinese words are matched as character pairs; with source=all the zh-CN help is chosen when installed."
+            }
+          },
+          "note": "Put your own .md or .txt notes under data/manuals to search them beside the TIA help; they are never shipped. source=all or tiaHelp reads the installed help of this release; the first call may index for up to 20 seconds.",
+          "validation": "Offline checks with synthetic help zips in the verified V20/V21 layout and authored manuals; the help layout of V14 SP1-V19 is not yet verified. No Openness calls.",
+          "resultReading": [
+            "hits[] are ranked by score: source (tiaHelp or manuals), title, chapterPath, a short excerpt, file and pageId. Open the topic in the TIA Portal help or the manual for the full text.",
+            "indexComplete=false means the help index is still being built within the per-call time budget; call again to search the remaining help files. helpIndex counts zips and pages.",
+            "helpAvailable=false with helpReason means no help was searched (installation not found, layout not recognised or culture not installed); source=all still returns manual hits. manualsAvailable=false means data/manuals holds no readable notes. notRun lists sources that were not searched; warnings lists skipped files."
           ]
         },
         "DescribeStandardPackage": {
@@ -75249,6 +75293,43 @@
           "resultReading": [
             "Read ok/error and meta.outcome/execution. data.contentHash binds every package resource; data.machineHash binds the complete canonical machine. A preview has executed=false. Inputs/target changes invalidate data.planHash; re-preview before execution.",
             "With query, data.matches are interface cards: interface.in/out/inOut pins with type, optional default and comment; interfaceSource is declared, source or none; requires lists package blocks to import first and unresolved names outside the package; callContract states trigger, OB classes, exclusive pins and recommended defaults. Empty matches with an empty store is normal. issues lists packages that could not be indexed. Cards also list interface.static pins; warnings names pins where the declared interface differs from the source."
+          ]
+        },
+        "SearchOfflineHelp": {
+          "arguments": {
+            "query": "MB_CLIENT 16#80C4",
+            "source": "manuals"
+          },
+          "parameters": {
+            "query": {
+              "meaning": "Instruction or parameter names, status codes such as 16#80C4, or Chinese terms; every word is matched.",
+              "exampleValue": "MB_CLIENT 16#80C4",
+              "requiresBinding": false
+            },
+            "source": {
+              "meaning": "all searches the installed TIA help and data/manuals; tiaHelp or manuals searches one."
+            },
+            "culture": {
+              "meaning": "Installed help culture folder such as en-US or zh-CN; empty selects the UI culture, zh-CN for Chinese queries, else en-US."
+            }
+          },
+          "operations": {
+            "chinese": {
+              "argumentsMode": "complete",
+              "arguments": {
+                "query": "通信 超时",
+                "source": "manuals",
+                "limit": 5
+              },
+              "meaning": "Chinese words are matched as character pairs; with source=all the zh-CN help is chosen when installed."
+            }
+          },
+          "note": "Put your own .md or .txt notes under data/manuals to search them beside the TIA help; they are never shipped. source=all or tiaHelp reads the installed help of this release; the first call may index for up to 20 seconds.",
+          "validation": "Offline checks with synthetic help zips in the verified V20/V21 layout and authored manuals; the help layout of V14 SP1-V19 is not yet verified. No Openness calls.",
+          "resultReading": [
+            "hits[] are ranked by score: source (tiaHelp or manuals), title, chapterPath, a short excerpt, file and pageId. Open the topic in the TIA Portal help or the manual for the full text.",
+            "indexComplete=false means the help index is still being built within the per-call time budget; call again to search the remaining help files. helpIndex counts zips and pages.",
+            "helpAvailable=false with helpReason means no help was searched (installation not found, layout not recognised or culture not installed); source=all still returns manual hits. manualsAvailable=false means data/manuals holds no readable notes. notRun lists sources that were not searched; warnings lists skipped files."
           ]
         },
         "DescribeStandardPackage": {

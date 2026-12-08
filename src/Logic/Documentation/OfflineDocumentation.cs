@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
+using System.Threading;
 using TiaOpenness.Shared;
 
 namespace TiaMcp.Logic.Documentation
@@ -71,26 +72,39 @@ namespace TiaMcp.Logic.Documentation
 
         public OfflineHelpIndex Help(string culture) => new OfflineHelpIndex(installRoot, ReleaseKey, culture, DataRoot, limits);
 
-        // source: all | tiaHelp | manuals.
-        public DocumentationSearchResult Search(string query, string source = "all", string culture = "en-US", int limit = 10)
+        // Checks the search arguments without touching the disk. An empty culture is allowed here: the caller resolves it before Search.
+        public static void Validate(string query, string source, string culture, int limit) => Terms(query, source, culture, limit);
+
+        private static List<string> Terms(string query, string source, string culture, int limit)
         {
             if (string.IsNullOrWhiteSpace(query) || query.Length > MaximumQueryLength)
                 throw new ArgumentException("Query must be 1-" + MaximumQueryLength + " characters.", nameof(query));
             if (source is not ("all" or "tiaHelp" or "manuals")) throw new ArgumentException("Use source all, tiaHelp or manuals.", nameof(source));
+            if (culture == null || culture.Length != 0 && !OfflineHelpIndex.CulturePattern.IsMatch(culture))
+                throw new ArgumentException("Use a culture such as en-US or zh-CN.", nameof(culture));
             if (limit < 1 || limit > MaximumLimit) throw new ArgumentException("Use a limit from 1 to " + MaximumLimit + ".", nameof(limit));
             var terms = HelpTokenizer.Distinct(query);
             if (terms.Count == 0) throw new ArgumentException("Query has no searchable words.", nameof(query));
+            return terms;
+        }
+
+        // source: all | tiaHelp | manuals. A cancelled call stops between help zips, index segments or before the manuals.
+        public DocumentationSearchResult Search(string query, string source = "all", string culture = "en-US", int limit = 10,
+            CancellationToken cancellation = default)
+        {
+            var terms = Terms(query, source, culture, limit);
             var result = new DocumentationSearchResult { Query = query, Source = source, Culture = culture };
             var hits = new List<DocumentationHit>();
             if (source != "manuals")
             {
                 var help = Help(culture);
-                result.Help = help.Build();
-                hits.AddRange(help.Search(terms, limit, limits.MaximumExcerptCharacters, result.Help));
+                result.Help = help.Build(cancellation);
+                hits.AddRange(help.Search(terms, limit, limits.MaximumExcerptCharacters, result.Help, cancellation));
                 result.Warnings.AddRange(result.Help.Warnings);
             }
             if (source != "tiaHelp")
             {
+                cancellation.ThrowIfCancellationRequested();
                 result.ManualsSearched = true;
                 var pages = Manuals.Load(result.Warnings);
                 result.ManualsAvailable = pages.Count != 0;

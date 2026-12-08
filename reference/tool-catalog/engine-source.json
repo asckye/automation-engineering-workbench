@@ -17146,6 +17146,38 @@
         }
       }
     },
+    "SearchOfflineHelp": {
+      "method": "SearchOfflineHelp",
+      "path": "src/Host/Tools/Ecosystem/OfflineHelpTools.cs",
+      "owner": "OfflineHelpTools",
+      "domain": "Guide",
+      "signature": "public CallToolResult SearchOfflineHelp(\n            [Description(\"Words to find, 1-256 characters: instruction or parameter names, status codes, or Chinese terms.\")] string query,\n            [Description(\"all searches TIA help and manuals; tiaHelp or manuals searches one.\")] string source = \"all\",\n            [Description(\"Help culture such as en-US or zh-CN; empty uses the UI culture if installed (zh-CN for Chinese queries), else en-US.\")]\n            string culture = \"\",\n            [Description(\"Maximum hits, 1-50.\")] int limit = 10)",
+      "parameters": {
+        "query": {
+          "type": "string",
+          "default": null,
+          "description": "Words to find, 1-256 characters: instruction or parameter names, status codes, or Chinese terms."
+        },
+        "source": {
+          "type": "string",
+          "default": "\"all\"",
+          "description": "all searches TIA help and manuals; tiaHelp or manuals searches one.",
+          "value": "all"
+        },
+        "culture": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "Help culture such as en-US or zh-CN; empty uses the UI culture if installed (zh-CN for Chinese queries), else en-US.",
+          "value": ""
+        },
+        "limit": {
+          "type": "int",
+          "default": "10",
+          "description": "Maximum hits, 1-50.",
+          "value": 10
+        }
+      }
+    },
     "ManageStandardPackage": {
       "method": "ManageStandardPackage",
       "path": "src/Shared/Host/GenerationTools.cs",

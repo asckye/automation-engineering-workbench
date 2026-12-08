@@ -9,7 +9,6 @@ using System.Text.Json.Nodes;
 using System.IO;
 using System.Diagnostics;
 using System.Security.Principal;
-using Microsoft.Win32;
 using ModelContextProtocol.Server;
 using TiaMcp.Versioning;
 using TiaMcp.PlcWorker;
@@ -89,34 +88,10 @@ internal static class FoundationPassiveDiagnostics
         }
     }
 
-    private static InstallationLocation FindTiaInstallation(string releaseKey)
+    internal static InstallationLocation FindTiaInstallation(string releaseKey)
     {
-        if (!OperatingSystem.IsWindows()) return new InstallationLocation(null, null);
         var release = TiaVersionCatalog.Get(releaseKey);
-        string? configured = Environment.GetEnvironmentVariable("TiaPortalLocation");
-        if (ExactApiPath(release, configured) is { } exact) return new InstallationLocation(exact, "environment");
-        string version = release.Key == "15.1" ? "15_1" : release.MajorVersion.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
-        foreach (var section in new[] { "TIA_Opns", "Global" })
-        {
-            try
-            {
-                using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view);
-                using var key = machine.OpenSubKey(@"SOFTWARE\Siemens\Automation\_InstalledSW\TIAP" + version + "\\" + section);
-                if (ExactApiPath(release, key?.GetValue("Path") as string) is { } fromRegistry) return new InstallationLocation(fromRegistry, "registry");
-            }
-            catch (UnauthorizedAccessException) /* swallow(env-probe): the other registry view remains available for the exact release lookup. */ { }
-            catch (System.Security.SecurityException) /* swallow(env-probe): the other registry view remains available for the exact release lookup. */ { }
-            catch (IOException) /* swallow(env-probe): an unreadable registry view does not rule out the other view or default install folder. */ { }
-        }
-        foreach (var root in new[] {
-                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86) })
-        {
-            if (string.IsNullOrWhiteSpace(root)) continue;
-            if (ExactApiPath(release, Path.Combine(root, "Siemens", "Automation", release.InstallFolder)) is { } fromDefault)
-                return new InstallationLocation(fromDefault, "default-folder");
-        }
-        return new InstallationLocation(null, null);
+        return TiaInstallRoot.Find(release, (root, _) => ExactApiPath(release, root));
     }
 
     private static string? ExactApiPath(TiaVersionDescriptor release, string? root)
@@ -322,6 +297,7 @@ internal static class LegacyHostToolRegistry
         tools.Add(new ImportOrderTool());
         tools.AddRange(WorkbenchControlTools.Create(worker, releaseKey));
         tools.AddRange(GenerationTool.Create(releaseKey));
+        tools.AddRange(OfflineHelpTool.Create(releaseKey));
         Func<JsonObject> readiness = readinessProvider ?? (() => worker is WorkerClient plc
             ? plc.Readiness(() => FoundationPassiveDiagnostics.Readiness(releaseKey, apiDirectory, apiDirectorySource))
             : FoundationPassiveDiagnostics.Readiness(releaseKey, apiDirectory, apiDirectorySource));

@@ -95,6 +95,15 @@ internal sealed class CatalogData
             CatalogJson.Source(root, "src/FoundationHost/PlcIoListAnalysis.cs").Contains("new(\"AnalyzePlcIoList\"", StringComparison.Ordinal),
             "Closed IOLIST roster differs");
         foreach (var p in ioList) HostOnly.Add(p.Key, p.Value);
+        // FEAT-PROD-d (4.5): the offline help and manuals search is served by the Foundation host on all eight releases.
+        var help = Additions.Where(p => CatalogJson.Text(p.Value!["owner"]) == "FEAT-PROD-d")
+            .ToDictionary(p => p.Key, p => CatalogJson.Text(p.Value!["operation"]));
+        CatalogJson.Require(help.Keys.SequenceEqual(new[] { "SearchOfflineHelp" }) && help["SearchOfflineHelp"] == "READ"
+            && metadata.Contains("[\"SearchOfflineHelp\"] = new Classification(\"L1\", \"Guide\", \"READ\",", StringComparison.Ordinal)
+            && CatalogJson.Source(root, "src/FoundationHost/OfflineHelpTool.cs")
+                .Contains("new OfflineHelpTool(\"SearchOfflineHelp\"", StringComparison.Ordinal),
+            "Closed offline help roster differs");
+        foreach (var p in help) HostOnly.Add(p.Key, p.Value);
         HostOnly.Add("GetCallResult", "READ");
         HostOnly.Add("GetApprovalStatus", "READ");
         CatalogJson.Require(metadata.Contains("[\"GetApprovalStatus\"] = new Classification(\"L0\", \"Diagnostics\", \"READ\",",
@@ -201,7 +210,8 @@ internal sealed class CatalogData
             ["AnalyzePlcCrossReferences"] = ("XREF", "READ"),
             ["AnalyzePlcIoList"] = ("IOLIST", "READ"),
             ["ComparePlcBlockWithLibrary"] = ("FEAT-LIB-b2", "READ"),
-            ["ExtractComponentLibrary"] = ("FEAT-LIB-d", "FILE")
+            ["ExtractComponentLibrary"] = ("FEAT-LIB-d", "FILE"),
+            ["SearchOfflineHelp"] = ("FEAT-PROD-d", "READ")
         };
         foreach (var (name, node) in additions)
         {

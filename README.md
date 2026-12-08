@@ -85,7 +85,7 @@ Some cells use records from an older candidate, marked ᵒ in the full table.
 [View the records for each tool](docs/reference/real-machine-status.md)
 <!-- generated:real-machine-status:end -->
 
-- **Compact context and on-demand discovery:** All eight releases default to the 94–105 tool lite profile to keep model context lean; use `FindTools` and `CallTool` for the full catalog, or pass `--profile full`. Call `GetToolUsage(toolName, operation)` before unfamiliar operations to fetch release-matched arguments, complete programming examples (`language` / `exampleId`), and result guidance.
+- **Compact context and on-demand discovery:** All eight releases default to the 95–106 tool lite profile to keep model context lean; use `FindTools` and `CallTool` for the full catalog, or pass `--profile full`. Call `GetToolUsage(toolName, operation)` before unfamiliar operations to fetch release-matched arguments, complete programming examples (`language` / `exampleId`), and result guidance.
 - **Unified host and isolated per-session workers:** The root launcher is `TiaOpenness.exe`, and every release runs `runtime/v<key>/TiaMcp.FoundationHost.exe --release-key <key>` paired with an isolated .NET Framework 4.8 `PLC worker` under `worker/` compiled against that release's official Openness SDK. Original V14 and V15 are not aliases for V14 SP1 and V15.1. See [version scope](docs/reference/version-tools.md), [ecosystem tools](docs/reference/ecosystem-tools.md), and the [security model](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/standards/security.md).
 
 ## Requirements and validation boundary
