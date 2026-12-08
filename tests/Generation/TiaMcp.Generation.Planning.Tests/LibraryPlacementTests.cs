@@ -27,7 +27,8 @@ namespace TiaMcp.Generation.Planning.Tests
             return fixture;
         }
 
-        private static GenerationLibraryTypeVersion Version(string version, string state) => new GenerationLibraryTypeVersion { Version = version, State = state };
+        private static GenerationLibraryTypeVersion Version(string version, string state)
+            => new GenerationLibraryTypeVersion { Version = version, State = state };
         private static GenerationPlanStepsItem Step(GenerationPlanningResult result, string name) => result.Plan.Steps.Single(s => s.Expect.Contains == name);
         private static string Argument(GenerationPlanStepsItem step, string name) => step.Arguments[name].ToString();
 
@@ -175,12 +176,14 @@ namespace TiaMcp.Generation.Planning.Tests
             var outside = Fixture();
             outside.Options.LibraryObservations!.TypeVersions[Udt] = new List<GenerationLibraryTypeVersion> { Version("2.0.0", "Committed"),
                 Version("1.5.0", "InWork") };
-            Assert.Contains("GetLibraryType found no Committed version of Types/UDT_Status in library Std_V21 within ^1; observed: 2.0.0 Committed, 1.5.0 InWork.",
+            Assert.Contains("GetLibraryType found no Committed version of Types/UDT_Status in library Std_V21 within ^1; "
+                + "observed: 2.0.0 Committed, 1.5.0 InWork.",
                 Reason(outside.Build(), "plcLibraryTypes"));
 
             var missing = Fixture();
             missing.Options.LibraryObservations!.MasterCopies.Clear();
-            Assert.Contains("ManageLibraryMasterCopy(action=read) found no master copy Blocks/FB_Valve in library Std_V21.", Reason(missing.Build(), "plcLibrary"));
+            Assert.Contains("ManageLibraryMasterCopy(action=read) found no master copy Blocks/FB_Valve in library Std_V21.",
+                Reason(missing.Build(), "plcLibrary"));
 
             Assert.Contains("Library lib.std declares no file for release 19.", Reason(Fixture("19").Build(), "plcLibraryTypes"));
         }
@@ -206,7 +209,8 @@ namespace TiaMcp.Generation.Planning.Tests
             types.Single(t => (string?)t!["id"] == "fc.helper")!["requires"] = new JsonArray("udt.status", "fb.valve");
             var result = fixture.Build();
             var reason = Reason(result, "plcLibrary");
-            Assert.Contains("Library type fc.helper requires a dependency cycle FC_Helper -> FB_Valve -> FC_Helper; a requires cycle cannot be ordered.", reason);
+            Assert.Contains("Library type fc.helper requires a dependency cycle FC_Helper -> FB_Valve -> FC_Helper; a requires cycle cannot be ordered.",
+                reason);
             Assert.Contains("Library type fb.valve requires a dependency cycle FB_Valve -> FC_Helper -> FB_Valve; a requires cycle cannot be ordered.", reason);
             Assert.Equal("ManagePlcDocuments", Step(result, "UDT_Status").Tool);
         }

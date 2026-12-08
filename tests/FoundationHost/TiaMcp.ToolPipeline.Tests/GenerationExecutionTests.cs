@@ -475,7 +475,8 @@ public sealed class GenerationExecutionTests : IDisposable
             if (name == "GetSessionState") return Result(name, new JsonObject { ["sessionState"] = new JsonObject { ["connected"] = true,
                 ["binding"] = new JsonObject { ["identity"] = new JsonObject { ["projectPath"] = project, ["processId"] = 1234,
                 ["processStartUtc"] = "2026-10-10T00:00:00Z", ["generation"] = "1" } } } });
-            if (name == "GetProjectTree") return Result(name, new JsonObject { ["devices"] = new JsonArray(new JsonObject { ["kind"] = "device", ["name"] = "PLC1",
+            if (name == "GetProjectTree") return Result(name, new JsonObject { ["devices"] = new JsonArray(new JsonObject {
+                ["kind"] = "device", ["name"] = "PLC1",
                 ["articleNumber"] = "synthetic.article", ["version"] = "V1" }) });
             if (name == "GetSoftwareTree") return Result(name, new JsonObject { ["paths"] = new JsonArray() });
             if (name.StartsWith("List", StringComparison.Ordinal)) return Result(name, new JsonObject { ["items"] = new JsonArray() });
@@ -493,7 +494,8 @@ public sealed class GenerationExecutionTests : IDisposable
                 ["masterCopyFolder"] = new JsonObject { ["path"] = "", ["name"] = "Master copies", ["folderClass"] = "MasterCopySystemFolder",
                     ["masterCopies"] = overviewRootCopies.DeepClone(), ["folders"] = new JsonArray(new JsonObject { ["path"] = overviewFolder,
                         ["name"] = overviewFolder,
-                        ["folderClass"] = "MasterCopyUserFolder", ["masterCopies"] = overviewTruncated || !overviewHasCopy ? new JsonArray() : new JsonArray(new JsonObject {
+                        ["folderClass"] = "MasterCopyUserFolder",
+                        ["masterCopies"] = overviewTruncated || !overviewHasCopy ? new JsonArray() : new JsonArray(new JsonObject {
                             ["name"] = "FB_Valve", ["author"] = "fixture", ["creationDate"] = "2026-10-10T00:00:00Z",
                             ["contents"] = masterCopyContents?.DeepClone() ?? new JsonArray(new JsonObject { ["contentName"] = "FB_Valve",
                                 ["contentType"] = "Siemens.Engineering.SW.Blocks.FB" }) }),
@@ -616,7 +618,8 @@ public sealed class GenerationExecutionTests : IDisposable
                     Text("targetSoftwarePath"), Text("targetGroupPath"), tool == "ManageLibraryMasterCopy" ? Text("copyMode") : "");
                 if (tool == "ManageLibraryTypeVersion")
                 {
-                    Assert.Equal("block", TiaMcp.Adapters.Libraries.LibraryPolicy.InstantiationVersionKind("CodeBlockLibraryTypeVersion", Text("updatePathsMode")));
+                    Assert.Equal("block", TiaMcp.Adapters.Libraries.LibraryPolicy
+                        .InstantiationVersionKind("CodeBlockLibraryTypeVersion", Text("updatePathsMode")));
                     Assert.NotEqual("", Text("typePath")); Assert.NotEqual("", Text("version"));
                 }
                 else Assert.NotEqual("", Text("sourcePath"));
