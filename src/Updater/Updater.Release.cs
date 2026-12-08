@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -21,37 +22,35 @@ namespace TiaMcp.Updater
     {
 
         /// <summary>X.Y.Z (or X.Y.Z-beta.N / X.Y.Z-rc.N) of a tag or version with an optional leading v.</summary>
-        public static string NormalizeVersion(string value)
+        public static string NormalizeVersion(string? value)
         {
-            ProductReleaseVersion version;
-            if (!ProductReleaseVersion.TryParseTag(value, out version) || version == null)
+            if (!ProductReleaseVersion.TryParseTag(value, out var version) || version == null)
                 throw new InvalidOperationException("Release tag is not a version: " + value);
             return version.Label;
         }
 
         /// <summary>Semantic Versioning precedence: numeric versions compare as numbers, and a pre-release sorts below its plain release.</summary>
-        public static int CompareVersions(string left, string right)
+        public static int CompareVersions(string? left, string? right)
         {
-            ProductReleaseVersion a, b;
-            if (!ProductReleaseVersion.TryParseTag(NormalizeVersion(left), out a) || !ProductReleaseVersion.TryParseTag(NormalizeVersion(right), out b)
+            if (!ProductReleaseVersion.TryParseTag(NormalizeVersion(left), out var a) || !ProductReleaseVersion.TryParseTag(NormalizeVersion(right), out var b)
                     || a == null || b == null)
                 throw new InvalidOperationException("Version comparison received an invalid version.");
             return Math.Sign(a.CompareTo(b));
         }
 
-        public static bool IsVersion(string value) {
-            ProductReleaseVersion version; return ProductReleaseVersion.TryParseTag(value, out version) && version != null; }
-        public static bool IsPrerelease(string value) { return ProductReleaseVersion.IsPrereleaseText(value); }
+        public static bool IsVersion(string? value) {
+            return ProductReleaseVersion.TryParseTag(value, out var version) && version != null; }
+        public static bool IsPrerelease(string? value) { return ProductReleaseVersion.IsPrereleaseText(value); }
 
         /// <summary>An install whose own version is a pre-release reads the releases list; a plain install reads releases/latest.</summary>
-        public static bool UsesPrereleaseChannel(string installed) { return IsPrerelease(installed); }
+        public static bool UsesPrereleaseChannel(string? installed) { return IsPrerelease(installed); }
 
         /// <summary>The newest published release with both delivery assets by Semantic Versioning precedence; drafts and tags that are not
         /// versions are ignored. Null when none qualifies.</summary>
-        internal static ReleaseInfo SelectNewest(IEnumerable<ReleaseInfo> releases)
+        internal static ReleaseInfo? SelectNewest(IEnumerable<ReleaseInfo?>? releases)
         {
-            ReleaseInfo best = null;
-            foreach (ReleaseInfo release in releases ?? Enumerable.Empty<ReleaseInfo>())
+            ReleaseInfo? best = null;
+            foreach (ReleaseInfo? release in releases ?? Enumerable.Empty<ReleaseInfo?>())
             {
                 if (release == null || release.Draft || !IsVersion(release.Tag) || SelectAsset(release, true) == null || SelectAsset(release, false) == null)
                     continue;
@@ -60,23 +59,24 @@ namespace TiaMcp.Updater
             return best;
         }
 
-        private static ReleaseInfo FindRelease(UpdaterOptions options, string installed, Action<string> say)
+        private static ReleaseInfo FindRelease(UpdaterOptions options, string? installed, Action<string> say)
         {
             string api = options.ApiBaseUrl ?? "https://api.github.com";
-            string tag = string.IsNullOrEmpty(options.Version) ? "" : "v" + options.Version.TrimStart('v', 'V');
+            string tag = options.Version is { Length: > 0 } version ? "v" + version.TrimStart('v', 'V') : "";
             bool prereleaseChannel = tag.Length == 0 && UsesPrereleaseChannel(installed);
             string url = api.TrimEnd('/') + "/repos/" + options.Repository
                 + (prereleaseChannel ? "/releases?per_page=100" : "/releases/" + (tag.Length == 0 ? "latest" : "tags/" + tag));
             try
             {
-                ReleaseInfo release;
+                ReleaseInfo? release;
                 if (prereleaseChannel)
                 {
                     release = SelectNewest(GetJson<List<ReleaseInfo>>(url, "application/vnd.github+json", options.TimeoutSeconds, options));
                     if (release == null) throw new InvalidOperationException("The releases list has no published release with both delivery assets.");
                     say(UpdaterText.Bilingual("PrereleaseChannel", "pre-release install: newest release from the releases list") + ": " + release.Tag);
                 }
-                else release = GetJson<ReleaseInfo>(url, "application/vnd.github+json", options.TimeoutSeconds, options);
+                else release = GetJson<ReleaseInfo>(url, "application/vnd.github+json", options.TimeoutSeconds, options)
+                    ?? throw new InvalidDataException("The GitHub API returned no release.");
                 NormalizeVersion(release.Tag);
                 RequireAssets(release);
                 say(UpdaterText.Bilingual("GitHubApi", "GitHub API") + ": " + release.Tag + " (" + (release.PublishedAt ?? "") + ")");
@@ -114,13 +114,14 @@ namespace TiaMcp.Updater
             }
         }
 
-        private static void RequireAssets(ReleaseInfo release)
+        private static (ReleaseAsset Zip, ReleaseAsset Hash) RequireAssets(ReleaseInfo release)
         {
-            if (SelectAsset(release, true) == null || SelectAsset(release, false) == null)
+            if (SelectAsset(release, true) is not { } zip || SelectAsset(release, false) is not { } hash)
                 throw new InvalidOperationException("The release does not contain both delivery ZIP and .sha256 assets.");
+            return (zip, hash);
         }
 
-        private static ReleaseAsset SelectAsset(ReleaseInfo release, bool zip)
+        private static ReleaseAsset? SelectAsset(ReleaseInfo? release, bool zip)
         {
             if (release == null || release.Assets == null) return null;
             return release.Assets
@@ -173,7 +174,7 @@ namespace TiaMcp.Updater
             if (page.Scheme != Uri.UriSchemeHttps) throw new InvalidOperationException("The latest release page requires HTTPS.");
             for (int hop = 0; hop < 5; hop++)
             {
-                string location = GetRedirect(page.AbsoluteUri, options.TimeoutSeconds, options);
+                string? location = GetRedirect(page.AbsoluteUri, options.TimeoutSeconds, options);
                 if (string.IsNullOrWhiteSpace(location) || !Uri.TryCreate(page, location, out var next)
                     || next.Scheme != Uri.UriSchemeHttps || next.IdnHost != page.IdnHost || next.Port != page.Port || next.UserInfo.Length != 0)
                     throw new InvalidOperationException("Expected an HTTPS release redirect on the same host.");
@@ -185,7 +186,7 @@ namespace TiaMcp.Updater
             throw new InvalidOperationException("Too many redirects from the latest release page.");
         }
 
-        private static string GetRedirect(string url, int timeoutSeconds, UpdaterOptions options)
+        private static string? GetRedirect(string url, int timeoutSeconds, UpdaterOptions options)
         {
             if (options.ReadRedirectForTest != null) return options.ReadRedirectForTest(url, timeoutSeconds);
             var request = (HttpWebRequest)WebRequest.Create(url);
@@ -199,18 +200,18 @@ namespace TiaMcp.Updater
 
         internal static HttpClientHandler CreateApiHandler() => new HttpClientHandler { AllowAutoRedirect = false, CheckCertificateRevocationList = true };
 
-        internal static T GetJson<T>(string url, string accept, int timeoutSeconds, UpdaterOptions options, HttpClientHandler handler = null) where T : class
+        internal static T? GetJson<T>(string url, string accept, int timeoutSeconds, UpdaterOptions options, HttpClientHandler? handler = null) where T : class
         {
 #if UPDATER_TEST_SOURCE
             string fixture = Environment.GetEnvironmentVariable("TIA_MCP_UPDATER_TEST_SOURCE");
             if (!string.IsNullOrWhiteSpace(fixture))
             {
-                using (Stream stream = File.OpenRead(Path.Combine(fixture, "latest.json"))) return (T)JsonSerializer(typeof(T)).ReadObject(stream);
+                using (Stream stream = File.OpenRead(Path.Combine(fixture, "latest.json"))) return (T?)JsonSerializer(typeof(T)).ReadObject(stream);
             }
 #endif
             if (options.ReadTextForTest != null)
             {
-                using (var stream = new MemoryStream(Encoding.UTF8.GetBytes(options.ReadTextForTest(url, timeoutSeconds)))) return (T)JsonSerializer(typeof(T))
+                using (var stream = new MemoryStream(Encoding.UTF8.GetBytes(options.ReadTextForTest(url, timeoutSeconds)))) return (T?)JsonSerializer(typeof(T))
                     .ReadObject(stream);
             }
             if (handler?.AllowAutoRedirect == true) throw new InvalidOperationException("The release API handler must disable automatic redirects.");
@@ -234,7 +235,7 @@ namespace TiaMcp.Updater
                     }
                     response.EnsureSuccessStatusCode();
                     using (var stream = response.Content.ReadAsStreamAsync().GetAwaiter().GetResult())
-                        return (T)new DataContractJsonSerializer(typeof(T)).ReadObject(stream);
+                        return (T?)new DataContractJsonSerializer(typeof(T)).ReadObject(stream);
                 }
             }
             throw new InvalidOperationException("Too many redirects from the GitHub release API.");

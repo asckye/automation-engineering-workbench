@@ -1,4 +1,4 @@
-#nullable enable annotations
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -21,10 +21,10 @@ namespace TiaMcp.Updater
     [DataContract]
     internal sealed class InventoryRecord
     {
-        [DataMember(Name = "path")] public string Path { get; set; }
-        [DataMember(Name = "sha256")] public string Sha256 { get; set; }
-        [DataMember(Name = "runtimeFiles")] public List<InventoryRecord> RuntimeFiles { get; set; }
-        [DataMember(Name = "files")] public List<InventoryRecord> Files { get; set; }
+        [DataMember(Name = "path")] public string? Path { get; set; }
+        [DataMember(Name = "sha256")] public string? Sha256 { get; set; }
+        [DataMember(Name = "runtimeFiles")] public List<InventoryRecord>? RuntimeFiles { get; set; }
+        [DataMember(Name = "files")] public List<InventoryRecord>? Files { get; set; }
     }
 
     public static partial class UpdaterEngine
@@ -88,7 +88,7 @@ namespace TiaMcp.Updater
             else say(UpdaterText.Bilingual("NewerInstalled", "installed version is newer") + ": " + installed.Release + " > " + latest);
             if (options.Check)
             {
-                say(UpdaterText.Bilingual("ReleaseAsset", "release asset") + ": " + SelectAsset(release, true).Url);
+                say(UpdaterText.Bilingual("ReleaseAsset", "release asset") + ": " + RequireAssets(release).Zip.Url);
                 return 0;
             }
             if (comparison <= 0 && !options.Force)
@@ -105,8 +105,8 @@ namespace TiaMcp.Updater
 
         internal static bool HasSwitchJournal(string root) => ExistsFile(Combine(root, SwitchJournalPath));
 
-        private static bool IsSafePackageName(string name) =>
-            !string.IsNullOrEmpty(name) && Regex.IsMatch(name, @"\A[A-Za-z0-9_.-]+\z") && !name.EndsWith(".", StringComparison.Ordinal);
+        private static bool IsSafePackageName(string? name) =>
+            name is { Length: > 0 } && Regex.IsMatch(name, @"\A[A-Za-z0-9_.-]+\z") && !name.EndsWith(".", StringComparison.Ordinal);
 
         internal static void RequireDelivery(string root, bool allowInterruptedSwitch = false)
         {
@@ -119,7 +119,7 @@ namespace TiaMcp.Updater
 
         public static bool IsSourceCheckout(string root)
         {
-            for (DirectoryInfo directory = new DirectoryInfo(root); directory != null; directory = directory.Parent)
+            for (DirectoryInfo? directory = new DirectoryInfo(root); directory != null; directory = directory.Parent)
             {
                 string path = directory.FullName;
                 if (Directory.Exists(Path.Combine(path, ".git")) || File.Exists(Path.Combine(path, ".git"))
@@ -131,9 +131,9 @@ namespace TiaMcp.Updater
             return false;
         }
 
-        public static bool IsSafeRelativePath(string relative)
+        public static bool IsSafeRelativePath(string? relative)
         {
-            if (string.IsNullOrWhiteSpace(relative) || relative.IndexOfAny(new[] { '\\', ':', '*', '?', '[', ']' }) >= 0) return false;
+            if (relative == null || string.IsNullOrWhiteSpace(relative) || relative.IndexOfAny(new[] { '\\', ':', '*', '?', '[', ']' }) >= 0) return false;
             string[] parts = relative.Split('/');
             return parts.All(p => p.Length > 0 && p != "." && p != "..") && !Path.IsPathRooted(relative);
         }
@@ -167,7 +167,7 @@ namespace TiaMcp.Updater
                 foreach (Process process in Process.GetProcessesByName(name))
                 {
                     string executable = "";
-                    try { executable = process.MainModule.FileName; }
+                    try { executable = process.MainModule?.FileName ?? ""; }
                     catch /* swallow(probe-optional): an unreadable image path is conservatively reported by PID */ { }
                     if (executable.Length == 0 || IsWithin(executable, normalized)) result
                         .Add(name + ".exe PID " + process.Id + (executable.Length > 0 ? " (" + executable + ")" : ""));
@@ -182,6 +182,7 @@ namespace TiaMcp.Updater
             string path = Combine(root, "scripts/operations/delivery-files.json");
             if (!ExistsFile(path)) return new[] { "TiaOpenness", "TiaMcpServer", "TiaMcpConfigurator" };
             var rules = ReadJson<DeliveryRules>(path) ?? throw new InvalidDataException("Missing delivery rules in " + path);
+            if (rules.Include == null || rules.LegacyCleanup == null) throw new InvalidDataException("Invalid delivery rules in " + path);
             var files = (rules.RequiredFiles ?? new List<string>()).Concat(rules.Include.Files ?? new List<string>())
                 .Concat(rules.LegacyCleanup.Files ?? new List<string>());
             string runtime = Combine(root, "runtime");
@@ -194,19 +195,20 @@ namespace TiaMcp.Updater
         {
             string temporaryRoot = options.TemporaryDirectoryForTest ?? Path.GetTempPath();
             string extraction = Path.Combine(temporaryRoot, "tia-mcp-update-" + Guid.NewGuid().ToString("N"));
-            string backup = Combine(Combine(root, ".previous"), installed.Package);
+            string backup = Combine(Combine(root, ".previous"), Present(installed.Package, "delivery package"));
             EnsurePathSupported(extraction);
             EnsurePathSupported(backup);
             bool installedSuccessfully = false;
             try
             {
                 CreateDirectory(extraction);
-                ReleaseAsset zipAsset = SelectAsset(release, true), hashAsset = SelectAsset(release, false);
-                string zipFile = Combine(extraction, zipAsset.Name);
-                string hashFile = Combine(extraction, Path.GetFileNameWithoutExtension(zipAsset.Name) + ".sha256");
+                var (zipAsset, hashAsset) = RequireAssets(release);
+                string zipName = Present(zipAsset.Name, "release asset name");
+                string zipFile = Combine(extraction, zipName);
+                string hashFile = Combine(extraction, Path.GetFileNameWithoutExtension(zipName) + ".sha256");
                 say(UpdaterText.Bilingual("Downloading", "downloading") + ": " + zipAsset.Url);
-                Download(zipAsset.Url, zipFile, options.TimeoutSeconds * 10, options);
-                Download(hashAsset.Url, hashFile, options.TimeoutSeconds, options);
+                Download(Present(zipAsset.Url, "release asset URL"), zipFile, options.TimeoutSeconds * 10, options);
+                Download(Present(hashAsset.Url, "release asset URL"), hashFile, options.TimeoutSeconds, options);
                 string expected = Regex.Match(ReadAllText(hashFile).Trim(), @"^[0-9a-fA-F]{64}").Value.ToLowerInvariant();
                 string actual = HashFile(zipFile);
                 if (expected.Length != 64 || expected != actual)
@@ -303,7 +305,7 @@ namespace TiaMcp.Updater
                     using (var writer = new CryptoStream(output, hash, CryptoStreamMode.Write))
                     {
                         input.CopyTo(writer); writer.FlushFinalBlock(); output.Flush(true);
-                        extracted[target] = BitConverter.ToString(hash.Hash).Replace("-", "").ToLowerInvariant();
+                        extracted[target] = BitConverter.ToString(Present(hash.Hash, "SHA-256 digest")).Replace("-", "").ToLowerInvariant();
                     }
                 }
             }
@@ -423,6 +425,10 @@ namespace TiaMcp.Updater
             using (Stream stream = RetryLocked(() => File.Create(Prefix(path)))) JsonSerializer(typeof(T)).WriteObject(stream, value);
         }
 
+        // DataContractJsonSerializer bypasses initialisers, so a member validated earlier is still typed nullable where it is read.
+        private static T Present<T>(T? value, string member) where T : class =>
+            value ?? throw new InvalidDataException("Missing " + member + ".");
+
         private static DataContractJsonSerializer JsonSerializer(Type type)
         {
             return new DataContractJsonSerializer(type, new DataContractJsonSerializerSettings { UseSimpleDictionaryFormat = true });
@@ -444,7 +450,7 @@ namespace TiaMcp.Updater
 
         private static string DeliveryFilePath(string root) { return Combine(root, "manifest/delivery.json"); }
         private static bool InDelivery(string path, DeliveryRules rules) { return Matches(path, rules.Include) && !Matches(path, rules.Exclude); }
-        private static bool Matches(string path, RuleSet rule)
+        private static bool Matches(string path, RuleSet? rule)
         {
             if (rule == null) return false;
             if ((rule.Files ?? new List<string>()).Contains(path, StringComparer.Ordinal)) return true;
@@ -488,7 +494,7 @@ namespace TiaMcp.Updater
         private static bool ExistsFile(string path) { return File.Exists(Prefix(path)); }
         private static bool DirectoryExists(string path) { return Directory.Exists(Prefix(path)); }
         private static bool ExistsAny(string path) { return ExistsFile(path) || DirectoryExists(path); }
-        private static void CreateDirectory(string? path) { if (!string.IsNullOrEmpty(path)) Directory.CreateDirectory(Prefix(path)); }
+        private static void CreateDirectory(string? path) { if (path is { Length: > 0 }) Directory.CreateDirectory(Prefix(path)); }
         private static string[] GetFiles(string path) {
             return Directory.Exists(Prefix(path)) ? Directory.GetFiles(Prefix(path), "*", SearchOption.TopDirectoryOnly) : new string[0]; }
         private static string[] GetDirectories(string path) {

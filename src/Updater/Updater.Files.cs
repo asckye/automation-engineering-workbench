@@ -1,4 +1,4 @@
-#nullable enable annotations
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -37,7 +37,7 @@ namespace TiaMcp.Updater
                 if (!ExistsFile(path)) continue;
                 var manifest = ReadJson<InventoryRecord>(path) ?? throw new InvalidDataException("Missing build inventory in " + path);
                 foreach (InventoryRecord row in (manifest.RuntimeFiles ?? new List<InventoryRecord>()).Concat(manifest.Files ?? new List<InventoryRecord>()))
-                    if (row != null && !string.IsNullOrEmpty(row.Path) && !string.IsNullOrEmpty(row.Sha256)) inventory[row.Path] = row.Sha256;
+                    if (row?.Path is { Length: > 0 } file && row.Sha256 is { Length: > 0 } hash) inventory[file] = hash;
                 // The record itself is owned too. A retired build record must be
                 // removable after its older runtime inventory has been consumed.
                 inventory["manifest/" + name] = HashFile(path);
@@ -141,14 +141,15 @@ namespace TiaMcp.Updater
         {
             foreach (var unit in units)
             {
-                string live = Combine(root, unit.Name);
+                string name = Present(unit.Name, "switch unit name");
+                string live = Combine(root, name);
                 if (unit.HadOld)
                 {
-                    MoveUnit(live, Combine(backup, unit.Name), () => beforeStep?.Invoke("out:" + unit.Name));
+                    MoveUnit(live, Combine(backup, name), () => beforeStep?.Invoke("out:" + name));
                 }
                 if (unit.HasNew)
                 {
-                    MoveUnit(Combine(stagedNew, unit.Name), live, () => beforeStep?.Invoke("in:" + unit.Name));
+                    MoveUnit(Combine(stagedNew, name), live, () => beforeStep?.Invoke("in:" + name));
                 }
             }
         }
@@ -247,13 +248,13 @@ namespace TiaMcp.Updater
                 return;
             }
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var unit in journal.Units)
+            foreach (var unit in Present(journal.Units, "switch journal units"))
             {
-                if (unit == null || !IsSafeRelativePath(unit.Name) || unit.Name.Contains("/") || IsProtectedRoot(unit.Name) || !names.Add(unit.Name))
+                if (unit?.Name is not { } name || !IsSafeRelativePath(name) || name.Contains("/") || IsProtectedRoot(name) || !names.Add(name))
                     throw new InvalidDataException("Invalid unit in " + SwitchJournalPath);
-                OwnedPath(root, unit.Name);
-                CheckedPath(root, ".staged/new/" + unit.Name);
-                CheckedPath(root, ".previous/" + journal.Package + "/" + unit.Name);
+                OwnedPath(root, name);
+                CheckedPath(root, ".staged/new/" + name);
+                CheckedPath(root, ".previous/" + journal.Package + "/" + name);
             }
             UndoRenames(root, journal, backup);
             DiscardUndoneBackup(backup, say);
@@ -265,11 +266,12 @@ namespace TiaMcp.Updater
             try
             {
                 // Each rename consumes its source. These same tests still work after an interrupted undo.
-                foreach (var unit in journal.Units.AsEnumerable().Reverse())
+                foreach (var unit in Present(journal.Units, "switch journal units").AsEnumerable().Reverse())
                 {
-                    string live = Combine(root, unit.Name);
-                    string old = Combine(backup, unit.Name);
-                    string staged = Combine(root, ".staged/new/" + unit.Name);
+                    string name = Present(unit.Name, "switch unit name");
+                    string live = Combine(root, name);
+                    string old = Combine(backup, name);
+                    string staged = Combine(root, ".staged/new/" + name);
                     bool movedOut = unit.HadOld && ExistsAny(old);
                     if (unit.HasNew && (!unit.HadOld || movedOut) && !ExistsAny(staged) && ExistsAny(live))
                         MoveUnit(live, staged);
@@ -434,7 +436,7 @@ namespace TiaMcp.Updater
             string path = Combine(root, relative);
             if (!NormalizeForCompare(path).StartsWith(boundary, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Package path leaves install root: " + relative);
-            for (string probe = path; IsWithin(probe, NormalizeForCompare(root)); probe = Path.GetDirectoryName(probe))
+            for (string? probe = path; probe != null && IsWithin(probe, NormalizeForCompare(root)); probe = Path.GetDirectoryName(probe))
                 if (ExistsAny(probe) && (File.GetAttributes(Prefix(probe)) & FileAttributes.ReparsePoint) != 0)
                     throw new InvalidOperationException("Reparse point in package path: " + relative);
             return path;

@@ -13,7 +13,8 @@
     <OutputPath Condition="'$(UpdaterTestSource)' != 'true'">$(MSBuildThisFileDirectory)..\..\bin-build\updater\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <LangVersion>latest</LangVersion>
-    <Nullable>disable</Nullable>
+    <Nullable>enable</Nullable>
+    <WarningsAsErrors>$(WarningsAsErrors);nullable</WarningsAsErrors>
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
   <PropertyGroup Condition="'$(UpdaterTestSource)' == 'true'">

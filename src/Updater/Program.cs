@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -9,7 +10,7 @@ namespace TiaMcp.Updater
 {
     internal static class Program
     {
-        private static UpdaterLog log;
+        private static UpdaterLog? log;
         private static int Main(string[] args)
         {
             UpdaterOptions options;
@@ -18,7 +19,7 @@ namespace TiaMcp.Updater
 
             if (options.SelfTest) return SelfTest();
             string executable = Assembly.GetExecutingAssembly().Location;
-            string root = options.InstallRoot;
+            string? root = options.InstallRoot;
             if (string.IsNullOrWhiteSpace(root)) root = FindInstallRoot(executable);
             try
             {
@@ -56,7 +57,7 @@ namespace TiaMcp.Updater
             for (int i = 0; i < args.Length; i++)
             {
                 string arg = args[i].TrimStart('-', '/');
-                string value = null;
+                string value = "";
                 if (arg.Equals("Version", StringComparison.OrdinalIgnoreCase) || arg.Equals("Repository", StringComparison.OrdinalIgnoreCase)
                     || arg.Equals("InstallRoot", StringComparison.OrdinalIgnoreCase) || arg.Equals("TimeoutSeconds", StringComparison.OrdinalIgnoreCase)
                     || arg.Equals("WaitForPid", StringComparison.OrdinalIgnoreCase))
@@ -179,7 +180,7 @@ namespace TiaMcp.Updater
             log?.Write(line);
         }
 
-        private static int Fail(Exception error, string label = null)
+        private static int Fail(Exception error, string? label = null)
         {
             string message = (label ?? UpdaterText.Bilingual("Failure", "FAIL")) + ": " + error.Message;
             Console.Error.WriteLine(message);
