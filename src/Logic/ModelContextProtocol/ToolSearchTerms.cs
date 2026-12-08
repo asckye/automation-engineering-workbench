@@ -29,6 +29,19 @@ namespace TiaMcpServer.ModelContextProtocol
             return run => " " + knownTerms.Replace(run.Value, term => " " + vocabulary[term.Value] + " ") + " ";
         }
 
+        public readonly record struct TermGroup(string[] Terms, bool Chinese);
+
+        // One group per word the user typed; a Chinese word expands to several English terms inside its group.
+        // As in Expand, a query with Chinese words lists each term once.
+        public static TermGroup[] ExpandGroups(string? query)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            bool dedupe = IdeographRuns.IsMatch(query ?? "");
+            return (query ?? "").Split(Separators, StringSplitOptions.RemoveEmptyEntries)
+                .Select(word => new TermGroup(Expand(word, out bool chinese).Where(term => !dedupe || seen.Add(term)).ToArray(), chinese))
+                .Where(group => group.Terms.Length > 0).ToArray();
+        }
+
         public static string[] Expand(string? query, out bool containsCjk)
         {
             string expanded = query ?? "";
