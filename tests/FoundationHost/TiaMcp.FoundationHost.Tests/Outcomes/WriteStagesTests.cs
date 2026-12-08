@@ -26,7 +26,7 @@ public sealed class WriteStagesTests(Xunit.Abstractions.ITestOutputHelper output
         var catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(CatalogExampleFiles.Repository, "manifest", "tools-list.json")))!["tools"]!.AsArray();
         var writes = catalog.Where(row => (string?)row!["operation"] is "WRITE" or "ONLINE-WRITE" or "EXECUTE" or "FILE" or "SESSION")
             .Select(row => (string)row!["name"]!).Order(StringComparer.Ordinal).ToArray();
-        Assert.Equal(302, writes.Length);
+        Assert.Equal(303, writes.Length);
         Assert.Equal(writes.Length, writes.Distinct(StringComparer.Ordinal).Count());
         Assert.All(WriteStages.NoStages, entry => Assert.False(string.IsNullOrWhiteSpace(entry.Value), entry.Key));
         // Sequence equality also detects overlapping categories, extra names and missing catalog entries.
