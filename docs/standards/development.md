@@ -96,7 +96,7 @@
 | ID | 级别 | 规则 |
 |---|---|---|
 | N-03 | MUST | 两字母缩写全大写（`IO`、`UI`、`IP`、`DB`、`OB`、`FB`、`FC`），三字母以上按单词写（`Xml`、`Json`、`Plc`、`Hmi`、`Tia`、`Mcp`、`Udt`、`Scl`）。[P] 直接映射 Siemens 类型或成员的标识符沿用厂商拼写（`IoSystem`、`GlobalDB`、`InstanceDB`）；已冻结的线上名称（`ErrorCode.IoFailed`、`ErrorCode.Cancelled`）不改（CS-05） |
-| N-07 | MUST | 新代码的命名空间为 `TiaMcp.<组件>[.<功能>]`，与程序集根命名空间加文件夹一致；不新增 `TiaMcpServer.*`、`TiaMcpConfigurator`，不在 `src/Shared` 新增 `TiaOpenness.Shared`。[P] `src/Studio` 保留产品命名空间 `TiaOpenness.*`（CS-30）。不新增 `Helper`、`Node`、`Message` 一类泛名类型 |
+| N-07 | MUST | 新代码的命名空间为 `TiaMcp.<组件>[.<功能>]`，与程序集根命名空间加文件夹一致；不新增 `TiaMcpServer.*`、`TiaMcpConfigurator`，不在 `src/Shared` 新增 `TiaOpenness.Shared`。[P] `src/Workbench` 保留产品命名空间 `TiaOpenness.*`（CS-30）。不新增 `Helper`、`Node`、`Message` 一类泛名类型 |
 | N-08 | MUST | 私有和内部实例字段 `_camelCase`，可变静态字段 `s_camelCase`，`[ThreadStatic]` 字段 `t_camelCase`，常量 PascalCase。[P] 保存不可变对象（`Regex`、冻结集合、序列化选项、只读表）的 `static readonly` 字段可以用 PascalCase（CS-03） |
 | N-10 | MUST | 返回 `Task`、`ValueTask` 等可等待类型的方法以 `Async` 结尾。[P] MCP 工具入口方法由 `Name` 分派、不被 C# 代码按名调用，SHOULD 遵守但不强制 |
 | N-12 | MUST [P] | MCP 工具入口方法显式写 `[McpServerTool(Name = "...")]`；方法的参数名、类型和默认值就是线上参数，只随契约基线改变 |
@@ -181,7 +181,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 | B-03 | MUST NOT | 手改生成文件和 manifest 哈希（第 5.5 节） |
 | B-04 | MUST NOT | 删除、跳过、过滤、放宽或重设检查；棘轮基线只减不增（第 5.8 节） |
 | B-05 | MUST | 移动或重命名源文件时同步更新 `<Compile Include>` 链接、测试工程和文档路径，并按 [AGENTS.md](../../AGENTS.md)“验证”运行带必需文件清单的两项检查 |
-| B-07 | MUST | 共享构建设置用显式导入的 props（`TiaPublicApi.props`、`TiaFeatures.props`、`CodeAnalysis.props` 等）；`src/Studio`、`src/PlcWorker` 有自己的 `Directory.Build.props`，不继承根目录的同名文件 |
+| B-07 | MUST | 共享构建设置用显式导入的 props（`TiaPublicApi.props`、`TiaFeatures.props`、`CodeAnalysis.props` 等）；`src/Workbench`、`src/PlcWorker` 有自己的 `Directory.Build.props`，不继承根目录的同名文件 |
 
 ## 3 仓库结构
 
@@ -385,7 +385,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 | CS-20 | 不用 `#region`（S-15） | 38 处，引擎 33 处 | 4.0 后；引擎部分已随 `src/Engine` 删除（Q2） |
 | CS-22 | 不出现连续空行 | 209 处 | 4.0 后格式化提交 |
 | CS-24 | 总是写访问修饰符 | 约 22 处，多在 native-call-weaver | 与下一次必要的织入器改动合并（改动会改变织入器指纹，须重新织入全部产物） |
-| CS-30 | 命名空间根（N-07） | `TiaMcpServer.*`、`TiaOpenness.Shared`、`TiaMcpConfigurator` 与 `TiaMcp.*` 并存，约 770 个文件 | 4.0 后一次性机械迁移并重录织入和反射基线；`src/Studio` 的 `TiaOpenness.*` 是有意偏差 |
+| CS-30 | 命名空间根（N-07） | `TiaMcpServer.*`、`TiaOpenness.Shared`、`TiaMcpConfigurator` 与 `TiaMcp.*` 并存，约 770 个文件 | 4.0 后一次性机械迁移并重录织入和反射基线；`src/Workbench` 的 `TiaOpenness.*` 是有意偏差 |
 | CS-31 | 可变静态状态（U-24） | 多会话宿主中 32 个：进程级钩子、环境诊断状态、桥接目录 | 4.0 后改为一次性初始化或注入 |
 | CS-32 | 默认 `internal`、`sealed`（T-03） | 公共类型 1,251 个，未密封的公共类 238 个，多为旧响应 POCO | 4.0 后随旧族移除处理；契约 DTO 密封；工作台按 WPF 需要保留 |
 | CS-33 | 不暴露公共实例字段 | 对外可见类型上 244 个，12 个文件 | 4.0 后逐类型附契约与序列化行为测试结果 |
@@ -416,7 +416,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 | CS-19 | S-12 | 既有代码不按 120 字符重排 |
 | CS-21 | N-14 | `*Contracts.cs` DTO 族和按主题拆分的分部文件保留；误导性的个案（异常定义在 `Enums.cs`、一个文件含五个以上无关类型）4.0 后整理 |
 | CS-25 | 语言版本（第 2.2 节） | net48 工程用 `LangVersion latest`，只用纯编译器特性 |
-| CS-30 | N-07 | `src/Studio` 保留 `TiaOpenness.*` 产品命名空间 |
+| CS-30 | N-07 | `src/Workbench` 保留 `TiaOpenness.*` 产品命名空间 |
 | CS-34 | M-07 | `IOpennessAdapter` 各 facet 的方法带默认值，与工具参数一一对应；新增的 A 级接口成员不带默认值 |
 | CS-35 | M-05 | facet 与工具的多个布尔参数保留 |
 | CS-36 | U-01 | 线上 DTO 和生成模型使用数组、`List<T>` 和 setter；非 DTO 的公共 `List` 返回值随适配器重构收紧 |

@@ -165,9 +165,9 @@
 | V4 信封、错误、计划 | `src/Core/Protocol/V4/` |
 | 工具分类、执行位置、档案、用法 | `src/Logic/ModelContextProtocol/ToolTaxonomy.cs`、`ToolMetadata.cs`、`ToolExecution.cs`、`ToolProfiles.resx`；`src/Shared/ToolUsageCatalog.cs` |
 | 安装布局与数据目录 | `src/Core/Protocol/Locations/BundleLayout.cs`、`src/Core/Protocol/Locations/DataLocations.cs` |
-| 审批 | `src/Shared/ApprovalPipe.cs`、`ApprovalProtocol.cs`；`src/Core/Protocol/Settings/ApprovalSettings.cs`；工作台 `src/Studio/Gui/Services/ApprovalService.cs` |
+| 审批 | `src/Shared/ApprovalPipe.cs`、`ApprovalProtocol.cs`；`src/Core/Protocol/Settings/ApprovalSettings.cs`；工作台 `src/Workbench/App/Services/ApprovalService.cs` |
 | 审计链与调用日志 | `src/Core/Protocol/Audit/`（`AuditLog.cs`、`AuditInvocation.cs`、`AuditCli.cs`）、`src/Shared/InvocationJournal.cs`、`src/Core/Protocol/Locations/JournalRetention.cs`、`build-tools/native-call-weaver` |
-| 工作台控制与操作端 | `src/Core/Protocol/WorkbenchControlPipe.cs`、`WorkbenchControl*.cs`、`OperatorProtocol.cs`；`src/Core/Security/OperatorPipe.cs`、`LocalPipeSecurity.cs`；`src/FoundationHost/WorkbenchControl*.cs`、`OperatorEndpoint.cs`、`HostRegistration.cs`；`src/Studio/Gui/Control/` |
+| 工作台控制与操作端 | `src/Core/Protocol/WorkbenchControlPipe.cs`、`WorkbenchControl*.cs`、`OperatorProtocol.cs`；`src/Core/Security/OperatorPipe.cs`、`LocalPipeSecurity.cs`；`src/FoundationHost/WorkbenchControl*.cs`、`OperatorEndpoint.cs`、`HostRegistration.cs`；`src/Workbench/App/Control/` |
 | 生成框架 | `src/Logic/Generation/`、`src/Host/Tools/Generation/`、`reference/schemas/standards/v1/`、`templates/standards/` |
 | 导入暂存 | `src/Logic/ModelContextProtocol/ImportStagingStore.cs` |
 | 运行时通道（S7、OPC UA、Web API、Open Pipe） | `src/OnlineChannels/` |
@@ -261,7 +261,7 @@ runtime/v<发布键>/        （八个发布键相同）
 | PLC worker 开发输出 | `src/PlcWorker/bin/<发布键>/<configuration>/net48` |
 | Foundation 开发输出 | `src/FoundationHost/bin/<configuration>/net10.0` |
 | 工作台安装输出 | `runtime/studio` |
-| 工作台开发输出 | `src/Studio/Gui/bin/<configuration>/net10.0-windows` |
+| 工作台开发输出 | `src/Workbench/App/bin/<configuration>/net10.0-windows` |
 | 随包独立工具与 .NET 运行时 | `runtime/tools`、`runtime/dotnet`；apphost 先找 `../dotnet`，再找 `DOTNET_ROOT` 和已安装的 .NET |
 
 | 资源 | 包根相对路径 |

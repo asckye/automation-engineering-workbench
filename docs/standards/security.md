@@ -35,7 +35,7 @@
 | 项目内容、导入文件 → 模型 | 块注释、变量名、导出的 XML 与源 | 作为数据返回，不作为指令执行；写入仍须审批 | 同上 |
 | 宿主机 → 虚拟机中的 HTTP 端点 | MCP over HTTP | 可信局域网或虚拟机仅主机网络；绑定的 IP 字面量与 Host/Origin 校验；防火墙规则只开放本地子网 | `src/FoundationHost/EngineReleaseHost.cs`、`src/FoundationHost/HostOptions.cs`、`src/Shared/WindowsFirewallRule.cs` |
 | FoundationHost ↔ 工作台审批管道 | 待批请求与决定 | 受保护 DACL、拒绝远程客户端、双方核对 SID；宿主生成 nonce；重放请求被拒绝 | `src/Core/Security/LocalPipeSecurity.cs`、`src/Shared/ApprovalPipe.cs` |
-| AI → 工作台控制通道 | 显示、读取、预填 | 同上，另核对工作台映像路径；协议中没有审批操作 | `src/Core/Protocol/WorkbenchControlPipe.cs`、`src/Core/Protocol/WorkbenchControlProtocol.cs`、`src/Studio/Gui/WorkbenchControl.cs` |
+| AI → 工作台控制通道 | 显示、读取、预填 | 同上，另核对工作台映像路径；协议中没有审批操作 | `src/Core/Protocol/WorkbenchControlPipe.cs`、`src/Core/Protocol/WorkbenchControlProtocol.cs`、`src/Workbench/App/WorkbenchControl.cs` |
 | 工作台 ↔ MCP 会话（操作端管道） | 项目页发起的调用 | 同上，另核对映像路径；发起的写调用同样须审批 | `src/Core/Security/OperatorPipe.cs` |
 | FoundationHost ↔ PLC worker | JSON-RPC 帧（STDIO） | 启动前计算 worker 与适配器的 SHA-256，`hello` 帧必须回显协议、发布键、两个哈希、PID 和 32 字节 nonce；作业对象在宿主退出时结束 worker | `src/FoundationHost/WorkerClient.cs`、`src/WorkerChannel/ChannelCodec.cs`、`src/FoundationHost/WorkerJob.cs` |
 | 标准包 zip → 生成框架 | 包清单、分部文件 | 只在内存中读取；路径、数量与大小限制；逐个按 JSON Schema 校验；不执行包内代码 | `src/Logic/Generation/StandardPackageLoader.cs`、`reference/schemas/standards/v1/README.md` |
@@ -92,7 +92,7 @@
 
 - 工作台控制协议只有显示、读取和预填操作，没有审批操作。审批或设置抽屉打开时，控制请求被拒绝；控制通道不能显示待批调用的详情。
 - 项目页经操作端管道发起的写调用走同一审批路径。
-- 实现：`src/Core/Protocol/WorkbenchControlProtocol.cs`、`src/Studio/Gui/WorkbenchControl.cs`、`src/Core/Security/OperatorPipe.cs`。
+- 实现：`src/Core/Protocol/WorkbenchControlProtocol.cs`、`src/Workbench/App/WorkbenchControl.cs`、`src/Core/Security/OperatorPipe.cs`。
 - 测试：`tests/Studio/TiaOpenness.Gui.Tests/WorkbenchControlPipeTests.cs`、`tests/Shared/TiaMcp.WorkbenchControl.Tests/PipeSecurityTests.cs`。
 
 ### SEC-03 本机管道只接受当前用户
@@ -118,7 +118,7 @@
 - `/mcp/health` 返回版本、发布键和档位；`/mcp/ready` 返回宿主就绪状态。
 - 配置网络时，以提升权限添加只授予当前用户的 URL ACL，并添加只允许本地子网（`LocalSubnet`）的入站防火墙规则；规则对全部网络配置文件生效，含公用网络。
 - 远程客户端使用随包 stdio 中继连接远程 HTTP 端点，中继不添加 HTTP 访问密钥。工具调用可能包含 PLC 或工程凭据。私网、回环和链路本地地址绕过代理，其他地址遵守环境/系统代理及 NO_PROXY。不跟随重定向，不记录 HTTP 异常正文或凭据，不自动重放请求。
-- 实现：`src/FoundationHost/HostOptions.cs`、`EngineReleaseHost.cs`、`HttpRequestBoundary.cs`、`StdioHttpRelay.cs`、`src/Core/Security/HttpEndpoint.cs`、`RemoteProxyPolicy.cs`、`src/Studio/Gui/Configuration/ConfigCore.cs`、`src/Shared/WindowsFirewallRule.cs`。
+- 实现：`src/FoundationHost/HostOptions.cs`、`EngineReleaseHost.cs`、`HttpRequestBoundary.cs`、`StdioHttpRelay.cs`、`src/Core/Security/HttpEndpoint.cs`、`RemoteProxyPolicy.cs`、`src/Workbench/App/Configuration/ConfigCore.cs`、`src/Shared/WindowsFirewallRule.cs`。
 - 测试：`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Transport/EngineHttpSessionTests.cs`、`HttpHostOptionsTests.cs`、`HttpRequestBoundaryTests.cs`、`HttpRelayTests.cs`、`tests/Studio/TiaOpenness.Gui.Tests/RemoteConfigurationTests.cs`、`tests/Studio/TiaOpenness.Core.Tests/WindowsFirewallRuleTests.cs`。
 
 ### SEC-06 敏感值与诊断信息不外泄
@@ -130,7 +130,7 @@
 - 工作台诊断包遮蔽 Windows 用户名和用户目录路径，默认不包含调用日志中的工程内容（保留工具名、错误码和耗时），写入 ZIP 之前列出文件供用户确认或取消。工作台调用抽屉遮蔽声明为凭据的字段。
 - 审批卡沿用调用日志的敏感名称规则遮蔽参数，无论值是字符串、数值、数组还是其他 JSON 类型。批次子调用的 `arguments` 字段名不区分大小写。`customIdentityKey`、`entryKey`、`outputReleaseKey` 和已批准预览的持有者令牌 `previewToken` 均被遮蔽。工程记录以 `name` 或 `key` 标识数据时，凭据属性的 `value` 仍被遮蔽，`Door_Key`、`TokenCount` 等变量显示实际写入值。
 - 审批摘要用宿主进程随机密钥计算 HMAC-SHA-256，绑定结构化敏感值（含内嵌 JSON）和自由文本中的凭据片段，如 `password=…`、`token: …`。无法解析的 JSON 文本、超过审阅深度的字符串和超过扫描长度的自由文本按整串计算 HMAC。卡片继续遮蔽凭据片段。已批准的值变化或宿主重启后须重新请求审批。
-- 实现：`src/Shared/CallJournalPayload.cs`、`src/Shared/ApprovalProtocol.cs`、`src/Host/Tools/Plc/PlcToolContract.cs`、`src/Logic/V4/HostBehavior.cs`、`src/Studio/Gui/Services/DiagnosticBundleService.cs`、`src/Studio/Core/Environment/DiagnosticRedactor.cs`。
+- 实现：`src/Shared/CallJournalPayload.cs`、`src/Shared/ApprovalProtocol.cs`、`src/Host/Tools/Plc/PlcToolContract.cs`、`src/Logic/V4/HostBehavior.cs`、`src/Workbench/App/Services/DiagnosticBundleService.cs`、`src/Workbench/Core/Environment/DiagnosticRedactor.cs`。
 - 测试：`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Approval/SessionAuditHostTests.cs`、`tests/Studio/TiaOpenness.Core.Tests/DiagnosticRedactorTests.cs`。
 
 ### SEC-07 worker 身份核对
@@ -189,7 +189,7 @@
 - 白名单位于数据配置目录的 `online-targets.settings`，每行 `target=<IPv4>` 或 `target=<IPv4>/<0..32>`；支持空行和 `#` 注释。文件不存在时不限制合法显式地址，读取不创建目录或锁文件，非地址工具不读取该文件；已保存的空文件拒绝全部地址；文件格式无效或无法读取时按 `online-target-list-invalid` 拒绝，未列出的地址按 `online-target-not-allowed` 拒绝，不返回列表内容。
 - MCP 不能写入 `online-targets.settings`，包括短文件名和文件身份别名。人工保存白名单使用文件锁及原子替换，只审计设置变更事件，不记录地址。在同一把锁内先追加审计，再创建、替换或删除白名单；审计失败时向调用方报错并保留原文件状态。若审计写入后替换或删除文件失败，日志会多记一次未生效的变更，每次生效的变更都有审计记录。工作台在设置的 AI 控制分区提供人工编辑入口；添加或移除后须显式保存，空列表明确提示拒绝全部目标。无效或不可读文件锁定编辑区，只有明确确认替换才解锁；保存锁内比对加载时的时间和摘要，并发变化会拒绝保存并提示重新加载。
 - V14 SP1 不再注册 `ConnectOnlinePlc`；`GetOnlineState`、断开和在线比较等原有入口保留。V15.1–V20 连接先成功应用调用方的地址再调用无地址重载；V21 使用地址重载。R/H 在 V15.1–V20 同样先应用精确地址，V21 只用地址重载。已在线的标准 PLC 保留当前连接并报告此前状态。
-- 实现：`src/Adapters.Contracts/Online/OnlineTargetPolicy.cs`、`src/Core/Protocol/Settings/OnlineTargetSettings.cs`、`src/Studio/Gui/Services/SafetySettingsService.cs`、`src/Studio/Gui/Views/SettingsView.Safety.cs`、`src/Core/Protocol/Settings/ApprovalSettings.cs`、`src/FoundationHost/PortedToolContract.cs`、`src/Adapters/Native/Online/OnlineDownloadAdapter.cs`。
+- 实现：`src/Adapters.Contracts/Online/OnlineTargetPolicy.cs`、`src/Core/Protocol/Settings/OnlineTargetSettings.cs`、`src/Workbench/App/Services/SafetySettingsService.cs`、`src/Workbench/App/Views/SettingsView.Safety.cs`、`src/Core/Protocol/Settings/ApprovalSettings.cs`、`src/FoundationHost/PortedToolContract.cs`、`src/Adapters/Native/Online/OnlineDownloadAdapter.cs`。
 - 测试：`tests/Adapters/TiaMcp.Adapters.Contracts.Tests/OnlineTargetPolicyTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Online/OnlineTargetAdmissionTests.cs`、`OnlineTargetSettingsTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Ecosystem/VersionControlAdmissionTests.cs` 与 `tests/Repository/TiaMcp.SourceContracts.Tests/OnlineTargetSourceContracts.cs`。原生连接尚待八版真机验收，见[真机台账](../reference/real-machine-ledger.md)。
 
 ### SEC-15 运行时通道复用在线地址白名单
@@ -211,7 +211,7 @@
 - 八版 `GetApprovalStatus` 为 L0/Diagnostics/READ 的宿主工具，不进入 Openness 通道，审批等待期间仍可读取。仅人工工作台可决定审批，此工具不接受审批或设置修改参数。
 - 状态板以宿主审批会话对象为弱引用键，记录当前 pending 和最近 16 个审批结果；仅保留请求 ID、工具、风险、风险动作、期限及开始/结束时间，不保留参数、工程路径或机密值。共享管线与 Foundation 直接审批写入同一状态板；其他会话不可见。普通审批关闭而直接执行的写入不保留为 recent，避免挤出人工决定；审批和在线计划路径在缺少活动会话时仍拒绝，只有此状态工具允许返回空状态板。
 - 返回普通审批开关、等待时间和在线写入计划有效期，另明确返回不能通过普通开关关闭的物理在线写入审批规则。白名单只返回格式化条目。
-- 实现：`src/Shared/ApprovalStatusBoard.cs`、`src/Host/Pipeline/McpServer.Worker.cs`、`src/ToolPipeline/ModelContextProtocol/Tools/McpServer.Approval.cs`、`src/FoundationHost/FoundationV4Tool.cs`。设置编辑器：`src/Studio/Gui/Services/SafetySettingsService.cs`、`src/Studio/Gui/Views/SettingsView.Safety.cs`。测试：`ApprovalStatusTests`、`SafetySettingsServiceTests`、`SafetySettingsViewTests`。
+- 实现：`src/Shared/ApprovalStatusBoard.cs`、`src/Host/Pipeline/McpServer.Worker.cs`、`src/ToolPipeline/ModelContextProtocol/Tools/McpServer.Approval.cs`、`src/FoundationHost/FoundationV4Tool.cs`。设置编辑器：`src/Workbench/App/Services/SafetySettingsService.cs`、`src/Workbench/App/Views/SettingsView.Safety.cs`。测试：`ApprovalStatusTests`、`SafetySettingsServiceTests`、`SafetySettingsViewTests`。
 
 ### SEC-18 AI 调用的输入文件只用本地路径
 

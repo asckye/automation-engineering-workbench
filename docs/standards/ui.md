@@ -2,11 +2,11 @@
 
 状态：现行 · 最后核对：2026-11-20
 
-本文是自动化工程工作台（`src/Studio/Gui`）唯一的界面规范，包括设计令牌、布局、组件、审批交互、无障碍、文案和偏差登记；它取代本文件的旧版（v0.4，见 Git 历史）与[工作台偏差清单](../archive/development/design-spec/deviations/workbench.md)。
+本文是自动化工程工作台（`src/Workbench/App`）唯一的界面规范，包括设计令牌、布局、组件、审批交互、无障碍、文案和偏差登记；它取代本文件的旧版（v0.4，见 Git 历史）与[工作台偏差清单](../archive/development/design-spec/deviations/workbench.md)。
 
 ## 1 范围与依据
 
-- 适用范围：`src/Studio/Gui`（`TiaOpenness.exe`，WPF，.NET 10，`net10.0-windows`）的全部界面：主窗口、侧边栏、标题栏与状态栏、7 个活动页和设置弹窗、确认面板与对话框、提示条、toast 与系统通知、`--mock` 离线演示。测试在 `tests/Studio/TiaOpenness.Gui.Tests`。
+- 适用范围：`src/Workbench/App`（`TiaOpenness.exe`，WPF，.NET 10，`net10.0-windows`）的全部界面：主窗口、侧边栏、标题栏与状态栏、7 个活动页和设置弹窗、确认面板与对话框、提示条、toast 与系统通知、`--mock` 离线演示。测试在 `tests/Studio/TiaOpenness.Gui.Tests`。
 - 活动栏、标题栏、状态栏、页面顺序与令牌见 [ADR 0036](decisions/0036-workbench-final-ide-layout.md)。主题与双强调色遵循 [ADR 0035](decisions/0035-workbench-native-ide-dual-accent.md)（原生桌面 IDE 外框、冷调浅色 / 午夜板岩深色、精密钴蓝与西门子青碧双强调色），通用规则见《工程开发规范》通用规范[第 21 节 界面设计](https://github.com/asckye/engineering-standards/blob/v2.0/general/21-ui.md#ui)和[桌面界面](https://github.com/asckye/engineering-standards/blob/v2.0/desktop/ui.md)。基础语义令牌结构、无障碍与审批红线沿用 [ADR 0028](decisions/0028-workbench-visual-design-eplanmcp.md)（C1–C17 中未被 0035 取代的部分）。
 
 冲突时按下列顺序取上位：
@@ -205,12 +205,12 @@ WPF 将透明色与当前背景合成。忙碌卡和 toast 共用 `Primer.Workbe
 ### 页面共用状态（UI-0036GA）
 
 - 页面从根控件继承 `Ux.Narrow`（窗口内容宽度 ≤ 1024 epx）和 `Ux.LeftPaneOpen`。窄窗保留已打开的左栏，协作徽标与审批入口始终可见。
-- [WorkbenchState](../../src/Studio/Gui/Controls/WorkbenchState.cs) 的 `Primer.Workbench.EmptyState` 样式接受 `Title`、`Description`、`Ux.Icon`、`ActionLabel` 和 `ActionCommand`。在数据读取成功且集合为空时使用。按钮执行调用方已有命令。
+- [WorkbenchState](../../src/Workbench/App/Controls/WorkbenchState.cs) 的 `Primer.Workbench.EmptyState` 样式接受 `Title`、`Description`、`Ux.Icon`、`ActionLabel` 和 `ActionCommand`。在数据读取成功且集合为空时使用。按钮执行调用方已有命令。
 - `Primer.Workbench.ErrorState` 同时支持 `Hint`、`Details` 和 `ExportCommand`。原因来自失败的操作，详情按需展开。可以绑定现有诊断命令 `WorkbenchCommands.ExportDiagnostics`。缺失的详情与操作自动隐藏。
 - `Primer.Workbench.Hairline` 为 2 epx 的活动指示，`Primer.Workbench.BusyCard` 显示当前操作与真实进度。只有可取消的已附着会话显示取消入口。
 - 已确认的环境问题以 `env-alert` 持续通知呈现。用户组、端口、防火墙操作分别打开环境检查、MCP 端口、网络权限确认。会话丢失时，状态栏显示红色只读快照胶囊，持续通知提供重新扫描 TIA 进程和查看运行日志两个操作。
 - 浮层下方的 `ContentControl` 使用 `Primer.Workbench.FloatShadow`。描边与阴影颜色分别来自 `Primer.floatOutline` 和 `Primer.floatShadow`。低效果和高对比度模式隐藏阴影。空状态与错误标题共用 `Ui.FontSize.14_5`。
-- [WorkbenchScrim](../../src/Studio/Gui/Controls/WorkbenchScrim.cs) 用 `VisualBrush` 绘制下层界面，再叠加 `Ant.colorBgMask`。模态确认、进程选择窗和命令面板的模糊半径是 5 epx，抽屉是 2 epx。低效果及高对比度模式只保留遮罩色。内嵌抽屉和危险确认沿用 `Primer.Workbench.DrawerRailScrim` 与 `Primer.Workbench.ConfirmationFrameScrim` 样式。独立 WPF 确认窗与进程选择窗通过 `WorkbenchMessageBox.ShowModal` 显示，关闭后恢复原外框。危险实底按钮与检查徽标的文字用 `Primer.onDanger`。
+- [WorkbenchScrim](../../src/Workbench/App/Controls/WorkbenchScrim.cs) 用 `VisualBrush` 绘制下层界面，再叠加 `Ant.colorBgMask`。模态确认、进程选择窗和命令面板的模糊半径是 5 epx，抽屉是 2 epx。低效果及高对比度模式只保留遮罩色。内嵌抽屉和危险确认沿用 `Primer.Workbench.DrawerRailScrim` 与 `Primer.Workbench.ConfirmationFrameScrim` 样式。独立 WPF 确认窗与进程选择窗通过 `WorkbenchMessageBox.ShowModal` 显示，关闭后恢复原外框。危险实底按钮与检查徽标的文字用 `Primer.onDanger`。
 - 状态栏按钮的可点击高度为 24 epx，内部悬停面高 19 epx。MCP 图标的辅助说明与会话弹出层的切换版本按钮呈现当前服务状态。
 
 ### 3.3 规则
