@@ -151,7 +151,7 @@ dotnet run --project build-tools/release -- scorecard -Base v4.0.0-beta.2 -Outpu
 | `shared-pipeline` | 6 | 0 |
 | `worker-robustness` | 570 | 0 |
 | `shared-lifecycle` | 6 | 0 |
-| `source-contracts` | 140 | 0 |
+| `source-contracts` | 155 | 0 |
 | `workbench-control-protocol` | 94 | 0 |
 | `workbench-control` | 96 | 0 |
 | `workbench-control-host` | 98 | 0 |
