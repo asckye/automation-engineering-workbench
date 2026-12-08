@@ -147,7 +147,7 @@ public sealed class StaticPolicyTests
     {
         var cases = TiaFeatures.ProjectCases(StaticCheckVectorTests.Root);
         Assert.Contains(cases, row => row.Project.StartsWith("src/Adapters/", StringComparison.Ordinal));
-        Assert.DoesNotContain(cases, row => row.Project.StartsWith("src/Studio/", StringComparison.Ordinal));
+        Assert.DoesNotContain(cases, row => row.Project.StartsWith("src/Workbench/", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -155,8 +155,8 @@ public sealed class StaticPolicyTests
     {
         var root = StaticCheckVectorTests.Root;
         Assert.False(File.Exists(Path.Combine(root, "eng/msbuild/TiaSharedAdapterPaths.props")));
-        foreach (var file in new[] { "build-tools/release/PrepareBuild.cs", "src/Studio/Directory.Build.props",
-            "src/Studio/Core/TiaOpenness.Core.csproj", ".github/workflows/offline-checks.yml" })
+        foreach (var file in new[] { "build-tools/release/PrepareBuild.cs", "src/Workbench/Directory.Build.props",
+            "src/Workbench/Core/TiaOpenness.Core.csproj", ".github/workflows/offline-checks.yml" })
             Assert.DoesNotContain("TiaSharedAdapterPaths", File.ReadAllText(Path.Combine(root, file)), StringComparison.Ordinal);
     }
 
@@ -321,10 +321,10 @@ public sealed class StaticPolicyTests
         string[] names = ["Themes/Primer.xaml", "Themes/Shell.xaml", "Themes/Approvals.xaml", "Themes/Pages.xaml", "Themes/Palette.HighContrast.xaml", "Themes/Palette.Light.xaml", "Themes/Palette.Dark.xaml", "Controls/WorkbenchLogView.cs", "Controls/WorkbenchMessageBox.cs", "Controls/ResultPresentation.cs", "Controls/LogTailView.cs"];
         foreach (var name in names)
         {
-            Assert.True(File.Exists(Path.Combine(Root, "src/Studio/Gui", name)));
+            Assert.True(File.Exists(Path.Combine(Root, "src/Workbench/App", name)));
         }
-        Assert.False(Directory.Exists(Path.Combine(Root, "src/Studio/Gui/Fonts"))
-            && Directory.EnumerateFiles(Path.Combine(Root, "src/Studio/Gui/Fonts")).Any());
+        Assert.False(Directory.Exists(Path.Combine(Root, "src/Workbench/App/Fonts"))
+            && Directory.EnumerateFiles(Path.Combine(Root, "src/Workbench/App/Fonts")).Any());
         Assert.False(File.Exists(Path.Combine(Root, "docs/licenses/MapleMono-CN-OFL.txt")));
         Assert.False(File.Exists(Path.Combine(Root, "docs/licenses/Manrope-OFL.txt")));
     }

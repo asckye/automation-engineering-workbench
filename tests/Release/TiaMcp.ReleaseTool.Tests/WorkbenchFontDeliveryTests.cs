@@ -14,7 +14,7 @@ public sealed class WorkbenchFontDeliveryTests
     public void Private_font_payload_is_neither_required_nor_delivered(string name)
     {
         string root = Repository.FindRoot();
-        string source = "src/Studio/Gui/Fonts/" + name;
+        string source = "src/Workbench/App/Fonts/" + name;
         Assert.False(File.Exists(Path.Combine(root, source)));
         var rules = DeliveryRules.Load(root);
         string runtime = "runtime/studio/Fonts/" + name;
@@ -27,10 +27,10 @@ public sealed class WorkbenchFontDeliveryTests
     public void Project_and_delivery_have_no_private_font_payload_or_licence()
     {
         string root = Repository.FindRoot();
-        var project = XDocument.Load(Path.Combine(root, "src/Studio/Gui/TiaOpenness.Gui.csproj"));
+        var project = XDocument.Load(Path.Combine(root, "src/Workbench/App/TiaOpenness.Gui.csproj"));
         foreach (string item in new[] { "Content", "Resource", "EmbeddedResource" })
             Assert.DoesNotContain(project.Descendants(item), element => ((string?)element.Attribute("Include"))?.Contains("Fonts/", StringComparison.Ordinal) == true);
-        Assert.Empty(Directory.EnumerateFiles(Path.Combine(root, "src/Studio/Gui"), "*", SearchOption.AllDirectories)
+        Assert.Empty(Directory.EnumerateFiles(Path.Combine(root, "src/Workbench/App"), "*", SearchOption.AllDirectories)
             .Where(path => !path.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)
                 && !path.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
             .Where(path => Path.GetExtension(path).ToLowerInvariant() is ".ttf" or ".otf"));

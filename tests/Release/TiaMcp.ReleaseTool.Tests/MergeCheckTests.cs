@@ -620,7 +620,7 @@ public sealed class MergeCheckTests
     [Fact]
     public void RealUnmappedPropsFileStaysWideDespiteTextMentions()
     {
-        const string path = "src/Studio/Directory.Build.props";
+        const string path = "src/Workbench/Directory.Build.props";
         Assert.True(File.Exists(Path.Combine(StaticCheckVectorTests.Root, path)));
         var plan = Select([path], mentions: (_, _) => true);
         Assert.True(plan.Wide);
@@ -630,7 +630,7 @@ public sealed class MergeCheckTests
 
     [Theory]
     [InlineData("src/DeletedGlobbedSource.cs")]
-    [InlineData("src/Studio/Gui/RenamedAway.xaml")]
+    [InlineData("src/Workbench/App/RenamedAway.xaml")]
     [InlineData("new-top-level/file.cs")]
     public void TextMentionsCannotMapAnOtherwiseUnknownPath(string path)
     {
@@ -668,9 +668,9 @@ public sealed class MergeCheckTests
     }
 
     [Theory]
-    [InlineData("Page", "src/Studio/Gui/Views/Pane.xaml")]
-    [InlineData("ApplicationDefinition", "src/Studio/Gui/App.xaml")]
-    [InlineData("Resource", "src/Studio/Gui/Resources/Icon.png")]
+    [InlineData("Page", "src/Workbench/App/Views/Pane.xaml")]
+    [InlineData("ApplicationDefinition", "src/Workbench/App/App.xaml")]
+    [InlineData("Resource", "src/Workbench/App/Resources/Icon.png")]
     public void WpfItemsSelectTheirOwningSuiteWithoutGoingWide(string kind, string path)
     {
         using var tree = new StaticTree();
@@ -814,7 +814,7 @@ public sealed class MergeCheckTests
     [InlineData("src/FoundationHost/a.cs", false)]
     [InlineData("src/Core/Protocol/V4/a.cs", true)]
     [InlineData("src/Core/Protocol/Audit/AuditLog.cs", true)]
-    [InlineData("src/Studio/a.cs", true)]
+    [InlineData("src/Workbench/a.cs", true)]
     [InlineData("src/Shared/a.cs", true)]
     [InlineData("Directory.Build.props", true)]
     [InlineData("reference/x", true)]

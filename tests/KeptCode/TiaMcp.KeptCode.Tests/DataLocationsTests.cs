@@ -336,12 +336,12 @@ namespace TiaOpenness.Shared.Tests
             var pattern = new Regex(@"\bPath\s*\.\s*GetTempPath\s*\(\s*\)|\bSpecialFolder\s*\.\s*(?:LocalApplicationData|ApplicationData)\b");
             var allowed = new System.Collections.Generic.Dictionary<string, int>
             {
-                ["src/Studio/Gui/Configuration/ClientProfiles.cs"] = 2,
+                ["src/Workbench/App/Configuration/ClientProfiles.cs"] = 2,
                 ["src/FoundationHost/Cli/McpConfigInstaller.cs"] = 1,
                 ["src/Updater/Program.cs"] = 1,
                 ["src/Updater/Updater.cs"] = 1
             };
-            foreach (string tree in new[] { "src", "src/Shared", "src/Studio" })
+            foreach (string tree in new[] { "src", "src/Shared", "src/Workbench" })
                 foreach (string path in Directory.EnumerateFiles(Path.Combine(root, tree), "*.cs", SearchOption.AllDirectories))
                 {
                     string relative = path.Substring(root.Length + 1).Replace('\\', '/');

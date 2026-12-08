@@ -308,6 +308,11 @@ public sealed class ReadOnlySourceContracts
         Assert.False(File.Exists(Path.Combine(Root, "src/Studio/Bridge/Program.cs")));
         Assert.False(Directory.Exists(Path.Combine(Root, "src/Studio/Bridge")));
         Assert.False(Directory.Exists(Path.Combine(Root, "src/Studio/Client")));
+        foreach (var folder in new[] { "Bridge", "Client", "Openness" })
+        {
+            Assert.False(Directory.Exists(Path.Combine(Root, "src/Workbench", folder)));
+            Assert.False(Directory.Exists(Path.Combine(Root, "src/Studio", folder)));
+        }
         Contains(Read("src/Adapters/Policy/StudioThreadGuard.cs"), "apartment = PlcLifecyclePolicy.OwnerApartment(releaseKey);");
         // F10-F12: Studio attaches only to an exact process, never starts TIA after a denial, keeps ownership, cleans its source.
         var studio = Read("src/Adapters/Native/Studio/OpennessSession.cs");

@@ -428,7 +428,7 @@ public sealed class WorkbenchControlHostTests
     public void Bundle_image_resolution_uses_the_gui_in_development_and_delivery()
     {
         string root = FindRoot();
-        Assert.Equal(Path.Combine(root, "src", "Studio", "Gui", "bin", "Release", "net10.0-windows", "TiaOpenness.exe"),
+        Assert.Equal(Path.Combine(root, "src", "Workbench", "App", "bin", "Release", "net10.0-windows", "TiaOpenness.exe"),
             BundleLayout.WorkbenchControlImagePath(root, Path.Combine(root, "src", "FoundationHost", "bin", "Release", "net10.0")));
         Assert
             .Equal(Path.Combine(root, "runtime", "studio", "TiaOpenness.exe"), BundleLayout

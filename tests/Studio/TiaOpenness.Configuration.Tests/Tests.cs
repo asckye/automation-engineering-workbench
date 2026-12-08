@@ -58,7 +58,7 @@ namespace TiaMcpConfigurator
                 string sourceEngine = Path.Combine(temp, "src", "FoundationHost", "bin", "Release", "net10.0", "TiaMcp.FoundationHost.exe");
                 Directory.CreateDirectory(Path.GetDirectoryName(sourceEngine)); File.WriteAllText(sourceEngine, "stub");
                 Reject<FileNotFoundException>(() => ConfigCore.Engine(temp, version.Key), version.DisplayName + " missing install never probes source output");
-                string gui = Path.Combine(temp, "src", "Studio", "Gui", "bin", "Release", "net10.0-windows");
+                string gui = Path.Combine(temp, "src", "Workbench", "App", "bin", "Release", "net10.0-windows");
                 Directory.CreateDirectory(gui);
                 Assert(ConfigCore.Engine(temp, version.Key, gui) == sourceEngine, version.DisplayName + " formal GUI output selects matching engine development output");
                 }

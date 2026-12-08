@@ -167,7 +167,7 @@ internal sealed class PrepareBuild
     private void Studio()
     {
         var output = Path.Combine(context.Root, "runtime/studio");
-        Publish("src/Studio/Gui/TiaOpenness.Gui.csproj", output, "studio");
+        Publish("src/Workbench/App/TiaOpenness.Gui.csproj", output, "studio");
     }
 
     private void BundledDotnet()
@@ -222,7 +222,7 @@ internal sealed class PrepareBuild
             "/win32icon:" + Path.Combine(root, "build-tools/assets/AppIcon.ico"), "/out:" + Path.Combine(root, "TiaOpenness.exe"),
             .. frameworkFiles.Select(name => "/r:" + Path.Combine(framework, name + ".dll")),
             .. wpfFiles.Select(name => "/r:" + Path.Combine(framework, "WPF", name + ".dll")),
-            Path.Combine(root, "src/Studio/Launcher/Launcher.cs"), Path.Combine(root, "src/Shared/ProcessArguments.cs"), metadata];
+            Path.Combine(root, "src/Workbench/Launcher/Launcher.cs"), Path.Combine(root, "src/Shared/ProcessArguments.cs"), metadata];
     }
 
     private void TestProducers()

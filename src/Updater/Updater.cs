@@ -126,7 +126,7 @@ namespace TiaMcp.Updater
                     || (File.Exists(Path.Combine(path, "CLAUDE.md")) && File.Exists(Path.Combine(path, "Version.props")) && Directory
                             .Exists(Path.Combine(path, "src")))
                     || (File.Exists(Path.Combine(path, "Version.props")) && File
-                            .Exists(Path.Combine(path, "src", "Studio", "Gui", "TiaOpenness.Gui.csproj")))) return true;
+                            .Exists(Path.Combine(path, "src", "Workbench", "App", "TiaOpenness.Gui.csproj")))) return true;
             }
             return false;
         }

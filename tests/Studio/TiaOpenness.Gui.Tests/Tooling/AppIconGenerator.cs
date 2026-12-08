@@ -34,7 +34,7 @@ internal static class AppIconGenerator
 
     internal static void Generate(string root, bool check)
     {
-        string assets = Path.Combine(root, "src/Studio/Gui/Assets");
+        string assets = Path.Combine(root, "src/Workbench/App/Assets");
         var small = XElement.Load(Path.Combine(assets, "AppIconSmall.svg"));
         var large = XElement.Load(Path.Combine(assets, "AppIcon.svg"));
         var largeDrawing = ReadDrawing(large);
@@ -42,7 +42,7 @@ internal static class AppIconGenerator
         var readme = Render(largeDrawing, 96);
         string xaml = ResourceDictionary(small, large);
         string icoPath = Path.Combine(root, "build-tools/assets/AppIcon.ico");
-        string titlePath = Path.Combine(root, "src/Studio/Gui/Themes/Palette.AppIcon.xaml");
+        string titlePath = Path.Combine(root, "src/Workbench/App/Themes/Palette.AppIcon.xaml");
         string pngPath = Path.Combine(root, "docs/assets/app-icon.png");
         if (check)
         {

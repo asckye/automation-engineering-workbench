@@ -36,10 +36,10 @@
       <BuildDependency Project="build-tools/native-call-weaver/NativeCallWeaver.csproj" />
     </Project>
   </Folder>
-  <Folder Name="/Studio/">
-    <Project Path="src/Studio/Contracts/TiaOpenness.Contracts.csproj" />
-    <Project Path="src/Studio/Core/TiaOpenness.Core.csproj" />
-    <Project Path="src/Studio/Gui/TiaOpenness.Gui.csproj" />
+  <Folder Name="/Workbench/">
+    <Project Path="src/Workbench/Contracts/TiaOpenness.Contracts.csproj" />
+    <Project Path="src/Workbench/Core/TiaOpenness.Core.csproj" />
+    <Project Path="src/Workbench/App/TiaOpenness.Gui.csproj" />
   </Folder>
   <Folder Name="/Tests/KeptCode/">
     <Project Path="tests/Fixtures/TiaMcp.Offline.Fixtures/TiaMcp.Offline.Fixtures.csproj" />

@@ -1,5 +1,5 @@
 <Project>
-  <Import Project="../../src/Studio/Directory.Build.props" />
+  <Import Project="../../src/Workbench/Directory.Build.props" />
   <PropertyGroup><IsPackable>false</IsPackable><IsTestProject>true</IsTestProject></PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

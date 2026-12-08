@@ -79,7 +79,7 @@ public sealed class StudioBundleLayoutTests(WpfContext wpf) : IDisposable
     public void Gui_engine_selection_uses_exact_product_and_layout_without_fallback(string configuration)
     {
         Bundle();
-        string gui = At(scratch, "src/Studio/Gui/bin/" + configuration + "/net10.0-windows");
+        string gui = At(scratch, "src/Workbench/App/bin/" + configuration + "/net10.0-windows");
         Directory.CreateDirectory(gui);
         foreach (var release in TiaVersionCatalog.Runnable)
         {

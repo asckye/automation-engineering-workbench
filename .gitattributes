@@ -2,7 +2,6 @@
 runtime/** -text
 
 # The Workbench font payload and its licence copy keep the upstream bytes recorded in Fonts/SOURCES.txt.
-src/Studio/Gui/Fonts/** -text
 docs/licenses/MapleMono-CN-OFL.txt -text
 
 # Preserve generated release metadata bytes across browser uploads and checkout.

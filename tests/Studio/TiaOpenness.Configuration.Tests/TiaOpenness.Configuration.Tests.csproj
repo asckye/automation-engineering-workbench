@@ -9,7 +9,7 @@
     <StartupObject>TiaMcpConfigurator.Tests</StartupObject>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../src/Studio/Gui/TiaOpenness.Gui.csproj" />
+    <ProjectReference Include="../../../src/Workbench/App/TiaOpenness.Gui.csproj" />
     <ProjectReference Include="../../../src/Logic/TiaMcp.Logic.csproj" Aliases="PlcRendering" />
   </ItemGroup>
 </Project>
