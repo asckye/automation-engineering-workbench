@@ -20,7 +20,8 @@ public sealed class WorkbenchLayoutTests
     // source files). ARCH-3C reuses this with the eng/ folders.
     internal static IEnumerable<(string File, string Path)> HardCodedPaths(string root, string toolFolder, params string[] prefixes)
     {
-        var literal = new Regex("\"((?:" + string.Join("|", prefixes.Select(Regex.Escape)) + @")[^""\\{}*?<>$]*\.(?:cs|csproj|props|json|md|slnx|slnf|xaml|ico|txt))""");
+        var literal = new Regex("\"((?:" + string.Join("|", prefixes.Select(Regex.Escape))
+            + @")[^""\\{}*?<>$]*\.(?:cs|csproj|props|json|md|slnx|slnf|xaml|ico|txt))""");
         foreach (var file in Directory.EnumerateFiles(Path.Combine(root, toolFolder), "*.cs", SearchOption.AllDirectories))
         {
             string relative = Path.GetRelativePath(root, file).Replace('\\', '/');

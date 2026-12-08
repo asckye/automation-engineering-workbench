@@ -34,7 +34,9 @@ internal static class SourceCheck
             var directory = Path.Combine(root, relative);
             if (!Directory.Exists(directory)) { errors.Add("missing source root: " + relative); continue; }
             var paths = relative == "src"
-                ? Directory.EnumerateDirectories(directory).Where(p => Path.GetFileName(p) is not ("Shared" or "Workbench") && !CSharpLexer.SkipDirs.Contains(Path.GetFileName(p))).Order(PythonStringComparer.Instance).SelectMany(Files).Concat(Directory.EnumerateFiles(directory))
+                ? Directory.EnumerateDirectories(directory)
+                    .Where(p => Path.GetFileName(p) is not ("Shared" or "Workbench") && !CSharpLexer.SkipDirs.Contains(Path.GetFileName(p)))
+                    .Order(PythonStringComparer.Instance).SelectMany(Files).Concat(Directory.EnumerateFiles(directory))
                 : Files(directory);
             foreach (var path in paths)
             {

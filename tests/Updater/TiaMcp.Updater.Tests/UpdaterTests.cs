@@ -482,7 +482,12 @@ namespace TiaMcp.Updater.Tests
             Write("scripts/operations/Update-Engine.ps1", "old updater script"); Write("data/config/user.json", "kept"); Write("notes.txt", "unknown");
             var inventory = new Dictionary<string, string> { ["scripts/operations/Update-Engine.ps1"] = Hash("scripts/operations/Update-Engine.ps1"), ["runtime/v21/old.dll"] = Hash("runtime/v21/old.dll"), ["runtime/v20/TiaMcp.Engine.V20.exe"] = Hash("runtime/v20/TiaMcp.Engine.V20.exe"), ["runtime/v21/TiaMcp.Engine.V21.exe"] = Hash("runtime/v21/TiaMcp.Engine.V21.exe") };
             Write("manifest/release-file-hashes.json", JsonSerializer.Serialize(new { files = inventory }));
-            if (sourceCheckout) { Write("Version.props", "<Project />"); Directory.CreateDirectory(Path.Combine(Root, "src/Workbench/App")); Write("src/Workbench/App/TiaOpenness.Gui.csproj", "<Project />"); }
+            if (sourceCheckout)
+            {
+                Write("Version.props", "<Project />");
+                Directory.CreateDirectory(Path.Combine(Root, "src/Workbench/App"));
+                Write("src/Workbench/App/TiaOpenness.Gui.csproj", "<Project />");
+            }
             Source = new FakeReleaseSource(this);
         }
 
