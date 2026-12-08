@@ -33,7 +33,7 @@ public sealed class WorkbenchFontStyleTests(WpfContext wpf)
             });
             using var model = new FeaturePagesViewModel(approvals, new FeaturePageFixtures.Journal(), new FeaturePageFixtures.Audit(),
                 new FeaturePageFixtures.Environment(), new FeaturePageFixtures.Diagnostics(), () => FeaturePageFixtures.Now);
-            var view = new ApprovalsDrawer { DataContext = model };
+            var view = new ApprovalsDrawer { DataContext = model.CollaborationPage };
             var host = new Border { Child = view, Width = 960 };
             try
             {
@@ -177,7 +177,7 @@ public sealed class WorkbenchFontStyleTests(WpfContext wpf)
                 ThemeManager.Current.Theme = AppTheme.Light;
                 using var model = new FeaturePagesViewModel(FeaturePageFixtures.Approvals(), new FeaturePageFixtures.Journal(),
                     new FeaturePageFixtures.Audit(), new FeaturePageFixtures.Environment(), new FeaturePageFixtures.Diagnostics(), () => FeaturePageFixtures.Now);
-                var view = new ApprovalsDrawer { DataContext = model };
+                var view = new ApprovalsDrawer { DataContext = model.CollaborationPage };
                 var host = new Border { Child = view, Width = width - (width < 1200 ? 64 : 232) };
                 host.SetResourceReference(TextElement.FontFamilyProperty, "Ui.Font");
                 Typography.SetStandardLigatures(host, false);

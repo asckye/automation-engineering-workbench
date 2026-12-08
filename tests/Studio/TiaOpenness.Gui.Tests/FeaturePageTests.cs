@@ -167,7 +167,7 @@ public sealed class FeaturePageTests(WpfContext wpf)
         wpf.Run(() =>
         {
             using var model = Model();
-            var row = new ApprovalRow(FeaturePageFixtures.Request() with { State = state }, model);
+            var row = new ApprovalRow(FeaturePageFixtures.Request() with { State = state }, model.CollaborationPage);
             Assert.False(row.Pending); Assert.False(row.CanDecide); Assert.Equal(Loc.Current[key], row.Note);
         });
     }
