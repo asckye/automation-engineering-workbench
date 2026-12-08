@@ -29,7 +29,18 @@ namespace TiaMcpServer.ModelContextProtocol
             return run => " " + knownTerms.Replace(run.Value, term => " " + vocabulary[term.Value] + " ") + " ";
         }
 
-        public readonly record struct TermGroup(string[] Terms, bool Chinese);
+        public readonly struct TermGroup
+        {
+            public TermGroup(string[] terms, bool chinese)
+            {
+                Terms = terms;
+                Chinese = chinese;
+            }
+
+            public string[] Terms { get; }
+
+            public bool Chinese { get; }
+        }
 
         // One group per word the user typed; a Chinese word expands to several English terms inside its group.
         // As in Expand, a query with Chinese words lists each term once.
