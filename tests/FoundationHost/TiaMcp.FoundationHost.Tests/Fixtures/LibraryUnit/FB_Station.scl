@@ -1,0 +1,22 @@
+// Authored in the FB_DelayPulse.scl source layout for the reusable-block extractor tests.
+// Near candidate: its own code uses only the interface, but the called FC_ValveOut writes an absolute output.
+FUNCTION_BLOCK "FB_Station"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+VAR_INPUT
+    start : Bool;
+END_VAR
+VAR_OUTPUT
+    ready : Bool;
+END_VAR
+VAR_IN_OUT
+    cfg : "UDT_CylinderCfg";
+END_VAR
+VAR
+    instCylinder : "FB_Cylinder";
+END_VAR
+BEGIN
+    #instCylinder(extend := #start, cfg := #cfg);
+    "FC_ValveOut"(open := #start);
+    #ready := #instCylinder.extended;
+END_FUNCTION_BLOCK
