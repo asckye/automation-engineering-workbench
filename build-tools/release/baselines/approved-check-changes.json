@@ -12153,6 +12153,33 @@
           "identifier": "EngineeringGuidelineAuditTests/Reserved_profiles_are_refused( string value , string name ):b84d963657588be0a02cf32759d07718c2cf81afa3b6ff0e04b82488e56c0fc4:1"
         }
       ]
+    },
+    {
+      "task": "FEAT-LIB-d1",
+      "maintainerDate": "2026-12-06",
+      "reason": "维护者 2026-12-06 批准 4.5 补充授权：官方指南规则与自封装块对标. The library-unit guideline profile is now implemented, so it leaves the reserved set: the Reserved_profiles_are_refused rows (\"wincc-unified,library-unit\") and (\"library-unit\") become (\"wincc-unified,s7-migration\", \"s7-migration\") and (\"library-unit,safety-f\", \"safety-f\"), keeping the row count and the accepted-plus-reserved case; the two reserved-message assertions follow the new message text, which now names all three accepted profiles (plc-core, wincc-unified, library-unit) and says they combine with commas. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Analysis/EngineeringGuidelineAuditTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringGuidelineAuditTests/Reserved_profiles_are_refused( string value , string name ):011056f1e49c22d30fed8ddec57cfd985747e2a83e7b162bf583a7aad661f013:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Analysis/EngineeringGuidelineAuditTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringGuidelineAuditTests/Reserved_profiles_are_refused( string value , string name ):bbb03798d99e71b42a77c61639826bbce34facdb1f7ffb2182cd7a9ba87caeaf:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Analysis/EngineeringGuidelineAuditTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringGuidelineAuditTests/Reserved_profiles_are_refused( string value , string name ):d4d6210be360c578c73eff211f0011b93c549dd1d2bcea58946a0784f13624c4:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Analysis/EngineeringGuidelineUnifiedTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringGuidelineUnifiedTests/Reserved_profile_after_wincc_unified_is_refused( ):e7fbdeb6948c58d856cbc140915c657e2171ab3a300331f54585a7487a1a2255:1"
+        }
+      ]
     }
   ]
 }
