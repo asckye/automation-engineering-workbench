@@ -101,6 +101,10 @@ public partial class MainWindow : Window
     private bool _closePending;
     private bool _closeReady;
 
+    /// <summary>
+    /// WPF's close hook cannot wait, so the first close is cancelled, resources are released asynchronously, and a fresh
+    /// close is posted once they are gone (<c>_closeReady</c>); a second request while releasing is ignored.
+    /// </summary>
     protected override async void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
         // Let the configuration helper and every other close veto run before releasing any resources.

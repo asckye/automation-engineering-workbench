@@ -31,32 +31,31 @@ namespace TiaMcpConfigurator
         private void LoadServer(bool loadExisting)
         {
             pendingTiaPathRelease = null;
-            Find<TextBox>("TiaPath").Text = Path
+            Model.TiaPath = Path
                 .Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Siemens", "Automation", TiaVersionCatalog.Get(SelectedVersion)
                     .InstallFolder);
-            Find<TextBox>("ServerAddress").Text = ""; Find<TextBox>("ServerPort").Text = "8765";
+            Model.Address = ""; Model.Port = "8765";
             if (!loadExisting || !File.Exists(StatePath)) { DetectTiaPath(false); return; }
             var settings = ConfigCore.Json().Deserialize<ServerSettings>(File.ReadAllText(StatePath)) ?? new ServerSettings();
             ConfigCore.EndpointPrefix(settings.Address, settings.Port);
             if (settings.EffectiveReleaseKey != SelectedVersion) throw new InvalidDataException(Loc.Current["Config.SavedReleaseMismatch"]);
-            Find<TextBox>("TiaPath").Text = settings.TiaPath; Find<TextBox>("ServerAddress").Text = settings.Address; Find<TextBox>("ServerPort").Text =
-                settings.Port.ToString();
+            Model.TiaPath = settings.TiaPath ?? ""; Model.Address = settings.Address; Model.Port = settings.Port.ToString();
             Append(Loc.Current.T("Config.ServerLoaded", SelectedVersion));
         }
         private ServerSettings Settings()
         {
             ReadEndpoint(out int port, bind: true);
-            ConfigCore.Engine(root, SelectedVersion); ConfigCore.ValidateTia(Text("TiaPath"), SelectedVersion);
+            ConfigCore.Engine(root, SelectedVersion); ConfigCore.ValidateTia(TiaPathText, SelectedVersion);
             return new ServerSettings {
-                Version = TiaVersionCatalog.Get(SelectedVersion).MajorVersion, ReleaseKey = SelectedVersion, Address = Text("ServerAddress"), Port = port,
-                    TiaPath = Text("TiaPath")
+                Version = TiaVersionCatalog.Get(SelectedVersion).MajorVersion, ReleaseKey = SelectedVersion, Address = AddressText, Port = port,
+                    TiaPath = TiaPathText
             };
         }
         internal async Task ReviewNetworkIssue(bool firewall, Uri? checkedEndpoint)
         {
-            RemoteNav.IsChecked = true;
-            if (firewall && checkedEndpoint != null && Network.IsEnabled && int.TryParse(ServerPort.Text, out var port)
-                && port == checkedEndpoint.Port && string.Equals(Text("ServerAddress"), checkedEndpoint.Host, StringComparison.OrdinalIgnoreCase))
+            Model.IsRemote = true;
+            if (firewall && checkedEndpoint != null && Network.IsEnabled && int.TryParse(Model.Port, out var port)
+                && port == checkedEndpoint.Port && string.Equals(AddressText, checkedEndpoint.Host, StringComparison.OrdinalIgnoreCase))
                 await OnNetwork();
             else ServerPort.Focus();
         }
@@ -66,7 +65,7 @@ namespace TiaMcpConfigurator
             if (busy) return;
             try
             {
-                string ip = Text("ServerAddress"); ReadEndpoint(out int port, bind: true);
+                string ip = AddressText; ReadEndpoint(out int port, bind: true);
                 if (TiaOpenness.Gui.Controls.WorkbenchMessageBox
                         .Show(Window, Loc.Current["Config.NetworkPrompt"], Loc.Current["Config.Network"], MessageBoxButton.OKCancel, MessageBoxImage
                             .Information) != MessageBoxResult
@@ -109,7 +108,7 @@ namespace TiaMcpConfigurator
                 if (exitCode.HasValue) Append(Loc.Current.T("Config.ServiceExited", exitCode.Value));
                 if (!closing) Window.Dispatcher
                     .BeginInvoke(new Action(delegate {
-                            if (closing) return; Find<Button>("StartServer").IsEnabled = true; Find<Button>("StopServer").IsEnabled = false;
+                            if (closing) return; StartServer.IsEnabled = true; StopServer.IsEnabled = false;
                             SetReleaseEnabled(CanUpdate?.Invoke() ?? true);
                             if (exitCode is not null and not 0) Notify(ToastKind.Error, LocalizedText.Key("Config.ServiceExited", exitCode));
                             else SetStatus("Config.ServiceStopped");
@@ -120,7 +119,7 @@ namespace TiaMcpConfigurator
             catch { process.Dispose(); throw; }
             listeningPort = settings.Port;
             server = process;
-            Find<Button>("StartServer").IsEnabled = false; Find<Button>("StopServer").IsEnabled = true; Find<ComboBox>("Version").IsEnabled = false;
+            StartServer.IsEnabled = false; StopServer.IsEnabled = true; Model.ReleaseEnabled = false;
             process.BeginOutputReadLine(); process.BeginErrorReadLine(); SetStatus("Config.ServiceRunning");
             ServiceStatus(true);
             Append(Loc.Current["Config.CheckListening"]);
@@ -152,7 +151,8 @@ namespace TiaMcpConfigurator
             }
             finally { SetBusy(false); }
         }
-        private async void OnClosing(object? sender, CancelEventArgs e)
+        // A running service vetoes this close; the controlled command stops it and closes the window again.
+        private void OnClosing(object? sender, CancelEventArgs e)
         {
             if (e.Cancel || closing) return;
             if (busy)
@@ -164,11 +164,18 @@ namespace TiaMcpConfigurator
             if (server != null && !server.HasExited)
             {
                 e.Cancel = true;
-                try { await OnStopServer(); if (server != null && !server.HasExited) return; }
-                catch (Exception ex) { Report(ex); return; }
-                CancelOnClose(); Window.Close(); return;
+                stopServiceThenClose.Execute(null);
+                return;
             }
             CancelOnClose();
+        }
+
+        // A failure is reported by the command and keeps the window open.
+        private async Task StopServiceThenClose()
+        {
+            await OnStopServer();
+            if (server != null && !server.HasExited) return;
+            CancelOnClose(); Window.Close();
         }
     }
 }

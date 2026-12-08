@@ -27,6 +27,8 @@ using TiaMcp.Versioning;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Gui.Controls;
 using TiaOpenness.Gui.Services;
+using TiaOpenness.Gui.Common;
+using System.Windows.Controls.Primitives;
 using TiaOpenness.Shared;
 using ToolUsageCatalog = PlcRendering::TiaOpenness.Shared.ToolUsageCatalog;
 
@@ -57,9 +59,9 @@ namespace TiaMcpConfigurator
         {
             get
             {
-                string address = Text("ServerAddress");
+                string address = AddressText;
                 return !Remote ? Loc.Current["Config.LocalAddress"] : address.Length == 0 ? Loc.Current["Config.NoAddress"]
-                    : "http://" + EndpointHost(address) + ":" + Text("ServerPort") + "/mcp";
+                    : "http://" + EndpointHost(address) + ":" + PortText + "/mcp";
             }
         }
         private static string EndpointHost(string address) => IPAddress.TryParse(address, out var ip)
@@ -68,13 +70,12 @@ namespace TiaMcpConfigurator
         public string SelectedReleaseKey
         {
             get { return SelectedVersion; }
-            set { Find<ComboBox>("Version").SelectedValue = TiaVersionCatalog.RequireRunnable(value).Key; }
+            set { Model.ReleaseKey = TiaVersionCatalog.RequireRunnable(value).Key; }
         }
-        public void SetReleaseEnabled(bool enabled) { Find<ComboBox>("Version").IsEnabled = enabled && !LocksRelease; }
+        public void SetReleaseEnabled(bool enabled) { Model.ReleaseEnabled = enabled && !LocksRelease; }
         public Func<bool>? CanUpdate { get; set; }
         private Process? server;
         private int listeningPort;
-        private UpdateInfo? latest;   // last successful update check
         private int logEntries;
         private readonly ConcurrentQueue<string> pendingLog = new();
         private int logQueued;
@@ -83,21 +84,26 @@ namespace TiaMcpConfigurator
         private bool lastTestFailed;
         private bool busy, closing;
         private bool updatingClientSwitch;
-        private T Find<T>(string name) where T : FrameworkElement {
-            return (T)(FindName(name) ?? Window.FindName(name) ?? ((TiaOpenness.Gui.Views.SettingsView)Window.FindName("SettingsContent")).FindName(name)); }
-        private string Text(string name) { return Find<TextBox>(name).Text.Trim(); }
+        internal ConfigurationViewModel Model { get; }
+        // The update and package lines live on the owner's settings page.
+        private readonly SettingsView settingsPage;
+        private readonly AsyncCommand stopServiceThenClose;
+        private readonly bool loadExistingServer;
+        private string AddressText => Model.Address.Trim();
+        private string PortText => Model.Port.Trim();
+        private string TiaPathText => Model.TiaPath.Trim();
         private string SelectedVersion
         {
             get
             {
-                var selected = Find<ComboBox>("Version").SelectedItem as TiaVersionDescriptor;
+                var selected = Model.SelectedRelease;
                 if (selected == null) throw new InvalidOperationException(Loc.Current["Config.SelectRelease"]);
                 return TiaVersionCatalog.RequireRunnable(selected.Key).Key;
             }
         }
         private string StatePath => Path.Combine(serverStateDirectory ?? ConfigCore.StateDirectory, "http-v" + SelectedVersion + ".json");
         // Both transports use the same configuration page.
-        private bool Remote { get { return Find<RadioButton>("RemoteNav").IsChecked == true; } }
+        private bool Remote => Model.IsRemote;
 
         public ConfigurationView(Window owner, string bundleRoot, bool loadExisting = true)
             : this(owner, bundleRoot, loadExisting, null) { }
@@ -108,84 +114,83 @@ namespace TiaMcpConfigurator
             this.serverStateDirectory = serverStateDirectory;
             Window = owner;
             root = preview == null ? TiaOpenness.Shared.BundleLayout.RequireWorkbenchRoot(AppContext.BaseDirectory, bundleRoot) : bundleRoot;
+            loadExistingServer = loadExisting && preview == null;
+            settingsPage = Window.FindName("SettingsContent") as SettingsView
+                ?? throw new InvalidOperationException("The configuration page needs its owner's settings page.");
+            Model = new ConfigurationViewModel
+            {
+                ReleaseKey = preview?.ReleaseKey ?? (owner.DataContext as MainViewModel)?.SelectedReleaseKey
+                    ?? TiaOpenness.Core.Environment.WorkbenchReleaseSelection.DefaultKey(root, Array.Empty<string>()),
+                TestConnection = Command(OnTestClient),
+                CopyEndpoint = Command(() => CopyConnection(ServiceEndpoint)),
+                CopyStdio = Command(() => CopyConnection(StdioCommand.Text)),
+                CopyClientJson = Command(() => {
+                    CopyClientText(Clients.JsonText.Text);
+                    Notify(ToastKind.Success, LocalizedText.Key("Config.FormatCopied", PreviewFormatName), "copy");
+                }),
+                WriteClients = Command(() => SaveClients(Remote)),
+                SaveConnection = Command(OnSaveBoth),
+                StartService = Command(OnStartServer),
+                StopService = Command(OnStopServer),
+                ConfigureNetwork = Command(OnNetwork),
+                BrowseInstallation = Command(BrowseInstallation),
+                DetectInstallation = Command(() => StartInstallationScan(explicitRequest: true)),
+                ClearLog = Command(ClearActivityLog),
+                RefreshHosts = Command(RefreshHostListAsync),
+                CheckUpdate = Command(() => OnCheckUpdate(true)),
+                RunUpdate = Command(OnRunUpdate),
+                OpenReleases = Command(OpenReleasePage),
+                OpenProjectPage = Command(() => OpenPage("https://github.com/" + UpdateCheck.Repository)),
+            };
+            stopServiceThenClose = Command(StopServiceThenClose);
+            // Set before the XAML loads, so its bindings attach to the model while the page is built.
+            DataContext = Model;
             InitializeComponent();
-            ((INotifyCollectionChanged)HostList.Items).CollectionChanged += (_, _) => UpdateHostsCard();
-            InitializeHosts(loadExisting && preview == null);
-            var versions = Find<ComboBox>("Version");
+            var versions = Version;
             versions.ItemsSource = TiaVersionCatalog.Runnable.ToList();
-            versions.SelectedValue = preview?.ReleaseKey ?? (owner.DataContext as MainViewModel)?.SelectedReleaseKey
-                ?? TiaOpenness.Core.Environment.WorkbenchReleaseSelection.DefaultKey(root, Array.Empty<string>());
+            ((INotifyCollectionChanged)HostList.Items).CollectionChanged += (_, _) => UpdateHostsCard();
+            InitializeHosts(loadExistingServer);
             InitializeReleaseTiles();
             InitializeClients();
-            RemoteNav.Checked += delegate { Mode(true); };
-            LocalNav.Checked += delegate { Mode(false); };
-            ServerAddress.TextChanged += OnEndpointChanged;
-            ServerPort.TextChanged += OnEndpointChanged;
-            Click("BrowseTia", delegate {
-                using (var dialog = new System.Windows.Forms.FolderBrowserDialog {
-                        Description = Loc.Current.T("Config.BrowseTiaDescription", SelectedVersion), SelectedPath = Text("TiaPath") })
-                    if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK) Find<TextBox>("TiaPath").Text = dialog.SelectedPath;
-            });
-            Click("DetectTia", () => StartInstallationScan(explicitRequest: true));
-            TiaPath.TextChanged += (_, _) =>
-            {
-                pendingTiaPathRelease = null;
-                UpdateAssemblyStatus(); UpdateStdioCommand(); UpdateJsonPreview();
-            };
-            Click("CopyEndpoint", () => CopyConnection(ServiceEndpoint));
-            Click("CopyStdio", () => CopyConnection(StdioCommand.Text));
-            Click("SaveBoth", OnSaveBoth);
-            Click("StartServer", OnStartServer);
-            ClickAsync("StopServer", OnStopServer);
-            ClickAsync("Network", OnNetwork);
-            ClickAsync("TestClient", OnTestClient);
-            Click("ClearLog", delegate
-            {
-                while (pendingLog.TryDequeue(out _)) { }
-                activityLog = ""; ActivityLog.LogText = ""; logEntries = 0; UpdateLogCount();
-                Notify(ToastKind.Success, LocalizedText.Key("Toast.Cleared"), "configuration-log");
-            });
-            ClickAsync("CheckUpdate", () => OnCheckUpdate(true));
-            Click("RunUpdate", OnRunUpdate);
-            Click("OpenReleases", delegate {
-                    Process
-                        .Start(new ProcessStartInfo(latest != null && latest.ReleaseUrl != null ? latest.ReleaseUrl : UpdateCheck
-                                .ReleasePageUrl(UpdateCheck.Repository)) {
-                            UseShellExecute = true });
-                });
-            Click("OpenProjectPage", delegate { Process.Start(new ProcessStartInfo("https://github.com/" + UpdateCheck.Repository) { UseShellExecute = true });
-                });
+            Model.PropertyChanged += OnModelChanged;
+            Run(BrowseTia, Model.BrowseInstallation);
+            Run(DetectTia, Model.DetectInstallation);
+            Run(CopyEndpoint, Model.CopyEndpoint);
+            Run(CopyStdio, Model.CopyStdio);
+            Run(SaveBoth, Model.SaveConnection);
+            Run(StartServer, Model.StartService);
+            Run(StopServer, Model.StopService);
+            Run(Network, Model.ConfigureNetwork);
+            Run(TestClient, Model.TestConnection);
+            Run(ClearLog, Model.ClearLog);
+            Run(settingsPage.CheckUpdate, Model.CheckUpdate);
+            Run(settingsPage.RunUpdate, Model.RunUpdate);
+            Run(settingsPage.OpenReleases, Model.OpenReleases);
+            Run(settingsPage.OpenProjectPage, Model.OpenProjectPage);
             ShowInstalledVersion();
-            Version.SelectionChanged += delegate {
-                Guard(delegate { LoadServer(loadExisting && preview == null); });
-                UpdateReleaseSelection();
-                UpdateLink();
-                ReleaseChanged?.Invoke(this, EventArgs.Empty);
-            };
-            if (loadExisting && preview == null)
+            if (loadExistingServer)
             {
                 var workArea = MainWindow.StartupWorkArea();
                 Window.Width = MainWindow.ClampStartupDimension(Window.Width, Window.MinWidth, workArea.Width);
                 Window.Height = MainWindow.ClampStartupDimension(Window.Height, Window.MinHeight, workArea.Height);
                 Guard(delegate { LoadServer(true); });
-                if (Text("ServerAddress").Length == 0) Guard(LoadClient);
-                if (Text("ServerAddress").Length == 0) LocalNav.IsChecked = true;
+                if (AddressText.Length == 0) Guard(LoadClient);
+                if (AddressText.Length == 0) Model.IsRemote = false;
                 var ignored = OnCheckUpdate(false);   // background; the band reports the outcome, nothing blocks
             }
             else if (preview == null) {
-                Find<TextBox>("TiaPath").Text = Path
+                Model.TiaPath = Path
                     .Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.ProgramFiles), "Siemens", "Automation", TiaVersionCatalog
                         .Get(SelectedVersion).InstallFolder);
                 DetectTiaPath(false);
             }
             else
             {
-                TiaPath.Text = preview.InstallPath;
-                ServerAddress.Text = preview.Address;
-                listeningPort = int.Parse(ServerPort.Text, System.Globalization.CultureInfo.InvariantCulture);
+                Model.TiaPath = preview.InstallPath;
+                Model.Address = preview.Address;
+                listeningPort = int.Parse(Model.Port, System.Globalization.CultureInfo.InvariantCulture);
                 StopServer.IsEnabled = preview.Running;
-                LocalNav.IsChecked = preview.Local;
-                RemoteNav.IsChecked = !preview.Local;
+                Model.IsRemote = !preview.Local;
             }
             InstallDetails.IsExpanded = false;
             UpdateLanguage();
@@ -203,6 +208,49 @@ namespace TiaMcpConfigurator
                 StartInstallationScan(explicitRequest: false, waitForResults: !loadExisting && preview == null);
         }
 
+        private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            switch (e.PropertyName)
+            {
+                case nameof(ConfigurationViewModel.IsRemote):
+                    // RemoteNav binds IsRemote; its group partner follows here, because two two-way bindings in one
+                    // radio group overwrite each other while the group updates.
+                    LocalNav.IsChecked = !Model.IsRemote;
+                    Mode(Model.IsRemote);
+                    break;
+                case nameof(ConfigurationViewModel.Address) or nameof(ConfigurationViewModel.Port):
+                    OnEndpointChanged();
+                    break;
+                case nameof(ConfigurationViewModel.TiaPath):
+                    pendingTiaPathRelease = null;
+                    UpdateAssemblyStatus(); UpdateStdioCommand(); UpdateJsonPreview();
+                    break;
+                case nameof(ConfigurationViewModel.ReleaseKey):
+                    Guard(delegate { LoadServer(loadExistingServer); });
+                    UpdateReleaseSelection();
+                    UpdateLink();
+                    ReleaseChanged?.Invoke(this, EventArgs.Empty);
+                    break;
+            }
+        }
+
+        private void BrowseInstallation()
+        {
+            using var dialog = new System.Windows.Forms.FolderBrowserDialog {
+                Description = Loc.Current.T("Config.BrowseTiaDescription", SelectedVersion), SelectedPath = TiaPathText };
+            if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK) Model.TiaPath = dialog.SelectedPath;
+        }
+
+        private void ClearActivityLog()
+        {
+            while (pendingLog.TryDequeue(out _)) { }
+            activityLog = ""; ActivityLog.LogText = ""; logEntries = 0; UpdateLogCount();
+            Notify(ToastKind.Success, LocalizedText.Key("Toast.Cleared"), "configuration-log");
+        }
+
+        private static void OpenPage(string url) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        private void OpenReleasePage() => OpenPage(Model.LatestUpdate?.ReleaseUrl ?? UpdateCheck.ReleasePageUrl(UpdateCheck.Repository));
+
         private void OnLanguageChanged(object? sender, EventArgs e) { UpdateLanguage(); }
         private void UpdateLanguage()
         {
@@ -214,10 +262,19 @@ namespace TiaMcpConfigurator
         private readonly Dictionary<string, Action> localizedText = new Dictionary<string, Action>();
         private void SetLocalizedText(string name, DependencyProperty property, string key, params object[] args)
         {
-            Action update = delegate { Find<FrameworkElement>(name).SetValue(property, Loc.Current.T(key, args)); };
+            var element = SettingsItem(name);
+            Action update = delegate { element.SetValue(property, Loc.Current.T(key, args)); };
             localizedText[name] = update;
             update();
         }
+
+        // Localized lines this page writes on the settings page, by element name.
+        private FrameworkElement SettingsItem(string name) => name switch
+        {
+            nameof(SettingsView.UpdateStateItem) => settingsPage.UpdateStateItem,
+            nameof(SettingsView.UpdateInstalledItem) => settingsPage.UpdateInstalledItem,
+            _ => throw new ArgumentOutOfRangeException(nameof(name), name, null),
+        };
 
         private void UpdateDetectionLabel()
         {
@@ -250,8 +307,8 @@ namespace TiaMcpConfigurator
 
         private void UpdateAssemblyStatus()
         {
-            var release = (TiaVersionDescriptor)Version.SelectedItem;
-            var path = TiaPath.Text.Trim();
+            var release = TiaVersionCatalog.Get(SelectedVersion);
+            var path = TiaPathText;
             int request = ++assemblyStatusRequest;
             bool verified = path.Equals(DetectedReleasePath(release.Key), StringComparison.OrdinalIgnoreCase);
             SetAssemblyStatus(verified);
@@ -284,7 +341,7 @@ namespace TiaMcpConfigurator
                 };
                 ContrastSelection.SetActive(tile, false);
                 AutomationProperties.SetName(tile, release.DisplayName);
-                tile.Checked += (_, _) => Version.SelectedValue = release.Key;
+                tile.Checked += (_, _) => Model.ReleaseKey = release.Key;
                 ReleaseTiles.Children.Add(tile);
             }
             RefreshReleaseDetections();
@@ -392,7 +449,8 @@ namespace TiaMcpConfigurator
             tile.SetResourceReference(Control.ForegroundProperty, "Primer.text");
         }
 
-        private RadioButton SelectedReleaseTile => ReleaseTiles.Children.Cast<RadioButton>().Single(tile => Equals(tile.Content, Version.SelectedItem));
+        private RadioButton SelectedReleaseTile => ReleaseTiles.Children.Cast<RadioButton>()
+            .Single(tile => ((TiaVersionDescriptor)tile.Content).Key == SelectedVersion);
 
         private void UpdateReleaseSelection()
         {
@@ -418,9 +476,10 @@ namespace TiaMcpConfigurator
             LogCount.Text = Loc.Current.T(logEntries == 1 ? "Config.Entry" : "Config.Entries", logEntries);
         }
 
-        private void Click(string name, Action action) { Find<Button>(name).Click += delegate { Guard(action); }; }
-        private void ClickAsync(string name, Func<Task> action) {
-            Find<Button>(name).Click += async (_, _) => { try { await action(); } catch (Exception ex) { Report(ex); } }; }
+        // Buttons run their command from Click, so a raised Click event (UI Automation, tests) behaves like a press.
+        private static void Run(ButtonBase button, AsyncCommand command) => button.Click += (_, _) => command.Execute(null);
+        private AsyncCommand Command(Func<Task> action) => new(action, reportError: Report);
+        private AsyncCommand Command(Action action) => new(() => { action(); return Task.CompletedTask; }, reportError: Report);
         private void Guard(Action action) { try { action(); } catch (Exception ex) { Report(ex); } }
         internal void SetStatus(string key, params object[] args) => Notify(
             key is "Config.Testing" or "Config.ConfiguringNetwork" ? ToastKind.Info : ToastKind.Success, LocalizedText.Key(key, args));
@@ -436,7 +495,6 @@ namespace TiaMcpConfigurator
         {
             Clients.RelayNote.Visibility = remote ? Visibility.Visible : Visibility.Collapsed;
             Clients.RelayNote.ToolTip = remote ? Loc.Current["Config.RelayMode"] : null;
-            Find<TextBlock>("Transport").Text = remote ? "HTTP" : "stdio";
             UpdateHostsCard();
             AddressRow.IsEnabled = remote;
             ServerActions.IsEnabled = remote;
@@ -476,7 +534,7 @@ namespace TiaMcpConfigurator
             ActivityLog.LogText = activityLog;
             logEntries = activityLog.Count(c => c == '\n'); UpdateLogCount();
         }
-        private void OnEndpointChanged(object sender, TextChangedEventArgs e)
+        private void OnEndpointChanged()
         {
             ProbeMetrics.Text = "";
             lastTestResult = null;
@@ -491,8 +549,8 @@ namespace TiaMcpConfigurator
         {
             try
             {
-                port = int.Parse(Text("ServerPort"), System.Globalization.CultureInfo.InvariantCulture);
-                string address = Text("ServerAddress");
+                port = int.Parse(PortText, System.Globalization.CultureInfo.InvariantCulture);
+                string address = AddressText;
                 return bind ? ConfigCore.Prefix(address, port) : ConfigCore.EndpointPrefix(address, port);
             }
             catch (Exception error) when (error is FormatException or OverflowException or ArgumentException)
@@ -530,9 +588,9 @@ namespace TiaMcpConfigurator
             tiaDetected = found.Key != null;
             SetTileDetection(SelectedReleaseTile, tiaDetected);
             UpdateDetectionLabel();
-            Find<TextBlock>("DetectionSource").ToolTip = found.Value;
+            DetectionSource.ToolTip = found.Value;
             if (found.Key != null) {
-                Find<TextBox>("TiaPath").Text = found.Key; Append(Loc.Current.T("Config.TiaDetected", SelectedVersion, found.Value, found.Key)); }
+                Model.TiaPath = found.Key; Append(Loc.Current.T("Config.TiaDetected", SelectedVersion, found.Value, found.Key)); }
             if (explicitRequest)
             {
                 var text = found.Key != null ? LocalizedText.Key("Config.TiaDetected", SelectedVersion, found.Value, found.Key)
@@ -552,7 +610,7 @@ namespace TiaMcpConfigurator
         }
         public void CapturePage(string path, int mode, bool scrollToBottom = false)
         {
-            Find<RadioButton>(mode == 0 ? "RemoteNav" : "LocalNav").IsChecked = true;
+            Model.IsRemote = mode == 0;
             Window.Show(); Window.UpdateLayout(); Window.Dispatcher.Invoke(new Action(delegate { }), DispatcherPriority.Render);
             if (scrollToBottom) ActivityLog.ScrollToEnd();
             // Render() draws the panel at its layout offset, so the bitmap must also cover the margin on
@@ -567,6 +625,7 @@ namespace TiaMcpConfigurator
         public void Dispose()
         {
             hostTimer.Stop(); hostTimer.Tick -= RefreshHostsTick;
+            Model.PropertyChanged -= OnModelChanged;
             Window.Closing -= OnClosing;
             Loc.Current.LanguageChanged -= OnLanguageChanged;
             CancelOnClose();

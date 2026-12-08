@@ -60,11 +60,8 @@ namespace TiaMcpConfigurator
             }
             Clients.SelectDetected.Click += (_, _) => Guard(SelectDetectedClients);
             Clients.ClearClients.Click += (_, _) => choices.UnselectAll();
-            Clients.SaveClient.Click += (_, _) => Guard(() => SaveClients(Remote));
-            Clients.CopyJson.Click += (_, _) => Guard(() => {
-                CopyClientText(Clients.JsonText.Text);
-                Notify(ToastKind.Success, LocalizedText.Key("Config.FormatCopied", PreviewFormatName), "copy");
-            });
+            Run(Clients.SaveClient, Model.WriteClients);
+            Run(Clients.CopyJson, Model.CopyClientJson);
         }
 
         private void ApplyClientDetection(List<ClientProfile> scanned)
@@ -117,10 +114,10 @@ namespace TiaMcpConfigurator
             }
             try
             {
-                int port = Remote ? int.Parse(ServerPort.Text.Trim(), CultureInfo.InvariantCulture) : 0;
+                int port = Remote ? int.Parse(PortText, CultureInfo.InvariantCulture) : 0;
                 var engine = ConfigCore.Engine(root, SelectedVersion);
                 string name = ClientProfiles.ServerName(target, Remote);
-                string address = ServerAddress.Text.Trim(), path = TiaPath.Text.Trim();
+                string address = AddressText, path = TiaPathText;
                 if (target.Client == "codex")
                     ShowPlainPreview(ClientProfiles.MergeToml("", name, Remote, address, port, engine, SelectedVersion, path));
                 else
@@ -208,16 +205,16 @@ namespace TiaMcpConfigurator
         {
             bool remote = Remote;
             var selected = Clients.ClientChoices.SelectedItems.Cast<ClientProfile>().ToList();
-            Find<TextBlock>("LinkClient").Text = selected.Count == 0 ? Loc.Current["Config.NoSelection"] : Loc.Current.T("Config.Selected", selected.Count);
-            Find<TextBlock>("LinkClient").ToolTip = string.Join(Loc.Current["Config.ListSeparator"], selected.Select(x => x.DisplayName));
-            Find<TextBlock>("LinkServer").Text = Loc.Current.T("Common.McpPortal", TiaVersionCatalog.Get(SelectedVersion).DisplayName);
+            LinkClient.Text = selected.Count == 0 ? Loc.Current["Config.NoSelection"] : Loc.Current.T("Config.Selected", selected.Count);
+            LinkClient.ToolTip = string.Join(Loc.Current["Config.ListSeparator"], selected.Select(x => x.DisplayName));
+            LinkServer.Text = Loc.Current.T("Common.McpPortal", TiaVersionCatalog.Get(SelectedVersion).DisplayName);
             bool running = DisplayRunning;
-            string address = Text("ServerAddress");
+            string address = AddressText;
             bool http = remote && address.Length > 0;
             EndpointScheme.Text = http ? "http://" : "";
-            EndpointAddress.Text = http ? EndpointHost(address) + ":" + Text("ServerPort") : ServiceEndpoint;
+            EndpointAddress.Text = http ? EndpointHost(address) + ":" + PortText : ServiceEndpoint;
             EndpointPath.Text = http ? "/mcp" : "";
-            Find<TextBlock>("LinkState").Text = Loc.Current[!remote ? "Config.Local" : running ? "Config.Running" : "Config.Idle"];
+            LinkState.Text = Loc.Current[!remote ? "Config.Local" : running ? "Config.Running" : "Config.Idle"];
             ServiceStateChip.Tag = !remote || running ? FeatureTone.Success : FeatureTone.Muted;
             StartServer.Visibility = running ? Visibility.Collapsed : Visibility.Visible;
             StopServer.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
@@ -230,7 +227,7 @@ namespace TiaMcpConfigurator
             Clients.TargetEndpoint.Text = remote ? ServiceEndpoint : "STDIO · TIA " + release.DisplayName;
             CopyEndpoint.IsEnabled = http && System.Net.IPAddress.TryParse(address, out var ip)
                 && ip.ToString().Equals(address, StringComparison.OrdinalIgnoreCase)
-                && int.TryParse(Text("ServerPort"), out int port) && port is > 0 and <= 65535;
+                && int.TryParse(PortText, out int port) && port is > 0 and <= 65535;
             UpdateStdioCommand();
             UpdateJsonPreview();
             if (ServiceStateChanged != null) ServiceStateChanged(this, EventArgs.Empty);
@@ -268,13 +265,13 @@ namespace TiaMcpConfigurator
             if (!File.Exists(path)) return;
             var settings = ConfigCore.Json().Deserialize<ServerSettings>(File.ReadAllText(path)) ?? new ServerSettings();
             ConfigCore.EndpointPrefix(settings.Address, settings.Port);
-            Find<TextBox>("ServerAddress").Text = settings.Address; Find<TextBox>("ServerPort").Text = settings.Port.ToString();
+            Model.Address = settings.Address; Model.Port = settings.Port.ToString();
         }
         // Save endpoint settings on the client machine even when the service is installed on a different machine.
         private void OnSaveBoth()
         {
             ReadEndpoint(out int port, bind: true);
-            string ip = Text("ServerAddress");
+            string ip = AddressText;
             ConfigCore
                 .AtomicJson(Path.Combine(ConfigCore.StateDirectory, "client.json"), new ServerSettings {
                     Address = ip, Port = port });
@@ -294,14 +291,14 @@ namespace TiaMcpConfigurator
             if (selected.Count == 0) throw new InvalidOperationException(Loc.Current["Config.SelectClientsFirst"]);
             string engine, ip = ""; int port = 0;
             if (remote) {
-                ip = Text("ServerAddress"); ReadEndpoint(out port, bind: true);
+                ip = AddressText; ReadEndpoint(out port, bind: true);
                 engine = ConfigCore.Engine(root, SelectedVersion);
             }
-            else { engine = ConfigCore.Engine(root, SelectedVersion); ConfigCore.ValidateTia(Text("TiaPath"), SelectedVersion); }
+            else { engine = ConfigCore.Engine(root, SelectedVersion); ConfigCore.ValidateTia(TiaPathText, SelectedVersion); }
             // DeepSeek / 智谱 / Grok are brand cards over the same OpenCode file: write it once, name every brand.
             var targets = selected.GroupBy(x => x.Path, StringComparer.OrdinalIgnoreCase)
                 .Select(g => new { Profile = g.First(), Names = string.Join(" / ", g.Select(x => x.DisplayName)),
-                    Change = ClientProfiles.PrepareSave(g.First(), remote, ip, port, engine, SelectedVersion, Text("TiaPath")) }).ToList();
+                    Change = ClientProfiles.PrepareSave(g.First(), remote, ip, port, engine, SelectedVersion, TiaPathText) }).ToList();
             string files = string.Join("\n\n", targets.Select(x => x.Names + "\n" + x.Profile.Path
                 + "\n" + Loc.Current.T("Pages.ClientBackupPreview", x.Profile.Path)));
             var migrations = targets.Where(x => x.Change.RequiresMigration).Select(x => x.Profile.Path + " → " + x.Change.TargetCommand).ToArray();
@@ -332,8 +329,8 @@ namespace TiaMcpConfigurator
         internal void RepairRemoteClients()
         {
             Guard(() => {
-                Find<RadioButton>("RemoteNav").IsChecked = true;
-                if (Text("ServerAddress").Length == 0)
+                Model.IsRemote = true;
+                if (AddressText.Length == 0)
                     throw new InvalidOperationException(Loc.Current["Config.RelayNeedsConnection"]);
                 var choices = Clients.ClientChoices;
                 choices.SelectedItems.Clear();
@@ -349,7 +346,7 @@ namespace TiaMcpConfigurator
             if (busy) return;
             try
             {
-                string ip = Text("ServerAddress"); ReadEndpoint(out int port);
+                string ip = AddressText; ReadEndpoint(out int port);
                 SetBusy(true); SetStatus("Config.Testing");
                 string metrics = "";
                 string result;

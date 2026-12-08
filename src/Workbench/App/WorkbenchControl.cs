@@ -135,15 +135,16 @@ public partial class MainWindow
                 ConfirmControlPrefill();
             }
         }
-        if (sender == _controlFeatures && e.PropertyName == nameof(CollaborationViewModel.SelectedCall)) UpdateControlDetail();
+        if (sender == _controlFeatures && e.PropertyName == nameof(CollaborationViewModel.SelectedCall)) _ = UpdateControlDetail();
         QueueControlSnapshot();
     }
-    private async void UpdateControlDetail()
+    // ReadControlDetailAsync logs its own failure, so callers may discard the returned task.
+    private System.Threading.Tasks.Task UpdateControlDetail()
     {
         string? id = _controlDetailRequestId = Features.CollaborationPage.SelectedCall?.Record.RequestId;
         CallDetailContent.SetControlActivity("");
-        if (id == null) return;
-        await ReadControlDetailAsync(id, () => WorkbenchControlLog.ReadActivity(id));
+        if (id == null) return System.Threading.Tasks.Task.CompletedTask;
+        return ReadControlDetailAsync(id, () => WorkbenchControlLog.ReadActivity(id));
     }
     internal async System.Threading.Tasks.Task ReadControlDetailAsync(string id,
         Func<WorkbenchControlLog.Activity?> read)
@@ -549,7 +550,7 @@ public partial class MainWindow
     {
         public override string ToString() => Math.Max(0, (int)(Now() - Started).TotalSeconds).ToString(System.Globalization.CultureInfo.CurrentCulture);
     }
-    private void OnControlLanguageChanged(object? sender, EventArgs e) { UpdateControlMarkers(); UpdateControlDetail(); }
+    private void OnControlLanguageChanged(object? sender, EventArgs e) { UpdateControlMarkers(); _ = UpdateControlDetail(); }
     private static string ControlTool(WorkbenchControlOperation operation) => operation switch
     {
         WorkbenchControlOperation.DisplayPage => "ShowWorkbenchPage", WorkbenchControlOperation.DisplayBlock => "ShowWorkbenchBlock",

@@ -32,10 +32,9 @@ namespace TiaMcpConfigurator
         // Check for updates, then hand over to the existing updater with this window closed.
         private void ShowInstalledVersion()
         {
-            var settings = (TiaOpenness.Gui.Views.SettingsView)Window.FindName("SettingsContent");
-            settings.PackageText.Text = TiaOpenness.Gui.Views.SettingsView.ReadPackageName(root);
+            settingsPage.PackageText.Text = TiaOpenness.Gui.Views.SettingsView.ReadPackageName(root);
             string? installed = preview == null ? UpdateCheck.Installed(root) : MainViewModel.AppVersion.TrimStart('v');
-            settings.SetUpdateAvailability(installed != null, preview == null && UpdateCheck.IsSourceRepository(root));
+            settingsPage.SetUpdateAvailability(installed != null, preview == null && UpdateCheck.IsSourceRepository(root));
             if (installed == null)
                 SetLocalizedText("UpdateInstalledItem", TextBlock.TextProperty, "Config.EngineOutsideBundle");
             else
@@ -51,27 +50,28 @@ namespace TiaMcpConfigurator
 
         internal async Task CheckUpdateAsync(bool explicitRequest, string installed, Func<UpdateInfo> fetch)
         {
-            var check = Find<Button>("CheckUpdate");
-            Find<TextBlock>("UpdateStateItem").Visibility = Visibility.Visible;
+            var check = settingsPage.CheckUpdate;
+            var runUpdate = settingsPage.RunUpdate;
+            settingsPage.UpdateStateItem.Visibility = Visibility.Visible;
             check.IsEnabled = false; SetLocalizedText("UpdateStateItem", TextBlock.TextProperty, "Config.CheckingUpdate");
             try
             {
                 var info = await Task.Run(fetch);
-                latest = info;
+                Model.LatestUpdate = info;
                 if (info.UpdateAvailable)
                 {
                     var size = info.ZipSizeText.Length > 0 ? LocalizedText.Key("Config.UpdateSize", info.ZipSizeText) : LocalizedText.Empty;
                     SetLocalizedText("UpdateStateItem", TextBlock.TextProperty, "Config.UpdateAvailable", info.Latest, size);
                     if (explicitRequest) Notify(ToastKind.Info, LocalizedText.Key("Config.UpdateAvailable", info.Latest, size), "update");
-                    Find<Button>("RunUpdate").Visibility = Visibility.Visible;
-                    Find<Button>("RunUpdate").IsEnabled = !UpdateCheck.IsSourceRepository(root);
+                    runUpdate.Visibility = Visibility.Visible;
+                    runUpdate.IsEnabled = !UpdateCheck.IsSourceRepository(root);
                     Append(Loc.Current.T("Config.UpdateAvailableLog", installed, info.Latest, size, info.ReleaseUrl));
                 }
                 else
                 {
-                    SetLocalizedText("UpdateStateItem", TextBlock.TextProperty, "Config.UpToDate", info.Tag); Find<Button>("RunUpdate").Visibility = Visibility
-                        .Collapsed;
-                    Find<Button>("RunUpdate").IsEnabled = false;
+                    SetLocalizedText("UpdateStateItem", TextBlock.TextProperty, "Config.UpToDate", info.Tag);
+                    runUpdate.Visibility = Visibility.Collapsed;
+                    runUpdate.IsEnabled = false;
                     if (explicitRequest) Notify(ToastKind.Success, LocalizedText.Key("Config.UpToDate", info.Tag), "update");
                     Append(Loc.Current.T("Config.UpToDateLog", installed, info.Source));
                 }
@@ -98,6 +98,7 @@ namespace TiaMcpConfigurator
                 throw new InvalidOperationException(Loc.Current.T("Config.EnginesStillRunning", string.Join(Loc.Current["Config.ReasonSeparator"], running)));
             string updater = UpdateCheck.UpdaterPath(root);
             if (!File.Exists(updater)) throw new InvalidOperationException(Loc.Current.T("Config.UpdaterMissing", updater));
+            var latest = Model.LatestUpdate;
             string target = latest != null && latest.UpdateAvailable ? latest.Latest : Loc.Current["Config.LatestVersion"];
             if (TiaOpenness.Gui.Controls.WorkbenchMessageBox
                     .Show(Window, Loc.Current.T("Config.RunUpdatePrompt", root, target), Loc.Current["Config.RunUpdateCaption"], MessageBoxButton.OKCancel,

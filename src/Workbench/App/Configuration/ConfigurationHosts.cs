@@ -19,18 +19,15 @@ public sealed partial class ConfigurationView
     private bool refreshingHosts;
     private void InitializeHosts(bool enabled)
     {
-        ClickAsync("RefreshHosts", RefreshHostListAsync);
+        Run(RefreshHosts, Model.RefreshHosts);
         if (!enabled) return;
         hosts = new HostLifecycleService(DataLocations.Current.WorkbenchDataDirectory, TiaOpenness.Gui.ViewModels.MainViewModel.AppVersion);
         hostTimer.Tick += RefreshHostsTick;
         hostTimer.Start();
         _ = RefreshHostListAsync();
     }
-    private async void RefreshHostsTick(object? sender, EventArgs args)
-    {
-        try { await RefreshHostListAsync(); }
-        catch (Exception error) { Report(error); }
-    }
+    // The timer runs the same controlled command as the Refresh button; the command reports a failure.
+    private void RefreshHostsTick(object? sender, EventArgs args) => Model.RefreshHosts.Execute(null);
     private async Task RefreshHostListAsync()
     {
         if (hosts == null || refreshingHosts || closing) return;
@@ -47,14 +44,14 @@ public sealed partial class ConfigurationView
                     HostList.SelectedItem = found.FirstOrDefault(host => host.Pid == selected.Pid && host.StartTicks == selected.StartTicks);
             }
             if (server != null && !server.HasExited)
-                Find<Button>("StopServer").IsEnabled = !busy && found.FirstOrDefault(host => host.Pid == server.Id)?.CallInProgress != true;
+                StopServer.IsEnabled = !busy && found.FirstOrDefault(host => host.Pid == server.Id)?.CallInProgress != true;
         }
         finally { refreshingHosts = false; }
     }
-    private void OnRestartHost(object sender, RoutedEventArgs e) => ReviewHostAction((Button)sender, true);
-    private void OnStopHost(object sender, RoutedEventArgs e) => ReviewHostAction((Button)sender, false);
+    private async void OnRestartHost(object sender, RoutedEventArgs e) => await ReviewHostAction((Button)sender, true);
+    private async void OnStopHost(object sender, RoutedEventArgs e) => await ReviewHostAction((Button)sender, false);
 
-    private async void ReviewHostAction(Button button, bool restart)
+    private async Task ReviewHostAction(Button button, bool restart)
     {
         if (busy || button.DataContext is not VisibleHost host) return;
         try { await ChangeHost(host, restart); }

@@ -65,8 +65,8 @@ public sealed partial class ConfigurationView
             string label = adapter.Recommended ? Loc.Current["Config.Recommended"] : "LAN";
             var header = new TextBlock { Text = $"{adapter.Address}   {adapter.Name} · {label}" };
             var item = new MenuItem { Header = header, ToolTip = adapter.Description,
-                IsChecked = ServerAddress.Text == adapter.Address.ToString() };
-            item.Click += (_, _) => ServerAddress.Text = adapter.Address.ToString();
+                IsChecked = Model.Address == adapter.Address.ToString() };
+            item.Click += (_, _) => Model.Address = adapter.Address.ToString();
             menu.Items.Add(item);
         }
         if (menu.Items.Count == 0) menu.Items.Add(new MenuItem { Header = Loc.Current["Config.NoAdapters"], IsEnabled = false });
@@ -84,7 +84,7 @@ public sealed partial class ConfigurationView
         try
         {
             string engine = ConfigCore.Engine(root, SelectedVersion);
-            StdioCommand.Text = string.Join(" ", ConfigCore.LocalArguments(engine, SelectedVersion, TiaPath.Text).Prepend(engine).Select(ConfigCore.Quote));
+            StdioCommand.Text = string.Join(" ", ConfigCore.LocalArguments(engine, SelectedVersion, Model.TiaPath).Prepend(engine).Select(ConfigCore.Quote));
             CopyStdio.ToolTip = StdioCommand.Text;
             CopyStdio.IsEnabled = true;
         }
