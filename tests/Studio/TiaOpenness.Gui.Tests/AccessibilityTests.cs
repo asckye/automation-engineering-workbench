@@ -28,6 +28,7 @@ public sealed class AccessibilityTests(WpfContext wpf)
         var failures = new List<string>();
         int controls = 0, inputs = 0;
         foreach (var file in SourceScan.Markup.Where(f => f.Name.Contains(".Views.", StringComparison.Ordinal)
+            || f.Name.Contains(".Source.Pages.", StringComparison.Ordinal)
             || f.Name.Contains(".Configuration.", StringComparison.Ordinal) || f.Name.EndsWith(".MainWindow.xaml", StringComparison.Ordinal)))
         foreach (var element in XDocument.Parse(file.Text).Descendants().Where(e => interactive.Contains(e.Name.LocalName)))
         {

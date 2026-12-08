@@ -12,6 +12,7 @@ public sealed class PrimerVocabularyTests
     public void Pages_use_the_shared_vocabulary_and_never_define_visual_chrome()
     {
         var pages = SourceScan.Markup.Where(f => f.Name.Contains(".Views.", StringComparison.Ordinal)
+            || f.Name.Contains(".Source.Pages.", StringComparison.Ordinal)
             || f.Name.Contains(".Configuration.", StringComparison.Ordinal) || f.Name.EndsWith(".MainWindow.xaml", StringComparison.Ordinal)).ToArray();
         Assert.True(pages.Length >= 14);
         foreach (var page in pages)
