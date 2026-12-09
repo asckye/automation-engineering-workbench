@@ -28,6 +28,13 @@ namespace TiaOpenness.Core.Environment
             if (application == EnvironmentBundleFiles.WorkerExecutable("16")) yield return V16Whitelist + "\\" + application;
         }
 
+        // The root an application key belongs to, as the evidence names it: "AllowList" or "16.0\Whitelist".
+        internal static string RootName(string applicationKey)
+        {
+            const string openness = @"SOFTWARE\Siemens\Automation\Openness\";
+            return applicationKey.Substring(openness.Length, applicationKey.LastIndexOf('\\') - openness.Length);
+        }
+
         // TIA can keep several identities for the same executable under one key, e.g. Entry and Entry (1) after an update.
         internal static IEnumerable<AllowListEntry> ReadEntries(string applicationKey, Func<string, string[]> subKeys, Func<string, AllowListEntry?> read)
         {
@@ -64,7 +71,8 @@ namespace TiaOpenness.Core.Environment
         {
             var unversioned = entries.Where(entry => entry.Key != EnvironmentBundleFiles.WorkerExecutable("16")).ToArray();
             var text = new StringBuilder();
-            text.AppendLine("To register the current worker, verify its path in the TIA Portal Openness dialog and choose 'Yes to all'.");
+            text.AppendLine("To register the current worker, verify its path in the TIA Portal Openness dialog and choose 'Yes to all'. " +
+                "Any rebuilt or updated worker needs new values.");
             if (unversioned.Length == 0) return text.ToString().TrimEnd();
             text.AppendLine("For the workers listed below, an administrator can alternatively import these AllowList values:");
             text.AppendLine("Windows Registry Editor Version 5.00");

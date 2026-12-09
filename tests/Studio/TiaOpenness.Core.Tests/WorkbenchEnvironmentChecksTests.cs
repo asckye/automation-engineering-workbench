@@ -181,8 +181,10 @@ public sealed class WorkbenchEnvironmentChecksTests
         });
         var finding = fixture.Check("openness-allowlist");
         Assert.Equal(EnvironmentFindingStatus.Fail, finding.Status);
-        Assert.Contains(worker + ": AllowList entry differs", finding.Evidence);
+        // The evidence names the root of the entry that decided the difference.
+        Assert.Contains(worker + (staleUnversioned ? @": AllowList entry differs (hash)" : @": 16.0\Whitelist entry differs (hash)"), finding.Evidence);
         Assert.Contains("Yes to all", finding.Evidence);
+        Assert.Contains("rebuilt or updated worker needs new values", finding.Evidence);
         Assert.DoesNotContain("Windows Registry Editor", finding.Evidence);
     }
 
@@ -261,7 +263,7 @@ public sealed class WorkbenchEnvironmentChecksTests
         UseRegistry(fixture, new() { [OpennessAllowList.RegistryKey + "\\" + worker] = ignored, [V16Whitelist] = ignored });
         var finding = fixture.Check("openness-allowlist");
         Assert.Equal(EnvironmentFindingStatus.Fail, finding.Status);
-        Assert.Contains(worker + ": no AllowList entry", finding.Evidence);
+        Assert.Contains(worker + (release == "16" ? @": no AllowList or 16.0\Whitelist entry" : ": no AllowList entry"), finding.Evidence);
     }
 
     // A synthetic read-only registry: application key -> child keys in enumeration order. Returns the enumerated application keys.

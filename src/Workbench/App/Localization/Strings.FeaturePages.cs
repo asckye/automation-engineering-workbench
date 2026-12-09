@@ -385,10 +385,11 @@ internal static partial class Strings
         ("Env.FixOpennessAllowList",
                 "The Workbench reads the Entry and numbered Entry (N) records under AllowList and, for V16, also under 16.0\\Whitelist. " +
                 "A single entry must match the worker's path, modification time and SHA-256 hash. " +
-                "To register a worker, verify its path in the TIA Portal Openness dialog and choose “Yes to all”.",
+                "To register a worker, verify its path in the TIA Portal Openness dialog and choose “Yes to all”. " +
+                "The Workbench only reads these entries; it never writes the registry.",
                 "工作台只读检查 AllowList 下的 Entry 和 Entry (N) 等编号记录，V16 还会检查 16.0\\Whitelist。" +
                 "同一条记录的路径、修改时间和 SHA-256 哈希均须匹配当前 worker。" +
-                "如需长期授权，请在 TIA Portal 的 Openness 对话框核对 worker 路径后选择“全部是”。"),
+                "如需长期授权，请在 TIA Portal 的 Openness 对话框核对 worker 路径后选择“全部是”。工作台只读取这些条目，从不写注册表。"),
         ("Env.FixFirewall",
                 "Use the network configuration button in MCP & clients to create/enable the named TIA-MCP inbound TCP rule. The check covers its address, " +
                 "port, direction and allow action; it does not prove remote connectivity or override other firewall policies.",
