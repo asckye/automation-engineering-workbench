@@ -711,7 +711,7 @@ stdout 只输出一份信封 JSON，诊断写 stderr；用户要求的人类可�
 
 | 规则 | 依据 |
 |---|---|
-| MUST：工具名是 PascalCase 的“动词 + 领域对象 + 必要限定”，只用 ASCII 字母和数字；缩写写成单词形式（`Plc`、`Hmi`、`OpcUa`、`Db`）；动词取自闭集（含经批准的 `Prefill`、`Publish`），生成器检查全部工具名 | `eng/release/CatalogData.cs`；1.1 MCP-07 |
+| MUST：工具名是 PascalCase 的“动词 + 领域对象 + 必要限定”，只用 ASCII 字母和数字；缩写写成单词形式（`Plc`、`Hmi`、`OpcUa`、`Db`）；动词取自闭集（含经批准的 `Prefill`、`Publish`），生成器检查全部工具名 | `eng/release/Generators/CatalogData.cs`；1.1 MCP-07 |
 | MUST：名称不暴露 `Json`、`Xml`、`Xlsx` 等序列化格式；`SimaticMl`、`Aml`、`Scl`、`FlgNet` 是领域语言名，保留。单个对象用单数，批量操作用复数；新 `Manage*` 工具 SHOULD 用单数对象类型，已有名称的改名逐项由维护者决定 | 1.1 MCP-08 |
 | MUST：直接调用、`CallTool`、`PreviewToolCall` 和大响应寄存层都精确匹配工具名；注册时拒绝仅大小写不同的名称 | 第 4.12 节 |
 | MUST：描述以 `[层][域][操作]` 开头，操作类别取自第 4.10 节的闭集 | `ToolMetadata` |

@@ -105,7 +105,7 @@ dotnet run --project eng/release -- scorecard
 dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-build/scorecard-review -ReviewedSample 4
 ```
 
-该命令只读源码和已有结果，不启动测量作业，不进入 `merge-check` 或 `prepare`，不阻塞合并或发布。除选项错误返回 64 外返回 0；输出失败会打印原因。可用 `-PublicApiRoot <目录>` 指定本地八版 SDK，`-Previous <scorecard.json>` 指定比较报告，`-Seed <文本>` 指定抽样种子。分档是待批准的建议，见 [ScorecardBands.cs](../../eng/release/ScorecardBands.cs)。报告不设总分；每个维度采用其已测指标最低分，有缺失项则标为 `partial`。
+该命令只读源码和已有结果，不启动测量作业，不进入 `merge-check` 或 `prepare`，不阻塞合并或发布。除选项错误返回 64 外返回 0；输出失败会打印原因。可用 `-PublicApiRoot <目录>` 指定本地八版 SDK，`-Previous <scorecard.json>` 指定比较报告，`-Seed <文本>` 指定抽样种子。分档是待批准的建议，见 [ScorecardBands.cs](../../eng/release/Scorecard/ScorecardBands.cs)。报告不设总分；每个维度采用其已测指标最低分，有缺失项则标为 `partial`。
 
 默认输出为主检出的 `bin-build/scorecard/<yyyyMMdd-HHmmss>-<sha>/`，包括 `scorecard.md`、`scorecard.json` 和 `sample.txt`；两个报告均记录耗时，默认比较该目录下最近的已有报告。主检出通过 Git 的公共目录定位，失败时使用当前根目录。`sample.txt` 从基准（默认最近的 `v*` 标签）到 HEAD 变动的 `src/**/*.cs` 按 SHA-256 确定十个文件，默认种子为发布标签；独立 AI 审查者按名字清楚、注释解释原因、方法单一职责和周边一致性评分，再以 `-ReviewedSample` 填入平均分。命令本身不调用 AI。
 
@@ -130,7 +130,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `operator-host` | 68 | 0 |
 | `generation-planning` | 260 | 0 |
 | `generation-model` | 129 | 0 |
-| `release-tool` | 739 | 0 |
+| `release-tool` | 748 | 0 |
 | `kept-code` | 5,155 | 0 |
 | `version-policy` | 10 | 0 |
 | `write-guard` | 8 | 0 |

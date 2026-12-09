@@ -70,7 +70,7 @@
 ## 2 身份
 | 项目 | 值 |
 |---|---|
-| 工具名 | `<ToolName>`（动词在 `eng/release/CatalogData.cs` 的闭集中） |
+| 工具名 | `<ToolName>`（动词在 `eng/release/Generators/CatalogData.cs` 的闭集中） |
 | 描述前缀 | `[<层>][<域>][<操作>]` |
 | 分类 | UI、SESSION、READ、WRITE、FILE、OFFLINE、ONLINE、ONLINE-WRITE、EXECUTE 之一，登记在 `ToolMetadata` 或 `[ToolClassification]` |
 | 注解 | 四个 hint 的值与理由 |
