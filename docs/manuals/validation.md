@@ -130,7 +130,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `operator-host` | 68 | 0 |
 | `generation-planning` | 260 | 0 |
 | `generation-model` | 129 | 0 |
-| `release-tool` | 804 | 0 |
+| `release-tool` | 813 | 0 |
 | `kept-code` | 5,155 | 0 |
 | `version-policy` | 10 | 0 |
 | `write-guard` | 8 | 0 |
@@ -216,6 +216,10 @@ dotnet run --project eng/release -- generate-tool-counts
 ### 工具契约兼容检查
 
 八个发布键分别通过 `Snapshot-ToolContracts.py capture --exe` 从对应宿主捕获工具定义，再用 `compare --baseline manifest/contracts/v4/baseline --current <捕获目录>` 检查。基线守护八版工具名称、输入与输出 schema、注解、描述哈希、行为能力及八版 lite 名单；格式 2 在每个文件的 `schemas` 表中保存输出 schema，由工具的 `outputSchemaSha256` 引用，加载时还原完整输出 schema，捕获文件与基线仍逐字节比较。删除工具或参数、新增必填参数以及类型、枚举、默认值变化均须审查，不能只运行离线 `verify` 代替实际捕获。逐工具响应基线的移除范围见上文；契约快照继续保留。
+
+### 原生调用点比较
+
+拆分适配器类时用 `compare-native-coverage -Base <dll|json> -Head <dll|json> -Map <json> [-Report <json>]` 证明八版织入的原生调用点不变：按（规范化调用方、目标成员、类别、操作码）多重集比较，织入器哈希或清单格式版本不同即失败。映射可以是调用方移动条目数组 `[{"from", "to", "methods"}]`，也可以是对象 `{"types": [{"from", "to"}], "callers": [...]}`。`types` 写类型改名（嵌套类型改为顶层、私有嵌套类型随文件移到另一个类），拼写与清单一致，例如 ``{"from": "TiaMcp.Adapters.PlcFoundationEngine/Located`1", "to": "TiaMcp.Adapters.Located`1"}``；比较前先在基线一侧的调用方、返回类型、参数、目标成员和泛型参数中按完整类型名替换，嵌套在该类型中的类型随之改名，再应用 `callers`。每个 `from` 必须出现在基线清单、每个 `to` 必须出现在目标清单，改名不得使两个不同的基线键合并，否则失败并写明原因；报告的 `typeRenames` 列出每项改名及其改动的基线键数。不含 `types` 的映射行为与报告不变。不手改清单 JSON 代替类型改名。
 
 ### 注释与 MCP 中文门禁
 

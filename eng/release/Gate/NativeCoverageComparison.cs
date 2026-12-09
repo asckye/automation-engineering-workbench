@@ -48,6 +48,13 @@ internal static class NativeCoverageComparison
 
     internal sealed record MapEntry(string From, string To, IReadOnlyList<MethodMap>? Methods);
 
+    /// <summary>A type renamed between base and head (a nested type made top-level, or moved with its file to another owner),
+    /// spelled as the inventory spells type names.</summary>
+    internal sealed record TypeRename(string From, string To);
+
+    /// <summary>The map: type renames applied to every base type name first, then caller moves.</summary>
+    internal sealed record NativeMap(IReadOnlyList<TypeRename> Types, IReadOnlyList<MapEntry> Callers);
+
     internal sealed record Result(JsonObject Report, IReadOnlyList<string> Problems)
     {
         internal bool Passed => Problems.Count == 0;
@@ -79,6 +86,8 @@ internal static class NativeCoverageComparison
             + $"{result.Report["movedMethods"]!.AsArray().Count} moved caller pair(s), {result.Problems.Count} difference(s)");
         foreach (var category in totals["categories"]!.AsObject())
             Console.WriteLine($"  {category.Key}: base {category.Value!["base"]}, head {category.Value!["head"]}");
+        foreach (var type in result.Report["typeRenames"]?.AsArray() ?? [])
+            Console.WriteLine($"  type rename: {type!["from"]} -> {type["to"]}, {type["keys"]} base key(s)");
         Console.WriteLine("  note: " + OverloadNote);
         if (result.Passed) return 0;
         foreach (var problem in result.Problems.Take(50)) Console.Error.WriteLine("  " + problem);
@@ -131,13 +140,41 @@ internal static class NativeCoverageComparison
         catch (JsonException ex) { throw new ReleaseException($"Invalid coverage inventory {path}: {ex.Message}"); }
     }
 
-    internal static IReadOnlyList<MapEntry> ReadMap(string json)
+    /// <summary>Reads a map: either the array of caller entries, or an object {"types": [{from, to}], "callers": [entries]}
+    /// whose optional types rename type names on the base side before the callers are mapped.</summary>
+    internal static NativeMap ReadMap(string json)
     {
-        var entries = new List<MapEntry>();
         JsonNode? parsed;
         try { parsed = JsonNode.Parse(json); }
         catch (JsonException ex) { throw new ReleaseException($"The map is not valid JSON: {ex.Message}", 64); }
-        var root = parsed as JsonArray ?? throw new ReleaseException("The map must be a JSON array of {from, to, methods} entries.", 64);
+        if (parsed is JsonArray array) return new([], ReadCallers(array));
+        var root = parsed as JsonObject ?? throw new ReleaseException("The map must be a JSON array of {from, to, methods} entries "
+            + "or an object with types and callers.", 64);
+        foreach (var property in root)
+            if (property.Key is not ("types" or "callers")) throw new ReleaseException($"Unknown map field '{property.Key}'.", 64);
+        var callers = root["callers"] as JsonArray ?? throw new ReleaseException("Map field 'callers' must be an array.", 64);
+        var types = new List<TypeRename>();
+        if (root.ContainsKey("types"))
+        {
+            foreach (var node in root["types"] as JsonArray ?? throw new ReleaseException("Map field 'types' must be an array.", 64))
+            {
+                var entry = node as JsonObject ?? throw new ReleaseException("Every type rename must be an object.", 64);
+                foreach (var property in entry)
+                    if (property.Key is not ("from" or "to")) throw new ReleaseException($"Unknown type rename field '{property.Key}'.", 64);
+                string from = NonEmpty(entry["from"], "from"), to = NonEmpty(entry["to"], "to");
+                if (from == to) throw new ReleaseException($"Type rename {from}: from and to are equal.", 64);
+                if (types.Any(t => t.From == from)) throw new ReleaseException($"Type rename {from} is listed twice.", 64);
+                types.Add(new(from, to));
+            }
+            // An empty list would silently rename nothing; omit "types" instead.
+            if (types.Count == 0) throw new ReleaseException("Map field 'types' is empty.", 64);
+        }
+        return new(types, ReadCallers(callers));
+    }
+
+    private static List<MapEntry> ReadCallers(JsonArray root)
+    {
+        var entries = new List<MapEntry>();
         foreach (var node in root)
         {
             var entry = node as JsonObject ?? throw new ReleaseException("Every map entry must be an object.", 64);
@@ -183,8 +220,9 @@ internal static class NativeCoverageComparison
             Field(site, "category"), Field(site, "opcode"))).ToArray();
     }
 
-    internal static Result Compare(JsonNode baseInventory, JsonNode headInventory, IReadOnlyList<MapEntry> map)
+    internal static Result Compare(JsonNode baseInventory, JsonNode headInventory, NativeMap nativeMap)
     {
+        var map = nativeMap.Callers;
         var problems = new List<string>();
         // A different weaver or inventory format changes the sites by itself; never let that pass as a moved-site result.
         string Header(JsonNode inventory, string name) => inventory[name]?.ToJsonString() ?? "missing";
@@ -199,11 +237,12 @@ internal static class NativeCoverageComparison
                 + $"head {Header(headInventory, "instrumenterSha256")}; build both sides with the same -p:NativeCallWeaverPath");
         var baseSites = Sites(baseInventory, "base");
         var headSites = Sites(headInventory, "head");
+        var typeRenames = RenameTypes(baseSites, headSites, nativeMap.Types, problems, out var renamedSites);
         var moved = new Dictionary<(string Old, string New), Dictionary<string, int>>();
         var methodHits = map.Where(e => e.Methods != null).SelectMany(e => e.Methods!.Select(m => (e.From, m.Method)))
             .Distinct().ToDictionary(k => k, _ => 0);
         var mapped = new List<Site>(baseSites.Count);
-        foreach (var site in baseSites)
+        foreach (var site in renamedSites)
         {
             var (caller, hit) = MapCaller(site.Caller, map);
             if (hit is { } key) methodHits[key]++;
@@ -260,7 +299,50 @@ internal static class NativeCoverageComparison
             ["notes"] = new JsonArray(OverloadNote),
             ["problems"] = new JsonArray(problems.Select(p => (JsonNode?)p).ToArray())
         };
+        // A map without types keeps the report it had before type renames existed.
+        if (typeRenames != null) report.Insert(report.IndexOf("movedMethods"), "typeRenames", typeRenames);
         return new(report, problems);
+    }
+
+    /// <summary>Matches a whole type name: not preceded by a name character, namespace dot or nesting slash, and not followed by
+    /// a name character, dot or generic arity backtick. A type nested in the renamed type ("From/Inner") is renamed with it.</summary>
+    private static Regex TypeNamePattern(IEnumerable<string> names) => new(
+        @"(?<![\w`.$/])(?:" + string.Join("|", names.OrderByDescending(n => n.Length).Select(Regex.Escape)) + @")(?![\w`.$])",
+        RegexOptions.CultureInvariant);
+
+    /// <summary>Applies the type renames to every caller and member of the base sites. Each from must name a type in the base
+    /// inventory and each to a type in the head inventory, and no two distinct base keys may become one; the report lists
+    /// every rename with the number of distinct base keys it changed. Returns null when the map has no type renames.</summary>
+    private static JsonArray? RenameTypes(IReadOnlyList<Site> baseSites, IReadOnlyList<Site> headSites, IReadOnlyList<TypeRename> types,
+        List<string> problems, out IReadOnlyList<Site> renamed)
+    {
+        renamed = baseSites;
+        if (types.Count == 0) return null;
+        static bool Names(IReadOnlyList<Site> sites, Regex pattern) => sites.Any(s => pattern.IsMatch(s.Caller) || pattern.IsMatch(s.Member));
+        foreach (var type in types)
+        {
+            if (!Names(baseSites, TypeNamePattern([type.From])))
+                problems.Add($"type rename from not found in the base inventory: {type.From}");
+            if (!Names(headSites, TypeNamePattern([type.To])))
+                problems.Add($"type rename to not found in the head inventory: {type.To}");
+        }
+        var targets = types.ToDictionary(t => t.From, t => t.To, StringComparer.Ordinal);
+        var all = TypeNamePattern(targets.Keys);
+        var touched = types.ToDictionary(t => t.From, _ => new HashSet<Site>(), StringComparer.Ordinal);
+        string Rename(string text, Site key) => all.Replace(text, match =>
+        {
+            touched[match.Value].Add(key);
+            return targets[match.Value];
+        });
+        var renamedKeys = new Dictionary<Site, Site>();
+        foreach (var key in baseSites.Distinct())
+            renamedKeys[key] = key with { Caller = Rename(key.Caller, key), Member = Rename(key.Member, key) };
+        foreach (var group in renamedKeys.GroupBy(p => p.Value).Where(g => g.Count() > 1).OrderBy(g => g.Key, SiteOrder.Instance))
+            problems.Add($"type renames collapse {group.Count()} distinct base keys into one: {group.Key.Caller} -> {group.Key.Member} "
+                + $"[{group.Key.Category}, {group.Key.Opcode}]");
+        renamed = baseSites.Select(site => renamedKeys[site]).ToArray();
+        return new JsonArray(types.Select(t => (JsonNode?)new JsonObject { ["from"] = t.From, ["to"] = t.To,
+            ["keys"] = touched[t.From].Count }).ToArray());
     }
 
     private static Dictionary<Site, int> Count(IEnumerable<Site> sites)

@@ -40,7 +40,7 @@ public sealed class NativeCoverageComparisonTests
             ["count"] = count ?? array.Count, ["sites"] = array };
     }
 
-    private static IReadOnlyList<NativeCoverageComparison.MapEntry> Map(string json) => NativeCoverageComparison.ReadMap(json);
+    private static NativeCoverageComparison.NativeMap Map(string json) => NativeCoverageComparison.ReadMap(json);
 
     private static readonly string NetworkMap = $$"""
         [{ "from": "{{Engine}}", "to": "{{Network}}", "methods": ["HardwareCreateSubnet", "HardwareFindSubnet", "HardwareListSubnets"] }]
@@ -223,6 +223,103 @@ public sealed class NativeCoverageComparisonTests
         finally { Directory.Delete(root, true); }
     }
 
+    private const string Located = Engine + "/Located`1";
+    private const string TopLocated = "TiaMcp.Adapters.Located`1";
+    private const string Source = Engine + "/ExternalSource";
+    private const string MovedSource = Network + "/ExternalSource";
+
+    private static string TypeMap(string types) => $$"""{ "types": [{{types}}], "callers": {{NetworkMap}} }""";
+
+    private static readonly string TypeRenames = $$"""
+        { "from": "{{Located}}", "to": "{{TopLocated}}" }, { "from": "{{Source}}", "to": "{{MovedSource}}" }
+        """;
+
+    /// <summary>Sites that name the renamed types in a caller return type, a parameter, a member generic argument and as the
+    /// caller's own (nested) type, plus a type whose name only starts with a renamed name.</summary>
+    private static (string Caller, string Member, string Category, string Opcode)[] Typed(string located, string source,
+        IEnumerable<(string Caller, string Member, string Category, string Opcode)>? sites = null) =>
+        (sites ?? Base()).Concat(
+        [
+            ($"{located}<Siemens.Engineering.SW.PlcSoftware> {Engine}::Software()", Projects, "direct", "callvirt"),
+            ($"System.Object {Engine}::Walk()", $"System.Boolean System.Linq.Enumerable::Any<{located}<Siemens.Engineering.HW.Subnet>>"
+                + $"(System.Collections.Generic.IEnumerable`1<{located}<Siemens.Engineering.HW.Subnet>>)", "direct", "call"),
+            ($"System.String {located}/<>c::<get_Name>b__#_0(T)", Name, "direct", "callvirt"),
+            ($"System.Void {Engine}::Import({source})", Find, "direct", "callvirt"),
+            ($"System.Void {Engine}::List({Engine}/ExternalSourceList)", Find, "direct", "callvirt"),
+        ]).ToArray();
+
+    [Fact]
+    public void TypeRenamesApplyToCallersMembersReturnTypesAndGenericArguments()
+    {
+        var before = Typed(Located, Source);
+        var after = Typed(TopLocated, MovedSource, MovedHead());
+        var result = NativeCoverageComparison.Compare(Inventory(before), Inventory(after), Map(TypeMap(TypeRenames)));
+        Assert.True(result.Passed, string.Join("\n", result.Problems));
+        var renames = result.Report["typeRenames"]!.AsArray();
+        Assert.Equal(2, renames.Count);
+        Assert.Equal(Located, renames[0]!["from"]!.GetValue<string>());
+        Assert.Equal(TopLocated, renames[0]!["to"]!.GetValue<string>());
+        Assert.Equal(3, renames[0]!["keys"]!.GetValue<int>());
+        Assert.Equal(1, renames[1]!["keys"]!.GetValue<int>());
+
+        // The caller map alone leaves every site that names a renamed type one-sided.
+        var untyped = NativeCoverageComparison.Compare(Inventory(before), Inventory(after), Map(NetworkMap));
+        Assert.Equal(8, untyped.Problems.Count);
+        Assert.All(untyped.Problems, p => Assert.StartsWith("only in ", p, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void TypeRenameFromMissingInTheBaseFails()
+    {
+        // A part of a type name is not a type name.
+        string types = $$"""{ "from": "{{Engine}}/Locat", "to": "{{TopLocated}}" }""";
+        var result = NativeCoverageComparison.Compare(Inventory(Typed(Located, Source)), Inventory(Typed(TopLocated, Source)),
+            Map($$"""{ "types": [{{types}}], "callers": [] }"""));
+        Assert.Contains($"type rename from not found in the base inventory: {Engine}/Locat", result.Problems);
+        Assert.False(result.Report["passed"]!.GetValue<bool>());
+        Assert.Equal(0, result.Report["typeRenames"]![0]!["keys"]!.GetValue<int>());
+    }
+
+    [Fact]
+    public void TypeRenameToMissingInTheHeadFails()
+    {
+        string types = $$"""{ "from": "{{Located}}", "to": "TiaMcp.Adapters.Nowhere`1" }""";
+        var result = NativeCoverageComparison.Compare(Inventory(Typed(Located, Source)), Inventory(Typed(TopLocated, Source)),
+            Map($$"""{ "types": [{{types}}], "callers": [] }"""));
+        Assert.Contains("type rename to not found in the head inventory: TiaMcp.Adapters.Nowhere`1", result.Problems);
+        Assert.DoesNotContain(result.Problems, p => p.StartsWith("type rename from", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void TypeRenameThatCollapsesBaseKeysFails()
+    {
+        // The base already names both types in otherwise equal keys; the rename would merge them and hide a lost site.
+        var use = (Caller: $"System.Void {Engine}::Use({Located}<T>)", Member: Projects, Category: "direct", Opcode: "callvirt");
+        var before = Base().Append(use).Append(use with { Caller = $"System.Void {Engine}::Use({TopLocated}<T>)" });
+        var after = Base().Append(use with { Caller = $"System.Void {Engine}::Use({TopLocated}<T>)" })
+            .Append(use with { Caller = $"System.Void {Engine}::Use({TopLocated}<T>)" });
+        string types = $$"""{ "from": "{{Located}}", "to": "{{TopLocated}}" }""";
+        var result = NativeCoverageComparison.Compare(Inventory(before), Inventory(after), Map($$"""{ "types": [{{types}}], "callers": [] }"""));
+        Assert.Equal($"type renames collapse 2 distinct base keys into one: System.Void {Engine}::Use({TopLocated}<T>) -> {Projects} "
+            + "[direct, callvirt]", Assert.Single(result.Problems));
+        Assert.False(result.Passed);
+    }
+
+    [Fact]
+    public void MapWithoutTypesIsUnchanged()
+    {
+        var map = Map(NetworkMap);
+        Assert.Empty(map.Types);
+        var callers = Map($$"""{ "callers": {{NetworkMap}} }""");
+        var before = Typed(Located, Source);
+        var after = Typed(TopLocated, MovedSource);
+        var array = NativeCoverageComparison.Compare(Inventory(before), Inventory(after), map);
+        var named = NativeCoverageComparison.Compare(Inventory(before), Inventory(after), callers);
+        Assert.True(JsonNode.DeepEquals(array.Report, named.Report));
+        Assert.False(array.Report.ContainsKey("typeRenames"));
+        Assert.Equal(array.Problems, named.Problems);
+    }
+
     [Fact]
     public void CompiledMemberSetsMustMatch()
     {
@@ -292,6 +389,9 @@ public sealed class NativeCoverageComparisonTests
     [InlineData("""[{ "from": "A", "to": "B", "methods": [1] }]""", "Map field 'method' must be a non-empty string.")]
     [InlineData("""[{ "from": "A", "to": "B", "methods": [{ "method": "M", "as": 2 }] }]""", "Map field 'as' must be a non-empty string.")]
     [InlineData("""[1]""", "Every map entry must be an object.")]
+    [InlineData("""{ "types": [], "callers": [] }""", "Map field 'types' is empty.")]
+    [InlineData("""{ "types": [{ "from": "A", "to": "A" }], "callers": [] }""", "Type rename A: from and to are equal.")]
+    [InlineData("""{ "types": [{ "from": "A", "to": "B" }] }""", "Map field 'callers' must be an array.")]
     public void MapInputErrorsAreUsageErrors(string json, string message)
     {
         var error = Assert.Throws<ReleaseException>(() => Map(json));
