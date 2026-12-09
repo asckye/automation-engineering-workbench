@@ -34,9 +34,11 @@ namespace TiaOpenness.Shared
         internal const string PairReplacePattern = @"(?i)\b([\w.-]*(?:" + SensitiveNames.AssignmentMarkerAlternation + @")[\w.-]*\s*[=:]\s*)[^\s&;,""'<>]+";
         private static readonly JsonSerializerOptions DisplayOptions = new JsonSerializerOptions
         { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+        // Indentation counts towards the journal limit and becomes visible text when JSON is embedded in a string.
+        private static readonly JsonSerializerOptions StableDisplayOptions = new JsonSerializerOptions(DisplayOptions) { NewLine = "\r\n" };
 
         public static string Redact(string json)
-            => Bound(Sanitize(json, boundedText: false, forDisplay: true));
+            => Bound(Sanitize(json, boundedText: false, forDisplay: true, Sensitive, StableDisplayOptions));
 
         // Hash inputs have no display limits. Do not substitute secrets collected from
         // other positions: that would make an ordinary argument depend on the secret.
@@ -217,13 +219,13 @@ namespace TiaOpenness.Shared
         public static string Sanitize(string json, bool boundedText) => Sanitize(json, boundedText, forDisplay: false);
 
         public static string Sanitize(string json, bool boundedText, bool forDisplay)
-            => Sanitize(json, boundedText, forDisplay, Sensitive);
+            => Sanitize(json, boundedText, forDisplay, Sensitive, DisplayOptions);
 
         public static string SanitizeApprovalCard(string json, bool forDisplay = false)
             => Sanitize(json, boundedText: true, forDisplay,
-                key => IsCredentialName(key) || key.Equals(SensitiveNames.PreviewTokenField, StringComparison.OrdinalIgnoreCase));
+                key => IsCredentialName(key) || key.Equals(SensitiveNames.PreviewTokenField, StringComparison.OrdinalIgnoreCase), DisplayOptions);
 
-        private static string Sanitize(string json, bool boundedText, bool forDisplay, Func<string, bool> sensitive)
+        private static string Sanitize(string json, bool boundedText, bool forDisplay, Func<string, bool> sensitive, JsonSerializerOptions options)
         {
             try
             {
@@ -232,7 +234,7 @@ namespace TiaOpenness.Shared
                 Collect(node, secrets, 0, boundedText, sensitive, argumentObject: true);
                 if (node is JsonValue value && value.TryGetValue<string>(out var text)) node = JsonValue.Create(Text(text, secrets, 0, boundedText, sensitive));
                 else Scrub(node, secrets, 0, boundedText, sensitive, argumentObject: true);
-                return (forDisplay ? CleanDisplay(node) : node)?.ToJsonString(DisplayOptions) ?? "null";
+                return (forDisplay ? CleanDisplay(node) : node)?.ToJsonString(options) ?? "null";
             }
             catch (Exception ex) when (ex is JsonException || ex is ArgumentException || ex is RegexMatchTimeoutException)
             { return Hidden; }
@@ -395,7 +397,7 @@ namespace TiaOpenness.Shared
             {
                 if (depth >= ReviewDepthLimit || !Embedded(text, out var embedded)) return Hidden;
                 Scrub(embedded, secrets, depth + 1, boundedText, sensitive);
-                text = embedded?.ToJsonString(DisplayOptions) ?? "null";
+                text = embedded?.ToJsonString(StableDisplayOptions) ?? "null";
             }
             foreach (var secret in secrets.OrderByDescending(s => s.Length)) text = text.Replace(secret, Hidden);
             return RedactFreeText(text, _ => Hidden, boundedText);

@@ -204,6 +204,18 @@ namespace TiaMcp.Engine.Tests
         }
 
         [Fact]
+        public void Embedded_approval_json_uses_stable_indentation_and_preserves_message_line_endings()
+        {
+            const string note = "a\rb\nc\r\nd";
+            var embedded = JsonSerializer.Serialize(new { note, password = "private-fixture" });
+            var arguments = JsonSerializer.Serialize(new { details = embedded });
+            var sanitised = JsonNode.Parse(CallJournalPayload.SanitizeApprovalCard(arguments))!;
+            var details = sanitised["details"]!.GetValue<string>();
+            Assert.Equal("{\r\n  \"note\": \"a\\rb\\nc\\r\\nd\",\r\n  \"password\": \"••••\"\r\n}", details);
+            Assert.Equal(note, (string?)JsonNode.Parse(details)!["note"]);
+        }
+
+        [Fact]
         public void Approval_card_shows_user_data_with_key_like_names()
         {
             var writes = new[] { new { name = "Door_Key", value = 41 }, new { name = "TokenCount", value = 72 } };
@@ -218,7 +230,7 @@ namespace TiaMcp.Engine.Tests
             Assert.Equal(CallJournalPayload.Hidden, (string?)shown["moduleAccessPassword"]);
             var expectedAttributes = new object[] { new { key = "WebPassword", value = CallJournalPayload.Hidden }, new { key = "Door_Key", value = 19 } };
             var formatted = JsonSerializer.Serialize(expectedAttributes, new JsonSerializerOptions {
-                WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+                WriteIndented = true, NewLine = "\r\n", Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
             Assert.Equal(CallJournalPayload.DisplayText(formatted), (string?)shown["propertiesJson"]);
             var target = Assert.Single(card.Operations).Target;
             foreach (var write in writes)
