@@ -28,6 +28,7 @@ public sealed class AccessibilityTests(WpfContext wpf)
         var failures = new List<string>();
         int controls = 0, inputs = 0;
         foreach (var file in SourceScan.Markup.Where(f => f.Name.Contains(".Views.", StringComparison.Ordinal)
+            || f.Name.Contains(".Source.Pages.", StringComparison.Ordinal)
             || f.Name.Contains(".Configuration.", StringComparison.Ordinal) || f.Name.EndsWith(".MainWindow.xaml", StringComparison.Ordinal)))
         foreach (var element in XDocument.Parse(file.Text).Descendants().Where(e => interactive.Contains(e.Name.LocalName)))
         {
@@ -112,7 +113,7 @@ public sealed class AccessibilityTests(WpfContext wpf)
                     {
                         var files = DesktopCapture.Descendants<Button>(window.VersionControlContent)
                             .Where(button => button.IsVisible && button.Tag is Contracts.Models.MappedObjectInfo).ToArray();
-                        Assert.Contains(files, button => ((Contracts.Models.MappedObjectInfo)button.Tag).FilePath.Contains('_'));
+                        Assert.Contains(files, button => ((Contracts.Models.MappedObjectInfo)button.Tag).FilePath!.Contains('_'));
                         foreach (var button in files)
                         {
                             var path = ((Contracts.Models.MappedObjectInfo)button.Tag).FilePath;

@@ -15,6 +15,11 @@ namespace TiaMcp.Logic.Generation
     {
         public static IReadOnlyList<string> Phases { get; } = Array.AsReadOnly(new[] { "project", "hardware", "network", "plcStructure", "plcTypes",
             "plcLibrary", "plcProgram", "plcTags", "alarms", "hmi", "compile", "cleanup", "save", "record" });
+        // Library UDTs get their own phase after plcTypes, so an unavailable library UDT never blocks SCL UDTs. It is listed in a plan only
+        // when the plan uses it, which keeps every other plan (and the Phases contract list) unchanged.
+        internal const string LibraryTypesPhase = "plcLibraryTypes";
+        private static readonly List<string> Ordered = Phases.Take(Phases.ToList().IndexOf("plcLibrary")).Concat(new[] { LibraryTypesPhase })
+            .Concat(Phases.Skip(Phases.ToList().IndexOf("plcLibrary"))).ToList();
 
         public static GenerationPlanningResult Build(StandardPackage package, string machineJson, ProjectModel? observed, GenerationPlanningOptions options,
             IEnumerable<StandardPackage>? inheritedPackages = null)
@@ -65,6 +70,10 @@ namespace TiaMcp.Logic.Generation
             private readonly Dictionary<string, string> callGroups = new Dictionary<string, string>(StringComparer.Ordinal);
             private readonly Dictionary<string, string[]> sourceReferences = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
             private readonly List<GenerationArtifact> artifacts = new List<GenerationArtifact>();
+            private readonly List<GenerationLibraryRequest> libraryRequests = new List<GenerationLibraryRequest>();
+            private readonly List<(string FromId, Entry From, Entry To)> libraryEdges = new List<(string, Entry, Entry)>();
+            private readonly List<(string Station, string Id, Entry Entry, string Required)> libraryRequires =
+                new List<(string, string, Entry, string)>();
             private readonly GenerationPlan plan;
 
             internal Expansion(StandardPackage package, string machineJson, ProjectModel? observed, GenerationPlanningOptions options,
@@ -139,6 +148,7 @@ namespace TiaMcp.Logic.Generation
                 foreach (var device in OrderedDevices()) Expand(device, tagsOnly: true);
                 foreach (var device in OrderedDevices()) Expand(device, tagsOnly: false);
                 CallBlocks();
+                LibraryRequires();
                 ResolveReferences();
                 var differences = ProjectModelComparison.Compare(expected, observed, options).ToDictionary(d => d.Key, StringComparer.OrdinalIgnoreCase);
                 plan.Objects = ProjectModelComparison.Describe(expected);
@@ -232,7 +242,7 @@ namespace TiaMcp.Logic.Generation
                 if (steps.Count != 0)
                 {
                     var order = ImportDependencyPlanner.BuildGeneration(steps.Values.OrderBy(s => s.Key, StringComparer.Ordinal).Select(s => new ImportOrderItem
-                    { Id = s.Key, Target = s.Phase, Priority = Phases.ToList().IndexOf(s.Phase), Dependencies = s.DependsOn.ToArray() }).ToArray());
+                    { Id = s.Key, Target = s.Phase, Priority = Ordered.IndexOf(s.Phase), Dependencies = s.DependsOn.ToArray() }).ToArray());
                     if (!order.Valid)
                         throw new GenerationValidationException(order.Issues
                             .Select(i => new GenerationValidationError("/steps/" + i.Id, "dependency", i.Message)));
@@ -244,13 +254,15 @@ namespace TiaMcp.Logic.Generation
                             .ToList(); plan.Steps.Add(step);
                     }
                 }
-                plan.Unavailable = Phases.Where(unavailable.ContainsKey)
+                plan.Phases = Ordered.Where(p => p != LibraryTypesPhase || entries.Values.Any(e => e.Phase == LibraryTypesPhase)).ToList();
+                plan.Unavailable = plan.Phases.Where(unavailable.ContainsKey)
                     .Select(phase => new GenerationPlanUnavailableItem { Phase = phase, Reason = string.Join(" ", unavailable[phase]) }).ToList();
                 var orderedArtifacts = artifacts.OrderBy(a => a.Path, StringComparer.Ordinal).ToArray();
                 plan.Artifacts = orderedArtifacts.Select(a => new FileDigest { Path = a.Path, Sha256 = a.Sha256 }).ToList();
                 Reviews();
                 plan.PlanHash = GenerationDocuments.PlanHash(GenerationDocuments.Canonical(plan));
-                return new GenerationPlanningResult(plan, expected, Array.AsReadOnly(orderedArtifacts), options.ArtifactRoot);
+                return new GenerationPlanningResult(plan, expected, Array.AsReadOnly(orderedArtifacts), options.ArtifactRoot) {
+                    LibraryRequests = libraryRequests.AsReadOnly() };
 
                 void Unavailable(string phase, string reason)
                 {

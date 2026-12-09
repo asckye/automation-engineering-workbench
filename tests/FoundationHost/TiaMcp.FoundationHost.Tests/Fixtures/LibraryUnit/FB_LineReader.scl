@@ -1,0 +1,11 @@
+// Authored in the FB_DelayPulse.scl source layout for the reusable-block extractor tests.
+// Impure: reads a member of the global data block "DB_Global" directly.
+FUNCTION_BLOCK "FB_LineReader"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+VAR_OUTPUT
+    value : Int;
+END_VAR
+BEGIN
+    #value := "DB_Global".x;
+END_FUNCTION_BLOCK

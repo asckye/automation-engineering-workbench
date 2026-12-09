@@ -588,7 +588,7 @@ internal sealed class FoundationV4Tool : McpServerTool
                 JsonNode? body;
                 try
                 {
-                    body = inner is GenerationTool
+                    body = inner is GenerationTool or OfflineHelpTool
                         ? result.StructuredContent ?? JsonNode.Parse((result.Content.FirstOrDefault() as TextContentBlock)?.Text ?? "null")
                         : JsonNode.Parse(((TextContentBlock)result.Content.Single()).Text);
                 }
@@ -599,6 +599,8 @@ internal sealed class FoundationV4Tool : McpServerTool
                 }
                 // Keep the full run record available to the stage producer before the response guard parks it.
                 if (inner is GenerationTool generationTool) return await Recorded(result, guardResponse: generationTool.OwnsApproval);
+                // SearchOfflineHelp builds its own V4 envelope, as the generation tools do.
+                if (inner is OfflineHelpTool) return await Recorded(result);
                 return await Recorded(FoundationV4Result
                         .Host(release, tool.Name, id, body, parameter != null && parameter != "artifacts", result.IsError == true, args));
             }

@@ -215,6 +215,7 @@ namespace TiaMcp.Logic.V4
                     || pair.Key == "path"
                         && tool is "BuildPlcSymbolManifestFromPath" or "ExtractPlcBlockMetrics" or "ValidateClassicHmiMinimalPackageFiles" or "ValidateClassicHmiMinimalPackagePlcSync"
                     || pair.Key == "directoryPath" && tool == "AuditEngineeringExports"
+                    || pair.Key == "sourceDirectory" && tool == "ExtractComponentLibrary"
                     || tool == "SeedProjectFromReference" && pair.Key == "referenceDir"
                     || tool is "RetrieveProject" or "RetrieveProjectArchive" && pair.Key == "archivePath";
                 if (tool == "OpenProject" && pair.Key == "path" || tool == "ConnectProject" && pair.Key == "projectPath"

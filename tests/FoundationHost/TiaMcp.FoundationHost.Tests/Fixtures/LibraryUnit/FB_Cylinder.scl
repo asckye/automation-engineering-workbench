@@ -1,0 +1,23 @@
+// Authored in the FB_DelayPulse.scl source layout for the reusable-block extractor tests.
+// Pure library candidate: all data through the interface, a nested PLC data type and a system timer instance.
+FUNCTION_BLOCK "FB_Cylinder"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+VAR_INPUT
+    extend : Bool;
+END_VAR
+VAR_OUTPUT
+    extended : Bool;
+    error : Bool;
+END_VAR
+VAR_IN_OUT
+    cfg : "UDT_CylinderCfg";
+END_VAR
+VAR
+    instTimer : TON_TIME;
+END_VAR
+BEGIN
+    #instTimer(IN := #extend, PT := #cfg.limits.extendTime);
+    #extended := #instTimer.Q AND #cfg.stroke > 0.0;
+    #error := #extend AND NOT #extended AND #instTimer.ET >= #cfg.limits.extendTime;
+END_FUNCTION_BLOCK

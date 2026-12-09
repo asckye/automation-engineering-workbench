@@ -10,7 +10,7 @@ internal static class FileBasedPrograms
     {
         // Ignore generated outputs and third-party sources. A directive/shebang
         // identifies a file app even below a project that explicitly excludes it.
-        var files = new[] { "scripts", "src", "tests", "build-tools" }.SelectMany(directory => SourceCheck.Files(Path.Combine(root, directory)))
+        var files = new[] { "scripts", "src", "tests", "build-tools", "eng" }.SelectMany(directory => SourceCheck.Files(Path.Combine(root, directory)))
             .Concat(Directory.EnumerateFiles(root, "*.cs"));
         return files.Where(path => path.EndsWith(".cs", StringComparison.Ordinal)).Where(path =>
         {
@@ -97,7 +97,7 @@ internal static partial class ReleaseCommands
         if (Directory.Exists(directory)) throw new ReleaseException("Analyzer report directory must be fresh: " + directory, 64);
         Directory.CreateDirectory(directory);
         var environment = new Dictionary<string, string?> { ["TIA_MCP_ANALYZER_REPORT_DIRECTORY"] = directory };
-        foreach (var solution in new[] { "build-tools/TiaPortalOpenness.Offline.slnf", "TiaPortalOpenness.slnx" })
+        foreach (var solution in new[] { "eng/TiaPortalOpenness.Offline.slnf", "TiaPortalOpenness.slnx" })
         {
             var result = ProcessRunner.Run(Dotnet, ["build", Path.Combine(Root, solution), "-c", "Release", "--nologo", .. properties], Root, environment,
                 logPath: Path.Combine(directory, Path.GetFileNameWithoutExtension(solution) + ".log"));

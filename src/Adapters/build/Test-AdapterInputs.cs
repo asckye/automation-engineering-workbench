@@ -3,7 +3,7 @@
 // Usage: dotnet run src/Adapters/build/Test-AdapterInputs.cs -- --source-root src --public-api-root <sdk> --evidence-directory <path>
 #:property PublishAot=false
 #:property NuGetAudit=false
-#:project ../../../build-tools/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj
+#:project ../../../eng/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj
 
 using System.Text;
 using static TiaMcp.BuildCommon.ProcessDeadline;

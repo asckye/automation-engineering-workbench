@@ -1,0 +1,12 @@
+// Authored in the FB_DelayPulse.scl source layout for the reusable-block extractor tests.
+// Impure: runs and reads the global instance data block "IDB_Remote", which is not exported here.
+FUNCTION_BLOCK "FB_Remote"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+VAR_OUTPUT
+    done : Bool;
+END_VAR
+BEGIN
+    "IDB_Remote"(start := TRUE);
+    #done := "IDB_Remote".done;
+END_FUNCTION_BLOCK

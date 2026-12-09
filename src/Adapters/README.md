@@ -21,7 +21,7 @@ dotnet run --project build-tools/release -- prepare -Version <version> -BuildOnl
 An individual adapter can be built against its exact SDK, for example:
 
 ```powershell
-dotnet build build-tools/native-call-weaver/NativeCallWeaver.csproj -c Debug
+dotnet build eng/native-call-weaver/NativeCallWeaver.csproj -c Debug
 dotnet build src/Adapters/V20/Adapter.20.csproj -c Debug -p:SiemensEngineeringDirectory="C:/authorized-sdk/TIA_V20_PublicAPI/V20"
 ```
 

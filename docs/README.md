@@ -13,7 +13,7 @@
 - [从 3.3 迁移到 4.0](guides/migrate-3.3-to-4.0.md)：并排安装、客户端和插件配置、数据位置、写入审批、工具改名和回退。
 - [预发布真机验证清单](guides/beta-tester-checklist.md)：在各 TIA 版本上要试的项目、证据和报告方式；收到的报告记在[测试者反馈台账](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/plan/progress.md#测试者反馈)。
 - [CLI 指南](getting-started/cli.md)：八版宿主的诊断、配置、审计校验和伴随环境命令，以及已退役工程命令的替代入口。
-- [Studio](https://github.com/asckye/automation-engineering-workbench/blob/master/src/Studio/README.md)：共享 MCP 会话的项目页。
+- [Studio](https://github.com/asckye/automation-engineering-workbench/blob/master/src/Workbench/README.md)：共享 MCP 会话的项目页。
 
 ## 工具、版本与示例
 

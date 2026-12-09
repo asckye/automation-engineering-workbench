@@ -95,7 +95,7 @@ NuGet 包版本统一在根目录 `Directory.Packages.props` 管理；.NET 运�
 | `docs/guides` | PLC/HMI、硬件网络、版本控制与具体工作流 |
 | `docs/reference` | 版本工具矩阵、能力、API 缺口及生态参考 |
 | `docs/troubleshooting` | 错误定位、Openness 限制与诊断 |
-| `docs/development` | 当前架构、交接、验证、发布与路线图；Studio 工作台行为见 [`src/Studio/README.md`](../../../src/Studio/README.md) |
+| `docs/development` | 当前架构、交接、验证、发布与路线图；Studio 工作台行为见 [`src/Studio/README.md`](../../../src/Workbench/README.md) |
 | `docs/releases` | 发布记录 |
 | `docs/licenses` | 再分发组件的许可证清单和原文 |
 

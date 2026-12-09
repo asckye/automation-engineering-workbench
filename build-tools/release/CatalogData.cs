@@ -77,7 +77,8 @@ internal sealed class CatalogData
         CatalogJson.Require(wbNames.Length == 8 && wbNames.Distinct().Count() == 8, "Closed Workbench roster differs");
         HostOnly = Regex.Matches(metadata, "\\[\"([^\"\\n]+)\"\\] = new Classification\\(\"L1\", \"Workbench\", \"(UI|READ)\",").ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
         CatalogJson.Require(CatalogJson.Set(HostOnly.Keys).SetEquals(wbNames), "Workbench classification coverage differs");
-        var packages = Additions.Where(p => CatalogJson.Text(p.Value!["owner"]) is "P8-31d" or "P8-31e").ToDictionary(p => p.Key, p => CatalogJson.Text(p.Value!["operation"]));
+        var packages = Additions.Where(p => CatalogJson.Text(p.Value!["owner"]) is "P8-31d" or "P8-31e" or "FEAT-LIB-d")
+            .ToDictionary(p => p.Key, p => CatalogJson.Text(p.Value!["operation"]));
         var generation = CatalogJson.Source(root, "src/FoundationHost/GenerationTool.cs");
         CatalogJson.Require(CatalogJson.Set(CatalogJson.Matches(generation, "new GenerationTool\\(\"([^\"]+)\"")).SetEquals(packages.Keys), "Closed package roster differs");
         var classifications = Regex.Matches(metadata, "\\[\"([^\"\\n]+)\"\\] = new Classification\\(\"L1\", \"Project\", \"(READ|FILE|OFFLINE|WRITE)\",").ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
@@ -94,6 +95,15 @@ internal sealed class CatalogData
             CatalogJson.Source(root, "src/FoundationHost/PlcIoListAnalysis.cs").Contains("new(\"AnalyzePlcIoList\"", StringComparison.Ordinal),
             "Closed IOLIST roster differs");
         foreach (var p in ioList) HostOnly.Add(p.Key, p.Value);
+        // FEAT-PROD-d (4.5): the offline help and manuals search is served by the Foundation host on all eight releases.
+        var help = Additions.Where(p => CatalogJson.Text(p.Value!["owner"]) == "FEAT-PROD-d")
+            .ToDictionary(p => p.Key, p => CatalogJson.Text(p.Value!["operation"]));
+        CatalogJson.Require(help.Keys.SequenceEqual(new[] { "SearchOfflineHelp" }) && help["SearchOfflineHelp"] == "READ"
+            && metadata.Contains("[\"SearchOfflineHelp\"] = new Classification(\"L1\", \"Guide\", \"READ\",", StringComparison.Ordinal)
+            && CatalogJson.Source(root, "src/FoundationHost/OfflineHelpTool.cs")
+                .Contains("new OfflineHelpTool(\"SearchOfflineHelp\"", StringComparison.Ordinal),
+            "Closed offline help roster differs");
+        foreach (var p in help) HostOnly.Add(p.Key, p.Value);
         HostOnly.Add("GetCallResult", "READ");
         HostOnly.Add("GetApprovalStatus", "READ");
         CatalogJson.Require(metadata.Contains("[\"GetApprovalStatus\"] = new Classification(\"L0\", \"Diagnostics\", \"READ\",",
@@ -199,7 +209,9 @@ internal sealed class CatalogData
             ["PlanProjectGeneration"] = ("P8-31e", "READ"), ["ApplyGenerationPlan"] = ("P8-31e", "WRITE"), ["GetGenerationRun"] = ("P8-31e", "READ"),
             ["AnalyzePlcCrossReferences"] = ("XREF", "READ"),
             ["AnalyzePlcIoList"] = ("IOLIST", "READ"),
-            ["ComparePlcBlockWithLibrary"] = ("FEAT-LIB-b2", "READ")
+            ["ComparePlcBlockWithLibrary"] = ("FEAT-LIB-b2", "READ"),
+            ["ExtractComponentLibrary"] = ("FEAT-LIB-d", "FILE"),
+            ["SearchOfflineHelp"] = ("FEAT-PROD-d", "READ")
         };
         foreach (var (name, node) in additions)
         {

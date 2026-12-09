@@ -120,7 +120,7 @@ internal static partial class ReleaseCommands
         var keys = options.All("ReleaseKeys").ToArray();
         if (keys.Length == 0) keys = PlcWorkerFixtures.Keys;
         string project = Path.Combine(Root, "src/PlcWorker/TiaMcp.PlcWorker.csproj");
-        string weaver = Path.Combine(Root, "build-tools/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll");
+        string weaver = Path.Combine(Root, "eng/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll");
         var results = new List<object>();
         foreach (var unit in PlcWorkerFixtures.Builds(keys))
         {

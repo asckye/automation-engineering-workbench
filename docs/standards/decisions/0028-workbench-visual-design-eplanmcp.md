@@ -8,7 +8,7 @@
 
 ## 背景
 
-工作台（WPF，`src/Studio/Gui`）先按 Ant Design v5 重画（ADR 0018），后来采用 EplanMCP 的 Maple Mono CN 字体和审批按钮规则（ADR 0021）。2026-11-01 的 4.0 项目评审发现：
+工作台（WPF，`src/Workbench/App`）先按 Ant Design v5 重画（ADR 0018），后来采用 EplanMCP 的 Maple Mono CN 字体和审批按钮规则（ADR 0021）。2026-11-01 的 4.0 项目评审发现：
 
 - 规范正文叠了三层，互相矛盾。
 - 正文用等宽字体。

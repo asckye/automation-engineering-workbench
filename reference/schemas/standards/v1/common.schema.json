@@ -71,6 +71,7 @@
         "network",
         "plcStructure",
         "plcTypes",
+        "plcLibraryTypes",
         "plcLibrary",
         "plcProgram",
         "plcTags",

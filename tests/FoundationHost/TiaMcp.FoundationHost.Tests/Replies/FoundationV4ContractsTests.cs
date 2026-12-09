@@ -315,8 +315,10 @@ public sealed class FoundationV4ContractsTests
     // VMFIX-17B withholds the two SiVArc block definition entries on V17 through V19.
     // FEAT-IOLIST adds AnalyzePlcIoList on every release.
     // FEAT-LIB-b2 adds ComparePlcBlockWithLibrary on every release.
-    [InlineData("14sp1", 289)] [InlineData("15.1", 330)] [InlineData("16", 356)]
-    [InlineData("17", 379)] [InlineData("18", 404)] [InlineData("19", 480)]
+    // FEAT-LIB-d adds ExtractComponentLibrary on every release.
+    // FEAT-PROD-d adds SearchOfflineHelp on every release.
+    [InlineData("14sp1", 291)] [InlineData("15.1", 332)] [InlineData("16", 358)]
+    [InlineData("17", 381)] [InlineData("18", 406)] [InlineData("19", 482)]
     public async Task EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection(string release, int count)
     {
         var worker = new FakeWorker();

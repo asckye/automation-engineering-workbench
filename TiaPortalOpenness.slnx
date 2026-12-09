@@ -12,34 +12,34 @@
   </Folder>
   <Folder Name="/PlcAdapters/">
     <Project Path="src/Adapters/V14Sp1/Adapter.14sp1.csproj">
-      <BuildDependency Project="build-tools/native-call-weaver/NativeCallWeaver.csproj" />
+      <BuildDependency Project="eng/native-call-weaver/NativeCallWeaver.csproj" />
     </Project>
     <Project Path="src/Adapters/V15_1/Adapter.15.1.csproj">
-      <BuildDependency Project="build-tools/native-call-weaver/NativeCallWeaver.csproj" />
+      <BuildDependency Project="eng/native-call-weaver/NativeCallWeaver.csproj" />
     </Project>
     <Project Path="src/Adapters/V16/Adapter.16.csproj">
-      <BuildDependency Project="build-tools/native-call-weaver/NativeCallWeaver.csproj" />
+      <BuildDependency Project="eng/native-call-weaver/NativeCallWeaver.csproj" />
     </Project>
     <Project Path="src/Adapters/V17/Adapter.17.csproj">
-      <BuildDependency Project="build-tools/native-call-weaver/NativeCallWeaver.csproj" />
+      <BuildDependency Project="eng/native-call-weaver/NativeCallWeaver.csproj" />
     </Project>
     <Project Path="src/Adapters/V18/Adapter.18.csproj">
-      <BuildDependency Project="build-tools/native-call-weaver/NativeCallWeaver.csproj" />
+      <BuildDependency Project="eng/native-call-weaver/NativeCallWeaver.csproj" />
     </Project>
     <Project Path="src/Adapters/V19/Adapter.19.csproj">
-      <BuildDependency Project="build-tools/native-call-weaver/NativeCallWeaver.csproj" />
+      <BuildDependency Project="eng/native-call-weaver/NativeCallWeaver.csproj" />
     </Project>
     <Project Path="src/Adapters/V20/Adapter.20.csproj">
-      <BuildDependency Project="build-tools/native-call-weaver/NativeCallWeaver.csproj" />
+      <BuildDependency Project="eng/native-call-weaver/NativeCallWeaver.csproj" />
     </Project>
     <Project Path="src/Adapters/V21/Adapter.21.csproj">
-      <BuildDependency Project="build-tools/native-call-weaver/NativeCallWeaver.csproj" />
+      <BuildDependency Project="eng/native-call-weaver/NativeCallWeaver.csproj" />
     </Project>
   </Folder>
-  <Folder Name="/Studio/">
-    <Project Path="src/Studio/Contracts/TiaOpenness.Contracts.csproj" />
-    <Project Path="src/Studio/Core/TiaOpenness.Core.csproj" />
-    <Project Path="src/Studio/Gui/TiaOpenness.Gui.csproj" />
+  <Folder Name="/Workbench/">
+    <Project Path="src/Workbench/Contracts/TiaOpenness.Contracts.csproj" />
+    <Project Path="src/Workbench/Core/TiaOpenness.Core.csproj" />
+    <Project Path="src/Workbench/App/TiaOpenness.Gui.csproj" />
   </Folder>
   <Folder Name="/Tests/KeptCode/">
     <Project Path="tests/Fixtures/TiaMcp.Offline.Fixtures/TiaMcp.Offline.Fixtures.csproj" />
@@ -82,12 +82,12 @@
     <Project Path="scripts/diagnostics/TiaMcp.DiagnosticClients/TiaMcp.DiagnosticClients.csproj" />
     <Project Path="src/Updater/TiaMcp.Updater.csproj" />
     <Project Path="build-tools/release/TiaMcp.ReleaseTool.csproj" />
-    <Project Path="build-tools/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj" />
+    <Project Path="eng/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj" />
     <Project Path="src/Tools/WriteGuard/TiaMcp.WriteGuard.csproj" />
     <Project Path="src/Tools/PluginLauncher/TiaMcp.PluginLauncher.csproj" />
     <Project Path="tests/Tools/PluginHostFixture/PluginHostFixture.csproj" />
     <Project Path="tests/Tools/TiaMcp.ShippedTools.Tests/TiaMcp.ShippedTools.Tests.csproj" />
-    <Project Path="build-tools/native-call-weaver/NativeCallWeaver.csproj" />
+    <Project Path="eng/native-call-weaver/NativeCallWeaver.csproj" />
     <Project Path="third_party/TiaGitAddIn.Core/TiaGitAddIn.Core.csproj" />
   </Folder>
   <Folder Name="/Tests/Generation/">

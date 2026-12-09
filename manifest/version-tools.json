@@ -5,7 +5,7 @@
   "releases": {
     "14sp1": {
       "profile": "plc-foundation",
-      "toolCount": 289,
+      "toolCount": 291,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -91,6 +91,7 @@
         "ExportProjectTexts",
         "ExportTechnologyObject",
         "ExportTechnologyObjectsToDirectory",
+        "ExtractComponentLibrary",
         "ExtractPlcBlockMetrics",
         "FindTools",
         "GenerateAcceptanceReport",
@@ -272,6 +273,7 @@
         "SaveProject",
         "ScanPlcSourceAnnotations",
         "SearchInstalledGsdDevices",
+        "SearchOfflineHelp",
         "SeedProjectFromReference",
         "SetDeviceAddress",
         "SetDeviceItemAttribute",
@@ -300,7 +302,7 @@
     },
     "15.1": {
       "profile": "plc-foundation",
-      "toolCount": 330,
+      "toolCount": 332,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -395,6 +397,7 @@
         "ExportProjectTexts",
         "ExportTechnologyObject",
         "ExportTechnologyObjectsToDirectory",
+        "ExtractComponentLibrary",
         "ExtractPlcBlockMetrics",
         "FindTools",
         "GenerateAcceptanceReport",
@@ -605,6 +608,7 @@
         "SaveProjectCopy",
         "ScanPlcSourceAnnotations",
         "SearchInstalledGsdDevices",
+        "SearchOfflineHelp",
         "SeedProjectFromReference",
         "SetDeviceAddress",
         "SetDeviceItemAttribute",
@@ -636,7 +640,7 @@
     },
     "16": {
       "profile": "plc-foundation",
-      "toolCount": 356,
+      "toolCount": 358,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -734,6 +738,7 @@
         "ExportProjectTexts",
         "ExportTechnologyObject",
         "ExportTechnologyObjectsToDirectory",
+        "ExtractComponentLibrary",
         "ExtractPlcBlockMetrics",
         "FindTools",
         "GenerateAcceptanceReport",
@@ -965,6 +970,7 @@
         "SaveProjectCopy",
         "ScanPlcSourceAnnotations",
         "SearchInstalledGsdDevices",
+        "SearchOfflineHelp",
         "SeedProjectFromReference",
         "SetDeviceAddress",
         "SetDeviceItemAttribute",
@@ -998,7 +1004,7 @@
     },
     "17": {
       "profile": "plc-foundation",
-      "toolCount": 379,
+      "toolCount": 381,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -1105,6 +1111,7 @@
         "ExportScadaData",
         "ExportTechnologyObject",
         "ExportTechnologyObjectsToDirectory",
+        "ExtractComponentLibrary",
         "ExtractPlcBlockMetrics",
         "FindTools",
         "GenerateAcceptanceReport",
@@ -1349,6 +1356,7 @@
         "SaveProjectCopy",
         "ScanPlcSourceAnnotations",
         "SearchInstalledGsdDevices",
+        "SearchOfflineHelp",
         "SeedProjectFromReference",
         "SetDeviceAddress",
         "SetDeviceItemAttribute",
@@ -1383,7 +1391,7 @@
     },
     "18": {
       "profile": "plc-foundation",
-      "toolCount": 404,
+      "toolCount": 406,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -1497,6 +1505,7 @@
         "ExportScadaData",
         "ExportTechnologyObject",
         "ExportTechnologyObjectsToDirectory",
+        "ExtractComponentLibrary",
         "ExtractPlcBlockMetrics",
         "FindTools",
         "GenerateAcceptanceReport",
@@ -1758,6 +1767,7 @@
         "ScanPlcSourceAnnotations",
         "SearchHardwareCatalog",
         "SearchInstalledGsdDevices",
+        "SearchOfflineHelp",
         "SeedProjectFromReference",
         "SetDeviceAddress",
         "SetDeviceItemAttribute",
@@ -1793,7 +1803,7 @@
     },
     "19": {
       "profile": "plc-foundation",
-      "toolCount": 480,
+      "toolCount": 482,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -1935,6 +1945,7 @@
         "ExportScadaData",
         "ExportTechnologyObject",
         "ExportTechnologyObjectsToDirectory",
+        "ExtractComponentLibrary",
         "ExtractPlcBlockMetrics",
         "FindTools",
         "GenerateAcceptanceReport",
@@ -2235,6 +2246,7 @@
         "ScanPlcSourceAnnotations",
         "SearchHardwareCatalog",
         "SearchInstalledGsdDevices",
+        "SearchOfflineHelp",
         "SeedProjectFromReference",
         "SetDeviceAddress",
         "SetDeviceItemAttribute",
@@ -2279,7 +2291,7 @@
     },
     "20": {
       "profile": "plc-foundation",
-      "toolCount": 501,
+      "toolCount": 503,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -2428,6 +2440,7 @@
         "ExportTechnologyObject",
         "ExportTechnologyObjectsToDirectory",
         "ExportUnifiedEngineeringList",
+        "ExtractComponentLibrary",
         "ExtractPlcBlockMetrics",
         "FindTools",
         "GenerateAcceptanceReport",
@@ -2739,6 +2752,7 @@
         "ScanPlcSourceAnnotations",
         "SearchHardwareCatalog",
         "SearchInstalledGsdDevices",
+        "SearchOfflineHelp",
         "SeedProjectFromReference",
         "SetDeviceAddress",
         "SetDeviceItemAttribute",
@@ -2786,7 +2800,7 @@
     },
     "21": {
       "profile": "plc-foundation",
-      "toolCount": 520,
+      "toolCount": 522,
       "tools": [
         "AnalyzeGlobalLibraryPackage",
         "AnalyzeHmiTemplateReference",
@@ -2941,6 +2955,7 @@
         "ExportTechnologyObject",
         "ExportTechnologyObjectsToDirectory",
         "ExportUnifiedEngineeringList",
+        "ExtractComponentLibrary",
         "ExtractPlcBlockMetrics",
         "FindTools",
         "GenerateAcceptanceReport",
@@ -3263,6 +3278,7 @@
         "ScanPlcSourceAnnotations",
         "SearchHardwareCatalog",
         "SearchInstalledGsdDevices",
+        "SearchOfflineHelp",
         "SeedProjectFromReference",
         "SetDeviceAddress",
         "SetDeviceItemAttribute",
@@ -3312,7 +3328,7 @@
     }
   },
   "groupCounts": {
-    "all-releases": 288,
+    "all-releases": 290,
     "shared-subset": 213,
     "release-only": 24
   },
@@ -5323,6 +5339,21 @@
         "21"
       ],
       "group": "shared-subset",
+      "contract": "consult selected host schema; equal names do not guarantee equal contracts"
+    },
+    {
+      "name": "ExtractComponentLibrary",
+      "releases": [
+        "14sp1",
+        "15.1",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21"
+      ],
+      "group": "all-releases",
       "contract": "consult selected host schema; equal names do not guarantee equal contracts"
     },
     {
@@ -9654,6 +9685,21 @@
     },
     {
       "name": "SearchInstalledGsdDevices",
+      "releases": [
+        "14sp1",
+        "15.1",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21"
+      ],
+      "group": "all-releases",
+      "contract": "consult selected host schema; equal names do not guarantee equal contracts"
+    },
+    {
+      "name": "SearchOfflineHelp",
       "releases": [
         "14sp1",
         "15.1",

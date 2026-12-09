@@ -25,7 +25,7 @@
 
 ### 2.1 适用范围与程序集分级
 
-- 适用于 `src/`、`build-tools/`、`tests/`、`scripts/` 中的 C#；测试与脚本按第 5.9 节放宽。`third_party/`、`reference/`、`sdk/` 和生成文件不适用（B-03、B-08）。
+- 适用于 `src/`、`build-tools/`、`eng/`、`tests/`、`scripts/` 中的 C#；测试与脚本按第 5.9 节放宽。`third_party/`、`reference/`、`sdk/` 和生成文件不适用（B-03、B-08）。
 - C# 的基线是通用规范 [附录 L1](https://github.com/asckye/engineering-standards/blob/v2.0/general/languages/l1-csharp.md#lcs) 和 [第 3 节](https://github.com/asckye/engineering-standards/blob/v2.0/general/03-code.md#code)。本节只列项目规则和取舍；未列出的命名、类型、成员、异常、异步和资源规则按 L1 与 FDG 执行。
 - MCP 工具入口方法（`[McpServerTool]`）是独立的表面：C# 方法名不上线，参数名、参数类型和默认值上线，由契约基线冻结（N-12）。
 
@@ -96,7 +96,7 @@
 | ID | 级别 | 规则 |
 |---|---|---|
 | N-03 | MUST | 两字母缩写全大写（`IO`、`UI`、`IP`、`DB`、`OB`、`FB`、`FC`），三字母以上按单词写（`Xml`、`Json`、`Plc`、`Hmi`、`Tia`、`Mcp`、`Udt`、`Scl`）。[P] 直接映射 Siemens 类型或成员的标识符沿用厂商拼写（`IoSystem`、`GlobalDB`、`InstanceDB`）；已冻结的线上名称（`ErrorCode.IoFailed`、`ErrorCode.Cancelled`）不改（CS-05） |
-| N-07 | MUST | 新代码的命名空间为 `TiaMcp.<组件>[.<功能>]`，与程序集根命名空间加文件夹一致；不新增 `TiaMcpServer.*`、`TiaMcpConfigurator`，不在 `src/Shared` 新增 `TiaOpenness.Shared`。[P] `src/Studio` 保留产品命名空间 `TiaOpenness.*`（CS-30）。不新增 `Helper`、`Node`、`Message` 一类泛名类型 |
+| N-07 | MUST | 新代码的命名空间为 `TiaMcp.<组件>[.<功能>]`，与程序集根命名空间加文件夹一致；不新增 `TiaMcpServer.*`、`TiaMcpConfigurator`，不在 `src/Shared` 新增 `TiaOpenness.Shared`。[P] `src/Workbench` 保留产品命名空间 `TiaOpenness.*`（CS-30）。不新增 `Helper`、`Node`、`Message` 一类泛名类型 |
 | N-08 | MUST | 私有和内部实例字段 `_camelCase`，可变静态字段 `s_camelCase`，`[ThreadStatic]` 字段 `t_camelCase`，常量 PascalCase。[P] 保存不可变对象（`Regex`、冻结集合、序列化选项、只读表）的 `static readonly` 字段可以用 PascalCase（CS-03） |
 | N-10 | MUST | 返回 `Task`、`ValueTask` 等可等待类型的方法以 `Async` 结尾。[P] MCP 工具入口方法由 `Name` 分派、不被 C# 代码按名调用，SHOULD 遵守但不强制 |
 | N-12 | MUST [P] | MCP 工具入口方法显式写 `[McpServerTool(Name = "...")]`；方法的参数名、类型和默认值就是线上参数，只随契约基线改变 |
@@ -160,7 +160,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 ### 2.8 依赖
 
 - 新增依赖先写明用途、许可证、维护状况和更轻的替代；运行时依赖由维护者批准（通用规范 [第 14 节](https://github.com/asckye/engineering-standards/blob/v2.0/general/14-dependencies.md#deps)）。随包组件的许可证见 [`docs/licenses`](../licenses) 和 [NOTICE.md](../../NOTICE.md)。
-- NuGet 包版本统一在根目录 `Directory.Packages.props`；.NET 运行时对齐值保留在 `eng/msbuild/DependencyVersions.props`（与 `build-tools/bundled-dotnet.json` 的运行时一致）；`global.json` 固定 SDK。
+- NuGet 包版本统一在根目录 `Directory.Packages.props`；.NET 运行时对齐值保留在 `eng/msbuild/DependencyVersions.props`（与 `eng/bundled-dotnet.json` 的运行时一致）；`global.json` 固定 SDK。
 - 分析器只用 .NET SDK 自带的代码样式规则、NetAnalyzers 和 `dotnet format`；不引入新的分析器包（StyleCop、VS Threading Analyzers 等）。
 - B-06（MUST）：契约程序集不引用 Siemens 或 JSON 库；`TiaMcp.Logic` 不引用 Siemens 或 MCP SDK；Siemens 引用只出现在适配器和 PlcWorker 中（契约工程中的 MSBuild 目标 `RejectNativeAndJsonDependencies`）。
 - Siemens PublicAPI 是本机构建输入，不入库、不分发：默认查找 `sdk/` 下的八版 `TIA_V*_PublicAPI`，也可以用 `TiaPublicApiRoot` 指定其父目录；单个工程显式给出的 `SiemensEngineeringDirectory` 优先（[`TiaPublicApi.props`](../../eng/msbuild/TiaPublicApi.props)）。
@@ -181,7 +181,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 | B-03 | MUST NOT | 手改生成文件和 manifest 哈希（第 5.5 节） |
 | B-04 | MUST NOT | 删除、跳过、过滤、放宽或重设检查；棘轮基线只减不增（第 5.8 节） |
 | B-05 | MUST | 移动或重命名源文件时同步更新 `<Compile Include>` 链接、测试工程和文档路径，并按 [AGENTS.md](../../AGENTS.md)“验证”运行带必需文件清单的两项检查 |
-| B-07 | MUST | 共享构建设置用显式导入的 props（`TiaPublicApi.props`、`TiaFeatures.props`、`CodeAnalysis.props` 等）；`src/Studio`、`src/PlcWorker` 有自己的 `Directory.Build.props`，不继承根目录的同名文件 |
+| B-07 | MUST | 共享构建设置用显式导入的 props（`TiaPublicApi.props`、`TiaFeatures.props`、`CodeAnalysis.props` 等）；`src/Workbench`、`src/PlcWorker` 有自己的 `Directory.Build.props`，不继承根目录的同名文件 |
 
 ## 3 仓库结构
 
@@ -191,8 +191,8 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 |---|---|
 | `src/` | 产品源码：八个发布键共用的 FoundationHost 宿主、PlcWorker、按发布键编译的适配器及其契约（`Adapters.Contracts` 按领域子文件夹分组，对应 `Adapters/Native`）、WorkerChannel、OnlineChannels、纯逻辑库 `Logic`、MCP 管线源码 `src/Host/Pipeline`、共享源码 `Shared`、工作台 `Studio`、Updater 和随包工具。`src/Engine` 残余源码已由 Q2 删除；`src/ToolPipeline` 是八版共享的工具流程代码 |
 | `tests/` | 测试工程，按 Shared、FoundationHost、Adapters、WorkerChannel、Studio、Generation、Release、Tools、Updater 等分组；`tests/FoundationHost/` 保留迁移工程的命名空间，其中 `TiaMcp.FoundationHost.Tests` 的测试源码按领域分在 Adapters、Admission、Analysis、Approval、Catalog、Ecosystem、Generation、Hardware、Hmi、Host、HostPorts、Infrastructure、Online、Outcomes、Plc、PlcExchange、Regression、Replies、Session、Transport、Worker 文件夹，命名空间与类名不变，套件过滤器仍按类名，`Program.cs`、`Fixtures/` 和 `PortedTargetCatalog.txt` 留在工程根，共享工具流程测试的工程、程序集与套件现分别为 `TiaMcp.ToolPipeline.Tests`、`TiaMcp.ToolPipeline.Tests` 和 `tool-pipeline`；`tests/test-suites.json` 是套件注册表 |
-| `eng/` | `msbuild/` 存放跨工程共享的 MSBuild 属性文件 |
-| `build-tools/` | 全部 C# 构建、检查与发布自动化：`release`（唯一入口）、`common`、`native-call-weaver` |
+| `eng/` | `msbuild/` 存放跨工程共享的 MSBuild 属性文件；`common/TiaMcp.BuildCommon`（构建与检查共用库）、`native-call-weaver/`（织入器）、`assets/AppIcon.ico`、`bundled-dotnet.json`（随包运行时固定值）、`TiaPortalOpenness.Offline.slnf`（离线解决方案筛选） |
+| `build-tools/` | 构建、检查与发布自动化入口：`release`（唯一入口） |
 | `scripts/` | 只放随包交付的 Python 和手动诊断脚本；开发用的 Python 检查和生成器（`scripts/checks`、`scripts/generate`）正由 P8-10 移植到 `build-tools/release` |
 | `reference/` | 生成器输入和随包参考数据：`tool-examples`（调用、语言文件、结果解释、调用顺序）、`tool-catalog`、固定来源的 Siemens 官方示例与授权记录、`version-feature-matrix.json`、`v21-ecosystem.json`、`schemas/standards/` |
 | `manifest/` | 版本与工具数据、契约基线 `contracts/v4/baseline`；只由正式生成器写入。准备阶段的交付清单写入暂存包，候选与日志留在 `bin-build/prepared/`，不在 Git 中记录构建或发布结果 |
@@ -204,7 +204,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 | `bin-build/`（忽略） | 检查与暂存输出：检查输出、测试结果、暂存、构建缓存（主检出的 `bin-build/cache/`，各 worktree 共用）和开发时的数据目录 `bin-build/data/`（安装包用 `data/`） |
 | `sdk/`（忽略） | 本机的八版 Siemens PublicAPI 副本（`TIA_V*_PublicAPI`）；不分发 |
 
-受跟踪的根目录文件：`.editorconfig`、`.gitattributes`、`.gitignore`、`AGENTS.md`、`CHANGELOG.md`、`CLAUDE.md`、`Directory.Build.props`、`Directory.Packages.props`、`LICENSE`、`NOTICE.md`、`README.md`、`README.zh-CN.md`、`TiaPortalOpenness.slnx`、`Version.props`、`global.json`。`Version.props` 是产品版本的唯一来源；离线工程过滤器在 `build-tools/TiaPortalOpenness.Offline.slnf`。根目录 `runtime/`、`TiaOpenness.exe`、`TiaMcp_Output/` 和各项目 `bin`/`obj` 是保留的忽略输出；原因见[偏差登记](README.md#项目自己的取舍偏差登记)。
+受跟踪的根目录文件：`.editorconfig`、`.gitattributes`、`.gitignore`、`AGENTS.md`、`CHANGELOG.md`、`CLAUDE.md`、`Directory.Build.props`、`Directory.Packages.props`、`LICENSE`、`NOTICE.md`、`README.md`、`README.zh-CN.md`、`TiaPortalOpenness.slnx`、`Version.props`、`global.json`。`Version.props` 是产品版本的唯一来源；离线工程过滤器在 `eng/TiaPortalOpenness.Offline.slnf`。根目录 `runtime/`、`TiaOpenness.exe`、`TiaMcp_Output/` 和各项目 `bin`/`obj` 是保留的忽略输出；原因见[偏差登记](README.md#项目自己的取舍偏差登记)。
 
 归档的[仓库结构](../archive/development/repository-layout.md)按历史原样保留，其中 Studio 上游完整源码与历史归档已由 THIRD-1 删除；当前仅保留交付源码、README、LICENSE、UPSTREAM.json 及 NOTICE 中的来源记录。根目录 `runtime/` 与各项目 `bin`/`obj` 保留，不统一搬入 `bin-build/`。
 
@@ -385,7 +385,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 | CS-20 | 不用 `#region`（S-15） | 38 处，引擎 33 处 | 4.0 后；引擎部分已随 `src/Engine` 删除（Q2） |
 | CS-22 | 不出现连续空行 | 209 处 | 4.0 后格式化提交 |
 | CS-24 | 总是写访问修饰符 | 约 22 处，多在 native-call-weaver | 与下一次必要的织入器改动合并（改动会改变织入器指纹，须重新织入全部产物） |
-| CS-30 | 命名空间根（N-07） | `TiaMcpServer.*`、`TiaOpenness.Shared`、`TiaMcpConfigurator` 与 `TiaMcp.*` 并存，约 770 个文件 | 4.0 后一次性机械迁移并重录织入和反射基线；`src/Studio` 的 `TiaOpenness.*` 是有意偏差 |
+| CS-30 | 命名空间根（N-07） | `TiaMcpServer.*`、`TiaOpenness.Shared`、`TiaMcpConfigurator` 与 `TiaMcp.*` 并存，约 770 个文件 | 4.0 后一次性机械迁移并重录织入和反射基线；`src/Workbench` 的 `TiaOpenness.*` 是有意偏差 |
 | CS-31 | 可变静态状态（U-24） | 多会话宿主中 32 个：进程级钩子、环境诊断状态、桥接目录 | 4.0 后改为一次性初始化或注入 |
 | CS-32 | 默认 `internal`、`sealed`（T-03） | 公共类型 1,251 个，未密封的公共类 238 个，多为旧响应 POCO | 4.0 后随旧族移除处理；契约 DTO 密封；工作台按 WPF 需要保留 |
 | CS-33 | 不暴露公共实例字段 | 对外可见类型上 244 个，12 个文件 | 4.0 后逐类型附契约与序列化行为测试结果 |
@@ -416,7 +416,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 | CS-19 | S-12 | 既有代码不按 120 字符重排 |
 | CS-21 | N-14 | `*Contracts.cs` DTO 族和按主题拆分的分部文件保留；误导性的个案（异常定义在 `Enums.cs`、一个文件含五个以上无关类型）4.0 后整理 |
 | CS-25 | 语言版本（第 2.2 节） | net48 工程用 `LangVersion latest`，只用纯编译器特性 |
-| CS-30 | N-07 | `src/Studio` 保留 `TiaOpenness.*` 产品命名空间 |
+| CS-30 | N-07 | `src/Workbench` 保留 `TiaOpenness.*` 产品命名空间 |
 | CS-34 | M-07 | `IOpennessAdapter` 各 facet 的方法带默认值，与工具参数一一对应；新增的 A 级接口成员不带默认值 |
 | CS-35 | M-05 | facet 与工具的多个布尔参数保留 |
 | CS-36 | U-01 | 线上 DTO 和生成模型使用数组、`List<T>` 和 setter；非 DTO 的公共 `List` 返回值随适配器重构收紧 |

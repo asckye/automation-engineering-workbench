@@ -143,6 +143,10 @@ internal sealed class CatalogCallHarness : IDisposable
             case "ComparePlcBlockWithLibrary":
                 TiaMcp.Generation.Tests.ComponentLibraryFixture.Install(StandardPackageStore.Create().UserRoot);
                 break;
+            case "SearchOfflineHelp":
+                string manuals = Directory.CreateDirectory(Path.Combine(DataLocations.Current.Root, "manuals")).FullName;
+                File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Manuals", "line-notes.md"), Path.Combine(manuals, "line-notes.md"), true);
+                break;
             case "GetGenerationRun" or "PublishGenerationRecord" when Guid.TryParseExact((string?)args["runId"], "N", out var runId):
                 string runsRoot = Directory.CreateDirectory(Path.Combine(DataLocations.Current.Root, "generation/runs")).FullName;
                 string id = runId.ToString("N");

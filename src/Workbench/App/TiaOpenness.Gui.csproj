@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../Shared/ApprovalSources.props" />
+  <ItemGroup><PackageReference Include="ModelContextProtocol.Core" /></ItemGroup>
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>TiaOpenness</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>../../../eng/assets/AppIcon.ico</ApplicationIcon>
+    <Nullable>enable</Nullable>
+    <!-- Published apphosts look for the bundled runtime/dotnet first (eng/bundled-dotnet.json), then an installed .NET. -->
+    <AppHostRelativeDotNet>../dotnet</AppHostRelativeDotNet>
+    <AppHostDotNetSearch>AppRelative;EnvironmentVariable;Global</AppHostDotNetSearch>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="../Core/TiaOpenness.Core.csproj" /></ItemGroup>
+  <ItemGroup><Resource Include="../../../eng/assets/AppIcon.ico" Link="Assets/AppIcon.ico" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../Logic/TiaMcp.Logic.csproj" Aliases="PlcRendering" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../Core/Security/TiaMcp.Core.Security.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../Core/Protocol/TiaMcp.Core.Protocol.csproj" /></ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../Shared/OpennessEnvironment.cs" Link="Configuration/OpennessEnvironment.cs" />
+    <Compile Include="../../Shared/WindowsFirewallRule.cs" Link="Configuration/WindowsFirewallRule.cs" />
+  </ItemGroup>
+</Project>

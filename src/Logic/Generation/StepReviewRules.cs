@@ -25,8 +25,11 @@ namespace TiaMcp.Logic.Generation
         private static readonly IReadOnlyDictionary<string, string> Tools = new Dictionary<string, string> {
             [Import] = "ImportPlcExternalSource", [Generate] = "GenerateBlocksFromExternalSource", [Delete] = "DeletePlcExternalSource", [Record] =
                 "PublishGenerationRecord" };
+        // Tools whose own preview returns planHash and targetIdentity (McpServer.RunNativeWritePreview); each step re-previews and binds it.
+        public static bool WritePreviewTool(string tool) => tool is "CreateDevice" or "MovePlcBlockToGroup" or "EnsureSubnet" or "AttachDeviceNodeToSubnet"
+            or "ManageLibraryTypeVersion" or "ManageLibraryMasterCopy";
         public static bool Supports(GenerationPlanStepsItem step) => step.Review != null && step.Review.Mode == "tool-preview"
-            && (step.Review.Rule == WritePreview && step.Tool is "CreateDevice" or "MovePlcBlockToGroup" or "EnsureSubnet" or "AttachDeviceNodeToSubnet"
+            && (step.Review.Rule == WritePreview && WritePreviewTool(step.Tool)
                 || Tools.TryGetValue(step.Review.Rule, out var tool) && tool == step.Tool);
         public static StepReviewVerdict Transition(JsonObject before, JsonObject after, string predicted, JsonObject tree)
         {

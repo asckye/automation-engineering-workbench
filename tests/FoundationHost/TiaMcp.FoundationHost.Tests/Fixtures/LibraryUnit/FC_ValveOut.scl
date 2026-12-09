@@ -1,0 +1,11 @@
+// Authored in the FB_DelayPulse.scl source layout for the reusable-block extractor tests.
+// Impure: writes the absolute output %Q0.0 instead of an interface parameter.
+FUNCTION "FC_ValveOut" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+VAR_INPUT
+    open : Bool;
+END_VAR
+BEGIN
+    %Q0.0 := #open;
+END_FUNCTION

@@ -3,7 +3,7 @@
 // Usage: dotnet run scripts/checks/Test-FoundationProxyIdentity.cs -- -WorkDir bin-build/Test-FoundationProxyIdentity
 #:property PublishAot=false
 #:property NuGetAudit=false
-#:project ../../build-tools/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj
+#:project ../../eng/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj
 
 using System.Text.RegularExpressions;
 using TiaMcp.BuildCommon;

@@ -8,7 +8,7 @@ namespace TiaMcp.ReleaseTool;
 
 internal static class SourceCheck
 {
-    internal static readonly string[] Roots = ["src", "src/Shared", "src/Studio"];
+    internal static readonly string[] Roots = ["src", "src/Shared", "src/Workbench"];
     internal static int Line(string source, int offset) => source.AsSpan(0, Math.Min(offset, source.Length)).Count('\n') + 1;
     internal static string Hash(object? value) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
         PythonJson.Dumps(value, ensureAscii: false, compactSeparators: true))));
@@ -34,14 +34,16 @@ internal static class SourceCheck
             var directory = Path.Combine(root, relative);
             if (!Directory.Exists(directory)) { errors.Add("missing source root: " + relative); continue; }
             var paths = relative == "src"
-                ? Directory.EnumerateDirectories(directory).Where(p => Path.GetFileName(p) is not ("Shared" or "Studio") && !CSharpLexer.SkipDirs.Contains(Path.GetFileName(p))).Order(PythonStringComparer.Instance).SelectMany(Files).Concat(Directory.EnumerateFiles(directory))
+                ? Directory.EnumerateDirectories(directory)
+                    .Where(p => Path.GetFileName(p) is not ("Shared" or "Workbench") && !CSharpLexer.SkipDirs.Contains(Path.GetFileName(p)))
+                    .Order(PythonStringComparer.Instance).SelectMany(Files).Concat(Directory.EnumerateFiles(directory))
                 : Files(directory);
             foreach (var path in paths)
             {
                 if (!path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || CSharpLexer.GeneratedSuffixes.Any(s => path.EndsWith(s, StringComparison.OrdinalIgnoreCase))) continue;
                 var name = Path.GetRelativePath(root, path).Replace('\\', '/');
                 var project = relative == Roots[1] ? "openness-shared" : Path.GetRelativePath(directory, path).Split(Path.DirectorySeparatorChar)[0];
-                if (!ui && project is "Gui" or "Launcher") continue;
+                if (!ui && project is "App" or "Launcher") continue;
                 string source;
                 try { source = Repository.ReadSource(path); }
                 catch (Exception ex) when (ex is IOException or DecoderFallbackException) { errors.Add(name + ": " + ex.Message); continue; }

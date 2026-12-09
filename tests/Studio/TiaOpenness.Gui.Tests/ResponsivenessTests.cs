@@ -129,7 +129,7 @@ public sealed class ResponsivenessTests(WpfContext wpf)
             journal.Replace(Enumerable.Range(0, 5000).Select(i => journal.Calls[0] with
                 { RequestId = "row-" + i, JournalKey = "row-" + i, Time = FeaturePageFixtures.Now.AddMilliseconds(-i) }).ToArray());
             using var model = Model(journal);
-            var view = new Views.AiCallsView { DataContext = model };
+            var view = new Views.AiCallsView { DataContext = model.CollaborationPage };
             var host = new Border { Child = view, Width = 1200, Height = 780 }; Layout(host);
             var list = (ListBox)view.FindName("CallList");
             Assert.True(VirtualizingPanel.GetIsVirtualizing(list));

@@ -8,7 +8,7 @@
 |---|---|---|
 | Siemens `tia-portal-ai-extensions` | 官方 Openness 指南供检索和统一示例引用；资料不会自行执行。 | [固定来源](../../reference/siemens-openness/UPSTREAM.json) |
 | Siemens Openness Code Snippets | C# 官方示例作为参考语料纳入统一示例库，区分官方源代码与本项目 MCP 参数。 | [固定来源](https://github.com/asckye/automation-engineering-workbench/blob/master/reference/siemens-code-snippets/UPSTREAM.json) |
-| `asckye/tia-openness-studio` | 已合入桌面工程；八个直接 Openness 适配器、共用工作流、中英界面，不再使用 MCP 通道。 | [工作台 说明](https://github.com/asckye/automation-engineering-workbench/blob/master/src/Studio/README.md)、[来源](https://github.com/asckye/automation-engineering-workbench/blob/master/third_party/tia-openness-studio/UPSTREAM.json) |
+| `asckye/tia-openness-studio` | 已合入桌面工程；八个直接 Openness 适配器、共用工作流、中英界面，不再使用 MCP 通道。 | [工作台 说明](https://github.com/asckye/automation-engineering-workbench/blob/master/src/Workbench/README.md)、[来源](https://github.com/asckye/automation-engineering-workbench/blob/master/third_party/tia-openness-studio/UPSTREAM.json) |
 | EidoTia工作台 | `PlanArtifactImportOrder` 复用依赖排序算法，八版共用；移除原 V21 域启发式假设。 | [改动与 MIT 许可](https://github.com/asckye/automation-engineering-workbench/blob/master/third_party/eido-import-planner/README.md) |
 | `Czarnak/tia-git-addin` | MIT Core 的 SimaticML 解析、结构差异和 LAD 布局；结合本项目 HTML/Git 适配器。未复制桌面 UI。 | [固定来源](https://github.com/asckye/automation-engineering-workbench/blob/master/third_party/TiaGitAddIn.Core/UPSTREAM.json) |
 | `core-engineering/siemens-plc-tools` | 固定版本的 Python 包和 CLI，通过独立伴随进程调用；安装环境另外准备。 | [固定来源](https://github.com/asckye/automation-engineering-workbench/blob/master/third_party/siemens-plc-tools/UPSTREAM.json) |
@@ -26,6 +26,7 @@ MCP 的 `WRITE` / `ONLINE-WRITE` 调用默认先由 工作台 审批再派发；
 | 工具 | 使用范围与结果判断 |
 |---|---|
 | `GetOpennessGuidance` | 检索随包固定版本官方指南；对调用示例优先用 `GetToolUsage`。 |
+| `SearchOfflineHelp` | 离线检索本机已安装的 TIA Portal 帮助和数据根 `manuals` 中用户自己的 `.md`/`.txt` 笔记，按指令名、参数、状态码或中文词返回标题、章节路径和简短摘录；不需要 Openness 选件。帮助布局只在 V20/V21 核实，`indexComplete=false` 时再调用一次。见[配置说明](../getting-started/configuration.md#离线帮助与自备手册)。 |
 | `PlanArtifactImportOrder` | 根据输入依赖生成导入顺序，不执行导入。 |
 | `RenderPlcVisualDiff` | 单块 SimaticML 结构比较及 LAD 并排 SVG/HTML；不宣称支持全部语言图形差异。 |
 | `RenderPlcBlock` / `RenderPlcProgramAtlas` | 从精确版本导出证据生成静态单块梯形图或程序图册；不在线编辑或下载，且不覆盖已存在的输出文件。图册中的检查结论是证据说明，不代表原生验收。 |
@@ -34,6 +35,7 @@ MCP 的 `WRITE` / `ONLINE-WRITE` 调用默认先由 工作台 审批再派发；
 | `GenerateOpcUaModelledInterface` | 从选定 PLC/软件单元生成接口 XML；需另行导入并编译。 |
 | `AuditEngineeringExports` | 输入导出的命名、元数据、结构及自定义规则审计。`qualityPassed` 才是规则结果，`success` 只代表检查运行完成。`guidelineProfile=plc-core` 另在 `data.guideline` 给出编程指南提示，不计入 `qualityPassed`。`guidelineProfile=wincc-unified` 另读取目录中的 `.js`/`.hmi.js` Unified 脚本，提示循环内逐个 `Tags()` 读写和阻塞写法；两档可组合。启用组件库后，`preflight` 还在 `libraryContracts` 中检查对库块的调用。 |
 | `ComparePlcBlockWithLibrary` | 与已启用组件库块对标：接口引脚差距、规模、状态机死步/断头路和带领域标签的优化点；结论为提示，不是西门子认证。 |
+| `ExtractComponentLibrary` | 从导出目录找出可做成库块的 FB/FC（耦合、调用与数据类型闭包、缺失成员），并把选中的纯净块连同闭包打成组件库包；预览给出 `planHash`，批准后才写入用户包存储，包内只有原始导出字节和相对文件名、SHA-256。 |
 | `InstantiatePlcTemplates` / `BuildPlcAliasAlarmLad` | 模板展开和限定的 V21 布尔 LAD 网络生成；不自动导入、保存或下载。 |
 | `ValidatePlcDocumentSchemas` | 用本地匹配版本 XSD 检查识别出的 XML 片段。`fragmentSchemasPassed` 不等于整文档可导入。 |
 | `DecodePlcSimaticMl` | V21 FC/FB 的可读逻辑与元数据分析；V20、S7DCL 和未知语义有明确限制。 |

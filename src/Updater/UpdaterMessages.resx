@@ -43,6 +43,8 @@
   <data name="PreserveModified" xml:space="preserve"><value>保留已修改文件</value></data>
   <data name="RollingBack" xml:space="preserve"><value>回滚</value></data>
   <data name="RollbackDone" xml:space="preserve"><value>回滚完成</value></data>
+  <data name="BackupFileDiffers" xml:space="preserve"><value>与发布版本不同：更新前被用户改动，或已损坏</value></data>
+  <data name="BackupDamaged" xml:space="preserve"><value>备份与其哈希清单不一致，未作任何更改</value></data>
   <data name="Relaunching" xml:space="preserve"><value>重新打开工作台</value></data>
   <data name="RelaunchFailed" xml:space="preserve"><value>无法重新打开工作台</value></data>
   <data name="UsageCheck" xml:space="preserve"><value>从包根运行时传入 -InstallRoot .；使用 -Check 检查发布，或使用 -Rollback 恢复最近一次备份。</value></data>

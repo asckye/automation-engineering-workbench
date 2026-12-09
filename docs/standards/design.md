@@ -165,9 +165,9 @@
 | V4 信封、错误、计划 | `src/Core/Protocol/V4/` |
 | 工具分类、执行位置、档案、用法 | `src/Logic/ModelContextProtocol/ToolTaxonomy.cs`、`ToolMetadata.cs`、`ToolExecution.cs`、`ToolProfiles.resx`；`src/Shared/ToolUsageCatalog.cs` |
 | 安装布局与数据目录 | `src/Core/Protocol/Locations/BundleLayout.cs`、`src/Core/Protocol/Locations/DataLocations.cs` |
-| 审批 | `src/Shared/ApprovalPipe.cs`、`ApprovalProtocol.cs`；`src/Core/Protocol/Settings/ApprovalSettings.cs`；工作台 `src/Studio/Gui/Services/ApprovalService.cs` |
-| 审计链与调用日志 | `src/Core/Protocol/Audit/`（`AuditLog.cs`、`AuditInvocation.cs`、`AuditCli.cs`）、`src/Shared/InvocationJournal.cs`、`src/Core/Protocol/Locations/JournalRetention.cs`、`build-tools/native-call-weaver` |
-| 工作台控制与操作端 | `src/Core/Protocol/WorkbenchControlPipe.cs`、`WorkbenchControl*.cs`、`OperatorProtocol.cs`；`src/Core/Security/OperatorPipe.cs`、`LocalPipeSecurity.cs`；`src/FoundationHost/WorkbenchControl*.cs`、`OperatorEndpoint.cs`、`HostRegistration.cs`；`src/Studio/Gui/Control/` |
+| 审批 | `src/Shared/ApprovalPipe.cs`、`ApprovalProtocol.cs`；`src/Core/Protocol/Settings/ApprovalSettings.cs`；工作台 `src/Workbench/App/Services/ApprovalService.cs` |
+| 审计链与调用日志 | `src/Core/Protocol/Audit/`（`AuditLog.cs`、`AuditInvocation.cs`、`AuditCli.cs`）、`src/Shared/InvocationJournal.cs`、`src/Core/Protocol/Locations/JournalRetention.cs`、`eng/native-call-weaver` |
+| 工作台控制与操作端 | `src/Core/Protocol/WorkbenchControlPipe.cs`、`WorkbenchControl*.cs`、`OperatorProtocol.cs`；`src/Core/Security/OperatorPipe.cs`、`LocalPipeSecurity.cs`；`src/FoundationHost/WorkbenchControl*.cs`、`OperatorEndpoint.cs`、`HostRegistration.cs`；`src/Workbench/App/Control/` |
 | 生成框架 | `src/Logic/Generation/`、`src/Host/Tools/Generation/`、`reference/schemas/standards/v1/`、`templates/standards/` |
 | 导入暂存 | `src/Logic/ModelContextProtocol/ImportStagingStore.cs` |
 | 运行时通道（S7、OPC UA、Web API、Open Pipe） | `src/OnlineChannels/` |
@@ -220,14 +220,14 @@ runtime/v<发布键>/        （八个发布键相同）
 
 | TIA 版本 | 注册工具数 | lite 档 |
 |---|---:|---:|
-| V14 SP1 | 289 | 94 |
-| V15.1 | 330 | 97 |
-| V16 | 356 | 97 |
-| V17 | 379 | 97 |
-| V18 | 404 | 99 |
-| V19 | 480 | 99 |
-| V20 | 501 | 102 |
-| V21 | 520 | 105 |
+| V14 SP1 | 291 | 95 |
+| V15.1 | 332 | 98 |
+| V16 | 358 | 98 |
+| V17 | 381 | 98 |
+| V18 | 406 | 100 |
+| V19 | 482 | 100 |
+| V20 | 503 | 103 |
+| V21 | 522 | 106 |
 <!-- generated:tool-counts:end -->
 
 交付包由 `prepare` 按 [`delivery-files.json`](../../scripts/operations/delivery-files.json) 过滤 Git 文件集，再加入清单中的运行文件，排除 `runtime/verification/`；开发源码、检查脚本和开发文档不分发，不能只复制 EXE。文件清单 `manifest/multi-version-build.json` 只在暂存目录生成，不入 Git；工具范围见[版本工具矩阵](../reference/version-tools.md)。已发布的归档保留各自记录的范围。
@@ -261,7 +261,7 @@ runtime/v<发布键>/        （八个发布键相同）
 | PLC worker 开发输出 | `src/PlcWorker/bin/<发布键>/<configuration>/net48` |
 | Foundation 开发输出 | `src/FoundationHost/bin/<configuration>/net10.0` |
 | 工作台安装输出 | `runtime/studio` |
-| 工作台开发输出 | `src/Studio/Gui/bin/<configuration>/net10.0-windows` |
+| 工作台开发输出 | `src/Workbench/App/bin/<configuration>/net10.0-windows` |
 | 随包独立工具与 .NET 运行时 | `runtime/tools`、`runtime/dotnet`；apphost 先找 `../dotnet`，再找 `DOTNET_ROOT` 和已安装的 .NET |
 
 | 资源 | 包根相对路径 |
@@ -325,7 +325,7 @@ runtime/v<发布键>/        （八个发布键相同）
 `runtime/tools/TiaMcp.Updater.exe` 面向 .NET Framework 4.8，不依赖随包运行时。启动前把自身复制到系统临时目录，以便替换根启动器、运行时文件和自身；使用 Windows 扩展路径处理长路径；操作前检查当前包的宿主、worker 和工作台进程，列出 PID 后退出，不终止它们。`-Check` 只检查版本和资产，默认调用执行更新，`-Rollback` 恢复最新备份（[配置指南](../getting-started/configuration.md#更新)）。
 
 - 按新包的 `delivery-files.json` 接受资源；备份到 `.previous` 后，只删除旧包 `manifest/release-file-hashes.json` 记录且哈希仍匹配的退役文件，保留用户新增或改写的内容；没有旧完整记录时只从构建记录识别旧运行二进制。
-- 每次更新记录新文件收据，回滚先删除备份中不存在且未被改写的新文件，再恢复原文件；只保留最近两份备份。`data`、`.previous`、`.update`、`bin-build` 不参与清理，数据目录在覆盖和回滚时保留。
+- 每次切换记录所装文件的收据，以及切换前已被用户改动或删除的清单文件（`.changed-files.json`）。回滚与更新共用切换记录（`formatVersion: 1`，附可选的 `operation: "rollback"` 与 `restoredBackup`）、加锁和分步重命名：先在锁内选备份（跳过 `.deleting-` 标记的半删除备份），备份与其哈希清单不符且不在改动记录中时拒绝并列出文件（没有改动记录的 4.0–4.4 备份只因缺失文件拒绝，哈希不符的文件给出警告后照原样还原）；再把备份连同空目录复制到 `.staged\new` 并逐个核对，当前清单或收据中哈希未变的文件不带入，其余文件带入，与备份副本不同的未登记用户文件保留并报告；被替换的版本连同新收据移入 `.previous`，第二次回滚即恢复该版本；提交后先删除被还原的备份，再清理旧备份。只保留最近两份备份。`data`、`.previous`、`.update`、`bin-build` 不参与清理，数据目录在覆盖和回滚时保留。
 
 ### 3.6 新增运行时资源
 

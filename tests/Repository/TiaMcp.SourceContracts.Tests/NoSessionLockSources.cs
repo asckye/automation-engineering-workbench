@@ -21,7 +21,7 @@ public sealed class NoSessionLockSources
             .Where(file => !file.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj")))
         {
             string relative = Path.GetRelativePath(root, file).Replace('\\', '/');
-            if (relative == "src/Studio/Gui/Localization/EngineResultText.cs") continue;
+            if (relative == "src/Workbench/App/Localization/EngineResultText.cs") continue;
             string source = Repository.ReadSource(file);
             foreach (string name in names)
                 Assert.False(source.Contains(name, StringComparison.Ordinal), relative + ": " + name);

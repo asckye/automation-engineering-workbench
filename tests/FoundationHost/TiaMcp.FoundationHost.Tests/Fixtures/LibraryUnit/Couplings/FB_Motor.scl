@@ -1,0 +1,11 @@
+// Authored in the FB_DelayPulse.scl source layout for the reusable-block extractor tests.
+// Impure: writes the whole global PLC tag "Motor_Run" instead of an interface parameter.
+FUNCTION_BLOCK "FB_Motor"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+VAR_INPUT
+    run : Bool;
+END_VAR
+BEGIN
+    "Motor_Run" := #run;
+END_FUNCTION_BLOCK

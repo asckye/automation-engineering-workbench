@@ -116,19 +116,26 @@ worker 超时预算默认为 120 秒，每个代次的首次附着为 300 秒，
 
 | TIA 版本 | 注册工具数 | lite 档 |
 |---|---:|---:|
-| V14 SP1 | 289 | 94 |
-| V15.1 | 330 | 97 |
-| V16 | 356 | 97 |
-| V17 | 379 | 97 |
-| V18 | 404 | 99 |
-| V19 | 480 | 99 |
-| V20 | 501 | 102 |
-| V21 | 520 | 105 |
+| V14 SP1 | 291 | 95 |
+| V15.1 | 332 | 98 |
+| V16 | 358 | 98 |
+| V17 | 381 | 98 |
+| V18 | 406 | 100 |
+| V19 | 482 | 100 |
+| V20 | 503 | 103 |
+| V21 | 522 | 106 |
 <!-- generated:tool-counts:end -->
 
 八个版本默认使用 lite 档，可用 `FindTools` / `CallTool` 访问其余工具，或向宿主传入 `--profile full`。八版共用 `plc-foundation` 展示名称，提供发现、桥接和批处理入口。所有版本都用 `GetToolUsage` 读取自己的参数、语言示例和调用序列。修改配置后重启服务与客户端，刷新目录缓存。
 
 Foundation 的单项软件工具接受工程树中的精确 `softwarePath`，也接受唯一的 PLC/device 别名；`plc` 参数使用同一规则。`table` 可传 `ListPlcTagTables` 返回的精确转义路径，或唯一的单段原始 `Name`（包含中文名称）。批量块/类型导出和目录导入保留精确软件路径及组路径要求。`ExportPlcBlock`、`ExportPlcBlocks` 与 `ExportPlcTypes` 接受已有目标目录；`ExportPlcBlock` 的实际输出文件从 `data.outputFile` 读取。变量表等单项 XML 导出的路径类型不同，按当前版本的 `GetToolUsage` 核对。
+
+## 离线帮助与自备手册
+
+`SearchOfflineHelp` 在本机检索两类资料，不联网，也不需要 Openness 选件：
+
+- 当前版本已安装的 TIA Portal 帮助，位于 `<TIA 安装目录>\Help\<语言>\*.zip`。V20/V21 已核实此布局；V14 SP1–V19 尚未核实，布局不符时返回 `helpAvailable=false` 和原因。安装目录依次取环境变量 `TiaPortalLocation`（文件夹名须与当前版本一致，例如 `Portal V21`）、注册表和默认的 `Program Files\Siemens\Automation\Portal V<版本>`，只采用含 `Help` 文件夹的候选；UNC 路径、网络驱动器和链接（联接点）不读取。首次检索时建立索引，每次调用最多用 20 秒，索引保存在数据根的 `cache\help`；返回 `indexComplete=false` 时再调用一次即可继续。
+- 数据根 `manuals` 文件夹（含子文件夹）中你自己的笔记：只读 `.md` 和 `.txt`，最多 200 个文件，每个不超过 8 MiB，合计不超过 64 MiB；Markdown 标题作为章节路径。文件夹为空或不存在时不提示。这些笔记是用户数据，不随交付包发布，也不写入示例；只放你有权使用的内容，不要放入西门子 PDF 或帮助文件。
 
 ## V4 结果、审批与审计
 
@@ -172,7 +179,11 @@ MCP 的 `WRITE` / `ONLINE-WRITE` 实际执行默认等待工作台审批后才�
 
 更新器在 TEMP 核对 ZIP 的 SHA-256，解压并验证必需文件和目标版本，然后把交付文件复制到安装目录的 `.staged\new` 并逐个核对哈希。更新器将待切换目录里的用户文件带入新版，写入 `.staged\switch.json`，再按顶层目录或文件重命名。旧版移入 `.previous`，新版移到原位，最后切换 `runtime` 和 `TiaOpenness.exe`。用户的 `data` 目录始终留在原位。
 
-切换记录使用 `formatVersion: 1`，后续版本的更新器会继续读取格式 1。遇到未知格式时会停止并报告版本号。
+`-Rollback` 使用同一套分步切换：把 `.previous` 中最新的备份复制（不移动）到 `.staged\new`，按备份中的 `manifest/release-file-hashes.json` 核对哈希，带入用户新增或改写的文件，写入同样的 `.staged\switch.json` 后按顶层目录或文件重命名。被替换的版本连同新的收据移入 `.previous`，因此再次执行 `-Rollback` 会回到回滚前的版本。回滚中断时与更新中断的处理相同。
+
+每次切换还在备份旁记录切换前已被用户改动或删除的清单文件（`<备份>.changed-files.json`）。备份中清单列出的文件缺失或哈希不符、又不在这份记录里时，回滚在改动任何文件前停止，并列出这些文件。4.0 至 4.4 的更新器留下的备份没有这份记录：其中哈希不符的文件会被提示（可能是更新前的用户改动，也可能已损坏）并照原样还原，只有缺失的文件才会停止回滚。删除旧备份时先把它改名为带 `.deleting-` 标记的名称，回滚不会选用删除到一半的备份。安装目录中有符号链接或目录联接时，更新和回滚都会停止并给出其路径。
+
+切换记录使用 `formatVersion: 1`，后续版本的更新器会继续读取格式 1；回滚的切换记录多两个可选成员 `operation: "rollback"` 和 `restoredBackup`（被还原的备份，提交后先删除它再清理旧备份），读取格式 1 的更新器会忽略它们。遇到未知格式时会停止并报告版本号。
 
 如果切换中断，请在重新打开工作台之前再次运行更新器。更新器先等待指定的工作台进程退出，核对交付进程已停止，再还原未提交的切换或清理已提交的新版。若 `runtime` 暂时移走，可从安装根目录运行 `.\.staged\TiaMcp.Updater.exe -InstallRoot .`。有未提交的切换记录时，`-Check` 会提示这条命令。该命令完成恢复后会继续正常更新。
 
@@ -198,7 +209,7 @@ MCP 的 `WRITE` / `ONLINE-WRITE` 实际执行默认等待工作台审批后才�
 
 手动本机 V21 配置见 [cursor.example.json](cursor.example.json)，替换 `TiaMcp.FoundationHost.exe` 的绝对路径后使用。其他版本和远程模式优先由工作台生成，避免复制不匹配参数。
 
-从源码构建时，兼容启动器位于 `src/Studio/Launcher/Launcher.cs`；构建入口与工作台资源位置见[仓库结构](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/standards/development.md#3-仓库结构)。
+从源码构建时，兼容启动器位于 `src/Workbench/Launcher/Launcher.cs`；构建入口与工作台资源位置见[仓库结构](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/standards/development.md#3-仓库结构)。
 
 原生调用诊断默认写入数据根的 `diagnostics`，`TIA_MCP_DIAGNOSTICS_DIRECTORY` 仍有最高优先级；无可用数据根时沿用 `%LOCALAPPDATA%\TiaMcp\diagnostics`。语言与主题位于 `data\ui\ui.settings`，同样只复制缺失的旧偏好。完整位置与回退规则见[运行时布局](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/standards/design.md#软件自身的数据目录)。
 

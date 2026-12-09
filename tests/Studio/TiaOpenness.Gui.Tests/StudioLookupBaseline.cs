@@ -28,14 +28,14 @@ internal static class StudioLookupBaseline
             return path;
         }
 
-    internal static string DeliveryField(string root, string name)
+    internal static string? DeliveryField(string root, string name)
         {
             try
             {
                 string path = Path.Combine(root, "manifest", "delivery.json");
                 if (!File.Exists(path)) return null;
                 var json = ConfigCore.Json().Deserialize<Dictionary<string, object>>(File.ReadAllText(path));
-                object value;
+                object? value;
                 return json != null && json.TryGetValue(name, out value) && value != null ? Convert.ToString(value) : null;
             }
             catch /* swallow(parse-fallback): an unreadable or malformed delivery manifest leaves the installed release or package unknown */ { return null; }

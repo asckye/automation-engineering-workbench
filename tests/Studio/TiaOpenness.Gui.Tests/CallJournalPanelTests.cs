@@ -237,7 +237,7 @@ public sealed class CallJournalPanelTests(WpfContext wpf)
             var service = FeaturePageFixtures.Approvals(false);
             service.Receive(FeaturePageFixtures.Request() with { Risk = ApprovalRisk.Destructive });
             using var model = Model(service);
-            var view = new Views.ApprovalsDrawer { DataContext = model };
+            var view = new Views.ApprovalsDrawer { DataContext = model.CollaborationPage };
             var heading = new TextBlock { Focusable = true };
             DockPanel.SetDock(heading, Dock.Top);
             var content = new DockPanel { Children = { heading, view } };

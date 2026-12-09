@@ -1,0 +1,9 @@
+TYPE "UDT_CylinderLimits"
+VERSION : 0.1
+   STRUCT
+      extendTime : Time;
+      retractTime : Time;
+   END_STRUCT;
+
+END_TYPE
+
