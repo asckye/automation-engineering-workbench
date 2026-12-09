@@ -804,7 +804,7 @@ namespace TiaMcp.Logic.Documentation
 
         // Writes through a flushed temporary file and replaces the target; a sharing violation is retried briefly. Returns null on success,
         // otherwise the failure (the old file stays in place).
-        private static string? WriteAtomic(string path, byte[] content)
+        private string? WriteAtomic(string path, byte[] content)
         {
             Guard(path);
             string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -817,7 +817,7 @@ namespace TiaMcp.Logic.Documentation
             {
                 try
                 {
-                    if (File.Exists(path)) File.Replace(temp, path, null);
+                    if (File.Exists(path)) limits.ReplaceManifest(temp, path);
                     else File.Move(temp, path);
                     return null;
                 }
