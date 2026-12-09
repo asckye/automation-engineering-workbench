@@ -13,6 +13,8 @@ internal static class CompilerNames
     internal static string Normalize(string value)
     {
         value = Regex.Replace(value, @"<>c__DisplayClass\d+_(\d+)", "<>c__DisplayClass#_$1");
+        // A generic method's static lambda cache class carries the method ordinal; the generic arity stays.
+        value = Regex.Replace(value, @"<>c__\d+(?=`)", "<>c__#");
         value = Regex.Replace(value, @"(?<=>)b__\d+_(\d+)", "b__#_$1");
         value = Regex.Replace(value, @"(?<=>)d__\d+", "d__#");
         value = Regex.Replace(value, @"<>9__\d+_(\d+)", "<>9__#_$1");
@@ -35,6 +37,10 @@ internal static class CompilerNames
 internal static class NativeCoverageComparison
 {
     internal const string ResourceName = "TiaMcp.NativeCallCoverage.json";
+    internal const int SupportedSchemaVersion = 1;
+
+    internal const string OverloadNote = "Compiler-generated callers of same-name overloads (<M>d__#, <>c::<M>b__#_N, "
+        + "<>c__DisplayClass#_N::<M>b__N) normalise to one name, so sites may move between overloads of one method undetected.";
 
     internal sealed record Site(string Caller, string Member, string Category, string Opcode);
 
@@ -51,7 +57,14 @@ internal static class NativeCoverageComparison
     {
         string Required(string name) => Path.GetFullPath(options.Get(name) ?? throw new ReleaseException($"-{name} is required", 64), root);
         string basePath = Required("Base"), headPath = Required("Head"), mapPath = Required("Map");
-        var result = Compare(ReadInventory(basePath), ReadInventory(headPath), ReadMap(File.ReadAllText(mapPath)));
+        string mapText;
+        try { mapText = File.ReadAllText(mapPath); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new ReleaseException($"Cannot read the map {mapPath}: {ex.Message}", 64);
+        }
+        var map = ReadMap(mapText);
+        var result = Compare(ReadInventory(basePath), ReadInventory(headPath), map);
         result.Report["base"] = basePath;
         result.Report["head"] = headPath;
         result.Report["map"] = mapPath;
@@ -66,6 +79,7 @@ internal static class NativeCoverageComparison
             + $"{result.Report["movedMethods"]!.AsArray().Count} moved caller pair(s), {result.Problems.Count} difference(s)");
         foreach (var category in totals["categories"]!.AsObject())
             Console.WriteLine($"  {category.Key}: base {category.Value!["base"]}, head {category.Value!["head"]}");
+        Console.WriteLine("  note: " + OverloadNote);
         if (result.Passed) return 0;
         foreach (var problem in result.Problems.Take(50)) Console.Error.WriteLine("  " + problem);
         if (result.Problems.Count > 50) Console.Error.WriteLine($"  ... {result.Problems.Count - 50} more");
@@ -77,8 +91,19 @@ internal static class NativeCoverageComparison
     /// assembly is never loaded).</summary>
     internal static JsonNode ReadInventory(string path)
     {
-        byte[] bytes = File.ReadAllBytes(path);
+        byte[] bytes;
+        try { bytes = File.ReadAllBytes(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new ReleaseException($"Cannot read the coverage inventory {path}: {ex.Message}");
+        }
         if (bytes.Length < 2 || bytes[0] != (byte)'M' || bytes[1] != (byte)'Z') return Parse(bytes, path);
+        try { return ReadEmbedded(bytes, path); }
+        catch (BadImageFormatException ex) { throw new ReleaseException($"Invalid assembly {path}: {ex.Message}"); }
+    }
+
+    private static JsonNode ReadEmbedded(byte[] bytes, string path)
+    {
         using var pe = new PEReader(new MemoryStream(bytes));
         if (!pe.HasMetadata) throw new ReleaseException("Not a managed assembly: " + path);
         var metadata = pe.GetMetadataReader();
@@ -98,14 +123,21 @@ internal static class NativeCoverageComparison
 
     private static JsonNode Parse(byte[] bytes, string path)
     {
-        try { return JsonNode.Parse(bytes) ?? throw new ReleaseException("Empty coverage inventory: " + path); }
+        try
+        {
+            return JsonNode.Parse(bytes) as JsonObject
+                ?? throw new ReleaseException($"Invalid coverage inventory {path}: the document must be a JSON object.");
+        }
         catch (JsonException ex) { throw new ReleaseException($"Invalid coverage inventory {path}: {ex.Message}"); }
     }
 
     internal static IReadOnlyList<MapEntry> ReadMap(string json)
     {
         var entries = new List<MapEntry>();
-        var root = JsonNode.Parse(json) as JsonArray ?? throw new ReleaseException("The map must be a JSON array of {from, to, methods} entries.", 64);
+        JsonNode? parsed;
+        try { parsed = JsonNode.Parse(json); }
+        catch (JsonException ex) { throw new ReleaseException($"The map is not valid JSON: {ex.Message}", 64); }
+        var root = parsed as JsonArray ?? throw new ReleaseException("The map must be a JSON array of {from, to, methods} entries.", 64);
         foreach (var node in root)
         {
             var entry = node as JsonObject ?? throw new ReleaseException("Every map entry must be an object.", 64);
@@ -144,8 +176,9 @@ internal static class NativeCoverageComparison
         int count = inventory["count"] is JsonValue value && value.TryGetValue<int>(out var number)
             ? number : throw new ReleaseException($"{side}: inventory has no count.");
         if (count != sites.Count) throw new ReleaseException($"{side}: count {count} does not equal the {sites.Count} listed sites.");
-        string Field(JsonNode? site, string name) => site?[name]?.GetValue<string>()
-            ?? throw new ReleaseException($"{side}: a site has no {name}.");
+        string Field(JsonNode? site, string name) =>
+            site is JsonObject entry && entry[name] is JsonValue field && field.TryGetValue<string>(out var text)
+                ? text : throw new ReleaseException($"{side}: every site needs a string {name}.");
         return sites.Select(site => new Site(CompilerNames.Normalize(Field(site, "caller")), CompilerNames.Normalize(Field(site, "member")),
             Field(site, "category"), Field(site, "opcode"))).ToArray();
     }
@@ -153,6 +186,17 @@ internal static class NativeCoverageComparison
     internal static Result Compare(JsonNode baseInventory, JsonNode headInventory, IReadOnlyList<MapEntry> map)
     {
         var problems = new List<string>();
+        // A different weaver or inventory format changes the sites by itself; never let that pass as a moved-site result.
+        string Header(JsonNode inventory, string name) => inventory[name]?.ToJsonString() ?? "missing";
+        foreach (var (side, inventory) in new[] { ("base", baseInventory), ("head", headInventory) })
+            if (!(inventory["schemaVersion"] is JsonValue version && version.TryGetValue<int>(out var number) && number == SupportedSchemaVersion))
+                problems.Add($"unsupported schemaVersion on {side}: {Header(inventory, "schemaVersion")} (supported: {SupportedSchemaVersion})");
+        if (Header(baseInventory, "schemaVersion") != Header(headInventory, "schemaVersion"))
+            problems.Add($"schemaVersion differs: base {Header(baseInventory, "schemaVersion")}, head {Header(headInventory, "schemaVersion")}");
+        if (!(baseInventory["instrumenterSha256"] is JsonValue weaver && weaver.TryGetValue<string>(out var baseWeaver) && baseWeaver.Length > 0
+              && headInventory["instrumenterSha256"] is JsonValue other && other.TryGetValue<string>(out var headWeaver) && headWeaver == baseWeaver))
+            problems.Add($"instrumenterSha256 differs: base {Header(baseInventory, "instrumenterSha256")}, "
+                + $"head {Header(headInventory, "instrumenterSha256")}; build both sides with the same -p:NativeCallWeaverPath");
         var baseSites = Sites(baseInventory, "base");
         var headSites = Sites(headInventory, "head");
         var moved = new Dictionary<(string Old, string New), Dictionary<string, int>>();
@@ -213,6 +257,7 @@ internal static class NativeCoverageComparison
             ["mappedMethodsWithoutSites"] = new JsonArray(methodHits.Where(p => p.Value == 0)
                 .Select(p => (JsonNode?)(p.Key.From + "::" + p.Key.Method)).ToArray()),
             ["oneSidedKeys"] = oneSided,
+            ["notes"] = new JsonArray(OverloadNote),
             ["problems"] = new JsonArray(problems.Select(p => (JsonNode?)p).ToArray())
         };
         return new(report, problems);
@@ -229,7 +274,9 @@ internal static class NativeCoverageComparison
 
     /// <summary>Applies the first matching map entry. A method list matches the method itself and the compiler-generated
     /// types and members it owns (lambdas, display classes, local functions, state machines); lambdas of an overloaded
-    /// method match by name. Without a method list the whole type and every type nested in it move.</summary>
+    /// method match by name. Without a method list the whole type and every type nested in it move.
+    /// Limit: after normalisation the compiler-generated callers of same-name overloads are indistinguishable, so a site
+    /// moving between two overloads of one method is not detected (reported as a note).</summary>
     internal static (string Caller, (string From, string Method)? Hit) MapCaller(string caller, IReadOnlyList<MapEntry> map)
     {
         var shape = CallerShape.Match(caller);

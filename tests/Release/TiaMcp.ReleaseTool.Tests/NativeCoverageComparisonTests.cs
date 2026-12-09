@@ -230,6 +230,105 @@ public sealed class NativeCoverageComparisonTests
         var head = Base().Select(s => s.Member == Find ? (s.Caller, Create, s.Category, s.Opcode) : s).ToArray();
         var result = NativeCoverageComparison.Compare(Inventory(Base()), Inventory(head), Map("[]"));
         Assert.Contains("compiled member only in base: M:Siemens.Engineering.HW.SubnetComposition.Find", result.Problems);
-        Assert.Equal(0, result.Report["compiledMembers"]!["onlyInHead"]!.AsArray().Count);
+        Assert.Empty(result.Report["compiledMembers"]!["onlyInHead"]!.AsArray());
+    }
+
+    [Fact]
+    public void WeaverMismatchFailsByName()
+    {
+        var head = Inventory(Base());
+        head["instrumenterSha256"] = "def";
+        var result = NativeCoverageComparison.Compare(Inventory(Base()), head, Map("[]"));
+        Assert.Equal("instrumenterSha256 differs: base \"abc\", head \"def\"; build both sides with the same -p:NativeCallWeaverPath",
+            Assert.Single(result.Problems));
+        Assert.False(result.Report["passed"]!.GetValue<bool>());
+
+        var unknown = Inventory(Base());
+        unknown.Remove("instrumenterSha256");
+        Assert.StartsWith("instrumenterSha256 differs: base missing", Assert.Single(
+            NativeCoverageComparison.Compare(unknown, Inventory(Base()), Map("[]")).Problems), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SchemaVersionMismatchOrUnsupportedVersionFails()
+    {
+        var head = Inventory(Base());
+        head["schemaVersion"] = 2;
+        Assert.Equal(["unsupported schemaVersion on head: 2 (supported: 1)", "schemaVersion differs: base 1, head 2"],
+            NativeCoverageComparison.Compare(Inventory(Base()), head, Map("[]")).Problems);
+
+        var both = Inventory(Base());
+        both["schemaVersion"] = 2;
+        Assert.Equal(["unsupported schemaVersion on base: 2 (supported: 1)", "unsupported schemaVersion on head: 2 (supported: 1)"],
+            NativeCoverageComparison.Compare(both, head, Map("[]")).Problems);
+    }
+
+    [Fact]
+    public void GenericLambdaCacheOrdinalShiftPasses()
+    {
+        // Removing an unrelated method shifts the ordinal of a generic method's <>c__N`1 cache class (4A-1 evidence).
+        string Cache(int ordinal) => $"System.Object {Engine}/<>c__{ordinal}`1::<HardwareRequireUtility>b__{ordinal}_0(T)";
+        var before = Base().Append((Cache(57), Name, "direct", "callvirt"));
+        var after = Base().Append((Cache(56), Name, "direct", "callvirt"));
+        var result = NativeCoverageComparison.Compare(Inventory(before), Inventory(after), Map("[]"));
+        Assert.True(result.Passed, string.Join("\n", result.Problems));
+        Assert.Equal($"System.Object {Engine}/<>c__#`1::<HardwareRequireUtility>b__#_0(T)", CompilerNames.Normalize(Cache(57)));
+        Assert.Equal("<>c__DisplayClass#_2", CompilerNames.Normalize("<>c__DisplayClass12_2"));
+    }
+
+    [Fact]
+    public void OverloadLimitIsReported()
+    {
+        var notes = NativeCoverageComparison.Compare(Inventory(Base()), Inventory(Base()), Map("[]")).Report["notes"]!.AsArray();
+        Assert.Equal(NativeCoverageComparison.OverloadNote, Assert.Single(notes)!.GetValue<string>());
+    }
+
+    [Theory]
+    [InlineData("[", "The map is not valid JSON")]
+    [InlineData("", "The map is not valid JSON")]
+    [InlineData("null", "The map must be a JSON array")]
+    [InlineData("""[{ "from": 1, "to": "B" }]""", "Map field 'from' must be a non-empty string.")]
+    [InlineData("""[{ "from": "A", "to": "B", "methods": "M" }]""", "methods must be an array")]
+    [InlineData("""[{ "from": "A", "to": "B", "methods": [1] }]""", "Map field 'method' must be a non-empty string.")]
+    [InlineData("""[{ "from": "A", "to": "B", "methods": [{ "method": "M", "as": 2 }] }]""", "Map field 'as' must be a non-empty string.")]
+    [InlineData("""[1]""", "Every map entry must be an object.")]
+    public void MapInputErrorsAreUsageErrors(string json, string message)
+    {
+        var error = Assert.Throws<ReleaseException>(() => Map(json));
+        Assert.Equal(64, error.ExitCode);
+        Assert.Contains(message, error.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(null, "Cannot read the map")]
+    [InlineData("missing-base", "Cannot read the coverage inventory")]
+    [InlineData("{", "Invalid coverage inventory")]
+    [InlineData("[]", "the document must be a JSON object")]
+    [InlineData("""{"count":1,"sites":[{"caller":1,"member":"M","category":"direct","opcode":"call"}]}""",
+        "base: every site needs a string caller")]
+    [InlineData("""{"count":1,"sites":[2]}""", "base: every site needs a string caller")]
+    [InlineData("""{"count":"1","sites":[]}""", "base: inventory has no count")]
+    [InlineData("MZ-not-a-pe", "Invalid assembly")]
+    public void InputFileErrorsNameTheProblem(string? baseContent, string message)
+    {
+        string root = Path.Combine(Path.GetTempPath(), "native-coverage-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            string basePath = Path.Combine(root, "base.json"), headPath = Path.Combine(root, "head.json");
+            string mapPath = Path.Combine(root, "map.json");
+            File.WriteAllText(headPath, Inventory(Base()).ToJsonString());
+            if (baseContent == null) File.WriteAllText(basePath, Inventory(Base()).ToJsonString());
+            else
+            {
+                File.WriteAllText(mapPath, "[]");
+                if (baseContent != "missing-base") File.WriteAllText(basePath, baseContent);
+            }
+            var options = Options.Parse(["-Base", basePath, "-Head", headPath, "-Map", mapPath], Program.BooleanOptions);
+            var error = Assert.Throws<ReleaseException>(() => NativeCoverageComparison.Run(root, options));
+            Assert.Equal(baseContent == null ? 64 : 1, error.ExitCode);
+            Assert.Contains(message, error.Message, StringComparison.Ordinal);
+        }
+        finally { Directory.Delete(root, true); }
     }
 }
