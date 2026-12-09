@@ -88,7 +88,7 @@
   },
   "foundation": {
     "project": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
-    "minimumPassed": 27960,
+    "minimumPassed": 28016,
     "maximumSkipped": 1,
     "arguments": [
       "--filter",
@@ -96,12 +96,12 @@
     ],
     "platforms": {
       "linux": {
-        "minimumPassed": 26711,
+        "minimumPassed": 26767,
         "maximumSkipped": 9,
         "reason": "Eight SID/ACL/image host pipe cases require Windows; in-memory control cases run without Siemens SDKs."
       },
       "macos": {
-        "minimumPassed": 26711,
+        "minimumPassed": 26767,
         "maximumSkipped": 9,
         "reason": "Eight SID/ACL/image host pipe cases require Windows; in-memory control cases run without Siemens SDKs."
       }
@@ -109,7 +109,7 @@
   },
   "foundation-api": {
     "project": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
-    "minimumPassed": 28978,
+    "minimumPassed": 29034,
     "maximumSkipped": 1,
     "arguments": [
       "--filter",
@@ -117,12 +117,12 @@
     ],
     "platforms": {
       "linux": {
-        "minimumPassed": 25159,
+        "minimumPassed": 25215,
         "maximumSkipped": 9,
         "reason": "Eight SID/ACL/image host pipe cases require Windows; in-memory control cases run without Siemens SDKs."
       },
       "macos": {
-        "minimumPassed": 25159,
+        "minimumPassed": 25215,
         "maximumSkipped": 9,
         "reason": "Eight SID/ACL/image host pipe cases require Windows; in-memory control cases run without Siemens SDKs."
       }
