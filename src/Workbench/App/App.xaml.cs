@@ -17,7 +17,10 @@ namespace TiaOpenness.Gui;
 public partial class App : Application
 {
     /// <summary>Where the crash log lands, so a field failure can be sent back as one file.</summary>
-    public static string CrashLogPath => TiaOpenness.Shared.DataLocations.Current.LogFile("TiaOpenness.crash.log", "studio");
+    public static string CrashLogPath => CrashLogOverride ?? TiaOpenness.Shared.DataLocations.Current.LogFile("TiaOpenness.crash.log", "studio");
+
+    /// <summary>Tests point the crash log at a temporary file; <c>null</c> keeps the data-folder log.</summary>
+    internal static string? CrashLogOverride { get; set; }
 
     /// <summary>Language and appearance as they were left last time.</summary>
     public static UiSettings Settings { get; private set; } = new();

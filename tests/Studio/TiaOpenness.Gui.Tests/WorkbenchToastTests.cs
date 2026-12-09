@@ -89,11 +89,13 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
             var client = new FakeProjectClient();
             // Never shown, like the windows the render tests host: it has no handle while closing.
             var window = new MainWindow(new MainViewModel(client, new FakeDialogService()), false, new ThrowingApprovals());
-            string log = App.CrashLogPath;
-            long logged = File.Exists(log) ? new FileInfo(log).Length : 0;
+            string log = Path.Combine(Path.GetTempPath(), "tia-close-crash-" + Guid.NewGuid().ToString("N") + ".log");
+            var previousLog = App.CrashLogOverride;
             window.Dispatcher.UnhandledException += OnUnhandled;
             try
             {
+                App.CrashLogOverride = log;
+                Assert.Equal(log, App.CrashLogPath);
                 App.ShowErrorDialog = (_, message) => dialogs.Add(message);
                 Application.Current.MainWindow = window;
                 window.Close();
@@ -104,15 +106,15 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
                 Assert.True(window.CloseStarted);
                 Assert.DoesNotContain(window, Application.Current.Windows.OfType<Window>());
                 Assert.True(client.Disposed);
-                using var stream = new FileStream(log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-                stream.Seek(logged, SeekOrigin.Begin);
-                string entry = new StreamReader(stream).ReadToEnd();
+                string entry = File.ReadAllText(log);
                 Assert.Contains(ThrowingApprovals.Failure, entry);
                 Assert.Contains(nameof(InvalidOperationException), entry);
             }
             finally
             {
                 window.Dispatcher.UnhandledException -= OnUnhandled;
+                App.CrashLogOverride = previousLog;
+                File.Delete(log);
                 App.ShowErrorDialog = previousDialog;
                 Application.Current.MainWindow = previousMain;
             }
