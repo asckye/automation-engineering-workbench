@@ -141,6 +141,15 @@ public sealed class WorkerFacadeTableTests
         Assert.Throws<InvalidOperationException>(() => WorkerOperations.FacadeOf("", "ExecuteOnline"));
     }
 
+    // ARCH-4 (recipe R7b): each 4B-4D step adds the rows it moved out of the foundation engine.
+    [Theory]
+    [InlineData("version-control", "ExecuteVersionControl", "TiaMcp.Adapters.VersionControlOperations")]
+    [InlineData("version-control", "ExecuteTeamcenter", "TiaMcp.Adapters.VersionControlOperations")]
+    [InlineData("plc-safety", "ExecuteSafety", "TiaMcp.Adapters.SafetyOperations")]
+    [InlineData("plc-safety", "ExecuteSafetyValidation", "TiaMcp.Adapters.SafetyOperations")]
+    public void Moved_rows_name_their_domain_facade(string prefix, string name, string facade)
+        => Assert.Equal(facade, WorkerOperations.FacadeOf(prefix, name));
+
     public static IEnumerable<object[]> Releases() => TiaMcp.Versioning.TiaVersionCatalog.Runnable.Select(release => new object[] { release.Key });
 
     [Theory, MemberData(nameof(Releases))]

@@ -5,6 +5,8 @@ namespace TiaMcp.Adapters
     public sealed partial class PlcFoundationEngine
     {
         public string ReleaseKey => "21";
+        private SafetyOperations? safety;
+        public SafetyOperations Safety => safety ??= new SafetyOperations(this);
         internal Func<Exception, PlcSoftwareFailure>? EngineeringReflectionFailure => null;
         public HmiMessage NativeReply { get; set; } = new();
         public bool NativeMayHaveChanged { get; set; }

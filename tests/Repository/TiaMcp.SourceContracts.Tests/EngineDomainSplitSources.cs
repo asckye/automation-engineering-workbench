@@ -17,6 +17,11 @@ public sealed class EngineDomainSplitSources
     [InlineData("Plc/PlcSessionPort.cs", "PlcSessionPort")]
     [InlineData("Plc/PlcOrganisationWorker.Paths.cs", "PlcSessionPort")]
     [InlineData("Plc/PlcOrganisationWorker.Services.cs", "PlcSessionPort")]
+    [InlineData("Vci/VersionControlWorker.cs", "VersionControlOperations")]
+    [InlineData("Collaboration/TeamcenterWorker.cs", "VersionControlOperations")]
+    [InlineData("Vci/VersionControlOperations.Ports.cs", "VersionControlOperations")]
+    [InlineData("Safety/SafetyWorker.cs", "SafetyOperations")]
+    [InlineData("Safety/SafetyOperations.Ports.cs", "SafetyOperations")]
     public void Moved_file_declares_its_domain_class_only(string file, string type)
     {
         string source = Native(file);
@@ -31,5 +36,31 @@ public sealed class EngineDomainSplitSources
             .Where(file => Regex.IsMatch(File.ReadAllText(file), @"\bclass\s+OrganisationSession\b"))
             .Select(file => Path.GetRelativePath(Root, file)).ToArray();
         Assert.Empty(declarations);
+    }
+
+    // ARCH-4B-2: the collaboration binding is replaced by the session context.
+    [Fact]
+    public void Collaboration_session_reads_the_context_not_the_engine()
+    {
+        Assert.False(File.Exists(Path.Combine(Root, "src", "Adapters", "Native", "Collaboration", "CollaborationBinding.cs")));
+        string source = Native("Collaboration/CollaborationSession.cs");
+        Assert.DoesNotContain("PlcFoundationEngine", source, StringComparison.Ordinal);
+        Assert.Contains("domains.Context.Portal", source, StringComparison.Ordinal);
+        Assert.Contains("domains.Context.Project", source, StringComparison.Ordinal);
+    }
+
+    // ARCH-4B-2 (plan Q4): the moved Safety facade keeps each admission wrapper and its non-inlined core word for word, so the
+    // optional Safety assemblies still load only after admission.
+    [Theory]
+    [InlineData("ExecuteSafety", "SafetyRequest", "Siemens.Engineering.Safety")]
+    [InlineData("ExecuteSafetyValidation", "SafetyValidationRequest", "Siemens.Engineering.SafetyValidation")]
+    public void Safety_facade_keeps_the_admission_wrapper_and_non_inlined_core(string operation, string request, string assembly)
+    {
+        string source = Native("Safety/SafetyWorker.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.Contains("public HardwareAddressingReply " + operation + "(" + request + " request, bool dryRun = true)\n"
+            + "        => OptionalAssemblyAdmission.Run(ReleaseKey, \"" + assembly + "\", () => " + operation + "Core(request, dryRun));",
+            source, StringComparison.Ordinal);
+        Assert.Contains("[MethodImpl(MethodImplOptions.NoInlining)]\n    private HardwareAddressingReply " + operation + "Core(" + request
+            + " request, bool dryRun)", source, StringComparison.Ordinal);
     }
 }

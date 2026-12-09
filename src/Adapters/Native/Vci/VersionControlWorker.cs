@@ -6,7 +6,7 @@ using TiaMcp.Adapters.Native.Vci;
 
 namespace TiaMcp.Adapters;
 
-public sealed partial class PlcFoundationEngine
+public sealed partial class VersionControlOperations
 {
 #if STUDIO_VCI
     private VersionControlAdapter? versionControl;

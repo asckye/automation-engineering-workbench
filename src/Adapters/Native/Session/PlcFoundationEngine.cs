@@ -72,7 +72,13 @@ namespace TiaMcp.Adapters
             sessionContext = new OpennessSessionContext(releaseKey, Thread.CurrentThread.ManagedThreadId, this, lifecycle);
             domains = new AdapterDomains(sessionContext, this);
             domains.Steps = new EngineeringSteps(domains);
+            VersionControl = domains.VersionControl = new VersionControlOperations(domains);
+            Safety = domains.Safety = new SafetyOperations(domains);
         }
+
+        // Domain facades the worker registry binds (ARCH-4 plan section 1.3, recipe R5).
+        public VersionControlOperations VersionControl { get; }
+        public SafetyOperations Safety { get; }
 
         void ISessionGate.RequireNotDisposed() { if (disposed) throw new ObjectDisposedException(nameof(PlcFoundationEngine)); }
         void ISessionGate.RequireActive() => disconnect.RequireActive();

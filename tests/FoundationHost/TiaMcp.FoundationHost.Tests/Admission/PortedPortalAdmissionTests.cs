@@ -255,7 +255,7 @@ public sealed class PortedPortalAdmissionTests
             Assert.Equal("plc-safety.ExecuteSafetyValidation", operation);
             Requests.Add(arguments["request"]);
             var engine = new validationfixture::TiaMcp.Adapters.PlcFoundationEngine();
-            var reply = engine.ExecuteSafetyValidation(arguments["request"]!.Deserialize<SafetyValidationRequest>()!, (bool)arguments["dryRun"]!);
+            var reply = engine.Safety.ExecuteSafetyValidation(arguments["request"]!.Deserialize<SafetyValidationRequest>()!, (bool)arguments["dryRun"]!);
             Assert.Equal(1, engine.NativeCalls);
             var wire = JsonSerializer.SerializeToNode(reply)!;
             AdapterPath = wire["Meta"]!["groupPath"];

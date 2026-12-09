@@ -68,6 +68,8 @@ namespace TiaMcp.PlcWorker
             var probe = new ProjectTextProbeWorker(engine);
             methods = WorkerOperationModule.Register(WorkerOperationModule.Bind(WorkerOperations.FacadesFor(releaseKey), new[] {
                 (typeof(PlcFoundationEngine), (Func<object>)(() => engine), false),
+                (typeof(VersionControlOperations), () => engine.VersionControl, false),
+                (typeof(SafetyOperations), () => engine.Safety, false),
                 (probe.GetType(), () => probe, false),
                 (typeof(plcsim::TiaMcp.PlcWorker.Runtime.PlcSimAdvancedAdapter), () => PlcSimAdvancedWorkerModule.Adapter, true) }));
         }

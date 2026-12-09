@@ -17,6 +17,9 @@ namespace TiaMcp.Adapters
         internal PlcFoundationEngine Engine { get; }
         // Set once by the engine constructor.
         internal EngineeringSteps Steps { get; set; } = null!;
+        // Domain classes, each set once by the engine constructor.
+        internal VersionControlOperations VersionControl { get; set; } = null!;
+        internal SafetyOperations Safety { get; set; } = null!;
         // A configured session wins; otherwise each read gets a fresh port over the engine.
         internal IPlcOrganisationSession PlcSession => Engine.EngineeringPlcOrganisationSession ?? new PlcSessionPort(Engine);
     }

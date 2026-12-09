@@ -4,7 +4,7 @@ using TiaMcp.Adapters.Native.Collaboration;
 
 namespace TiaMcp.Adapters;
 
-public sealed partial class PlcFoundationEngine
+public sealed partial class VersionControlOperations
 {
 #if COLLABORATION_TEAMCENTER
     private TeamcenterAdapter? teamcenter;
@@ -14,7 +14,7 @@ public sealed partial class PlcFoundationEngine
         Check();
         if (request.DryRun != dryRun) throw new ArgumentException("Conflicting Teamcenter preview mode.");
 #if COLLABORATION_TEAMCENTER
-        var adapter = teamcenter ??= new TeamcenterAdapter(new CollaborationSession(this));
+        var adapter = teamcenter ??= new TeamcenterAdapter(new CollaborationSession(domains));
         adapter.Request = request;
         try
         {

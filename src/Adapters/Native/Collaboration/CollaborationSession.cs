@@ -8,16 +8,16 @@ namespace TiaMcp.Adapters.Native.Collaboration;
 
 internal sealed class CollaborationSession
 {
-    private readonly PlcFoundationEngine engine;
+    private readonly AdapterDomains domains;
 
-    internal CollaborationSession(PlcFoundationEngine engine) => this.engine = engine;
+    internal CollaborationSession(AdapterDomains domains) => this.domains = domains;
 
-    internal TiaPortal? CurrentPortal => engine.CollaborationPortal;
-    internal IEngineeringServiceProvider? CurrentProject => engine.CollaborationProject;
+    internal TiaPortal? CurrentPortal => domains.Context.Portal;
+    internal IEngineeringServiceProvider? CurrentProject => domains.Context.Project;
 
     internal VersionControlResult RunHmiStepTool(string tool, Func<HmiObject, string> action, bool requiresProject = true)
     {
-        var reply = engine.RunHmiStep(tool, meta =>
+        var reply = domains.Steps.RunHmiStep(tool, meta =>
         {
             var values = new HmiObject(meta);
             try { return action(values); }

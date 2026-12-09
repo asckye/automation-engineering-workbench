@@ -7,7 +7,7 @@ using TiaMcp.Adapters.Native.Safety;
 
 namespace TiaMcp.Adapters;
 
-public sealed partial class PlcFoundationEngine
+public sealed partial class SafetyOperations
 {
     public HardwareAddressingReply ExecuteSafety(SafetyRequest request, bool dryRun = true)
         => OptionalAssemblyAdmission.Run(ReleaseKey, "Siemens.Engineering.Safety", () => ExecuteSafetyCore(request, dryRun));
@@ -31,7 +31,7 @@ public sealed partial class PlcFoundationEngine
 #if !SAFETY_GLOBAL_READ
         if (request.Action == "read") throw new NotSupportedException("GlobalSettings getters require V17 or later.");
 #endif
-        var adapter = new SafetyManagementAdapter(new SafetySession(this, request));
+        var adapter = new SafetyManagementAdapter(new SafetySession(Engine, request));
         switch (request.Operation)
         {
             case "ManageSafetyGlobalSettings": return adapter.ManageSafetyGlobalSettings(request.Action, "{}", request.DryRun);
@@ -58,7 +58,7 @@ public sealed partial class PlcFoundationEngine
                 || (request.Plan.Writes || request.Plan.WritesFile) == dryRun)
             throw new ArgumentException("Conflicting Safety Validation preview mode.");
 #if SAFETY_V21
-        var adapter = new SafetyValidationAdapter(new SafetyValidationSession(this, request));
+        var adapter = new SafetyValidationAdapter(new SafetyValidationSession(Engine, request));
         switch (request.Operation)
         {
             case "ListSafetyActivationTests": return adapter
