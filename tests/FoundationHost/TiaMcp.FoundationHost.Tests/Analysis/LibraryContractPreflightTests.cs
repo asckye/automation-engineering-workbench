@@ -67,8 +67,11 @@ public sealed class LibraryContractPreflightTests : IDisposable
     private string Real(string name, Func<string, string>? edit = null) => Copy(Path.Combine(RealV21, name), null, edit);
     private string Own(string name, Func<string, string>? edit = null) => Copy(Path.Combine(Fixtures, "LibraryContracts", name), null, edit);
 
-    private static Func<string, string> Replace(string from, string to) => text =>
+    private static Func<string, string> Replace(string original, string replacement) => text =>
     {
+        string lineEnding = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+        string from = original.ReplaceLineEndings(lineEnding);
+        string to = replacement.ReplaceLineEndings(lineEnding);
         Assert.Contains(from, text, StringComparison.Ordinal);
         return text.Replace(from, to, StringComparison.Ordinal);
     };
