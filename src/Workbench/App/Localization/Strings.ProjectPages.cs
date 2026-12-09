@@ -278,5 +278,12 @@ internal static partial class Strings
         ("Project.LibraryIndexErrors", "Index errors", "索引错误"),
         ("Project.LibraryEmptyCards", "Cards without pins (publishing is refused)", "无引脚的接口卡（将拒绝发布）"),
         ("Project.LibraryNoPins", "no pins", "无引脚"),
+        ("Project.LibraryHiddenSelection", "Ticked blocks hidden by the filter are not FB or FC: {0}. Clear the filter and untick them.",
+            "被筛选隐藏的已勾选块不是 FB 或 FC：{0}。请清除筛选后取消勾选。"),
+        ("Project.LibraryNotifyFailed", "The package was published, but refreshing the library view failed: {0}",
+            "组件包已发布，但刷新组件库视图失败：{0}"),
+        ("Project.LibraryPublishBlocked", "This package cannot be published: interface cards without pins or index errors are listed "
+            + "below. Export the blocks again with their interface or select other blocks.",
+            "该组件包无法发布：下面列出了无引脚的接口卡或索引错误。请重新导出带接口的块，或选择其他块。"),
     ];
 }

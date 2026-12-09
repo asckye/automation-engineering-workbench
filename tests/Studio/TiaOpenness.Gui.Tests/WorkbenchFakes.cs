@@ -39,6 +39,12 @@ internal sealed class FakeDialogService : IDialogService
         FolderRequests.Add(title);
         return Folder;
     }
+
+    /// <summary>"存入外挂库" answers: the identity (null cancels) and whether the review approves.</summary>
+    public Func<LibraryIdentity, LibraryIdentity?> IdentityAnswer { get; set; } = _ => null;
+    public Func<LibrarySaveReview, bool> ReviewAnswer { get; set; } = _ => false;
+    public LibraryIdentity? AskLibraryIdentity(LibraryIdentity proposal) => IdentityAnswer(proposal);
+    public bool ReviewLibrarySave(LibrarySaveReview review) => ReviewAnswer(review);
 }
 
 internal sealed class FakeProjectClient : IProjectClient, IStudioClient

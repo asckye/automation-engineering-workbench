@@ -26,4 +26,8 @@ public interface IDialogService
         => ShowMessage(text, caption, buttons, icon);
     public string[]? OpenFiles(string title, string filter, bool multiselect = false);
     public string? OpenFolder(string title);
+    /// <summary>"存入外挂库": the package id and version before the preview; null cancels.</summary>
+    public LibraryIdentity? AskLibraryIdentity(LibraryIdentity proposal) => null;
+    /// <summary>"存入外挂库": the package preview before publishing; false cancels.</summary>
+    public bool ReviewLibrarySave(LibrarySaveReview review) => false;
 }

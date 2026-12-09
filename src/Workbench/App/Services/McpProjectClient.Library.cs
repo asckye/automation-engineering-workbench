@@ -9,14 +9,17 @@ using System.Threading.Tasks;
 
 namespace TiaOpenness.Gui.Services;
 
+/// <summary>The package identity the operator confirms before the preview.</summary>
+public sealed record LibraryIdentity(string PackageId, string Version);
+
 /// <summary>A file of the package preview: its package path and SHA-256.</summary>
-internal sealed record LibrarySource(string Path, string Sha256);
+public sealed record LibrarySource(string Path, string Sha256);
 
 /// <summary>An interface card of the package preview with one line per pin.</summary>
-internal sealed record LibraryCardPreview(string Name, string Kind, IReadOnlyList<string> Pins);
+public sealed record LibraryCardPreview(string Name, string Kind, IReadOnlyList<string> Pins);
 
 /// <summary>What the operator reviews before a component library is published.</summary>
-internal sealed record LibrarySaveReview(string PackageId, string Version, string TargetPath, string PlanHash, IReadOnlyList<string> Blocks,
+public sealed record LibrarySaveReview(string PackageId, string Version, string TargetPath, string PlanHash, IReadOnlyList<string> Blocks,
     IReadOnlyList<LibrarySource> Sources, IReadOnlyList<LibraryCardPreview> Cards, IReadOnlyList<string> Warnings,
     IReadOnlyList<string> IndexErrors, IReadOnlyList<string> EmptyCards)
 {
@@ -93,16 +96,13 @@ public sealed partial class McpProjectClient
                 // A member that one export did not resolve stays missing; exporting it again cannot help.
                 if (!attempted.Add(item.Kind + ":" + item.Name)) continue;
                 token.ThrowIfCancellationRequested();
-                if (item.Kind == "type")
-                {
-                    if (await FindPlcTypeAsync(plc, item.Name) is not { } typePath) continue;
+                // The extractor also reports a quoted FB data type (a multi-instance without a call) as a "type": a name that is no PLC
+                // data type is looked up among the blocks.
+                if (item.Kind == "type" && await FindPlcTypeAsync(plc, item.Name) is { } typePath)
                     await ExportTypeXmlAsync(plc, typePath, exports);
-                }
-                else
-                {
-                    if (blockPath(item.Name) is not { } path) continue;
+                else if (blockPath(item.Name) is { } path)
                     await ExportBlockXmlAsync(plc, path, exports, null, stripVolatile: true);
-                }
+                else continue;
                 members++;
                 progress = true;
             }

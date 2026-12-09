@@ -56,7 +56,7 @@ public sealed class ProjectLibrarySaveTests(WpfContext wpf)
             {
                 case "ListPlcBlocks":
                     data = new JsonObject { ["items"] = new JsonArray(Block("FB_Motor", "FB"), Block("FC_Scale", "FC"), Block("FB_Helper", "FB"),
-                        Block("DB_Data", "GlobalDB"), Block("Main", "OB")) };
+                        Block("DB_Data", "GlobalDB"), Block("Main", "OB"), Block("FB_Inner", "FB")) };
                     break;
                 case "ExportPlcBlock" or "ExportPlcType":
                     string path = (string)arguments[tool == "ExportPlcBlock" ? "blockPath" : "typePath"]!;
@@ -128,16 +128,17 @@ public sealed class ProjectLibrarySaveTests(WpfContext wpf)
             wpf.Run(() =>
             {
                 var activity = new WorkbenchActivity();
-                using var model = new EngineeringViewModel(new McpProjectClient(session), new FakeDialogService(), activity);
-                var run = new Run(model, activity, root, [], []);
+                var reviews = new List<LibrarySaveReview>();
+                var dialogs = new FakeDialogService { IdentityAnswer = proposal => name ? proposal : null,
+                    ReviewAnswer = review => { reviews.Add(review); return approve; } };
+                using var model = new EngineeringViewModel(new McpProjectClient(session), dialogs, activity);
+                var run = new Run(model, activity, root, reviews, []);
                 model.LibraryStagingRoot = root;
-                model.AskLibraryIdentity = proposal => name ? proposal : null;
-                model.ReviewLibrarySave = review => { run.Reviews.Add(review); return approve; };
                 model.ComponentLibraryChanged += (_, change) => run.Changes.Add(change);
                 var device = new DeviceInfo { Id = Plc, Name = "PLC", Category = "Plc" };
                 model.Devices.Add(device);
                 model.SelectedDevice = device;
-                Assert.Equal(5, model.Blocks.Count);
+                Assert.Equal(6, model.Blocks.Count);
                 model.FocusedBlock = model.Blocks.Single(row => row.Name == focus);
                 test(run);
                 activity.Dispose();
@@ -297,6 +298,98 @@ public sealed class ProjectLibrarySaveTests(WpfContext wpf)
         }, focus: "FB_Motor");
     }
 
+    [Fact]
+    public void A_multi_instance_FB_reported_as_a_type_is_exported_as_a_block_and_the_closure_completes()
+    {
+        // The extractor reports a static multi-instance (inst : "FB_Inner") without a call edge as a missing "type".
+        var session = new LibrarySession { Missing = round => round == 1 ? [("FB_Inner", "type")] : [] };
+        WithPage(session, run =>
+        {
+            Execute(run);
+            Assert.Contains(session.Calls, c => c.Tool == "ListPlcTypes");
+            Assert.DoesNotContain(session.Calls, c => c.Tool == "ExportPlcType");
+            Assert.Equal(new[] { "Program blocks/FB_Motor", "Program blocks/FB_Inner" }, session.Calls
+                .Where(c => c.Tool == "ExportPlcBlock" && Equals(c.Args["dryRun"], false)).Select(c => (string)c.Args["blockPath"]!));
+            Assert.Equal(2, session.Rounds);
+            Assert.Single(run.Changes);
+        });
+    }
+
+    [Fact]
+    public void Ticked_non_FB_rows_hidden_by_the_filter_are_named_in_the_reason()
+    {
+        WithPage(new LibrarySession(), run =>
+        {
+            var model = run.Model;
+            model.Blocks.Single(row => row.Name == "FB_Motor").Selected = true;
+            model.Blocks.Single(row => row.Name == "DB_Data").Selected = true;
+            Assert.Equal(Loc.Current["Project.LibraryNeedsFbFc"], model.SaveToLibraryHint);
+            model.BlockFilter = "FB_";
+            Assert.False(model.SaveToLibrary.CanExecute(null));
+            Assert.Equal(Loc.Current.T("Project.LibraryHiddenSelection", "DB_Data"), model.SaveToLibraryHint);
+            model.BlockFilter = "";
+            Assert.Equal(Loc.Current["Project.LibraryNeedsFbFc"], model.SaveToLibraryHint);
+        });
+    }
+
+    [Fact]
+    public void A_failing_change_subscriber_leaves_the_publish_reported_as_succeeded()
+    {
+        var session = new LibrarySession();
+        WithPage(session, run =>
+        {
+            run.Model.ComponentLibraryChanged += (_, _) => throw new InvalidOperationException("Libraries page unavailable");
+            bool later = false;
+            run.Model.ComponentLibraryChanged += (_, _) => later = true;
+            Execute(run);
+            Assert.Equal(Loc.Current.T("Project.LibrarySaved", "components.fb_motor", "1.0.0"), run.Activity.Status);
+            Assert.Contains(run.Activity.Entries, entry => entry.Key == "Project.LibraryNotifyFailed"
+                && entry.Message.Contains("Libraries page unavailable", StringComparison.Ordinal));
+            Assert.True(later);
+            Assert.Single(run.Changes);
+            Assert.Empty(run.StagingDirectories);
+        });
+    }
+
+    [Fact]
+    public void Staging_is_only_reported_as_kept_when_it_exists()
+    {
+        var session = new LibrarySession();
+        WithPage(session, run =>
+        {
+            // A file where the staging parent should be makes the export fail before any staging directory exists.
+            string blocked = Path.Combine(run.Root, "file");
+            Directory.CreateDirectory(run.Root);
+            File.WriteAllText(blocked, "");
+            run.Model.LibraryStagingRoot = blocked;
+            Execute(run);
+            Assert.Empty(run.Changes);
+            Assert.DoesNotContain(run.Activity.Entries, entry => entry.Key == "Project.LibraryStagingKept");
+            Assert.Contains(run.Activity.Entries, entry => entry.Key == "Log.Error");
+        });
+    }
+
+    [Theory, InlineData(true, false), InlineData(false, true), InlineData(false, false)]
+    public void Review_disables_Publish_when_the_host_would_refuse_and_explains_why(bool emptyCard, bool indexError)
+    {
+        var review = new LibrarySaveReview("components.fb_motor", "1.0.0", "", PlanHash, ["FB_Motor"], [new("plc/FB_Motor.xml", FileHash)],
+            [new("FB_Motor", "FB", [])], [], indexError ? ["library.json: unknown type"] : [], emptyCard ? ["FB_Motor"] : []);
+        wpf.Run(() =>
+        {
+            var dialog = LibrarySaveDialog.ForReview(review);
+            try
+            {
+                bool blocked = emptyCard || indexError;
+                Assert.Equal(!blocked, dialog.ApplyAction.IsEnabled);
+                Assert.Equal(Loc.Current[blocked ? "Project.LibraryPublishBlocked" : "Project.LibraryReviewBody"], dialog.Body.Text);
+                var lines = ((IEnumerable<LibraryReviewSection>)dialog.SectionList.ItemsSource).SelectMany(s => s.Lines).ToArray();
+                if (emptyCard) Assert.Contains("FB_Motor", lines);
+                if (indexError) Assert.Contains("library.json: unknown type", lines);
+            }
+            finally { dialog.Close(); }
+        });
+    }
+
     [Theory]
     [InlineData("FB_Motor", "components.fb_motor")]
     [InlineData("Ventil 2/Auf", "components.ventil_2_auf")]
@@ -315,5 +408,7 @@ public sealed class ProjectLibrarySaveTests(WpfContext wpf)
             Assert.DoesNotContain("async void", text, StringComparison.Ordinal);
             Assert.DoesNotContain("FindName(", text, StringComparison.Ordinal);
         }
+        // The view model reaches the dialogs through IDialogService only.
+        Assert.DoesNotContain("Views.", File.ReadAllText(Path.Combine(app, "Pages/Project/EngineeringViewModel.Library.cs")), StringComparison.Ordinal);
     }
 }

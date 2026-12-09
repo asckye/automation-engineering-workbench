@@ -20,9 +20,6 @@ public sealed class ComponentLibraryChangedEventArgs(string packageId, string ve
     public string Version { get; } = version;
 }
 
-/// <summary>The package identity the operator confirms before the preview.</summary>
-internal sealed record LibraryIdentity(string PackageId, string Version);
-
 public sealed partial class EngineeringViewModel
 {
     private AsyncCommand? _saveToLibrary;
@@ -42,12 +39,6 @@ public sealed partial class EngineeringViewModel
 
     public event EventHandler<ComponentLibraryChangedEventArgs>? ComponentLibraryChanged;
 
-    /// <summary>Asks for the package id and version; null cancels.</summary>
-    internal Func<LibraryIdentity, LibraryIdentity?> AskLibraryIdentity { get; set; } = Views.LibrarySaveDialog.AskIdentity;
-
-    /// <summary>Shows the preview; false cancels before anything is published.</summary>
-    internal Func<LibrarySaveReview, bool> ReviewLibrarySave { get; set; } = Views.LibrarySaveDialog.Review;
-
     /// <summary>Parent of the staging directories; null uses the reports folder of the data root.</summary>
     internal string? LibraryStagingRoot { get; set; }
 
@@ -62,18 +53,28 @@ public sealed partial class EngineeringViewModel
     }
 
     // Why the command is unavailable, in the current language; null when it can run.
-    private string? SaveToLibraryBlocker => _client is not McpProjectClient { CanSaveToLibrary: true }
-        ? Loc.Current["Project.LibraryNeedsSession"]
-        : SelectedDevice?.Category != "Plc" ? Loc.Current["Project.LibraryNeedsPlc"]
-        : LibrarySelection is not { Count: > 0 } selection || selection.Any(row => row.Info.Kind is not (BlockKind.FB or BlockKind.FC))
-            ? Loc.Current["Project.LibraryNeedsFbFc"] : null;
+    private string? SaveToLibraryBlocker
+    {
+        get
+        {
+            if (_client is not McpProjectClient { CanSaveToLibrary: true }) return Loc.Current["Project.LibraryNeedsSession"];
+            if (SelectedDevice?.Category != "Plc") return Loc.Current["Project.LibraryNeedsPlc"];
+            var other = LibrarySelection.Where(row => row.Info.Kind is not (BlockKind.FB or BlockKind.FC)).ToArray();
+            if (LibrarySelection.Count != 0 && other.Length == 0) return null;
+            // Ticked rows the block filter hides still count, as for Export; name them so the operator can find them.
+            var hidden = other.Where(row => row.Selected && !FilterBlock(row)).Select(row => row.Name).ToArray();
+            return hidden.Length != 0 ? Loc.Current.T("Project.LibraryHiddenSelection", string.Join(", ", hidden))
+                : Loc.Current["Project.LibraryNeedsFbFc"];
+        }
+    }
 
     /// <summary>The tooltip: what the command does, or why it is unavailable (NAV-05).</summary>
     public string SaveToLibraryHint => SaveToLibraryBlocker ?? Loc.Current["Project.SaveToLibraryHelp"];
 
     private void OnLibraryInputChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is not (nameof(FocusedBlock) or nameof(SelectionSummary) or nameof(SelectedDevice) or nameof(HasBlocks))) return;
+        if (e.PropertyName is not (nameof(FocusedBlock) or nameof(SelectionSummary) or nameof(SelectedDevice) or nameof(HasBlocks)
+            or nameof(BlockFilter))) return;
         Raise(nameof(SaveToLibraryHint));
         _saveToLibrary?.RaiseCanExecuteChanged();
     }
@@ -101,14 +102,14 @@ public sealed partial class EngineeringViewModel
             if (closure.Missing.Count != 0)
                 throw new InvalidOperationException(Loc.Current.T("Project.LibraryClosureMissing", closure.Rounds, string.Join(", ", closure.Missing)));
             var names = selection.Select(row => row.Name).ToArray();
-            if (AskLibraryIdentity(new(DefaultLibraryPackageId(names[0]), "1.0.0")) is not { } identity)
+            if (_dialogs.AskLibraryIdentity(new(DefaultLibraryPackageId(names[0]), "1.0.0")) is not { } identity)
             {
                 keep = false;
                 _activity.SetStatus("Project.LibraryCancelled", ToastKind.Info);
                 return;
             }
             var review = await host.PreviewLibraryAsync(exports, names, identity.PackageId.Trim(), identity.Version.Trim());
-            if (!ReviewLibrarySave(review))
+            if (!_dialogs.ReviewLibrarySave(review))
             {
                 keep = false;
                 _activity.SetStatus("Project.LibraryCancelled", ToastKind.Info);
@@ -118,12 +119,12 @@ public sealed partial class EngineeringViewModel
             keep = false;
             _activity.SetStatus("Project.LibrarySaved", ToastKind.Success, review.PackageId, review.Version);
             _activity.AppendStatus();
-            ComponentLibraryChanged?.Invoke(this, new(review.PackageId, review.Version));
+            NotifyLibraryChanged(new(review.PackageId, review.Version));
         }
         catch when (keep)
         {
             // The staged exports stay for diagnosis; the refusal itself reaches the status verbatim through Guarded.
-            _activity.AppendLocalized("Project.LibraryStagingKept", staging);
+            if (Directory.Exists(staging)) _activity.AppendLocalized("Project.LibraryStagingKept", staging);
             throw;
         }
         finally
@@ -131,6 +132,20 @@ public sealed partial class EngineeringViewModel
             if (!keep) DeleteStaging(staging);
         }
     });
+
+    // The package is published once the host has applied it; a failing subscriber is logged and cannot turn that into an error.
+    private void NotifyLibraryChanged(ComponentLibraryChangedEventArgs change)
+    {
+        foreach (var subscriber in ComponentLibraryChanged?.GetInvocationList().Cast<EventHandler<ComponentLibraryChangedEventArgs>>() ?? [])
+        {
+            try { subscriber(this, change); }
+            catch (Exception error)
+            {
+                _activity.AppendLocalized("Project.LibraryNotifyFailed", error.Message);
+                System.Diagnostics.Trace.TraceWarning("A ComponentLibraryChanged subscriber failed: {0}", error);
+            }
+        }
+    }
 
     private void DeleteStaging(string staging)
     {

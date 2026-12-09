@@ -43,4 +43,7 @@ public sealed class WpfDialogService : IDialogService
         var dialog = new Microsoft.Win32.OpenFolderDialog { Title = title };
         return dialog.ShowDialog() == true ? dialog.FolderName : null;
     }
+
+    public LibraryIdentity? AskLibraryIdentity(LibraryIdentity proposal) => Views.LibrarySaveDialog.AskIdentity(proposal);
+    public bool ReviewLibrarySave(LibrarySaveReview review) => Views.LibrarySaveDialog.Review(review);
 }

@@ -4,7 +4,6 @@ using System.Windows;
 using TiaOpenness.Gui.Controls;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Gui.Services;
-using TiaOpenness.Gui.ViewModels;
 
 namespace TiaOpenness.Gui.Views;
 
@@ -34,16 +33,22 @@ internal partial class LibrarySaveDialog : Window
         return dialog.Confirm() ? new(dialog.PackageId.Text, dialog.Version.Text) : null;
     }
 
-    internal static bool Review(LibrarySaveReview review)
+    internal static bool Review(LibrarySaveReview review) => ForReview(review).Confirm();
+
+    /// <summary>The review dialog, not yet shown. The host refuses to publish empty cards or index errors, so Publish is disabled then.</summary>
+    internal static LibrarySaveDialog ForReview(LibrarySaveReview review)
     {
+        bool publishable = review.EmptyCards.Count == 0 && review.IndexErrors.Count == 0;
         var dialog = new LibrarySaveDialog(Loc.Current.T("Project.LibraryReviewTitle", review.PackageId, review.Version),
-            Loc.Current["Project.LibraryReviewBody"], Loc.Current["Project.LibraryPublish"]);
+            publishable ? Loc.Current["Project.LibraryReviewBody"] : Loc.Current["Project.LibraryPublishBlocked"],
+            Loc.Current["Project.LibraryPublish"]);
         dialog.IdentityFields.Visibility = Visibility.Collapsed;
         dialog.ReviewPanel.Visibility = Visibility.Visible;
         dialog.SectionList.ItemsSource = Sections(review);
+        dialog.ApplyAction.IsEnabled = publishable;
         dialog.CancelAction.IsDefault = true;
         dialog.Loaded += (_, _) => dialog.CancelAction.Focus();
-        return dialog.Confirm();
+        return dialog;
     }
 
     internal static IReadOnlyList<LibraryReviewSection> Sections(LibrarySaveReview review)
