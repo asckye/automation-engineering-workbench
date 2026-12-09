@@ -12509,6 +12509,123 @@
           "identifier": "TiaOpenness.Gui.Tests.AppIconTests/Approval_notification_uses_the_application_icon_with_a_warning_balloon( ):91054050964a9d262a007f592f2b18971a3595de15572607ab6883f76bc5a7a2:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-3C-2",
+      "maintainerDate": "2026-12-05",
+      "reason": "ADR 0056 approval (maintainer 2026-12-05, architecture blueprint refactor: path mappings of moved files are not loosening) and the 2026-12-03 standing approval. ARCH-3C-2 moves the release tool from build-tools/release to eng/release and into Gate/Packaging/StaticChecks/Generators/Scorecard folders; each listed assertion keeps its body and only changes a literal path or the command text (build-tools/release -> eng/release[/<folder>]). WorkbenchLayoutTests:67/81 are replaced by stronger assertions (any build-tools path banned, scan root eng/release). Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/SingleWriterOwnershipIsExplicit( ):e1a6fa768381120e30ac5003a0dc9a567a8114e7e6fdabddcd820c084f1847bf:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/ApprovalHostChecksFollowAffectedInputs( string path , bool expected ):7b992f085195c8b01c43f3fa5c9b45ab4d192cb770bae7e28f174f1ca088b4c1:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/ApprovalHostChecksFollowAffectedInputs( string path , bool expected ):bfee59807a34fdd64606f118ef175157de4b90369432d111f2a7aa8d0684bdf0:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/ApprovalHostChecksFollowAffectedInputs( string path , bool expected ):f6ef26c6b6d9eb8b066782dbae8dd6b06cbefaaa13d61ccfe8dd66b80a4cc42a:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepSlimTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepSlimTests/WorkerChecksKeepNativeSafetyUsageAndCampaignInputs( string path , bool selected ):62cb938230342e124ddfda4b73be0b2887ac4e579165b7a72d1fbf830fc0f732:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepareChecksTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepareChecksTests/PackageChecksDoNotReadOrStartSuitesAndLocalOnlyNamesUploadCommand( ):62d776c3b02c2da9d46d7f7f8a2201aadabcae974c3cfa2cc34ab5a2f9888b5f:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/ReviewAutomationTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.ReviewAutomationTests/KnownLimitsAndRatchetsCannotGrow( string path , string before , string after , string kind ):1479b98eced46e8ea9fbf3e04e08b6afdbd96e545c05a8b756c4b64f22ee1717:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/ReviewAutomationTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.ReviewAutomationTests/KnownLimitsAndRatchetsCannotGrow( string path , string before , string after , string kind ):27aff96872901f4bfe14496c02552964117770a29273010fd3b811f8a7331ae8:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/ReviewAutomationTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.ReviewAutomationTests/SourceTimeoutsAndBudgetMultipliersCannotGrow( string file , string before , string after ):54921a66532d534838c795de31fa29f0e3178d3c2ee3b61044b5d4431fc5de83:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/ReviewAutomationTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.ReviewAutomationTests/SourceTimeoutsAndBudgetMultipliersCannotGrow( string file , string before , string after ):5a2769297d9f1d54c596c07eb1dfba2b9862a6719a79b3d2388329633de6ffa9:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/ReviewAutomationTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.ReviewAutomationTests/SourceTimeoutsAndBudgetMultipliersCannotGrow( string file , string before , string after ):b55fc076129beb0b41dda391e7c9ab50c7b427a85db2834afec8e616314471a0:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/ReviewAutomationTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.ReviewAutomationTests/SourceTimeoutsAndBudgetMultipliersCannotGrow( string file , string before , string after ):f18d79a954d81a398a4721c37651efbd28aa41bf00d34002dea4cc9b78174fab:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/ReviewAutomationTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.ReviewAutomationTests/SourceTimeoutsAndBudgetMultipliersCannotGrow( string file , string before , string after ):f5acec4218f19a52b947c478f95ee4dd7bd8cd59c0429f4cb848eec2e36cad9f:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/ReviewPortRoundFourTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.ReviewPortRoundFourTests/RegeneratedFilesAreReportedWithoutBlocking( string path ):2167a99b5f64c3fe4d9cf04e301f8f9e54ce144c60cc3a5f2d872529d3ed9436:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/ReviewPortRoundThreeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.ReviewPortRoundThreeTests/RemovedTrailingLimitIsNotDiscarded( ):1ab86b70f6aabf27bdba35161d2840d20c9b8c1024f53841cefb38ad82ad6699:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/ReviewPortRoundTwoTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.ReviewPortRoundTwoTests/GateNumberChangesRemainVisibleWhenMessagesChange( ):0ea2ec01ce9900a1d22a318f01cde432a4a64493831451f5d71ec6cee3ca3ff9:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/ReviewPortRoundTwoTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.ReviewPortRoundTwoTests/GateNumberChangesRemainVisibleWhenMessagesChange( ):3458da7fdcc9feb974480171e99e8f93456fa98fa85860ed698bbbbee3e9f1eb:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/Round3DecoderBuildTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.Round3DecoderBuildTests/Standalone_fixture_names_the_preparation_command_when_the_tool_is_not_built( ):9e5fa9222ce939799bac070e119b50a432ccfaf8b880f571ae65e4b50a60d3de:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/StaticPolicyTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.StaticPolicyTests/DeliverySentinels( string name , bool expected ):40465f8ea124b6e50f8eedcbf2fd8ac814fb3ed84686e7a96d8228ed9d3d75b3:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/StaticPolicyTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.StaticPolicyTests/Package_cli_targets_the_host_subset_and_the_host_ships_the_installer( ):c788459a79b2b32daea055d1fa0f87936e556d032c749dcde8d0bc23db63352a:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/WorkbenchLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.WorkbenchLayoutTests/Moved_build_helpers_are_tracked_under_eng_and_nothing_still_names_the_old_build_tools_paths( ):8d9d1e92bcb929ca1fb01aec798c60075a5d9cbd52d7d0f7b7292a07d28fc040:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/WorkbenchLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.WorkbenchLayoutTests/Release_tool_workbench_path_literals_name_tracked_files( ):eda51edf19c226e384cde7a79c0729ec7c816988a593a182707663963fb9bd0e:1"
+        }
+      ]
     }
   ]
 }
