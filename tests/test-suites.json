@@ -109,7 +109,7 @@
   },
   "foundation-api": {
     "project": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
-    "minimumPassed": 28923,
+    "minimumPassed": 28925,
     "maximumSkipped": 1,
     "arguments": [
       "--filter",

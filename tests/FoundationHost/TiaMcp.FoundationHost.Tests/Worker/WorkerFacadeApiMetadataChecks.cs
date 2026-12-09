@@ -16,14 +16,23 @@ namespace TiaMcp.FoundationHost.Tests;
 // - worker-operation-signatures: per release, sorted operation -> return type and parameters (name, type, default) of the bound
 //   method (the "<name>Scoped" overload where the module selects it), without the declaring type. Parameter binding is by name, so
 //   moving an operation to another facade must leave this golden unchanged. Capture with TIA_MCP_UPDATE_GOLDEN=1.
-// - Facade isolation: no field, base type or method signature of a registered facade names an optional Siemens product namespace,
-//   so reflecting or creating the facade at start-up never loads an optional assembly before admission.
+// - Facade isolation: no field, base type or method signature of a registered facade names an optional Siemens product namespace
+//   or a type defined in an optional product assembly, so reflecting or creating the facade at start-up never loads an optional assembly before admission.
 // - HostObserve "reflection" reports probe = true: the facade that serves plc-online.ExecuteOnline has that method.
 public sealed class WorkerFacadeApiMetadataChecks
 {
     private static readonly Regex OptionalNamespace = new(
         "(^|[^A-Za-z0-9_.])Siemens\\.Engineering\\.(Sivarc|Startdrive|DCC|Safety|SafetyValidation|TeamcenterGateway|CFC|TestSuite)($|[^A-Za-z0-9_])",
         RegexOptions.CultureInvariant);
+
+    // The optional product assemblies the namespace rule names. A type counts as optional when its reference resolves to one of them,
+    // whatever its namespace: SiVArc types live in Siemens.Engineering.SiVArc and Startdrive/DCC types in
+    // Siemens.Engineering.MC.Drives, which the namespace rule alone misses.
+    private static readonly HashSet<string> OptionalAssemblies = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Siemens.Engineering.Sivarc", "Siemens.Engineering.Startdrive", "Siemens.Engineering.DCC", "Siemens.Engineering.Safety",
+        "Siemens.Engineering.SafetyValidation", "Siemens.Engineering.TeamcenterGateway", "Siemens.Engineering.CFC", "Siemens.Engineering.TestSuite"
+    };
 
     public static IEnumerable<object[]> Releases() => TiaVersionCatalog.Runnable.Select(release => new object[] { release.Key });
 
@@ -70,28 +79,92 @@ public sealed class WorkerFacadeApiMetadataChecks
     public void Registered_facades_reference_no_optional_product_namespace(string release)
     {
         using var binaries = new Binaries(release);
-        var types = new FamilyReplyApiMetadataChecks.TypeNames();
         var found = new List<string>();
         foreach (string facade in WorkerOperations.FacadesFor(release).Select(row => row.Facade).Distinct(StringComparer.Ordinal))
         {
             var (reader, type) = binaries.Facade(facade);
-            void Inspect(string member, string typeName)
-            {
-                if (OptionalNamespace.IsMatch(typeName)) found.Add(facade + " " + member + ": " + typeName);
-            }
-            if (!type.BaseType.IsNil) Inspect("base type", Name(reader, type.BaseType, types));
-            foreach (var field in type.GetFields().Select(reader.GetFieldDefinition))
-                Inspect("field " + reader.GetString(field.Name), field.DecodeSignature(types, null));
-            foreach (var method in type.GetMethods().Select(reader.GetMethodDefinition))
-            {
-                var signature = method.DecodeSignature(types, null);
-                foreach (string part in signature.ParameterTypes.Prepend(signature.ReturnType))
-                    Inspect("method " + reader.GetString(method.Name), part);
-            }
+            found.AddRange(OptionalReferences(reader, type, facade));
         }
         Assert.True(found.Count == 0, release + " registered facades name optional product types:\n" + string.Join("\n", found));
         Assert.True(OptionalNamespace.IsMatch("System.Func<Siemens.Engineering.Safety.SafetyAdministration>"));
         Assert.False(OptionalNamespace.IsMatch("Siemens.Engineering.SafetyAdministrationX.Item"));
+    }
+
+    // The assembly rule catches what the namespace rule misses: the V21 SiVArc and Startdrive adapters (never registered facades)
+    // name Siemens.Engineering.SiVArc and Siemens.Engineering.MC.Drives types, which the optional assemblies define.
+    [Theory]
+    [InlineData("TiaMcp.Adapters.Native.Optional.SivarcAdapter", "Siemens.Engineering.Sivarc", "Siemens.Engineering.SiVArc.")]
+    [InlineData("TiaMcp.Adapters.Native.Optional.StartdriveAdapter", "Siemens.Engineering.Startdrive", "Siemens.Engineering.MC.Drives.")]
+    public void Optional_isolation_reports_optional_assembly_types_outside_the_namespace_rule(string adapter, string assembly, string ns)
+    {
+        using var binaries = new Binaries("21");
+        var (reader, type) = binaries.Facade(adapter);
+        var reported = OptionalReferences(reader, type, adapter).Where(line => line.Contains("[" + assembly + "]" + ns, StringComparison.Ordinal))
+            .ToArray();
+        Assert.NotEmpty(reported);
+        Assert.Contains(reported, line => !OptionalNamespace.IsMatch(line.Replace("[" + assembly + "]", "", StringComparison.Ordinal)));
+    }
+
+    // Base type, fields (static included) and method signatures (property accessors included) of one type. A member is reported
+    // when its type name matches the namespace rule or names a type that an optional product assembly defines (union of both).
+    private static List<string> OptionalReferences(MetadataReader reader, TypeDefinition type, string label)
+    {
+        var names = new FamilyReplyApiMetadataChecks.TypeNames();
+        var scoped = new AssemblyScopedNames();
+        var found = new List<string>();
+        void Inspect(string member, string typeName, string scopedName)
+        {
+            bool optionalAssembly = Regex.Matches(scopedName, @"\[([^\]]+)\]").Any(match => OptionalAssemblies.Contains(match.Groups[1].Value));
+            if (OptionalNamespace.IsMatch(typeName) || optionalAssembly) found.Add(label + " " + member + ": " + scopedName);
+        }
+        if (!type.BaseType.IsNil) Inspect("base type", Name(reader, type.BaseType, names), Name(reader, type.BaseType, scoped));
+        foreach (var field in type.GetFields().Select(reader.GetFieldDefinition))
+            Inspect("field " + reader.GetString(field.Name), field.DecodeSignature(names, null), field.DecodeSignature(scoped, null));
+        foreach (var method in type.GetMethods().Select(reader.GetMethodDefinition))
+        {
+            var signature = method.DecodeSignature(names, null);
+            var scopedSignature = method.DecodeSignature(scoped, null);
+            var parts = signature.ParameterTypes.Prepend(signature.ReturnType).ToArray();
+            var scopedParts = scopedSignature.ParameterTypes.Prepend(scopedSignature.ReturnType).ToArray();
+            for (int i = 0; i < parts.Length; i++) Inspect("method " + reader.GetString(method.Name), parts[i], scopedParts[i]);
+        }
+        return found;
+    }
+
+    // Type names with the defining assembly of every referenced type in front ("[assembly]namespace.name"), for the assembly rule.
+    private sealed class AssemblyScopedNames : ISignatureTypeProvider<string, object?>
+    {
+        public string GetArrayType(string elementType, ArrayShape shape) => elementType + "[]";
+        public string GetByReferenceType(string elementType) => elementType + "&";
+        public string GetFunctionPointerType(MethodSignature<string> signature)
+            => "<function pointer " + string.Join(",", signature.ParameterTypes.Prepend(signature.ReturnType)) + ">";
+        public string GetGenericInstantiation(string genericType, ImmutableArray<string> typeArguments)
+            => genericType + "<" + string.Join(",", typeArguments) + ">";
+        public string GetGenericMethodParameter(object? genericContext, int index) => "!!" + index;
+        public string GetGenericTypeParameter(object? genericContext, int index) => "!" + index;
+        public string GetModifiedType(string modifier, string unmodifiedType, bool isRequired) => unmodifiedType;
+        public string GetPinnedType(string elementType) => elementType;
+        public string GetPointerType(string elementType) => elementType + "*";
+        public string GetPrimitiveType(PrimitiveTypeCode typeCode) => "System." + typeCode;
+        public string GetSZArrayType(string elementType) => elementType + "[]";
+        public string GetTypeFromDefinition(MetadataReader reader, TypeDefinitionHandle handle, byte rawTypeKind)
+        {
+            var type = reader.GetTypeDefinition(handle);
+            var declaring = type.GetDeclaringType();
+            return declaring.IsNil ? reader.GetString(type.Namespace) + "." + reader.GetString(type.Name)
+                : GetTypeFromDefinition(reader, declaring, rawTypeKind) + "+" + reader.GetString(type.Name);
+        }
+        public string GetTypeFromReference(MetadataReader reader, TypeReferenceHandle handle, byte rawTypeKind)
+        {
+            var type = reader.GetTypeReference(handle);
+            if (type.ResolutionScope.Kind == HandleKind.TypeReference)
+                return GetTypeFromReference(reader, (TypeReferenceHandle)type.ResolutionScope, rawTypeKind) + "+" + reader.GetString(type.Name);
+            string scope = type.ResolutionScope.Kind == HandleKind.AssemblyReference
+                ? "[" + reader.GetString(reader.GetAssemblyReference((AssemblyReferenceHandle)type.ResolutionScope).Name) + "]" : "";
+            return scope + reader.GetString(type.Namespace) + "." + reader.GetString(type.Name);
+        }
+        public string GetTypeFromSpecification(MetadataReader reader, object? genericContext, TypeSpecificationHandle handle, byte rawTypeKind)
+            => reader.GetTypeSpecification(handle).DecodeSignature(this, genericContext);
     }
 
     [Theory, MemberData(nameof(Releases))]
@@ -105,7 +178,7 @@ public sealed class WorkerFacadeApiMetadataChecks
 
     private static string Root => TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
 
-    private static string Name(MetadataReader reader, EntityHandle handle, FamilyReplyApiMetadataChecks.TypeNames types) => handle.Kind switch
+    private static string Name(MetadataReader reader, EntityHandle handle, ISignatureTypeProvider<string, object?> types) => handle.Kind switch
     {
         HandleKind.TypeDefinition => types.GetTypeFromDefinition(reader, (TypeDefinitionHandle)handle, 0),
         HandleKind.TypeReference => types.GetTypeFromReference(reader, (TypeReferenceHandle)handle, 0),
