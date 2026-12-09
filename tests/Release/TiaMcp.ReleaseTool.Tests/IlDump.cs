@@ -11,23 +11,10 @@ namespace TiaMcp.ReleaseTool;
 
 internal static class IlDump
 {
-    internal static string Normalize(string value)
-    {
-        value = Regex.Replace(value, @"<>c__DisplayClass\d+_(\d+)", "<>c__DisplayClass#_$1");
-        value = Regex.Replace(value, @"(?<=>)b__\d+_(\d+)", "b__#_$1");
-        value = Regex.Replace(value, @"(?<=>)d__\d+", "d__#");
-        value = Regex.Replace(value, @"<>9__\d+_(\d+)", "<>9__#_$1");
-        value = Regex.Replace(value, @"(?<=>)(g__[^|]+\|)\d+_(\d+)", "$1#_$2");
-        value = Regex.Replace(value, @"\bCall_[0-9a-f]{20}\b", "Call_#");
-        value = Regex.Replace(value, @"__TiaMcpNativeCall_[0-9a-f]{20}\b", "__TiaMcpNativeCall_#");
-        value = Regex.Replace(value, @"<>f__AnonymousType\d+", "<>f__AnonymousType#");
-        // A compiler's method-group cache owns these fields; ordinary <n> fields stay intact.
-        value = Regex.Replace(value, @"(<>O::)<\d+>(__[^\s,]+)", "$1<#>$2");
-        return value;
-    }
+    // The release tool owns the normalisation that compare-native-coverage also applies to callers.
+    internal static string Normalize(string value) => CompilerNames.Normalize(value);
 
-    internal static string NormalizeSiteString(string value) => Normalize(
-        Regex.Replace(value, @"^[0-9a-f]{20}( .+@IL_[0-9a-f]+)$", "#$1"));
+    internal static string NormalizeSiteString(string value) => CompilerNames.NormalizeSiteString(value);
 
     private static string Quote(string? value) => JsonSerializer.Serialize(value);
     private static string Value(object? value) => value switch

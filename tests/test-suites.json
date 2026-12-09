@@ -34,7 +34,7 @@
   },
   "release-tool": {
     "project": "tests/Release/TiaMcp.ReleaseTool.Tests/TiaMcp.ReleaseTool.Tests.csproj",
-    "minimumPassed": 755,
+    "minimumPassed": 771,
     "maximumSkipped": 0,
     "arguments": []
   },
