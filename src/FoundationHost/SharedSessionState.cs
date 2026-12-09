@@ -72,7 +72,13 @@ internal sealed class SharedSessionState
         // Silent unless a component library is enabled for AI use; never loads or hashes packages here.
         if (DataLocations.Current.Root is string root
             && TiaMcp.Logic.Generation.StandardPackageStore.LibrarySummary(Path.Combine(root, "standards")) is JsonObject libraries)
+        {
+            // The operator's pick list, read fresh on every call; only picks from enabled libraries.
+            if (TiaMcp.Logic.Generation.StandardPackageStore.PendingForSession(Path.Combine(root, "standards")) is JsonObject pending)
+                foreach (var key in new[] { "pending", "pendingMore" })
+                    if (pending[key] is JsonNode value) libraries[key] = value.DeepClone();
             data["libraries"] = libraries;
+        }
         return data;
     }
     private JsonObject Snapshot(string release, JsonObject transport)

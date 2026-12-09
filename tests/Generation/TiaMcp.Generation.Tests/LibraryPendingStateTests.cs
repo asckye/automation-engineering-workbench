@@ -1,0 +1,194 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+using TiaMcp.Logic.Generation;
+using Xunit;
+using static TiaMcp.Generation.Tests.ComponentLibraryFixture;
+
+namespace TiaMcp.Generation.Tests;
+
+public sealed class LibraryPendingStateTests : IDisposable
+{
+    private const string Valve = "lib:example.components/FB_Valve2Pos";
+    private const string Rc = "lib:example.components/MCP_RC_FB";
+    private readonly string root = Path.Combine(AppContext.BaseDirectory, "library-pending", Guid.NewGuid().ToString("N"));
+    private StandardPackageStore Store => new(Path.GetDirectoryName(Basic)!, Path.Combine(root, "user"));
+    private string StateFile => Path.Combine(Store.UserRoot, "library-state.json");
+    public void Dispose() { if (Directory.Exists(root)) Directory.Delete(root, true); }
+
+    private JsonObject Manage(string action, string id = Id)
+    {
+        var preview = Store.Manage(action, id, PackageVersion, "", "", "", "", true, "");
+        return Store.Manage(action, id, PackageVersion, "", "", "", "", false, (string)preview["planHash"]!);
+    }
+
+    private static string[] Refs(JsonObject result) => result["pending"]!.AsArray().Select(p => (string)p!["ref"]!).ToArray();
+
+    private static string State(params string[] pending) => pending.Length == 0 ? """{"disabled":[],"schemaVersion":1}"""
+        : """{"disabled":[],"pending":[""" + string.Join(",", pending.Select(p => "\"" + p + "\"")) + """],"schemaVersion":2}""";
+
+    [Fact]
+    public void Picks_write_canonical_schema_2_and_an_empty_list_writes_exact_schema_1()
+    {
+        Install(Store.UserRoot);
+        var added = Store.AddPending(Valve);
+        Assert.Equal(State(Valve), File.ReadAllText(StateFile));
+        Assert.True((bool?)added["pending"]![0]!["available"]);
+        Assert.Equal(new[] { Valve, Rc }, Refs(Store.AddPending(Rc)));
+        Assert.Equal(new[] { Valve, Rc }, Refs(Store.AddPending(Valve)));
+        Assert.Equal(State(Valve, Rc), File.ReadAllText(StateFile));
+        Assert.Equal(new[] { Rc }, Refs(Store.RemovePending(Valve)));
+        Assert.Equal(new[] { Rc }, Refs(Store.ReadPending()));
+        Assert.Empty(Refs(Store.ClearPending()));
+        Assert.Equal(State(), File.ReadAllText(StateFile));
+        Assert.Null(Store.List()["stateError"]);
+    }
+
+    [Theory]
+    [InlineData("lib:example.components/FB_Unknown"), InlineData("@lib:example.components/FB_Valve2Pos"), InlineData("lib:example.components/FB/Valve")]
+    [InlineData("lib:/FB_Valve2Pos"), InlineData("lib:example.components/"), InlineData("lib:example.components/FB\u0001"), InlineData("example.components/FB")]
+    [InlineData("lib:tiamcp.basic/FB_Valve2Pos"), InlineData("lib:example.missing/FB_Valve2Pos")]
+    public void Add_refuses_malformed_references_and_blocks_that_are_not_installed_cards(string reference)
+    {
+        Install(Store.UserRoot);
+        Assert.Throws<ArgumentException>(() => Store.AddPending(reference));
+        Assert.Throws<ArgumentException>(() => Store.AddPending("lib:example.components/" + new string('N', 129)));
+        Assert.False(File.Exists(StateFile));
+    }
+
+    [Fact]
+    public void Picks_from_disabled_libraries_are_kept_and_marked_unavailable()
+    {
+        Install(Store.UserRoot);
+        Write(Path.Combine(Store.UserRoot, "other"), (m, _) => m["id"] = "example.other");
+        Manage("disable", "example.other");
+        Store.AddPending("lib:example.other/FB_Valve2Pos");
+        Store.AddPending(Valve);
+        Manage("disable");
+        Assert.Equal("""{"disabled":["example.components@1.0.0","example.other@1.0.0"],"pending":["lib:example.other/FB_Valve2Pos",""" + "\""
+            + Valve + "\"],\"schemaVersion\":2}", File.ReadAllText(StateFile));
+        Assert.All(Store.ReadPending()["pending"]!.AsArray(), p => Assert.False((bool?)p!["available"]));
+        Manage("enable");
+        Assert.Equal(new bool?[] { false, true }, Store.ReadPending()["pending"]!.AsArray().Select(p => (bool?)p!["available"]).ToArray());
+        // Removing a package publishes through PublishOrRemoveLibrary, which drops its switch and keeps the picks.
+        Manage("remove", "example.other");
+        Assert.Equal(State("lib:example.other/FB_Valve2Pos", Valve), File.ReadAllText(StateFile));
+        Assert.False((bool?)Store.ReadPending()["pending"]![0]!["available"]);
+    }
+
+    [Fact]
+    public void The_pick_list_holds_at_most_sixteen_blocks()
+    {
+        Install(Store.UserRoot);
+        string full = State(Enumerable.Range(1, 16).Select(i => "lib:example.components/N" + i).ToArray());
+        File.WriteAllText(StateFile, full);
+        Assert.Equal(16, Refs(Store.ReadPending()).Length);
+        Assert.Throws<InvalidOperationException>(() => Store.AddPending(Valve));
+        Assert.Equal(full, File.ReadAllText(StateFile));
+    }
+
+    public static TheoryData<string> MalformedPickLists => new()
+    {
+        State(Enumerable.Range(1, 17).Select(i => "lib:example.components/N" + i).ToArray()),
+        State(Valve, Valve),
+        State("@lib:example.components/FB_Valve2Pos"),
+        State("lib:example.components/" + new string('N', 129)),
+        """{"disabled":[],"pending":[42],"schemaVersion":2}""",
+        """{"disabled":[],"schemaVersion":2}""",
+        """{"disabled":[],"pending":[],"schemaVersion":1}""",
+        """{"disabled":[],"pending":{},"schemaVersion":2}""",
+        """{"disabled":[],"pending":[],"schemaVersion":3,"x":1}""",
+    };
+
+    [Theory, MemberData(nameof(MalformedPickLists))]
+    public void Malformed_pick_lists_take_the_malformed_path_and_recovery_drops_them(string malformed)
+    {
+        Install(Store.UserRoot);
+        File.WriteAllText(StateFile, malformed);
+        Assert.Equal(StateFile, (string?)Store.List()["stateError"]!["path"]);
+        var pending = Store.ReadPending();
+        Assert.Empty(pending["pending"]!.AsArray());
+        Assert.NotNull(pending["stateError"]);
+        Assert.Throws<IOException>(() => Store.AddPending(Valve));
+        Assert.Throws<IOException>(() => Store.ClearPending());
+        Assert.Equal(malformed, File.ReadAllText(StateFile));
+        Manage("enable");
+        Assert.Equal(State(), File.ReadAllText(StateFile));
+    }
+
+    [Fact]
+    public void State_files_over_64_KiB_are_malformed_before_parsing()
+    {
+        Install(Store.UserRoot);
+        string state = State(Valve);
+        File.WriteAllText(StateFile, state + new string(' ', 64 * 1024 - state.Length));
+        Assert.Equal(new[] { Valve }, Refs(Store.ReadPending()));
+        byte[] large = Encoding.UTF8.GetBytes(state + new string(' ', 64 * 1024 + 1 - state.Length));
+        File.WriteAllBytes(StateFile, large);
+        Assert.Contains("65536", (string?)Store.ReadPending()["stateError"]!["message"], StringComparison.Ordinal);
+        var preview = Store.Manage("enable", Id, PackageVersion, "", "", "", "", true, "");
+        Assert.NotNull(preview["stateError"]);
+        Manage("enable");
+        Assert.Equal(State(), File.ReadAllText(StateFile));
+    }
+
+    [Fact]
+    public void Search_and_summary_never_show_a_package_published_after_its_disabled_key()
+    {
+        Install(Store.UserRoot);
+        var packages = WithInstallBetweenReads(() => Store.Search("valve"))["matches"]!.AsArray().Select(m => (string?)m!["package"]);
+        Assert.Equal(new[] { Id }, packages.Distinct().ToArray());
+        Directory.Delete(Path.Combine(Store.UserRoot, "example.other"), true);
+        File.Delete(StateFile);
+        Assert.Equal("""{"enabled":["example.components@1.0.0:6"]}""",
+            WithInstallBetweenReads(() => StandardPackageStore.LibrarySummary(Store.UserRoot)!).ToJsonString());
+
+        // An installer that writes the disabled key and then publishes, run once between the package walk and the state read.
+        JsonObject WithInstallBetweenReads(Func<JsonObject> read)
+        {
+            StandardPackageStore.AfterLibraryWalkForTests.Value = () =>
+            {
+                StandardPackageStore.AfterLibraryWalkForTests.Value = null;
+                File.WriteAllText(StateFile, """{"disabled":["example.other@1.0.0"],"schemaVersion":1}""");
+                Write(Path.Combine(Store.UserRoot, "example.other", PackageVersion), (m, _) => m["id"] = "example.other");
+            };
+            try { return read(); }
+            finally { StandardPackageStore.AfterLibraryWalkForTests.Value = null; }
+        }
+    }
+
+    [Fact]
+    public void Concurrent_picks_and_switches_from_two_stores_keep_both_effects()
+    {
+        Install(Store.UserRoot);
+        StandardPackageStore picks = Store, switches = Store;
+        var picker = Task.Run(() =>
+        {
+            for (int i = 0; i < 200; i++)
+            {
+                Assert.Contains(Valve, Refs(picks.AddPending(Valve)));
+                Assert.Contains(Valve, Refs(picks.ReadPending()));
+                Assert.DoesNotContain(Valve, Refs(picks.RemovePending(Valve)));
+            }
+            picks.AddPending(Valve);
+        });
+        var switcher = Task.Run(() =>
+        {
+            // Each preview reads the file, so a switch lost to a concurrent pick write shows up as the wrong current state.
+            for (int i = 0; i < 200; i++)
+                foreach (var (action, before) in new[] { ("disable", true), ("enable", false) })
+                {
+                    var preview = switches.Manage(action, Id, PackageVersion, "", "", "", "", true, "");
+                    Assert.Equal(before, (bool?)preview["enabledForAi"]);
+                    switches.Manage(action, Id, PackageVersion, "", "", "", "", false, (string)preview["planHash"]!);
+                }
+            Manage("disable");
+        });
+        Task.WaitAll(picker, switcher);
+        Assert.Equal("""{"disabled":["example.components@1.0.0"],"pending":[""" + "\"" + Valve + "\"],\"schemaVersion\":2}",
+            File.ReadAllText(StateFile));
+    }
+}

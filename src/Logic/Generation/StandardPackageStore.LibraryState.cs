@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -21,6 +22,8 @@ namespace TiaMcp.Logic.Generation
         private sealed class LibraryState
         {
             internal readonly SortedSet<string> Disabled = new(StringComparer.Ordinal);
+            // Operator picks in insertion order; schema 2 carries them, an empty list is written as exact schema 1 bytes.
+            internal readonly List<string> Pending = new();
             internal JsonObject? Error;
             internal string? MalformedHash;
             internal bool Enabled(string key) => Error == null && !Disabled.Contains(key);
@@ -36,32 +39,54 @@ namespace TiaMcp.Logic.Generation
             {
                 Safe(statePath);
                 if (!Attributes(statePath).HasValue) return state;
-                using var stream = new FileStream(statePath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+                using var stream = OpenState(statePath);
+                if (stream.Length > MaximumStateBytes)
+                {
+                    using var sha = SHA256.Create();
+                    state.MalformedHash = string.Concat(sha.ComputeHash(stream)
+                        .Select(b => b.ToString("x2", System.Globalization.CultureInfo.InvariantCulture)));
+                    state.Error = StateError(statePath, "The library state file exceeds " + MaximumStateBytes + " bytes.");
+                    return state;
+                }
                 using var buffer = new MemoryStream();
                 stream.CopyTo(buffer);
                 byte[] bytes = buffer.ToArray();
                 try
                 {
                     var json = CanonicalJson.Parse(bytes);
-                    if (json.ValueKind != JsonValueKind.Object || json.EnumerateObject().Count() != 2
+                    // Schema 1 has exactly schemaVersion and disabled; schema 2 adds pending.
+                    if (json.ValueKind != JsonValueKind.Object
                         || !json.TryGetProperty("schemaVersion", out var version) || version.ValueKind != JsonValueKind.Number
-                        || !version.TryGetInt32(out int number) || number != 1
+                        || !version.TryGetInt32(out int number) || (number != 1 && number != 2) || json.EnumerateObject().Count() != number + 1
                         || !json.TryGetProperty("disabled", out var disabled) || disabled.ValueKind != JsonValueKind.Array)
-                        throw CanonicalJson.Failure("", "state", "Expected schemaVersion 1 and a disabled array.");
-                    var definitions = CanonicalJson.Parse(GenerationSchemas.GetJson("common")).GetProperty("$defs");
+                        throw CanonicalJson.Failure("", "state",
+                            "Expected schemaVersion 1 with a disabled array, or schemaVersion 2 with disabled and pending arrays.");
                     foreach (var item in disabled.EnumerateArray())
                     {
                         string? key = item.ValueKind == JsonValueKind.String ? item.GetString() : null;
                         var parts = key?.Split('@');
-                        if (parts == null || parts.Length != 2 || !Valid("id", parts[0]) || !Valid("semver", parts[1]) || !state.Disabled.Add(key!))
+                        if (parts == null || parts.Length != 2 || !ValidCommon("id", parts[0]) || !ValidCommon("semver", parts[1]) || !state.Disabled.Add(key!))
                             throw CanonicalJson.Failure("/disabled", "state", "Expected distinct packageId@version entries.");
                     }
-                    bool Valid(string name, string value) => GenerationSchemas.ValidateSchema(definitions.GetProperty(name),
-                        JsonSerializer.SerializeToElement(value), "common.schema.json").Count == 0;
+                    if (number == 2)
+                    {
+                        if (!json.TryGetProperty("pending", out var pending) || pending.ValueKind != JsonValueKind.Array)
+                            throw CanonicalJson.Failure("/pending", "state", "Expected a pending array.");
+                        foreach (var item in pending.EnumerateArray())
+                        {
+                            string? reference = item.ValueKind == JsonValueKind.String ? item.GetString() : null;
+                            if (reference == null || PendingReferenceError(reference) != null || state.Pending.Contains(reference, StringComparer.Ordinal)
+                                || state.Pending.Count >= MaximumPending)
+                                throw CanonicalJson.Failure("/pending", "state",
+                                    "Expected at most " + MaximumPending + " distinct lib:<packageId>/<name> entries.");
+                            state.Pending.Add(reference);
+                        }
+                    }
                 }
                 catch (GenerationValidationException ex)
                 {
                     state.Disabled.Clear();
+                    state.Pending.Clear();
                     state.MalformedHash = CanonicalJson.HashBytes(bytes);
                     state.Error = StateError(statePath, ex.Message);
                 }
@@ -72,6 +97,18 @@ namespace TiaMcp.Logic.Generation
             }
             return state;
         }
+
+        // File.Replace holds the target for a moment without read sharing; readers take no lock and wait that out.
+        private static FileStream OpenState(string statePath)
+        {
+            for (int attempt = 0; ; attempt++)
+            {
+                try { return new FileStream(statePath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete); }
+                catch (IOException ex) when (attempt < 3 && (ex.HResult & 0xFFFF) is SharingViolation or LockViolation) { Thread.Sleep(50); }
+            }
+        }
+
+        private const int AccessDenied = 5, SharingViolation = 32, LockViolation = 33;
 
         private static JsonObject StateError(string statePath, string message) => new JsonObject { ["path"] = statePath, ["message"] = message };
 
@@ -131,7 +168,8 @@ namespace TiaMcp.Logic.Generation
             string temp = Path.Combine(UserRoot, ".library-state-" + Guid.NewGuid().ToString("N") + ".tmp");
             Safe(StatePath);
             Safe(temp);
-            var json = new JsonObject { ["schemaVersion"] = 1, ["disabled"] = DisabledKeys(state) };
+            var json = new JsonObject { ["schemaVersion"] = state.Pending.Count == 0 ? 1 : 2, ["disabled"] = DisabledKeys(state) };
+            if (state.Pending.Count > 0) json["pending"] = new JsonArray(state.Pending.Select(r => (JsonNode)JsonValue.Create(r)!).ToArray());
             byte[] bytes = CanonicalJson.Encode(CanonicalJson.Parse(json.ToJsonString()));
             var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None);
             try
@@ -141,10 +179,27 @@ namespace TiaMcp.Logic.Generation
                     output.Write(bytes, 0, bytes.Length);
                     output.Flush(true);
                 }
-                Safe(StatePath);
-                Safe(temp);
-                if (File.Exists(StatePath)) File.Replace(temp, StatePath, null);
-                else File.Move(temp, StatePath);
+                for (int attempt = 0; ; attempt++)
+                {
+                    Safe(StatePath);
+                    Safe(temp);
+                    try
+                    {
+#if NETFRAMEWORK
+                        if (File.Exists(StatePath)) File.Replace(temp, StatePath, null);
+                        else File.Move(temp, StatePath);
+#else
+                        // One rename: readers without the lock see the old or the new file, never no file (File.Replace has that gap).
+                        File.Move(temp, StatePath, true);
+#endif
+                        break;
+                    }
+                    // An open reader or a scanner can hold the target for a moment; MoveFileEx then reports a sharing violation
+                    // or access denied.
+                    catch (Exception ex) when (attempt < 3 && File.Exists(temp)
+                        && (ex is IOException && (ex.HResult & 0xFFFF) is SharingViolation or LockViolation
+                            || ex is UnauthorizedAccessException && (ex.HResult & 0xFFFF) == AccessDenied)) { Thread.Sleep(50); }
+                }
             }
             finally { Safe(temp); File.Delete(temp); }
         }

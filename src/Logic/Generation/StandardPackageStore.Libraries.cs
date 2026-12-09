@@ -25,15 +25,20 @@ namespace TiaMcp.Logic.Generation
         private const int MaximumMatches = 10;
         private const int MaximumSummaryBytes = 200;
         private static readonly object SummaryLock = new object();
-        private static (string Root, string Stamp, string? Json)? summaryMemo;
+        private static (string Root, string Stamp, string? Json, string[] Ids)? summaryMemo;
+        // Runs between the package walk and the state read (tests only).
+        internal static readonly System.Threading.AsyncLocal<Action?> AfterLibraryWalkForTests = new();
 
-        // Built per request: no cache, index file or background scan.
+        // Built per request: no cache, index file or background scan. Packages are walked before the state is read: a writer
+        // records a disabled key before it publishes the directory, so a package seen here has its switch in the state read after.
         internal LibraryIndex EnabledIndex()
         {
+            var entries = Inventory();
+            AfterLibraryWalkForTests.Value?.Invoke();
             var state = ReadLibraryState();
             var index = new LibraryIndex { StateError = state.Error };
             var cards = new List<LibraryCard>();
-            foreach (var entry in Inventory().Where(e => IsComponentLibrary(e.Package) && state.Enabled(LibraryKey(e.Package))))
+            foreach (var entry in entries.Where(e => IsComponentLibrary(e.Package) && state.Enabled(LibraryKey(e.Package))))
             {
                 var result = LibraryInterfaceIndexer.Index(entry.Package);
                 if (result.Errors.Count == 0) { cards.AddRange(result.Cards); continue; }
@@ -90,7 +95,15 @@ namespace TiaMcp.Logic.Generation
         // until the store's first-level directories or the state file change. In-place edits inside a version directory are not detected.
         public static JsonObject? LibrarySummary(string userRoot, IList<string>? skipped = null)
         {
-            if (Attributes(userRoot, optionalProbe: true) == null) return null;
+            string? json = Summarize(userRoot, skipped).Json;
+            return json == null ? null : JsonNode.Parse(json)!.AsObject();
+        }
+
+        // Json is the summary within its byte budget; Ids is the full set of enabled component-library ids.
+        private static (string? Json, string[] Ids) Summarize(string userRoot, IList<string>? skipped)
+        {
+            var none = ((string?)null, Array.Empty<string>());
+            if (Attributes(userRoot, optionalProbe: true) == null) return none;
             string stamp;
             string[] directories;
             try
@@ -110,26 +123,25 @@ namespace TiaMcp.Logic.Generation
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException)
             {
                 skipped?.Add(userRoot + ": " + ex.Message);
-                return null;
+                return none;
             }
             lock (SummaryLock)
             {
-                if (summaryMemo is { } memo && memo.Root == userRoot && memo.Stamp == stamp)
-                    return memo.Json == null ? null : JsonNode.Parse(memo.Json)!.AsObject();
-                string? json = ComputeSummary(userRoot, directories, skipped, out bool complete);
+                if (summaryMemo is { } memo && memo.Root == userRoot && memo.Stamp == stamp) return (memo.Json, memo.Ids);
+                string? json = ComputeSummary(userRoot, directories, skipped, out bool complete, out string[] ids);
                 // A failed entry or a version directory without package.json may be a package still being copied in place,
                 // which the first-level stamp does not see: recompute next time.
-                summaryMemo = complete ? (userRoot, stamp, json) : null;
-                return json == null ? null : JsonNode.Parse(json)!.AsObject();
+                summaryMemo = complete ? (userRoot, stamp, json, ids) : null;
+                return (json, ids);
             }
         }
 
-        private static string? ComputeSummary(string userRoot, string[] directories, IList<string>? skipped, out bool complete)
+        private static string? ComputeSummary(string userRoot, string[] directories, IList<string>? skipped, out bool complete, out string[] ids)
         {
             complete = true;
-            var state = ReadLibraryState(Path.Combine(userRoot, "library-state.json"));
-            if (state.Error != null) { skipped?.Add((string?)state.Error["message"] ?? "Unreadable library state."); return null; }
+            ids = Array.Empty<string>();
             var entries = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            var found = new List<string>();
             int walked = 0;
             foreach (var directory in directories)
             {
@@ -156,18 +168,24 @@ namespace TiaMcp.Logic.Generation
                     complete = false;
                     continue;
                 }
-                foreach (var package in packages)
+                found.AddRange(packages);
+            }
+            // The state is read after the walk, as in EnabledIndex.
+            AfterLibraryWalkForTests.Value?.Invoke();
+            var state = ReadLibraryState(Path.Combine(userRoot, "library-state.json"));
+            if (state.Error != null) { skipped?.Add((string?)state.Error["message"] ?? "Unreadable library state."); return null; }
+            foreach (var package in found)
+            {
+                try { Count(package); }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is JsonException
+                    || ex is InvalidDataException || ex is InvalidOperationException || ex is KeyNotFoundException || ex is GenerationValidationException)
                 {
-                    try { Count(package); }
-                    catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is JsonException
-                        || ex is InvalidDataException || ex is InvalidOperationException || ex is KeyNotFoundException || ex is GenerationValidationException)
-                    {
-                        skipped?.Add(package + ": " + ex.Message);
-                        complete = false;
-                    }
+                    skipped?.Add(package + ": " + ex.Message);
+                    complete = false;
                 }
             }
             if (entries.Count == 0) return null;
+            ids = entries.Keys.Select(k => k.Substring(0, k.IndexOf('@'))).Distinct(StringComparer.Ordinal).ToArray();
             var keys = entries.Select(e => e.Key + ":" + e.Value.ToString(CultureInfo.InvariantCulture)).ToArray();
             for (int taken = keys.Length; taken >= 0; taken--)
             {
