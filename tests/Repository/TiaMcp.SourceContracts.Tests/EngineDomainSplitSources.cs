@@ -15,8 +15,8 @@ public sealed class EngineDomainSplitSources
     [InlineData("Hmi/HmiEngineeringSteps.cs", "EngineeringSteps")]
     [InlineData("Engineering/EngineeringSteps.cs", "EngineeringSteps")]
     [InlineData("Plc/PlcSessionPort.cs", "PlcSessionPort")]
-    [InlineData("Plc/PlcOrganisationWorker.Paths.cs", "PlcSessionPort")]
-    [InlineData("Plc/PlcOrganisationWorker.Services.cs", "PlcSessionPort")]
+    [InlineData("Plc/PlcSessionPort.Paths.cs", "PlcSessionPort")]
+    [InlineData("Plc/PlcSessionPort.Services.cs", "PlcSessionPort")]
     [InlineData("Vci/VersionControlWorker.cs", "VersionControlOperations")]
     [InlineData("Collaboration/TeamcenterWorker.cs", "VersionControlOperations")]
     [InlineData("Vci/VersionControlOperations.Ports.cs", "VersionControlOperations")]
@@ -81,7 +81,7 @@ public sealed class EngineDomainSplitSources
     [InlineData("Plc/PlcOrganisationWorker.Outcome.cs", "PlcOrganisationOperations")]
     [InlineData("Plc/PlcOrganisationWorker.Native.cs", "PlcOrganisationOperations")]
     [InlineData("Plc/PlcB5Worker.cs", "PlcOrganisationOperations")]
-    [InlineData("Session/PlcFoundationEngine.Compile.cs", "PlcOrganisationOperations")]
+    [InlineData("Plc/PlcOrganisationOperations.Compile.cs", "PlcOrganisationOperations")]
     [InlineData("Plc/PlcOrganisationOperations.Ports.cs", "PlcOrganisationOperations")]
     public void Moved_file_declares_its_domain_class_only(string file, string type)
     {
@@ -252,5 +252,5 @@ public sealed class EngineDomainSplitSources
             Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(method))).ToLowerInvariant());
     }
 
-    private const string CompileFile = "Session/PlcFoundationEngine.Compile.cs";
+    private const string CompileFile = "Plc/PlcOrganisationOperations.Compile.cs";
 }

@@ -23,7 +23,7 @@ public sealed class PlcServiceLookupSources
     [Fact]
     public void WorkerResolverAsksPlcSoftwareBeforeCpuItemAndDevice()
     {
-        string source = Read("src/Adapters/Native/Plc/PlcOrganisationWorker.cs");
+        string source = Read("src/Adapters/Native/Plc/PlcSessionPort.cs");
         source = source[source.IndexOf("public T? ResolvePlcService<T>", StringComparison.Ordinal)..];
         int plc = source.IndexOf("plc.GetService<T>()", StringComparison.Ordinal);
         int selection = source.IndexOf("engine.ReadSelection(path)", StringComparison.Ordinal);
@@ -42,7 +42,7 @@ public sealed class PlcServiceLookupSources
         Assert.Contains("_session.ResolvePlcService<FingerprintDataProvider>(softwarePath, plc)", source);
         string session = Read("src/Adapters/Native/Online/OnlineSession.cs");
         Assert.Contains("required: _request.Operation is \"GetPlcBlockFingerprints\" or \"GeneratePlcLoadableFile\"", session);
-        string worker = Read("src/Adapters/Native/Plc/PlcOrganisationWorker.cs");
+        string worker = Read("src/Adapters/Native/Plc/PlcSessionPort.cs");
         Assert.Contains("PlcServiceLookup.Missing(typeof(T).Name, selected.ExactPath, cpu?.TypeIdentifier, searched, orderNumber, firmware)", worker);
         foreach (string provider in new[] { "LoadableProvider", "FingerprintDataProvider" })
         {

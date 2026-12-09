@@ -12,7 +12,7 @@
     <InternalsVisibleTo Include="TiaMcp.Adapters.Contracts.Tests" />
     <InternalsVisibleTo Include="TiaMcp.VerifiedImport.Net48.Tests" />
     <ProjectReference Include="../../../src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
-    <Compile Include="../../../src/Adapters/Native/Plc/PlcOrganisationWorker.Paths.cs" />
+    <Compile Include="../../../src/Adapters/Native/Plc/PlcSessionPort.Paths.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcObjectPath.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcArtifactExchange.Export.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcArtifactExchange.cs" />

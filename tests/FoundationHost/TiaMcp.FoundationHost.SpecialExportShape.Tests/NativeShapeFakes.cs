@@ -149,7 +149,7 @@ namespace TiaMcp.Adapters
         // ARCH-4D-2: the exchange facade the linked PlcSpecialExport.cs belongs to.
         private PlcExchangeOperations? plcExchange;
         internal PlcExchangeOperations PlcExchange => plcExchange ??= new PlcExchangeOperations(this);
-        // ARCH-4D-3: the organisation facade the linked PlcFoundationEngine.Compile.cs belongs to.
+        // ARCH-4D-3: the organisation facade the linked PlcOrganisationOperations.Compile.cs belongs to.
         private PlcOrganisationOperations? plcOrganisation;
         internal PlcOrganisationOperations PlcOrganisation => plcOrganisation ??= new PlcOrganisationOperations(this);
         internal string ReleaseKey { get; set; } = "20";
@@ -211,7 +211,7 @@ namespace TiaMcp.Adapters
         private static PlcTechnologyReadRow TechnologyMetadata(Siemens.Engineering.SW.TechnologicalObjects.TechnologicalInstanceDB item)
             => PlcFoundationEngine.TechnologyMetadata(item);
     }
-    // ARCH-4D-3 (recipe R3): the linked PlcFoundationEngine.Compile.cs is part of PlcOrganisationOperations. Stand-in port shims over
+    // ARCH-4D-3 (recipe R3): the linked PlcOrganisationOperations.Compile.cs is part of PlcOrganisationOperations. Stand-in port shims over
     // the engine stand-in above; no behaviour of their own.
     public sealed partial class PlcOrganisationOperations
     {

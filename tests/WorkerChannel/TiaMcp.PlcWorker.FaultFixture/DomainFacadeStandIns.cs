@@ -37,8 +37,8 @@ namespace TiaMcp.Adapters
         private PlcOrganisationOperations? plcOrganisation;
         internal PlcOrganisationOperations PlcOrganisation => plcOrganisation ??= new PlcOrganisationOperations(this);
     }
-    // ARCH-4D-2: stand-in port shims of the exchange facade over the engine stand-in (SafetyLoginDispatcher.cs), which the linked
-    // PlcFoundationEngine.Compile.cs shares; no behaviour of their own.
+    // ARCH-4D-2: stand-in port shims of the exchange facade over the engine stand-in (SafetyLoginDispatcher.cs), which the
+    // organisation stand-in below shares; no behaviour of their own.
     public sealed partial class PlcExchangeOperations
     {
         private readonly PlcFoundationEngine engine;
@@ -52,7 +52,7 @@ namespace TiaMcp.Adapters
         private static PlcFoundationEngine.FixtureProject Project() => PlcFoundationEngine.Project();
     }
     // ARCH-4D-3: stand-in port shims of the organisation facade over the engine stand-in (SafetyLoginDispatcher.cs), which the linked
-    // PlcOrganisationWorker.cs and PlcFoundationEngine.Compile.cs use; no behaviour of their own.
+    // PlcOrganisationWorker.cs and PlcOrganisationOperations.Compile.cs use; no behaviour of their own.
     public sealed partial class PlcOrganisationOperations
     {
         private readonly PlcFoundationEngine engine;

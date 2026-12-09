@@ -43,7 +43,7 @@ public sealed class PlcObjectPathResolverSources
     [Fact]
     public void Engineering_group_path_callback_uses_the_canonical_session_formatter()
     {
-        string source = Method("src/Adapters/Native/Plc/PlcOrganisationWorker.cs", "GetPlcBlockGroupPath");
+        string source = Method("src/Adapters/Native/Plc/PlcSessionPort.cs", "GetPlcBlockGroupPath");
         Assert.Contains("return PlcObjectPath.Format(names);", source, StringComparison.Ordinal);
         string callbacks = SourceFamily.Read(Path.Combine(Repository.FindRoot(AppContext.BaseDirectory),
             "src/Adapters/Native/Engineering/WorkerFamilyCallbacks.cs"));

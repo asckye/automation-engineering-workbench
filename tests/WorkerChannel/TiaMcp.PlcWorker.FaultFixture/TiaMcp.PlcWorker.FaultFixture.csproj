@@ -31,7 +31,7 @@
     <Compile Include="../../../src/Shared/HostFailurePolicy.cs" Link="HostFailurePolicy.cs" />
     <Compile Include="../../../src/Shared/ProcessLossPolicy.cs" Link="ProcessLossPolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcLegacyCompile.cs" Link="PlcLegacyCompile.cs" />
-    <Compile Include="../../../src/Adapters/Native/Session/PlcFoundationEngine.Compile.cs" Link="PlcFoundationEngine.Compile.cs" />
+    <Compile Include="../../../src/Adapters/Native/Plc/PlcOrganisationOperations.Compile.cs" Link="PlcOrganisationOperations.Compile.cs" />
     <Compile Include="../../../src/Adapters/Native/Session/PortalSessionGuards.Refusals.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcExternalSourceWorkflow.cs" Link="PlcExternalSourceWorkflow.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcExternalSourceWorkflowPolicy.cs" Link="PlcExternalSourceWorkflowPolicy.cs" />

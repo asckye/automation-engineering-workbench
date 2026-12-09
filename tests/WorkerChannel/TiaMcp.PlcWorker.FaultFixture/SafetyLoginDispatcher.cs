@@ -76,7 +76,7 @@ namespace TiaMcp.Adapters
         internal sealed class FixtureProject { internal FileInfo Path => new FileInfo(ProjectPath); }
         internal static FixtureProject Project() => new FixtureProject();
     }
-    // ARCH-4D-3 (recipe R3): the linked PlcOrganisationWorker.cs, PlcOrganisationWorker.Outcome.cs and PlcFoundationEngine.Compile.cs
+    // ARCH-4D-3 (recipe R3): the linked PlcOrganisationWorker.cs, PlcOrganisationWorker.Outcome.cs and PlcOrganisationOperations.Compile.cs
     // are part of PlcOrganisationOperations; the fixture members they and the dispatcher reach moved with them (class header rename).
     public sealed partial class PlcOrganisationOperations
     {
