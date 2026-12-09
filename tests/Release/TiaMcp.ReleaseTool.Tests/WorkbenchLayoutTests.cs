@@ -102,16 +102,18 @@ public sealed class WorkbenchLayoutTests
         {
             [DeliveryRules.PolicyPath] = 1,
             ["eng/release/StaticChecks/CheckChangeApprovals.cs"] = 1,
-            ["tests/Release/TiaMcp.ReleaseTool.Tests/Vectors/Scorecard/review-subjects.txt"] = 1
+            ["tests/Release/TiaMcp.ReleaseTool.Tests/Vectors/Scorecard/review-subjects.txt"] = 1,
+            // The progress log and ADR 0056 are dated records that describe the move itself; the counts are frozen at the move,
+            // so new entries there (and every other decision record) must not name the old path.
+            ["docs/plan/progress.md"] = 4,
+            ["docs/standards/decisions/0056-architecture-blueprint-refactor.md"] = 1
         };
         var prefixes = JsonNode.Parse(File.ReadAllText(Path.Combine(root, DeliveryRules.PolicyPath)))!["legacyCleanup"]!["prefixes"]!.AsArray();
         Assert.Contains(old + "/", prefixes.Select(prefix => (string?)prefix));
         var offenders = new List<string>();
         foreach (var path in tracked)
         {
-            // The progress log and the decision records are dated history like docs/archive: they describe the move itself.
             if (path.StartsWith("docs/archive/", StringComparison.Ordinal) || path.StartsWith("bin-build/", StringComparison.Ordinal)
-                || path.StartsWith("docs/standards/decisions/", StringComparison.Ordinal) || path == "docs/plan/progress.md"
                 || path == CheckChangeApprovals.RelativePath) continue;
             string full = Path.Combine(root, path);
             if (!File.Exists(full)) continue;
