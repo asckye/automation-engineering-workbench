@@ -26,7 +26,7 @@ using EngineeringProject = Siemens.Engineering.Project;
 namespace TiaMcp.Adapters
 {
     /// <summary>
-    /// Shared typed PLC operations for the selected release.
+    /// PLC export, import and create operations for the selected release (the worker facade for these registry rows).
     /// Native acceptance is tracked in docs/reference/real-machine-ledger.md.
     /// The host supplies exact assembly resolution and one release-specific owner thread.
     /// </summary>
