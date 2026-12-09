@@ -13101,6 +13101,218 @@
           "identifier": "compile-include:e18c4c6d588af0151bee413daac0c7844991611140126851bca3b3bc7da82fac"
         }
       ]
+    },
+    {
+      "task": "ARCH-4D-3",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056), step 4D-3 (PLC organisation, B5 and compile into PlcOrganisationOperations, plus pure renames of the compile and session port source files). WorkerFamilyCallbackTests and ScopedCompileNativeTests assert the same values on engine.PlcOrganisation, the single facade instance; the Compile Include and EngineDomainSplitSources path findings are the renamed files (100% similarity). CompileSelected and the V21 ReadProbeSivarc probe are pinned word for word; the facade isolation check now also covers nested types with two exactly pinned exceptions. Native call sites on all eight releases unchanged. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:64dac0f91c939e2d8eb1eed5f6e70748e2c7699a653e3e1659948df93dddaa8f"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Document_operations_require_positive_selected_plc_offline_evidence( string release ):2ccbf8ded24cb2f6ba02ab85e5178cbae33fa448b82c49ed31ff5b866489b4c3:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Document_operations_require_positive_selected_plc_offline_evidence( string release ):b7a2db559d90bdf68f4eb9fbe3c6c84599f204d1990139d698defe19eab1ab89:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Document_operations_require_positive_selected_plc_offline_evidence( string release ):b961e468e91d957fe2a2c4978cdb0e34bdfee1dbb95c89f4c9c7c4013c31cfb3:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Document_operations_require_positive_selected_plc_offline_evidence( string release ):fd3dd7534e2923d5471893bbeff4c7d810e10e3fd6afc866df5d5afdde512077:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Document_operations_require_positive_selected_plc_offline_evidence( string release ):fd3dd7534e2923d5471893bbeff4c7d810e10e3fd6afc866df5d5afdde512077:2"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):63a73c5d3b06ac232cafa40672802a9e2aac563c9959d7d50f42dc5889cdd899:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):7cd9fda9aa91d72fc2dd96fee2fc4bc69a8dd27d1a89845f1b0fc05daa42585e:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):fe95cf3769ef91f64afdabc6bab50793d77fdbd91aa0886131075343a6e484dc:1"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.PlcPath.Fixture/TiaMcp.PlcPath.Fixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:7aa4f87db807689e6c02b4a2849544049fec0271e2de8d8f89ad43fe6b0fb2d7"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/A_device_going_online_during_login_is_refused_by_the_second_offline_check( ):1b3606de67bc1c34f00ceee2056635e2ff256c00c0da1f9009c837833bee7536:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/A_device_name_equal_to_the_block_name_is_only_a_station_root( ):85e2cf3b10f1a80ae44a0171bb635455a75f1799ea78c8407df637de74b26cf4:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/A_group_named_like_the_block_does_not_own_its_other_blocks_errors( string release ):495b62eb62a1c62a8bfc0b1e2792c6751b6c200ecdebbb5471cc0a032558a0c9:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Compile_failure_preserves_original_exception_when_safety_cleanup_also_fails( ):ddee85eb9159d88d3217b088a4e3068d6abfe0f11b7bae423c56910e16830e34:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Compile_failure_preserves_the_dispatch_boundary( bool dispatched ):3f3ad66e2f2c915cfe4118d9757f5c1906de15487bc55472d0d21e47b8df3a21:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Failed_login_checks_session_once_before_any_compile( bool loggedOn , bool readFails , bool logoffFails ):3da1b2cf6f9ea35cdf72b189186b02e7bf00b73e5df4e68e8817a73fbf2a48a3:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Foreign_station_and_device_item_report_a_mismatch_until_one_identifies_the_PLC( string release ):fcd1ae23f154fc061505f9f97578bbffb7e5a301b4aade009d92500e972f5fec:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Group_compile_reports_roots_and_respects_release_unit_support( string release ):2070400e1446f3acd3d2238a2bcd9378669596d5e98ba66ae5786b00345dd3b1:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Group_compile_reports_roots_and_respects_release_unit_support( string release ):89dd0ab293bbb43d525e52717066123e5d9b9251adc394207bdc54334b9b1887:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Group_compile_reports_roots_and_respects_release_unit_support( string release ):95dfaaf95c6de0a99ccbea6a724421565a9a4199cccb05639191678ff016ec73:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Login_failure_redacts_native_details_and_does_not_compile_or_logoff( ):a5f9b1bb629d7f60323b1d38163239bdbf207136f779ee1d8d3aa53c4c877cc2:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Missing_service_reports_preview_and_refuses_execution_without_software_fallback( string scope ):0ee201bf0ed7b1cb771c84a9dd33d41cc6986a5a2a93f4ff8de9b25d0713f14f:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Missing_service_reports_preview_and_refuses_execution_without_software_fallback( string scope ):7385fe15b184ee148bcc6dc26919331a088b1d4e79f16cd2451db7348964ee71:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Missing_service_reports_preview_and_refuses_execution_without_software_fallback( string scope ):9fcb93213a752d959021de4de94f974c690488de18e502cc69ae020a5cde3241:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Missing_target_does_not_compile_a_parent_or_software( string scope , string path ):b123e22fbcfb0343d988ccabfc5f447b572d141c3163ac18771537a97042b04f:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Name_readback_mismatch_refuses_target( string scope ):6fbbf3bc988265dc46b3b6bcbabb79835ddf2ce0ef958420ffba2ceb16100f96:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Old_releases_refuse_units_before_native_selection( string release ):750934d089d9c533d7c4058bc91989e4d201ed53176b8e15bf165c16e435341c:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Old_releases_refuse_units_before_native_selection( string release ):761ee7b3298b401eef412b13ee758b0a907e950bd0846e925355048943981b66:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Old_releases_refuse_units_before_native_selection( string release ):8516676f06200883f769a3a519635670df08f14d0c35b8684cf6330eab3b324e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Old_releases_refuse_units_before_native_selection( string release ):cea08e915c72ad14ac051cef514b9688e72a414c47ffccdac05c3852a7016182:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Online_target_or_other_project_device_blocks_scoped_compile( bool targetOnline ):bcd3ce5b545354610f259f238c4901b02c2cffaa40ab88ff6a18dd6f5b76e526:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Preview_resolves_split_then_decoded_exact_owner_without_compiling( string scope , string unitName ):f5a935cc16fa53674aa0f64eda8eb325f5bd99b231f45009fcd6128d73c85e21:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Roots_identify_the_PLC_and_only_the_named_block_subtree_supplies_its_errors( string release ):73ebd1b3bd418ad9393a0f9f5da2ce3f4eb1e08a65ba550bfb4bc8b960226b63:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Safety_logoff_failure_after_compile_retains_unknown_outcome( ):1b3606de67bc1c34f00ceee2056635e2ff256c00c0da1f9009c837833bee7536:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Safety_preview_does_not_login_and_execution_refuses_missing_service( ):191d47fd261954d43b5ebdf9f2b32d3d5a3ebd45a0fbe857b079d13779ec3a7e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Unit_block_and_group_execution_compile_only_the_selected_unit_owner( string scope ):7ef408c894e5e74c1a7c077010850a62f1c535cadf72b3a80d07c612196e1746:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ScopedCompileNativeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.SpecialExportShape.Tests.ScopedCompileNativeTests/Unreadable_message_roots_leave_the_issued_compile_unknown( string scope ):46aa6e26a806c0ff1dcf4e24d62e1dccec82be84a17183f0c0cdd7df5fd6030f:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/TiaMcp.FoundationHost.SpecialExportShape.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:691441a8a54f0cfee52b07d47f48a97a5c2ef0d7d81a8237c2c885f77546bad5"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/EngineDomainSplitSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.EngineDomainSplitSources/Moved_file_declares_its_domain_class_only( string file , string type ):3a10a59c8212e3d8d326c76e04ed62d994f10f7f56534b736bd748394e1dd209:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/EngineDomainSplitSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.EngineDomainSplitSources/Moved_file_declares_its_domain_class_only( string file , string type ):f287fff7e0bb4a4a0815373ead468db7a97d33e576d47debf3ba8fb23479fcd7:1"
+        },
+        {
+          "path": "tests/WorkerChannel/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:691441a8a54f0cfee52b07d47f48a97a5c2ef0d7d81a8237c2c885f77546bad5"
+        }
+      ]
     }
   ]
 }
