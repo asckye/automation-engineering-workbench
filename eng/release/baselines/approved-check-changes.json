@@ -12655,6 +12655,73 @@
           "identifier": "/allowlist:f5edcd5cbb6d48fbffbe3b8417fd5930a0c1f9b2a20b28c5856092c2a308c725:1"
         }
       ]
+    },
+    {
+      "task": "UI-LIB-S4a",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准 4.3 交接授权 4 (Workbench page 8 \"组件库\", Ctrl+8) as decided in ADR 0057 (2026-12-08): every listed assertion changes only because the Libraries page is added as rail position 8 with Settings at 9: rail SizeOfSet 8 -> 9 and Settings PositionInSet 8 -> 9; D8 now bound and handled in modals (D9 is the unbound key); picker Pages 8 -> 9; palette titles 10 -> 11 and Take(8) -> Take(9); page views 10 -> 11; offline views gain Libraries; palette/arrow return page Log -> Libraries; NAV-01 now counts rail pages without Settings (<= 8) with new asserts pinning Settings last with Ctrl+,; exact page id list gains Libraries. Nothing else is loosened. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/MainWindowTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.MainWindowTests/Every_picker_group_has_one_and_only_one_choice( string group , int expectedSegments ):d89c7cee831680dbe04653c661a2c7ebf05fdff01fbd15aa97bdfcf03590345b:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/UnifiedDesktopTests.Menu.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.UnifiedDesktopTests/Rail_shortcuts_and_settings_keep_existing_actions_reachable( AppLanguage language , AppTheme theme ):1710fb557a4bbd654822f5580ec06f9429083c0bedb937e558e04173d602f459:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/UnifiedDesktopTests.Menu.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.UnifiedDesktopTests/Rail_shortcuts_and_settings_keep_existing_actions_reachable( AppLanguage language , AppTheme theme ):4a1fab9d3de9539ed414d797d6a11f053292561765cf293a2bacf428ababf1fa:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/UnifiedDesktopTests.Menu.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.UnifiedDesktopTests/Rail_shortcuts_and_settings_keep_existing_actions_reachable( AppLanguage language , AppTheme theme ):604803a735652932a3c68ea24e5de57dd325c63361956a1b36c8661f326b5955:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/UnifiedDesktopTests.Menu.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.UnifiedDesktopTests/Rail_shortcuts_and_settings_keep_existing_actions_reachable( AppLanguage language , AppTheme theme ):758acfe643868b29d1dbdac320bc8e5ce6a426246a4f20689e746f67c305f620:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/UnifiedDesktopTests.Menu.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.UnifiedDesktopTests/Visible_overlay_handles_the_window_control_shortcuts_on_preview_key_down( ):7a86b893a37789a9cdfb10cd2a1c1d1e7e41ce8999399a9bff00c2116945f9f0:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/WorkbenchControlOverlayTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.WorkbenchControlOverlayTests/Every_palette_item_only_navigates_locates_or_sets_appearance( bool blockChecked ):15c0fa341f658a8e2c9a2ee8a4dd2bff2b1974212449909a79c73e89510bdf9c:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/WorkbenchControlOverlayTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.WorkbenchControlOverlayTests/Every_palette_item_only_navigates_locates_or_sets_appearance( bool blockChecked ):5730d8a2795c6627bf7f3edbe4e611c1abd73415e6532922b3d2b2fe95447128:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/WorkbenchControlOverlayTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.WorkbenchControlOverlayTests/Offline_palette_offers_only_available_pages_and_appearance( ):e10ab3e5383d43e84a9b0bfe0377759064c50d8911aa1fda92fae933bcf3827b:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/WorkbenchPageCatalogueTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.WorkbenchPageCatalogueTests/Catalogue_holds_at_most_eight_flat_pages_in_rail_order( ):b4f46b90bccf20974791c210d0f2fcd5426dc2bbb7f1279892afbf89abeddd44:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/WorkbenchPageCatalogueTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.WorkbenchPageCatalogueTests/Catalogue_holds_at_most_eight_flat_pages_in_rail_order( ):f2cc4cc9cd0f2c2e35e23945746173bc4026af8f3292deb413423d636afc96b1:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/WorkbenchPageCatalogueTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.WorkbenchPageCatalogueTests/Views_light_the_same_rail_button_as_before_the_catalogue( ):0f4b8c8f15a531be842a1936d86732bdd66562adf52c13ed79d3c60bad3b6edc:1"
+        }
+      ]
     }
   ]
 }
