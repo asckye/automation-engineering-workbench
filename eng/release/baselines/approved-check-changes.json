@@ -13313,6 +13313,43 @@
           "identifier": "compile-include:691441a8a54f0cfee52b07d47f48a97a5c2ef0d7d81a8237c2c885f77546bad5"
         }
       ]
+    },
+    {
+      "task": "ARCH-4D-4",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056), step 4D-4 (hardware network into HardwareNetworkOperations). MemberListCapTests calls the same static HardwarePageComplete on HardwareNetworkOperations and WorkerFamilyCallbackTests reads the same callbacks on engine.HardwareNetwork, the single facade instance; arguments and expected values unchanged. Native call sites on all eight releases unchanged. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/MemberListCapTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.MemberListCapTests/Transfer_pages_require_all_rows_without_nested_attribute_failures( ):216800b886f956bbfdef54b6b4889d0e1836222b13fa775993bf290d01aed3a4:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/MemberListCapTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.MemberListCapTests/Transfer_pages_require_all_rows_without_nested_attribute_failures( ):3b4218ca99182bd67a7555c308ccea7c9969725e1b3beb4b0c438a7b4aac7f8b:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/MemberListCapTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.MemberListCapTests/Transfer_pages_require_all_rows_without_nested_attribute_failures( ):c2102159ff9e9ee49d0547e2a65c12c51dbf08932c4e37904ffa3c67a0869244:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/MemberListCapTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.MemberListCapTests/Transfer_pages_require_all_rows_without_nested_attribute_failures( ):dae0774e55382d795bf7fe8c01dc4e25c916e5389e6cc429bcd229a1640ed738:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):7b5effcc207ccf37c7cf241bd040e22b1db4f1d614931a90ccfdb57880a14826:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):a6a34e2484412f8e4d9e97aa4c530fdf0d0ac0e77fcd7a6a56402acf1abdd192:1"
+        }
+      ]
     }
   ]
 }
