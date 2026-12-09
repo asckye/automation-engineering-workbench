@@ -306,6 +306,37 @@ public sealed class NativeCoverageComparisonTests
     }
 
     [Fact]
+    public void TypeRenameCoversArrayPointerAndRefSuffixesAndNestedTypes()
+    {
+        (string Caller, string Member, string Category, string Opcode)[] Sites(string source) =>
+        [
+            ($"{source}[] {Engine}::All()", Projects, "direct", "callvirt"),
+            ($"System.Void {Engine}::Fill({source}&,{source}*)", Find, "direct", "callvirt"),
+            ($"System.Void {source}/<>c::<Read>b__#_0({source}/Part)", Name, "direct", "callvirt"),
+            ($"System.Void {Engine}::Own({source})", Name, "direct", "callvirt"),
+        ];
+        string types = $$"""{ "from": "{{Source}}", "to": "{{MovedSource}}" }""";
+        var result = NativeCoverageComparison.Compare(Inventory(Base().Concat(Sites(Source))), Inventory(Base().Concat(Sites(MovedSource))),
+            Map($$"""{ "types": [{{types}}], "callers": [] }"""));
+        Assert.True(result.Passed, string.Join("\n", result.Problems));
+        Assert.Equal(4, result.Report["typeRenames"]![0]!["keys"]!.GetValue<int>());
+    }
+
+    [Fact]
+    public void TypeRenameNamesMustOccurAsTheTypeItselfNotOnlyAsAnOuterType()
+    {
+        // Each side names only a type nested in the renamed type, never the type itself.
+        string inner = Source + "/Part", movedInner = MovedSource + "/Part";
+        var before = Base().Append(($"System.Void {inner}::Go()", Name, "direct", "callvirt"));
+        var after = Base().Append(($"System.Void {movedInner}::Go()", Name, "direct", "callvirt"));
+        string types = $$"""{ "from": "{{Source}}", "to": "{{MovedSource}}" }""";
+        var result = NativeCoverageComparison.Compare(Inventory(before), Inventory(after), Map($$"""{ "types": [{{types}}], "callers": [] }"""));
+        Assert.Equal([$"type rename from not found in the base inventory: {Source}",
+            $"type rename to not found in the head inventory: {MovedSource}"], result.Problems);
+        Assert.Equal(1, result.Report["typeRenames"]![0]!["keys"]!.GetValue<int>());
+    }
+
+    [Fact]
     public void MapWithoutTypesIsUnchanged()
     {
         var map = Map(NetworkMap);
@@ -392,6 +423,11 @@ public sealed class NativeCoverageComparisonTests
     [InlineData("""{ "types": [], "callers": [] }""", "Map field 'types' is empty.")]
     [InlineData("""{ "types": [{ "from": "A", "to": "A" }], "callers": [] }""", "Type rename A: from and to are equal.")]
     [InlineData("""{ "types": [{ "from": "A", "to": "B" }] }""", "Map field 'callers' must be an array.")]
+    [InlineData("""{ "types": [{ "from": "A", "to": "B" }, { "from": "A", "to": "C" }], "callers": [] }""",
+        "Type rename A is listed twice.")]
+    [InlineData("""{ "types": [{ "from": "A", "to": "C" }, { "from": "B", "to": "C" }], "callers": [] }""",
+        "Type renames A and B both rename to C.")]
+    [InlineData("""{ "types": [{ "from": "A", "to": "B", "methods": ["M"] }], "callers": [] }""", "Unknown type rename field 'methods'.")]
     public void MapInputErrorsAreUsageErrors(string json, string message)
     {
         var error = Assert.Throws<ReleaseException>(() => Map(json));

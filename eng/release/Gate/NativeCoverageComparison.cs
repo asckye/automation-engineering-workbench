@@ -164,6 +164,8 @@ internal static class NativeCoverageComparison
                 string from = NonEmpty(entry["from"], "from"), to = NonEmpty(entry["to"], "to");
                 if (from == to) throw new ReleaseException($"Type rename {from}: from and to are equal.", 64);
                 if (types.Any(t => t.From == from)) throw new ReleaseException($"Type rename {from} is listed twice.", 64);
+                if (types.FirstOrDefault(t => t.To == to) is { } other)
+                    throw new ReleaseException($"Type renames {other.From} and {from} both rename to {to}.", 64);
                 types.Add(new(from, to));
             }
             // An empty list would silently rename nothing; omit "types" instead.
@@ -305,10 +307,11 @@ internal static class NativeCoverageComparison
     }
 
     /// <summary>Matches a whole type name: not preceded by a name character, namespace dot or nesting slash, and not followed by
-    /// a name character, dot or generic arity backtick. A type nested in the renamed type ("From/Inner") is renamed with it.</summary>
-    private static Regex TypeNamePattern(IEnumerable<string> names) => new(
-        @"(?<![\w`.$/])(?:" + string.Join("|", names.OrderByDescending(n => n.Length).Select(Regex.Escape)) + @")(?![\w`.$])",
-        RegexOptions.CultureInvariant);
+    /// a name character, dot or generic arity backtick. With nested, a type nested in the named type ("From/Inner") matches as
+    /// well, so it is renamed with it; without, only the type itself counts (the existence checks).</summary>
+    private static Regex TypeNamePattern(IEnumerable<string> names, bool nested) => new(
+        @"(?<![\w`.$/])(?:" + string.Join("|", names.OrderByDescending(n => n.Length).Select(Regex.Escape)) + ")"
+        + (nested ? @"(?![\w`.$])" : @"(?![\w`.$/])"), RegexOptions.CultureInvariant);
 
     /// <summary>Applies the type renames to every caller and member of the base sites. Each from must name a type in the base
     /// inventory and each to a type in the head inventory, and no two distinct base keys may become one; the report lists
@@ -321,13 +324,13 @@ internal static class NativeCoverageComparison
         static bool Names(IReadOnlyList<Site> sites, Regex pattern) => sites.Any(s => pattern.IsMatch(s.Caller) || pattern.IsMatch(s.Member));
         foreach (var type in types)
         {
-            if (!Names(baseSites, TypeNamePattern([type.From])))
+            if (!Names(baseSites, TypeNamePattern([type.From], nested: false)))
                 problems.Add($"type rename from not found in the base inventory: {type.From}");
-            if (!Names(headSites, TypeNamePattern([type.To])))
+            if (!Names(headSites, TypeNamePattern([type.To], nested: false)))
                 problems.Add($"type rename to not found in the head inventory: {type.To}");
         }
         var targets = types.ToDictionary(t => t.From, t => t.To, StringComparer.Ordinal);
-        var all = TypeNamePattern(targets.Keys);
+        var all = TypeNamePattern(targets.Keys, nested: true);
         var touched = types.ToDictionary(t => t.From, _ => new HashSet<Site>(), StringComparer.Ordinal);
         string Rename(string text, Site key) => all.Replace(text, match =>
         {
