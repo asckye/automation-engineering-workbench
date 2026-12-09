@@ -20,14 +20,21 @@ namespace TiaOpenness.Core.Environment
         public const string RegistryKey = @"SOFTWARE\Siemens\Automation\Openness\AllowList";
         private const string V16Whitelist = @"SOFTWARE\Siemens\Automation\Openness\16.0\Whitelist";
 
-        // TIA can keep several identities for the same V16 executable, e.g. Entry and Entry (1).
-        internal static IEnumerable<AllowListEntry> ReadV16Entries(string application, Func<string, string[]> subKeys, Func<string, AllowListEntry?> read)
+        // The keys that can hold registrations of one application: AllowList for every release, plus 16.0\Whitelist for
+        // the V16 worker (recorded on a real V16 machine, Issue #16).
+        internal static IEnumerable<string> ApplicationKeys(string application)
         {
-            string key = V16Whitelist + "\\" + application;
-            foreach (string child in subKeys(key))
+            yield return RegistryKey + "\\" + application;
+            if (application == EnvironmentBundleFiles.WorkerExecutable("16")) yield return V16Whitelist + "\\" + application;
+        }
+
+        // TIA can keep several identities for the same executable under one key, e.g. Entry and Entry (1) after an update.
+        internal static IEnumerable<AllowListEntry> ReadEntries(string applicationKey, Func<string, string[]> subKeys, Func<string, AllowListEntry?> read)
+        {
+            foreach (string child in subKeys(applicationKey))
             {
                 if (!Regex.IsMatch(child, @"\AEntry(?: \([1-9][0-9]*\))?\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) continue;
-                var entry = read(key + "\\" + child);
+                var entry = read(applicationKey + "\\" + child);
                 if (entry != null) yield return entry;
             }
         }

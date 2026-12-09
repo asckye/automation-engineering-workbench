@@ -118,7 +118,8 @@ namespace TiaOpenness.Core.Environment
         public Func<string, bool?> FirewallAllowed { get; set; } = _ => throw Unconfigured();
         // Openness firewall AllowList (read only): the entry for one application name, null when absent.
         public Func<string, AllowListEntry?>? AllowListEntry { get; set; }
-        internal Func<string, IEnumerable<AllowListEntry>>? V16WhitelistEntries { get; set; }
+        // Every Entry and Entry (N) registration under one application key (OpennessAllowList.ApplicationKeys), read only.
+        internal Func<string, IEnumerable<AllowListEntry>>? RegisteredEntries { get; set; }
         // UTC modification time and SHA-256 of a file, as the Openness firewall computes them.
         public Func<string, KeyValuePair<DateTime, byte[]>>? FileIdentity { get; set; }
         public Func<string[], EnvironmentFinding>? ProxyConnection { get; set; }
@@ -285,13 +286,14 @@ namespace TiaOpenness.Core.Environment
         private string WorkerAllowListState(string name, AllowListEntry expected, AllowListEntry? unversioned)
         {
             string state = OpennessAllowList.Compare(expected, unversioned);
-            if (state == "match" || name != EnvironmentBundleFiles.WorkerExecutable("16") || sources.V16WhitelistEntries == null) return state;
-            foreach (var entry in sources.V16WhitelistEntries(name))
-            {
-                string candidate = OpennessAllowList.Compare(expected, entry);
-                if (candidate == "match") return candidate;
-                if (state == "missing") state = candidate;
-            }
+            if (state == "match" || sources.RegisteredEntries == null) return state;
+            foreach (string key in OpennessAllowList.ApplicationKeys(name))
+                foreach (var entry in sources.RegisteredEntries(key))
+                {
+                    string candidate = OpennessAllowList.Compare(expected, entry);
+                    if (candidate == "match") return candidate;
+                    if (state == "missing") state = candidate;
+                }
             return state;
         }
     }

@@ -28,7 +28,7 @@ namespace TiaOpenness.Core.Environment
             UrlReserved = UrlReserved,
             FirewallAllowed = FirewallAllowed,
             AllowListEntry = name => ReadAllowListEntry(OpennessAllowList.RegistryKey + "\\" + name + @"\Entry"),
-            V16WhitelistEntries = name => OpennessAllowList.ReadV16Entries(name, ReadSubKeyNames, ReadAllowListEntry),
+            RegisteredEntries = key => OpennessAllowList.ReadEntries(key, ReadSubKeyNames, ReadAllowListEntry),
             FileIdentity = ReadFileIdentity,
         };
 
