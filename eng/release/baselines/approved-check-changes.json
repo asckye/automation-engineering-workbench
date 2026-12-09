@@ -13049,6 +13049,58 @@
           "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Safety_callbacks_check_exact_identity_and_reuse_ambient_access( string release ):edd3fbbd53668f1a5d3db77f279ee15cd61a0ff17b03fc877ef01489e302fa93:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-4D-1/ARCH-4D-2",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056), steps 4D-1 (root PLC reads into PlcReadOperations) and 4D-2 (PLC exports and imports into PlcExchangeOperations, plus a pure file rename). AdapterFacetTests, ScopedImportOutcomeTests and ReadableSpecialExportPathTests assert the same values on engine.PlcRead / engine.PlcExchange or the static PlcExchangeOperations members (single overloads, same bodies); the two Compile Include findings are the renamed path of PlcFoundationEngine.Software.Import.cs (now Plc/PlcExchangeOperations.Software.Import.cs, 100% similarity). Native call sites on all eight releases unchanged. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/ScopedImportOutcomeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.ScopedImportOutcomeTests/Type_import_failure_requires_a_single_new_type_and_a_readable_absence( string scenario ):4049136d68c8094618b71aa531e074544b67338aa9f701882b54bbd5a0165f9d:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:e18c4c6d588af0151bee413daac0c7844991611140126851bca3b3bc7da82fac"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SoftwareRead.Tests/AdapterFacetTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "AdapterFacetTests/SoftwareFacetsUseTheExistingNativeShapeImplementation( ):04ab230e5ccd3dc24001843b7e84bc3d8f68c1b63397045c134c80f46636d7e2:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SoftwareRead.Tests/AdapterFacetTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "AdapterFacetTests/SoftwareFacetsUseTheExistingNativeShapeImplementation( ):1f9cca6d348dc66160d55dfb36e439ed04a8c0e1da6a374ac5fdc00f56a1dc8e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SoftwareRead.Tests/AdapterFacetTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "AdapterFacetTests/SoftwareFacetsUseTheExistingNativeShapeImplementation( ):26705f4b4045328af2d4dffb457aebf97f83b01dbd5e92d7c36fdc3ffbc309ef:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SoftwareRead.Tests/AdapterFacetTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "AdapterFacetTests/SoftwareFacetsUseTheExistingNativeShapeImplementation( ):3785e5a3f0ec7959393a6bd1674e6483761d3becb0eb6209fe13deb55ce8146b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SoftwareRead.Tests/AdapterFacetTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "AdapterFacetTests/SoftwareFacetsUseTheExistingNativeShapeImplementation( ):c4fe3f2efdb0fe647284ec795d6ddd77f839bc15344fa1a155314930718d1516:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/ReadableSpecialExportPathTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ReadableSpecialExportPathTests/Watch_selection_refuses_null_and_raw_backslashes_before_export( string ? path ):38049ecc6bcc20e0e711c5fd59fa16ff1ea976cf81a7d9e9b0e1e70ccffd38af:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.VerifiedImport.Net48.Tests/TiaMcp.VerifiedImport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:e18c4c6d588af0151bee413daac0c7844991611140126851bca3b3bc7da82fac"
+        }
+      ]
     }
   ]
 }
