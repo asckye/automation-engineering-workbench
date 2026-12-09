@@ -144,7 +144,12 @@ namespace TiaMcp.Adapters
         public Exception? FamilyReadError { get; set; }
         public int ExportFailures { get; private set; }
         public bool OrganisationSessionConfigured => EngineeringPlcOrganisationSession != null;
-        public void ReleaseFamilyState() => _resetWorkerFamilyState?.Invoke();
+        public void ReleaseFamilyState() => sessionContext.ResetObservers();
+        public bool HasSessionObserversForTest => sessionContext.HasObservers;
+        public void AddSessionObserverForTest(Action reset) => sessionContext.AddObserver(new SessionResetObserver(reset));
+        public IDisposable? UnifiedPagesForTest { get => unifiedPages; set => unifiedPages = value; }
+        public string HmiTokenGenerationForTest => _hmiTokenGeneration;
+        public string? ReflectionLookupPathsForTest => reflectionLookupPaths;
         private Siemens.Engineering.HW.Device HardwareLegacyDevice(string path) { FamilyCalls.Add("device:" + path);
             return (Siemens.Engineering.HW.Device)FamilyObject; }
         private Siemens.Engineering.HW.DeviceItem HardwareLegacyItem(string path) { FamilyCalls.Add("item:" + path); return FamilyItem; }

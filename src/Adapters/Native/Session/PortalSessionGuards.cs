@@ -189,7 +189,7 @@ namespace TiaMcp.Adapters
         {
             bool started = ownsPortal == true && workerStartedPortal;
             disconnect.Execute(lifecycle.ProcessId, ownsPortal, () => { ReleasePortalEvents(); portal!.Dispose(); }, false, workerStartedPortal, false);
-            _resetWorkerFamilyState?.Invoke();
+            sessionContext.ResetObservers();
             portal = null; project = null; lifecycle.Detached();
 #if PROJECT_MULTIUSER
             localSession = null;

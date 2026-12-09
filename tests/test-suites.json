@@ -166,7 +166,7 @@
   },
   "adapter-contracts": {
     "project": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
-    "minimumPassed": 1850,
+    "minimumPassed": 1864,
     "maximumSkipped": 0,
     "arguments": [],
     "platforms": {

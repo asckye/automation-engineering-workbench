@@ -9,7 +9,7 @@ namespace TiaMcp.Adapters
 {
     public sealed partial class PlcFoundationEngine
     {
-        private Action? _resetWorkerFamilyState;
+        private bool _workerFamilyObserversRegistered;
         private string? _workerAnalysisExportPath;
         internal string? WorkerAnalysisExportPath => _workerAnalysisExportPath;
 
@@ -58,7 +58,21 @@ namespace TiaMcp.Adapters
             AdmitHardwareAmlExport = HardwareAmlPolicy.RequireExportTarget;
             UpdateEngineeringReflectionLookupPaths = paths => reflectionLookupPaths = paths;
             EngineeringReflectionLookupPaths = () => reflectionLookupPaths;
-            _resetWorkerFamilyState = ResetWorkerFamilyState;
+            if (!_workerFamilyObserversRegistered)
+            {
+                // Registered once, in the statement order of the former reset delegate.
+                sessionContext.AddObserver(new SessionResetObserver(() =>
+                {
+                    hmiReadFault = null;
+                    _hmiTokenGeneration = Guid.NewGuid().ToString("N");
+                }));
+                sessionContext.AddObserver(new SessionResetObserver(() => reflectionLookupPaths = null));
+                sessionContext.AddObserver(new SessionResetObserver(() => _workerAnalysisExportPath = null));
+#if HMI_UNIFIED
+                sessionContext.AddObserver(new SessionResetObserver(() => { unifiedPages?.Dispose(); unifiedPages = null; }));
+#endif
+                _workerFamilyObserversRegistered = true;
+            }
         }
 
         private static PlcSoftwareFailure DefaultEngineeringFailure(Exception error)
@@ -72,16 +86,5 @@ namespace TiaMcp.Adapters
                 var provider = EngineeringPlcSession.ResolvePlcService<Siemens.Engineering.Online.OnlineProvider>(path, software);
                 return provider?.State.ToString().ToLowerInvariant() ?? "unknown";
             });
-
-        private void ResetWorkerFamilyState()
-        {
-            hmiReadFault = null;
-            _hmiTokenGeneration = Guid.NewGuid().ToString("N");
-            reflectionLookupPaths = null;
-            _workerAnalysisExportPath = null;
-#if HMI_UNIFIED
-            unifiedPages?.Dispose(); unifiedPages = null;
-#endif
-        }
     }
 }

@@ -29,19 +29,22 @@ namespace TiaMcp.Adapters
     /// Native acceptance is tracked in docs/reference/real-machine-ledger.md.
     /// The host supplies exact assembly resolution and one release-specific owner thread.
     /// </summary>
-    public sealed partial class PlcFoundationEngine : IDisposable
+    public sealed partial class PlcFoundationEngine : IDisposable, ISessionGate
     {
-        private readonly int ownerThread;
-        private TiaPortal? portal;
-        private EngineeringProject? project;
+        private readonly OpennessSessionContext sessionContext;
         private readonly PlcLifecycleState lifecycle=new PlcLifecycleState();
-#if PROJECT_MULTIUSER
-        private Siemens.Engineering.Multiuser.LocalSession? localSession;
-#endif
         private bool disposed;
         private readonly PlcDisconnectState disconnect = new PlcDisconnectState();
-        private bool? ownsPortal;
         public string ReleaseKey { get; }
+
+        // The handles live in the session context; these keep the old field names for the other partial files.
+        private TiaPortal? portal { get => sessionContext.Portal; set => sessionContext.SetPortal(value); }
+        private EngineeringProject? project { get => sessionContext.Project; set => sessionContext.SetProject(value); }
+#if PROJECT_MULTIUSER
+        private Siemens.Engineering.Multiuser.LocalSession? localSession
+        { get => sessionContext.LocalSession; set => sessionContext.SetLocalSession(value); }
+#endif
+        private bool? ownsPortal { get => sessionContext.OwnsPortal; set => sessionContext.OwnsPortal = value; }
 
         public PlcFoundationEngine(string releaseKey, string selectedPublicApiDirectory)
         {
@@ -65,16 +68,16 @@ namespace TiaMcp.Adapters
                     throw new FileLoadException("Step7 must come from the selected V21 API directory.", actual.Location);
             }
             ReleaseKey = releaseKey;
-            ownerThread = Thread.CurrentThread.ManagedThreadId;
+            sessionContext = new OpennessSessionContext(releaseKey, Thread.CurrentThread.ManagedThreadId, this, lifecycle);
         }
 
-        private void Check(bool allowDisconnected=false)
-        {
-            if (disposed) throw new ObjectDisposedException(nameof(PlcFoundationEngine));
-            if (!allowDisconnected) disconnect.RequireActive();
-            PlcLifecyclePolicy.RequireOwner(ReleaseKey, ownerThread);
-        }
-        public bool CanDetachOnUncertainShutdown => portal == null || ownsPortal == false && !workerStartedPortal;
+        void ISessionGate.RequireNotDisposed() { if (disposed) throw new ObjectDisposedException(nameof(PlcFoundationEngine)); }
+        void ISessionGate.RequireActive() => disconnect.RequireActive();
+        void ISessionGate.RequirePortalAlive() => RequirePortalAlive();
+        void ISessionGate.RequireBound() => lifecycle.RequireBound();
+
+        private void Check(bool allowDisconnected=false) => sessionContext.Check(allowDisconnected);
+        public bool CanDetachOnUncertainShutdown => !sessionContext.HasPortal || ownsPortal == false && !workerStartedPortal;
         private bool uncertainShutdown;
         public void InvalidateUncertainShutdown()
         {
@@ -85,7 +88,7 @@ namespace TiaMcp.Adapters
             else
             {
                 Check(true);
-                _resetWorkerFamilyState?.Invoke();
+                sessionContext.ResetObservers();
                 // Keep owned/unknown-lifetime native handles alive until worker exit.
                 // Their disposal could close the TIA instance whose write is uncertain.
             }
@@ -94,18 +97,14 @@ namespace TiaMcp.Adapters
         public void InvalidateSharedSession()
         {
             Check(true);
-            _resetWorkerFamilyState?.Invoke();
+            sessionContext.ResetObservers();
             portal=null; project=null; lifecycle.Detached();
 #if PROJECT_MULTIUSER
             localSession=null;
 #endif
         }
-        private TiaPortal Portal() {
-            Check(); disconnect.RequireActive(); RequirePortalAlive(); return portal
-                ?? throw new InvalidOperationException("Attach to an explicitly selected TIA process first.");
-        }
-        private EngineeringProject Project() {
-            Portal(); lifecycle.RequireBound(); return project ?? throw new InvalidOperationException("Bind, open or create an explicit project first."); }
+        private TiaPortal Portal() => sessionContext.RequirePortal();
+        private EngineeringProject Project() => sessionContext.RequireProject();
 
         private void RequireHardwareCatalogBinding()
         {
@@ -158,7 +157,7 @@ namespace TiaMcp.Adapters
             bool started = ownsPortal==true && workerStartedPortal && lifecycle.ProcessId.HasValue && disconnect.Result==null;
             var result=disconnect.Execute(lifecycle.ProcessId,ownsPortal,()=>{ ReleasePortalEvents(); portal!.Dispose(); },false,workerStartedPortal,
                 started && OwnedPortalHasOpenProjects());
-            _resetWorkerFamilyState?.Invoke();
+            sessionContext.ResetObservers();
             portal=null; project=null; lifecycle.Detached();
 #if PROJECT_MULTIUSER
             localSession=null;
@@ -173,7 +172,7 @@ namespace TiaMcp.Adapters
             if (disposed) return;
             try
             {
-                PlcLifecyclePolicy.RequireOwner(ReleaseKey, ownerThread);
+                PlcLifecyclePolicy.RequireOwner(ReleaseKey, sessionContext.OwnerThread);
                 if (uncertainShutdown) return;
                 try { if (!disconnect.Attempted) DisconnectCore(false); }
                 // Shutdown with a project still open in a worker-started portal: dispose it once anyway.

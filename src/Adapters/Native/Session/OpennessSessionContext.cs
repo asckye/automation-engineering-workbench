@@ -1,0 +1,128 @@
+using System;
+using System.Collections.Generic;
+using Siemens.Engineering;
+#if PROJECT_BASE
+using EngineeringProject = Siemens.Engineering.ProjectBase;
+#else
+using EngineeringProject = Siemens.Engineering.Project;
+#endif
+
+namespace TiaMcp.Adapters
+{
+    // Session state the engine owns: disposal, disconnect, portal liveness and binding. The context asks for these checks and never changes them.
+    internal interface ISessionGate
+    {
+        void RequireNotDisposed();
+        void RequireActive();
+        void RequirePortalAlive();
+        void RequireBound();
+    }
+
+    // Read-only view of the engine's binding; only the engine records attach, bind and detach.
+    internal interface IPlcBindingView
+    {
+        int? ProcessId { get; }
+        string? ProjectFile { get; }
+        bool OwnsProject { get; }
+        bool IsLocalSession { get; }
+        void RequireBound();
+    }
+
+    // A component whose managed state ends with the current session (binding change, detach, uncertain shutdown).
+    internal interface IOpennessSessionObserver
+    {
+        void SessionReset();
+    }
+
+    internal sealed class SessionResetObserver : IOpennessSessionObserver
+    {
+        private readonly Action reset;
+        internal SessionResetObserver(Action reset) { this.reset = reset ?? throw new ArgumentNullException(nameof(reset)); }
+        public void SessionReset() => reset();
+    }
+
+    /// <summary>
+    /// The native session handles of one engine and the owner-thread gate in front of them.
+    /// Handles are read and replaced only on the owner thread; flags without native state can be read from any thread.
+    /// </summary>
+    internal sealed class OpennessSessionContext
+    {
+        private readonly ISessionGate gate;
+        private readonly List<IOpennessSessionObserver> observers = new List<IOpennessSessionObserver>();
+        private TiaPortal? portal;
+        private EngineeringProject? project;
+#if PROJECT_MULTIUSER
+        private Siemens.Engineering.Multiuser.LocalSession? localSession;
+#endif
+
+        internal OpennessSessionContext(string releaseKey, int ownerThread, ISessionGate gate, PlcLifecycleState lifecycle)
+        {
+            ReleaseKey = releaseKey;
+            OwnerThread = ownerThread;
+            this.gate = gate ?? throw new ArgumentNullException(nameof(gate));
+            Binding = new BindingView(lifecycle ?? throw new ArgumentNullException(nameof(lifecycle)));
+        }
+
+        internal string ReleaseKey { get; }
+        internal int OwnerThread { get; }
+        internal IPlcBindingView Binding { get; }
+        internal bool? OwnsPortal { get; set; }
+        internal bool HasPortal => portal != null;
+        internal bool HasProject => project != null;
+
+        internal TiaPortal? Portal { get { RequireOwnerThread(); return portal; } }
+        internal void SetPortal(TiaPortal? value) { RequireOwnerThread(); portal = value; }
+        internal EngineeringProject? Project { get { RequireOwnerThread(); return project; } }
+        internal void SetProject(EngineeringProject? value) { RequireOwnerThread(); project = value; }
+#if PROJECT_MULTIUSER
+        internal Siemens.Engineering.Multiuser.LocalSession? LocalSession { get { RequireOwnerThread(); return localSession; } }
+        internal void SetLocalSession(Siemens.Engineering.Multiuser.LocalSession? value) { RequireOwnerThread(); localSession = value; }
+#endif
+
+        // Gate order: disposed, then disconnect (unless allowed), then the owner thread.
+        internal void Check(bool allowDisconnected = false)
+        {
+            gate.RequireNotDisposed();
+            if (!allowDisconnected) gate.RequireActive();
+            RequireOwnerThread();
+        }
+
+        internal TiaPortal RequirePortal()
+        {
+            Check(); gate.RequireActive(); gate.RequirePortalAlive(); return portal
+                ?? throw new InvalidOperationException("Attach to an explicitly selected TIA process first.");
+        }
+
+        internal EngineeringProject RequireProject()
+        {
+            RequirePortal(); gate.RequireBound(); return project ?? throw new InvalidOperationException("Bind, open or create an explicit project first.");
+        }
+
+        internal bool HasObservers => observers.Count != 0;
+        internal void AddObserver(IOpennessSessionObserver observer)
+        {
+            RequireOwnerThread();
+            observers.Add(observer ?? throw new ArgumentNullException(nameof(observer)));
+        }
+
+        // Sequential in registration order; the first exception propagates and later observers do not run.
+        internal void ResetObservers()
+        {
+            RequireOwnerThread();
+            foreach (var observer in observers.ToArray()) observer.SessionReset();
+        }
+
+        private void RequireOwnerThread() => PlcLifecyclePolicy.RequireOwner(ReleaseKey, OwnerThread);
+
+        private sealed class BindingView : IPlcBindingView
+        {
+            private readonly PlcLifecycleState state;
+            internal BindingView(PlcLifecycleState state) { this.state = state; }
+            public int? ProcessId => state.ProcessId;
+            public string? ProjectFile => state.ProjectFile;
+            public bool OwnsProject => state.OwnsProject;
+            public bool IsLocalSession => state.IsLocalSession;
+            public void RequireBound() => state.RequireBound();
+        }
+    }
+}

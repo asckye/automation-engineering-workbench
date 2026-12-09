@@ -96,6 +96,7 @@
     <Compile Include="../../../src/Adapters/Native/Session/PlcSecondaryProjects.cs" Link="Session/PlcSecondaryProjects.cs" />
     <Compile Include="../../../src/Adapters/Native/Session/PlcFoundationEngine.CloseProject.cs" Link="Session/PlcFoundationEngine.CloseProject.cs" />
     <Compile Include="../../../src/Adapters/Native/Session/PlcFoundationEngine.ProjectSelection.cs" Link="Session/PlcFoundationEngine.ProjectSelection.cs" />
+    <Compile Include="../../../src/Adapters/Native/Session/OpennessSessionContext.cs" Link="Session/OpennessSessionContext.cs" />
     <Compile Include="../../../src/Adapters/Native/Studio/OpennessSession.ProjectSelection.cs" Link="Studio/OpennessSession.ProjectSelection.cs" />
     <Compile Include="../../../src/Adapters/Native/Session/ProjectArchive.cs" Link="Session/ProjectArchive.cs" />
     <Compile Include="../../../src/Adapters/Policy/PlcLifecyclePolicy.cs" Link="Session/PlcLifecyclePolicy.cs" />

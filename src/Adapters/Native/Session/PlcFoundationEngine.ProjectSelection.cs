@@ -57,7 +57,7 @@ namespace TiaMcp.Adapters
 #endif
             lifecycle.Bound(full,false,session);
             RestoreSecondaryRecord(reference, recordedSecondaryProcessId, recordedSecondaryProcessStartTicks);
-            if (_resetWorkerFamilyState != null) _resetWorkerFamilyState();
+            if (sessionContext.HasObservers) sessionContext.ResetObservers();
             else { hmiReadFault = null; _hmiTokenGeneration = Guid.NewGuid().ToString("N"); }
 #if HMI_UNIFIED
             unifiedPages?.Dispose(); unifiedPages = null;

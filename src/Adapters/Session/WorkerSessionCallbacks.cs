@@ -95,7 +95,7 @@ namespace TiaMcp.Adapters
             Check(true);
             if (project == null || !lifecycle.ProcessId.HasValue)
             {
-                if (_workerBinding != null || _workerProject != null) _resetWorkerFamilyState?.Invoke();
+                if (_workerBinding != null || _workerProject != null) sessionContext.ResetObservers();
                 _workerBinding = null;
                 _workerProject = null;
                 return;
@@ -107,7 +107,7 @@ namespace TiaMcp.Adapters
                 StringComparison.OrdinalIgnoreCase);
             if (!ReferenceEquals(_workerProject, project) || !samePath)
             {
-                _resetWorkerFamilyState?.Invoke();
+                sessionContext.ResetObservers();
             }
             if (_workerBinding == null || _workerBinding.ProcessId != lifecycle.ProcessId
                 || _workerBinding.StartUtcTicks != ticks || !samePath)
@@ -121,7 +121,7 @@ namespace TiaMcp.Adapters
 
         private void CaptureWorkerSessionBinding()
         {
-            _resetWorkerFamilyState?.Invoke();
+            sessionContext.ResetObservers();
             _workerBinding = null;
             if (project == null) return;
             _workerBinding = SessionCallbackPrimitives.Capture(lifecycle.ProcessId, _workerProcessStart!(),
@@ -133,7 +133,7 @@ namespace TiaMcp.Adapters
         public void ClearWorkerSessionBinding()
         {
             Check(true);
-            _resetWorkerFamilyState?.Invoke();
+            sessionContext.ResetObservers();
             _workerBinding = null;
             _workerProject = null;
         }

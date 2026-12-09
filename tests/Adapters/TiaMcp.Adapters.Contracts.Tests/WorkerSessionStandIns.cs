@@ -72,6 +72,15 @@ namespace TiaMcp.Adapters {
         private Siemens.Engineering.TiaPortal? portal;
         private Siemens.Engineering.Project? project;
         private readonly PlcLifecycleState lifecycle = new();
+        // The linked callbacks reach the real session context; its handles stay unused behind the stand-in fields above.
+        private readonly OpennessSessionContext sessionContext;
+        private sealed class StandInSessionGate : ISessionGate
+        {
+            public void RequireNotDisposed() { }
+            public void RequireActive() { }
+            public void RequirePortalAlive() { }
+            public void RequireBound() { }
+        }
         private bool ownsPortal;
         // P8-81c stand-ins for PortalSessionGuards.cs (Siemens-typed, not linked here).
         private bool workerStartedPortal;
@@ -94,6 +103,7 @@ namespace TiaMcp.Adapters {
         public void DefaultLocalSessionGuard() => PlcLifecyclePolicy.RequireLocalSessionExecution(lifecycle.IsLocalSession, false);
         public PlcFoundationEngine(string release) {
             ReleaseKey = release;
+            sessionContext = new OpennessSessionContext(release, Environment.CurrentManagedThreadId, new StandInSessionGate(), lifecycle);
             ProjectConnectionCreated = connection => { portal = connection; AdoptCreatedProjectLifecycleProcess(Environment.ProcessId, Ticks); };
             ProjectRetrieved = AdoptProjectLifecycleRetrieved;
             ProjectSavedAs = RefreshProjectLifecyclePath;
