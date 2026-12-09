@@ -223,6 +223,8 @@ namespace TiaMcp.Adapters.Native.Hmi
             path ??= Array.Empty<string>();
             if (path.Length > 6) throw new ArgumentException("Nested property depth exceeds 6.");
             var result = new List<Edit>();
+            // Journal capture and readback call the getter, so a quarantined property is refused before any native call.
+            foreach (var change in properties) HmiReadSafety.RequireReadable(type, change.Key);
             foreach (var change in properties)
             {
                 if (change.Key == "Name" || change.Key == "Parent" || BackLinks.Contains(change.Key, StringComparer.OrdinalIgnoreCase))

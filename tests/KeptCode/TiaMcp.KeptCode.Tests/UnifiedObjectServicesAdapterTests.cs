@@ -16,9 +16,15 @@ public sealed class UnifiedObjectServicesAdapterTests
     // Use a versioned stand-in for the public SDK type; no Siemens code is loaded.
     public class TagFields
     {
-        public int ConfirmationReads, SymbolReads, ColorReads;
-        public Confirmation ConfirmationType { get { ConfirmationReads++; return Confirmation.Signature; } }
-        public string PlcTag { get { SymbolReads++; return "InputTag"; } }
+        public int ConfirmationReads, ConfirmationWrites, SymbolReads, SymbolWrites, ColorReads;
+        private string symbol = "InputTag";
+        private Confirmation confirmation = Confirmation.Signature;
+        public Confirmation ConfirmationType
+        {
+            get { ConfirmationReads++; return confirmation; }
+            set { ConfirmationWrites++; confirmation = value; }
+        }
+        public string PlcTag { get { SymbolReads++; return symbol; } set { SymbolWrites++; symbol = value; } }
         public Color BackColor { get { ColorReads++; return Color.FromArgb(255, 1, 2, 3); } }
         public Color this[int index] => Color.White;
     }
@@ -105,6 +111,96 @@ public sealed class UnifiedObjectServicesAdapterTests
             Assert.Equal(0, tag.ConfirmationReads);
         }
         finally { UnifiedRequestValues.Inputs = previous; }
+    }
+
+    // Each write entry point that can reach a V21 Unified tag: the generic object tool (nested edits), the scalar
+    // request helper used by tag, logging and plant tools, and the exchange scalar writer.
+    private static string Write(string route, TagFields tag, HmiObject changes)
+    {
+        const string path = """[{"property":"Tag"}]""";
+        const string properties = "{\"changes\":true}";
+        var previous = UnifiedRequestValues.Inputs;
+        UnifiedRequestValues.Inputs = new Dictionary<string, object?> {
+            [path] = new HmiArray(new HmiObject { ["property"] = "Tag" }), [properties] = changes };
+        try
+        {
+            var meta = new HmiObject();
+            switch (route)
+            {
+                case "object":
+                    var result = new UnifiedObjectServicesAdapter(new Session(new PlantViews(), new { Tag = tag }))
+                        .UpdateUnifiedObjectProperties("HMI", path, properties, dryRun: false);
+                    return result.Meta.TryGetValue("nativeExceptionType", out var type) ? type + ": " + result.Meta["nativeMessage"] : "written";
+                case "scalar":
+                    TiaMcp.Adapters.Native.Engineering.EngineeringWriteJournal.Run(meta, () => {
+                        UnifiedRequestScalar.Apply(tag, UnifiedRequestScalar.Prepare(tag.GetType(), changes), meta); return "";
+                    });
+                    return "written";
+                default:
+                    TiaMcp.Adapters.Native.Engineering.EngineeringWriteJournal.Run(meta, () => {
+                        var values = new Dictionary<string, object?>();
+                        foreach (var change in changes)
+                            values[change.Key] = change.Key == "ConfirmationType" ? Confirmation.None : change.Value;
+                        HmiExchangePolicy.WriteScalars(tag, values, () => { });
+                        return "";
+                    });
+                    return "written";
+            }
+        }
+        finally { UnifiedRequestValues.Inputs = previous; }
+    }
+
+    [Theory]
+    [InlineData("object", null)]
+    [InlineData("object", "DerivedTag")]
+    [InlineData("scalar", null)]
+    [InlineData("scalar", "DerivedTag")]
+    [InlineData("exchange", null)]
+    [InlineData("exchange", "DerivedTag")]
+    public void V21_tag_write_naming_confirmation_is_refused_before_any_getter_or_setter(string route, string? subtype)
+    {
+        var tag = SdkTag(21, subtype: subtype);
+        var changes = new HmiObject { ["PlcTag"] = "OtherTag", ["ConfirmationType"] = "None" };
+        string outcome;
+        try { outcome = Write(route, tag, changes); }
+        catch (NotSupportedException error)
+        {
+            Assert.Equal("NotSupportedOnVersion", StepFailureStatus.Of(error));
+            outcome = error.GetType().FullName + ": " + error.Message;
+        }
+        Assert.StartsWith(typeof(NotSupportedException).FullName + ": ", outcome);
+        Assert.Contains("quarantined", outcome);
+        Assert.Equal(0, tag.ConfirmationReads);
+        Assert.Equal(0, tag.ConfirmationWrites);
+        Assert.Equal(0, tag.SymbolReads);
+        Assert.Equal(0, tag.SymbolWrites);
+    }
+
+    [Theory]
+    [InlineData("object")]
+    [InlineData("scalar")]
+    [InlineData("exchange")]
+    public void V21_tag_write_of_another_property_never_touches_confirmation(string route)
+    {
+        var tag = SdkTag(21);
+        Assert.Equal("written", Write(route, tag, new HmiObject { ["PlcTag"] = "OtherTag" }));
+        Assert.Equal(1, tag.SymbolWrites);
+        Assert.True(tag.SymbolReads >= 2, "journal capture and readback read the written property");
+        Assert.Equal(0, tag.ConfirmationReads);
+        Assert.Equal(0, tag.ConfirmationWrites);
+    }
+
+    [Theory]
+    [InlineData("object")]
+    [InlineData("scalar")]
+    [InlineData("exchange")]
+    public void Earlier_SDK_tag_keeps_writing_its_confirmation_property(string route)
+    {
+        var tag = SdkTag(20);
+        Assert.Equal("written", Write(route, tag, new HmiObject { ["ConfirmationType"] = "None" }));
+        Assert.Equal(1, tag.ConfirmationWrites);
+        Assert.True(tag.ConfirmationReads >= 2, "journal capture and readback read the written property");
+        Assert.Equal(Confirmation.None, tag.ConfirmationType);
     }
 
     [Fact]
