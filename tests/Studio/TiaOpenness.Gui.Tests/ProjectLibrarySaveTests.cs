@@ -1,0 +1,319 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json.Nodes;
+using System.Threading;
+using System.Threading.Tasks;
+using TiaOpenness.Contracts.Models;
+using TiaOpenness.Gui.Localization;
+using TiaOpenness.Gui.Services;
+using TiaOpenness.Gui.ViewModels;
+using TiaOpenness.Gui.Views;
+using Xunit;
+
+namespace TiaOpenness.Gui.Tests;
+
+/// <summary>"存入外挂库" on the Project page: closure export, preview review, publish with the plan hash, staging lifetime.</summary>
+[Collection(WpfCollection.Name)]
+public sealed class ProjectLibrarySaveTests(WpfContext wpf)
+{
+    private const string Plc = "Line/PLC";
+    private static readonly string PlanHash = new('c', 64);
+    private static readonly string FileHash = new('a', 64);
+
+    /// <summary>An operator session that answers the export, type inventory and component library tools synchronously.</summary>
+    private sealed class LibrarySession : IMcpSessionClient
+    {
+        internal readonly List<(string Tool, IReadOnlyDictionary<string, object?> Args)> Calls = [];
+        internal readonly HashSet<string> Tools = ["ListPlcBlocks", "ExportPlcBlock", "ExportPlcType", "ListPlcTypes", "ExtractComponentLibrary"];
+        /// <summary>The missing closure members the candidate report lists in each round (1-based).</summary>
+        internal Func<int, (string Name, string Kind)[]> Missing = _ => [];
+        internal string? PreviewRefusal, PublishRefusal;
+        internal int Rounds;
+        public string SessionKey => "fixture";
+        public JsonObject State => new() { ["releaseKey"] = "21", ["binding"] = new JsonObject { ["projectFile"] = @"D:\Fixture\Line.ap21" } };
+        public JsonObject? ToolSchema(string tool)
+        {
+            if (!Tools.Contains(tool)) return null;
+            string[] parameters = tool switch {
+                "ExportPlcBlock" => ["softwarePath", "blockPath", "exportPath", "preservePath", "dryRun", "stripVolatile"],
+                "ExportPlcType" => ["softwarePath", "typePath", "exportPath", "preservePath", "dryRun", "stripVolatile"],
+                "ExtractComponentLibrary" => ["sourceDirectory", "blockNames", "packageId", "version", "dryRun", "expectedPlanHash"],
+                _ => ["softwarePath"] };
+            var properties = new JsonObject();
+            foreach (var p in parameters) properties[p] = new JsonObject();
+            return new() { ["properties"] = properties };
+        }
+
+        public Task<JsonObject> CallAsync(string tool, IReadOnlyDictionary<string, object?> arguments, CancellationToken token = default)
+        {
+            Calls.Add((tool, new Dictionary<string, object?>(arguments)));
+            bool apply = arguments.TryGetValue("dryRun", out var dry) && dry is false;
+            JsonNode data;
+            string? refusal = null;
+            switch (tool)
+            {
+                case "ListPlcBlocks":
+                    data = new JsonObject { ["items"] = new JsonArray(Block("FB_Motor", "FB"), Block("FC_Scale", "FC"), Block("FB_Helper", "FB"),
+                        Block("DB_Data", "GlobalDB"), Block("Main", "OB")) };
+                    break;
+                case "ExportPlcBlock" or "ExportPlcType":
+                    string path = (string)arguments[tool == "ExportPlcBlock" ? "blockPath" : "typePath"]!;
+                    string file = Path.Combine((string)arguments["exportPath"]!, path[(path.LastIndexOf('/') + 1)..] + ".xml");
+                    if (apply) File.WriteAllText(file, "<Document/>");
+                    data = new JsonObject { ["outputFile"] = file };
+                    break;
+                case "ListPlcTypes":
+                    data = new JsonObject { ["items"] = new JsonArray(Enumerable.Range(1, 9)
+                        .Select(i => (JsonNode)new JsonObject { ["name"] = "UDT_" + i, ["path"] = "Types/UDT_" + i })
+                        .Append(new JsonObject { ["name"] = "UDT_Motor", ["path"] = "Types/UDT_Motor" }).ToArray()) };
+                    break;
+                case "ExtractComponentLibrary" when arguments["blockNames"] is string[] { Length: 0 }:
+                    var missing = Missing(++Rounds);
+                    data = new JsonObject { ["candidates"] = new JsonArray(new JsonObject { ["name"] = "FB_Motor",
+                        ["missing"] = new JsonArray(missing.Select(m => (JsonNode)new JsonObject { ["name"] = m.Name, ["kind"] = m.Kind,
+                            ["from"] = "FB_Motor", ["reason"] = "Not in the supplied exports" }).ToArray()) }) };
+                    break;
+                case "ExtractComponentLibrary" when !apply:
+                    refusal = PreviewRefusal;
+                    data = Preview((string)arguments["packageId"]!, (string)arguments["version"]!);
+                    break;
+                case "ExtractComponentLibrary":
+                    refusal = PublishRefusal;
+                    data = Preview((string)arguments["packageId"]!, (string)arguments["version"]!);
+                    data["dryRun"] = false; data["executed"] = true;
+                    break;
+                default: throw new InvalidOperationException(tool);
+            }
+            return Task.FromResult(refusal != null
+                ? new JsonObject { ["schemaVersion"] = 4, ["ok"] = false, ["data"] = null,
+                    ["error"] = new JsonObject { ["code"] = "INVALID_ARGUMENT", ["message"] = refusal }, ["meta"] = new JsonObject { ["tool"] = tool } }
+                : new JsonObject { ["schemaVersion"] = 4, ["ok"] = true, ["data"] = data, ["error"] = null,
+                    ["meta"] = new JsonObject { ["tool"] = tool, ["paging"] = null } });
+        }
+
+        private static JsonObject Block(string name, string kind) => new() { ["name"] = name, ["path"] = "Program blocks/" + name, ["typeName"] = kind };
+
+        private static JsonObject Preview(string packageId, string version) => JsonNode.Parse($$"""
+            {"id":"{{packageId}}","version":"{{version}}","targetPath":"D:\\Data\\standards\\{{packageId}}\\{{version}}","dryRun":true,
+             "executed":false,"planHash":"{{PlanHash}}","blocks":["FB_Motor"],
+             "sources":[{"source":"FB_Motor.xml","path":"plc/FB_Motor.xml","sha256":"{{FileHash}}"}],
+             "cards":[{"name":"FB_Motor","kind":"FB","interface":{"input":[{"name":"Start","type":"Bool"}],"output":[{"name":"Running","type":"Bool"}]},
+                       "interfaceSource":"source"}],
+             "indexErrors":[],"warnings":["FB_Motor: The declared interface differs from the source at input."],"emptyCards":[]}
+            """)!.AsObject();
+
+        public event EventHandler<JsonObject>? StateChanged { add { } remove { } }
+        public event EventHandler? Detached { add { } remove { } }
+        public Task<IReadOnlyList<OperatorSession>> DiscoverAsync(string releaseKey, CancellationToken token = default) => throw new NotSupportedException();
+        public Task AttachAsync(OperatorSession session, CancellationToken token = default) => throw new NotSupportedException();
+        public Task CreateAsync(string releaseKey, CancellationToken token = default) => throw new NotSupportedException();
+        public Task DetachAsync() => Task.CompletedTask;
+        public void CancelPending() { }
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
+    private sealed record Run(EngineeringViewModel Model, WorkbenchActivity Activity, string Root, List<LibrarySaveReview> Reviews,
+        List<ComponentLibraryChangedEventArgs> Changes)
+    {
+        internal string[] StagingDirectories => Directory.Exists(Root) ? Directory.GetDirectories(Root) : [];
+    }
+
+    private void WithPage(LibrarySession session, Action<Run> test, bool approve = true, bool name = true, string focus = "FB_Motor")
+    {
+        string root = Path.Combine(McpOperatorFixture.RepositoryRoot, "bin-build", "library-save-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            wpf.Run(() =>
+            {
+                var activity = new WorkbenchActivity();
+                using var model = new EngineeringViewModel(new McpProjectClient(session), new FakeDialogService(), activity);
+                var run = new Run(model, activity, root, [], []);
+                model.LibraryStagingRoot = root;
+                model.AskLibraryIdentity = proposal => name ? proposal : null;
+                model.ReviewLibrarySave = review => { run.Reviews.Add(review); return approve; };
+                model.ComponentLibraryChanged += (_, change) => run.Changes.Add(change);
+                var device = new DeviceInfo { Id = Plc, Name = "PLC", Category = "Plc" };
+                model.Devices.Add(device);
+                model.SelectedDevice = device;
+                Assert.Equal(5, model.Blocks.Count);
+                model.FocusedBlock = model.Blocks.Single(row => row.Name == focus);
+                test(run);
+                activity.Dispose();
+            });
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, recursive: true); }
+    }
+
+    private static void Execute(Run run)
+    {
+        Assert.True(run.Model.SaveToLibrary.CanExecute(null), run.Model.SaveToLibraryHint);
+        run.Model.SaveToLibrary.Execute(null);
+        // The fake session answers synchronously, so the command has completed.
+        Assert.False(run.Model.SaveToLibrary.IsRunning);
+    }
+
+    [Fact]
+    public void Closure_loop_exports_a_missing_FB_and_UDT_then_publishes_the_reviewed_preview_and_deletes_staging()
+    {
+        var session = new LibrarySession { Missing = round => round == 1 ? [("FB_Helper", "block"), ("UDT_Motor", "type")] : [] };
+        WithPage(session, run =>
+        {
+            Execute(run);
+            var exports = session.Calls.Where(c => c.Tool is "ExportPlcBlock" or "ExportPlcType" && Equals(c.Args["dryRun"], false)).ToArray();
+            Assert.Equal(new[] { "Program blocks/FB_Motor", "Program blocks/FB_Helper", "Types/UDT_Motor" },
+                exports.Select(c => (string)(c.Args.GetValueOrDefault("blockPath") ?? c.Args["typePath"])!));
+            Assert.All(exports, c => Assert.Equal(true, c.Args["stripVolatile"]));
+            string staging = (string)exports[0].Args["exportPath"]!;
+            Assert.Equal(Path.Combine(run.Root, Path.GetFileName(Path.GetDirectoryName(staging))!, "exports"), staging);
+            Assert.StartsWith("library-extract-", Path.GetFileName(Path.GetDirectoryName(staging)), StringComparison.Ordinal);
+            Assert.Equal(2, session.Rounds);
+            var extract = session.Calls.Where(c => c.Tool == "ExtractComponentLibrary").ToArray();
+            Assert.All(extract, c => Assert.Equal(staging, c.Args["sourceDirectory"]));
+            var preview = extract[2]; var publish = extract[3];
+            Assert.Equal(true, preview.Args["dryRun"]);
+            Assert.Equal(new[] { "FB_Motor" }, (string[])preview.Args["blockNames"]!);
+            Assert.Equal("components.fb_motor", preview.Args["packageId"]);
+            Assert.Equal("1.0.0", preview.Args["version"]);
+            Assert.Equal(false, publish.Args["dryRun"]);
+            Assert.Equal(PlanHash, publish.Args["expectedPlanHash"]);
+            Assert.Equal(4, extract.Length);
+
+            var review = Assert.Single(run.Reviews);
+            Assert.Equal(new LibrarySource("plc/FB_Motor.xml", FileHash), Assert.Single(review.Sources));
+            var card = Assert.Single(review.Cards);
+            Assert.Equal(new[] { "input Start : Bool", "output Running : Bool" }, card.Pins);
+            Assert.Single(review.Warnings);
+            Assert.Empty(review.EmptyCards);
+            var sections = LibrarySaveDialog.Sections(review);
+            Assert.Contains(sections.SelectMany(s => s.Lines), line => line == FileHash + "  plc/FB_Motor.xml");
+            Assert.Contains(sections.SelectMany(s => s.Lines), line => line == "    input Start : Bool");
+
+            var change = Assert.Single(run.Changes);
+            Assert.Equal(("components.fb_motor", "1.0.0"), (change.PackageId, change.Version));
+            Assert.Empty(run.StagingDirectories);
+            Assert.Equal(Loc.Current.T("Project.LibrarySaved", "components.fb_motor", "1.0.0"), run.Activity.Status);
+        });
+    }
+
+    [Fact]
+    public void Closure_loop_stops_at_the_round_cap_and_keeps_staging_without_a_preview()
+    {
+        // Every round reports another missing data type, so the loop never closes on its own.
+        var session = new LibrarySession { Missing = round => [("UDT_" + round, "type")] };
+        WithPage(session, run =>
+        {
+            Execute(run);
+            Assert.Equal(McpProjectClient.LibraryClosureRounds, session.Rounds);
+            Assert.Equal(McpProjectClient.LibraryClosureRounds - 1, session.Calls.Count(c => c.Tool == "ExportPlcType" && Equals(c.Args["dryRun"], false)));
+            Assert.DoesNotContain(session.Calls, c => c.Tool == "ExtractComponentLibrary" && c.Args.ContainsKey("packageId"));
+            Assert.Empty(run.Reviews);
+            Assert.Empty(run.Changes);
+            Assert.Equal(Loc.Current.T("Project.LibraryClosureMissing", 6, "UDT_6"), run.Activity.Status);
+            Assert.Single(run.StagingDirectories);
+        });
+    }
+
+    [Fact]
+    public void A_round_without_progress_stops_with_the_member_that_stayed_missing()
+    {
+        var session = new LibrarySession { Missing = _ => [("FB_Unknown", "block")] };
+        WithPage(session, run =>
+        {
+            Execute(run);
+            Assert.Equal(1, session.Rounds);
+            Assert.Equal(Loc.Current.T("Project.LibraryClosureMissing", 1, "FB_Unknown"), run.Activity.Status);
+            Assert.Empty(run.Reviews);
+        });
+    }
+
+    [Theory, InlineData(false, true), InlineData(true, false)]
+    public void Cancel_publishes_nothing_and_removes_staging(bool name, bool approve)
+    {
+        var session = new LibrarySession();
+        WithPage(session, run =>
+        {
+            Execute(run);
+            Assert.DoesNotContain(session.Calls, c => c.Tool == "ExtractComponentLibrary" && Equals(c.Args.GetValueOrDefault("dryRun"), false));
+            Assert.Equal(name ? 1 : 0, run.Reviews.Count);
+            Assert.Empty(run.Changes);
+            Assert.Empty(run.StagingDirectories);
+            Assert.Equal(Loc.Current["Project.LibraryCancelled"], run.Activity.Status);
+        }, approve, name);
+    }
+
+    [Theory, InlineData(true), InlineData(false)]
+    public void A_refusal_appears_verbatim_and_staging_is_kept_for_diagnosis(bool atPublish)
+    {
+        const string refusal = "The package cannot be published while interface cards list no pins or static members read from the source: FB_Motor.";
+        var session = new LibrarySession { PublishRefusal = atPublish ? refusal : null, PreviewRefusal = atPublish ? null : refusal };
+        WithPage(session, run =>
+        {
+            Execute(run);
+            Assert.Contains(refusal, run.Activity.Status, StringComparison.Ordinal);
+            Assert.Empty(run.Changes);
+            string staging = Assert.Single(run.StagingDirectories);
+            Assert.True(File.Exists(Path.Combine(staging, "exports", "FB_Motor.xml")));
+            Assert.Contains(run.Activity.Entries, entry => entry.Key == "Project.LibraryStagingKept");
+            Assert.Equal(atPublish ? 1 : 0, run.Reviews.Count);
+        });
+    }
+
+    [Fact]
+    public void The_command_is_disabled_with_a_reason_for_DB_OB_selections_and_without_the_tools()
+    {
+        var session = new LibrarySession();
+        WithPage(session, run =>
+        {
+            var model = run.Model;
+            Assert.True(model.SaveToLibrary.CanExecute(null));
+            Assert.Equal(Loc.Current["Project.SaveToLibraryHelp"], model.SaveToLibraryHint);
+            foreach (string name in new[] { "DB_Data", "Main" })
+            {
+                model.FocusedBlock = model.Blocks.Single(row => row.Name == name);
+                Assert.False(model.SaveToLibrary.CanExecute(null));
+                Assert.Equal(Loc.Current["Project.LibraryNeedsFbFc"], model.SaveToLibraryHint);
+            }
+            model.FocusedBlock = model.Blocks.Single(row => row.Name == "FC_Scale");
+            Assert.True(model.SaveToLibrary.CanExecute(null));
+            // Ticked blocks take precedence over the focused one; a ticked DB disables the command.
+            model.Blocks.Single(row => row.Name == "FB_Motor").Selected = true;
+            Assert.True(model.SaveToLibrary.CanExecute(null));
+            model.Blocks.Single(row => row.Name == "DB_Data").Selected = true;
+            Assert.False(model.SaveToLibrary.CanExecute(null));
+            model.Blocks.Single(row => row.Name == "DB_Data").Selected = false;
+            foreach (string tool in new[] { "ListPlcTypes", "ExtractComponentLibrary", "ExportPlcBlock" })
+            {
+                session.Tools.Remove(tool);
+                Assert.False(model.SaveToLibrary.CanExecute(null));
+                Assert.Equal(Loc.Current["Project.LibraryNeedsSession"], model.SaveToLibraryHint);
+                session.Tools.Add(tool);
+            }
+            Assert.True(model.SaveToLibrary.CanExecute(null));
+            model.SaveToLibrary.Execute(null);
+            Assert.Equal(new[] { "Program blocks/FB_Motor" }, session.Calls.Where(c => c.Tool == "ExportPlcBlock" && Equals(c.Args["dryRun"], false))
+                .Select(c => (string)c.Args["blockPath"]!));
+        }, focus: "FB_Motor");
+    }
+
+    [Theory]
+    [InlineData("FB_Motor", "components.fb_motor")]
+    [InlineData("Ventil 2/Auf", "components.ventil_2_auf")]
+    [InlineData("_Hidden", "components.x_hidden")]
+    public void Default_package_id_follows_the_package_id_rules(string block, string expected)
+        => Assert.Equal(expected, EngineeringViewModel.DefaultLibraryPackageId(block));
+
+    [Fact]
+    public void Library_save_sources_have_no_async_void_and_no_FindName()
+    {
+        string app = Path.Combine(McpOperatorFixture.RepositoryRoot, "src", "Workbench", "App");
+        foreach (string file in new[] { "Services/McpProjectClient.Library.cs", "Pages/Project/EngineeringViewModel.Library.cs",
+            "Pages/Project/LibrarySaveDialog.xaml.cs" })
+        {
+            string text = File.ReadAllText(Path.Combine(app, file));
+            Assert.DoesNotContain("async void", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("FindName(", text, StringComparison.Ordinal);
+        }
+    }
+}

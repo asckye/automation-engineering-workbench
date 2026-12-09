@@ -285,7 +285,7 @@ public sealed partial class EngineeringViewModel : ObservableObject, IDisposable
             _activeNode = DeviceTree.SelectMany(root => root.DeviceNodes()).FirstOrDefault(node => node.Device == value);
             if (_activeNode != null) { _activeNode.IsActive = true; _activeNode.IsExpanded = true; }
             Raise(nameof(CanPreviewDownload));
-            foreach (var command in new[] { Refresh, Export, Import, Compile, Inspect, Save, RetrySource })
+            foreach (var command in new[] { Refresh, Export, Import, Compile, Inspect, Save, RetrySource, SaveToLibrary })
             {
                 command.RaiseCanExecuteChanged();
             }
@@ -630,7 +630,7 @@ public sealed partial class EngineeringViewModel : ObservableObject, IDisposable
         }
         Raise(nameof(CanReadTags));
         Raise(nameof(CanPreviewDownload));
-        foreach (var command in new[] { Refresh, Export, Import, Compile, Inspect, Save, RetrySource }) command.RaiseCanExecuteChanged();
+        foreach (var command in new[] { Refresh, Export, Import, Compile, Inspect, Save, RetrySource, SaveToLibrary }) command.RaiseCanExecuteChanged();
     }
     private void OnResultEntry(object? sender, NotifyCollectionChangedEventArgs e)
     {

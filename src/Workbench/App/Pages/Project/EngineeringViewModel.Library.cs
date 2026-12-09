@@ -1,0 +1,144 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using TiaOpenness.Contracts.Models;
+using TiaOpenness.Gui.Common;
+using TiaOpenness.Gui.Localization;
+using TiaOpenness.Gui.Services;
+
+namespace TiaOpenness.Gui.ViewModels;
+
+/// <summary>A component library was published from the Project page; the Libraries page refreshes on it.</summary>
+public sealed class ComponentLibraryChangedEventArgs(string packageId, string version) : EventArgs
+{
+    public string PackageId { get; } = packageId;
+    public string Version { get; } = version;
+}
+
+/// <summary>The package identity the operator confirms before the preview.</summary>
+internal sealed record LibraryIdentity(string PackageId, string Version);
+
+public sealed partial class EngineeringViewModel
+{
+    private AsyncCommand? _saveToLibrary;
+
+    /// <summary>"存入外挂库": stage the FB/FC with its closure, preview and review the package, publish with the plan hash.</summary>
+    public AsyncCommand SaveToLibrary
+    {
+        get
+        {
+            if (_saveToLibrary != null) return _saveToLibrary;
+            _saveToLibrary = new AsyncCommand(SaveToLibraryAsync, () => !_activity.Busy && SaveToLibraryBlocker == null);
+            // Selection, focus and device changes decide availability; busy changes reach the command through OnActivityChanged.
+            PropertyChanged += OnLibraryInputChanged;
+            return _saveToLibrary;
+        }
+    }
+
+    public event EventHandler<ComponentLibraryChangedEventArgs>? ComponentLibraryChanged;
+
+    /// <summary>Asks for the package id and version; null cancels.</summary>
+    internal Func<LibraryIdentity, LibraryIdentity?> AskLibraryIdentity { get; set; } = Views.LibrarySaveDialog.AskIdentity;
+
+    /// <summary>Shows the preview; false cancels before anything is published.</summary>
+    internal Func<LibrarySaveReview, bool> ReviewLibrarySave { get; set; } = Views.LibrarySaveDialog.Review;
+
+    /// <summary>Parent of the staging directories; null uses the reports folder of the data root.</summary>
+    internal string? LibraryStagingRoot { get; set; }
+
+    /// <summary>The ticked blocks, or the focused block when nothing is ticked.</summary>
+    internal IReadOnlyList<BlockRow> LibrarySelection
+    {
+        get
+        {
+            var ticked = Blocks.Where(row => row.Selected).ToArray();
+            return ticked.Length != 0 ? ticked : FocusedBlock is { } focused ? [focused] : [];
+        }
+    }
+
+    // Why the command is unavailable, in the current language; null when it can run.
+    private string? SaveToLibraryBlocker => _client is not McpProjectClient { CanSaveToLibrary: true }
+        ? Loc.Current["Project.LibraryNeedsSession"]
+        : SelectedDevice?.Category != "Plc" ? Loc.Current["Project.LibraryNeedsPlc"]
+        : LibrarySelection is not { Count: > 0 } selection || selection.Any(row => row.Info.Kind is not (BlockKind.FB or BlockKind.FC))
+            ? Loc.Current["Project.LibraryNeedsFbFc"] : null;
+
+    /// <summary>The tooltip: what the command does, or why it is unavailable (NAV-05).</summary>
+    public string SaveToLibraryHint => SaveToLibraryBlocker ?? Loc.Current["Project.SaveToLibraryHelp"];
+
+    private void OnLibraryInputChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is not (nameof(FocusedBlock) or nameof(SelectionSummary) or nameof(SelectedDevice) or nameof(HasBlocks))) return;
+        Raise(nameof(SaveToLibraryHint));
+        _saveToLibrary?.RaiseCanExecuteChanged();
+    }
+
+    internal static string DefaultLibraryPackageId(string block)
+    {
+        string id = Regex.Replace(block, "[^A-Za-z0-9_.-]", "_").ToLowerInvariant();
+        return "components." + (id.Length == 0 || !char.IsAsciiLetterOrDigit(id[0]) ? "x" + id : id);
+    }
+
+    private async Task SaveToLibraryAsync() => await _activity.Guarded("Project.SavingToLibrary", async () =>
+    {
+        if (SaveToLibraryBlocker is { } blocker) throw new InvalidOperationException(blocker);
+        var host = (McpProjectClient)_client;
+        var device = SelectedDevice!;
+        var selection = LibrarySelection.ToArray();
+        string staging = Path.Combine(LibraryStagingRoot ?? Path.Combine(TiaOpenness.Shared.DataLocations.Current.Root, "reports"),
+            "library-extract-" + Guid.NewGuid().ToString("N"));
+        string exports = Path.Combine(staging, "exports");
+        bool keep = true;
+        try
+        {
+            var closure = await host.ExportLibraryClosureAsync(device.Id ?? "", selection.Select(row => row.Path).ToArray(), exports,
+                name => Blocks.FirstOrDefault(row => string.Equals(row.Name, name, StringComparison.OrdinalIgnoreCase))?.Path, CancellationToken.None);
+            if (closure.Missing.Count != 0)
+                throw new InvalidOperationException(Loc.Current.T("Project.LibraryClosureMissing", closure.Rounds, string.Join(", ", closure.Missing)));
+            var names = selection.Select(row => row.Name).ToArray();
+            if (AskLibraryIdentity(new(DefaultLibraryPackageId(names[0]), "1.0.0")) is not { } identity)
+            {
+                keep = false;
+                _activity.SetStatus("Project.LibraryCancelled", ToastKind.Info);
+                return;
+            }
+            var review = await host.PreviewLibraryAsync(exports, names, identity.PackageId.Trim(), identity.Version.Trim());
+            if (!ReviewLibrarySave(review))
+            {
+                keep = false;
+                _activity.SetStatus("Project.LibraryCancelled", ToastKind.Info);
+                return;
+            }
+            await host.PublishLibraryAsync(exports, names, review);
+            keep = false;
+            _activity.SetStatus("Project.LibrarySaved", ToastKind.Success, review.PackageId, review.Version);
+            _activity.AppendStatus();
+            ComponentLibraryChanged?.Invoke(this, new(review.PackageId, review.Version));
+        }
+        catch when (keep)
+        {
+            // The staged exports stay for diagnosis; the refusal itself reaches the status verbatim through Guarded.
+            _activity.AppendLocalized("Project.LibraryStagingKept", staging);
+            throw;
+        }
+        finally
+        {
+            if (!keep) DeleteStaging(staging);
+        }
+    });
+
+    private void DeleteStaging(string staging)
+    {
+        try { if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            _activity.AppendLocalized("Project.LibraryStagingKept", staging);
+            System.Diagnostics.Trace.TraceWarning("Cannot delete the library staging directory {0}: {1}", staging, error.Message);
+        }
+    }
+}
