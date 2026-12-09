@@ -269,9 +269,9 @@ public sealed class ExtractComponentLibraryToolTests : IDisposable
             (string?)result["error"]?["message"]);
     }
 
-    // Pins the indexer cannot read from the source: an SCL block with statics only and a SimaticML block exported without its interface.
-    private const string StaticsOnlySource = """
-        FUNCTION_BLOCK "FB_NoPins"
+    // A static-only FB (read through its instance DB) and a container FB holding only a multi-instance are usable library blocks.
+    private const string HeartbeatSource = """
+        FUNCTION_BLOCK "FB_Heartbeat"
         { S7_Optimized_Access := 'TRUE' }
         VERSION : 0.1
         VAR
@@ -279,6 +279,29 @@ public sealed class ExtractComponentLibraryToolTests : IDisposable
         END_VAR
         BEGIN
             #count := #count + 1;
+        END_FUNCTION_BLOCK
+        """;
+
+    private const string ContainerSource = """
+        FUNCTION_BLOCK "FB_Container"
+        { S7_Optimized_Access := 'TRUE' }
+        VERSION : 0.1
+        VAR
+            beat : "FB_Heartbeat";
+        END_VAR
+        BEGIN
+            #beat();
+        END_FUNCTION_BLOCK
+        """;
+
+    // Sources without any pin or static member: an SCL block without declaration sections and a SimaticML block exported without
+    // its interface.
+    private const string NoSectionsSource = """
+        FUNCTION_BLOCK "FB_NoPins"
+        { S7_Optimized_Access := 'TRUE' }
+        VERSION : 0.1
+        BEGIN
+            ;
         END_FUNCTION_BLOCK
         """;
 
@@ -298,12 +321,33 @@ public sealed class ExtractComponentLibraryToolTests : IDisposable
         </Document>
         """;
 
+    [Fact]
+    public async Task Static_only_blocks_are_not_empty_cards_and_publish()
+    {
+        WriteSource("FB_Heartbeat.scl", HeartbeatSource);
+        WriteSource("FB_Container.scl", ContainerSource);
+        var preview = await Call(Name, Selection("FB_Container", "example.container"));
+        Assert.True((bool?)preview["ok"], preview.ToJsonString());
+        Assert.Equal(new[] { "FB_Container", "FB_Heartbeat" },
+            preview["data"]!["cards"]!.AsArray().Select(c => (string)c!["name"]!).OrderBy(n => n, StringComparer.Ordinal));
+        Assert.All(preview["data"]!["cards"]!.AsArray(), card => Assert.Empty(card!["interface"]!.AsObject()));
+        Assert.Empty(preview["data"]!["emptyCards"]!.AsArray());
+
+        var args = Selection("FB_Container", "example.container");
+        args["dryRun"] = false;
+        args["expectedPlanHash"] = preview["data"]!["planHash"]!.DeepClone();
+        var result = await Call(Name, args);
+        Assert.True((bool?)result["ok"], result.ToJsonString());
+        Assert.True((bool)result["data"]!["executed"]!);
+        Assert.True(Directory.Exists(Path.Combine(Store.UserRoot, "example.container", "1.0.0")));
+    }
+
     [Theory]
     [InlineData("FB_NoPins.scl")]
     [InlineData("FB_NoPins.xml")]
     public async Task A_card_without_source_pins_is_listed_in_the_preview_and_refuses_the_publish(string file)
     {
-        WriteSource(file, file.EndsWith(".xml", StringComparison.Ordinal) ? NoInterfaceDocument : StaticsOnlySource);
+        WriteSource(file, file.EndsWith(".xml", StringComparison.Ordinal) ? NoInterfaceDocument : NoSectionsSource);
         var preview = await Call(Name, Selection("FB_NoPins", "example.nopins"));
         Assert.True((bool?)preview["ok"], preview.ToJsonString());
         var card = Assert.Single(preview["data"]!["cards"]!.AsArray())!;
@@ -316,7 +360,8 @@ public sealed class ExtractComponentLibraryToolTests : IDisposable
         args["expectedPlanHash"] = preview["data"]!["planHash"]!.DeepClone();
         var result = await Call(Name, args);
         Assert.Equal("INVALID_ARGUMENT", (string?)result["error"]?["code"]);
-        Assert.Contains("interface cards list no pins read from the source: FB_NoPins.", (string?)result["error"]?["message"]);
+        Assert.Contains("interface cards list no pins or static members read from the source: FB_NoPins.",
+            (string?)result["error"]?["message"]);
         Assert.Equal("not-started", (string?)result["meta"]?["execution"]);
         Assert.False(Directory.Exists(Store.UserRoot));
     }

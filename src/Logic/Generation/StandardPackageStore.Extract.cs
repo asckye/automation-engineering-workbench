@@ -94,18 +94,20 @@ namespace TiaMcp.Logic.Generation
                 throw new ArgumentException("The package cannot be published while library types cannot be indexed: "
                     + string.Join(" ", index.Errors.Select(e => e.Message)), nameof(blockNames));
             if (emptyCards.Length != 0)
-                throw new ArgumentException("The package cannot be published while interface cards list no pins read from the source: "
-                    + string.Join(", ", emptyCards) + ". Export them again with their interface or select other blocks.",
+                throw new ArgumentException("The package cannot be published while interface cards list no pins or static members read "
+                    + "from the source: " + string.Join(", ", emptyCards) + ". Export them again with their interface or select other blocks.",
                     nameof(blockNames));
             WithLibraryStateLock(true, () => PublishOrRemoveLibrary(package, target, null));
             result["executed"] = true;
             return result;
         }
 
-        // Extracted types declare no interface, so their cards list the source pins; a card is empty when its pins do not come from the
-        // source or the source has no in, out, inOut or static pin and no return.
+        // Extracted types declare no interface, so their cards list the pins read from the source. A card is empty when its interface does
+        // not come from the source, or when the card lists no in, out, inOut or (UDT) static pin and no return and the parsed source has no
+        // static member either: the card omits FB statics and multi-instances, which still make a block usable through its instance DB.
         private static bool EmptyCard(LibraryCard card) =>
-            (string?)card.Json["interfaceSource"] != "source" || card.Json["interface"] is not JsonObject { Count: > 0 };
+            (string?)card.Json["interfaceSource"] != "source" || (card.Json["interface"] is not JsonObject { Count: > 0 }
+            && card.Document?.Members.Any(m => m.Section == "Static") != true);
 
         private static void RequireIdentity(string packageId, string version)
         {

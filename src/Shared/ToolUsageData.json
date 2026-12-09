@@ -39511,7 +39511,7 @@
           "validation": "Offline fixture checks with authored SCL and SimaticML exports; the published package is not imported into TIA Portal (native acceptance NOT RUN). No Openness calls.",
           "resultReading": [
             "Without blockNames data is the candidate report: candidates[] with pure, reasons, couplings (kind, operand, network or line), closure.blocks/types, missing and nearCandidate; knowHowProtected and failures list files that cannot be candidates.",
-            "With blockNames data previews the package: manifest (kind componentLibrary, targets.releases = this release), sources[] (relative source name, package path, sha256), cards[] as ListStandardPackages(query) shows them, indexErrors and warnings, and planHash. A preview has executed=false.",
+            "With blockNames data previews the package: manifest (kind componentLibrary, targets.releases = this release), sources[] (relative source name, package path, sha256), cards[] as ListStandardPackages(query) shows them, indexErrors, warnings, emptyCards (names of blocks and types whose source has no pins, return or static members; publishing such a package is refused) and planHash. A preview has executed=false.",
             "After publishing (executed=true) the package is enabled for AI and listed by ListStandardPackages; inputs or export changes invalidate planHash, so preview again before publishing."
           ]
         },
@@ -76681,7 +76681,7 @@
           "validation": "Offline fixture checks with authored SCL and SimaticML exports; the published package is not imported into TIA Portal (native acceptance NOT RUN). No Openness calls.",
           "resultReading": [
             "Without blockNames data is the candidate report: candidates[] with pure, reasons, couplings (kind, operand, network or line), closure.blocks/types, missing and nearCandidate; knowHowProtected and failures list files that cannot be candidates.",
-            "With blockNames data previews the package: manifest (kind componentLibrary, targets.releases = this release), sources[] (relative source name, package path, sha256), cards[] as ListStandardPackages(query) shows them, indexErrors and warnings, and planHash. A preview has executed=false.",
+            "With blockNames data previews the package: manifest (kind componentLibrary, targets.releases = this release), sources[] (relative source name, package path, sha256), cards[] as ListStandardPackages(query) shows them, indexErrors, warnings, emptyCards (names of blocks and types whose source has no pins, return or static members; publishing such a package is refused) and planHash. A preview has executed=false.",
             "After publishing (executed=true) the package is enabled for AI and listed by ListStandardPackages; inputs or export changes invalidate planHash, so preview again before publishing."
           ]
         },
