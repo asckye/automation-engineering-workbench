@@ -29,5 +29,22 @@ namespace TiaMcp.Adapters
         internal ProjectSecurityOperations ProjectSecurity => throw new NotSupportedException();
         internal ProjectLifecycleOperations ProjectLifecycle => throw new NotSupportedException();
         internal PlcReadOperations PlcRead => throw new NotSupportedException();
+        // ARCH-4D-2: SafetyLoginFixture runs the linked external-source workflow through the exchange facade.
+        private PlcExchangeOperations? plcExchange;
+        internal PlcExchangeOperations PlcExchange => plcExchange ??= new PlcExchangeOperations(this);
+    }
+    // ARCH-4D-2: stand-in port shims of the exchange facade over the engine stand-in (SafetyLoginDispatcher.cs), which the linked
+    // PlcFoundationEngine.Compile.cs shares; no behaviour of their own.
+    public sealed partial class PlcExchangeOperations
+    {
+        private readonly PlcFoundationEngine engine;
+        internal PlcExchangeOperations(PlcFoundationEngine engine) => this.engine = engine;
+        private string ReleaseKey => engine.ReleaseKey;
+        private (Siemens.Engineering.SW.PlcSoftware Value, Siemens.Engineering.HW.DeviceItem Context, string ExactPath, string Device, string Host)
+            ReadSelection(string softwarePath) => engine.ReadSelection(softwarePath);
+        private void RequireTargetOffline((Siemens.Engineering.SW.PlcSoftware Value, Siemens.Engineering.HW.DeviceItem Context, string ExactPath,
+            string Device, string Host) target) => engine.RequireTargetOffline(target);
+        private void RequireProjectIdentity(string expected) => engine.RequireProjectIdentity(expected);
+        private static PlcFoundationEngine.FixtureProject Project() => PlcFoundationEngine.Project();
     }
 }

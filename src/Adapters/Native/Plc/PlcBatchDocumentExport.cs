@@ -7,7 +7,7 @@ using Siemens.Engineering.SW;
 #endif
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class PlcExchangeOperations
     {
         public PlcBatchDocumentExportResult ExportBlocksAsDocuments(string softwarePath,string groupPath,string exportPath,bool recursive=false,int maxItems=
                 128,bool preservePath=false,string expectedPlanHash="",bool dryRun=true)

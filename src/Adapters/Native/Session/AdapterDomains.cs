@@ -29,6 +29,7 @@ namespace TiaMcp.Adapters
         internal ProjectSecurityOperations ProjectSecurity { get; set; } = null!;
         internal ProjectLifecycleOperations ProjectLifecycle { get; set; } = null!;
         internal PlcReadOperations PlcRead { get; set; } = null!;
+        internal PlcExchangeOperations PlcExchange { get; set; } = null!;
         // A configured session wins; otherwise each read gets a fresh port over the engine.
         internal IPlcOrganisationSession PlcSession => Engine.EngineeringPlcOrganisationSession ?? new PlcSessionPort(Engine);
     }

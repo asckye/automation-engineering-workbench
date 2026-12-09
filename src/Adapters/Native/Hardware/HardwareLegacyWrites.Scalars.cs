@@ -12,7 +12,7 @@ namespace TiaMcp.Adapters
         private static string? HardwareSiemensReason(Exception error)
         {
             if (error is not Siemens.Engineering.EngineeringException native) return null;
-            RecordSiemensReason(native);
+            PlcExchangeOperations.RecordSiemensReason(native);
             return native.Data["nativeMessage"] as string;
         }
 

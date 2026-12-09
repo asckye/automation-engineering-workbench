@@ -7,7 +7,7 @@ using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class PlcExchangeOperations
     {
         public Func<object, string>? EngineeringBlockGroupPath { get; set; }
         public Action<string?>? EngineeringRecordExportPath { get; set; }
@@ -17,7 +17,7 @@ namespace TiaMcp.Adapters
         public BlockDocumentExportReply ExportBlockDocument(string softwarePath, string blockPath)
         {
             Check();
-            var session = EngineeringPlcOrganisationSession ?? new PlcSessionPort(this);
+            var session = EngineeringPlcOrganisationSession ?? new PlcSessionPort(Engine);
             if (string.IsNullOrWhiteSpace(softwarePath)) throw new ArgumentException("softwarePath is required for block-path mode.");
             if (string.IsNullOrWhiteSpace(blockPath)) throw new ArgumentException("blockPath is required for block-path mode.");
             var tempDir = Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory, "TiaMcpServer_Export_" + Guid.NewGuid().ToString("N"));

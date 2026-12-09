@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class PlcExchangeOperations
     {
         // This is deliberately a distinct planning operation, not the legacy import operation.
         public PlcExternalSourceImportPlan PlanPlcExternalSourceImport(string softwarePath,string groupPath,string filePath,string allowedFilePath,bool dryRun=

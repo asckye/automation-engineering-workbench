@@ -30,24 +30,26 @@ namespace TiaMcp.PlcWorker
         }
         private static readonly string Engine = "TiaMcp.Adapters.PlcFoundationEngine";
         internal static readonly WorkerFacade[] Facades = {
-            // ARCH-4D-1: the root rows split into consecutive rows per class, so the root names keep their order.
+            // ARCH-4D-1 and 4D-2: the root rows split into consecutive rows per class, so the root names keep their order.
             new WorkerFacade("", "", Engine, "SearchHardwareCatalog", "ReadState", "ReadPortalProcessProjects", "ReadPortalConnectReadiness"),
             new WorkerFacade("", "", "TiaMcp.Adapters.PlcReadOperations", "ReadWatchTableNames", "ReadTechnologyObjects"),
-            new WorkerFacade("", "", Engine, "PlanPlcExternalSourceImport", "DeletePlcExternalSource", "AddDeviceWithFallback",
-                "ImportPlcExternalSource", "GenerateBlocksFromExternalSource"),
+            new WorkerFacade("", "", "TiaMcp.Adapters.PlcExchangeOperations", "PlanPlcExternalSourceImport", "DeletePlcExternalSource"),
+            new WorkerFacade("", "", Engine, "AddDeviceWithFallback"),
+            new WorkerFacade("", "", "TiaMcp.Adapters.PlcExchangeOperations", "ImportPlcExternalSource", "GenerateBlocksFromExternalSource"),
             new WorkerFacade("", "", "TiaMcp.Adapters.PlcReadOperations", "ReadSoftwareInfo", "ReadSoftwareTree", "ReadBlockInfo", "ReadTypeInfo",
                 "ReadExternalSourceNames"),
             new WorkerFacade("", "", Engine, "Attach", "Disconnect", "ListProjects", "BindProject", "OpenProject", "CreateProject", "SaveProject",
                 "CloseProject"),
             new WorkerFacade("", "", "TiaMcp.Adapters.PlcReadOperations", "ReadProjectTree", "ReadBlocks", "ReadBlockHierarchy", "ReadTypes",
                 "ReadTagTableNames", "ListTags", "ListUserConstants", "ListSystemConstants"),
-            new WorkerFacade("", "", Engine,
+            new WorkerFacade("", "", "TiaMcp.Adapters.PlcExchangeOperations",
                 "ImportFromDocuments", "ImportBlocksFromDocuments", "ImportBlocksFromDirectory", "ImportPlcProgramFromDirectory", "ExportAsDocuments",
                 "ExportBlocksAsDocuments", "ExportPlcWatchTable", "ExportTechnologyObject", "ExportBlocks", "ExportTypes", "ExportTagTables",
                 "ExportBlock", "ExportType", "ExportTagTable", "ImportBlocks", "ImportTypes", "ImportTagTables", "CreateTagTable", "CreateTag",
-                "CreateUserConstant", "CompileSoftware"),
+                "CreateUserConstant"),
+            new WorkerFacade("", "", Engine, "CompileSoftware"),
             new WorkerFacade("plc-paging", "plc-paging", "TiaMcp.Adapters.PlcReadOperations", "ReadBlockPage"),
-            new WorkerFacade("plc-analysis", "plc-analysis", Engine, "ExportBlockDocument"),
+            new WorkerFacade("plc-analysis", "plc-analysis", "TiaMcp.Adapters.PlcExchangeOperations", "ExportBlockDocument"),
             new WorkerFacade("diagnostics", "diagnostics", "TiaMcp.Adapters.ProjectLifecycleOperations", "ReadProbePortalInfo"),
             new WorkerFacade("diagnostics", "diagnostics", Engine, "ReadProbeSivarc", "ExecuteProbeMasterCopy", "ExportProbeAlarmTextLists"),
             new WorkerFacade("diagnostics", "diagnostics", "TiaMcp.PlcWorker.ProjectTextProbeWorker", "ReadProbeProjectTexts"),

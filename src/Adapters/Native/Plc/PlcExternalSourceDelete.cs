@@ -7,7 +7,7 @@ using Siemens.Engineering.SW.ExternalSources;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class PlcExchangeOperations
     {
         // Siemens engineering-object Equals compares logical identity across proxy instances.
         private readonly PlcExternalSourceDeleteIdentities externalDeleteIdentities=new PlcExternalSourceDeleteIdentities();

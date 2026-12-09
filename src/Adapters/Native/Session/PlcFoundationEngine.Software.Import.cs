@@ -10,7 +10,7 @@ using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class PlcExchangeOperations
     {
         internal static void RequireScopedImportAvailable(XDocument document, string prefix, bool overwrite, PlcSoftware plc,
             string unitName, object? targetUnit, Func<object?, string, bool> exists)

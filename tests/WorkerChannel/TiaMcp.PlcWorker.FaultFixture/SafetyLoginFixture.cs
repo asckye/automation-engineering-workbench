@@ -145,8 +145,8 @@ internal static class SafetyLoginFixture
                 "user-abort" => new Siemens.Engineering.EngineeringUserAbortException(),
                 _ => new Siemens.Engineering.EngineeringTargetInvocationException()
             };
-            var preview = engine.GenerateBlocksFromExternalSource("CPU", source.Name);
-            var generation = engine.GenerateBlocksFromExternalSource("CPU", source.Name, false, preview.PlanHash, true, preview.ProjectFile);
+            var preview = engine.PlcExchange.GenerateBlocksFromExternalSource("CPU", source.Name);
+            var generation = engine.PlcExchange.GenerateBlocksFromExternalSource("CPU", source.Name, false, preview.PlanHash, true, preview.ProjectFile);
             Console.WriteLine(WorkerJson.Serialize(new { framework = AppDomain.CurrentDomain.SetupInformation.TargetFrameworkName, generation }));
             return 0;
         }

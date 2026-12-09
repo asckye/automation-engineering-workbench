@@ -9,7 +9,7 @@ using Siemens.Engineering.SW.Blocks;
 #endif
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class PlcExchangeOperations
     {
         private readonly PlcExternalSourceDeleteIdentities documentImportIdentities=new PlcExternalSourceDeleteIdentities();
         public PlcDocumentImportResult ImportFromDocuments(string softwarePath,string groupPath,string importPath,string fileNameWithoutExtension,

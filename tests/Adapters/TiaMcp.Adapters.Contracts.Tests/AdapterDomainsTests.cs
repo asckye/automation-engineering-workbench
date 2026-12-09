@@ -49,8 +49,8 @@ public sealed class AdapterDomainsTests
         Assert.Same(engine.Online, engine.Online);
     }
 
-    // ARCH-4B-2, 4B-3, 4C-1, 4C-2, 4C-3, 4C-4, 4C-5 and 4D-1: the same for the version-control, Safety, optional-product,
-    // engineering-services, library, HMI, optional-engineering, project-security, project-lifecycle and PLC read facades.
+    // ARCH-4B-2, 4B-3, 4C-1, 4C-2, 4C-3, 4C-4, 4C-5, 4D-1 and 4D-2: the same for the version-control, Safety, optional-product,
+    // engineering-services, library, HMI, optional-engineering, project-security, project-lifecycle, PLC read and PLC exchange facades.
     [Theory]
     [InlineData("VersionControl")]
     [InlineData("Safety")]
@@ -62,6 +62,7 @@ public sealed class AdapterDomainsTests
     [InlineData("ProjectSecurity")]
     [InlineData("ProjectLifecycle")]
     [InlineData("PlcRead")]
+    [InlineData("PlcExchange")]
     public void Domain_facade_is_built_once_and_shared_with_the_domains(string facade)
     {
         var engine = new PlcFoundationEngine("21");
@@ -76,6 +77,7 @@ public sealed class AdapterDomainsTests
             "ProjectSecurity" => () => engine.ProjectSecurity,
             "ProjectLifecycle" => () => engine.ProjectLifecycle,
             "PlcRead" => () => engine.PlcRead,
+            "PlcExchange" => () => engine.PlcExchange,
             _ => () => engine.OptionalProducts
         };
         object fromDomains = facade switch
@@ -89,6 +91,7 @@ public sealed class AdapterDomainsTests
             "ProjectSecurity" => engine.DomainsForTest.ProjectSecurity,
             "ProjectLifecycle" => engine.DomainsForTest.ProjectLifecycle,
             "PlcRead" => engine.DomainsForTest.PlcRead,
+            "PlcExchange" => engine.DomainsForTest.PlcExchange,
             _ => engine.DomainsForTest.OptionalProducts
         };
         Assert.NotNull(fromEngine());

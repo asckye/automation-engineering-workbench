@@ -11,7 +11,7 @@ using Siemens.Engineering.SW.WatchAndForceTables;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class PlcExchangeOperations
     {
         public PlcSpecialExportResult ExportPlcWatchTable(string softwarePath,string watchTableName,string exportPath,string expectedPlanHash="",bool dryRun=
                 true, string plannedExportRoot="")

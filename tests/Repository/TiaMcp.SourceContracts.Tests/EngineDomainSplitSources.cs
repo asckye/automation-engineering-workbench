@@ -63,6 +63,20 @@ public sealed class EngineDomainSplitSources
     [InlineData("Plc/PlcOfflineChecks.cs", "PlcReadOperations")]
     [InlineData("Plc/PlcReadOperations.Software.cs", "PlcReadOperations")]
     [InlineData("Plc/PlcReadOperations.Ports.cs", "PlcReadOperations")]
+    [InlineData("Plc/BlockDocumentExport.cs", "PlcExchangeOperations")]
+    [InlineData("Plc/PlcBatchDocumentExport.cs", "PlcExchangeOperations")]
+    [InlineData("Plc/PlcBatchDocumentImport.cs", "PlcExchangeOperations")]
+    [InlineData("Plc/PlcBatchExport.cs", "PlcExchangeOperations")]
+    [InlineData("Plc/PlcBatchImport.cs", "PlcExchangeOperations")]
+    [InlineData("Plc/PlcDocumentExport.cs", "PlcExchangeOperations")]
+    [InlineData("Plc/PlcDocumentImport.cs", "PlcExchangeOperations")]
+    [InlineData("Plc/PlcExternalSourceDelete.cs", "PlcExchangeOperations")]
+    [InlineData("Plc/PlcExternalSourceImport.cs", "PlcExchangeOperations")]
+    [InlineData("Plc/PlcExternalSourceWorkflow.cs", "PlcExchangeOperations")]
+    [InlineData("Plc/PlcSpecialExport.cs", "PlcExchangeOperations")]
+    [InlineData("Session/PlcFoundationEngine.Software.cs", "PlcExchangeOperations")]
+    [InlineData("Session/PlcFoundationEngine.Software.Import.cs", "PlcExchangeOperations")]
+    [InlineData("Plc/PlcExchangeOperations.Ports.cs", "PlcExchangeOperations")]
     public void Moved_file_declares_its_domain_class_only(string file, string type)
     {
         string source = Native(file);
@@ -70,10 +84,11 @@ public sealed class EngineDomainSplitSources
         Assert.DoesNotMatch(@"\bpartial\s+class\s+PlcFoundationEngine\b", source);
     }
 
-    // ARCH-4D-1: PlcFoundationEngine.Software.cs keeps only the exchange part; the navigation core and the list reads live in
-    // PlcReadOperations, Located<T> is a top-level type and the shared result helpers are engine members in PlcFoundationEngine.cs.
+    // ARCH-4D-1: PlcFoundationEngine.Software.cs keeps only the exchange part (PlcExchangeOperations since ARCH-4D-2); the navigation
+    // core and the list reads live in PlcReadOperations, Located<T> is a top-level type and the shared result helpers are engine members
+    // in PlcFoundationEngine.cs (Mutation internal since ARCH-4D-2, for the exchange port shim).
     [Fact]
-    public void Software_split_leaves_the_exchange_part_in_the_engine()
+    public void Software_split_keeps_the_navigation_core_in_the_read_class()
     {
         string software = Native("Session/PlcFoundationEngine.Software.cs");
         Assert.DoesNotMatch(@"\bPlcObjectInfo\[\]\s+ListTags\s*\(", software);
@@ -84,7 +99,7 @@ public sealed class EngineDomainSplitSources
         Assert.Matches(@"\binternal\s+IEnumerable<Located<PlcSoftware>>\s+Plcs\s*\(\)", read);
         Assert.Matches(@"(?m)^    internal sealed class Located<T>$", Native("Plc/Located.cs"));
         string engine = Native("Session/PlcFoundationEngine.cs");
-        foreach (string helper in new[] { "internal static string Child(", "internal static PlcObjectInfo Info(", "private PlcMutationResult Mutation(",
+        foreach (string helper in new[] { "internal static string Child(", "internal static PlcObjectInfo Info(", "internal PlcMutationResult Mutation(",
             "internal static void Depth(" })
             Assert.Contains(helper, engine, StringComparison.Ordinal);
         var nested = Directory.EnumerateFiles(Path.Combine(Root, "src"), "*.cs", SearchOption.AllDirectories)

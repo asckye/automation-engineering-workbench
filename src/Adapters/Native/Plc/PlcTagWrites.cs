@@ -31,7 +31,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 error.Data["phase"] = "create";
                 error.Data["verifiedAbsent"] = true;
                 error.Data["foundationKnownNoMutation"] = true;
-                if (error is EngineeringException native) PlcFoundationEngine.RecordSiemensReason(native);
+                if (error is EngineeringException native) PlcExchangeOperations.RecordSiemensReason(native);
                 throw;
             }
         }
@@ -40,7 +40,7 @@ namespace TiaMcp.Adapters.Native.Plc
         {
             // Default import of one declared tag table preserves its name. Admission did not collect a destination count.
             dispatch?.Invoke();
-            return PlcFoundationEngine.ImportWithReadback(() => tables.Import(file, options), newName, options == ImportOptions.None,
+            return PlcExchangeOperations.ImportWithReadback(() => tables.Import(file, options), newName, options == ImportOptions.None,
                 name => PlcFoundationPolicy.SymbolExists(tables, selected => tables.Find(selected), t => t.Name, name));
         }
     }

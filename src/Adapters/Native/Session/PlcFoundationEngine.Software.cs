@@ -30,7 +30,7 @@ namespace TiaMcp.Adapters
     /// Native acceptance is tracked in docs/reference/real-machine-ledger.md.
     /// The host supplies exact assembly resolution and one release-specific owner thread.
     /// </summary>
-    public sealed partial class PlcFoundationEngine : IDisposable
+    public sealed partial class PlcExchangeOperations
     {
         private PlcMutationResult Export(string operation, string file, bool dryRun, Action<FileInfo> export, string unitName = "", bool stripVolatile = false)
         {

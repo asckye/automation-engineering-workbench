@@ -10,7 +10,7 @@ using Siemens.Engineering.SW.ExternalSources;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class PlcExchangeOperations
     {
         private Action ExternalSourceTargetCheck(string softwarePath,out PlcSoftware software,out string exactPath,out string projectFile,out int processId)
         {

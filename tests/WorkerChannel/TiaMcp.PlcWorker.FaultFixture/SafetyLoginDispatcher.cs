@@ -89,21 +89,21 @@ namespace TiaMcp.Adapters
         public HardwareAddressingReply ManagePlcSafety(string softwarePath, string password, bool dryRun) =>
             new SafetyManagementAdapter(session).ManagePlcSafety(softwarePath, "login", dryRun: dryRun, password: password);
 
-        private (PlcSoftware Value, DeviceItem Context, string ExactPath, string Device, string Host) ReadSelection(string softwarePath)
+        internal (PlcSoftware Value, DeviceItem Context, string ExactPath, string Device, string Host) ReadSelection(string softwarePath)
         {
             var container = session.GetSoftwareContainer(softwarePath);
             return (container.Software, (DeviceItem)container.Parent!, softwarePath, "D", "CPU");
         }
         internal bool RefuseSecondOfflineCheck;
         private int offlineChecks;
-        private void RequireTargetOffline((PlcSoftware Value, DeviceItem Context, string ExactPath, string Device, string Host) target)
+        internal void RequireTargetOffline((PlcSoftware Value, DeviceItem Context, string ExactPath, string Device, string Host) target)
         {
             if (++offlineChecks == 2 && RefuseSecondOfflineCheck)
                 throw new AdapterPreconditionException("The selected target is online.", "softwarePath", false);
         }
         private static string[] CheckProjectOfflineProviders() => Array.Empty<string>();
         private static void Depth(int depth) { }
-        private sealed class FixtureProject { internal FileInfo Path => new FileInfo(ProjectPath); }
-        private static FixtureProject Project() => new FixtureProject();
+        internal sealed class FixtureProject { internal FileInfo Path => new FileInfo(ProjectPath); }
+        internal static FixtureProject Project() => new FixtureProject();
     }
 }

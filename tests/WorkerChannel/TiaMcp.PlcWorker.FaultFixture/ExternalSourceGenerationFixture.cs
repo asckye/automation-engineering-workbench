@@ -39,7 +39,8 @@ namespace TiaMcp.Adapters.Native.Plc
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    // ARCH-4D-2 (recipe R3): the linked PlcExternalSourceWorkflow.cs is part of PlcExchangeOperations; its stand-ins moved with it.
+    public sealed partial class PlcExchangeOperations
     {
         private readonly (bool IsLocalSession, int? ProcessId) lifecycle = (false, 123);
         private readonly SourceIdentity externalDeleteIdentities = new SourceIdentity();

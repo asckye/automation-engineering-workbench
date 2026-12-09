@@ -87,6 +87,7 @@ namespace TiaMcp.Adapters {
         public ProjectSecurityOperations ProjectSecurity { get; }
         public ProjectLifecycleOperations ProjectLifecycle { get; }
         public PlcReadOperations PlcRead { get; }
+        public PlcExchangeOperations PlcExchange { get; }
         private sealed class StandInSessionGate : ISessionGate
         {
             public void RequireNotDisposed() { }
@@ -127,6 +128,7 @@ namespace TiaMcp.Adapters {
             ProjectSecurity = domains.ProjectSecurity = new ProjectSecurityOperations(domains);
             ProjectLifecycle = domains.ProjectLifecycle = new ProjectLifecycleOperations(domains);
             PlcRead = domains.PlcRead = new PlcReadOperations(domains);
+            PlcExchange = domains.PlcExchange = new PlcExchangeOperations(domains);
             ProjectLifecycle.ProjectConnectionCreated = connection => {
                 portal = connection; AdoptCreatedProjectLifecycleProcess(Environment.ProcessId, Ticks); };
             ProjectLifecycle.ProjectRetrieved = AdoptProjectLifecycleRetrieved;

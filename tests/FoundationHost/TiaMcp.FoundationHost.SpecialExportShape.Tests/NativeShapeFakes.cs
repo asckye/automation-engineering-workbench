@@ -146,21 +146,24 @@ namespace TiaMcp.Adapters
     public sealed partial class PlcFoundationEngine
     {
         internal Siemens.Engineering.SW.PlcSoftware Software { get; } = new();
+        // ARCH-4D-2: the exchange facade the linked PlcSpecialExport.cs belongs to.
+        private PlcExchangeOperations? plcExchange;
+        internal PlcExchangeOperations PlcExchange => plcExchange ??= new PlcExchangeOperations(this);
         internal string ReleaseKey { get; set; } = "20";
         // Mirrors the shared selection rule: the exact path or the PLC's unique short name; anything else is refused.
-        private (Siemens.Engineering.SW.PlcSoftware Value, string ExactPath, object Context, string Device, string Host) ReadSelection(string softwarePath) =>
+        internal (Siemens.Engineering.SW.PlcSoftware Value, string ExactPath, object Context, string Device, string Host) ReadSelection(string softwarePath) =>
             softwarePath is "devices/D/CPU" or "CPU" ? (Software, "devices/D/CPU", CompileDevice, "D", "CPU")
                 : throw new ArgumentException("Software path not found.", nameof(softwarePath));
-        private readonly FakeLifecycle lifecycle = new();
-        private sealed class FakeLifecycle { public bool IsLocalSession => true; }
-        private sealed class FakeProject { public FileInfo Path => new("project.ap20"); }
-        private FakeProject Project() => new();
-        private void RequireTargetOffline((Siemens.Engineering.SW.PlcSoftware Value, string ExactPath, object Context, string Device, string Host) selected)
+        internal readonly FakeLifecycle lifecycle = new();
+        internal sealed class FakeLifecycle { public bool IsLocalSession => true; }
+        internal sealed class FakeProject { public FileInfo Path => new("project.ap20"); }
+        internal FakeProject Project() => new();
+        internal void RequireTargetOffline((Siemens.Engineering.SW.PlcSoftware Value, string ExactPath, object Context, string Device, string Host) selected)
         { CompileEvents.Add("target-offline"); if (TargetOnline) throw new InvalidOperationException("PLC is online."); }
         private string[] CheckProjectOfflineProviders()
         { CompileEvents.Add("project-offline"); if (ProjectOnline) throw new InvalidOperationException("Project device is online."); return new[] { "HMI" }; }
         private static void Depth(int depth) { if (depth > 64) throw new InvalidOperationException("Depth exceeded."); }
-        private static PlcTechnologyReadRow TechnologyMetadata(Siemens.Engineering.SW.TechnologicalObjects.TechnologicalInstanceDB item) => new() {
+        internal static PlcTechnologyReadRow TechnologyMetadata(Siemens.Engineering.SW.TechnologicalObjects.TechnologicalInstanceDB item) => new() {
             Name=item.Name };
     }
     internal static class PlcLifecyclePolicy
@@ -185,5 +188,24 @@ namespace TiaMcp.Adapters
             if(!dryRun) { requireOffline(); export(new FileInfo(output)); }
             return new();
         }
+    }
+}
+namespace TiaMcp.Adapters
+{
+    // ARCH-4D-2 (recipe R3): the linked PlcSpecialExport.cs is part of PlcExchangeOperations. Stand-in port shims over the engine
+    // stand-in above, which the linked PlcFoundationEngine.Compile.cs shares; no behaviour of their own.
+    public sealed partial class PlcExchangeOperations
+    {
+        private readonly PlcFoundationEngine engine;
+        internal PlcExchangeOperations(PlcFoundationEngine engine) => this.engine = engine;
+        private string ReleaseKey => engine.ReleaseKey;
+        private (Siemens.Engineering.SW.PlcSoftware Value, string ExactPath, object Context, string Device, string Host) ReadSelection(string softwarePath)
+            => engine.ReadSelection(softwarePath);
+        private void RequireTargetOffline((Siemens.Engineering.SW.PlcSoftware Value, string ExactPath, object Context, string Device, string Host) selected)
+            => engine.RequireTargetOffline(selected);
+        private PlcFoundationEngine.FakeLifecycle lifecycle => engine.lifecycle;
+        private PlcFoundationEngine.FakeProject Project() => engine.Project();
+        private static PlcTechnologyReadRow TechnologyMetadata(Siemens.Engineering.SW.TechnologicalObjects.TechnologicalInstanceDB item)
+            => PlcFoundationEngine.TechnologyMetadata(item);
     }
 }

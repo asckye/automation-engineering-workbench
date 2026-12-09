@@ -40,8 +40,8 @@ namespace TiaMcp.Adapters.Contracts.Tests
 
         public static bool ImportNewType(string path, Func<bool> import, Func<string, bool> exists)
         {
-            var name = PlcFoundationEngine.SingleNewImportName(XDocument.Load(path), false, "SW.Types.PlcStruct");
-            return PlcFoundationEngine.ImportWithReadback(import, name, true, exists);
+            var name = PlcExchangeOperations.SingleNewImportName(XDocument.Load(path), false, "SW.Types.PlcStruct");
+            return PlcExchangeOperations.ImportWithReadback(import, name, true, exists);
         }
 
         [Theory]
@@ -78,7 +78,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
             if (type) PlcUnitScope.Types(plc, source).Types.Add(new HardwareObject { Name = "Motor" });
             else PlcUnitScope.Blocks(plc, source).Blocks.Add(new OB { Name = "Motor" });
 
-            void Preview() => PlcFoundationEngine.RequireScopedImportAvailable(Document(kind), type ? "SW.Types." : "SW.Blocks.",
+            void Preview() => PlcExchangeOperations.RequireScopedImportAvailable(Document(kind), type ? "SW.Types." : "SW.Blocks.",
                 overwrite, plc, targetName, targetName == "" ? null : target, (scope, name) =>
                     type ? PlcUnitScope.Types(plc, scope).Types.Find(name) != null : PlcUnitScope.Blocks(plc, scope).Blocks.Find(name) != null);
             if (crossScopeAllowed || (sourceName == targetName && overwrite)) Preview();
@@ -97,11 +97,11 @@ namespace TiaMcp.Adapters.Contracts.Tests
         {
             var document = Document("SW.Types.PlcStruct");
             if (scenario == "batch") document.Root!.Add(new XElement(document.Root.Elements("SW.Types.PlcStruct").Single()));
-            string? name = PlcFoundationEngine.SingleNewImportName(document, scenario == "overwrite", "SW.Types.PlcStruct");
+            string? name = PlcExchangeOperations.SingleNewImportName(document, scenario == "overwrite", "SW.Types.PlcStruct");
             var native = new EngineeringException("Type import failed.");
             native.MessageData.DetailText = "Destination refused the PLC type.";
             var calls = new List<string>();
-            var failure = Assert.Throws<EngineeringException>(() => PlcFoundationEngine.ImportWithReadback<bool>(
+            var failure = Assert.Throws<EngineeringException>(() => PlcExchangeOperations.ImportWithReadback<bool>(
                 () => { calls.Add("import"); throw native; }, name, scenario != "options", selected => {
                     calls.Add("read:" + selected);
                     return scenario == "unreadable" ? throw new InvalidOperationException("Readback lost.") : scenario == "present";

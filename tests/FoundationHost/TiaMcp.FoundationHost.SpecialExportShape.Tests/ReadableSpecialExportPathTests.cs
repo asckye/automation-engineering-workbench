@@ -14,10 +14,10 @@ public sealed class ReadableSpecialExportPathTests
         var table = new PlcWatchTable { Name = "表\\一" };
         engine.Software.WatchAndForceTableGroup.WatchTables.Add(table);
         var error = Assert.Throws<AdapterPreconditionException>(() =>
-            engine.ExportPlcWatchTable("CPU", path!, "unused.xml", dryRun: false));
+            engine.PlcExchange.ExportPlcWatchTable("CPU", path!, "unused.xml", dryRun: false));
         Assert.Equal("watchTableName", error.ParamName);
         Assert.Equal(0, table.ExportCalls);
-        engine.ExportPlcWatchTable("CPU", "表%5C一", "unused.xml", dryRun: false);
+        engine.PlcExchange.ExportPlcWatchTable("CPU", "表%5C一", "unused.xml", dryRun: false);
         Assert.Equal(1, table.ExportCalls);
     }
 }

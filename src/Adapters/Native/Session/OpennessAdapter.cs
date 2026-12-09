@@ -88,56 +88,58 @@ namespace TiaMcp.Adapters
                 .CompileSoftwareScoped(softwarePath, password, dryRun, scope, scopePath, unitName);
             public PlcExternalSourceDeleteResult DeletePlcExternalSource(string softwarePath,string groupPath,string externalSourceName,bool dryRun=true,
                     string expectedPlanHash="",bool confirm=false,string expectedProjectFile="") =>
-                engine.DeletePlcExternalSource(softwarePath, groupPath, externalSourceName, dryRun, expectedPlanHash, confirm, expectedProjectFile);
+                engine.PlcExchange.DeletePlcExternalSource(softwarePath, groupPath, externalSourceName, dryRun, expectedPlanHash, confirm, expectedProjectFile);
             public PlcDocumentExportResult ExportAsDocuments(string softwarePath,string blockPath,string exportPath,bool preservePath=false,
                     string expectedPlanHash="",bool dryRun=true) =>
-                engine.ExportAsDocuments(softwarePath, blockPath, exportPath, preservePath, expectedPlanHash, dryRun);
+                engine.PlcExchange.ExportAsDocuments(softwarePath, blockPath, exportPath, preservePath, expectedPlanHash, dryRun);
             public PlcMutationResult ExportBlock(string softwarePath, string blockPath, string exportPath, bool preservePath=false, bool dryRun = true,
                     string unitName = "", bool stripVolatile = false) =>
-                engine.ExportBlockScoped(softwarePath, blockPath, exportPath, preservePath, dryRun, unitName, stripVolatile);
+                engine.PlcExchange.ExportBlockScoped(softwarePath, blockPath, exportPath, preservePath, dryRun, unitName, stripVolatile);
             public PlcBatchExportResult ExportBlocks(string softwarePath,string groupPath,string exportPath,bool recursive=false,int maxItems=128,
                     string expectedInventoryHash="",bool dryRun=true, string unitName = "", bool stripVolatile = false) =>
-                engine.ExportBlocks(softwarePath, groupPath, exportPath, recursive, maxItems, expectedInventoryHash, dryRun, unitName, stripVolatile);
+                engine.PlcExchange.ExportBlocks(softwarePath, groupPath, exportPath, recursive, maxItems, expectedInventoryHash, dryRun, unitName,
+                    stripVolatile);
             public PlcBatchDocumentExportResult ExportBlocksAsDocuments(string softwarePath,string groupPath,string exportPath,bool recursive=false,
                     int maxItems=128,bool preservePath=false,string expectedPlanHash="",bool dryRun=true) =>
-                engine.ExportBlocksAsDocuments(softwarePath, groupPath, exportPath, recursive, maxItems, preservePath, expectedPlanHash, dryRun);
+                engine.PlcExchange.ExportBlocksAsDocuments(softwarePath, groupPath, exportPath, recursive, maxItems, preservePath, expectedPlanHash, dryRun);
             public PlcSpecialExportResult ExportPlcWatchTable(string softwarePath,string watchTableName,string exportPath,string expectedPlanHash="",
                     bool dryRun=true) =>
-                engine.ExportPlcWatchTable(softwarePath, watchTableName, exportPath, expectedPlanHash, dryRun);
+                engine.PlcExchange.ExportPlcWatchTable(softwarePath, watchTableName, exportPath, expectedPlanHash, dryRun);
             public PlcSpecialExportResult ExportTechnologyObject(string softwarePath,string toName,string exportPath,string expectedPlanHash="",bool dryRun=
                     true) =>
-                engine.ExportTechnologyObject(softwarePath, toName, exportPath, expectedPlanHash, dryRun);
+                engine.PlcExchange.ExportTechnologyObject(softwarePath, toName, exportPath, expectedPlanHash, dryRun);
             public PlcExternalSourceGenerationResult GenerateBlocksFromExternalSource(string softwarePath,string externalSourceName,bool dryRun=true,
                     string expectedPlanHash="",bool confirm=false,string expectedProjectFile="") =>
-                engine.GenerateBlocksFromExternalSource(softwarePath, externalSourceName, dryRun, expectedPlanHash, confirm, expectedProjectFile);
+                engine.PlcExchange.GenerateBlocksFromExternalSource(softwarePath, externalSourceName, dryRun, expectedPlanHash, confirm, expectedProjectFile);
             public PlcMutationResult ImportBlocks(string softwarePath, string groupPath, string importPath, bool overwrite = false, bool dryRun = true,
                     string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null, string expectedPlanHash = "") =>
-                engine.ImportBlocksScoped(softwarePath, groupPath, importPath, overwrite, dryRun, unitName, swImportOptions, importOptions, expectedPlanHash);
+                engine.PlcExchange.ImportBlocksScoped(softwarePath, groupPath, importPath, overwrite, dryRun, unitName, swImportOptions,
+                    importOptions, expectedPlanHash);
             public PlcBatchImportResult ImportBlocksFromDirectory(string softwarePath,string groupPath,string dir,string regexName="",bool overwrite=false,
                     bool dryRun=true,string[]? importOrder=null,string expectedPlanHash="",bool confirm=false,string expectedProjectFile="",int maxItems=128,
                     string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null) =>
-                engine
+                engine.PlcExchange
                 .ImportBlocksFromDirectory(softwarePath, groupPath, dir, regexName, overwrite, dryRun, importOrder, expectedPlanHash, confirm,
                     expectedProjectFile, maxItems, unitName, swImportOptions, importOptions);
             public PlcBatchDocumentImportResult ImportBlocksFromDocuments(string softwarePath,string groupPath,string importPath,
                     string[] fileNamesWithoutExtension,bool overwrite=false,bool dryRun=true,string expectedPlanHash="",bool confirm=false,
                     string expectedProjectFile="") =>
-                engine
+                engine.PlcExchange
                 .ImportBlocksFromDocuments(softwarePath, groupPath, importPath, fileNamesWithoutExtension, overwrite, dryRun, expectedPlanHash, confirm,
                     expectedProjectFile);
             public PlcDocumentImportResult ImportFromDocuments(string softwarePath,string groupPath,string importPath,string fileNameWithoutExtension,
                     bool overwrite=false,bool dryRun=true,string expectedPlanHash="",bool confirm=false,string expectedProjectFile="") =>
-                engine
+                engine.PlcExchange
                 .ImportFromDocuments(softwarePath, groupPath, importPath, fileNameWithoutExtension, overwrite, dryRun, expectedPlanHash, confirm,
                     expectedProjectFile);
             public PlcExternalSourceImportResult ImportPlcExternalSource(string softwarePath,string groupPath,string filePath,bool dryRun=true,
                     string expectedPlanHash="",bool confirm=false,string expectedProjectFile="") =>
-                engine.ImportPlcExternalSource(softwarePath, groupPath, filePath, dryRun, expectedPlanHash, confirm, expectedProjectFile);
+                engine.PlcExchange.ImportPlcExternalSource(softwarePath, groupPath, filePath, dryRun, expectedPlanHash, confirm, expectedProjectFile);
             public PlcBatchImportResult ImportPlcProgramFromDirectory(string softwarePath,string sourceDir,string typeGroupPath="",string tagFolderPath="",
                     string technologyFolderPath="",string blockGroupPath="",string regexName="",bool compileAfter=false,bool stopOnImportFailure=true,
                     bool dryRun=true,string[]? importOrder=null,string expectedPlanHash="",bool confirm=false,string expectedProjectFile="",bool overwrite=
                     false,int maxItems=128, string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null) =>
-                engine
+                engine.PlcExchange
                 .ImportPlcProgramFromDirectory(softwarePath, sourceDir, typeGroupPath, tagFolderPath, technologyFolderPath, blockGroupPath, regexName,
                     compileAfter, stopOnImportFailure, dryRun, importOrder, expectedPlanHash, confirm, expectedProjectFile, overwrite, maxItems, unitName,
                     swImportOptions, importOptions);
@@ -145,7 +147,8 @@ namespace TiaMcp.Adapters
             public PlcObjectInfo[] ListPlcs() => engine.PlcRead.ListPlcs();
             public PlcExternalSourceImportPlan PlanPlcExternalSourceImport(string softwarePath,string groupPath,string filePath,string allowedFilePath,
                     bool dryRun=true,string expectedPlanHash="",bool confirm=false,string expectedProjectFile="") =>
-                engine.PlanPlcExternalSourceImport(softwarePath, groupPath, filePath, allowedFilePath, dryRun, expectedPlanHash, confirm, expectedProjectFile);
+                engine.PlcExchange.PlanPlcExternalSourceImport(softwarePath, groupPath, filePath, allowedFilePath, dryRun, expectedPlanHash, confirm,
+                    expectedProjectFile);
             public PlcBlockHierarchy ReadBlockHierarchy(string softwarePath) => engine.PlcRead.ReadBlockHierarchy(softwarePath);
             public PlcBlockDetails ReadBlockInfo(string softwarePath, string blockPath) => engine.PlcRead.ReadBlockInfo(softwarePath, blockPath);
             public PlcBlockDetails[] ReadBlocks(string softwarePath, string regexName = "") => engine.PlcRead.ReadBlocks(softwarePath, regexName);
@@ -173,28 +176,32 @@ namespace TiaMcp.Adapters
             public string[] ReadTagTableNames(string softwarePath) => engine.PlcRead.ReadTagTableNames(softwarePath);
             public PlcMutationResult ExportType(string softwarePath, string exportPath, string typePath, bool preservePath=false, bool dryRun = true,
                     string unitName = "", bool stripVolatile = false) =>
-                engine.ExportTypeScoped(softwarePath, exportPath, typePath, preservePath, dryRun, unitName, stripVolatile);
+                engine.PlcExchange.ExportTypeScoped(softwarePath, exportPath, typePath, preservePath, dryRun, unitName, stripVolatile);
             public PlcBatchExportResult ExportTypes(string softwarePath,string groupPath,string exportPath,bool recursive=false,int maxItems=128,
                     string expectedInventoryHash="",bool dryRun=true, string unitName = "", bool stripVolatile = false) =>
-                engine.ExportTypes(softwarePath, groupPath, exportPath, recursive, maxItems, expectedInventoryHash, dryRun, unitName, stripVolatile);
+                engine.PlcExchange.ExportTypes(softwarePath, groupPath, exportPath, recursive, maxItems, expectedInventoryHash, dryRun, unitName,
+                    stripVolatile);
             public PlcMutationResult ExportTagTable(string softwarePath, string tagTableName, string exportPath, bool dryRun = true,
                     string unitName = "", bool stripVolatile = false) =>
-                engine.ExportTagTableScoped(softwarePath, tagTableName, exportPath, dryRun, unitName, stripVolatile);
+                engine.PlcExchange.ExportTagTableScoped(softwarePath, tagTableName, exportPath, dryRun, unitName, stripVolatile);
             public PlcBatchExportResult ExportTagTables(string softwarePath,string groupPath,string exportPath,bool recursive=false,int maxItems=128,
                     string expectedInventoryHash="",bool dryRun=true, string unitName = "", bool stripVolatile = false) =>
-                engine.ExportTagTables(softwarePath, groupPath, exportPath, recursive, maxItems, expectedInventoryHash, dryRun, unitName, stripVolatile);
+                engine.PlcExchange.ExportTagTables(softwarePath, groupPath, exportPath, recursive, maxItems, expectedInventoryHash, dryRun, unitName,
+                    stripVolatile);
             public PlcMutationResult ImportTypes(string softwarePath, string groupPath, string importPath, bool overwrite = false, bool dryRun = true,
                     string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null, string expectedPlanHash = "") =>
-                engine.ImportTypesScoped(softwarePath, groupPath, importPath, overwrite, dryRun, unitName, swImportOptions, importOptions, expectedPlanHash);
+                engine.PlcExchange.ImportTypesScoped(softwarePath, groupPath, importPath, overwrite, dryRun, unitName, swImportOptions,
+                    importOptions, expectedPlanHash);
             public PlcMutationResult ImportTagTables(string softwarePath, string folderPath, string importPath, bool overwrite = false, bool dryRun = true,
                     string unitName = "", string[]? swImportOptions = null, string[]? importOptions = null, string expectedPlanHash = "") =>
-                engine.ImportTagTablesScoped(softwarePath, folderPath, importPath, overwrite, dryRun, unitName,
+                engine.PlcExchange.ImportTagTablesScoped(softwarePath, folderPath, importPath, overwrite, dryRun, unitName,
                     swImportOptions, importOptions, expectedPlanHash);
-            public PlcMutationResult CreateTagTable(string plc, string group, string name, bool dryRun = true) => engine
+            public PlcMutationResult CreateTagTable(string plc, string group, string name, bool dryRun = true) => engine.PlcExchange
                 .CreateTagTable(plc, group, name, dryRun);
-            public PlcMutationResult CreateTag(string plc, string table, string name, string dataType, string address, bool dryRun = true) => engine
+            public PlcMutationResult CreateTag(string plc, string table, string name, string dataType, string address, bool dryRun = true) => engine.PlcExchange
                 .CreateTag(plc, table, name, dataType, address, dryRun);
-            public PlcMutationResult CreateUserConstant(string plc, string table, string name, string dataType, string value, bool dryRun = true) => engine
+            public PlcMutationResult CreateUserConstant(string plc, string table, string name, string dataType, string value, bool dryRun = true) =>
+                engine.PlcExchange
                 .CreateUserConstant(plc, table, name, dataType, value, dryRun);
         }
     }

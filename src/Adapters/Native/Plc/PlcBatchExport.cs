@@ -11,7 +11,7 @@ using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class PlcExchangeOperations
     {
         private static T BatchGroup<T>(IEnumerable<Located<T>> groups,string path,string parameter="groupPath")
         {

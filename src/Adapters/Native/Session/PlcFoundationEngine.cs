@@ -83,6 +83,7 @@ namespace TiaMcp.Adapters
             ProjectSecurity = domains.ProjectSecurity = new ProjectSecurityOperations(domains);
             ProjectLifecycle = domains.ProjectLifecycle = new ProjectLifecycleOperations(domains);
             PlcRead = domains.PlcRead = new PlcReadOperations(domains);
+            PlcExchange = domains.PlcExchange = new PlcExchangeOperations(domains);
         }
 
         // Domain facades the worker registry binds (ARCH-4 plan section 1.3, recipe R5).
@@ -97,6 +98,7 @@ namespace TiaMcp.Adapters
         public ProjectSecurityOperations ProjectSecurity { get; }
         public ProjectLifecycleOperations ProjectLifecycle { get; }
         public PlcReadOperations PlcRead { get; }
+        public PlcExchangeOperations PlcExchange { get; }
 
         void ISessionGate.RequireNotDisposed() { if (disposed) throw new ObjectDisposedException(nameof(PlcFoundationEngine)); }
         void ISessionGate.RequireActive() => disconnect.RequireActive();
@@ -136,7 +138,7 @@ namespace TiaMcp.Adapters
         internal static string Child(string path, string name) => path.Length == 0 ? PlcFoundationPolicy.Segment(name) : path + "/" + PlcFoundationPolicy
             .Segment(name);
         internal static PlcObjectInfo Info(string path, string name, string kind) => new PlcObjectInfo { Path = path, Name = name, Kind = kind };
-        private PlcMutationResult Mutation(string operation, bool dryRun, IEnumerable<string>? names = null, bool scoped = false)
+        internal PlcMutationResult Mutation(string operation, bool dryRun, IEnumerable<string>? names = null, bool scoped = false)
         {
             PlcMutationResult result = scoped ? new PlcScopedMutationResult() : new PlcMutationResult();
             result.Operation=operation; result.Executed=!dryRun; result.AffectedNames=names?.ToArray() ?? new string[0]; result.ProjectFile=project?.Path
