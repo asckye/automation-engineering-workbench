@@ -42,7 +42,7 @@ internal static class FoundationHostChecks
             + (stdioOnly ? " --stdio-only" : ""));
     }
 
-    internal static int Suites(string suite) => Process("dotnet", "run --project " + Quote(Path.Combine(Root, "build-tools", "release"))
+    internal static int Suites(string suite) => Process("dotnet", "run --project " + Quote(Path.Combine(Root, "eng", "release"))
         + " -c Release --no-build -- test-suites -Suite " + suite
         + (Environment.GetEnvironmentVariable("TIA_MCP_CHECK_NO_BUILD") == "1"
             ? " -NoBuild -Shards 1 -MaxParallelism 1 -ResultsDirectory " + Quote(Path.Combine(Root, "bin-build", "harness-suites-" + Guid.NewGuid().ToString("N"))) : "")

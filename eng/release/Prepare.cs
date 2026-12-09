@@ -150,12 +150,12 @@ internal static class Prepare
             catch (Exception error)
             {
                 Console.Error.WriteLine("Draft upload failed; candidate kept: " + error.Message);
-                Console.Error.WriteLine($"Run: dotnet run --no-build --project build-tools/release -- upload-draft -Version {context.Version}");
+                Console.Error.WriteLine($"Run: dotnet run --no-build --project eng/release -- upload-draft -Version {context.Version}");
                 return 1;
             }
         }
         var next = options.Has("NoDraftUpload") ? "upload-draft" : "publish-prepared";
-        Console.WriteLine($"dotnet run --no-build --project build-tools/release -- {next} -Version {context.Version}");
+        Console.WriteLine($"dotnet run --no-build --project eng/release -- {next} -Version {context.Version}");
         return 0;
     }
 

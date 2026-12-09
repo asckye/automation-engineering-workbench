@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+using TiaMcp.BuildCommon;
 using TiaMcp.ReleaseTool;
 using Xunit;
 
@@ -12,7 +14,7 @@ public sealed class CheckLimitChangesTests
     [InlineData("count >= 157", "gate-removed")]
     public void SignatureChangesPreserveTheComparisonForEachOverload(string condition, string? expected)
     {
-        const string path = "build-tools/release/MergeCheck.cs";
+        const string path = "eng/release/MergeCheck.cs";
         const string stable = "bool CheckResult(long count) => count >= 36;";
         const string changed = "bool CheckResult(int count, int skipped) => count >= 157 && skipped <= 5;";
         string before = $"class MergeCheck {{ {changed} {stable} }}";
@@ -25,7 +27,7 @@ public sealed class CheckLimitChangesTests
     [Fact]
     public void ADeletedOverloadCannotReuseTheSurvivingOverloadsLimits()
     {
-        const string path = "build-tools/release/MergeCheck.cs";
+        const string path = "eng/release/MergeCheck.cs";
         const string stable = "bool CheckResult(long count) => count >= 157;";
         const string removed = "bool CheckResult(int count) => count >= 157;";
         var findings = CheckLoosening.Scan([new(path, path, $"class C {{ {removed} {stable} }}", $"class C {{ {stable} }}")]);
@@ -35,7 +37,7 @@ public sealed class CheckLimitChangesTests
     [Fact]
     public void OptionalParameterLiteralsAreComparedSeparatelyFromBodyLimits()
     {
-        const string path = "build-tools/release/MergeCheck.cs";
+        const string path = "eng/release/MergeCheck.cs";
         const string before = "class C { bool CheckResult(int count, int minimum = 36) => count >= 157 && count >= minimum; }";
         string added = before.Replace("int minimum", "int skipped = 0, int minimum");
         Assert.Empty(CheckLoosening.Scan([new(path, path, before, added)]));
@@ -43,5 +45,19 @@ public sealed class CheckLimitChangesTests
         Assert.Equal("gate-removed", Assert.Single(CheckLoosening.Scan([new(path, path, before, removed)])).Kind);
         string lowered = added.Replace("minimum = 36", "minimum = 35");
         Assert.Equal("limit-lowered", Assert.Single(CheckLoosening.Scan([new(path, path, before, lowered)])).Kind);
+    }
+
+    [Fact]
+    public void WatchedLimitFilesAndBaselinesAreTrackedAndNameTheirMembers()
+    {
+        string root = StaticCheckVectorTests.Root;
+        var result = ProcessRunner.Run("git", ["ls-files", "-z"], root);
+        ProcessRunner.RequireSuccess(result, "git ls-files");
+        var tracked = result.StandardOutput.Split('\0', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
+        var watched = CheckLimitChanges.Locations.Select(row => row.Path).Concat(CheckLimitChanges.Baselines).ToArray();
+        Assert.Equal(10, watched.Length);
+        Assert.Empty(watched.Where(path => !tracked.Contains(path)));
+        foreach (var (path, member, _) in CheckLimitChanges.Locations)
+            Assert.True(Regex.IsMatch(File.ReadAllText(Path.Combine(root, path)), @"\b" + member + @"\b"), path + ": " + member);
     }
 }

@@ -10,9 +10,9 @@ namespace TiaMcp.ReleaseTool;
 internal static class CheckLimitChanges
 {
     internal static readonly HashSet<string> Baselines = [
-        "build-tools/release/baselines/analyzer-warnings-baseline.json",
-        "build-tools/release/baselines/comment-hygiene-baseline.json", "build-tools/release/baselines/mcp-text-baseline.json",
-        "build-tools/release/baselines/response-envelope-baseline.json", "build-tools/release/baselines/swallowed-exceptions-baseline.json"
+        "eng/release/baselines/analyzer-warnings-baseline.json",
+        "eng/release/baselines/comment-hygiene-baseline.json", "eng/release/baselines/mcp-text-baseline.json",
+        "eng/release/baselines/response-envelope-baseline.json", "eng/release/baselines/swallowed-exceptions-baseline.json"
     ];
 
     internal static bool FilterNarrows(string before, string after) =>
@@ -148,13 +148,13 @@ internal static class CheckLimitChanges
 
     private sealed record LimitPart(string Name, int Position, List<(int Index, double Value)> Numbers);
     private sealed record Limit(string Member, string Parameters, string Key, LimitPart[] Parts, bool Minimum, int Line);
-    private static readonly (string Path, string Member, bool Minimum)[] Locations =
+    internal static readonly (string Path, string Member, bool Minimum)[] Locations =
     [
-        ("build-tools/release/MergeCheck.cs", "CheckResult", true),
-        ("build-tools/release/PlcReleaseChecks.cs", "BuildReleaseCountRules", true),
-        ("build-tools/release/PrepareChecks.cs", "RequirePreparedFoundationApproval", true),
-        ("build-tools/release/SuiteHang.cs", "Timeout", false),
-        ("build-tools/release/PublishPrepared.cs", "RemainingMilliseconds", false)
+        ("eng/release/MergeCheck.cs", "CheckResult", true),
+        ("eng/release/PlcReleaseChecks.cs", "BuildReleaseCountRules", true),
+        ("eng/release/PrepareChecks.cs", "RequirePreparedFoundationApproval", true),
+        ("eng/release/SuiteHang.cs", "Timeout", false),
+        ("eng/release/PublishPrepared.cs", "RemainingMilliseconds", false)
     ];
 
     private static IEnumerable<Limit> Limits(string source, CheckChange change)

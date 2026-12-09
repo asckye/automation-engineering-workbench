@@ -12,7 +12,7 @@
 
 约束：
 
-- 构建和发布自动化只用 C#（`build-tools/release`），仓库拒绝新增 PowerShell、batch 和 cmd 文件，也不新增 `.mjs` 构建脚本。
+- 构建和发布自动化只用 C#（`eng/release`），仓库拒绝新增 PowerShell、batch 和 cmd 文件，也不新增 `.mjs` 构建脚本。
 - 2026-10-22 调查时开发机没有 Node.js，也没有 archify 副本；Codex 沙箱没有 Node 和网络。
 - 生成的 HTML 内嵌 archify 查看器代码（需核实为 MIT）和 JetBrains Mono 的 WOFF2 子集（SIL OFL 1.1）。
 - 图不能写入工具数量等随代码变化的数值（文档写作规范第 9 节）。
@@ -28,7 +28,7 @@
 采用选项 3。
 
 - 位置：每张图一个目录 `docs/diagrams/<名称>/`，含 `<名称>.json`（archify JSON，`meta.locale` 为 `zh-CN`）、`<名称>.html`（生成结果）和 `<名称>.provenance.json`（archify 版本、技能锁哈希、打过字体补丁的模板 SHA-256、JSON 与 HTML 的 SHA-256、图类型、四道检查结果）。
-- 生成：新增 `build-tools/release` 命令 `diagrams`。生成模式找到 Node，核对已安装技能与锁一致，用 C# 给模板打 Maple Mono 字体补丁，运行 archify `finalize`，要求 validate、deliver、check、browser-check 四道检查全部通过后写来源记录。archify 的回执写到已被忽略的 `bin-build/archify/`。
+- 生成：新增 `eng/release` 命令 `diagrams`。生成模式找到 Node，核对已安装技能与锁一致，用 C# 给模板打 Maple Mono 字体补丁，运行 archify `finalize`，要求 validate、deliver、check、browser-check 四道检查全部通过后写来源记录。archify 的回执写到已被忽略的 `bin-build/archify/`。
 - 核对：`diagrams -Check` 不需要 Node，只核对 JSON、HTML 与来源记录的哈希一致、HTML 的生成器版本等于锁定版本、没有外部脚本或样式地址、仓库中没有回执文件。`check-repository` 调用该检查；CI、`check-all`、发布和打包都不运行 archify。
 - 依赖：Node.js LTS 与 archify 技能只装在开发机上，安装时关闭遥测；根目录跟踪 `skills-lock.json`。技能版本升级按依赖变更审查。仓库中不放 `package.json` 或 `node_modules`。
 - 文字为权威：图是对应文档章节的可视化，两者在同一批次一起改；图中不写工具数量和其他生成数值。

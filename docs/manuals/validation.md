@@ -6,12 +6,12 @@
 
 ## 合并检查
 
-维护者于 2026-11-16 决定：新增源码行不得超过 160 字符；修改行只有在超过 160 字符，且旧行未超限或比旧行更长时才失败。同一差异块的新旧行数相等时按位置配对，否则每个新行与该块最长的删除行比较；没有删除行时按新增行处理。每次 `merge-check` 运行 `wrap-long-lines -Check -Base master`（指定 `-Base` 时复用该基准），只检查相对 merge-base 的新增、修改行，包括未跟踪源码，纯重命名不计入。对改动的文件运行 `dotnet run --project build-tools/release -- wrap-long-lines -Path <file>` 整理长行；生成文件和源码表格不计入门禁；行级例外只在内存中格式化后仍有超限片段，且这些片段均属于格式器报告的保留例外时豁免，命令输出列出排除范围，日志位于 `bin-build/merge-check/suites/pipeline/`。
+维护者于 2026-11-16 决定：新增源码行不得超过 160 字符；修改行只有在超过 160 字符，且旧行未超限或比旧行更长时才失败。同一差异块的新旧行数相等时按位置配对，否则每个新行与该块最长的删除行比较；没有删除行时按新增行处理。每次 `merge-check` 运行 `wrap-long-lines -Check -Base master`（指定 `-Base` 时复用该基准），只检查相对 merge-base 的新增、修改行，包括未跟踪源码，纯重命名不计入。对改动的文件运行 `dotnet run --project eng/release -- wrap-long-lines -Path <file>` 整理长行；生成文件和源码表格不计入门禁；行级例外只在内存中格式化后仍有超限片段，且这些片段均属于格式器报告的保留例外时豁免，命令输出列出排除范围，日志位于 `bin-build/merge-check/suites/pipeline/`。
 
 合并门 `merge-check` 使用普通 `dotnet build` 和 `dotnet test` 构建、测试受影响的项目，再检查生成内容和仓库规则。FAST-GATE 目标约 10 分钟；2026-11-05 宽范围改动实测 731 秒（约 12 分钟），优化前约 21 分钟。从仓库根目录运行以下命令。
 
 ```powershell
-dotnet run --project build-tools/release -- merge-check
+dotnet run --project eng/release -- merge-check
 ```
 
 从选择项目起，`merge-check` 的默认总时限由实际并行度决定。并行度大于 1 时为 90 分钟，`-MaxParallelism 1` 或自动算出的并行度为 1 时为 270 分钟。显式指定的 `-TimeoutMinutes <正整数>` 在两种情况下都按原值生效。
@@ -45,7 +45,7 @@ dotnet test tests/WorkerChannel/TiaMcp.WorkerChannel.Tests/TiaMcp.WorkerChannel.
 
 ## 自动审查检查
 
-这些检查由 `build-tools/release` 实现；保留现有分析器棘轮，不另建基线或分析器作业。
+这些检查由 `eng/release` 实现；保留现有分析器棘轮，不另建基线或分析器作业。
 
 | 检查 | 执行位置 | 选择条件 | 合并门成本 |
 |---|---|---|---|
@@ -64,10 +64,10 @@ dotnet test tests/WorkerChannel/TiaMcp.WorkerChannel.Tests/TiaMcp.WorkerChannel.
 实现者不能批准自己的发现。任务说明应在实现前列出计划修改的断言、阈值或用例及原因。主导审查者将当前发现逐项与该说明核对，确认没有超出已批准范围后记录；`-Reason` 必填且不得为空，应写任务说明或维护者决定的名称。它是审查引用，不代表工具能验证决定内容。示例：
 
 ```powershell
-dotnet run --project build-tools/release -- check-loosening -Base master -RecordApprovals -Task TASK-ID -Reason "TASK-ID.md：维护者批准的断言变更" -MaintainerDate 2026-11-04
+dotnet run --project eng/release -- check-loosening -Base master -RecordApprovals -Task TASK-ID -Reason "TASK-ID.md：维护者批准的断言变更" -MaintainerDate 2026-11-04
 ```
 
-审批保存到 [`approved-check-changes.json`](../../build-tools/release/baselines/approved-check-changes.json)，格式为 `{"format":2,"tasks":[]}`；每组包含 `task`、`maintainerDate`、`reason`，以及具有精确 `path`、`kind`、`identifier` 的 `items`。用 `-ApprovalOutput <file>` 可先写到草稿。记录命令不自动批准或提交：审查生成项后，只提交审批文件，英文提交主题必须以 `Record maintainer approval` 开头。检查单独列出新增审批及来源违规。审批文件的每次修改，无论是否同时修改代码，都必须来自这种独立审批提交；未提交编辑、只有 JSON 的普通提交、混合提交均不能批准发现，删除或只改格式也报告来源违规。记录命令拒绝当前差异中不存在的新增审批项（包括手改的未提交审批和已有输出草稿中的额外项）；已提交且来源有效的历史审批仍保留。缺少 `-Reason` 时不写入文件，也没有默认批准理由。不支持格式 1、通配符或整类豁免。
+审批保存到 [`approved-check-changes.json`](../../eng/release/baselines/approved-check-changes.json)，格式为 `{"format":2,"tasks":[]}`；每组包含 `task`、`maintainerDate`、`reason`，以及具有精确 `path`、`kind`、`identifier` 的 `items`。用 `-ApprovalOutput <file>` 可先写到草稿。记录命令不自动批准或提交：审查生成项后，只提交审批文件，英文提交主题必须以 `Record maintainer approval` 开头。检查单独列出新增审批及来源违规。审批文件的每次修改，无论是否同时修改代码，都必须来自这种独立审批提交；未提交编辑、只有 JSON 的普通提交、混合提交均不能批准发现，删除或只改格式也报告来源违规。记录命令拒绝当前差异中不存在的新增审批项（包括手改的未提交审批和已有输出草稿中的额外项）；已提交且来源有效的历史审批仍保留。缺少 `-Reason` 时不写入文件，也没有默认批准理由。不支持格式 1、通配符或整类豁免。
 
 ### 安全规则和漏洞扫描
 
@@ -101,11 +101,11 @@ dotnet run --project build-tools/release -- check-loosening -Base master -Record
 主导代理可在 `prepare` 前或收到真机结果后按需运行：
 
 ```powershell
-dotnet run --project build-tools/release -- scorecard
-dotnet run --project build-tools/release -- scorecard -Base v4.0.0-beta.2 -Output bin-build/scorecard-review -ReviewedSample 4
+dotnet run --project eng/release -- scorecard
+dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-build/scorecard-review -ReviewedSample 4
 ```
 
-该命令只读源码和已有结果，不启动测量作业，不进入 `merge-check` 或 `prepare`，不阻塞合并或发布。除选项错误返回 64 外返回 0；输出失败会打印原因。可用 `-PublicApiRoot <目录>` 指定本地八版 SDK，`-Previous <scorecard.json>` 指定比较报告，`-Seed <文本>` 指定抽样种子。分档是待批准的建议，见 [ScorecardBands.cs](../../build-tools/release/ScorecardBands.cs)。报告不设总分；每个维度采用其已测指标最低分，有缺失项则标为 `partial`。
+该命令只读源码和已有结果，不启动测量作业，不进入 `merge-check` 或 `prepare`，不阻塞合并或发布。除选项错误返回 64 外返回 0；输出失败会打印原因。可用 `-PublicApiRoot <目录>` 指定本地八版 SDK，`-Previous <scorecard.json>` 指定比较报告，`-Seed <文本>` 指定抽样种子。分档是待批准的建议，见 [ScorecardBands.cs](../../eng/release/ScorecardBands.cs)。报告不设总分；每个维度采用其已测指标最低分，有缺失项则标为 `partial`。
 
 默认输出为主检出的 `bin-build/scorecard/<yyyyMMdd-HHmmss>-<sha>/`，包括 `scorecard.md`、`scorecard.json` 和 `sample.txt`；两个报告均记录耗时，默认比较该目录下最近的已有报告。主检出通过 Git 的公共目录定位，失败时使用当前根目录。`sample.txt` 从基准（默认最近的 `v*` 标签）到 HEAD 变动的 `src/**/*.cs` 按 SHA-256 确定十个文件，默认种子为发布标签；独立 AI 审查者按名字清楚、注释解释原因、方法单一职责和周边一致性评分，再以 `-ReviewedSample` 填入平均分。命令本身不调用 AI。
 
@@ -130,7 +130,7 @@ dotnet run --project build-tools/release -- scorecard -Base v4.0.0-beta.2 -Outpu
 | `operator-host` | 68 | 0 |
 | `generation-planning` | 260 | 0 |
 | `generation-model` | 129 | 0 |
-| `release-tool` | 720 | 0 |
+| `release-tool` | 739 | 0 |
 | `kept-code` | 5,155 | 0 |
 | `version-policy` | 10 | 0 |
 | `write-guard` | 8 | 0 |
@@ -206,9 +206,9 @@ dotnet run --project build-tools/release -- scorecard -Base v4.0.0-beta.2 -Outpu
 工具示例只在 `reference/tool-examples` 维护。示例变更后，从仓库根目录依次生成，再构建与检查八版检索及功能：
 
 ```powershell
-dotnet run --project build-tools/release -- generate-catalogs
-dotnet run --project build-tools/release -- generate-tool-usage
-dotnet run --project build-tools/release -- generate-tool-counts
+dotnet run --project eng/release -- generate-catalogs
+dotnet run --project eng/release -- generate-tool-usage
+dotnet run --project eng/release -- generate-tool-counts
 ```
 
 各生成器的 `-Check` 逐字节检查。迁移表使用 `generate-release-migration`。工具定义有意改变时，用正式捕获命令生成新契约并逐项审查差异；不手改哈希。规划 golden 需要更新时先运行上述两个生成器，设置 `TIA_MCP_UPDATE_GOLDEN=1`，直接运行 `dotnet test tests/Generation/TiaMcp.Generation.Planning.Tests -c Debug --filter FullyQualifiedName~Golden`。每个重生成用例写完计划和 SCL 后都会报错，提示 golden 已重生成。审查 [Golden 目录](../../tests/Generation/TiaMcp.Generation.Planning.Tests/Golden)的字节差异，清除变量，再运行 `test-suites -Suite generation-planning` 验证。设置该变量期间，`test-suites`、`merge-check` 和 `prepare` 均会拒绝启动。
@@ -224,7 +224,7 @@ dotnet run --project build-tools/release -- generate-tool-counts
 文档变更检查每个改动文件的链接、锚点、路径、命令参数与工具适用版本。新增、移动或删除文件还须执行：
 
 ```powershell
-dotnet run --project build-tools/release -- check-repository -NoBinaries
+dotnet run --project eng/release -- check-repository -NoBinaries
 ```
 
 仓库静态检查保留交付布局、工具调用、适配器边界、吞异常说明、注释与 MCP 文本、版本与生成内容漂移检查。分析器报告和完整程序集校验按受影响范围执行。静态包检查不等于二进制包已通过测试。

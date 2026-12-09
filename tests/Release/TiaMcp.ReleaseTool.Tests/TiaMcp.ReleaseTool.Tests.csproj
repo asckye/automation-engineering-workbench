@@ -12,6 +12,6 @@
     <Compile Include="../../Shared/SourceFamily.cs" Link="Shared/SourceFamily.cs" />
     <Compile Include="../../Shared/DecoderRuntimeFixture.cs" Link="Shared/DecoderRuntimeFixture.cs" />
     <None Update="Vectors/*.json" CopyToOutputDirectory="PreserveNewest" />
-    <ProjectReference Include="../../../build-tools/release/TiaMcp.ReleaseTool.csproj" />
+    <ProjectReference Include="../../../eng/release/TiaMcp.ReleaseTool.csproj" />
   </ItemGroup>
 </Project>

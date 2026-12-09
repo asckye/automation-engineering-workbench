@@ -449,7 +449,7 @@ public sealed class PrepareChecksTests
                 () => PrepareChecks.Execute(context, package, new([new("fixture", () => new("fixture", 0, "passed", ""))]), runtimeCheck: () => { })));
         }
         finally { Console.SetOut(saved); }
-        Assert.Contains("dotnet run --no-build --project build-tools/release -- upload-draft -Version " + context.Version, output.ToString());
+        Assert.Contains("dotnet run --no-build --project eng/release -- upload-draft -Version " + context.Version, output.ToString());
         Assert.DoesNotContain("suite-", output.ToString());
         Assert.DoesNotContain("publish-prepared", output.ToString());
     }

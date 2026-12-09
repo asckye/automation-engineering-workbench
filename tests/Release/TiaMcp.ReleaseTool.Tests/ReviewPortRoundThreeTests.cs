@@ -32,7 +32,7 @@ public sealed class ReviewPortRoundThreeTests
     {
         const string before = "class C { bool CheckResult() => passed >= 36 && rejected >= 5; }";
         const string after = "class C { bool CheckResult() => passed >= 36; }";
-        Assert.Contains(CheckLoosening.Scan([Change(before, after, "build-tools/release/MergeCheck.cs")]),
+        Assert.Contains(CheckLoosening.Scan([Change(before, after, "eng/release/MergeCheck.cs")]),
             row => row.Kind == "gate-removed");
     }
 

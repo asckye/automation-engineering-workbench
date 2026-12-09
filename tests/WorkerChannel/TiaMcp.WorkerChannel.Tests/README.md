@@ -1,6 +1,6 @@
 # Foundation protocol 2 regression
 
-Run `dotnet run --project build-tools/release -- test-suites -Suite worker-channel` from the
+Run `dotnet run --project eng/release -- test-suites -Suite worker-channel` from the
 repository root (minimum 275 passed, zero skipped). The tests exercise the actual
 shared channel, including the synthetic `TiaMcp.WorkerChannel.TransportFixture` child
 process. No Siemens reference, TIA process, PLC or network service is used.

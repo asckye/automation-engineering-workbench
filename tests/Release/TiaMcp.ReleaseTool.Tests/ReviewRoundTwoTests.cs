@@ -173,10 +173,10 @@ public sealed class ReviewRoundTwoTests
         const string empty = "{\"format\":2,\"tasks\":[]}";
         tree.Write(CheckChangeApprovals.RelativePath, empty);
         CheckChangeApprovals.Record(tree.Root, "TASK-1", "2026-11-02", "Review pending",
-            [new("build-tools/release/baselines/analyzer-warnings-baseline.json", "baseline-grown", "new", "added")], null);
+            [new("eng/release/baselines/analyzer-warnings-baseline.json", "baseline-grown", "new", "added")], null);
         CommandResult Git(string[] args) => new(0, args[0] == "merge-base" ? "base" : args[0] == "show" ? empty : "", "");
         var audit = CheckChangeApprovals.Audit(tree.Root, "base",
-            [Change("{}", "{\"entries\":[{}]}", "build-tools/release/baselines/analyzer-warnings-baseline.json")], Git);
+            [Change("{}", "{\"entries\":[{}]}", "eng/release/baselines/analyzer-warnings-baseline.json")], Git);
         Assert.Single(audit.Added);
         Assert.Single(audit.Unauthorized);
     }

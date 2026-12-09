@@ -85,7 +85,7 @@ internal static class Program
 
     private static void PrintUsage()
     {
-        Console.WriteLine("Usage: dotnet run --project build-tools/release -- <command> [options]");
+        Console.WriteLine("Usage: dotnet run --project eng/release -- <command> [options]");
         Console.WriteLine("Commands: " + string.Join(", ", CommandLine.Commands));
     }
 }

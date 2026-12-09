@@ -10,7 +10,7 @@ internal static class FileBasedPrograms
     {
         // Ignore generated outputs and third-party sources. A directive/shebang
         // identifies a file app even below a project that explicitly excludes it.
-        var files = new[] { "scripts", "src", "tests", "build-tools", "eng" }.SelectMany(directory => SourceCheck.Files(Path.Combine(root, directory)))
+        var files = new[] { "scripts", "src", "tests", "eng" }.SelectMany(directory => SourceCheck.Files(Path.Combine(root, directory)))
             .Concat(Directory.EnumerateFiles(root, "*.cs"));
         return files.Where(path => path.EndsWith(".cs", StringComparison.Ordinal)).Where(path =>
         {

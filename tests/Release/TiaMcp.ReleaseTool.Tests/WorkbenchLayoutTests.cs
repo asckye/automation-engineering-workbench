@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using TiaMcp.BuildCommon;
 using TiaMcp.ReleaseTool;
@@ -61,10 +62,10 @@ public sealed class WorkbenchLayoutTests
     {
         string root = Root;
         var tracked = Tracked(root);
-        var literals = HardCodedPaths(root, "build-tools/release", "src/Workbench/").ToList();
+        var literals = HardCodedPaths(root, "eng/release", "src/Workbench/").ToList();
         Assert.NotEmpty(literals);
         Assert.Empty(literals.Where(item => !tracked.Contains(item.Path)).Select(item => item.File + ": " + item.Path));
-        Assert.Empty(HardCodedPaths(root, "build-tools/release", "src/Studio/").Select(item => item.File + ": " + item.Path));
+        Assert.Empty(HardCodedPaths(root, "eng/release", "src/Studio/").Select(item => item.File + ": " + item.Path));
     }
 
     [Fact]
@@ -73,29 +74,42 @@ public sealed class WorkbenchLayoutTests
         string root = Root;
         var tracked = Tracked(root);
         foreach (var moved in new[] { "eng/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj", "eng/native-call-weaver/NativeCallWeaver.csproj",
-            "eng/native-call-weaver/Weaver.cs", "eng/assets/AppIcon.ico", "eng/bundled-dotnet.json", "eng/TiaPortalOpenness.Offline.slnf" })
+            "eng/native-call-weaver/Weaver.cs", "eng/assets/AppIcon.ico", "eng/bundled-dotnet.json", "eng/TiaPortalOpenness.Offline.slnf",
+            "eng/release/TiaMcp.ReleaseTool.csproj", "eng/release/Program.cs", "eng/release/dead-reference-policy.json",
+            "eng/release/prerelease-translations.json", CheckChangeApprovals.RelativePath, AnalyzerWarnings.BaselinePath, PrereleaseNotes.TranslationsPath })
             Assert.Contains(moved, tracked);
-        // The old spellings are assembled here so that this file does not match itself.
-        string old = "build-tools";
-        var oldNames = new[] { "common", "native-call-weaver", "assets", "bundled-dotnet", "TiaPortalOpenness.Offline" };
-        Assert.DoesNotContain(tracked, path => oldNames.Any(name => path.StartsWith(old + "/" + name, StringComparison.Ordinal)));
-        var engLiterals = HardCodedPaths(root, "build-tools/release", "eng/").ToList();
+        // The old folder name is assembled here so that this file does not match itself.
+        string old = "build" + "-tools";
+        Assert.DoesNotContain(tracked, path => path.StartsWith(old + "/", StringComparison.Ordinal));
+        var engLiterals = HardCodedPaths(root, "eng/release", "eng/").ToList();
         Assert.Contains(engLiterals, item => item.Path == "eng/bundled-dotnet.json" && item.File.EndsWith("/PrepareContents.cs", StringComparison.Ordinal));
         Assert.Contains(engLiterals, item => item.Path == "eng/bundled-dotnet.json" && item.File.EndsWith("/PrepareBuild.cs", StringComparison.Ordinal));
         Assert.Contains(engLiterals, item => item.Path == "eng/TiaPortalOpenness.Offline.slnf"
             && item.File.EndsWith("/DeveloperBuilds.cs", StringComparison.Ordinal));
+        Assert.Contains(engLiterals, item => item.Path == CheckChangeApprovals.RelativePath);
+        Assert.Contains(engLiterals, item => item.Path == "eng/release/TiaMcp.ReleaseTool.csproj");
         Assert.Empty(engLiterals.Where(item => !tracked.Contains(item.Path)).Select(item => item.File + ": " + item.Path));
-        var spellings = oldNames
-            .SelectMany(name => new[] { old + "/" + name, old + "\\" + name, old + "\\\\" + name }).ToArray();
+        // History that keeps the old name on purpose: the approval ledger, archived docs and task records, the delivery policy's
+        // legacy-cleanup prefix (it removes the folder from old installs) and a captured list of real master commit subjects.
+        var history = new Dictionary<string, int>(StringComparer.Ordinal)
+        {
+            [DeliveryRules.PolicyPath] = 1,
+            ["tests/Release/TiaMcp.ReleaseTool.Tests/Vectors/Scorecard/review-subjects.txt"] = 1
+        };
+        var prefixes = JsonNode.Parse(File.ReadAllText(Path.Combine(root, DeliveryRules.PolicyPath)))!["legacyCleanup"]!["prefixes"]!.AsArray();
+        Assert.Contains(old + "/", prefixes.Select(prefix => (string?)prefix));
         var offenders = new List<string>();
         foreach (var path in tracked)
         {
+            // The progress log and the decision records are dated history like docs/archive: they describe the move itself.
             if (path.StartsWith("docs/archive/", StringComparison.Ordinal) || path.StartsWith("bin-build/", StringComparison.Ordinal)
-                || path == "build-tools/release/baselines/approved-check-changes.json") continue;
+                || path.StartsWith("docs/standards/decisions/", StringComparison.Ordinal) || path == "docs/plan/progress.md"
+                || path == CheckChangeApprovals.RelativePath) continue;
             string full = Path.Combine(root, path);
             if (!File.Exists(full)) continue;
             string text = File.ReadAllText(full, System.Text.Encoding.Latin1);
-            if (spellings.Any(spelling => text.Contains(spelling, StringComparison.Ordinal))) offenders.Add(path);
+            int count = Regex.Matches(text, Regex.Escape(old), RegexOptions.IgnoreCase).Count;
+            if (count > history.GetValueOrDefault(path)) offenders.Add(path + " (" + count + ")");
         }
         Assert.Empty(offenders);
     }

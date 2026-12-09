@@ -79,7 +79,7 @@ internal static class ReviewChangeSet
     }
 
     internal static bool Regenerated(string path) =>
-        path == "build-tools/release/baselines/tia-feature-expectations.json" ||
+        path == "eng/release/baselines/tia-feature-expectations.json" ||
         path.StartsWith("manifest/", StringComparison.Ordinal) && path.Contains("contracts", StringComparison.Ordinal) &&
             path.Contains("/baseline/", StringComparison.Ordinal) ||
         Path.GetExtension(path) is not (".cs" or ".py" or ".csproj" or ".props" or ".targets" or

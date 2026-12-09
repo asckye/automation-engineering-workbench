@@ -81,7 +81,7 @@ public sealed class Round3DecoderBuildTests
     {
         using var tree = new StaticTree();
         var error = Assert.Throws<InvalidOperationException>(() => DecoderRuntimeFixture.Prepare(tree.Root, null, null));
-        Assert.Contains("dotnet run --project build-tools/release -- prepare-decoder-python -Python", error.Message);
+        Assert.Contains("dotnet run --project eng/release -- prepare-decoder-python -Python", error.Message);
         Assert.Contains(DecoderRuntimeFixture.RuntimeVariable, error.Message);
     }
 

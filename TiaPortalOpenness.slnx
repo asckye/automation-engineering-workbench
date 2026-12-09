@@ -1,5 +1,5 @@
 <Solution>
-  <!-- PlcWorker is built per TiaReleaseKey by the build-tools/release build-plc-workers command; it has no default release. -->
+  <!-- PlcWorker is built per TiaReleaseKey by the eng/release build-plc-workers command; it has no default release. -->
   <!-- Offline filter: Windows/.NET 10 SDK required for Studio. No Siemens assemblies required.
        Registered xunit suites use the release-tool test-suites command; unregistered console suites require dotnet run. -->
   <Folder Name="/Engine/">
@@ -81,7 +81,7 @@
   <Folder Name="/Tools/">
     <Project Path="scripts/diagnostics/TiaMcp.DiagnosticClients/TiaMcp.DiagnosticClients.csproj" />
     <Project Path="src/Updater/TiaMcp.Updater.csproj" />
-    <Project Path="build-tools/release/TiaMcp.ReleaseTool.csproj" />
+    <Project Path="eng/release/TiaMcp.ReleaseTool.csproj" />
     <Project Path="eng/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj" />
     <Project Path="src/Tools/WriteGuard/TiaMcp.WriteGuard.csproj" />
     <Project Path="src/Tools/PluginLauncher/TiaMcp.PluginLauncher.csproj" />

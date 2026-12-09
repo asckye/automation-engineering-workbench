@@ -165,7 +165,7 @@ internal static partial class MergeCheck
                     foreach (var suite in group) Suite(suite.Key, path);
                 }
             if (Under(path, "scripts") && !Under(path, "scripts/ecosystem") && !Under(path, "scripts/operations")) { mapped = true; Suite("release-tool", path); }
-            if (Under(path, "build-tools/release")) { mapped = true; Suite("release-tool", path); }
+            if (Under(path, "eng/release")) { mapped = true; Suite("release-tool", path); }
             if (!mapped || Under(path, "scripts/ecosystem") || Under(path, "scripts/operations")) Everything(path);
         }
         Suite("source-contracts", "non-docs change");

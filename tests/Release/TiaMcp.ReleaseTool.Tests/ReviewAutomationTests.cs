@@ -110,8 +110,8 @@ public sealed class ReviewAutomationTests
     }
 
     [Theory]
-    [InlineData("build-tools/release/baselines/response-envelope-baseline.json", "{\"counts\":{\"x\":2}}", "{\"counts\":{\"x\":3}}", "baseline-grown")]
-    [InlineData("build-tools/release/baselines/analyzer-warnings-baseline.json", "{\"entries\":[{\"fingerprint\":\"one\"}]}",
+    [InlineData("eng/release/baselines/response-envelope-baseline.json", "{\"counts\":{\"x\":2}}", "{\"counts\":{\"x\":3}}", "baseline-grown")]
+    [InlineData("eng/release/baselines/analyzer-warnings-baseline.json", "{\"entries\":[{\"fingerprint\":\"one\"}]}",
                 "{\"entries\":[{\"fingerprint\":\"one\"},{\"fingerprint\":\"two\"}]}", "baseline-grown")]
     [InlineData("tests/test-suites.json", "{\"one\":{\"timeoutSeconds\":30}}", "{\"one\":{\"timeoutSeconds\":60}}", "limit-raised")]
     public void KnownLimitsAndRatchetsCannotGrow(string path, string before, string after, string kind)
@@ -129,7 +129,7 @@ public sealed class ReviewAutomationTests
         "bool RequirePreparedFoundationApproval() => checks != 29;")]
     public void SourceTimeoutsAndBudgetMultipliersCannotGrow(string file, string before, string after)
     {
-        string path = "build-tools/release/" + file;
+        string path = "eng/release/" + file;
         Assert.NotEmpty(CheckLoosening.Scan([Change("class C { " + before + " }", "class C { " + after + " }", path)]));
         Assert.Empty(CheckLoosening.Scan([Change("class C { " + after + " }", "class C { " + before + " }", path)]));
     }

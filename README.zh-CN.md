@@ -98,7 +98,7 @@
 仓库仅维护 `master` 分支，运行二进制通过 GitHub Releases 分发而不纳入 Git 跟踪。配置好文档规定的官方 SDK 目录与固定版本伴随 Python 环境后，可在干净工作树根目录按 `Version.props` 当前版本（`4.4.0`）构建并打包全部八个版本：
 
 ```powershell
-dotnet run --project build-tools/release -- prepare -Version 4.4.0 -BuildOnly -PublicApiRoot <SDK-root> -Python <python.exe>
+dotnet run --project eng/release -- prepare -Version 4.4.0 -BuildOnly -PublicApiRoot <SDK-root> -Python <python.exe>
 ```
 
 `-BuildOnly` 仅编译并生成八版交付目录，不执行完整发布门禁，也不封存正式候选包。

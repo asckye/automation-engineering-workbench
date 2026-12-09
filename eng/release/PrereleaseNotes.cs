@@ -15,7 +15,7 @@ internal static class PrereleaseNotes
     internal const string Chinese = "## 中文";
     internal const string English = "## English";
     internal const string ChineseHeading = "## 尚待 TIA Portal 真机验证";
-    internal const string TranslationsPath = "build-tools/release/prerelease-translations.json";
+    internal const string TranslationsPath = "eng/release/prerelease-translations.json";
     internal const string LedgerPath = "docs/reference/real-machine-ledger.md";
     internal const string ChecklistPath = "docs/reference/api-audit-vm-checklist.md";
     // Neither source ships in the package, so the notes link to them on GitHub.

@@ -596,8 +596,8 @@ public sealed class GeneratorTests
     [Fact]
     public void SingleWriterOwnershipIsExplicit()
     {
-        Assert.Contains("ToolProfiles", CatalogGenerator.Resource); Assert.DoesNotContain("ToolProfiles", Source(Root, "build-tools/release/ToolUsageGenerator.cs"));
-        var audits = Source(Root, "build-tools/release/CatalogAudits.cs"); Assert.DoesNotContain("results[\"manifest/version-tools.json\"]", audits); Assert.DoesNotContain("results[\"docs/reference/version-tool-catalog.md\"]", audits);
+        Assert.Contains("ToolProfiles", CatalogGenerator.Resource); Assert.DoesNotContain("ToolProfiles", Source(Root, "eng/release/ToolUsageGenerator.cs"));
+        var audits = Source(Root, "eng/release/CatalogAudits.cs"); Assert.DoesNotContain("results[\"manifest/version-tools.json\"]", audits); Assert.DoesNotContain("results[\"docs/reference/version-tool-catalog.md\"]", audits);
         Assert.Contains("audit-tool-usage is the only writer", Source(Root, "scripts/checks/Test-ToolUsage.py"));
     }
     [Fact]

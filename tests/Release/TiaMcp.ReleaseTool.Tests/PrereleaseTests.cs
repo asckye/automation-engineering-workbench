@@ -12,7 +12,7 @@ public sealed partial class PrereleaseTests
         get
         {
             for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
-                if (File.Exists(Path.Combine(directory.FullName, "Version.props")) && Directory.Exists(Path.Combine(directory.FullName, "build-tools/release"))) return directory.FullName;
+                if (File.Exists(Path.Combine(directory.FullName, "Version.props")) && Directory.Exists(Path.Combine(directory.FullName, "eng/release"))) return directory.FullName;
             throw new DirectoryNotFoundException("repository root");
         }
     }

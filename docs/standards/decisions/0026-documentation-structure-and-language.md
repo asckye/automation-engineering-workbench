@@ -46,7 +46,7 @@
 | 代理说明 | `CLAUDE.md`、`AGENTS.md` | 中文 |
 | MCP 可见文本与插件技能 | 工具描述、`GetToolUsage`、`plugin/skill/SKILL.md` | 英文 |
 | GitHub 社区文件 | `.github/*.md`、PR 与 Issue 模板 | 英文，写明欢迎中文 |
-| 代码旁说明 | `src/**`、`tests/**`、`build-tools/**` 下的 README | 英文 |
+| 代码旁说明 | `src/**`、`tests/**`、`eng/**` 下的 README | 英文 |
 | 冻结文件 | `manifest/history/contracts-v3/README.md` 等 | 保持原样 |
 
 - 改写现有文档时同时采用维护者 2026-11-01 的用词决定：TIA Portal 的项目写“项目”；工作台界面和用户文档对 MCP 宿主及其 worker 的总称写“服务”；开发文档按对象写 FoundationHost、宿主或 worker。
@@ -64,7 +64,7 @@
   - 文档规范更新前，新写的开发文档已按本决定使用中文。
   - 开发目录不随包的样例测试加入仓库检查（只收紧）。
 - 验证方式：
-  - 每个批次运行 `dotnet run --project build-tools/release -- check-repository -NoBinaries` 与文档方案列出的文档关卡，链接和锚点全部通过。
+  - 每个批次运行 `dotnet run --project eng/release -- check-repository -NoBinaries` 与文档方案列出的文档关卡，链接和锚点全部通过。
   - 纯搬迁提交用 `git diff -M` 确认 100% 相似。
   - 交付规则不包含新开发目录，由样例测试证明。
 

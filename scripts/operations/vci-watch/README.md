@@ -9,7 +9,7 @@
 5. 初次保留 `autoCompile=false`，在授权的测试环境手动核对导出与本地提交，再注册任务。
 
 ```powershell
-dotnet run --project build-tools/release -- publish-vci-watch -NuGetConfig <offline-nuget.config>
+dotnet run --project eng/release -- publish-vci-watch -NuGetConfig <offline-nuget.config>
 bin-build/vci-watch/watch.exe --config bin-build/vci-watch/config.json
 bin-build/vci-watch/watch.exe --register-task
 bin-build/vci-watch/watch.exe --register-task --interval-minutes 30

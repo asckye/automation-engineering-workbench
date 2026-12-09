@@ -15,7 +15,7 @@ Native implementations live in [Native](Native), API-independent DTOs and interf
 From a clean checkout, `prepare -BuildOnly` builds and packages all eight releases. Match `-Version` to `Version.props` and supply the local licensed SDK root and pinned decoder Python required by the [release manual](../../docs/manuals/release.md):
 
 ```powershell
-dotnet run --project build-tools/release -- prepare -Version <version> -BuildOnly -PublicApiRoot <eight-version-sdk-root> -Python <absolute-python.exe>
+dotnet run --project eng/release -- prepare -Version <version> -BuildOnly -PublicApiRoot <eight-version-sdk-root> -Python <absolute-python.exe>
 ```
 
 An individual adapter can be built against its exact SDK, for example:

@@ -32,7 +32,7 @@ internal static class MergeCheckRuns
 
         var head = CleanRevision(git);
         var path = Path.Combine(Scorecard.PrimaryCheckout(root, git), RelativePath);
-        const string remedy = "Run dotnet run --project build-tools/release -- merge-check -All on the clean candidate commit.";
+        const string remedy = "Run dotnet run --project eng/release -- merge-check -All on the clean candidate commit.";
         try
         {
             if (head != null && File.Exists(path))

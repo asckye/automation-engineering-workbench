@@ -40,7 +40,7 @@ __pycache__/
 /*.7z
 /*.zip
 
-# 引擎与配置器的二进制不入库：本机 dotnet run --project build-tools/release -- build-release 生成，release 命令上传发布 ZIP
+# 引擎与配置器的二进制不入库：本机 dotnet run --project eng/release -- build-release 生成，release 命令上传发布 ZIP
 /runtime/
 /TiaOpenness.exe
 

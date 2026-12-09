@@ -19,7 +19,7 @@ public sealed class MergeCheckTests
         using var tree = new StaticTree();
         var sdk = WriteSdk(tree);
         var python = tree.Write("python.exe", "fixture");
-        Directory.CreateDirectory(Path.Combine(tree.Root, "build-tools"));
+        Directory.CreateDirectory(Path.Combine(tree.Root, "eng"));
         var registrations = DotnetSuites.LoadCatalog(Path.Combine(StaticCheckVectorTests.Root, "tests/test-suites.json"), StaticCheckVectorTests.Root);
         string[] derived = ["crash-evidence", "mcp-panel", "workbench-control", "workbench-vci-prefill"];
         var catalog = new JsonObject();
@@ -169,12 +169,22 @@ public sealed class MergeCheckTests
     [InlineData("src/FoundationHost/FoundationTools.cs", true)]
     [InlineData("src/Logic/Approval/ApprovalSettings.cs", true)]
     [InlineData("eng/msbuild/CodeAnalysis.props", true)]
-    [InlineData("build-tools/release/PrepareContents.cs", true)]
-    [InlineData("build-tools/release/TrendNotice.cs", false)]
+    [InlineData("eng/release/PrepareContents.cs", true)]
+    [InlineData("eng/release/TrendNotice.cs", false)]
     [InlineData("tests/FoundationHost/TiaMcp.Engine.Harness/TestApproval.cs", false)]
     [InlineData("scripts/checks/Test-ReleaseApprovalGate.py", false)]
     [InlineData("scripts/checks/Test-ResourceDiscovery.py", false)]
-    [InlineData("build-tools/release/ApprovalChecks.cs", true)]
+    [InlineData("eng/release/ApprovalChecks.cs", true)]
+    [InlineData("eng/release/PrepareBuild.cs", true)]
+    [InlineData("eng/release/BundleLayoutChecks.cs", true)]
+    [InlineData("eng/release/BundleManifestRequirements.cs", true)]
+    [InlineData("eng/release/PlcReleaseChecks.cs", true)]
+    [InlineData("eng/release/ReleaseCommands.cs", true)]
+    [InlineData("eng/release/PackageDependencies.cs", true)]
+    [InlineData("eng/release/CheckChangeApprovals.cs", true)]
+    [InlineData("eng/release/MergeCheck.cs", false)]
+    [InlineData("eng/release/baselines/approved-check-changes.json", false)]
+    [InlineData("eng/common/TiaMcp.BuildCommon/ApprovalText.cs", false)]
     [InlineData("src/Core/Protocol/Audit/AuditLog.cs", true)]
     [InlineData("src/Core/Protocol/Settings/ApprovalSettings.cs", true)]
     public void ApprovalHostChecksFollowAffectedInputs(string path, bool expected)
@@ -308,7 +318,7 @@ public sealed class MergeCheckTests
         var python = tree.Write("python.exe", "fixture");
         tree.Write("tests/test-suites.json", new JsonObject { ["fixture"] = Suite("tests/one.csproj") }.ToJsonString());
         tree.Write("tests/one.csproj", "<Project />");
-        Directory.CreateDirectory(Path.Combine(tree.Root, "build-tools"));
+        Directory.CreateDirectory(Path.Combine(tree.Root, "eng"));
         var fallback = Path.GetFullPath(tree.Write("main/bin-build/transport-parallelism-4.txt", "WinError 10055\n"));
         CommandResult Git(string[] args) => new(0, args[0] == "merge-base" ? "abc"
             : args[0] == "rev-parse" ? Path.Combine(tree.Root, "main", ".git") : "", "");
@@ -404,7 +414,7 @@ public sealed class MergeCheckTests
         tree.Write("scripts/b.cs", "#:project ../shared.csproj\nConsole.WriteLine(2);");
         tree.Write("src/Adapters/build/Test-AdapterInputs.cs", "Console.WriteLine(1);");
         tree.Write("src/Adapters/build/Test-WorkerIsolation.cs", "#:project ../../shared.csproj\nConsole.WriteLine(1);");
-        Directory.CreateDirectory(Path.Combine(tree.Root, "build-tools"));
+        Directory.CreateDirectory(Path.Combine(tree.Root, "eng"));
         const string project = "<Project><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>";
         tree.Write("tests/ordinary.csproj", project); tree.Write("tests/updater.csproj", project); tree.Write("tests/plc.csproj", project);
         var catalog = new JsonObject { ["ordinary"] = Suite("tests/ordinary.csproj"),
@@ -847,7 +857,7 @@ public sealed class MergeCheckTests
     {
         var catalog = Catalog();
         catalog["release-tool"]!["companions"] = new JsonArray("workbench-control");
-        var plan = Select(["build-tools/release/New.cs"], catalog);
+        var plan = Select(["eng/release/New.cs"], catalog);
         Assert.Contains("workbench-control", plan.Suites.Keys);
         Assert.DoesNotContain("studio-gui", plan.Suites.Keys);
         Assert.DoesNotContain("workbench-control", plan.Derived.Keys);
@@ -1124,7 +1134,7 @@ public sealed class MergeCheckTests
     public void EndToEndAccountsForEachFailureAndCanSucceed(string? failure, bool variant, bool foundation)
     {
         using var tree = new StaticTree();
-        foreach (var folder in new[] { "scripts", "src", "build-tools" }) Directory.CreateDirectory(Path.Combine(tree.Root, folder));
+        foreach (var folder in new[] { "scripts", "src", "eng" }) Directory.CreateDirectory(Path.Combine(tree.Root, folder));
         var sdk = WriteSdk(tree);
         var python = tree.Write("python.exe", "fixture");
         tree.Write("source.cs", "public class Source {}\n");
@@ -1187,7 +1197,7 @@ public sealed class MergeCheckTests
     public void WorkerChecksBuildFixturesAfterTheTableAndRunTransportAfterSuites()
     {
         using var tree = new StaticTree();
-        foreach (var folder in new[] { "scripts", "src", "build-tools" }) Directory.CreateDirectory(Path.Combine(tree.Root, folder));
+        foreach (var folder in new[] { "scripts", "src", "eng" }) Directory.CreateDirectory(Path.Combine(tree.Root, folder));
         var sdk = WriteSdk(tree);
         var python = tree.Write("python.exe", "fixture");
         const string source = "src/WorkerChannel/Channel.cs";

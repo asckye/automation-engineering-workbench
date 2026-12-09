@@ -22,16 +22,16 @@ Do not attach customer projects or credentials. Use the smallest reproducible sa
 4. For actual import/compile acceptance, report the selected test project/PLC, imported identities, compile error/warning counts and readback. A build or successful method return does not establish engineering success.
 5. Update affected docs and add user-visible changes to `CHANGELOG.md` using the existing format. Keep dates and versions accurate.
 
-Build outputs are not committed. Siemens SDKs come from a licensed local installation and are not distributed. The host merge gate is `dotnet run --project build-tools/release -- merge-check`; run `merge-check -All` before a release candidate. `prepare -Version <version>` builds, packages and checks the ZIP before uploading a private draft; `publish-prepared` publishes the candidate after maintainer confirmation. There is no nightly. A clean-tree `prepare -Version <version> -BuildOnly` builds and packages on any branch without creating a publishable candidate. Follow [validation](../docs/manuals/validation.md) and the [release workflow](../docs/manuals/release.md); source or test changes require refreshed matching evidence.
+Build outputs are not committed. Siemens SDKs come from a licensed local installation and are not distributed. The host merge gate is `dotnet run --project eng/release -- merge-check`; run `merge-check -All` before a release candidate. `prepare -Version <version>` builds, packages and checks the ZIP before uploading a private draft; `publish-prepared` publishes the candidate after maintainer confirmation. There is no nightly. A clean-tree `prepare -Version <version> -BuildOnly` builds and packages on any branch without creating a publishable candidate. Follow [validation](../docs/manuals/validation.md) and the [release workflow](../docs/manuals/release.md); source or test changes require refreshed matching evidence.
 
 Repository checks include:
 
 ```powershell
-dotnet run --project build-tools/release -- check-repository
-dotnet run --project build-tools/release -- check-dead-tool-references
+dotnet run --project eng/release -- check-repository
+dotnet run --project eng/release -- check-dead-tool-references
 ```
 
-Registered suites run through `dotnet run --project build-tools/release -- test-suites -Suite <name>`. In the Codex sandbox, build affected Debug projects and run only affected test classes. Unregistered console test programs use `dotnet run`; `dotnet test` does not execute their assertions. See the validation guide for the correct commands and prerequisites.
+Registered suites run through `dotnet run --project eng/release -- test-suites -Suite <name>`. In the Codex sandbox, build affected Debug projects and run only affected test classes. Unregistered console test programs use `dotnet run`; `dotnet test` does not execute their assertions. See the validation guide for the correct commands and prerequisites.
 
 ## Repository conventions
 
@@ -53,7 +53,7 @@ C# static-check self-tests. Its baseline is a
 multiset of hashes of the try body, catch clause/filter and catch body, independent of file paths and
 line numbers. Comments and code whitespace do not affect hashes; literal content does. Moving a
 file therefore needs no new allowance, while copying or changing an unmarked catch fails. Run
-`dotnet run --project build-tools/release -- check-ratchet -Kind swallowed -UpdateBaseline` after resolving catches to
+`dotnet run --project eng/release -- check-ratchet -Kind swallowed -UpdateBaseline` after resolving catches to
 remove old entries; routine updates must not use `-AllowGrowth` (reserved for reviewed initialization).
 
 Do not commit TIA projects, SDKs, generated binaries, logs, local machine paths, scratch data or customer material. Keep real-machine evidence and unresolved limitations linked from the current [acceptance index](../docs/reference/real-machine-ledger.md).

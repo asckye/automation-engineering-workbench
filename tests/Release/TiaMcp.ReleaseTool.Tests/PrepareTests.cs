@@ -290,8 +290,8 @@ public sealed class PrepareTests
         foreach (var folder in new[] { "bin", "obj" })
             stale.Add(tree.Write(parent + "/" + folder + "/21/Release/net48/System.CodeDom.dll", "stale"));
         stale.Add(tree.Write("src/PlcWorker/bin/" + string.Join('/', Enumerable.Repeat(new string('x', 28), 10)) + "/System.Security.AccessControl.dll", "long-path stale"));
-        var bootstrap = tree.Write("build-tools/release/bin/Release/net10.0/TiaMcp.ReleaseTool.dll", "running");
-        var bootstrapObj = tree.Write("build-tools/release/obj/project.assets.json", "keep");
+        var bootstrap = tree.Write("eng/release/bin/Release/net10.0/TiaMcp.ReleaseTool.dll", "running");
+        var bootstrapObj = tree.Write("eng/release/obj/project.assets.json", "keep");
         var source = tree.Write("src/PlcWorker/Program.cs", "source");
         PrepareBuild.CleanRuntime(tree.Root);
         Assert.All(stale, path => Assert.False(File.Exists(path), path));

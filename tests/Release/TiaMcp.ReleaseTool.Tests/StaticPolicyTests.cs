@@ -155,7 +155,7 @@ public sealed class StaticPolicyTests
     {
         var root = StaticCheckVectorTests.Root;
         Assert.False(File.Exists(Path.Combine(root, "eng/msbuild/TiaSharedAdapterPaths.props")));
-        foreach (var file in new[] { "build-tools/release/PrepareBuild.cs", "src/Workbench/Directory.Build.props",
+        foreach (var file in new[] { "eng/release/PrepareBuild.cs", "src/Workbench/Directory.Build.props",
             "src/Workbench/Core/TiaOpenness.Core.csproj", ".github/workflows/offline-checks.yml" })
             Assert.DoesNotContain("TiaSharedAdapterPaths", File.ReadAllText(Path.Combine(root, file)), StringComparison.Ordinal);
     }
@@ -293,7 +293,7 @@ public sealed class StaticPolicyTests
         Assert.DoesNotContain("Compile Remove", hostProject, StringComparison.OrdinalIgnoreCase);
         foreach (var project in new[] { "src/Engine/TiaMcp.Engine.V20.csproj", "src/Engine/TiaMcp.Engine.V21.csproj" })
             Assert.False(File.Exists(Path.Combine(Root, project)));
-        Assert.Contains("WriteHostCli(package[\"cli\"]!.AsObject())", Source("build-tools/release/CatalogGenerator.cs"));
+        Assert.Contains("WriteHostCli(package[\"cli\"]!.AsObject())", Source("eng/release/CatalogGenerator.cs"));
     }
 
     [Theory]
@@ -365,7 +365,7 @@ public sealed class StaticPolicyTests
     [InlineData("TiaMcp.Updater.exe.config", false)]
     [InlineData("src/Engine/Program.cs", false)]
     [InlineData("docs/standards/design.md", false)]
-    [InlineData("build-tools/release/TiaMcp.ReleaseTool.csproj", false)]
+    [InlineData("eng/release/TiaMcp.ReleaseTool.csproj", false)]
     [InlineData("reference/tool-examples/README.md", false)]
     [InlineData("manifest/contracts/tools.json", false)]
     [InlineData("manifest/history/old.json", false)]

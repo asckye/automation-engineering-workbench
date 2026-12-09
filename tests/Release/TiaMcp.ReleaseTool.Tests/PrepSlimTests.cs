@@ -175,7 +175,11 @@ public sealed class PrepSlimTests
     [InlineData("src/WorkerChannel/channel.cs", true)]
     [InlineData("src/Adapters/Native/tool.cs", true)]
     [InlineData("reference/tool-catalog/tools.json", true)]
-    [InlineData("build-tools/release/ToolUsageGenerator.cs", true)]
+    [InlineData("eng/release/ToolUsageGenerator.cs", true)]
+    [InlineData("eng/release/CatalogGenerator.cs", true)]
+    [InlineData("eng/release/CatalogData.cs", true)]
+    [InlineData("eng/release/ToolCountGenerator.cs", true)]
+    [InlineData("eng/release/ToolCapabilityMatrixGenerator.cs", false)]
     [InlineData("Directory.Build.props", true)]
     [InlineData("src/Workbench/App/View.cs", false)]
     public void WorkerChecksKeepNativeSafetyUsageAndCampaignInputs(string path, bool selected)

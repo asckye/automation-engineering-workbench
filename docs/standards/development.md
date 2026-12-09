@@ -25,7 +25,7 @@
 
 ### 2.1 适用范围与程序集分级
 
-- 适用于 `src/`、`build-tools/`、`eng/`、`tests/`、`scripts/` 中的 C#；测试与脚本按第 5.9 节放宽。`third_party/`、`reference/`、`sdk/` 和生成文件不适用（B-03、B-08）。
+- 适用于 `src/`、`eng/`、`tests/`、`scripts/` 中的 C#；测试与脚本按第 5.9 节放宽。`third_party/`、`reference/`、`sdk/` 和生成文件不适用（B-03、B-08）。
 - C# 的基线是通用规范 [附录 L1](https://github.com/asckye/engineering-standards/blob/v2.0/general/languages/l1-csharp.md#lcs) 和 [第 3 节](https://github.com/asckye/engineering-standards/blob/v2.0/general/03-code.md#code)。本节只列项目规则和取舍；未列出的命名、类型、成员、异常、异步和资源规则按 L1 与 FDG 执行。
 - MCP 工具入口方法（`[McpServerTool]`）是独立的表面：C# 方法名不上线，参数名、参数类型和默认值上线，由契约基线冻结（N-12）。
 
@@ -177,7 +177,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 | ID | 级别 | 规则 |
 |---|---|---|
 | B-01 | MUST | 新工程为 SDK 风格，显式写 `TargetFramework(s)`，`LangVersion latest`，`Nullable enable`；`ImplicitUsings` 只在仅面向 net10 的工程中启用 |
-| B-02 | MUST NOT | 新增受跟踪的 PowerShell、batch、cmd 文件；构建、发布和检查自动化用 C# 写在 `build-tools/release`，用 `dotnet run --project build-tools/release -- <命令>` 调用 |
+| B-02 | MUST NOT | 新增受跟踪的 PowerShell、batch、cmd 文件；构建、发布和检查自动化用 C# 写在 `eng/release`，用 `dotnet run --project eng/release -- <命令>` 调用 |
 | B-03 | MUST NOT | 手改生成文件和 manifest 哈希（第 5.5 节） |
 | B-04 | MUST NOT | 删除、跳过、过滤、放宽或重设检查；棘轮基线只减不增（第 5.8 节） |
 | B-05 | MUST | 移动或重命名源文件时同步更新 `<Compile Include>` 链接、测试工程和文档路径，并按 [AGENTS.md](../../AGENTS.md)“验证”运行带必需文件清单的两项检查 |
@@ -191,9 +191,8 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 |---|---|
 | `src/` | 产品源码：八个发布键共用的 FoundationHost 宿主、PlcWorker、按发布键编译的适配器及其契约（`Adapters.Contracts` 按领域子文件夹分组，对应 `Adapters/Native`）、WorkerChannel、OnlineChannels、纯逻辑库 `Logic`、MCP 管线源码 `src/Host/Pipeline`、共享源码 `Shared`、工作台 `Studio`、Updater 和随包工具。`src/Engine` 残余源码已由 Q2 删除；`src/ToolPipeline` 是八版共享的工具流程代码 |
 | `tests/` | 测试工程，按 Shared、FoundationHost、Adapters、WorkerChannel、Studio、Generation、Release、Tools、Updater 等分组；`tests/FoundationHost/` 保留迁移工程的命名空间，其中 `TiaMcp.FoundationHost.Tests` 的测试源码按领域分在 Adapters、Admission、Analysis、Approval、Catalog、Ecosystem、Generation、Hardware、Hmi、Host、HostPorts、Infrastructure、Online、Outcomes、Plc、PlcExchange、Regression、Replies、Session、Transport、Worker 文件夹，命名空间与类名不变，套件过滤器仍按类名，`Program.cs`、`Fixtures/` 和 `PortedTargetCatalog.txt` 留在工程根，共享工具流程测试的工程、程序集与套件现分别为 `TiaMcp.ToolPipeline.Tests`、`TiaMcp.ToolPipeline.Tests` 和 `tool-pipeline`；`tests/test-suites.json` 是套件注册表 |
-| `eng/` | `msbuild/` 存放跨工程共享的 MSBuild 属性文件；`common/TiaMcp.BuildCommon`（构建与检查共用库）、`native-call-weaver/`（织入器）、`assets/AppIcon.ico`、`bundled-dotnet.json`（随包运行时固定值）、`TiaPortalOpenness.Offline.slnf`（离线解决方案筛选） |
-| `build-tools/` | 构建、检查与发布自动化入口：`release`（唯一入口） |
-| `scripts/` | 只放随包交付的 Python 和手动诊断脚本；开发用的 Python 检查和生成器（`scripts/checks`、`scripts/generate`）正由 P8-10 移植到 `build-tools/release` |
+| `eng/` | `msbuild/` 存放跨工程共享的 MSBuild 属性文件；`common/TiaMcp.BuildCommon`（构建与检查共用库）、`native-call-weaver/`（织入器）、`assets/AppIcon.ico`、`bundled-dotnet.json`（随包运行时固定值）、`TiaPortalOpenness.Offline.slnf`（离线解决方案筛选）；`release/` 是构建、检查与发布自动化的唯一入口 |
+| `scripts/` | 只放随包交付的 Python 和手动诊断脚本；开发用的 Python 检查和生成器（`scripts/checks`、`scripts/generate`）正由 P8-10 移植到 `eng/release` |
 | `reference/` | 生成器输入和随包参考数据：`tool-examples`（调用、语言文件、结果解释、调用顺序）、`tool-catalog`、固定来源的 Siemens 官方示例与授权记录、`version-feature-matrix.json`、`v21-ecosystem.json`、`schemas/standards/` |
 | `manifest/` | 版本与工具数据、契约基线 `contracts/v4/baseline`；只由正式生成器写入。准备阶段的交付清单写入暂存包，候选与日志留在 `bin-build/prepared/`，不在 Git 中记录构建或发布结果 |
 | `templates/` | 随包的编程与工程模板 |
@@ -271,7 +270,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 `tests/test-suites.json` 是注册套件的唯一来源。每个套件登记 `project`、`minimumPassed`（最少通过数）、`maximumSkipped`（最多跳过数）和 `arguments`（例如 `--filter`）；可选字段为 `platforms`（按平台覆盖下限，必须写 `reason`）、`splitFrom`、`companions`（必须同时运行的伙伴套件）和 `publicApiRoot`。
 
 - 失败数必须为零；重复的测试身份被拒绝。
-- 主导代理在主机用 `dotnet run --project build-tools/release -- test-suites -Suite <名称>` 运行并核对注册门禁；Codex 沙箱只对涉及的测试类运行 `dotnet test <csproj> -c Debug --filter <测试类>`。未注册的控制台工程用 `dotnet run --project <csproj> -c Release`，`dotnet test` 不执行它们的断言。
+- 主导代理在主机用 `dotnet run --project eng/release -- test-suites -Suite <名称>` 运行并核对注册门禁；Codex 沙箱只对涉及的测试类运行 `dotnet test <csproj> -c Debug --filter <测试类>`。未注册的控制台工程用 `dotnet run --project <csproj> -c Release`，`dotnet test` 不执行它们的断言。
 - 新测试工程在注册表中登记后，才由 `test-suites`、`merge-check` 和 `prepare` 按门禁运行。降低 `minimumPassed`、提高 `maximumSkipped` 或删除套件都属于放宽（第 5.8 节）。
 
 ### 5.5 基线与生成文件
@@ -312,7 +311,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 - 删除、跳过、过滤、放宽或重设任何检查、测试、断言、阈值、超时和门禁（含套件的 `minimumPassed`、`maximumSkipped`），都须维护者事先批准（[ADR 待办 B36](decisions/README.md)、[AGENTS.md](../../AGENTS.md)“范围”）。批准记在任务说明或 ADR 中，报告逐项列出。
 - 功能按设计减少用例时，在报告中列出删除的用例和原因，由维护者决定。
 - 重新生成基线（第 5.5 节）是允许的，但不授权改阈值或断言。
-- `merge-check` 的所有非纯文档计划运行阻塞的 `check-loosening -Base <ref>`。审批按任务分组保存于 `build-tools/release/baselines/approved-check-changes.json`，主导审查者用 `-RecordApprovals` 生成并独立提交；具体流程和已知限制见[验证](../manuals/validation.md#检查变更审批)。
+- `merge-check` 的所有非纯文档计划运行阻塞的 `check-loosening -Base <ref>`。审批按任务分组保存于 `eng/release/baselines/approved-check-changes.json`，主导审查者用 `-RecordApprovals` 生成并独立提交；具体流程和已知限制见[验证](../manuals/validation.md#检查变更审批)。
 
 ### 5.9 测试代码的放宽与禁止事项
 
@@ -341,7 +340,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 - 运行二进制、本地 SDK、用户项目、设计交接草稿、密钥和本机绝对路径不进 Git。
 - 一次提交只做一件事；格式化和重命名单独提交（第 2.9 节）。
 - 不经维护者明确同意不做破坏性 Git 操作：`reset --hard`、`push --force`、`clean -fdx`、改写已推送的历史、跳过钩子。
-- 文档改动核对链接、路径、工具适用版本和引用，并运行 `dotnet run --project build-tools/release -- check-repository -NoBinaries`。
+- 文档改动核对链接、路径、工具适用版本和引用，并运行 `dotnet run --project eng/release -- check-repository -NoBinaries`。
 
 ## 7 AI 分工
 

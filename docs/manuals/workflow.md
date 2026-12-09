@@ -50,8 +50,8 @@
 ## 5 提交、发布与资源
 
 - 按通用规范第 18.4 节（GIT-01、GIT-03、GIT-04、GIT-07）；不手改测试哈希、`manifest/*.json` 中的哈希和生成文件。
-- 构建与发布自动化只在 `build-tools/release` 中用 C# 维护；仓库拒绝新增 PowerShell、batch 和 cmd 文件。
-- 文档改动核对链接、路径、工具适用版本和引用，并运行 `dotnet run --project build-tools/release -- check-repository -NoBinaries`。
+- 构建与发布自动化只在 `eng/release` 中用 C# 维护；仓库拒绝新增 PowerShell、batch 和 cmd 文件。
+- 文档改动核对链接、路径、工具适用版本和引用，并运行 `dotnet run --project eng/release -- check-repository -NoBinaries`。
 - 每次发布前由维护者确认，发布期间不改代码；4.0 预发布见 [ADR 0020](../standards/decisions/0020-prereleases-tested-by-users.md)，正式版条件见 [ADR 0023](../standards/decisions/0023-release-4-0-final-criteria.md)。
 - 实现代理并行数由维护者决定，有依赖的任务串行；只结束自己启动并核对过可执行文件路径的进程，不按名称或模糊匹配结束进程。
 
@@ -70,7 +70,7 @@
 ## 2 身份
 | 项目 | 值 |
 |---|---|
-| 工具名 | `<ToolName>`（动词在 `build-tools/release/CatalogData.cs` 的闭集中） |
+| 工具名 | `<ToolName>`（动词在 `eng/release/CatalogData.cs` 的闭集中） |
 | 描述前缀 | `[<层>][<域>][<操作>]` |
 | 分类 | UI、SESSION、READ、WRITE、FILE、OFFLINE、ONLINE、ONLINE-WRITE、EXECUTE 之一，登记在 `ToolMetadata` 或 `[ToolClassification]` |
 | 注解 | 四个 hint 的值与理由 |

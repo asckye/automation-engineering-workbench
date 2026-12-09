@@ -24,4 +24,4 @@
 - 正面：工具数量按官方 API 中能安全运行的动作计算。
 - 负面与取舍：对已发布 rc.1 的客户端是删除工具的不兼容改动，写入 CHANGELOG 和 rc.2 说明。
 - 后续工作：Engine harness 中直接调用该工具的 CFC 用例随 harness 修复移到 4.1，删除用例需维护者批准。
-- 验证方式：目录数量测试和八版契约基线；批准记录见 `build-tools/release/baselines/approved-check-changes.json`（LOW-A）。
+- 验证方式：目录数量测试和八版契约基线；批准记录见 `eng/release/baselines/approved-check-changes.json`（LOW-A）。

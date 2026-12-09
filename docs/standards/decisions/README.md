@@ -81,7 +81,7 @@
 | B20 | 2026-10-08 | 审计链只记录写调用与审批；工作台控制调用只进调用日志与工作台控制日志；迁移期 V16–V19 版本控制页经 Studio 桥接只读 VCI（ARCH-2A 于 2026-12-07 结束，现只走 MCP 操作员会话）；`--mock` 演示只显示离线页面 | `phase8-workbench-control.md`“维护者决定”与 §5.6 | 已采纳 | 否 |
 | B23 | 2026-10-08 | 首批标准包为中性基础包 `tiamcp.basic` 与自写的状态模型包；专有标准不入库，只能由用户自备 | `phase8-generation-framework.md`“维护者决定”§5 | 已采纳 | 否 |
 | B27 | 未决 | 维护者自用的编程规范是否作为第一个企业标准包试点、是否入库 | `phase8-generation-framework.md`“维护者决定”末条 | 提议（待决定后再写） | 否 |
-| B30 | 2026-10-06 | 构建、发布与检查自动化只用 C#（`build-tools/release`），仓库拒绝新增 PowerShell、batch、cmd 文件；2026-10-08 起自有 Python 也分批改为 C# | `CLAUDE.md`；`refactor-plan.md` P6-50–P6-53、P8-10；`phase8-python-plan.md` | 已采纳 | 否 |
+| B30 | 2026-10-06 | 构建、发布与检查自动化只用 C#（`eng/release`），仓库拒绝新增 PowerShell、batch、cmd 文件；2026-10-08 起自有 Python 也分批改为 C# | `CLAUDE.md`；`refactor-plan.md` P6-50–P6-53、P8-10；`phase8-python-plan.md` | 已采纳 | 否 |
 | B31 | 2026-10-03 | 源码哈希只在发布时严格校验，日常 CI 只校验 manifest 结构与版本一致；manifest 与测试哈希只由构建生成 | `refactor-plan.md` 约束 2、P1-01；`CLAUDE.md` | 已采纳 | 否 |
 | B32 | 2026-10-03 | 改变原生路径的共享适配器原语用构建开关 `TiaSharedAdapterPaths` 隔离在发布二进制之外，默认关闭，真机验收后才开启 | `adapter-merge.md`“迁移顺序”与 D2；`refactor-plan.md` 阶段 4、6 | 已撤销（ARCH-2B-2 于 2026-12-07 删除开关与桥接路线，ADR 0056） | 否 |
 | B34 | 2026-10-08 | 原定 4.0 之后的工作立即作为阶段 8 并行开展；4.0 照常在 V20/V21 真机验收后发布 | `refactor-plan.md` 阶段 8 开头；`roadmap.md`“阶段 8” | 已被 0013 取代 | 否（回溯） |

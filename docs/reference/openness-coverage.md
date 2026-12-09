@@ -91,9 +91,9 @@ Set `$sdk` to the parent of the eight PublicAPI directories. The commands below 
 ```powershell
 $sdk = (Resolve-Path .\sdk).Path
 $version = dotnet msbuild Version.props -nologo -getProperty:TiaMcpReleaseLabel
-dotnet run --project build-tools/release -- prepare -BuildOnly -Version $version -PublicApiRoot $sdk -MaxParallelism 1
+dotnet run --project eng/release -- prepare -BuildOnly -Version $version -PublicApiRoot $sdk -MaxParallelism 1
 if ($LASTEXITCODE -ne 0) { throw 'Release build failed' }
-dotnet run --project build-tools/release -- audit-version-tools -PublicApiRoot $sdk
+dotnet run --project eng/release -- audit-version-tools -PublicApiRoot $sdk
 ```
 
 After a successful build, the audit reads `bin-build/prepared/<version>/version-audit/`.

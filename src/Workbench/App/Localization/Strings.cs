@@ -293,9 +293,9 @@ internal static partial class Strings
         ("Config.EngineOutsideBundle", "Service version unknown: this is not an extracted delivery bundle (manifest\\delivery.json is missing)",
                 "服务版本未知：这里不是解压后的交付包（没有 manifest\\delivery.json）"),
         ("Config.SourceRepositoryUpdate",
-                "Source repository (.git present): do not update here; publish with dotnet run --project build-tools/release -- prepare -Version X.Y.Z; " +
-                "dotnet run --project build-tools/release -- publish-prepared -Version X.Y.Z",
-                "源码仓库（有 .git）：不在这里更新，发布走 dotnet run --project build-tools/release -- prepare -Version X.Y.Z; dotnet run --project build-tools/release -- publish-prepared -Version X.Y.Z"),
+                "Source repository (.git present): do not update here; publish with dotnet run --project eng/release -- prepare -Version X.Y.Z; " +
+                "dotnet run --project eng/release -- publish-prepared -Version X.Y.Z",
+                "源码仓库（有 .git）：不在这里更新，发布走 dotnet run --project eng/release -- prepare -Version X.Y.Z; dotnet run --project eng/release -- publish-prepared -Version X.Y.Z"),
         ("Config.CheckingUpdate", "Checking GitHub for the latest version…", "正在检查 GitHub 最新版本…"),
         ("Config.UpdateAvailable", "Update to {0}{1} · Stop the service first, then select “Update service…” below", "可更新到 {0}{1} · 先停服务，再点下面的“更新服务…”"),
         ("Config.UpdateAvailableLog", "Update check: {0} → {1}{2}; use “Update → Update service…” ({3})", "检查更新：{0} → {1}{2}，菜单“更新 → 更新服务…”执行（{3}）"),

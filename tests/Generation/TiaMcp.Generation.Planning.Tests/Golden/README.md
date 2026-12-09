@@ -12,7 +12,7 @@ $env:TIA_MCP_UPDATE_GOLDEN = '1'
 dotnet test tests/Generation/TiaMcp.Generation.Planning.Tests -c Debug --filter "FullyQualifiedName~Golden"
 Remove-Item Env:TIA_MCP_UPDATE_GOLDEN
 git diff -- tests/Generation/TiaMcp.Generation.Planning.Tests/Golden
-dotnet run --project build-tools/release -- test-suites -Suite generation-planning
+dotnet run --project eng/release -- test-suites -Suite generation-planning
 ```
 
 Each regeneration case writes both the plan and the SCL file, then fails with

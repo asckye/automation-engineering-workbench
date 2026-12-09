@@ -7,7 +7,7 @@
 | [version-tools.json](version-tools.json) | 八版工具分组及完整列表 |
 | [tools-list.json](tools-list.json) | V21 工具目录；实际连接仍以 tools/list 为准 |
 | `contracts/v4/baseline/*.json` | 当前 V4 八版离线工具契约基线（格式 2），记录输入 schema、注解、描述哈希、行为能力及 V20/V21 lite 名单；输出 schema 在每个文件的 `schemas` 表中存一份，由 `outputSchemaSha256` 引用。用 `scripts/checks/Snapshot-ToolContracts.py capture` 生成，`compare --baseline manifest/contracts/v4/baseline --current <目录>` 检查兼容性，破坏性变化返回 1，捕获文件仍逐字节比较 |
-| [history/contracts-v3/](history/contracts-v3) | 3.2.0 的 16 份原始基线只读归档；来源提交、发布版本和 SHA-256 见 provenance.json；dotnet run --project build-tools/release -- check-repository 拒绝清单/字节变化和旧目录重新出现 |
+| [history/contracts-v3/](history/contracts-v3) | 3.2.0 的 16 份原始基线只读归档；来源提交、发布版本和 SHA-256 见 provenance.json；dotnet run --project eng/release -- check-repository 拒绝清单/字节变化和旧目录重新出现 |
 | [version-api-audit.json](version-api-audit.json) | 官方 SDK 与编译调用成员的对照，不代表原生功能覆盖率 |
 | [tool-usage-coverage.json](tool-usage-coverage.json) | 各版本工具、操作、编程示例和官方来源的检索检查 |
 

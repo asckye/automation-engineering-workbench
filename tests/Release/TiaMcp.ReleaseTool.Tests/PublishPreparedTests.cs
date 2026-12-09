@@ -404,7 +404,7 @@ public sealed class PublishPreparedTests
             .Equal(new[] { "rev-parse HEAD", "status --porcelain --untracked-files=all", "push origin " + Fixture.Commit + ":refs/heads/master" }, f
                 .GitCommands);
         var source = File
-            .ReadAllText(Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "build-tools/release/PublishPrepared.cs"));
+            .ReadAllText(Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "eng/release/PublishPrepared.cs"));
         Assert.Equal(2, source.Split("ProcessRunner.Run", StringSplitOptions.None).Length);
         Assert.Contains("git ??=", source, StringComparison.Ordinal);
         Assert.DoesNotContain("Process.Start(", source, StringComparison.Ordinal);

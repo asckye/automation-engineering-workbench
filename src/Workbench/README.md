@@ -19,7 +19,7 @@ All eight releases use FoundationHost with a PLC worker per MCP session. The pub
 From a clean repository, use the [release manual](../../docs/manuals/release.md) to supply the eight licensed SDKs and pinned decoder Python:
 
 ```powershell
-dotnet run --project build-tools/release -- prepare -Version <version> -BuildOnly -PublicApiRoot <eight-version-sdk-root> -Python <absolute-python.exe>
+dotnet run --project eng/release -- prepare -Version <version> -BuildOnly -PublicApiRoot <eight-version-sdk-root> -Python <absolute-python.exe>
 ```
 
 Match `<version>` to `Version.props`. This mode is available on any branch and builds the desktop into `runtime/studio`; it does not create a publishable candidate. To build only the GUI for local development:

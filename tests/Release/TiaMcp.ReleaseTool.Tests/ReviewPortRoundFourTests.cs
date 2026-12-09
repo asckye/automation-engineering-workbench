@@ -12,7 +12,7 @@ public sealed class ReviewPortRoundFourTests
     public void RenamedLimitFileKeepsItsOriginalBound()
     {
         const string before = "class SuiteHang { int Timeout => 300; }";
-        var change = new CheckChange("build-tools/release/NewTimeout.cs", "build-tools/release/SuiteHang.cs", before, before.Replace("300", "301"));
+        var change = new CheckChange("eng/release/NewTimeout.cs", "eng/release/SuiteHang.cs", before, before.Replace("300", "301"));
         Assert.Contains(CheckLoosening.Scan([change]), row => row.Path == change.Path && row.Kind == "limit-raised");
     }
 
@@ -49,7 +49,7 @@ public sealed class ReviewPortRoundFourTests
     }
 
     [Theory]
-    [InlineData("build-tools/release/baselines/tia-feature-expectations.json")]
+    [InlineData("eng/release/baselines/tia-feature-expectations.json")]
     [InlineData("manifest/contracts/v4/baseline/21.json")]
     [InlineData("tests/Generation/Planning/Golden/example.json")]
     public void RegeneratedFilesAreReportedWithoutBlocking(string path)

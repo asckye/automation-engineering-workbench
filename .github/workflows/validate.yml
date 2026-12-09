@@ -37,15 +37,15 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - name: Documentation links and repository entrypoints
-        run: dotnet run --project build-tools/release -- check-repository -NoBinaries
+        run: dotnet run --project eng/release -- check-repository -NoBinaries
       - name: Generation model, basic package and golden plan tests
-        run: dotnet run --project build-tools/release -- test-suites -ResultsDirectory bin-build/ci-covered-results -Suite generation-model -Suite generation-planning
+        run: dotnet run --project eng/release -- test-suites -ResultsDirectory bin-build/ci-covered-results -Suite generation-model -Suite generation-planning
       - name: Release prerequisites, reuse and documentation assertions
         run: |
           # Stop at the first failing command; otherwise only the last exit code fails the step.
           $PSNativeCommandUseErrorActionPreference = $true
           # The host runs the full registered suite against all eight licensed SDKs.
-          dotnet run --project build-tools/release -- test-suites -ResultsDirectory bin-build/ci-covered-results -Suite release-tool `
+          dotnet run --project eng/release -- test-suites -ResultsDirectory bin-build/ci-covered-results -Suite release-tool `
             -DotnetArg=--filter '-DotnetArg=Category!=RequiresSiemensSdk'
       - name: Release safety suites and production PLC name fixture
         shell: bash
@@ -53,13 +53,13 @@ jobs:
           set -euo pipefail
           python -X utf8 scripts/checks/Test-NativeLifecycle.py --self-test
           python -X utf8 scripts/checks/Test-NativeMcpSession.py --self-test
-          dotnet run --project build-tools/release -- test-suites -ResultsDirectory bin-build/ci-covered-results -Suite crash-evidence
-          dotnet run --project build-tools/release -- test-suites -ResultsDirectory bin-build/ci-covered-results -Suite write-guard -Suite plugin-launcher
+          dotnet run --project eng/release -- test-suites -ResultsDirectory bin-build/ci-covered-results -Suite crash-evidence
+          dotnet run --project eng/release -- test-suites -ResultsDirectory bin-build/ci-covered-results -Suite write-guard -Suite plugin-launcher
           dotnet run scripts/checks/Test-MatchPlcName.cs -- -SourceOnly
       - name: Release feature defines match the reviewed table
-        run: dotnet run --project build-tools/release -- check-tia-features
+        run: dotnet run --project eng/release -- check-tia-features
       - name: Supplementary read and worker dispatch source contracts
-        run: dotnet run --project build-tools/release -- test-suites -ResultsDirectory bin-build/ci-covered-results -Suite source-contracts
+        run: dotnet run --project eng/release -- test-suites -ResultsDirectory bin-build/ci-covered-results -Suite source-contracts
       - name: Build launcher and test .NET 10 configuration page
         run: dotnet run --project tests/Studio/TiaOpenness.Configuration.Tests/TiaOpenness.Configuration.Tests.csproj -c Release -- bin-build/configuration-tests
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

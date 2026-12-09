@@ -202,7 +202,7 @@ internal sealed class PrepareBuild
     {
         var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         var framework = Path.Combine(windows, "Microsoft.NET/Framework64/v4.0.30319");
-        var sdk = RunDotnet("compiler-path", ["msbuild", Path.Combine(context.Root, "build-tools/release/TiaMcp.ReleaseTool.csproj"),
+        var sdk = RunDotnet("compiler-path", ["msbuild", Path.Combine(context.Root, "eng/release/TiaMcp.ReleaseTool.csproj"),
             "-nologo", "-getProperty:MSBuildToolsPath"]).StandardOutput.Trim();
         var version = ReleaseVersions.Require(context.Version, "Invalid version");
         var metadata = Path.Combine(context.OutputDirectory, "DesktopVersion.cs");

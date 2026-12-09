@@ -160,7 +160,7 @@ internal static class SuiteCosts
             {
                 var suite = Path.GetFileName(path).Split('.')[0];
                 throw new ReleaseException($"Invalid shard history {path}: {error.Message}. Move the corrupt file aside, then rebuild with "
-                    + $"dotnet run --project build-tools/release -- test-suites -Suite {suite} -Shards 4 -TimingHistory \"{Path.GetDirectoryName(path)}\"");
+                    + $"dotnet run --project eng/release -- test-suites -Suite {suite} -Shards 4 -TimingHistory \"{Path.GetDirectoryName(path)}\"");
             }
         });
         return result;

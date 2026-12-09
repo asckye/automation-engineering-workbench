@@ -4,7 +4,7 @@
 
 本文说明维护者如何提前构建、检查和上传候选，再在维护者确认后公开。4.0 正式版须满足任务合并、检查通过、无未决 blocker、已生成 rc 和维护者确认等放行条件。见 [ADR 0023](../standards/decisions/0023-release-4-0-final-criteria.md) 和 [ADR 0031](../standards/decisions/0031-release-path.md)。
 
-每个发布候选前，先在主机手动运行 `dotnet run --project build-tools/release -- merge-check -All`，完成全部 38 个注册套件和源码检查；数量门槛保持不变。发布分为两个阶段：`prepare` 完成所有耗时工作；`publish-prepared` 使用已上传的候选，在 300 秒内核对、推送提交、打标签并公开。发布阶段不构建、不测试、不打包。
+每个发布候选前，先在主机手动运行 `dotnet run --project eng/release -- merge-check -All`，完成全部 38 个注册套件和源码检查；数量门槛保持不变。发布分为两个阶段：`prepare` 完成所有耗时工作；`publish-prepared` 使用已上传的候选，在 300 秒内核对、推送提交、打标签并公开。发布阶段不构建、不测试、不打包。
 
 在待发布的干净提交上运行完整门禁。主检出的 `bin-build/scorecard/merge-check-runs.jsonl` 记录提交、Git 树和完成时间。生成候选时，`prepare` 在清理或构建前核对该提交和树最近一次完整运行的结果，写候选时再次核对 HEAD。缺少记录、旧记录没有树哈希、完整运行失败，或匹配记录之后有无法解析的记录时，在该提交上重新运行 `merge-check -All`。若设置了 `TIA_MCP_UPDATE_GOLDEN`，先清除该环境变量，再运行 `merge-check`、`test-suites` 或 `prepare`。
 
@@ -14,7 +14,7 @@
 
 ## 双语发布说明
 
-在 `docs/releases/v<版本>.md` 中先写 `## 中文`，再写 `## English`。两节使用同一份改动、兼容性和验收事实。预发布的每节在清单位置各保留一对 `<!-- generated:not-verified:begin -->` 与 `<!-- generated:not-verified:end -->` 标记。运行 `generate-prerelease-notes -Version <版本>` 会按相同编号更新两节的验收事项。合并门在台账、API 清单或译文变更时运行 `generate-prerelease-notes -Check -TranslationsOnly`，直接从当前来源核对两种语言的覆盖。台账或 API 清单的条目改变时，同步维护[清单译文](../../build-tools/release/prerelease-translations.json)。上传草稿时，发布工具在每节末尾添加同一交付包、提交和摘要。若已有草稿仍为单语，先用 `upload-draft` 刷新；`publish-prepared` 在推送及创建标签前检查草稿的双语章节。已有发布记录或标签的说明保持冻结。
+在 `docs/releases/v<版本>.md` 中先写 `## 中文`，再写 `## English`。两节使用同一份改动、兼容性和验收事实。预发布的每节在清单位置各保留一对 `<!-- generated:not-verified:begin -->` 与 `<!-- generated:not-verified:end -->` 标记。运行 `generate-prerelease-notes -Version <版本>` 会按相同编号更新两节的验收事项。合并门在台账、API 清单或译文变更时运行 `generate-prerelease-notes -Check -TranslationsOnly`，直接从当前来源核对两种语言的覆盖。台账或 API 清单的条目改变时，同步维护[清单译文](../../eng/release/prerelease-translations.json)。上传草稿时，发布工具在每节末尾添加同一交付包、提交和摘要。若已有草稿仍为单语，先用 `upload-draft` 刷新；`publish-prepared` 在推送及创建标签前检查草稿的双语章节。已有发布记录或标签的说明保持冻结。
 
 ## 准备环境
 
@@ -28,14 +28,14 @@
 - GitHub 凭据能上传草稿、推送 master 和创建标签。上传和公开按 `-Token`、`GITHUB_TOKEN`、Git Credential Manager 的顺序取令牌；不要把令牌写进文档或命令历史。
 - 仓库为 `asckye/automation-engineering-workbench`。旧名（`asckye/` 下以产品旧名 TIA Portal Openness MCP 命名、单词以下划线连接的仓库名）永不再用于新仓库、复刻或改名，3.3 和 beta 更新器经 GitHub 的重定向读取发布（[ADR 0039](../standards/decisions/0039-repository-rename-never-reuse-old-name.md)）。
 
-准备会重建当前检出的 `runtime/`（保留其中的 `README.md`）和 `bin-build/prepared/<版本>/`，并清理 `src`、`tests`、`third_party`、`eng/native-call-weaver` 下的全部 `bin`/`obj`，避免旧依赖进入交付包；运行中的 `build-tools/release` 不清理。`TEMP`、`TMP`、`TMPDIR` 和 `DOTNET_CLI_HOME` 使用仓库外的短 `tmr-<8位标识>` 目录，运行结束后删除；占用中的文件导致清理失败时保留目录并打印警告。重跑前保留仍需审查的旧日志；不要让运行中的程序占用这些输出。命令会验证跟踪文件未被改写，生成的包清单只写入暂存目录。
+准备会重建当前检出的 `runtime/`（保留其中的 `README.md`）和 `bin-build/prepared/<版本>/`，并清理 `src`、`tests`、`third_party`、`eng/native-call-weaver` 下的全部 `bin`/`obj`，避免旧依赖进入交付包；运行中的 `eng/release` 不清理。`TEMP`、`TMP`、`TMPDIR` 和 `DOTNET_CLI_HOME` 使用仓库外的短 `tmr-<8位标识>` 目录，运行结束后删除；占用中的文件导致清理失败时保留目录并打印警告。重跑前保留仍需审查的旧日志；不要让运行中的程序占用这些输出。命令会验证跟踪文件未被改写，生成的包清单只写入暂存目录。
 
 ## 提前准备候选
 
 以下以 `4.0.1` 为例。版本号必须与准备好的源文件一致；命令不会替维护者改版本或提交文件。
 
 ```powershell
-dotnet run --project build-tools/release -- prepare -Version 4.0.1
+dotnet run --project eng/release -- prepare -Version 4.0.1
 ```
 
 完整准备核对完整门禁记录后运行依赖漏洞扫描，再按顺序完成构建、暂存校验、ZIP 和摘要生成，再对提取的 ZIP 运行交付检查，然后写候选记录并上传私有草稿，2026-11-04 实测约 6 分钟（未计入漏洞扫描）。注册套件、传输、配置页、原生安全、工具用法与活动输入检查由 `merge-check` 执行，范围及最低通过数、最大跳过数见[验证](validation.md)。只有全部通过、工作树仍干净且测试用运行文件与 ZIP 一致时才写入 `candidate.json`；各检查运行到底后统一报告失败。各阶段和检查输出耗时，供后续优化使用。`BehaviorParityTests` 在 `merge-check` 中随 `foundation-api` 执行；不再单独构建或运行 `host-behavior-parity` 作业。
@@ -73,7 +73,7 @@ dotnet run --project build-tools/release -- prepare -Version 4.0.1
 上传失败不会删除通过检查的本地候选。使用准备阶段已经构建的 Debug 发布工具重试：
 
 ```powershell
-dotnet run --no-build --project build-tools/release -- upload-draft -Version 4.0.1
+dotnet run --no-build --project eng/release -- upload-draft -Version 4.0.1
 ```
 
 命令创建或复用同版本草稿，核对并保留匹配的资产、替换不匹配的资产，草稿最终只有 ZIP 和 `.sha256` 两项资产。草稿说明来自对应版本的发布说明，包含候选提交和未验收边界。成功后回写候选中的 ID；无需重新构建或测试。
@@ -83,7 +83,7 @@ dotnet run --no-build --project build-tools/release -- upload-draft -Version 4.0
 维护者先审查准备结果和发布说明，再明确确认发布。确认后保持候选提交及工作树不变，从同一检出运行：
 
 ```powershell
-dotnet run --no-build --project build-tools/release -- publish-prepared -Version 4.0.1
+dotnet run --no-build --project eng/release -- publish-prepared -Version 4.0.1
 ```
 
 命令先核对候选、HEAD、干净工作树、ZIP 与 sidecar、草稿资产的大小与摘要以及已有标签的目标。核对通过后推送候选提交到 `origin/master`，按需创建 `v<版本>` 标签，公开草稿，再确认公开资产可下载。正式版设置 `prerelease=false`、`make_latest=true`，成为 GitHub **Latest**。beta 和 rc 设置 `prerelease=true`、`make_latest=false`。核对草稿与标签期间，工具向 GitHub Actions 查询候选提交，逐个显示工作流最近一次运行的最新尝试及其结论或当前状态。推送 master 应触发 offline-checks、validate-bundle 和 vulnerability-scan，任一失败或缺失都会报警。若没有匹配的运行，工具另查远端是否已有该提交；提交尚未推送时会明确提示。CI 状态不可用或查询超时也只报警，继续公开。
@@ -95,11 +95,11 @@ dotnet run --no-build --project build-tools/release -- publish-prepared -Version
 将版本文件、CHANGELOG 和双语发布说明准备为正式版本后，沿用同一流程：
 
 ```powershell
-dotnet run --project build-tools/release -- prepare -Version 4.0.0
+dotnet run --project eng/release -- prepare -Version 4.0.0
 # 需要补传或刷新草稿时
-dotnet run --no-build --project build-tools/release -- upload-draft -Version 4.0.0
+dotnet run --no-build --project eng/release -- upload-draft -Version 4.0.0
 # 维护者确认后
-dotnet run --no-build --project build-tools/release -- publish-prepared -Version 4.0.0
+dotnet run --no-build --project eng/release -- publish-prepared -Version 4.0.0
 ```
 
 正式版上传和公开前均核对候选 ZIP 的版本和包名，以及 `docs/releases/v4.0.0.md` 的中英文两节。3.3 更新器无法识别正式版的新包名，现有安装会停留在 3.3。要升级，请手动下载并按[从 3.3 迁移到 4.0](../guides/migrate-3.3-to-4.0.md)并排安装。

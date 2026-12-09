@@ -11,7 +11,7 @@ internal sealed record ApprovalAudit(CheckChangeApproval[] Added, CheckChangeApp
 
 internal static class CheckChangeApprovals
 {
-    internal const string RelativePath = "build-tools/release/baselines/approved-check-changes.json";
+    internal const string RelativePath = "eng/release/baselines/approved-check-changes.json";
     internal static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true };
     private sealed record Document(int Format, ApprovalTask[] Tasks);
 

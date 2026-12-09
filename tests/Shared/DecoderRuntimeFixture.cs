@@ -21,7 +21,7 @@ namespace TiaMcp.Engine.Tests.Shared
             string? prepared = Environment.GetEnvironmentVariable(RuntimeVariable);
             if (prepared != null) return RequirePrepared(prepared);
             DirectoryInfo? root = new(AppContext.BaseDirectory);
-            while (root != null && !File.Exists(Path.Combine(root.FullName, "build-tools/release/TiaMcp.ReleaseTool.csproj"))) root = root.Parent;
+            while (root != null && !File.Exists(Path.Combine(root.FullName, "eng/release/TiaMcp.ReleaseTool.csproj"))) root = root.Parent;
             if (root == null) throw new DirectoryNotFoundException("Decoder fixture must run inside its source checkout.");
             return Prepare(root.FullName, null, Environment.GetEnvironmentVariable("TIA_MCP_TEST_DECODER_PREPARE_TOOL"));
         }
@@ -29,9 +29,9 @@ namespace TiaMcp.Engine.Tests.Shared
         internal static string Prepare(string root, string? prepared, string? tool)
         {
             if (prepared != null) return RequirePrepared(prepared);
-            tool ??= Path.Combine(root, "build-tools/release/bin/Release/net10.0/TiaMcp.ReleaseTool.dll");
+            tool ??= Path.Combine(root, "eng/release/bin/Release/net10.0/TiaMcp.ReleaseTool.dll");
             if (!Path.IsPathFullyQualified(tool) || !File.Exists(tool))
-                throw new InvalidOperationException("Decoder runtime is not prepared. Run 'dotnet run --project build-tools/release -- prepare-decoder-python -Python <absolute-pinned-python.exe>' first, or set " + RuntimeVariable + " to its absolute output directory.");
+                throw new InvalidOperationException("Decoder runtime is not prepared. Run 'dotnet run --project eng/release -- prepare-decoder-python -Python <absolute-pinned-python.exe>' first, or set " + RuntimeVariable + " to its absolute output directory.");
             var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_EXE") ?? "dotnet")
             {
                 WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true,
