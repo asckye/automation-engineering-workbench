@@ -10,11 +10,15 @@ namespace TiaMcp.Logic.Generation
     {
         private const int MaximumBrowseMatches = 200;
 
+        // Runs between the package walk and the state read of List, Browse and LibraryCards; tests interleave an install there.
+        internal Action? BetweenLibraryReads { get; set; }
+
         /// <summary>All interface cards of one installed component library, enabled for the AI or not.</summary>
         public JsonObject LibraryCards(string id, string version)
         {
             var package = Find(id, version).Package;
             if (!IsComponentLibrary(package)) throw new ArgumentException("Only component libraries have interface cards.", nameof(id));
+            BetweenLibraryReads?.Invoke();
             var state = ReadLibraryState();
             var index = LibraryInterfaceIndexer.Index(package);
             var result = Summary(package);
@@ -34,10 +38,13 @@ namespace TiaMcp.Logic.Generation
             string text = (query ?? "").Trim();
             if (text.Length > 200) throw new ArgumentException("query must contain at most 200 characters.", nameof(query));
             var terms = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            // Walk first, then read the switches: a package directory that exists already has its install-time switch written.
+            var entries = Inventory().Where(e => IsComponentLibrary(e.Package)).ToArray();
+            BetweenLibraryReads?.Invoke();
             var state = ReadLibraryState();
             var issues = new JsonArray();
             var ranked = new List<(int Rank, LibraryCard Card, bool Enabled)>();
-            foreach (var entry in Inventory().Where(e => IsComponentLibrary(e.Package)))
+            foreach (var entry in entries)
             {
                 bool enabled = state.Enabled(LibraryKey(entry.Package));
                 if (!enabled && !includeDisabled) continue;

@@ -123,4 +123,50 @@ public sealed class DemoComponentPackageTests : IDisposable
         Assert.Equal("{}", File.ReadAllText(Path.Combine(other, "library-state.json")));
         Assert.False(Directory.Exists(Path.Combine(other, StandardPackageStore.DemoPackageId)));
     }
+
+    // A reader that walked the store before an install completes must not pair the new package with older switches.
+    private StandardPackageStore ReaderInstallingInBetween()
+    {
+        var reader = Store;
+        reader.BetweenLibraryReads = () =>
+        {
+            reader.BetweenLibraryReads = null;
+            InstallDemo(Store);
+        };
+        return reader;
+    }
+
+    [Fact]
+    public void List_never_shows_the_demo_enabled_while_it_is_being_installed()
+    {
+        Directory.CreateDirectory(UserRoot);
+        var list = ReaderInstallingInBetween().List();
+        Assert.True(Directory.Exists(Target));
+        Assert.DoesNotContain(list["items"]!.AsArray(),
+            r => (string?)r!["id"] == StandardPackageStore.DemoPackageId && (bool?)r["enabledForAi"] == true);
+    }
+
+    [Fact]
+    public void Browse_never_shows_the_demo_enabled_while_it_is_being_installed()
+    {
+        Directory.CreateDirectory(UserRoot);
+        var browse = ReaderInstallingInBetween().Browse("valve");
+        Assert.True(Directory.Exists(Target));
+        Assert.DoesNotContain(browse["matches"]!.AsArray(),
+            m => (string?)m!["package"] == StandardPackageStore.DemoPackageId && (bool?)m["enabledForAi"] == true);
+        Assert.All(Store.Browse("valve")["matches"]!.AsArray(), m => Assert.False((bool?)m!["enabledForAi"]));
+    }
+
+    [Fact]
+    public void LibraryCards_reads_the_switch_after_finding_the_package()
+    {
+        Install(UserRoot);
+        var reader = Store;
+        reader.BetweenLibraryReads = () =>
+        {
+            var disable = Store.Manage("disable", Id, PackageVersion, "", "", "", "", true, "");
+            Store.Manage("disable", Id, PackageVersion, "", "", "", "", false, (string)disable["planHash"]!);
+        };
+        Assert.False((bool?)reader.LibraryCards(Id, PackageVersion)["enabledForAi"]);
+    }
 }

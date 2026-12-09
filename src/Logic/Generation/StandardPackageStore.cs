@@ -40,6 +40,7 @@ namespace TiaMcp.Logic.Generation
             var items = new JsonArray();
             var invalid = new List<JsonObject>();
             var entries = Inventory(invalid);
+            BetweenLibraryReads?.Invoke();
             var state = ReadLibraryState();
             foreach (var entry in entries)
             {
