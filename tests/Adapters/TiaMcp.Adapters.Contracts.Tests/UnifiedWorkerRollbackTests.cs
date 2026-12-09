@@ -89,6 +89,42 @@ public sealed class UnifiedWorkerRollbackTests
         Assert.Equal(before, Worker.Ambient());
     }
 
+    // ExecuteUnified (UnifiedWorker.cs) swaps eight statics, including UnifiedCodecs.Current (the facade itself while the call runs),
+    // and restores every one of them in its finally block after a failed call.
+    [Fact]
+    public void Unified_model_worker_restores_all_eight_ambient_values_after_a_failed_call()
+    {
+        var worker = new Worker { LookupFailure = new InvalidOperationException("lookup failed") };
+        var hmi = Seed();
+        var requestInputs = new Dictionary<string, object?>();
+        var codecs = new PreviousCodecs();
+        Worker.SetUnifiedAmbient(requestInputs, 7, codecs);
+        var before = Worker.UnifiedAmbient();
+        Assert.Equal(new object?[] { requestInputs, 7, hmi[0], codecs, hmi[3], hmi[4], hmi[2], hmi[1] }, before);
+        var request = new UnifiedRequest { Operation = "GetUnifiedObjectProperties", SoftwarePath = "HMI", DryRun = true,
+            Inputs = new Dictionary<string, UnifiedValue>(StringComparer.Ordinal) { ["x"] = new UnifiedValue { Kind = "string", Text = "v" } } };
+        var reply = worker.Hmi.ExecuteUnified(request, true);
+        Assert.Equal(nameof(InvalidOperationException), reply.Failure!.Code);
+        var during = worker.UnifiedAmbientInCall;
+        Assert.Equal(8, during.Length);
+        Assert.All(Enumerable.Range(0, before.Length), i => Assert.NotEqual(before[i], during[i]));
+        Assert.Same(worker.Hmi, during[3]);
+        Assert.Equal(21, during[1]);
+        Assert.Equal("v", ((Dictionary<string, object?>)during[0]!)["x"]);
+        Assert.Equal(before, Worker.UnifiedAmbient());
+        Assert.Same(codecs, Worker.UnifiedAmbient()[3]);
+    }
+
+    private sealed class PreviousCodecs : IUnifiedCodecs
+    {
+        public Func<string, string, Dictionary<string, object?>>? AnalyzeUnifiedScript { get; set; }
+        public Func<string, string, UnifiedScriptPair>? ReadUnifiedScriptPair { get; set; }
+        public Func<string, string, string, UnifiedScriptPair>? ComposeUnifiedScriptPair { get; set; }
+        public Action<string, string>? RequireUnifiedPlainFile { get; set; }
+        public Action<string>? ValidateUnifiedScript { get; set; }
+        public Func<string, string, string, IEnumerable<Dictionary<string, object?>>>? DecodeUnifiedDocument { get; set; }
+    }
+
     private static object?[] Seed()
     {
         Func<Dictionary<string, object?>, string> renderer = _ => "previous";

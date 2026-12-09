@@ -110,4 +110,22 @@ public sealed class EngineDomainSplitSources
         Assert.Contains("if (sessionContext.HasObservers) sessionContext.ResetObservers();\n            else domains.Hmi.ResetReadFaultAndToken();\n",
             Native("Session/PlcFoundationEngine.ProjectSelection.cs").Replace("\r\n", "\n", StringComparison.Ordinal), StringComparison.Ordinal);
     }
+
+    // ARCH-4C-3: the Adapters.Contracts stand-in's DefaultUnifiedHmiToken, which the token tests run against, keeps the real body
+    // (UnifiedHmiHardware.cs) word for word.
+    [Fact]
+    public void Hmi_stand_in_content_token_keeps_the_real_body()
+    {
+        static string Member(string source)
+        {
+            int start = source.IndexOf("internal string DefaultUnifiedHmiToken(", StringComparison.Ordinal);
+            Assert.True(start >= 0, "DefaultUnifiedHmiToken not found");
+            return Regex.Replace(source[start..(source.IndexOf(';', start) + 1)], @"\s+", " ").Trim();
+        }
+        const string expected = "internal string DefaultUnifiedHmiToken(string scope, Dictionary<string, object?> content) => "
+            + "HmiContentTokenPolicy.Compute(_hmiTokenGeneration, scope, content, EngineeringPlcSession.SerializeEvidence);";
+        Assert.Equal(expected, Member(Native("Hmi/UnifiedHmiHardware.cs")));
+        Assert.Equal(expected, Member(File.ReadAllText(Path.Combine(Root, "tests", "Adapters", "TiaMcp.Adapters.Contracts.Tests",
+            "WorkerFamilyStandIns.cs"))));
+    }
 }

@@ -164,8 +164,10 @@ namespace TiaMcp.Adapters
         internal IDisposable? unifiedPages;
         internal string _hmiTokenGeneration = "fixture-start";
         internal static object DefaultHmiSoftware(IPlcOrganisationSession session, string path) => session.GetSoftwareContainer(path).Software;
+        private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
+        // Same body as src/Adapters/Native/Hmi/UnifiedHmiHardware.cs (pinned by EngineDomainSplitSources).
         internal string DefaultUnifiedHmiToken(string scope, Dictionary<string, object?> content)
-            => HmiContentTokenPolicy.Compute(_hmiTokenGeneration, scope, content, domains.PlcSession.SerializeEvidence);
+            => HmiContentTokenPolicy.Compute(_hmiTokenGeneration, scope, content, EngineeringPlcSession.SerializeEvidence);
         // Same statements, in the same order, as src/Adapters/Native/Hmi/HmiOperations.Ports.cs (pinned by EngineDomainSplitSources).
         internal void ResetReadFaultAndToken()
         {

@@ -27,6 +27,14 @@ namespace TiaMcp.Adapters
             HmiValues.Renderer = renderer; HmiValues.ExportFailure = exportFailure; HmiValues.TraceWriter = traceWriter;
             UnifiedHmiAccess.Inputs = inputs; HmiExactAccess.ContentToken = token;
         }
+        // The same for the eight statics ExecuteUnified (UnifiedWorker.cs) swaps, in its statement order.
+        public object?[] UnifiedAmbientInCall { get; internal set; } = Array.Empty<object?>();
+        public static object?[] UnifiedAmbient() => new object?[] { UnifiedRequestValues.Inputs, UnifiedRequestValues.Major, HmiValues.Renderer,
+            UnifiedCodecs.Current, UnifiedHmiAccess.Inputs, HmiExactAccess.ContentToken, HmiValues.TraceWriter, HmiValues.ExportFailure };
+        public static void SetUnifiedAmbient(Dictionary<string, object?>? requestInputs, int major, IUnifiedCodecs? codecs)
+        {
+            UnifiedRequestValues.Inputs = requestInputs; UnifiedRequestValues.Major = major; UnifiedCodecs.Current = codecs;
+        }
         internal FakeSession EngineeringPlcSession { get; } = new();
         internal Action<string, string>? WriteEngineeringHmiTrace => null;
         internal void Check() { }
@@ -46,6 +54,8 @@ namespace TiaMcp.Adapters
         private Func<Exception, PlcSoftwareFailure>? EngineeringReflectionFailure => engine.EngineeringReflectionFailure;
         // The real one lives in UnifiedHmiHardware.cs, which this fixture does not link.
         internal string UnifiedHmiToken(string scope, Dictionary<string, object?> content) => "fixture-token";
+        // Stand-in for UnifiedWorker.Dispatch.cs (not linked): every operation reaches the fixture's native call.
+        private static object? DispatchUnified(UnifiedRequest request, UnifiedSession session) => session.Invoke();
     }
 
     internal sealed class FakeSession
@@ -57,6 +67,33 @@ namespace TiaMcp.Adapters
 
 namespace TiaMcp.Adapters.Native.Hmi
 {
+    // Stand-ins for the per-request Unified session and the Unified statics the linked UnifiedWorker.cs swaps.
+    internal sealed class UnifiedSession
+    {
+        private readonly TiaMcp.Adapters.PlcFoundationEngine engine;
+        internal UnifiedSession(TiaMcp.Adapters.PlcFoundationEngine engine, bool readOnly) => this.engine = engine;
+        internal bool MayHaveChanged => engine.NativeMayHaveChanged;
+        internal HmiMessage Invoke()
+        {
+            engine.UnifiedAmbientInCall = TiaMcp.Adapters.PlcFoundationEngine.UnifiedAmbient();
+            if (engine.LookupFailure != null) throw engine.LookupFailure;
+            engine.NativeCalls++;
+            return engine.NativeReply;
+        }
+    }
+
+    internal static class UnifiedRequestValues
+    {
+        internal static Dictionary<string, object?>? Inputs;
+        internal static int Major;
+        internal static object? Decode(UnifiedValue value) => value.Text;
+    }
+
+    internal static class UnifiedCodecs
+    {
+        internal static IUnifiedCodecs? Current;
+    }
+
     internal sealed class HmiSession
     {
         private readonly TiaMcp.Adapters.PlcFoundationEngine engine;
