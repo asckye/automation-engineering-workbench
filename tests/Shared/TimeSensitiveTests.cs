@@ -356,6 +356,7 @@ namespace TiaMcp.Engine.Tests.Shared
                 "Expired_and_closing_queued_requests_never_apply",
                 "Started_requests_report_the_actual_result_after_the_deadline",
                 "AI_page_whitelist_is_the_unchanged_protocol_enum_and_Blocks_aliases_Project",
+                "Libraries_is_a_human_navigation_target_outside_the_control_protocol",
                 "Locating_keeps_checks_and_places_focus_on_the_page_title",
                 "Root_click_and_key_guard_blocks_action_for_500ms_without_deciding",
                 "Stationary_cursor_layout_moves_do_not_mark_human_activity",

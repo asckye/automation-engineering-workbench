@@ -24,15 +24,18 @@ public sealed class WorkbenchPageCatalogueTests
     public void Catalogue_holds_at_most_eight_flat_pages_in_rail_order()
     {
         var pages = WorkbenchPages.All;
-        // ui.md NAV-01: top-level pages are flat and at most eight.
-        Assert.InRange(pages.Count, 1, 8);
+        // ui.md NAV-01: top-level pages are flat and at most eight; Settings is the fixed bottom entry outside the count (ADR 0057).
+        Assert.InRange(pages.Count(page => page.Id != "Settings"), 1, 8);
+        Assert.Equal("Settings", pages[^1].Id);
+        Assert.Equal(Key.OemComma, pages[^1].Shortcut);
         Assert.Equal(Enumerable.Range(1, pages.Count), pages.Select(page => page.RailOrder));
         Assert.Equal(pages.Count, pages.Select(page => page.Id).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(pages.Count, pages.Select(page => page.RailName).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(pages.Count, pages.Select(page => page.Shortcut).Distinct().Count());
         var views = pages.SelectMany(page => page.Views.Select(view => view.Id)).Concat(pages.SelectMany(page => page.Aliases)).ToArray();
         Assert.Equal(views.Length, views.Distinct(StringComparer.Ordinal).Count());
-        Assert.Equal(["Engineering", "Agent", "Mcp", "Clients", "Environment", "Audit", "Log", "Settings"], pages.Select(page => page.Id));
+        Assert.Equal(["Engineering", "Agent", "Mcp", "Clients", "Environment", "Audit", "Log", "Libraries", "Settings"],
+            pages.Select(page => page.Id));
     }
 
     [Fact]
@@ -76,7 +79,7 @@ public sealed class WorkbenchPageCatalogueTests
     public void Modals_suppress_every_catalogue_shortcut_and_the_same_keys_as_before()
     {
         foreach (var page in WorkbenchPages.All) Assert.True(MainWindow.SuppressedInModal(page.Shortcut), page.Id);
-        Key[] expected = [Key.O, Key.S, Key.B, Key.K, Key.OemComma, Key.D1, Key.D2, Key.D3, Key.D4, Key.D5, Key.D6, Key.D7];
+        Key[] expected = [Key.O, Key.S, Key.B, Key.K, Key.OemComma, Key.D1, Key.D2, Key.D3, Key.D4, Key.D5, Key.D6, Key.D7, Key.D8];
         var suppressed = Enum.GetValues<Key>().Where(MainWindow.SuppressedInModal).Distinct().ToArray();
         Assert.Equal(expected.Order(), suppressed.Order());
     }
@@ -88,10 +91,10 @@ public sealed class WorkbenchPageCatalogueTests
         Assert.Equal("RailAgent", WorkbenchPages.ForView("Calls")!.RailName);
         Assert.Equal("RailAgent", WorkbenchPages.ForView("Approvals")!.RailName);
         Assert.Equal("SettingsButton", WorkbenchPages.ForView("Settings")!.RailName);
-        foreach (var view in new[] { "Engineering", "Mcp", "Clients", "Environment", "Audit", "Log" })
+        foreach (var view in new[] { "Engineering", "Mcp", "Clients", "Environment", "Audit", "Log", "Libraries" })
             Assert.Equal("Rail" + view, WorkbenchPages.ForView(view)!.RailName);
         var all = WorkbenchPages.All.SelectMany(page => page.Views).Select(view => view.Id).ToArray();
-        Assert.Equal(10, all.Length);
+        Assert.Equal(11, all.Length);
         Assert.Null(WorkbenchPages.ForView("Agent"));
         Assert.Null(WorkbenchPages.ForView("Blocks"));
         Assert.Null(WorkbenchPages.ForView("Unknown"));
@@ -112,6 +115,8 @@ public sealed class WorkbenchPageCatalogueTests
             Assert.Equal(protocol.ToString(), WorkbenchPages.FromProtocol(protocol));
         Assert.Null(WorkbenchPages.ToProtocol("Mcp"));
         Assert.Null(WorkbenchPages.ToProtocol("Approvals"));
+        Assert.Null(WorkbenchPages.ToProtocol("Libraries"));
+        Assert.DoesNotContain("Libraries", Enum.GetNames<WorkbenchPage>());
         Assert.Equal("Engineering", WorkbenchPages.ResolveAlias("Blocks"));
         Assert.Throws<ArgumentOutOfRangeException>(() => WorkbenchPages.FromProtocol((WorkbenchPage)99));
     }
@@ -119,13 +124,13 @@ public sealed class WorkbenchPageCatalogueTests
     [Fact]
     public void Offline_demo_views_and_titles_match_the_shell()
     {
-        string[] offline = ["Calls", "Environment", "Audit", "Log"];
+        string[] offline = ["Calls", "Environment", "Audit", "Log", "Libraries"];
         var views = WorkbenchPages.All.SelectMany(page => page.Views).ToArray();
         Assert.Equal(offline.Order(StringComparer.Ordinal),
             views.Where(view => view.AvailableOffline).Select(view => view.Id).Order(StringComparer.Ordinal));
         foreach (var (view, title) in new[] { ("Engineering", "Shell.Engineering"), ("VersionControl", "Shell.Engineering"),
             ("Approvals", "Shell.Approvals"), ("Calls", "Shell.Approvals"), ("Mcp", "Desktop.Configuration"), ("Clients", "Shell.Clients"),
-            ("Environment", "Shell.Environment"), ("Audit", "Shell.Audit"), ("Log", "Shell.Logs") })
+            ("Environment", "Shell.Environment"), ("Audit", "Shell.Audit"), ("Log", "Shell.Logs"), ("Libraries", "Shell.Libraries") })
             Assert.Equal(title, WorkbenchPages.ForView(view)!.TitleKey);
         foreach (var page in WorkbenchPages.All)
             Assert.Contains(Localization.Strings.Catalogue, entry => entry.Key == page.TitleKey);

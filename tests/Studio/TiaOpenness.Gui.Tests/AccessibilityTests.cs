@@ -56,7 +56,8 @@ public sealed class AccessibilityTests(WpfContext wpf)
             try
             {
                 WpfContext.ShowWindow(window);
-                string[] pages = ["Engineering", "VersionControl", "Mcp", "Clients", "Calls", "Approvals", "Audit", "Environment", "Log", "Settings"];
+                string[] pages = ["Engineering", "VersionControl", "Mcp", "Clients", "Calls", "Approvals", "Audit", "Environment", "Libraries", "Log",
+                    "Settings"];
                 var names = new List<string>();
                 int total = 0;
                 foreach (string page in pages)
@@ -569,7 +570,8 @@ public sealed class AccessibilityTests(WpfContext wpf)
         });
     }
 
-    private static readonly string[] Pages = ["Approvals", "Mcp", "Engineering", "Blocks", "VersionControl", "Calls", "Audit", "Environment", "Log", "Settings"];
+    private static readonly string[] Pages =
+        ["Approvals", "Mcp", "Engineering", "Blocks", "VersionControl", "Calls", "Audit", "Environment", "Libraries", "Log", "Settings"];
     private static MainWindow Window()
     {
         var window = new MainWindow(ProjectPageTestSupport.Model(release: "21"), false, FeaturePageFixtures.Approvals(), new FeaturePageFixtures.Diagnostics());
@@ -594,7 +596,7 @@ public sealed class AccessibilityTests(WpfContext wpf)
             "Approvals" => "Shell.Approvals",
             "Mcp" => "Desktop.Configuration", "Engineering" => "Shell.Engineering", "Blocks" => "Shell.Engineering",
             "VersionControl" => "Shell.Engineering", "Calls" => "Shell.Approvals", "Audit" => "Shell.Audit",
-            "Environment" => "Shell.Environment", _ => "Shell.Logs",
+            "Environment" => "Shell.Environment", "Libraries" => "Shell.Libraries", _ => "Shell.Logs",
         };
         var expected = Loc.Current[title];
         if (page is "Engineering" or "Blocks" or "VersionControl") expected += " · Conveyor_Line_04.ap14";

@@ -26,7 +26,7 @@ namespace TiaOpenness.Gui.Tests;
 public sealed class WorkbenchNarrowLayoutTests(WpfContext wpf)
 {
     private static readonly string[] Pages =
-        ["Approvals", "Mcp", "Clients", "Engineering", "VersionControl", "Calls", "Audit", "Environment", "Log", "Settings"];
+        ["Approvals", "Mcp", "Clients", "Engineering", "VersionControl", "Calls", "Audit", "Environment", "Log", "Libraries", "Settings"];
     // The screenshot set the maintainer reviews: MCP, Clients, Project, Environment and AI calls.
     private static readonly string[] CapturedPages = ["Mcp", "Clients", "Engineering", "Environment", "Calls"];
 
@@ -56,7 +56,7 @@ public sealed class WorkbenchNarrowLayoutTests(WpfContext wpf)
                         }, selected.Name);
                         Assert.Same(selected, Assert.Single(Descendants<RadioButton>(sider), item => item.IsTabStop));
                     }
-                    foreach (string page in new[] { "Agent", "Mcp", "Engineering", "Clients", "Audit", "Environment", "Log", "Settings" })
+                    foreach (string page in new[] { "Agent", "Mcp", "Engineering", "Clients", "Audit", "Environment", "Log", "Libraries", "Settings" })
                     {
                         window.Navigate("VersionControl"); Selected("VersionControl");
                         window.Navigate(page); Selected(page);
@@ -343,6 +343,7 @@ public sealed class WorkbenchNarrowLayoutTests(WpfContext wpf)
         "Engineering" => (FrameworkElement)window.FindName("EngineeringPage"),
         "VersionControl" => (FrameworkElement)window.FindName("VersionControlContent"),
         "Log" => (FrameworkElement)window.FindName("LogContent"),
+        "Libraries" => (FrameworkElement)window.FindName("LibrariesContent"),
         "Calls" => (FrameworkElement)window.FindName("CallsContent"),
         "Audit" => (FrameworkElement)window.FindName("AuditContent"),
         _ => (FrameworkElement)window.FindName("EnvironmentContent"),

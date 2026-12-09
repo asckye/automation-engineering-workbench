@@ -72,6 +72,81 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
         });
     }
 
+    [Fact]
+    public void Error_while_closing_is_logged_without_a_dialog_and_the_model_is_still_released()
+    {
+        wpf.Run(() =>
+        {
+            var previousMain = Application.Current.MainWindow;
+            var previousDialog = App.ShowErrorDialog;
+            var dialogs = new List<string>();
+            var unhandled = new List<Exception>();
+            void OnUnhandled(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
+            {
+                unhandled.Add(e.Exception);
+                e.Handled = true;
+            }
+            var client = new FakeProjectClient();
+            // Never shown, like the windows the render tests host: it has no handle while closing.
+            var window = new MainWindow(new MainViewModel(client, new FakeDialogService()), false, new ThrowingApprovals());
+            string log = App.CrashLogPath;
+            long logged = File.Exists(log) ? new FileInfo(log).Length : 0;
+            window.Dispatcher.UnhandledException += OnUnhandled;
+            try
+            {
+                App.ShowErrorDialog = (_, message) => dialogs.Add(message);
+                Application.Current.MainWindow = window;
+                window.Close();
+                WpfContext.Drain();
+                WpfContext.Drain();
+                Assert.Empty(unhandled);
+                Assert.Empty(dialogs);
+                Assert.True(window.CloseStarted);
+                Assert.DoesNotContain(window, Application.Current.Windows.OfType<Window>());
+                Assert.True(client.Disposed);
+                using var stream = new FileStream(log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                stream.Seek(logged, SeekOrigin.Begin);
+                string entry = new StreamReader(stream).ReadToEnd();
+                Assert.Contains(ThrowingApprovals.Failure, entry);
+                Assert.Contains(nameof(InvalidOperationException), entry);
+            }
+            finally
+            {
+                window.Dispatcher.UnhandledException -= OnUnhandled;
+                App.ShowErrorDialog = previousDialog;
+                Application.Current.MainWindow = previousMain;
+            }
+        });
+    }
+
+    private sealed class ThrowingApprovals : Services.Stubs.IApprovalService, IDisposable
+    {
+        internal const string Failure = "close-fixture approval release failed";
+        private readonly Services.Stubs.ApprovalServiceStub inner = new();
+        public bool Enabled { get => inner.Enabled; set => inner.Enabled = value; }
+        public int TimeoutSeconds { get => inner.TimeoutSeconds; set => inner.TimeoutSeconds = value; }
+        public int OnlinePlanLifetimeSeconds { get => inner.OnlinePlanLifetimeSeconds; set => inner.OnlinePlanLifetimeSeconds = value; }
+        public int PendingCount => inner.PendingCount;
+        public IReadOnlyList<ApprovalRequest> Requests => inner.Requests;
+        public CredentialStore Credentials => inner.Credentials;
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged
+        {
+            add => inner.PropertyChanged += value;
+            remove => inner.PropertyChanged -= value;
+        }
+        public event EventHandler<ApprovalRequest>? NewRequest { add => inner.NewRequest += value; remove => inner.NewRequest -= value; }
+        public bool CanDecide(string requestId) => inner.CanDecide(requestId);
+        public bool Approve(string requestId) => inner.Approve(requestId);
+        public bool Approve(string requestId, IReadOnlyDictionary<string, string> values, bool remember) => inner.Approve(requestId, values, remember);
+        public bool Deny(string requestId) => inner.Deny(requestId);
+        public void Refresh() => inner.Refresh();
+        public void Dispose()
+        {
+            inner.Dispose();
+            throw new InvalidOperationException(Failure);
+        }
+    }
+
     [Theory]
     [InlineData(false)] [InlineData(true)]
     public void Fatal_worker_logs_first_and_returns_when_dispatch_or_dialog_is_blocked(bool dialogStarted)

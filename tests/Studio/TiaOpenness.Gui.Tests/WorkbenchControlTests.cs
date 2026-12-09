@@ -147,6 +147,37 @@ public sealed partial class WorkbenchControlTests(WpfContext wpf)
         });
     }
 
+    [Fact]
+    public void Libraries_is_a_human_navigation_target_outside_the_control_protocol()
+    {
+        wpf.Run(() =>
+        {
+            var (window, _, client) = Window();
+            try
+            {
+                Assert.Equal(WorkbenchControlStatus.Done,
+                    window.ApplyControl(Request(arguments: new WorkbenchDisplayPageArguments { Page = WorkbenchPage.Log })).Status);
+                WpfContext.Drain();
+                Assert.Equal(WorkbenchPage.Log, window.ControlSurface.Snapshot.Read(new WorkbenchReadStateArguments()).Page);
+                // Ctrl+8 runs the window's key binding; NAV-07 puts keyboard focus on the page title.
+                var shortcut = window.InputBindings.OfType<KeyBinding>().Single(binding => binding.Key == Key.D8);
+                Assert.Equal(ModifierKeys.Control, shortcut.Modifiers);
+                ((RoutedCommand)shortcut.Command).Execute(shortcut.CommandParameter, window);
+                WpfContext.Drain();
+                Assert.Equal("Libraries", window.CurrentPage);
+                Assert.True(((RadioButton)window.FindName("RailLibraries")).IsChecked);
+                Assert.Equal(Visibility.Visible, ((FrameworkElement)window.FindName("LibrariesContent")).Visibility);
+                Assert.Equal(Visibility.Collapsed, ((FrameworkElement)window.FindName("LogContent")).Visibility);
+                Assert.Equal(Loc.Current["Shell.Libraries"], window.CurrentPageTitle.Text);
+                Assert.Same(window.CurrentPageTitle, Keyboard.FocusedElement);
+                Assert.DoesNotContain("Libraries", Enum.GetNames<WorkbenchPage>());
+                Assert.Null(window.ControlSurface.Snapshot.Read(new WorkbenchReadStateArguments()).Page);
+                Assert.Empty(client.Calls);
+            }
+            finally { window.Close(); }
+        });
+    }
+
     [Theory]
     [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)]
     [InlineData(4)] [InlineData(5)] [InlineData(6)] [InlineData(7)]

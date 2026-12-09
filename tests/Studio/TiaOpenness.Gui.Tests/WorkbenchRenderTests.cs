@@ -223,7 +223,8 @@ public sealed class WorkbenchRenderTests(WpfContext wpf)
                         var toggle = (Button)window.FindName("LeftPaneToggle");
                         Assert.Equal(Loc.Current["Shell.LeftPane"], System.Windows.Automation.AutomationProperties.GetName(toggle));
                         foreach (string name in new[]
-                            { "RailEngineering", "RailAgent", "RailClients", "RailAudit", "RailEnvironment", "RailLog", "RailMcp", "SettingsButton" })
+                            { "RailEngineering", "RailAgent", "RailClients", "RailAudit", "RailEnvironment", "RailLog", "RailLibraries", "RailMcp",
+                                "SettingsButton" })
                         {
                             var item = (RadioButton)window.FindName(name);
                             var origin = item.TransformToAncestor(host).Transform(new Point());
@@ -383,7 +384,8 @@ public sealed class WorkbenchRenderTests(WpfContext wpf)
                     var sider = (Border)window.FindName("Sider");
                     Assert.Equal(60, sider.ActualWidth);
                     foreach (string name in new[]
-                            { "RailEngineering", "RailAgent", "RailMcp", "RailClients", "RailEnvironment", "RailAudit", "RailLog", "SettingsButton" })
+                            { "RailEngineering", "RailAgent", "RailMcp", "RailClients", "RailEnvironment", "RailAudit", "RailLog", "RailLibraries",
+                                "SettingsButton" })
                     {
                         var item = (RadioButton)window.FindName(name);
                         Assert.Equal(42, item.ActualHeight);

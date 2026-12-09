@@ -324,7 +324,8 @@ public sealed class WorkbenchFontStyleTests(WpfContext wpf)
                         ThemeManager.Current.Theme = theme;
                         WorkbenchRenderTests.ApplyCurrentPalette(host);
                         string suffix = $"{width}x{height}-{language}-{theme}";
-                        foreach (string page in new[] { "Mcp", "Clients", "Engineering", "VersionControl", "Calls", "Audit", "Environment", "Log" })
+                        foreach (string page in new[] { "Mcp", "Clients", "Engineering", "VersionControl", "Calls", "Audit", "Environment", "Log",
+                            "Libraries" })
                         {
                             if (page == "Engineering") ((MainViewModel)window.DataContext).Engineering.Document = ProjectDocument.Render;
                             window.Navigate(page); Layout(host, width, height);
@@ -379,6 +380,13 @@ public sealed class WorkbenchFontStyleTests(WpfContext wpf)
                                 foreach (string key in new[] { "Calls.Time", "Pages.LogLevel", "Pages.LogMessage" })
                                     AssertWholeWords(Descendants<TextBlock>(((Views.LogView)log).LogHeader)
                                         .Single(text => text.Text == Loc.Current[key]), context);
+                            }
+                            if (page == "Libraries")
+                            {
+                                var libraries = (Views.LibrariesView)window.FindName("LibrariesContent");
+                                AssertSingleLine(libraries.Heading, context);
+                                AssertWholeWords(Descendants<TextBlock>((RadioButton)window.FindName("RailLibraries"))
+                                    .Single(text => text.Text == Loc.Current["Rail.Libraries"]), context);
                             }
                             if (page == "Settings")
                             {
