@@ -1,4 +1,7 @@
 using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using TiaMcp.BuildCommon;
 using Xunit;
 
@@ -81,5 +84,75 @@ public sealed class ProjectLifecycleSources
         Assert.Contains("FixGroup = engine.ProjectLifecycle.EnsureOpennessUserGroup,", observations, StringComparison.Ordinal);
         Assert.Contains(".SerializeToNode(engine.ProjectLifecycle.ValidateAutomationContext((string?)values[\"plc\"]!,"
             + " (string?)values[\"hmi\"]!));", observations, StringComparison.Ordinal);
+    }
+
+    // ARCH-4C-5 review: the engine's DisconnectCore hands the session's ownsPortal and workerStartedPortal flags to PlcDisconnectState
+    // unchanged (the Adapters.Contracts disconnect test feeds the same two flags to the same call).
+    [Fact]
+    public void Disconnect_passes_the_portal_ownership_flags_to_the_disconnect_state()
+    {
+        string core = EngineSources.BlockAfter(Native("Session/PlcFoundationEngine.cs"), "private PlcDisconnectResult DisconnectCore(bool userRequested)");
+        Assert.Contains("bool started = ownsPortal==true && workerStartedPortal && lifecycle.ProcessId.HasValue && disconnect.Result==null;", core,
+            StringComparison.Ordinal);
+        Assert.Contains("var result=disconnect.Execute(lifecycle.ProcessId,ownsPortal,()=>{ ReleasePortalEvents(); portal!.Dispose(); },false,"
+            + "workerStartedPortal,", core, StringComparison.Ordinal);
+    }
+
+    private static readonly HashSet<string> KnownOwnershipSetters = new(StringComparer.Ordinal) {
+        "src/Adapters/Native/Session/PlcFoundationEngine.cs:ownsPortal:OwnsPortal",
+        "src/Adapters/Native/Session/ProjectLifecycleOperations.Ports.cs:ownsPortal:OwnsPortal",
+        "src/Adapters/Native/Session/ProjectLifecycleOperations.Ports.cs:workerStartedPortal:WorkerStartedPortal"
+    };
+
+    // Every assignment to an OwnsPortal or WorkerStartedPortal property (other than false) in the adapter and worker sources, as
+    // file:enclosing member:property. The lower-case field writes stay with NoSessionLockSources.RequireKnownPortalStarts.
+    private static string[] OwnershipSetterSites(IEnumerable<(string Relative, string Source)> sources)
+    {
+        var found = new List<string>();
+        foreach (var (relative, source) in sources)
+        {
+            // Every release branch, including branches inactive in this test build.
+            string allBranches = Regex.Replace(source, @"(?m)^[ \t]*#(?:if|elif|else|endif|define|undef)\b[^\r\n]*", "");
+            foreach (var assignment in CSharpSyntaxTree.ParseText(allBranches).GetRoot().DescendantNodes().OfType<AssignmentExpressionSyntax>())
+            {
+                string? name = assignment.Left switch {
+                    IdentifierNameSyntax identifier => identifier.Identifier.ValueText,
+                    MemberAccessExpressionSyntax access => access.Name.Identifier.ValueText,
+                    _ => null
+                };
+                if (name is not ("OwnsPortal" or "WorkerStartedPortal") || assignment.Right.IsKind(SyntaxKind.FalseLiteralExpression)) continue;
+                var owner = assignment.Ancestors().FirstOrDefault(node => node is MemberDeclarationSyntax and not TypeDeclarationSyntax);
+                string member = owner switch {
+                    PropertyDeclarationSyntax property => property.Identifier.ValueText,
+                    MethodDeclarationSyntax method => method.Identifier.ValueText,
+                    ConstructorDeclarationSyntax constructor => constructor.Identifier.ValueText,
+                    _ => "?"
+                };
+                found.Add(relative + ":" + member + ":" + name);
+            }
+        }
+        return found.Order(StringComparer.Ordinal).ToArray();
+    }
+
+    private static IEnumerable<(string Relative, string Source)> OwnershipSources()
+        => AdapterSources().Concat(Directory.EnumerateFiles(Path.Combine(Root, "src", "PlcWorker"), "*.cs", SearchOption.AllDirectories)
+            .Where(file => !file.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .Select(file => (Path.GetRelativePath(Root, file).Replace('\\', '/'), File.ReadAllText(file))));
+
+    // ARCH-4C-5 review: portal ownership is written through a property only by the engine's own shim and the lifecycle facade's two
+    // port shims; any other OwnsPortal or WorkerStartedPortal setter call bypasses the known portal starts.
+    [Fact]
+    public void Portal_ownership_properties_are_set_only_by_the_known_shims()
+        => Assert.Equal(KnownOwnershipSetters.Order(StringComparer.Ordinal), OwnershipSetterSites(OwnershipSources()));
+
+    [Fact]
+    public void A_planted_portal_ownership_setter_fails_the_contract()
+    {
+        var sources = OwnershipSources().Append(("src/Adapters/Native/Session/NewPortal.cs",
+            "class NewPortal { void Start() {\n#if TIA21\n domains.Engine.WorkerStartedPortal = true; domains.Context.OwnsPortal = started;\n#endif\n} }"));
+        var sites = OwnershipSetterSites(sources);
+        Assert.Contains("src/Adapters/Native/Session/NewPortal.cs:Start:WorkerStartedPortal", sites);
+        Assert.Contains("src/Adapters/Native/Session/NewPortal.cs:Start:OwnsPortal", sites);
+        Assert.NotEqual(KnownOwnershipSetters.Order(StringComparer.Ordinal), sites);
     }
 }

@@ -8,8 +8,10 @@ namespace TiaMcp.Adapters.Contracts.Tests;
 // ARCH-4C-5: the project-lifecycle facade moved out of the engine; portal ownership stays session-owner state in the engine (plan Q1).
 public sealed class ProjectLifecycleOperationsTests
 {
-    // ConnectIsolatedPortal (stand-in portal factory) records an owned, worker-started portal in the engine; the engine's
-    // DisconnectCore hands exactly these flags to PlcDisconnectState, which disposes the started portal once.
+    // ConnectIsolatedPortal (stand-in portal factory) records an owned, worker-started portal in the engine stand-in. The engine's
+    // DisconnectCore (PlcFoundationEngine.cs) is not linked here, so this test feeds the recorded flags and process id to
+    // PlcDisconnectState itself, as DisconnectCore does (pinned by ProjectLifecycleSources), and shows those flags select the
+    // worker-started dispose exactly once.
     [Theory]
     [InlineData("14sp1"), InlineData("19"), InlineData("21")]
     public void Isolated_portal_is_owned_and_disconnect_disposes_it_once(string release)
