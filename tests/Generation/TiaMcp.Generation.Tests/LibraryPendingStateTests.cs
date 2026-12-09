@@ -195,6 +195,33 @@ public sealed class LibraryPendingStateTests : IDisposable
     }
 
     [Fact]
+    public void Summary_computed_while_a_switch_changed_is_not_remembered()
+    {
+        Install(Store.UserRoot);
+        foreach (var id in new[] { "example.othera", "example.otherb" })
+            Write(Path.Combine(Store.UserRoot, id, PackageVersion), (m, _) => m["id"] = id);
+        Manage("disable", "example.othera");
+        // Enable othera and disable otherb during the walk, keeping the stamp (same state length, restored times): as if the
+        // change had landed between the first state read and the stamp.
+        StandardPackageStore.AfterLibraryWalkForTests.Value = () =>
+        {
+            StandardPackageStore.AfterLibraryWalkForTests.Value = null;
+            var (fileTime, rootTime) = (File.GetLastWriteTimeUtc(StateFile), Directory.GetLastWriteTimeUtc(Store.UserRoot));
+            Manage("enable", "example.othera");
+            Manage("disable", "example.otherb");
+            File.SetLastWriteTimeUtc(StateFile, fileTime);
+            Directory.SetLastWriteTimeUtc(Store.UserRoot, rootTime);
+        };
+        try
+        {
+            Assert.Equal("""{"enabled":["example.components@1.0.0:6"]}""", StandardPackageStore.LibrarySummary(Store.UserRoot)!.ToJsonString());
+        }
+        finally { StandardPackageStore.AfterLibraryWalkForTests.Value = null; }
+        Assert.Equal("""{"enabled":["example.components@1.0.0:6","example.othera@1.0.0:6"]}""",
+            StandardPackageStore.LibrarySummary(Store.UserRoot)!.ToJsonString());
+    }
+
+    [Fact]
     public void Writers_refuse_a_state_over_64_KiB_and_leave_the_file_unchanged()
     {
         Install(Store.UserRoot);

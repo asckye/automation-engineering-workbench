@@ -28,7 +28,7 @@
   },
   "generation-model": {
     "project": "tests/Generation/TiaMcp.Generation.Tests/TiaMcp.Generation.Tests.csproj",
-    "minimumPassed": 315,
+    "minimumPassed": 316,
     "maximumSkipped": 0,
     "arguments": []
   },

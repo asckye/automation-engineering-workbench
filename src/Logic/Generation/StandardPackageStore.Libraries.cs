@@ -175,7 +175,10 @@ namespace TiaMcp.Logic.Generation
             }
             // The switches are read around the walk, as in EnabledIndex.
             AfterLibraryWalkForTests.Value?.Invoke();
-            var state = AroundWalk(before, ReadLibraryState(Path.Combine(userRoot, "library-state.json")));
+            var after = ReadLibraryState(Path.Combine(userRoot, "library-state.json"));
+            // A switch that changed during the walk may belong to a stamp taken after the first read: do not remember this result.
+            if ((before.Error == null) != (after.Error == null) || !before.Disabled.SetEquals(after.Disabled)) complete = false;
+            var state = AroundWalk(before, after);
             if (state.Error != null) { skipped?.Add((string?)state.Error["message"] ?? "Unreadable library state."); return null; }
             foreach (var package in found)
             {
