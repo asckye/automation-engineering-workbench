@@ -202,6 +202,8 @@ MCP 的 `WRITE` / `ONLINE-WRITE` 实际执行默认等待工作台审批后才�
 | HTTP 503 / 未就绪 | 查看服务端日志 |
 | 连接后没有工程 | 用当前版本的连接示例明确绑定目标工程 |
 | 工具不存在 | 检查当前版本目录，V20/V21 再使用 FindTools |
+| AI 说会话是只读的，不肯写入 | `GetSessionState` 中的 `sessionState.switches.approval.readOnly=true` 只表示 AI 客户端不能远程关闭人工审批开关，并非工程或会话只读。离线写操作先用 `dryRun=true` 预览，再传 `dryRun=false`，在工作台批准即可执行 |
+| AI 看到 `UNVERIFIED_BEHAVIOR`、`behaviorPolicy=current` 或“native unverified”便不调用 | 这些只是内部 V4 契约的分档标记，不表示工具不可用；已注册的工具都可以调用。真正不支持的能力由服务端返回 `UNSUPPORTED_CAPABILITY` 或 `PRECONDITION_FAILED`，写入安全由 `dryRun` 预览和工作台人工审批保证 |
 
 需要命令行诊断时使用 [CLI 指南](cli.md)。八个版本都固定使用每会话一个 worker，不提供隔离开关；状态查询与故障恢复见[worker 与恢复](../guides/openness-worker-isolation.md)。
 
