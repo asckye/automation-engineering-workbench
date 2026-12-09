@@ -24,6 +24,9 @@ public sealed class MergeCheckTests
         string[] derived = ["crash-evidence", "mcp-panel", "workbench-control", "workbench-vci-prefill"];
         var catalog = new JsonObject();
         foreach (string name in derived.Prepend("studio-gui")) catalog[name] = registrations[name]!.DeepClone();
+        int Minimum(string name) => (int)catalog[name]!["minimumPassed"]!;
+        // Four shards of Layout rows alone reach the studio-gui minimum, so only the derived suites decide the "minimum" case.
+        int layout = (Minimum("studio-gui") + 3) / 4;
         catalog["ordinary"] = Suite("tests/ordinary.csproj");
         catalog["updater"] = Suite("tests/updater.csproj");
         foreach (string project in catalog.Select(pair => (string)pair.Value!["project"]!).Distinct())
@@ -60,12 +63,12 @@ public sealed class MergeCheckTests
                         Assert.True(transportsEntered.Wait(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
                     }
                     string path = Path.Combine(directory, "studio-gui.trx");
-                    var classes = Enumerable.Repeat("Layout", 750);
+                    var classes = Enumerable.Repeat("Layout", layout);
                     if (env["TIA_MCP_TEST_SHARD_INDEX"] == "3") classes = classes
-                        .Concat(Enumerable.Repeat("CrashEvidencePortTests", 7))
-                        .Concat(Enumerable.Repeat("McpPanelTests", 48))
-                        .Concat(Enumerable.Repeat("WorkbenchControlTests", failure == "minimum" ? 95 : 96))
-                        .Concat(Enumerable.Repeat("VciPanelTests", 63));
+                        .Concat(Enumerable.Repeat("CrashEvidencePortTests", Minimum("crash-evidence")))
+                        .Concat(Enumerable.Repeat("McpPanelTests", Minimum("mcp-panel")))
+                        .Concat(Enumerable.Repeat("WorkbenchControlTests", Minimum("workbench-control") - (failure == "minimum" ? 1 : 0)))
+                        .Concat(Enumerable.Repeat("VciPanelTests", Minimum("workbench-vci-prefill")));
                     WriteTrx(path, classes.ToArray());
                     if (failure == "skip" && env["TIA_MCP_TEST_SHARD_INDEX"] == "0")
                     {
@@ -73,7 +76,7 @@ public sealed class MergeCheckTests
                         foreach (var row in document.Descendants().Where(row => row.Name.LocalName == "UnitTestResult").Take(5))
                             row.SetAttributeValue("outcome", "NotExecuted");
                         var counters = document.Descendants().Single(row => row.Name.LocalName == "Counters");
-                        counters.SetAttributeValue("passed", 745); counters.SetAttributeValue("executed", 745);
+                        counters.SetAttributeValue("passed", layout - 5); counters.SetAttributeValue("executed", layout - 5);
                         counters.SetAttributeValue("notExecuted", 5);
                         document.Save(path);
                     }
