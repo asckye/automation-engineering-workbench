@@ -30,6 +30,10 @@
 - 新增只读工具 `SearchOfflineHelp`（八个版本，进入 lite 档）：检索本机已安装的 TIA Portal 帮助（`<安装目录>\Help\<语言>\*.zip`，不需要 Openness 选件）和数据目录 `manuals` 中你自己的 `.md`/`.txt` 笔记，可按指令或参数名、状态码（`16#80C4`、`W#16#80C4`、`80C4`）或中文词查找，返回按相关度排序的标题、章节路径和简短摘录。本地索引按需建立，每次调用最多 20 秒（`indexComplete=false` 表示再调用一次）。未安装帮助时，`source=all` 只返回笔记结果并给出 `helpAvailable=false` 和原因，`source=tiaHelp` 返回 `RESOURCE_UNAVAILABLE`。帮助布局只在 V20 和 V21 核实。帮助内容不会复制进交付包；不联网。
 - The component-library store gains two workbench reads and a built-in demo package. `LibraryCards` returns every interface card of one installed component library and `Browse` searches all installed component libraries with the fields and ranking of `ListStandardPackages(query)`; both include libraries disabled for the AI and mark each with `enabledForAi`. `InstallDemoComponents` previews, then installs `tiamcp.demo-components@1.0.0`: five blocks of the bundled `tiamcp.basic` package (`FB_Valve2Pos`, `FB_MotorDol`, `FB_DigitalSensor`, `FB_AnalogIn`, `FC_BasicScaleLimit`) with their PLC data types, the MIT `LICENSE` and generated manifests, every card read from the SCL source. The package is never pre-installed and is written disabled for the AI: the switch is saved before the package directory appears, and an unreadable switch file is refused. MCP tools, `ListStandardPackages` output and `GetSessionState` are unchanged.
 - 组件库存储新增两个工作台读取接口和一个内置演示包。`LibraryCards` 返回一个已安装组件库的全部接口卡，`Browse` 用与 `ListStandardPackages(query)` 相同的字段和排序检索所有已安装的组件库；两者都包含对 AI 停用的库，并逐项标注 `enabledForAi`。`InstallDemoComponents` 先预览再安装 `tiamcp.demo-components@1.0.0`：取自随包 `tiamcp.basic` 的五个块（`FB_Valve2Pos`、`FB_MotorDol`、`FB_DigitalSensor`、`FB_AnalogIn`、`FC_BasicScaleLimit`）及其 PLC 数据类型、MIT `LICENSE` 和生成的清单，每张接口卡都从 SCL 源码读取。演示包不会预装，安装时对 AI 停用：先写入开关，再出现包目录；开关文件无法读取时拒绝安装。MCP 工具、`ListStandardPackages` 输出和 `GetSessionState` 不变。
+- The Workbench has a new top-level page, Libraries (activity bar position 8, `Ctrl+8`); Settings moves to position 9 at the bottom. The page is for people only and is not listed in the control protocol's pages; while it is open the control snapshot reports no `page`. In this version it shows the page frame and the empty state.
+- 工作台新增一级页面“组件库”（活动栏第 8 位，`Ctrl+8`），设置移到第 9 位并固定在底部。该页只供人使用，不列入控制协议的页面；停在该页时控制快照不报告 `page`。本版只有页面框架和空状态。
+- The Project page's block details have "Save to library…": it exports the selected FB/FC through the operator session, adds missing called blocks and PLC data types round by round (at most 6 rounds and 64 members), shows the preview (blocks, files with SHA-256, interface cards and pins, warnings, index errors and empty cards) for review, and publishes the component library after approval. Publishing is disabled while the preview has empty cards or index errors; refusals are shown as returned.
+- 项目页程序块详情新增“存入外挂库…”：经操作员会话导出所选 FB/FC，逐轮补齐缺少的被调块和 PLC 数据类型（最多 6 轮、64 个成员），在审查对话框中列出预览（块、文件及 SHA-256、接口卡与引脚、警告、索引错误和空卡），审批后发布为组件库。预览中有空卡或索引错误时不能发布；拒绝原因原样显示。
 
 ### Changed
 
@@ -47,6 +51,8 @@
 - V21 Unified HMI 变量的读写不再调用曾导致 TIA Portal V21 退出的 `ConfirmationType` 读取器（Issue #18，由 #19 贡献）：对象读取把它列在 `failures` 中；读取路径或写入请求在 V21 变量上指定 `ConfirmationType` 时返回 `NotSupportedOnVersion`，不读取、不写入任何属性，也不记录写入日志；其他属性和更早版本不变。`ReadUnifiedObjectProperties` 的每行现在把可读的颜色移出 `excludedComplexProperties`，颜色读取错误列在 `failures` 中。
 - The Workbench recognises worker registrations in numbered entries (`Entry (1)` and so on) under `AllowList` for every release and also under `16.0\Whitelist` for V16, including when an older entry is still present.
 - 环境检查识别 `AllowList`（各版本）和 `16.0\Whitelist`（V16）中与当前 worker 匹配的编号条目，旧版记录可以与新版记录并存。
+- A UI error while the Workbench window is closing no longer crashes the process: it is written to the crash log instead of opening a dialog on the closing window, and the remaining close steps still release the models and the MCP session.
+- 关闭工作台窗口时出现的界面错误不再导致进程崩溃：改为写入崩溃日志，不再在正在关闭的窗口上弹出对话框，其余关闭步骤照常释放模型和 MCP 会话。
 
 ## [4.4.0] - 2026-12-06
 
