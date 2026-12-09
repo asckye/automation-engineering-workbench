@@ -12818,6 +12818,98 @@
           "identifier": "TiaMcp.FoundationHost.Tests.WorkerFacadeTableTests/FacadeOf_resolves_shared_names_by_prefix( ):068f0a26807f5d5f71b90087bb8710b17c738ab07128402e163ae7761602a11c:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-4C-1/ARCH-4C-2",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056), steps 4C-1 (engineering services and Openness reflection into EngineeringServicesOperations) and 4C-2 (library operations into LibraryOperations). The WorkerFamilyCallbackTests and LibraryInstantiationScopeTests assertions now reach the same callbacks and methods through engine.EngineeringServices / engine.Libraries, the single facade instances the dispatcher invokes; arguments and expected values are unchanged and no stand-in makes them pass vacuously. Native call sites on all eight releases are unchanged. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/LibraryInstantiationScopeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.LibraryInstantiationScopeTests/Production_block_group_scope_is_parent_only_and_discloses_its_limit( ):20fcc640ef5e7d15dd74b005a70bca774481cfe2569a4a859be682fed80617dc:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/LibraryInstantiationScopeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.LibraryInstantiationScopeTests/Production_block_scope_refuses_shared_type_and_unit_names( string name ):253bd4d9d33a222e2efc609cedc73314ac9d47886883599af26e674e1d945b20:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/LibraryInstantiationScopeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.LibraryInstantiationScopeTests/Production_classic_scope_walks_screen_and_tag_folder_trees( ):8f115aacb8174ac38d2672608bc2706bfac5a8deb36be7fcb40ab16fa7b409d0:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/LibraryInstantiationScopeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.LibraryInstantiationScopeTests/Production_classic_scope_walks_screen_and_tag_folder_trees( ):901547b28a3293d1c71c623b90fabd741a53c518ecfbc73fda0cee5d486635bf:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/LibraryInstantiationScopeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.LibraryInstantiationScopeTests/Production_tag_scope_contains_tags_and_constants_across_all_tables_and_groups( ):5fa25bce9b70fef24566f9f15abf8e15f249118362202fcb96452667f95b9909:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/LibraryInstantiationScopeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.LibraryInstantiationScopeTests/Production_tag_scope_contains_tags_and_constants_across_all_tables_and_groups( ):677c2c8fbf7824ba3b3fee8bfb3a19441b1451444977dd7108fe9d20a5152a0e:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/LibraryInstantiationScopeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.LibraryInstantiationScopeTests/Production_tag_scope_contains_tags_and_constants_across_all_tables_and_groups( ):6b2c80c43e6a93f4ab04a3f4e3e0bd390d07603182bbb64657f9ff74fea24405:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/LibraryInstantiationScopeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.LibraryInstantiationScopeTests/Production_version_instantiation_calls_the_committed_gate( ):f8666a0efc533d52fedfd11e6fb3994944d9c661ae3215389601637573282e6e:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):074c94a53a854f17e26c42c5406665ed1d309d635d0ac34a5a090ef13bb455c0:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):1c527ad1961749bc6eba78afaad7a676c8089d30b320f37672a1bb6ea5ecd982:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):4eb38f3d1dec5c890edc8667d9d7d7ab4b954376ef5c3619ecf199633d4c4e7f:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):8d6e4cd24e72e438baa123ad6002b382ea352f00a544b08b255dc5d2cba3b2b1:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):a71714c333a2a8bf7af3f5a96252b585dbe8b1c255e1cd9f861ef63c14b0c8bf:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):ab1a7da68d0ea0ec79826862575de6cd67de895acc4e30d45df20d05b5565ec9:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):da2e58033466cf76bdf7248efcbd401e7a2b469aa9503ad422ddc400c83611bb:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):dd8b294f47335098cf59af93b8b714feb529e15251d6c79fbfa5150101aa3b18:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Tokens_ignore_inspection_timing_and_expire_on_every_binding_boundary( string release ):d7f77df669a80df0751d8c2395dfd9c550c0399c631bbe3e4399155ec7f9fb27:1"
+        }
+      ]
     }
   ]
 }
