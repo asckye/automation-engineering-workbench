@@ -1,0 +1,74 @@
+<Project>
+  <!-- Builds the eight release adapters and the eight PlcWorker variants in one MSBuild graph.
+       dotnet msbuild eng/msbuild/TiaReleases.proj -t:Restore -p:TiaPublicApiRoot=<sdk root>
+       dotnet msbuild eng/msbuild/TiaReleases.proj -t:Build -p:TiaPublicApiRoot=<sdk root>
+       Restore is serial (the variants share reference obj folders); the two build targets run their rows in parallel.
+       Shared projects (weaver, contracts, channels) must already be built: rows build with BuildProjectReferences=false.
+       Each row's SiemensEngineeringDirectory is TiaPublicApiRoot combined with its release's PublicApi folder from the matrix.
+       merge-check and prepare call these targets; the release tool reads the rows below and the matrix. -->
+  <Import Project="$(MSBuildThisFileDirectory)TiaReleases.props" />
+  <Import Project="$(MSBuildThisFileDirectory)TiaPublicApi.props" />
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+    <ReleaseTarget Condition="'$(ReleaseTarget)' == ''">Build</ReleaseTarget>
+    <StopOnFirstFailure Condition="'$(StopOnFirstFailure)' == ''">false</StopOnFirstFailure>
+    <_TiaReleaseRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)../../'))</_TiaReleaseRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/V14Sp1/Adapter.14sp1.csproj" Kind="Adapter" TiaReleaseKey="14sp1" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/PlcWorker/TiaMcp.PlcWorker.csproj" Kind="Worker" TiaReleaseKey="14sp1" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/V15_1/Adapter.15.1.csproj" Kind="Adapter" TiaReleaseKey="15.1" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/PlcWorker/TiaMcp.PlcWorker.csproj" Kind="Worker" TiaReleaseKey="15.1" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/V16/Adapter.16.csproj" Kind="Adapter" TiaReleaseKey="16" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/PlcWorker/TiaMcp.PlcWorker.csproj" Kind="Worker" TiaReleaseKey="16" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/V17/Adapter.17.csproj" Kind="Adapter" TiaReleaseKey="17" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/PlcWorker/TiaMcp.PlcWorker.csproj" Kind="Worker" TiaReleaseKey="17" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/V18/Adapter.18.csproj" Kind="Adapter" TiaReleaseKey="18" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/PlcWorker/TiaMcp.PlcWorker.csproj" Kind="Worker" TiaReleaseKey="18" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/V19/Adapter.19.csproj" Kind="Adapter" TiaReleaseKey="19" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/PlcWorker/TiaMcp.PlcWorker.csproj" Kind="Worker" TiaReleaseKey="19" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/V20/Adapter.20.csproj" Kind="Adapter" TiaReleaseKey="20" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/PlcWorker/TiaMcp.PlcWorker.csproj" Kind="Worker" TiaReleaseKey="20" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/V21/Adapter.21.csproj" Kind="Adapter" TiaReleaseKey="21" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/PlcWorker/TiaMcp.PlcWorker.csproj" Kind="Worker" TiaReleaseKey="21" />
+  </ItemGroup>
+
+  <!-- Batched once per matrix row: attach the release key and its SDK directory to that release's rows, in row order. -->
+  <Target Name="ResolveTiaReleaseProjects" Outputs="%(TiaRelease.Identity)">
+    <PropertyGroup>
+      <_TiaReleaseKey>%(TiaRelease.Identity)</_TiaReleaseKey>
+      <_TiaReleaseApi>$([System.IO.Path]::Combine('$(TiaPublicApiRoot)', '%(TiaRelease.PublicApi)'))</_TiaReleaseApi>
+    </PropertyGroup>
+    <ItemGroup>
+      <_TiaReleaseBuild Include="@(TiaReleaseProject)" Condition="'%(TiaReleaseProject.TiaReleaseKey)' == '$(_TiaReleaseKey)'">
+        <AdditionalProperties>TiaReleaseKey=$(_TiaReleaseKey);SiemensEngineeringDirectory=$(_TiaReleaseApi)</AdditionalProperties>
+      </_TiaReleaseBuild>
+    </ItemGroup>
+  </Target>
+
+  <Target Name="ValidateTiaReleaseProjects" DependsOnTargets="ResolveTiaReleaseProjects">
+    <Error Condition="'@(TiaRelease)' != '$(TiaReleaseKeys)'" Text="Release matrix rows (@(TiaRelease)) differ from TiaReleaseKeys ($(TiaReleaseKeys))." />
+    <Error Condition="'@(_TiaReleaseBuild->Count())' != '@(TiaReleaseProject->Count())'" Text="Every traversal row needs a release matrix row." />
+    <Error Condition="!Exists('%(TiaReleaseProject.Identity)')" Text="Missing release project: %(TiaReleaseProject.Identity)" />
+  </Target>
+
+  <Target Name="Restore" DependsOnTargets="ValidateTiaReleaseProjects">
+    <MSBuild Projects="@(_TiaReleaseBuild)" Targets="Restore" BuildInParallel="false" StopOnFirstFailure="$(StopOnFirstFailure)"
+             Properties="Configuration=$(Configuration)" RemoveProperties="ReleaseTarget;StopOnFirstFailure" />
+  </Target>
+
+  <Target Name="BuildAdapters" DependsOnTargets="ValidateTiaReleaseProjects">
+    <MSBuild Projects="@(_TiaReleaseBuild->WithMetadataValue('Kind', 'Adapter'))" Targets="$(ReleaseTarget)" BuildInParallel="true"
+             StopOnFirstFailure="$(StopOnFirstFailure)" Properties="Configuration=$(Configuration);BuildProjectReferences=false"
+             RemoveProperties="ReleaseTarget;StopOnFirstFailure" />
+  </Target>
+
+  <Target Name="BuildWorkers" DependsOnTargets="ValidateTiaReleaseProjects">
+    <MSBuild Projects="@(_TiaReleaseBuild->WithMetadataValue('Kind', 'Worker'))" Targets="$(ReleaseTarget)" BuildInParallel="true"
+             StopOnFirstFailure="$(StopOnFirstFailure)" Properties="Configuration=$(Configuration);BuildProjectReferences=false"
+             RemoveProperties="ReleaseTarget;StopOnFirstFailure" />
+  </Target>
+
+  <!-- Adapters precede their worker consumers. -->
+  <Target Name="Build" DependsOnTargets="BuildAdapters;BuildWorkers" />
+</Project>

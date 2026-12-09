@@ -45,13 +45,14 @@ internal sealed class PrepareBuild
         Prepare.Timed("bundled-dotnet", BundledDotnet);
         Prepare.Timed("eight-workers-and-adapters", () =>
         {
-            var table = VersionProjects(context).ToArray();
-            // Restore is serial: TiaReleaseKey flows through references which share
-            // obj directories. Compile shared projects once above, then never write
-            // them from a per-version build. Adapters precede their worker consumers.
-            foreach (var project in table) Restore(project);
-            BuildTable("adapters", table.Where(row => row.Kind == "Adapter"));
-            BuildTable("workers", table.Where(row => row.Kind == "Worker"));
+            // The release traversal restores serially (TiaReleaseKey flows through references which
+            // share obj directories). Shared projects are compiled once above and never written
+            // from a per-version build. Adapters precede their worker consumers.
+            var traversal = Path.Combine(context.Root, TiaReleaseMatrix.TraversalPath);
+            RunDotnet("restore-table", ["msbuild", traversal, "-t:Restore", "-m:1", "-nodeReuse:false", "-nologo", "-v:minimal", .. properties]);
+            foreach (var (name, target) in new[] { ("adapters", "BuildAdapters"), ("workers", "BuildWorkers") })
+                RunDotnet(name, ["msbuild", traversal, "-t:" + target, "-p:ReleaseTarget=Rebuild", "-p:StopOnFirstFailure=true",
+                    "-m:" + context.MaxParallelism.ToString(CultureInfo.InvariantCulture), "-nodeReuse:false", "-nologo", "-v:minimal", .. properties]);
             foreach (var key in PlcWorkerFixtures.Keys)
                 VerifyAdapter(Path.Combine(context.Root, $"src/PlcWorker/bin/{key}/Release/net48/TiaMcp.Adapter.{key}.dll"), "copied-adapter-" + key,
                     Path.Combine(VersionAuditDirectory, $"coverage-{key}.json"));
@@ -87,17 +88,15 @@ internal sealed class PrepareBuild
         "src/OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj"
     ];
 
-    internal static string AdapterFolder(string key) => key switch { "14sp1" => "V14Sp1", "15.1" => "V15_1", _ => "V" + key };
     internal sealed record Project(string Kind, string Path, string Properties);
 
+    // The rows of eng/msbuild/TiaReleases.proj with the global properties that traversal gives each of them.
     internal static IEnumerable<Project> VersionProjects(PrepareContext context)
     {
-        foreach (var key in PlcWorkerFixtures.Keys)
+        foreach (var row in TiaReleaseMatrix.Projects(context.Root))
         {
-            var folder = AdapterFolder(key);
-            var properties = $"TiaReleaseKey={key};SiemensEngineeringDirectory={Path.Combine(context.PublicApiRoot, ReleaseCommands.PlcWorkerApi(key).Directory)}";
-            yield return new("Adapter", Path.Combine(context.Root, $"src/Adapters/{folder}/Adapter.{key}.csproj"), properties);
-            yield return new("Worker", Path.Combine(context.Root, "src/PlcWorker/TiaMcp.PlcWorker.csproj"), properties);
+            var api = Path.Combine(context.PublicApiRoot, TiaReleaseMatrix.Get(context.Root, row.Key).PublicApi);
+            yield return new(row.Kind, Path.Combine(context.Root, row.Path), $"TiaReleaseKey={row.Key};SiemensEngineeringDirectory={api}");
         }
     }
 

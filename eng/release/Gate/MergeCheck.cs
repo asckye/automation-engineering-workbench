@@ -44,18 +44,6 @@ internal static partial class MergeCheck
             new XElement("MSBuild", new XAttribute("Projects", "@(MergeProject)"), new XAttribute("Targets", target),
                 new XAttribute("BuildInParallel", target == "Build" ? "true" : "false"), new XAttribute("StopOnFirstFailure", "false"))))));
 
-    internal static XDocument TableRestore(IEnumerable<PrepareBuild.Project> projects)
-    {
-        var document = PrepareBuild.BuildTableDocument(projects);
-        document.Descendants("Target").Single().SetAttributeValue("Name", "Restore");
-        var task = document.Descendants("MSBuild").Single();
-        task.SetAttributeValue("Targets", "Restore");
-        task.SetAttributeValue("BuildInParallel", "false");
-        task.SetAttributeValue("StopOnFirstFailure", "false");
-        task.SetAttributeValue("Properties", "Configuration=Release");
-        return document;
-    }
-
     internal static BuildProject VariantProject(string root, JsonObject suite, string output)
     {
         var properties = DotnetSuites.BuildArguments(suite["arguments"]!.AsArray().Select(arg => arg!.GetValue<string>()))
@@ -217,17 +205,12 @@ internal static partial class MergeCheck
             }
             if (plan.Table)
             {
-                var restore = Path.Combine(output, "table-restore.proj");
-                TableRestore(table.Select(row => row with { Path = Path.Combine(root, row.Path) })).Save(restore);
-                Exec("restore-table", dotnet, ["msbuild", restore, "-t:Restore", "-m:1", "-nodeReuse:false", .. properties]);
+                // The release traversal holds the same rows as `table`; selection evaluated them above.
+                var traversal = Path.Combine(root, TiaReleaseMatrix.TraversalPath);
+                Exec("restore-table", dotnet, ["msbuild", traversal, "-t:Restore", "-m:1", "-nodeReuse:false", .. properties]);
                 foreach (var kind in new[] { "Adapter", "Worker" })
-                {
-                    var document = PrepareBuild.BuildTableDocument(table.Where(row => row.Kind == kind).Select(row => row with { Path = Path.Combine(root, row.Path) }));
-                    document.Descendants("MSBuild").Single().SetAttributeValue("Targets", "Build");
-                    document.Descendants("MSBuild").Single().SetAttributeValue("StopOnFirstFailure", "false");
-                    var path = Path.Combine(output, "table-" + kind + ".proj"); document.Save(path);
-                    Exec("build-" + kind, dotnet, ["msbuild", path, "-t:Build", "-m:" + parallelism, "-nodeReuse:false", .. properties]);
-                }
+                    Exec("build-" + kind, dotnet, ["msbuild", traversal, "-t:Build" + kind + "s", "-p:StopOnFirstFailure=false",
+                        "-m:" + parallelism, "-nodeReuse:false", .. properties]);
             }
             if (plan.Builds.ContainsKey("plc-fixtures"))
                 foreach (var unit in PlcWorkerFixtures.Builds(["20", "21"]))

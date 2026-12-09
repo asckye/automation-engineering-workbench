@@ -87,12 +87,9 @@ public sealed class PrepareTests
     public void EveryPublicApiRootIsRequired(string missing)
     {
         using var tree = new StaticTree();
+        WriteSingleModuleMatrix(tree);
         foreach (var key in PlcWorkerFixtures.Keys)
-        {
-            var path = $"src/Adapters/{PrepareBuild.AdapterFolder(key)}/Release.props";
-            tree.Write(path, "<Project><ItemGroup><AdapterApi Include=\"$(SiemensEngineeringDirectory)/Siemens.Engineering.dll\" /></ItemGroup></Project>");
             if (key != missing) tree.Write("sdk/" + ReleaseCommands.PlcWorkerApi(key).Directory + "/Siemens.Engineering.dll", "fixture");
-        }
         Assert.Contains("PublicAPI " + missing, Assert.Throws<ReleaseException>(() => Prepare.RequirePublicApi(tree.Root, Path.Combine(tree.Root, "sdk"))).Message);
         tree.Write("sdk/" + ReleaseCommands.PlcWorkerApi(missing).Directory + "/Siemens.Engineering.dll", "fixture");
         Prepare.RequirePublicApi(tree.Root, Path.Combine(tree.Root, "sdk"));
@@ -308,6 +305,7 @@ public sealed class PrepareTests
             new XElement("Error", new XAttribute("Condition", "'$(BuildProjectReferences)' != 'false'"), new XAttribute("Text", "Shared projects must already be built")),
             new XElement("WriteLinesToFile", new XAttribute("File", "$(MSBuildThisFileDirectory)$(TiaReleaseKey).txt"),
                 new XAttribute("Lines", "$(SiemensEngineeringDirectory)"), new XAttribute("Overwrite", "true"))))).ToString());
+        tree.Copy(TiaReleaseMatrix.MatrixPath); tree.Copy(TiaReleaseMatrix.TraversalPath);
         var context = Context(tree.Root);
         var projects = PrepareBuild.VersionProjects(context).ToArray();
         Assert.Equal(16, projects.Length);
@@ -322,6 +320,49 @@ public sealed class PrepareTests
         Assert.True(result.ExitCode == 0, $"MSBuild exited {result.ExitCode}.\n{result.StandardOutput}{result.StandardError}");
         foreach (var key in PlcWorkerFixtures.Keys)
             Assert.Equal(Path.Combine(context.PublicApiRoot, ReleaseCommands.PlcWorkerApi(key).Directory), File.ReadAllText(Path.Combine(tree.Root, key + ".txt")).Trim());
+    }
+
+    [Fact]
+    public void ReleaseMatrixKeysAndSdkFoldersMatchTheWorkerCatalog()
+    {
+        var root = StaticCheckVectorTests.Root;
+        var releases = TiaReleaseMatrix.Releases(root);
+        Assert.Equal(PlcWorkerFixtures.Keys, releases.Select(row => row.Key));
+        Assert.Equal(TiaMcp.Versioning.TiaVersionCatalog.Runnable.Select(release => release.Key).Order(StringComparer.Ordinal),
+            releases.Select(row => row.Key).Order(StringComparer.Ordinal));
+        foreach (var release in releases)
+        {
+            var (directory, core) = ReleaseCommands.PlcWorkerApi(release.Key);
+            Assert.Equal(directory, release.PublicApi);
+            var modules = TiaReleaseMatrix.Modules(root, release.Key);
+            Assert.Contains(modules, module => module.ApiName == core && module.FileName == core + ".dll");
+            Assert.All(modules, module => Assert.Equal(module.ApiName + ".dll", module.FileName));
+            Assert.All(modules, module => Assert.StartsWith(module.ApiName + ", Version=", module.ExpectedIdentity, StringComparison.Ordinal));
+            Assert.Equal(release.Key == "21" ? 13 : 1, modules.Count);
+        }
+        // Each adapter project keeps its own key and takes everything else from the matrix.
+        foreach (var row in TiaReleaseMatrix.Projects(root).Where(row => row.Kind == "Adapter"))
+        {
+            var release = XDocument.Load(Path.Combine(root, Path.GetDirectoryName(row.Path)!, "Release.props"));
+            Assert.Equal(row.Key, release.Descendants("AdapterReleaseKey").Single().Value);
+            Assert.Empty(release.Descendants("AdapterApi"));
+            Assert.EndsWith("eng/msbuild/TiaReleases.props", (string?)release.Descendants("Import").Single().Attribute("Project"), StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void VersionProjectsAreTheTraversalRowsInTheFormerTableOrder()
+    {
+        var context = Context(StaticCheckVectorTests.Root);
+        static string Folder(string key) => key switch { "14sp1" => "V14Sp1", "15.1" => "V15_1", _ => "V" + key };
+        var expected = PlcWorkerFixtures.Keys.SelectMany(key =>
+        {
+            var api = Path.Combine(context.PublicApiRoot, ReleaseCommands.PlcWorkerApi(key).Directory);
+            var properties = $"TiaReleaseKey={key};SiemensEngineeringDirectory={api}";
+            return new[] { new PrepareBuild.Project("Adapter", Path.Combine(context.Root, $"src/Adapters/{Folder(key)}/Adapter.{key}.csproj"), properties),
+                new PrepareBuild.Project("Worker", Path.Combine(context.Root, "src/PlcWorker/TiaMcp.PlcWorker.csproj"), properties) };
+        });
+        Assert.Equal(expected, PrepareBuild.VersionProjects(context));
     }
 
     [Theory]
@@ -554,13 +595,24 @@ public sealed class PrepareTests
         tree.Write("python.exe", "interpreter existence fixture; process probe is injected");
         tree.Write(".gitignore", "bin-build/\n");
         tree.Write("nuget.config", "<configuration><packageSources><clear /></packageSources></configuration>");
+        WriteSingleModuleMatrix(tree);
         foreach (var key in PlcWorkerFixtures.Keys)
         {
-            tree.Write($"src/Adapters/{PrepareBuild.AdapterFolder(key)}/Release.props", "<Project><ItemGroup><AdapterApi Include=\"$(SiemensEngineeringDirectory)/Siemens.Engineering.dll\" /></ItemGroup></Project>");
             var file = tree.Write("sdk/" + ReleaseCommands.PlcWorkerApi(key).Directory + "/Siemens.Engineering.dll", "");
             File.Copy(typeof(Prepare).Assembly.Location, file, true);
         }
         return tree;
+    }
+
+    // The release matrix shape with one Siemens.Engineering module per release (the former per-folder Release.props fixture).
+    private static void WriteSingleModuleMatrix(StaticTree tree)
+    {
+        tree.Copy(TiaReleaseMatrix.TraversalPath);
+        var rows = PlcWorkerFixtures.Keys.Select(key => $"<TiaRelease Include=\"{key}\" PublicApi=\"{ReleaseCommands.PlcWorkerApi(key).Directory}\" />");
+        var modules = PlcWorkerFixtures.Keys.Select(key => $"<ItemGroup Condition=\"'$(AdapterReleaseKey)' == '{key}'\">"
+            + "<AdapterApi Include=\"$(SiemensEngineeringDirectory)/Siemens.Engineering.dll\" /></ItemGroup>");
+        tree.Write(TiaReleaseMatrix.MatrixPath, $"<Project><PropertyGroup><TiaReleaseKeys>{string.Join(';', PlcWorkerFixtures.Keys)}</TiaReleaseKeys>"
+            + $"</PropertyGroup><ItemGroup>{string.Concat(rows)}</ItemGroup>{string.Concat(modules)}</Project>");
     }
 
     private static string Git(StaticTree tree, string[] arguments, string? input = null)

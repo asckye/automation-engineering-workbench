@@ -8,7 +8,7 @@
   <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/TiaPublicApi.props" />
   <PropertyGroup><TiaFeatureProfile>Adapter</TiaFeatureProfile></PropertyGroup>
   <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/TiaFeatures.props" />
-  <!-- Release.props declares the module identities before the SDK directory is defaulted.
+  <!-- The release matrix (eng/msbuild/TiaReleases.props) declares the module identities before the SDK directory is defaulted.
        Rebase those items while preserving their exact identity metadata. -->
   <ItemGroup>
     <_TiaAdapterApi Include="@(AdapterApi)" />

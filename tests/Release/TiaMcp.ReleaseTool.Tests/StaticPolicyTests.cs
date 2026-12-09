@@ -151,6 +151,17 @@ public sealed class StaticPolicyTests
     }
 
     [Fact]
+    public void TiaFeatureCasesEvaluateEveryTraversalAdapterOnceWithoutProperties()
+    {
+        var root = StaticCheckVectorTests.Root;
+        var adapters = TiaReleaseMatrix.Projects(root).Where(row => row.Kind == "Adapter").Select(row => row.Path).ToArray();
+        Assert.Equal(8, adapters.Length);
+        var cases = TiaFeatures.ProjectCases(root).Where(row => row.Project.StartsWith("src/Adapters/", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(adapters.Order(StringComparer.Ordinal), cases.Select(row => row.Project));
+        Assert.All(cases, row => Assert.Empty(row.Properties));
+    }
+
+    [Fact]
     public void SharedAdapterPathSwitchIsDeletedFromTheBuild()
     {
         var root = StaticCheckVectorTests.Root;
@@ -164,7 +175,7 @@ public sealed class StaticPolicyTests
     public void CSharpFeatureCasesDeduplicateExactConfigurationsAndKeepDifferentProperties()
     {
         using var tree = new StaticTree();
-        Directory.CreateDirectory(Path.Combine(tree.Root, "src/Adapters"));
+        tree.Copy(TiaReleaseMatrix.MatrixPath); tree.Copy(TiaReleaseMatrix.TraversalPath);
         const string project = "tests/unit/unit.csproj";
         tree.Write(project, "<Project><PropertyGroup><DefineConstants>FIXTURE</DefineConstants></PropertyGroup></Project>");
         var suites = new JsonObject

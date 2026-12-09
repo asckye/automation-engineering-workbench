@@ -321,16 +321,12 @@ internal static class Prepare
 
     internal static void RequirePublicApi(string root, string apiRoot)
     {
-        foreach (var key in PlcWorkerFixtures.Keys)
+        foreach (var release in TiaReleaseMatrix.Releases(root))
         {
-            var api = Path.Combine(apiRoot, ReleaseCommands.PlcWorkerApi(key).Directory);
-            var folder = PrepareBuild.AdapterFolder(key);
-            var release = XDocument.Load(Path.Combine(root, $"src/Adapters/{folder}/Release.props"));
-            foreach (var item in release.Descendants("AdapterApi"))
-            {
-                var name = ((string)item.Attribute("Include")!).Replace('\\', '/').Split('/')[^1];
-                if (!File.Exists(Path.Combine(api, name))) throw new ReleaseException($"PublicAPI {key} is missing {name}: {api}");
-            }
+            var api = Path.Combine(apiRoot, release.PublicApi);
+            foreach (var module in TiaReleaseMatrix.Modules(root, release.Key))
+                if (!File.Exists(Path.Combine(api, module.FileName)))
+                    throw new ReleaseException($"PublicAPI {release.Key} is missing {module.FileName}: {api}");
         }
     }
 

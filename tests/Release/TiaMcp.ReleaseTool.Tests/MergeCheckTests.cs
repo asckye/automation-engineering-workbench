@@ -179,6 +179,7 @@ public sealed class MergeCheckTests
     [InlineData("scripts/checks/Test-ResourceDiscovery.py", false)]
     [InlineData("eng/release/ApprovalChecks.cs", true)]
     [InlineData("eng/release/Packaging/PrepareBuild.cs", true)]
+    [InlineData("eng/release/Packaging/TiaReleaseMatrix.cs", true)]
     [InlineData("eng/release/Packaging/BundleLayoutChecks.cs", true)]
     [InlineData("eng/release/Packaging/BundleManifestRequirements.cs", true)]
     [InlineData("eng/release/Packaging/PlcReleaseChecks.cs", true)]
@@ -255,25 +256,73 @@ public sealed class MergeCheckTests
     [Fact]
     public void TableRestoreUsesOneProcessInTableOrder()
     {
+        // The fixed release traversal replaces the generated table-restore.proj: one serial MSBuild task over the table rows.
         using var tree = new StaticTree();
-        const string project = "<Project><Target Name=\"Restore\"><Message Importance=\"high\" Text=\"FG_ORDER:$(TiaReleaseKey):$(Sdk):$(MSBuildProjectName)\" /></Target></Project>";
-        tree.Write("adapter.csproj", project); tree.Write("worker.csproj", project);
-        var rows = new[] { new PrepareBuild.Project("Adapter", "adapter.csproj", "TiaReleaseKey=20;Sdk=first"),
-            new PrepareBuild.Project("Worker", "worker.csproj", "TiaReleaseKey=20;Sdk=first"),
-            new PrepareBuild.Project("Adapter", "adapter.csproj", "TiaReleaseKey=21;Sdk=second") };
-        var document = MergeCheck.TableRestore(rows);
-        var task = Assert.Single(document.Descendants("MSBuild"));
+        foreach (var file in new[] { TiaReleaseMatrix.MatrixPath, TiaReleaseMatrix.TraversalPath, "eng/msbuild/TiaPublicApi.props" }) tree.Copy(file);
+        const string project = "<Project><Target Name=\"Restore\"><Message Importance=\"high\" Text=\"FG_ORDER:TiaReleaseKey=$(TiaReleaseKey);"
+            + "SiemensEngineeringDirectory=$(SiemensEngineeringDirectory):$(MSBuildProjectName):$(Configuration):$(ReleaseTarget)$(StopOnFirstFailure)\" /></Target></Project>";
+        foreach (var row in TiaReleaseMatrix.Projects(tree.Root)) tree.Write(row.Path, project);
+        var document = XDocument.Load(Path.Combine(tree.Root, TiaReleaseMatrix.TraversalPath));
+        var task = Assert.Single(document.Descendants("Target").Single(target => (string?)target.Attribute("Name") == "Restore").Elements("MSBuild"));
         Assert.Equal("Restore", (string?)task.Attribute("Targets"));
         Assert.Equal("false", (string?)task.Attribute("BuildInParallel"));
-        Assert.Equal("false", (string?)task.Attribute("StopOnFirstFailure"));
-        Assert.Equal("@(PrepareProject)", (string?)task.Attribute("Projects"));
-        Assert.Equal(rows.Select(row => row.Path), document.Descendants("PrepareProject").Select(row => (string?)row.Attribute("Include")));
-        Assert.Equal(rows.Select(row => row.Properties), document.Descendants("AdditionalProperties").Select(row => row.Value));
-        var path = Path.Combine(tree.Root, "table-restore.proj"); document.Save(path);
-        var result = ProcessRunner.Run("dotnet", ["msbuild", path, "-t:Restore", "-m:1", "-nodeReuse:false", "-nologo"], tree.Root);
+        Assert.Equal("$(StopOnFirstFailure)", (string?)task.Attribute("StopOnFirstFailure"));
+        Assert.Equal("@(_TiaReleaseBuild)", (string?)task.Attribute("Projects"));
+        var sdk = Path.Combine(tree.Root, "sdk");
+        var rows = PrepareBuild.VersionProjects(new PrepareContext(tree.Root, "", sdk, null, "python.exe", "python.exe", tree.Root,
+            new(2026, 12, 9))).ToArray();
+        Assert.Equal(16, rows.Length);
+        var path = Path.Combine(tree.Root, TiaReleaseMatrix.TraversalPath);
+        var result = ProcessRunner.Run("dotnet", ["msbuild", path, "-t:Restore", "-m:1", "-nodeReuse:false", "-nologo", "-p:TiaPublicApiRoot=" + sdk],
+            tree.Root);
         Assert.True(result.ExitCode == 0, result.StandardOutput + result.StandardError);
-        Assert.Equal(new[] { "FG_ORDER:20:first:adapter", "FG_ORDER:20:first:worker", "FG_ORDER:21:second:adapter" },
+        Assert.Equal(rows.Select(row => "FG_ORDER:" + row.Properties + ":" + Path.GetFileNameWithoutExtension(row.Path) + ":Release:"),
             result.StandardOutput.Split('\n').Select(line => line.Trim()).Where(line => line.StartsWith("FG_ORDER:", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void ReleaseTraversalBuildsAdaptersThenWorkersWithTheTableProperties()
+    {
+        using var tree = new StaticTree();
+        foreach (var file in new[] { TiaReleaseMatrix.MatrixPath, TiaReleaseMatrix.TraversalPath, "eng/msbuild/TiaPublicApi.props" }) tree.Copy(file);
+        string Target(string name) => $"<Target Name=\"{name}\">"
+            + "<Error Condition=\"'$(BuildProjectReferences)' != 'false'\" Text=\"Shared projects must already be built\" />"
+            + $"<Message Importance=\"high\" Text=\"FG_BUILD:{name}:TiaReleaseKey=$(TiaReleaseKey);SiemensEngineeringDirectory=$(SiemensEngineeringDirectory)"
+            + ":$(MSBuildProjectName):$(Configuration):$(ReleaseTarget)$(StopOnFirstFailure)\" /></Target>";
+        foreach (var row in TiaReleaseMatrix.Projects(tree.Root)) tree.Write(row.Path, "<Project>" + Target("Build") + Target("Rebuild") + "</Project>");
+        var sdk = Path.Combine(tree.Root, "sdk");
+        var rows = PrepareBuild.VersionProjects(new PrepareContext(tree.Root, "", sdk, null, "python.exe", "python.exe", tree.Root,
+            new(2026, 12, 9))).ToArray();
+        var path = Path.Combine(tree.Root, TiaReleaseMatrix.TraversalPath);
+        foreach (var (arguments, target) in new[] { (new[] { "-t:Build" }, "Build"), (new[] { "-t:BuildAdapters;BuildWorkers", "-p:ReleaseTarget=Rebuild",
+            "-p:StopOnFirstFailure=true" }, "Rebuild") })
+        {
+            var result = ProcessRunner.Run("dotnet", ["msbuild", path, "-m:4", "-nodeReuse:false", "-nologo", "-p:TiaPublicApiRoot=" + sdk, .. arguments],
+                tree.Root, timeoutMilliseconds: 120_000);
+            Assert.True(result.ExitCode == 0, result.StandardOutput + result.StandardError);
+            var lines = result.StandardOutput.Split('\n').Select(line => line.Trim())
+                .Where(line => line.StartsWith("FG_BUILD:", StringComparison.Ordinal)).ToArray();
+            string Line(PrepareBuild.Project row) => $"FG_BUILD:{target}:{row.Properties}:{Path.GetFileNameWithoutExtension(row.Path)}:Release:";
+            // Parallel inside each kind; every adapter is built before the first worker.
+            Assert.Equal(rows.Where(row => row.Kind == "Adapter").Select(Line).Order(StringComparer.Ordinal), lines.Take(8).Order(StringComparer.Ordinal));
+            Assert.Equal(rows.Where(row => row.Kind == "Worker").Select(Line).Order(StringComparer.Ordinal), lines.Skip(8).Order(StringComparer.Ordinal));
+        }
+    }
+
+    [Theory]
+    [InlineData("src/Adapters/V21/Release.props", false)]
+    [InlineData("src/Adapters/V21/Adapter.21.csproj", false)]
+    [InlineData("eng/msbuild/TiaReleases.props", true)]
+    [InlineData("eng/msbuild/TiaReleases.proj", true)]
+    [InlineData("eng/msbuild/TiaPublicApi.props", true)]
+    public void ReleaseMatrixAndTraversalChangesBuildEveryRelease(string path, bool wide)
+    {
+        var plan = Select([path]);
+        Assert.True(plan.Table);
+        Assert.Equal(wide, plan.Wide);
+        foreach (var name in new[] { "foundation-api", "adapter-contracts", "kept-code", "plc-exchange-worker-v20", "plc-exchange-worker-v21" })
+            Assert.Contains(name, plan.Suites.Keys);
+        foreach (var key in new[] { "20", "21" }) Assert.Contains(plan.Checks, job => job.Name == "approval-v" + key + "-host");
     }
 
     [Fact]
@@ -508,7 +557,7 @@ public sealed class MergeCheckTests
         Assert.Equal(expected, finished); Assert.Equal(updater ? 1 : 0, updaterRuns);
         var snapshot = calls.ToArray();
         Assert.Single(snapshot, args => args.Length > 1 && args[0] == "msbuild"
-            && Path.GetFullPath(args[1]) == Path.GetFullPath(Path.Combine(tree.Root, "bin-build/merge-check/table-restore.proj")));
+            && Path.GetFullPath(args[1]) == Path.GetFullPath(Path.Combine(tree.Root, TiaReleaseMatrix.TraversalPath)) && args.Contains("-t:Restore"));
         Assert.DoesNotContain(snapshot, args => args[0] == "build" && args[1].EndsWith("plc.csproj", StringComparison.Ordinal));
         var traversal = XDocument.Load(Path.Combine(tree.Root, "bin-build/merge-check/build.proj"));
         Assert.Equal(2, traversal.Descendants("AdditionalProperties").Count());
@@ -998,17 +1047,10 @@ public sealed class MergeCheckTests
 
     private static string WriteSdk(StaticTree tree, string directory = "sdk")
     {
+        tree.Copy(TiaReleaseMatrix.MatrixPath); tree.Copy(TiaReleaseMatrix.TraversalPath);
         foreach (var key in PlcWorkerFixtures.Keys)
-        {
-            var relative = $"src/Adapters/{PrepareBuild.AdapterFolder(key)}/Release.props";
-            var source = File.ReadAllText(Path.Combine(StaticCheckVectorTests.Root, relative));
-            tree.Write(relative, source);
-            foreach (var api in XDocument.Parse(source).Descendants("AdapterApi"))
-            {
-                var name = ((string)api.Attribute("Include")!).Replace('\\', '/').Split('/')[^1];
-                tree.Write(Path.Combine(directory, ReleaseCommands.PlcWorkerApi(key).Directory, name), "existence-only SDK fixture");
-            }
-        }
+            foreach (var api in TiaReleaseMatrix.Modules(tree.Root, key))
+                tree.Write(Path.Combine(directory, ReleaseCommands.PlcWorkerApi(key).Directory, api.FileName), "existence-only SDK fixture");
         return Path.Combine(tree.Root, directory);
     }
 
@@ -1174,7 +1216,9 @@ public sealed class MergeCheckTests
         CommandResult Process(string exe, IEnumerable<string> arguments, string root, IDictionary<string, string?>? env)
         {
             var args = arguments.ToArray(); calls.Enqueue(args);
-            var kind = args[0] == "test" ? "test" : args[0] == "build" || args.Contains("-t:Build") || args.Contains("-t:Restore") ? "build" : "check";
+            // The release traversal builds the table with -t:BuildAdapters and -t:BuildWorkers (formerly -t:Build on table-*.proj).
+            bool buildTarget = args.Any(arg => arg is "-t:Build" or "-t:BuildAdapters" or "-t:BuildWorkers");
+            var kind = args[0] == "test" ? "test" : args[0] == "build" || buildTarget || args.Contains("-t:Restore") ? "build" : "check";
             environments.Enqueue((kind, env is not null && env.TryGetValue("TIA_MCP_ANALYZER_REPORT_DIRECTORY", out var reports) ? reports : null));
             if (args.Any(arg => arg.StartsWith("-getItem:", StringComparison.Ordinal)))
                 return new(0, new JsonObject
@@ -1190,7 +1234,7 @@ public sealed class MergeCheckTests
                 WriteTrx(Path.Combine(directory, name), ["Fixture"]);
                 return new(failure == "suite" && args[1].EndsWith("one.csproj", StringComparison.Ordinal) ? 1 : 0, "", "");
             }
-            return new(failure == "build" && args.Contains("-t:Build") || failure == "check" && args.Contains("check-tools-list") ? 1 : 0, "", "");
+            return new(failure == "build" && buildTarget || failure == "check" && args.Contains("check-tools-list") ? 1 : 0, "", "");
         }
         CommandResult Git(string[] args) => new(0, args[0] == "merge-base" ? "abc"
             : args.Contains("--git-common-dir") ? Path.Combine(tree.Root, ".git")
@@ -1281,7 +1325,9 @@ public sealed class MergeCheckTests
         var snapshot = calls.ToArray();
         var analyzer = Assert.Single(snapshot, args => args.Contains("check-analyzer-warnings"));
         Assert.Equal(new[] { source }, Options.Parse(analyzer.Skip(2).ToArray(), Program.BooleanOptions).All("CheckPath"));
-        int table = Array.FindIndex(snapshot, args => args.Any(arg => arg.EndsWith("table-Worker.proj", StringComparison.Ordinal)));
+        int table = Array.FindIndex(snapshot, args => args.Any(arg => arg.EndsWith("TiaReleases.proj", StringComparison.Ordinal))
+            && args.Contains("-t:BuildWorkers"));
+        Assert.True(table >= 0);
         var fixtures = snapshot.Select((args, index) => (args, index)).Where(row => row.args.Contains("-p:BuildProjectReferences=false")).ToArray();
         Assert.Equal(2, fixtures.Length);
         Assert.All(fixtures, row => Assert.True(row.index > table));

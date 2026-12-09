@@ -1,11 +1,8 @@
 <Project>
+  <!-- This project's release key; the framework and the exact Siemens modules come from the release matrix. -->
   <PropertyGroup>
     <AdapterReleaseKey>18</AdapterReleaseKey>
     <TiaReleaseKey Condition="'$(TiaReleaseKey)' == ''">18</TiaReleaseKey>
-    <AdapterExpectedFramework>net48</AdapterExpectedFramework>
-    <TargetFramework>net48</TargetFramework>
   </PropertyGroup>
-  <ItemGroup>
-    <AdapterApi Include="$(SiemensEngineeringDirectory)/Siemens.Engineering.dll"><ApiName>Siemens.Engineering</ApiName><ExpectedIdentity>Siemens.Engineering, Version=18.0.0.0, Culture=neutral, PublicKeyToken=d29ec89bac048f84</ExpectedIdentity></AdapterApi>
-  </ItemGroup>
+  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/TiaReleases.props" />
 </Project>

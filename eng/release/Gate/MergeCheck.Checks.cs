@@ -82,7 +82,7 @@ internal static partial class MergeCheck
             || path.StartsWith("eng/release/Prepare", StringComparison.Ordinal)
             || path.StartsWith("eng/release/Bundle", StringComparison.Ordinal)
             || path is "eng/release/Packaging/PlcReleaseChecks.cs" or "eng/release/Packaging/ReleaseCommands.cs"
-                or "eng/release/Packaging/PackageDependencies.cs");
+                or "eng/release/Packaging/PackageDependencies.cs" or "eng/release/Packaging/TiaReleaseMatrix.cs");
         if (!transport && !worker && !approval) return;
         var reason = plan.Wide ? "wide change" : string.Join(", ", changes);
         Reason(plan.Builds, "eight-release-table", reason);

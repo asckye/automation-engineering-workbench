@@ -144,8 +144,7 @@ public sealed class OptionalAssemblyLoadTests
     public void Sibling_matches_the_adapter_release_identities(string assembly)
     {
         string root = TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        var props = XDocument.Load(System.IO.Path.Combine(root, "src/Adapters/V21/Release.props"));
-        string expected = props.Descendants("AdapterApi").Single(api => (string?)api.Element("ApiName") == assembly)
+        string expected = ReleaseModules(root, "21").Single(api => (string?)api.Element("ApiName") == assembly)
             .Element("ExpectedIdentity")!.Value;
         Assert.Equal(expected, OpennessAssemblyNames.Sibling(OpennessAssemblyNames.V21Core, assembly).FullName);
     }
@@ -179,15 +178,20 @@ public sealed class OptionalAssemblyLoadTests
     public void Sibling_preserves_each_releases_core_identity(string directory, string version, string token)
     {
         string root = TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        var props = XDocument.Load(System.IO.Path.Combine(root, "src/Adapters", directory, "Release.props"));
+        string key = directory switch { "V14Sp1" => "14sp1", "V15_1" => "15.1", _ => directory[1..] };
         string coreName = directory == "V21" ? "Siemens.Engineering.Base" : "Siemens.Engineering";
-        var core = new AssemblyName(props.Descendants("AdapterApi").Single(api => (string?)api.Element("ApiName") == coreName)
+        var core = new AssemblyName(ReleaseModules(root, key).Single(api => (string?)api.Element("ApiName") == coreName)
             .Element("ExpectedIdentity")!.Value);
         string original = core.FullName;
         var sibling = OpennessAssemblyNames.Sibling(core, "Siemens.Engineering.Hmi");
         Assert.Equal("Siemens.Engineering.Hmi, Version=" + version + ", Culture=neutral, PublicKeyToken=" + token, sibling.FullName);
         Assert.Equal(original, core.FullName);
     }
+
+    // The adapter module rows of one release in the release matrix (formerly src/Adapters/<folder>/Release.props).
+    private static IEnumerable<XElement> ReleaseModules(string root, string key) =>
+        XDocument.Load(System.IO.Path.Combine(root, "eng/msbuild/TiaReleases.props")).Descendants("ItemGroup")
+            .Single(group => (string?)group.Attribute("Condition") == "'$(AdapterReleaseKey)' == '" + key + "'").Elements("AdapterApi");
 
     private sealed class ApiFolder : IDisposable
     {

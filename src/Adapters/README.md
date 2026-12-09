@@ -1,10 +1,10 @@
 # Release adapters and PLC workers
 
-Status: Current · Last checked: 2026-12-07, ARCH-2B-2
+Status: Current · Last checked: 2026-12-09, ARCH-4E-1
 
 All eight releases (`14sp1`, `15.1`, `16`, `17`, `18`, `19`, `20`, `21`) use FoundationHost and a PLC worker per MCP session. Each worker loads its matching adapter. The public profile is `plc-foundation`, with a lite catalog by default and a full roster available on every release. Native calls run on STA for V14 SP1–V19 and MTA for V20/V21; changing that thread model remains planned work.
 
-Native implementations live in [Native](Native), API-independent DTOs and interfaces in [Adapters.Contracts](../Adapters.Contracts), and source selection in [Adapter.Sources.props](build/Adapter.Sources.props). Each version's `Release.props` and project select the exact SDK; [Adapter.Common.props](build/Adapter.Common.props) supplies shared build settings. The version feature symbols come from [TiaFeatures.props](../../eng/msbuild/TiaFeatures.props).
+Native implementations live in [Native](Native), API-independent DTOs and interfaces in [Adapters.Contracts](../Adapters.Contracts), and source selection in [Adapter.Sources.props](build/Adapter.Sources.props). Each version's project and its `Release.props` name the release key; the release matrix [TiaReleases.props](../../eng/msbuild/TiaReleases.props) supplies that release's framework, SDK folder and exact Siemens modules with their identities, and [Adapter.Common.props](build/Adapter.Common.props) supplies shared build settings. The version feature symbols come from [TiaFeatures.props](../../eng/msbuild/TiaFeatures.props).
 
 ## Layout
 
@@ -16,6 +16,16 @@ From a clean checkout, `prepare -BuildOnly` builds and packages all eight releas
 
 ```powershell
 dotnet run --project eng/release -- prepare -Version <version> -BuildOnly -PublicApiRoot <eight-version-sdk-root> -Python <absolute-python.exe>
+```
+
+One traversal, [TiaReleases.proj](../../eng/msbuild/TiaReleases.proj), builds all eight adapters and then all eight workers in one MSBuild graph. `merge-check` and `prepare` use it. Its rows do not build project references, so build the shared projects (`PrepareBuild.SharedProjects`) in Release first:
+
+```powershell
+foreach ($p in 'eng/native-call-weaver/NativeCallWeaver.csproj', 'src/Core/Security/TiaMcp.Core.Security.csproj',
+    'src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj', 'src/WorkerChannel/TiaMcp.WorkerChannel.csproj',
+    'src/OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj') { dotnet build $p -c Release }
+dotnet msbuild eng/msbuild/TiaReleases.proj -t:Restore -p:TiaPublicApiRoot=<eight-version-sdk-root>
+dotnet msbuild eng/msbuild/TiaReleases.proj -t:Build -m -p:TiaPublicApiRoot=<eight-version-sdk-root>
 ```
 
 An individual adapter can be built against its exact SDK, for example:

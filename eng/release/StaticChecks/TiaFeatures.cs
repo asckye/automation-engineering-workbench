@@ -11,8 +11,7 @@ internal static class TiaFeatures
     {
         var cases = new List<(string Project, Dictionary<string, string> Properties)>();
         void Add(string path, Dictionary<string, string>? properties = null) => cases.Add((Path.GetRelativePath(root, path).Replace('\\', '/'), properties ?? new()));
-        foreach (var directory in Directory.EnumerateDirectories(Path.Combine(root, "src/Adapters"), "V*").Order(StringComparer.Ordinal))
-            foreach (var path in Directory.EnumerateFiles(directory, "*.csproj").Order(StringComparer.Ordinal)) Add(path);
+        foreach (var row in TiaReleaseMatrix.Projects(root).Where(row => row.Kind == "Adapter")) Add(Path.Combine(root, row.Path));
         foreach (var name in new[] { "src/PlcWorker/TiaMcp.PlcWorker.csproj", "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/TiaMcp.Engine.ApiCompileChecks.csproj" })
             foreach (var release in Releases) Add(Path.Combine(root, name), new() { ["TiaReleaseKey"] = release });
         foreach (var path in Directory.EnumerateFiles(Path.Combine(root, "tests"), "*.csproj", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
