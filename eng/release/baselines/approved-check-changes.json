@@ -12626,6 +12626,23 @@
           "identifier": "TiaMcp.ReleaseTool.Tests.WorkbenchLayoutTests/Release_tool_workbench_path_literals_name_tracked_files( ):eda51edf19c226e384cde7a79c0729ec7c816988a593a182707663963fb9bd0e:1"
         }
       ]
+    },
+    {
+      "task": "GH-19-CI",
+      "maintainerDate": "2026-12-03",
+      "reason": "维护者 2026-12-03 常设批准（按主导代理建议执行检查调整，事后报告）. The workbench-control-protocol suite on Linux/macOS skips the three Windows-only pipe-name goldens added 2026-12-06 (381a8ec01) in addition to the three SID/ACL/image-path tests, so maximumSkipped goes 3 -> 6 (exactly those three); the goldens keep their names and [WindowsPipeFact] attributes, three new [Fact] tests pin the POSIX vectors, and the minimums rise (Windows 111 -> 114, Linux/macOS 101 -> 105). Part of absorbing asckye/automation-engineering-workbench#19 CI fixes.",
+      "items": [
+        {
+          "path": "tests/test-suites.json",
+          "kind": "maximum-skipped-raised",
+          "identifier": "/workbench-control-protocol/platforms/linux/maximumSkipped:3->6"
+        },
+        {
+          "path": "tests/test-suites.json",
+          "kind": "maximum-skipped-raised",
+          "identifier": "/workbench-control-protocol/platforms/macos/maximumSkipped:3->6"
+        }
+      ]
     }
   ]
 }
