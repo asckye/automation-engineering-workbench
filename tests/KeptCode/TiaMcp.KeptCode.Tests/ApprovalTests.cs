@@ -204,6 +204,29 @@ namespace TiaMcp.Engine.Tests
         }
 
         [Fact]
+        public void Embedded_approval_json_uses_stable_indentation_and_preserves_message_line_endings()
+        {
+            const string note = "a\rb\nc\r\nd";
+            var embedded = JsonSerializer.Serialize(new { note, password = "private-fixture" });
+            var arguments = JsonSerializer.Serialize(new { details = embedded });
+            var sanitised = JsonNode.Parse(CallJournalPayload.SanitizeApprovalCard(arguments))!;
+            var details = sanitised["details"]!.GetValue<string>();
+            Assert.Equal("{\r\n  \"note\": \"a\\rb\\nc\\r\\nd\",\r\n  \"password\": \"••••\"\r\n}", details);
+            Assert.Equal(note, (string?)JsonNode.Parse(details)!["note"]);
+        }
+
+        // Pins the journal row text Windows has always written: CRLF indentation at both levels, the embedded document's CRLF shown
+        // as visible code points, and CR, LF and CRLF inside the user's message kept as distinct JSON escapes.
+        [Fact]
+        public void Journal_text_keeps_the_windows_line_breaks_on_every_platform()
+        {
+            var embedded = JsonSerializer.Serialize(new { note = "a\rb\nc\r\nd", count = 1 });
+            var journal = CallJournalPayload.Redact(JsonSerializer.Serialize(new { details = embedded }));
+            Assert.Equal("{\r\n  \"details\": \"{(U+000D)(U+000A)  \\\"note\\\": \\\"a\\\\rb\\\\nc\\\\r\\\\nd\\\","
+                + "(U+000D)(U+000A)  \\\"count\\\": 1(U+000D)(U+000A)}\"\r\n}", journal);
+        }
+
+        [Fact]
         public void Approval_card_shows_user_data_with_key_like_names()
         {
             var writes = new[] { new { name = "Door_Key", value = 41 }, new { name = "TokenCount", value = 72 } };
@@ -218,7 +241,7 @@ namespace TiaMcp.Engine.Tests
             Assert.Equal(CallJournalPayload.Hidden, (string?)shown["moduleAccessPassword"]);
             var expectedAttributes = new object[] { new { key = "WebPassword", value = CallJournalPayload.Hidden }, new { key = "Door_Key", value = 19 } };
             var formatted = JsonSerializer.Serialize(expectedAttributes, new JsonSerializerOptions {
-                WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+                WriteIndented = true, NewLine = "\r\n", Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
             Assert.Equal(CallJournalPayload.DisplayText(formatted), (string?)shown["propertiesJson"]);
             var target = Assert.Single(card.Operations).Target;
             foreach (var write in writes)
