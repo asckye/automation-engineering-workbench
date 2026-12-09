@@ -12487,6 +12487,28 @@
           "identifier": "TiaOpenness.Gui.Tests.StudioBundleLayoutTests/Migration_refuses_missing_target_or_stale_preview_and_rolls_back_write_failure( ):93f85d27ec15fe42d66cd455036ecad0d219b7c1d48b010f99f58b841ad2bc1b:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-3C-1",
+      "maintainerDate": "2026-12-05",
+      "reason": "ADR 0056 approval (maintainer 2026-12-05, architecture blueprint refactor: path mappings of moved files are not loosening) and the 2026-12-03 standing approval. ARCH-3C-1 moves build-tools/{common,native-call-weaver,assets} to eng/; three assertions keep their body and only change the literal path: MergeCheckTests wide-path row build-tools/common/new.cs -> eng/common/new.cs, PlainReleaseTests /win32icon: build-tools/assets/AppIcon.ico -> eng/assets/AppIcon.ico, AppIconTests ReadAllBytes of the same icon path. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/EveryWideRuleSelectsAllRegisteredSuitesAndProductBuilds( string path ):708c4a55db542629e19f6086f5995433dc449a95364b28ae20689d5800ef19c0:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PlainReleaseTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PlainReleaseTests/RootLauncherCompilerReceivesTheWorkbenchIcon( ):6790799e91147249ced731b883dcc6f264aefd5d26470621b701df95a10f6f4e:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/AppIconTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.AppIconTests/Approval_notification_uses_the_application_icon_with_a_warning_balloon( ):91054050964a9d262a007f592f2b18971a3595de15572607ab6883f76bc5a7a2:1"
+        }
+      ]
     }
   ]
 }
