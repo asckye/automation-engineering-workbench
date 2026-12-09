@@ -100,10 +100,15 @@ public partial class MainWindow : Window
 
     private bool _closePending;
     private bool _closeReady;
+    private bool _closed;
+
+    /// <summary>True from the first unvetoed close request on: an error dialog can no longer be owned by this window.</summary>
+    internal bool CloseStarted => _closePending || _closed;
 
     /// <summary>
     /// WPF's close hook cannot wait, so the first close is cancelled, resources are released asynchronously, and a fresh
     /// close is posted once they are gone (<c>_closeReady</c>); a second request while releasing is ignored.
+    /// Each release step runs even when an earlier one failed, so the model's MCP sessions never outlive the window.
     /// </summary>
     protected override async void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
@@ -117,11 +122,12 @@ public partial class MainWindow : Window
         try
         {
             Localization.Loc.Current.LanguageChanged -= OnMcpLanguageChanged;
-            DisposeToast();
-            DisposeShell();
-            DisposeConfiguration();
-            BlocksContent.Dispose();
-            ((Controls.ResultPresentation)Root.Tag).Dispose();
+            foreach (var release in new Action[] { DisposeToast, DisposeShell, DisposeConfiguration, BlocksContent.Dispose,
+                ((Controls.ResultPresentation)Root.Tag).Dispose })
+            {
+                try { release(); }
+                catch (Exception error) { App.ReportUiException(error); }
+            }
             await _model.DisposeAsync();
         }
         catch (Exception error)
@@ -134,6 +140,12 @@ public partial class MainWindow : Window
             // Post a fresh close after the current Closing event has returned.
             Dispatcher.BeginInvoke(new Action(Close));
         }
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _closed = true;
+        base.OnClosed(e);
     }
 
     protected override void OnSourceInitialized(EventArgs e)

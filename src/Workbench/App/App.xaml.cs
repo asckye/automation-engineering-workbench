@@ -211,7 +211,23 @@ public partial class App : Application
         return string.Join(Environment.NewLine, redactor.Redact(error.Message).Text, Loc.Current.T("Dialog.DiagnosticId", id), details);
     }
 
+    /// <summary>The modal error dialog; tests replace it to observe that no dialog opens.</summary>
+    internal static Action<Window, string> ShowErrorDialog { get; set; } = static (owner, message) =>
+        MessageBox.Show(owner, message, Loc.Current["Dialog.Error.Caption"], MessageBoxButton.OK, MessageBoxImage.Error);
+
+    private static int exitStarted;
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        Interlocked.Exchange(ref exitStarted, 1);
+        base.OnExit(e);
+    }
+
     private static int presentingCrash, presentingFatalCrash;
+    /// <summary>
+    /// Shows an error as a workbench toast or a modal dialog. While the owner window is closing or the application is exiting,
+    /// the error is only logged: the crash log entry is written by <see cref="CrashReport"/> before this runs.
+    /// </summary>
     internal static void PresentUiError(string message, bool fatal = false, Action<Window, string>? showDialog = null)
     {
         var app = Current;
@@ -231,19 +247,25 @@ public partial class App : Application
             try
             {
                 if (!fatal && Volatile.Read(ref presentingFatalCrash) != 0) return;
+                var owner = app.Windows.OfType<Window>().FirstOrDefault(window => window.IsActive) ?? app.MainWindow;
+                bool ownerClosed = owner is MainWindow { CloseStarted: true } || (owner != null && !app.Windows.OfType<Window>().Contains(owner));
+                if (Volatile.Read(ref exitStarted) != 0 || ownerClosed)
+                {
+                    // A closing window cannot own a dialog (EnsureHandle throws); the crash log already holds the details.
+                    System.Diagnostics.Trace.TraceError("Workbench error while closing: {0}", message);
+                    return;
+                }
                 if (!fatal && app.MainWindow is MainWindow workbench && !workbench.ToastHostClosed)
                 {
                     workbench.ShowToast(ViewModels.ToastKind.Error, LocalizedText.Literal(message), "dispatcher");
                     return;
                 }
-                var owner = app.Windows.OfType<Window>().FirstOrDefault(window => window.IsActive) ?? app.MainWindow;
                 Window? temporaryOwner = null;
                 try
                 {
                     owner ??= temporaryOwner = new Window { ShowInTaskbar = false };
                     new System.Windows.Interop.WindowInteropHelper(owner).EnsureHandle();
-                    if (showDialog != null) showDialog(owner, message);
-                    else MessageBox.Show(owner, message, Loc.Current["Dialog.Error.Caption"], MessageBoxButton.OK, MessageBoxImage.Error);
+                    (showDialog ?? ShowErrorDialog)(owner, message);
                 }
                 finally { temporaryOwner?.Close(); }
             }
