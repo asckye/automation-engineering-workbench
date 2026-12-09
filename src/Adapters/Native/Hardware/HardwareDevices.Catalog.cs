@@ -17,7 +17,7 @@ using TiaMcp.Adapters.Hardware;
 using TiaMcp.Adapters.Native.Hardware;
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareDeviceOperations
     {
         private Device HardwareCreateExactDevice(string typeIdentifier, string deviceName, string parameter)
         {

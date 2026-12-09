@@ -282,6 +282,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hardware/HardwareScalarEvidence.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hardware/HardwareNetworkPrimitives.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hardware/HardwareNetworkOperations.Ports.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hardware/HardwareDeviceOperations.Ports.cs" />
 
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hardware/HardwareAml.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hardware/HardwareAmlPolicy.cs" />

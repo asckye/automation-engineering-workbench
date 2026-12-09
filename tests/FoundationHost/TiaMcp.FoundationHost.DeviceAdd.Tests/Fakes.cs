@@ -37,15 +37,35 @@ namespace TiaMcp.Adapters
     {
         public string ReleaseKey="19";public FakeProject BoundProject=new();public FakePortal AttachedPortal=new();public FakeLifecycle lifecycle=new();public bool Bound=true;
         public bool WorkerSessionBindingConfigured=true;
-        private FakeProject Project()=>Bound?BoundProject:throw new InvalidOperationException("explicit project required");
-        private FakePortal Portal()=>AttachedPortal;
+        internal FakeProject Project()=>Bound?BoundProject:throw new InvalidOperationException("explicit project required");
+        internal FakePortal Portal()=>AttachedPortal;
         public Func<Func<string>,TiaMcp.Adapters.Contracts.Candidates.CandidateIdentity>? SharedHardwareCandidateIdentity;
         public PlcFoundationEngine() { SharedHardwareCandidateIdentity = path => new(lifecycle.ProcessId,
             new DateTimeOffset(2026,1,1,0,0,0,TimeSpan.Zero),path(),1); }
-        private TiaMcp.Adapters.Contracts.Candidates.CandidateIdentity DeviceCreationBindingIdentity(Func<string> path)
+        internal TiaMcp.Adapters.Contracts.Candidates.CandidateIdentity DeviceCreationBindingIdentity(Func<string> path)
             => (SharedHardwareCandidateIdentity ?? throw new InvalidOperationException("Exact device-creation binding is unavailable."))(path);
-        private void RequireHardwareCatalogBinding() { if(!Bound) throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("Hardware catalog tools require ConnectPortal followed by AttachOpenProject first.","session",false); }
-        private void RequireProjectIdentity(string path)=>MutationIdentityPolicy.RequireSameProject(path,Project().Path.FullName);
+        internal void RequireHardwareCatalogBinding() { if(!Bound) throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException(
+            "Hardware catalog tools require ConnectPortal followed by AttachOpenProject first.","session",false); }
+        internal void RequireProjectIdentity(string path)=>MutationIdentityPolicy.RequireSameProject(path,Project().Path.FullName);
+        // ARCH-4D-5a: the device facade that PlcDeviceAdd.cs moved into, built once per engine like the production property.
+        private HardwareDeviceOperations? hardwareDevice;
+        public HardwareDeviceOperations HardwareDevice => hardwareDevice ??= new HardwareDeviceOperations(this);
+    }
+    // Stand-in port shims of the device facade (ARCH-4D-5a moved PlcDeviceAdd.cs into HardwareDeviceOperations, recipe R3). They
+    // answer from the engine stand-in above as before; the engine members they reach became internal (access only).
+    public sealed partial class HardwareDeviceOperations
+    {
+        private readonly PlcFoundationEngine engine;
+        internal HardwareDeviceOperations(PlcFoundationEngine engine) => this.engine = engine;
+        private string ReleaseKey => engine.ReleaseKey;
+        private FakeLifecycle lifecycle => engine.lifecycle;
+        private bool WorkerSessionBindingConfigured => engine.WorkerSessionBindingConfigured;
+        private FakeProject Project() => engine.Project();
+        private FakePortal Portal() => engine.Portal();
+        private TiaMcp.Adapters.Contracts.Candidates.CandidateIdentity DeviceCreationBindingIdentity(Func<string> path)
+            => engine.DeviceCreationBindingIdentity(path);
+        private void RequireHardwareCatalogBinding() => engine.RequireHardwareCatalogBinding();
+        private void RequireProjectIdentity(string path) => engine.RequireProjectIdentity(path);
     }
 }
 namespace Siemens.Engineering.HW.HardwareCatalog

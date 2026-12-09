@@ -90,6 +90,7 @@ namespace TiaMcp.Adapters {
         public PlcExchangeOperations PlcExchange { get; }
         public PlcOrganisationOperations PlcOrganisation { get; }
         public HardwareNetworkOperations HardwareNetwork { get; }
+        public HardwareDeviceOperations HardwareDevice { get; }
         private sealed class StandInSessionGate : ISessionGate
         {
             public void RequireNotDisposed() { }
@@ -133,6 +134,7 @@ namespace TiaMcp.Adapters {
             PlcExchange = domains.PlcExchange = new PlcExchangeOperations(domains);
             PlcOrganisation = domains.PlcOrganisation = new PlcOrganisationOperations(domains);
             HardwareNetwork = domains.HardwareNetwork = new HardwareNetworkOperations(domains);
+            HardwareDevice = domains.HardwareDevice = new HardwareDeviceOperations(domains);
             ProjectLifecycle.ProjectConnectionCreated = connection => {
                 portal = connection; AdoptCreatedProjectLifecycleProcess(Environment.ProcessId, Ticks); };
             ProjectLifecycle.ProjectRetrieved = AdoptProjectLifecycleRetrieved;

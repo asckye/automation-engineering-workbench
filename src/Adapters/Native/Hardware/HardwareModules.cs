@@ -6,7 +6,7 @@ using Siemens.Engineering.HW.Utilities;
 using TiaMcp.Adapters.Contracts;
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareDeviceOperations
     {
         public (IReadOnlyList<HardwarePlugLocation> free, IReadOnlyList<HardwarePluggedItem> occupied)? HardwareReadPlugLocationsRaw(
             string deviceItemPath, bool plugOnDevice = false)

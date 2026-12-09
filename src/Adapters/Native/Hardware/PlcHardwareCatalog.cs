@@ -6,7 +6,7 @@ using NativeHardware = TiaMcp.Adapters.Hardware.HardwarePrimitives;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareDeviceOperations
     {
         public PlcHardwareCatalogSearchResult SearchHardwareCatalog(string keyword,int limit=50,int offset=0)
         {

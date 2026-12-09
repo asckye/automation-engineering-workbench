@@ -11,7 +11,7 @@ using Siemens.Engineering.HW.Features;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
 using TiaMcp.Adapters.Native.Hardware;
-using NetworkNodeInfo = TiaMcp.Adapters.PlcFoundationEngine.NetworkNodeInfo;
+using NetworkNodeInfo = TiaMcp.Adapters.HardwareDeviceOperations.NetworkNodeInfo;
 
 namespace TiaMcp.Adapters
 {

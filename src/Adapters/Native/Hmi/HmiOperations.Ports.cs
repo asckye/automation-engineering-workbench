@@ -24,16 +24,16 @@ namespace TiaMcp.Adapters
         private Dictionary<string, object?>? hmiReadFault => domains.Steps.hmiReadFault;
         // Owned by EngineeringServicesOperations since ARCH-4C-1.
         private Func<Exception, PlcSoftwareFailure>? EngineeringReflectionFailure => domains.EngineeringServices.EngineeringReflectionFailure;
-        // Still engine members until their domain steps (ARCH-4D-5a/b Hardware).
-        private DeviceItem? HardwareLegacyItem(string deviceItemPath) => domains.Engine.HardwareLegacyItem(deviceItemPath);
-        private static IEnumerable<PlcFoundationEngine.NetworkNodeInfo> FindNetworkNodes(DeviceItem root, string componentSeparator = "#")
-            => PlcFoundationEngine.FindNetworkNodes(root, componentSeparator);
-        private static bool IsIndustrialEthernetNode(object? node) => PlcFoundationEngine.IsIndustrialEthernetNode(node);
-        private static string? TryGetName(object? o) => PlcFoundationEngine.TryGetName(o);
+        // Owned by HardwareDeviceOperations since ARCH-4D-5a.
+        private DeviceItem? HardwareLegacyItem(string deviceItemPath) => domains.HardwareDevice.HardwareLegacyItem(deviceItemPath);
+        private static IEnumerable<HardwareDeviceOperations.NetworkNodeInfo> FindNetworkNodes(DeviceItem root, string componentSeparator = "#")
+            => HardwareDeviceOperations.FindNetworkNodes(root, componentSeparator);
+        private static bool IsIndustrialEthernetNode(object? node) => HardwareDeviceOperations.IsIndustrialEthernetNode(node);
+        private static string? TryGetName(object? o) => HardwareDeviceOperations.TryGetName(o);
         private static object? TryGetPropertyValue(object obj, params string[] propertyNames)
-            => PlcFoundationEngine.TryGetPropertyValue(obj, propertyNames);
+            => HardwareDeviceOperations.TryGetPropertyValue(obj, propertyNames);
         private static object? TryGetEngineeringAttribute(object target, string attributeName)
-            => PlcFoundationEngine.TryGetEngineeringAttribute(target, attributeName);
+            => HardwareDeviceOperations.TryGetEngineeringAttribute(target, attributeName);
 
         // The binding fallback when no session observer is registered (ProjectSelection.BindProject, plan section 1.1): the two former
         // statements in their order, the HMI read fault first, then the content-token generation.

@@ -86,6 +86,7 @@ namespace TiaMcp.Adapters
             PlcExchange = domains.PlcExchange = new PlcExchangeOperations(domains);
             PlcOrganisation = domains.PlcOrganisation = new PlcOrganisationOperations(domains);
             HardwareNetwork = domains.HardwareNetwork = new HardwareNetworkOperations(domains);
+            HardwareDevice = domains.HardwareDevice = new HardwareDeviceOperations(domains);
         }
 
         // Domain facades the worker registry binds (ARCH-4 plan section 1.3, recipe R5).
@@ -103,6 +104,7 @@ namespace TiaMcp.Adapters
         public PlcExchangeOperations PlcExchange { get; }
         public PlcOrganisationOperations PlcOrganisation { get; }
         public HardwareNetworkOperations HardwareNetwork { get; }
+        public HardwareDeviceOperations HardwareDevice { get; }
 
         void ISessionGate.RequireNotDisposed() { if (disposed) throw new ObjectDisposedException(nameof(PlcFoundationEngine)); }
         void ISessionGate.RequireActive() => disconnect.RequireActive();
@@ -151,7 +153,7 @@ namespace TiaMcp.Adapters
         }
         internal static void Depth(int depth) { if (depth > 128) throw new InvalidOperationException("Object hierarchy exceeds the traversal depth limit."); }
 
-        private void RequireHardwareCatalogBinding()
+        internal void RequireHardwareCatalogBinding()
         {
             Check();
             if (portal == null || project == null)

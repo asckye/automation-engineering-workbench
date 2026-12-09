@@ -61,8 +61,9 @@ internal static class DeviceAddTests
         Reset();apply=Apply();checkNo=0;result=Run(apply,check:()=>{if(++checkNo==4)throw new InvalidOperationException("project lost");});Check(calls==1&&result.OutcomeUnknown,"post-entry identity failure unknown");
 
         PlcFoundationEngine Engine(){var e=new PlcFoundationEngine();e.AttachedPortal.HardwareCatalog.Rows.Add(Candidate());return e;}
-        PlcDeviceAddResult Preview(PlcFoundationEngine e)=>e.AddDeviceWithFallback("6ES7 513-1AM03-0AB0","V1","PLC_2");
-        PlcDeviceAddResult Execute(PlcFoundationEngine e,string hash)=>e.AddDeviceWithFallback("6ES7 513-1AM03-0AB0","V1","PLC_2",dryRun:false,expectedPlanHash:hash,confirm:true,expectedProjectFile:e.BoundProject.Path.FullName);
+        PlcDeviceAddResult Preview(PlcFoundationEngine e)=>e.HardwareDevice.AddDeviceWithFallback("6ES7 513-1AM03-0AB0","V1","PLC_2");
+        PlcDeviceAddResult Execute(PlcFoundationEngine e,string hash)=>e.HardwareDevice.AddDeviceWithFallback("6ES7 513-1AM03-0AB0","V1","PLC_2",
+            dryRun:false,expectedPlanHash:hash,confirm:true,expectedProjectFile:e.BoundProject.Path.FullName);
         var engine=Engine();result=Preview(engine);Check(engine.BoundProject.Devices.Calls==0&&!result.Attempted,"adapter preview read-only");result=Execute(engine,result.PlanHash);Check(engine.BoundProject.Devices.Calls==1&&result.Executed,"adapter one exact create");
         engine=Engine();engine.Bound=false;Reject(()=>Preview(engine),"adapter unbound");Check(engine.AttachedPortal.HardwareCatalog.Calls==0,"unbound no query");
         var bindingRefusal=Xunit.Assert.Throws<TiaMcp.Adapters.Contracts.AdapterPreconditionException>(()=>Preview(engine));

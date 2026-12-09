@@ -33,14 +33,13 @@ namespace TiaMcp.Adapters
             => domains.EngineeringServices.ResolveReflectionObject(objectKind, objectPath, softwarePath, write);
         // Owned by HardwareNetworkOperations since ARCH-4D-4.
         private IDisposable HardwareEditAccess() => domains.HardwareNetwork.HardwareEditAccess();
-        // Still engine members until their domain steps (ARCH-4D-5a/b Hardware).
-        private bool HardwareProjectMissing() => domains.Engine.HardwareProjectMissing();
+        // Owned by HardwareDeviceOperations since ARCH-4D-5a, like the two statics below.
+        private bool HardwareProjectMissing() => domains.HardwareDevice.HardwareProjectMissing();
         // DefaultHmiSoftware is owned by HmiOperations since ARCH-4C-3, ResolveEngineeringHmiSoftware by EngineeringSteps.
         private static object DefaultHmiSoftware(IPlcOrganisationSession session, string path) => HmiOperations.DefaultHmiSoftware(session, path);
         private Func<string, object>? ResolveEngineeringHmiSoftware => domains.Steps.ResolveEngineeringHmiSoftware;
-        // Engine statics until ARCH-4D-5a/b Hardware.
         private static object? TryGetPropertyValue(object obj, params string[] propertyNames)
-            => PlcFoundationEngine.TryGetPropertyValue(obj, propertyNames);
-        private static string? TryGetName(object? o) => PlcFoundationEngine.TryGetName(o);
+            => HardwareDeviceOperations.TryGetPropertyValue(obj, propertyNames);
+        private static string? TryGetName(object? o) => HardwareDeviceOperations.TryGetName(o);
     }
 }

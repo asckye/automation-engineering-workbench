@@ -27,7 +27,7 @@ public sealed class PreconditionTests
             }
             return identity;
         };
-        var error = Assert.Throws<AdapterPreconditionException>(() => engine.AddDeviceWithFallback("6ES7 513-1AM03-0AB0", "V1", "PLC_2"));
+        var error = Assert.Throws<AdapterPreconditionException>(() => engine.HardwareDevice.AddDeviceWithFallback("6ES7 513-1AM03-0AB0", "V1", "PLC_2"));
         Assert.Equal("device-create-preflight", error.ParamName);
         Assert.False(error.IsArgument);
         Assert.Contains("Exact device-creation binding changed", Assert.IsType<InvalidOperationException>(error.InnerException).Message);
@@ -45,9 +45,9 @@ public sealed class PreconditionTests
         engine.SharedHardwareCandidateIdentity = path => { var identity = original(path); identity.BindingEpoch = epoch; return identity; };
         engine.AttachedPortal.HardwareCatalog.Rows.Add(new PlcHardwareCatalogCandidate {
             TypeIdentifier = "OrderNumber:6ES7 513-1AM03-0AB0/V1", ArticleNumber = "6ES7 513-1AM03-0AB0", Version = "V1" });
-        var preview = engine.AddDeviceWithFallback("6ES7 513-1AM03-0AB0", "V1", "PLC_2");
+        var preview = engine.HardwareDevice.AddDeviceWithFallback("6ES7 513-1AM03-0AB0", "V1", "PLC_2");
         epoch++;
-        var error = Assert.Throws<AdapterPreconditionException>(() => engine.AddDeviceWithFallback("6ES7 513-1AM03-0AB0", "V1", "PLC_2",
+        var error = Assert.Throws<AdapterPreconditionException>(() => engine.HardwareDevice.AddDeviceWithFallback("6ES7 513-1AM03-0AB0", "V1", "PLC_2",
             dryRun: false, expectedPlanHash: preview.PlanHash, confirm: true, expectedProjectFile: engine.BoundProject.Path.FullName));
         Assert.Equal("expectedPlanHash", error.ParamName);
         Assert.Equal(0, engine.BoundProject.Devices.Calls);
@@ -63,10 +63,10 @@ public sealed class PreconditionTests
             engine.lifecycle.IsLocalSession = local;
             engine.AttachedPortal.HardwareCatalog.Rows.Add(new PlcHardwareCatalogCandidate {
                 TypeIdentifier = "OrderNumber:6ES7 513-1AM03-0AB0/V1", ArticleNumber = "6ES7 513-1AM03-0AB0", Version = "V1" });
-            var preview = engine.AddDeviceWithFallback("6ES7 513-1AM03-0AB0", "V1", "PLC_2");
+            var preview = engine.HardwareDevice.AddDeviceWithFallback("6ES7 513-1AM03-0AB0", "V1", "PLC_2");
             Assert.False(preview.Attempted);
             Assert.Equal(0, engine.BoundProject.Devices.Calls);
-            var result = engine.AddDeviceWithFallback("6ES7 513-1AM03-0AB0", "V1", "PLC_2", dryRun: false,
+            var result = engine.HardwareDevice.AddDeviceWithFallback("6ES7 513-1AM03-0AB0", "V1", "PLC_2", dryRun: false,
                 expectedPlanHash: preview.PlanHash, confirm: true, expectedProjectFile: engine.BoundProject.Path.FullName);
             Assert.True(result.Executed);
             Assert.Equal(1, engine.BoundProject.Devices.Calls);

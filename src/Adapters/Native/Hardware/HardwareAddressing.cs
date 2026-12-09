@@ -182,7 +182,7 @@ namespace TiaMcp.Adapters
             }
             catch (Exception ex)
             {
-                string? reason = HardwareSiemensReason(ex);
+                string? reason = HardwareDeviceOperations.HardwareSiemensReason(ex);
                 IoAddressInfo? verified = null;
                 if (completeBefore && NativeRefusalProbe.ProvesUnchanged(ex, () => {
                     var rows = ReadAddresses(item, out bool completeAfter);

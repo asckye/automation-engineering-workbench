@@ -32,9 +32,9 @@ namespace TiaMcp.Adapters
         private static int? HardwareCountOnFresh(Func<object> composition, Dictionary<string, object?> meta, string key)
             => HardwareNetworkOperations.HardwareCountOnFresh(composition, meta, key);
         private IDisposable HardwareEditAccess() => domains.HardwareNetwork.HardwareEditAccess();
-        // Still engine members until their domain steps (ARCH-4D-5a/b Hardware).
-        private Device? HardwareLegacyDevice(string devicePath) => domains.Engine.HardwareLegacyDevice(devicePath);
+        // Owned by HardwareDeviceOperations since ARCH-4D-5a.
+        private Device? HardwareLegacyDevice(string devicePath) => domains.HardwareDevice.HardwareLegacyDevice(devicePath);
         private static IEnumerable<(DeviceItem Item, string Path)> HardwareTraverseDeviceItems(DeviceItem root, string path)
-            => PlcFoundationEngine.HardwareTraverseDeviceItems(root, path);
+            => HardwareDeviceOperations.HardwareTraverseDeviceItems(root, path);
     }
 }

@@ -48,7 +48,7 @@ namespace TiaMcp.Adapters
         private Dictionary<string, object?>? hmiReadFault { get => domains.Steps.hmiReadFault; set => domains.Steps.hmiReadFault = value; }
 
         // ARCH-4D-5c: called as PlcFoundationEngine.X by HardwareGroupCreation, HardwareGroupOperations, CertificateAdapter and
-        // UnifiedExchangeLogic, and unqualified by HardwareLegacyWrites.Scalars.
+        // UnifiedExchangeLogic (HardwareLegacyWrites.Scalars reaches EngineeringSteps through its port shim since ARCH-4D-5a).
         internal static Dictionary<string, object?> HardwareStepMeta(DateTime? timestamp, bool success)
             => EngineeringSteps.HardwareStepMeta(timestamp, success);
         // ARCH-4D-5c: as above.

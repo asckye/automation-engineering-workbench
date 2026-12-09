@@ -109,12 +109,14 @@ public sealed class WorkerFacadeApiMetadataChecks
     // ARCH-4D-4 (plan R3): hardware-devices (F18) and hardware-network (F20) both register the two communication-connection operations.
     // In every release both prefixes bind the same method of the same compiled class, the engine that declares it until ARCH-4D-5b,
     // and the split rows bind the class that declares each method (the F18 user-group row and the F20 network rows: the hardware
-    // network facade; the F20 subnet rows: the engine until ARCH-4D-5a).
+    // network facade; the F20 subnet rows, the first 16 F18 rows and the root catalog search and device creation: the hardware device
+    // facade since ARCH-4D-5a).
     [Theory, MemberData(nameof(Releases))]
     public void Hardware_family_rows_bind_the_declaring_class_and_share_the_communication_connection_methods(string release)
     {
         using var binaries = new Binaries(release);
-        const string engine = "TiaMcp.Adapters.PlcFoundationEngine", network = "TiaMcp.Adapters.HardwareNetworkOperations";
+        const string engine = "TiaMcp.Adapters.PlcFoundationEngine", network = "TiaMcp.Adapters.HardwareNetworkOperations",
+            device = "TiaMcp.Adapters.HardwareDeviceOperations";
         foreach (string name in new[] { "HardwareReadCommunicationConnections", "HardwareManageCommunicationConnection" })
         {
             var devices = BoundMethod(binaries, release, "hardware-devices", name);
@@ -129,7 +131,12 @@ public sealed class WorkerFacadeApiMetadataChecks
             "HardwareProbeConnectDeviceNodesToSubnet" })
             Assert.Equal(network, BoundMethod(binaries, release, "hardware-network", name).Type);
         foreach (string name in new[] { "HardwareEnsureSubnet", "HardwareAttachDeviceNodeToSubnet" })
-            Assert.Equal(engine, BoundMethod(binaries, release, "hardware-network", name).Type);
+            Assert.Equal(device, BoundMethod(binaries, release, "hardware-network", name).Type);
+        foreach (string name in new[] { "HardwareCreateDevice", "HardwareLegacySearchHardwareCatalog", "HardwarePlugModule" })
+            Assert.Equal(device, BoundMethod(binaries, release, "hardware-devices", name).Type);
+        Assert.Equal(engine, BoundMethod(binaries, release, "hardware-devices", "HardwareManageHardwareObject").Type);
+        foreach (string name in new[] { "SearchHardwareCatalog", "AddDeviceWithFallback" })
+            Assert.Equal(device, BoundMethod(binaries, release, "", name).Type);
     }
 
     // The method one (prefix, name) row binds in a release, chosen as the module does (the "<name>Scoped" overload of a scoped

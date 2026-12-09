@@ -7,9 +7,9 @@ using TiaMcp.Adapters.Native.Engineering;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareDeviceOperations
     {
-        private static string? HardwareSiemensReason(Exception error)
+        internal static string? HardwareSiemensReason(Exception error)
         {
             if (error is not Siemens.Engineering.EngineeringException native) return null;
             PlcExchangeOperations.RecordSiemensReason(native);

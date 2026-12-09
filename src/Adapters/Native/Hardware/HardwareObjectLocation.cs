@@ -12,7 +12,7 @@ using TiaMcp.Adapters.Native.Hardware;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareDeviceOperations
     {
         // Path resolution and enumeration share one walk over the three device roots (ProjectDeviceWalk).
         internal Device? HardwareLegacyDevice(string devicePath)

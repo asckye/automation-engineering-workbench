@@ -54,7 +54,7 @@ internal static class HardwareCatalogTests
         try { TiaMcp.FoundationHost.HardwareCatalogContract.Validate(wrong,argsJson); throw new Exception("Insertion claim accepted"); } catch(InvalidDataException) { Check(true,"Insertion claim rejected"); }
 
 
-        var engine=new PlcFoundationEngine();
+        var engine=new HardwareDeviceOperations();
         Reject(()=>engine.SearchHardwareCatalog("CPU"),"existing project required");
         Check(engine.PortalReads==0 && engine.Attached.HardwareCatalog.Calls==0,"missing project does not query");
         engine.Bound=true;

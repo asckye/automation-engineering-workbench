@@ -8,7 +8,7 @@ using NativeHardware = TiaMcp.Adapters.Hardware.HardwarePrimitives;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareDeviceOperations
     {
         private readonly List<KeyValuePair<object,string>> deviceAddIdentities=new List<KeyValuePair<object,string>>();
         private TiaMcp.Adapters.Contracts.Candidates.CandidateIdentity? deviceAddBinding;

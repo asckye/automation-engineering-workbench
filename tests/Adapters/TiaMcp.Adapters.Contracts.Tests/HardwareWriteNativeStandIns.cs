@@ -322,7 +322,7 @@ namespace TiaMcp.Adapters
         internal static object? TryGetEngineeringAttribute(object owner, string attributeName)
             => ((Siemens.Engineering.HW.DeviceItem)owner).AttributeReader?.Invoke(attributeName);
         private string? ReadNodeAddress(object value) => null;
-        private bool IsIndustrialEthernetNode(object value) => ReferenceEquals(value, RollbackNode);
+        internal bool IsIndustrialEthernetNode(object value) => ReferenceEquals(value, RollbackNode);
         private Siemens.Engineering.SW.PlcSoftware? ResolvePlc(string name) => null;
         internal Siemens.Engineering.HW.Device ServiceDevice { get; } = new() { Name = "Station" };
         internal Siemens.Engineering.HW.DeviceItem ServiceCpu { get; } = new() { Name = "PLC_1" };
@@ -331,13 +331,6 @@ namespace TiaMcp.Adapters
 
         internal T? ResolveRequiredService<T>(string path) where T : class, Siemens.Engineering.IEngineeringService
             => new PlcSessionPort(this).ResolvePlcService<T>(path, FamilyPlc, required: true);
-        internal static IEnumerable<(Siemens.Engineering.HW.DeviceItem, string)> HardwareTraverseDeviceItems(
-            Siemens.Engineering.HW.DeviceItem item, string path)
-        {
-            yield return (item, path);
-            foreach (var child in item.DeviceItems)
-                foreach (var nested in HardwareTraverseDeviceItems(child, path + "/" + child.Name)) yield return nested;
-        }
         internal SecurityPlcSession PlcB5Session => new(this);
         internal sealed class SecurityPlcSession
         {
@@ -347,6 +340,18 @@ namespace TiaMcp.Adapters
             internal Siemens.Engineering.HW.HardwareObject ExactEngineeringHardware(string[] devicePath, string[] itemPath) =>
                 engine.ExactHardware(devicePath, itemPath);
             internal Siemens.Engineering.SW.PlcSoftware ExactPlcForEngineering(string path, bool writing) => engine.FamilyPlc;
+        }
+    }
+    // ARCH-4D-5a (recipe R3): HardwareTraverseDeviceItems moved into HardwareDeviceOperations with HardwareDevices.cs; the linked
+    // SivarcGeneration.cs and PutGetAccess.cs call it there (class header rename).
+    public sealed partial class HardwareDeviceOperations
+    {
+        internal static IEnumerable<(Siemens.Engineering.HW.DeviceItem, string)> HardwareTraverseDeviceItems(
+            Siemens.Engineering.HW.DeviceItem item, string path)
+        {
+            yield return (item, path);
+            foreach (var child in item.DeviceItems)
+                foreach (var nested in HardwareTraverseDeviceItems(child, path + "/" + child.Name)) yield return nested;
         }
     }
     // Stand-in for the project-security facade (ARCH-4C-4 moved SecurityWorker.cs and the linked ProjectProtection.cs into

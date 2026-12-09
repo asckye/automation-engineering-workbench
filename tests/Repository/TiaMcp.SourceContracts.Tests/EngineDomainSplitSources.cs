@@ -92,6 +92,16 @@ public sealed class EngineDomainSplitSources
     [InlineData("Hardware/HardwareNetworkLegacy.Read.cs", "HardwareNetworkOperations")]
     [InlineData("Hardware/HardwareNetworkPrimitives.cs", "HardwareNetworkOperations")]
     [InlineData("Hardware/HardwareNetworkOperations.Ports.cs", "HardwareNetworkOperations")]
+    [InlineData("Hardware/HardwareDevices.cs", "HardwareDeviceOperations")]
+    [InlineData("Hardware/HardwareDevices.Catalog.cs", "HardwareDeviceOperations")]
+    [InlineData("Hardware/HardwareModules.cs", "HardwareDeviceOperations")]
+    [InlineData("Hardware/HardwareDeviceTree.cs", "HardwareDeviceOperations")]
+    [InlineData("Hardware/HardwareObjectLocation.cs", "HardwareDeviceOperations")]
+    [InlineData("Hardware/HardwareLegacyWrites.cs", "HardwareDeviceOperations")]
+    [InlineData("Hardware/HardwareLegacyWrites.Scalars.cs", "HardwareDeviceOperations")]
+    [InlineData("Hardware/PlcDeviceAdd.cs", "HardwareDeviceOperations")]
+    [InlineData("Hardware/PlcHardwareCatalog.cs", "HardwareDeviceOperations")]
+    [InlineData("Hardware/HardwareDeviceOperations.Ports.cs", "HardwareDeviceOperations")]
     public void Moved_file_declares_its_domain_class_only(string file, string type)
     {
         string source = Native(file);

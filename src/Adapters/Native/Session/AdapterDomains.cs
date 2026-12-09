@@ -32,6 +32,7 @@ namespace TiaMcp.Adapters
         internal PlcExchangeOperations PlcExchange { get; set; } = null!;
         internal PlcOrganisationOperations PlcOrganisation { get; set; } = null!;
         internal HardwareNetworkOperations HardwareNetwork { get; set; } = null!;
+        internal HardwareDeviceOperations HardwareDevice { get; set; } = null!;
         // A configured session wins; otherwise each read gets a fresh port over the engine.
         internal IPlcOrganisationSession PlcSession => PlcOrganisation.EngineeringPlcOrganisationSession ?? new PlcSessionPort(Engine);
     }

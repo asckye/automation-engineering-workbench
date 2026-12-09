@@ -90,7 +90,8 @@ namespace Siemens.Engineering.HW.Utilities
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    // ARCH-4D-5a (recipe R3): HardwareModules.cs moved into HardwareDeviceOperations (class header rename).
+    public sealed partial class HardwareDeviceOperations
     {
         private Siemens.Engineering.HW.Device? HardwareResolveDevice(string path) => ResolveEngineeringDevice!(path) as Siemens.Engineering.HW.Device;
         private static string ShortExceptionMessage(Exception error) => error.Message;

@@ -31,21 +31,22 @@ namespace TiaMcp.Adapters
             bool requiresProject = true, bool writing = true) => domains.Steps.RunHardwareAddressStep(tool, action, requiresProject, writing);
         // Owned by EngineeringServicesOperations since ARCH-4C-1.
         private bool HasEngineeringTransaction => domains.EngineeringServices.HasEngineeringTransaction;
-        // Still engine members until their domain steps (ARCH-4D-5a/b Hardware).
+        // Still engine members until their domain step (ARCH-4D-5b Hardware).
         private Func<IDisposable>? AcquireEngineeringEditAccess => domains.Engine.AcquireEngineeringEditAccess;
         private Func<bool>? EngineeringProjectMissing => domains.Engine.EngineeringProjectMissing;
-        private bool HardwareProjectMissing() => domains.Engine.HardwareProjectMissing();
-        private DeviceItem? HardwareResolveItem(string path) => domains.Engine.HardwareResolveItem(path);
         private HardwareObject ExactHardware(string[] devicePath, string[] itemPath) => domains.Engine.ExactHardware(devicePath, itemPath);
-        private IEnumerable<Device> EnumerateAllDevices() => domains.Engine.EnumerateAllDevices();
-        private static IEnumerable<PlcFoundationEngine.NetworkNodeInfo> FindNetworkNodes(DeviceItem root, string componentSeparator = "#")
-            => PlcFoundationEngine.FindNetworkNodes(root, componentSeparator);
-        private static bool IsIndustrialEthernetNode(object? node) => PlcFoundationEngine.IsIndustrialEthernetNode(node);
-        private static string? ReadNodeAddress(object node) => PlcFoundationEngine.ReadNodeAddress(node);
-        private static string? TryGetName(object? o) => PlcFoundationEngine.TryGetName(o);
+        // Owned by HardwareDeviceOperations since ARCH-4D-5a.
+        private bool HardwareProjectMissing() => domains.HardwareDevice.HardwareProjectMissing();
+        private DeviceItem? HardwareResolveItem(string path) => domains.HardwareDevice.HardwareResolveItem(path);
+        private IEnumerable<Device> EnumerateAllDevices() => domains.HardwareDevice.EnumerateAllDevices();
+        private static IEnumerable<HardwareDeviceOperations.NetworkNodeInfo> FindNetworkNodes(DeviceItem root, string componentSeparator = "#")
+            => HardwareDeviceOperations.FindNetworkNodes(root, componentSeparator);
+        private static bool IsIndustrialEthernetNode(object? node) => HardwareDeviceOperations.IsIndustrialEthernetNode(node);
+        private static string? ReadNodeAddress(object node) => HardwareDeviceOperations.ReadNodeAddress(node);
+        private static string? TryGetName(object? o) => HardwareDeviceOperations.TryGetName(o);
         private static object? TryGetPropertyValue(object obj, params string[] propertyNames)
-            => PlcFoundationEngine.TryGetPropertyValue(obj, propertyNames);
-        private static bool HardwareAttributeWritable(EngineeringAttributeInfo info) => PlcFoundationEngine.HardwareAttributeWritable(info);
-        private static string HardwareAttributeTypes(EngineeringAttributeInfo info) => PlcFoundationEngine.HardwareAttributeTypes(info);
+            => HardwareDeviceOperations.TryGetPropertyValue(obj, propertyNames);
+        private static bool HardwareAttributeWritable(EngineeringAttributeInfo info) => HardwareDeviceOperations.HardwareAttributeWritable(info);
+        private static string HardwareAttributeTypes(EngineeringAttributeInfo info) => HardwareDeviceOperations.HardwareAttributeTypes(info);
     }
 }

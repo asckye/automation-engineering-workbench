@@ -26,13 +26,13 @@ namespace TiaMcp.Adapters
             EngineeringStep = (tool, action) => RunHmiStepCore(tool, action, true);
             EngineeringServicesStep = (tool, requiresProject, action) => RunHmiStepCore(tool, action, requiresProject);
             ResolveEngineeringBlock = (software, block) => session.GetBlock(software, block);
-            ResolveEngineeringDevice = path => HardwareLegacyDevice(path);
-            ResolveEngineeringItem = path => HardwareLegacyItem(path);
+            ResolveEngineeringDevice = path => domains.HardwareDevice.HardwareLegacyDevice(path);
+            domains.HardwareDevice.ResolveEngineeringItem = path => domains.HardwareDevice.HardwareLegacyItem(path);
             domains.HardwareNetwork.ResolveEngineeringSoftwareContainer = path => session.ReadContainer(path);
             ResolveEngineeringHmiSoftware = path => HmiOperations.DefaultHmiSoftware(session, path);
             domains.Libraries.ResolveEngineeringHmiScreen = (software, screen) => HmiExactAccess.Screen(ResolveEngineeringHmiSoftware(software), screen);
             domains.Libraries.ResolveEngineeringLibraryDevice = path => session.ExactEngineeringHardware(devicePath(path), Array.Empty<string>());
-            domains.Hmi.ResolveUnifiedHmiDeviceItem = path => HardwareLegacyItem(path);
+            domains.Hmi.ResolveUnifiedHmiDeviceItem = path => domains.HardwareDevice.HardwareLegacyItem(path);
             domains.EngineeringServices.ResolveEngineeringUnifiedScripts = (path, software, collection) =>
                 UnifiedScriptAccess.Resolve(ResolveEngineeringHmiSoftware, path, software, collection);
             domains.HardwareNetwork.FormatEngineeringException = error => error.ToString();

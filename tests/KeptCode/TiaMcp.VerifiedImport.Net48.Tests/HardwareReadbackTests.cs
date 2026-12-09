@@ -41,11 +41,20 @@ namespace TiaMcp.Adapters
         internal IDisposable AcquireHmiEditAccess() => throw new InvalidOperationException("Unexpected edit lock.");
         internal void RecordExportFailure(Exception error) { }
         internal DeviceItem Module { get; } = new();
-        private DeviceItem? HardwareLegacyItem(string path) => path == "PLC/IO" ? Module : null;
-        private bool HardwareProjectMissing() => !Bound;
+        internal DeviceItem? HardwareLegacyItem(string path) => path == "PLC/IO" ? Module : null;
+        internal bool HardwareProjectMissing() => !Bound;
         private void Check() { }
-        private DeviceItem? HardwareResolveItem(string path) => HardwareLegacyItem(path);
         internal static Dictionary<string, object?> HardwareStepMeta(DateTime? time, bool success) => new() { ["success"] = success };
+    }
+    // ARCH-4D-5a (recipe R3): HardwareLegacyWrites.Scalars.cs moved into HardwareDeviceOperations; the stand-ins only it calls moved
+    // here from the engine stand-in (class header rename), and three shims reach the engine stand-in, whose two members they use
+    // became internal (access only). The facade itself is built over the engine by the linked DeviceAdd fakes.
+    public sealed partial class HardwareDeviceOperations
+    {
+        private DeviceItem? HardwareLegacyItem(string path) => engine.HardwareLegacyItem(path);
+        private bool HardwareProjectMissing() => engine.HardwareProjectMissing();
+        private DeviceItem? HardwareResolveItem(string path) => HardwareLegacyItem(path);
+        private static Dictionary<string, object?> HardwareStepMeta(DateTime? time, bool success) => PlcFoundationEngine.HardwareStepMeta(time, success);
         private static List<object?> HardwareToArray(IEnumerable<string> values) => values.Cast<object?>().ToList();
         private static string HardwareAttributeTypes(AttributeInfo info) => "System.Int32";
         private static bool HardwareAttributeWritable(AttributeInfo info) => info.AccessMode == "ReadWrite";
@@ -102,8 +111,8 @@ namespace TiaMcp.Engine.Tests
             var engine = new PlcFoundationEngine();
             engine.Module.SetValue = _ => throw (lost ? new TimeoutException() : new InvalidOperationException("Value refused"));
             var result = cpu
-                ? engine.HardwareLegacySetCpuCommonSettings("PLC/IO", new() { ["Value"] = new HardwareScalar { Kind = "number", Text = "8" } })
-                : engine.HardwareLegacySetDeviceItemAttribute("PLC/IO", "Value", "8");
+                ? engine.HardwareDevice.HardwareLegacySetCpuCommonSettings("PLC/IO", new() { ["Value"] = new HardwareScalar { Kind = "number", Text = "8" } })
+                : engine.HardwareDevice.HardwareLegacySetDeviceItemAttribute("PLC/IO", "Value", "8");
             Assert.Equal(lost, result.OutcomeUnknown);
             Assert.Equal(lost, result.MayHaveChanged);
             if (!cpu && !lost) Assert.True(result.Meta.TryGetValue("apiCallSuccess", out var success) && success is false);

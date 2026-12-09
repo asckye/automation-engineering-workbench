@@ -30,11 +30,12 @@ namespace TiaMcp.PlcWorker
         }
         private static readonly string Engine = "TiaMcp.Adapters.PlcFoundationEngine";
         internal static readonly WorkerFacade[] Facades = {
-            // ARCH-4D-1, 4D-2 and 4D-3: the root rows split into consecutive rows per class, so the root names keep their order.
-            new WorkerFacade("", "", Engine, "SearchHardwareCatalog", "ReadState", "ReadPortalProcessProjects", "ReadPortalConnectReadiness"),
+            // ARCH-4D-1, 4D-2, 4D-3 and 4D-5a: the root rows split into consecutive rows per class, so the root names keep their order.
+            new WorkerFacade("", "", "TiaMcp.Adapters.HardwareDeviceOperations", "SearchHardwareCatalog"),
+            new WorkerFacade("", "", Engine, "ReadState", "ReadPortalProcessProjects", "ReadPortalConnectReadiness"),
             new WorkerFacade("", "", "TiaMcp.Adapters.PlcReadOperations", "ReadWatchTableNames", "ReadTechnologyObjects"),
             new WorkerFacade("", "", "TiaMcp.Adapters.PlcExchangeOperations", "PlanPlcExternalSourceImport", "DeletePlcExternalSource"),
-            new WorkerFacade("", "", Engine, "AddDeviceWithFallback"),
+            new WorkerFacade("", "", "TiaMcp.Adapters.HardwareDeviceOperations", "AddDeviceWithFallback"),
             new WorkerFacade("", "", "TiaMcp.Adapters.PlcExchangeOperations", "ImportPlcExternalSource", "GenerateBlocksFromExternalSource"),
             new WorkerFacade("", "", "TiaMcp.Adapters.PlcReadOperations", "ReadSoftwareInfo", "ReadSoftwareTree", "ReadBlockInfo", "ReadTypeInfo",
                 "ReadExternalSourceNames"),
@@ -92,22 +93,24 @@ namespace TiaMcp.PlcWorker
             new WorkerFacade("hardware-addressing", "F19", Engine,
                 "ReadHardwareIoAddresses", "DescribeHardwareIoChildren", "SetHardwareIoAddress", "ReadHardwareAddressing", "UpdateHardwareAddress",
                 "ReadHardwareIpAddress"),
-            new WorkerFacade("hardware-devices", "F18", Engine,
+            // ARCH-4D-4 and 4D-5a: the F18 and F20 rows split into consecutive rows by the class that declares each method, so
+            // FamilyNames keeps its order; the service and communication-connection methods stay in an engine file until ARCH-4D-5b.
+            new WorkerFacade("hardware-devices", "F18", "TiaMcp.Adapters.HardwareDeviceOperations",
                 "HardwareCreateDevice", "HardwareCreateCatalogDevice", "HardwareCreateGsdDevice", "HardwareCreateDeviceFallback",
                 "HardwareLegacySearchInstalledGsdDevices", "HardwareLegacySearchHardwareCatalog", "HardwareDescribeDevices", "HardwareDescribeDeviceAt",
                 "HardwareDescribeItemAt", "HardwareReadItemTree", "HardwareReadPlcNames", "HardwareLegacySetDeviceItemAttribute",
-                "HardwareLegacySetCpuCommonSettings", "HardwareLegacyDumpDeviceAttributes", "HardwareReadPlugLocations", "HardwarePlugModule",
+                "HardwareLegacySetCpuCommonSettings", "HardwareLegacyDumpDeviceAttributes", "HardwareReadPlugLocations", "HardwarePlugModule"),
+            new WorkerFacade("hardware-devices", "F18", Engine,
                 "HardwareManageHardwareObject", "HardwareReadCommunicationConnections", "HardwareManageCommunicationConnection",
                 "HardwareExchangeSystemDiagnosticsSettings", "HardwareReadHardwareFeatures", "HardwareManageDeviceServiceObjects",
                 "HardwareManageHardwareUtilities"),
-            // ARCH-4D-4: the F18 and F20 rows split into consecutive rows by the class that declares each method, so FamilyNames keeps
-            // its order; the subnet and communication-connection methods stay in engine files until ARCH-4D-5a/b.
             new WorkerFacade("hardware-devices", "F18", "TiaMcp.Adapters.HardwareNetworkOperations", "HardwareManageDeviceUserGroup"),
             new WorkerFacade("hardware-network", "F20", "TiaMcp.Adapters.HardwareNetworkOperations",
                 "HardwareReadIoSystems", "HardwareManageIoSystem", "HardwareReadNetworkDomains", "HardwareManageNetworkDomain", "HardwareReadTransferAreas",
                 "HardwareManageTransferArea", "HardwareReadDeviceItemChannels", "HardwareUpdateDeviceItemChannel", "HardwareManagePortInterconnection",
                 "HardwareGetProjectTopology"),
-            new WorkerFacade("hardware-network", "F20", Engine, "HardwareEnsureSubnet", "HardwareAttachDeviceNodeToSubnet"),
+            new WorkerFacade("hardware-network", "F20", "TiaMcp.Adapters.HardwareDeviceOperations", "HardwareEnsureSubnet",
+                "HardwareAttachDeviceNodeToSubnet"),
             new WorkerFacade("hardware-network", "F20", "TiaMcp.Adapters.HardwareNetworkOperations", "ReadHardwareOwnerCandidates",
                 "ReadHardwareWhitelistedServices", "HardwareGetDeviceItemNetworkInfo", "HardwareProbeConnectDeviceNodesToSubnet"),
             new WorkerFacade("hardware-network", "F20", Engine, "HardwareReadCommunicationConnections", "HardwareManageCommunicationConnection"),

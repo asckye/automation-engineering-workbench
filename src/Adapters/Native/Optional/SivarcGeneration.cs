@@ -33,7 +33,7 @@ internal static class SivarcGeneration
             try
             {
                 foreach (var root in device.DeviceItems)
-                foreach (var (item, _) in PlcFoundationEngine.HardwareTraverseDeviceItems(root, root.Name))
+                foreach (var (item, _) in HardwareDeviceOperations.HardwareTraverseDeviceItems(root, root.Name))
                 {
                     var software = ((IEngineeringServiceProvider)item).GetService<SoftwareContainer>()?.Software;
                     if (software is Siemens.Engineering.Hmi.HmiTarget classic)

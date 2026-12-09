@@ -244,8 +244,8 @@ public sealed class WorkerFacadeTableTests
     [InlineData("plc-opcua", "ExecutePlcB5", "TiaMcp.Adapters.PlcOrganisationOperations")]
     [InlineData("", "CompileSoftware", "TiaMcp.Adapters.PlcOrganisationOperations")]
     // ARCH-4D-4: hardware-network (F20) and the F18 user-group row. The rows follow the class that declares each method: the subnet
-    // methods (HardwareLegacyWrites.cs) and the communication-connection methods shared with F18 (HardwareServices.cs) stay in engine
-    // files until ARCH-4D-5a/b.
+    // methods (HardwareLegacyWrites.cs) bind the hardware device facade since ARCH-4D-5a, and the communication-connection methods
+    // shared with F18 (HardwareServices.cs) stay in an engine file until ARCH-4D-5b.
     [InlineData("hardware-network", "HardwareReadIoSystems", "TiaMcp.Adapters.HardwareNetworkOperations")]
     [InlineData("hardware-network", "HardwareManageIoSystem", "TiaMcp.Adapters.HardwareNetworkOperations")]
     [InlineData("hardware-network", "HardwareReadNetworkDomains", "TiaMcp.Adapters.HardwareNetworkOperations")]
@@ -256,8 +256,8 @@ public sealed class WorkerFacadeTableTests
     [InlineData("hardware-network", "HardwareUpdateDeviceItemChannel", "TiaMcp.Adapters.HardwareNetworkOperations")]
     [InlineData("hardware-network", "HardwareManagePortInterconnection", "TiaMcp.Adapters.HardwareNetworkOperations")]
     [InlineData("hardware-network", "HardwareGetProjectTopology", "TiaMcp.Adapters.HardwareNetworkOperations")]
-    [InlineData("hardware-network", "HardwareEnsureSubnet", "TiaMcp.Adapters.PlcFoundationEngine")]
-    [InlineData("hardware-network", "HardwareAttachDeviceNodeToSubnet", "TiaMcp.Adapters.PlcFoundationEngine")]
+    [InlineData("hardware-network", "HardwareEnsureSubnet", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-network", "HardwareAttachDeviceNodeToSubnet", "TiaMcp.Adapters.HardwareDeviceOperations")]
     [InlineData("hardware-network", "ReadHardwareOwnerCandidates", "TiaMcp.Adapters.HardwareNetworkOperations")]
     [InlineData("hardware-network", "ReadHardwareWhitelistedServices", "TiaMcp.Adapters.HardwareNetworkOperations")]
     [InlineData("hardware-network", "HardwareGetDeviceItemNetworkInfo", "TiaMcp.Adapters.HardwareNetworkOperations")]
@@ -265,6 +265,27 @@ public sealed class WorkerFacadeTableTests
     [InlineData("hardware-network", "HardwareReadCommunicationConnections", "TiaMcp.Adapters.PlcFoundationEngine")]
     [InlineData("hardware-network", "HardwareManageCommunicationConnection", "TiaMcp.Adapters.PlcFoundationEngine")]
     [InlineData("hardware-devices", "HardwareManageDeviceUserGroup", "TiaMcp.Adapters.HardwareNetworkOperations")]
+    // ARCH-4D-5a: the hardware device facade binds the first 16 hardware-devices (F18) names, the two F20 subnet rows above (whose
+    // methods live in HardwareLegacyWrites.cs) and the root catalog search and device creation; the F18 service rows stay engine rows
+    // until ARCH-4D-5b.
+    [InlineData("hardware-devices", "HardwareCreateDevice", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareCreateCatalogDevice", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareCreateGsdDevice", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareCreateDeviceFallback", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareLegacySearchInstalledGsdDevices", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareLegacySearchHardwareCatalog", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareDescribeDevices", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareDescribeDeviceAt", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareDescribeItemAt", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareReadItemTree", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareReadPlcNames", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareLegacySetDeviceItemAttribute", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareLegacySetCpuCommonSettings", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareLegacyDumpDeviceAttributes", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareReadPlugLocations", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwarePlugModule", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("", "SearchHardwareCatalog", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("", "AddDeviceWithFallback", "TiaMcp.Adapters.HardwareDeviceOperations")]
     public void Moved_rows_name_their_domain_facade(string prefix, string name, string facade)
         => Assert.Equal(facade, WorkerOperations.FacadeOf(prefix, name));
 

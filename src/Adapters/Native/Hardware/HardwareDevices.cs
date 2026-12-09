@@ -17,7 +17,7 @@ using TiaMcp.Adapters.Hardware;
 using TiaMcp.Adapters.Native.Hardware;
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareDeviceOperations
     {
         public Func<string, object?>? ResolveEngineeringItem { get; set; }
         internal DeviceItem? HardwareResolveItem(string path) => ResolveEngineeringItem != null ? ResolveEngineeringItem(path) as DeviceItem

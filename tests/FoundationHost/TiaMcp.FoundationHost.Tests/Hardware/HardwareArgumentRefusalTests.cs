@@ -171,7 +171,7 @@ public sealed class HardwareArgumentRefusalTests
         var tool = new HardwareTools(new HardwareService((operation, _) => {
             calls++;
             Assert.Equal("hardware-network.HardwareEnsureSubnet", operation);
-            return JsonSerializer.SerializeToNode(engine.HardwareEnsureSubnet("PLC/CPU", "Unknown", "PN_IE_1"));
+            return JsonSerializer.SerializeToNode(engine.HardwareDevice.HardwareEnsureSubnet("PLC/CPU", "Unknown", "PN_IE_1"));
         }, () => true, () => "C:/Fixture/Fixture.ap21"));
         var preview = tool.EnsureSubnet("PLC/CPU", "Unknown", "PN_IE_1").StructuredContent!;
         Assert.Equal("INVALID_ARGUMENT", (string?)preview["error"]?["code"]);
@@ -179,7 +179,7 @@ public sealed class HardwareArgumentRefusalTests
         Assert.Null(preview["data"]?["planHash"]);
         Assert.Equal(0, calls);
 
-        var refused = engine.HardwareEnsureSubnet("PLC/CPU", "Unknown", "PN_IE_1");
+        var refused = engine.HardwareDevice.HardwareEnsureSubnet("PLC/CPU", "Unknown", "PN_IE_1");
         Assert.Equal("INVALID_ARGUMENT", refused.Meta["failureCode"]);
         Assert.Equal("InvalidParams", refused.Meta["status"]);
         Assert.Equal("subnetType", refused.Meta["parameter"]);
@@ -201,7 +201,7 @@ public sealed class HardwareArgumentRefusalTests
         Assert.Equal(expectedAllowed, body["error"]!["details"]!["allowedValues"]!.AsArray().Select(v => (string)v!));
         Assert.False((bool?)body["data"]?["mayHaveChanged"]);
 
-        var accepted = engine.HardwareEnsureSubnet("PLC/CPU", "PN", "PN_IE_1");
+        var accepted = engine.HardwareDevice.HardwareEnsureSubnet("PLC/CPU", "PN", "PN_IE_1");
         Assert.Equal("NOT_FOUND", accepted.Meta["failureCode"]);
         Assert.Equal(1, engine.HardwareEditAccessCalls);
     }

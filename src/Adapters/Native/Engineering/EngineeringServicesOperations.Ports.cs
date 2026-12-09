@@ -30,14 +30,15 @@ namespace TiaMcp.Adapters
             bool requiresProject = true) => domains.Steps.RunEngineeringServicesStep(tool, action, requiresProject);
         // Owned by HardwareNetworkOperations since ARCH-4D-4.
         private IDisposable HardwareEditAccess() => domains.HardwareNetwork.HardwareEditAccess();
-        // Still engine members until their domain steps (ARCH-4C-5 project lifecycle, ARCH-4D-5a/b Hardware).
-        private bool HardwareProjectMissing() => domains.Engine.HardwareProjectMissing();
-        private HardwareObject ExactHardware(string[] devicePath, string[] itemPath) => domains.Engine.ExactHardware(devicePath, itemPath);
-        private Device? HardwareResolveDevice(string path) => domains.Engine.HardwareResolveDevice(path);
-        private DeviceItem? HardwareResolveItem(string path) => domains.Engine.HardwareResolveItem(path);
-        private EngineeringProject ExactOpenProject(string selector) => domains.Engine.ExactOpenProject(selector);
+        // Owned by HardwareDeviceOperations since ARCH-4D-5a.
+        private bool HardwareProjectMissing() => domains.HardwareDevice.HardwareProjectMissing();
+        private Device? HardwareResolveDevice(string path) => domains.HardwareDevice.HardwareResolveDevice(path);
+        private DeviceItem? HardwareResolveItem(string path) => domains.HardwareDevice.HardwareResolveItem(path);
         private static object? TryGetPropertyValue(object obj, params string[] propertyNames)
-            => PlcFoundationEngine.TryGetPropertyValue(obj, propertyNames);
+            => HardwareDeviceOperations.TryGetPropertyValue(obj, propertyNames);
+        // Still engine members until their domain steps (ARCH-4C-5 project lifecycle, ARCH-4D-5b Hardware).
+        private HardwareObject ExactHardware(string[] devicePath, string[] itemPath) => domains.Engine.ExactHardware(devicePath, itemPath);
+        private EngineeringProject ExactOpenProject(string selector) => domains.Engine.ExactOpenProject(selector);
         // Owned by LibraryOperations since ARCH-4C-2.
         private object? LibraryValue(object? value) => domains.Libraries.LibraryValue(value);
         private static object? FindExistingByName(object collection, string name) => LibraryOperations.FindExistingByName(collection, name);

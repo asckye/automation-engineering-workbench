@@ -8,7 +8,9 @@ namespace TiaMcp.Adapters
         public IEnumerable<Siemens.Engineering.HW.HardwareCatalog.CatalogEntry> Find(string query) { Calls++; return Rows.Select(row=>new Siemens.Engineering.HW.HardwareCatalog.CatalogEntry(row)); }
     }
     public sealed class FakePortal { public FakeCatalog HardwareCatalog { get; }=new(); }
-    public sealed partial class PlcFoundationEngine
+    // ARCH-4D-5a (recipe R3): PlcHardwareCatalog.cs moved into HardwareDeviceOperations; this stand-in moved with it (class header
+    // rename).
+    public sealed partial class HardwareDeviceOperations
     {
         public string ReleaseKey { get; set; }="19";
         public bool Bound { get; set; }

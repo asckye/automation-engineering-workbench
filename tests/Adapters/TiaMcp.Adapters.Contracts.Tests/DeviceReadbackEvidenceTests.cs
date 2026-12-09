@@ -26,7 +26,7 @@ public sealed class DeviceReadbackEvidenceTests
         device.Plugging = () => { inserted = true; return new DeviceItem { Name = "Module" }; };
         fixture.Engine.ResolveEngineeringDevice = _ => inserted ? throw error : device;
         Assert.Same(error, Assert.Throws<PlcSoftwareException>(() =>
-            fixture.Engine.HardwarePlugModule("PLC", "OrderNumber:Module/V1", "", 1, "Module", false, plugOnDevice: true)));
+            fixture.Engine.HardwareDevice.HardwarePlugModule("PLC", "OrderNumber:Module/V1", "", 1, "Module", false, plugOnDevice: true)));
         Assert.Equal(true, error.Data["mayHaveChanged"]);
     }
 

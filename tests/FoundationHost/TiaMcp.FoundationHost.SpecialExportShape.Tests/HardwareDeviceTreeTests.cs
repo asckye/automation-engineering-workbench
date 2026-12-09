@@ -15,7 +15,7 @@ public sealed class HardwareDeviceTreeTests
         root.Items.Add(new HardwareObject { Name = "Component" });
         root.DeviceItems.Add(module);
         var text = new StringBuilder();
-        PlcFoundationEngine.BuildDeviceItemTree(text, root, new(), 0, 2);
+        HardwareDeviceOperations.BuildDeviceItemTree(text, root, new(), 0, 2);
         Assert.Equal(new[] { "├── Component [Hardware Component]", "└── Module [DeviceItem]", "    └── Port [DeviceItem]" },
             text.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries));
     }

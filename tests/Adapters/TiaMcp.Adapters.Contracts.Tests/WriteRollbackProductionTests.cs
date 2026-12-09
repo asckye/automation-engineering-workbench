@@ -119,7 +119,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
         {
             var engine = HardwareWriteFailureTests.NativeFixture().Engine;
             engine.RollbackCpu = new IgnoredCpuWrite();
-            var result = engine.HardwareLegacySetCpuCommonSettings("PLC/CPU", new() {
+            var result = engine.HardwareDevice.HardwareLegacySetCpuCommonSettings("PLC/CPU", new() {
                 ["Value"] = new HardwareScalar { Kind = "number", Text = "2" } });
             Assert.False(Equals(result.Meta["success"], true));
             Assert.Empty((IEnumerable)result.Meta["applied"]!);
@@ -131,7 +131,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
             var engine = HardwareWriteFailureTests.NativeFixture().Engine;
             var cpu = new NormalizingCpu();
             engine.RollbackCpu = cpu;
-            var result = engine.HardwareLegacySetCpuCommonSettings("PLC/CPU", new() {
+            var result = engine.HardwareDevice.HardwareLegacySetCpuCommonSettings("PLC/CPU", new() {
                 ["Accepted"] = new HardwareScalar { Kind = "number", Text = "2" },
                 ["Masked"] = new HardwareScalar { Kind = "number", Text = "3" } });
             Assert.Equal(2, cpu.Accepted);
@@ -148,7 +148,8 @@ namespace TiaMcp.Adapters.Contracts.Tests
         {
             var engine = HardwareWriteFailureTests.NativeFixture().Engine;
             engine.RollbackCpu = new NormalizingCpu();
-            var result = engine.HardwareLegacySetCpuCommonSettings("PLC/CPU", new() { ["Accepted"] = new HardwareScalar { Kind = "number", Text = "2" } });
+            var result = engine.HardwareDevice.HardwareLegacySetCpuCommonSettings("PLC/CPU",
+                new() { ["Accepted"] = new HardwareScalar { Kind = "number", Text = "2" } });
             Assert.Equal(true, result.Meta["success"]);
             Assert.Single(((IEnumerable)result.Meta["applied"]!).Cast<object>());
         }
@@ -167,7 +168,8 @@ namespace TiaMcp.Adapters.Contracts.Tests
         {
             var engine = HardwareWriteFailureTests.NativeFixture().Engine;
             engine.RollbackCpu = new IgnoredCpuWrite { Refuse = true };
-            var result = engine.HardwareLegacySetCpuCommonSettings("PLC/CPU", new() { ["Value"] = new HardwareScalar { Kind = "number", Text = "2" } });
+            var result = engine.HardwareDevice.HardwareLegacySetCpuCommonSettings("PLC/CPU",
+                new() { ["Value"] = new HardwareScalar { Kind = "number", Text = "2" } });
             Assert.Empty((IEnumerable)result.Meta["applied"]!);
             Assert.False(Equals(result.Meta["mayHaveChanged"], true));
             Assert.False(Equals(result.Meta.GetValueOrDefault("writeOutcomeUnknown"), true));
@@ -233,7 +235,8 @@ namespace TiaMcp.Adapters.Contracts.Tests
             Assert.Equal(lost ? "CONNECTION_UNAVAILABLE" : "PRECONDITION_FAILED", evidence.GetProperty("failureCode").GetString());
             Assert.False(evidence.GetProperty("mayHaveChanged").GetBoolean());
             Assert.Contains(lost ? "connection unavailable" : "exclusive access refused", report);
-            foreach (var reply in new[] { engine.HardwareEnsureSubnet("CPU", "PN", "LAN"), engine.HardwareAttachDeviceNodeToSubnet("CPU", 0, "LAN") })
+            foreach (var reply in new[] { engine.HardwareDevice.HardwareEnsureSubnet("CPU", "PN", "LAN"),
+                engine.HardwareDevice.HardwareAttachDeviceNodeToSubnet("CPU", 0, "LAN") })
             {
                 Assert.Equal(lost ? "CONNECTION_UNAVAILABLE" : "PRECONDITION_FAILED", reply.Meta["failureCode"]);
                 Assert.Equal(lost, reply.Meta.ContainsKey("connectionUnavailable"));
@@ -258,13 +261,13 @@ namespace TiaMcp.Adapters.Contracts.Tests
                 fixture.Engine.RollbackNode = new Siemens.Engineering.HW.Node { Name = "PN", FailWrite = failure == "write", FailUndo = failure == "undo" };
                 fixture.Engine.RollbackNode.Attached = subnet => fixture.Engine.RollbackSubnets.Add(subnet);
                 if (tool == "AttachDeviceNodeToSubnet") fixture.Engine.RollbackSubnets.Add(new Siemens.Engineering.HW.Subnet { Name = "PN" });
-                return tool == "EnsureSubnet" ? fixture.Engine.HardwareEnsureSubnet("PLC/CPU", "PN", "PN")
-                    : fixture.Engine.HardwareAttachDeviceNodeToSubnet("PLC/CPU", 0, "PN");
+                return tool == "EnsureSubnet" ? fixture.Engine.HardwareDevice.HardwareEnsureSubnet("PLC/CPU", "PN", "PN")
+                    : fixture.Engine.HardwareDevice.HardwareAttachDeviceNodeToSubnet("PLC/CPU", 0, "PN");
             }
             if (failure == "unknown")
             {
                 fixture.Engine.RollbackCpu = new CpuTarget();
-                return fixture.Engine.HardwareLegacySetCpuCommonSettings("PLC/CPU", new() {
+                return fixture.Engine.HardwareDevice.HardwareLegacySetCpuCommonSettings("PLC/CPU", new() {
                     ["Value"] = new HardwareScalar { Kind = "number", Text = "2" } });
             }
             var target = new LostTarget(failure);
@@ -504,13 +507,20 @@ namespace TiaMcp.Adapters
         internal Siemens.Engineering.HW.HardwareObject? HardwareResolveItem(string path) => (Siemens.Engineering.HW.HardwareObject?)RollbackNode ?? RollbackCpu;
         internal static bool HardwareAttributeWritable(Siemens.Engineering.EngineeringAttributeInfo info) => true;
         internal static string HardwareAttributeTypes(Siemens.Engineering.EngineeringAttributeInfo info) => "Int32";
+        internal Siemens.Engineering.HW.Subnet? HardwareFindSubnet(string name)
+            => project?.Subnets.SingleOrDefault(s => s.Name == name) ?? RollbackSubnets.SingleOrDefault(s => s.Name == name);
+        internal string HardwareExceptionDetail(Exception error) => error.ToString();
+    }
+    // ARCH-4D-5a (recipe R3): HardwareLegacyWrites.cs and HardwareLegacyWrites.Scalars.cs moved into HardwareDeviceOperations; the
+    // stand-ins only they call moved here from the engine stand-in above (class header rename). The members the linked engine files
+    // also call stay on the engine stand-in; the device shims reach them (HardwareDeviceOperationsStandIns.cs).
+    public sealed partial class HardwareDeviceOperations
+    {
+        private Siemens.Engineering.HW.Node? RollbackNode => domains.Engine.RollbackNode;
         private static bool HardwareTryCoerceAttributeValue(string text, object? old, Siemens.Engineering.EngineeringAttributeInfo info,
             out object value, out string problem) { value = old is string ? text : int.Parse(text); problem = ""; return true; }
         private object HardwareBuildDeviceItemNetworkReadbackJson(string path) => new Dictionary<string, object?>();
-        private Siemens.Engineering.HW.Subnet? HardwareFindSubnet(string name)
-            => project?.Subnets.SingleOrDefault(s => s.Name == name) ?? RollbackSubnets.SingleOrDefault(s => s.Name == name);
         private object HardwareBuildSubnetReadbackJson(string name) => new Dictionary<string, object?> { ["name"] = name };
-        internal string HardwareExceptionDetail(Exception error) => error.ToString();
         private sealed class NetworkNodeInfo { public object? Node; }
         private IEnumerable<NetworkNodeInfo> FindNetworkNodes(object root) => new[] { new NetworkNodeInfo { Node = RollbackNode } };
         private static string HardwareFormatNodeInfo(NetworkNodeInfo node) => "PN";

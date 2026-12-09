@@ -8,7 +8,7 @@ using TiaMcp.Adapters.Native.Engineering;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareDeviceOperations
     {
         private string NetworkAdmissionFailure(Exception error, Dictionary<string, object?> meta)
         {

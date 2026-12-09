@@ -16,6 +16,7 @@ namespace TiaMcp.Adapters
         private void Check(bool allowDisconnected = false) => domains.Context.Check(allowDisconnected);
         private EngineeringProject Project() => domains.Context.RequireProject();
         private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
-        private bool HardwareProjectMissing() => domains.Engine.HardwareProjectMissing();
+        // Owned by HardwareDeviceOperations since ARCH-4D-5a.
+        private bool HardwareProjectMissing() => domains.HardwareDevice.HardwareProjectMissing();
     }
 }

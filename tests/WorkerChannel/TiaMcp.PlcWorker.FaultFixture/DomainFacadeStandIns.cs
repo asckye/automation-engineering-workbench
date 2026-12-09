@@ -16,6 +16,7 @@ namespace TiaMcp.Adapters
     public sealed class ProjectLifecycleOperations { }
     public sealed class PlcReadOperations { }
     public sealed class HardwareNetworkOperations { }
+    public sealed class HardwareDeviceOperations { }
 
     public sealed partial class PlcFoundationEngine
     {
@@ -31,6 +32,7 @@ namespace TiaMcp.Adapters
         internal ProjectLifecycleOperations ProjectLifecycle => throw new NotSupportedException();
         internal PlcReadOperations PlcRead => throw new NotSupportedException();
         internal HardwareNetworkOperations HardwareNetwork => throw new NotSupportedException();
+        internal HardwareDeviceOperations HardwareDevice => throw new NotSupportedException();
         // ARCH-4D-2: SafetyLoginFixture runs the linked external-source workflow through the exchange facade.
         private PlcExchangeOperations? plcExchange;
         internal PlcExchangeOperations PlcExchange => plcExchange ??= new PlcExchangeOperations(this);

@@ -20,7 +20,7 @@ public sealed class WorkerFamilyCallbackTests
         Assert.True(engine.OrganisationSessionConfigured);
         Assert.Same(engine.FamilyObject, engine.ResolveEngineeringBlock!("PLC", "Folder/Block"));
         Assert.Same(engine.FamilyObject, engine.ResolveEngineeringDevice!("Station"));
-        Assert.Same(engine.FamilyItem, engine.ResolveEngineeringItem!("Station/CPU"));
+        Assert.Same(engine.FamilyItem, engine.HardwareDevice.ResolveEngineeringItem!("Station/CPU"));
         Assert.NotNull(engine.HardwareNetwork.ResolveEngineeringSoftwareContainer!("HMI"));
         Assert.Same(engine.FamilyObject, engine.ResolveEngineeringHmiSoftware!("HMI"));
         Assert.Equal((engine.FamilyObject, "/Folder/Screen"), engine.Libraries.ResolveEngineeringHmiScreen!("HMI", "/Folder/Screen"));

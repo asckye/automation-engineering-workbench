@@ -21,7 +21,7 @@ namespace TiaMcp.Adapters
 {
     public sealed partial class PlcFoundationEngine
     {
-        private T HardwareRequireUtility<T>(string identifier) where T : HardwareUtility
+        internal T HardwareRequireUtility<T>(string identifier) where T : HardwareUtility
         {
             HardwareUtilityComposition utilities = project!.HwUtilities;
             var utility = utilities.Find(identifier) as T ?? HardwareGroupOperations.Items(utilities).OfType<T>().FirstOrDefault()

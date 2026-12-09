@@ -109,7 +109,6 @@ namespace TiaMcp.Adapters
 {
     public sealed partial class PlcFoundationEngine
     {
-        public Func<string, object?>? ResolveEngineeringItem { get; set; }
         public Func<object, string>? EngineeringBlockGroupPath { get; set; }
         public Action<string?>? EngineeringRecordExportPath { get; set; }
         internal Exception? NetworkLeaseError;
@@ -130,9 +129,9 @@ namespace TiaMcp.Adapters
         public IDisposable? UnifiedPagesForTest { get => domains.Hmi.unifiedPages; set => domains.Hmi.unifiedPages = value; }
         public string HmiTokenGenerationForTest => domains.Hmi._hmiTokenGeneration;
         public string? ReflectionLookupPathsForTest => domains.EngineeringServices.reflectionLookupPaths;
-        private Siemens.Engineering.HW.Device HardwareLegacyDevice(string path) { FamilyCalls.Add("device:" + path);
+        internal Siemens.Engineering.HW.Device HardwareLegacyDevice(string path) { FamilyCalls.Add("device:" + path);
             return (Siemens.Engineering.HW.Device)FamilyObject; }
-        private Siemens.Engineering.HW.DeviceItem HardwareLegacyItem(string path) { FamilyCalls.Add("item:" + path); return FamilyItem; }
+        internal Siemens.Engineering.HW.DeviceItem HardwareLegacyItem(string path) { FamilyCalls.Add("item:" + path); return FamilyItem; }
         private IEnumerable<(string Path, Siemens.Engineering.SW.PlcSoftware Value)> Plcs()
         { FamilyCalls.Add("plcs"); return new[] { ("PLC", FamilyPlc) }; }
         internal sealed class SoftwareContainer

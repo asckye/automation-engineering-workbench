@@ -36,7 +36,7 @@ namespace TiaMcp.Adapters
         private string? _workerDeviceGeneration;
         private long _workerDeviceEpoch;
         public Func<Func<string>, CandidateIdentity>? SharedHardwareCandidateIdentity { get; set; }
-        private CandidateIdentity DeviceCreationBindingIdentity(Func<string> path)
+        internal CandidateIdentity DeviceCreationBindingIdentity(Func<string> path)
             => (SharedHardwareCandidateIdentity ?? throw new InvalidOperationException("Exact device-creation binding is unavailable."))(path);
         private Func<long>? _workerProcessStart;
         private Func<bool>? _workerProcessReserved;

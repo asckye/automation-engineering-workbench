@@ -27,7 +27,7 @@ public sealed class PutGetAccess
             }
             owners = new[] { owner! };
         }
-        else owners = device.DeviceItems.SelectMany(root => PlcFoundationEngine.HardwareTraverseDeviceItems(root, root.Name).Select(row => row.Item1));
+        else owners = device.DeviceItems.SelectMany(root => HardwareDeviceOperations.HardwareTraverseDeviceItems(root, root.Name).Select(row => row.Item1));
 
         var candidates = owners.Distinct().SelectMany(item => item.GetAttributeInfos()
             .Where(info => SecurityAttributePolicy.PutGetNames.Contains(info.Name, StringComparer.Ordinal))

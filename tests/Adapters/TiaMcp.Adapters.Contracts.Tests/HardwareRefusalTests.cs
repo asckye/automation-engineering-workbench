@@ -19,7 +19,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
             var engine = HardwareWriteFailureTests.NativeFixture().Engine;
             var item = new AttributeTarget(failure);
             engine.RollbackCpu = item;
-            var reply = engine.HardwareLegacySetDeviceItemAttribute("PLC/CPU", "Value", "8");
+            var reply = engine.HardwareDevice.HardwareLegacySetDeviceItemAttribute("PLC/CPU", "Value", "8");
             Assert.Equal(1, item.Writes);
             Assert.Equal(failure != "unchanged", reply.OutcomeUnknown);
             Assert.Equal(failure != "unchanged", reply.MayHaveChanged);
@@ -36,7 +36,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
             var engine = HardwareWriteFailureTests.NativeFixture().Engine;
             var item = new NameTarget(inner);
             engine.RollbackCpu = item;
-            var reply = engine.HardwareLegacySetDeviceItemAttribute("PLC/CPU", "Name", name);
+            var reply = engine.HardwareDevice.HardwareLegacySetDeviceItemAttribute("PLC/CPU", "Name", name);
             Assert.Equal(name, reply.Meta["requestedValue"]);
             Assert.Equal(1, item.Writes);
             Assert.False(reply.MayHaveChanged);
@@ -48,7 +48,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
         {
             var engine = HardwareWriteFailureTests.NativeFixture().Engine;
             engine.RollbackCpu = new NameTarget("Name unavailable.");
-            var reply = engine.HardwareLegacySetCpuCommonSettings("PLC/CPU", new() {
+            var reply = engine.HardwareDevice.HardwareLegacySetCpuCommonSettings("PLC/CPU", new() {
                 ["Name"] = new HardwareScalar { Kind = "string", Text = "Replacement" },
                 ["UnknownSetting"] = new HardwareScalar { Kind = "number", Text = "2" }
             });
@@ -77,7 +77,8 @@ namespace TiaMcp.Adapters.Contracts.Tests
             var engine = HardwareWriteFailureTests.NativeFixture().Engine;
             var item = new AttributeTarget("abort");
             engine.RollbackCpu = item;
-            var reply = engine.HardwareLegacySetCpuCommonSettings("PLC/CPU", new() { ["Value"] = new HardwareScalar { Kind = "number", Text = "8" } });
+            var reply = engine.HardwareDevice.HardwareLegacySetCpuCommonSettings("PLC/CPU",
+                new() { ["Value"] = new HardwareScalar { Kind = "number", Text = "8" } });
             Assert.Equal(1, item.Writes);
             Assert.True(Equals(true, reply.Meta.GetValueOrDefault("writeOutcomeUnknown")));
         }
@@ -134,7 +135,8 @@ namespace TiaMcp.Adapters.Contracts.Tests
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    // ARCH-4D-5a (recipe R3): HardwareLegacyWrites.Scalars.cs moved into HardwareDeviceOperations (class header rename).
+    public sealed partial class HardwareDeviceOperations
     {
         private static List<object?> HardwareToArray(IEnumerable<string> values) => values.Cast<object?>().ToList();
     }
