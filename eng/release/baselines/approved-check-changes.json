@@ -12722,6 +12722,48 @@
           "identifier": "TiaOpenness.Gui.Tests.WorkbenchPageCatalogueTests/Views_light_the_same_rail_button_as_before_the_catalogue( ):0f4b8c8f15a531be842a1936d86732bdd66562adf52c13ed79d3c60bad3b6edc:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-4E-1",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056) with the 2026-12-08 stage 4 refinement (merge-check and PrepareBuild reuse one static traversal project instead of generated table-*.proj). MergeCheckTests.TableRestoreUsesOneProcessInTableOrder asserted the structure of the generated table-restore.proj; it now asserts the fixed traversal Restore task (Targets=Restore, BuildInParallel=false, StopOnFirstFailure default false) and runs the real traversal over all 16 rows checking order and per-row properties (stronger). RunOverlappingPreSuiteChecks now expects the single msbuild call to eng/msbuild/TiaReleases.proj -t:Restore instead of table-restore.proj. Adapter DLLs, worker executables and native coverage are byte-identical on all eight releases. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/RunOverlappingPreSuiteChecks( bool updater , string ? failure = null ):a4cad6863bdf879ee048e49e124066f3fb6ef7d09e842f305a520037985d6e1d:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/TableRestoreUsesOneProcessInTableOrder( ):6bcd54c0bb96b4cddfe3c72b999e1f96cd5f3a6877935abbbda135ca018b83d5:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/TableRestoreUsesOneProcessInTableOrder( ):772739782e47912709f247670a18055b1117368a94967db9fda228adc88a39da:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/TableRestoreUsesOneProcessInTableOrder( ):8a62d6343c65a4e143d19fc919e8096415cb58200ecc78327d4f7f6af0079b5c:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/TableRestoreUsesOneProcessInTableOrder( ):c94bbde6e9620e8b2f8caf37e1b9ecd4a459ad4b42634f29ce7a442508ae251b:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/TableRestoreUsesOneProcessInTableOrder( ):ed9a50845aa844a0426521520a6e0915bcb87ab1bfade765837b47cbd51252b0:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/TableRestoreUsesOneProcessInTableOrder( ):f29db48e6b5811de4786130417af7fa16f73fa3192734a4bc28d4d4009b874bc:1"
+        }
+      ]
     }
   ]
 }
