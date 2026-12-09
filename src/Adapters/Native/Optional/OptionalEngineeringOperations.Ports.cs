@@ -15,7 +15,7 @@ namespace TiaMcp.Adapters
         // The per-request HmiSession, OptionalSession and LegacyOptionalAdapter still take the engine (recipe R5).
         private PlcFoundationEngine Engine => domains.Engine;
         private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
-        // Still an engine member until its domain step (ARCH-4D Plc).
-        private IPlcOrganisationSession PlcB5Session => domains.Engine.PlcB5Session;
+        // Owned by PlcOrganisationOperations since ARCH-4D-3.
+        private IPlcOrganisationSession PlcB5Session => domains.PlcOrganisation.PlcB5Session;
     }
 }

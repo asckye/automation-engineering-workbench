@@ -77,6 +77,12 @@ public sealed class EngineDomainSplitSources
     [InlineData("Plc/PlcExchangeOperations.Software.cs", "PlcExchangeOperations")]
     [InlineData("Plc/PlcExchangeOperations.Software.Import.cs", "PlcExchangeOperations")]
     [InlineData("Plc/PlcExchangeOperations.Ports.cs", "PlcExchangeOperations")]
+    [InlineData("Plc/PlcOrganisationWorker.cs", "PlcOrganisationOperations")]
+    [InlineData("Plc/PlcOrganisationWorker.Outcome.cs", "PlcOrganisationOperations")]
+    [InlineData("Plc/PlcOrganisationWorker.Native.cs", "PlcOrganisationOperations")]
+    [InlineData("Plc/PlcB5Worker.cs", "PlcOrganisationOperations")]
+    [InlineData("Session/PlcFoundationEngine.Compile.cs", "PlcOrganisationOperations")]
+    [InlineData("Plc/PlcOrganisationOperations.Ports.cs", "PlcOrganisationOperations")]
     public void Moved_file_declares_its_domain_class_only(string file, string type)
     {
         string source = Native(file);
@@ -226,4 +232,25 @@ public sealed class EngineDomainSplitSources
         Assert.Equal(expected, Member(File.ReadAllText(Path.Combine(Root, "tests", "Adapters", "TiaMcp.Adapters.Contracts.Tests",
             "WorkerFamilyStandIns.cs"))));
     }
+
+    // ARCH-4D-3: CompileSelected moved into PlcOrganisationOperations word for word. Its Safety login path (the admitted optional
+    // Safety reference that WorkerFacadeApiMetadataChecks names as its one nested-type exception) and the issue marking around the
+    // native compile are pinned by the SHA-256 of the whole method text (LF line ends) as it stood in the engine at e28650d66.
+    [Fact]
+    public void Organisation_compile_keeps_the_safety_login_path_word_for_word()
+    {
+        string source = Native(CompileFile).Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.Matches(@"\bpublic\s+sealed\s+partial\s+class\s+PlcOrganisationOperations\b", source);
+        int start = source.IndexOf("        private PlcCompileResult CompileSelected(", StringComparison.Ordinal);
+        int end = source.IndexOf("        private static IEnumerable<PlcDiagnostic> Messages(", StringComparison.Ordinal);
+        Assert.True(start >= 0 && end > start, "CompileSelected not found");
+        string method = source[start..end];
+        Assert.Contains("admin=((IEngineeringServiceProvider)(DeviceItem)selected.Context!).GetService<Siemens.Engineering.Safety"
+            + ".SafetyAdministration>()", method, StringComparison.Ordinal);
+        Assert.Contains("var failure = SafetyLoginFailure.Attempt(() => admin.LoginToSafetyOfflineProgram(secure),", method, StringComparison.Ordinal);
+        Assert.Equal("50bbaedcd35491bab45aeec1b02ba6e544ee28949cb8b5967a6136b38acc5754",
+            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(method))).ToLowerInvariant());
+    }
+
+    private const string CompileFile = "Session/PlcFoundationEngine.Compile.cs";
 }

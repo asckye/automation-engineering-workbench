@@ -5,7 +5,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Plc;
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class PlcOrganisationOperations
     {
         public IPlcOrganisationSession PlcB5Session => EngineeringPlcSession;
         public Func<PlcB5Request, Dictionary<string, object?>>? PlcB5GenerateModelled { get; set; }
@@ -17,7 +17,7 @@ namespace TiaMcp.Adapters
         internal void RememberB5Container(object container, string path) => b5ResolvedPaths.GetValue(container, _ => new B5ResolvedPath()).Value = path;
         internal string B5ContainerPath(object? container) => PlcB5ResolvedPath != null ? PlcB5ResolvedPath(container)
             : DefaultB5ContainerPath(container);
-        private string DefaultB5ContainerPath(object? container)
+        internal string DefaultB5ContainerPath(object? container)
             => container != null && b5ResolvedPaths.TryGetValue(container, out var path) ? path.Value : "";
         public Func<string, object>? PlcB5DocumentPreflight { get; set; }
 #if PLC_OPC_UA
@@ -34,7 +34,7 @@ namespace TiaMcp.Adapters
             if (request.DryRun != dryRun) throw new ArgumentException("Conflicting PLC B5 preview mode.");
             var unavailable = PlcB5Capabilities.Unsupported(ReleaseKey, request);
             if (unavailable != null) throw new NotSupportedException(unavailable);
-            var adapter = new PlcB5Adapter(EngineeringPlcSession, this, request);
+            var adapter = new PlcB5Adapter(EngineeringPlcSession, Engine, request);
             try
             {
                 return request.Operation switch {

@@ -41,7 +41,9 @@ namespace PlcExchangeTests
             var native = AppDomain.CurrentDomain.GetAssemblies().Single(item => item.GetType("Siemens.Engineering.TiaPortal") != null);
             var engine = Activator.CreateInstance(engineType, adapterName.Name!.Split('.').Last(), Path.GetDirectoryName(native.Location)!)!;
             fake.Engine = engine;
-            engineType.GetProperty("EngineeringPlcOrganisationSession")!.SetValue(engine, fake);
+            // ARCH-4D-3: the configured session lives on the organisation facade.
+            var organisation = engineType.GetProperty("PlcOrganisation")!.GetValue(engine)!;
+            organisation.GetType().GetProperty("EngineeringPlcOrganisationSession")!.SetValue(organisation, fake);
             engineType.GetProperty("EngineeringServicesStep")!.SetValue(engine,
                 (Func<string, bool, Func<Dictionary<string, object?>, string>, TiaMcp.Adapters.Contracts
                         .HardwareAddressingReply>)((tool, requiresProject, action) =>

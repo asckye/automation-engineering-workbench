@@ -13,7 +13,7 @@ namespace TiaMcp.Adapters
 
         private void Check(bool allowDisconnected = false) => domains.Context.Check(allowDisconnected);
         private string ReleaseKey => domains.Context.ReleaseKey;
-        private IPlcOrganisationSession? EngineeringPlcOrganisationSession => domains.Engine.EngineeringPlcOrganisationSession;
+        private IPlcOrganisationSession? EngineeringPlcOrganisationSession => domains.PlcOrganisation.EngineeringPlcOrganisationSession;
         private IEnumerable<Located<PlcSoftware>> Plcs() => domains.PlcRead.Plcs();
         // PlcSessionPort still takes the engine until ARCH-4D-3 (recipe R5).
         private PlcFoundationEngine Engine => domains.Engine;

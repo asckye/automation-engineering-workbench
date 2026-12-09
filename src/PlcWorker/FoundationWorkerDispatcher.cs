@@ -57,9 +57,9 @@ namespace TiaMcp.PlcWorker
             this.failureObserved = failureObserved;
             this.policyAssembly = policyAssembly;
             releaseKey = engine.ReleaseKey;
-            engine.ValidatePlcVerifiedCandidate = PlcVerifiedImportBridge.Validate;
-            engine.ExecutePlcVerifiedWorkflow = PlcVerifiedImportBridge.Execute;
-            engine.CollectPlcCompilerEvidence = PlcVerifiedImportBridge.Compiler;
+            engine.PlcOrganisation.ValidatePlcVerifiedCandidate = PlcVerifiedImportBridge.Validate;
+            engine.PlcOrganisation.ExecutePlcVerifiedWorkflow = PlcVerifiedImportBridge.Execute;
+            engine.PlcOrganisation.CollectPlcCompilerEvidence = PlcVerifiedImportBridge.Compiler;
 #if HMI_UNIFIED
             TiaMcpServer.Siemens.Services.UnifiedWorkerCodecs.Configure(engine.Hmi);
 #endif
@@ -80,6 +80,7 @@ namespace TiaMcp.PlcWorker
                 (typeof(ProjectLifecycleOperations), () => engine.ProjectLifecycle, false),
                 (typeof(PlcReadOperations), () => engine.PlcRead, false),
                 (typeof(PlcExchangeOperations), () => engine.PlcExchange, false),
+                (typeof(PlcOrganisationOperations), () => engine.PlcOrganisation, false),
                 (probe.GetType(), () => probe, false),
                 (typeof(plcsim::TiaMcp.PlcWorker.Runtime.PlcSimAdvancedAdapter), () => PlcSimAdvancedWorkerModule.Adapter, true) }));
         }

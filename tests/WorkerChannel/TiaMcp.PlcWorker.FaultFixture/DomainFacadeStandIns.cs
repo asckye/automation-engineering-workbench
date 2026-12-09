@@ -32,6 +32,10 @@ namespace TiaMcp.Adapters
         // ARCH-4D-2: SafetyLoginFixture runs the linked external-source workflow through the exchange facade.
         private PlcExchangeOperations? plcExchange;
         internal PlcExchangeOperations PlcExchange => plcExchange ??= new PlcExchangeOperations(this);
+        // ARCH-4D-3: the dispatcher binds CompileSoftware, CompileLegacy and ManagePlcSafety to the organisation facade, and
+        // SafetyLoginFixture runs ExecutePlcOrganisation through it.
+        private PlcOrganisationOperations? plcOrganisation;
+        internal PlcOrganisationOperations PlcOrganisation => plcOrganisation ??= new PlcOrganisationOperations(this);
     }
     // ARCH-4D-2: stand-in port shims of the exchange facade over the engine stand-in (SafetyLoginDispatcher.cs), which the linked
     // PlcFoundationEngine.Compile.cs shares; no behaviour of their own.
@@ -45,6 +49,21 @@ namespace TiaMcp.Adapters
         private void RequireTargetOffline((Siemens.Engineering.SW.PlcSoftware Value, Siemens.Engineering.HW.DeviceItem Context, string ExactPath,
             string Device, string Host) target) => engine.RequireTargetOffline(target);
         private void RequireProjectIdentity(string expected) => engine.RequireProjectIdentity(expected);
+        private static PlcFoundationEngine.FixtureProject Project() => PlcFoundationEngine.Project();
+    }
+    // ARCH-4D-3: stand-in port shims of the organisation facade over the engine stand-in (SafetyLoginDispatcher.cs), which the linked
+    // PlcOrganisationWorker.cs and PlcFoundationEngine.Compile.cs use; no behaviour of their own.
+    public sealed partial class PlcOrganisationOperations
+    {
+        private readonly PlcFoundationEngine engine;
+        internal PlcOrganisationOperations(PlcFoundationEngine engine) => this.engine = engine;
+        private string ReleaseKey => engine.ReleaseKey;
+        private Native.Safety.SafetySession session => engine.session;
+        private Native.Plc.PlcOrganisationAdapter Legacy => engine.Legacy;
+        private (Siemens.Engineering.SW.PlcSoftware Value, Siemens.Engineering.HW.DeviceItem Context, string ExactPath, string Device, string Host)
+            ReadSelection(string softwarePath) => engine.ReadSelection(softwarePath);
+        private void RequireTargetOffline((Siemens.Engineering.SW.PlcSoftware Value, Siemens.Engineering.HW.DeviceItem Context, string ExactPath,
+            string Device, string Host) target) => engine.RequireTargetOffline(target);
         private static PlcFoundationEngine.FixtureProject Project() => PlcFoundationEngine.Project();
     }
 }

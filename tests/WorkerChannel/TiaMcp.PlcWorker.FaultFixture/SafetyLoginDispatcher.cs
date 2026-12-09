@@ -21,9 +21,10 @@ namespace TiaMcp.PlcWorker
             releaseKey = engine.ReleaseKey;
             policyAssembly = typeof(SafetyLoginFailure).Assembly;
             failureObserved = observedFailure;
-            // The facade type comes from the registry row that serves CompileSoftware, as in the product dispatcher.
+            // The facade type comes from the registry row that serves CompileSoftware, as in the product dispatcher; the instance is the
+            // engine's organisation facade (ARCH-4D-3).
             var facade = typeof(FoundationWorkerDispatcher).Assembly.GetType(WorkerOperations.FacadeOf("", "CompileSoftware"), true)!;
-            methods = WorkerOperationModule.Register(new[] { new WorkerOperationModule("", facade, () => engine,
+            methods = WorkerOperationModule.Register(new[] { new WorkerOperationModule("", facade, () => engine.PlcOrganisation,
                 new[] { "CompileSoftware", "CompileLegacy", "ManagePlcSafety" }) });
         }
     }
@@ -47,13 +48,38 @@ namespace TiaMcp.Adapters
     public sealed partial class PlcFoundationEngine
     {
         internal const string ProjectPath = "C:/Projects/Scoped.ap21";
-        private readonly SafetySession session;
+        internal readonly SafetySession session;
         internal readonly PlcOrganisationAdapter Legacy;
         internal PlcFoundationEngine(SafetySession session, bool priorMutation)
         {
             this.session = session;
             Legacy = new PlcOrganisationAdapter(session) { MutationStarted = priorMutation };
         }
+        internal string ReleaseKey => "19";
+        internal bool CanDetachOnUncertainShutdown => false;
+        internal bool DisconnectAttempted => false;
+        internal Action<string>? SharedFamilyMutationIdentity => null;
+        internal void RequireProjectIdentity(string expected) => MutationIdentityPolicy.RequireSameProject(expected, ProjectPath);
+        internal PlcRuntimeState ReadState() => new PlcRuntimeState { IsAttached = true, ProjectFile = ProjectPath };
+        internal (PlcSoftware Value, DeviceItem Context, string ExactPath, string Device, string Host) ReadSelection(string softwarePath)
+        {
+            var container = session.GetSoftwareContainer(softwarePath);
+            return (container.Software, (DeviceItem)container.Parent!, softwarePath, "D", "CPU");
+        }
+        internal bool RefuseSecondOfflineCheck;
+        private int offlineChecks;
+        internal void RequireTargetOffline((PlcSoftware Value, DeviceItem Context, string ExactPath, string Device, string Host) target)
+        {
+            if (++offlineChecks == 2 && RefuseSecondOfflineCheck)
+                throw new AdapterPreconditionException("The selected target is online.", "softwarePath", false);
+        }
+        internal sealed class FixtureProject { internal FileInfo Path => new FileInfo(ProjectPath); }
+        internal static FixtureProject Project() => new FixtureProject();
+    }
+    // ARCH-4D-3 (recipe R3): the linked PlcOrganisationWorker.cs, PlcOrganisationWorker.Outcome.cs and PlcFoundationEngine.Compile.cs
+    // are part of PlcOrganisationOperations; the fixture members they and the dispatcher reach moved with them (class header rename).
+    public sealed partial class PlcOrganisationOperations
+    {
         private void Check()
         {
             if (session.IsProjectNull()) throw new InvalidOperationException("Fixture project is closed.");
@@ -75,12 +101,6 @@ namespace TiaMcp.Adapters
                 throw new InvalidOperationException("Expected a legacy compile request.");
             adapter.CompileSoftware(request.SoftwarePath, request.Password);
         }
-        internal string ReleaseKey => "19";
-        internal bool CanDetachOnUncertainShutdown => false;
-        internal bool DisconnectAttempted => false;
-        internal Action<string>? SharedFamilyMutationIdentity => null;
-        internal void RequireProjectIdentity(string expected) => MutationIdentityPolicy.RequireSameProject(expected, ProjectPath);
-        internal PlcRuntimeState ReadState() => new PlcRuntimeState { IsAttached = true, ProjectFile = ProjectPath };
         internal Func<PlcSoftwareRequest, PlcVerifiedCandidate>? ValidatePlcVerifiedCandidate { get; set; }
         internal Func<PlcVerifiedExecution, string>? ExecutePlcVerifiedWorkflow { get; set; }
         internal Func<object, bool, PlcCompilerEvidence>? CollectPlcCompilerEvidence { get; set; }
@@ -89,21 +109,7 @@ namespace TiaMcp.Adapters
         public HardwareAddressingReply ManagePlcSafety(string softwarePath, string password, bool dryRun) =>
             new SafetyManagementAdapter(session).ManagePlcSafety(softwarePath, "login", dryRun: dryRun, password: password);
 
-        internal (PlcSoftware Value, DeviceItem Context, string ExactPath, string Device, string Host) ReadSelection(string softwarePath)
-        {
-            var container = session.GetSoftwareContainer(softwarePath);
-            return (container.Software, (DeviceItem)container.Parent!, softwarePath, "D", "CPU");
-        }
-        internal bool RefuseSecondOfflineCheck;
-        private int offlineChecks;
-        internal void RequireTargetOffline((PlcSoftware Value, DeviceItem Context, string ExactPath, string Device, string Host) target)
-        {
-            if (++offlineChecks == 2 && RefuseSecondOfflineCheck)
-                throw new AdapterPreconditionException("The selected target is online.", "softwarePath", false);
-        }
         private static string[] CheckProjectOfflineProviders() => Array.Empty<string>();
         private static void Depth(int depth) { }
-        internal sealed class FixtureProject { internal FileInfo Path => new FileInfo(ProjectPath); }
-        internal static FixtureProject Project() => new FixtureProject();
     }
 }

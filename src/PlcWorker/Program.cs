@@ -65,11 +65,11 @@ internal static class Program
         using (var engine = new PlcFoundationEngine(releaseKey, api))
         {
             engine.ProjectLifecycle.ProjectLaunchWithUserInterface = options.WithUi;
-            engine.OrganisationEvidenceJson = evidence => JsonSerializer.Serialize(evidence);
+            engine.PlcOrganisation.OrganisationEvidenceJson = evidence => JsonSerializer.Serialize(evidence);
             engine.Hmi.UnifiedPropertyAdmission = TiaMcp.Shared.UnifiedHmiPropertyAdmission.Validate;
 #if !OPCUA_NO_EXTENSION
-            engine.PlcB5GenerateModelled = request => JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, object
-                ?>>(new TiaMcpServer.Siemens.OpcUaModelledNative(engine.PlcB5Session)
+            engine.PlcOrganisation.PlcB5GenerateModelled = request => JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, object
+                ?>>(new TiaMcpServer.Siemens.OpcUaModelledNative(engine.PlcOrganisation.PlcB5Session)
                     .GenerateOpcUaModelledInterface(request.SoftwarePath, request.InterfaceName, request.NamespaceUri, request.OutputPath, request.UnitName,
                         request.KeepFolderStructure, request.KeepEmptyDataBlocks, request.AccessLevelsJson, request.DryRun)
                     .ToJsonString())!;
@@ -114,7 +114,7 @@ internal static class Program
                     TiaMcp.Versioning.TiaVersionCatalog.Get(releaseKey).MajorVersion, null).ToJsonString())!,
                 path => JsonSerializer.Deserialize<string[]>(path) ?? throw new ArgumentException("devicePathJson must be an array."));
 #if WORKER_SEED_HMI_IMPORT
-            engine.SeedReferenceHmiImport = engine.ImportProjectLifecycleSeedHmi;
+            engine.PlcOrganisation.SeedReferenceHmiImport = engine.ImportProjectLifecycleSeedHmi;
 #endif
 #if PROJECT_SCAFFOLD
             WorkerProjectScaffold.Register(engine.ReleaseKey, primitive => engine.ProjectLifecycle.ProjectScaffoldOperation = primitive,

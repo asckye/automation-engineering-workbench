@@ -112,7 +112,7 @@ internal static class SafetyLoginFixture
             blocks.ChangeOnRefusal = scenario == "changed";
             var createRequest = new PlcSoftwareRequest { Operation = "CreatePlcInstanceDb", SoftwarePath = "CPU", Path = "Motor",
                 Name = "MotorDB", AutoNumber = true, GroupPath = "", DryRun = false };
-            var result = engine.ExecutePlcOrganisation(createRequest, dryRun: false);
+            var result = engine.PlcOrganisation.ExecutePlcOrganisation(createRequest, dryRun: false);
             Console.WriteLine(WorkerJson.Serialize(new { framework = AppDomain.CurrentDomain.SetupInformation.TargetFrameworkName,
                 result, blocks.CreateCalls }));
             return 0;
@@ -123,7 +123,7 @@ internal static class SafetyLoginFixture
                 : new COMException("vendor " + password);
             var compileRequest = new PlcSoftwareRequest { Operation = "RepairAndReimportPlcBlock", Action = "compile", SoftwarePath = "CPU",
                 Password = password, DryRun = false };
-            var result = engine.ExecutePlcOrganisation(compileRequest, dryRun: false);
+            var result = engine.PlcOrganisation.ExecutePlcOrganisation(compileRequest, dryRun: false);
             Console.WriteLine(WorkerJson.Serialize(new { framework = AppDomain.CurrentDomain.SetupInformation.TargetFrameworkName, result, admin.Calls }));
             return 0;
         }

@@ -15,7 +15,7 @@ public sealed class AdapterDomainsTests
         Assert.IsType<PlcSessionPort>(first);
         Assert.NotSame(first, engine.DomainsForTest.PlcSession);
         var configured = new PlcSessionPort(engine);
-        engine.EngineeringPlcOrganisationSession = configured;
+        engine.PlcOrganisation.EngineeringPlcOrganisationSession = configured;
         Assert.Same(configured, engine.DomainsForTest.PlcSession);
         Assert.Same(configured, engine.DomainsForTest.PlcSession);
     }
@@ -49,8 +49,9 @@ public sealed class AdapterDomainsTests
         Assert.Same(engine.Online, engine.Online);
     }
 
-    // ARCH-4B-2, 4B-3, 4C-1, 4C-2, 4C-3, 4C-4, 4C-5, 4D-1 and 4D-2: the same for the version-control, Safety, optional-product,
-    // engineering-services, library, HMI, optional-engineering, project-security, project-lifecycle, PLC read and PLC exchange facades.
+    // ARCH-4B-2, 4B-3, 4C-1, 4C-2, 4C-3, 4C-4, 4C-5, 4D-1, 4D-2 and 4D-3: the same for the version-control, Safety, optional-product,
+    // engineering-services, library, HMI, optional-engineering, project-security, project-lifecycle, PLC read, PLC exchange and PLC
+    // organisation facades.
     [Theory]
     [InlineData("VersionControl")]
     [InlineData("Safety")]
@@ -63,6 +64,7 @@ public sealed class AdapterDomainsTests
     [InlineData("ProjectLifecycle")]
     [InlineData("PlcRead")]
     [InlineData("PlcExchange")]
+    [InlineData("PlcOrganisation")]
     public void Domain_facade_is_built_once_and_shared_with_the_domains(string facade)
     {
         var engine = new PlcFoundationEngine("21");
@@ -78,6 +80,7 @@ public sealed class AdapterDomainsTests
             "ProjectLifecycle" => () => engine.ProjectLifecycle,
             "PlcRead" => () => engine.PlcRead,
             "PlcExchange" => () => engine.PlcExchange,
+            "PlcOrganisation" => () => engine.PlcOrganisation,
             _ => () => engine.OptionalProducts
         };
         object fromDomains = facade switch
@@ -92,6 +95,7 @@ public sealed class AdapterDomainsTests
             "ProjectLifecycle" => engine.DomainsForTest.ProjectLifecycle,
             "PlcRead" => engine.DomainsForTest.PlcRead,
             "PlcExchange" => engine.DomainsForTest.PlcExchange,
+            "PlcOrganisation" => engine.DomainsForTest.PlcOrganisation,
             _ => engine.DomainsForTest.OptionalProducts
         };
         Assert.NotNull(fromEngine());

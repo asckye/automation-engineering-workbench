@@ -149,6 +149,9 @@ namespace TiaMcp.Adapters
         // ARCH-4D-2: the exchange facade the linked PlcSpecialExport.cs belongs to.
         private PlcExchangeOperations? plcExchange;
         internal PlcExchangeOperations PlcExchange => plcExchange ??= new PlcExchangeOperations(this);
+        // ARCH-4D-3: the organisation facade the linked PlcFoundationEngine.Compile.cs belongs to.
+        private PlcOrganisationOperations? plcOrganisation;
+        internal PlcOrganisationOperations PlcOrganisation => plcOrganisation ??= new PlcOrganisationOperations(this);
         internal string ReleaseKey { get; set; } = "20";
         // Mirrors the shared selection rule: the exact path or the PLC's unique short name; anything else is refused.
         internal (Siemens.Engineering.SW.PlcSoftware Value, string ExactPath, object Context, string Device, string Host) ReadSelection(string softwarePath) =>
@@ -160,9 +163,9 @@ namespace TiaMcp.Adapters
         internal FakeProject Project() => new();
         internal void RequireTargetOffline((Siemens.Engineering.SW.PlcSoftware Value, string ExactPath, object Context, string Device, string Host) selected)
         { CompileEvents.Add("target-offline"); if (TargetOnline) throw new InvalidOperationException("PLC is online."); }
-        private string[] CheckProjectOfflineProviders()
+        internal string[] CheckProjectOfflineProviders()
         { CompileEvents.Add("project-offline"); if (ProjectOnline) throw new InvalidOperationException("Project device is online."); return new[] { "HMI" }; }
-        private static void Depth(int depth) { if (depth > 64) throw new InvalidOperationException("Depth exceeded."); }
+        internal static void Depth(int depth) { if (depth > 64) throw new InvalidOperationException("Depth exceeded."); }
         internal static PlcTechnologyReadRow TechnologyMetadata(Siemens.Engineering.SW.TechnologicalObjects.TechnologicalInstanceDB item) => new() {
             Name=item.Name };
     }
@@ -193,7 +196,7 @@ namespace TiaMcp.Adapters
 namespace TiaMcp.Adapters
 {
     // ARCH-4D-2 (recipe R3): the linked PlcSpecialExport.cs is part of PlcExchangeOperations. Stand-in port shims over the engine
-    // stand-in above, which the linked PlcFoundationEngine.Compile.cs shares; no behaviour of their own.
+    // stand-in above, which the organisation stand-in below shares; no behaviour of their own.
     public sealed partial class PlcExchangeOperations
     {
         private readonly PlcFoundationEngine engine;
@@ -207,5 +210,20 @@ namespace TiaMcp.Adapters
         private PlcFoundationEngine.FakeProject Project() => engine.Project();
         private static PlcTechnologyReadRow TechnologyMetadata(Siemens.Engineering.SW.TechnologicalObjects.TechnologicalInstanceDB item)
             => PlcFoundationEngine.TechnologyMetadata(item);
+    }
+    // ARCH-4D-3 (recipe R3): the linked PlcFoundationEngine.Compile.cs is part of PlcOrganisationOperations. Stand-in port shims over
+    // the engine stand-in above; no behaviour of their own.
+    public sealed partial class PlcOrganisationOperations
+    {
+        private readonly PlcFoundationEngine engine;
+        internal PlcOrganisationOperations(PlcFoundationEngine engine) => this.engine = engine;
+        private string ReleaseKey => engine.ReleaseKey;
+        private (Siemens.Engineering.SW.PlcSoftware Value, string ExactPath, object Context, string Device, string Host) ReadSelection(string softwarePath)
+            => engine.ReadSelection(softwarePath);
+        private void RequireTargetOffline((Siemens.Engineering.SW.PlcSoftware Value, string ExactPath, object Context, string Device, string Host) selected)
+            => engine.RequireTargetOffline(selected);
+        private string[] CheckProjectOfflineProviders() => engine.CheckProjectOfflineProviders();
+        private static void Depth(int depth) => PlcFoundationEngine.Depth(depth);
+        private PlcFoundationEngine.FakeProject Project() => engine.Project();
     }
 }

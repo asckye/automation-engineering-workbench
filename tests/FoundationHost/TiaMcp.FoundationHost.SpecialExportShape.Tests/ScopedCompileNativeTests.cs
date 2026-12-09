@@ -43,7 +43,7 @@ public sealed class ScopedCompileNativeTests
         var (engine, _, compiler) = Target("software");
         engine.TargetOnline = !dispatched;
         compiler.Compiling = () => throw new InvalidOperationException("Native compile failed.");
-        var error = Assert.Throws<InvalidOperationException>(() => engine.CompileSoftware("CPU", dryRun: false));
+        var error = Assert.Throws<InvalidOperationException>(() => engine.PlcOrganisation.CompileSoftware("CPU", dryRun: false));
         Assert.Equal(dispatched ? 1 : 0, compiler.Calls);
         Assert.Equal(!dispatched, error.Data["foundationKnownNoMutation"] is true);
     }
@@ -55,7 +55,8 @@ public sealed class ScopedCompileNativeTests
     {
         var (engine, _, compiler) = Target(scope);
         compiler.Result.Messages.Add(null!);
-        var error = Assert.Throws<NullReferenceException>(() => engine.CompileSoftwareScoped("CPU", dryRun: false, scope: scope, scopePath: PathFor(scope)));
+        var error = Assert.Throws<NullReferenceException>(() => engine.PlcOrganisation
+            .CompileSoftwareScoped("CPU", dryRun: false, scope: scope, scopePath: PathFor(scope)));
         Assert.Equal(1, compiler.Calls);
         Assert.False(error.Data.Contains("foundationKnownNoMutation"));
     }
@@ -68,7 +69,7 @@ public sealed class ScopedCompileNativeTests
         var (engine, _, compiler) = Target(scope);
         compiler.Result.ErrorCount = 3;
         compiler.Result.Messages.Add(null!);
-        var result = engine.CompileSoftwareScoped("CPU", dryRun: false, scope: scope, scopePath: PathFor(scope));
+        var result = engine.PlcOrganisation.CompileSoftwareScoped("CPU", dryRun: false, scope: scope, scopePath: PathFor(scope));
         Assert.Contains(result.Messages, line => line.Contains("diagnostic messages could not be read"));
         Assert.Contains(result.Warnings, line => line.Contains("diagnostic messages could not be read"));
         Assert.Equal(3, result.ErrorCount);
@@ -82,7 +83,7 @@ public sealed class ScopedCompileNativeTests
         compiler.Result.ErrorCount = 3;
         compiler.Result.WarningCount = 2;
         compiler.Result.Messages.Add(null!);
-        var result = engine.CompileSoftware("CPU", dryRun: false);
+        var result = engine.PlcOrganisation.CompileSoftware("CPU", dryRun: false);
         Assert.True(result.Executed);
         Assert.Equal("Error", result.State);
         Assert.Equal(3, result.ErrorCount);
@@ -107,7 +108,8 @@ public sealed class ScopedCompileNativeTests
     public void Preview_resolves_split_then_decoded_exact_owner_without_compiling(string scope, string unitName)
     {
         var (engine, owner, compiler) = Target(scope, unitName);
-        var result = Assert.IsType<PlcScopedCompileResult>(engine.CompileSoftwareScoped("CPU", scope: scope, scopePath: PathFor(scope), unitName: unitName));
+        var result = Assert.IsType<PlcScopedCompileResult>(engine.PlcOrganisation
+            .CompileSoftwareScoped("CPU", scope: scope, scopePath: PathFor(scope), unitName: unitName));
         Assert.False(result.Executed); Assert.True(result.Compilable); Assert.False(result.ApplyBlocked);
         Assert.Equal(scope, result.Scope); Assert.Equal(unitName, result.UnitName);
         Assert.Equal(PathFor(scope).Replace("%2f", "%2F"), result.ScopePath);
@@ -124,11 +126,12 @@ public sealed class ScopedCompileNativeTests
     {
         var (engine, owner, compiler) = Target(scope); owner.Services.Clear();
         engine.Software.Services[typeof(ICompilable)] = compiler;
-        var preview = Assert.IsType<PlcScopedCompileResult>(engine.CompileSoftwareScoped("CPU", scope: scope, scopePath: PathFor(scope)));
+        var preview = Assert.IsType<PlcScopedCompileResult>(engine.PlcOrganisation.CompileSoftwareScoped("CPU", scope: scope, scopePath: PathFor(scope)));
         Assert.False(preview.Compilable); Assert.True(preview.ApplyBlocked);
         Assert
             .Equal(PlcCompileScope.UnavailableCondition, Assert
-                .Throws<AdapterPreconditionException>(() => engine.CompileSoftwareScoped("CPU", dryRun: false, scope: scope, scopePath: PathFor(scope)))
+                .Throws<AdapterPreconditionException>(() => engine.PlcOrganisation
+                    .CompileSoftwareScoped("CPU", dryRun: false, scope: scope, scopePath: PathFor(scope)))
                 .Condition);
         Assert.Equal(0, compiler.Calls); Assert.Empty(engine.CompileEvents);
         Assert.DoesNotContain(typeof(ICompilable), engine.Software.ServiceReads);
@@ -143,7 +146,7 @@ public sealed class ScopedCompileNativeTests
         var summary = new CompilerResultMessage { State = CompilerResultState.Error, Description = "Compiling finished with errors", Path = "Main" };
         summary.Messages.Add(new CompilerResultMessage { State = CompilerResultState.Error, Description = "Bad symbol" });
         compiler.Result.Messages.Add(summary);
-        var result = engine.CompileSoftwareScoped("CPU", dryRun: false, scope: scope, scopePath: PathFor(scope));
+        var result = engine.PlcOrganisation.CompileSoftwareScoped("CPU", dryRun: false, scope: scope, scopePath: PathFor(scope));
         Assert.Equal(new[] { "target-offline", "project-offline", "target-offline", "project-offline", "compile" }, engine.CompileEvents);
         Assert.Equal(1, compiler.Calls); Assert.True(result.Executed); Assert.Equal("Error", result.State);
         Assert.Equal(4, result.ErrorCount); Assert.Equal(2, result.WarningCount); Assert.Equal(new[] { "HMI" }, result.OfflineStateNotExposedByDevices);
@@ -177,7 +180,7 @@ public sealed class ScopedCompileNativeTests
         engine.Software.BlockGroup.Blocks.Add(requested);
         string scopePath = requested.Name;
         PlcScopedCompileResult Compile() => Assert.IsType<PlcScopedCompileResult>(
-            engine.CompileSoftwareScoped("CPU", dryRun: false, scope: "block", scopePath: scopePath));
+            engine.PlcOrganisation.CompileSoftwareScoped("CPU", dryRun: false, scope: "block", scopePath: scopePath));
         var empty = Compile();
         Assert.False(empty.ScopeMismatch); Assert.Empty(empty.CompiledRoots); Assert.Empty(empty.Errors);
         // V21 raw-B/021 and raw-C/161: the PLC owns category rows, which own qualified block labels.
@@ -234,7 +237,7 @@ public sealed class ScopedCompileNativeTests
         var (engine, _, compiler) = Target("block");
         engine.ReleaseKey = release;
         PlcScopedCompileResult Compile() => Assert.IsType<PlcScopedCompileResult>(
-            engine.CompileSoftwareScoped("CPU", dryRun: false, scope: "block", scopePath: PathFor("block")));
+            engine.PlcOrganisation.CompileSoftwareScoped("CPU", dryRun: false, scope: "block", scopePath: PathFor("block")));
         // V21 raw-C/163: the foreign station has a device item above both Safety and Program blocks.
         var libraryBlock = new CompilerResultMessage { Path = "LGEN_GLOBAL_INFO_FB (FB18)", State = CompilerResultState.Error,
             Description = "'LGEN_GLOBAL_INFO_FB' is the instance of type in a library, but it calls 'LGEN_CLOCK_GEN_FB' that is not an instance of a type. "
@@ -274,7 +277,7 @@ public sealed class ScopedCompileNativeTests
         compiler.Result.Messages.Add(Node("D", Node("程序块", Node(name, sibling, target)), Node("PLC data types", dataType)));
         compiler.Result.ErrorCount = 3; compiler.Result.State = CompilerResultState.Error;
         var result = Assert.IsType<PlcScopedCompileResult>(
-            engine.CompileSoftwareScoped("CPU", dryRun: false, scope: "block", scopePath: "Main%25one/Main%25one"));
+            engine.PlcOrganisation.CompileSoftwareScoped("CPU", dryRun: false, scope: "block", scopePath: "Main%25one/Main%25one"));
         Assert.False(result.ScopeMismatch); Assert.Equal(new[] { "D", "程序块", "PLC data types" }, result.CompiledRoots);
         Assert.Equal(3, result.ErrorCount); Assert.Contains("Sibling diagnostic", Assert.Single(result.Messages, m => m.Contains("Path=Sibling (FB18)")));
         Assert.Contains(result.Messages, m => m.Contains("Type diagnostic"));
@@ -290,7 +293,7 @@ public sealed class ScopedCompileNativeTests
             Path = "Safety", Description = "Safety diagnostic", State = CompilerResultState.Error }));
         compiler.Result.ErrorCount = 1;
         var result = Assert.IsType<PlcScopedCompileResult>(
-            engine.CompileSoftwareScoped("CPU", dryRun: false, scope: "block", scopePath: "Group%2fone/D"));
+            engine.PlcOrganisation.CompileSoftwareScoped("CPU", dryRun: false, scope: "block", scopePath: "Group%2fone/D"));
         Assert.False(result.ScopeMismatch); Assert.Empty(result.Errors); Assert.Contains(result.Messages, message => message.Contains("Safety diagnostic"));
     }
 
@@ -304,9 +307,10 @@ public sealed class ScopedCompileNativeTests
         engine.ReleaseKey = release;
         if (unit == "")
             Assert.Equal(PlcCompileScope.UnavailableCondition, Assert.Throws<AdapterPreconditionException>(() =>
-                engine.CompileSoftwareScoped("CPU", dryRun: false, scope: "group", scopePath: PathFor("group"), unitName: "Unit/one")).Condition);
+                engine.PlcOrganisation.CompileSoftwareScoped("CPU", dryRun: false, scope: "group", scopePath: PathFor("group"),
+                    unitName: "Unit/one")).Condition);
         compiler.Result.Messages.Add(Node(engine.Software.Name, Node("Program blocks", Node("Group/one", Node("Main%one (FC9700)")))));
-        var group = Assert.IsType<PlcScopedCompileResult>(engine.CompileSoftwareScoped("CPU", dryRun: false,
+        var group = Assert.IsType<PlcScopedCompileResult>(engine.PlcOrganisation.CompileSoftwareScoped("CPU", dryRun: false,
             scope: "group", scopePath: PathFor("group"), unitName: unit));
         Assert.False(group.ScopeMismatch); Assert.Equal(new[] { engine.Software.Name, "Program blocks" }, group.CompiledRoots);
         Assert.Equal(unit, group.UnitName); Assert.Equal(1, compiler.Calls); Assert.Equal(new[] { typeof(ICompilable) }, owner.ServiceReads);
@@ -317,7 +321,8 @@ public sealed class ScopedCompileNativeTests
     public void Online_target_or_other_project_device_blocks_scoped_compile(bool targetOnline)
     {
         var (engine, _, compiler) = Target("block"); engine.TargetOnline = targetOnline; engine.ProjectOnline = !targetOnline;
-        Assert.Throws<InvalidOperationException>(() => engine.CompileSoftwareScoped("CPU", dryRun: false, scope: "block", scopePath: PathFor("block")));
+        Assert.Throws<InvalidOperationException>(() => engine.PlcOrganisation
+            .CompileSoftwareScoped("CPU", dryRun: false, scope: "block", scopePath: PathFor("block")));
         Assert.Equal(0, compiler.Calls);
     }
 
@@ -329,7 +334,7 @@ public sealed class ScopedCompileNativeTests
         var admin = new SafetyAdministration { IsLoggedOnToSafetyOfflineProgram = alreadyLoggedOn, Observing = engine.CompileEvents.Add };
         engine.CompileDevice.Services.Add(typeof(SafetyAdministration), admin);
         if (compileFails) compiler.Compiling = () => { engine.CompileEvents.Add("compile"); throw new IOException("compile"); };
-        void Execute() => engine.CompileSoftwareScoped("CPU", "secret", false, "block", PathFor("block"));
+        void Execute() => engine.PlcOrganisation.CompileSoftwareScoped("CPU", "secret", false, "block", PathFor("block"));
         if (compileFails) Assert.Throws<IOException>(Execute); else Execute();
         var expected = new List<string> { "target-offline", "project-offline" };
         if (!alreadyLoggedOn) expected.Add("login");
@@ -344,7 +349,7 @@ public sealed class ScopedCompileNativeTests
     public void Unit_block_and_group_execution_compile_only_the_selected_unit_owner(string scope)
     {
         var (engine, owner, compiler) = Target(scope, "Unit/one");
-        var result = Assert.IsType<PlcScopedCompileResult>(engine.CompileSoftwareScoped("CPU", dryRun: false,
+        var result = Assert.IsType<PlcScopedCompileResult>(engine.PlcOrganisation.CompileSoftwareScoped("CPU", dryRun: false,
             scope: scope, scopePath: PathFor(scope), unitName: "Unit/one"));
         Assert.Equal(1, compiler.Calls); Assert.True(result.Executed); Assert.Equal("Unit/one", result.UnitName);
         Assert.DoesNotContain(typeof(ICompilable), engine.Software.ServiceReads);
@@ -357,7 +362,8 @@ public sealed class ScopedCompileNativeTests
         var (engine, _, compiler) = Target("group");
         var admin = new SafetyAdministration { FailLogin = true, Observing = engine.CompileEvents.Add };
         engine.CompileDevice.Services.Add(typeof(SafetyAdministration), admin);
-        var error = Assert.Throws<InvalidOperationException>(() => engine.CompileSoftwareScoped("CPU", "secret", false, "group", PathFor("group")));
+        var error = Assert.Throws<InvalidOperationException>(() => engine.PlcOrganisation
+            .CompileSoftwareScoped("CPU", "secret", false, "group", PathFor("group")));
         Assert.DoesNotContain("secret", error.Message); Assert.DoesNotContain("native secret", error.Message);
         Assert.Equal(new[] { "target-offline", "project-offline", "login" }, engine.CompileEvents); Assert.Equal(0, compiler.Calls);
     }
@@ -377,7 +383,7 @@ public sealed class ScopedCompileNativeTests
             if (step == "login") admin.IsLoggedOnToSafetyOfflineProgram = loggedOn;
         };
         engine.CompileDevice.Services.Add(typeof(SafetyAdministration), admin);
-        var failure = Assert.Throws<InvalidOperationException>(() => engine.CompileSoftware("CPU", "fixture-password", false));
+        var failure = Assert.Throws<InvalidOperationException>(() => engine.PlcOrganisation.CompileSoftware("CPU", "fixture-password", false));
         Assert.Equal(2, admin.StateReads);
         bool uncertain = loggedOn || readFails;
         var expected = new List<string> { "target-offline", "project-offline", "login" };
@@ -405,7 +411,7 @@ public sealed class ScopedCompileNativeTests
         compiler.Compiling = () => throw original;
         engine.CompileDevice.Services.Add(typeof(SafetyAdministration), new SafetyAdministration {
             FailLogoff = true, Observing = engine.CompileEvents.Add });
-        var error = Assert.Throws<IOException>(() => engine.CompileSoftwareScoped("CPU", "secret", false, "block", PathFor("block")));
+        var error = Assert.Throws<IOException>(() => engine.PlcOrganisation.CompileSoftwareScoped("CPU", "secret", false, "block", PathFor("block")));
         Assert.Same(original, error); Assert.True(error.Data.Contains("safetyCleanup")); Assert.Equal("logoff", engine.CompileEvents.Last());
     }
 
@@ -415,7 +421,8 @@ public sealed class ScopedCompileNativeTests
         var (engine, _, compiler) = Target("block");
         engine.CompileDevice.Services.Add(typeof(SafetyAdministration), new SafetyAdministration {
             FailLogoff = true, Observing = engine.CompileEvents.Add });
-        var error = Assert.Throws<InvalidOperationException>(() => engine.CompileSoftwareScoped("CPU", "secret", false, "block", PathFor("block")));
+        var error = Assert.Throws<InvalidOperationException>(() => engine.PlcOrganisation
+            .CompileSoftwareScoped("CPU", "secret", false, "block", PathFor("block")));
         Assert.Contains("outcome is unknown", error.Message); Assert.Equal(1, compiler.Calls); Assert.Equal("logoff", engine.CompileEvents.Last());
     }
 
@@ -426,7 +433,7 @@ public sealed class ScopedCompileNativeTests
         engine.CompileDevice.Services.Add(typeof(SafetyAdministration), new SafetyAdministration { Observing = step => {
             engine.CompileEvents.Add(step); if (step == "login") engine.ProjectOnline = true;
         } });
-        Assert.Throws<InvalidOperationException>(() => engine.CompileSoftwareScoped("CPU", "secret", false, "block", PathFor("block")));
+        Assert.Throws<InvalidOperationException>(() => engine.PlcOrganisation.CompileSoftwareScoped("CPU", "secret", false, "block", PathFor("block")));
         Assert.Equal(0, compiler.Calls); Assert.Equal(new[] { "target-offline", "project-offline", "login", "target-offline", "project-offline", "logoff" },
             engine.CompileEvents);
     }
@@ -435,9 +442,9 @@ public sealed class ScopedCompileNativeTests
     public void Safety_preview_does_not_login_and_execution_refuses_missing_service()
     {
         var (engine, _, compiler) = Target("block");
-        engine.CompileSoftwareScoped("CPU", "secret", scope: "block", scopePath: PathFor("block"));
+        engine.PlcOrganisation.CompileSoftwareScoped("CPU", "secret", scope: "block", scopePath: PathFor("block"));
         Assert.Empty(engine.CompileDevice.ServiceReads);
-        Assert.Throws<AdapterPreconditionException>(() => engine.CompileSoftwareScoped("CPU", "secret", false, "block", PathFor("block")));
+        Assert.Throws<AdapterPreconditionException>(() => engine.PlcOrganisation.CompileSoftwareScoped("CPU", "secret", false, "block", PathFor("block")));
         Assert.Equal(0, compiler.Calls);
     }
 
@@ -446,7 +453,7 @@ public sealed class ScopedCompileNativeTests
     public void Missing_target_does_not_compile_a_parent_or_software(string scope, string path)
     {
         var (engine, _, compiler) = Target(scope);
-        Assert.Throws<AdapterPreconditionException>(() => engine.CompileSoftwareScoped("CPU", dryRun: false, scope: scope, scopePath: path));
+        Assert.Throws<AdapterPreconditionException>(() => engine.PlcOrganisation.CompileSoftwareScoped("CPU", dryRun: false, scope: scope, scopePath: path));
         Assert.Equal(0, compiler.Calls); Assert.Empty(engine.CompileEvents);
     }
 
@@ -458,7 +465,7 @@ public sealed class ScopedCompileNativeTests
         if (scope == "block") engine.Software.BlockGroup.Groups[0].Blocks.Finding = _ => new PlcBlock { Name = "wrong" };
         if (scope == "group") engine.Software.BlockGroup.Groups.Finding = _ => new PlcBlockUserGroup { Name = "wrong" };
         if (scope == "unit") ((PlcUnitProvider)engine.Software.Services[typeof(PlcUnitProvider)]).UnitGroup.Units.Finding = _ => new PlcUnit { Name = "wrong" };
-        Assert.Throws<AdapterPreconditionException>(() => engine.CompileSoftwareScoped("CPU", scope: scope, scopePath: PathFor(scope)));
+        Assert.Throws<AdapterPreconditionException>(() => engine.PlcOrganisation.CompileSoftwareScoped("CPU", scope: scope, scopePath: PathFor(scope)));
         Assert.Equal(0, compiler.Calls); Assert.Empty(owner.ServiceReads);
     }
 
@@ -469,10 +476,12 @@ public sealed class ScopedCompileNativeTests
         var engine = new PlcFoundationEngine { ReleaseKey = release };
         Assert
             .Equal(PlcCompileScope.UnavailableCondition, Assert
-                .Throws<AdapterPreconditionException>(() => engine.CompileSoftwareScoped("nonexistent", scope: "unit", scopePath: "Unit")).Condition);
+                .Throws<AdapterPreconditionException>(() => engine.PlcOrganisation
+                    .CompileSoftwareScoped("nonexistent", scope: "unit", scopePath: "Unit")).Condition);
         Assert
             .Equal(PlcCompileScope.UnavailableCondition, Assert
-                .Throws<AdapterPreconditionException>(() => engine.CompileSoftwareScoped("nonexistent", scope: "block", scopePath: "Main", unitName: "Unit"))
+                .Throws<AdapterPreconditionException>(() => engine.PlcOrganisation
+                    .CompileSoftwareScoped("nonexistent", scope: "block", scopePath: "Main", unitName: "Unit"))
                 .Condition);
         Assert.Empty(engine.Software.ServiceReads);
     }
@@ -481,7 +490,7 @@ public sealed class ScopedCompileNativeTests
     public void Default_scoped_route_preserves_legacy_software_json_and_service_owner()
     {
         var (engine, _, compiler) = Target("software");
-        var original = engine.CompileSoftware("CPU"); var routed = engine.CompileSoftwareScoped("CPU");
+        var original = engine.PlcOrganisation.CompileSoftware("CPU"); var routed = engine.PlcOrganisation.CompileSoftwareScoped("CPU");
         Assert.IsType<PlcCompileResult>(original); Assert.IsType<PlcCompileResult>(routed);
         Assert.Equal(JsonSerializer.Serialize(original), JsonSerializer.Serialize(routed)); Assert.Equal(0, compiler.Calls);
         Assert.Equal(new[] { typeof(ICompilable), typeof(ICompilable) }, engine.Software.ServiceReads);
@@ -492,8 +501,8 @@ public sealed class ScopedCompileNativeTests
     public void Explicit_software_defaults_are_accepted_by_the_native_worker_route(bool dryRun)
     {
         var (engine, _, compiler) = Target("software");
-        var original = engine.CompileSoftware("CPU", dryRun: dryRun);
-        var explicitDefaults = engine.CompileSoftwareScoped("CPU", dryRun: dryRun, scope: "software", scopePath: "", unitName: "");
+        var original = engine.PlcOrganisation.CompileSoftware("CPU", dryRun: dryRun);
+        var explicitDefaults = engine.PlcOrganisation.CompileSoftwareScoped("CPU", dryRun: dryRun, scope: "software", scopePath: "", unitName: "");
         Assert.IsType<PlcCompileResult>(explicitDefaults);
         Assert.Equal(JsonSerializer.Serialize(original), JsonSerializer.Serialize(explicitDefaults));
         Assert.Equal(dryRun ? 0 : 2, compiler.Calls);

@@ -112,12 +112,8 @@ namespace TiaMcp.Adapters
         public Func<string, object?>? ResolveEngineeringItem { get; set; }
         public Func<string, object?>? ResolveEngineeringSoftwareContainer { get; set; }
         public Func<Exception, string>? FormatEngineeringException { get; set; }
-        public Func<string, Func<bool>, bool>? PlcB5AutoOffline { get; set; }
-        public Func<object?, string>? PlcB5ResolvedPath { get; set; }
-        public Func<string, object>? PlcB5DocumentPreflight { get; set; }
         public Func<object, string>? EngineeringBlockGroupPath { get; set; }
         public Action<string?>? EngineeringRecordExportPath { get; set; }
-        internal PlcSessionPort? EngineeringPlcOrganisationSession;
         internal Exception? NetworkLeaseError;
         private string ConnectHardwareNodes(string plcRootPath, string hmiRootPath, string subnetName)
             => throw new InvalidOperationException("Unexpected native connection after lease refusal.");
@@ -130,7 +126,7 @@ namespace TiaMcp.Adapters
         public bool MissingProvider { get; set; }
         public Exception? FamilyReadError { get; set; }
         public int ExportFailures { get; internal set; }
-        public bool OrganisationSessionConfigured => EngineeringPlcOrganisationSession != null;
+        public bool OrganisationSessionConfigured => PlcOrganisation.EngineeringPlcOrganisationSession != null;
         public void ReleaseFamilyState() => sessionContext.ResetObservers();
         public bool HasSessionObserversForTest => sessionContext.HasObservers;
         internal OpennessSessionContext SessionContextForTest => sessionContext;
@@ -141,7 +137,6 @@ namespace TiaMcp.Adapters
         private Siemens.Engineering.HW.Device HardwareLegacyDevice(string path) { FamilyCalls.Add("device:" + path);
             return (Siemens.Engineering.HW.Device)FamilyObject; }
         private Siemens.Engineering.HW.DeviceItem HardwareLegacyItem(string path) { FamilyCalls.Add("item:" + path); return FamilyItem; }
-        private string DefaultB5ContainerPath(object? value) => value == FamilyObject ? "exact/path" : "";
         private IEnumerable<(string Path, Siemens.Engineering.SW.PlcSoftware Value)> Plcs()
         { FamilyCalls.Add("plcs"); return new[] { ("PLC", FamilyPlc) }; }
         internal sealed class SoftwareContainer

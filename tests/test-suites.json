@@ -88,7 +88,7 @@
   },
   "foundation": {
     "project": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
-    "minimumPassed": 28016,
+    "minimumPassed": 28028,
     "maximumSkipped": 1,
     "arguments": [
       "--filter",
@@ -96,12 +96,12 @@
     ],
     "platforms": {
       "linux": {
-        "minimumPassed": 26767,
+        "minimumPassed": 26779,
         "maximumSkipped": 9,
         "reason": "Eight SID/ACL/image host pipe cases require Windows; in-memory control cases run without Siemens SDKs."
       },
       "macos": {
-        "minimumPassed": 26767,
+        "minimumPassed": 26779,
         "maximumSkipped": 9,
         "reason": "Eight SID/ACL/image host pipe cases require Windows; in-memory control cases run without Siemens SDKs."
       }
@@ -109,7 +109,7 @@
   },
   "foundation-api": {
     "project": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
-    "minimumPassed": 29034,
+    "minimumPassed": 29055,
     "maximumSkipped": 1,
     "arguments": [
       "--filter",
@@ -117,12 +117,12 @@
     ],
     "platforms": {
       "linux": {
-        "minimumPassed": 25215,
+        "minimumPassed": 25227,
         "maximumSkipped": 9,
         "reason": "Eight SID/ACL/image host pipe cases require Windows; in-memory control cases run without Siemens SDKs."
       },
       "macos": {
-        "minimumPassed": 25215,
+        "minimumPassed": 25227,
         "maximumSkipped": 9,
         "reason": "Eight SID/ACL/image host pipe cases require Windows; in-memory control cases run without Siemens SDKs."
       }
@@ -166,17 +166,17 @@
   },
   "adapter-contracts": {
     "project": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
-    "minimumPassed": 1892,
+    "minimumPassed": 1893,
     "maximumSkipped": 0,
     "arguments": [],
     "platforms": {
       "linux": {
-        "minimumPassed": 1875,
+        "minimumPassed": 1876,
         "maximumSkipped": 3,
         "reason": "Three new Studio STA ownership/reentry checks require Windows."
       },
       "macos": {
-        "minimumPassed": 1875,
+        "minimumPassed": 1876,
         "maximumSkipped": 3,
         "reason": "Three new Studio STA ownership/reentry checks require Windows."
       }
@@ -235,7 +235,7 @@
   },
   "source-contracts": {
     "project": "tests/Repository/TiaMcp.SourceContracts.Tests/TiaMcp.SourceContracts.Tests.csproj",
-    "minimumPassed": 240,
+    "minimumPassed": 247,
     "maximumSkipped": 0,
     "arguments": []
   },

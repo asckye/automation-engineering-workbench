@@ -22,7 +22,7 @@ namespace TiaMcp.Adapters
             if (documentPreflight == null) throw new ArgumentNullException(nameof(documentPreflight));
             if (devicePath == null) throw new ArgumentNullException(nameof(devicePath));
             var session = new PlcSessionPort(this);
-            EngineeringPlcOrganisationSession = session;
+            domains.PlcOrganisation.EngineeringPlcOrganisationSession = session;
             EngineeringStep = (tool, action) => RunHmiStepCore(tool, action, true);
             EngineeringServicesStep = (tool, requiresProject, action) => RunHmiStepCore(tool, action, requiresProject);
             ResolveEngineeringBlock = (software, block) => session.GetBlock(software, block);
@@ -49,9 +49,9 @@ namespace TiaMcp.Adapters
             {
                 if (error != null) session.LogEngineeringFailure(error, message);
             };
-            PlcB5AutoOffline = WithWorkerDocumentOfflineRequirement;
-            PlcB5ResolvedPath = DefaultB5ContainerPath;
-            PlcB5DocumentPreflight = documentPreflight;
+            domains.PlcOrganisation.PlcB5AutoOffline = WithWorkerDocumentOfflineRequirement;
+            domains.PlcOrganisation.PlcB5ResolvedPath = domains.PlcOrganisation.DefaultB5ContainerPath;
+            domains.PlcOrganisation.PlcB5DocumentPreflight = documentPreflight;
             domains.Libraries.EngineeringLibraryOptionKind = OptionalEngineeringOperations.OptionalLibraryKind;
             EngineeringBlockGroupPath = group => session.GetPlcBlockGroupPath((PlcBlockGroup)group);
             EngineeringRecordExportPath = path => _workerAnalysisExportPath = path;

@@ -4,7 +4,7 @@ using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class PlcOrganisationOperations
     {
         public PlcSoftwareReply ExecutePlcOrganisation(PlcSoftwareRequest request, bool dryRun = true)
         {

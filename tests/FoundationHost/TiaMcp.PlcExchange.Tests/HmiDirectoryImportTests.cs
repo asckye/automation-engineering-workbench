@@ -62,10 +62,12 @@ public sealed class HmiDirectoryImportTests
                 var software = new { ScreenFolder = new { Screens = collection }, TagTables = collection };
                 var engineType = PlcExchangeTarget.Adapter.GetType("TiaMcp.Adapters.PlcFoundationEngine", true)!;
                 using var engine = (IDisposable)Activator.CreateInstance(engineType, release, api)!;
-                var port = engineType.GetProperty("EngineeringPlcOrganisationSession")!;
+                // ARCH-4D-3: the configured session lives on the organisation facade.
+                var organisation = engineType.GetProperty("PlcOrganisation")!.GetValue(engine)!;
+                var port = organisation.GetType().GetProperty("EngineeringPlcOrganisationSession")!;
                 var session = (ImportSession)DispatchProxy.Create(port.PropertyType, typeof(ImportSession));
                 session.Software = software;
-                port.SetValue(engine, session);
+                port.SetValue(organisation, session);
                 engineType.GetProperty("ResolveEngineeringHmiSoftware")!.SetValue(engine, (Func<string, object>)(_ => software));
                 var request = new HmiRequest { Operation = screens ? "ImportHmiScreensFromDirectory" : "ImportHmiTagTablesFromDirectory",
                     SoftwarePath = "HMI_RT_1", Dir = root, RegexName = "^match-", Overwrite = true, DryRun = false };

@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Reflection;
 using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Text.Json;
@@ -103,6 +104,154 @@ public sealed class WorkerFacadeApiMetadataChecks
             .ToArray();
         Assert.NotEmpty(reported);
         Assert.Contains(reported, line => !OptionalNamespace.IsMatch(line.Replace("[" + assembly + "]", "", StringComparison.Ordinal)));
+    }
+
+    // ARCH-4D-3: the same rule over every nested and compiler-generated type of each registered facade (closures, iterator and
+    // async state machines, the weaver's __TiaMcpNativeCall_* classes), at any depth. Only the admitted optional paths in
+    // AdmittedNestedReferences may name optional product types there, and each must match its pinned class and member list exactly.
+    [Theory, MemberData(nameof(Releases))]
+    public void Registered_facades_nested_types_reference_only_the_admitted_optional_paths(string release)
+    {
+        using var binaries = new Binaries(release);
+        var found = new List<string>();
+        foreach (string facade in WorkerOperations.FacadesFor(release).Select(row => row.Facade).Distinct(StringComparer.Ordinal))
+        {
+            found.AddRange(UnadmittedNestedReferences(facade, release, NestedOptionalReferences(binaries, facade)));
+        }
+        Assert.True(found.Count == 0, release + " registered facades' nested types name optional product types outside the admitted paths:\n"
+            + string.Join("\n", found));
+    }
+
+    // Negative case: the nested inspection reports real nested optional references, and they fail outside their admitted path. The
+    // admitted Safety login path of CompileSelected is unadmitted under any other facade, and one extra nested reference beside it fails
+    // too. SivarcAdapter (never a registered facade) has nested closures over SiVArc types that no admission covers.
+    [Fact]
+    public void Nested_isolation_reports_an_unadmitted_nested_reference()
+    {
+        using var binaries = new Binaries("21");
+        const string organisation = "TiaMcp.Adapters.PlcOrganisationOperations";
+        var admitted = NestedOptionalReferences(binaries, organisation);
+        Assert.NotEmpty(admitted);
+        Assert.Empty(UnadmittedNestedReferences(organisation, "21", admitted));
+        var elsewhere = admitted.Select(line => line.Replace(organisation, "TiaMcp.Adapters.PlcReadOperations", StringComparison.Ordinal)).ToList();
+        Assert.Equal(elsewhere.Count, UnadmittedNestedReferences("TiaMcp.Adapters.PlcReadOperations", "21", elsewhere)
+            .Count(line => line.StartsWith("unadmitted ", StringComparison.Ordinal)));
+        var extra = admitted.Append(admitted[0]).ToList();
+        Assert.Equal(new[] { "unadmitted " + Normalise(admitted[0]) }, UnadmittedNestedReferences(organisation, "21", extra));
+        Assert.NotEmpty(UnadmittedNestedReferences(organisation, "21", admitted.Skip(1).ToList()));
+        const string sivarc = "TiaMcp.Adapters.Native.Optional.SivarcAdapter";
+        var unadmitted = NestedOptionalReferences(binaries, sivarc);
+        Assert.NotEmpty(unadmitted);
+        Assert.Equal(unadmitted.Count, UnadmittedNestedReferences(sivarc, "21", unadmitted).Count);
+    }
+
+    // The nested types of one facade, recursively, each inspected with OptionalReferences and labelled "<facade>/<nested>/...". The
+    // inspected nested type also carries the facade methods it serves in braces: a closure class names the methods its lambdas belong
+    // to (<M>b__N), a weaver class the methods whose IL calls it (lambdas counted as their method), so an admitted path is bound
+    // to the facade methods that use it.
+    private static List<string> NestedOptionalReferences(Binaries binaries, string facade)
+    {
+        var (reader, type) = binaries.Facade(facade);
+        var callers = WeaverCallers(reader, binaries.Pe(reader), type);
+        var found = new List<string>();
+        void Visit(TypeDefinitionHandle handle, string outer)
+        {
+            var nested = reader.GetTypeDefinition(handle);
+            string name = outer + "/" + reader.GetString(nested.Name);
+            var owners = callers.TryGetValue(handle, out var called) ? called : new SortedSet<string>(nested.GetMethods()
+                .Select(m => Owner(reader.GetString(reader.GetMethodDefinition(m).Name))).OfType<string>(), StringComparer.Ordinal);
+            found.AddRange(OptionalReferences(reader, nested, name + "{" + string.Join(",", owners) + "}"));
+            foreach (var child in nested.GetNestedTypes()) Visit(child, name);
+        }
+        foreach (var handle in type.GetNestedTypes()) Visit(handle, facade);
+        return found;
+    }
+
+    // "<M>b__N" and "<M>d__N" belong to M; other names have no owner.
+    private static string? Owner(string name) => Regex.Match(name, @"^<([^>]+)>[bd]__") is { Success: true } match ? match.Groups[1].Value : null;
+
+    // Weaver classes (__TiaMcpNativeCall_*) nested anywhere in the facade -> the owning facade methods whose IL calls their Call_*
+    // method (call opcode 0x28 with a MethodDef token).
+    private static Dictionary<TypeDefinitionHandle, SortedSet<string>> WeaverCallers(MetadataReader reader, PEReader pe, TypeDefinition type)
+    {
+        var result = new Dictionary<TypeDefinitionHandle, SortedSet<string>>();
+        void Scan(TypeDefinition owner)
+        {
+            foreach (var handle in owner.GetMethods())
+            {
+                var method = reader.GetMethodDefinition(handle);
+                if (method.RelativeVirtualAddress == 0) continue;
+                string caller = reader.GetString(method.Name);
+                caller = Owner(caller) ?? caller;
+                var il = pe.GetMethodBody(method.RelativeVirtualAddress).GetILBytes()!;
+                for (int i = 0; i + 4 < il.Length; i++)
+                {
+                    if (il[i] != 0x28 || il[i + 4] != 0x06) continue;
+                    int row = BitConverter.ToInt32(il, i + 1) & 0xFFFFFF;
+                    if (row == 0 || row > reader.MethodDefinitions.Count) continue;
+                    var target = reader.GetMethodDefinition(MetadataTokens.MethodDefinitionHandle(row)).GetDeclaringType();
+                    if (!reader.GetString(reader.GetTypeDefinition(target).Name).StartsWith("__TiaMcpNativeCall_", StringComparison.Ordinal)) continue;
+                    if (!result.TryGetValue(target, out var set)) result[target] = set = new SortedSet<string>(StringComparer.Ordinal);
+                    set.Add(caller);
+                }
+            }
+            foreach (var nested in owner.GetNestedTypes()) Scan(reader.GetTypeDefinition(nested));
+        }
+        Scan(type);
+        return result;
+    }
+
+    // Compiler ordinals and weaver hashes differ per release build and per edit of unrelated members, so the admitted lists compare
+    // after these are normalised; everything else (facade, nested class, member kind and name, referenced type) is compared exactly.
+    private static string Normalise(string line)
+    {
+        line = Regex.Replace(line, @"<>c__DisplayClass\d+_\d+", "<>c__DisplayClass#");
+        line = Regex.Replace(line, @">(b|d)__\d+(_\d+)?\b", ">$1__#");
+        line = Regex.Replace(line, @"<>9__\d+_\d+", "<>9__#");
+        return Regex.Replace(line, @"\b(__TiaMcpNativeCall_|Call_)[0-9a-f]{20}\b", "$1#");
+    }
+
+    // The admitted nested optional references of one facade in one release, as an exact multiset of normalised lines; a reference
+    // beyond it is "unadmitted", an admitted line no longer present is "missing" (the pinned path changed).
+    private static List<string> UnadmittedNestedReferences(string facade, string release, IEnumerable<string> found)
+    {
+        var remaining = AdmittedNestedReferences(facade, release).GroupBy(line => line, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
+        var report = new List<string>();
+        foreach (string line in found.Select(Normalise))
+        {
+            if (remaining.TryGetValue(line, out int count) && count > 0) remaining[line] = count - 1;
+            else report.Add("unadmitted " + line);
+        }
+        report.AddRange(remaining.Where(pair => pair.Value > 0).SelectMany(pair => Enumerable.Repeat("missing " + pair.Key, pair.Value)));
+        return report;
+    }
+
+    // The admitted nested optional references, pinned exactly (normalised as above):
+    // - PlcOrganisationOperations, CompileSelected's Safety login path (password compile, PLC_SAFETY: V17-V21; the Safety types live in
+    //   Siemens.Engineering before V21 and in Siemens.Engineering.Safety from V21): the closure field admin, three weaver calls inside
+    //   the closure (login state readback, logoff, login) and four weaver calls in the method (GetService, logged-on state, two logoffs).
+    //   EngineDomainSplitSources pins the method text word for word.
+    // - PlcFoundationEngine, the V21 ReadProbeSivarc crash-probe binding (diagnostics row, OPTIONAL_V20_PLUS; V20 resolves SiVArc
+    //   through the core assembly): seventeen weaver calls in the engine's shared closure class.
+    private static IEnumerable<string> AdmittedNestedReferences(string facade, string release)
+    {
+        if (facade == "TiaMcp.Adapters.PlcOrganisationOperations" && release is "17" or "18" or "19" or "20" or "21")
+        {
+            string safety = (release == "21" ? "[Siemens.Engineering.Safety]" : "[Siemens.Engineering]") + "Siemens.Engineering.Safety.SafetyAdministration";
+            const string closure = "TiaMcp.Adapters.PlcOrganisationOperations/<>c__DisplayClass#";
+            return new[] { closure + "{CompileSelected} field admin: " + safety }
+                .Concat(Enumerable.Repeat(closure + "/__TiaMcpNativeCall_#{CompileSelected} method Call_#: " + safety, 3))
+                .Concat(Enumerable.Repeat("TiaMcp.Adapters.PlcOrganisationOperations/__TiaMcpNativeCall_#{CompileSelected} method Call_#: " + safety, 4));
+        }
+        if (facade == "TiaMcp.Adapters.PlcFoundationEngine" && release == "21")
+        {
+            const string probe = "TiaMcp.Adapters.PlcFoundationEngine/<>c/__TiaMcpNativeCall_#{ReadProbeSivarc} method Call_#: "
+                + "[Siemens.Engineering.Sivarc]Siemens.Engineering.SiVArc.";
+            return new[] { ("SivarcDataProvider", 3), ("TagDefinition", 3), ("TagDefinitionComposition", 4), ("TextDefinition", 3),
+                ("TextDefinitionComposition", 4) }.SelectMany(entry => Enumerable.Repeat(probe + entry.Item1, entry.Item2));
+        }
+        return Array.Empty<string>();
     }
 
     // Base type, fields (static included) and method signatures (property accessors included) of one type. A member is reported
@@ -211,6 +360,8 @@ public sealed class WorkerFacadeApiMetadataChecks
                 files.Add((pe, pe.GetMetadataReader()));
             }
         }
+
+        internal PEReader Pe(MetadataReader reader) => files.Single(file => file.Reader == reader).Pe;
 
         internal (MetadataReader Reader, TypeDefinition Type) Facade(string fullName)
         {

@@ -16,8 +16,8 @@ namespace TiaMcp.Adapters
     // reaches the owner.
     public sealed partial class PlcFoundationEngine
     {
-        // ARCH-4D-5c: PlcSessionPort (engine.X), HardwareAddressingSteps and the Compile partial (owned by PlcReadOperations since
-        // ARCH-4D-1, as are Plcs, Blocks, Tables, ReadProjectTree, ReadAttributes and CheckProjectOfflineProviders below).
+        // ARCH-4D-5c: PlcSessionPort (engine.X) and HardwareAddressingSteps (owned by PlcReadOperations since ARCH-4D-1, as are Plcs,
+        // Blocks, Tables, ReadProjectTree and ReadAttributes below).
         internal PlcReadCandidate<PlcSoftware> ReadSelection(string softwarePath) => domains.PlcRead.ReadSelection(softwarePath);
         // ARCH-4D-5c: as above.
         internal void RequireTargetOffline(PlcReadCandidate<PlcSoftware> selected) => domains.PlcRead.RequireTargetOffline(selected);
@@ -38,7 +38,25 @@ namespace TiaMcp.Adapters
         internal string ReadProjectTree() => domains.PlcRead.ReadProjectTree();
         // ARCH-4D-5c: PlcFoundationEngine.ProjectSelection.cs (project details).
         private static PlcAttributeValue[] ReadAttributes(Siemens.Engineering.IEngineeringObject item) => PlcReadOperations.ReadAttributes(item);
-        // ARCH-4D-3: PlcFoundationEngine.Compile.cs.
-        private string[] CheckProjectOfflineProviders() => domains.PlcRead.CheckProjectOfflineProviders();
+        // ARCH-4D-5c: PlcSessionPort (engine.X) reads the organisation identity and host callbacks (owned by PlcOrganisationOperations
+        // since ARCH-4D-3, like every member below).
+        internal string organisationWorkerIdentity => domains.PlcOrganisation.organisationWorkerIdentity;
+        // ARCH-4D-5c: as above.
+        internal Func<Dictionary<string, object?>, string>? OrganisationEvidenceJson => domains.PlcOrganisation.OrganisationEvidenceJson;
+        // ARCH-4D-5c: as above.
+        internal Action<Exception>? OrganisationExportFailure => domains.PlcOrganisation.OrganisationExportFailure;
+        // ARCH-4D-5c: as above.
+        internal Action<Exception, string>? OrganisationLogFailure => domains.PlcOrganisation.OrganisationLogFailure;
+        // ARCH-4D-5c: as above.
+        internal void RememberB5Container(object container, string path) => domains.PlcOrganisation.RememberB5Container(container, path);
+        // ARCH-4D-5c: the per-request PlcB5Adapter (PlcB5LegacyDocuments, PlcB5DocumentExchange, PlcB5Documents).
+        internal string B5ContainerPath(object? container) => domains.PlcOrganisation.B5ContainerPath(container);
+        // ARCH-4D-5c: as above.
+        internal Func<string, Func<bool>, bool>? PlcB5AutoOffline => domains.PlcOrganisation.PlcB5AutoOffline;
+        // ARCH-4D-5c: as above.
+        internal Func<string, object>? PlcB5DocumentPreflight => domains.PlcOrganisation.PlcB5DocumentPreflight;
+        // ARCH-4D-5c: the per-request SafetySession, SafetyValidationSession, OptionalSession, LegacyOptionalAdapter,
+        // OptionalProductSession, PutGetAccess and SecuritySession (same expression as the moved PlcB5Session).
+        internal Native.Plc.IPlcOrganisationSession PlcB5Session => domains.PlcSession;
     }
 }

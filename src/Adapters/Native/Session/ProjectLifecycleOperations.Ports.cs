@@ -34,7 +34,8 @@ namespace TiaMcp.Adapters
         // The per-request ProjectMultiuserAdapter still takes the engine (recipe R5).
         private PlcFoundationEngine Engine => domains.Engine;
         private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
-        private IPlcOrganisationSession PlcB5Session => domains.Engine.PlcB5Session;
+        // Owned by PlcOrganisationOperations since ARCH-4D-3.
+        private IPlcOrganisationSession PlcB5Session => domains.PlcOrganisation.PlcB5Session;
         // Owned by EngineeringSteps since ARCH-4B-1.
         private HardwareAddressingReply RunHmiStep(string tool, Func<Dictionary<string, object?>, string> action,
             bool requiresProject, bool writing = true) => domains.Steps.RunHmiStep(tool, action, requiresProject, writing);

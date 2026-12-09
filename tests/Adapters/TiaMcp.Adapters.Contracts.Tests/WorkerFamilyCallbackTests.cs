@@ -42,9 +42,9 @@ public sealed class WorkerFamilyCallbackTests
         Assert.Same(engine.FamilyObject, engine.EngineeringServices.RenderEngineeringReflectionValue!(engine.FamilyObject));
         Assert.Equal("option:package", engine.Libraries.EngineeringLibraryOptionKind!("package"));
         Assert.Equal("Folder/Subfolder", engine.EngineeringBlockGroupPath!(new Siemens.Engineering.SW.Blocks.PlcBlockGroup()));
-        Assert.Equal("exact/path", engine.PlcB5ResolvedPath!(engine.FamilyObject));
-        Assert.Equal("", engine.PlcB5ResolvedPath!(null));
-        Assert.Equal("preflight:document", engine.PlcB5DocumentPreflight!("document"));
+        Assert.Equal("exact/path", engine.PlcOrganisation.PlcB5ResolvedPath!(engine.FamilyObject));
+        Assert.Equal("", engine.PlcOrganisation.PlcB5ResolvedPath!(null));
+        Assert.Equal("preflight:document", engine.PlcOrganisation.PlcB5DocumentPreflight!("document"));
         engine.EngineeringRecordExportPath!("output.xml");
         Assert.Equal("output.xml", engine.WorkerAnalysisExportPath);
         string output = System.IO.Path.Combine(AppContext.BaseDirectory, "output-" + Guid.NewGuid().ToString("N") + ".aml");
@@ -135,22 +135,22 @@ public sealed class WorkerFamilyCallbackTests
         var engine = Create(release);
         int calls = 0;
         engine.FamilyProvider.State = OnlineState.Offline;
-        Assert.True(engine.PlcB5AutoOffline!("PLC", () => { calls++; return true; }));
+        Assert.True(engine.PlcOrganisation.PlcB5AutoOffline!("PLC", () => { calls++; return true; }));
         Assert.Equal(new[] { "plc:PLC:False", "service:PLC" }, engine.FamilyCalls);
         Assert.Equal(1, calls);
         foreach (var state in new[] { OnlineState.Online, OnlineState.Unknown })
         {
             engine.FamilyProvider.State = state;
-            Assert.ThrowsAny<Exception>(() => engine.PlcB5AutoOffline!("PLC", () => { calls++; return true; }));
+            Assert.ThrowsAny<Exception>(() => engine.PlcOrganisation.PlcB5AutoOffline!("PLC", () => { calls++; return true; }));
             Assert.Equal(1, calls);
         }
         engine.MissingProvider = true;
-        Assert.ThrowsAny<Exception>(() => engine.PlcB5AutoOffline!("PLC", () => { calls++; return true; }));
+        Assert.ThrowsAny<Exception>(() => engine.PlcOrganisation.PlcB5AutoOffline!("PLC", () => { calls++; return true; }));
         Assert.Equal(1, calls);
         engine.MissingProvider = false;
         engine.FamilyProvider.State = OnlineState.Offline;
         var error = new InvalidOperationException("not permitted in online mode");
-        Assert.Same(error, Assert.Throws<InvalidOperationException>(() => engine.PlcB5AutoOffline!("PLC", () => { calls++; throw error; })));
+        Assert.Same(error, Assert.Throws<InvalidOperationException>(() => engine.PlcOrganisation.PlcB5AutoOffline!("PLC", () => { calls++; throw error; })));
         Assert.Equal(2, calls);
         Assert.DoesNotContain(engine.FamilyCalls, call => call.Contains("GoOffline", StringComparison.Ordinal));
     }

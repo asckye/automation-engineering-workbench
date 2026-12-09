@@ -25,7 +25,7 @@ namespace TiaMcp.Adapters
         private TiaPortal? portal => domains.Context.Portal;
         private EngineeringProject? project => domains.Context.Project;
         private IPlcBindingView lifecycle => domains.Context.Binding;
-        private IPlcOrganisationSession? EngineeringPlcOrganisationSession => domains.Engine.EngineeringPlcOrganisationSession;
+        private IPlcOrganisationSession? EngineeringPlcOrganisationSession => domains.PlcOrganisation.EngineeringPlcOrganisationSession;
         private HardwareAddressingReply RunEngineeringServicesStep(string tool, Func<Dictionary<string, object?>, string> action,
             bool requiresProject = true) => domains.Steps.RunEngineeringServicesStep(tool, action, requiresProject);
         // Still engine members until their domain steps (ARCH-4C-5 project lifecycle, ARCH-4D-5a/b Hardware).

@@ -230,6 +230,19 @@ public sealed class WorkerFacadeTableTests
     [InlineData("", "CreateTag", "TiaMcp.Adapters.PlcExchangeOperations")]
     [InlineData("", "CreateUserConstant", "TiaMcp.Adapters.PlcExchangeOperations")]
     [InlineData("plc-analysis", "ExportBlockDocument", "TiaMcp.Adapters.PlcExchangeOperations")]
+    // ARCH-4D-3: PLC organisation (F08, F09, F11-F13, F16, F17), the B5 families (F10, F14, F15) and the root compile.
+    [InlineData("plc-organisation", "ExecutePlcOrganisation", "TiaMcp.Adapters.PlcOrganisationOperations")]
+    [InlineData("plc-software", "ExecutePlcOrganisation", "TiaMcp.Adapters.PlcOrganisationOperations")]
+    [InlineData("plc-software", "SeedReferenceHmi", "TiaMcp.Adapters.PlcOrganisationOperations")]
+    [InlineData("plc-sources", "ExecutePlcOrganisation", "TiaMcp.Adapters.PlcOrganisationOperations")]
+    [InlineData("plc-watch", "ExecutePlcOrganisation", "TiaMcp.Adapters.PlcOrganisationOperations")]
+    [InlineData("plc-technology", "ExecutePlcOrganisation", "TiaMcp.Adapters.PlcOrganisationOperations")]
+    [InlineData("plc-integrity", "ExecutePlcOrganisation", "TiaMcp.Adapters.PlcOrganisationOperations")]
+    [InlineData("plc-compile", "ExecutePlcOrganisation", "TiaMcp.Adapters.PlcOrganisationOperations")]
+    [InlineData("plc-documents", "ExecutePlcB5", "TiaMcp.Adapters.PlcOrganisationOperations")]
+    [InlineData("plc-alarms", "ExecutePlcB5", "TiaMcp.Adapters.PlcOrganisationOperations")]
+    [InlineData("plc-opcua", "ExecutePlcB5", "TiaMcp.Adapters.PlcOrganisationOperations")]
+    [InlineData("", "CompileSoftware", "TiaMcp.Adapters.PlcOrganisationOperations")]
     public void Moved_rows_name_their_domain_facade(string prefix, string name, string facade)
         => Assert.Equal(facade, WorkerOperations.FacadeOf(prefix, name));
 

@@ -78,7 +78,7 @@ namespace TiaMcp.Adapters
         internal object HmiLibraryFolder(object library, string path, string root) => domains.Hmi.HmiLibraryFolder(library, path, root);
         // ARCH-4D-5c: HmiSession calls it as PlcFoundationEngine.DefaultHmiSoftware.
         internal static object DefaultHmiSoftware(IPlcOrganisationSession session, string path) => HmiOperations.DefaultHmiSoftware(session, path);
-        // ARCH-4D-5c: SeedReferenceHmi in PlcOrganisationWorker.Native and ImportProjectLifecycleSeedHmi in WorkerSessionCallbacks.
+        // ARCH-4D-5c: ImportProjectLifecycleSeedHmi in WorkerSessionCallbacks (SeedReferenceHmi reaches HmiOperations since ARCH-4D-3).
         internal HmiReply ExecuteHmi(HmiRequest request, bool dryRun = true) => domains.Hmi.ExecuteHmi(request, dryRun);
         // ARCH-4D-5c: the per-request UnifiedHmiSession.
         internal Func<Type, string, Dictionary<string, object?>?>? UnifiedPropertyAdmission => domains.Hmi.UnifiedPropertyAdmission;

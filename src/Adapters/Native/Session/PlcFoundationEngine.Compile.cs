@@ -13,7 +13,7 @@ using TiaMcpServer.Siemens;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class PlcOrganisationOperations
     {
         public PlcCompileResult CompileSoftware(string softwarePath, string password="", bool dryRun = true)
             => CompileSoftwareCore(softwarePath, password, dryRun, "software", "", Array.Empty<string>());

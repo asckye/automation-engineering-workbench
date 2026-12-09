@@ -29,7 +29,7 @@ namespace TiaMcp.Adapters
         private IPlcBindingView lifecycle => domains.Context.Binding;
         // The per-request PlcSessionPort still takes the engine (recipe R5).
         private PlcFoundationEngine Engine => domains.Engine;
-        private IPlcOrganisationSession? EngineeringPlcOrganisationSession => domains.Engine.EngineeringPlcOrganisationSession;
+        private IPlcOrganisationSession? EngineeringPlcOrganisationSession => domains.PlcOrganisation.EngineeringPlcOrganisationSession;
         // Session-owner identity check; stays an engine member.
         private void RequireProjectIdentity(string expectedProjectFile) => domains.Engine.RequireProjectIdentity(expectedProjectFile);
         // The shared result helpers stay engine members (the root BindProject uses them).
