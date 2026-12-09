@@ -252,5 +252,36 @@ public sealed class EngineDomainSplitSources
             Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(method))).ToLowerInvariant());
     }
 
+    // ARCH-4D-3: the second admitted nested-type exception of WorkerFacadeApiMetadataChecks, the V21 ReadProbeSivarc crash-probe
+    // binding on PlcFoundationEngine (diagnostics row), is pinned word for word like CompileSelected: the SHA-256 of the method text
+    // (LF line ends, from its signature to its closing brace) as it stands at e28650d66, plus the SiVArc calls the binding makes.
+    [Fact]
+    public void Engine_sivarc_probe_keeps_its_binding_word_for_word()
+    {
+        string source = Native("Session/NativeCrashProbeAdapter.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.Matches(@"\bpublic\s+sealed\s+partial\s+class\s+PlcFoundationEngine\b", source);
+        Assert.Equal("60546e1d36d6f613658cb5f7d51050f2f7aa693ee288ed2a9747c60f3ae937d2", SivarcProbeHash(source));
+        string method = SivarcProbeMethod(source);
+        foreach (string call in new[] { "((CodeBlock)block).GetService<SivarcDataProvider>()", "((SivarcDataProvider)provider).TagDefinitions",
+            "((SivarcDataProvider)provider).TextDefinitions", "tags.Count : ((TextDefinitionComposition)definitions).Count",
+            "tags.Find(key) : ((TextDefinitionComposition)definitions).Find(key)",
+            "tags[index] : ((TextDefinitionComposition)definitions)[index]", "tag.Name : ((TextDefinition)item).Name" })
+            Assert.Contains(call, method, StringComparison.Ordinal);
+        // A one-byte edit of the method text changes the pinned hash.
+        int at = source.IndexOf("TagDefinitions = provider", StringComparison.Ordinal);
+        Assert.NotEqual(SivarcProbeHash(source), SivarcProbeHash(source[..at] + "X" + source[(at + 1)..]));
+    }
+
+    private static string SivarcProbeMethod(string source)
+    {
+        int start = source.IndexOf("        public Dictionary<string, object?> ReadProbeSivarc(", StringComparison.Ordinal);
+        Assert.True(start >= 0, "ReadProbeSivarc not found");
+        int end = source.IndexOf("\n        }\n", start, StringComparison.Ordinal) + "\n        }\n".Length;
+        return source[start..end];
+    }
+
+    private static string SivarcProbeHash(string source) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+        System.Text.Encoding.UTF8.GetBytes(SivarcProbeMethod(source)))).ToLowerInvariant();
+
     private const string CompileFile = "Plc/PlcOrganisationOperations.Compile.cs";
 }
