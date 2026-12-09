@@ -93,8 +93,10 @@ public sealed partial class McpProjectClient
             foreach (var item in missing)
             {
                 if (members >= LibraryClosureMembers) return new(round, members, missing.Select(m => m.Name).ToArray());
-                // A member that one export did not resolve stays missing; exporting it again cannot help.
-                if (!attempted.Add(item.Kind + ":" + item.Name)) continue;
+                // A member that one export did not resolve stays missing; exporting it again cannot help, and the host never overwrites.
+                // PLC names are unique ignoring case across blocks and types, so the name alone identifies the member whatever kind
+                // a later round reports.
+                if (!attempted.Add(item.Name)) continue;
                 token.ThrowIfCancellationRequested();
                 // The extractor also reports a quoted FB data type (a multi-instance without a call) as a "type": a name that is no PLC
                 // data type is looked up among the blocks.

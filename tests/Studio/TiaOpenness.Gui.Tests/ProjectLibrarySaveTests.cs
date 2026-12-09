@@ -316,6 +316,23 @@ public sealed class ProjectLibrarySaveTests(WpfContext wpf)
     }
 
     [Fact]
+    public void A_member_reported_again_under_another_kind_is_not_exported_twice()
+    {
+        // Round 1 reports FB_Inner as a type (exported as a block); round 2 still lists it, now as a block. A second export would hit
+        // the host's never-overwrite refusal, so the loop stops and reports the member as missing.
+        var session = new LibrarySession { Missing = round => round == 1 ? [("FB_Inner", "type")] : [("fb_inner", "block")] };
+        WithPage(session, run =>
+        {
+            Execute(run);
+            Assert.Single(session.Calls, c => c.Tool == "ExportPlcBlock" && Equals(c.Args["dryRun"], false)
+                && (string)c.Args["blockPath"]! == "Program blocks/FB_Inner");
+            Assert.Equal(2, session.Rounds);
+            Assert.Equal(Loc.Current.T("Project.LibraryClosureMissing", 2, "fb_inner"), run.Activity.Status);
+            Assert.Empty(run.Reviews);
+        });
+    }
+
+    [Fact]
     public void Ticked_non_FB_rows_hidden_by_the_filter_are_named_in_the_reason()
     {
         WithPage(new LibrarySession(), run =>
