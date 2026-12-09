@@ -151,6 +151,7 @@ public sealed class TidyToolTests
 
     [Theory]
     [InlineData("<>c__DisplayClass12_3", "<>c__DisplayClass#_3")]
+    [InlineData("<>c__5`1", "<>c__#`1")]
     [InlineData("<M>b__12_3", "<M>b__#_3")]
     [InlineData("<M>d__12", "<M>d__#")]
     [InlineData("<<M>b__12_3>d__45", "<<M>b__#_3>d__#")]
