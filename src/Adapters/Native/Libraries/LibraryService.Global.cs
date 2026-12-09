@@ -19,7 +19,7 @@ using TiaMcp.Adapters.Libraries;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class LibraryOperations
     {
         public HardwareAddressingReply ManageGlobalLibrary(string action, string libraryName="", string filePath="", string destinationDirectory="",
                 string openMode="ReadOnly", bool upgrade=false,

@@ -19,9 +19,9 @@ using TiaMcp.Adapters.Libraries;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class LibraryOperations
     {
-        private static LibraryType ExactLibraryType(object library, string typePath)
+        internal static LibraryType ExactLibraryType(object library, string typePath)
         {
             var parts = PlcGroupOperations.Parts(typePath);
             var folder = EngineeringLibraryFolder(library, string.Join("/", parts.Take(parts.Length - 1)), "TypeFolder");

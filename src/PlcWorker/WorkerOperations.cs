@@ -69,7 +69,7 @@ namespace TiaMcp.PlcWorker
             new WorkerFacade("plc-documents", "F10", Engine, "ExecutePlcB5"),
             new WorkerFacade("plc-alarms", "F14", Engine, "ExecutePlcB5"),
             new WorkerFacade("plc-opcua", "F15", Engine, "ExecutePlcB5"),
-            new WorkerFacade("libraries", "F23", Engine, "ExecuteLibrary"),
+            new WorkerFacade("libraries", "F23", "TiaMcp.Adapters.LibraryOperations", "ExecuteLibrary"),
             new WorkerFacade("engineering-services", "F06", "TiaMcp.Adapters.EngineeringServicesOperations",
                 "ExecuteEngineeringServices", "BeginEngineeringTransaction", "ReadEngineeringTransaction", "CommitEngineeringTransaction",
                 "DisposeEngineeringTransaction"),

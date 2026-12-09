@@ -30,10 +30,10 @@ public sealed partial class PlcFoundationEngine
         }
         return "other";
     }
-    internal LibraryType OptionalLibraryType(object library, string path) => ExactLibraryType(library, path);
-    internal LibraryTypeVersion OptionalTypeVersion(LibraryType type, string version) => ExactTypeVersion(type, version);
-    internal string OptionalLibraryPath(object value, string root) => LibraryPathOf(value, root);
-    internal object? OptionalMultilingual(Siemens.Engineering.MultilingualText text) => MultilingualJson(text);
+    internal LibraryType OptionalLibraryType(object library, string path) => LibraryOperations.ExactLibraryType(library, path);
+    internal LibraryTypeVersion OptionalTypeVersion(LibraryType type, string version) => LibraryOperations.ExactTypeVersion(type, version);
+    internal string OptionalLibraryPath(object value, string root) => LibraryOperations.LibraryPathOf(value, root);
+    internal object? OptionalMultilingual(Siemens.Engineering.MultilingualText text) => LibraryOperations.MultilingualJson(text);
     internal object OptionalTechnology(string software, string path, bool writing) => new TiaMcp.Adapters.Native.Plc.PlcOrganisationAdapter(PlcB5Session)
         .ExactTechnology(software, path, writing);
     public HardwareAddressingReply ExecuteSivarc(OptionalEngineeringRequest request, bool dryRun = true)

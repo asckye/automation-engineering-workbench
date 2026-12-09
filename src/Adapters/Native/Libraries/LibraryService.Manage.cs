@@ -20,7 +20,7 @@ using TiaMcp.Adapters.Libraries;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class LibraryOperations
     {
         public HardwareAddressingReply ManageLibraryType(string typePath, string action, string libraryName = "", Dictionary<string,
                 HardwareScalar> properties = null!, string targetLibraryName = "", string[] scopePaths = null!,

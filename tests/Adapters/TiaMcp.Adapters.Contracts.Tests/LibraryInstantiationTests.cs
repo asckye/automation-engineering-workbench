@@ -5,7 +5,7 @@ using Siemens.Engineering.HW;
 using Siemens.Engineering.Library.Types;
 using TiaMcp.Adapters.Native.Plc;
 using Xunit;
-using LibraryEngine = TiaMcp.Adapters.PlcFoundationEngine;
+using LibraryEngine = TiaMcp.Adapters.LibraryOperations;
 
 namespace Siemens.Engineering.Library.Types
 {

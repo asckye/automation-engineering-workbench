@@ -63,17 +63,12 @@ namespace TiaMcp.Adapters
         internal T OptionalHardwareUtility<T>(string identifier) where T : Siemens.Engineering.HW.Utilities.HardwareUtility
             => HardwareRequireUtility<T>(identifier);
 
-        // ARCH-4D-5b: the Hardware, Hmi, Library and Plc partials reach the shared PLC session under this name (EngineeringServicesOperations
+        // ARCH-4D-5b: the Hardware, Hmi and Plc partials reach the shared PLC session under this name (EngineeringServicesOperations
         // declares the accessor since ARCH-4C-1).
         private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
-        // ARCH-4D-5c: the Library partials, NativeCrashProbeAdapter, PlcB5TypeDocuments and the per-request HmiSession, OptionalSession
-        // and LegacyOptionalAdapter call these (owned by EngineeringServicesOperations since ARCH-4C-1).
+        // ARCH-4D-5c: NativeCrashProbeAdapter, PlcB5TypeDocuments and the per-request HmiSession, OptionalSession and
+        // LegacyOptionalAdapter call this (owned by EngineeringServicesOperations since ARCH-4C-1).
         internal object ExactOpenEngineeringLibrary(string libraryName) => domains.EngineeringServices.ExactOpenEngineeringLibrary(libraryName);
-        // ARCH-4C-2: the Library partials.
-        private Dictionary<string, object?> EngineeringLibraryRef(object library) => domains.EngineeringServices.EngineeringLibraryRef(library);
-        // ARCH-4C-2: LibraryPrimitives.
-        private object? ResolveReflectionObject(string objectKind, string objectPath, string softwarePath, bool write)
-            => domains.EngineeringServices.ResolveReflectionObject(objectKind, objectPath, softwarePath, write);
         // ARCH-4D-5c: HardwareNetworkPrimitives and WorkerSessionCallbacks.
         internal bool HasEngineeringTransaction => domains.EngineeringServices.HasEngineeringTransaction;
         // ARCH-4C-3: HmiWorker and UnifiedWorker read it; WorkerFamilyCallbacks sets it on the facade.

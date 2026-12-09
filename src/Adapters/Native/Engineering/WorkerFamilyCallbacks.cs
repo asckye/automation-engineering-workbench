@@ -30,15 +30,15 @@ namespace TiaMcp.Adapters
             ResolveEngineeringItem = path => HardwareLegacyItem(path);
             ResolveEngineeringSoftwareContainer = path => session.ReadContainer(path);
             ResolveEngineeringHmiSoftware = path => DefaultHmiSoftware(session, path);
-            ResolveEngineeringHmiScreen = (software, screen) => HmiExactAccess.Screen(ResolveEngineeringHmiSoftware(software), screen);
-            ResolveEngineeringLibraryDevice = path => session.ExactEngineeringHardware(devicePath(path), Array.Empty<string>());
+            domains.Libraries.ResolveEngineeringHmiScreen = (software, screen) => HmiExactAccess.Screen(ResolveEngineeringHmiSoftware(software), screen);
+            domains.Libraries.ResolveEngineeringLibraryDevice = path => session.ExactEngineeringHardware(devicePath(path), Array.Empty<string>());
             ResolveUnifiedHmiDeviceItem = path => HardwareLegacyItem(path);
             domains.EngineeringServices.ResolveEngineeringUnifiedScripts = (path, software, collection) =>
                 UnifiedScriptAccess.Resolve(ResolveEngineeringHmiSoftware, path, software, collection);
             FormatEngineeringException = error => error.ToString();
             domains.EngineeringServices.EngineeringReflectionFailure = DefaultEngineeringFailure;
-            RenderEngineeringValue = DefaultLibraryValue;
-            domains.EngineeringServices.RenderEngineeringReflectionValue = DefaultLibraryValue;
+            domains.Libraries.RenderEngineeringValue = LibraryOperations.DefaultLibraryValue;
+            domains.EngineeringServices.RenderEngineeringReflectionValue = LibraryOperations.DefaultLibraryValue;
             HmiContentToken = DefaultUnifiedHmiToken;
             HmiReadFault = RecordHmiFaultCore;
             ReadEngineeringHmiReadFault = () => hmiReadFault == null ? null
@@ -52,7 +52,7 @@ namespace TiaMcp.Adapters
             PlcB5AutoOffline = WithWorkerDocumentOfflineRequirement;
             PlcB5ResolvedPath = DefaultB5ContainerPath;
             PlcB5DocumentPreflight = documentPreflight;
-            EngineeringLibraryOptionKind = OptionalLibraryKind;
+            domains.Libraries.EngineeringLibraryOptionKind = OptionalLibraryKind;
             EngineeringBlockGroupPath = group => session.GetPlcBlockGroupPath((PlcBlockGroup)group);
             EngineeringRecordExportPath = path => _workerAnalysisExportPath = path;
             AdmitHardwareAmlExport = HardwareAmlPolicy.RequireExportTarget;

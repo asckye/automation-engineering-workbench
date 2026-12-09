@@ -10,7 +10,7 @@ using Siemens.Engineering.SW.Tags;
 using Siemens.Engineering.SW.Types;
 using Siemens.Engineering.SW.Units;
 using Xunit;
-using LibraryEngine = TiaMcp.Adapters.PlcFoundationEngine;
+using LibraryEngine = TiaMcp.Adapters.LibraryOperations;
 
 namespace TiaMcp.Adapters.Contracts.Tests;
 
@@ -39,7 +39,7 @@ public sealed class LibraryInstantiationScopeTests
             safety.TypeGroup.Types.Add(new HardwareObject { Name = namespaced ? "PrivateSafetyType" : "SafetyType" });
             plc.UnitProvider.UnitGroup.SafetyUnits.Add(safety);
         }
-        var rows = fixture.Engine.LibraryInstantiationScope("block", "PLC", "").ToArray();
+        var rows = fixture.Engine.Libraries.LibraryInstantiationScope("block", "PLC", "").ToArray();
         Assert.Equal(new[] { "RootBlock", "RootType", "SafetyBlock", "SafetyType", "SystemBlock", "SystemType", "UnitBlock", "UnitType" },
             rows.Select(row => row.Name).OrderBy(name => name, StringComparer.Ordinal));
         Assert.Contains(rows, row => row.Path == "$system/System/Nested/SystemBlock");
@@ -60,7 +60,8 @@ public sealed class LibraryInstantiationScopeTests
         var meta = new Dictionary<string, object?>();
         var failure = Assert.Throws<PlcSoftwareException>(() => LibraryEngine.InstantiateLibraryContentsCore("block", "PLC", "", new[] { name }, "", true,
             meta, _ => throw new InvalidOperationException("No CreateFrom allowed."), _ => plc.BlockGroup.Blocks,
-            () => fixture.Engine.LibraryInstantiationScope("block", "PLC", ""), () => new System.IO.MemoryStream(), () => new System.IO.MemoryStream()));
+            () => fixture.Engine.Libraries.LibraryInstantiationScope("block", "PLC", ""), () => new System.IO.MemoryStream(),
+            () => new System.IO.MemoryStream()));
         Assert.Equal("ALREADY_EXISTS", failure.Code);
     }
 
@@ -74,12 +75,13 @@ public sealed class LibraryInstantiationScopeTests
         var group = new PlcTagTableGroup { Name = "Nested" };
         var second = new PlcTagTable { Name = "Second" }; second.Tags.Add(new HardwareObject { Name = "Tag2" });
         second.UserConstants.Add(new HardwareObject { Name = "Constant2" }); group.TagTables.Add(second); root.Groups.Add(group);
-        Assert.Equal(new[] { "Constant1", "Constant2", "Tag1", "Tag2" }, fixture.Engine.LibraryInstantiationScope("tag", "PLC", "First")
+        Assert.Equal(new[] { "Constant1", "Constant2", "Tag1", "Tag2" }, fixture.Engine.Libraries.LibraryInstantiationScope("tag", "PLC", "First")
             .Select(row => row.Name).OrderBy(name => name, StringComparer.Ordinal));
-        Assert.Equal(new[] { "First", "Second" }, fixture.Engine.LibraryInstantiationScope("tagTable", "PLC", "").Select(row => row.Name));
+        Assert.Equal(new[] { "First", "Second" }, fixture.Engine.Libraries.LibraryInstantiationScope("tagTable", "PLC", "").Select(row => row.Name));
         var failure = Assert.Throws<PlcSoftwareException>(() => LibraryEngine.InstantiateLibraryContentsCore("tag", "PLC", "First", new[] { "Constant2" },
             "", true, new(), _ => throw new InvalidOperationException(), _ => first.Tags,
-            () => fixture.Engine.LibraryInstantiationScope("tag", "PLC", "First"), () => new System.IO.MemoryStream(), () => new System.IO.MemoryStream()));
+            () => fixture.Engine.Libraries.LibraryInstantiationScope("tag", "PLC", "First"), () => new System.IO.MemoryStream(),
+            () => new System.IO.MemoryStream()));
         Assert.Equal("ALREADY_EXISTS", failure.Code);
     }
 
@@ -91,7 +93,7 @@ public sealed class LibraryInstantiationScopeTests
         var parent = new DeviceUserGroup { Name = "Parent" }; var child = new DeviceUserGroup { Name = "Child" };
         child.Devices.Add(new Device { Name = "Grouped" }); parent.Groups.Add(child); fixture.Project.DeviceGroups.Add(parent);
         fixture.Project.UngroupedDevicesGroup.Name = "Ungrouped"; fixture.Project.UngroupedDevicesGroup.Devices.Add(new Device { Name = "Loose" });
-        var rows = fixture.Engine.LibraryInstantiationScope("device", "", "").ToArray();
+        var rows = fixture.Engine.Libraries.LibraryInstantiationScope("device", "", "").ToArray();
         Assert.Equal(new[] { "Root", "Grouped", "Loose" }, rows.Select(row => row.Name));
         Assert.Equal(new[] { "Root", "Parent/Child/Grouped", "Ungrouped/Loose" }, rows.Select(row => row.Path));
     }
@@ -106,9 +108,9 @@ public sealed class LibraryInstantiationScopeTests
             Folders = new[] {
                 new OfficialApiAuditTests.Folder { Name = "Nested", TagTables = new[] { new OfficialApiAuditTests.Table { Name = "DeepTable" } } } } };
         fixture.Engine.ResolveEngineeringHmiSoftware = _ => hmi;
-        Assert.Equal(new[] { "RootScreen", "Folder%2FOne/DeepScreen" }, fixture.Engine.LibraryInstantiationScope("classicScreen", "HMI", "")
+        Assert.Equal(new[] { "RootScreen", "Folder%2FOne/DeepScreen" }, fixture.Engine.Libraries.LibraryInstantiationScope("classicScreen", "HMI", "")
             .Select(row => row.Path));
-        Assert.Equal(new[] { "RootTable", "Nested/DeepTable" }, fixture.Engine.LibraryInstantiationScope("classicTagTable", "HMI", "")
+        Assert.Equal(new[] { "RootTable", "Nested/DeepTable" }, fixture.Engine.Libraries.LibraryInstantiationScope("classicTagTable", "HMI", "")
             .Select(row => row.Path));
     }
 
@@ -119,10 +121,11 @@ public sealed class LibraryInstantiationScopeTests
         var parent = new PlcBlockGroup { Name = "Parent" }; var copy = new PlcBlockGroup { Name = "Copy", Parent = parent };
         copy.Blocks.Add(new OB { Name = "HiddenInside" }); parent.Groups.Add(copy); root.Groups.Add(parent);
         root.Groups.Add(new PlcBlockGroup { Name = "Outside" });
-        Assert.Equal(new[] { "Copy" }, fixture.Engine.LibraryInstantiationScope("blockGroup", "PLC", "Parent").Select(row => row.Name));
+        Assert.Equal(new[] { "Copy" }, fixture.Engine.Libraries.LibraryInstantiationScope("blockGroup", "PLC", "Parent").Select(row => row.Name));
         var meta = new Dictionary<string, object?>();
         LibraryEngine.InstantiateLibraryContentsCore("blockGroup", "PLC", "Parent", new[] { "New" }, "", true, meta,
-            _ => throw new InvalidOperationException(), _ => parent.Groups, () => fixture.Engine.LibraryInstantiationScope("blockGroup", "PLC", "Parent"),
+            _ => throw new InvalidOperationException(), _ => parent.Groups,
+            () => fixture.Engine.Libraries.LibraryInstantiationScope("blockGroup", "PLC", "Parent"),
             () => new System.IO.MemoryStream(), () => new System.IO.MemoryStream());
         Assert.Contains("blocks inside the copied group are not checked against PLC-wide names", (string)meta["scope"]!);
     }
@@ -132,12 +135,12 @@ public sealed class LibraryInstantiationScopeTests
     {
         var fixture = HardwareWriteFailureTests.NativeFixture(); var type = new LibraryType { Name = "Motor" };
         var source = new CodeBlockLibraryTypeVersion { TypeObject = type, State = LibraryTypeVersionState.InWork };
-        Assert.Throws<NotSupportedException>(() => fixture.Engine.InstantiateLibraryVersion(type, source, "PLC", "", "", true, new()));
+        Assert.Throws<NotSupportedException>(() => fixture.Engine.Libraries.InstantiateLibraryVersion(type, source, "PLC", "", "", true, new()));
         Assert.Empty(fixture.Engine.FamilyCalls);
         Assert.Equal(0, fixture.Engine.FamilyPlc.BlockGroup.Blocks.CreateFromCalls);
         source.State = LibraryTypeVersionState.Committed;
         var meta = new Dictionary<string, object?>();
-        fixture.Engine.InstantiateLibraryVersion(type, source, "PLC", "", "", true, meta);
+        fixture.Engine.Libraries.InstantiateLibraryVersion(type, source, "PLC", "", "", true, meta);
         Assert.True(meta.ContainsKey("targets")); Assert.Equal(0, fixture.Engine.FamilyPlc.BlockGroup.Blocks.CreateFromCalls);
     }
 
@@ -150,7 +153,8 @@ public sealed class LibraryInstantiationScopeTests
         foreach (var symbol in symbols) table.Tags.Add(symbol);
         LibraryEngine.InstantiateLibraryContentsCore("tag", "PLC", "Table", Enumerable.Range(0, 100).Select(index => "Missing" + index).ToArray(),
             "", true, new(), _ => throw new InvalidOperationException(), _ => table.Tags,
-            () => fixture.Engine.LibraryInstantiationScope("tag", "PLC", "Table"), () => new System.IO.MemoryStream(), () => new System.IO.MemoryStream());
+            () => fixture.Engine.Libraries.LibraryInstantiationScope("tag", "PLC", "Table"), () => new System.IO.MemoryStream(),
+            () => new System.IO.MemoryStream());
         Assert.All(symbols, symbol => Assert.Equal(1, symbol.Reads));
     }
 

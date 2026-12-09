@@ -70,7 +70,7 @@ namespace TiaMcp.Adapters {
     public sealed partial class PlcFoundationEngine {
         private readonly List<Dictionary<string, object?>> portalDialogs = new();
         private Siemens.Engineering.TiaPortal? portal;
-        private Siemens.Engineering.Project? project;
+        internal Siemens.Engineering.Project? project;
         private readonly PlcLifecycleState lifecycle = new();
         // The linked callbacks reach the real session context; its handles stay unused behind the stand-in fields above.
         private readonly OpennessSessionContext sessionContext;
@@ -81,6 +81,7 @@ namespace TiaMcp.Adapters {
         public SafetyOperations Safety { get; }
         public OptionalProductOperations OptionalProducts { get; }
         public EngineeringServicesOperations EngineeringServices { get; }
+        public LibraryOperations Libraries { get; }
         private sealed class StandInSessionGate : ISessionGate
         {
             public void RequireNotDisposed() { }
@@ -117,6 +118,7 @@ namespace TiaMcp.Adapters {
             Online = domains.Online = new OnlineOperations(domains);
             OptionalProducts = domains.OptionalProducts = new OptionalProductOperations(domains);
             EngineeringServices = domains.EngineeringServices = new EngineeringServicesOperations(domains);
+            Libraries = domains.Libraries = new LibraryOperations(domains);
             ProjectConnectionCreated = connection => { portal = connection; AdoptCreatedProjectLifecycleProcess(Environment.ProcessId, Ticks); };
             ProjectRetrieved = AdoptProjectLifecycleRetrieved;
             ProjectSavedAs = RefreshProjectLifecyclePath;

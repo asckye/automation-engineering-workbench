@@ -138,7 +138,7 @@ namespace TiaMcp.Adapters
             }
             return null;
         }
-        private static string? TryGetName(object? o)
+        internal static string? TryGetName(object? o)
         {
             if (o == null) return null;
             try

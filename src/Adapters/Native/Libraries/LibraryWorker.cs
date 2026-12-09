@@ -19,7 +19,7 @@ using TiaMcp.Adapters.Libraries;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class LibraryOperations
     {
         public LibraryReply ExecuteLibrary(LibraryRequest request, bool dryRun = true)
         {

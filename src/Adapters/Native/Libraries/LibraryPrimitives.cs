@@ -23,7 +23,7 @@ using Siemens.Engineering.SW.Tags;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class LibraryOperations
     {
         internal static readonly TiaMcp.Adapters.Reflection.ReflectionSession LibraryReflectionValues = new TiaMcp.Adapters.Reflection
             .ReflectionSession((_, __, ___, ____) => null, () => null);
@@ -77,7 +77,7 @@ namespace TiaMcp.Adapters
         }
         internal object? LibraryValue(object? value) => value == null ? null : RenderEngineeringValue != null ? RenderEngineeringValue(value)
             : DefaultLibraryValue(value);
-        private static object? DefaultLibraryValue(object value)
+        internal static object? DefaultLibraryValue(object value)
             => HardwareScalarEvidence.Scalar(value.GetType()) ? HardwareAddressingPolicy.ScalarValue(value) : HardwareOfficialService
                 .Result(value)["nativeResult"];
         private static List<object?> LibraryList(IEnumerable<string> values) => values.Cast<object?>().ToList();
@@ -138,14 +138,14 @@ namespace TiaMcp.Adapters
             result["propertySchema"] = properties;
             return result;
         }
-        private static object? MultilingualJson(MultilingualText? text)
+        internal static object? MultilingualJson(MultilingualText? text)
         {
             if (text == null) return null;
             var items = new Dictionary<string, object?>();
             foreach (var item in PlcGroupOperations.Items(text.Items).Cast<MultilingualTextItem>()) items[item.Language?.Culture?.Name ?? "?"] = item.Text;
             return items;
         }
-        private static string LibraryPathOf(object node, string rootTypeName)
+        internal static string LibraryPathOf(object node, string rootTypeName)
         {
             // Folder path of a type/master copy/folder relative to the library's system folder, by walking Parent names.
             var names = new List<string>(); object? current = (node as IEngineeringInstance)?.Parent;
@@ -156,7 +156,7 @@ namespace TiaMcp.Adapters
             }
             return string.Join("/", names);
         }
-        private static LibraryTypeVersion ExactTypeVersion(LibraryType type, string version)
+        internal static LibraryTypeVersion ExactTypeVersion(LibraryType type, string version)
         {
             var matches = PlcGroupOperations.Items(type.Versions).Cast<LibraryTypeVersion>().Where(v => v.VersionNumber?.ToString() == version).Take(2)
                 .ToArray();
@@ -172,7 +172,7 @@ namespace TiaMcp.Adapters
             return (MasterCopy)(PlcGroupOperations.Find(PlcGroupOperations.Get(folder,"MasterCopies"),parts.Last())
                     ?? throw new PlcSoftwareException("NotFound", "Exact master copy not found."));
         }
-        private static object EngineeringLibraryFolder(object library, string folderPath, string rootProperty)
+        internal static object EngineeringLibraryFolder(object library, string folderPath, string rootProperty)
         {
             // SystemGlobalLibrary.TypeFolder is null (observed on TIA V21): say so instead of the generic "unavailable".
             var folder = library.GetType().GetProperty(rootProperty)?.GetValue(library)
@@ -183,7 +183,7 @@ namespace TiaMcp.Adapters
                     ?? throw new PlcSoftwareException("NotFound", "Library folder not found: " + part);
             return folder;
         }
-        private object ExactMasterCopyPlcSource(string softwarePath, string sourcePath, bool block)
+        internal object ExactMasterCopyPlcSource(string softwarePath, string sourcePath, bool block)
         {
             var plc = EngineeringPlcSession.ExactPlcForEngineering(softwarePath, false);
             var parts = PlcGroupOperations.Parts(sourcePath);

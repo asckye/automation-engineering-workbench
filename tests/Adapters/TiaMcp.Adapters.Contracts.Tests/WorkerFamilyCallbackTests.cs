@@ -23,8 +23,8 @@ public sealed class WorkerFamilyCallbackTests
         Assert.Same(engine.FamilyItem, engine.ResolveEngineeringItem!("Station/CPU"));
         Assert.NotNull(engine.ResolveEngineeringSoftwareContainer!("HMI"));
         Assert.Same(engine.FamilyObject, engine.ResolveEngineeringHmiSoftware!("HMI"));
-        Assert.Equal((engine.FamilyObject, "/Folder/Screen"), engine.ResolveEngineeringHmiScreen!("HMI", "/Folder/Screen"));
-        Assert.Same(engine.FamilyObject, engine.ResolveEngineeringLibraryDevice!("[\"Group\",\"Station\"]"));
+        Assert.Equal((engine.FamilyObject, "/Folder/Screen"), engine.Libraries.ResolveEngineeringHmiScreen!("HMI", "/Folder/Screen"));
+        Assert.Same(engine.FamilyObject, engine.Libraries.ResolveEngineeringLibraryDevice!("[\"Group\",\"Station\"]"));
         Assert.Same(engine.FamilyItem, engine.ResolveUnifiedHmiDeviceItem!("Station/HMI"));
         Assert.Equal((engine.FamilyObject, "/Scripts/Exact%2FName", false),
             engine.EngineeringServices.ResolveEngineeringUnifiedScripts!("/Scripts/Exact%2FName", "HMI", false));
@@ -38,9 +38,9 @@ public sealed class WorkerFamilyCallbackTests
         Assert.Equal("NotFound", failure.Code);
         Assert.Equal(cause.Message, failure.Message);
         Assert.Equal(new[] { "candidate" }, failure.Candidates);
-        Assert.Same(engine.FamilyObject, engine.RenderEngineeringValue!(engine.FamilyObject));
+        Assert.Same(engine.FamilyObject, engine.Libraries.RenderEngineeringValue!(engine.FamilyObject));
         Assert.Same(engine.FamilyObject, engine.EngineeringServices.RenderEngineeringReflectionValue!(engine.FamilyObject));
-        Assert.Equal("option:package", engine.EngineeringLibraryOptionKind!("package"));
+        Assert.Equal("option:package", engine.Libraries.EngineeringLibraryOptionKind!("package"));
         Assert.Equal("Folder/Subfolder", engine.EngineeringBlockGroupPath!(new Siemens.Engineering.SW.Blocks.PlcBlockGroup()));
         Assert.Equal("exact/path", engine.PlcB5ResolvedPath!(engine.FamilyObject));
         Assert.Equal("", engine.PlcB5ResolvedPath!(null));

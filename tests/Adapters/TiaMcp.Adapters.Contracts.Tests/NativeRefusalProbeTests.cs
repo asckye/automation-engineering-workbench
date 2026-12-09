@@ -119,7 +119,7 @@ public sealed class NativeRefusalProbeTests
         var type = new Siemens.Engineering.Library.Types.LibraryType();
         if (selection == "nested") nested.Types.Add(type);
         return MutationEvidenceTests.RunStep("15.1", "SynchronizeLibrary", meta => {
-            PlcFoundationEngine.RequireSelectedTypes(selection == "direct" ? [type] : [folder]);
+            LibraryOperations.RequireSelectedTypes(selection == "direct" ? [type] : [folder]);
             meta["mayHaveChanged"] = !preview;
             return "Selection accepted";
         });

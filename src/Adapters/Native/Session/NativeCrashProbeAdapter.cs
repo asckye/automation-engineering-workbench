@@ -41,7 +41,7 @@ namespace TiaMcp.Adapters
 #endif
             return NativeCrashProbes.Sivarc(CrashProbesEnabled, ReleaseKey, probe, name, () =>
             {
-                var block = ExactMasterCopyPlcSource(softwarePath, blockPath, true) as PlcBlock;
+                var block = domains.Libraries.ExactMasterCopyPlcSource(softwarePath, blockPath, true) as PlcBlock;
                 SivarcPolicy.RequireSupportedBlockClass(block?.GetType().Name ?? "non-code block");
                 return block!;
             }, binding, Diagnostics.AdapterJournal.BeforeProbeStep);
@@ -55,14 +55,15 @@ namespace TiaMcp.Adapters
             return NativeCrashProbes.MasterCopy(CrashProbesEnabled, sourceKind, sourcePath, dryRun, () =>
             {
                 object source = sourceKind switch {
-                    "block" => ExactMasterCopyPlcSource(softwarePath, sourcePath, true),
-                    "plcType" => ExactMasterCopyPlcSource(softwarePath, sourcePath, false),
+                    "block" => domains.Libraries.ExactMasterCopyPlcSource(softwarePath, sourcePath, true),
+                    "plcType" => domains.Libraries.ExactMasterCopyPlcSource(softwarePath, sourcePath, false),
                     "blockGroup" => PlcGroupOperations.Group(EngineeringPlcSession.ExactPlcForEngineering(softwarePath, false).BlockGroup, sourcePath),
                     _ => ProbeTagTable(softwarePath, sourcePath)
                 };
                 return source as IMasterCopySource
                     ?? throw new NotSupportedException("Selected object is not a supported native master-copy source.");
-            }, () => ((MasterCopyFolder)EngineeringLibraryFolder(ExactOpenEngineeringLibrary(libraryName), "", "MasterCopyFolder")).MasterCopies,
+            }, () => ((MasterCopyFolder)LibraryOperations.EngineeringLibraryFolder(ExactOpenEngineeringLibrary(libraryName), "", "MasterCopyFolder"))
+                .MasterCopies,
                 (copies, source) => ((MasterCopyComposition)copies).Create((IMasterCopySource)source), Diagnostics.AdapterJournal.BeforeProbeStep);
         }
 

@@ -107,16 +107,12 @@ namespace TiaMcp.Adapters
     {
         public Func<string, object?>? ResolveEngineeringItem { get; set; }
         public Func<string, object?>? ResolveEngineeringSoftwareContainer { get; set; }
-        public Func<string, string, object>? ResolveEngineeringHmiScreen { get; set; }
-        public Func<string, object>? ResolveEngineeringLibraryDevice { get; set; }
         public Func<string, Siemens.Engineering.HW.DeviceItem?>? ResolveUnifiedHmiDeviceItem { get; set; }
         public Func<Exception, string>? FormatEngineeringException { get; set; }
-        public Func<object, object?>? RenderEngineeringValue { get; set; }
         public Func<string, Dictionary<string, object?>, string>? HmiContentToken { get; set; }
         public Func<string, Func<bool>, bool>? PlcB5AutoOffline { get; set; }
         public Func<object?, string>? PlcB5ResolvedPath { get; set; }
         public Func<string, object>? PlcB5DocumentPreflight { get; set; }
-        public Func<object, string>? EngineeringLibraryOptionKind { get; set; }
         public Func<object, string>? EngineeringBlockGroupPath { get; set; }
         public Action<string?>? EngineeringRecordExportPath { get; set; }
         private IDisposable? unifiedPages;
@@ -145,8 +141,7 @@ namespace TiaMcp.Adapters
         private Siemens.Engineering.HW.Device HardwareLegacyDevice(string path) { FamilyCalls.Add("device:" + path);
             return (Siemens.Engineering.HW.Device)FamilyObject; }
         private Siemens.Engineering.HW.DeviceItem HardwareLegacyItem(string path) { FamilyCalls.Add("item:" + path); return FamilyItem; }
-        private static object DefaultLibraryValue(object value) => value;
-        private static object DefaultHmiSoftware(IPlcOrganisationSession session, string path) => session.GetSoftwareContainer(path).Software;
+        internal static object DefaultHmiSoftware(IPlcOrganisationSession session, string path) => session.GetSoftwareContainer(path).Software;
         private string DefaultUnifiedHmiToken(string scope, Dictionary<string, object?> content)
             => HmiContentTokenPolicy.Compute(_hmiTokenGeneration, scope, content, EngineeringPlcSession.SerializeEvidence);
         private string DefaultB5ContainerPath(object? value) => value == FamilyObject ? "exact/path" : "";

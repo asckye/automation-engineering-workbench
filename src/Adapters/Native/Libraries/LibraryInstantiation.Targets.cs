@@ -19,7 +19,7 @@ using Siemens.Engineering.SW.Units;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class LibraryOperations
     {
         private object LibraryInstantiationCollection(string kind, string software, string path, bool writing)
         {

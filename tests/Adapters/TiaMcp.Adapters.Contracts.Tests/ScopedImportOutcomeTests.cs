@@ -123,7 +123,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
             var dependency = new { Name = "Motor", Versions = versions };
             var root = new { Types = new[] { new { Name = "Valve", Versions = Array.Empty<object>() } },
                 Folders = new[] { new { Name = "Library", Types = new[] { dependency }, Folders = Array.Empty<object>() } } };
-            var proof = PlcFoundationEngine.CaptureLibraryImportEnvironment(null, "None", "None", () => PlcFoundationEngine.LibraryVersionSet(root));
+            var proof = LibraryOperations.CaptureLibraryImportEnvironment(null, "None", "None", () => LibraryOperations.LibraryVersionSet(root));
             Assert.NotNull(proof);
             Assert.True(proof());
             versions[0] = new { VersionNumber = new Version(2, 0) };
@@ -133,9 +133,9 @@ namespace TiaMcp.Adapters.Contracts.Tests
         [Fact]
         public void Unreadable_library_version_snapshot_keeps_an_eligible_count_proof_uncertain()
         {
-            var proof = PlcFoundationEngine.CaptureLibraryImportEnvironment(null, "None", "None", () => throw new InvalidOperationException());
+            var proof = LibraryOperations.CaptureLibraryImportEnvironment(null, "None", "None", () => throw new InvalidOperationException());
             var meta = new Dictionary<string, object?> { ["mayHaveChanged"] = true };
-            PlcFoundationEngine.RecordUnchangedLibraryImport(meta, proof, 1, () => 1, true);
+            LibraryOperations.RecordUnchangedLibraryImport(meta, proof, 1, () => 1, true);
             Assert.Equal(true, meta["mayHaveChanged"]);
         }
 
@@ -152,14 +152,14 @@ namespace TiaMcp.Adapters.Contracts.Tests
             nested.Types.Add(new HardwareObject { Name = "Motor" });
             int libraryTypes = 2;
             bool unreadable = scenario == "before-unreadable";
-            var proof = PlcFoundationEngine.CaptureLibraryImportEnvironment(plc, scenario == "cultures" ? "ActivateInactiveCultures" : "None",
+            var proof = LibraryOperations.CaptureLibraryImportEnvironment(plc, scenario == "cultures" ? "ActivateInactiveCultures" : "None",
                 scenario == "override" ? "Override" : "None", () => unreadable ? throw new InvalidOperationException() : libraryTypes);
             if (scenario == "type-renamed") nested.Types[0].Name = "Replaced";
             if (scenario == "block-added") plc.BlockGroup.Groups.Create("Sibling").Blocks.Add(new OB { Name = "Motor" });
             if (scenario == "library-type-count") libraryTypes++;
             unreadable = scenario == "after-unreadable";
             var meta = new Dictionary<string, object?> { ["mayHaveChanged"] = true };
-            PlcFoundationEngine.RecordUnchangedLibraryImport(meta, proof, 1, () => scenario == "count" ? 2 : 1, false);
+            LibraryOperations.RecordUnchangedLibraryImport(meta, proof, 1, () => scenario == "count" ? 2 : 1, false);
             Assert.Equal(scenario != "unchanged", meta["mayHaveChanged"]);
         }
     }

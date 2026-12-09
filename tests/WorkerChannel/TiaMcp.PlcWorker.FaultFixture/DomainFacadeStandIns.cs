@@ -9,6 +9,7 @@ namespace TiaMcp.Adapters
     public sealed class OnlineOperations { }
     public sealed class OptionalProductOperations { }
     public sealed class EngineeringServicesOperations { }
+    public sealed class LibraryOperations { }
 
     public sealed partial class PlcFoundationEngine
     {
@@ -17,5 +18,6 @@ namespace TiaMcp.Adapters
         internal OnlineOperations Online => throw new NotSupportedException();
         internal OptionalProductOperations OptionalProducts => throw new NotSupportedException();
         internal EngineeringServicesOperations EngineeringServices => throw new NotSupportedException();
+        internal LibraryOperations Libraries => throw new NotSupportedException();
     }
 }

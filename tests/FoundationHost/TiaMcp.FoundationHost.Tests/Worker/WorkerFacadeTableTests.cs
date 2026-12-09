@@ -156,6 +156,7 @@ public sealed class WorkerFacadeTableTests
     [InlineData("engineering-services", "CommitEngineeringTransaction", "TiaMcp.Adapters.EngineeringServicesOperations")]
     [InlineData("engineering-services", "DisposeEngineeringTransaction", "TiaMcp.Adapters.EngineeringServicesOperations")]
     [InlineData("openness-reflection", "ExecuteOpennessReflection", "TiaMcp.Adapters.EngineeringServicesOperations")]
+    [InlineData("libraries", "ExecuteLibrary", "TiaMcp.Adapters.LibraryOperations")]
     // ARCH-4C-1: the project-text probe stays a worker facade; its constructor now takes the engineering-services facade.
     [InlineData("diagnostics", "ReadProbeProjectTexts", "TiaMcp.PlcWorker.ProjectTextProbeWorker")]
     public void Moved_rows_name_their_domain_facade(string prefix, string name, string facade)

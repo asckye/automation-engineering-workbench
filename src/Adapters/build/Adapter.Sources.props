@@ -199,6 +199,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Libraries/LibraryInstantiation.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Libraries/LibraryInstantiation.Targets.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Libraries/LibraryWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Libraries/LibraryOperations.Ports.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringEvidence.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringFileOutput.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringTransaction.cs" />

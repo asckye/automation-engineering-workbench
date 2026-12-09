@@ -28,17 +28,18 @@ namespace TiaMcp.Adapters
         private IPlcOrganisationSession? EngineeringPlcOrganisationSession => domains.Engine.EngineeringPlcOrganisationSession;
         private HardwareAddressingReply RunEngineeringServicesStep(string tool, Func<Dictionary<string, object?>, string> action,
             bool requiresProject = true) => domains.Steps.RunEngineeringServicesStep(tool, action, requiresProject);
-        // Still engine members until their domain steps (ARCH-4C-2 Libraries, ARCH-4C-5 project lifecycle, ARCH-4D-5a/b Hardware).
+        // Still engine members until their domain steps (ARCH-4C-5 project lifecycle, ARCH-4D-5a/b Hardware).
         private IDisposable HardwareEditAccess() => domains.Engine.HardwareEditAccess();
         private bool HardwareProjectMissing() => domains.Engine.HardwareProjectMissing();
         private HardwareObject ExactHardware(string[] devicePath, string[] itemPath) => domains.Engine.ExactHardware(devicePath, itemPath);
         private Device? HardwareResolveDevice(string path) => domains.Engine.HardwareResolveDevice(path);
         private DeviceItem? HardwareResolveItem(string path) => domains.Engine.HardwareResolveItem(path);
         private EngineeringProject ExactOpenProject(string selector) => domains.Engine.ExactOpenProject(selector);
-        private object? LibraryValue(object? value) => domains.Engine.LibraryValue(value);
-        private static object? FindExistingByName(object collection, string name) => PlcFoundationEngine.FindExistingByName(collection, name);
         private static object? TryGetPropertyValue(object obj, params string[] propertyNames)
             => PlcFoundationEngine.TryGetPropertyValue(obj, propertyNames);
-        private static TiaMcp.Adapters.Reflection.ReflectionSession LibraryReflectionValues => PlcFoundationEngine.LibraryReflectionValues;
+        // Owned by LibraryOperations since ARCH-4C-2.
+        private object? LibraryValue(object? value) => domains.Libraries.LibraryValue(value);
+        private static object? FindExistingByName(object collection, string name) => LibraryOperations.FindExistingByName(collection, name);
+        private static TiaMcp.Adapters.Reflection.ReflectionSession LibraryReflectionValues => LibraryOperations.LibraryReflectionValues;
     }
 }

@@ -77,6 +77,7 @@ namespace TiaMcp.Adapters
             Online = domains.Online = new OnlineOperations(domains);
             OptionalProducts = domains.OptionalProducts = new OptionalProductOperations(domains);
             EngineeringServices = domains.EngineeringServices = new EngineeringServicesOperations(domains);
+            Libraries = domains.Libraries = new LibraryOperations(domains);
         }
 
         // Domain facades the worker registry binds (ARCH-4 plan section 1.3, recipe R5).
@@ -85,6 +86,7 @@ namespace TiaMcp.Adapters
         public OnlineOperations Online { get; }
         public OptionalProductOperations OptionalProducts { get; }
         public EngineeringServicesOperations EngineeringServices { get; }
+        public LibraryOperations Libraries { get; }
 
         void ISessionGate.RequireNotDisposed() { if (disposed) throw new ObjectDisposedException(nameof(PlcFoundationEngine)); }
         void ISessionGate.RequireActive() => disconnect.RequireActive();

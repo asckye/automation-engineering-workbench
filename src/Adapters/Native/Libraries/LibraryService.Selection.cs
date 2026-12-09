@@ -6,7 +6,7 @@ using TiaMcp.Adapters.Native.Plc;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class LibraryOperations
     {
         internal static (string Name, object Collection, object? Target) SelectLibraryFolder(string path, string action, System.Func<string, object> parentAt)
         {
