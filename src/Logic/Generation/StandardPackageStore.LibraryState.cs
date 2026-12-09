@@ -110,6 +110,16 @@ namespace TiaMcp.Logic.Generation
 
         private const int AccessDenied = 5, SharingViolation = 32, LockViolation = 33;
 
+        // Readers that list packages read the switches before and after the walk; a key disabled in either read stays disabled.
+        // An installer writes the key before it publishes and a remover deletes the directory before it drops the key, so a
+        // package the walk saw had its key in one of the two reads.
+        private static LibraryState AroundWalk(LibraryState before, LibraryState after)
+        {
+            if (before.Error != null) return before;
+            after.Disabled.UnionWith(before.Disabled);
+            return after;
+        }
+
         private static JsonObject StateError(string statePath, string message) => new JsonObject { ["path"] = statePath, ["message"] = message };
 
         private JsonObject SwitchLibrary(string action, string packageId, string version, bool dryRun, string expectedPlanHash)
@@ -171,6 +181,9 @@ namespace TiaMcp.Logic.Generation
             var json = new JsonObject { ["schemaVersion"] = state.Pending.Count == 0 ? 1 : 2, ["disabled"] = DisabledKeys(state) };
             if (state.Pending.Count > 0) json["pending"] = new JsonArray(state.Pending.Select(r => (JsonNode)JsonValue.Create(r)!).ToArray());
             byte[] bytes = CanonicalJson.Encode(CanonicalJson.Parse(json.ToJsonString()));
+            // Never write a file the reader would treat as malformed.
+            if (bytes.Length > MaximumStateBytes)
+                throw new IOException("The component library state would exceed " + MaximumStateBytes + " bytes; it was not changed.");
             var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None);
             try
             {

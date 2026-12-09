@@ -29,13 +29,13 @@ namespace TiaMcp.Logic.Generation
         // Runs between the package walk and the state read (tests only).
         internal static readonly System.Threading.AsyncLocal<Action?> AfterLibraryWalkForTests = new();
 
-        // Built per request: no cache, index file or background scan. Packages are walked before the state is read: a writer
-        // records a disabled key before it publishes the directory, so a package seen here has its switch in the state read after.
+        // Built per request: no cache, index file or background scan. The switches are read around the package walk (AroundWalk).
         internal LibraryIndex EnabledIndex()
         {
+            var before = ReadLibraryState();
             var entries = Inventory();
             AfterLibraryWalkForTests.Value?.Invoke();
-            var state = ReadLibraryState();
+            var state = AroundWalk(before, ReadLibraryState());
             var index = new LibraryIndex { StateError = state.Error };
             var cards = new List<LibraryCard>();
             foreach (var entry in entries.Where(e => IsComponentLibrary(e.Package) && state.Enabled(LibraryKey(e.Package))))
@@ -106,9 +106,11 @@ namespace TiaMcp.Logic.Generation
             if (Attributes(userRoot, optionalProbe: true) == null) return none;
             string stamp;
             string[] directories;
+            LibraryState before;
             try
             {
                 Safe(userRoot);
+                before = ReadLibraryState(Path.Combine(userRoot, "library-state.json"));
                 var root = new DirectoryInfo(userRoot);
                 var state = new FileInfo(Path.Combine(userRoot, "library-state.json"));
                 var first = root.EnumerateDirectories().Take(MaximumPackages + 1).ToArray();
@@ -128,7 +130,7 @@ namespace TiaMcp.Logic.Generation
             lock (SummaryLock)
             {
                 if (summaryMemo is { } memo && memo.Root == userRoot && memo.Stamp == stamp) return (memo.Json, memo.Ids);
-                string? json = ComputeSummary(userRoot, directories, skipped, out bool complete, out string[] ids);
+                string? json = ComputeSummary(userRoot, before, directories, skipped, out bool complete, out string[] ids);
                 // A failed entry or a version directory without package.json may be a package still being copied in place,
                 // which the first-level stamp does not see: recompute next time.
                 summaryMemo = complete ? (userRoot, stamp, json, ids) : null;
@@ -136,7 +138,8 @@ namespace TiaMcp.Logic.Generation
             }
         }
 
-        private static string? ComputeSummary(string userRoot, string[] directories, IList<string>? skipped, out bool complete, out string[] ids)
+        private static string? ComputeSummary(string userRoot, LibraryState before, string[] directories, IList<string>? skipped, out bool complete,
+            out string[] ids)
         {
             complete = true;
             ids = Array.Empty<string>();
@@ -170,9 +173,9 @@ namespace TiaMcp.Logic.Generation
                 }
                 found.AddRange(packages);
             }
-            // The state is read after the walk, as in EnabledIndex.
+            // The switches are read around the walk, as in EnabledIndex.
             AfterLibraryWalkForTests.Value?.Invoke();
-            var state = ReadLibraryState(Path.Combine(userRoot, "library-state.json"));
+            var state = AroundWalk(before, ReadLibraryState(Path.Combine(userRoot, "library-state.json")));
             if (state.Error != null) { skipped?.Add((string?)state.Error["message"] ?? "Unreadable library state."); return null; }
             foreach (var package in found)
             {

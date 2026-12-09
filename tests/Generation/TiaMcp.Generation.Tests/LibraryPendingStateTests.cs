@@ -161,6 +161,62 @@ public sealed class LibraryPendingStateTests : IDisposable
     }
 
     [Fact]
+    public void Search_summary_and_picks_never_show_a_disabled_package_being_removed()
+    {
+        Install(Store.UserRoot);
+        Write(Path.Combine(Store.UserRoot, "example.other", PackageVersion), (m, _) => m["id"] = "example.other");
+        Manage("disable", "example.other");
+        string disabled = File.ReadAllText(StateFile);
+        var packages = WithRemovalBetweenReads(() => Store.Search("valve"))["matches"]!.AsArray().Select(m => (string?)m!["package"]);
+        Assert.Equal(new[] { Id }, packages.Distinct().ToArray());
+        Reinstall();
+        Assert.Equal("""{"enabled":["example.components@1.0.0:6"]}""",
+            WithRemovalBetweenReads(() => StandardPackageStore.LibrarySummary(Store.UserRoot)!).ToJsonString());
+        Reinstall();
+        Store.AddPending("lib:example.other/FB_Valve2Pos");
+        Assert.False((bool?)WithRemovalBetweenReads(Store.ReadPending)["pending"]![0]!["available"]);
+
+        void Reinstall()
+        {
+            Write(Path.Combine(Store.UserRoot, "example.other", PackageVersion), (m, _) => m["id"] = "example.other");
+            File.WriteAllText(StateFile, disabled);
+        }
+        // The disabled package is removed (directory, then its key) between the package walk and the second state read.
+        JsonObject WithRemovalBetweenReads(Func<JsonObject> read)
+        {
+            StandardPackageStore.AfterLibraryWalkForTests.Value = () =>
+            {
+                StandardPackageStore.AfterLibraryWalkForTests.Value = null;
+                Manage("remove", "example.other");
+            };
+            try { return read(); }
+            finally { StandardPackageStore.AfterLibraryWalkForTests.Value = null; }
+        }
+    }
+
+    [Fact]
+    public void Writers_refuse_a_state_over_64_KiB_and_leave_the_file_unchanged()
+    {
+        Install(Store.UserRoot);
+        // 17 disabled keys of about 4000 characters exceed the cap; 16 stay below it.
+        var ids = Enumerable.Range(1, 17).Select(i => "example.long" + i.ToString("00", System.Globalization.CultureInfo.InvariantCulture)
+            + new string('x', 3990)).ToArray();
+        for (int i = 0; i < ids.Length; i++)
+        {
+            string id = ids[i];
+            Write(Path.Combine(Store.UserRoot, "long" + i.ToString("00", System.Globalization.CultureInfo.InvariantCulture), PackageVersion),
+                (m, _) => m["id"] = id);
+        }
+        foreach (var id in ids.Take(16)) Manage("disable", id);
+        string before = File.ReadAllText(StateFile);
+        Assert.InRange(Encoding.UTF8.GetByteCount(before), 60 * 1024, 64 * 1024);
+        Assert.Contains("65536", Assert.Throws<IOException>(() => Manage("disable", ids[16])).Message, StringComparison.Ordinal);
+        Assert.Equal(before, File.ReadAllText(StateFile));
+        Assert.Null(Store.List()["stateError"]);
+        Assert.Empty(Directory.EnumerateFiles(Store.UserRoot, ".library-state-*"));
+    }
+
+    [Fact]
     public void Concurrent_picks_and_switches_from_two_stores_keep_both_effects()
     {
         Install(Store.UserRoot);

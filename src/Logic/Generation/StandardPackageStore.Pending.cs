@@ -45,8 +45,9 @@ namespace TiaMcp.Logic.Generation
         // pending[]: ref and available (its package is an enabled component library, as GetSessionState applies it).
         public JsonObject ReadPending()
         {
+            var before = ReadLibraryState();
             var entries = Inventory();
-            return PendingResult(ReadLibraryState(), entries);
+            return PendingResult(ReadLibraryState(), entries, before);
         }
 
         public JsonObject AddPending(string reference)
@@ -54,12 +55,13 @@ namespace TiaMcp.Logic.Generation
             string text = reference ?? "";
             if (PendingReferenceError(text) is string error) throw new ArgumentException(error, nameof(reference));
             string id = PendingPackageId(text);
-            if (!Inventory().Where(e => IsComponentLibrary(e.Package) && e.Package.Manifest.Id == id)
-                .Any(e => LibraryInterfaceIndexer.Index(e.Package).Cards.Any(c => c.Reference == text)))
-                throw new ArgumentException(text + " is not a block of an installed component library.", nameof(reference));
             return UpdatePending(state =>
             {
                 if (state.Pending.Contains(text, StringComparer.Ordinal)) return false;
+                // Checked under the lock, so a removal (which holds it too) cannot leave a pick of a block that is gone.
+                if (!Inventory().Where(e => IsComponentLibrary(e.Package) && e.Package.Manifest.Id == id)
+                    .Any(e => LibraryInterfaceIndexer.Index(e.Package).Cards.Any(c => c.Reference == text)))
+                    throw new ArgumentException(text + " is not a block of an installed component library.", nameof(reference));
                 if (state.Pending.Count >= MaximumPending)
                     throw new InvalidOperationException("The pick list holds at most " + MaximumPending + " blocks; remove one first.");
                 state.Pending.Add(text);
@@ -78,6 +80,7 @@ namespace TiaMcp.Logic.Generation
 
         private JsonObject UpdatePending(Func<LibraryState, bool> change)
         {
+            var before = ReadLibraryState();
             var entries = Inventory();
             var state = WithLibraryStateLock(true, () =>
             {
@@ -87,15 +90,16 @@ namespace TiaMcp.Logic.Generation
                 if (change(current)) WriteLibraryState(current);
                 return current;
             });
-            return PendingResult(state, entries);
+            return PendingResult(state, entries, before);
         }
 
-        // entries are walked before the state is read (see EnabledIndex).
-        private static JsonObject PendingResult(LibraryState state, Entry[] entries)
+        // The switches are read around the walk of entries (see AroundWalk); before only narrows availability, it is never written.
+        private static JsonObject PendingResult(LibraryState state, Entry[] entries, LibraryState before)
         {
             var enabled = new HashSet<string>(StringComparer.Ordinal);
             if (state.Pending.Count > 0)
-                enabled.UnionWith(entries.Where(e => IsComponentLibrary(e.Package) && state.Enabled(LibraryKey(e.Package)))
+                enabled.UnionWith(entries.Where(e => IsComponentLibrary(e.Package) && state.Enabled(LibraryKey(e.Package))
+                    && before.Enabled(LibraryKey(e.Package)))
                     .Select(e => e.Package.Manifest.Id));
             var result = new JsonObject { ["pending"] = new JsonArray(state.Pending.Select(r => (JsonNode)new JsonObject {
                 ["ref"] = r, ["available"] = enabled.Contains(PendingPackageId(r)) }).ToArray()) };
