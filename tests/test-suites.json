@@ -166,17 +166,17 @@
   },
   "adapter-contracts": {
     "project": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
-    "minimumPassed": 1871,
+    "minimumPassed": 1874,
     "maximumSkipped": 0,
     "arguments": [],
     "platforms": {
       "linux": {
-        "minimumPassed": 1853,
+        "minimumPassed": 1857,
         "maximumSkipped": 3,
         "reason": "Three new Studio STA ownership/reentry checks require Windows."
       },
       "macos": {
-        "minimumPassed": 1853,
+        "minimumPassed": 1857,
         "maximumSkipped": 3,
         "reason": "Three new Studio STA ownership/reentry checks require Windows."
       }

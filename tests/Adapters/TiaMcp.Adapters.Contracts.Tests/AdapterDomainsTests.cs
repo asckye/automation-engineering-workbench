@@ -48,4 +48,29 @@ public sealed class AdapterDomainsTests
         Assert.Same(engine.Online, engine.DomainsForTest.Online);
         Assert.Same(engine.Online, engine.Online);
     }
+
+    // ARCH-4B-2 and 4B-3: the same for the version-control, Safety and optional-product facades.
+    [Theory]
+    [InlineData("VersionControl")]
+    [InlineData("Safety")]
+    [InlineData("OptionalProducts")]
+    public void Domain_facade_is_built_once_and_shared_with_the_domains(string facade)
+    {
+        var engine = new PlcFoundationEngine("21");
+        Func<object> fromEngine = facade switch
+        {
+            "VersionControl" => () => engine.VersionControl,
+            "Safety" => () => engine.Safety,
+            _ => () => engine.OptionalProducts
+        };
+        object fromDomains = facade switch
+        {
+            "VersionControl" => engine.DomainsForTest.VersionControl,
+            "Safety" => engine.DomainsForTest.Safety,
+            _ => engine.DomainsForTest.OptionalProducts
+        };
+        Assert.NotNull(fromEngine());
+        Assert.Same(fromEngine(), fromDomains);
+        Assert.Same(fromEngine(), fromEngine());
+    }
 }

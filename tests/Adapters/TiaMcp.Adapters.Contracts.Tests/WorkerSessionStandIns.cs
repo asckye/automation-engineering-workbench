@@ -77,6 +77,9 @@ namespace TiaMcp.Adapters {
         private readonly AdapterDomains domains;
         internal AdapterDomains DomainsForTest => domains;
         public OnlineOperations Online { get; }
+        public VersionControlOperations VersionControl { get; }
+        public SafetyOperations Safety { get; }
+        public OptionalProductOperations OptionalProducts { get; }
         private sealed class StandInSessionGate : ISessionGate
         {
             public void RequireNotDisposed() { }
@@ -109,7 +112,10 @@ namespace TiaMcp.Adapters {
             sessionContext = new OpennessSessionContext(release, Environment.CurrentManagedThreadId, new StandInSessionGate(), lifecycle);
             domains = new AdapterDomains(sessionContext, this);
             domains.Steps = new EngineeringSteps(domains);
+            VersionControl = domains.VersionControl = new VersionControlOperations(domains);
+            Safety = domains.Safety = new SafetyOperations(domains);
             Online = domains.Online = new OnlineOperations(domains);
+            OptionalProducts = domains.OptionalProducts = new OptionalProductOperations(domains);
             ProjectConnectionCreated = connection => { portal = connection; AdoptCreatedProjectLifecycleProcess(Environment.ProcessId, Ticks); };
             ProjectRetrieved = AdoptProjectLifecycleRetrieved;
             ProjectSavedAs = RefreshProjectLifecyclePath;
