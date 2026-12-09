@@ -12796,6 +12796,28 @@
           "identifier": "TiaMcp.SourceContracts.Tests.ReadOnlySourceContracts/SupplementaryReadsUseExplicitSourcesTypedAccessAndReadOnlyDispatch( ):95a87da3d207ac039bb268ec196cec6a8fcd82292d7ab0c5db6580013c010b02:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-4B-3",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056), step 4B-3 (online and optional-product facades moved off PlcFoundationEngine). WorkerFamilyCallbackTests reads OnlinePlcs/OnlineLog on engine.Online, the same instance the dispatcher invokes, with the same assertions; WorkerFacadeTableTests.FacadeOf_resolves_shared_names_by_prefix now expects TiaMcp.Adapters.OnlineOperations because the plc-online registry row itself moved (also pinned by the new Moved_rows_name_their_domain_facade theory). Native call sites on all eight releases are unchanged. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):09e6273fe9ef41cc0111e65682db1cc19bbe3e6eef3a91d156b1f9e994982acd:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):35782a984145410d14be0af27796677e47e4c57e474020199fb4834a1f003798:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/WorkerFacadeTableTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.WorkerFacadeTableTests/FacadeOf_resolves_shared_names_by_prefix( ):068f0a26807f5d5f71b90087bb8710b17c738ab07128402e163ae7761602a11c:1"
+        }
+      ]
     }
   ]
 }
