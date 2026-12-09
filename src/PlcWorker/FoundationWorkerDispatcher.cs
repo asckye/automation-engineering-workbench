@@ -61,7 +61,7 @@ namespace TiaMcp.PlcWorker
             engine.ExecutePlcVerifiedWorkflow = PlcVerifiedImportBridge.Execute;
             engine.CollectPlcCompilerEvidence = PlcVerifiedImportBridge.Compiler;
 #if HMI_UNIFIED
-            TiaMcpServer.Siemens.Services.UnifiedWorkerCodecs.Configure(engine);
+            TiaMcpServer.Siemens.Services.UnifiedWorkerCodecs.Configure(engine.Hmi);
 #endif
             // Only this application's typed facades are reflected; no arbitrary Siemens
             // type/member names or object handles are accepted on the wire. One registry per release binds each row to its instance.
@@ -74,6 +74,7 @@ namespace TiaMcp.PlcWorker
                 (typeof(OptionalProductOperations), () => engine.OptionalProducts, false),
                 (typeof(EngineeringServicesOperations), () => engine.EngineeringServices, false),
                 (typeof(LibraryOperations), () => engine.Libraries, false),
+                (typeof(HmiOperations), () => engine.Hmi, false),
                 (probe.GetType(), () => probe, false),
                 (typeof(plcsim::TiaMcp.PlcWorker.Runtime.PlcSimAdvancedAdapter), () => PlcSimAdvancedWorkerModule.Adapter, true) }));
         }

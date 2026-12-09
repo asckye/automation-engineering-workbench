@@ -40,7 +40,7 @@ internal static class RefusalStampFixture
         if (method.EndsWith(".ExecuteUnified", StringComparison.Ordinal) && scenario == "after-dynamization-write")
         {
             var request = System.Text.Json.JsonSerializer.Deserialize<UnifiedRequest>(JsonNode.Parse(arguments)!["request"]!.ToJsonString())!;
-            return WorkerJson.Serialize(new nativewrites::TiaMcp.Adapters.PlcFoundationEngine().ExecuteUnified(request, request.DryRun));
+            return WorkerJson.Serialize(new nativewrites::TiaMcp.Adapters.PlcFoundationEngine().Hmi.ExecuteUnified(request, request.DryRun));
         }
         if (method.EndsWith(".ExecuteHmi", StringComparison.Ordinal))
         {

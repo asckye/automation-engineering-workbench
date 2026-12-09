@@ -1,4 +1,5 @@
 using TiaMcp.Adapters.Contracts;
+using TiaMcp.Adapters.Native.Hmi;
 
 namespace TiaMcp.Adapters
 {
@@ -7,14 +8,43 @@ namespace TiaMcp.Adapters
         public string ReleaseKey => "21";
         private SafetyOperations? safety;
         public SafetyOperations Safety => safety ??= new SafetyOperations(this);
+        private HmiOperations? hmi;
+        public HmiOperations Hmi => hmi ??= new HmiOperations(this);
         internal Func<Exception, PlcSoftwareFailure>? EngineeringReflectionFailure => null;
         public HmiMessage NativeReply { get; set; } = new();
         public bool NativeMayHaveChanged { get; set; }
         public Exception? LookupFailure { get; set; }
         public int NativeCalls { get; set; }
+        // The ambient HMI statics seen inside the last native call; HmiValues and friends are internal to this fixture, so tests seed
+        // and read them here.
+        public object?[] AmbientInCall { get; internal set; } = Array.Empty<object?>();
+        public static object?[] Ambient() => new object?[] { HmiValues.Renderer, HmiValues.ExportFailure, HmiValues.TraceWriter,
+            UnifiedHmiAccess.Inputs, HmiExactAccess.ContentToken };
+        public static void SetAmbient(Func<Dictionary<string, object?>, string>? renderer, Action<Exception>? exportFailure,
+            Action<string, string>? traceWriter, Dictionary<string, UnifiedHmiInput>? inputs,
+            Func<string, Dictionary<string, object?>, string>? token)
+        {
+            HmiValues.Renderer = renderer; HmiValues.ExportFailure = exportFailure; HmiValues.TraceWriter = traceWriter;
+            UnifiedHmiAccess.Inputs = inputs; HmiExactAccess.ContentToken = token;
+        }
         internal FakeSession EngineeringPlcSession { get; } = new();
         internal Action<string, string>? WriteEngineeringHmiTrace => null;
         internal void Check() { }
+    }
+
+    // Stand-in for src/Adapters/Native/Hmi/HmiOperations.Ports.cs (ARCH-4C-3 moved HmiWorker.cs and UnifiedHmiWorker.cs into
+    // HmiOperations): the linked files reach the same shim names, answered by the engine stand-in above as before.
+    public sealed partial class HmiOperations
+    {
+        private readonly PlcFoundationEngine engine;
+        internal HmiOperations(PlcFoundationEngine engine) => this.engine = engine;
+        private string ReleaseKey => engine.ReleaseKey;
+        private PlcFoundationEngine Engine => engine;
+        private void Check() => engine.Check();
+        private FakeSession EngineeringPlcSession => engine.EngineeringPlcSession;
+        private Action<string, string>? WriteEngineeringHmiTrace => engine.WriteEngineeringHmiTrace;
+        private Func<Exception, PlcSoftwareFailure>? EngineeringReflectionFailure => engine.EngineeringReflectionFailure;
+        // The real one lives in UnifiedHmiHardware.cs, which this fixture does not link.
         internal string UnifiedHmiToken(string scope, Dictionary<string, object?> content) => "fixture-token";
     }
 
@@ -34,6 +64,7 @@ namespace TiaMcp.Adapters.Native.Hmi
         internal bool MayHaveChanged => engine.NativeMayHaveChanged;
         internal HmiMessage Invoke()
         {
+            engine.AmbientInCall = TiaMcp.Adapters.PlcFoundationEngine.Ambient();
             if (engine.LookupFailure != null) throw engine.LookupFailure;
             engine.NativeCalls++;
             return engine.NativeReply;

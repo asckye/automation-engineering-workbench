@@ -26,7 +26,7 @@ public sealed class ReturnedWriteOutcomeTests
             LookupFailure = AdapterPreconditionException.NotFound("Fixture target unavailable.", "softwarePath") };
         var service = new Services.HmiExchangeService((_, args) => {
             var request = args["request"]!.Deserialize<HmiRequest>()!;
-            return JsonSerializer.SerializeToNode(engine.ExecuteHmi(request, request.DryRun));
+            return JsonSerializer.SerializeToNode(engine.Hmi.ExecuteHmi(request, request.DryRun));
         }, () => "Project.ap15_1");
         var tools = new Host.HmiExchangeTools(service);
         JsonNode Run() => (tool switch {
@@ -54,7 +54,7 @@ public sealed class ReturnedWriteOutcomeTests
             LookupFailure = AdapterPreconditionException.NotFound("Fixture target unavailable.", "softwarePath") };
         var service = new Services.HmiDescribeService((_, args) => {
             var request = args["request"]!.Deserialize<HmiRequest>()!;
-            return JsonSerializer.SerializeToNode(engine.ExecuteHmi(request, request.DryRun));
+            return JsonSerializer.SerializeToNode(engine.Hmi.ExecuteHmi(request, request.DryRun));
         }, () => "Project.ap15_1");
         var tools = new Host.HmiDescribeTools(service);
         var body = (tool switch {

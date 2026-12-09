@@ -29,17 +29,17 @@ namespace TiaMcp.Adapters
             ResolveEngineeringDevice = path => HardwareLegacyDevice(path);
             ResolveEngineeringItem = path => HardwareLegacyItem(path);
             ResolveEngineeringSoftwareContainer = path => session.ReadContainer(path);
-            ResolveEngineeringHmiSoftware = path => DefaultHmiSoftware(session, path);
+            ResolveEngineeringHmiSoftware = path => HmiOperations.DefaultHmiSoftware(session, path);
             domains.Libraries.ResolveEngineeringHmiScreen = (software, screen) => HmiExactAccess.Screen(ResolveEngineeringHmiSoftware(software), screen);
             domains.Libraries.ResolveEngineeringLibraryDevice = path => session.ExactEngineeringHardware(devicePath(path), Array.Empty<string>());
-            ResolveUnifiedHmiDeviceItem = path => HardwareLegacyItem(path);
+            domains.Hmi.ResolveUnifiedHmiDeviceItem = path => HardwareLegacyItem(path);
             domains.EngineeringServices.ResolveEngineeringUnifiedScripts = (path, software, collection) =>
                 UnifiedScriptAccess.Resolve(ResolveEngineeringHmiSoftware, path, software, collection);
             FormatEngineeringException = error => error.ToString();
             domains.EngineeringServices.EngineeringReflectionFailure = DefaultEngineeringFailure;
             domains.Libraries.RenderEngineeringValue = LibraryOperations.DefaultLibraryValue;
             domains.EngineeringServices.RenderEngineeringReflectionValue = LibraryOperations.DefaultLibraryValue;
-            HmiContentToken = DefaultUnifiedHmiToken;
+            domains.Hmi.HmiContentToken = domains.Hmi.DefaultUnifiedHmiToken;
             HmiReadFault = RecordHmiFaultCore;
             ReadEngineeringHmiReadFault = () => hmiReadFault == null ? null
                 : (Dictionary<string, object?>)HmiValues.DeepClone(hmiReadFault)!;
@@ -64,12 +64,12 @@ namespace TiaMcp.Adapters
                 sessionContext.AddObserver(new SessionResetObserver(() =>
                 {
                     hmiReadFault = null;
-                    _hmiTokenGeneration = Guid.NewGuid().ToString("N");
+                    domains.Hmi._hmiTokenGeneration = Guid.NewGuid().ToString("N");
                 }));
                 sessionContext.AddObserver(new SessionResetObserver(() => domains.EngineeringServices.reflectionLookupPaths = null));
                 sessionContext.AddObserver(new SessionResetObserver(() => _workerAnalysisExportPath = null));
 #if HMI_UNIFIED
-                sessionContext.AddObserver(new SessionResetObserver(() => { unifiedPages?.Dispose(); unifiedPages = null; }));
+                sessionContext.AddObserver(new SessionResetObserver(() => { domains.Hmi.unifiedPages?.Dispose(); domains.Hmi.unifiedPages = null; }));
 #endif
                 _workerFamilyObserversRegistered = true;
             }

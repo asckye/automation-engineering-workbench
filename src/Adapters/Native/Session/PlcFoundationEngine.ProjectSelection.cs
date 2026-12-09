@@ -58,9 +58,9 @@ namespace TiaMcp.Adapters
             lifecycle.Bound(full,false,session);
             RestoreSecondaryRecord(reference, recordedSecondaryProcessId, recordedSecondaryProcessStartTicks);
             if (sessionContext.HasObservers) sessionContext.ResetObservers();
-            else { hmiReadFault = null; _hmiTokenGeneration = Guid.NewGuid().ToString("N"); }
+            else domains.Hmi.ResetReadFaultAndToken();
 #if HMI_UNIFIED
-            unifiedPages?.Dispose(); unifiedPages = null;
+            domains.Hmi.unifiedPages?.Dispose(); domains.Hmi.unifiedPages = null;
 #endif
             return Mutation("BindProject",false);
         }

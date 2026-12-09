@@ -25,7 +25,7 @@ public sealed class WorkerFamilyCallbackTests
         Assert.Same(engine.FamilyObject, engine.ResolveEngineeringHmiSoftware!("HMI"));
         Assert.Equal((engine.FamilyObject, "/Folder/Screen"), engine.Libraries.ResolveEngineeringHmiScreen!("HMI", "/Folder/Screen"));
         Assert.Same(engine.FamilyObject, engine.Libraries.ResolveEngineeringLibraryDevice!("[\"Group\",\"Station\"]"));
-        Assert.Same(engine.FamilyItem, engine.ResolveUnifiedHmiDeviceItem!("Station/HMI"));
+        Assert.Same(engine.FamilyItem, engine.Hmi.ResolveUnifiedHmiDeviceItem!("Station/HMI"));
         Assert.Equal((engine.FamilyObject, "/Scripts/Exact%2FName", false),
             engine.EngineeringServices.ResolveEngineeringUnifiedScripts!("/Scripts/Exact%2FName", "HMI", false));
         Assert.Equal((engine.FamilyObject, "/Scripts", true), engine.EngineeringServices.ResolveEngineeringUnifiedScripts!("/Scripts", "HMI", true));
@@ -34,7 +34,7 @@ public sealed class WorkerFamilyCallbackTests
 
         var cause = new PlcSoftwareException("NotFound", "exact object missing", new[] { "candidate" });
         Assert.Equal(cause.ToString(), engine.FormatEngineeringException!(cause));
-        var failure = engine.EngineeringReflectionFailure!(cause);
+        var failure = engine.EngineeringServices.EngineeringReflectionFailure!(cause);
         Assert.Equal("NotFound", failure.Code);
         Assert.Equal(cause.Message, failure.Message);
         Assert.Equal(new[] { "candidate" }, failure.Candidates);
@@ -162,40 +162,40 @@ public sealed class WorkerFamilyCallbackTests
         var engine = Create(release);
         Bind(engine);
         var content = new Dictionary<string, object?> { ["kind"] = "InspectionSnapshot", ["elapsedMs"] = 1, ["nodes"] = new[] { "first" } };
-        string original = engine.HmiContentToken!("screen", content);
+        string original = engine.Hmi.HmiContentToken!("screen", content);
         content["elapsedMs"] = 999;
-        Assert.Equal(original, engine.HmiContentToken!("screen", content));
+        Assert.Equal(original, engine.Hmi.HmiContentToken!("screen", content));
         Assert.Equal(999, content["elapsedMs"]);
-        Assert.NotEqual(original, engine.HmiContentToken!("other screen", content));
+        Assert.NotEqual(original, engine.Hmi.HmiContentToken!("other screen", content));
         engine.RefreshWorkerSessionBinding();
-        Assert.Equal(original, engine.HmiContentToken!("screen", content));
+        Assert.Equal(original, engine.Hmi.HmiContentToken!("screen", content));
         engine.ReplaceProjectHandle(engine.NewProject("ActualName"));
         engine.RefreshWorkerSessionBinding();
-        string replacement = engine.HmiContentToken!("screen", content);
+        string replacement = engine.Hmi.HmiContentToken!("screen", content);
         Assert.NotEqual(original, replacement);
         engine.ProjectSavedAs!();
-        string saved = engine.HmiContentToken!("screen", content);
+        string saved = engine.Hmi.HmiContentToken!("screen", content);
         Assert.NotEqual(replacement, saved);
         engine.EngineeringServices.UpdateEngineeringReflectionLookupPaths!("paths");
         engine.EngineeringRecordExportPath!("file.xml");
         engine.HmiReadFault!(new Dictionary<string, object?> { ["error"] = "fault" });
         engine.ProjectReleased!();
-        Assert.NotEqual(saved, engine.HmiContentToken!("screen", content));
+        Assert.NotEqual(saved, engine.Hmi.HmiContentToken!("screen", content));
         Assert.Null(engine.ReadEngineeringHmiReadFault!());
         Assert.Null(engine.EngineeringServices.EngineeringReflectionLookupPaths!());
         Assert.Null(engine.WorkerAnalysisExportPath);
         var plain = new Dictionary<string, object?> { ["elapsedMs"] = 1 };
-        string guarded = engine.HmiContentToken!("plain", plain);
+        string guarded = engine.Hmi.HmiContentToken!("plain", plain);
         plain["elapsedMs"] = 2;
-        Assert.NotEqual(guarded, engine.HmiContentToken!("plain", plain));
+        Assert.NotEqual(guarded, engine.Hmi.HmiContentToken!("plain", plain));
         engine.ProjectRetrieved!(engine.NewProject("ActualName"));
-        string beforeLoss = engine.HmiContentToken!("screen", content);
+        string beforeLoss = engine.Hmi.HmiContentToken!("screen", content);
         engine.ReplaceProjectHandle(null!);
         engine.RefreshWorkerSessionBinding();
-        Assert.NotEqual(beforeLoss, engine.HmiContentToken!("screen", content));
-        string cleared = engine.HmiContentToken!("screen", content);
+        Assert.NotEqual(beforeLoss, engine.Hmi.HmiContentToken!("screen", content));
+        string cleared = engine.Hmi.HmiContentToken!("screen", content);
         engine.RefreshWorkerSessionBinding();
-        Assert.Equal(cleared, engine.HmiContentToken!("screen", content));
+        Assert.Equal(cleared, engine.Hmi.HmiContentToken!("screen", content));
     }
 
     private static PlcFoundationEngine Create(string release)

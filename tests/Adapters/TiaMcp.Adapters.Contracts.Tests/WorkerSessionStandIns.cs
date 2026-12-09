@@ -82,6 +82,7 @@ namespace TiaMcp.Adapters {
         public OptionalProductOperations OptionalProducts { get; }
         public EngineeringServicesOperations EngineeringServices { get; }
         public LibraryOperations Libraries { get; }
+        public HmiOperations Hmi { get; }
         private sealed class StandInSessionGate : ISessionGate
         {
             public void RequireNotDisposed() { }
@@ -100,7 +101,6 @@ namespace TiaMcp.Adapters {
         public void ClearCalls() => TiaMcpServer.ModelContextProtocol.InvocationJournal.Calls.Clear();
         public string ReleaseKey { get; }
         public Func<string>? ProjectValidationTree { get; set; }
-        public Func<object?>? HmiBindingIdentity { get; set; }
         public Func<SeedHmiRequest,PlcSeedHmiReply>? SeedReferenceHmiImport { get; set; }
         public readonly Siemens.Engineering.TiaPortal Connection = new();
         public long Ticks => Process.GetCurrentProcess().StartTime.ToUniversalTime().Ticks;
@@ -119,6 +119,7 @@ namespace TiaMcp.Adapters {
             OptionalProducts = domains.OptionalProducts = new OptionalProductOperations(domains);
             EngineeringServices = domains.EngineeringServices = new EngineeringServicesOperations(domains);
             Libraries = domains.Libraries = new LibraryOperations(domains);
+            Hmi = domains.Hmi = new HmiOperations(domains);
             ProjectConnectionCreated = connection => { portal = connection; AdoptCreatedProjectLifecycleProcess(Environment.ProcessId, Ticks); };
             ProjectRetrieved = AdoptProjectLifecycleRetrieved;
             ProjectSavedAs = RefreshProjectLifecyclePath;
@@ -143,10 +144,5 @@ namespace TiaMcp.Adapters {
         public HmiRequest? LastHmiRequest;
         public bool LastHmiDryRun;
         public PlcSoftwareFailure? HmiFailure;
-        public HmiReply ExecuteHmi(HmiRequest request, bool dryRun) {
-            LastHmiRequest = request; LastHmiDryRun = dryRun;
-            return new HmiReply { Failure = HmiFailure, Value = new HmiImportBatch {
-                Imported = new List<string> { "imported" }, Failed = new List<HmiImportFailure> { new() { Path = "failed", Error = "fixture" } } } };
-        }
     }
 }

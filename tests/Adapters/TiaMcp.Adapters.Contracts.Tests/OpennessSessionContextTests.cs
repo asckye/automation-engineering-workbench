@@ -291,6 +291,63 @@ public sealed class OpennessSessionContextTests
         Assert.Null(engine.EngineeringServices.EngineeringReflectionLookupPaths!());
     }
 
+    // ARCH-4C-3: the content-token generation and the Unified read pages now live on the HMI facade. The first family observer resets
+    // the HMI read fault (EngineeringSteps) and then the facade's token; the fourth disposes the facade's pages.
+    [Fact]
+    public void Hmi_token_and_pages_live_on_the_hmi_facade_and_reset_first_and_fourth()
+    {
+        var engine = new PlcFoundationEngine("21");
+        engine.ConfigureFixture();
+        Configure(engine);
+        Assert.Same(engine.Hmi, engine.DomainsForTest.Hmi);
+        var observers = (List<IOpennessSessionObserver>)typeof(OpennessSessionContext)
+            .GetField("observers", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(engine.SessionContextForTest)!;
+        Assert.Equal(4, observers.Count);
+        engine.HmiReadFault!(new Dictionary<string, object?> { ["error"] = "fault" });
+        var pages = new RecordingPages();
+        engine.Hmi.unifiedPages = pages;
+        string token = engine.Hmi._hmiTokenGeneration;
+        observers[0].SessionReset();
+        Assert.Null(engine.DomainsForTest.Steps.hmiReadFault);
+        Assert.NotEqual(token, engine.Hmi._hmiTokenGeneration);
+        Assert.Same(pages, engine.Hmi.unifiedPages);
+        token = engine.Hmi._hmiTokenGeneration;
+        observers[1].SessionReset();
+        observers[2].SessionReset();
+        Assert.Same(pages, engine.Hmi.unifiedPages);
+        Assert.Equal(token, engine.Hmi._hmiTokenGeneration);
+        observers[3].SessionReset();
+        Assert.Equal(1, pages.Disposals);
+        Assert.Null(engine.Hmi.unifiedPages);
+        Assert.Equal(token, engine.Hmi._hmiTokenGeneration);
+    }
+
+    // ARCH-4C-3: without observers, binding resets the facade's read fault and token through HmiOperations.ResetReadFaultAndToken and
+    // disposes the facade's pages unconditionally, as the engine did before.
+    [Fact]
+    public void Binding_without_observers_resets_the_hmi_facade_state()
+    {
+        var engine = new PlcFoundationEngine("21");
+        engine.ProjectConnectionCreated!(engine.Connection);
+        var primary = engine.NewProject("Line1");
+        engine.Connection.Projects.Add(primary);
+        var pages = new RecordingPages();
+        engine.Hmi.unifiedPages = pages;
+        engine.DomainsForTest.Steps.hmiReadFault = new Dictionary<string, object?> { ["status"] = "unchanged" };
+        string token = engine.Hmi._hmiTokenGeneration;
+        Assert.False(engine.HasSessionObserversForTest);
+        engine.BindProject("Line1", primary.Path.FullName);
+        Assert.Null(engine.DomainsForTest.Steps.hmiReadFault);
+        Assert.NotEqual(token, engine.Hmi._hmiTokenGeneration);
+        Assert.Equal(1, pages.Disposals);
+        Assert.Null(engine.Hmi.unifiedPages);
+        engine.DomainsForTest.Steps.hmiReadFault = new Dictionary<string, object?> { ["status"] = "again" };
+        token = engine.Hmi._hmiTokenGeneration;
+        engine.Hmi.ResetReadFaultAndToken();
+        Assert.Null(engine.DomainsForTest.Steps.hmiReadFault);
+        Assert.NotEqual(token, engine.Hmi._hmiTokenGeneration);
+    }
+
     private static void Configure(PlcFoundationEngine engine)
         => engine.ConfigureWorkerFamilyCallbacks(text => "preflight:" + text, path => System.Text.Json.JsonSerializer.Deserialize<string[]>(path)!);
 }

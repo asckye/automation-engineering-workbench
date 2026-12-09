@@ -5,7 +5,7 @@ using TiaMcp.Adapters.Native.Hmi;
 using TiaMcp.Adapters.Native.Plc;
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HmiOperations
     {
         public Func<object?>? HmiBindingIdentity { get; set; }
         internal static object DefaultHmiSoftware(IPlcOrganisationSession session, string path)
@@ -24,7 +24,7 @@ namespace TiaMcp.Adapters
             if (request.DryRun != dryRun) throw new ArgumentException("Conflicting HMI preview mode.");
             var unavailable = HmiCapabilities.Unsupported(ReleaseKey, request.Operation);
             if (unavailable != null) throw new NotSupportedException(unavailable);
-            var session = new HmiSession(this, EngineeringPlcSession, request);
+            var session = new HmiSession(Engine, EngineeringPlcSession, request);
             var reply = new HmiReply();
             var previous = HmiValues.Renderer;
             var previousExportFailure = HmiValues.ExportFailure;

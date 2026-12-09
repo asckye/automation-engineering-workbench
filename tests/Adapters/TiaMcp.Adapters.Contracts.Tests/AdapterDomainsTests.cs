@@ -49,14 +49,15 @@ public sealed class AdapterDomainsTests
         Assert.Same(engine.Online, engine.Online);
     }
 
-    // ARCH-4B-2, 4B-3, 4C-1 and 4C-2: the same for the version-control, Safety, optional-product, engineering-services and library
-    // facades.
+    // ARCH-4B-2, 4B-3, 4C-1, 4C-2 and 4C-3: the same for the version-control, Safety, optional-product, engineering-services, library
+    // and HMI facades.
     [Theory]
     [InlineData("VersionControl")]
     [InlineData("Safety")]
     [InlineData("OptionalProducts")]
     [InlineData("EngineeringServices")]
     [InlineData("Libraries")]
+    [InlineData("Hmi")]
     public void Domain_facade_is_built_once_and_shared_with_the_domains(string facade)
     {
         var engine = new PlcFoundationEngine("21");
@@ -66,6 +67,7 @@ public sealed class AdapterDomainsTests
             "Safety" => () => engine.Safety,
             "EngineeringServices" => () => engine.EngineeringServices,
             "Libraries" => () => engine.Libraries,
+            "Hmi" => () => engine.Hmi,
             _ => () => engine.OptionalProducts
         };
         object fromDomains = facade switch
@@ -74,6 +76,7 @@ public sealed class AdapterDomainsTests
             "Safety" => engine.DomainsForTest.Safety,
             "EngineeringServices" => engine.DomainsForTest.EngineeringServices,
             "Libraries" => engine.DomainsForTest.Libraries,
+            "Hmi" => engine.DomainsForTest.Hmi,
             _ => engine.DomainsForTest.OptionalProducts
         };
         Assert.NotNull(fromEngine());

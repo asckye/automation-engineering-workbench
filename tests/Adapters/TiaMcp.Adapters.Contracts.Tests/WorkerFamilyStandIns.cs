@@ -95,6 +95,9 @@ namespace TiaMcp.Adapters.Native.Hmi
     {
         public static object Screen(object software, string screen) => (software, screen);
     }
+    // Types named by the HMI facade members the linked engine forwarders reach (the real ones are not linked here).
+    internal sealed class MigrationPages : IDisposable { public void Dispose() { } }
+    internal sealed class UnifiedHmiPlcPartnerInfo { }
     public static class UnifiedScriptAccess
     {
         public static object Resolve(Func<string, object> resolve, string path, string software, bool collection)
@@ -107,16 +110,12 @@ namespace TiaMcp.Adapters
     {
         public Func<string, object?>? ResolveEngineeringItem { get; set; }
         public Func<string, object?>? ResolveEngineeringSoftwareContainer { get; set; }
-        public Func<string, Siemens.Engineering.HW.DeviceItem?>? ResolveUnifiedHmiDeviceItem { get; set; }
         public Func<Exception, string>? FormatEngineeringException { get; set; }
-        public Func<string, Dictionary<string, object?>, string>? HmiContentToken { get; set; }
         public Func<string, Func<bool>, bool>? PlcB5AutoOffline { get; set; }
         public Func<object?, string>? PlcB5ResolvedPath { get; set; }
         public Func<string, object>? PlcB5DocumentPreflight { get; set; }
         public Func<object, string>? EngineeringBlockGroupPath { get; set; }
         public Action<string?>? EngineeringRecordExportPath { get; set; }
-        private IDisposable? unifiedPages;
-        private string _hmiTokenGeneration = "fixture-start";
         internal PlcSessionPort? EngineeringPlcOrganisationSession;
         internal Exception? NetworkLeaseError;
         private string ConnectHardwareNodes(string plcRootPath, string hmiRootPath, string subnetName)
@@ -135,15 +134,12 @@ namespace TiaMcp.Adapters
         public bool HasSessionObserversForTest => sessionContext.HasObservers;
         internal OpennessSessionContext SessionContextForTest => sessionContext;
         public void AddSessionObserverForTest(Action reset) => sessionContext.AddObserver(new SessionResetObserver(reset));
-        public IDisposable? UnifiedPagesForTest { get => unifiedPages; set => unifiedPages = value; }
-        public string HmiTokenGenerationForTest => _hmiTokenGeneration;
+        public IDisposable? UnifiedPagesForTest { get => domains.Hmi.unifiedPages; set => domains.Hmi.unifiedPages = value; }
+        public string HmiTokenGenerationForTest => domains.Hmi._hmiTokenGeneration;
         public string? ReflectionLookupPathsForTest => domains.EngineeringServices.reflectionLookupPaths;
         private Siemens.Engineering.HW.Device HardwareLegacyDevice(string path) { FamilyCalls.Add("device:" + path);
             return (Siemens.Engineering.HW.Device)FamilyObject; }
         private Siemens.Engineering.HW.DeviceItem HardwareLegacyItem(string path) { FamilyCalls.Add("item:" + path); return FamilyItem; }
-        internal static object DefaultHmiSoftware(IPlcOrganisationSession session, string path) => session.GetSoftwareContainer(path).Software;
-        private string DefaultUnifiedHmiToken(string scope, Dictionary<string, object?> content)
-            => HmiContentTokenPolicy.Compute(_hmiTokenGeneration, scope, content, EngineeringPlcSession.SerializeEvidence);
         private string DefaultB5ContainerPath(object? value) => value == FamilyObject ? "exact/path" : "";
         public static string OptionalLibraryKind(object value) => "option:" + value;
         private IEnumerable<(string Path, Siemens.Engineering.SW.PlcSoftware Value)> Plcs()
@@ -153,6 +149,45 @@ namespace TiaMcp.Adapters
             public object Software { get; }
             public SoftwareContainer(object software) => Software = software;
         }
+    }
+    // Stand-in for the HMI facade (ARCH-4C-3 moved HmiWorker.cs, UnifiedHmiWorker.cs, UnifiedWorker*.cs and UnifiedHmiHardware.cs into
+    // HmiOperations; this project links none of them). It holds the members that moved off the engine stand-in, which the linked
+    // WorkerFamilyCallbacks.cs, WorkerSessionCallbacks.cs, PlcFoundationEngine.ProjectSelection.cs and PlcFoundationEngine.Forwarders.cs
+    // reach through domains.Hmi.
+    public sealed partial class HmiOperations
+    {
+        private readonly AdapterDomains domains;
+        internal HmiOperations(AdapterDomains domains) => this.domains = domains;
+        public Func<string, Siemens.Engineering.HW.DeviceItem?>? ResolveUnifiedHmiDeviceItem { get; set; }
+        public Func<string, Dictionary<string, object?>, string>? HmiContentToken { get; set; }
+        public Func<object?>? HmiBindingIdentity { get; set; }
+        internal IDisposable? unifiedPages;
+        internal string _hmiTokenGeneration = "fixture-start";
+        internal static object DefaultHmiSoftware(IPlcOrganisationSession session, string path) => session.GetSoftwareContainer(path).Software;
+        internal string DefaultUnifiedHmiToken(string scope, Dictionary<string, object?> content)
+            => HmiContentTokenPolicy.Compute(_hmiTokenGeneration, scope, content, domains.PlcSession.SerializeEvidence);
+        // Same statements, in the same order, as src/Adapters/Native/Hmi/HmiOperations.Ports.cs (pinned by EngineDomainSplitSources).
+        internal void ResetReadFaultAndToken()
+        {
+            domains.Steps.hmiReadFault = null;
+            _hmiTokenGeneration = Guid.NewGuid().ToString("N");
+        }
+        // The seed-import stand-in moved here from the engine stand-in; it records on the engine as before.
+        public HmiReply ExecuteHmi(HmiRequest request, bool dryRun) {
+            var engine = domains.Engine;
+            engine.LastHmiRequest = request; engine.LastHmiDryRun = dryRun;
+            return new HmiReply { Failure = engine.HmiFailure, Value = new HmiImportBatch {
+                Imported = new List<string> { "imported" }, Failed = new List<HmiImportFailure> { new() { Path = "failed", Error = "fixture" } } } };
+        }
+        // Reached only through the linked engine forwarders; no test here calls them.
+        internal object HmiLibraryFolder(object library, string path, string root) => throw new NotSupportedException();
+        internal Func<Type, string, Dictionary<string, object?>?>? UnifiedPropertyAdmission => throw new NotSupportedException();
+        internal Siemens.Engineering.HW.DeviceItem? UnifiedHmiDeviceItem(string path) => throw new NotSupportedException();
+        internal void FillUnifiedHmiPartnerNetworkInfo(Siemens.Engineering.HW.DeviceItem root, UnifiedHmiPlcPartnerInfo info)
+            => throw new NotSupportedException();
+        internal IPlcOrganisationSession UnifiedPlcSession => throw new NotSupportedException();
+        internal object? UnifiedReadFault => throw new NotSupportedException();
+        internal MigrationPages UnifiedPages => throw new NotSupportedException();
     }
     internal sealed partial class PlcSessionPort : IPlcOrganisationSession
     {

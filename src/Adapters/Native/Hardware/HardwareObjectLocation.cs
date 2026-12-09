@@ -22,10 +22,10 @@ namespace TiaMcp.Adapters
         private IEnumerable<Device> EnumerateAllDevices()
             => project?.Devices == null ? Enumerable.Empty<Device>() : ProjectDeviceWalk.Devices(project.Devices, project.DeviceGroups, project.UngroupedDevicesGroup);
 
-        private DeviceItem? HardwareLegacyItem(string deviceItemPath)
+        internal DeviceItem? HardwareLegacyItem(string deviceItemPath)
             => project?.Devices == null ? null : ProjectDeviceWalk.FindItem(project.Devices, project.DeviceGroups, project.UngroupedDevicesGroup, deviceItemPath);
 
-        private static IEnumerable<NetworkNodeInfo> FindNetworkNodes(DeviceItem root, string componentSeparator = "#")
+        internal static IEnumerable<NetworkNodeInfo> FindNetworkNodes(DeviceItem root, string componentSeparator = "#")
         {
             foreach (var item in TraverseDeviceItemsAndHardware(root, root.Name, new HashSet<DeviceItem>(), componentSeparator))
             {
@@ -101,7 +101,7 @@ namespace TiaMcp.Adapters
                 return null;
             }
         }
-        private static bool IsIndustrialEthernetNode(object? node)
+        internal static bool IsIndustrialEthernetNode(object? node)
         {
             if (node == null) return false;
             var type = TryGetPropertyValue(node, "NodeType")?.ToString() ?? "";
@@ -112,7 +112,7 @@ namespace TiaMcp.Adapters
                    || name.IndexOf("Ethernet", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
-        private sealed class NetworkNodeInfo
+        internal sealed class NetworkNodeInfo
         {
             internal NetworkNodeInfo() { Path = ""; Item = null!; NetworkInterface = null!; Node = null!; }
             internal string Path { get; }

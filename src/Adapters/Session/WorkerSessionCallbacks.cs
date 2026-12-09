@@ -78,7 +78,7 @@ namespace TiaMcp.Adapters
                     },
                     ref _workerDeviceGeneration, ref _workerDeviceEpoch);
             };
-            HmiBindingIdentity = WorkerBindingSnapshot;
+            domains.Hmi.HmiBindingIdentity = WorkerBindingSnapshot;
         }
 
         public PlcSeedHmiReply ImportProjectLifecycleSeedHmi(SeedHmiRequest request)

@@ -6,7 +6,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine : IUnifiedCodecs
+    public sealed partial class HmiOperations : IUnifiedCodecs
     {
         public Func<string, string, Dictionary<string, object?>>? AnalyzeUnifiedScript { get; set; }
         public Func<string, string, UnifiedScriptPair>? ReadUnifiedScriptPair { get; set; }
@@ -43,7 +43,7 @@ namespace TiaMcp.Adapters
             HmiValues.TraceWriter = WriteEngineeringHmiTrace;
             HmiValues.ExportFailure = EngineeringPlcSession.RecordExportFailure;
             var reply = new HmiReply();
-            var session = new UnifiedSession(this, request.DryRun);
+            var session = new UnifiedSession(Engine, request.DryRun);
             try
             {
                 reply.Value = DispatchUnified(request, session);

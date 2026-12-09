@@ -69,7 +69,8 @@ public sealed class HmiDirectoryImportTests
                 engineType.GetProperty("ResolveEngineeringHmiSoftware")!.SetValue(engine, (Func<string, object>)(_ => software));
                 var request = new HmiRequest { Operation = screens ? "ImportHmiScreensFromDirectory" : "ImportHmiTagTablesFromDirectory",
                     SoftwarePath = "HMI_RT_1", Dir = root, RegexName = "^match-", Overwrite = true, DryRun = false };
-                return (HmiReply)engineType.GetMethod("ExecuteHmi")!.Invoke(engine, [request, false])!;
+                var hmi = engineType.GetProperty("Hmi")!.GetValue(engine)!;
+                return (HmiReply)hmi.GetType().GetMethod("ExecuteHmi")!.Invoke(hmi, [request, false])!;
             }
             var result = new TaskCompletionSource<HmiReply>(TaskCreationOptions.RunContinuationsAsynchronously);
             var thread = new Thread(() => {

@@ -9,7 +9,7 @@ namespace TiaMcpServer.Siemens.Services
 {
     internal static class UnifiedWorkerCodecs
     {
-        internal static void Configure(PlcFoundationEngine engine)
+        internal static void Configure(HmiOperations engine)
         {
             engine.ReadUnifiedScriptPair = UnifiedScriptFileCodec.ReadPair;
             engine.ComposeUnifiedScriptPair = UnifiedScriptFileCodec.ComposePair;

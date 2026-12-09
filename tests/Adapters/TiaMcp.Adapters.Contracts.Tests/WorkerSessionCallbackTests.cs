@@ -71,7 +71,7 @@ public sealed class WorkerSessionCallbackTests
         Assert.Null(binding["fault"]);
         Assert.NotNull(binding["note"]);
         Assert.Equal("ActualName", (string?)engine.ProjectExpectedProjectName());
-        Assert.Equal(binding.ToJsonString(), System.Text.Json.JsonSerializer.SerializeToNode(engine.HmiBindingIdentity())!.ToJsonString());
+        Assert.Equal(binding.ToJsonString(), System.Text.Json.JsonSerializer.SerializeToNode(engine.Hmi.HmiBindingIdentity())!.ToJsonString());
         Assert.Empty((string[])engine.NativeCalls);
         string generation = (string)binding["identity"]!["generation"]!;
         engine.RefreshWorkerSessionBinding();

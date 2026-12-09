@@ -66,7 +66,7 @@ internal static class Program
         {
             engine.ProjectLaunchWithUserInterface = options.WithUi;
             engine.OrganisationEvidenceJson = evidence => JsonSerializer.Serialize(evidence);
-            engine.UnifiedPropertyAdmission = TiaMcp.Shared.UnifiedHmiPropertyAdmission.Validate;
+            engine.Hmi.UnifiedPropertyAdmission = TiaMcp.Shared.UnifiedHmiPropertyAdmission.Validate;
 #if !OPCUA_NO_EXTENSION
             engine.PlcB5GenerateModelled = request => JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, object
                 ?>>(new TiaMcpServer.Siemens.OpcUaModelledNative(engine.PlcB5Session)

@@ -14,9 +14,19 @@ namespace TiaMcp.Adapters
 {
     public sealed partial class PlcFoundationEngine
     {
-        public string ReleaseKey => "21";
+        private HmiOperations? hmi;
+        public HmiOperations Hmi => hmi ??= new HmiOperations(this);
+    }
+
+    // Stand-in ports for the linked UnifiedWorker.cs (ARCH-4C-3 moved it into HmiOperations).
+    public sealed partial class HmiOperations
+    {
+        private readonly PlcFoundationEngine engine;
+        internal HmiOperations(PlcFoundationEngine engine) => this.engine = engine;
+        private PlcFoundationEngine Engine => engine;
+        private string ReleaseKey => "21";
         private void Check() { }
-        private PlcFoundationEngine EngineeringPlcSession => this;
+        private HmiOperations EngineeringPlcSession => this;
         private string SerializeEvidence(Dictionary<string, object?> values) => "{}";
         private void RecordExportFailure(Exception error) { }
         private string UnifiedHmiToken(string scope, Dictionary<string, object?> content) => "fixture";

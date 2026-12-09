@@ -42,6 +42,12 @@ public sealed class EngineDomainSplitSources
     [InlineData("Libraries/LibraryService.Selection.cs", "LibraryOperations")]
     [InlineData("Libraries/LibraryOperations.cs", "LibraryOperations")]
     [InlineData("Libraries/LibraryOperations.Ports.cs", "LibraryOperations")]
+    [InlineData("Hmi/HmiWorker.cs", "HmiOperations")]
+    [InlineData("Hmi/UnifiedHmiWorker.cs", "HmiOperations")]
+    [InlineData("Hmi/UnifiedWorker.cs", "HmiOperations")]
+    [InlineData("Hmi/UnifiedWorker.Dispatch.cs", "HmiOperations")]
+    [InlineData("Hmi/UnifiedHmiHardware.cs", "HmiOperations")]
+    [InlineData("Hmi/HmiOperations.Ports.cs", "HmiOperations")]
     public void Moved_file_declares_its_domain_class_only(string file, string type)
     {
         string source = Native(file);
@@ -82,5 +88,26 @@ public sealed class EngineDomainSplitSources
             source, StringComparison.Ordinal);
         Assert.Contains("[MethodImpl(MethodImplOptions.NoInlining)]\n    private HardwareAddressingReply " + operation + "Core(" + request
             + " request, bool dryRun)", source, StringComparison.Ordinal);
+    }
+
+    // ARCH-4C-3 (plan section 1.1, Q5): without session observers, binding falls back to HmiOperations.ResetReadFaultAndToken, which
+    // runs the two former engine statements in their order (HMI read fault first, then the content-token generation). The
+    // Adapters.Contracts stand-in, which the observer tests run against, repeats the same body.
+    [Fact]
+    public void Hmi_binding_fallback_resets_the_read_fault_before_the_token()
+    {
+        static string Body(string source)
+        {
+            int start = source.IndexOf("internal void ResetReadFaultAndToken()", StringComparison.Ordinal);
+            Assert.True(start >= 0, "ResetReadFaultAndToken not found");
+            int open = source.IndexOf('{', start), close = source.IndexOf('}', open);
+            return Regex.Replace(source[(open + 1)..close], @"\s+", " ").Trim();
+        }
+        const string expected = "domains.Steps.hmiReadFault = null; _hmiTokenGeneration = Guid.NewGuid().ToString(\"N\");";
+        Assert.Equal(expected, Body(Native("Hmi/HmiOperations.Ports.cs")));
+        Assert.Equal(expected, Body(File.ReadAllText(Path.Combine(Root, "tests", "Adapters", "TiaMcp.Adapters.Contracts.Tests",
+            "WorkerFamilyStandIns.cs"))));
+        Assert.Contains("if (sessionContext.HasObservers) sessionContext.ResetObservers();\n            else domains.Hmi.ResetReadFaultAndToken();\n",
+            Native("Session/PlcFoundationEngine.ProjectSelection.cs").Replace("\r\n", "\n", StringComparison.Ordinal), StringComparison.Ordinal);
     }
 }

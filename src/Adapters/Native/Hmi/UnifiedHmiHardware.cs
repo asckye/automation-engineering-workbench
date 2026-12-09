@@ -8,9 +8,9 @@ using TiaMcp.Adapters.Native.Hmi;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HmiOperations
     {
-        private string _hmiTokenGeneration = Guid.NewGuid().ToString("N");
+        internal string _hmiTokenGeneration = Guid.NewGuid().ToString("N");
         public Func<string, Dictionary<string, object?>, string>? HmiContentToken { get; set; }
         public Func<string, DeviceItem?>? ResolveUnifiedHmiDeviceItem { get; set; }
         internal DeviceItem? UnifiedHmiDeviceItem(string path)
@@ -21,7 +21,7 @@ namespace TiaMcp.Adapters
             if (HmiContentToken != null) return HmiContentToken(scope, content);
             return DefaultUnifiedHmiToken(scope, content);
         }
-        private string DefaultUnifiedHmiToken(string scope, Dictionary<string, object?> content)
+        internal string DefaultUnifiedHmiToken(string scope, Dictionary<string, object?> content)
             => HmiContentTokenPolicy.Compute(_hmiTokenGeneration, scope, content, EngineeringPlcSession.SerializeEvidence);
 
         internal void FillUnifiedHmiPartnerNetworkInfo(DeviceItem root, UnifiedHmiPlcPartnerInfo info)

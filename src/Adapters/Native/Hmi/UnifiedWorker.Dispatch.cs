@@ -5,11 +5,11 @@ using TiaMcp.Adapters.Native.Hmi;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HmiOperations
     {
         internal TiaMcp.Adapters.Native.Plc.IPlcOrganisationSession UnifiedPlcSession => EngineeringPlcSession;
         internal object? UnifiedReadFault => ReadEngineeringHmiReadFault != null ? ReadEngineeringHmiReadFault() : hmiReadFault;
-        private MigrationPages? unifiedPages;
+        internal MigrationPages? unifiedPages;
         internal MigrationPages UnifiedPages => unifiedPages ??= new MigrationPages();
         public HmiReply ReleaseUnifiedReadCursor(string cursor)
         {

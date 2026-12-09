@@ -4,7 +4,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HmiOperations
     {
         public Func<Type, string, Dictionary<string, object?>?>? UnifiedPropertyAdmission { get; set; }
         public HmiReply ExecuteUnifiedHmiMetadata(UnifiedHmiRequest request, bool dryRun = true)
@@ -31,7 +31,7 @@ namespace TiaMcp.Adapters
                     if (item.Kind == "object" && item.Properties.TryGetValue("type", out var type) && type.Kind == "string"
                         && UnifiedHmiCapabilities.Unsupported(ReleaseKey, request.Operation, request.Action, type.Text) is string missingType)
                         throw new NotSupportedException(missingType);
-            var session = new HmiSession(this, EngineeringPlcSession, new HmiRequest { Operation = request.Operation, DryRun = dryRun });
+            var session = new HmiSession(Engine, EngineeringPlcSession, new HmiRequest { Operation = request.Operation, DryRun = dryRun });
             var reply = new HmiReply();
             var previous = HmiValues.Renderer;
             var previousParse = UnifiedHmiAccess.Inputs;

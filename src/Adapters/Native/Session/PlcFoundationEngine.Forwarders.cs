@@ -44,7 +44,7 @@ namespace TiaMcp.Adapters
         // ARCH-4D-5c: as above.
         private HardwareAddressingReply RunEngineeringServicesStep(string tool, Func<Dictionary<string, object?>, string> action, bool requiresProject = true)
             => domains.Steps.RunEngineeringServicesStep(tool, action, requiresProject);
-        // ARCH-4D-5c: WorkerFamilyCallbacks, ProjectSelection and UnifiedWorker.Dispatch read and reset the HMI read fault.
+        // ARCH-4D-5c: WorkerFamilyCallbacks reads and resets the HMI read fault.
         private Dictionary<string, object?>? hmiReadFault { get => domains.Steps.hmiReadFault; set => domains.Steps.hmiReadFault = value; }
 
         // ARCH-4D-5c: called as PlcFoundationEngine.X by HardwareGroupCreation, HardwareGroupOperations, CertificateAdapter and
@@ -63,15 +63,37 @@ namespace TiaMcp.Adapters
         internal T OptionalHardwareUtility<T>(string identifier) where T : Siemens.Engineering.HW.Utilities.HardwareUtility
             => HardwareRequireUtility<T>(identifier);
 
-        // ARCH-4D-5b: the Hardware, Hmi and Plc partials reach the shared PLC session under this name (EngineeringServicesOperations
-        // declares the accessor since ARCH-4C-1).
+        // ARCH-4D-5b: the Hardware and Plc partials and WorkerFamilyCallbacks reach the shared PLC session under this name
+        // (EngineeringServicesOperations declares the accessor since ARCH-4C-1).
         private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
         // ARCH-4D-5c: NativeCrashProbeAdapter, PlcB5TypeDocuments and the per-request HmiSession, OptionalSession and
         // LegacyOptionalAdapter call this (owned by EngineeringServicesOperations since ARCH-4C-1).
         internal object ExactOpenEngineeringLibrary(string libraryName) => domains.EngineeringServices.ExactOpenEngineeringLibrary(libraryName);
         // ARCH-4D-5c: HardwareNetworkPrimitives and WorkerSessionCallbacks.
         internal bool HasEngineeringTransaction => domains.EngineeringServices.HasEngineeringTransaction;
-        // ARCH-4C-3: HmiWorker and UnifiedWorker read it; WorkerFamilyCallbacks sets it on the facade.
-        internal Func<Exception, PlcSoftwareFailure>? EngineeringReflectionFailure => domains.EngineeringServices.EngineeringReflectionFailure;
+
+        // ARCH-4D-5c: the per-request HmiSession reads it (owned by HmiOperations since ARCH-4C-3, like every member below).
+        internal Func<object?>? HmiBindingIdentity => domains.Hmi.HmiBindingIdentity;
+        // ARCH-4D-5c: the per-request HmiSession, OptionalSession and LegacyOptionalAdapter.
+        internal object HmiLibraryFolder(object library, string path, string root) => domains.Hmi.HmiLibraryFolder(library, path, root);
+        // ARCH-4D-5c: HmiSession calls it as PlcFoundationEngine.DefaultHmiSoftware.
+        internal static object DefaultHmiSoftware(IPlcOrganisationSession session, string path) => HmiOperations.DefaultHmiSoftware(session, path);
+        // ARCH-4D-5c: SeedReferenceHmi in PlcOrganisationWorker.Native and ImportProjectLifecycleSeedHmi in WorkerSessionCallbacks.
+        internal HmiReply ExecuteHmi(HmiRequest request, bool dryRun = true) => domains.Hmi.ExecuteHmi(request, dryRun);
+        // ARCH-4D-5c: the per-request UnifiedHmiSession.
+        internal Func<Type, string, Dictionary<string, object?>?>? UnifiedPropertyAdmission => domains.Hmi.UnifiedPropertyAdmission;
+        // ARCH-4D-5c: as above.
+        internal Siemens.Engineering.HW.DeviceItem? UnifiedHmiDeviceItem(string path) => domains.Hmi.UnifiedHmiDeviceItem(path);
+        // ARCH-4D-5c: as above.
+        internal void FillUnifiedHmiPartnerNetworkInfo(Siemens.Engineering.HW.DeviceItem root,
+            TiaMcp.Adapters.Native.Hmi.UnifiedHmiPlcPartnerInfo info) => domains.Hmi.FillUnifiedHmiPartnerNetworkInfo(root, info);
+#if HMI_UNIFIED
+        // ARCH-4D-5c: the per-request UnifiedSession.
+        internal IPlcOrganisationSession UnifiedPlcSession => domains.Hmi.UnifiedPlcSession;
+        // ARCH-4D-5c: as above.
+        internal object? UnifiedReadFault => domains.Hmi.UnifiedReadFault;
+        // ARCH-4D-5c: as above.
+        internal TiaMcp.Adapters.Native.Hmi.MigrationPages UnifiedPages => domains.Hmi.UnifiedPages;
+#endif
     }
 }
