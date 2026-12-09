@@ -51,8 +51,8 @@ namespace TiaMcp.Adapters
             _workerSeedReply = seedReply;
             _workerProcessStart = processStart;
             _workerProcessReserved = processReserved;
-            ProjectCachedBinding = WorkerBindingSnapshot;
-            ProjectExpectedProjectName = () => _workerBinding?.ProjectName;
+            domains.ProjectLifecycle.ProjectCachedBinding = WorkerBindingSnapshot;
+            domains.ProjectLifecycle.ProjectExpectedProjectName = () => _workerBinding?.ProjectName;
             EngineeringProjectMissing = () =>
             {
                 Check();
@@ -60,7 +60,7 @@ namespace TiaMcp.Adapters
                 VerifyWorkerBinding("Project access");
                 return false;
             };
-            ProjectValidationTree = () => EngineeringProjectMissing!() ? string.Empty : ReadProjectTree();
+            domains.ProjectLifecycle.ProjectValidationTree = () => EngineeringProjectMissing!() ? string.Empty : ReadProjectTree();
             AcquireEngineeringEditAccess = () => SessionCallbackPrimitives.EditAccess(portal != null,
                 () => VerifyWorkerBinding("Write"), () => HasEngineeringTransaction,
                 () => portal!.ExclusiveAccess(ExclusiveAccessText()));

@@ -150,9 +150,9 @@ public sealed class WorkerProjectScaffoldTests
     {
         var engine = new PlcFoundationEngine(release);
         var fake = new ScaffoldWorkerFake(release);
-        WorkerProjectScaffold.Register(release, primitive => engine.ProjectScaffoldOperation = primitive, fake.Call, _ => new JsonObject());
-        Assert.IsType<WorkerProjectScaffold>(engine.ProjectScaffoldOperation!.Target);
-        var result = Assert.IsType<JsonObject>(engine.ProjectScaffoldOperation(Request("connect", "unused")));
+        WorkerProjectScaffold.Register(release, primitive => engine.ProjectLifecycle.ProjectScaffoldOperation = primitive, fake.Call, _ => new JsonObject());
+        Assert.IsType<WorkerProjectScaffold>(engine.ProjectLifecycle.ProjectScaffoldOperation!.Target);
+        var result = Assert.IsType<JsonObject>(engine.ProjectLifecycle.ProjectScaffoldOperation(Request("connect", "unused")));
         Assert.True((bool?)result["Meta"]?["startedNew"]);
     }
 

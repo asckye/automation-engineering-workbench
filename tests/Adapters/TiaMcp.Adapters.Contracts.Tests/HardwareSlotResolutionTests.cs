@@ -16,9 +16,9 @@ public sealed class HardwareSlotResolutionTests
     public HardwareSlotResolutionTests()
     {
         engine.ConfigureFixture();
-        engine.ProjectConnectionCreated!(new TiaPortal());
+        engine.ProjectLifecycle.ProjectConnectionCreated!(new TiaPortal());
         project = engine.NewProject("Fixture");
-        engine.ProjectRetrieved!(project);
+        engine.ProjectLifecycle.ProjectRetrieved!(project);
         project.Devices.Add(station);
         cpu = Item(station, "CPU", 1, "6ES7 214-1AG40-0XB0", "CPU 1214C DC/DC/DC");
         cpu.Services[typeof(AddressController)] = controller;

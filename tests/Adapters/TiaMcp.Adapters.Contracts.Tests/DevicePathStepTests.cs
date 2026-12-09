@@ -16,8 +16,8 @@ public sealed class DevicePathStepTests
         engine.ConfigureFixture();
         if (callbacks) engine.ConfigureWorkerFamilyCallbacks(text => JsonSerializer.Deserialize<object>(text)!,
             path => JsonSerializer.Deserialize<string[]>(path)!);
-        engine.ProjectConnectionCreated!(new Siemens.Engineering.TiaPortal());
-        var project = engine.NewProject("Fixture"); engine.ProjectRetrieved!(project);
+        engine.ProjectLifecycle.ProjectConnectionCreated!(new Siemens.Engineering.TiaPortal());
+        var project = engine.NewProject("Fixture"); engine.ProjectLifecycle.ProjectRetrieved!(project);
         project.Devices.Add(new() { Name = "Dup" });
         var group = new Siemens.Engineering.HW.DeviceUserGroup { Name = "G" };
         group.Devices.Add(new() { Name = "Dup" }); project.DeviceGroups.Add(group);

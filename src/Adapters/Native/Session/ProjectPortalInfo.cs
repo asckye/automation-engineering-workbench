@@ -13,7 +13,7 @@ using TiaMcpServer.ModelContextProtocol;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class ProjectLifecycleOperations
     {
         // ---- portal / session diagnostics -------------------------------------------------------------------------------------
         public Dictionary<string, object?> ReadProbePortalInfo()

@@ -59,7 +59,7 @@ internal static class WorkerObservations
         JsonObject CachedStatus()
         {
             var state = engine.ReadState();
-            var cached = JsonSerializer.SerializeToNode(engine.ReadProjectLifecycleBinding());
+            var cached = JsonSerializer.SerializeToNode(engine.ProjectLifecycle.ReadProjectLifecycleBinding());
             var identity = cached?["identity"];
             bool alive = false;
             if (state.IsAttached && state.ProcessId.HasValue && processStart?.Invoke() is > 0 and var ticks)
@@ -91,7 +91,7 @@ internal static class WorkerObservations
 #else
             Group = EnvironmentDoctor.CurrentUserInOpennessGroup,
 #endif
-            FixGroup = engine.EnsureOpennessUserGroup,
+            FixGroup = engine.ProjectLifecycle.EnsureOpennessUserGroup,
             ReflectionType = typeof(PlcFoundationEngine).Assembly.GetType("TiaMcp.Adapters.Reflection.OpennessReflection")!, ReflectionProbe =
                 typeof(PlcFoundationEngine).Assembly.GetType(WorkerOperations.FacadeOf("plc-online", "ExecuteOnline"))?.GetMethod("ExecuteOnline") != null,
             ToolNames = () => throw new NotSupportedException("The host owns the tool roster."),
@@ -106,7 +106,7 @@ internal static class WorkerObservations
                     case "ConnectPortal": throw new AmbiguousMatchException();
                     case "GetProjectTree": return JsonValue.Create(engine.ReadProjectTree());
                     case "ValidateAutomationContext": return JsonSerializer
-                        .SerializeToNode(engine.ValidateAutomationContext((string?)values["plc"]!, (string?)values["hmi"]!));
+                        .SerializeToNode(engine.ProjectLifecycle.ValidateAutomationContext((string?)values["plc"]!, (string?)values["hmi"]!));
                     default: throw new NotSupportedException("Unknown adapter session observation: " + name);
                 }
             }

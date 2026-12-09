@@ -100,6 +100,8 @@
     <Compile Include="../../../src/Adapters/Native/Session/SessionProcessIdentity.cs" Link="Session/SessionProcessIdentity.cs" />
     <Compile Include="../../../src/Adapters/Session/WorkerSessionCallbacks.cs" Link="Session/WorkerSessionCallbacks.cs" />
     <Compile Include="../../../src/Adapters/Native/Session/ProjectLifecycleWorker.cs" Link="Session/ProjectLifecycleWorker.cs" />
+    <Compile Include="../../../src/Adapters/Native/Session/PlcFoundationEngine.ProjectLifecycle.cs" Link="Session/PlcFoundationEngine.ProjectLifecycle.cs" />
+    <Compile Include="../../../src/Adapters/Native/Session/PlcDisconnectPolicy.cs" Link="Session/PlcDisconnectPolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Session/PlcSecondaryProjects.cs" Link="Session/PlcSecondaryProjects.cs" />
     <Compile Include="../../../src/Adapters/Native/Session/PlcFoundationEngine.CloseProject.cs" Link="Session/PlcFoundationEngine.CloseProject.cs" />
     <Compile Include="../../../src/Adapters/Native/Session/PlcFoundationEngine.ProjectSelection.cs" Link="Session/PlcFoundationEngine.ProjectSelection.cs" />

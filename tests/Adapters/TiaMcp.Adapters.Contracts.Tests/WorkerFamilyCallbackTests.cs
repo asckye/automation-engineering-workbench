@@ -118,8 +118,8 @@ public sealed class WorkerFamilyCallbackTests
         Assert.False(following.OutcomeUnknown);
         Assert.Empty(engine.NativeCalls);
         var project = engine.NewProject("Replacement");
-        engine.ProjectReleased!();
-        engine.ProjectRetrieved!(project);
+        engine.ProjectLifecycle.ProjectReleased!();
+        engine.ProjectLifecycle.ProjectRetrieved!(project);
         Assert.Null(engine.ReadEngineeringHmiReadFault!());
         Assert.Equal("read", engine.EngineeringStep!("Tool", _ => "read").Message);
         var lost = engine.EngineeringStep!("Tool", _ => throw new ObjectDisposedException("Openness handle"));
@@ -173,13 +173,13 @@ public sealed class WorkerFamilyCallbackTests
         engine.RefreshWorkerSessionBinding();
         string replacement = engine.Hmi.HmiContentToken!("screen", content);
         Assert.NotEqual(original, replacement);
-        engine.ProjectSavedAs!();
+        engine.ProjectLifecycle.ProjectSavedAs!();
         string saved = engine.Hmi.HmiContentToken!("screen", content);
         Assert.NotEqual(replacement, saved);
         engine.EngineeringServices.UpdateEngineeringReflectionLookupPaths!("paths");
         engine.EngineeringRecordExportPath!("file.xml");
         engine.HmiReadFault!(new Dictionary<string, object?> { ["error"] = "fault" });
-        engine.ProjectReleased!();
+        engine.ProjectLifecycle.ProjectReleased!();
         Assert.NotEqual(saved, engine.Hmi.HmiContentToken!("screen", content));
         Assert.Null(engine.ReadEngineeringHmiReadFault!());
         Assert.Null(engine.EngineeringServices.EngineeringReflectionLookupPaths!());
@@ -188,7 +188,7 @@ public sealed class WorkerFamilyCallbackTests
         string guarded = engine.Hmi.HmiContentToken!("plain", plain);
         plain["elapsedMs"] = 2;
         Assert.NotEqual(guarded, engine.Hmi.HmiContentToken!("plain", plain));
-        engine.ProjectRetrieved!(engine.NewProject("ActualName"));
+        engine.ProjectLifecycle.ProjectRetrieved!(engine.NewProject("ActualName"));
         string beforeLoss = engine.Hmi.HmiContentToken!("screen", content);
         engine.ReplaceProjectHandle(null!);
         engine.RefreshWorkerSessionBinding();
@@ -209,7 +209,7 @@ public sealed class WorkerFamilyCallbackTests
     }
     private static void Bind(PlcFoundationEngine engine)
     {
-        engine.ProjectConnectionCreated!(engine.Connection);
-        engine.ProjectRetrieved!(engine.NewProject("ActualName"));
+        engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
+        engine.ProjectLifecycle.ProjectRetrieved!(engine.NewProject("ActualName"));
     }
 }

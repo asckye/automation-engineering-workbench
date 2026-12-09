@@ -173,6 +173,18 @@ public sealed class WorkerFacadeTableTests
     [InlineData("project-security", "ExecuteSecurityDeep", "TiaMcp.Adapters.ProjectSecurityOperations")]
     [InlineData("project-security", "ExecuteDeviceUsers", "TiaMcp.Adapters.ProjectSecurityOperations")]
     [InlineData("project-security", "ExecuteHardwareSecurity", "TiaMcp.Adapters.ProjectSecurityOperations")]
+    [InlineData("project-lifecycle", "ReadPortalInfo", "TiaMcp.Adapters.ProjectLifecycleOperations")]
+    [InlineData("project-lifecycle", "ConnectIsolatedPortal", "TiaMcp.Adapters.ProjectLifecycleOperations")]
+    [InlineData("project-lifecycle", "EnsureOpennessUserGroup", "TiaMcp.Adapters.ProjectLifecycleOperations")]
+    [InlineData("project-lifecycle", "ReadProjectLifecycleBinding", "TiaMcp.Adapters.ProjectLifecycleOperations")]
+    [InlineData("project-lifecycle", "ArchiveSaveProjectCopy", "TiaMcp.Adapters.ProjectLifecycleOperations")]
+    [InlineData("project-lifecycle", "ArchiveSavedProject", "TiaMcp.Adapters.ProjectLifecycleOperations")]
+    [InlineData("project-lifecycle", "RetrieveProjectArchive", "TiaMcp.Adapters.ProjectLifecycleOperations")]
+    [InlineData("project-lifecycle", "ExecuteMultiuserSession", "TiaMcp.Adapters.ProjectLifecycleOperations")]
+    [InlineData("project-lifecycle", "ValidateAutomationContext", "TiaMcp.Adapters.ProjectLifecycleOperations")]
+    [InlineData("project-lifecycle", "ExecuteProjectScaffoldPrimitive", "TiaMcp.Adapters.ProjectLifecycleOperations")]
+    // ARCH-4C-5: the diagnostics row splits; the portal probe lives in the lifecycle facade's ProjectPortalInfo.cs.
+    [InlineData("diagnostics", "ReadProbePortalInfo", "TiaMcp.Adapters.ProjectLifecycleOperations")]
     // ARCH-4C-1: the project-text probe stays a worker facade; its constructor now takes the engineering-services facade.
     [InlineData("diagnostics", "ReadProbeProjectTexts", "TiaMcp.PlcWorker.ProjectTextProbeWorker")]
     public void Moved_rows_name_their_domain_facade(string prefix, string name, string facade)

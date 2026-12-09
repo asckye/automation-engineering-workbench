@@ -9,13 +9,13 @@ public sealed class ProjectLifecyclePortTests
     {
         var engine = new TiaMcp.Adapters.PlcFoundationEngine("19");
         if (borrowedPortal) engine.ReattachForTest(Environment.ProcessId);
-        else engine.ProjectConnectionCreated!(engine.Connection);
+        else engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
         var project = engine.NewProject("P");
         project.IsModified = modified;
         engine.Connection.Projects.Add(project);
         project.OnClose = () => engine.Connection.Projects.Remove(project);
         if (borrowedProject) engine.BorrowPrimaryForTest(project);
-        else engine.ProjectRetrieved!(project);
+        else engine.ProjectLifecycle.ProjectRetrieved!(project);
         return (engine, project);
     }
 
@@ -126,10 +126,10 @@ public sealed class ProjectLifecyclePortTests
     public void Secondary_requires_a_bound_primary_project_before_opening(string release)
     {
         var engine = new TiaMcp.Adapters.PlcFoundationEngine(release);
-        engine.ProjectConnectionCreated!(engine.Connection);
+        engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
         Assert.Throws<AdapterPreconditionException>(() => engine.OpenSecondaryForTest(@"C:\missing.ap21"));
         var primary = engine.NewProject("Primary");
-        engine.ProjectRetrieved!(primary);
+        engine.ProjectLifecycle.ProjectRetrieved!(primary);
         engine.LocalSession = true;
         Assert.Throws<AdapterPreconditionException>(() => engine.OpenSecondaryForTest(@"C:\missing.ap21"));
         engine.LocalSession = false;
@@ -143,7 +143,7 @@ public sealed class ProjectLifecyclePortTests
     public void Secondary_preview_execute_and_explicit_close_preserve_the_primary_binding(string release)
     {
         var engine = new TiaMcp.Adapters.PlcFoundationEngine(release);
-        engine.ProjectConnectionCreated!(engine.Connection);
+        engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
         var primary = engine.NewProject("Primary");
         engine.BorrowPrimaryForTest(primary);
         string primaryFile = engine.ProjectFile;
@@ -188,7 +188,7 @@ public sealed class ProjectLifecyclePortTests
     public void Primary_result_from_secondary_open_leaves_state_unchanged_and_closes_nothing(string release)
     {
         var engine = new TiaMcp.Adapters.PlcFoundationEngine(release);
-        engine.ProjectConnectionCreated!(engine.Connection);
+        engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
         engine.BorrowPrimaryForTest(engine.NewProject("Primary"));
         string primary = engine.ProjectFile;
         string file = Path.Combine(AppContext.BaseDirectory, "Unexpected.ap" + TiaMcp.Adapters.PlcLifecyclePolicy.FileSuffix(release));
@@ -208,7 +208,7 @@ public sealed class ProjectLifecyclePortTests
     public void Binding_refuses_secondary_and_list_projects_reports_primary_flags(string release)
     {
         var engine = new TiaMcp.Adapters.PlcFoundationEngine(release);
-        engine.ProjectConnectionCreated!(engine.Connection);
+        engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
         var primary = engine.NewProject("Line1");
         var secondary = new Siemens.Engineering.Project { Name = "Line1", IsPrimary = false,
             Path = new FileInfo(Path.Combine(AppContext.BaseDirectory, "Reference", "Line1.ap" + TiaMcp.Adapters.PlcLifecyclePolicy.FileSuffix(release))) };
@@ -234,7 +234,7 @@ public sealed class ProjectLifecyclePortTests
     public void Same_name_comparison_resolves_the_held_secondary_by_file_and_keeps_other_name_ambiguity(string release)
     {
         var engine = new TiaMcp.Adapters.PlcFoundationEngine(release);
-        engine.ProjectConnectionCreated!(engine.Connection);
+        engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
         var primary = engine.NewProject("Line1");
         engine.Connection.Projects.Add(primary);
         engine.BorrowPrimaryForTest(primary);
@@ -252,7 +252,7 @@ public sealed class ProjectLifecyclePortTests
             Assert.Throws<ArgumentException>(() => TiaMcp.Adapters.MutationIdentityPolicy.ValidateTarget(false, true, file,
                 "SaveProject", release, "", "", "", expected => TiaMcp.Adapters.MutationIdentityPolicy.RequireSameProject(expected, engine.ProjectFile)));
             var rebound = new TiaMcp.Adapters.PlcFoundationEngine(release);
-            rebound.ProjectConnectionCreated!(engine.Connection);
+            rebound.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
             Assert.Same(reference, rebound.ExactProjectForTest(file));
             Assert.Throws<InvalidOperationException>(() => rebound.ExactProjectForTest("Line1"));
             Assert.Throws<AdapterPreconditionException>(() => rebound.CloseSecondaryForTest(primary.Path.FullName, false));
@@ -281,7 +281,7 @@ public sealed class ProjectLifecyclePortTests
     public void Secondary_absence_on_another_process_keeps_the_record(string release)
     {
         var engine = new TiaMcp.Adapters.PlcFoundationEngine(release);
-        engine.ProjectConnectionCreated!(engine.Connection);
+        engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
         var primary = engine.NewProject("Primary");
         engine.Connection.Projects.Add(primary);
         string file = @"C:\Reference\Line1.ap" + TiaMcp.Adapters.PlcLifecyclePolicy.FileSuffix(release);
@@ -304,7 +304,7 @@ public sealed class ProjectLifecyclePortTests
     public void Reconnected_holder_restores_reference_without_primary_binding(string release)
     {
         var engine = new TiaMcp.Adapters.PlcFoundationEngine(release);
-        engine.ProjectConnectionCreated!(engine.Connection);
+        engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
         string file = @"C:\Reference\Line1.ap" + TiaMcp.Adapters.PlcLifecyclePolicy.FileSuffix(release);
         long start = System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime().Ticks;
         engine.ReattachForTest(Environment.ProcessId, file, Environment.ProcessId, start);
@@ -322,7 +322,7 @@ public sealed class ProjectLifecyclePortTests
     public void Gone_or_replaced_holder_clears_native_record_without_closing_any_project(string release, bool reused)
     {
         var engine = new TiaMcp.Adapters.PlcFoundationEngine(release);
-        engine.ProjectConnectionCreated!(engine.Connection);
+        engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
         var primary = engine.NewProject("Primary");
         var secondary = new Siemens.Engineering.Project { Name = "Reference", IsPrimary = false,
             Path = new FileInfo(@"C:\Reference\Line1.ap" + TiaMcp.Adapters.PlcLifecyclePolicy.FileSuffix(release)) };
@@ -347,9 +347,9 @@ public sealed class ProjectLifecyclePortTests
     {
         TiaMcp.Adapters.Native.Hmi.HmiValues.Renderer = values => System.Text.Json.JsonSerializer.Serialize(values);
         var engine = new TiaMcp.Adapters.PlcFoundationEngine(release);
-        if (reason != "disconnected") engine.ProjectConnectionCreated!(engine.Connection);
+        if (reason != "disconnected") engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
         if (reason == "open") engine.Connection.Projects.Add(engine.NewProject("Existing"));
-        if (reason is "bound" or "session") engine.ProjectRetrieved!(engine.NewProject("Existing"));
+        if (reason is "bound" or "session") engine.ProjectLifecycle.ProjectRetrieved!(engine.NewProject("Existing"));
         if (reason == "session") { engine.LocalSession = true; engine.ReplaceProjectHandle(null!); }
         string root = Path.Combine(AppContext.BaseDirectory, "retrieve-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -363,7 +363,7 @@ public sealed class ProjectLifecyclePortTests
                 writer.Write("Synthetic archived project.");
             }
             string destination = reason == "existing" ? root : reason == "relative" ? "relative-project" : Path.Combine(root, "new");
-            var result = engine.RetrieveProjectArchive(new ProjectRetrieveRequest {
+            var result = engine.ProjectLifecycle.RetrieveProjectArchive(new ProjectRetrieveRequest {
                 ArchivePath = archive, DestinationDirectory = destination, DryRun = reason == "preview",
                 UmacUserType = reason == "credential" ? "Project" : "" });
             if (reason == "preview")

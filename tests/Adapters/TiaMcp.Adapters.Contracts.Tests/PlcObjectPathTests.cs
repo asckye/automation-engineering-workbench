@@ -448,8 +448,8 @@ public sealed class PlcObjectPathTests
     {
         var engine = new TiaMcp.Adapters.PlcFoundationEngine(release);
         engine.ConfigureFixture();
-        engine.ProjectConnectionCreated!(engine.Connection);
-        engine.ProjectRetrieved!(engine.NewProject("PathFixture"));
+        engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
+        engine.ProjectLifecycle.ProjectRetrieved!(engine.NewProject("PathFixture"));
         var software = new Siemens.Engineering.SW.PlcSoftware();
         var adapter = new TiaMcp.Adapters.Native.Plc.PlcOrganisationAdapter(new TiaMcp.Adapters.Native.Plc.GroupSession(engine, software));
         var created = adapter.ManagePlcUserGroup("PLC", "blocks", "G%2FA", "create", dryRun: false);

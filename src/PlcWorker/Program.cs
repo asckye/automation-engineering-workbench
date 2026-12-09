@@ -64,7 +64,7 @@ internal static class Program
         }
         using (var engine = new PlcFoundationEngine(releaseKey, api))
         {
-            engine.ProjectLaunchWithUserInterface = options.WithUi;
+            engine.ProjectLifecycle.ProjectLaunchWithUserInterface = options.WithUi;
             engine.OrganisationEvidenceJson = evidence => JsonSerializer.Serialize(evidence);
             engine.Hmi.UnifiedPropertyAdmission = TiaMcp.Shared.UnifiedHmiPropertyAdmission.Validate;
 #if !OPCUA_NO_EXTENSION
@@ -91,16 +91,16 @@ internal static class Program
                 processExited: recovery.ObserveProcessExit
                 );
             dispatcher.ProcessStartTicks = () => session.ProcessStartTicks;
-            engine.ProjectEnsureGroup = () => TiaMcpServer.Siemens.WindowsOpennessGroup.RequireEffectiveMembership(
+            engine.ProjectLifecycle.ProjectEnsureGroup = () => TiaMcpServer.Siemens.WindowsOpennessGroup.RequireEffectiveMembership(
                 TiaMcpServer.Siemens.WindowsOpennessGroup.EnsureMembership(new TiaMcpServer.Siemens.WindowsOpennessGroupPlatform(
                     TiaMcpServer.Runtime.EnvironmentDoctor.CurrentUserInOpennessGroup)));
-            engine.ProjectConnectionCreated = connection => {
+            engine.ProjectLifecycle.ProjectConnectionCreated = connection => {
                 int processId = connection.GetCurrentProcess().Id;
                 engine.AdoptCreatedProjectLifecycleProcess(processId, session.ReserveCreatedProcess(processId));
             };
-            engine.ProjectRetrieved = engine.AdoptProjectLifecycleRetrieved;
-            engine.ProjectSavedAs = engine.RefreshProjectLifecyclePath;
-            engine.ProjectReleased = engine.ReleaseProjectLifecycleProject;
+            engine.ProjectLifecycle.ProjectRetrieved = engine.AdoptProjectLifecycleRetrieved;
+            engine.ProjectLifecycle.ProjectSavedAs = engine.RefreshProjectLifecyclePath;
+            engine.ProjectLifecycle.ProjectReleased = engine.ReleaseProjectLifecycleProject;
             engine.ConfigureWorkerSessionCallbacks(() => session.ProcessStartTicks, () => session.Reserved,
                 (major, pid, ticks, path, name) => {
                     var binding = new TiaMcpServer.Siemens.ProjectBindingIdentity(major, pid, ticks, path, name);
@@ -117,7 +117,8 @@ internal static class Program
             engine.SeedReferenceHmiImport = engine.ImportProjectLifecycleSeedHmi;
 #endif
 #if PROJECT_SCAFFOLD
-            WorkerProjectScaffold.Register(engine.ReleaseKey, primitive => engine.ProjectScaffoldOperation = primitive, (operation, arguments) => {
+            WorkerProjectScaffold.Register(engine.ReleaseKey, primitive => engine.ProjectLifecycle.ProjectScaffoldOperation = primitive,
+                (operation, arguments) => {
                 var response = session.Dispatch(new ChannelRequest(0, "adapter." + operation, arguments.ToJsonString(), (_, _) => { }));
                 if (response.Failure != null) throw new WorkerPrimitiveFailureException(response.Failure);
                 return System.Text.Json.Nodes.JsonNode.Parse(response.ResultJson);

@@ -57,12 +57,12 @@ public sealed class WorkerSessionCallbackTests
     {
         var engine = Create(release);
         engine.ConfigureFixture();
-        engine.ProjectConnectionCreated(engine.Connection);
+        engine.ProjectLifecycle.ProjectConnectionCreated(engine.Connection);
         engine.ClearCalls();
-        engine.ProjectRetrieved(engine.NewProject("ActualName"));
+        engine.ProjectLifecycle.ProjectRetrieved(engine.NewProject("ActualName"));
         Assert.Equal(new[] { "Binding.Capture", "project.Path", "project.Name" }, (string[])engine.NativeCalls);
         engine.ClearCalls();
-        var binding = System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectCachedBinding())!;
+        var binding = System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectLifecycle.ProjectCachedBinding())!;
         Assert.Equal(TiaMcp.Versioning.TiaVersionCatalog.Get(release).MajorVersion, (int?)binding["identity"]?["tiaMajorVersion"]);
         Assert.Equal(Environment.ProcessId, (int?)binding["identity"]?["processId"]);
         Assert.Equal("ActualName", (string?)binding["identity"]?["projectName"]);
@@ -70,24 +70,27 @@ public sealed class WorkerSessionCallbackTests
         Assert.True((bool?)binding["instanceReserved"]);
         Assert.Null(binding["fault"]);
         Assert.NotNull(binding["note"]);
-        Assert.Equal("ActualName", (string?)engine.ProjectExpectedProjectName());
+        Assert.Equal("ActualName", (string?)engine.ProjectLifecycle.ProjectExpectedProjectName());
         Assert.Equal(binding.ToJsonString(), System.Text.Json.JsonSerializer.SerializeToNode(engine.Hmi.HmiBindingIdentity())!.ToJsonString());
         Assert.Empty((string[])engine.NativeCalls);
         string generation = (string)binding["identity"]!["generation"]!;
         engine.RefreshWorkerSessionBinding();
-        Assert.Equal(generation, (string?)System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectCachedBinding())!["identity"]?["generation"]);
+        Assert.Equal(generation,
+            (string?)System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectLifecycle.ProjectCachedBinding())!["identity"]?["generation"]);
         engine.ReplaceProjectHandle(engine.NewProject("ActualName"));
         engine.ClearCalls();
         engine.RefreshWorkerSessionBinding();
-        Assert.Equal(generation, (string?)System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectCachedBinding())!["identity"]?["generation"]);
+        Assert.Equal(generation,
+            (string?)System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectLifecycle.ProjectCachedBinding())!["identity"]?["generation"]);
         Assert.Empty((string[])engine.NativeCalls);
         engine.RenameProject("Copy");
-        engine.ProjectSavedAs();
-        Assert.Equal("Copy", (string?)engine.ProjectExpectedProjectName());
-        Assert.NotEqual(generation, (string?)System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectCachedBinding())!["identity"]?["generation"]);
-        engine.ProjectReleased();
-        Assert.Null(System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectCachedBinding())!["identity"]);
-        Assert.Null((string?)engine.ProjectExpectedProjectName());
+        engine.ProjectLifecycle.ProjectSavedAs();
+        Assert.Equal("Copy", (string?)engine.ProjectLifecycle.ProjectExpectedProjectName());
+        Assert.NotEqual(generation,
+            (string?)System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectLifecycle.ProjectCachedBinding())!["identity"]?["generation"]);
+        engine.ProjectLifecycle.ProjectReleased();
+        Assert.Null(System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectLifecycle.ProjectCachedBinding())!["identity"]);
+        Assert.Null((string?)engine.ProjectLifecycle.ProjectExpectedProjectName());
         Assert.True((bool)engine.EngineeringProjectMissing());
     }
 
@@ -98,7 +101,7 @@ public sealed class WorkerSessionCallbackTests
         var disconnected = Create(release);
         disconnected.ConfigureFixture();
         Assert.True((bool)disconnected.EngineeringProjectMissing());
-        Assert.Equal(string.Empty, (string)disconnected.ProjectValidationTree());
+        Assert.Equal(string.Empty, (string)disconnected.ProjectLifecycle.ProjectValidationTree());
         var missing = Assert.ThrowsAny<Exception>(() => disconnected.AcquireEngineeringEditAccess());
         Assert.Equal("TIA session unavailable.", missing.Message);
         var engine = Bound(release);
@@ -106,7 +109,7 @@ public sealed class WorkerSessionCallbackTests
         Assert.False((bool)engine.EngineeringProjectMissing());
         Assert.Equal(new[] { "Binding.ProjectPath", "project.Path", "Binding.ProjectName", "project.Name" }, (string[])engine.NativeCalls);
         engine.ClearCalls();
-        Assert.Equal("adapter:ActualName", (string)engine.ProjectValidationTree());
+        Assert.Equal("adapter:ActualName", (string)engine.ProjectLifecycle.ProjectValidationTree());
         Assert.Equal(new[] { "Binding.ProjectPath", "project.Path", "Binding.ProjectName", "project.Name", "tree.Read", "project.Name" }, (string[])engine.NativeCalls);
         using ((IDisposable)engine.AcquireEngineeringEditAccess()) { }
         Assert.Equal(1, (int)engine.ExclusiveCalls);
@@ -122,15 +125,15 @@ public sealed class WorkerSessionCallbackTests
         var b = (TiaMcp.Adapters.Contracts.Candidates.CandidateIdentity)engine.SharedHardwareCandidateIdentity((Func<string>)(() => engine.ProjectFile));
         Assert.Equal(System.Text.Json.JsonSerializer.Serialize(a), System.Text.Json.JsonSerializer.Serialize(b));
         engine.RenameProject("Copy");
-        engine.ProjectSavedAs();
+        engine.ProjectLifecycle.ProjectSavedAs();
         var copied = (TiaMcp.Adapters.Contracts.Candidates.CandidateIdentity)engine.SharedHardwareCandidateIdentity((Func<string>)(() => engine.ProjectFile));
         Assert.Equal(b.BindingEpoch + 1, copied.BindingEpoch);
         Assert.NotEqual(b.ProjectFile, copied.ProjectFile);
         engine.RenameProject("Unexpected");
         var failure = Assert.ThrowsAny<Exception>(() => engine.EngineeringProjectMissing());
         Assert.Contains("exact TIA process/project binding changed", failure.Message);
-        Assert.Null(System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectCachedBinding())!["fault"]);
-        Assert.ThrowsAny<Exception>(() => engine.ProjectValidationTree());
+        Assert.Null(System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectLifecycle.ProjectCachedBinding())!["fault"]);
+        Assert.ThrowsAny<Exception>(() => engine.ProjectLifecycle.ProjectValidationTree());
         Assert.ThrowsAny<Exception>(() => engine.AcquireEngineeringEditAccess());
         Assert.Equal(1, (int)engine.ExclusiveCalls);
     }
@@ -183,13 +186,13 @@ public sealed class WorkerSessionCallbackTests
         engine.RenameProject("Unexpected");
         Assert.ThrowsAny<Exception>(() => engine.EngineeringProjectMissing());
         Assert.ThrowsAny<Exception>(() => engine.AcquireEngineeringEditAccess());
-        var snapshot = System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectCachedBinding())!;
+        var snapshot = System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectLifecycle.ProjectCachedBinding())!;
         Assert.NotNull(snapshot["identity"]);
         Assert.Null(snapshot["fault"]);
         engine.ReplaceProjectHandle(engine.NewProject("ActualName"));
         Assert.False((bool)engine.EngineeringProjectMissing());
         engine.RefreshWorkerSessionBinding();
-        Assert.Null(System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectCachedBinding())!["fault"]);
+        Assert.Null(System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectLifecycle.ProjectCachedBinding())!["fault"]);
     }
 
     private static PlcFoundationEngine Create(string release) => new(release);
@@ -205,7 +208,7 @@ public sealed class WorkerSessionCallbackTests
     {
         var engine = Bound(release);
         engine.LocalSession = false;
-        var binding = System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectCachedBinding())!["identity"]!;
+        var binding = System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectLifecycle.ProjectCachedBinding())!["identity"]!;
         var ordinary = engine.SharedHardwareCandidateIdentity!(() => engine.ProjectFile);
         Assert.Equal(Environment.ProcessId, ordinary.ProcessId);
         Assert.Equal(engine.Ticks, ordinary.ProcessStartUtc!.Value.UtcTicks);
@@ -242,7 +245,7 @@ public sealed class WorkerSessionCallbackTests
         engine.RenameProjectOnly("Unexpected");
         var error = Assert.ThrowsAny<Exception>(() => engine.SharedHardwareCandidateIdentity!(() => engine.ProjectFile));
         Assert.Contains("exact TIA process/project binding changed", error.Message);
-        Assert.Null(System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectCachedBinding())!["fault"]);
+        Assert.Null(System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectLifecycle.ProjectCachedBinding())!["fault"]);
     }
 
     [Theory]
@@ -258,8 +261,8 @@ public sealed class WorkerSessionCallbackTests
     {
         var engine = Create(release);
         engine.ConfigureFixture();
-        engine.ProjectConnectionCreated(engine.Connection);
-        engine.ProjectRetrieved(engine.NewProject("ActualName"));
+        engine.ProjectLifecycle.ProjectConnectionCreated(engine.Connection);
+        engine.ProjectLifecycle.ProjectRetrieved(engine.NewProject("ActualName"));
         return engine;
     }
 

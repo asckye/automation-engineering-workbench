@@ -218,9 +218,9 @@ public sealed class OpennessSessionContextTests
             Assert.NotEqual(token, engine.HmiTokenGenerationForTest);
         }
         Reset(engine.ClearWorkerSessionBinding);
-        engine.ProjectConnectionCreated!(engine.Connection);
-        Reset(() => engine.ProjectRetrieved!(engine.NewProject("ActualName")));
-        Reset(() => engine.ProjectSavedAs!());
+        engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
+        Reset(() => engine.ProjectLifecycle.ProjectRetrieved!(engine.NewProject("ActualName")));
+        Reset(() => engine.ProjectLifecycle.ProjectSavedAs!());
         engine.ReplaceProjectHandle(engine.NewProject("Other"));
         Reset(engine.RefreshWorkerSessionBinding);
         engine.ReplaceProjectHandle(null!);
@@ -253,7 +253,7 @@ public sealed class OpennessSessionContextTests
     {
         var engine = new PlcFoundationEngine("21");
         if (configured) { engine.ConfigureFixture(); Configure(engine); }
-        engine.ProjectConnectionCreated!(engine.Connection);
+        engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
         var primary = engine.NewProject("Line1");
         engine.Connection.Projects.Add(primary);
         var pages = new RecordingPages();
@@ -328,7 +328,7 @@ public sealed class OpennessSessionContextTests
     public void Binding_without_observers_resets_the_hmi_facade_state()
     {
         var engine = new PlcFoundationEngine("21");
-        engine.ProjectConnectionCreated!(engine.Connection);
+        engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
         var primary = engine.NewProject("Line1");
         engine.Connection.Projects.Add(primary);
         var pages = new RecordingPages();

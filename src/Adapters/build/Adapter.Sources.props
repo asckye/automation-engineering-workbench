@@ -66,6 +66,8 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Safety/SafetyWorker.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Safety/SafetyOperations.Ports.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/ProjectLifecycleWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/ProjectLifecycleOperations.Ports.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.ProjectLifecycle.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/ProjectPortalInfo.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PortalProductProbe.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/NativeCrashProbes.cs" />

@@ -56,8 +56,8 @@ public sealed class NoSessionLockSources
         var sites = new Dictionary<string, string>(StringComparer.Ordinal) {
             ["src/Adapters/Native/Session/ProjectLifecycleWorker.cs:ConnectIsolatedPortal:workerStartedPortal"] = isolated,
             ["src/Adapters/Native/Session/ProjectLifecycleWorker.cs:ConnectIsolatedPortal:ownsPortal"] = isolated,
-            ["src/Adapters/Native/Session/ProjectLifecycleWorker.cs:AdoptCreatedProjectLifecycleProcess:workerStartedPortal"] = isolated,
-            ["src/Adapters/Native/Session/ProjectLifecycleWorker.cs:AdoptCreatedProjectLifecycleProcess:ownsPortal"] = isolated
+            ["src/Adapters/Native/Session/PlcFoundationEngine.ProjectLifecycle.cs:AdoptCreatedProjectLifecycleProcess:workerStartedPortal"] = isolated,
+            ["src/Adapters/Native/Session/PlcFoundationEngine.ProjectLifecycle.cs:AdoptCreatedProjectLifecycleProcess:ownsPortal"] = isolated
         };
         var guard = CSharpSyntaxTree.ParseText(host).GetRoot().DescendantNodes().OfType<IfStatementSyntax>()
             .Single(statement => statement.Ancestors().OfType<MethodDeclarationSyntax>().Any(method => method.Identifier.ValueText == "CallCore")

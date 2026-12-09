@@ -293,17 +293,19 @@ namespace Siemens.Engineering.Cax
 }
 namespace TiaMcp.Adapters
 {
+    // ARCH-4C-5: top level like the production UmacLogin (PortalSessionGuards.cs), because the linked ProjectLifecycleOperations
+    // now builds it outside the engine.
+    internal sealed class UmacLogin : IDisposable
+    {
+        internal UmacLogin(string userName, string password, string userType)
+            => EngineeringCredentialRules.ValidateUmacCredentials(userName, password, userType);
+        internal bool Given => false;
+        internal object? Delegate => null;
+        internal IDisposable Authenticate(Siemens.Engineering.TiaPortal connection) => this;
+        public void Dispose() { }
+    }
     public sealed partial class PlcFoundationEngine
     {
-        private sealed class UmacLogin : IDisposable
-        {
-            internal UmacLogin(string userName, string password, string userType)
-                => EngineeringCredentialRules.ValidateUmacCredentials(userName, password, userType);
-            internal bool Given => false;
-            internal object? Delegate => null;
-            internal IDisposable Authenticate(Siemens.Engineering.TiaPortal connection) => this;
-            public void Dispose() { }
-        }
         internal bool HardwareProjectMissing() => EngineeringProjectMissing?.Invoke() ?? project == null;
         internal Exception? DeviceInventoryFailure
         {

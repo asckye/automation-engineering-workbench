@@ -185,7 +185,7 @@ public sealed class HardwareWriteFailureTests
     {
         var fixture = NativeFixture();
         fixture.Project.IsModified = true;
-        var result = fixture.Engine.ArchiveSavedProject(Path.Combine(AppContext.BaseDirectory, "unsaved.zap21"), false);
+        var result = fixture.Engine.ProjectLifecycle.ArchiveSavedProject(Path.Combine(AppContext.BaseDirectory, "unsaved.zap21"), false);
         Assert.Equal("PreconditionFailed", result.Meta["status"]);
         Assert.Equal("unsaved-changes", result.Meta["precondition"]);
         Assert.Contains("Project has unsaved changes.", result.Meta["refusal"]!.ToString(), StringComparison.Ordinal);
@@ -204,7 +204,7 @@ public sealed class HardwareWriteFailureTests
         Directory.CreateDirectory(directory);
         try
         {
-            var result = fixture.Engine.ArchiveSavedProject(Path.Combine(directory, "project.zap21"), false);
+            var result = fixture.Engine.ProjectLifecycle.ArchiveSavedProject(Path.Combine(directory, "project.zap21"), false);
             Assert.Equal(1, fixture.Project.ArchiveCalls);
             Assert.Equal(false, result.Meta["operationSuccess"]);
             Assert.Equal(true, result.Meta["mayHaveWrittenFiles"]);
@@ -271,9 +271,9 @@ public sealed class HardwareWriteFailureTests
         engine.ConfigureWorkerFamilyCallbacks(text => System.Text.Json.JsonSerializer.Deserialize<object>(text)!,
             path => System.Text.Json.JsonSerializer.Deserialize<string[]>(path)!);
         var portal = new Siemens.Engineering.TiaPortal();
-        engine.ProjectConnectionCreated!(portal);
+        engine.ProjectLifecycle.ProjectConnectionCreated!(portal);
         var project = engine.NewProject("NativeFixture");
-        if (bindProject) engine.ProjectRetrieved!(project);
+        if (bindProject) engine.ProjectLifecycle.ProjectRetrieved!(project);
         var device = new Siemens.Engineering.HW.Device { Name = "PLC" };
         var cpu = new Siemens.Engineering.HW.DeviceItem { Name = "CPU", Parent = device };
         device.DeviceItems.Add(cpu);
@@ -307,7 +307,7 @@ public sealed class HardwareWriteFailureTests
         System.IO.Directory.CreateDirectory(directory);
         try
         {
-            var result = fixture.Engine.ArchiveSavedProject(System.IO.Path.Combine(directory, "project.zap21"), dryRun: false);
+            var result = fixture.Engine.ProjectLifecycle.ArchiveSavedProject(System.IO.Path.Combine(directory, "project.zap21"), dryRun: false);
             Assert.Equal(1, fixture.Project.ArchiveCalls);
             Assert.Equal(false, result.Meta["operationSuccess"]);
             Assert.Equal(true, result.Meta["partialArtifactExists"]);

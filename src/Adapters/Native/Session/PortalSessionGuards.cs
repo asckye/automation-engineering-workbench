@@ -79,6 +79,8 @@ namespace TiaMcp.Adapters
     {
         // Set only by this worker's own TiaPortal(mode) start; an attached portal is never owned.
         private bool workerStartedPortal;
+        // ARCH-4C-5: ProjectLifecycleOperations.ConnectIsolatedPortal records its start through this; the field stays here.
+        internal bool WorkerStartedPortal { get => workerStartedPortal; set => workerStartedPortal = value; }
         private volatile bool portalLost;
         private TiaPortal? observedPortal;
         private readonly List<Dictionary<string, object?>> portalDialogs = new List<Dictionary<string, object?>>();
@@ -86,7 +88,7 @@ namespace TiaMcp.Adapters
 
         // TiaPortal.Confirmation / Notification / Disposed (F17). Handlers run on TIA's callback thread: they only answer the
         // event arguments and record, and never call Openness.
-        private void ObservePortal(TiaPortal connection)
+        internal void ObservePortal(TiaPortal connection)
         {
             if (ReferenceEquals(observedPortal, connection)) return;
             ReleasePortalEvents();

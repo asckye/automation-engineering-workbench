@@ -7,7 +7,7 @@ using Siemens.Engineering.SW;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
 namespace TiaMcp.Adapters;
-public sealed partial class PlcFoundationEngine
+public sealed partial class ProjectLifecycleOperations
 {
 
     public Func<string>? ProjectValidationTree { get; set; }

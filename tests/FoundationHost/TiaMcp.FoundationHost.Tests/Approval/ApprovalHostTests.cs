@@ -21,12 +21,12 @@ public sealed class ApprovalHostTests
         internal int Calls { get; private set; }
         internal adaptertests::Siemens.Engineering.Project OpenModifiedProject(bool workerStarted = true)
         {
-            if (workerStarted) engine.ProjectConnectionCreated!(engine.Connection);
+            if (workerStarted) engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
             else engine.ReattachForTest(Environment.ProcessId);
             engine.Connection.Projects.NextIsPrimary = true;
             var project = engine.Connection.Projects.Open(new FileInfo(@"C:\fixture.ap19"), null, adaptertests::Siemens.Engineering.ProjectOpenMode.Primary);
             project.IsModified = true;
-            engine.ProjectRetrieved!(project);
+            engine.ProjectLifecycle.ProjectRetrieved!(project);
             return project;
         }
         public string ApprovalIdentity => "{}";

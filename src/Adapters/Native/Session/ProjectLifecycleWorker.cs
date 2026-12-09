@@ -11,7 +11,7 @@ using TiaMcpServer.ModelContextProtocol;
 
 namespace TiaMcp.Adapters;
 
-public sealed partial class PlcFoundationEngine
+public sealed partial class ProjectLifecycleOperations
 {
     // I1 supplies the existing binding/lease owner. These hooks only copy handles
     // and cached identity, and run synchronously on this engine's owning lane.
@@ -69,48 +69,6 @@ public sealed partial class PlcFoundationEngine
             Meta = HmiMeta.Basic(connected, ("verified", connected), ("isolated", true))
         };
     }
-    public void AdoptCreatedProjectLifecycleProcess(int processId, long processStartTicks)
-    {
-        Check();
-        lifecycle.Attached(processId);
-        ownsPortal = true; workerStartedPortal = true;
-    }
-    public void RefreshProjectLifecyclePath()
-    {
-        Check();
-        string path;
-        if (_workerProcessStart != null) { CaptureWorkerSessionBinding(); path = _workerBinding!.ProjectPath; }
-        else
-            path = project!.Path.FullName;
-        lifecycle.Adopt(new PlcRuntimeState { ProcessId = lifecycle.ProcessId, IsAttached = true,
-            ProjectFile = path, OwnsProject = lifecycle.OwnsProject, IsLocalSession = lifecycle.IsLocalSession });
-    }
-    public void AdoptProjectLifecycleRetrieved(object returned)
-    {
-        Check();
-#if PROJECT_BASE
-        project = returned as Siemens.Engineering.ProjectBase;
-#else
-        project = returned as Siemens.Engineering.Project;
-#endif
-        if (project == null) throw new InvalidOperationException("Retrieve returned no project; inspect destination for partial files.");
-        if (_workerProcessStart != null)
-        {
-            CaptureWorkerSessionBinding();
-            lifecycle.Bound(_workerBinding!.ProjectPath, true, false);
-        }
-        else
-            lifecycle.Bound(project.Path.FullName, true, false);
-    }
-    public void ReleaseProjectLifecycleProject()
-    {
-        Check();
-#if PROJECT_MULTIUSER
-        localSession = null;
-#endif
-        project = null; lifecycle.Unbound();
-        if (_workerProcessStart != null) ClearWorkerSessionBinding();
-    }
 
     // The OS group helper is managed, but stays on the selected session lane.
     public bool EnsureOpennessUserGroup()
@@ -158,7 +116,7 @@ public sealed partial class PlcFoundationEngine
         throw new NotSupportedException("Project.Archive requires V15.1 or later.");
 #endif
     }
-    private static UmacLogin UmacCredentialsFor(string userName, string password, string userType, string parameter)
+    internal static UmacLogin UmacCredentialsFor(string userName, string password, string userType, string parameter)
     {
 #if !PROJECT_UMAC
         if (!string.IsNullOrEmpty(userName) || !string.IsNullOrEmpty(password) || !string.IsNullOrEmpty(userType))
@@ -233,7 +191,7 @@ public sealed partial class PlcFoundationEngine
     {
         Check();
 #if PROJECT_MULTIUSER
-        return new ProjectMultiuserAdapter(this, request).ManageMultiuserSession(request.Action, request.ServerName,
+        return new ProjectMultiuserAdapter(Engine, request).ManageMultiuserSession(request.Action, request.ServerName,
             request.ProjectName, request.Protocol, request.Host, request.Port, request.CommitComment,
             request.Offset, request.Limit, request.ConfirmChange, request.DryRun);
 #else

@@ -53,6 +53,10 @@ public sealed class EngineDomainSplitSources
     [InlineData("Security/SecurityWorker.cs", "ProjectSecurityOperations")]
     [InlineData("Security/ProjectProtection.cs", "ProjectSecurityOperations")]
     [InlineData("Security/ProjectSecurityOperations.Ports.cs", "ProjectSecurityOperations")]
+    [InlineData("Session/ProjectLifecycleWorker.cs", "ProjectLifecycleOperations")]
+    [InlineData("Session/ProjectAutomationContext.cs", "ProjectLifecycleOperations")]
+    [InlineData("Session/ProjectPortalInfo.cs", "ProjectLifecycleOperations")]
+    [InlineData("Session/ProjectLifecycleOperations.Ports.cs", "ProjectLifecycleOperations")]
     public void Moved_file_declares_its_domain_class_only(string file, string type)
     {
         string source = Native(file);

@@ -129,12 +129,28 @@ namespace TiaMcp.Adapters
         // ARCH-4D-5c: as above.
         internal int? SecurityCountOnFresh(Func<object> composition, Dictionary<string, object?> meta, string key)
             => domains.ProjectSecurity.SecurityCountOnFresh(composition, meta, key);
-        // ARCH-4D-5c: as above; ProjectLifecycleWorker (an engine partial until ARCH-4C-5) calls it unqualified.
+        // ARCH-4D-5c: as above.
         internal IDisposable SecurityEditAccess() => domains.ProjectSecurity.SecurityEditAccess();
         // ARCH-4D-5c: as above.
         internal Siemens.Engineering.HW.Device? SecurityLegacyDevice(string path) => domains.ProjectSecurity.SecurityLegacyDevice(path);
         // ARCH-4D-5c: as above.
         internal SecurityResult RunSecurityStep(string tool, Func<TiaMcp.Adapters.Native.Hmi.HmiObject, string> action)
             => domains.ProjectSecurity.RunSecurityStep(tool, action);
+
+        // ARCH-4D-5c: the per-request ProjectMultiuserAdapter and OptionalProductSession call these (owned by ProjectLifecycleOperations
+        // since ARCH-4C-5, like every member in this group).
+        internal Siemens.Engineering.TiaPortal? ProjectPortal => domains.ProjectLifecycle.ProjectPortal;
+#if PROJECT_MULTIUSER
+        // ARCH-4D-5c: as above.
+        internal Siemens.Engineering.Multiuser.LocalSession? ProjectLocalSession => domains.ProjectLifecycle.ProjectLocalSession;
+#endif
+        // ARCH-4D-5c: as above.
+        internal void ProjectReleaseBinding() => domains.ProjectLifecycle.ProjectReleaseBinding();
+        // ARCH-4D-5c: as above.
+        internal SecurityResult RunProjectLifecycleStep(string tool, Func<TiaMcp.Adapters.Native.Hmi.HmiObject, string> action, bool requiresProject = true)
+            => domains.ProjectLifecycle.RunProjectLifecycleStep(tool, action, requiresProject);
+        // ARCH-4D-5c: OpenProject (PlcFoundationEngine.Project.cs) and PlcSecondaryProjects call it unqualified.
+        private static UmacLogin UmacCredentialsFor(string userName, string password, string userType, string parameter)
+            => ProjectLifecycleOperations.UmacCredentialsFor(userName, password, userType, parameter);
     }
 }

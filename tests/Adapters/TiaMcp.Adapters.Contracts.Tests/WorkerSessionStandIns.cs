@@ -69,7 +69,7 @@ namespace TiaMcp.Adapters {
     }
     public sealed partial class PlcFoundationEngine {
         private readonly List<Dictionary<string, object?>> portalDialogs = new();
-        private Siemens.Engineering.TiaPortal? portal;
+        internal Siemens.Engineering.TiaPortal? portal;
         internal Siemens.Engineering.Project? project;
         private readonly PlcLifecycleState lifecycle = new();
         // The linked callbacks reach the real session context; its handles stay unused behind the stand-in fields above.
@@ -85,6 +85,7 @@ namespace TiaMcp.Adapters {
         public HmiOperations Hmi { get; }
         public OptionalEngineeringOperations OptionalEngineering { get; }
         public ProjectSecurityOperations ProjectSecurity { get; }
+        public ProjectLifecycleOperations ProjectLifecycle { get; }
         private sealed class StandInSessionGate : ISessionGate
         {
             public void RequireNotDisposed() { }
@@ -92,17 +93,16 @@ namespace TiaMcp.Adapters {
             public void RequirePortalAlive() { }
             public void RequireBound() { }
         }
-        private bool ownsPortal;
+        internal bool ownsPortal;
         // P8-81c stand-ins for PortalSessionGuards.cs (Siemens-typed, not linked here).
         private bool workerStartedPortal;
-        public bool WorkerStartedPortal => workerStartedPortal;
-        private void ObservePortal(Siemens.Engineering.TiaPortal connection) { }
+        public bool WorkerStartedPortal { get => workerStartedPortal; set => workerStartedPortal = value; }
+        internal void ObservePortal(Siemens.Engineering.TiaPortal connection) { }
         internal static string ExclusiveAccessText() => "TIA MCP: fixture is changing the project";
         public bool OwnsPortal => ownsPortal;
         public string[] NativeCalls => TiaMcpServer.ModelContextProtocol.InvocationJournal.Calls.ToArray();
         public void ClearCalls() => TiaMcpServer.ModelContextProtocol.InvocationJournal.Calls.Clear();
         public string ReleaseKey { get; }
-        public Func<string>? ProjectValidationTree { get; set; }
         public Func<SeedHmiRequest,PlcSeedHmiReply>? SeedReferenceHmiImport { get; set; }
         public readonly Siemens.Engineering.TiaPortal Connection = new();
         public long Ticks => Process.GetCurrentProcess().StartTime.ToUniversalTime().Ticks;
@@ -124,10 +124,12 @@ namespace TiaMcp.Adapters {
             Hmi = domains.Hmi = new HmiOperations(domains);
             OptionalEngineering = domains.OptionalEngineering = new OptionalEngineeringOperations(domains);
             ProjectSecurity = domains.ProjectSecurity = new ProjectSecurityOperations(domains);
-            ProjectConnectionCreated = connection => { portal = connection; AdoptCreatedProjectLifecycleProcess(Environment.ProcessId, Ticks); };
-            ProjectRetrieved = AdoptProjectLifecycleRetrieved;
-            ProjectSavedAs = RefreshProjectLifecyclePath;
-            ProjectReleased = ReleaseProjectLifecycleProject;
+            ProjectLifecycle = domains.ProjectLifecycle = new ProjectLifecycleOperations(domains);
+            ProjectLifecycle.ProjectConnectionCreated = connection => {
+                portal = connection; AdoptCreatedProjectLifecycleProcess(Environment.ProcessId, Ticks); };
+            ProjectLifecycle.ProjectRetrieved = AdoptProjectLifecycleRetrieved;
+            ProjectLifecycle.ProjectSavedAs = RefreshProjectLifecyclePath;
+            ProjectLifecycle.ProjectReleased = ReleaseProjectLifecycleProject;
         }
         public void ConfigureFixture() {
             ConfigureWorkerSessionCallbacks(() => Ticks, () => true, (major,pid,ticks,path,name) => {

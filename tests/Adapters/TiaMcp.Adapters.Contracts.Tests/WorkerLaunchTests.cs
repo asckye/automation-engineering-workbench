@@ -16,12 +16,13 @@ public sealed class WorkerLaunchTests
     {
         var engine = new PlcFoundationEngine(key);
         TiaPortal? created = null;
-        Assert.False(engine.ProjectLaunchWithUserInterface);
-        engine.ProjectLaunchWithUserInterface = ui;
-        engine.ProjectClearConnectError = () => TiaMcpServer.ModelContextProtocol.InvocationJournal.Calls.Add("clear");
-        engine.ProjectConnectionCreated = portal => { created = portal; TiaMcpServer.ModelContextProtocol.InvocationJournal.Calls.Add("adopt"); };
+        Assert.False(engine.ProjectLifecycle.ProjectLaunchWithUserInterface);
+        engine.ProjectLifecycle.ProjectLaunchWithUserInterface = ui;
+        engine.ProjectLifecycle.ProjectClearConnectError = () => TiaMcpServer.ModelContextProtocol.InvocationJournal.Calls.Add("clear");
+        engine.ProjectLifecycle.ProjectConnectionCreated = portal => {
+            created = portal; TiaMcpServer.ModelContextProtocol.InvocationJournal.Calls.Add("adopt"); };
         engine.ClearCalls();
-        var reply = engine.ConnectIsolatedPortal();
+        var reply = engine.ProjectLifecycle.ConnectIsolatedPortal();
         Assert.NotNull(created);
         Assert.Equal(ui ? TiaPortalMode.WithUserInterface : TiaPortalMode.WithoutUserInterface, created.Mode);
         Assert.Equal(new[] { "clear", "TiaPortal.CreateIsolated", "adopt" }, engine.NativeCalls);
