@@ -9,21 +9,50 @@ public sealed class PipeNameGoldenTests
 {
     private const string Sid = "S-1-5-21-1111111111-2222222222-3333333333-1001";
     private const string Scope = @"C:\golden\data\config\approval.settings";
+    private const string UnixScope = "/golden/data/config/approval.settings";
 
-    [WindowsPipeFact]
-    public void WorkbenchControlPipeNameIsPinned()
+    // Preserve the original Windows wire vectors alongside the POSIX absolute-path vectors.
+    private static void WorkbenchControlPipeNameIsPinned()
         => Assert.Equal("TiaMcp.Workbench.v1.2decb99e8ced20a5d4666f36e0681259f9245082d0c4c6473da74bdd8e2cb5e9",
             WorkbenchControlPipe.Name(Scope, Sid));
 
-    [WindowsPipeFact]
-    public void ApprovalPipeNameIsPinned()
+    private static void ApprovalPipeNameIsPinned()
         => Assert.Equal("TiaMcp.Approval.v1.bb13d2250b4de2e83aadae8de8631185f328247e8a2c2514188f2f12cdd5002b",
             ApprovalPipe.Name(Scope, Sid));
 
-    [WindowsPipeFact]
-    public void OperatorPipeNameIsPinned()
+    private static void OperatorPipeNameIsPinned()
         => Assert.Equal("TiaMcp.Operator.v1.6e6cf5467c5c3f209a5a9ee1540bc2c30ee022e87f6460d4549ad68cbbed7ce5",
             OperatorPipe.Name(Sid, @"C:\golden\data", 1, 1));
+
+    [Fact]
+    public void WorkbenchControlPipeMatchesTheNativePathVector()
+    {
+        if (OperatingSystem.IsWindows())
+            WorkbenchControlPipeNameIsPinned();
+        else
+            Assert.Equal("TiaMcp.Workbench.v1.56f43c060a15f9d8b6552835e35b6ede956cedf1d308cd685502455bc41470bf",
+                WorkbenchControlPipe.Name(UnixScope, Sid));
+    }
+
+    [Fact]
+    public void ApprovalPipeMatchesTheNativePathVector()
+    {
+        if (OperatingSystem.IsWindows())
+            ApprovalPipeNameIsPinned();
+        else
+            Assert.Equal("TiaMcp.Approval.v1.c48cf93fb1b82eb11be1f39385a89693f8caf9dbf3d30fbde492d65afb263ad3",
+                ApprovalPipe.Name(UnixScope, Sid));
+    }
+
+    [Fact]
+    public void OperatorPipeMatchesTheNativePathVector()
+    {
+        if (OperatingSystem.IsWindows())
+            OperatorPipeNameIsPinned();
+        else
+            Assert.Equal("TiaMcp.Operator.v1.a40b554b231e50e1e73e13d36ed5bcaadd5792d2ba26842d56084977836bdf68",
+                OperatorPipe.Name(Sid, "/golden/data", 1, 1));
+    }
 
     [Fact]
     public void CurrentApprovalPipeNameFollowsTheDataLocationsOverride()
@@ -33,9 +62,18 @@ public sealed class PipeNameGoldenTests
         try
         {
             DataLocations.OverrideForTests.Value = DataLocations.Resolve(scratch, scratch, scratch, scratch);
-            Assert.Equal(ApprovalPipe.Name(Path.Combine(scratch, "config", "approval.settings"), ApprovalPipe.CurrentSid), ApprovalPipe.CurrentName);
-            Assert.Equal(WorkbenchControlPipe.Name(Path.Combine(scratch, "config", "approval.settings"), LocalPipeSecurity.CurrentSid),
-                WorkbenchControlPipe.CurrentName);
+            Assert.Equal(Path.Combine(scratch, "config", "approval.settings"), ApprovalSettings.SettingsPath);
+            if (OperatingSystem.IsWindows())
+            {
+                Assert.Equal(ApprovalPipe.Name(Path.Combine(scratch, "config", "approval.settings"), ApprovalPipe.CurrentSid), ApprovalPipe.CurrentName);
+                Assert.Equal(WorkbenchControlPipe.Name(Path.Combine(scratch, "config", "approval.settings"), LocalPipeSecurity.CurrentSid),
+                    WorkbenchControlPipe.CurrentName);
+            }
+            else
+            {
+                Assert.Throws<PlatformNotSupportedException>(() => ApprovalPipe.CurrentName);
+                Assert.Throws<PlatformNotSupportedException>(() => WorkbenchControlPipe.CurrentName);
+            }
         }
         finally
         {
