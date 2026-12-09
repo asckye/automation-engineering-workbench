@@ -2251,23 +2251,6 @@
       ]
     },
     {
-      "rule": "CA2208",
-      "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/NativeShapeFakes.cs",
-      "line": 91,
-      "column": 84,
-      "endLine": 91,
-      "endColumn": 149,
-      "message": "Method ReadSelection passes \u0027softwarePath\u0027 as the paramName argument to a ArgumentException constructor. Replace this argument with one of the method\u0027s parameter names. Note that the provided parameter name should have the exact casing as declared on the method.",
-      "member": "TiaMcp . Adapters/PlcFoundationEngine/ReadSelection( string path )",
-      "anchor": "new ArgumentException ( \u0022Software path not found.\u0022 , \u0022softwarePath\u0022 ) ",
-      "fingerprint": "eedc99d706ee3854e494f3922b452583ed9f5d4320afec328c08431b44f06592",
-      "reason": "fault-injection",
-      "retirement": "",
-      "contexts": [
-        "ordinary|tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/TiaMcp.FoundationHost.SpecialExportShape.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,PLC_WATCH_EXPORT,PLC_WATCH_READ,RELEASE,TRACE"
-      ]
-    },
-    {
       "rule": "CA2219",
       "path": "src/Adapters/Native/Plc/PlcBatchDocumentImportPolicy.cs",
       "line": 122,

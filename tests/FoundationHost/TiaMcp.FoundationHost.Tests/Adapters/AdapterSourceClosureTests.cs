@@ -48,12 +48,24 @@ internal static class AdapterSourceClosureTests
             .Select(m=>m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
         // Native helper methods with the same names are not worker dispatch entries.
         // Facade forwarding must not hide an omitted engine implementation.
+        // The root operations live in the facade classes their registry rows name (the engine and, since ARCH-4D, the PLC domain
+        // classes); each operation must be declared in a source of its own row's facade class.
+        string ClassName(string facade)=>facade[(facade.LastIndexOf('.')+1)..];
+        bool Declares(string text,string type)=>Regex.IsMatch(text,@"\bclass\s+"+Regex.Escape(type)+@"\b");
+        var rootFacades=WorkerOperations.Facades.Where(row=>row.Prefix.Length==0).Select(row=>ClassName(row.Facade))
+            .Distinct(StringComparer.Ordinal).ToArray();
+        check(rootFacades.Contains("PlcFoundationEngine"),"Root facade classes include the session owner");
         var engineCode=code.Where(x=>!x.Key.EndsWith("/OpennessAdapter.cs",StringComparison.Ordinal)
             && !x.Key.Contains("/Native/Studio/",StringComparison.Ordinal)
-            && x.Value.Contains("class PlcFoundationEngine",StringComparison.Ordinal)).ToDictionary(x=>x.Key,x=>x.Value);
+            && rootFacades.Any(type=>Declares(x.Value,type))).ToDictionary(x=>x.Key,x=>x.Value);
         var engineMethods=engineCode.ToDictionary(x=>x.Key,x=>Methods(new[]{x.Value}));
         var all=engineMethods.Values.SelectMany(methods=>methods).ToHashSet(StringComparer.Ordinal);
-        foreach(var op in WorkerOperations.Names) check(all.Contains(op),"Worker operation exists in actual adapter source inventory: "+op);
+        foreach(var op in WorkerOperations.Names)
+        {
+            var facade=ClassName(WorkerOperations.FacadeOf("",op));
+            var own=engineCode.Where(x=>Declares(x.Value,facade)).SelectMany(x=>engineMethods[x.Key]).ToHashSet(StringComparer.Ordinal);
+            check(all.Contains(op) && own.Contains(op),"Worker operation exists in actual adapter source inventory: "+op);
+        }
         // Simulated source omissions must be caught for every operation-bearing module.
         foreach(var entry in engineCode)
         {
