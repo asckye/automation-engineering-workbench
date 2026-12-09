@@ -12,6 +12,8 @@ internal sealed record ApprovalAudit(CheckChangeApproval[] Added, CheckChangeApp
 internal static class CheckChangeApprovals
 {
     internal const string RelativePath = "eng/release/baselines/approved-check-changes.json";
+    // Where the ledger lived before the release tool moved to eng/release (ARCH-3C-2); read only for older revisions.
+    internal const string LegacyRelativePath = "build-tools/release/baselines/approved-check-changes.json";
     internal static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true };
     private sealed record Document(int Format, ApprovalTask[] Tasks);
 
@@ -51,11 +53,16 @@ internal static class CheckChangeApprovals
             ProcessRunner.RequireSuccess(result, "Approval provenance");
             return result.StandardOutput.Trim();
         }
-        CheckChangeApproval[] At(string revision)
+        string? Text(string revision, string path)
         {
-            var result = run(["show", revision + ":" + RelativePath]);
-            return result.ExitCode == 0 ? Parse(result.StandardOutput) : [];
+            var result = run(["show", revision + ":" + path]);
+            return result.ExitCode == 0 ? result.StandardOutput : null;
         }
+        string? Ledger(string revision) => Text(revision, RelativePath) ?? Text(revision, LegacyRelativePath);
+        CheckChangeApproval[] At(string revision) => Ledger(revision) is { } text ? Parse(text) : [];
+        // A commit that only moves the ledger from the old folder, byte for byte, changes no approval.
+        bool PureMove(string commit) => Text(commit + "^", RelativePath) == null && Text(commit, RelativePath) is { } moved
+            && Text(commit + "^", LegacyRelativePath) is { } original && string.Equals(moved, original, StringComparison.Ordinal);
         string common = Git("merge-base", basis, "HEAD");
         var current = Load(root);
         var added = current.Except(At(common)).ToArray();
@@ -67,7 +74,7 @@ internal static class CheckChangeApprovals
             var introduced = rows.Except(At(commit + "^")).ToArray();
             var paths = Git("diff-tree", "--no-commit-id", "--name-only", "-r", commit).Split('\n', StringSplitOptions.RemoveEmptyEntries);
             if (IsLeadCommit(Git("show", "-s", "--format=%s", commit), paths)) authorized.UnionWith(introduced);
-            else violations.Add(new(RelativePath, "approval-change-unauthorized", "commit:" + commit,
+            else if (!PureMove(commit)) violations.Add(new(RelativePath, "approval-change-unauthorized", "commit:" + commit,
                 "Approval file changed outside an approval-only maintainer commit"));
             authorized.IntersectWith(rows);
         }

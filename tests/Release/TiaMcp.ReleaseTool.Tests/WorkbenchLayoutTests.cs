@@ -96,10 +96,12 @@ public sealed class WorkbenchLayoutTests
         Assert.Contains(engLiterals, item => item.Path == "eng/release/TiaMcp.ReleaseTool.csproj");
         Assert.Empty(engLiterals.Where(item => !tracked.Contains(item.Path)).Select(item => item.File + ": " + item.Path));
         // History that keeps the old name on purpose: the approval ledger, archived docs and task records, the delivery policy's
-        // legacy-cleanup prefix (it removes the folder from old installs) and a captured list of real master commit subjects.
+        // legacy-cleanup prefix (it removes the folder from old installs), a captured list of real master commit subjects and the
+        // approval audit's one legacy ledger path (it reads revisions from before the move).
         var history = new Dictionary<string, int>(StringComparer.Ordinal)
         {
             [DeliveryRules.PolicyPath] = 1,
+            ["eng/release/StaticChecks/CheckChangeApprovals.cs"] = 1,
             ["tests/Release/TiaMcp.ReleaseTool.Tests/Vectors/Scorecard/review-subjects.txt"] = 1
         };
         var prefixes = JsonNode.Parse(File.ReadAllText(Path.Combine(root, DeliveryRules.PolicyPath)))!["legacyCleanup"]!["prefixes"]!.AsArray();
