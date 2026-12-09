@@ -81,6 +81,8 @@ namespace TiaMcp.Logic.Generation
             result["indexErrors"] = IndexErrors(index.Errors);
             result["warnings"] = new JsonArray(index.Cards.SelectMany(c => (c.Json["warnings"] as JsonArray ?? new JsonArray())
                 .Select(w => (JsonNode)JsonValue.Create(c.Name + ": " + (string?)w)!)).ToArray());
+            var emptyCards = index.Cards.Where(EmptyCard).Select(c => c.Name).ToArray();
+            result["emptyCards"] = new JsonArray(emptyCards.Select(n => (JsonNode)JsonValue.Create(n)!).ToArray());
             result["nativeAcceptance"] = "NOT RUN";
             RequirePlan(dryRun, expectedPlanHash, hash);
             if (dryRun)
@@ -91,10 +93,19 @@ namespace TiaMcp.Logic.Generation
             if (index.Errors.Count != 0)
                 throw new ArgumentException("The package cannot be published while library types cannot be indexed: "
                     + string.Join(" ", index.Errors.Select(e => e.Message)), nameof(blockNames));
+            if (emptyCards.Length != 0)
+                throw new ArgumentException("The package cannot be published while interface cards list no pins read from the source: "
+                    + string.Join(", ", emptyCards) + ". Export them again with their interface or select other blocks.",
+                    nameof(blockNames));
             WithLibraryStateLock(true, () => PublishOrRemoveLibrary(package, target, null));
             result["executed"] = true;
             return result;
         }
+
+        // Extracted types declare no interface, so their cards list the source pins; a card is empty when its pins do not come from the
+        // source or the source has no in, out, inOut or static pin and no return.
+        private static bool EmptyCard(LibraryCard card) =>
+            (string?)card.Json["interfaceSource"] != "source" || card.Json["interface"] is not JsonObject { Count: > 0 };
 
         private static void RequireIdentity(string packageId, string version)
         {

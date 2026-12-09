@@ -68,6 +68,7 @@ public sealed class ExtractComponentLibraryToolTests : IDisposable
         Assert.Equal(new[] { release }, manifest["targets"]!["releases"]!.AsArray().Select(r => (string)r!));
         Assert.Empty(data["indexErrors"]!.AsArray());
         Assert.Empty(data["warnings"]!.AsArray());
+        Assert.Empty(data["emptyCards"]!.AsArray());
         Assert.Equal(new[] { "FB_Cylinder", "UDT_CylinderCfg", "UDT_CylinderLimits" },
             data["cards"]!.AsArray().Select(c => (string)c!["name"]!).OrderBy(n => n, StringComparer.Ordinal));
         var sources = data["sources"]!.AsArray().Select(s => s!.AsObject()).ToArray();
@@ -145,6 +146,7 @@ public sealed class ExtractComponentLibraryToolTests : IDisposable
         var result = (await tool.InvokeAsync(Request(Name, args))).StructuredContent!;
         Assert.True((bool?)result["ok"], result.ToJsonString());
         Assert.True((bool)result["data"]!["executed"]!);
+        Assert.Empty(result["data"]!["emptyCards"]!.AsArray());
         Assert.Equal(1, waits);
 
         string installed = Path.Combine(Store.UserRoot, "example.cylinder", "1.0.0");
@@ -265,6 +267,58 @@ public sealed class ExtractComponentLibraryToolTests : IDisposable
         Assert.Equal("INVALID_ARGUMENT", (string?)result["error"]?["code"]);
         Assert.Contains("UDT_CylinderLimits.udt and UDT_CylinderLimits.udt.scl would both be packaged as plc/UDT_CylinderLimits.udt.scl",
             (string?)result["error"]?["message"]);
+    }
+
+    // Pins the indexer cannot read from the source: an SCL block with statics only and a SimaticML block exported without its interface.
+    private const string StaticsOnlySource = """
+        FUNCTION_BLOCK "FB_NoPins"
+        { S7_Optimized_Access := 'TRUE' }
+        VERSION : 0.1
+        VAR
+            count : Int;
+        END_VAR
+        BEGIN
+            #count := #count + 1;
+        END_FUNCTION_BLOCK
+        """;
+
+    private const string NoInterfaceDocument = """
+        <?xml version="1.0" encoding="utf-8"?>
+        <Document>
+          <Engineering version="V21" />
+          <SW.Blocks.FB ID="0">
+            <AttributeList>
+              <MemoryLayout>Optimized</MemoryLayout>
+              <Name>FB_NoPins</Name>
+              <Namespace />
+              <Number>1</Number>
+              <ProgrammingLanguage>SCL</ProgrammingLanguage>
+            </AttributeList>
+          </SW.Blocks.FB>
+        </Document>
+        """;
+
+    [Theory]
+    [InlineData("FB_NoPins.scl")]
+    [InlineData("FB_NoPins.xml")]
+    public async Task A_card_without_source_pins_is_listed_in_the_preview_and_refuses_the_publish(string file)
+    {
+        WriteSource(file, file.EndsWith(".xml", StringComparison.Ordinal) ? NoInterfaceDocument : StaticsOnlySource);
+        var preview = await Call(Name, Selection("FB_NoPins", "example.nopins"));
+        Assert.True((bool?)preview["ok"], preview.ToJsonString());
+        var card = Assert.Single(preview["data"]!["cards"]!.AsArray())!;
+        Assert.Equal("source", (string?)card["interfaceSource"]);
+        Assert.Empty(card["interface"]!.AsObject());
+        Assert.Equal(new[] { "FB_NoPins" }, preview["data"]!["emptyCards"]!.AsArray().Select(n => (string)n!));
+
+        var args = Selection("FB_NoPins", "example.nopins");
+        args["dryRun"] = false;
+        args["expectedPlanHash"] = preview["data"]!["planHash"]!.DeepClone();
+        var result = await Call(Name, args);
+        Assert.Equal("INVALID_ARGUMENT", (string?)result["error"]?["code"]);
+        Assert.Contains("interface cards list no pins read from the source: FB_NoPins.", (string?)result["error"]?["message"]);
+        Assert.Equal("not-started", (string?)result["meta"]?["execution"]);
+        Assert.False(Directory.Exists(Store.UserRoot));
     }
 
     [Theory]
