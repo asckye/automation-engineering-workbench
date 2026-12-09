@@ -666,6 +666,7 @@ internal static partial class Strings
         ("Dialog.DiagnosticId", "Diagnostic ID: {0}", "诊断编号：{0}"),
         ("Dialog.Error.Details",       "Details written to {0}", "详细信息已写入 {0}"),
         .. FeaturePageCatalogue,
+        .. LibrariesCatalogue,
     ];
 
     public static readonly IReadOnlyDictionary<string, string> English = Build(static e => e.En);

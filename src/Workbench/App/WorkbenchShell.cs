@@ -81,10 +81,11 @@ public partial class MainWindow
         BlocksContent.TransferOptionsRequested -= OnTransferOptionsRequested;
         Root.SizeChanged -= OnShellSizeChanged;
         Approvals.PropertyChanged -= OnApprovalChanged;
-        (Approvals as IDisposable)?.Dispose();
         _model.Session.PropertyChanged -= OnShellSessionChanged;
         _model.Engineering.PropertyChanged -= OnShellSessionChanged;
         Loc.Current.LanguageChanged -= OnShellLanguageChanged;
+        // Every handler is detached before the service is released, so a failing release leaves no listener behind.
+        (Approvals as IDisposable)?.Dispose();
     }
 
     private void OnApprovalChanged(object? sender, PropertyChangedEventArgs e)
@@ -362,6 +363,7 @@ public partial class MainWindow
         EngineeringSideContent.Visibility = page == "Engineering" ? Visibility.Visible : Visibility.Collapsed;
         VersionControlContent.Visibility = page == "VersionControl" ? Visibility.Visible : Visibility.Collapsed;
         LogContent.Visibility = page == "Log" ? Visibility.Visible : Visibility.Collapsed;
+        LibrariesContent.Visibility = page == "Libraries" ? Visibility.Visible : Visibility.Collapsed;
         _model.IsConfigurationPage = page == "Mcp";
         ConfigurationHost.Visibility = page == "Mcp" ? Visibility.Visible : Visibility.Collapsed;
         ClientsHost.Visibility = page == "Clients" ? Visibility.Visible : Visibility.Collapsed;

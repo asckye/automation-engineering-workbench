@@ -25,7 +25,10 @@ internal sealed record WorkbenchPageInfo(string Id, int RailOrder, string RailNa
     };
 }
 
-/// <summary>The workbench page catalogue: the seven top-level pages and Settings, in rail order.</summary>
+/// <summary>
+/// The workbench page catalogue: the eight top-level pages and Settings, in rail order. Settings is the fixed bottom entry outside
+/// the NAV-01 count; Libraries has no control-pipe page (ADR 0057).
+/// </summary>
 internal static class WorkbenchPages
 {
     internal const string Agent = "Agent";
@@ -41,7 +44,8 @@ internal static class WorkbenchPages
         new("Environment", 5, "RailEnvironment", Key.D5, "Shell.Environment", [new("Environment", AvailableOffline: true)], []),
         new("Audit", 6, "RailAudit", Key.D6, "Shell.Audit", [new("Audit", AvailableOffline: true)], []),
         new("Log", 7, "RailLog", Key.D7, "Shell.Logs", [new("Log", AvailableOffline: true)], []),
-        new("Settings", 8, "SettingsButton", Key.OemComma, "Shell.Settings", [new("Settings")], []),
+        new("Libraries", 8, "RailLibraries", Key.D8, "Shell.Libraries", [new("Libraries", AvailableOffline: true)], []),
+        new("Settings", 9, "SettingsButton", Key.OemComma, "Shell.Settings", [new("Settings")], []),
     ];
 
     // The control pipe's closed WorkbenchPage enum (wire format) against shell ids. Blocks is the protocol alias of Engineering.

@@ -1,0 +1,22 @@
+<UserControl xmlns:l="clr-namespace:TiaOpenness.Gui.Localization" xmlns:ux="clr-namespace:TiaOpenness.Gui.Controls"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  x:Class="TiaOpenness.Gui.Views.LibrariesView" Margin="-16,-12">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Style="{StaticResource Primer.IdeBar}">
+      <TextBlock x:Name="Heading" Text="{l:Tr Libraries.Heading}" Style="{StaticResource Primer.ContainerTitle}" VerticalAlignment="Center"
+        TextTrimming="CharacterEllipsis" AutomationProperties.HeadingLevel="Level2"/>
+    </Border>
+    <Grid x:Name="LibraryPanes" Margin="16,12">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="320" MinWidth="240"/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Border x:Name="PackagesPane" Style="{StaticResource Primer.Container}" AutomationProperties.Name="{l:Tr Libraries.Packages}" Visibility="Collapsed">
+        <TextBlock Text="{l:Tr Libraries.Packages}" Style="{StaticResource Primer.SectionLabel}"/>
+      </Border>
+      <Border x:Name="CardsPane" Grid.Column="2" Style="{StaticResource Primer.Container}" AutomationProperties.Name="{l:Tr Libraries.Cards}"
+        Visibility="Collapsed">
+        <TextBlock Text="{l:Tr Libraries.Cards}" Style="{StaticResource Primer.SectionLabel}"/>
+      </Border>
+      <ux:WorkbenchState x:Name="EmptyLibraries" Grid.ColumnSpan="3" Style="{StaticResource Primer.Workbench.EmptyState}"
+        ux:Ux.Icon="{DynamicResource Icon.WorkbenchLibraries}" Title="{l:Tr Libraries.EmptyTitle}" Description="{l:Tr Libraries.EmptyDescription}"/>
+    </Grid>
+  </DockPanel>
+</UserControl>

@@ -50,6 +50,7 @@ public partial class MainWindow
         RailPage(RailEnvironment, Loc.Current["Shell.Environment"]);
         RailPage(RailAudit, Loc.Current["Shell.Audit"]);
         RailPage(RailLog, Loc.Current["Shell.Logs"]);
+        RailPage(RailLibraries, Loc.Current["Shell.Libraries"]);
         Page("Settings", Loc.Current["Shell.Settings"], AutomationProperties.GetAcceleratorKey(SettingsButton),
             Loc.Current["Palette.Settings"] + " " + SettingsButton.Content);
         Page("Approvals", Loc.Current["Shell.ApprovalsPill"], Loc.Current["Rail.Agent"]);

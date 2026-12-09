@@ -70,6 +70,8 @@
     Figures="M14 2 H6 Q4 2 4 4 V20 Q4 22 6 22 H18 Q20 22 20 20 V8 Z M14 2 V8 H20 M9 15 L11 17 15 13"/>
   <PathGeometry x:Key="Icon.WorkbenchLogs"
     Figures="M4 6 H20 M4 12 H20 M4 18 H14"/>
+  <PathGeometry x:Key="Icon.WorkbenchLibraries"
+    Figures="M4 3 H8 V21 H4 Z M10 3 H14 V21 H10 Z M16 4.5 L19.9 3.5 L22 19.5 L18.1 20.5 Z M4 7 H8 M10 7 H14"/>
   <PathGeometry x:Key="Icon.WorkbenchSettings"
     Figures="M15 12 A3 3 0 1 1 9 12 A3 3 0 1 1 15 12 Z
       M19.4 15 a1.65 1.65 0 0 0 .33 1.82 l.06.06 a2 2 0 0 1 -2.83 2.83 l-.06-.06 a1.65 1.65 0 0 0 -1.82-.33 1.65
