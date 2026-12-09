@@ -41,6 +41,8 @@
 
 - V21 Unified HMI tag reads and writes no longer call the `ConfirmationType` getter that made TIA Portal V21 exit (Issue #18, contributed in #19): object reads list it under `failures`, and a read path or write request that names `ConfirmationType` on a V21 tag returns `NotSupportedOnVersion` before any property is read, written or journaled; other properties and earlier releases are unchanged. `ReadUnifiedObjectProperties` rows now remove readable colours from `excludedComplexProperties` and report colour read errors in `failures`.
 - V21 Unified HMI 变量的读写不再调用曾导致 TIA Portal V21 退出的 `ConfirmationType` 读取器（Issue #18，由 #19 贡献）：对象读取把它列在 `failures` 中；读取路径或写入请求在 V21 变量上指定 `ConfirmationType` 时返回 `NotSupportedOnVersion`，不读取、不写入任何属性，也不记录写入日志；其他属性和更早版本不变。`ReadUnifiedObjectProperties` 的每行现在把可读的颜色移出 `excludedComplexProperties`，颜色读取错误列在 `failures` 中。
+- The Workbench recognises V16 worker registrations in numbered entries under `16.0\Whitelist`, including when an older entry is still present.
+- V16 环境检查识别 `16.0\Whitelist` 中与当前 worker 匹配的编号条目，旧版记录可以与新版记录并存。
 
 ## [4.4.0] - 2026-12-06
 
