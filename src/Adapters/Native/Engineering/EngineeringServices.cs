@@ -25,7 +25,7 @@ using EngineeringProject = Siemens.Engineering.Project;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class EngineeringServicesOperations
     {
         public HardwareAddressingReply ManageProjectLanguage(string action="read", string culture="", bool dryRun=true)
             => RunEngineeringServicesStep("ManageProjectLanguage", meta => {

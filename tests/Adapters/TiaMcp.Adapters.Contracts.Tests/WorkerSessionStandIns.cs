@@ -80,6 +80,7 @@ namespace TiaMcp.Adapters {
         public VersionControlOperations VersionControl { get; }
         public SafetyOperations Safety { get; }
         public OptionalProductOperations OptionalProducts { get; }
+        public EngineeringServicesOperations EngineeringServices { get; }
         private sealed class StandInSessionGate : ISessionGate
         {
             public void RequireNotDisposed() { }
@@ -97,7 +98,6 @@ namespace TiaMcp.Adapters {
         public string[] NativeCalls => TiaMcpServer.ModelContextProtocol.InvocationJournal.Calls.ToArray();
         public void ClearCalls() => TiaMcpServer.ModelContextProtocol.InvocationJournal.Calls.Clear();
         public string ReleaseKey { get; }
-        public bool HasEngineeringTransaction { get; set; }
         public Func<string>? ProjectValidationTree { get; set; }
         public Func<object?>? HmiBindingIdentity { get; set; }
         public Func<SeedHmiRequest,PlcSeedHmiReply>? SeedReferenceHmiImport { get; set; }
@@ -116,6 +116,7 @@ namespace TiaMcp.Adapters {
             Safety = domains.Safety = new SafetyOperations(domains);
             Online = domains.Online = new OnlineOperations(domains);
             OptionalProducts = domains.OptionalProducts = new OptionalProductOperations(domains);
+            EngineeringServices = domains.EngineeringServices = new EngineeringServicesOperations(domains);
             ProjectConnectionCreated = connection => { portal = connection; AdoptCreatedProjectLifecycleProcess(Environment.ProcessId, Ticks); };
             ProjectRetrieved = AdoptProjectLifecycleRetrieved;
             ProjectSavedAs = RefreshProjectLifecyclePath;

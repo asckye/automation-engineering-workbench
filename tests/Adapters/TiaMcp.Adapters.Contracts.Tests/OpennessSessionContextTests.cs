@@ -205,7 +205,7 @@ public sealed class OpennessSessionContextTests
             engine.WorkerAnalysisExportPath == null, engine.UnifiedPagesForTest == null)));
         int expected = 0;
         void Dirty() { engine.HmiReadFault!(new Dictionary<string, object?> { ["error"] = "fault" });
-            engine.UpdateEngineeringReflectionLookupPaths!("paths"); engine.EngineeringRecordExportPath!("file.xml");
+            engine.EngineeringServices.UpdateEngineeringReflectionLookupPaths!("paths"); engine.EngineeringRecordExportPath!("file.xml");
             engine.UnifiedPagesForTest = new RecordingPages(); }
         void Reset(Action site)
         {
@@ -237,7 +237,7 @@ public sealed class OpennessSessionContextTests
         bool later = false;
         engine.AddSessionObserverForTest(() => later = true);
         engine.HmiReadFault!(new Dictionary<string, object?> { ["error"] = "fault" });
-        engine.UpdateEngineeringReflectionLookupPaths!("paths");
+        engine.EngineeringServices.UpdateEngineeringReflectionLookupPaths!("paths");
         var pages = new RecordingPages { Failure = new IOException("pages") };
         engine.UnifiedPagesForTest = pages;
         Assert.Same(pages.Failure, Assert.Throws<IOException>(engine.ClearWorkerSessionBinding));
@@ -266,6 +266,29 @@ public sealed class OpennessSessionContextTests
         Assert.NotEqual(token, engine.HmiTokenGenerationForTest);
         Assert.Equal(1, pages.Disposals);
         Assert.Null(engine.UnifiedPagesForTest);
+    }
+
+    // ARCH-4C-1: the reflection lookup paths now live on the engineering-services facade. After the family callbacks are configured
+    // the callbacks read and write that facade's paths, a session reset clears them, and their observer is still the second one.
+    [Fact]
+    public void Reflection_lookup_paths_live_on_the_engineering_services_facade_and_reset_second()
+    {
+        var engine = new PlcFoundationEngine("21");
+        engine.ConfigureFixture();
+        Configure(engine);
+        Assert.Same(engine.EngineeringServices, engine.DomainsForTest.EngineeringServices);
+        engine.EngineeringServices.UpdateEngineeringReflectionLookupPaths!(" Available PLC paths: PLC");
+        Assert.Equal(" Available PLC paths: PLC", engine.EngineeringServices.reflectionLookupPaths);
+        Assert.Equal(" Available PLC paths: PLC", engine.EngineeringServices.EngineeringReflectionLookupPaths!());
+        var observers = (List<IOpennessSessionObserver>)typeof(OpennessSessionContext)
+            .GetField("observers", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(engine.SessionContextForTest)!;
+        observers[0].SessionReset();
+        Assert.NotNull(engine.EngineeringServices.reflectionLookupPaths);
+        observers[1].SessionReset();
+        Assert.Null(engine.EngineeringServices.reflectionLookupPaths);
+        engine.EngineeringServices.UpdateEngineeringReflectionLookupPaths!("paths");
+        engine.ClearWorkerSessionBinding();
+        Assert.Null(engine.EngineeringServices.EngineeringReflectionLookupPaths!());
     }
 
     private static void Configure(PlcFoundationEngine engine)

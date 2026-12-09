@@ -25,7 +25,7 @@ namespace TiaMcp.Adapters
 {
     public sealed partial class PlcFoundationEngine
     {
-        private static readonly TiaMcp.Adapters.Reflection.ReflectionSession LibraryReflectionValues = new TiaMcp.Adapters.Reflection
+        internal static readonly TiaMcp.Adapters.Reflection.ReflectionSession LibraryReflectionValues = new TiaMcp.Adapters.Reflection
             .ReflectionSession((_, __, ___, ____) => null, () => null);
         public Func<string, object>? ResolveEngineeringLibraryDevice { get; set; }
         private object ResolveLibraryDevice(string path, string[] names)
@@ -75,13 +75,13 @@ namespace TiaMcp.Adapters
             return library.GetType().GetProperty("IsWriteProtected")?.GetValue(library) is bool protectedValue && protectedValue;
 #endif
         }
-        private object? LibraryValue(object? value) => value == null ? null : RenderEngineeringValue != null ? RenderEngineeringValue(value)
+        internal object? LibraryValue(object? value) => value == null ? null : RenderEngineeringValue != null ? RenderEngineeringValue(value)
             : DefaultLibraryValue(value);
         private static object? DefaultLibraryValue(object value)
             => HardwareScalarEvidence.Scalar(value.GetType()) ? HardwareAddressingPolicy.ScalarValue(value) : HardwareOfficialService
                 .Result(value)["nativeResult"];
         private static List<object?> LibraryList(IEnumerable<string> values) => values.Cast<object?>().ToList();
-        private static object? FindExistingByName(object collection, string name)
+        internal static object? FindExistingByName(object collection, string name)
         {
             try
             {

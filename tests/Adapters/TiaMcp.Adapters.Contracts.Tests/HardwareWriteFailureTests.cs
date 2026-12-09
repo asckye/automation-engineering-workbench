@@ -465,7 +465,7 @@ public sealed class HardwareWriteFailureTests
         var fixture = NativeFixture(release);
         var cax = new Siemens.Engineering.Cax.CaxProvider();
         fixture.Project.Services[typeof(Siemens.Engineering.Cax.CaxProvider)] = cax;
-        fixture.Engine.HasEngineeringTransaction = true;
+        fixture.Engine.EngineeringServices.HasEngineeringTransaction = true;
         string directory = System.IO.Path.Combine(AppContext.BaseDirectory, "aml-" + Guid.NewGuid().ToString("N"));
         System.IO.Directory.CreateDirectory(directory);
         string source = System.IO.Path.Combine(directory, "input.aml");

@@ -26,6 +26,12 @@ public sealed class EngineDomainSplitSources
     [InlineData("Online/OnlineOperations.Ports.cs", "OnlineOperations")]
     [InlineData("Options/OptionalProductWorker.cs", "OptionalProductOperations")]
     [InlineData("Options/OptionalProductOperations.Ports.cs", "OptionalProductOperations")]
+    [InlineData("Engineering/EngineeringServices.cs", "EngineeringServicesOperations")]
+    [InlineData("Engineering/EngineeringServicesWorker.cs", "EngineeringServicesOperations")]
+    [InlineData("Engineering/EngineeringTransaction.cs", "EngineeringServicesOperations")]
+    [InlineData("Engineering/EngineeringServicesOperations.Ports.cs", "EngineeringServicesOperations")]
+    [InlineData("Reflection/OpennessReflectionWorker.cs", "EngineeringServicesOperations")]
+    [InlineData("Reflection/OpennessObjectResolver.cs", "EngineeringServicesOperations")]
     public void Moved_file_declares_its_domain_class_only(string file, string type)
     {
         string source = Native(file);

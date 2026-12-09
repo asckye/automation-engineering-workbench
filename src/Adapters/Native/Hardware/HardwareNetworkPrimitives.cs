@@ -14,7 +14,7 @@ namespace TiaMcp.Adapters
     public sealed partial class PlcFoundationEngine
     {
         internal IDisposable HardwareEditAccess() => AcquireEngineeringEditAccess != null ? AcquireEngineeringEditAccess()
-            : HasEngineeringTransaction ? new EngineeringAmbientAccess() : Portal().ExclusiveAccess(ExclusiveAccessText());
+            : HasEngineeringTransaction ? new EngineeringServicesOperations.EngineeringAmbientAccess() : Portal().ExclusiveAccess(ExclusiveAccessText());
         private void HardwareWriteAdmission()
         {
             Check();

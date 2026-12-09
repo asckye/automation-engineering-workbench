@@ -65,13 +65,14 @@ namespace TiaMcp.PlcWorker
 #endif
             // Only this application's typed facades are reflected; no arbitrary Siemens
             // type/member names or object handles are accepted on the wire. One registry per release binds each row to its instance.
-            var probe = new ProjectTextProbeWorker(engine);
+            var probe = new ProjectTextProbeWorker(engine.EngineeringServices);
             methods = WorkerOperationModule.Register(WorkerOperationModule.Bind(WorkerOperations.FacadesFor(releaseKey), new[] {
                 (typeof(PlcFoundationEngine), (Func<object>)(() => engine), false),
                 (typeof(VersionControlOperations), () => engine.VersionControl, false),
                 (typeof(SafetyOperations), () => engine.Safety, false),
                 (typeof(OnlineOperations), () => engine.Online, false),
                 (typeof(OptionalProductOperations), () => engine.OptionalProducts, false),
+                (typeof(EngineeringServicesOperations), () => engine.EngineeringServices, false),
                 (probe.GetType(), () => probe, false),
                 (typeof(plcsim::TiaMcp.PlcWorker.Runtime.PlcSimAdvancedAdapter), () => PlcSimAdvancedWorkerModule.Adapter, true) }));
         }

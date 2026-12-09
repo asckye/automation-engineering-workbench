@@ -26,8 +26,9 @@ public sealed class WorkerFamilyCallbackTests
         Assert.Equal((engine.FamilyObject, "/Folder/Screen"), engine.ResolveEngineeringHmiScreen!("HMI", "/Folder/Screen"));
         Assert.Same(engine.FamilyObject, engine.ResolveEngineeringLibraryDevice!("[\"Group\",\"Station\"]"));
         Assert.Same(engine.FamilyItem, engine.ResolveUnifiedHmiDeviceItem!("Station/HMI"));
-        Assert.Equal((engine.FamilyObject, "/Scripts/Exact%2FName", false), engine.ResolveEngineeringUnifiedScripts!("/Scripts/Exact%2FName", "HMI", false));
-        Assert.Equal((engine.FamilyObject, "/Scripts", true), engine.ResolveEngineeringUnifiedScripts!("/Scripts", "HMI", true));
+        Assert.Equal((engine.FamilyObject, "/Scripts/Exact%2FName", false),
+            engine.EngineeringServices.ResolveEngineeringUnifiedScripts!("/Scripts/Exact%2FName", "HMI", false));
+        Assert.Equal((engine.FamilyObject, "/Scripts", true), engine.EngineeringServices.ResolveEngineeringUnifiedScripts!("/Scripts", "HMI", true));
         Assert.Equal(new[] { "block:PLC:Folder/Block", "device:Station", "item:Station/CPU", "container:HMI", "container:HMI",
             "container:HMI", "hardware:Group/Station:", "item:Station/HMI", "container:HMI", "container:HMI" }, engine.FamilyCalls);
 
@@ -38,7 +39,7 @@ public sealed class WorkerFamilyCallbackTests
         Assert.Equal(cause.Message, failure.Message);
         Assert.Equal(new[] { "candidate" }, failure.Candidates);
         Assert.Same(engine.FamilyObject, engine.RenderEngineeringValue!(engine.FamilyObject));
-        Assert.Same(engine.FamilyObject, engine.RenderEngineeringReflectionValue!(engine.FamilyObject));
+        Assert.Same(engine.FamilyObject, engine.EngineeringServices.RenderEngineeringReflectionValue!(engine.FamilyObject));
         Assert.Equal("option:package", engine.EngineeringLibraryOptionKind!("package"));
         Assert.Equal("Folder/Subfolder", engine.EngineeringBlockGroupPath!(new Siemens.Engineering.SW.Blocks.PlcBlockGroup()));
         Assert.Equal("exact/path", engine.PlcB5ResolvedPath!(engine.FamilyObject));
@@ -49,8 +50,8 @@ public sealed class WorkerFamilyCallbackTests
         string output = System.IO.Path.Combine(AppContext.BaseDirectory, "output-" + Guid.NewGuid().ToString("N") + ".aml");
         Assert.Null(Record.Exception(() => engine.AdmitHardwareAmlExport!(output)));
         Assert.Throws<ArgumentException>(() => engine.AdmitHardwareAmlExport!("output.aml"));
-        engine.UpdateEngineeringReflectionLookupPaths!(" Available PLC paths: PLC");
-        Assert.Equal(" Available PLC paths: PLC", engine.EngineeringReflectionLookupPaths!());
+        engine.EngineeringServices.UpdateEngineeringReflectionLookupPaths!(" Available PLC paths: PLC");
+        Assert.Equal(" Available PLC paths: PLC", engine.EngineeringServices.EngineeringReflectionLookupPaths!());
         Assert.Same(engine.FamilyPlc, Assert.Single(engine.Online.OnlinePlcs!()));
         engine.Online.OnlineLog!(3, cause, "failure", new object?[] { "PLC" });
         engine.Online.OnlineLog!(2, null, "warning", Array.Empty<object?>());
@@ -175,13 +176,13 @@ public sealed class WorkerFamilyCallbackTests
         engine.ProjectSavedAs!();
         string saved = engine.HmiContentToken!("screen", content);
         Assert.NotEqual(replacement, saved);
-        engine.UpdateEngineeringReflectionLookupPaths!("paths");
+        engine.EngineeringServices.UpdateEngineeringReflectionLookupPaths!("paths");
         engine.EngineeringRecordExportPath!("file.xml");
         engine.HmiReadFault!(new Dictionary<string, object?> { ["error"] = "fault" });
         engine.ProjectReleased!();
         Assert.NotEqual(saved, engine.HmiContentToken!("screen", content));
         Assert.Null(engine.ReadEngineeringHmiReadFault!());
-        Assert.Null(engine.EngineeringReflectionLookupPaths!());
+        Assert.Null(engine.EngineeringServices.EngineeringReflectionLookupPaths!());
         Assert.Null(engine.WorkerAnalysisExportPath);
         var plain = new Dictionary<string, object?> { ["elapsedMs"] = 1 };
         string guarded = engine.HmiContentToken!("plain", plain);

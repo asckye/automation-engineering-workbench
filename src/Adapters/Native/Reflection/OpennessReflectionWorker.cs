@@ -10,7 +10,7 @@ using TiaMcp.Adapters.Reflection;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class EngineeringServicesOperations
     {
         public Func<string?>? EngineeringReflectionLookupPaths { get; set; }
         public Func<object, object?>? RenderEngineeringReflectionValue { get; set; }

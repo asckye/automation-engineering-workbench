@@ -33,7 +33,8 @@ namespace TiaMcp.PlcWorker
         internal static string Execute(PlcVerifiedExecution request) => throw new NotSupportedException();
         internal static PlcCompilerEvidence Compiler(object result, bool diagnose) => throw new NotSupportedException();
     }
-    internal sealed class ProjectTextProbeWorker { internal ProjectTextProbeWorker(PlcFoundationEngine engine) => throw new NotSupportedException(); }
+    internal sealed class ProjectTextProbeWorker
+    { internal ProjectTextProbeWorker(EngineeringServicesOperations engineering) => throw new NotSupportedException(); }
     internal static class WorkerObservations
     {
         internal static ChannelResponse Reply(Func<JsonNode?> read) => throw new NotSupportedException();

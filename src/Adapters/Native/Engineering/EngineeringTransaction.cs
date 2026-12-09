@@ -5,7 +5,7 @@ using TiaMcp.Adapters.Native.Plc;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class EngineeringServicesOperations
     {
         private ExclusiveAccess? engineeringTransactionAccess;
         private Transaction? engineeringTransaction;
@@ -68,6 +68,6 @@ namespace TiaMcp.Adapters
             }
         }
 
-        private sealed class EngineeringAmbientAccess : IDisposable { public void Dispose() { } }
+        internal sealed class EngineeringAmbientAccess : IDisposable { public void Dispose() { } }
     }
 }

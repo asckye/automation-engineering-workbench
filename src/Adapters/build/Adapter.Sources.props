@@ -204,6 +204,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringTransaction.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringServices.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringServicesWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringServicesOperations.Ports.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringSteps.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringSteps.Ports.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Reflection/OpennessReflection.cs" />

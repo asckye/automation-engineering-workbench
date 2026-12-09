@@ -20,9 +20,9 @@ namespace TiaMcp.Adapters
     public sealed partial class PlcFoundationEngine
     {
         public Func<string, object?>? ResolveEngineeringItem { get; set; }
-        private DeviceItem? HardwareResolveItem(string path) => ResolveEngineeringItem != null ? ResolveEngineeringItem(path) as DeviceItem
+        internal DeviceItem? HardwareResolveItem(string path) => ResolveEngineeringItem != null ? ResolveEngineeringItem(path) as DeviceItem
             : HardwareLegacyItem(path);
-        private Device? HardwareResolveDevice(string path) => ResolveEngineeringDevice != null ? ResolveEngineeringDevice(path) as Device
+        internal Device? HardwareResolveDevice(string path) => ResolveEngineeringDevice != null ? ResolveEngineeringDevice(path) as Device
             : HardwareLegacyDevice(path);
         private static string HardwareNormalizeAttrName(string name) => new string(name.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
         private static List<object?> HardwareToArray(IEnumerable<string> values) => values.Cast<object?>().ToList();

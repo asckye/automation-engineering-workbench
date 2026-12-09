@@ -6,15 +6,15 @@ using TiaMcp.Adapters.Reflection;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class EngineeringServicesOperations
     {
         public Action<string?>? UpdateEngineeringReflectionLookupPaths { get; set; }
         public Func<string, string, bool, object?>? ResolveEngineeringUnifiedScripts { get; set; }
         public Func<Exception, PlcSoftwareFailure>? EngineeringReflectionFailure { get; set; }
-        private string? reflectionLookupPaths;
+        internal string? reflectionLookupPaths;
         private void SetReflectionLookupPaths(string? value)
         { reflectionLookupPaths = value; UpdateEngineeringReflectionLookupPaths?.Invoke(value); }
-        private object? ResolveReflectionObject(string objectKind, string objectPath, string softwarePath, bool write)
+        internal object? ResolveReflectionObject(string objectKind, string objectPath, string softwarePath, bool write)
         {
             SetReflectionLookupPaths(null);
             if (EngineeringPlcSession.IsProjectNull()) return null;

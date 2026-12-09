@@ -312,7 +312,6 @@ namespace TiaMcp.Adapters
         }
         private IEnumerable<Siemens.Engineering.HW.Device> EnumerateAllDevices() => DeviceInventoryFailure != null
             ? throw DeviceInventoryFailure : project!.Devices;
-        private sealed class EngineeringAmbientAccess : IDisposable { public void Dispose() { } }
         private Siemens.Engineering.TiaPortal Portal() => portal!;
         internal readonly List<(object Node, string Path)> NetworkNodes = new();
         private IEnumerable<(object Node, string Path)> FindNetworkNodes(Siemens.Engineering.HW.DeviceItem item) => NetworkNodes;

@@ -79,7 +79,7 @@ namespace TiaMcp.Adapters
                 , ["isPrimary"]=p.IsPrimary
 #endif
             } };
-        private EngineeringProject ExactOpenProject(string selector)
+        internal EngineeringProject ExactOpenProject(string selector)
         {
             var projects = portal!.Projects.Cast<EngineeringProject>()
 #if PROJECT_MULTIUSER

@@ -150,6 +150,14 @@ public sealed class WorkerFacadeTableTests
     [InlineData("plc-online", "ExecuteOnline", "TiaMcp.Adapters.OnlineOperations")]
     [InlineData("cfc-charts", "ExecuteOptionalProduct", "TiaMcp.Adapters.OptionalProductOperations")]
     [InlineData("optional-products", "ExecuteOptionalProduct", "TiaMcp.Adapters.OptionalProductOperations")]
+    [InlineData("engineering-services", "ExecuteEngineeringServices", "TiaMcp.Adapters.EngineeringServicesOperations")]
+    [InlineData("engineering-services", "BeginEngineeringTransaction", "TiaMcp.Adapters.EngineeringServicesOperations")]
+    [InlineData("engineering-services", "ReadEngineeringTransaction", "TiaMcp.Adapters.EngineeringServicesOperations")]
+    [InlineData("engineering-services", "CommitEngineeringTransaction", "TiaMcp.Adapters.EngineeringServicesOperations")]
+    [InlineData("engineering-services", "DisposeEngineeringTransaction", "TiaMcp.Adapters.EngineeringServicesOperations")]
+    [InlineData("openness-reflection", "ExecuteOpennessReflection", "TiaMcp.Adapters.EngineeringServicesOperations")]
+    // ARCH-4C-1: the project-text probe stays a worker facade; its constructor now takes the engineering-services facade.
+    [InlineData("diagnostics", "ReadProbeProjectTexts", "TiaMcp.PlcWorker.ProjectTextProbeWorker")]
     public void Moved_rows_name_their_domain_facade(string prefix, string name, string facade)
         => Assert.Equal(facade, WorkerOperations.FacadeOf(prefix, name));
 

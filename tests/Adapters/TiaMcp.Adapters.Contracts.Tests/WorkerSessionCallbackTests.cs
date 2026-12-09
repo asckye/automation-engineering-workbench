@@ -110,7 +110,7 @@ public sealed class WorkerSessionCallbackTests
         Assert.Equal(new[] { "Binding.ProjectPath", "project.Path", "Binding.ProjectName", "project.Name", "tree.Read", "project.Name" }, (string[])engine.NativeCalls);
         using ((IDisposable)engine.AcquireEngineeringEditAccess()) { }
         Assert.Equal(1, (int)engine.ExclusiveCalls);
-        engine.HasEngineeringTransaction = true;
+        engine.EngineeringServices.HasEngineeringTransaction = true;
         using ((IDisposable)engine.AcquireEngineeringEditAccess()) { }
         Assert.Equal(1, (int)engine.ExclusiveCalls);
         engine.SharedFamilyMutationIdentity((string)engine.ProjectFile);

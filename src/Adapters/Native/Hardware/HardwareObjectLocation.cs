@@ -123,7 +123,7 @@ namespace TiaMcp.Adapters
             internal NetworkNodeInfo(string path, DeviceItem item, object networkInterface, object node, bool component = false)
             { Component = component; Path = path; Item = item; NetworkInterface = networkInterface; Node = node; }
         }
-        private static object? TryGetPropertyValue(object obj, params string[] propertyNames)
+        internal static object? TryGetPropertyValue(object obj, params string[] propertyNames)
         {
             foreach (var name in propertyNames)
             {

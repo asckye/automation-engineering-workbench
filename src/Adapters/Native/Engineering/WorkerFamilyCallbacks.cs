@@ -33,12 +33,12 @@ namespace TiaMcp.Adapters
             ResolveEngineeringHmiScreen = (software, screen) => HmiExactAccess.Screen(ResolveEngineeringHmiSoftware(software), screen);
             ResolveEngineeringLibraryDevice = path => session.ExactEngineeringHardware(devicePath(path), Array.Empty<string>());
             ResolveUnifiedHmiDeviceItem = path => HardwareLegacyItem(path);
-            ResolveEngineeringUnifiedScripts = (path, software, collection) =>
+            domains.EngineeringServices.ResolveEngineeringUnifiedScripts = (path, software, collection) =>
                 UnifiedScriptAccess.Resolve(ResolveEngineeringHmiSoftware, path, software, collection);
             FormatEngineeringException = error => error.ToString();
-            EngineeringReflectionFailure = DefaultEngineeringFailure;
+            domains.EngineeringServices.EngineeringReflectionFailure = DefaultEngineeringFailure;
             RenderEngineeringValue = DefaultLibraryValue;
-            RenderEngineeringReflectionValue = DefaultLibraryValue;
+            domains.EngineeringServices.RenderEngineeringReflectionValue = DefaultLibraryValue;
             HmiContentToken = DefaultUnifiedHmiToken;
             HmiReadFault = RecordHmiFaultCore;
             ReadEngineeringHmiReadFault = () => hmiReadFault == null ? null
@@ -56,8 +56,8 @@ namespace TiaMcp.Adapters
             EngineeringBlockGroupPath = group => session.GetPlcBlockGroupPath((PlcBlockGroup)group);
             EngineeringRecordExportPath = path => _workerAnalysisExportPath = path;
             AdmitHardwareAmlExport = HardwareAmlPolicy.RequireExportTarget;
-            UpdateEngineeringReflectionLookupPaths = paths => reflectionLookupPaths = paths;
-            EngineeringReflectionLookupPaths = () => reflectionLookupPaths;
+            domains.EngineeringServices.UpdateEngineeringReflectionLookupPaths = paths => domains.EngineeringServices.reflectionLookupPaths = paths;
+            domains.EngineeringServices.EngineeringReflectionLookupPaths = () => domains.EngineeringServices.reflectionLookupPaths;
             if (!_workerFamilyObserversRegistered)
             {
                 // Registered once, in the statement order of the former reset delegate.
@@ -66,7 +66,7 @@ namespace TiaMcp.Adapters
                     hmiReadFault = null;
                     _hmiTokenGeneration = Guid.NewGuid().ToString("N");
                 }));
-                sessionContext.AddObserver(new SessionResetObserver(() => reflectionLookupPaths = null));
+                sessionContext.AddObserver(new SessionResetObserver(() => domains.EngineeringServices.reflectionLookupPaths = null));
                 sessionContext.AddObserver(new SessionResetObserver(() => _workerAnalysisExportPath = null));
 #if HMI_UNIFIED
                 sessionContext.AddObserver(new SessionResetObserver(() => { unifiedPages?.Dispose(); unifiedPages = null; }));

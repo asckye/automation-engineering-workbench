@@ -8,7 +8,7 @@ using TiaMcp.Adapters.Hardware;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class EngineeringServicesOperations
     {
         private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
 
@@ -50,7 +50,7 @@ namespace TiaMcp.Adapters
             => string.IsNullOrEmpty(libraryName) ? project!.ProjectLibrary
                 : PlcGroupOperations.Find(portal!.GlobalLibraries, libraryName)
                     ?? throw new PlcSoftwareException("NotFound", "Exact open global library not found. Open it in TIA first; no implicit open or close.");
-        private Dictionary<string, object?> EngineeringLibraryRef(object library)
+        internal Dictionary<string, object?> EngineeringLibraryRef(object library)
         {
             var row = new Dictionary<string, object?> {
                 ["name"] = library is Siemens.Engineering.Library.GlobalLibrary global ? global.Name : "ProjectLibrary", ["libraryClass"] = library.GetType()

@@ -1,0 +1,44 @@
+using System;
+using System.Collections.Generic;
+using Siemens.Engineering;
+using Siemens.Engineering.HW;
+using TiaMcp.Adapters.Contracts;
+using TiaMcp.Adapters.Native.Plc;
+#if PROJECT_BASE
+using EngineeringProject = Siemens.Engineering.ProjectBase;
+#else
+using EngineeringProject = Siemens.Engineering.Project;
+#endif
+
+namespace TiaMcp.Adapters
+{
+    // The engineering-services, transaction and Openness reflection facade (F06, F35). Port shims: the moved bodies keep the engine
+    // member names they used (ARCH-4 plan section 1.2, recipe R2). No native call here.
+    public sealed partial class EngineeringServicesOperations
+    {
+        private readonly AdapterDomains domains;
+        internal EngineeringServicesOperations(AdapterDomains domains) => this.domains = domains;
+
+        private void Check(bool allowDisconnected = false) => domains.Context.Check(allowDisconnected);
+        // ProjectTextProbeWorker reads the release through the facade (plan section 1.3).
+        public string ReleaseKey => domains.Context.ReleaseKey;
+        private TiaPortal? portal => domains.Context.Portal;
+        private EngineeringProject? project => domains.Context.Project;
+        private IPlcBindingView lifecycle => domains.Context.Binding;
+        private IPlcOrganisationSession? EngineeringPlcOrganisationSession => domains.Engine.EngineeringPlcOrganisationSession;
+        private HardwareAddressingReply RunEngineeringServicesStep(string tool, Func<Dictionary<string, object?>, string> action,
+            bool requiresProject = true) => domains.Steps.RunEngineeringServicesStep(tool, action, requiresProject);
+        // Still engine members until their domain steps (ARCH-4C-2 Libraries, ARCH-4C-5 project lifecycle, ARCH-4D-5a/b Hardware).
+        private IDisposable HardwareEditAccess() => domains.Engine.HardwareEditAccess();
+        private bool HardwareProjectMissing() => domains.Engine.HardwareProjectMissing();
+        private HardwareObject ExactHardware(string[] devicePath, string[] itemPath) => domains.Engine.ExactHardware(devicePath, itemPath);
+        private Device? HardwareResolveDevice(string path) => domains.Engine.HardwareResolveDevice(path);
+        private DeviceItem? HardwareResolveItem(string path) => domains.Engine.HardwareResolveItem(path);
+        private EngineeringProject ExactOpenProject(string selector) => domains.Engine.ExactOpenProject(selector);
+        private object? LibraryValue(object? value) => domains.Engine.LibraryValue(value);
+        private static object? FindExistingByName(object collection, string name) => PlcFoundationEngine.FindExistingByName(collection, name);
+        private static object? TryGetPropertyValue(object obj, params string[] propertyNames)
+            => PlcFoundationEngine.TryGetPropertyValue(obj, propertyNames);
+        private static TiaMcp.Adapters.Reflection.ReflectionSession LibraryReflectionValues => PlcFoundationEngine.LibraryReflectionValues;
+    }
+}
