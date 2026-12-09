@@ -1,6 +1,6 @@
 # 0036 工作台最终 IDE 布局
 
-- 状态：已采纳
+- 状态：已采纳（第 2 条的活动页数与快捷键由 [ADR 0057](0057-workbench-libraries-page-and-pick-list.md) 更新：增加组件库页 Ctrl+8）
 - 日期：2026-11-20
 - 决策者：维护者
 - 相关：在 [ADR 0035](0035-workbench-native-ide-dual-accent.md) 基础上细化布局与页面结构；保留 [ADR 0003](0003-workbench-approval-for-mcp-writes.md)、[ADR 0028](0028-workbench-visual-design-eplanmcp.md) 中的人工审批与危险确认流程，以及[工作台界面规范](../ui.md) §5 的审批与 AI 控制红线

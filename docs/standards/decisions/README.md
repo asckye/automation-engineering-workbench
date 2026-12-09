@@ -68,6 +68,7 @@
 | [0054](0054-no-check-loosening-without-approval.md) | 不删除、跳过、过滤或放宽任何检查，除非维护者批准 | 已采纳 | 2026-10-10 | B36 |
 | [0055](0055-workbench-credential-references.md) | 工作台凭据引用：密码只在工作台输入，不经过 AI | 已采纳 | 2026-12-02 | — |
 | [0056](0056-architecture-blueprint-refactor.md) | 全仓架构蓝图重构：内部换骨，外部不断连 | 已采纳 | 2026-12-05 | — |
+| [0057](0057-workbench-libraries-page-and-pick-list.md) | 工作台组件库页（Ctrl+8，只供人导航）与跨进程库块待用清单 | 已采纳 | 2026-12-08 | — |
 
 ## 待补写的决定
 
