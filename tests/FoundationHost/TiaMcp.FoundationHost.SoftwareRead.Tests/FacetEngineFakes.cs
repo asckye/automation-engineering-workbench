@@ -19,6 +19,9 @@ namespace TiaMcp.Adapters
         // ARCH-4D-2: the exchange facade the linked OpennessAdapter.cs uses.
         private PlcExchangeOperations? plcExchange;
         public PlcExchangeOperations PlcExchange => plcExchange ??= new PlcExchangeOperations(this);
+        // ARCH-4D-3: the organisation facade the linked OpennessAdapter.cs uses for CompileSoftware.
+        private PlcOrganisationOperations? plcOrganisation;
+        public PlcOrganisationOperations PlcOrganisation => plcOrganisation ??= new PlcOrganisationOperations(this);
         internal object? Record(string operation,params object?[] arguments)
         {
             Operation=operation; Arguments=arguments; Calls++; ThreadId=Environment.CurrentManagedThreadId;
@@ -36,16 +39,25 @@ namespace TiaMcp.Adapters
         public PlcMutationResult SaveProject(bool dryRun = true) => (PlcMutationResult)Record(nameof(SaveProject), dryRun)!;
         public PlcMutationResult CloseProject(bool dryRun = true) => (PlcMutationResult)Record(nameof(CloseProject), dryRun)!;
         public void UnbindProject() => Record(nameof(UnbindProject));
+        public PlcDisconnectResult Disconnect() => (PlcDisconnectResult)Record(nameof(Disconnect))!;
+        public PlcRuntimeState ReadState() => (PlcRuntimeState)Record(nameof(ReadState))!;
+        public PlcProcessQuery ReadPortalProcessProjects() => (PlcProcessQuery)Record(nameof(ReadPortalProcessProjects))!;
+        public PlcConnectReadiness ReadPortalConnectReadiness(int processId) => (PlcConnectReadiness)Record(nameof(ReadPortalConnectReadiness), processId)!;
+    }
+
+    // ARCH-4D-3 (recipe R3): CompileSoftware and CompileSoftwareScoped moved into PlcOrganisationOperations; their recording stand-ins
+    // moved here unchanged and record on the engine.
+    public sealed partial class PlcOrganisationOperations
+    {
+        private readonly PlcFoundationEngine engine;
+        internal PlcOrganisationOperations(PlcFoundationEngine engine) => this.engine = engine;
+        private object? Record(string operation,params object?[] arguments) => engine.Record(operation, arguments);
         public PlcCompileResult CompileSoftware(string softwarePath, string password="", bool dryRun = true,
             string scope = "software", string scopePath = "", string unitName = "") => (PlcCompileResult)Record(nameof(CompileSoftware),
                 softwarePath, password, dryRun, scope, scopePath, unitName)!;
         public PlcCompileResult CompileSoftwareScoped(string softwarePath, string password="", bool dryRun = true,
             string scope = "software", string scopePath = "", string unitName = "")
             => CompileSoftware(softwarePath, password, dryRun, scope, scopePath, unitName);
-        public PlcDisconnectResult Disconnect() => (PlcDisconnectResult)Record(nameof(Disconnect))!;
-        public PlcRuntimeState ReadState() => (PlcRuntimeState)Record(nameof(ReadState))!;
-        public PlcProcessQuery ReadPortalProcessProjects() => (PlcProcessQuery)Record(nameof(ReadPortalProcessProjects))!;
-        public PlcConnectReadiness ReadPortalConnectReadiness(int processId) => (PlcConnectReadiness)Record(nameof(ReadPortalConnectReadiness), processId)!;
     }
 
     // ARCH-4D-1 (recipe R3): the root PLC reads moved with PlcNativeReadContracts.cs, PlcSupplementaryRead.cs and the navigation part
