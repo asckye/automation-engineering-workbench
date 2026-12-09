@@ -33,6 +33,13 @@ namespace TiaMcp.Logic.V4.Inputs
             }
             Json = V4Json.Deserialize<JsonElement>(V4Json.Serialize(schema));
         }
+        // A served tool schema compiles to the same immutable validator every time; reuse it by its exact text (ARCH-5C).
+        private static readonly ProcessCache<string, InputSchema> Compiled = new ProcessCache<string, InputSchema>(text =>
+        {
+            using var document = JsonDocument.Parse(text);
+            return new InputSchema(document.RootElement);
+        }, StringComparer.Ordinal);
+        public static InputSchema ForTool(JsonElement schema) => Compiled.Get(schema.GetRawText());
         private static InputSchema Build(Dictionary<string, object?> schema) => new InputSchema(V4Json.Data(schema)!.Value);
         public static InputSchema String(int? maxLength = null, int minLength = 0, string[]? allowed = null, string? pattern = null)
         {

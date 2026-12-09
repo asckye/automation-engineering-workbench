@@ -14,6 +14,7 @@ using toolpipeline::TiaMcpServer.ModelContextProtocol;
 using toolpipeline::TiaMcpServer.Siemens.Services;
 using OptionalPorts = toolpipeline::TiaMcp.Shared;
 using WorkerToolInvoker = toolpipeline::TiaMcp.FoundationHost.WorkerToolInvoker;
+using DeclaredToolCache = toolpipeline::TiaMcp.FoundationHost.DeclaredToolCache;
 #else
 using TiaMcpServer.ModelContextProtocol;
 using TiaMcpServer.Siemens.Services;
@@ -412,12 +413,14 @@ internal sealed partial class FoundationTool
     internal FoundationTool(IFoundationWorker worker, string release, MethodInfo method, string name)
     {
         this.worker = worker; portedMethod = method; portedRelease = release;
-        var declaration = DeclaredToolMetadata.Create(name, method, _ => throw new InvalidOperationException("Metadata only."), out var descriptor, release);
-        DeclaredToolMetadata.V4(declaration.ProtocolTool, foundation: true);
-        var schema = JsonNode.Parse(declaration.ProtocolTool.InputSchema.GetRawText())!.AsObject();
+        // A private copy of the process-level declaration; its tool is this instance's own declaration to finish below.
+        var descriptor = DeclaredToolCache.Describe(name, method, release);
+        var declaration = descriptor.Tool;
+        DeclaredToolMetadata.V4(declaration, foundation: true);
+        var schema = JsonNode.Parse(declaration.InputSchema.GetRawText())!.AsObject();
         TiaMcpServer.ModelContextProtocol.SchemaHintsLogic.DeclareArgumentEnums(name, schema);
-        declaration.ProtocolTool.InputSchema = JsonSerializer.SerializeToElement(schema);
-        portedDescriptor = descriptor; tool = declaration.ProtocolTool;
+        declaration.InputSchema = JsonSerializer.SerializeToElement(schema);
+        portedDescriptor = descriptor; tool = declaration;
         definition = new Definition(name, PortedFamilies.ForTool(name).OperationPrefix, descriptor.RawDescription,
             descriptor.Parameters.Select(p => new Argument(p.Name, p.FriendlyType, p.Required)).ToArray(), PortedFamilies.ForTool(name).Name);
     }

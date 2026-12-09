@@ -24,12 +24,8 @@ internal sealed class FoundationCatalog : IToolCatalogView
         essentials ??= new HashSet<string>(roster.LiteNames, StringComparer.Ordinal);
         Instructions = data.Instructions;
         BehaviorCapabilities = TiaMcp.Logic.V4.BehaviorCapabilities.Table(typeof(EngineHostPipeline).Assembly, release);
-        var declared = data.Declarations(release).ToDictionary(ReleaseCatalogData.Name, method =>
-        {
-            DeclaredToolMetadata.Create(ReleaseCatalogData.Name(method), method,
-                _ => throw new InvalidOperationException("Metadata only."), out var descriptor, release);
-            return descriptor;
-        }, StringComparer.Ordinal);
+        // Private copies of the process-level declarations: the code below rewrites descriptor descriptions in place.
+        var declared = DeclaredToolCache.Catalog(release).ToDictionary(descriptor => descriptor.Name, StringComparer.Ordinal);
         All = declared.Where(pair => !data.RetainUnavailable || !TiaMcp.Adapters.Contracts.PortedFamilies.Contains(pair.Key)
                 || TiaMcp.Adapters.Contracts.PortedFamilies.Available(release, pair.Key))
             .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);

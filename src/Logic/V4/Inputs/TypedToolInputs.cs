@@ -33,7 +33,11 @@ namespace TiaMcp.Logic.V4.Inputs
         private static TypedToolInput Generic(string method, Type type) => (TypedToolInput)typeof(TypedToolInput)
             .GetMethod(method, BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(type).Invoke(null, null)!;
 
-        internal static TypedToolInput? For(Type type)
+        // A contract depends only on its CLR type, so each type is built once per process and shared read-only (ARCH-5C).
+        private static readonly ProcessCache<Type, TypedToolInput?> Contracts = new ProcessCache<Type, TypedToolInput?>(Build);
+        internal static TypedToolInput? For(Type type) => Contracts.Get(Nullable.GetUnderlyingType(type) ?? type);
+
+        private static TypedToolInput? Build(Type type)
         {
             type = Nullable.GetUnderlyingType(type) ?? type;
             if (type == typeof(Testing.PlcTestCaseDocument)) return From(new InputContract<Testing.PlcTestCaseDocument>(

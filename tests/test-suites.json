@@ -190,7 +190,7 @@
   },
   "tool-pipeline": {
     "project": "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/TiaMcp.ToolPipeline.Tests.csproj",
-    "minimumPassed": 159,
+    "minimumPassed": 188,
     "maximumSkipped": 0,
     "arguments": []
   },

@@ -380,13 +380,13 @@ internal sealed class FoundationV4Tool : McpServerTool
                 && UnifiedInputAdmission.ValidateNavigation(tool.Name, tool.InputSchema, argumentsInput) is { } navigationError)
                 return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, navigationError, inner is FoundationTool { IsNative: true }));
             var validation =
-                new InputContract<ToolArguments>(new InputSchema(tool.InputSchema), tool.Name == "StageImportFiles"
+                new InputContract<ToolArguments>(InputSchema.ForTool(tool.InputSchema), tool.Name == "StageImportFiles"
                     ? new InputBudget(characters: 40 * 1024 * 1024, items: 4096) : new InputBudget())
                 .Read(capabilityInput, "arguments");
             if (validation.Error != null)
             {
                 var error = tool.Name == "GeneratePlcLoadableFile"
-                    ? new InputSchema(tool.InputSchema).Validate(argumentsInput, "arguments") ?? validation.Error : validation.Error;
+                    ? InputSchema.ForTool(tool.InputSchema).Validate(argumentsInput, "arguments") ?? validation.Error : validation.Error;
                 return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, error, inner is FoundationTool { IsNative: true }));
             }
             try { TiaOpenness.Shared.ApprovalOutputTargets.ValidateWhitespace(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject()); }

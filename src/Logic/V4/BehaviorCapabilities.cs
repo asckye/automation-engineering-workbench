@@ -27,7 +27,13 @@ namespace TiaMcp.Logic.V4
         }
 
         // Discovery and envelope disclosure consume the same ledger-derived resource as selection.
-        public static JsonArray Table(Assembly product, string release)
+        // Built once per release; every caller receives its own copy to attach to a response.
+        public static JsonArray Table(Assembly product, string release) => (JsonArray)Tables.Get(release).DeepClone();
+
+        private static readonly ProcessCache<string, JsonArray> Tables =
+            new ProcessCache<string, JsonArray>(release => BuildTable(typeof(BehaviorCapabilities).Assembly, release), StringComparer.Ordinal);
+
+        private static JsonArray BuildTable(Assembly product, string release)
         {
             return new JsonArray(Catalog.Value["behaviorPolicies"]!.AsArray().OfType<JsonObject>()
                 .Where(r => (string?)r["releaseKey"] == release).Select(r =>
@@ -73,7 +79,16 @@ namespace TiaMcp.Logic.V4
                     warnings, meta.ElapsedMs, meta.ApprovalWaitMs, meta.WorkerElapsedMs, meta.Stages);
         }
 
-        public static BehaviorPolicy Released(string release, string family)
+        // The ledger is an embedded resource, so a policy depends only on its key; repeat lookups reuse the first answer (ARCH-5C).
+        private static readonly ProcessCache<(string Release, string Family), BehaviorPolicy> ReleasedPolicies =
+            new ProcessCache<(string Release, string Family), BehaviorPolicy>(key => ReadReleased(key.Release, key.Family));
+        private static readonly ProcessCache<(string Release, string Entry), (bool Found, string? Family)> EntryFamilies =
+            new ProcessCache<(string Release, string Entry), (bool Found, string? Family)>(key => Entry(key.Release, key.Entry) is { } record
+                ? (true, (string?)record["family"]) : (false, null));
+
+        public static BehaviorPolicy Released(string release, string family) => ReleasedPolicies.Get((release, family));
+
+        private static BehaviorPolicy ReadReleased(string release, string family)
         {
             var record = Catalog.Value["behaviorPolicies"]!.AsArray().Single(r => (string?)r!["releaseKey"] == release && (string?)r["family"] == family)!;
             return (string?)record["state"] == "safe-v4" ? BehaviorPolicy.SafeV4 : BehaviorPolicy.Current;
@@ -88,8 +103,8 @@ namespace TiaMcp.Logic.V4
 
         public static BehaviorPolicy EntryPolicy(Assembly product, string release, string entry, BehaviorPolicy fallback)
         {
-            var record = Entry(release, entry);
-            return record == null ? fallback : Select(product, release, (string)record["family"]!);
+            var (found, family) = EntryFamilies.Get((release, entry));
+            return !found ? fallback : Select(product, release, family!);
         }
 
         public static BehaviorPolicy Select(Assembly product, string release, string family) => Released(release, family);
