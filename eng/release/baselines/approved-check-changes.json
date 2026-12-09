@@ -12910,6 +12910,58 @@
           "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Tokens_ignore_inspection_timing_and_expire_on_every_binding_boundary( string release ):d7f77df669a80df0751d8c2395dfd9c550c0399c631bbe3e4399155ec7f9fb27:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-4C-3",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056), step 4C-3 (classic and Unified HMI into HmiOperations). WorkerFamilyCallbackTests (ResolveUnifiedHmiDeviceItem, HmiContentToken) and WorkerSessionCallbackTests (HmiBindingIdentity) read the same callbacks on engine.Hmi, the single facade instance created with the engine; arguments and expected values unchanged; unused stand-in targets throw instead of returning defaults. Native call sites on all eight releases unchanged; HMI ambient swap/restore, observer order and the V21 ConfirmationType quarantine call sites unchanged. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):d9b93a1005f3e0261dae45b0a141a01ca8f6141b90031c9195fe53a7cc21423d:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Tokens_ignore_inspection_timing_and_expire_on_every_binding_boundary( string release ):501a53b2d25219829406404d9fe4314107a7c34714e4cb2b292e0fc05bada0ca:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Tokens_ignore_inspection_timing_and_expire_on_every_binding_boundary( string release ):545aa2b0b63cca5d0f5cc0e571fcdf7ee59736f5373372b146b025ae29df6c43:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Tokens_ignore_inspection_timing_and_expire_on_every_binding_boundary( string release ):6612af9bd993e271a3d4e09665872f3105e44d5f6659eb4048d90365936f17fd:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Tokens_ignore_inspection_timing_and_expire_on_every_binding_boundary( string release ):6bedb411552f6045f36122ba073603c672a2362624200b3170ebc490e8268c8e:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Tokens_ignore_inspection_timing_and_expire_on_every_binding_boundary( string release ):9121329553552097f0e3670089100d5ff17442edcf17ad44ff66b09926ede8b0:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Tokens_ignore_inspection_timing_and_expire_on_every_binding_boundary( string release ):9121329553552097f0e3670089100d5ff17442edcf17ad44ff66b09926ede8b0:2"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Tokens_ignore_inspection_timing_and_expire_on_every_binding_boundary( string release ):dd872cf11c240d7b192c84dbe05d74dd789d2537cfc28c85afeafdc202e5bad7:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Lifecycle_callbacks_capture_full_identity_and_release_without_rebinding( string release ):940f6c3994a063dc8204c99609c99a3c14d843d51403ab68b9fc81a5b0ef8b41:1"
+        }
+      ]
     }
   ]
 }
