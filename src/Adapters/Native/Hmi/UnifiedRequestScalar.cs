@@ -28,6 +28,8 @@ namespace TiaMcp.Adapters.Native.Hmi
             if (changes.Count > 50) throw new ArgumentException("At most 50 properties per request.");
             TiaMcp.Adapters.Libraries.LibraryPolicy.GuardKnownTypeWrites(UnifiedRequestValues.Major, type, changes.Select(p => p.Key));
             var result = new List<(PropertyInfo, object?)>();
+            // A quarantined getter would also run in the journal capture and the readback, so refuse before any native call.
+            foreach (var change in changes) HmiReadPolicy.RequireReadable(type, change.Key);
             foreach (var change in changes)
             {
                 var property = DistinctProperties(type).FirstOrDefault(p => p.Name == change.Key);

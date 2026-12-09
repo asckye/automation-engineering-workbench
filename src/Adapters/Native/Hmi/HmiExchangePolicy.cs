@@ -218,6 +218,7 @@ namespace TiaMcp.Adapters.Native.Hmi
         internal static void WriteScalars(object target, IDictionary<string, object?> changes, Action beforeWrite)
         {
             var prepared = new List<(PropertyInfo Property, object? Value)>();
+            foreach (var change in changes) HmiReadPolicy.RequireReadable(target.GetType(), change.Key);
             foreach (var change in changes)
             {
                 var property = target.GetType().GetProperty(change.Key);

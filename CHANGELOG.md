@@ -37,6 +37,11 @@
 - The package no longer contains the retired Studio bridge (`runtime/studio/bridge/`: `TiaOpenness.Bridge.exe` and its eight version adapters) or `runtime/studio/TiaOpenness.Client.dll`; nothing has started them since the version-control page moved to the MCP operator session. Updating an existing installation removes them, except files you changed there; `--rollback` restores them.
 - 交付包不再包含已退役的 Studio 桥接（`runtime/studio/bridge/`：`TiaOpenness.Bridge.exe` 及其 8 个版本适配器）和 `runtime/studio/TiaOpenness.Client.dll`；自版本控制页改走 MCP 操作员会话后已无组件启动它们。更新现有安装时会删除这些文件（本地改动过的文件保留）；`--rollback` 可恢复。
 
+### Fixed
+
+- V21 Unified HMI tag reads and writes no longer call the `ConfirmationType` getter that made TIA Portal V21 exit (Issue #18, contributed in #19): object reads list it under `failures`, and a read path or write request that names `ConfirmationType` on a V21 tag returns `NotSupportedOnVersion` before any property is read, written or journaled; other properties and earlier releases are unchanged. `ReadUnifiedObjectProperties` rows now remove readable colours from `excludedComplexProperties` and report colour read errors in `failures`.
+- V21 Unified HMI 变量的读写不再调用曾导致 TIA Portal V21 退出的 `ConfirmationType` 读取器（Issue #18，由 #19 贡献）：对象读取把它列在 `failures` 中；读取路径或写入请求在 V21 变量上指定 `ConfirmationType` 时返回 `NotSupportedOnVersion`，不读取、不写入任何属性，也不记录写入日志；其他属性和更早版本不变。`ReadUnifiedObjectProperties` 的每行现在把可读的颜色移出 `excludedComplexProperties`，颜色读取错误列在 `failures` 中。
+
 ## [4.4.0] - 2026-12-06
 
 ### Added

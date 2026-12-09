@@ -142,9 +142,16 @@ namespace TiaMcp.Adapters.Native.Hmi
         {
             EngineeringWriteJournal
                 .CaptureProperties(target, props.Select(pair => UnifiedUiModelLogic.FindProperty(target.GetType(), pair.Key))
-                    .Where(property => property?.GetMethod?.IsPublic == true && property.SetMethod?.IsPublic == true).Cast<PropertyInfo>());
+                    .Where(property => property?.GetMethod?.IsPublic == true && property.SetMethod?.IsPublic == true
+                        && HmiReadSafety.SkipReason(target.GetType(), property.Name) == null).Cast<PropertyInfo>());
             foreach (var kv in props)
             {
+                var quarantined = HmiReadSafety.SkipReason(target.GetType(), kv.Key);
+                if (quarantined != null)
+                {
+                    failed.Add($"{path}.{kv.Key}: {quarantined}");
+                    continue;
+                }
                 var schemaError = ValidateUnifiedHmiDesignProperty(typeHint, kv.Key);
                 if (!string.IsNullOrEmpty(schemaError))
                 {
