@@ -41,17 +41,17 @@ internal static partial class MergeCheck
         if (plan.Wide || changes.Any(path => new[] { "src/Adapters", "src/Adapters.Contracts", "src/PlcWorker", "src/Core" }.Any(dir => Under(path, dir))))
         {
             plan.Checks.Add(new("adapter-inputs", dotnet, ["run", "--no-build", "-c", "Release", "src/Adapters/build/Test-AdapterInputs.cs", "--", "--source-root", "src", "--public-api-root", api, "--evidence-directory", Path.Combine(output, "adapter-inputs")], true));
-            plan.Checks.Add(new("worker-isolation", dotnet, ["run", "--no-build", "-c", "Release", "src/Adapters/build/Test-WorkerIsolation.cs", "--", "--evidence-directory", Path.Combine(output, "worker-isolation"), "--native-call-weaver", "build-tools/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll"], true));
+            plan.Checks.Add(new("worker-isolation", dotnet, ["run", "--no-build", "-c", "Release", "src/Adapters/build/Test-WorkerIsolation.cs", "--", "--evidence-directory", Path.Combine(output, "worker-isolation"), "--native-call-weaver", "eng/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll"], true));
             Reason(plan.Builds, "file:src/Adapters/build/Test-AdapterInputs.cs", "adapter-inputs");
             Reason(plan.Builds, "file:src/Adapters/build/Test-WorkerIsolation.cs", "worker-isolation");
             Reason(plan.Builds, "eight-release-table", "worker-isolation");
         }
-        if (plan.Wide || plan.Builds.ContainsKey(DiagnosticsProject) || changes.Any(path => Under(path, "src/Adapters") || Under(path, "build-tools/native-call-weaver")) || Changed("Test-NativeDiagnostics.py"))
+        if (plan.Wide || plan.Builds.ContainsKey(DiagnosticsProject) || changes.Any(path => Under(path, "src/Adapters") || Under(path, "eng/native-call-weaver")) || Changed("Test-NativeDiagnostics.py"))
         {
             Reason(plan.Builds, DiagnosticsProject, "native-diagnostics");
-            Reason(plan.Builds, "build-tools/native-call-weaver/NativeCallWeaver.csproj", "native-diagnostics");
+            Reason(plan.Builds, "eng/native-call-weaver/NativeCallWeaver.csproj", "native-diagnostics");
             plan.Checks.Add(new("native-diagnostics", python, ["scripts/checks/Test-NativeDiagnostics.py", "--fixture", "tests/FoundationHost/TiaMcp.Engine.Diagnostics.Tests/bin/Release/net48/TiaMcp.Engine.Diagnostics.Tests.exe",
-                "--weaver", "build-tools/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll", "--output", Path.Combine(output, "native-diagnostics")], true));
+                "--weaver", "eng/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll", "--output", Path.Combine(output, "native-diagnostics")], true));
         }
     }
 
@@ -66,7 +66,7 @@ internal static partial class MergeCheck
                 or "src/Adapters/Native/Session/SessionProcessIdentity.cs");
         bool worker = plan.Wide || changes.Any(path =>
             new[] { "src/PlcWorker", "src/WorkerChannel", "src/Adapters", "src/Adapters.Contracts", "src/ToolPipeline", "src/FoundationHost",
-                "src/Shared", "src/Host", "src/Core", "eng/msbuild", "reference/tool-catalog", "reference/tool-examples", "build-tools/native-call-weaver",
+                "src/Shared", "src/Host", "src/Core", "eng/msbuild", "reference/tool-catalog", "reference/tool-examples", "eng/native-call-weaver",
                 "tests/FoundationHost/TiaMcp.Engine.Native.Tests", "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks",
                 "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests" }.Any(dir => Under(path, dir))
             || path is "scripts/checks/Test-ToolUsage.py" or "scripts/checks/tool_usage_checks.py"

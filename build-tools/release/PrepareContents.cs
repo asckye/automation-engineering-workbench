@@ -9,7 +9,7 @@ internal static partial class ReleaseCommands
 {
     internal static IReadOnlyList<string> BundledRuntimeProblems(string root)
     {
-        using var pin = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "build-tools/bundled-dotnet.json")));
+        using var pin = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "eng/bundled-dotnet.json")));
         var version = pin.RootElement.GetProperty("version").GetString()!;
         var target = pin.RootElement.GetProperty("target").GetString()!;
         var problems = new List<string>();

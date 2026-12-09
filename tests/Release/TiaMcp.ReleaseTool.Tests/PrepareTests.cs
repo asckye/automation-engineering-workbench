@@ -286,7 +286,7 @@ public sealed class PrepareTests
     {
         using var tree = new StaticTree();
         var stale = new List<string>();
-        foreach (var parent in new[] { "src/PlcWorker", "tests/Fixture", "third_party/Dependency", "build-tools/native-call-weaver" })
+        foreach (var parent in new[] { "src/PlcWorker", "tests/Fixture", "third_party/Dependency", "eng/native-call-weaver" })
         foreach (var folder in new[] { "bin", "obj" })
             stale.Add(tree.Write(parent + "/" + folder + "/21/Release/net48/System.CodeDom.dll", "stale"));
         stale.Add(tree.Write("src/PlcWorker/bin/" + string.Join('/', Enumerable.Repeat(new string('x', 28), 10)) + "/System.Security.AccessControl.dll", "long-path stale"));

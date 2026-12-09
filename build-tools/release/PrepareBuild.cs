@@ -40,7 +40,7 @@ internal sealed class PrepareBuild
         {
             foreach (var project in SharedProjects)
                 Build(project, "shared-" + Path.GetFileNameWithoutExtension(project));
-            CopyTree(Path.Combine(context.Root, "build-tools/native-call-weaver/bin/Release/net10.0"), Path.Combine(context.Root, "runtime/verification"));
+            CopyTree(Path.Combine(context.Root, "eng/native-call-weaver/bin/Release/net10.0"), Path.Combine(context.Root, "runtime/verification"));
         });
         Prepare.Timed("bundled-dotnet", BundledDotnet);
         Prepare.Timed("eight-workers-and-adapters", () =>
@@ -80,7 +80,7 @@ internal sealed class PrepareBuild
 
     internal static readonly string[] SharedProjects =
     [
-        "build-tools/native-call-weaver/NativeCallWeaver.csproj",
+        "eng/native-call-weaver/NativeCallWeaver.csproj",
         "src/Core/Security/TiaMcp.Core.Security.csproj",
         "src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj",
         "src/WorkerChannel/TiaMcp.WorkerChannel.csproj",
@@ -172,7 +172,7 @@ internal sealed class PrepareBuild
 
     private void BundledDotnet()
     {
-        var pin = JsonNode.Parse(File.ReadAllText(Path.Combine(context.Root, "build-tools/bundled-dotnet.json")))!;
+        var pin = JsonNode.Parse(File.ReadAllText(Path.Combine(context.Root, "eng/bundled-dotnet.json")))!;
         var folder = "dotnet-" + (string)pin["version"]!;
         var common = ProcessRunner.Run("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], context.Root);
         ProcessRunner.RequireSuccess(common, "Locate cached .NET archives");
@@ -219,7 +219,7 @@ internal sealed class PrepareBuild
         string[] wpfFiles = ["WindowsBase", "PresentationFramework", "PresentationCore"];
         return [Path.Combine(sdk, "Roslyn/bincore/csc.dll"), "/nologo", "/noconfig", "/nostdlib+", "/langversion:5",
             "/deterministic+", "/pathmap:" + root + "=/_/repo", "/target:winexe", "/optimize+", "/utf8output",
-            "/win32icon:" + Path.Combine(root, "build-tools/assets/AppIcon.ico"), "/out:" + Path.Combine(root, "TiaOpenness.exe"),
+            "/win32icon:" + Path.Combine(root, "eng/assets/AppIcon.ico"), "/out:" + Path.Combine(root, "TiaOpenness.exe"),
             .. frameworkFiles.Select(name => "/r:" + Path.Combine(framework, name + ".dll")),
             .. wpfFiles.Select(name => "/r:" + Path.Combine(framework, "WPF", name + ".dll")),
             Path.Combine(root, "src/Workbench/Launcher/Launcher.cs"), Path.Combine(root, "src/Shared/ProcessArguments.cs"), metadata];
@@ -257,7 +257,7 @@ internal sealed class PrepareBuild
     }
 
     private void VerifyAdapter(string adapter, string log, params string[] report) => RunDotnet(log,
-        [Path.Combine(context.Root, "build-tools/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll"), "verify", adapter, .. report]);
+        [Path.Combine(context.Root, "eng/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll"), "verify", adapter, .. report]);
 
     internal static void RequireNoPublicApi(string root)
     {
@@ -273,7 +273,7 @@ internal sealed class PrepareBuild
         // Start from source on every prepare. Old dependency closures in bin/obj
         // must not leak into the worker payload; the running release tool stays.
         var outputs = new List<string>();
-        foreach (var relative in new[] { "src", "tests", "third_party", "build-tools/native-call-weaver" })
+        foreach (var relative in new[] { "src", "tests", "third_party", "eng/native-call-weaver" })
         {
             var parent = Path.GetFullPath(Path.Combine(root, relative));
             RequireOwnedTree(root, parent);

@@ -581,7 +581,8 @@ public sealed class MergeCheckTests
     [InlineData("src/Shared/Adapter.Sources.props")]
     [InlineData("eng/msbuild/CodeAnalysis.props")]
     [InlineData("tests/Shared/new.cs")]
-    [InlineData("build-tools/common/new.cs")]
+    [InlineData("eng/common/new.cs")]
+    [InlineData("eng/common/TiaMcp.BuildCommon/Repository.cs")]
     public void EveryWideRuleSelectsAllRegisteredSuitesAndProductBuilds(string path)
     {
         var plan = Select([path]);
@@ -773,6 +774,21 @@ public sealed class MergeCheckTests
         foreach (var name in new[] { "foundation-api", "adapter-contracts", "kept-code", "plc-exchange-worker-v20", "plc-exchange-worker-v21" }) Assert.Contains(name, plan.Suites.Keys);
         Assert.Contains(MergeCheck.ConfigurationProject, Select([path], closures: new() { ["configuration-page"] = new() { path } }).Builds.Keys);
         Assert.Equal(path.StartsWith("src/Adapters/", StringComparison.Ordinal), plan.Builds.ContainsKey(MergeCheck.DiagnosticsProject));
+    }
+
+    [Theory]
+    [InlineData("eng/native-call-weaver/Weaver.cs")]
+    [InlineData("eng/native-call-weaver/Program.cs")]
+    public void WeaverChangesBuildEightReleasesAndTheNativeDiagnosticsFixture(string path)
+    {
+        var plan = Select([path]);
+        Assert.True(plan.Table);
+        Assert.False(plan.Wide);
+        foreach (var name in new[] { "foundation-api", "adapter-contracts", "kept-code", "plc-exchange-worker-v20", "plc-exchange-worker-v21" })
+            Assert.Contains(name, plan.Suites.Keys);
+        Assert.Contains(MergeCheck.DiagnosticsProject, plan.Builds.Keys);
+        Assert.Contains("eng/native-call-weaver/NativeCallWeaver.csproj", plan.Builds.Keys);
+        Assert.Single(plan.Checks, job => job.Name == "native-diagnostics");
     }
 
     [Theory]
