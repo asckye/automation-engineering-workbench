@@ -380,7 +380,7 @@
   {
     "function": "scan_tokens",
     "args": [
-      "namespace TiaMcp.Adapters { class PlcFoundationEngine {\n            private HardwareAddressingReply RunHardwareAddressStep() { meta[\"success\"] = false; return reply; }\n            private void Other() { meta[\"success\"] = true; }\n        } }"
+      "namespace TiaMcp.Adapters { class EngineeringSteps {\n            private HardwareAddressingReply RunHardwareAddressStep() { meta[\"success\"] = false; return reply; }\n            private void Other() { meta[\"success\"] = true; }\n        } }"
     ],
     "kwargs": {},
     "expected": [
@@ -397,6 +397,22 @@
     "function": "scan_tokens",
     "args": [
       "namespace Other { class PlcFoundationEngine {\n            private HardwareAddressingReply RunHardwareAddressStep() { meta[\"success\"] = false; return reply; }\n            private void Other() { meta[\"success\"] = true; }\n        } }"
+    ],
+    "kwargs": {},
+    "expected": [
+      {
+        "success_indexers": 2,
+        "success_assignments": 2
+      },
+      {
+        "success_assignments": 2
+      }
+    ]
+  },
+  {
+    "function": "scan_tokens",
+    "args": [
+      "namespace TiaMcp.Adapters { class PlcFoundationEngine {\n            private HardwareAddressingReply RunHardwareAddressStep() { meta[\"success\"] = false; return reply; }\n            private void Other() { meta[\"success\"] = true; }\n        } }"
     ],
     "kwargs": {},
     "expected": [

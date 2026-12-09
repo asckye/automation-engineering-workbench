@@ -170,8 +170,8 @@ public sealed class HonestWriteSources
         int acquire = source.IndexOf(admission, StringComparison.Ordinal);
         Assert.Contains("RunHardwareAddressStep(", source[..acquire], StringComparison.Ordinal);
         Assert.DoesNotContain("meta[\"mayHaveChanged\"] = true;", source[..acquire], StringComparison.Ordinal);
-        string boundary = Read("src/Adapters/Native/Hardware/HardwareAddressingSteps.cs");
-        boundary = boundary[boundary.IndexOf("private HardwareAddressingReply RunHardwareAddressStep", StringComparison.Ordinal)..];
+        string boundary = Read("src/Adapters/Native/Engineering/EngineeringSteps.cs");
+        boundary = boundary[boundary.IndexOf("internal HardwareAddressingReply RunHardwareAddressStep", StringComparison.Ordinal)..];
         Assert.Equal(3, boundary.Split("meta[\"mayHaveChanged\"] = false;", StringSplitOptions.None).Length - 1);
         Assert.Contains("if (requiresProject && HardwareProjectMissing()) { meta[\"mayHaveChanged\"] = false;", boundary, StringComparison.Ordinal);
         Assert.Contains("meta[\"mayHaveChanged\"] = false; return action(meta);", boundary, StringComparison.Ordinal);
@@ -188,7 +188,9 @@ public sealed class HonestWriteSources
         string hmi = Read("src/Adapters/Native/Hmi/HmiEngineeringSteps.cs");
         Assert.Contains("meta[\"mayHaveChanged\"] = false; return action(meta);", hmi, StringComparison.Ordinal);
         Assert.Contains("meta[\"mayHaveChanged\"] = false; reply.Message = action(meta);", hmi, StringComparison.Ordinal);
-        string engineering = Read("src/Adapters/Native/Engineering/EngineeringServicesWorker.cs");
+        string engineering = System.Text.RegularExpressions.Regex.Replace(EngineSources.BlockAfter(SourceFamily.Read(Path.Combine(
+            Repository.FindRoot(AppContext.BaseDirectory), "src/Adapters/Native/Engineering/EngineeringSteps.cs")),
+            "internal HardwareAddressingReply RunEngineeringServicesStep("), @"\s+", " ");
         Assert.Contains("meta[\"mayHaveChanged\"] = false; return action(meta);", engineering, StringComparison.Ordinal);
         string security = Read("src/Adapters/Native/Security/ProjectProtection.cs");
         Assert.Contains("var meta = new HmiObject(values); try { return action(meta); }", security, StringComparison.Ordinal);

@@ -43,10 +43,10 @@ namespace TiaMcp.Adapters
                     // PLC 优先
                     PlcSoftware? plcsw;
                     try { plcsw = EngineeringPlcSession.ResolvePlc(objectPath, write); }
-                    catch (PlcSoftwareException error) when ((EngineeringPlcOrganisationSession == null || EngineeringPlcOrganisationSession is OrganisationSession) && error.Code == "NotFound") /* swallow(probe-optional): exact PLC lookup retains the optional HMI fallback */
+                    catch (PlcSoftwareException error) when ((EngineeringPlcOrganisationSession == null || EngineeringPlcOrganisationSession is PlcSessionPort) && error.Code == "NotFound") /* swallow(probe-optional): exact PLC lookup retains the optional HMI fallback */
                     { plcsw = null; }
                     if (plcsw != null) return plcsw;
-                    var plcPaths = EngineeringReflectionLookupPaths != null && EngineeringPlcOrganisationSession is not OrganisationSession
+                    var plcPaths = EngineeringReflectionLookupPaths != null && EngineeringPlcOrganisationSession is not PlcSessionPort
                         ? EngineeringReflectionLookupPaths() : EngineeringPlcSession.AvailablePlcPathsSuffix();
                     // HMI 兜底（Unified / Classic），让 DescribeObject/InvokeObject 也能操作 HMI
                     try

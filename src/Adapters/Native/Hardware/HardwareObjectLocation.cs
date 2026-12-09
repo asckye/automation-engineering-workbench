@@ -153,7 +153,7 @@ namespace TiaMcp.Adapters
                 return null;
             }
         }
-        private static object? TryGetEngineeringAttribute(object target, string attributeName)
+        internal static object? TryGetEngineeringAttribute(object target, string attributeName)
         {
             try
             {

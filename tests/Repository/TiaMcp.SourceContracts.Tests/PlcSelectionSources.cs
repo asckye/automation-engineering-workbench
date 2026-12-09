@@ -12,10 +12,11 @@ public sealed class PlcSelectionSources
     [InlineData("PlcTechnologyExchange.cs")]
     [InlineData("PlcB5LegacyDocuments.cs")]
     [InlineData("PlcOrganisationWorker.Native.cs")]
+    [InlineData("PlcSessionPort.cs")]
     public void Files_with_a_selected_plc_never_call_the_reverse_lookup(string file)
     {
         string source = File.ReadAllText(Path.Combine(Repository.FindRoot(AppContext.BaseDirectory), "src", "Adapters", "Native", "Plc", file));
-        if (file == "PlcOrganisationWorker.Native.cs")
+        if (file == "PlcSessionPort.cs")
             source = Regex.Replace(source, @"\bpublic\s+string\s+PlcSoftwarePath\s*\(\s*PlcSoftware\s*\?\s+\w+\s*\)", "");
         Assert.DoesNotMatch(@"\bPlcSoftwarePath\s*\(", source);
     }

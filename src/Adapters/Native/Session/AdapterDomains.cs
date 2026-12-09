@@ -1,0 +1,23 @@
+using TiaMcp.Adapters.Native.Plc;
+
+namespace TiaMcp.Adapters
+{
+    // The services the domain classes share. The engine creates it at the end of its constructor; later steps add one
+    // property per domain class (ARCH-4 plan section 1.2).
+    internal sealed class AdapterDomains
+    {
+        internal AdapterDomains(OpennessSessionContext context, PlcFoundationEngine engine)
+        {
+            Context = context;
+            Engine = engine;
+        }
+
+        internal OpennessSessionContext Context { get; }
+        // Transitional root reference for members that have not moved out of the engine yet.
+        internal PlcFoundationEngine Engine { get; }
+        // Set once by the engine constructor.
+        internal EngineeringSteps Steps { get; set; } = null!;
+        // A configured session wins; otherwise each read gets a fresh port over the engine.
+        internal IPlcOrganisationSession PlcSession => Engine.EngineeringPlcOrganisationSession ?? new PlcSessionPort(Engine);
+    }
+}

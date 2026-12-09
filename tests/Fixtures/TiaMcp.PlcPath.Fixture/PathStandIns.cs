@@ -184,97 +184,97 @@ namespace TiaMcp.Adapters
         public sealed class Software : PlcSoftware { }
         public Func<object?>? TagGroupReader { get; set; }
         public Func<string>? ReadBindingIdentity { get; set; }
-        public PlcOrganisationAdapter Artifacts => new PlcOrganisationAdapter(new OrganisationSession(this));
+        public PlcOrganisationAdapter Artifacts => new PlcOrganisationAdapter(new PlcSessionPort(this));
         public Software Plc { get; } = new();
-        internal int SelectPlcCalls { get; private set; }
-        internal int ResolvePlcCalls { get; private set; }
-        internal int PlcSoftwarePathCalls { get; private set; }
+        internal int SelectPlcCalls { get; set; }
+        internal int ResolvePlcCalls { get; set; }
+        internal int PlcSoftwarePathCalls { get; set; }
         public PlcFoundationEngine(string release) => ReleaseKey = release;
         public string ReleaseKey { get; }
-        private (Software Value, string Path) ReadSelection(string path) => (Plc, path);
-        public PlcBlock? ExactBlock(string path) => new OrganisationSession(this).GetBlock("PLC", path);
-        public PlcType? ExactType(string path) => new OrganisationSession(this).GetType("PLC", path);
-        public string GroupPath(PlcBlockGroup group) => new OrganisationSession(this).GetPlcBlockGroupPath(group);
-        public string BlockPath(PlcBlock block) => new OrganisationSession(this).GetBlockPath(block);
-        public PlcBlockGroup? BlockGroup(string path) => new OrganisationSession(this).GetPlcBlockGroupByPath("PLC", path);
-        public PlcTypeGroup? TypeGroup(string path) => new OrganisationSession(this).GetPlcTypeGroupByPath("PLC", path);
+        internal (Software Value, string Path) ReadSelection(string path) => (Plc, path);
+        public PlcBlock? ExactBlock(string path) => new PlcSessionPort(this).GetBlock("PLC", path);
+        public PlcType? ExactType(string path) => new PlcSessionPort(this).GetType("PLC", path);
+        public string GroupPath(PlcBlockGroup group) => new PlcSessionPort(this).GetPlcBlockGroupPath(group);
+        public string BlockPath(PlcBlock block) => new PlcSessionPort(this).GetBlockPath(block);
+        public PlcBlockGroup? BlockGroup(string path) => new PlcSessionPort(this).GetPlcBlockGroupByPath("PLC", path);
+        public PlcTypeGroup? TypeGroup(string path) => new PlcSessionPort(this).GetPlcTypeGroupByPath("PLC", path);
         public string TreePath(string group, string name) => PlcSoftwareReadPolicy.ChildPath(group, name);
         public PlcBlock? DescribePlcBlockLogic(string path, string file)
-            => new PlcOrganisationAdapter(new OrganisationSession(this)).ExportBlock("PLC", path, file);
+            => new PlcOrganisationAdapter(new PlcSessionPort(this)).ExportBlock("PLC", path, file);
         public Dictionary<string, object?> DeletePlcBlock(string path, bool dryRun = false, bool crossReferences = false)
             => Artifacts.DeletePlcBlock("PLC", path, dryRun, crossReferences);
         public HardwareAddressingReply MovePlcBlockToGroup(string path, string group)
-            => new PlcOrganisationAdapter(new OrganisationSession(this)).MoveBlockToGroup("PLC", path, group);
+            => new PlcOrganisationAdapter(new PlcSessionPort(this)).MoveBlockToGroup("PLC", path, group);
         public Func<string, Func<Dictionary<string, object?>, string>, HardwareAddressingReply>? Step { get; set; }
         public HardwareAddressingReply VerifiedImport(PlcSoftwareRequest request, PlcVerifiedCandidate candidate, Func<PlcVerifiedExecution, string> run,
             Func<object, bool, PlcCompilerEvidence>? diagnostics = null)
-            => new PlcOrganisationAdapter(new OrganisationSession(this)).ImportPlcBlockVerified(request, _ => candidate, run,
+            => new PlcOrganisationAdapter(new PlcSessionPort(this)).ImportPlcBlockVerified(request, _ => candidate, run,
                 diagnostics ?? ((_, _) => throw new NotSupportedException()));
         public HardwareAddressingReply ApplyMove(string path, string group, string recovery, string hash)
-            => new PlcOrganisationAdapter(new OrganisationSession(this)).MoveBlockToGroup("PLC", path, group, true, recovery, false, hash);
-        private sealed partial class OrganisationSession : IPlcOrganisationSession
+            => new PlcOrganisationAdapter(new PlcSessionPort(this)).MoveBlockToGroup("PLC", path, group, true, recovery, false, hash);
+    }
+    internal sealed partial class PlcSessionPort : IPlcOrganisationSession
+    {
+        private readonly PlcFoundationEngine engine;
+        public PlcSessionPort(PlcFoundationEngine engine) => this.engine = engine;
+        public string ReleaseKey => engine.ReleaseKey;
+        public void VerifyBinding(string tool) { }
+        public HardwareAddressingReply RunHmiStepTool(string tool, Func<Dictionary<string, object?>, string> operation)
         {
-            private readonly PlcFoundationEngine engine;
-            public OrganisationSession(PlcFoundationEngine engine) => this.engine = engine;
-            public string ReleaseKey => engine.ReleaseKey;
-            public void VerifyBinding(string tool) { }
-            public HardwareAddressingReply RunHmiStepTool(string tool, Func<Dictionary<string, object?>, string> operation)
-            {
-                if (engine.Step != null) return engine.Step(tool, operation);
-                var meta = new Dictionary<string, object?>();
-                return new HardwareAddressingReply { Message = operation(meta), Meta = meta };
-            }
-            public PlcSoftware? ResolvePlc(string path, bool writing)
-            {
-                engine.ResolvePlcCalls++;
-                return path == "PLC" ? engine.Plc : null;
-            }
-            private static AdapterPreconditionException PlcNotFound(string path) => AdapterPreconditionException.NotFound(
-                $"PLC software not found at '{path}'. Use the exact address from GetProjectTree.", "softwarePath");
-            public (PlcSoftware Plc, string ExactPath) SelectPlc(string path)
-            {
-                engine.SelectPlcCalls++;
-                return path is "PLC" or "devices/PLC_1/PLC" ? (engine.Plc, "PLC") : throw PlcNotFound(path);
-            }
-            public string PlcSoftwarePath(PlcSoftware? software)
-            {
-                engine.PlcSoftwarePathCalls++;
-                return software == engine.Plc ? "PLC" : "";
-            }
-            public Siemens.Engineering.HW.Features.SoftwareContainer? GetSoftwareContainer(string path)
-                => new Siemens.Engineering.HW.Features.SoftwareContainer { Software = ResolvePlc(path, false) };
-            public void GetBlocksRecursive(PlcBlockGroup root, List<PlcBlock> result)
-            {
-                result.AddRange(root.Blocks);
-                foreach (var group in root.Groups) GetBlocksRecursive(group, result);
-            }
-            private sealed class IdentityComparer : IEqualityComparer<object>
-            {
-                public new bool Equals(object? left, object? right) => ReferenceEquals(left, right);
-                public int GetHashCode(object item) => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(item);
-            }
-            public IEqualityComparer<object> ReferenceEqualityComparer { get; } = new IdentityComparer();
-            public object? ResolvePlcTagTableGroup(PlcSoftware plc) => engine.TagGroupReader == null ? plc.TagTableGroup : engine.TagGroupReader();
-            public List<string>? GetPlcTagTables(string path, out string? reason)
-            {
-                reason = null;
-                return engine.Plc.TagTableGroup.TagTables.Select(t => t.Name).ToList();
-            }
-            public string? CrossReferenceRefusal(string path) => null;
-            public List<PlcCrossReference> TryFlattenCrossReferenceResult(object result, string fallback)
-                => PlcCrossReferences.TryFlattenCrossReferenceResult(result, fallback);
-            public bool IsProjectNull() => false;
-            public void RecordExportPath(string? path) { }
-            public char[] RegexChars => new[] { '.', '*', '+', '?', '^', '$', '[', ']', '(', ')', '{', '}', '|', '\\' };
-            public List<PlcBlock>? GetBlocks(string path, string regex = "") => engine.Plc.BlockGroup.Groups.SelectMany(group => group.Blocks).ToList();
-            public string AvailablePlcPathsSuffix() => "";
-            public List<PlcCrossReference>? GetCrossReferences(string path, string block, string kind, string filter, out string? reason, out bool queried)
-            => new PlcCrossReferences(this).GetCrossReferences(path, block, kind, filter, out reason, out queried, "", "unit");
-            public string SerializeEvidence(Dictionary<string, object?> evidence) => System.Text.Json.JsonSerializer.Serialize(evidence);
-            public string BindingIdentity() => engine.ReadBindingIdentity?.Invoke() ?? engine.ReleaseKey + ":fixture";
-            public IDisposable AcquireHmiEditAccess() => new MemoryStream();
-            public object ExactPlcForEngineering(string path, bool write) => engine.Plc;
+            if (engine.Step != null) return engine.Step(tool, operation);
+            var meta = new Dictionary<string, object?>();
+            return new HardwareAddressingReply { Message = operation(meta), Meta = meta };
         }
+        public PlcSoftware? ResolvePlc(string path, bool writing)
+        {
+            engine.ResolvePlcCalls++;
+            return path == "PLC" ? engine.Plc : null;
+        }
+        private static AdapterPreconditionException PlcNotFound(string path) => AdapterPreconditionException.NotFound(
+            $"PLC software not found at '{path}'. Use the exact address from GetProjectTree.", "softwarePath");
+        public (PlcSoftware Plc, string ExactPath) SelectPlc(string path)
+        {
+            engine.SelectPlcCalls++;
+            return path is "PLC" or "devices/PLC_1/PLC" ? (engine.Plc, "PLC") : throw PlcNotFound(path);
+        }
+        public string PlcSoftwarePath(PlcSoftware? software)
+        {
+            engine.PlcSoftwarePathCalls++;
+            return software == engine.Plc ? "PLC" : "";
+        }
+        public Siemens.Engineering.HW.Features.SoftwareContainer? GetSoftwareContainer(string path)
+            => new Siemens.Engineering.HW.Features.SoftwareContainer { Software = ResolvePlc(path, false) };
+        public void GetBlocksRecursive(PlcBlockGroup root, List<PlcBlock> result)
+        {
+            result.AddRange(root.Blocks);
+            foreach (var group in root.Groups) GetBlocksRecursive(group, result);
+        }
+        private sealed class IdentityComparer : IEqualityComparer<object>
+        {
+            public new bool Equals(object? left, object? right) => ReferenceEquals(left, right);
+            public int GetHashCode(object item) => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(item);
+        }
+        public IEqualityComparer<object> ReferenceEqualityComparer { get; } = new IdentityComparer();
+        public object? ResolvePlcTagTableGroup(PlcSoftware plc) => engine.TagGroupReader == null ? plc.TagTableGroup : engine.TagGroupReader();
+        public List<string>? GetPlcTagTables(string path, out string? reason)
+        {
+            reason = null;
+            return engine.Plc.TagTableGroup.TagTables.Select(t => t.Name).ToList();
+        }
+        public string? CrossReferenceRefusal(string path) => null;
+        public List<PlcCrossReference> TryFlattenCrossReferenceResult(object result, string fallback)
+            => PlcCrossReferences.TryFlattenCrossReferenceResult(result, fallback);
+        public bool IsProjectNull() => false;
+        public void RecordExportPath(string? path) { }
+        public char[] RegexChars => new[] { '.', '*', '+', '?', '^', '$', '[', ']', '(', ')', '{', '}', '|', '\\' };
+        public List<PlcBlock>? GetBlocks(string path, string regex = "") => engine.Plc.BlockGroup.Groups.SelectMany(group => group.Blocks).ToList();
+        public string AvailablePlcPathsSuffix() => "";
+        public List<PlcCrossReference>? GetCrossReferences(string path, string block, string kind, string filter, out string? reason, out bool queried)
+        => new PlcCrossReferences(this).GetCrossReferences(path, block, kind, filter, out reason, out queried, "", "unit");
+        public string SerializeEvidence(Dictionary<string, object?> evidence) => System.Text.Json.JsonSerializer.Serialize(evidence);
+        public string BindingIdentity() => engine.ReadBindingIdentity?.Invoke() ?? engine.ReleaseKey + ":fixture";
+        public IDisposable AcquireHmiEditAccess() => new MemoryStream();
+        public object ExactPlcForEngineering(string path, bool write) => engine.Plc;
     }
 }
 

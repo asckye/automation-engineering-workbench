@@ -18,7 +18,7 @@ namespace TiaMcp.Adapters
 #endif
             return false;
         }
-        private void RequireTargetOffline(PlcReadCandidate<PlcSoftware> selected)
+        internal void RequireTargetOffline(PlcReadCandidate<PlcSoftware> selected)
         {
             PlcOfflinePolicy.RequireDocumentedRelease(ReleaseKey);
             if(!(selected.DeviceContext is Device device) || !(selected.Context is DeviceItem item))

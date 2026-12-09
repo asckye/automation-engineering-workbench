@@ -304,7 +304,7 @@ namespace TiaMcp.Adapters
             internal IDisposable Authenticate(Siemens.Engineering.TiaPortal connection) => this;
             public void Dispose() { }
         }
-        private bool HardwareProjectMissing() => EngineeringProjectMissing?.Invoke() ?? project == null;
+        internal bool HardwareProjectMissing() => EngineeringProjectMissing?.Invoke() ?? project == null;
         internal Exception? DeviceInventoryFailure
         {
             get => project!.DeviceReadFailure;
@@ -318,18 +318,18 @@ namespace TiaMcp.Adapters
         private IEnumerable<(object Node, string Path)> FindNetworkNodes(Siemens.Engineering.HW.DeviceItem item) => NetworkNodes;
         private object? TryGetPropertyValue(object value, string name) => null;
         private string? TryGetName(object? value) => null;
-        private static object? TryGetEngineeringAttribute(object owner, string attributeName)
+        internal static object? TryGetEngineeringAttribute(object owner, string attributeName)
             => ((Siemens.Engineering.HW.DeviceItem)owner).AttributeReader?.Invoke(attributeName);
         private string? ReadNodeAddress(object value) => null;
         private bool IsIndustrialEthernetNode(object value) => ReferenceEquals(value, RollbackNode);
         private Siemens.Engineering.SW.PlcSoftware? ResolvePlc(string name) => null;
         internal Siemens.Engineering.HW.Device ServiceDevice { get; } = new() { Name = "Station" };
         internal Siemens.Engineering.HW.DeviceItem ServiceCpu { get; } = new() { Name = "PLC_1" };
-        private (Siemens.Engineering.SW.PlcSoftware Value, string ExactPath, string Device, object Context, object DeviceContext) ReadSelection(string name)
+        internal (Siemens.Engineering.SW.PlcSoftware Value, string ExactPath, string Device, object Context, object DeviceContext) ReadSelection(string name)
             => (FamilyPlc, name, ServiceDevice.Name, ServiceCpu, ServiceDevice);
 
         internal T? ResolveRequiredService<T>(string path) where T : class, Siemens.Engineering.IEngineeringService
-            => new OrganisationSession(this).ResolvePlcService<T>(path, FamilyPlc, required: true);
+            => new PlcSessionPort(this).ResolvePlcService<T>(path, FamilyPlc, required: true);
         internal Siemens.Engineering.HW.Device? SecurityLegacyDevice(string path) => null;
         internal static IEnumerable<(Siemens.Engineering.HW.DeviceItem, string)> HardwareTraverseDeviceItems(
             Siemens.Engineering.HW.DeviceItem item, string path)

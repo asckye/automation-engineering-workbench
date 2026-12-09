@@ -10,17 +10,7 @@ namespace TiaMcp.Adapters
 {
     public sealed partial class PlcFoundationEngine
     {
-        public Func<string, bool, Func<Dictionary<string, object?>, string>, HardwareAddressingReply>? EngineeringServicesStep { get; set; }
-        private IPlcOrganisationSession EngineeringPlcSession => EngineeringPlcOrganisationSession ?? new OrganisationSession(this);
-
-        private HardwareAddressingReply RunEngineeringServicesStep(string tool, Func<Dictionary<string, object?>, string> action, bool requiresProject = true)
-        {
-            if (EngineeringServicesStep != null) return EngineeringServicesStep(tool, requiresProject, meta => {
-                meta["mayHaveChanged"] = false;
-                return action(meta);
-            });
-            return RunHardwareAddressStep(tool, action, requiresProject);
-        }
+        private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
 
         public HardwareAddressingReply ExecuteEngineeringServices(EngineeringServicesRequest request, bool dryRun = true)
         {

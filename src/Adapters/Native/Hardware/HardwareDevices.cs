@@ -112,7 +112,7 @@ namespace TiaMcp.Adapters
             return (s ?? string.Empty).Replace(" ", "").Trim();
         }
 
-        private bool HardwareProjectMissing() { Check(); return EngineeringProjectMissing != null ? EngineeringProjectMissing() : project == null; }
+        internal bool HardwareProjectMissing() { Check(); return EngineeringProjectMissing != null ? EngineeringProjectMissing() : project == null; }
 
         public Dictionary<string, object?> HardwareLegacyDumpDeviceAttributes(string devicePath, string? nameFilter = null, int maxItems = 500)
         {

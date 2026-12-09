@@ -84,23 +84,23 @@ namespace TiaMcp.Adapters
 {
     public sealed partial class PlcFoundationEngine
     {
-        public PlcCrossReferences BlockReferences => new(new OrganisationSession(this));
-        private sealed partial class OrganisationSession
+        public PlcCrossReferences BlockReferences => new(new PlcSessionPort(this));
+    }
+    internal sealed partial class PlcSessionPort
+    {
+        public PlcSoftware? GetPlcSoftware(string path) => ResolvePlc(path, false) ?? throw PlcNotFound(path);
+        public List<(string Path, bool? Consistent)> ReadPlcConsistency(string path)
         {
-            public PlcSoftware? GetPlcSoftware(string path) => ResolvePlc(path, false) ?? throw PlcNotFound(path);
-            public List<(string Path, bool? Consistent)> ReadPlcConsistency(string path)
-            {
-                var blocks = new List<PlcBlock>();
-                GetBlocksRecursive(GetPlcSoftware(path)!.BlockGroup, blocks);
-                return blocks.Select(block => (GetBlockPath(block), (bool?)block.IsConsistent)).ToList();
-            }
-            public bool RecoverableAuditError(Exception error) => error is InvalidOperationException;
-            public object? OptionalUnit(PlcSoftware plc, string unitName, string unitKind)
-                => unitName == "" ? null : throw new NotSupportedException();
-            public PlcBlockGroup BlockRootOf(PlcSoftware plc, object? unit) => plc.BlockGroup;
-            public PlcTypeGroup TypeRootOf(PlcSoftware plc, object? unit) => plc.TypeGroup;
-            public object ExactObjectUnder(object root, string path, string collection, string label)
-                => root == engine.Plc.BlockGroup && collection == "Blocks" ? GetBlockForRead("PLC", path) : throw new NotSupportedException();
+            var blocks = new List<PlcBlock>();
+            GetBlocksRecursive(GetPlcSoftware(path)!.BlockGroup, blocks);
+            return blocks.Select(block => (GetBlockPath(block), (bool?)block.IsConsistent)).ToList();
         }
+        public bool RecoverableAuditError(Exception error) => error is InvalidOperationException;
+        public object? OptionalUnit(PlcSoftware plc, string unitName, string unitKind)
+            => unitName == "" ? null : throw new NotSupportedException();
+        public PlcBlockGroup BlockRootOf(PlcSoftware plc, object? unit) => plc.BlockGroup;
+        public PlcTypeGroup TypeRootOf(PlcSoftware plc, object? unit) => plc.TypeGroup;
+        public object ExactObjectUnder(object root, string path, string collection, string label)
+            => root == engine.Plc.BlockGroup && collection == "Blocks" ? GetBlockForRead("PLC", path) : throw new NotSupportedException();
     }
 }

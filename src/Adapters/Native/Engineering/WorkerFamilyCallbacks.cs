@@ -21,7 +21,7 @@ namespace TiaMcp.Adapters
             Check();
             if (documentPreflight == null) throw new ArgumentNullException(nameof(documentPreflight));
             if (devicePath == null) throw new ArgumentNullException(nameof(devicePath));
-            var session = new OrganisationSession(this);
+            var session = new PlcSessionPort(this);
             EngineeringPlcOrganisationSession = session;
             EngineeringStep = (tool, action) => RunHmiStepCore(tool, action, true);
             EngineeringServicesStep = (tool, requiresProject, action) => RunHmiStepCore(tool, action, requiresProject);

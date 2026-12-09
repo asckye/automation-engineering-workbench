@@ -354,7 +354,7 @@ public sealed class ReadOnlySourceContracts
         Contains(EngineSources.BlockAfter(network, "public Dictionary<string, object?> HardwareGetProjectTopology()"), "ProjectDeviceWalk.Walk(project!.Devices, project.DeviceGroups, project.UngroupedDevicesGroup)");
         Contains(EngineSources.BlockAfter(network, "private List<string> HardwareBuildSubnetReadbackLines(string subnetName)"), "EnumerateAllDevices()");
         Excludes(network, "foreach (var device in project.Devices)", "foreach (Device device in project!.Devices)", "Devices placed inside device groups are not enumerated here");
-        var exact = EngineSources.BlockAfter(Read("src/Adapters/Native/Hardware/HardwareAddressingSteps.cs"), "private HardwareObject ExactHardware(");
+        var exact = EngineSources.BlockAfter(Read("src/Adapters/Native/Hardware/HardwareAddressingSteps.cs"), "internal HardwareObject ExactHardware(");
         Contains(exact, Uses + "ResolveDevice(",
             "project!.Devices, project.DeviceGroups, project.UngroupedDevicesGroup, devicePath, legacyText: false)",
             "?? throw Native.Hardware." + Uses + "MissingDevice(",
@@ -393,7 +393,7 @@ public sealed class ReadOnlySourceContracts
         Excludes(connection, "TryInferPlcFamily", "_session.CurrentProject.Devices", "foreach (var device in");
         Contains(Read("src/Adapters/Native/Hmi/HmiSession.cs"), "internal SoftwareContainer? GetSoftwareContainer(string path) => session.GetSoftwareContainer(path);");
         Contains(Read("src/Adapters/Native/Engineering/WorkerFamilyCallbacks.cs"), "ResolveEngineeringSoftwareContainer = path => session.ReadContainer(path);");
-        var organisation = Read("src/Adapters/Native/Plc/PlcOrganisationWorker.cs");
+        var organisation = Read("src/Adapters/Native/Plc/PlcSessionPort.cs");
         Contains(organisation, "public SoftwareContainer? GetSoftwareContainer(string path) => engine.ResolveEngineeringSoftwareContainer != null",
             "? engine.ResolveEngineeringSoftwareContainer(path) as SoftwareContainer : ReadContainer(path);");
         var discovery = EngineSources.BlockAfter(organisation, "internal SoftwareContainer ReadContainer(string path)");

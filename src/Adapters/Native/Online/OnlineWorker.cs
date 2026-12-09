@@ -14,7 +14,7 @@ public sealed partial class PlcFoundationEngine
     public Action<int, Exception?, string, object?[]>? OnlineLog { get; set; }
     private OnlineDownloadAdapter OnlineAdapter(OnlineRequest request)
     {
-        var session = EngineeringPlcOrganisationSession ?? new OrganisationSession(this);
+        var session = EngineeringPlcOrganisationSession ?? new PlcSessionPort(this);
         var adapter = new OnlineDownloadAdapter(new OnlineSession(session, request, OnlinePlcs ?? (() => Plcs().Select(p => p.Value).ToList()), OnlineLog));
         adapter.Bind(request);
         return adapter;

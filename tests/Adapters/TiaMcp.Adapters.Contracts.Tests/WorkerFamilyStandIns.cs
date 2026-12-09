@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
+using TiaMcp.Adapters.Native.Plc;
 
 namespace Siemens.Engineering
 {
@@ -104,7 +105,6 @@ namespace TiaMcp.Adapters
 {
     public sealed partial class PlcFoundationEngine
     {
-        public Func<string, bool, Func<Dictionary<string, object?>, string>, HardwareAddressingReply>? EngineeringServicesStep { get; set; }
         public Func<string, object?>? ResolveEngineeringItem { get; set; }
         public Func<string, object?>? ResolveEngineeringSoftwareContainer { get; set; }
         public Func<string, string, object>? ResolveEngineeringHmiScreen { get; set; }
@@ -129,11 +129,11 @@ namespace TiaMcp.Adapters
         private string? reflectionLookupPaths;
         private IDisposable? unifiedPages;
         private string _hmiTokenGeneration = "fixture-start";
-        private OrganisationSession? EngineeringPlcOrganisationSession;
+        internal PlcSessionPort? EngineeringPlcOrganisationSession;
         internal Exception? NetworkLeaseError;
         private string ConnectHardwareNodes(string plcRootPath, string hmiRootPath, string subnetName)
             => throw new InvalidOperationException("Unexpected native connection after lease refusal.");
-        private OrganisationSession EngineeringPlcSession => EngineeringPlcOrganisationSession ?? new OrganisationSession(this);
+        private PlcSessionPort EngineeringPlcSession => EngineeringPlcOrganisationSession ?? new PlcSessionPort(this);
         public readonly List<string> FamilyCalls = new();
         public int HardwareEditAccessCalls { get; set; }
         public readonly object FamilyObject = new Siemens.Engineering.HW.Device();
@@ -142,7 +142,7 @@ namespace TiaMcp.Adapters
         public readonly Siemens.Engineering.Online.OnlineProvider FamilyProvider = new();
         public bool MissingProvider { get; set; }
         public Exception? FamilyReadError { get; set; }
-        public int ExportFailures { get; private set; }
+        public int ExportFailures { get; internal set; }
         public bool OrganisationSessionConfigured => EngineeringPlcOrganisationSession != null;
         public void ReleaseFamilyState() => sessionContext.ResetObservers();
         public bool HasSessionObserversForTest => sessionContext.HasObservers;
@@ -155,49 +155,62 @@ namespace TiaMcp.Adapters
             return (Siemens.Engineering.HW.Device)FamilyObject; }
         private Siemens.Engineering.HW.DeviceItem HardwareLegacyItem(string path) { FamilyCalls.Add("item:" + path); return FamilyItem; }
         private static object DefaultLibraryValue(object value) => value;
-        private static object DefaultHmiSoftware(OrganisationSession session, string path) => session.GetSoftwareContainer(path).Software;
+        private static object DefaultHmiSoftware(PlcSessionPort session, string path) => session.GetSoftwareContainer(path).Software;
         private string DefaultUnifiedHmiToken(string scope, Dictionary<string, object?> content)
             => HmiContentTokenPolicy.Compute(_hmiTokenGeneration, scope, content, EngineeringPlcSession.SerializeEvidence);
         private string DefaultB5ContainerPath(object? value) => value == FamilyObject ? "exact/path" : "";
         public static string OptionalLibraryKind(object value) => "option:" + value;
         private IEnumerable<(string Path, Siemens.Engineering.SW.PlcSoftware Value)> Plcs()
         { FamilyCalls.Add("plcs"); return new[] { ("PLC", FamilyPlc) }; }
-        private sealed class SoftwareContainer
+        internal sealed class SoftwareContainer
         {
             public object Software { get; }
             public SoftwareContainer(object software) => Software = software;
         }
-        private sealed partial class OrganisationSession
+    }
+    internal sealed partial class PlcSessionPort : IPlcOrganisationSession
+    {
+        private readonly PlcFoundationEngine _engine;
+        private PlcFoundationEngine engine => _engine;
+        public PlcSessionPort(PlcFoundationEngine engine) => _engine = engine;
+        private static object? TryGetEngineeringAttribute(object owner, string attributeName)
+            => PlcFoundationEngine.TryGetEngineeringAttribute(owner, attributeName);
+        public object GetBlock(string software, string block)
+        { _engine.FamilyCalls.Add("block:" + software + ":" + block); return _engine.FamilyObject; }
+        public PlcFoundationEngine.SoftwareContainer ReadContainer(string path)
         {
-            private readonly PlcFoundationEngine _engine;
-            private PlcFoundationEngine engine => _engine;
-            public OrganisationSession(PlcFoundationEngine engine) => _engine = engine;
-            public object GetBlock(string software, string block)
-            { _engine.FamilyCalls.Add("block:" + software + ":" + block); return _engine.FamilyObject; }
-            public SoftwareContainer ReadContainer(string path)
-            {
-                _engine.FamilyCalls.Add("container:" + path);
-                if (_engine.FamilyReadError != null) throw _engine.FamilyReadError;
-                return new SoftwareContainer(_engine.FamilyObject);
-            }
-            public SoftwareContainer GetSoftwareContainer(string path) => (SoftwareContainer)_engine.ResolveEngineeringSoftwareContainer!(path)!;
-            public object ExactEngineeringHardware(string[] devices, string[] items)
-            { _engine.FamilyCalls.Add("hardware:" + string.Join("/", devices) + ":" + string.Join("/", items)); return _engine.FamilyObject; }
-            public string SerializeEvidence(Dictionary<string, object?> evidence) => JsonSerializer.Serialize(evidence);
-            public bool IsProjectNull() => _engine.EngineeringProjectMissing!();
-            public IDisposable AcquireHmiEditAccess()
-            {
-                _engine.HardwareEditAccessCalls++;
-                if (_engine.NetworkLeaseError != null) throw _engine.NetworkLeaseError;
-                return new System.IO.MemoryStream();
-            }
-            public void RecordExportFailure(Exception error) => _engine.ExportFailures++;
-            public void LogEngineeringFailure(Exception error, string message) => _engine.FamilyCalls.Add("log:" + message);
-            public string GetPlcBlockGroupPath(Siemens.Engineering.SW.Blocks.PlcBlockGroup group) => "Folder/Subfolder";
-            public Siemens.Engineering.SW.PlcSoftware ExactPlcForEngineering(string path, bool writing)
-            { _engine.FamilyCalls.Add("plc:" + path + ":" + writing); return _engine.FamilyPlc; }
-            public T? ResolvePlcService<T>(string path, Siemens.Engineering.SW.PlcSoftware software) where T : class
-            { _engine.FamilyCalls.Add("service:" + path); return _engine.MissingProvider ? null : _engine.FamilyProvider as T; }
+            _engine.FamilyCalls.Add("container:" + path);
+            if (_engine.FamilyReadError != null) throw _engine.FamilyReadError;
+            return new PlcFoundationEngine.SoftwareContainer(_engine.FamilyObject);
         }
+        public PlcFoundationEngine.SoftwareContainer GetSoftwareContainer(string path)
+            => (PlcFoundationEngine.SoftwareContainer)_engine.ResolveEngineeringSoftwareContainer!(path)!;
+        public object ExactEngineeringHardware(string[] devices, string[] items)
+        { _engine.FamilyCalls.Add("hardware:" + string.Join("/", devices) + ":" + string.Join("/", items)); return _engine.FamilyObject; }
+        public string SerializeEvidence(Dictionary<string, object?> evidence) => JsonSerializer.Serialize(evidence);
+        public bool IsProjectNull() => _engine.EngineeringProjectMissing!();
+        public IDisposable AcquireHmiEditAccess()
+        {
+            _engine.HardwareEditAccessCalls++;
+            if (_engine.NetworkLeaseError != null) throw _engine.NetworkLeaseError;
+            return new System.IO.MemoryStream();
+        }
+        public void RecordExportFailure(Exception error) => _engine.ExportFailures++;
+        public void LogEngineeringFailure(Exception error, string message) => _engine.FamilyCalls.Add("log:" + message);
+        public string GetPlcBlockGroupPath(Siemens.Engineering.SW.Blocks.PlcBlockGroup group) => "Folder/Subfolder";
+        public Siemens.Engineering.SW.PlcSoftware ExactPlcForEngineering(string path, bool writing)
+        { _engine.FamilyCalls.Add("plc:" + path + ":" + writing); return _engine.FamilyPlc; }
+        public T? ResolvePlcService<T>(string path, Siemens.Engineering.SW.PlcSoftware software) where T : class
+        { _engine.FamilyCalls.Add("service:" + path); return _engine.MissingProvider ? null : _engine.FamilyProvider as T; }
+    }
+}
+namespace TiaMcp.Adapters.Native.Plc
+{
+    // The members the linked step runners call on the shared PLC session.
+    internal interface IPlcOrganisationSession
+    {
+        public bool IsProjectNull();
+        public IDisposable AcquireHmiEditAccess();
+        public void RecordExportFailure(Exception error);
     }
 }

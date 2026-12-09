@@ -33,11 +33,13 @@ namespace TiaMcp.Adapters
 {
     public sealed partial class PlcFoundationEngine
     {
-        private PlcFoundationEngine EngineeringPlcSession => this;
-        private bool IsProjectNull() => !Bound;
-        private IDisposable AcquireHmiEditAccess() => throw new InvalidOperationException("Unexpected edit lock.");
-        private void RecordExportFailure(Exception error) { }
-        private Func<string, bool, Func<Dictionary<string, object?>, string>, HardwareAddressingReply>? EngineeringServicesStep => null;
+        // The linked step runner lives in EngineeringSteps (ARCH-4B-1); the fixture reaches it through the engine as before.
+        private EngineeringSteps? steps;
+        internal HardwareAddressingReply RunHmiStep(string tool, Func<Dictionary<string, object?>, string> action, bool requiresProject, bool writing = true)
+            => (steps ??= new EngineeringSteps(this)).RunHmiStep(tool, action, requiresProject, writing);
+        internal bool IsProjectNull() => !Bound;
+        internal IDisposable AcquireHmiEditAccess() => throw new InvalidOperationException("Unexpected edit lock.");
+        internal void RecordExportFailure(Exception error) { }
         internal DeviceItem Module { get; } = new();
         private DeviceItem? HardwareLegacyItem(string path) => path == "PLC/IO" ? Module : null;
         private bool HardwareProjectMissing() => !Bound;
@@ -56,6 +58,16 @@ namespace TiaMcp.Adapters
             problem = parsed ? "" : "Expected an Int32";
             return parsed;
         }
+    }
+}
+namespace TiaMcp.Adapters
+{
+    internal sealed partial class EngineeringSteps
+    {
+        private readonly PlcFoundationEngine engine;
+        internal EngineeringSteps(PlcFoundationEngine engine) => this.engine = engine;
+        private PlcFoundationEngine EngineeringPlcSession => engine;
+        private Func<string, bool, Func<Dictionary<string, object?>, string>, HardwareAddressingReply>? EngineeringServicesStep => null;
     }
 }
 

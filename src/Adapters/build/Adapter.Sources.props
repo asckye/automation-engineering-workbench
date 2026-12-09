@@ -202,6 +202,8 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringTransaction.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringServices.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringServicesWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringSteps.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringSteps.Ports.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Reflection/OpennessReflection.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Reflection/ReflectionSession.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Reflection/PropertyPathReader.cs" />
@@ -213,6 +215,8 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcOrganisationWorker.Outcome.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcOrganisationWorker.Paths.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcOrganisationWorker.Services.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcSessionPort.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcSessionPort.Ports.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcObjectPath.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/IPlcOrganisationSession.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcSoftwareValues.cs" />
@@ -298,6 +302,8 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Policy/PlcBlockXmlPolicy.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/OpennessSessionContext.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/AdapterDomains.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.Forwarders.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.Project.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.CloseProject.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcSecondaryProjects.cs" />

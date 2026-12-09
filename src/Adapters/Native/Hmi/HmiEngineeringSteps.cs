@@ -6,13 +6,13 @@ using TiaMcp.Adapters.Native.Hmi;
 using TiaMcp.Adapters.Native.Plc;
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    internal sealed partial class EngineeringSteps
     {
         public Func<string, object>? ResolveEngineeringHmiSoftware { get; set; }
         public Action<Dictionary<string, object?>>? HmiReadFault { get; set; }
         public Func<Dictionary<string, object?>?>? ReadEngineeringHmiReadFault { get; set; }
         public Action<string, string>? WriteEngineeringHmiTrace { get; set; }
-        private Dictionary<string, object?>? hmiReadFault;
+        internal Dictionary<string, object?>? hmiReadFault;
         internal HardwareAddressingReply RunHmiStep(string tool, Func<Dictionary<string, object?>, string> action, bool requiresProject, bool writing = true)
         {
             var operation = action;
@@ -33,7 +33,8 @@ namespace TiaMcp.Adapters
             }
             return RunHmiStepCore(tool, action, requiresProject, writing);
         }
-        private HardwareAddressingReply RunHmiStepCore(string tool, Func<Dictionary<string, object?>, string> action, bool requiresProject, bool writing = true)
+        internal HardwareAddressingReply RunHmiStepCore(string tool, Func<Dictionary<string, object?>, string> action, bool requiresProject,
+            bool writing = true)
         {
             var reply = new HardwareAddressingReply();
             var meta = LegacyResponseMetadata.Step(TiaMcpServer.ModelContextProtocol.ResponseClock.Now, tool);
@@ -174,7 +175,7 @@ namespace TiaMcp.Adapters
             if (HmiReadFault != null) { HmiReadFault(meta); return; }
             RecordHmiFaultCore(meta);
         }
-        private void RecordHmiFaultCore(Dictionary<string, object?> meta)
+        internal void RecordHmiFaultCore(Dictionary<string, object?> meta)
         {
             hmiReadFault = new Dictionary<string, object?>();
             foreach (var key in new[] {

@@ -32,14 +32,15 @@ namespace TiaMcp.Adapters
     public sealed partial class PlcFoundationEngine : IDisposable, ISessionGate
     {
         private readonly OpennessSessionContext sessionContext;
+        private readonly AdapterDomains domains;
         private readonly PlcLifecycleState lifecycle=new PlcLifecycleState();
         private bool disposed;
         private readonly PlcDisconnectState disconnect = new PlcDisconnectState();
         public string ReleaseKey { get; }
 
         // The handles live in the session context; these keep the old field names for the other partial files.
-        private TiaPortal? portal { get => sessionContext.Portal; set => sessionContext.SetPortal(value); }
-        private EngineeringProject? project { get => sessionContext.Project; set => sessionContext.SetProject(value); }
+        internal TiaPortal? portal { get => sessionContext.Portal; set => sessionContext.SetPortal(value); }
+        internal EngineeringProject? project { get => sessionContext.Project; set => sessionContext.SetProject(value); }
 #if PROJECT_MULTIUSER
         private Siemens.Engineering.Multiuser.LocalSession? localSession
         { get => sessionContext.LocalSession; set => sessionContext.SetLocalSession(value); }
@@ -69,6 +70,8 @@ namespace TiaMcp.Adapters
             }
             ReleaseKey = releaseKey;
             sessionContext = new OpennessSessionContext(releaseKey, Thread.CurrentThread.ManagedThreadId, this, lifecycle);
+            domains = new AdapterDomains(sessionContext, this);
+            domains.Steps = new EngineeringSteps(domains);
         }
 
         void ISessionGate.RequireNotDisposed() { if (disposed) throw new ObjectDisposedException(nameof(PlcFoundationEngine)); }
@@ -76,7 +79,7 @@ namespace TiaMcp.Adapters
         void ISessionGate.RequirePortalAlive() => RequirePortalAlive();
         void ISessionGate.RequireBound() => lifecycle.RequireBound();
 
-        private void Check(bool allowDisconnected=false) => sessionContext.Check(allowDisconnected);
+        internal void Check(bool allowDisconnected=false) => sessionContext.Check(allowDisconnected);
         public bool CanDetachOnUncertainShutdown => !sessionContext.HasPortal || ownsPortal == false && !workerStartedPortal;
         private bool uncertainShutdown;
         public void InvalidateUncertainShutdown()
@@ -104,7 +107,7 @@ namespace TiaMcp.Adapters
 #endif
         }
         private TiaPortal Portal() => sessionContext.RequirePortal();
-        private EngineeringProject Project() => sessionContext.RequireProject();
+        internal EngineeringProject Project() => sessionContext.RequireProject();
 
         private void RequireHardwareCatalogBinding()
         {

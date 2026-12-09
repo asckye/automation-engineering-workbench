@@ -49,7 +49,7 @@ namespace TiaMcp.Adapters
             foreach(var child in item.DeviceItems) ProjectTreeItem(text,child,path,depth+1);
         }
         private PlcSoftware ReadPlc(string softwarePath) => ReadSelection(softwarePath).Value;
-        private PlcReadCandidate<PlcSoftware> ReadSelection(string softwarePath)
+        internal PlcReadCandidate<PlcSoftware> ReadSelection(string softwarePath)
         {
             var p=Project();
             var candidates=new List<PlcReadCandidate<PlcSoftware>>();

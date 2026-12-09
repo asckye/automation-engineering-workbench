@@ -32,13 +32,13 @@ namespace TiaMcp.Adapters
     /// </summary>
     public sealed partial class PlcFoundationEngine : IDisposable
     {
-        private sealed class Located<T>
+        internal sealed class Located<T>
         {
             internal readonly string Path;
             internal readonly T Value;
             internal Located(string path, T value) { Path = path; Value = value; }
         }
-        private static string Child(string path, string name) => path.Length == 0 ? PlcFoundationPolicy.Segment(name) : path + "/" + PlcFoundationPolicy
+        internal static string Child(string path, string name) => path.Length == 0 ? PlcFoundationPolicy.Segment(name) : path + "/" + PlcFoundationPolicy
             .Segment(name);
         private static PlcObjectInfo Info(string path, string name, string kind) => new PlcObjectInfo { Path = path, Name = name, Kind = kind };
         private PlcMutationResult Mutation(string operation, bool dryRun, IEnumerable<string>? names = null, bool scoped = false)
@@ -48,9 +48,9 @@ namespace TiaMcp.Adapters
                 .FullName;
             return result;
         }
-        private static void Depth(int depth) { if (depth > 128) throw new InvalidOperationException("Object hierarchy exceeds the traversal depth limit."); }
+        internal static void Depth(int depth) { if (depth > 128) throw new InvalidOperationException("Object hierarchy exceeds the traversal depth limit."); }
 
-        private IEnumerable<Located<PlcSoftware>> Plcs()
+        internal IEnumerable<Located<PlcSoftware>> Plcs()
         {
             var p = Project();
             foreach (var d in p.Devices) foreach (var s in DevicePlcs(d, "devices", 0)) yield return s;
@@ -78,7 +78,7 @@ namespace TiaMcp.Adapters
         public PlcObjectInfo[] ListPlcs() => Plcs().Select(x => Info(x.Path, x.Value.Name, "plc-software")).ToArray();
         private PlcSoftware Plc(string path) => ReadSelection(path).Value;
 
-        private static IEnumerable<Located<PlcBlockGroup>> BlockGroups(PlcBlockGroup group, string path = "", int depth = 0)
+        internal static IEnumerable<Located<PlcBlockGroup>> BlockGroups(PlcBlockGroup group, string path = "", int depth = 0)
         {
             Depth(depth); yield return new Located<PlcBlockGroup>(path, group);
             foreach (var child in group.Groups) foreach (var g in BlockGroups(child, Child(path, child.Name), depth + 1)) yield return g;
@@ -93,11 +93,11 @@ namespace TiaMcp.Adapters
             Depth(depth); yield return new Located<PlcTagTableGroup>(path, group);
             foreach (var child in group.Groups) foreach (var g in TagGroups(child, Child(path, child.Name), depth + 1)) yield return g;
         }
-        private IEnumerable<Located<PlcBlock>> Blocks(string plc) => BlockGroups(Plc(plc).BlockGroup)
+        internal IEnumerable<Located<PlcBlock>> Blocks(string plc) => BlockGroups(Plc(plc).BlockGroup)
             .SelectMany(g => g.Value.Blocks.Select(b => new Located<PlcBlock>(Child(g.Path, b.Name), b)));
         private IEnumerable<Located<PlcType>> Types(string plc) => TypeGroups(Plc(plc).TypeGroup)
             .SelectMany(g => g.Value.Types.Select(t => new Located<PlcType>(Child(g.Path, t.Name), t)));
-        private IEnumerable<Located<PlcTagTable>> Tables(string plc) => TagGroups(Plc(plc).TagTableGroup)
+        internal IEnumerable<Located<PlcTagTable>> Tables(string plc) => TagGroups(Plc(plc).TagTableGroup)
             .SelectMany(g => g.Value.TagTables.Select(t => new Located<PlcTagTable>(Child(g.Path, t.Name), t)));
         private Located<PlcTagTable> SelectTable(string plc, string path)
         {

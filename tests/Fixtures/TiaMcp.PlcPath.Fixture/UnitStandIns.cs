@@ -102,10 +102,6 @@ namespace TiaMcp.Adapters
 {
     public sealed partial class PlcFoundationEngine
     {
-        private sealed partial class OrganisationSession
-        {
-            public MasterCopy ExactMasterCopy(string library, string path) => throw new NotSupportedException();
-        }
 
         public bool UnitMutationStarted => Artifacts.MutationStarted;
         public Dictionary<string, object?> UpdateUnitComment(PlcUnit unit)
@@ -120,5 +116,9 @@ namespace TiaMcp.Adapters
             }, false, "unit", [new PlcTagComment { Culture = "en-US", Text = "after" }], "", "", "", "");
             return meta;
         }
+    }
+    internal sealed partial class PlcSessionPort
+    {
+        public MasterCopy ExactMasterCopy(string library, string path) => throw new NotSupportedException();
     }
 }

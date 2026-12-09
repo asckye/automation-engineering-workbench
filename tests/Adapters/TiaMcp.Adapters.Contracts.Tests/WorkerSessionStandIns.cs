@@ -74,6 +74,8 @@ namespace TiaMcp.Adapters {
         private readonly PlcLifecycleState lifecycle = new();
         // The linked callbacks reach the real session context; its handles stay unused behind the stand-in fields above.
         private readonly OpennessSessionContext sessionContext;
+        private readonly AdapterDomains domains;
+        internal AdapterDomains DomainsForTest => domains;
         private sealed class StandInSessionGate : ISessionGate
         {
             public void RequireNotDisposed() { }
@@ -104,6 +106,8 @@ namespace TiaMcp.Adapters {
         public PlcFoundationEngine(string release) {
             ReleaseKey = release;
             sessionContext = new OpennessSessionContext(release, Environment.CurrentManagedThreadId, new StandInSessionGate(), lifecycle);
+            domains = new AdapterDomains(sessionContext, this);
+            domains.Steps = new EngineeringSteps(domains);
             ProjectConnectionCreated = connection => { portal = connection; AdoptCreatedProjectLifecycleProcess(Environment.ProcessId, Ticks); };
             ProjectRetrieved = AdoptProjectLifecycleRetrieved;
             ProjectSavedAs = RefreshProjectLifecyclePath;
