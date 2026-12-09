@@ -185,6 +185,8 @@ public sealed class MergeCheckTests
     [InlineData("eng/release/Gate/MergeCheck.cs", false)]
     [InlineData("eng/release/Packaging/PrepareNext.cs", true)]
     [InlineData("eng/release/Packaging/BundleNext.cs", true)]
+    [InlineData("eng/release/PrepareNext.cs", true)]
+    [InlineData("eng/release/BundleNext.cs", true)]
     [InlineData("eng/release/Packaging/ReleasePublisher.cs", false)]
     [InlineData("eng/release/baselines/approved-check-changes.json", false)]
     [InlineData("eng/common/TiaMcp.BuildCommon/ApprovalText.cs", false)]

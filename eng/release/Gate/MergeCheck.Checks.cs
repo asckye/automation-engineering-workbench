@@ -79,6 +79,8 @@ internal static partial class MergeCheck
             || (Under(path, "src") || Under(path, "eng/release")) && path.Contains("Approval", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("eng/release/Packaging/Prepare", StringComparison.Ordinal)
             || path.StartsWith("eng/release/Packaging/Bundle", StringComparison.Ordinal)
+            || path.StartsWith("eng/release/Prepare", StringComparison.Ordinal)
+            || path.StartsWith("eng/release/Bundle", StringComparison.Ordinal)
             || path is "eng/release/Packaging/PlcReleaseChecks.cs" or "eng/release/Packaging/ReleaseCommands.cs"
                 or "eng/release/Packaging/PackageDependencies.cs");
         if (!transport && !worker && !approval) return;
