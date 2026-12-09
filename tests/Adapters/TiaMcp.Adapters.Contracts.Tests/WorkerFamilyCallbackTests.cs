@@ -21,7 +21,7 @@ public sealed class WorkerFamilyCallbackTests
         Assert.Same(engine.FamilyObject, engine.ResolveEngineeringBlock!("PLC", "Folder/Block"));
         Assert.Same(engine.FamilyObject, engine.ResolveEngineeringDevice!("Station"));
         Assert.Same(engine.FamilyItem, engine.ResolveEngineeringItem!("Station/CPU"));
-        Assert.NotNull(engine.ResolveEngineeringSoftwareContainer!("HMI"));
+        Assert.NotNull(engine.HardwareNetwork.ResolveEngineeringSoftwareContainer!("HMI"));
         Assert.Same(engine.FamilyObject, engine.ResolveEngineeringHmiSoftware!("HMI"));
         Assert.Equal((engine.FamilyObject, "/Folder/Screen"), engine.Libraries.ResolveEngineeringHmiScreen!("HMI", "/Folder/Screen"));
         Assert.Same(engine.FamilyObject, engine.Libraries.ResolveEngineeringLibraryDevice!("[\"Group\",\"Station\"]"));
@@ -33,7 +33,7 @@ public sealed class WorkerFamilyCallbackTests
             "container:HMI", "hardware:Group/Station:", "item:Station/HMI", "container:HMI", "container:HMI" }, engine.FamilyCalls);
 
         var cause = new PlcSoftwareException("NotFound", "exact object missing", new[] { "candidate" });
-        Assert.Equal(cause.ToString(), engine.FormatEngineeringException!(cause));
+        Assert.Equal(cause.ToString(), engine.HardwareNetwork.FormatEngineeringException!(cause));
         var failure = engine.EngineeringServices.EngineeringReflectionFailure!(cause);
         Assert.Equal("NotFound", failure.Code);
         Assert.Equal(cause.Message, failure.Message);

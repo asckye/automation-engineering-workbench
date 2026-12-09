@@ -25,13 +25,14 @@ namespace TiaMcp.Adapters
         // Owned by EngineeringSteps since ARCH-4B-1.
         private HardwareAddressingReply RunHmiStep(string tool, Func<Dictionary<string, object?>, string> action, bool requiresProject,
             bool writing = true) => domains.Steps.RunHmiStep(tool, action, requiresProject, writing);
-        // Still engine members until their domain steps (ARCH-4D-5a/b Hardware).
-        private static IEngineeringServiceProvider HardwareServiceProvider(object target) => PlcFoundationEngine.HardwareServiceProvider(target);
+        // Owned by HardwareNetworkOperations since ARCH-4D-4.
+        private static IEngineeringServiceProvider HardwareServiceProvider(object target) => HardwareNetworkOperations.HardwareServiceProvider(target);
         private static object? HardwareFindOnFresh(Func<object> composition, string name, Dictionary<string, object?> meta, string phase)
-            => PlcFoundationEngine.HardwareFindOnFresh(composition, name, meta, phase);
+            => HardwareNetworkOperations.HardwareFindOnFresh(composition, name, meta, phase);
         private static int? HardwareCountOnFresh(Func<object> composition, Dictionary<string, object?> meta, string key)
-            => PlcFoundationEngine.HardwareCountOnFresh(composition, meta, key);
-        private IDisposable HardwareEditAccess() => domains.Engine.HardwareEditAccess();
+            => HardwareNetworkOperations.HardwareCountOnFresh(composition, meta, key);
+        private IDisposable HardwareEditAccess() => domains.HardwareNetwork.HardwareEditAccess();
+        // Still engine members until their domain steps (ARCH-4D-5a/b Hardware).
         private Device? HardwareLegacyDevice(string devicePath) => domains.Engine.HardwareLegacyDevice(devicePath);
         private static IEnumerable<(DeviceItem Item, string Path)> HardwareTraverseDeviceItems(DeviceItem root, string path)
             => PlcFoundationEngine.HardwareTraverseDeviceItems(root, path);

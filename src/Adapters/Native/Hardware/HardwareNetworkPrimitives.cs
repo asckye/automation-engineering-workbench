@@ -11,11 +11,11 @@ using TiaMcp.Adapters.Hardware;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareNetworkOperations
     {
         internal IDisposable HardwareEditAccess() => AcquireEngineeringEditAccess != null ? AcquireEngineeringEditAccess()
             : HasEngineeringTransaction ? new EngineeringServicesOperations.EngineeringAmbientAccess() : Portal().ExclusiveAccess(ExclusiveAccessText());
-        private void HardwareWriteAdmission()
+        internal void HardwareWriteAdmission()
         {
             Check();
             if (EngineeringProjectMissing?.Invoke() == true || project == null)
@@ -43,7 +43,7 @@ namespace TiaMcp.Adapters
         private static DeviceItem HardwareRequireDeviceItem(HardwareObject owner, string parameter)
             => owner as DeviceItem ?? throw HardwareServicesPolicy.Argument(parameter, "must address a DeviceItem (nonempty path).");
 
-        private static T HardwareRequireHardwareService<T>(HardwareObject owner, string parameter) where T : class, IEngineeringService
+        internal static T HardwareRequireHardwareService<T>(HardwareObject owner, string parameter) where T : class, IEngineeringService
             => HardwareServiceProvider(owner).GetService<T>()
                 ?? throw StepFailureStatus.UnsupportedByTarget(HardwareServicesPolicy.DeclaredParameter(parameter) + " does not expose " + typeof(T).Name
                     + " (service is null for this hardware object).");

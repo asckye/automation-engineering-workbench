@@ -243,6 +243,28 @@ public sealed class WorkerFacadeTableTests
     [InlineData("plc-alarms", "ExecutePlcB5", "TiaMcp.Adapters.PlcOrganisationOperations")]
     [InlineData("plc-opcua", "ExecutePlcB5", "TiaMcp.Adapters.PlcOrganisationOperations")]
     [InlineData("", "CompileSoftware", "TiaMcp.Adapters.PlcOrganisationOperations")]
+    // ARCH-4D-4: hardware-network (F20) and the F18 user-group row. The rows follow the class that declares each method: the subnet
+    // methods (HardwareLegacyWrites.cs) and the communication-connection methods shared with F18 (HardwareServices.cs) stay in engine
+    // files until ARCH-4D-5a/b.
+    [InlineData("hardware-network", "HardwareReadIoSystems", "TiaMcp.Adapters.HardwareNetworkOperations")]
+    [InlineData("hardware-network", "HardwareManageIoSystem", "TiaMcp.Adapters.HardwareNetworkOperations")]
+    [InlineData("hardware-network", "HardwareReadNetworkDomains", "TiaMcp.Adapters.HardwareNetworkOperations")]
+    [InlineData("hardware-network", "HardwareManageNetworkDomain", "TiaMcp.Adapters.HardwareNetworkOperations")]
+    [InlineData("hardware-network", "HardwareReadTransferAreas", "TiaMcp.Adapters.HardwareNetworkOperations")]
+    [InlineData("hardware-network", "HardwareManageTransferArea", "TiaMcp.Adapters.HardwareNetworkOperations")]
+    [InlineData("hardware-network", "HardwareReadDeviceItemChannels", "TiaMcp.Adapters.HardwareNetworkOperations")]
+    [InlineData("hardware-network", "HardwareUpdateDeviceItemChannel", "TiaMcp.Adapters.HardwareNetworkOperations")]
+    [InlineData("hardware-network", "HardwareManagePortInterconnection", "TiaMcp.Adapters.HardwareNetworkOperations")]
+    [InlineData("hardware-network", "HardwareGetProjectTopology", "TiaMcp.Adapters.HardwareNetworkOperations")]
+    [InlineData("hardware-network", "HardwareEnsureSubnet", "TiaMcp.Adapters.PlcFoundationEngine")]
+    [InlineData("hardware-network", "HardwareAttachDeviceNodeToSubnet", "TiaMcp.Adapters.PlcFoundationEngine")]
+    [InlineData("hardware-network", "ReadHardwareOwnerCandidates", "TiaMcp.Adapters.HardwareNetworkOperations")]
+    [InlineData("hardware-network", "ReadHardwareWhitelistedServices", "TiaMcp.Adapters.HardwareNetworkOperations")]
+    [InlineData("hardware-network", "HardwareGetDeviceItemNetworkInfo", "TiaMcp.Adapters.HardwareNetworkOperations")]
+    [InlineData("hardware-network", "HardwareProbeConnectDeviceNodesToSubnet", "TiaMcp.Adapters.HardwareNetworkOperations")]
+    [InlineData("hardware-network", "HardwareReadCommunicationConnections", "TiaMcp.Adapters.PlcFoundationEngine")]
+    [InlineData("hardware-network", "HardwareManageCommunicationConnection", "TiaMcp.Adapters.PlcFoundationEngine")]
+    [InlineData("hardware-devices", "HardwareManageDeviceUserGroup", "TiaMcp.Adapters.HardwareNetworkOperations")]
     public void Moved_rows_name_their_domain_facade(string prefix, string name, string facade)
         => Assert.Equal(facade, WorkerOperations.FacadeOf(prefix, name));
 

@@ -11,15 +11,16 @@ using Siemens.Engineering.HW.Features;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
 using TiaMcp.Adapters.Native.Hardware;
+using NetworkNodeInfo = TiaMcp.Adapters.PlcFoundationEngine.NetworkNodeInfo;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareNetworkOperations
     {
-        private static List<object?> HardwareLineArray(IEnumerable<string> lines) => lines.Cast<object?>().ToList();
+        internal static List<object?> HardwareLineArray(IEnumerable<string> lines) => lines.Cast<object?>().ToList();
         public Func<Exception, string>? FormatEngineeringException { get; set; }
         public Func<string, object?>? ResolveEngineeringSoftwareContainer { get; set; }
-        private string HardwareExceptionDetail(Exception error) => FormatEngineeringException != null ? FormatEngineeringException(error) : error.ToString();
+        internal string HardwareExceptionDetail(Exception error) => FormatEngineeringException != null ? FormatEngineeringException(error) : error.ToString();
         public Dictionary<string, object?> HardwareGetProjectTopology()
         {
             if (HardwareProjectMissing()) return new Dictionary<string, object?> { ["failureCode"] = "PROJECT_NOT_BOUND", ["message"] = "No project open." };
@@ -42,13 +43,13 @@ namespace TiaMcp.Adapters
             };
         }
 
-        private Subnet? HardwareFindSubnet(string subnetName)
+        internal Subnet? HardwareFindSubnet(string subnetName)
         {
             if (project == null || string.IsNullOrWhiteSpace(subnetName)) return null;
             return HardwareGroupOperations.Find(project.Subnets, HardwareNetworkPolicy.RequireExactName(subnetName, "subnetName")) as Subnet;
         }
 
-        private List<object?> HardwareBuildSubnetReadbackJson(string subnetName)
+        internal List<object?> HardwareBuildSubnetReadbackJson(string subnetName)
         {
             var arr = new List<object?>();
             foreach (var line in HardwareBuildSubnetReadbackLines(subnetName))
@@ -194,7 +195,7 @@ namespace TiaMcp.Adapters
             yield return ("HMI device item", hmiNode.Item, hmiNode.Node, plcNode.Item, plcNode.Node);
         }
 
-        private static string HardwareFormatNodeInfo(NetworkNodeInfo info)
+        internal static string HardwareFormatNodeInfo(NetworkNodeInfo info)
         {
             return $"path={info.Path}; item={info.Item.Name}; node={TryGetName(info.Node) ?? "<unnamed>"}; type={TryGetPropertyValue(info.Node, "NodeType")}; connectedSubnet={TryGetName(TryGetPropertyValue(info.Node, "ConnectedSubnet")) ?? TryGetPropertyValue(info.Node, "ConnectedSubnet")?.ToString() ?? "<none>"}";
         }

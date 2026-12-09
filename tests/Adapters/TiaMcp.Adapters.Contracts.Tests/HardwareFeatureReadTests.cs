@@ -123,7 +123,7 @@ public sealed class HardwareFeatureReadTests
     public void Missing_service_on_selected_item_carries_target_refusal()
     {
         var fixture = HardwareWriteFailureTests.NativeFixture("21");
-        var method = typeof(PlcFoundationEngine).GetMethod("HardwareRequireHardwareService",
+        var method = typeof(HardwareNetworkOperations).GetMethod("HardwareRequireHardwareService",
             System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
         var invocation = Assert.Throws<System.Reflection.TargetInvocationException>(() =>
             method.MakeGenericMethod(typeof(Siemens.Engineering.HW.Features.NetworkInterface)).Invoke(null, new object[] { fixture.Cpu, "itemPathJson" }));

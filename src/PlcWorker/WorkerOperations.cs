@@ -99,13 +99,18 @@ namespace TiaMcp.PlcWorker
                 "HardwareLegacySetCpuCommonSettings", "HardwareLegacyDumpDeviceAttributes", "HardwareReadPlugLocations", "HardwarePlugModule",
                 "HardwareManageHardwareObject", "HardwareReadCommunicationConnections", "HardwareManageCommunicationConnection",
                 "HardwareExchangeSystemDiagnosticsSettings", "HardwareReadHardwareFeatures", "HardwareManageDeviceServiceObjects",
-                "HardwareManageHardwareUtilities", "HardwareManageDeviceUserGroup"),
-            new WorkerFacade("hardware-network", "F20", Engine,
+                "HardwareManageHardwareUtilities"),
+            // ARCH-4D-4: the F18 and F20 rows split into consecutive rows by the class that declares each method, so FamilyNames keeps
+            // its order; the subnet and communication-connection methods stay in engine files until ARCH-4D-5a/b.
+            new WorkerFacade("hardware-devices", "F18", "TiaMcp.Adapters.HardwareNetworkOperations", "HardwareManageDeviceUserGroup"),
+            new WorkerFacade("hardware-network", "F20", "TiaMcp.Adapters.HardwareNetworkOperations",
                 "HardwareReadIoSystems", "HardwareManageIoSystem", "HardwareReadNetworkDomains", "HardwareManageNetworkDomain", "HardwareReadTransferAreas",
                 "HardwareManageTransferArea", "HardwareReadDeviceItemChannels", "HardwareUpdateDeviceItemChannel", "HardwareManagePortInterconnection",
-                "HardwareGetProjectTopology", "HardwareEnsureSubnet", "HardwareAttachDeviceNodeToSubnet", "ReadHardwareOwnerCandidates",
-                "ReadHardwareWhitelistedServices", "HardwareGetDeviceItemNetworkInfo", "HardwareProbeConnectDeviceNodesToSubnet",
-                "HardwareReadCommunicationConnections", "HardwareManageCommunicationConnection"),
+                "HardwareGetProjectTopology"),
+            new WorkerFacade("hardware-network", "F20", Engine, "HardwareEnsureSubnet", "HardwareAttachDeviceNodeToSubnet"),
+            new WorkerFacade("hardware-network", "F20", "TiaMcp.Adapters.HardwareNetworkOperations", "ReadHardwareOwnerCandidates",
+                "ReadHardwareWhitelistedServices", "HardwareGetDeviceItemNetworkInfo", "HardwareProbeConnectDeviceNodesToSubnet"),
+            new WorkerFacade("hardware-network", "F20", Engine, "HardwareReadCommunicationConnections", "HardwareManageCommunicationConnection"),
             new WorkerFacade("hardware-aml", "F21", Engine, "ExportHardwareAml", "ImportHardwareAml")
         };
         // The rows a release dispatches: every non-family row, and the rows of the ported families available in that release.

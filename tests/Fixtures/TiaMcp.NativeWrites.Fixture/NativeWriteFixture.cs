@@ -50,7 +50,7 @@ public static class NativeWriteFixture
         bool update = scenario is "mapping-update" or "target-refused";
         if (update) area.TransferAreaMappingRules.Create().RefuseTarget = scenario == "target-refused";
         area.TransferAreaMappingRules.RefuseCreate = scenario == "mapping-refused";
-        var engine = new PlcFoundationEngine();
+        var engine = new HardwareNetworkOperations();
         var meta = new Dictionary<string, object?>();
         string message = EngineeringWriteJournal.RunReported(meta, () => engine.ManageMappingRule(area,
             update ? "updateMappingRule" : "createMappingRule", 0,

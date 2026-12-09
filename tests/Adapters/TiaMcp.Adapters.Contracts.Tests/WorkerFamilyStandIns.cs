@@ -110,13 +110,9 @@ namespace TiaMcp.Adapters
     public sealed partial class PlcFoundationEngine
     {
         public Func<string, object?>? ResolveEngineeringItem { get; set; }
-        public Func<string, object?>? ResolveEngineeringSoftwareContainer { get; set; }
-        public Func<Exception, string>? FormatEngineeringException { get; set; }
         public Func<object, string>? EngineeringBlockGroupPath { get; set; }
         public Action<string?>? EngineeringRecordExportPath { get; set; }
         internal Exception? NetworkLeaseError;
-        private string ConnectHardwareNodes(string plcRootPath, string hmiRootPath, string subnetName)
-            => throw new InvalidOperationException("Unexpected native connection after lease refusal.");
         public readonly List<string> FamilyCalls = new();
         public int HardwareEditAccessCalls { get; set; }
         public readonly object FamilyObject = new Siemens.Engineering.HW.Device();

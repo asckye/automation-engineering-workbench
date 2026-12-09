@@ -72,7 +72,7 @@ public sealed class HardwareArgumentRefusalTests
         using var selected = HardwareContract.UseRelease(release);
         var service = new HardwareService((operation, _) => {
             Assert.Equal("hardware-network.HardwareReadIoSystems", operation);
-            return JsonSerializer.SerializeToNode(engine.HardwareReadIoSystems(devicePathJson: new[] { "PLC" }, itemPathJson: new[] { "CPU" }));
+            return JsonSerializer.SerializeToNode(engine.HardwareNetwork.HardwareReadIoSystems(devicePathJson: new[] { "PLC" }, itemPathJson: new[] { "CPU" }));
         }, () => true, () => "fixture");
         var body = new HardwareTools(service).ListIoSystems(devicePath: new[] { "PLC" }, itemPath: new[] { "CPU" }).StructuredContent!;
         Assert.Equal("NATIVE_OPERATION_FAILED", (string?)body["error"]?["code"]);
@@ -123,7 +123,7 @@ public sealed class HardwareArgumentRefusalTests
         using var selected = HardwareContract.UseRelease(release);
         var service = new HardwareService((operation, _) => {
             Assert.Equal("hardware-network.HardwareReadDeviceItemChannels", operation);
-            return JsonSerializer.SerializeToNode(engine.HardwareReadDeviceItemChannels(new[] { "PLC" }, Array.Empty<string>()));
+            return JsonSerializer.SerializeToNode(engine.HardwareNetwork.HardwareReadDeviceItemChannels(new[] { "PLC" }, Array.Empty<string>()));
         }, () => true, () => "fixture");
         Refusal(new HardwareTools(service).ListDeviceItemChannels(new[] { "PLC" }, Array.Empty<string>()).StructuredContent!,
             "itemPath", "DeviceItem");

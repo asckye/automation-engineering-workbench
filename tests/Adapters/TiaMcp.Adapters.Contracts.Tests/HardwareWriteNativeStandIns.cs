@@ -359,7 +359,7 @@ namespace TiaMcp.Adapters
         internal ProjectSecurityOperations(AdapterDomains domains) => this.domains = domains;
         private void Check(bool allowDisconnected = false) { }
         private Siemens.Engineering.Project? project => domains.Engine.project;
-        private IDisposable HardwareEditAccess() => domains.Engine.HardwareEditAccess();
+        private IDisposable HardwareEditAccess() => domains.HardwareNetwork.HardwareEditAccess();
         private HardwareAddressingReply RunHmiStep(string tool, Func<Dictionary<string, object?>, string> action, bool requiresProject,
             bool writing = true) => domains.Steps.RunHmiStep(tool, action, requiresProject, writing);
         internal Siemens.Engineering.HW.Device? SecurityLegacyDevice(string path) => null;

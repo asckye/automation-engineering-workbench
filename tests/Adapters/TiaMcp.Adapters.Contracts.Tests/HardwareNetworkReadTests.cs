@@ -73,7 +73,7 @@ public sealed class HardwareNetworkReadTests
     {
         var fixture = HardwareWriteFailureTests.NativeFixture(release, bindProject: failure != "no-project");
         fixture.Engine.RollbackCpu = new NetworkItem(failure);
-        return fixture.Engine.HardwareGetDeviceItemNetworkInfo("PLC/CPU");
+        return fixture.Engine.HardwareNetwork.HardwareGetDeviceItemNetworkInfo("PLC/CPU");
     }
 
     private sealed class NetworkItem(string failure) : HardwareObject

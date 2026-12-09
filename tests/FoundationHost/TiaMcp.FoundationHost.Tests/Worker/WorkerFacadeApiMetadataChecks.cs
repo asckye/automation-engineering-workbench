@@ -106,6 +106,48 @@ public sealed class WorkerFacadeApiMetadataChecks
         Assert.Contains(reported, line => !OptionalNamespace.IsMatch(line.Replace("[" + assembly + "]", "", StringComparison.Ordinal)));
     }
 
+    // ARCH-4D-4 (plan R3): hardware-devices (F18) and hardware-network (F20) both register the two communication-connection operations.
+    // In every release both prefixes bind the same method of the same compiled class, the engine that declares it until ARCH-4D-5b,
+    // and the split rows bind the class that declares each method (the F18 user-group row and the F20 network rows: the hardware
+    // network facade; the F20 subnet rows: the engine until ARCH-4D-5a).
+    [Theory, MemberData(nameof(Releases))]
+    public void Hardware_family_rows_bind_the_declaring_class_and_share_the_communication_connection_methods(string release)
+    {
+        using var binaries = new Binaries(release);
+        const string engine = "TiaMcp.Adapters.PlcFoundationEngine", network = "TiaMcp.Adapters.HardwareNetworkOperations";
+        foreach (string name in new[] { "HardwareReadCommunicationConnections", "HardwareManageCommunicationConnection" })
+        {
+            var devices = BoundMethod(binaries, release, "hardware-devices", name);
+            var hardwareNetwork = BoundMethod(binaries, release, "hardware-network", name);
+            Assert.Equal(engine, devices.Type);
+            Assert.Equal(devices.Type, hardwareNetwork.Type);
+            Assert.Same(devices.Reader, hardwareNetwork.Reader);
+            Assert.Equal(devices.Method, hardwareNetwork.Method);
+        }
+        Assert.Equal(network, BoundMethod(binaries, release, "hardware-devices", "HardwareManageDeviceUserGroup").Type);
+        foreach (string name in new[] { "HardwareReadIoSystems", "HardwareGetProjectTopology", "ReadHardwareOwnerCandidates",
+            "HardwareProbeConnectDeviceNodesToSubnet" })
+            Assert.Equal(network, BoundMethod(binaries, release, "hardware-network", name).Type);
+        foreach (string name in new[] { "HardwareEnsureSubnet", "HardwareAttachDeviceNodeToSubnet" })
+            Assert.Equal(engine, BoundMethod(binaries, release, "hardware-network", name).Type);
+    }
+
+    // The method one (prefix, name) row binds in a release, chosen as the module does (the "<name>Scoped" overload of a scoped
+    // operation when it exists), with the full name of its compiled class.
+    private static (MetadataReader Reader, string Type, MethodDefinitionHandle Method) BoundMethod(Binaries binaries, string release,
+        string prefix, string name)
+    {
+        var row = Assert.Single(WorkerOperations.FacadesFor(release), row => row.Prefix == prefix && row.Names.Contains(name));
+        var (reader, type) = binaries.Facade(row.Facade);
+        var methods = type.GetMethods().Where(handle => reader.GetMethodDefinition(handle) is var m
+            && (m.Attributes & MethodAttributes.MemberAccessMask) == MethodAttributes.Public && (m.Attributes & MethodAttributes.Static) == 0)
+            .ToArray();
+        var bound = methods.Where(handle => reader.GetString(reader.GetMethodDefinition(handle).Name) == name + "Scoped").ToArray();
+        if (!WorkerOperations.ScopedOperations.Contains(name) || bound.Length == 0)
+            bound = methods.Where(handle => reader.GetString(reader.GetMethodDefinition(handle).Name) == name).ToArray();
+        return (reader, reader.GetString(type.Namespace) + "." + reader.GetString(type.Name), Assert.Single(bound));
+    }
+
     // ARCH-4D-3: the same rule over every nested and compiler-generated type of each registered facade (closures, iterator and
     // async state machines, the weaver's __TiaMcpNativeCall_* classes), at any depth. Only the admitted optional paths in
     // AdmittedNestedReferences may name optional product types there, and each must match its pinned class and member list exactly.

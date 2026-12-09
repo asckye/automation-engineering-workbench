@@ -59,7 +59,7 @@ public sealed class DeviceReadbackEvidenceTests
                 var network = new NetworkInterface();
                 network.MulticastableTransferAreas.Add(new() { Name = "Area", Deleting = Written });
                 fixture.Cpu.Services[typeof(NetworkInterface)] = network;
-                fixture.Engine.HardwareManageTransferArea(["PLC"], ["CPU"], "delete", "multicast", "Area", confirmDelete: true, dryRun: false);
+                fixture.Engine.HardwareNetwork.HardwareManageTransferArea(["PLC"], ["CPU"], "delete", "multicast", "Area", confirmDelete: true, dryRun: false);
                 break;
         }
         Assert.Same(error, fixture.Engine.DeviceInventoryFailure);
@@ -99,7 +99,8 @@ public sealed class DeviceReadbackEvidenceTests
             };
             throw new InvalidOperationException("Connection refused.");
         };
-        var reply = fixture.Engine.HardwareManagePortInterconnection([device.Name], ["CPU"], "connect", [partnerDevice.Name], ["P2"], dryRun: false);
+        var reply = fixture.Engine.HardwareNetwork.HardwareManagePortInterconnection([device.Name], ["CPU"], "connect", [partnerDevice.Name], ["P2"],
+            dryRun: false);
         Assert.True(reply.OutcomeUnknown);
         Assert.Equal(partnerMissing ? 2 : 1, lookups);
         Assert.Equal(true, error.Data["mayHaveChanged"]);

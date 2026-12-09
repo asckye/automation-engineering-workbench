@@ -35,11 +35,11 @@ public sealed class MemberListCapTests
         var attributes = new Dictionary<string, object?> { ["values"] = new Dictionary<string, object?>(), ["failures"] = Array.Empty<object>() };
         object[] rows = { new Dictionary<string, object?> { ["addresses"] = new[] {
             new Dictionary<string, object?> { ["attributes"] = attributes } } } };
-        Assert.True(TiaMcp.Adapters.PlcFoundationEngine.HardwarePageComplete(rows, 0, rows));
-        Assert.False(TiaMcp.Adapters.PlcFoundationEngine.HardwarePageComplete(rows, 1, rows));
-        Assert.False(TiaMcp.Adapters.PlcFoundationEngine.HardwarePageComplete(rows, 0, Array.Empty<object>()));
+        Assert.True(TiaMcp.Adapters.HardwareNetworkOperations.HardwarePageComplete(rows, 0, rows));
+        Assert.False(TiaMcp.Adapters.HardwareNetworkOperations.HardwarePageComplete(rows, 1, rows));
+        Assert.False(TiaMcp.Adapters.HardwareNetworkOperations.HardwarePageComplete(rows, 0, Array.Empty<object>()));
         attributes["failures"] = new object[] { new Dictionary<string, object?> { ["attribute"] = "Name", ["error"] = "Read refused" } };
-        Assert.False(TiaMcp.Adapters.PlcFoundationEngine.HardwarePageComplete(rows, 0, rows));
+        Assert.False(TiaMcp.Adapters.HardwareNetworkOperations.HardwarePageComplete(rows, 0, rows));
     }
 
     private sealed class TwelveProperties

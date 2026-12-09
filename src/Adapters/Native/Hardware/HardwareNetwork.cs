@@ -10,7 +10,7 @@ using static TiaMcp.Adapters.Hardware.HardwareAddressPrimitives;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareNetworkOperations
     {
         internal static string DeleteNetworkDomain(object target, Func<object> composition, string name, Dictionary<string, object?> meta)
         {
@@ -40,7 +40,7 @@ namespace TiaMcp.Adapters
             return unreadable || count == null ? ReadbackStep.Message : "Domain deleted and verified absent. No save/compile/download.";
         }
 
-        private Subnet HardwareExactSubnet(string subnetName)
+        internal Subnet HardwareExactSubnet(string subnetName)
             => HardwareGroupOperations.Find(project!.Subnets, HardwareNetworkPolicy.RequireExactName(subnetName, "subnetName")) as Subnet
                ?? throw new HardwareAddressingException("NotFound", "Subnet not found: " + subnetName);
 

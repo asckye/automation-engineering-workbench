@@ -34,7 +34,7 @@ public sealed class WriteReadbackTests
         int reads = 0;
         object Fresh() { reads++; return native.ToArray(); }
         var meta = new Dictionary<string, object?>();
-        if (kind == "domain") PlcFoundationEngine.DeleteNetworkDomain(target, Fresh, target.Name, meta);
+        if (kind == "domain") HardwareNetworkOperations.DeleteNetworkDomain(target, Fresh, target.Name, meta);
         else PlcFoundationEngine.DeleteCommunicationConnection(target, Fresh, target.LocalConnectionName, meta);
         Assert.Single(stale);
         Assert.Equal(2, reads);
@@ -49,7 +49,7 @@ public sealed class WriteReadbackTests
     {
         var target = new Connection();
         var reply = MutationEvidenceTests.RunStep("21", kind == "domain" ? "ManageNetworkDomain" : "ManageCommunicationConnection",
-            meta => kind == "domain" ? PlcFoundationEngine.DeleteNetworkDomain(target, () => new[] { target }, target.Name, meta)
+            meta => kind == "domain" ? HardwareNetworkOperations.DeleteNetworkDomain(target, () => new[] { target }, target.Name, meta)
                 : PlcFoundationEngine.DeleteCommunicationConnection(target, () => new[] { target }, target.LocalConnectionName, meta));
         Assert.True(reply.OutcomeUnknown);
         Assert.False(reply.Meta.ContainsKey("readbackFailed"));
@@ -296,7 +296,8 @@ public sealed class WriteReadbackTests
         }
         AddTarget(network.TransferAreas, area);
         AddTarget(area.TransferAreaMappingRules, rule);
-        var reply = fixture.Engine.HardwareManageTransferArea(["PLC"], ["CPU"], action, name: area.Name, ruleIndex: 0, confirmDelete: true, dryRun: false);
+        var reply = fixture.Engine.HardwareNetwork.HardwareManageTransferArea(["PLC"], ["CPU"], action, name: area.Name, ruleIndex: 0,
+            confirmDelete: true, dryRun: false);
         Assert.Equal(action == "delete" ? 1 : 0, area.DeleteCalls);
         Assert.Equal(action == "deleteMappingRule" ? 1 : 0, rule.DeleteCalls);
         return reply;
@@ -307,7 +308,7 @@ public sealed class WriteReadbackTests
     {
         int reads = 0;
         var meta = new Dictionary<string, object?> { ["writeReturned"] = true };
-        bool absent = PlcFoundationEngine.VerifyHardwareDelete(() =>
+        bool absent = HardwareNetworkOperations.VerifyHardwareDelete(() =>
             ++reads == 2 && recovered ? false : throw new EngineeringObjectDisposedException(), "Area", meta);
         Assert.Equal(2, reads);
         Assert.Equal(recovered, absent);
@@ -320,7 +321,7 @@ public sealed class WriteReadbackTests
     {
         int reads = 0;
         var reply = MutationEvidenceTests.RunStep("21", "ManageNetworkDomain", meta =>
-            PlcFoundationEngine.DeleteNetworkDomain(new Connection(), () =>
+            HardwareNetworkOperations.DeleteNetworkDomain(new Connection(), () =>
                 ++reads == 1 ? throw new EngineeringObjectDisposedException() : Array.Empty<Connection>(), "domain", meta));
         Assert.False(reply.OutcomeUnknown);
         Assert.Equal(true, reply.Meta["operationSuccess"]);

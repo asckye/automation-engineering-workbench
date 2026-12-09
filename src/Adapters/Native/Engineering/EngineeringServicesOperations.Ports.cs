@@ -28,8 +28,9 @@ namespace TiaMcp.Adapters
         private IPlcOrganisationSession? EngineeringPlcOrganisationSession => domains.PlcOrganisation.EngineeringPlcOrganisationSession;
         private HardwareAddressingReply RunEngineeringServicesStep(string tool, Func<Dictionary<string, object?>, string> action,
             bool requiresProject = true) => domains.Steps.RunEngineeringServicesStep(tool, action, requiresProject);
+        // Owned by HardwareNetworkOperations since ARCH-4D-4.
+        private IDisposable HardwareEditAccess() => domains.HardwareNetwork.HardwareEditAccess();
         // Still engine members until their domain steps (ARCH-4C-5 project lifecycle, ARCH-4D-5a/b Hardware).
-        private IDisposable HardwareEditAccess() => domains.Engine.HardwareEditAccess();
         private bool HardwareProjectMissing() => domains.Engine.HardwareProjectMissing();
         private HardwareObject ExactHardware(string[] devicePath, string[] itemPath) => domains.Engine.ExactHardware(devicePath, itemPath);
         private Device? HardwareResolveDevice(string path) => domains.Engine.HardwareResolveDevice(path);

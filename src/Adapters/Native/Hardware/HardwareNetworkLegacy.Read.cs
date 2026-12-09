@@ -5,7 +5,7 @@ using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareNetworkOperations
     {
         public object? HardwareGetDeviceItemNetworkInfo(string deviceItemPath)
         {

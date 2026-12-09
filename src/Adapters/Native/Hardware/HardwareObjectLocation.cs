@@ -19,7 +19,7 @@ namespace TiaMcp.Adapters
             => project?.Devices == null ? null : ProjectDeviceWalk.FindDevice(project.Devices, project.DeviceGroups, project.UngroupedDevicesGroup, devicePath);
 
         // Every Device in the project: root devices, nested user groups and the ungrouped system group.
-        private IEnumerable<Device> EnumerateAllDevices()
+        internal IEnumerable<Device> EnumerateAllDevices()
             => project?.Devices == null ? Enumerable.Empty<Device>() : ProjectDeviceWalk.Devices(project.Devices, project.DeviceGroups, project.UngroupedDevicesGroup);
 
         internal DeviceItem? HardwareLegacyItem(string deviceItemPath)
@@ -191,7 +191,7 @@ namespace TiaMcp.Adapters
             }
         }
 
-        private static string? ReadNodeAddress(object node)
+        internal static string? ReadNodeAddress(object node)
             => TryGetPropertyValue(node, "Address")?.ToString()
                 ?? TryGetPropertyValue(node, "IpAddress")?.ToString()
                 ?? TryGetPropertyValue(node, "IPAddress")?.ToString()

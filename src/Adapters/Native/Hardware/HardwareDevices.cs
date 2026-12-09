@@ -261,7 +261,7 @@ namespace TiaMcp.Adapters
             result.Name = obj.Name; result.Description = obj.ToString(); return result;
         }
 
-        private static bool HardwareAttributeWritable(EngineeringAttributeInfo info)
+        internal static bool HardwareAttributeWritable(EngineeringAttributeInfo info)
             => info.AccessMode == EngineeringAttributeAccessMode.Write || info.AccessMode == EngineeringAttributeAccessMode.ReadWrite;
 
         private static IEnumerable<Type> HardwareSupportedTypes(EngineeringAttributeInfo info)
@@ -273,7 +273,7 @@ namespace TiaMcp.Adapters
 #endif
         }
 
-        private static string HardwareAttributeTypes(EngineeringAttributeInfo info)
+        internal static string HardwareAttributeTypes(EngineeringAttributeInfo info)
             => string.Join("|", HardwareSupportedTypes(info).Select(t => t.FullName ?? t.Name));
 
         // The type comes from the current value, then from SupportedTypes (V18+). An attribute whose type cannot be read is

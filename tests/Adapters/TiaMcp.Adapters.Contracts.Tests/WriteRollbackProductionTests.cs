@@ -226,7 +226,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
             var engine = HardwareWriteFailureTests.NativeFixture().Engine;
             engine.NetworkLeaseError = lost ? new System.Runtime.InteropServices.COMException("The portal connection was lost.")
                 : new InvalidOperationException("Fixture lease refused.");
-            var report = engine.HardwareProbeConnectDeviceNodesToSubnet("PLC", "HMI", "LAN");
+            var report = engine.HardwareNetwork.HardwareProbeConnectDeviceNodesToSubnet("PLC", "HMI", "LAN");
             Assert.Contains("Rollback evidence:", report);
             using var document = JsonDocument.Parse(report.Split("Rollback evidence: ")[1]);
             var evidence = document.RootElement;
@@ -501,16 +501,16 @@ namespace TiaMcp.Adapters
         internal Siemens.Engineering.HW.Node? RollbackNode;
         internal List<Siemens.Engineering.HW.Subnet> RollbackSubnets = new();
         internal Siemens.Engineering.HW.HardwareObject? RollbackCpu;
-        private Siemens.Engineering.HW.HardwareObject? HardwareResolveItem(string path) => (Siemens.Engineering.HW.HardwareObject?)RollbackNode ?? RollbackCpu;
-        private static bool HardwareAttributeWritable(Siemens.Engineering.EngineeringAttributeInfo info) => true;
-        private static string HardwareAttributeTypes(Siemens.Engineering.EngineeringAttributeInfo info) => "Int32";
+        internal Siemens.Engineering.HW.HardwareObject? HardwareResolveItem(string path) => (Siemens.Engineering.HW.HardwareObject?)RollbackNode ?? RollbackCpu;
+        internal static bool HardwareAttributeWritable(Siemens.Engineering.EngineeringAttributeInfo info) => true;
+        internal static string HardwareAttributeTypes(Siemens.Engineering.EngineeringAttributeInfo info) => "Int32";
         private static bool HardwareTryCoerceAttributeValue(string text, object? old, Siemens.Engineering.EngineeringAttributeInfo info,
             out object value, out string problem) { value = old is string ? text : int.Parse(text); problem = ""; return true; }
         private object HardwareBuildDeviceItemNetworkReadbackJson(string path) => new Dictionary<string, object?>();
         private Siemens.Engineering.HW.Subnet? HardwareFindSubnet(string name)
             => project?.Subnets.SingleOrDefault(s => s.Name == name) ?? RollbackSubnets.SingleOrDefault(s => s.Name == name);
         private object HardwareBuildSubnetReadbackJson(string name) => new Dictionary<string, object?> { ["name"] = name };
-        private string HardwareExceptionDetail(Exception error) => error.ToString();
+        internal string HardwareExceptionDetail(Exception error) => error.ToString();
         private sealed class NetworkNodeInfo { public object? Node; }
         private IEnumerable<NetworkNodeInfo> FindNetworkNodes(object root) => new[] { new NetworkNodeInfo { Node = RollbackNode } };
         private static string HardwareFormatNodeInfo(NetworkNodeInfo node) => "PN";

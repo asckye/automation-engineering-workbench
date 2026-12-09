@@ -63,7 +63,7 @@ public sealed class NativeRefusalProbeTests
             if (outcome == "missing") device.DeviceItems.Remove(partner);
             throw new InvalidOperationException("Native port refused.");
         };
-        var reply = fixture.Engine.HardwareManagePortInterconnection(["PLC"], ["CPU"], "connect", ["PLC"], ["P2"], dryRun: false);
+        var reply = fixture.Engine.HardwareNetwork.HardwareManagePortInterconnection(["PLC"], ["CPU"], "connect", ["PLC"], ["P2"], dryRun: false);
         Assert.Equal(1, calls);
         Assert.Equal(outcome != "unchanged", reply.OutcomeUnknown);
         Assert.Equal(outcome != "unchanged", reply.MayHaveChanged);

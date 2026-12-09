@@ -289,7 +289,8 @@ public sealed class HardwareWriteFailureTests
         HardwareAddressingReply? hardware = null;
         SecurityResult? security = null;
         if (family == "security") security = SyslogUpdate(fixture.Engine, new());
-        else if (family == "hardware") hardware = fixture.Engine.HardwareManageIoSystem(new[] { "PLC" }, new[] { "CPU" }, "create", dryRun: false);
+        else if (family == "hardware")
+            hardware = fixture.Engine.HardwareNetwork.HardwareManageIoSystem(new[] { "PLC" }, new[] { "CPU" }, "create", dryRun: false);
         else hardware = fixture.Engine.RunHmiStep("GetHmiProgramInfo", _ => throw new InvalidOperationException("Unbound HMI body must not run."), true);
         Assert.Equal(0, fixture.Portal.ExclusiveCalls);
         var meta = security?.Meta ?? hardware!.Meta;
@@ -399,7 +400,7 @@ public sealed class HardwareWriteFailureTests
             AddressInfo = new() { AccessMode = Siemens.Engineering.HW.AttributeAccessMode.Read }
         };
         fixture.Cpu.Channels.Add(channel);
-        var result = fixture.Engine.HardwareUpdateDeviceItemChannel(["PLC"], ["CPU"], "Digital", "Input", 0,
+        var result = fixture.Engine.HardwareNetwork.HardwareUpdateDeviceItemChannel(["PLC"], ["CPU"], "Digital", "Input", 0,
             new() { ["ChannelAddress"] = new HardwareScalar { Kind = "number", Text = "4" } }, dryRun: false);
         Assert.Equal("NotSupportedOnVersion", result.Meta["status"]);
         Assert.Equal("target", result.Meta["unsupportedBy"]);
@@ -433,11 +434,11 @@ public sealed class HardwareWriteFailureTests
         var fixture = NativeFixture();
         fixture.Portal.ExclusiveFailure = new InvalidOperationException("Native ExclusiveAccess refused.");
         IWorkerOperationReply result = operation switch {
-            "io-system" => fixture.Engine.HardwareManageIoSystem(new[] { "PLC" }, new[] { "CPU" }, "create", dryRun: false),
-            "channel" => fixture.Engine.HardwareUpdateDeviceItemChannel(new[] { "PLC" }, new[] { "CPU" }, "Digital", "Input", 0, AttributeChange(),
-                dryRun: false),
-            "device-group" => fixture.Engine.HardwareManageDeviceUserGroup("Group", "create", dryRun: false),
-            "port" => fixture.Engine.HardwareManagePortInterconnection(new[] { "PLC" }, new[] { "CPU" }, "connect", dryRun: false),
+            "io-system" => fixture.Engine.HardwareNetwork.HardwareManageIoSystem(new[] { "PLC" }, new[] { "CPU" }, "create", dryRun: false),
+            "channel" => fixture.Engine.HardwareNetwork.HardwareUpdateDeviceItemChannel(new[] { "PLC" }, new[] { "CPU" }, "Digital", "Input", 0,
+                AttributeChange(), dryRun: false),
+            "device-group" => fixture.Engine.HardwareNetwork.HardwareManageDeviceUserGroup("Group", "create", dryRun: false),
+            "port" => fixture.Engine.HardwareNetwork.HardwareManagePortInterconnection(new[] { "PLC" }, new[] { "CPU" }, "connect", dryRun: false),
             _ => SyslogUpdate(fixture.Engine, new() { ["EnableSystemLogging"] = new HardwareScalar { Kind = "boolean", Text = "true" } })
         };
         var meta = result is SecurityResult security ? security.Meta : ((HardwareAddressingReply)result).Meta;

@@ -28,14 +28,14 @@ namespace TiaMcp.Adapters
             ResolveEngineeringBlock = (software, block) => session.GetBlock(software, block);
             ResolveEngineeringDevice = path => HardwareLegacyDevice(path);
             ResolveEngineeringItem = path => HardwareLegacyItem(path);
-            ResolveEngineeringSoftwareContainer = path => session.ReadContainer(path);
+            domains.HardwareNetwork.ResolveEngineeringSoftwareContainer = path => session.ReadContainer(path);
             ResolveEngineeringHmiSoftware = path => HmiOperations.DefaultHmiSoftware(session, path);
             domains.Libraries.ResolveEngineeringHmiScreen = (software, screen) => HmiExactAccess.Screen(ResolveEngineeringHmiSoftware(software), screen);
             domains.Libraries.ResolveEngineeringLibraryDevice = path => session.ExactEngineeringHardware(devicePath(path), Array.Empty<string>());
             domains.Hmi.ResolveUnifiedHmiDeviceItem = path => HardwareLegacyItem(path);
             domains.EngineeringServices.ResolveEngineeringUnifiedScripts = (path, software, collection) =>
                 UnifiedScriptAccess.Resolve(ResolveEngineeringHmiSoftware, path, software, collection);
-            FormatEngineeringException = error => error.ToString();
+            domains.HardwareNetwork.FormatEngineeringException = error => error.ToString();
             domains.EngineeringServices.EngineeringReflectionFailure = DefaultEngineeringFailure;
             domains.Libraries.RenderEngineeringValue = LibraryOperations.DefaultLibraryValue;
             domains.EngineeringServices.RenderEngineeringReflectionValue = LibraryOperations.DefaultLibraryValue;

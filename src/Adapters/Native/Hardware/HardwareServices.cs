@@ -60,7 +60,7 @@ namespace TiaMcp.Adapters
         private Node HardwareExactInterfaceNode(HardwareObject interfaceItem, string nodeName, string parameter)
         {
             parameter = HardwareServicesPolicy.DeclaredParameter(parameter);
-            var network = HardwareServiceProvider(interfaceItem).GetService<NetworkInterface>()
+            var network = HardwareNetworkOperations.HardwareServiceProvider(interfaceItem).GetService<NetworkInterface>()
                 ?? throw new InvalidOperationException(parameter + " must identify a DeviceItem that exposes NetworkInterface.");
             var nodes = HardwareGroupOperations.Items(network.Nodes).Cast<Node>().ToArray();
             if (string.IsNullOrEmpty(nodeName))
@@ -228,7 +228,7 @@ namespace TiaMcp.Adapters
                 if (action == "import") HardwareServicesPolicy.RequireConfirmation(confirmImport, "confirmImport", dryRun);
                 using var exclusive = writing && action == "import" ? HardwareEditAccess() : null;
                 IEngineeringServiceProvider owner = devicePathJson.Length == 0 ? (IEngineeringServiceProvider)project!
-                    : HardwareServiceProvider(ExactHardware(devicePathJson, itemPathJson));
+                    : HardwareNetworkOperations.HardwareServiceProvider(ExactHardware(devicePathJson, itemPathJson));
                 var provider = owner.GetService<SystemdiagnosticsSettingsDataProvider>()
                     ?? throw StepFailureStatus.UnsupportedByTarget("SystemdiagnosticsSettingsDataProvider unavailable on the selected owner.");
                 meta["action"] = action; meta["dryRun"] = dryRun; meta["mayHaveWrittenFiles"] = false; meta["ownerType"] = owner.GetType().FullName;
@@ -262,7 +262,8 @@ namespace TiaMcp.Adapters
                 HardwareServicesPolicy.ValidatePagination(offset, limit);
                 var owner = ExactHardware(devicePathJson, itemPathJson);
                 meta["owner"] = HardwareScalarEvidence.Read(owner);
-                var advertised = HardwareServiceProvider(owner).GetServiceInfos().Select(i => i.Type.FullName ?? i.Type.Name).ToArray();
+                var advertised = HardwareNetworkOperations.HardwareServiceProvider(owner).GetServiceInfos()
+                    .Select(i => i.Type.FullName ?? i.Type.Name).ToArray();
                 meta["advertisedServices"] = new List<object?>(advertised.Select(x => (object)x).ToArray());
                 var getService = typeof(IEngineeringServiceProvider).GetMethod("GetService")!;
                 var rows = new System.Collections.Generic.List<Dictionary<string, object?>>();
@@ -347,7 +348,8 @@ namespace TiaMcp.Adapters
                         throw new NotSupportedException("DefaultWebPagesFeature.WebApplicationConfigurations exists in the V21 PublicAPI only.");
 #else
                     {
-                        DefaultWebPagesFeature feature = HardwareRequireHardwareService<DefaultWebPagesFeature>(owner, "itemPathJson");
+                        DefaultWebPagesFeature feature =
+                            HardwareNetworkOperations.HardwareRequireHardwareService<DefaultWebPagesFeature>(owner, "itemPathJson");
                         List<object?> Rows() => new List<object
                             ?>(HardwareGroupOperations.Items(feature.WebApplicationConfigurations).Cast<WebApplicationConfiguration>()
                                 .Select(w => (object)new Dictionary<string, object?> {
@@ -371,7 +373,8 @@ namespace TiaMcp.Adapters
                     case "telecontrolDataPoints":
                     {
                         // V20: TelecontrolManagement exposes ExportDataPoints / ImportDataPoints only (typed data point rows are V21).
-                        TelecontrolManagement management = HardwareRequireHardwareService<TelecontrolManagement>(owner, "itemPathJson");
+                        TelecontrolManagement management =
+                            HardwareNetworkOperations.HardwareRequireHardwareService<TelecontrolManagement>(owner, "itemPathJson");
                         if (action != "export" && action != "import")
                             throw new NotSupportedException("Telecontrol data point objects (TelecontrolDataPoint*) exist in the V21 PublicAPI only; V20 " +
                             "offers export / import.");
@@ -387,7 +390,8 @@ namespace TiaMcp.Adapters
 #elif PLC_HARDWARE_LINKED_TAGS
                     case "telecontrolDataPoints":
                     {
-                        TelecontrolManagement management = HardwareRequireHardwareService<TelecontrolManagement>(owner, "itemPathJson");
+                        TelecontrolManagement management =
+                            HardwareNetworkOperations.HardwareRequireHardwareService<TelecontrolManagement>(owner, "itemPathJson");
                         TelecontrolDataPointComposition points = management.TelecontrolDataPoints;
                         List<object?> Rows() => new List<object
                             ?>(HardwareGroupOperations.Items(points).Cast<TelecontrolDataPoint>().Select(p => (object)TelecontrolRow(p)).ToArray());
@@ -428,7 +432,7 @@ namespace TiaMcp.Adapters
 #if PLC_HARDWARE_CERTIFICATES
                     {
                         CertificateManagementConfiguration configuration =
-                            HardwareRequireHardwareService<CertificateManagementConfiguration>(owner, "itemPathJson");
+                            HardwareNetworkOperations.HardwareRequireHardwareService<CertificateManagementConfiguration>(owner, "itemPathJson");
                         meta["before"] = HardwareCertificateConfigurationRow(configuration);
                         if (action == "read") {
                             meta["apiCallSuccess"] = true; meta["dataComplete"] = true; meta["scope"] =
@@ -497,11 +501,11 @@ namespace TiaMcp.Adapters
                                 meta["writeReturned"] = true;
                                 bool StillPresent()
                                 {
-                                    configuration = HardwareRequireHardwareService<CertificateManagementConfiguration>(
+                                    configuration = HardwareNetworkOperations.HardwareRequireHardwareService<CertificateManagementConfiguration>(
                                         NativeRefusalProbe.ReadAfterWrite(() => ExactHardware(devicePathJson, itemPathJson)), "itemPathJson");
                                     return configuration.CertificateSupportedServices.Find(deletedId) != null;
                                 }
-                                if (!VerifyHardwareDelete(StillPresent, "the certificate service", meta)) return ReadbackStep.Message;
+                                if (!HardwareNetworkOperations.VerifyHardwareDelete(StillPresent, "the certificate service", meta)) return ReadbackStep.Message;
                                 break;
                         }
                         meta["after"] = HardwareCertificateConfigurationRow(configuration); meta["apiCallSuccess"] = true;

@@ -11,10 +11,11 @@ using Siemens.Engineering.HW.Features;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
 using TiaMcp.Adapters.Native.Hardware;
+using NetworkNodeInfo = TiaMcp.Adapters.PlcFoundationEngine.NetworkNodeInfo;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareNetworkOperations
     {
 
         public HardwareProbeLines HardwareProbeHardwareHmiConnectionOwnerCandidates(string plcRootPath, string hmiRootPath, bool deepScan = true)

@@ -5,7 +5,7 @@ using TiaMcp.Adapters.Native.Engineering;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareNetworkOperations
     {
         // ConnectDeviceNodesToProfinetSubnet. The operation name is kept for the worker wire; this is a guarded write, not a probe:
         // the subnet comes from Project.Subnets (an existing subnet of that name is joined explicitly, never through a silent

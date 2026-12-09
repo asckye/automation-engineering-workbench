@@ -85,6 +85,7 @@ namespace TiaMcp.Adapters
             PlcRead = domains.PlcRead = new PlcReadOperations(domains);
             PlcExchange = domains.PlcExchange = new PlcExchangeOperations(domains);
             PlcOrganisation = domains.PlcOrganisation = new PlcOrganisationOperations(domains);
+            HardwareNetwork = domains.HardwareNetwork = new HardwareNetworkOperations(domains);
         }
 
         // Domain facades the worker registry binds (ARCH-4 plan section 1.3, recipe R5).
@@ -101,6 +102,7 @@ namespace TiaMcp.Adapters
         public PlcReadOperations PlcRead { get; }
         public PlcExchangeOperations PlcExchange { get; }
         public PlcOrganisationOperations PlcOrganisation { get; }
+        public HardwareNetworkOperations HardwareNetwork { get; }
 
         void ISessionGate.RequireNotDisposed() { if (disposed) throw new ObjectDisposedException(nameof(PlcFoundationEngine)); }
         void ISessionGate.RequireActive() => disconnect.RequireActive();

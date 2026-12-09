@@ -54,7 +54,7 @@ namespace TiaMcp.Adapters.Hardware
 }
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareNetworkOperations
     {
         private readonly object project = new();
         private DeviceItem ExactHardware(string[] path, string[] item) => new DeviceItem();

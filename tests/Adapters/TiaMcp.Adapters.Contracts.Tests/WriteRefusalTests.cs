@@ -49,7 +49,7 @@ public sealed class WriteRefusalTests
         var stale = native.ToArray();
         int probes = 0;
         var reply = MutationEvidenceTests.RunStep("21", "ManageTransferArea", meta => {
-            PlcFoundationEngine.JournalTransferAreaCreate(() => { probes++; return native.ToArray(); }, "Area");
+            HardwareNetworkOperations.JournalTransferAreaCreate(() => { probes++; return native.ToArray(); }, "Area");
             meta["mayHaveChanged"] = true;
             if (outcome != "refused")
             {

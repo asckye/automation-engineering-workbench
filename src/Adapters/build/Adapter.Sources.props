@@ -281,6 +281,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hardware/HardwarePath.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hardware/HardwareScalarEvidence.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hardware/HardwareNetworkPrimitives.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hardware/HardwareNetworkOperations.Ports.cs" />
 
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hardware/HardwareAml.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hardware/HardwareAmlPolicy.cs" />
@@ -314,6 +315,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/AdapterDomains.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.Forwarders.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.PlcForwarders.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.HardwareForwarders.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.Project.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.CloseProject.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcSecondaryProjects.cs" />

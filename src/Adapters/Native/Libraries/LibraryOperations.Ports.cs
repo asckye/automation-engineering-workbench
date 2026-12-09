@@ -31,8 +31,9 @@ namespace TiaMcp.Adapters
         private Dictionary<string, object?> EngineeringLibraryRef(object library) => domains.EngineeringServices.EngineeringLibraryRef(library);
         private object? ResolveReflectionObject(string objectKind, string objectPath, string softwarePath, bool write)
             => domains.EngineeringServices.ResolveReflectionObject(objectKind, objectPath, softwarePath, write);
+        // Owned by HardwareNetworkOperations since ARCH-4D-4.
+        private IDisposable HardwareEditAccess() => domains.HardwareNetwork.HardwareEditAccess();
         // Still engine members until their domain steps (ARCH-4D-5a/b Hardware).
-        private IDisposable HardwareEditAccess() => domains.Engine.HardwareEditAccess();
         private bool HardwareProjectMissing() => domains.Engine.HardwareProjectMissing();
         // DefaultHmiSoftware is owned by HmiOperations since ARCH-4C-3, ResolveEngineeringHmiSoftware by EngineeringSteps.
         private static object DefaultHmiSoftware(IPlcOrganisationSession session, string path) => HmiOperations.DefaultHmiSoftware(session, path);

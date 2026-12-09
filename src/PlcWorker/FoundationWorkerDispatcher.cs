@@ -81,6 +81,7 @@ namespace TiaMcp.PlcWorker
                 (typeof(PlcReadOperations), () => engine.PlcRead, false),
                 (typeof(PlcExchangeOperations), () => engine.PlcExchange, false),
                 (typeof(PlcOrganisationOperations), () => engine.PlcOrganisation, false),
+                (typeof(HardwareNetworkOperations), () => engine.HardwareNetwork, false),
                 (probe.GetType(), () => probe, false),
                 (typeof(plcsim::TiaMcp.PlcWorker.Runtime.PlcSimAdvancedAdapter), () => PlcSimAdvancedWorkerModule.Adapter, true) }));
         }

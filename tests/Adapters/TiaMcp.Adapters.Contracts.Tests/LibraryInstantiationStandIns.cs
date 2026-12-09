@@ -135,7 +135,7 @@ namespace TiaMcp.Adapters
         private Func<string, object>? ResolveEngineeringHmiSoftware => domains.Steps.ResolveEngineeringHmiSoftware;
         private static object DefaultHmiSoftware(TiaMcp.Adapters.Native.Plc.IPlcOrganisationSession session, string path)
             => HmiOperations.DefaultHmiSoftware(session, path);
-        private IDisposable HardwareEditAccess() => domains.Engine.HardwareEditAccess();
+        private IDisposable HardwareEditAccess() => domains.HardwareNetwork.HardwareEditAccess();
         public Func<string, string, object>? ResolveEngineeringHmiScreen { get; set; }
         public Func<string, object>? ResolveEngineeringLibraryDevice { get; set; }
         public Func<object, object?>? RenderEngineeringValue { get; set; }

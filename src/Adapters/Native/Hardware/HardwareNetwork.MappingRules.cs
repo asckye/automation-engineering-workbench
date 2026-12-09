@@ -10,7 +10,7 @@ using static TiaMcp.Adapters.Hardware.HardwareAddressPrimitives;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareNetworkOperations
     {
 #if PLC_HARDWARE_TRANSFER_AREAS
         internal string ManageMappingRule(TransferArea area, string action, int ruleIndex, Dictionary<string, HardwareScalar> propertiesJson,
