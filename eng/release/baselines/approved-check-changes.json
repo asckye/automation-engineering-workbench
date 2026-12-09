@@ -12764,6 +12764,38 @@
           "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/TableRestoreUsesOneProcessInTableOrder( ):f29db48e6b5811de4786130417af7fa16f73fa3192734a4bc28d4d4009b874bc:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-4A-2",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056), step 4A-2 (worker operations bound to facade instances through one registry). WorkerOperationModuleTests (3) and DocumentImportSafetySources follow the API change only (instance argument, .Method, method.Invoke(provider(), call)) with the same meaning. ReadOnlySourceContracts.SupplementaryReadsUseExplicitSourcesTypedAccessAndReadOnlyDispatch is replaced by a registry-driven check that is stricter: every name of every registry row must be a public method declared in that row facade type source, every quoted operation name must belong to a row (only the two PLCSIM Advanced inner read names are excepted, pinned exactly and required on the F04 facade), and names with digits are now covered. Wire names and native call sites on all eight releases are unchanged. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerOperationModuleTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerOperationModuleTests/DuplicateWireNamesFailBeforeDispatch( ):32a3bb512abd53fc6f13fc87fc8c36b1ced83c0bd597eff0b909f9244aebdbb8:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerOperationModuleTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerOperationModuleTests/LegacyAndFamilyModulesKeepExactWireNames( ):9a67ae4425851e1b9830d85fdb0f772eb2da9190184a0a0bcd60e5629f7dd5ea:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerOperationModuleTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerOperationModuleTests/MissingOrUnownedMethodsFailRegistration( string name ):800dcbd2ee227b9b3cedd56b08c677641b269fae7bbc09f72f7435fc9e23fb52:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/DocumentImportSafetySources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.DocumentImportSafetySources/WorkerRetainsUncertainDocumentEvidenceWithoutRefusingLaterCalls( ):b99aaba96ed446cae0ae5a8ea18b7820377bc1f655f20926b70acb4de038e6d9:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/ReadOnlySourceContracts.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.ReadOnlySourceContracts/SupplementaryReadsUseExplicitSourcesTypedAccessAndReadOnlyDispatch( ):95a87da3d207ac039bb268ec196cec6a8fcd82292d7ab0c5db6580013c010b02:1"
+        }
+      ]
     }
   ]
 }
