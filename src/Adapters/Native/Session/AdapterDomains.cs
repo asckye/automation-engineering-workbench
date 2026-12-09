@@ -25,6 +25,8 @@ namespace TiaMcp.Adapters
         internal EngineeringServicesOperations EngineeringServices { get; set; } = null!;
         internal LibraryOperations Libraries { get; set; } = null!;
         internal HmiOperations Hmi { get; set; } = null!;
+        internal OptionalEngineeringOperations OptionalEngineering { get; set; } = null!;
+        internal ProjectSecurityOperations ProjectSecurity { get; set; } = null!;
         // A configured session wins; otherwise each read gets a fresh port over the engine.
         internal IPlcOrganisationSession PlcSession => Engine.EngineeringPlcOrganisationSession ?? new PlcSessionPort(Engine);
     }

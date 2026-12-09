@@ -8,7 +8,7 @@ using TiaMcp.Adapters.Native.Security;
 
 namespace TiaMcp.Adapters;
 
-public sealed partial class PlcFoundationEngine
+public sealed partial class ProjectSecurityOperations
 {
 #if PLC_SAFETY
     internal Siemens.Engineering.ProjectBase? SecurityProject => project;
@@ -35,7 +35,7 @@ public sealed partial class PlcFoundationEngine
         if (request.Operation == "ManageUmcUsers" && request.Kind == "server" && request.Action is "checkConsistency" or "synchronize")
             throw new NotSupportedException("UMC consistency/synchronization requires V18 or later.");
 #endif
-        var security = new SecurityDeepAdapter(new SecuritySession(this, request.Faults), request);
+        var security = new SecurityDeepAdapter(new SecuritySession(Engine, request.Faults), request);
         switch (request.Operation)
         {
 #if SECURITY_DEVICE_SYSLOG
@@ -68,7 +68,7 @@ public sealed partial class PlcFoundationEngine
             && !System.IO.Path.GetExtension(request.FilePath).Equals(".der", StringComparison.OrdinalIgnoreCase))
             throw new NotSupportedException("V16-V18 certificate export requires a .cer or .der output file.");
 #endif
-        var certificates = new CertificateAdapter(new SecuritySession(this, request.Faults), request);
+        var certificates = new CertificateAdapter(new SecuritySession(Engine, request.Faults), request);
         return certificates.ManagePlcCertificate(request.DevicePath, request.ItemPath, request.Action, request.CertificateId,
             request.FilePath, request.Usage, "{}", request.Assignment, request.DryRun, request.AssignmentItemPath, "[]", request.Password);
 #else
@@ -81,7 +81,7 @@ public sealed partial class PlcFoundationEngine
         Check();
         if (request.DryRun != dryRun) throw new ArgumentException("Conflicting project user preview mode.");
 #if SECURITY_UMAC
-        var session = new SecuritySession(this, request);
+        var session = new SecuritySession(Engine, request);
         session.RequireUserAction();
         var users = new ProjectUsers(session);
         return request.Operation switch {
@@ -104,7 +104,7 @@ public sealed partial class PlcFoundationEngine
 #if !SECURITY_SIMPLE_WEB
         if (request.Family == "simpleWebserver") throw new NotSupportedException("Simple web users require V18 or later.");
 #endif
-        return new DeviceUsersAdapter(new SecuritySession(this, request.Faults), request)
+        return new DeviceUsersAdapter(new SecuritySession(Engine, request.Faults), request)
             .ManageDeviceUsers(request.DevicePath, request.ItemPath, request.Family, request.Action, request.UserName, request.Password, "[]", request.Active,
                 request.NewName, request.ConfirmDelete, request.DryRun);
 #else
@@ -130,7 +130,7 @@ public sealed partial class PlcFoundationEngine
                 throw new NotSupportedException("All-configuration protection requires V21.");
 #endif
         }
-        var security = new HardwareSecurityAdapter(new SecuritySession(this, request.Faults), request);
+        var security = new HardwareSecurityAdapter(new SecuritySession(Engine, request.Faults), request);
         switch (request.Operation)
         {
             case "GetPlcPutGetAccess": return security.GetPutGetAccess(request.DeviceName, request.ItemPath);

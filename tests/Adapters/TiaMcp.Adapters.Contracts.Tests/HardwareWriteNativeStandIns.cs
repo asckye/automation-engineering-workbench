@@ -329,7 +329,6 @@ namespace TiaMcp.Adapters
 
         internal T? ResolveRequiredService<T>(string path) where T : class, Siemens.Engineering.IEngineeringService
             => new PlcSessionPort(this).ResolvePlcService<T>(path, FamilyPlc, required: true);
-        internal Siemens.Engineering.HW.Device? SecurityLegacyDevice(string path) => null;
         internal static IEnumerable<(Siemens.Engineering.HW.DeviceItem, string)> HardwareTraverseDeviceItems(
             Siemens.Engineering.HW.DeviceItem item, string path)
         {
@@ -337,14 +336,6 @@ namespace TiaMcp.Adapters
             foreach (var child in item.DeviceItems)
                 foreach (var nested in HardwareTraverseDeviceItems(child, path + "/" + child.Name)) yield return nested;
         }
-        internal Siemens.Engineering.Project? SecurityProject => project;
-        internal IDisposable SecurityEditAccess() => HardwareEditAccess();
-        internal T SecurityHardwareService<T>(Siemens.Engineering.HW.HardwareObject owner, string parameter) where T : class,
-            Siemens.Engineering.IEngineeringService => owner.GetService<T>() ?? throw new NotSupportedException("The fake native service is not configured.");
-        internal object? SecurityFindOnFresh(Func<object> composition, string name, TiaMcp.Adapters.Native.Hmi.HmiObject meta, string phase) =>
-            HardwareGroupOperations.Find(composition(), name);
-        internal int? SecurityCountOnFresh(Func<object> composition, TiaMcp.Adapters.Native.Hmi.HmiObject meta, string key) =>
-            HardwareGroupOperations.Items(composition()).Count();
         internal SecurityPlcSession PlcB5Session => new(this);
         internal sealed class SecurityPlcSession
         {
@@ -355,6 +346,29 @@ namespace TiaMcp.Adapters
                 engine.ExactHardware(devicePath, itemPath);
             internal Siemens.Engineering.SW.PlcSoftware ExactPlcForEngineering(string path, bool writing) => engine.FamilyPlc;
         }
+    }
+    // Stand-in for the project-security facade (ARCH-4C-4 moved SecurityWorker.cs and the linked ProjectProtection.cs into
+    // ProjectSecurityOperations). The Security* members moved here from the engine stand-in with their bodies; the linked engine
+    // forwarders reach them through domains.ProjectSecurity, so the two *OnFresh meta parameters take the production type
+    // (Dictionary, the base of HmiObject). The shims answer from the engine stand-in as before.
+    public sealed partial class ProjectSecurityOperations
+    {
+        private readonly AdapterDomains domains;
+        internal ProjectSecurityOperations(AdapterDomains domains) => this.domains = domains;
+        private void Check(bool allowDisconnected = false) { }
+        private Siemens.Engineering.Project? project => domains.Engine.project;
+        private IDisposable HardwareEditAccess() => domains.Engine.HardwareEditAccess();
+        private HardwareAddressingReply RunHmiStep(string tool, Func<Dictionary<string, object?>, string> action, bool requiresProject,
+            bool writing = true) => domains.Steps.RunHmiStep(tool, action, requiresProject, writing);
+        internal Siemens.Engineering.HW.Device? SecurityLegacyDevice(string path) => null;
+        internal Siemens.Engineering.Project? SecurityProject => project;
+        internal IDisposable SecurityEditAccess() => HardwareEditAccess();
+        internal T SecurityHardwareService<T>(Siemens.Engineering.HW.HardwareObject owner, string parameter) where T : class,
+            Siemens.Engineering.IEngineeringService => owner.GetService<T>() ?? throw new NotSupportedException("The fake native service is not configured.");
+        internal object? SecurityFindOnFresh(Func<object> composition, string name, Dictionary<string, object?> meta, string phase) =>
+            HardwareGroupOperations.Find(composition(), name);
+        internal int? SecurityCountOnFresh(Func<object> composition, Dictionary<string, object?> meta, string key) =>
+            HardwareGroupOperations.Items(composition()).Count();
     }
 }
 namespace TiaMcp.Adapters.Native.Security

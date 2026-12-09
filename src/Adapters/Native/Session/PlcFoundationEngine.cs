@@ -79,6 +79,8 @@ namespace TiaMcp.Adapters
             EngineeringServices = domains.EngineeringServices = new EngineeringServicesOperations(domains);
             Libraries = domains.Libraries = new LibraryOperations(domains);
             Hmi = domains.Hmi = new HmiOperations(domains);
+            OptionalEngineering = domains.OptionalEngineering = new OptionalEngineeringOperations(domains);
+            ProjectSecurity = domains.ProjectSecurity = new ProjectSecurityOperations(domains);
         }
 
         // Domain facades the worker registry binds (ARCH-4 plan section 1.3, recipe R5).
@@ -89,6 +91,8 @@ namespace TiaMcp.Adapters
         public EngineeringServicesOperations EngineeringServices { get; }
         public LibraryOperations Libraries { get; }
         public HmiOperations Hmi { get; }
+        public OptionalEngineeringOperations OptionalEngineering { get; }
+        public ProjectSecurityOperations ProjectSecurity { get; }
 
         void ISessionGate.RequireNotDisposed() { if (disposed) throw new ObjectDisposedException(nameof(PlcFoundationEngine)); }
         void ISessionGate.RequireActive() => disconnect.RequireActive();

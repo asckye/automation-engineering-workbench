@@ -15,7 +15,7 @@ namespace TiaMcp.Adapters
     public sealed partial class PlcFoundationEngine
     {
         // Path resolution and enumeration share one walk over the three device roots (ProjectDeviceWalk).
-        private Device? HardwareLegacyDevice(string devicePath)
+        internal Device? HardwareLegacyDevice(string devicePath)
             => project?.Devices == null ? null : ProjectDeviceWalk.FindDevice(project.Devices, project.DeviceGroups, project.UngroupedDevicesGroup, devicePath);
 
         // Every Device in the project: root devices, nested user groups and the ungrouped system group.

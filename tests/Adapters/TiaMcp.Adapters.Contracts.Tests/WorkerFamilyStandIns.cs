@@ -20,6 +20,7 @@ namespace Siemens.Engineering
         public string Text { get; set; } = "native message";
         public string DetailText { get; set; } = "native detail";
     }
+    public sealed class MultilingualText { }
 }
 namespace Siemens.Engineering.SW { public sealed class PlcSoftware {
         public TechnologicalObjects.TechnologicalInstanceDBGroup TechnologicalObjectGroup { get; } = new();
@@ -141,7 +142,6 @@ namespace TiaMcp.Adapters
             return (Siemens.Engineering.HW.Device)FamilyObject; }
         private Siemens.Engineering.HW.DeviceItem HardwareLegacyItem(string path) { FamilyCalls.Add("item:" + path); return FamilyItem; }
         private string DefaultB5ContainerPath(object? value) => value == FamilyObject ? "exact/path" : "";
-        public static string OptionalLibraryKind(object value) => "option:" + value;
         private IEnumerable<(string Path, Siemens.Engineering.SW.PlcSoftware Value)> Plcs()
         { FamilyCalls.Add("plcs"); return new[] { ("PLC", FamilyPlc) }; }
         internal sealed class SoftwareContainer
@@ -190,6 +190,21 @@ namespace TiaMcp.Adapters
         internal IPlcOrganisationSession UnifiedPlcSession => throw new NotSupportedException();
         internal object? UnifiedReadFault => throw new NotSupportedException();
         internal MigrationPages UnifiedPages => throw new NotSupportedException();
+    }
+    // Stand-in for the SiVArc/Startdrive/DCC facade (ARCH-4C-4 moved OptionalWorker.cs into OptionalEngineeringOperations; this project
+    // does not link it). OptionalLibraryKind moved here from the engine stand-in, which the linked WorkerFamilyCallbacks.cs now
+    // qualifies; the helpers are reached only through the linked engine forwarders, and no test here calls them.
+    public sealed partial class OptionalEngineeringOperations
+    {
+        internal OptionalEngineeringOperations(AdapterDomains domains) { }
+        public static string OptionalLibraryKind(object value) => "option:" + value;
+        internal object OptionalHmiScreen(string software, string screen) => throw new NotSupportedException();
+        internal Siemens.Engineering.Library.Types.LibraryType OptionalLibraryType(object library, string path) => throw new NotSupportedException();
+        internal Siemens.Engineering.Library.Types.LibraryTypeVersion OptionalTypeVersion(Siemens.Engineering.Library.Types.LibraryType type,
+            string version) => throw new NotSupportedException();
+        internal string OptionalLibraryPath(object value, string root) => throw new NotSupportedException();
+        internal object? OptionalMultilingual(Siemens.Engineering.MultilingualText text) => throw new NotSupportedException();
+        internal object OptionalTechnology(string software, string path, bool writing) => throw new NotSupportedException();
     }
     internal sealed partial class PlcSessionPort : IPlcOrganisationSession
     {

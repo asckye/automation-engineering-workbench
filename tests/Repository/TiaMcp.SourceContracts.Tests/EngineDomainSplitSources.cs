@@ -48,6 +48,11 @@ public sealed class EngineDomainSplitSources
     [InlineData("Hmi/UnifiedWorker.Dispatch.cs", "HmiOperations")]
     [InlineData("Hmi/UnifiedHmiHardware.cs", "HmiOperations")]
     [InlineData("Hmi/HmiOperations.Ports.cs", "HmiOperations")]
+    [InlineData("Optional/OptionalWorker.cs", "OptionalEngineeringOperations")]
+    [InlineData("Optional/OptionalEngineeringOperations.Ports.cs", "OptionalEngineeringOperations")]
+    [InlineData("Security/SecurityWorker.cs", "ProjectSecurityOperations")]
+    [InlineData("Security/ProjectProtection.cs", "ProjectSecurityOperations")]
+    [InlineData("Security/ProjectSecurityOperations.Ports.cs", "ProjectSecurityOperations")]
     public void Moved_file_declares_its_domain_class_only(string file, string type)
     {
         string source = Native(file);
@@ -88,6 +93,26 @@ public sealed class EngineDomainSplitSources
             source, StringComparison.Ordinal);
         Assert.Contains("[MethodImpl(MethodImplOptions.NoInlining)]\n    private HardwareAddressingReply " + operation + "Core(" + request
             + " request, bool dryRun)", source, StringComparison.Ordinal);
+    }
+
+    // ARCH-4C-4 (plan Q4): the moved SiVArc, Startdrive and DCC facades keep each admission wrapper (DCC nested inside the Startdrive
+    // admission) and its non-inlined core word for word in OptionalEngineeringOperations, so the optional assemblies still load only
+    // after admission.
+    [Theory]
+    [InlineData("ExecuteSivarc",
+        "=> OptionalAssemblyAdmission.Run(ReleaseKey, \"Siemens.Engineering.Sivarc\", () => ExecuteSivarcCore(request, dryRun));")]
+    [InlineData("ExecuteStartdrive",
+        "=> OptionalAssemblyAdmission.Run(ReleaseKey, \"Siemens.Engineering.Startdrive\", () => ExecuteStartdriveCore(request, dryRun));")]
+    [InlineData("ExecuteDcc", "=> OptionalAssemblyAdmission.Run(ReleaseKey, \"Siemens.Engineering.Startdrive\",\n"
+        + "            () => OptionalAssemblyAdmission.Run(ReleaseKey, \"Siemens.Engineering.DCC\", () => ExecuteDccCore(request, dryRun)));")]
+    public void Optional_engineering_facade_keeps_the_admission_wrapper_and_non_inlined_core(string operation, string wrapper)
+    {
+        string source = Native("Optional/OptionalWorker.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.Matches(@"\bpublic\s+sealed\s+partial\s+class\s+OptionalEngineeringOperations\b", source);
+        Assert.Contains("public HardwareAddressingReply " + operation + "(OptionalEngineeringRequest request, bool dryRun = true)\n        "
+            + wrapper, source, StringComparison.Ordinal);
+        Assert.Contains("[MethodImpl(MethodImplOptions.NoInlining)]\n    private HardwareAddressingReply " + operation
+            + "Core(OptionalEngineeringRequest request, bool dryRun)", source, StringComparison.Ordinal);
     }
 
     // ARCH-4C-3 (plan section 1.1, Q5): without session observers, binding falls back to HmiOperations.ResetReadFaultAndToken, which

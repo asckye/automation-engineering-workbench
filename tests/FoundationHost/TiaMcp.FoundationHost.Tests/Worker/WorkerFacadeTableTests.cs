@@ -164,6 +164,15 @@ public sealed class WorkerFacadeTableTests
     [InlineData("hmi-unified-exchange", "ReleaseUnifiedReadCursor", "TiaMcp.Adapters.HmiOperations")]
     [InlineData("hmi-generic", "ExecuteHmi", "TiaMcp.Adapters.HmiOperations")]
     [InlineData("hmi-classic", "ExecuteHmi", "TiaMcp.Adapters.HmiOperations")]
+    [InlineData("sivarc", "ExecuteSivarc", "TiaMcp.Adapters.OptionalEngineeringOperations")]
+    [InlineData("startdrive", "ExecuteStartdrive", "TiaMcp.Adapters.OptionalEngineeringOperations")]
+    [InlineData("startdrive", "ExecuteDcc", "TiaMcp.Adapters.OptionalEngineeringOperations")]
+    [InlineData("project-security", "ReadProjectProtection", "TiaMcp.Adapters.ProjectSecurityOperations")]
+    [InlineData("project-security", "ExecuteProjectUsers", "TiaMcp.Adapters.ProjectSecurityOperations")]
+    [InlineData("project-security", "ExecuteCertificate", "TiaMcp.Adapters.ProjectSecurityOperations")]
+    [InlineData("project-security", "ExecuteSecurityDeep", "TiaMcp.Adapters.ProjectSecurityOperations")]
+    [InlineData("project-security", "ExecuteDeviceUsers", "TiaMcp.Adapters.ProjectSecurityOperations")]
+    [InlineData("project-security", "ExecuteHardwareSecurity", "TiaMcp.Adapters.ProjectSecurityOperations")]
     // ARCH-4C-1: the project-text probe stays a worker facade; its constructor now takes the engineering-services facade.
     [InlineData("diagnostics", "ReadProbeProjectTexts", "TiaMcp.PlcWorker.ProjectTextProbeWorker")]
     public void Moved_rows_name_their_domain_facade(string prefix, string name, string facade)

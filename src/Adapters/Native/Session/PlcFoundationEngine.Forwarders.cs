@@ -95,5 +95,46 @@ namespace TiaMcp.Adapters
         // ARCH-4D-5c: as above.
         internal TiaMcp.Adapters.Native.Hmi.MigrationPages UnifiedPages => domains.Hmi.UnifiedPages;
 #endif
+
+        // ARCH-4D-5c: the per-request OptionalSession and LegacyOptionalAdapter call these (owned by OptionalEngineeringOperations
+        // since ARCH-4C-4, like every member in this group).
+        internal object OptionalHmiScreen(string software, string screen) => domains.OptionalEngineering.OptionalHmiScreen(software, screen);
+        // ARCH-4D-5c: as above.
+        internal Siemens.Engineering.Library.Types.LibraryType OptionalLibraryType(object library, string path)
+            => domains.OptionalEngineering.OptionalLibraryType(library, path);
+        // ARCH-4D-5c: as above.
+        internal Siemens.Engineering.Library.Types.LibraryTypeVersion OptionalTypeVersion(Siemens.Engineering.Library.Types.LibraryType type,
+            string version) => domains.OptionalEngineering.OptionalTypeVersion(type, version);
+        // ARCH-4D-5c: as above.
+        internal string OptionalLibraryPath(object value, string root) => domains.OptionalEngineering.OptionalLibraryPath(value, root);
+        // ARCH-4D-5c: as above.
+        internal object? OptionalMultilingual(Siemens.Engineering.MultilingualText text) => domains.OptionalEngineering.OptionalMultilingual(text);
+        // ARCH-4D-5c: as above.
+        internal object OptionalTechnology(string software, string path, bool writing)
+            => domains.OptionalEngineering.OptionalTechnology(software, path, writing);
+
+        // ARCH-4D-5c: the per-request SecuritySession, PutGetAccess and OptionalProductSession call these (owned by
+        // ProjectSecurityOperations since ARCH-4C-4, like every member in this group).
+#if PLC_SAFETY
+        internal Siemens.Engineering.ProjectBase? SecurityProject => domains.ProjectSecurity.SecurityProject;
+#else
+        internal Siemens.Engineering.Project? SecurityProject => domains.ProjectSecurity.SecurityProject;
+#endif
+        // ARCH-4D-5c: as above.
+        internal T SecurityHardwareService<T>(Siemens.Engineering.HW.HardwareObject owner, string parameter)
+            where T : class, Siemens.Engineering.IEngineeringService => domains.ProjectSecurity.SecurityHardwareService<T>(owner, parameter);
+        // ARCH-4D-5c: as above.
+        internal object? SecurityFindOnFresh(Func<object> composition, string name, Dictionary<string, object?> meta, string phase)
+            => domains.ProjectSecurity.SecurityFindOnFresh(composition, name, meta, phase);
+        // ARCH-4D-5c: as above.
+        internal int? SecurityCountOnFresh(Func<object> composition, Dictionary<string, object?> meta, string key)
+            => domains.ProjectSecurity.SecurityCountOnFresh(composition, meta, key);
+        // ARCH-4D-5c: as above; ProjectLifecycleWorker (an engine partial until ARCH-4C-5) calls it unqualified.
+        internal IDisposable SecurityEditAccess() => domains.ProjectSecurity.SecurityEditAccess();
+        // ARCH-4D-5c: as above.
+        internal Siemens.Engineering.HW.Device? SecurityLegacyDevice(string path) => domains.ProjectSecurity.SecurityLegacyDevice(path);
+        // ARCH-4D-5c: as above.
+        internal SecurityResult RunSecurityStep(string tool, Func<TiaMcp.Adapters.Native.Hmi.HmiObject, string> action)
+            => domains.ProjectSecurity.RunSecurityStep(tool, action);
     }
 }

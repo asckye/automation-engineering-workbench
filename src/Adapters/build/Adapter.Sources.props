@@ -45,6 +45,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Optional/OptionalSession.Sivarc.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Optional/OptionalSession.Startdrive.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Optional/OptionalWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Optional/OptionalEngineeringOperations.Ports.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Optional/SivarcAdapter.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Optional/SivarcAdapter.Definitions.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Optional/SivarcGeneration.cs" />
@@ -85,6 +86,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Security/SecuritySession.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Security/SecurityRules.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Security/SecurityWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Security/ProjectSecurityOperations.Ports.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Security/SecurityEvidence.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Security/ProjectSecurityPrimitives.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Collaboration/TeamcenterAdapter.cs" />

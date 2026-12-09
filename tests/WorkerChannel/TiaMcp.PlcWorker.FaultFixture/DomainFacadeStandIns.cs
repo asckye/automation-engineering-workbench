@@ -11,6 +11,8 @@ namespace TiaMcp.Adapters
     public sealed class EngineeringServicesOperations { }
     public sealed class LibraryOperations { }
     public sealed class HmiOperations { }
+    public sealed class OptionalEngineeringOperations { }
+    public sealed class ProjectSecurityOperations { }
 
     public sealed partial class PlcFoundationEngine
     {
@@ -21,5 +23,7 @@ namespace TiaMcp.Adapters
         internal EngineeringServicesOperations EngineeringServices => throw new NotSupportedException();
         internal LibraryOperations Libraries => throw new NotSupportedException();
         internal HmiOperations Hmi => throw new NotSupportedException();
+        internal OptionalEngineeringOperations OptionalEngineering => throw new NotSupportedException();
+        internal ProjectSecurityOperations ProjectSecurity => throw new NotSupportedException();
     }
 }

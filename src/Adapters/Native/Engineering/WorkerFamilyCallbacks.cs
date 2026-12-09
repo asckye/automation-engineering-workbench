@@ -52,7 +52,7 @@ namespace TiaMcp.Adapters
             PlcB5AutoOffline = WithWorkerDocumentOfflineRequirement;
             PlcB5ResolvedPath = DefaultB5ContainerPath;
             PlcB5DocumentPreflight = documentPreflight;
-            domains.Libraries.EngineeringLibraryOptionKind = OptionalLibraryKind;
+            domains.Libraries.EngineeringLibraryOptionKind = OptionalEngineeringOperations.OptionalLibraryKind;
             EngineeringBlockGroupPath = group => session.GetPlcBlockGroupPath((PlcBlockGroup)group);
             EngineeringRecordExportPath = path => _workerAnalysisExportPath = path;
             AdmitHardwareAmlExport = HardwareAmlPolicy.RequireExportTarget;

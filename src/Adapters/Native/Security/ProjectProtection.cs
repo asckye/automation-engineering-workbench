@@ -11,7 +11,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
 using TiaMcp.Adapters.Native.Hmi;
 namespace TiaMcp.Adapters;
-public sealed partial class PlcFoundationEngine
+public sealed partial class ProjectSecurityOperations
 {
     public SecurityResult ReadProjectProtection()
     {

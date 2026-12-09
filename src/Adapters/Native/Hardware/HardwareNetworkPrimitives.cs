@@ -23,7 +23,7 @@ namespace TiaMcp.Adapters
             if (HasEngineeringTransaction)
                 throw new AdapterPreconditionException("CAx import cannot run inside an engineering transaction.", "exclusive-access", null);
         }
-        private static IEngineeringServiceProvider HardwareServiceProvider(object target)
+        internal static IEngineeringServiceProvider HardwareServiceProvider(object target)
             => target as IEngineeringServiceProvider ?? throw StepFailureStatus.UnsupportedByTarget("Selected object is not a service provider.");
         private static bool HardwareDisposedOnly(Exception error) => HmiReadPolicy.DisposedObjectOnly(error);
         private static void HardwarePage(object[] rows, int offset, int limit, Dictionary<string, object?> meta)
@@ -65,7 +65,7 @@ namespace TiaMcp.Adapters
             return true;
         }
 
-        private static object? HardwareFindOnFresh(Func<object> composition, string name, Dictionary<string, object?> meta, string phase)
+        internal static object? HardwareFindOnFresh(Func<object> composition, string name, Dictionary<string, object?> meta, string phase)
             => HardwareReadOnFresh(() => HardwareGroupOperations.Find(composition(), name), meta, phase, null);
 
         private static T HardwareReadOnFresh<T>(Func<T> read, Dictionary<string, object?> meta, string phase, T disposedValue)
@@ -79,7 +79,7 @@ namespace TiaMcp.Adapters
             }
         }
 
-        private static int? HardwareCountOnFresh(Func<object> composition, Dictionary<string, object?> meta, string key)
+        internal static int? HardwareCountOnFresh(Func<object> composition, Dictionary<string, object?> meta, string key)
         {
             try { int n = HardwareGroupOperations.Items(composition()).Count(); meta[key] = n; return n; }
             catch (Exception ex) when (HardwareDisposedOnly(ex)) { meta[key] = null; meta[key + "Error"] = ex.GetBaseException().Message; return null; }
