@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.RegularExpressions;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Contracts.Candidates;
 using TiaMcp.WorkerChannel;
@@ -543,13 +542,10 @@ public sealed class PlcWorkerRobustnessTests
     {
         var candidates = typeof(Operations).GetFields(BindingFlags.Static | BindingFlags.NonPublic)
             .Where(field => field.IsLiteral && field.FieldType == typeof(string)).Select(field => (string)field.GetRawConstantValue()!);
-        string dispatcher = File.ReadAllText(Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
-            "src", "PlcWorker", "FoundationWorkerDispatcher.cs"));
-        var direct = Regex
-            .Matches(dispatcher,
-                "new WorkerOperationModule\\(\"([^\"]*)\", typeof\\((?:PlcFoundationEngine|ProjectTextProbeWorker)\\), new\\[\\] \\{([^}]+)\\}")
-            .SelectMany(module => Regex.Matches(module.Groups[2].Value, "\"([^\"]+)\"")
-                .Select(name => module.Groups[1].Value + "." + name.Groups[1].Value)).ToArray();
+        // The dispatcher's direct (non-root, non-family) modules are the registry rows outside the ported families.
+        var direct = Operations.Facades
+            .Where(row => row.Prefix.Length != 0 && PortedFamilies.All.All(family => family.Name != row.Family))
+            .SelectMany(row => row.Names.Select(name => row.Prefix + "." + name)).ToArray();
         Assert.NotEmpty(direct);
         var names = Operations.Names.Concat(candidates).Concat(direct)
             .Concat(PortedFamilies.All.SelectMany(family => Operations.FamilyNames(family.Name).Select(name => family.OperationPrefix + "." + name)))

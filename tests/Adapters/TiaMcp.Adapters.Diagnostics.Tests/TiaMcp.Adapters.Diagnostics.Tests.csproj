@@ -11,6 +11,7 @@
     <PackageReference Include="System.Text.Json" />
     <Compile Include="../../FoundationHost/TiaMcp.Engine.Diagnostics.Tests/InvocationJournalGoldenTests.cs" Link="InvocationJournalGoldenTests.cs" />
     <Compile Include="Program.cs" />
+    <Compile Include="../../../src/PlcWorker/WorkerOperations.cs" Link="WorkerOperations.cs" />
     <Compile Include="../../../src/Adapters/Diagnostics/InvocationJournal.cs" Link="InvocationJournal.cs" />
     <Compile Include="../../../src/Adapters/Diagnostics/NativeCallDiagnostics.Journal.cs" Link="NativeCallDiagnostics.cs" />
   </ItemGroup>

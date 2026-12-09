@@ -13,9 +13,9 @@ public sealed class PlcBlockPagingTests
     [Fact]
     public void Dedicated_worker_module_preserves_arguments_and_host_values()
     {
-        var module = new TiaMcp.PlcWorker.WorkerOperationModule("plc-paging", typeof(PagingFacade), new[] { "ReadBlockPage" });
+        var module = new TiaMcp.PlcWorker.WorkerOperationModule("plc-paging", typeof(PagingFacade), () => new PagingFacade(), new[] { "ReadBlockPage" });
         var registered = TiaMcp.PlcWorker.WorkerOperationModule.Register(new[] { module });
-        var method = registered[TiaMcp.PlcWorker.WorkerOperations.BlockPage];
+        var method = registered[TiaMcp.PlcWorker.WorkerOperations.BlockPage].Method;
         Assert.True(TiaMcp.PlcWorker.WorkerOperations.IsReadOnly(TiaMcp.PlcWorker.WorkerOperations.BlockPage));
         var values = TiaMcp.PlcWorker.WorkerJson.Arguments(method.GetParameters(),
             TiaMcp.PlcWorker.WorkerJson.ParseArguments("{\"softwarePath\":\"PLC\"}"));

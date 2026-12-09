@@ -11,7 +11,7 @@ using Xunit;
 
 namespace TiaMcp.FoundationHost.Tests;
 
-// Every family operation that a release's PlcWorker dispatches (WorkerOperationModule over PlcFoundationEngine, or the
+// Every family operation that a release's PlcWorker dispatches (WorkerOperationModule over the facade type of its registry row, or the
 // PLCSIM Advanced adapter for F04) gets its handler's return type from the built worker binaries (bytes only, no load),
 // and the host's reply check must accept that type's documented shape and refuse a bare number. A family operation whose
 // reply type has no accepted shape fails with its name. Like ApiMetadataChecks it needs the built workers
@@ -63,9 +63,12 @@ public sealed class FamilyReplyApiMetadataChecks
         {
             string method = operation[(operation.IndexOf('.') + 1)..];
             bool simulator = operation.StartsWith("runtime-channels.", StringComparison.Ordinal);
+            // The handler type and namespace come from the worker registry row that serves the operation.
+            string facade = WorkerOperations.FacadeOf(operation[..operation.IndexOf('.')], method);
+            string ns = facade[..facade.LastIndexOf('.')], typeName = facade[(facade.LastIndexOf('.') + 1)..];
             var table = simulator
-                ? Read(Simulators, release, "TiaMcp.PlcSimAdvanced.dll", "TiaMcp.PlcWorker.Runtime", "PlcSimAdvancedAdapter")
-                : Read(Engines, release, "TiaMcp.Adapter." + release + ".dll", "TiaMcp.Adapters", "PlcFoundationEngine");
+                ? Read(Simulators, release, "TiaMcp.PlcSimAdvanced.dll", ns, typeName)
+                : Read(Engines, release, "TiaMcp.Adapter." + release + ".dll", ns, typeName);
             Assert.True(table.TryGetValue(method, out var type), release + " worker has no handler for " + operation);
             return type!;
         }
@@ -75,7 +78,8 @@ public sealed class FamilyReplyApiMetadataChecks
         {
             lock (cache)
             {
-                if (cache.TryGetValue(release, out var known)) return known;
+                string key = release + "|" + ns + "." + typeName;
+                if (cache.TryGetValue(key, out var known)) return known;
                 string path = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
                     "src/PlcWorker/bin", release, "Release/net48", file);
                 Assert.True(File.Exists(path), "Build the PlcWorker projects first: " + path);
@@ -95,12 +99,12 @@ public sealed class FamilyReplyApiMetadataChecks
                     // WorkerOperationModule refuses overloaded operation names; ignore them here only if no family uses the name.
                     methods[name] = methods.ContainsKey(name) ? "<overloaded>" : returns;
                 }
-                return cache[release] = methods;
+                return cache[key] = methods;
             }
         }
     }
 
-    private sealed class TypeNames : ISignatureTypeProvider<string, object?>
+    internal sealed class TypeNames : ISignatureTypeProvider<string, object?>
     {
         public string GetArrayType(string elementType, ArrayShape shape) => elementType + "[]";
         public string GetByReferenceType(string elementType) => elementType + "&";

@@ -1,0 +1,138 @@
+using TiaMcp.Adapters.Contracts;
+using TiaMcp.PlcWorker;
+using Xunit;
+
+namespace TiaMcp.FoundationHost.Tests;
+
+// The worker registry table (WorkerOperations.Facades) must keep every wire name the dispatcher served before facades split:
+// the root rows partition Names, each family's rows give the pinned FamilyNames array in the same order, and no prefix
+// registers one name twice.
+public sealed class WorkerFacadeTableTests
+{
+    private static readonly Dictionary<string, string[]> PinnedFamilyNames = new(StringComparer.Ordinal)
+    {
+        ["F04"] = new[] { "ExecutePlcSimAdvanced" },
+        ["F22"] = new[] { "ExecuteOnline" },
+        ["F29"] = new[] { "ExecuteSivarc" },
+        ["F31"] = new[] { "ExecuteStartdrive", "ExecuteDcc" },
+        ["F30"] = new[] { "ExecuteSafety", "ExecuteSafetyValidation" },
+        ["F32"] = new[] { "ExecuteOptionalProduct" },
+        ["F34"] = new[] { "ExecuteOptionalProduct" },
+        ["F05"] = new[] { "ReadPortalInfo", "ConnectIsolatedPortal", "EnsureOpennessUserGroup", "ReadProjectLifecycleBinding",
+            "ArchiveSaveProjectCopy", "ArchiveSavedProject", "RetrieveProjectArchive", "ExecuteMultiuserSession", "ValidateAutomationContext",
+            "ExecuteProjectScaffoldPrimitive" },
+        ["F07"] = new[] { "ReadProjectProtection", "ExecuteProjectUsers", "ExecuteCertificate", "ExecuteSecurityDeep", "ExecuteDeviceUsers",
+            "ExecuteHardwareSecurity" },
+        ["F33"] = new[] { "ExecuteVersionControl", "ExecuteTeamcenter" },
+        ["F26"] = new[] { "ExecuteUnifiedHmi", "ExecuteUnifiedHmiMetadata" },
+        ["F27"] = new[] { "ExecuteUnified" },
+        ["F28"] = new[] { "ExecuteUnified", "ReleaseUnifiedReadCursor" },
+        ["F24"] = new[] { "ExecuteHmi" },
+        ["F25"] = new[] { "ExecuteHmi" },
+        ["F10"] = new[] { "ExecutePlcB5" },
+        ["F14"] = new[] { "ExecutePlcB5" },
+        ["F15"] = new[] { "ExecutePlcB5" },
+        ["F23"] = new[] { "ExecuteLibrary" },
+        ["F06"] = new[] { "ExecuteEngineeringServices", "BeginEngineeringTransaction", "ReadEngineeringTransaction", "CommitEngineeringTransaction",
+            "DisposeEngineeringTransaction" },
+        ["F35"] = new[] { "ExecuteOpennessReflection" },
+        ["F08"] = new[] { "ExecutePlcOrganisation" },
+        ["F09"] = new[] { "ExecutePlcOrganisation", "SeedReferenceHmi" },
+        ["F11"] = new[] { "ExecutePlcOrganisation" },
+        ["F12"] = new[] { "ExecutePlcOrganisation" },
+        ["F13"] = new[] { "ExecutePlcOrganisation" },
+        ["F16"] = new[] { "ExecutePlcOrganisation" },
+        ["F17"] = new[] { "ExecutePlcOrganisation" },
+        ["F19"] = new[] { "ReadHardwareIoAddresses", "DescribeHardwareIoChildren", "SetHardwareIoAddress", "ReadHardwareAddressing",
+            "UpdateHardwareAddress", "ReadHardwareIpAddress" },
+        ["F18"] = new[] { "HardwareCreateDevice", "HardwareCreateCatalogDevice", "HardwareCreateGsdDevice", "HardwareCreateDeviceFallback",
+            "HardwareLegacySearchInstalledGsdDevices", "HardwareLegacySearchHardwareCatalog", "HardwareDescribeDevices", "HardwareDescribeDeviceAt",
+            "HardwareDescribeItemAt", "HardwareReadItemTree", "HardwareReadPlcNames", "HardwareLegacySetDeviceItemAttribute",
+            "HardwareLegacySetCpuCommonSettings", "HardwareLegacyDumpDeviceAttributes", "HardwareReadPlugLocations", "HardwarePlugModule",
+            "HardwareManageHardwareObject", "HardwareReadCommunicationConnections", "HardwareManageCommunicationConnection",
+            "HardwareExchangeSystemDiagnosticsSettings", "HardwareReadHardwareFeatures", "HardwareManageDeviceServiceObjects",
+            "HardwareManageHardwareUtilities", "HardwareManageDeviceUserGroup" },
+        ["F20"] = new[] { "HardwareReadIoSystems", "HardwareManageIoSystem", "HardwareReadNetworkDomains", "HardwareManageNetworkDomain",
+            "HardwareReadTransferAreas", "HardwareManageTransferArea", "HardwareReadDeviceItemChannels", "HardwareUpdateDeviceItemChannel",
+            "HardwareManagePortInterconnection", "HardwareGetProjectTopology", "HardwareEnsureSubnet", "HardwareAttachDeviceNodeToSubnet",
+            "ReadHardwareOwnerCandidates", "ReadHardwareWhitelistedServices", "HardwareGetDeviceItemNetworkInfo",
+            "HardwareProbeConnectDeviceNodesToSubnet", "HardwareReadCommunicationConnections", "HardwareManageCommunicationConnection" },
+        ["F21"] = new[] { "ExportHardwareAml", "ImportHardwareAml" },
+    };
+
+    // The dispatcher's direct modules before the registry: plc-paging, plc-analysis and the two diagnostics modules.
+    private static readonly string[] PinnedDirectOperations = {
+        "plc-paging.ReadBlockPage", "plc-analysis.ExportBlockDocument", "diagnostics.ReadProbePortalInfo", "diagnostics.ReadProbeSivarc",
+        "diagnostics.ExecuteProbeMasterCopy", "diagnostics.ExportProbeAlarmTextLists", "diagnostics.ReadProbeProjectTexts"
+    };
+
+    public static IEnumerable<object[]> Families() => PortedFamilies.All.Select(family => new object[] { family.Name });
+
+    [Theory, MemberData(nameof(Families))]
+    public void Family_rows_give_the_pinned_names_in_order_under_the_family_prefix(string name)
+    {
+        var family = PortedFamilies.All.Single(f => f.Name == name);
+        Assert.Equal(PinnedFamilyNames.TryGetValue(name, out var pinned) ? pinned : Array.Empty<string>(), WorkerOperations.FamilyNames(name));
+        var rows = WorkerOperations.Facades.Where(row => row.Family == name).ToArray();
+        Assert.All(rows, row => Assert.Equal(family.OperationPrefix, row.Prefix));
+        Assert.Equal(rows.Sum(row => row.Names.Length), rows.SelectMany(row => row.Names).Distinct(StringComparer.Ordinal).Count());
+    }
+
+    [Fact]
+    public void Every_pinned_family_is_a_ported_family()
+        => Assert.All(PinnedFamilyNames.Keys, name => Assert.Contains(PortedFamilies.All, family => family.Name == name));
+
+    [Fact]
+    public void Root_rows_partition_Names()
+    {
+        var root = WorkerOperations.Facades.Where(row => row.Prefix.Length == 0).SelectMany(row => row.Names).ToArray();
+        Assert.Equal(root.Length, root.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(WorkerOperations.Names.OrderBy(name => name, StringComparer.Ordinal), root.OrderBy(name => name, StringComparer.Ordinal));
+        Assert.All(WorkerOperations.Facades.Where(row => row.Prefix.Length == 0), row => Assert.Equal("", row.Family));
+    }
+
+    [Fact]
+    public void Rows_outside_root_and_families_are_the_pinned_direct_operations()
+    {
+        var direct = WorkerOperations.Facades
+            .Where(row => row.Prefix.Length != 0 && PortedFamilies.All.All(family => family.Name != row.Family))
+            .SelectMany(row => row.Names.Select(name => row.Prefix + "." + name)).ToArray();
+        Assert.Equal(PinnedDirectOperations, direct);
+        Assert.All(WorkerOperations.Facades.Where(row => row.Prefix.Length != 0 && PortedFamilies.All.All(family => family.Name != row.Family)),
+            row => Assert.Equal(row.Prefix, row.Family));
+    }
+
+    [Fact]
+    public void No_prefix_registers_a_name_twice_and_every_row_has_a_facade_type()
+    {
+        var keys = WorkerOperations.Facades.SelectMany(row => row.Names.Select(name => row.Prefix + "." + name)).ToArray();
+        Assert.Equal(keys.Length, keys.Distinct(StringComparer.Ordinal).Count());
+        Assert.All(WorkerOperations.Facades, row =>
+        {
+            Assert.NotEmpty(row.Names);
+            Assert.Matches("^[A-Za-z][A-Za-z0-9]*(\\.[A-Za-z][A-Za-z0-9]*)+$", row.Facade);
+        });
+    }
+
+    [Fact]
+    public void FacadeOf_resolves_shared_names_by_prefix()
+    {
+        Assert.Equal("TiaMcp.Adapters.PlcFoundationEngine", WorkerOperations.FacadeOf("plc-online", "ExecuteOnline"));
+        Assert.Equal("TiaMcp.PlcWorker.ProjectTextProbeWorker", WorkerOperations.FacadeOf("diagnostics", "ReadProbeProjectTexts"));
+        Assert.Equal("TiaMcp.PlcWorker.Runtime.PlcSimAdvancedAdapter", WorkerOperations.FacadeOf("runtime-channels", "ExecutePlcSimAdvanced"));
+        Assert.Equal(WorkerOperations.FacadeOf("hardware-devices", "HardwareReadCommunicationConnections"),
+            WorkerOperations.FacadeOf("hardware-network", "HardwareReadCommunicationConnections"));
+        Assert.Throws<InvalidOperationException>(() => WorkerOperations.FacadeOf("", "ExecuteOnline"));
+    }
+
+    public static IEnumerable<object[]> Releases() => TiaMcp.Versioning.TiaVersionCatalog.Runnable.Select(release => new object[] { release.Key });
+
+    [Theory, MemberData(nameof(Releases))]
+    public void A_release_dispatches_every_non_family_row_and_only_its_available_families(string release)
+    {
+        var rows = WorkerOperations.FacadesFor(release).ToArray();
+        Assert.All(WorkerOperations.Facades.Where(row => PortedFamilies.All.All(family => family.Name != row.Family)), row => Assert.Contains(row, rows));
+        Assert.All(PortedFamilies.All, family => Assert.Equal(family.Available(release) && WorkerOperations.FamilyNames(family.Name).Length != 0,
+            rows.Any(row => row.Family == family.Name)));
+    }
+}

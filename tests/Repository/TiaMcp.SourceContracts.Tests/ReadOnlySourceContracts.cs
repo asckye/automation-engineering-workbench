@@ -469,10 +469,48 @@ public sealed class ReadOnlySourceContracts
         foreach (var path in Directory.EnumerateFiles(simulation, "*.cs")) Assert.Contains(Path.GetFullPath(path), files);
         Assert.Equal(files.Count, files.Distinct().Count()); foreach (var path in files) Assert.True(File.Exists(path), path);
         foreach (var folder in new[] { "Native", "Policy" }) foreach (var path in Directory.EnumerateFiles(Path.Combine(Root, "src/Adapters", folder), "*.cs", SearchOption.AllDirectories)) Assert.Contains(Path.GetFullPath(path), files);
-        var code = string.Join("\n", files.Where(p => Path.GetFileName(p) != "OpennessAdapter.cs").Select(Repository.ReadSource));
-        var operations = Regex.Matches(Read("src/PlcWorker/WorkerOperations.cs"), "\"([A-Z][A-Za-z]+)\"").Select(m => m.Groups[1].Value).ToHashSet();
-        var methods = Regex.Matches(code, @"public\s+(?:[\w<>?\[\],]+\s+)+([A-Za-z]+)\s*\(").Select(m => m.Groups[1].Value).ToHashSet();
-        Assert.Empty(operations.Except(methods));
+        // Every worker registry row (WorkerOperations.Facades) names public methods declared in the source of that row's facade type:
+        // the adapter sources for the engine rows, the PLCSIM Advanced sources for F04 and the worker's ProjectTextProbeWorker.cs.
+        string table = Read("src/PlcWorker/WorkerOperations.cs");
+        static string Between(string text, string start, string end)
+        {
+            string tail = text[(text.IndexOf(start, StringComparison.Ordinal) + start.Length)..];
+            return tail[..tail.IndexOf(end, StringComparison.Ordinal)];
+        }
+        string engine = Regex.Match(table, "private static readonly string Engine = \"([^\"]+)\";").Groups[1].Value;
+        var rows = Regex.Matches(Between(table, "internal static readonly WorkerFacade[] Facades = {", "};"),
+                @"new WorkerFacade\(\s*""([^""]*)"",\s*""([^""]*)"",\s*(Engine|""[^""]+""),([^)]*)\)")
+            .Select(m => (Prefix: m.Groups[1].Value, Facade: m.Groups[3].Value == "Engine" ? engine : m.Groups[3].Value.Trim('"'),
+                Names: Regex.Matches(m.Groups[4].Value, "\"([A-Za-z0-9]+)\"").Select(n => n.Groups[1].Value).ToArray())).ToArray();
+        Assert.NotEmpty(engine);
+        Assert.Equal(Regex.Matches(table, @"new WorkerFacade\(").Count, rows.Length);
+        var facadeSources = files.Where(p => Path.GetFileName(p) != "OpennessAdapter.cs")
+            .Append(Path.GetFullPath(Path.Combine(Root, "src/PlcWorker/ProjectTextProbeWorker.cs"))).Distinct().ToArray();
+        HashSet<string> FacadeMethods(string facade)
+        {
+            string ns = facade[..facade.LastIndexOf('.')], type = facade[(facade.LastIndexOf('.') + 1)..];
+            var sources = facadeSources.Select(Repository.ReadSource)
+                .Where(s => Regex.IsMatch(s, @"\bclass\s+" + type + @"\b") && Regex.IsMatch(s, @"\bnamespace\s+" + Regex.Escape(ns) + @"\s*[;{]"))
+                .ToArray();
+            Assert.True(sources.Length > 0, "No source declares the registry facade " + facade);
+            return Regex.Matches(string.Join("\n", sources), @"public\s+(?:[\w<>?\[\],]+\s+)+([A-Za-z][A-Za-z0-9]*)\s*\(")
+                .Select(m => m.Groups[1].Value).ToHashSet();
+        }
+        foreach (var row in rows)
+        {
+            var declared = FacadeMethods(row.Facade);
+            Assert.True(row.Names.Length > 0, "Registry row without names: " + row.Prefix + " " + row.Facade);
+            foreach (var name in row.Names) Assert.True(declared.Contains(name), row.Facade + " declares no public " + name + " (row " + row.Prefix + ")");
+        }
+        // Every quoted operation name in WorkerOperations.cs belongs to a row, except the two simulator reads that IsSimulatorRead
+        // inspects inside the F04 request; those must be public methods of the F04 facade itself.
+        var operations = Regex.Matches(table, "\"([A-Z][A-Za-z]+)\"").Select(m => m.Groups[1].Value).ToHashSet();
+        var simulatorReads = Regex.Matches(Between(table, "IsSimulatorRead(JsonObject? request)", ";"), "\"([A-Z][A-Za-z]+)\"")
+            .Select(m => m.Groups[1].Value).ToHashSet();
+        Assert.Equal(new[] { "ReadPlcSimAdvancedInstances", "ReadPlcSimAdvancedTags" }, simulatorReads.Order(StringComparer.Ordinal));
+        Assert.Empty(operations.Except(rows.SelectMany(row => row.Names)).Except(simulatorReads));
+        var simulator = FacadeMethods(rows.Single(row => row.Prefix == "runtime-channels" && row.Names.Contains("ExecutePlcSimAdvanced")).Facade);
+        Assert.Empty(simulatorReads.Except(simulator));
         var native = Read("src/Adapters/Native/Plc/PlcSupplementaryRead.cs");
         Count(native, "PlcSupplementaryReadPolicy.RequireRelease(ReleaseKey", 2); Count(native, "PlcSupplementaryReadPolicy.ReadSnapshot(", 2);
         Excludes(native, ".ForceTables", "GetType().Get", "GetAttributeInfos", "GetAttribute(", "SetAttribute(", "IEngineeringObject", "NativeCalls.Attribute(", "NativeCalls.SetAttribute(");

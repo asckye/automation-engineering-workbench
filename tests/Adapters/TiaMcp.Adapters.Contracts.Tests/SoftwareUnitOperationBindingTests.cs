@@ -85,14 +85,14 @@ public sealed class SoftwareUnitOperationBindingTests
     [Fact]
     public void ActualModuleRegistrationBindsScopeArgumentsWithoutExposingHelpersOrChangingLegacySignatures()
     {
-        var methods = WorkerOperationModule.Register(new[] { new WorkerOperationModule("", typeof(Facade),
+        var methods = WorkerOperationModule.Register(new[] { new WorkerOperationModule("", typeof(Facade), () => new Facade(),
             new[] { "ListTags", "ImportBlocks", "ReadState" }) });
         Assert.Equal(new[] { "ImportBlocks", "ListTags", "ReadState" }, methods.Keys.OrderBy(name => name));
         Assert.Equal(2, typeof(Facade).GetMethod("ListTags")!.GetParameters().Length);
         Assert.Equal(5, typeof(Facade).GetMethod("ImportBlocks")!.GetParameters().Length);
         var facade = new Facade();
-        object? Invoke(string name, object arguments) => methods[name].Invoke(facade,
-            WorkerJson.Arguments(methods[name].GetParameters(), WorkerJson.ParseArguments(JsonSerializer.Serialize(arguments))));
+        object? Invoke(string name, object arguments) => methods[name].Method.Invoke(facade,
+            WorkerJson.Arguments(methods[name].Method.GetParameters(), WorkerJson.ParseArguments(JsonSerializer.Serialize(arguments))));
         Assert.Equal("selected", Invoke("ListTags", new { plc = "PLC", table = "Tags", unitName = "Unit A/B" }));
         Assert.Equal("Unit A/B", facade.Unit);
         Assert.Equal("all", Invoke("ListTags", new { plc = "PLC", table = "", includeUnits = true }));

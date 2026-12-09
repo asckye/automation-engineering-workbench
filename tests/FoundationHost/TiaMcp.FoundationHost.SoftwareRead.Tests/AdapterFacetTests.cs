@@ -17,6 +17,11 @@ public sealed class AdapterFacetTests
         from failure in new[] { false, true }
         select new object[] { facet, method.Name, defaults, failure };
 
+    // A facet member that is a root worker operation resolves its facade through the worker registry; the other members stay on the
+    // session owner, the facade of the ReadState row.
+    private static string NativeFacade(string name) => TiaMcp.PlcWorker.WorkerOperations.FacadeOf("",
+        TiaMcp.PlcWorker.WorkerOperations.Facades.Any(row => row.Prefix.Length == 0 && row.Names.Contains(name)) ? name : "ReadState");
+
     [Theory]
     [MemberData(nameof(Operations))]
     public void ForwardsOnceWithIdenticalArgumentsResultExceptionAndThread(Type facet, string name, bool defaults, bool failure)
@@ -24,7 +29,7 @@ public sealed class AdapterFacetTests
         var engine = new PlcFoundationEngine();
         var adapter = new OpennessAdapter(engine);
         var method = facet.GetMethod(name)!;
-        var native = typeof(PlcFoundationEngine).GetMethod(name)!;
+        var native = typeof(OpennessAdapter).Assembly.GetType(NativeFacade(name), true)!.GetMethod(name)!;
         Assert.Equal(native.ReturnType, method.ReturnType);
         var parameters = method.GetParameters();
         Assert.Equal(native.GetParameters().Select(p => (p.Name, p.ParameterType, p.DefaultValue)),

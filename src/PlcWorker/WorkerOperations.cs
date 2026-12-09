@@ -16,40 +16,103 @@ namespace TiaMcp.PlcWorker
             IsSimulatorRead(name, arguments) || IsReadOnly(name);
         internal static string[] FamilyTools(TiaMcp.Adapters.Contracts.PortedFamilies.Family family)
             => TiaMcp.Adapters.Contracts.PortedFamilies.WorkerTools(family);
-        internal static string[] FamilyNames(string family) => family == "F04" ? new[] { "ExecutePlcSimAdvanced" } : family == "F22" ? new[] { "ExecuteOnline"
-        } : family == "F29" ? new[] { "ExecuteSivarc" } : family == "F31" ? new[] { "ExecuteStartdrive", "ExecuteDcc" } : family == "F30" ? new[] {
-            "ExecuteSafety", "ExecuteSafetyValidation" } : (family == "F32" || family == "F34") ? new[] { "ExecuteOptionalProduct" } : family == "F05" ? new[] {
-            "ReadPortalInfo", "ConnectIsolatedPortal", "EnsureOpennessUserGroup", "ReadProjectLifecycleBinding", "ArchiveSaveProjectCopy",
-                "ArchiveSavedProject", "RetrieveProjectArchive", "ExecuteMultiuserSession", "ValidateAutomationContext", "ExecuteProjectScaffoldPrimitive"
-        } : family == "F07" ? new[] {
-            "ReadProjectProtection", "ExecuteProjectUsers", "ExecuteCertificate", "ExecuteSecurityDeep", "ExecuteDeviceUsers", "ExecuteHardwareSecurity" }
-            : family == "F33" ? new[] { "ExecuteVersionControl", "ExecuteTeamcenter" } : family == "F26" ? new[] {
-            "ExecuteUnifiedHmi", "ExecuteUnifiedHmiMetadata" } : family == "F27" ? new[] { "ExecuteUnified" } : family == "F28" ? new[] {
-            "ExecuteUnified", "ReleaseUnifiedReadCursor" } : (family == "F24" || family == "F25") ? new[] { "ExecuteHmi" }
-            : (family == "F10" || family == "F14" || family == "F15") ? new[] { "ExecutePlcB5" } : family == "F23" ? new[] { "ExecuteLibrary" }
-            : family == "F06" ? new[] {
-            "ExecuteEngineeringServices", "BeginEngineeringTransaction", "ReadEngineeringTransaction", "CommitEngineeringTransaction",
-                "DisposeEngineeringTransaction"
-        } : family == "F35" ? new[] { "ExecuteOpennessReflection" }
-            : (family == "F08" || family == "F09" || family == "F11" || family == "F12" || family == "F13" || family == "F16" || family == "F17")
-            ? family == "F09" ? new[] { "ExecutePlcOrganisation", "SeedReferenceHmi" } : new[] { "ExecutePlcOrganisation" } : family == "F19" ? new[] {
-            "ReadHardwareIoAddresses", "DescribeHardwareIoChildren", "SetHardwareIoAddress",
-            "ReadHardwareAddressing", "UpdateHardwareAddress", "ReadHardwareIpAddress"
-        } : family == "F18" ? new[] {
-            "HardwareCreateDevice", "HardwareCreateCatalogDevice", "HardwareCreateGsdDevice", "HardwareCreateDeviceFallback",
+        // One row binds operation names under one wire prefix ("" for the root) to one compiled facade type. Several rows may share a
+        // prefix or a family; FamilyNames(family) is the concatenation of that family's rows in table order. Type names are strings
+        // because the host links this file without the worker or adapter assemblies.
+        internal sealed class WorkerFacade
+        {
+            internal WorkerFacade(string prefix, string family, string facade, params string[] names)
+            { Prefix = prefix; Family = family; Facade = facade; Names = names; }
+            internal string Prefix { get; }
+            internal string Family { get; }
+            internal string Facade { get; }
+            internal string[] Names { get; }
+        }
+        private static readonly string Engine = "TiaMcp.Adapters.PlcFoundationEngine";
+        internal static readonly WorkerFacade[] Facades = {
+            new WorkerFacade("", "", Engine,
+                "SearchHardwareCatalog", "ReadState", "ReadPortalProcessProjects", "ReadPortalConnectReadiness", "ReadWatchTableNames",
+                "ReadTechnologyObjects", "PlanPlcExternalSourceImport", "DeletePlcExternalSource", "AddDeviceWithFallback", "ImportPlcExternalSource",
+                "GenerateBlocksFromExternalSource", "ReadSoftwareInfo", "ReadSoftwareTree", "ReadBlockInfo", "ReadTypeInfo", "ReadExternalSourceNames",
+                "Attach", "Disconnect", "ListProjects", "BindProject", "OpenProject", "CreateProject", "SaveProject", "CloseProject", "ReadProjectTree",
+                "ReadBlocks", "ReadBlockHierarchy", "ReadTypes", "ReadTagTableNames", "ListTags", "ListUserConstants", "ListSystemConstants",
+                "ImportFromDocuments", "ImportBlocksFromDocuments", "ImportBlocksFromDirectory", "ImportPlcProgramFromDirectory", "ExportAsDocuments",
+                "ExportBlocksAsDocuments", "ExportPlcWatchTable", "ExportTechnologyObject", "ExportBlocks", "ExportTypes", "ExportTagTables",
+                "ExportBlock", "ExportType", "ExportTagTable", "ImportBlocks", "ImportTypes", "ImportTagTables", "CreateTagTable", "CreateTag",
+                "CreateUserConstant", "CompileSoftware"),
+            new WorkerFacade("plc-paging", "plc-paging", Engine, "ReadBlockPage"),
+            new WorkerFacade("plc-analysis", "plc-analysis", Engine, "ExportBlockDocument"),
+            new WorkerFacade("diagnostics", "diagnostics", Engine, "ReadProbePortalInfo", "ReadProbeSivarc", "ExecuteProbeMasterCopy",
+                "ExportProbeAlarmTextLists"),
+            new WorkerFacade("diagnostics", "diagnostics", "TiaMcp.PlcWorker.ProjectTextProbeWorker", "ReadProbeProjectTexts"),
+            new WorkerFacade("runtime-channels", "F04", "TiaMcp.PlcWorker.Runtime.PlcSimAdvancedAdapter", "ExecutePlcSimAdvanced"),
+            new WorkerFacade("plc-online", "F22", Engine, "ExecuteOnline"),
+            new WorkerFacade("sivarc", "F29", Engine, "ExecuteSivarc"),
+            new WorkerFacade("startdrive", "F31", Engine, "ExecuteStartdrive"),
+            new WorkerFacade("startdrive", "F31", Engine, "ExecuteDcc"),
+            new WorkerFacade("plc-safety", "F30", Engine, "ExecuteSafety"),
+            new WorkerFacade("plc-safety", "F30", Engine, "ExecuteSafetyValidation"),
+            new WorkerFacade("cfc-charts", "F32", Engine, "ExecuteOptionalProduct"),
+            new WorkerFacade("optional-products", "F34", Engine, "ExecuteOptionalProduct"),
+            new WorkerFacade("project-lifecycle", "F05", Engine,
+                "ReadPortalInfo", "ConnectIsolatedPortal", "EnsureOpennessUserGroup", "ReadProjectLifecycleBinding", "ArchiveSaveProjectCopy",
+                "ArchiveSavedProject", "RetrieveProjectArchive", "ExecuteMultiuserSession", "ValidateAutomationContext", "ExecuteProjectScaffoldPrimitive"),
+            new WorkerFacade("project-security", "F07", Engine,
+                "ReadProjectProtection", "ExecuteProjectUsers", "ExecuteCertificate", "ExecuteSecurityDeep", "ExecuteDeviceUsers", "ExecuteHardwareSecurity"),
+            new WorkerFacade("version-control", "F33", Engine, "ExecuteVersionControl"),
+            new WorkerFacade("version-control", "F33", Engine, "ExecuteTeamcenter"),
+            new WorkerFacade("hmi-unified", "F26", Engine, "ExecuteUnifiedHmi", "ExecuteUnifiedHmiMetadata"),
+            new WorkerFacade("hmi-unified-model", "F27", Engine, "ExecuteUnified"),
+            new WorkerFacade("hmi-unified-exchange", "F28", Engine, "ExecuteUnified", "ReleaseUnifiedReadCursor"),
+            new WorkerFacade("hmi-generic", "F24", Engine, "ExecuteHmi"),
+            new WorkerFacade("hmi-classic", "F25", Engine, "ExecuteHmi"),
+            new WorkerFacade("plc-documents", "F10", Engine, "ExecutePlcB5"),
+            new WorkerFacade("plc-alarms", "F14", Engine, "ExecutePlcB5"),
+            new WorkerFacade("plc-opcua", "F15", Engine, "ExecutePlcB5"),
+            new WorkerFacade("libraries", "F23", Engine, "ExecuteLibrary"),
+            new WorkerFacade("engineering-services", "F06", Engine,
+                "ExecuteEngineeringServices", "BeginEngineeringTransaction", "ReadEngineeringTransaction", "CommitEngineeringTransaction",
+                "DisposeEngineeringTransaction"),
+            new WorkerFacade("openness-reflection", "F35", Engine, "ExecuteOpennessReflection"),
+            new WorkerFacade("plc-organisation", "F08", Engine, "ExecutePlcOrganisation"),
+            new WorkerFacade("plc-software", "F09", Engine, "ExecutePlcOrganisation", "SeedReferenceHmi"),
+            new WorkerFacade("plc-sources", "F11", Engine, "ExecutePlcOrganisation"),
+            new WorkerFacade("plc-watch", "F12", Engine, "ExecutePlcOrganisation"),
+            new WorkerFacade("plc-technology", "F13", Engine, "ExecutePlcOrganisation"),
+            new WorkerFacade("plc-integrity", "F16", Engine, "ExecutePlcOrganisation"),
+            new WorkerFacade("plc-compile", "F17", Engine, "ExecutePlcOrganisation"),
+            new WorkerFacade("hardware-addressing", "F19", Engine,
+                "ReadHardwareIoAddresses", "DescribeHardwareIoChildren", "SetHardwareIoAddress", "ReadHardwareAddressing", "UpdateHardwareAddress",
+                "ReadHardwareIpAddress"),
+            new WorkerFacade("hardware-devices", "F18", Engine,
+                "HardwareCreateDevice", "HardwareCreateCatalogDevice", "HardwareCreateGsdDevice", "HardwareCreateDeviceFallback",
                 "HardwareLegacySearchInstalledGsdDevices", "HardwareLegacySearchHardwareCatalog", "HardwareDescribeDevices", "HardwareDescribeDeviceAt",
                 "HardwareDescribeItemAt", "HardwareReadItemTree", "HardwareReadPlcNames", "HardwareLegacySetDeviceItemAttribute",
                 "HardwareLegacySetCpuCommonSettings", "HardwareLegacyDumpDeviceAttributes", "HardwareReadPlugLocations", "HardwarePlugModule",
                 "HardwareManageHardwareObject", "HardwareReadCommunicationConnections", "HardwareManageCommunicationConnection",
                 "HardwareExchangeSystemDiagnosticsSettings", "HardwareReadHardwareFeatures", "HardwareManageDeviceServiceObjects",
-                "HardwareManageHardwareUtilities", "HardwareManageDeviceUserGroup"
-        } : family == "F20" ? new[] {
-            "HardwareReadIoSystems", "HardwareManageIoSystem", "HardwareReadNetworkDomains", "HardwareManageNetworkDomain", "HardwareReadTransferAreas",
+                "HardwareManageHardwareUtilities", "HardwareManageDeviceUserGroup"),
+            new WorkerFacade("hardware-network", "F20", Engine,
+                "HardwareReadIoSystems", "HardwareManageIoSystem", "HardwareReadNetworkDomains", "HardwareManageNetworkDomain", "HardwareReadTransferAreas",
                 "HardwareManageTransferArea", "HardwareReadDeviceItemChannels", "HardwareUpdateDeviceItemChannel", "HardwareManagePortInterconnection",
                 "HardwareGetProjectTopology", "HardwareEnsureSubnet", "HardwareAttachDeviceNodeToSubnet", "ReadHardwareOwnerCandidates",
                 "ReadHardwareWhitelistedServices", "HardwareGetDeviceItemNetworkInfo", "HardwareProbeConnectDeviceNodesToSubnet",
-                "HardwareReadCommunicationConnections", "HardwareManageCommunicationConnection"
-        } : family == "F21" ? new[] { "ExportHardwareAml", "ImportHardwareAml" } : Array.Empty<string>();
+                "HardwareReadCommunicationConnections", "HardwareManageCommunicationConnection"),
+            new WorkerFacade("hardware-aml", "F21", Engine, "ExportHardwareAml", "ImportHardwareAml")
+        };
+        // The rows a release dispatches: every non-family row, and the rows of the ported families available in that release.
+        internal static IEnumerable<WorkerFacade> FacadesFor(string release) => Facades.Where(row =>
+            TiaMcp.Adapters.Contracts.PortedFamilies.All.FirstOrDefault(family => family.Name == row.Family) is not { } family
+            || family.Available(release));
+        internal static string[] FamilyNames(string family) => Facades.Where(row => row.Family == family).SelectMany(row => row.Names).ToArray();
+        // The compiled facade type that serves one operation name under one prefix.
+        internal static string FacadeOf(string prefix, string name)
+            => Facades.Single(row => row.Prefix == prefix && Array.IndexOf(row.Names, name) >= 0).Facade;
+        // Reviewed operations whose "<name>Scoped" overload binds the extended scope arguments under the legacy wire name.
+        internal static readonly HashSet<string> ScopedOperations = new HashSet<string>(StringComparer.Ordinal) {
+            "ListTags", "ListUserConstants", "ListSystemConstants", "ExportBlock", "ExportType", "ExportTagTable",
+            "ImportBlocks", "ImportTypes", "ImportTagTables", "CompileSoftware", "Attach"
+        };
         internal static bool IsFamilyOperation(string name)
         {
             foreach (var family in TiaMcp.Adapters.Contracts.PortedFamilies.All)

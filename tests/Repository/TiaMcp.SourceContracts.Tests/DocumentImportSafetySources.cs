@@ -54,7 +54,7 @@ public sealed class DocumentImportSafetySources
         var worker = Path.Combine(ROOT, "src/PlcWorker");
         var program = Read(Path.Combine(worker, "FoundationWorkerDispatcher.cs"));
         Assert.DoesNotContain("sessionOutcome.RequireUsable", program, StringComparison.Ordinal);
-        Assert.True(Find(program, "MutationIdentityPolicy.ValidateTarget") < Find(program, "method.Invoke(engine, call)"));
+        Assert.True(Find(program, "MutationIdentityPolicy.ValidateTarget") < Find(program, "method.Invoke(provider(), call)"));
         Assert.Contains("if (result is IWorkerOperationReply reply && !readOnly && reply.OutcomeUnknown)", program, StringComparison.Ordinal);
         Assert.Contains("sessionOutcome.MarkUncertain();", program, StringComparison.Ordinal);
         var batch_reply = Read(Path.Combine(ROOT, "src/Adapters.Contracts/PlcExchange/PlcBatchDocumentImportContracts.cs"));

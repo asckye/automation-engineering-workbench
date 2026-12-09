@@ -93,7 +93,7 @@ internal static class WorkerObservations
 #endif
             FixGroup = engine.EnsureOpennessUserGroup,
             ReflectionType = typeof(PlcFoundationEngine).Assembly.GetType("TiaMcp.Adapters.Reflection.OpennessReflection")!, ReflectionProbe =
-                typeof(PlcFoundationEngine).GetMethod("ExecuteOnline") != null,
+                typeof(PlcFoundationEngine).Assembly.GetType(WorkerOperations.FacadeOf("plc-online", "ExecuteOnline"))?.GetMethod("ExecuteOnline") != null,
             ToolNames = () => throw new NotSupportedException("The host owns the tool roster."),
             Session = (name, values) => {
                 switch (name)

@@ -25,7 +25,7 @@ public sealed class WorkerOperationModuleTests
     [Fact]
     public void Compile_wire_name_uses_optional_scoped_signature_and_retains_legacy_defaults()
     {
-        var methods = new WorkerOperationModule("", typeof(CompileFacade), new[] { "CompileSoftware" }).Methods;
+        var methods = new WorkerOperationModule("", typeof(CompileFacade), () => new CompileFacade(), new[] { "CompileSoftware" }).Methods;
         var method = Assert.Single(methods).Value;
         Assert.Equal("CompileSoftwareScoped", method.Name);
         Assert.Equal(new[] { "softwarePath", "password", "dryRun", "scope", "scopePath", "unitName" }, method.GetParameters().Select(p => p.Name));
@@ -46,7 +46,7 @@ public sealed class WorkerOperationModuleTests
     [Fact]
     public void Attach_wire_name_restores_secondary_context_with_legacy_pid_signature_intact()
     {
-        var methods = new WorkerOperationModule("", typeof(AttachFacade), new[] { "Attach" }).Methods;
+        var methods = new WorkerOperationModule("", typeof(AttachFacade), () => new AttachFacade(), new[] { "Attach" }).Methods;
         var method = Assert.Single(methods).Value;
         Assert.Equal("AttachScoped", method.Name);
         Assert.Equal(new[] { "processId", "recordedSecondaryProjectFile", "recordedSecondaryProcessId", "recordedSecondaryProcessStartTicks" },
@@ -65,11 +65,11 @@ public sealed class WorkerOperationModuleTests
     public void LegacyAndFamilyModulesKeepExactWireNames()
     {
         var methods = WorkerOperationModule.Register(new[] {
-            new WorkerOperationModule("", typeof(Facade), new[] { "Read" }),
-            new WorkerOperationModule("hardware-addresses", typeof(Facade), new[] { "Write" })
+            new WorkerOperationModule("", typeof(Facade), () => new Facade(), new[] { "Read" }),
+            new WorkerOperationModule("hardware-addresses", typeof(Facade), () => new Facade(), new[] { "Write" })
         });
         Assert.Equal(new[] { "Read", "hardware-addresses.Write" }, methods.Keys);
-        Assert.Equal("read", methods["Read"].Invoke(new Facade(), Array.Empty<object>()));
+        Assert.Equal("read", methods["Read"].Method.Invoke(new Facade(), Array.Empty<object>()));
         Assert.False(methods.ContainsKey("Unregistered"));
         Assert.False(methods.ContainsKey("read"));
         Assert.False(methods.ContainsKey("Write"));
@@ -81,14 +81,63 @@ public sealed class WorkerOperationModuleTests
     [InlineData("Static")]
     [InlineData("ToString")]
     public void MissingOrUnownedMethodsFailRegistration(string name)
-        => Assert.Throws<InvalidOperationException>(() => new WorkerOperationModule("hardware", typeof(Facade), new[] { name }));
+        => Assert.Throws<InvalidOperationException>(() => new WorkerOperationModule("hardware", typeof(Facade), () => new Facade(), new[] { name }));
 
     [Fact]
     public void DuplicateWireNamesFailBeforeDispatch()
         => Assert.Throws<ArgumentException>(() => WorkerOperationModule.Register(new[] {
-            new WorkerOperationModule("hardware", typeof(Facade), new[] { "Read" }),
-            new WorkerOperationModule("hardware", typeof(Facade), new[] { "Read" })
+            new WorkerOperationModule("hardware", typeof(Facade), () => new Facade(), new[] { "Read" }),
+            new WorkerOperationModule("hardware", typeof(Facade), () => new Facade(), new[] { "Read" })
         }));
+
+    private sealed class OtherFacade
+    {
+        public string Read() => "other";
+        public string Probe() => "probe";
+    }
+
+    private static WorkerOperations.WorkerFacade Row(string prefix, Type facade, params string[] names)
+        => new WorkerOperations.WorkerFacade(prefix, prefix, facade.FullName!, names);
+
+    [Fact]
+    public void Registry_binds_several_rows_per_prefix_and_shared_names_under_two_prefixes_to_their_own_instances()
+    {
+        var facade = new Facade();
+        var other = new OtherFacade();
+        var methods = WorkerOperationModule.Register(WorkerOperationModule.Bind(new[] {
+            Row("diagnostics", typeof(Facade), "Read"), Row("diagnostics", typeof(OtherFacade), "Probe"),
+            Row("hardware-network", typeof(OtherFacade), "Read") }, new[] {
+            (typeof(Facade), (Func<object>)(() => facade), false), (typeof(OtherFacade), () => other, false) }));
+        Assert.Equal(new[] { "diagnostics.Probe", "diagnostics.Read", "hardware-network.Read" }, methods.Keys.OrderBy(name => name));
+        Assert.Equal("read", methods["diagnostics.Read"].Method.Invoke(methods["diagnostics.Read"].Instance(), Array.Empty<object>()));
+        Assert.Same(other, methods["diagnostics.Probe"].Instance());
+        Assert.Equal("other", methods["hardware-network.Read"].Method.Invoke(methods["hardware-network.Read"].Instance(), Array.Empty<object>()));
+    }
+
+    [Fact]
+    public void Registry_refuses_at_start_up_an_instance_whose_type_differs_from_its_row()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => WorkerOperationModule.Bind(new[] { Row("diagnostics", typeof(Facade), "Read") },
+            new[] { (typeof(Facade), (Func<object>)(() => new OtherFacade()), false) }));
+        Assert.Contains(typeof(OtherFacade).FullName!, error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Registry_refuses_a_row_without_a_bound_facade()
+        => Assert.Throws<InvalidOperationException>(() => WorkerOperationModule.Bind(new[] { Row("diagnostics", typeof(OtherFacade), "Probe") },
+            new[] { (typeof(Facade), (Func<object>)(() => new Facade()), false) }));
+
+    [Fact]
+    public void Registry_creates_a_lazy_facade_only_when_provided_and_checks_its_type_then()
+    {
+        int created = 0;
+        var modules = WorkerOperationModule.Bind(new[] { Row("runtime-channels", typeof(Facade), "Read") },
+            new[] { (typeof(Facade), (Func<object>)(() => { created++; return new OtherFacade(); }), true) });
+        var methods = WorkerOperationModule.Register(modules);
+        Assert.Equal(0, created);
+        Assert.Throws<InvalidOperationException>(() => methods["runtime-channels.Read"].Instance());
+        Assert.Equal(1, created);
+    }
 
     [Fact]
     public void ExistingRepliesExposeTheirOwnUnknownOutcome()

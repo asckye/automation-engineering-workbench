@@ -21,7 +21,9 @@ namespace TiaMcp.PlcWorker
             releaseKey = engine.ReleaseKey;
             policyAssembly = typeof(SafetyLoginFailure).Assembly;
             failureObserved = observedFailure;
-            methods = WorkerOperationModule.Register(new[] { new WorkerOperationModule("", typeof(PlcFoundationEngine),
+            // The facade type comes from the registry row that serves CompileSoftware, as in the product dispatcher.
+            var facade = typeof(FoundationWorkerDispatcher).Assembly.GetType(WorkerOperations.FacadeOf("", "CompileSoftware"), true)!;
+            methods = WorkerOperationModule.Register(new[] { new WorkerOperationModule("", facade, () => engine,
                 new[] { "CompileSoftware", "CompileLegacy", "ManagePlcSafety" }) });
         }
     }

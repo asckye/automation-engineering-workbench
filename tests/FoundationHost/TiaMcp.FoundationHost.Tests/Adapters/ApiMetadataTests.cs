@@ -140,16 +140,23 @@ internal static class ApiMetadataTests
                 var expected=AssemblyName.GetAssemblyName(Path.Combine(apiRoot,directory,md.GetString(nativeRef.Name)+".dll"));
                 check(nativeRef.Version==expected.Version && md.GetBlobBytes(nativeRef.PublicKeyOrToken).SequenceEqual(expected.GetPublicKeyToken()!),"Compiled adapter exact Siemens reference "+key+"/"+expected.Name);
             }
-            var type=md.TypeDefinitions.Select(md.GetTypeDefinition).Single(t=>md.GetString(t.Name)=="PlcFoundationEngine");
+            // The root facade that the worker registry binds each operation to ("<name>Scoped" is bound under its legacy name).
+            TypeDefinition Facade(string operation)
+            {
+                string facadeName=TiaMcp.PlcWorker.WorkerOperations.FacadeOf("",operation.EndsWith("Scoped",StringComparison.Ordinal)
+                    ? operation[..^"Scoped".Length] : operation);
+                return md.TypeDefinitions.Select(md.GetTypeDefinition)
+                    .Single(t=>md.GetString(t.Namespace)+"."+md.GetString(t.Name)==facadeName);
+            }
             foreach(var name in new[]{"ListTags","ListUserConstants","ListSystemConstants"})
             {
-                var method=type.GetMethods().Select(md.GetMethodDefinition).Single(m=>md.GetString(m.Name)==name);
+                var method=Facade(name).GetMethods().Select(md.GetMethodDefinition).Single(m=>md.GetString(m.Name)==name);
                 var names=method.GetParameters().Select(md.GetParameter).Where(p=>p.SequenceNumber>0).Select(p=>md.GetString(p.Name)).ToArray();
                 check(names.SequenceEqual(new[]{"plc","table"}),key+" compiled declaration reader parameter contract "+name);
             }
             foreach(var name in new[]{"ReadBlocks","ReadTypes","ReadBlockHierarchy","ReadTagTableNames","ReadExternalSourceNames"})
             {
-                var method=type.GetMethods().Select(md.GetMethodDefinition).Single(m=>md.GetString(m.Name)==name);
+                var method=Facade(name).GetMethods().Select(md.GetMethodDefinition).Single(m=>md.GetString(m.Name)==name);
                 var parameters=method.GetParameters().Select(md.GetParameter).Where(p=>p.SequenceNumber>0).ToArray();
                 check(md.GetString(parameters[0].Name)=="softwarePath","Real compiled facade parameter "+key+"/"+name);
                 bool filtered=name is "ReadBlocks" or "ReadTypes";
@@ -167,14 +174,14 @@ internal static class ApiMetadataTests
                 ["ImportTypes"]=new[]{"softwarePath","groupPath","importPath","overwrite","dryRun"},
                 ["ImportTagTables"]=new[]{"softwarePath","folderPath","importPath","overwrite","dryRun"}})
             {
-                var method=type.GetMethods().Select(md.GetMethodDefinition).Single(m=>md.GetString(m.Name)==pair.Key);
+                var method=Facade(pair.Key).GetMethods().Select(md.GetMethodDefinition).Single(m=>md.GetString(m.Name)==pair.Key);
                 var parameters=method.GetParameters().Select(md.GetParameter).Where(p=>p.SequenceNumber>0).ToArray();
                 check(parameters.Select(p=>md.GetString(p.Name)).SequenceEqual(pair.Value),"Real exchange facade parameter contract "+key+"/"+pair.Key);
                 check((parameters.Last().Attributes & ParameterAttributes.Optional)!=0,"Real optional preview parameter "+key+"/"+pair.Key);
             }
             foreach (string operation in new[] { "ImportBlocks", "ImportTypes", "ImportTagTables" })
             {
-                var scoped = type.GetMethods().Select(md.GetMethodDefinition).Single(m => md.GetString(m.Name) == operation + "Scoped");
+                var scoped = Facade(operation).GetMethods().Select(md.GetMethodDefinition).Single(m => md.GetString(m.Name) == operation + "Scoped");
                 var parameters = scoped.GetParameters().Select(md.GetParameter).Where(p => p.SequenceNumber > 0).ToArray();
                 var expected = new[] { "softwarePath", operation == "ImportTagTables" ? "folderPath" : "groupPath", "importPath",
                     "overwrite", "dryRun", "unitName", "swImportOptions", "importOptions", "expectedPlanHash" };
@@ -196,7 +203,7 @@ internal static class ApiMetadataTests
                     "bindingOwnedByCaller","confirm","expectedProjectFile"},
                 ["ReadProjectTree"]=Array.Empty<string>()})
             {
-                var method=type.GetMethods().Select(md.GetMethodDefinition).Single(m=>md.GetString(m.Name)==pair.Key);
+                var method=Facade(pair.Key).GetMethods().Select(md.GetMethodDefinition).Single(m=>md.GetString(m.Name)==pair.Key);
                 var names=method.GetParameters().Select(md.GetParameter).Where(p=>p.SequenceNumber>0).Select(p=>md.GetString(p.Name));
                 check(names.SequenceEqual(pair.Value),"Real lifecycle parameter contract "+key+"/"+pair.Key);
             }

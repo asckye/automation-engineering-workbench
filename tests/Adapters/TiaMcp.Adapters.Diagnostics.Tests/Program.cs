@@ -77,7 +77,8 @@ foreach(string key in new[]{"14sp1","15.1","16","17","18","19","20","21"}){
     Check(!workerRefs.Contains("TiaMcp.Logic"),key+" worker has no host policy dependency");
     Check(!workerRefs.Contains("Newtonsoft.Json") && !File.Exists(Path.Combine(folder,"Newtonsoft.Json.dll")),key+" worker payload has no Newtonsoft dependency");
     var types=adapter.TypeDefinitions.Select(h=>adapter.GetTypeDefinition(h)).ToArray();
-    var engine=types.Single(t=>adapter.GetString(t.Name)=="PlcFoundationEngine");
+    string facade=TiaMcp.PlcWorker.WorkerOperations.FacadeOf("","ReadExternalSourceNames");
+    var engine=types.Single(t=>adapter.GetString(t.Namespace)+"."+adapter.GetString(t.Name)==facade);
     Check(engine.GetMethods().Any(h=>adapter.GetString(adapter.GetMethodDefinition(h).Name)=="ReadExternalSourceNames"),key+" latest external-source operation retained");
     Check(types.Any(t=>adapter.GetString(t.Name)=="NativeCallDiagnostics"),key+" runtime present");
     Check(types.Any(t=>adapter.GetString(t.Name)=="GeneratedNativeCalls"),key+" generated wrappers present");

@@ -37,7 +37,7 @@ namespace TiaMcp.PlcWorker
     {
         private readonly PlcFoundationEngine engine;
         private readonly string releaseKey;
-        private readonly Dictionary<string, MethodInfo> methods;
+        private readonly Dictionary<string, (MethodInfo Method, Func<object> Instance)> methods;
         private readonly Action<Exception>? failureObserved;
         private readonly Assembly policyAssembly;
         internal Func<long>? ProcessStartTicks;
@@ -63,20 +63,13 @@ namespace TiaMcp.PlcWorker
 #if HMI_UNIFIED
             TiaMcpServer.Siemens.Services.UnifiedWorkerCodecs.Configure(engine);
 #endif
-            // Only this application's typed facade is reflected; no arbitrary Siemens
-            // type/member names or object handles are accepted on the wire.
-            var modules = new List<WorkerOperationModule> { new WorkerOperationModule("", typeof(PlcFoundationEngine), WorkerOperations.Names) };
-            modules.Add(new WorkerOperationModule("plc-paging", typeof(PlcFoundationEngine), new[] { "ReadBlockPage" }));
-            modules.Add(new WorkerOperationModule("plc-analysis", typeof(PlcFoundationEngine), new[] { "ExportBlockDocument" }));
-            modules.Add(new WorkerOperationModule("diagnostics", typeof(PlcFoundationEngine), new[] { "ReadProbePortalInfo",
-                "ReadProbeSivarc", "ExecuteProbeMasterCopy", "ExportProbeAlarmTextLists" }));
-            modules.Add(new WorkerOperationModule("diagnostics", typeof(ProjectTextProbeWorker), new[] { "ReadProbeProjectTexts" }));
-            foreach (var family in PortedFamilies.All.Where(f => f.Available(releaseKey)))
-                modules
-                    .Add(new WorkerOperationModule(family.OperationPrefix, family.Name == "F04"
-                            ? typeof(plcsim::TiaMcp.PlcWorker.Runtime.PlcSimAdvancedAdapter) : typeof(PlcFoundationEngine), WorkerOperations
-                            .FamilyNames(family.Name)));
-            methods = WorkerOperationModule.Register(modules);
+            // Only this application's typed facades are reflected; no arbitrary Siemens
+            // type/member names or object handles are accepted on the wire. One registry per release binds each row to its instance.
+            var probe = new ProjectTextProbeWorker(engine);
+            methods = WorkerOperationModule.Register(WorkerOperationModule.Bind(WorkerOperations.FacadesFor(releaseKey), new[] {
+                (typeof(PlcFoundationEngine), (Func<object>)(() => engine), false),
+                (probe.GetType(), () => probe, false),
+                (typeof(plcsim::TiaMcp.PlcWorker.Runtime.PlcSimAdvancedAdapter), () => PlcSimAdvancedWorkerModule.Adapter, true) }));
         }
         internal ChannelBinding Observe()
         {
@@ -119,7 +112,8 @@ namespace TiaMcp.PlcWorker
             {
                 var name = request.Method.Substring("adapter.".Length);
                 readOnly=WorkerOperations.IsReadOnly(name);
-                if (!methods.TryGetValue(name, out var method)) throw new NotSupportedException("Unknown foundation operation: " + name);
+                if (!methods.TryGetValue(name, out var binding)) throw new NotSupportedException("Unknown foundation operation: " + name);
+                var (method, provider) = binding;
                 if (WorkerOperations.DisabledProbeReply(name, Environment.GetEnvironmentVariable(WorkerOperations.CrashProbeVariable)) is { } disabledProbe)
                     return ChannelResponse.Success(disabledProbe);
                 var values = WorkerJson.ParseArguments(request.ArgumentsJson);
@@ -191,8 +185,7 @@ namespace TiaMcp.PlcWorker
                 var call = WorkerJson.FacadeArguments(parameters, values);
                 enteredOperation=true;
                 if(name=="Disconnect") disconnectAttempted=true;
-                var result = method.DeclaringType == typeof(ProjectTextProbeWorker)
-                    ? method.Invoke(new ProjectTextProbeWorker(engine), call) : method.Invoke(engine, call);
+                var result = method.Invoke(provider(), call);
                 if(name=="Disconnect") disconnected=true;
                 if (name == "ReadState")
                 {
