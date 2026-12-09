@@ -355,7 +355,7 @@
   },
   "studio-gui": {
     "project": "tests/Studio/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj",
-    "minimumPassed": 2849,
+    "minimumPassed": 2899,
     "maximumSkipped": 4,
     "arguments": []
   }
