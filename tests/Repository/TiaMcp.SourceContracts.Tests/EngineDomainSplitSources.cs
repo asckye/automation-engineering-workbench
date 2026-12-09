@@ -40,7 +40,7 @@ public sealed class EngineDomainSplitSources
     [InlineData("Libraries/LibraryService.Global.cs", "LibraryOperations")]
     [InlineData("Libraries/LibraryService.Manage.cs", "LibraryOperations")]
     [InlineData("Libraries/LibraryService.Selection.cs", "LibraryOperations")]
-    [InlineData("Libraries/LibraryWorker.cs", "LibraryOperations")]
+    [InlineData("Libraries/LibraryOperations.cs", "LibraryOperations")]
     [InlineData("Libraries/LibraryOperations.Ports.cs", "LibraryOperations")]
     public void Moved_file_declares_its_domain_class_only(string file, string type)
     {
