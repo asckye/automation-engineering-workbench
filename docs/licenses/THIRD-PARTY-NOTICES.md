@@ -32,11 +32,11 @@ F28 迁移后的 V19/V20/V21 PLC worker 也使用下表的 Esprima 3.0.5 和 Yam
 
 ## 随包 .NET 运行时（`runtime/dotnet`）
 
-3.3.0 起随包分发 Microsoft .NET 10.0.12 运行时（Microsoft.NETCore.App、Microsoft.AspNetCore.App、Microsoft.WindowsDesktop.App），取自微软官方压缩包 `aspnetcore-runtime-10.0.12-win-x64.zip` 与 `windowsdesktop-runtime-10.0.12-win-x64.zip`，按 [build-tools/bundled-dotnet.json](https://github.com/asckye/automation-engineering-workbench/blob/master/build-tools/bundled-dotnet.json) 记录的 SHA-512 校验后原样展开，不做修改。许可证为 MIT（© .NET Foundation and Contributors），原文与第三方声明随运行时保留在 `runtime/dotnet/LICENSE.txt`、`runtime/dotnet/ThirdPartyNotices.txt`；参见 [DotNet-Foundation-MIT.txt](DotNet-Foundation-MIT.txt)。
+3.3.0 起随包分发 Microsoft .NET 10.0.12 运行时（Microsoft.NETCore.App、Microsoft.AspNetCore.App、Microsoft.WindowsDesktop.App），取自微软官方压缩包 `aspnetcore-runtime-10.0.12-win-x64.zip` 与 `windowsdesktop-runtime-10.0.12-win-x64.zip`，按 [eng/bundled-dotnet.json](https://github.com/asckye/automation-engineering-workbench/blob/master/eng/bundled-dotnet.json) 记录的 SHA-512 校验后原样展开，不做修改。许可证为 MIT（© .NET Foundation and Contributors），原文与第三方声明随运行时保留在 `runtime/dotnet/LICENSE.txt`、`runtime/dotnet/ThirdPartyNotices.txt`；参见 [DotNet-Foundation-MIT.txt](DotNet-Foundation-MIT.txt)。
 
 ## 仅构建期的诊断覆盖工具
 
-`build-tools/native-call-weaver` 使用 [Mono.Cecil 0.11.6](https://www.nuget.org/packages/Mono.Cecil/0.11.6)，作者 Jb Evain，MIT 许可证（[官方源码许可证](https://github.com/jbevain/cecil/blob/0.11.6/LICENSE.txt)）。通过 NuGet 还原，仅处理本项目的 Release 中间程序集；`Mono.Cecil.dll` 和构建工具二进制不随引擎运行目录分发，不修改 Siemens PublicAPI。
+`eng/native-call-weaver` 使用 [Mono.Cecil 0.11.6](https://www.nuget.org/packages/Mono.Cecil/0.11.6)，作者 Jb Evain，MIT 许可证（[官方源码许可证](https://github.com/jbevain/cecil/blob/0.11.6/LICENSE.txt)）。通过 NuGet 还原，仅处理本项目的 Release 中间程序集；`Mono.Cecil.dll` 和构建工具二进制不随引擎运行目录分发，不修改 Siemens PublicAPI。
 
 ## 工作台（`TiaOpenness.exe`）
 
