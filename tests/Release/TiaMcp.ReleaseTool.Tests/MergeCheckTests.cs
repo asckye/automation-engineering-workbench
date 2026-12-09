@@ -169,20 +169,23 @@ public sealed class MergeCheckTests
     [InlineData("src/FoundationHost/FoundationTools.cs", true)]
     [InlineData("src/Logic/Approval/ApprovalSettings.cs", true)]
     [InlineData("eng/msbuild/CodeAnalysis.props", true)]
-    [InlineData("eng/release/PrepareContents.cs", true)]
+    [InlineData("eng/release/Packaging/PrepareContents.cs", true)]
     [InlineData("eng/release/TrendNotice.cs", false)]
     [InlineData("tests/FoundationHost/TiaMcp.Engine.Harness/TestApproval.cs", false)]
     [InlineData("scripts/checks/Test-ReleaseApprovalGate.py", false)]
     [InlineData("scripts/checks/Test-ResourceDiscovery.py", false)]
     [InlineData("eng/release/ApprovalChecks.cs", true)]
-    [InlineData("eng/release/PrepareBuild.cs", true)]
-    [InlineData("eng/release/BundleLayoutChecks.cs", true)]
-    [InlineData("eng/release/BundleManifestRequirements.cs", true)]
-    [InlineData("eng/release/PlcReleaseChecks.cs", true)]
-    [InlineData("eng/release/ReleaseCommands.cs", true)]
-    [InlineData("eng/release/PackageDependencies.cs", true)]
-    [InlineData("eng/release/CheckChangeApprovals.cs", true)]
-    [InlineData("eng/release/MergeCheck.cs", false)]
+    [InlineData("eng/release/Packaging/PrepareBuild.cs", true)]
+    [InlineData("eng/release/Packaging/BundleLayoutChecks.cs", true)]
+    [InlineData("eng/release/Packaging/BundleManifestRequirements.cs", true)]
+    [InlineData("eng/release/Packaging/PlcReleaseChecks.cs", true)]
+    [InlineData("eng/release/Packaging/ReleaseCommands.cs", true)]
+    [InlineData("eng/release/Packaging/PackageDependencies.cs", true)]
+    [InlineData("eng/release/StaticChecks/CheckChangeApprovals.cs", true)]
+    [InlineData("eng/release/Gate/MergeCheck.cs", false)]
+    [InlineData("eng/release/Packaging/PrepareNext.cs", true)]
+    [InlineData("eng/release/Packaging/BundleNext.cs", true)]
+    [InlineData("eng/release/Packaging/ReleasePublisher.cs", false)]
     [InlineData("eng/release/baselines/approved-check-changes.json", false)]
     [InlineData("eng/common/TiaMcp.BuildCommon/ApprovalText.cs", false)]
     [InlineData("src/Core/Protocol/Audit/AuditLog.cs", true)]
@@ -192,6 +195,21 @@ public sealed class MergeCheckTests
         var plan = Select([path]);
         foreach (var key in new[] { "20", "21" })
             Assert.Equal(expected, plan.Checks.Any(check => check.Name == "approval-v" + key + "-host"));
+    }
+
+    [Theory]
+    [InlineData("eng/release/New.cs")]
+    [InlineData("eng/release/Gate/New.cs")]
+    [InlineData("eng/release/Packaging/New.cs")]
+    [InlineData("eng/release/StaticChecks/New.cs")]
+    [InlineData("eng/release/Generators/New.cs")]
+    [InlineData("eng/release/Scorecard/New.cs")]
+    public void ReleaseToolFoldersSelectTheReleaseToolSuiteWithoutGoingWide(string path)
+    {
+        var plan = Select([path]);
+        Assert.False(plan.Wide);
+        Assert.Contains("release-tool", plan.Suites.Keys);
+        Assert.Contains(path, plan.Suites["release-tool"]);
     }
 
     [Theory]

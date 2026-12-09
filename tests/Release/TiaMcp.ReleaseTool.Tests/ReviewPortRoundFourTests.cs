@@ -12,7 +12,7 @@ public sealed class ReviewPortRoundFourTests
     public void RenamedLimitFileKeepsItsOriginalBound()
     {
         const string before = "class SuiteHang { int Timeout => 300; }";
-        var change = new CheckChange("eng/release/NewTimeout.cs", "eng/release/SuiteHang.cs", before, before.Replace("300", "301"));
+        var change = new CheckChange("eng/release/NewTimeout.cs", "eng/release/Gate/SuiteHang.cs", before, before.Replace("300", "301"));
         Assert.Contains(CheckLoosening.Scan([change]), row => row.Path == change.Path && row.Kind == "limit-raised");
     }
 

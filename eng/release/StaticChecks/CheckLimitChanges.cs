@@ -150,11 +150,11 @@ internal static class CheckLimitChanges
     private sealed record Limit(string Member, string Parameters, string Key, LimitPart[] Parts, bool Minimum, int Line);
     internal static readonly (string Path, string Member, bool Minimum)[] Locations =
     [
-        ("eng/release/MergeCheck.cs", "CheckResult", true),
-        ("eng/release/PlcReleaseChecks.cs", "BuildReleaseCountRules", true),
-        ("eng/release/PrepareChecks.cs", "RequirePreparedFoundationApproval", true),
-        ("eng/release/SuiteHang.cs", "Timeout", false),
-        ("eng/release/PublishPrepared.cs", "RemainingMilliseconds", false)
+        ("eng/release/Gate/MergeCheck.cs", "CheckResult", true),
+        ("eng/release/Packaging/PlcReleaseChecks.cs", "BuildReleaseCountRules", true),
+        ("eng/release/Packaging/PrepareChecks.cs", "RequirePreparedFoundationApproval", true),
+        ("eng/release/Gate/SuiteHang.cs", "Timeout", false),
+        ("eng/release/Packaging/PublishPrepared.cs", "RemainingMilliseconds", false)
     ];
 
     private static IEnumerable<Limit> Limits(string source, CheckChange change)

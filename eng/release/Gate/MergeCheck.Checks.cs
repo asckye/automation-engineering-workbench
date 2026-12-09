@@ -71,16 +71,16 @@ internal static partial class MergeCheck
                 "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests" }.Any(dir => Under(path, dir))
             || path is "scripts/checks/Test-ToolUsage.py" or "scripts/checks/tool_usage_checks.py"
                 or "scripts/checks/Test-CampaignInputs.py" or CampaignProgram
-                or "eng/release/CatalogGenerator.cs" or "eng/release/CatalogData.cs"
-                or "eng/release/ToolUsageGenerator.cs" or "eng/release/ToolCountGenerator.cs");
+                or "eng/release/Generators/CatalogGenerator.cs" or "eng/release/Generators/CatalogData.cs"
+                or "eng/release/Generators/ToolUsageGenerator.cs" or "eng/release/Generators/ToolCountGenerator.cs");
         bool approval = all || changes.Any(path =>
             new[] { "src/FoundationHost", "src/ToolPipeline", "src/WorkerChannel", "src/PlcWorker", "src/Adapters",
                 "src/Adapters.Contracts", "src/Shared", "src/Host", "src/Core", "eng/msbuild" }.Any(dir => Under(path, dir))
             || (Under(path, "src") || Under(path, "eng/release")) && path.Contains("Approval", StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith("eng/release/Prepare", StringComparison.Ordinal)
-            || path.StartsWith("eng/release/Bundle", StringComparison.Ordinal)
-            || path is "eng/release/PlcReleaseChecks.cs" or "eng/release/ReleaseCommands.cs"
-                or "eng/release/PackageDependencies.cs");
+            || path.StartsWith("eng/release/Packaging/Prepare", StringComparison.Ordinal)
+            || path.StartsWith("eng/release/Packaging/Bundle", StringComparison.Ordinal)
+            || path is "eng/release/Packaging/PlcReleaseChecks.cs" or "eng/release/Packaging/ReleaseCommands.cs"
+                or "eng/release/Packaging/PackageDependencies.cs");
         if (!transport && !worker && !approval) return;
         var reason = plan.Wide ? "wide change" : string.Join(", ", changes);
         Reason(plan.Builds, "eight-release-table", reason);

@@ -78,6 +78,12 @@ public sealed class WorkbenchLayoutTests
             "eng/release/TiaMcp.ReleaseTool.csproj", "eng/release/Program.cs", "eng/release/dead-reference-policy.json",
             "eng/release/prerelease-translations.json", CheckChangeApprovals.RelativePath, AnalyzerWarnings.BaselinePath, PrereleaseNotes.TranslationsPath })
             Assert.Contains(moved, tracked);
+        // The release tool keeps only its entry point and the shared hash helper at the root; the rest sits in the five folders.
+        Assert.Equal(["eng/release/FileHash.cs", "eng/release/Program.cs"], tracked
+            .Where(path => path.StartsWith("eng/release/", StringComparison.Ordinal) && path.EndsWith(".cs", StringComparison.Ordinal)
+                && !path[12..].Contains('/')).Order(StringComparer.Ordinal));
+        foreach (var folder in new[] { "Gate", "Packaging", "StaticChecks", "Generators", "Scorecard" })
+            Assert.Contains(tracked, path => path.StartsWith("eng/release/" + folder + "/", StringComparison.Ordinal));
         // The old folder name is assembled here so that this file does not match itself.
         string old = "build" + "-tools";
         Assert.DoesNotContain(tracked, path => path.StartsWith(old + "/", StringComparison.Ordinal));

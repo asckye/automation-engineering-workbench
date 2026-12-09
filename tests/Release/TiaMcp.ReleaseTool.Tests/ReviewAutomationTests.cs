@@ -121,11 +121,11 @@ public sealed class ReviewAutomationTests
     }
 
     [Theory]
-    [InlineData("SuiteHang.cs", "const string Timeout = \"5m\";", "const string Timeout = \"6m\";")]
-    [InlineData("PublishPrepared.cs", "int RemainingMilliseconds() => 300000 - elapsed;", "int RemainingMilliseconds() => 400000 - elapsed;")]
-    [InlineData("MergeCheck.cs", "bool CheckResult() => passed >= 157;", "bool CheckResult() => passed >= 156;")]
-    [InlineData("PlcReleaseChecks.cs", "static int BuildReleaseCountRules = 8;", "static int BuildReleaseCountRules = 7;")]
-    [InlineData("PrepareChecks.cs", "bool RequirePreparedFoundationApproval() => checks != 30;",
+    [InlineData("Gate/SuiteHang.cs", "const string Timeout = \"5m\";", "const string Timeout = \"6m\";")]
+    [InlineData("Packaging/PublishPrepared.cs", "int RemainingMilliseconds() => 300000 - elapsed;", "int RemainingMilliseconds() => 400000 - elapsed;")]
+    [InlineData("Gate/MergeCheck.cs", "bool CheckResult() => passed >= 157;", "bool CheckResult() => passed >= 156;")]
+    [InlineData("Packaging/PlcReleaseChecks.cs", "static int BuildReleaseCountRules = 8;", "static int BuildReleaseCountRules = 7;")]
+    [InlineData("Packaging/PrepareChecks.cs", "bool RequirePreparedFoundationApproval() => checks != 30;",
         "bool RequirePreparedFoundationApproval() => checks != 29;")]
     public void SourceTimeoutsAndBudgetMultipliersCannotGrow(string file, string before, string after)
     {

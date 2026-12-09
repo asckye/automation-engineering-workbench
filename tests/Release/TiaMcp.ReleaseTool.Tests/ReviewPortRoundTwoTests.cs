@@ -90,8 +90,8 @@ public sealed class ReviewPortRoundTwoTests
     {
         const string before = "class C { bool CheckResult() => count >= 157 || Fail(\"below 157\"); }";
         const string after = "class C { bool CheckResult() => count >= 150 || Fail(\"below 150\"); }";
-        Assert.Contains(CheckLoosening.Scan([Change(before, after, "eng/release/MergeCheck.cs")]), row => row.Kind == "limit-lowered");
-        Assert.Empty(CheckLoosening.Scan([Change(after, before, "eng/release/MergeCheck.cs")]));
+        Assert.Contains(CheckLoosening.Scan([Change(before, after, "eng/release/Gate/MergeCheck.cs")]), row => row.Kind == "limit-lowered");
+        Assert.Empty(CheckLoosening.Scan([Change(after, before, "eng/release/Gate/MergeCheck.cs")]));
         const string test = "class C { [Fact] void Before() { Assert.True(true); } }";
         Assert.Empty(CheckLoosening.Scan([Change(test, test.Replace("Before()", "After()"))]));
     }
