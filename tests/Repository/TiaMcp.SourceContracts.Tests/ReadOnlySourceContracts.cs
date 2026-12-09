@@ -304,6 +304,8 @@ public sealed class ReadOnlySourceContracts
         // F15: the exclusive-access text names the running tool.
         foreach (var file in new[] { "src/Adapters/Session/WorkerSessionCallbacks.cs", "src/Adapters/Native/Hardware/HardwareNetworkPrimitives.cs", "src/Adapters/Native/Hardware/HardwareAddressingSteps.cs" })
         { var source = Read(file); Excludes(source, "MCP: verifying a precise HMI operation"); Contains(source, "ExclusiveAccess(ExclusiveAccessText())"); }
+        // RunHardwareAddressStep lives in EngineeringSteps; it takes no exclusive access itself, so only the stale text is excluded there.
+        Excludes(Read("src/Adapters/Native/Engineering/EngineeringSteps.cs"), "MCP: verifying a precise HMI operation");
         // F3: the Studio bridge and its client are deleted (ARCH-2B); the Studio guard follows the release.
         Assert.False(File.Exists(Path.Combine(Root, "src/Studio/Bridge/Program.cs")));
         Assert.False(Directory.Exists(Path.Combine(Root, "src/Studio/Bridge")));
