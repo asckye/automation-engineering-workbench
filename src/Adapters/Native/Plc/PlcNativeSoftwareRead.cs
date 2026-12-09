@@ -12,7 +12,7 @@ using Siemens.Engineering.SW.ExternalSources;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class PlcReadOperations
     {
         public PlcSoftwareDetails ReadSoftwareInfo(string softwarePath)
         {

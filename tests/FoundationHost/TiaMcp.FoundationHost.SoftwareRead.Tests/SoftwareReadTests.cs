@@ -55,20 +55,21 @@ internal static class SoftwareReadTests
         var engine=new PlcFoundationEngine();
         engine.Software.BlockGroup.Items.Add(new Siemens.Engineering.SW.Blocks.PlcBlock { Name="A/B",FailNumber=true });
         engine.Software.BlockGroup.Groups.Add(new Siemens.Engineering.SW.Blocks.PlcBlockUserGroup { Name="Empty" });
-        var snapshot=engine.ReadSoftwareTree("D");
+        var snapshot=engine.PlcRead.ReadSoftwareTree("D");
         var snapshotJson=JsonSerializer.SerializeToNode(snapshot)!;
         Check(snapshot.Tree.Contains("A/B [PlcBlock?, SCL]") && snapshot.Tree.Contains("Empty"),"actual read method renders snapshot and optional fallback");
         Check(snapshotJson["Meta"]!["unavailableDisplayAttributes"]!.AsArray().Count==1,"optional failure is explicit");
         Check(snapshotJson["Meta"]!["paths"]!.AsArray().Any(p=>p!["path"]!.GetValue<string>()=="devices/D/CPU/blocks/A%2FB"),"actual read method exact escaped path");
         engine.Software.Attributes=new[]{new PlcAttributeValue { Name="Restricted",Value="<unreadable: SecurityException>",AccessMode="Read" }};
-        var infoJson=JsonSerializer.SerializeToNode(engine.ReadSoftwareInfo("D"))!;
+        var infoJson=JsonSerializer.SerializeToNode(engine.PlcRead.ReadSoftwareInfo("D"))!;
         Check(infoJson["Meta"]!["unreadableAttributes"]![0]!.GetValue<string>()=="Restricted","attribute failure is explicit");
-        Reject(()=>engine.ReadSoftwareInfo("missing"),"actual software selection failure");
+        Reject(()=>engine.PlcRead.ReadSoftwareInfo("missing"),"actual software selection failure");
         engine.Software.BlockGroup.FailEnumeration=true;
-        try { engine.ReadSoftwareTree("D"); throw new Exception("Incomplete native tree accepted"); } catch(IOException) { Check(true,"Incomplete native tree rejected"); }
+        try { engine.PlcRead.ReadSoftwareTree("D"); throw new Exception("Incomplete native tree accepted"); }
+        catch(IOException) { Check(true,"Incomplete native tree rejected"); }
         engine.Software.BlockGroup.FailEnumeration=false;
         engine.Software.TypeGroup=null;
-        Reject(()=>engine.ReadSoftwareTree("D"),"unavailable type root is not incomplete success");
+        Reject(()=>engine.PlcRead.ReadSoftwareTree("D"),"unavailable type root is not incomplete success");
         Check(snapshotJson["Meta"]!["paths"]!.AsArray().Any(p=>p!["objectPath"]!.GetValue<string>()=="A%2FB" && p["selectorParameter"]!.GetValue<string>()=="blockPath"),"root-relative selectors reusable by detail tools");
         Reject(()=>PlcSoftwareReadPolicy.Render("PLC",Enumerable.Range(0,10001).Select(i=>Node("n","p/"+i,"n")).ToArray()),"total node budget");
         Reject(()=>PlcSoftwareReadPolicy.Render("PLC",new[]{Node("n","p",new string('x',1024*1024))}),"snapshot character budget");

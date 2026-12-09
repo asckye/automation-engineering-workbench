@@ -8,7 +8,7 @@ using Siemens.Engineering.SW.WatchAndForceTables;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class PlcReadOperations
     {
         public PlcSupplementaryReadResult ReadWatchTableNames(string softwarePath)
         {
@@ -47,7 +47,7 @@ namespace TiaMcp.Adapters
                     SoftwarePath=selected.ExactPath,ReleaseKey=ReleaseKey,Scope=PlcSupplementaryReadPolicy.TechnologyReadScope(ReleaseKey),Items=items };
             });
         }
-        private static PlcTechnologyReadRow TechnologyMetadata(TechnologicalInstanceDB item)
+        internal static PlcTechnologyReadRow TechnologyMetadata(TechnologicalInstanceDB item)
         {
             // Exact PE/XML evidence: both properties have public getters in all
             // eight adapters. OfSystemLibVersion also has a setter; never use it.

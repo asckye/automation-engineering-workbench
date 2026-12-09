@@ -86,6 +86,7 @@ namespace TiaMcp.Adapters {
         public OptionalEngineeringOperations OptionalEngineering { get; }
         public ProjectSecurityOperations ProjectSecurity { get; }
         public ProjectLifecycleOperations ProjectLifecycle { get; }
+        public PlcReadOperations PlcRead { get; }
         private sealed class StandInSessionGate : ISessionGate
         {
             public void RequireNotDisposed() { }
@@ -125,6 +126,7 @@ namespace TiaMcp.Adapters {
             OptionalEngineering = domains.OptionalEngineering = new OptionalEngineeringOperations(domains);
             ProjectSecurity = domains.ProjectSecurity = new ProjectSecurityOperations(domains);
             ProjectLifecycle = domains.ProjectLifecycle = new ProjectLifecycleOperations(domains);
+            PlcRead = domains.PlcRead = new PlcReadOperations(domains);
             ProjectLifecycle.ProjectConnectionCreated = connection => {
                 portal = connection; AdoptCreatedProjectLifecycleProcess(Environment.ProcessId, Ticks); };
             ProjectLifecycle.ProjectRetrieved = AdoptProjectLifecycleRetrieved;

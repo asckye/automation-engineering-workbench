@@ -13,7 +13,10 @@ namespace TiaMcp.Adapters
         internal object? Result;
         internal Exception? Failure;
         internal int Calls, ThreadId;
-        private object? Record(string operation,params object?[] arguments)
+        // ARCH-4D-1: the read facade the linked OpennessAdapter.cs and PlcNativeSoftwareRead.cs use.
+        private PlcReadOperations? plcRead;
+        public PlcReadOperations PlcRead => plcRead ??= new PlcReadOperations(this);
+        internal object? Record(string operation,params object?[] arguments)
         {
             Operation=operation; Arguments=arguments; Calls++; ThreadId=Environment.CurrentManagedThreadId;
             if(Failure!=null) throw Failure;
@@ -41,18 +44,8 @@ namespace TiaMcp.Adapters
         public PlcExternalSourceImportPlan PlanPlcExternalSourceImport(string softwarePath,string groupPath,string filePath,string allowedFilePath,bool dryRun=true,string expectedPlanHash="",bool confirm=false,string expectedProjectFile="") => (PlcExternalSourceImportPlan)Record(nameof(PlanPlcExternalSourceImport), softwarePath, groupPath, filePath, allowedFilePath, dryRun, expectedPlanHash, confirm, expectedProjectFile)!;
         public PlcExternalSourceImportResult ImportPlcExternalSource(string softwarePath,string groupPath,string filePath,bool dryRun=true,string expectedPlanHash="",bool confirm=false,string expectedProjectFile="") => (PlcExternalSourceImportResult)Record(nameof(ImportPlcExternalSource), softwarePath, groupPath, filePath, dryRun, expectedPlanHash, confirm, expectedProjectFile)!;
         public PlcExternalSourceGenerationResult GenerateBlocksFromExternalSource(string softwarePath,string externalSourceName,bool dryRun=true,string expectedPlanHash="",bool confirm=false,string expectedProjectFile="") => (PlcExternalSourceGenerationResult)Record(nameof(GenerateBlocksFromExternalSource), softwarePath, externalSourceName, dryRun, expectedPlanHash, confirm, expectedProjectFile)!;
-        public string ReadProjectTree() => (string)Record(nameof(ReadProjectTree))!;
-        public string[] ReadExternalSourceNames(string softwarePath) => (string[])Record(nameof(ReadExternalSourceNames), softwarePath)!;
-        public PlcBlockDetails[] ReadBlocks(string softwarePath, string regexName = "") => (PlcBlockDetails[])Record(nameof(ReadBlocks), softwarePath, regexName)!;
-        public PlcBlockDetails ReadBlockInfo(string softwarePath, string blockPath) => (PlcBlockDetails)Record(nameof(ReadBlockInfo), softwarePath, blockPath)!;
-        public PlcTypeDetails ReadTypeInfo(string softwarePath, string typePath) => (PlcTypeDetails)Record(nameof(ReadTypeInfo), softwarePath, typePath)!;
-        public PlcTypeDetails[] ReadTypes(string softwarePath, string regexName = "") => (PlcTypeDetails[])Record(nameof(ReadTypes), softwarePath, regexName)!;
-        public string[] ReadTagTableNames(string softwarePath) => (string[])Record(nameof(ReadTagTableNames), softwarePath)!;
-        public PlcBlockHierarchy ReadBlockHierarchy(string softwarePath) => (PlcBlockHierarchy)Record(nameof(ReadBlockHierarchy), softwarePath)!;
         public PlcSpecialExportResult ExportPlcWatchTable(string softwarePath,string watchTableName,string exportPath,string expectedPlanHash="",bool dryRun=true) => (PlcSpecialExportResult)Record(nameof(ExportPlcWatchTable), softwarePath, watchTableName, exportPath, expectedPlanHash, dryRun)!;
         public PlcSpecialExportResult ExportTechnologyObject(string softwarePath,string toName,string exportPath,string expectedPlanHash="",bool dryRun=true) => (PlcSpecialExportResult)Record(nameof(ExportTechnologyObject), softwarePath, toName, exportPath, expectedPlanHash, dryRun)!;
-        public PlcSupplementaryReadResult ReadWatchTableNames(string softwarePath) => (PlcSupplementaryReadResult)Record(nameof(ReadWatchTableNames), softwarePath)!;
-        public PlcSupplementaryReadResult ReadTechnologyObjects(string softwarePath) => (PlcSupplementaryReadResult)Record(nameof(ReadTechnologyObjects), softwarePath)!;
         public PlcConnectionResult Attach(int processId) => (PlcConnectionResult)Record(nameof(Attach), processId)!;
         public PlcProjectDetails[] ListProjects() => (PlcProjectDetails[])Record(nameof(ListProjects))!;
         public void RequireProjectIdentity(string expectedProjectFile) => Record(nameof(RequireProjectIdentity), expectedProjectFile);
@@ -62,16 +55,6 @@ namespace TiaMcp.Adapters
         public PlcMutationResult SaveProject(bool dryRun = true) => (PlcMutationResult)Record(nameof(SaveProject), dryRun)!;
         public PlcMutationResult CloseProject(bool dryRun = true) => (PlcMutationResult)Record(nameof(CloseProject), dryRun)!;
         public void UnbindProject() => Record(nameof(UnbindProject));
-        public PlcObjectInfo[] ListPlcs() => (PlcObjectInfo[])Record(nameof(ListPlcs))!;
-        public PlcObjectInfo[] ListBlocks(string plc) => (PlcObjectInfo[])Record(nameof(ListBlocks), plc)!;
-        public PlcObjectInfo[] ListTypes(string plc) => (PlcObjectInfo[])Record(nameof(ListTypes), plc)!;
-        public PlcObjectInfo[] ListTagTables(string plc) => (PlcObjectInfo[])Record(nameof(ListTagTables), plc)!;
-        public PlcObjectInfo[] ListTags(string plc, string table, string unitName = "", bool includeUnits = false) => (PlcObjectInfo[])Record(nameof(ListTags), plc, table, unitName, includeUnits)!;
-        public PlcObjectInfo[] ListTagsScoped(string plc, string table, string unitName = "", bool includeUnits = false) => ListTags(plc, table, unitName, includeUnits);
-        public PlcObjectInfo[] ListUserConstants(string plc, string table, string unitName = "", bool includeUnits = false) => (PlcObjectInfo[])Record(nameof(ListUserConstants), plc, table, unitName, includeUnits)!;
-        public PlcObjectInfo[] ListUserConstantsScoped(string plc, string table, string unitName = "", bool includeUnits = false) => ListUserConstants(plc, table, unitName, includeUnits);
-        public PlcObjectInfo[] ListSystemConstants(string plc, string table, string unitName = "", bool includeUnits = false) => (PlcObjectInfo[])Record(nameof(ListSystemConstants), plc, table, unitName, includeUnits)!;
-        public PlcObjectInfo[] ListSystemConstantsScoped(string plc, string table, string unitName = "", bool includeUnits = false) => ListSystemConstants(plc, table, unitName, includeUnits);
         public PlcMutationResult ExportBlock(string softwarePath, string blockPath, string exportPath, bool preservePath=false, bool dryRun = true,
                 string unitName = "", bool stripVolatile = false) => (PlcMutationResult)Record(nameof(ExportBlock), softwarePath, blockPath,
                 exportPath, preservePath, dryRun, unitName, stripVolatile)!;
@@ -126,5 +109,43 @@ namespace TiaMcp.Adapters
         public PlcRuntimeState ReadState() => (PlcRuntimeState)Record(nameof(ReadState))!;
         public PlcProcessQuery ReadPortalProcessProjects() => (PlcProcessQuery)Record(nameof(ReadPortalProcessProjects))!;
         public PlcConnectReadiness ReadPortalConnectReadiness(int processId) => (PlcConnectReadiness)Record(nameof(ReadPortalConnectReadiness), processId)!;
+    }
+
+    // ARCH-4D-1 (recipe R3): the root PLC reads moved with PlcNativeReadContracts.cs, PlcSupplementaryRead.cs and the navigation part
+    // of PlcFoundationEngine.Software.cs into PlcReadOperations; their recording stand-ins moved here unchanged and record on the engine.
+    public sealed partial class PlcReadOperations
+    {
+        private readonly PlcFoundationEngine engine;
+        internal PlcReadOperations(PlcFoundationEngine engine) => this.engine = engine;
+        private object? Record(string operation,params object?[] arguments) => engine.Record(operation, arguments);
+        public string ReadProjectTree() => (string)Record(nameof(ReadProjectTree))!;
+        public string[] ReadExternalSourceNames(string softwarePath) => (string[])Record(nameof(ReadExternalSourceNames), softwarePath)!;
+        public PlcBlockDetails[] ReadBlocks(string softwarePath, string regexName = "")
+            => (PlcBlockDetails[])Record(nameof(ReadBlocks), softwarePath, regexName)!;
+        public PlcBlockDetails ReadBlockInfo(string softwarePath, string blockPath) => (PlcBlockDetails)Record(nameof(ReadBlockInfo), softwarePath, blockPath)!;
+        public PlcTypeDetails ReadTypeInfo(string softwarePath, string typePath) => (PlcTypeDetails)Record(nameof(ReadTypeInfo), softwarePath, typePath)!;
+        public PlcTypeDetails[] ReadTypes(string softwarePath, string regexName = "") => (PlcTypeDetails[])Record(nameof(ReadTypes), softwarePath, regexName)!;
+        public string[] ReadTagTableNames(string softwarePath) => (string[])Record(nameof(ReadTagTableNames), softwarePath)!;
+        public PlcBlockHierarchy ReadBlockHierarchy(string softwarePath) => (PlcBlockHierarchy)Record(nameof(ReadBlockHierarchy), softwarePath)!;
+        public PlcSupplementaryReadResult ReadWatchTableNames(string softwarePath)
+            => (PlcSupplementaryReadResult)Record(nameof(ReadWatchTableNames), softwarePath)!;
+        public PlcSupplementaryReadResult ReadTechnologyObjects(string softwarePath)
+            => (PlcSupplementaryReadResult)Record(nameof(ReadTechnologyObjects), softwarePath)!;
+        public PlcObjectInfo[] ListPlcs() => (PlcObjectInfo[])Record(nameof(ListPlcs))!;
+        public PlcObjectInfo[] ListBlocks(string plc) => (PlcObjectInfo[])Record(nameof(ListBlocks), plc)!;
+        public PlcObjectInfo[] ListTypes(string plc) => (PlcObjectInfo[])Record(nameof(ListTypes), plc)!;
+        public PlcObjectInfo[] ListTagTables(string plc) => (PlcObjectInfo[])Record(nameof(ListTagTables), plc)!;
+        public PlcObjectInfo[] ListTags(string plc, string table, string unitName = "", bool includeUnits = false)
+            => (PlcObjectInfo[])Record(nameof(ListTags), plc, table, unitName, includeUnits)!;
+        public PlcObjectInfo[] ListTagsScoped(string plc, string table, string unitName = "", bool includeUnits = false)
+            => ListTags(plc, table, unitName, includeUnits);
+        public PlcObjectInfo[] ListUserConstants(string plc, string table, string unitName = "", bool includeUnits = false)
+            => (PlcObjectInfo[])Record(nameof(ListUserConstants), plc, table, unitName, includeUnits)!;
+        public PlcObjectInfo[] ListUserConstantsScoped(string plc, string table, string unitName = "", bool includeUnits = false)
+            => ListUserConstants(plc, table, unitName, includeUnits);
+        public PlcObjectInfo[] ListSystemConstants(string plc, string table, string unitName = "", bool includeUnits = false)
+            => (PlcObjectInfo[])Record(nameof(ListSystemConstants), plc, table, unitName, includeUnits)!;
+        public PlcObjectInfo[] ListSystemConstantsScoped(string plc, string table, string unitName = "", bool includeUnits = false)
+            => ListSystemConstants(plc, table, unitName, includeUnits);
     }
 }

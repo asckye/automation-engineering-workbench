@@ -12,7 +12,7 @@ using TiaMcp.Adapters.Contracts.Paging;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class PlcReadOperations
     {
         // The owning worker host selects the policy before accepting any request.
 
@@ -48,7 +48,7 @@ namespace TiaMcp.Adapters
                 .AppendLine(new string(' ',(depth+1)*2)+container.Software.GetType().Name+": "+container.Software.Name+" [softwarePath="+path+"]");
             foreach(var child in item.DeviceItems) ProjectTreeItem(text,child,path,depth+1);
         }
-        private PlcSoftware ReadPlc(string softwarePath) => ReadSelection(softwarePath).Value;
+        internal PlcSoftware ReadPlc(string softwarePath) => ReadSelection(softwarePath).Value;
         internal PlcReadCandidate<PlcSoftware> ReadSelection(string softwarePath)
         {
             var p=Project();
@@ -83,7 +83,7 @@ namespace TiaMcp.Adapters
                     Value=plc,ExactPath=path,Groups=groups,Device=device,Host=item.Name,Context=item,DeviceContext=deviceContext });
             foreach(var child in item.DeviceItems) ReadItemCandidates(child,device,groups,path,result,depth+1,deviceContext);
         }
-        private static PlcAttributeValue[] ReadAttributes(IEngineeringObject item)
+        internal static PlcAttributeValue[] ReadAttributes(IEngineeringObject item)
         {
             return item.GetAttributeInfos().Select(info =>
             {

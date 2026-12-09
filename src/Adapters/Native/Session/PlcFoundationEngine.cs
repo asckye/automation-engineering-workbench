@@ -82,6 +82,7 @@ namespace TiaMcp.Adapters
             OptionalEngineering = domains.OptionalEngineering = new OptionalEngineeringOperations(domains);
             ProjectSecurity = domains.ProjectSecurity = new ProjectSecurityOperations(domains);
             ProjectLifecycle = domains.ProjectLifecycle = new ProjectLifecycleOperations(domains);
+            PlcRead = domains.PlcRead = new PlcReadOperations(domains);
         }
 
         // Domain facades the worker registry binds (ARCH-4 plan section 1.3, recipe R5).
@@ -95,6 +96,7 @@ namespace TiaMcp.Adapters
         public OptionalEngineeringOperations OptionalEngineering { get; }
         public ProjectSecurityOperations ProjectSecurity { get; }
         public ProjectLifecycleOperations ProjectLifecycle { get; }
+        public PlcReadOperations PlcRead { get; }
 
         void ISessionGate.RequireNotDisposed() { if (disposed) throw new ObjectDisposedException(nameof(PlcFoundationEngine)); }
         void ISessionGate.RequireActive() => disconnect.RequireActive();
@@ -130,6 +132,18 @@ namespace TiaMcp.Adapters
         }
         private TiaPortal Portal() => sessionContext.RequirePortal();
         internal EngineeringProject Project() => sessionContext.RequireProject();
+        // Shared PLC result helpers (cut from PlcFoundationEngine.Software.cs in ARCH-4D-1); BindProject and the exchange code use them.
+        internal static string Child(string path, string name) => path.Length == 0 ? PlcFoundationPolicy.Segment(name) : path + "/" + PlcFoundationPolicy
+            .Segment(name);
+        internal static PlcObjectInfo Info(string path, string name, string kind) => new PlcObjectInfo { Path = path, Name = name, Kind = kind };
+        private PlcMutationResult Mutation(string operation, bool dryRun, IEnumerable<string>? names = null, bool scoped = false)
+        {
+            PlcMutationResult result = scoped ? new PlcScopedMutationResult() : new PlcMutationResult();
+            result.Operation=operation; result.Executed=!dryRun; result.AffectedNames=names?.ToArray() ?? new string[0]; result.ProjectFile=project?.Path
+                .FullName;
+            return result;
+        }
+        internal static void Depth(int depth) { if (depth > 128) throw new InvalidOperationException("Object hierarchy exceeds the traversal depth limit."); }
 
         private void RequireHardwareCatalogBinding()
         {

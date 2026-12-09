@@ -57,11 +57,40 @@ public sealed class EngineDomainSplitSources
     [InlineData("Session/ProjectAutomationContext.cs", "ProjectLifecycleOperations")]
     [InlineData("Session/ProjectPortalInfo.cs", "ProjectLifecycleOperations")]
     [InlineData("Session/ProjectLifecycleOperations.Ports.cs", "ProjectLifecycleOperations")]
+    [InlineData("Plc/PlcNativeReadContracts.cs", "PlcReadOperations")]
+    [InlineData("Plc/PlcNativeSoftwareRead.cs", "PlcReadOperations")]
+    [InlineData("Plc/PlcSupplementaryRead.cs", "PlcReadOperations")]
+    [InlineData("Plc/PlcOfflineChecks.cs", "PlcReadOperations")]
+    [InlineData("Plc/PlcReadOperations.Software.cs", "PlcReadOperations")]
+    [InlineData("Plc/PlcReadOperations.Ports.cs", "PlcReadOperations")]
     public void Moved_file_declares_its_domain_class_only(string file, string type)
     {
         string source = Native(file);
         Assert.Matches(@"\bpartial\s+class\s+" + type + @"\b", source);
         Assert.DoesNotMatch(@"\bpartial\s+class\s+PlcFoundationEngine\b", source);
+    }
+
+    // ARCH-4D-1: PlcFoundationEngine.Software.cs keeps only the exchange part; the navigation core and the list reads live in
+    // PlcReadOperations, Located<T> is a top-level type and the shared result helpers are engine members in PlcFoundationEngine.cs.
+    [Fact]
+    public void Software_split_leaves_the_exchange_part_in_the_engine()
+    {
+        string software = Native("Session/PlcFoundationEngine.Software.cs");
+        Assert.DoesNotMatch(@"\bPlcObjectInfo\[\]\s+ListTags\s*\(", software);
+        Assert.DoesNotMatch(@"\bclass\s+Located\b", software);
+        Assert.DoesNotMatch(@"\bIEnumerable<Located<PlcSoftware>>\s+Plcs\s*\(", software);
+        string read = Native("Plc/PlcReadOperations.Software.cs");
+        Assert.Matches(@"\bpublic\s+PlcObjectInfo\[\]\s+ListTags\s*\(string plc, string table\)", read);
+        Assert.Matches(@"\binternal\s+IEnumerable<Located<PlcSoftware>>\s+Plcs\s*\(\)", read);
+        Assert.Matches(@"(?m)^    internal sealed class Located<T>$", Native("Plc/Located.cs"));
+        string engine = Native("Session/PlcFoundationEngine.cs");
+        foreach (string helper in new[] { "internal static string Child(", "internal static PlcObjectInfo Info(", "private PlcMutationResult Mutation(",
+            "internal static void Depth(" })
+            Assert.Contains(helper, engine, StringComparison.Ordinal);
+        var nested = Directory.EnumerateFiles(Path.Combine(Root, "src"), "*.cs", SearchOption.AllDirectories)
+            .Where(file => Regex.IsMatch(File.ReadAllText(file), @"\bclass\s+Located<"))
+            .Select(file => Path.GetRelativePath(Root, file).Replace('\\', '/')).ToArray();
+        Assert.Equal(new[] { "src/Adapters/Native/Plc/Located.cs" }, nested);
     }
 
     [Fact]

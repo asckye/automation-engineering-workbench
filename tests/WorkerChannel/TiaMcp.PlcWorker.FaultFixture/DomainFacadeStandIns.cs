@@ -14,6 +14,7 @@ namespace TiaMcp.Adapters
     public sealed class OptionalEngineeringOperations { }
     public sealed class ProjectSecurityOperations { }
     public sealed class ProjectLifecycleOperations { }
+    public sealed class PlcReadOperations { }
 
     public sealed partial class PlcFoundationEngine
     {
@@ -27,5 +28,6 @@ namespace TiaMcp.Adapters
         internal OptionalEngineeringOperations OptionalEngineering => throw new NotSupportedException();
         internal ProjectSecurityOperations ProjectSecurity => throw new NotSupportedException();
         internal ProjectLifecycleOperations ProjectLifecycle => throw new NotSupportedException();
+        internal PlcReadOperations PlcRead => throw new NotSupportedException();
     }
 }

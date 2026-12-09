@@ -17,10 +17,13 @@ public sealed class AdapterFacetTests
         from failure in new[] { false, true }
         select new object[] { facet, method.Name, defaults, failure };
 
-    // A facet member that is a root worker operation resolves its facade through the worker registry; the other members stay on the
-    // session owner, the facade of the ReadState row.
+    // A facet member that is a root worker operation resolves its facade through the worker registry; the four PLC list reads moved
+    // with the root reads (ARCH-4D-1) and resolve to the facade of the ReadBlocks row; the other members stay on the session owner,
+    // the facade of the ReadState row.
+    private static readonly string[] ReadFacadeLists = { "ListPlcs", "ListBlocks", "ListTypes", "ListTagTables" };
     private static string NativeFacade(string name) => TiaMcp.PlcWorker.WorkerOperations.FacadeOf("",
-        TiaMcp.PlcWorker.WorkerOperations.Facades.Any(row => row.Prefix.Length == 0 && row.Names.Contains(name)) ? name : "ReadState");
+        TiaMcp.PlcWorker.WorkerOperations.Facades.Any(row => row.Prefix.Length == 0 && row.Names.Contains(name)) ? name
+            : ReadFacadeLists.Contains(name) ? "ReadBlocks" : "ReadState");
 
     [Theory]
     [MemberData(nameof(Operations))]
@@ -72,15 +75,15 @@ public sealed class AdapterFacetTests
         var facet = new OpennessAdapter(engine).PlcProgram;
         foreach(var path in new[] { "devices/D/CPU", "D", "CPU" })
         {
-            Assert.Equal(JsonSerializer.Serialize(engine.ReadSoftwareInfo(path)), JsonSerializer.Serialize(facet.ReadSoftwareInfo(path)));
-            Assert.Equal(JsonSerializer.Serialize(engine.ReadSoftwareTree(path)), JsonSerializer.Serialize(facet.ReadSoftwareTree(path)));
+            Assert.Equal(JsonSerializer.Serialize(engine.PlcRead.ReadSoftwareInfo(path)), JsonSerializer.Serialize(facet.ReadSoftwareInfo(path)));
+            Assert.Equal(JsonSerializer.Serialize(engine.PlcRead.ReadSoftwareTree(path)), JsonSerializer.Serialize(facet.ReadSoftwareTree(path)));
         }
-        var engineRejection = Assert.Throws<AdapterPreconditionException>(() => engine.ReadSoftwareInfo("missing"));
+        var engineRejection = Assert.Throws<AdapterPreconditionException>(() => engine.PlcRead.ReadSoftwareInfo("missing"));
         var facetRejection = Assert.Throws<AdapterPreconditionException>(() => facet.ReadSoftwareInfo("missing"));
         Assert.Equal("softwarePath", engineRejection.ParamName);
         Assert.Equal(engineRejection.Message, facetRejection.Message);
         engine.Software.BlockGroup.FailEnumeration = true;
-        Assert.Equal(Assert.Throws<IOException>(() => engine.ReadSoftwareTree("D")).Message,
+        Assert.Equal(Assert.Throws<IOException>(() => engine.PlcRead.ReadSoftwareTree("D")).Message,
             Assert.Throws<IOException>(() => facet.ReadSoftwareTree("D")).Message);
     }
 

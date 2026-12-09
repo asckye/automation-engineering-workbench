@@ -40,9 +40,10 @@ namespace TiaMcp.Adapters
             bool requiresProject, bool writing = true) => domains.Steps.RunHmiStep(tool, action, requiresProject, writing);
         // Owned by ProjectSecurityOperations since ARCH-4C-4.
         private IDisposable SecurityEditAccess() => domains.ProjectSecurity.SecurityEditAccess();
-        // Still engine members until their domain steps (session guards and the PLC tree stay in the engine; ARCH-4D).
+        // Owned by PlcReadOperations since ARCH-4D-1.
+        private string ReadProjectTree() => domains.PlcRead.ReadProjectTree();
+        // Still engine members until their domain steps (the session guards stay in the engine; ARCH-4D).
         private void ObservePortal(TiaPortal connection) => domains.Engine.ObservePortal(connection);
-        private string ReadProjectTree() => domains.Engine.ReadProjectTree();
         private Dictionary<string, object?>[] PortalDialogRecords() => domains.Engine.PortalDialogRecords();
     }
 }

@@ -104,7 +104,7 @@ internal static class WorkerObservations
                             ["Project"] = state["project"]?.DeepClone(), ["Session"] = state["session"]?.DeepClone() };
                     // The frozen engine observation resolves two ConnectPortal overloads by name.
                     case "ConnectPortal": throw new AmbiguousMatchException();
-                    case "GetProjectTree": return JsonValue.Create(engine.ReadProjectTree());
+                    case "GetProjectTree": return JsonValue.Create(engine.PlcRead.ReadProjectTree());
                     case "ValidateAutomationContext": return JsonSerializer
                         .SerializeToNode(engine.ProjectLifecycle.ValidateAutomationContext((string?)values["plc"]!, (string?)values["hmi"]!));
                     default: throw new NotSupportedException("Unknown adapter session observation: " + name);

@@ -84,6 +84,11 @@ namespace TiaMcp.Adapters
     }
     public sealed partial class PlcFoundationEngine
     {
+        internal FakeSoftware Software => PlcRead.Software;
+    }
+    // ARCH-4D-1 (recipe R3): the stand-ins the linked PlcNativeSoftwareRead.cs calls moved with it into PlcReadOperations.
+    public sealed partial class PlcReadOperations
+    {
         internal FakeSoftware Software = new();
         private PlcReadCandidate<Siemens.Engineering.SW.PlcSoftware> ReadSelection(string path) => PlcReadPathPolicy.Select(new[]{new PlcReadCandidate<Siemens.Engineering.SW.PlcSoftware> { Value=Software,ExactPath="devices/D/CPU",Device="D",Host="CPU" }},path);
         private static PlcAttributeValue[] ReadAttributes(Siemens.Engineering.SW.PlcSoftware value) => ((FakeSoftware)value).Attributes;

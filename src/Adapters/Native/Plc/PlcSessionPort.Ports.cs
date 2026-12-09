@@ -10,7 +10,7 @@ namespace TiaMcp.Adapters
             => PlcFoundationEngine.TryGetEngineeringAttribute(target, attributeName);
         private static string Child(string path, string name) => PlcFoundationEngine.Child(path, name);
         private static void Depth(int depth) => PlcFoundationEngine.Depth(depth);
-        private static IEnumerable<PlcFoundationEngine.Located<PlcBlockGroup>> BlockGroups(PlcBlockGroup group, string path = "", int depth = 0)
-            => PlcFoundationEngine.BlockGroups(group, path, depth);
+        private static IEnumerable<Located<PlcBlockGroup>> BlockGroups(PlcBlockGroup group, string path = "", int depth = 0)
+            => PlcReadOperations.BlockGroups(group, path, depth);
     }
 }

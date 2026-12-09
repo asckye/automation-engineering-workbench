@@ -66,7 +66,7 @@ public sealed class UnitTreeTests
             unit.Sources.ExternalSources.Add(new PlcExternalSource { Name = "Code.scl" });
             engine.Software.UnitScopes.Add(name, unit);
         }
-        var actual = JsonSerializer.SerializeToNode(engine.ReadSoftwareTree("D"))!.AsObject();
+        var actual = JsonSerializer.SerializeToNode(engine.PlcRead.ReadSoftwareTree("D"))!.AsObject();
         var paths = actual["Meta"]!["paths"]!.AsArray();
         Assert.Equal(2, paths.Count(path => (string?)path?["kind"] == "unit"));
         Assert.Equal(3, paths.Count(path => (string?)path?["kind"] == "block"));

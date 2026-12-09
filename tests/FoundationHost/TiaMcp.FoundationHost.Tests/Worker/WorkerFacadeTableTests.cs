@@ -187,6 +187,23 @@ public sealed class WorkerFacadeTableTests
     [InlineData("diagnostics", "ReadProbePortalInfo", "TiaMcp.Adapters.ProjectLifecycleOperations")]
     // ARCH-4C-1: the project-text probe stays a worker facade; its constructor now takes the engineering-services facade.
     [InlineData("diagnostics", "ReadProbeProjectTexts", "TiaMcp.PlcWorker.ProjectTextProbeWorker")]
+    // ARCH-4D-1: the root PLC reads (the root rows split by class in name order) and block paging.
+    [InlineData("", "ReadWatchTableNames", "TiaMcp.Adapters.PlcReadOperations")]
+    [InlineData("", "ReadTechnologyObjects", "TiaMcp.Adapters.PlcReadOperations")]
+    [InlineData("", "ReadSoftwareInfo", "TiaMcp.Adapters.PlcReadOperations")]
+    [InlineData("", "ReadSoftwareTree", "TiaMcp.Adapters.PlcReadOperations")]
+    [InlineData("", "ReadBlockInfo", "TiaMcp.Adapters.PlcReadOperations")]
+    [InlineData("", "ReadTypeInfo", "TiaMcp.Adapters.PlcReadOperations")]
+    [InlineData("", "ReadExternalSourceNames", "TiaMcp.Adapters.PlcReadOperations")]
+    [InlineData("", "ReadProjectTree", "TiaMcp.Adapters.PlcReadOperations")]
+    [InlineData("", "ReadBlocks", "TiaMcp.Adapters.PlcReadOperations")]
+    [InlineData("", "ReadBlockHierarchy", "TiaMcp.Adapters.PlcReadOperations")]
+    [InlineData("", "ReadTypes", "TiaMcp.Adapters.PlcReadOperations")]
+    [InlineData("", "ReadTagTableNames", "TiaMcp.Adapters.PlcReadOperations")]
+    [InlineData("", "ListTags", "TiaMcp.Adapters.PlcReadOperations")]
+    [InlineData("", "ListUserConstants", "TiaMcp.Adapters.PlcReadOperations")]
+    [InlineData("", "ListSystemConstants", "TiaMcp.Adapters.PlcReadOperations")]
+    [InlineData("plc-paging", "ReadBlockPage", "TiaMcp.Adapters.PlcReadOperations")]
     public void Moved_rows_name_their_domain_facade(string prefix, string name, string facade)
         => Assert.Equal(facade, WorkerOperations.FacadeOf(prefix, name));
 

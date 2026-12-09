@@ -8,7 +8,7 @@ using Siemens.Engineering.SW;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class PlcReadOperations
     {
         private static bool ReadRedundantStates(Device device,List<string?> states)
         {
@@ -40,7 +40,7 @@ namespace TiaMcp.Adapters
                     return new PlcOfflineObservation(provider!=null,provider?.State.ToString());
                 }, redundant);
         }
-        private string[] CheckProjectOfflineProviders()
+        internal string[] CheckProjectOfflineProviders()
         {
             PlcOfflinePolicy.RequireDocumentedRelease(ReleaseKey);
             var project=Project();
@@ -67,7 +67,7 @@ namespace TiaMcp.Adapters
             if(software!=null && !(software is PlcSoftware) && provider==null) unobservedSoftware=true;
             foreach(var child in item.DeviceItems) ReadItemStates(child,redundant,states,ref covered,ref unobservedSoftware,depth+1);
         }
-        private T WithTargetOffline<T>(PlcReadCandidate<PlcSoftware> selected,Func<T> action)
+        internal T WithTargetOffline<T>(PlcReadCandidate<PlcSoftware> selected,Func<T> action)
         { RequireTargetOffline(selected); return action(); }
     }
 }

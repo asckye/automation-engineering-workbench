@@ -72,7 +72,7 @@ namespace TiaMcp.Adapters
             public PlcMutationResult SaveProject(bool dryRun = true) => engine.SaveProject(dryRun);
             public PlcMutationResult CloseProject(bool dryRun = true) => engine.CloseProject(dryRun);
             public void UnbindProject() => engine.UnbindProject();
-            public string ReadProjectTree() => engine.ReadProjectTree();
+            public string ReadProjectTree() => engine.PlcRead.ReadProjectTree();
             public PlcRuntimeState ReadState() => engine.ReadState();
             public PlcProcessQuery ReadPortalProcessProjects() => engine.ReadPortalProcessProjects();
             public PlcConnectReadiness ReadPortalConnectReadiness(int processId) => engine.ReadPortalConnectReadiness(processId);
@@ -141,36 +141,36 @@ namespace TiaMcp.Adapters
                 .ImportPlcProgramFromDirectory(softwarePath, sourceDir, typeGroupPath, tagFolderPath, technologyFolderPath, blockGroupPath, regexName,
                     compileAfter, stopOnImportFailure, dryRun, importOrder, expectedPlanHash, confirm, expectedProjectFile, overwrite, maxItems, unitName,
                     swImportOptions, importOptions);
-            public PlcObjectInfo[] ListBlocks(string plc) => engine.ListBlocks(plc);
-            public PlcObjectInfo[] ListPlcs() => engine.ListPlcs();
+            public PlcObjectInfo[] ListBlocks(string plc) => engine.PlcRead.ListBlocks(plc);
+            public PlcObjectInfo[] ListPlcs() => engine.PlcRead.ListPlcs();
             public PlcExternalSourceImportPlan PlanPlcExternalSourceImport(string softwarePath,string groupPath,string filePath,string allowedFilePath,
                     bool dryRun=true,string expectedPlanHash="",bool confirm=false,string expectedProjectFile="") =>
                 engine.PlanPlcExternalSourceImport(softwarePath, groupPath, filePath, allowedFilePath, dryRun, expectedPlanHash, confirm, expectedProjectFile);
-            public PlcBlockHierarchy ReadBlockHierarchy(string softwarePath) => engine.ReadBlockHierarchy(softwarePath);
-            public PlcBlockDetails ReadBlockInfo(string softwarePath, string blockPath) => engine.ReadBlockInfo(softwarePath, blockPath);
-            public PlcBlockDetails[] ReadBlocks(string softwarePath, string regexName = "") => engine.ReadBlocks(softwarePath, regexName);
-            public string[] ReadExternalSourceNames(string softwarePath) => engine.ReadExternalSourceNames(softwarePath);
-            public PlcSoftwareDetails ReadSoftwareInfo(string softwarePath) => engine.ReadSoftwareInfo(softwarePath);
-            public PlcSoftwareTreeDetails ReadSoftwareTree(string softwarePath) => engine.ReadSoftwareTree(softwarePath);
-            public PlcSupplementaryReadResult ReadTechnologyObjects(string softwarePath) => engine.ReadTechnologyObjects(softwarePath);
-            public PlcSupplementaryReadResult ReadWatchTableNames(string softwarePath) => engine.ReadWatchTableNames(softwarePath);
+            public PlcBlockHierarchy ReadBlockHierarchy(string softwarePath) => engine.PlcRead.ReadBlockHierarchy(softwarePath);
+            public PlcBlockDetails ReadBlockInfo(string softwarePath, string blockPath) => engine.PlcRead.ReadBlockInfo(softwarePath, blockPath);
+            public PlcBlockDetails[] ReadBlocks(string softwarePath, string regexName = "") => engine.PlcRead.ReadBlocks(softwarePath, regexName);
+            public string[] ReadExternalSourceNames(string softwarePath) => engine.PlcRead.ReadExternalSourceNames(softwarePath);
+            public PlcSoftwareDetails ReadSoftwareInfo(string softwarePath) => engine.PlcRead.ReadSoftwareInfo(softwarePath);
+            public PlcSoftwareTreeDetails ReadSoftwareTree(string softwarePath) => engine.PlcRead.ReadSoftwareTree(softwarePath);
+            public PlcSupplementaryReadResult ReadTechnologyObjects(string softwarePath) => engine.PlcRead.ReadTechnologyObjects(softwarePath);
+            public PlcSupplementaryReadResult ReadWatchTableNames(string softwarePath) => engine.PlcRead.ReadWatchTableNames(softwarePath);
         }
 
         private sealed class DataFacet : IPlcData
         {
             private readonly PlcFoundationEngine engine;
             internal DataFacet(PlcFoundationEngine engine) { this.engine=engine; }
-            public PlcObjectInfo[] ListTypes(string plc) => engine.ListTypes(plc);
-            public PlcObjectInfo[] ListTagTables(string plc) => engine.ListTagTables(plc);
-            public PlcObjectInfo[] ListTags(string plc, string table, string unitName = "", bool includeUnits = false) => engine
+            public PlcObjectInfo[] ListTypes(string plc) => engine.PlcRead.ListTypes(plc);
+            public PlcObjectInfo[] ListTagTables(string plc) => engine.PlcRead.ListTagTables(plc);
+            public PlcObjectInfo[] ListTags(string plc, string table, string unitName = "", bool includeUnits = false) => engine.PlcRead
                 .ListTagsScoped(plc, table, unitName, includeUnits);
-            public PlcObjectInfo[] ListUserConstants(string plc, string table, string unitName = "", bool includeUnits = false) => engine
+            public PlcObjectInfo[] ListUserConstants(string plc, string table, string unitName = "", bool includeUnits = false) => engine.PlcRead
                 .ListUserConstantsScoped(plc, table, unitName, includeUnits);
-            public PlcObjectInfo[] ListSystemConstants(string plc, string table, string unitName = "", bool includeUnits = false) => engine
+            public PlcObjectInfo[] ListSystemConstants(string plc, string table, string unitName = "", bool includeUnits = false) => engine.PlcRead
                 .ListSystemConstantsScoped(plc, table, unitName, includeUnits);
-            public PlcTypeDetails ReadTypeInfo(string softwarePath, string typePath) => engine.ReadTypeInfo(softwarePath, typePath);
-            public PlcTypeDetails[] ReadTypes(string softwarePath, string regexName = "") => engine.ReadTypes(softwarePath, regexName);
-            public string[] ReadTagTableNames(string softwarePath) => engine.ReadTagTableNames(softwarePath);
+            public PlcTypeDetails ReadTypeInfo(string softwarePath, string typePath) => engine.PlcRead.ReadTypeInfo(softwarePath, typePath);
+            public PlcTypeDetails[] ReadTypes(string softwarePath, string regexName = "") => engine.PlcRead.ReadTypes(softwarePath, regexName);
+            public string[] ReadTagTableNames(string softwarePath) => engine.PlcRead.ReadTagTableNames(softwarePath);
             public PlcMutationResult ExportType(string softwarePath, string exportPath, string typePath, bool preservePath=false, bool dryRun = true,
                     string unitName = "", bool stripVolatile = false) =>
                 engine.ExportTypeScoped(softwarePath, exportPath, typePath, preservePath, dryRun, unitName, stripVolatile);
