@@ -68,6 +68,39 @@ public sealed class WorkbenchLayoutTests
     }
 
     [Fact]
+    public void Moved_build_helpers_are_tracked_under_eng_and_nothing_still_names_the_old_build_tools_paths()
+    {
+        string root = Root;
+        var tracked = Tracked(root);
+        foreach (var moved in new[] { "eng/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj", "eng/native-call-weaver/NativeCallWeaver.csproj",
+            "eng/native-call-weaver/Weaver.cs", "eng/assets/AppIcon.ico", "eng/bundled-dotnet.json", "eng/TiaPortalOpenness.Offline.slnf" })
+            Assert.Contains(moved, tracked);
+        // The old spellings are assembled here so that this file does not match itself.
+        string old = "build-tools";
+        var oldNames = new[] { "common", "native-call-weaver", "assets", "bundled-dotnet", "TiaPortalOpenness.Offline" };
+        Assert.DoesNotContain(tracked, path => oldNames.Any(name => path.StartsWith(old + "/" + name, StringComparison.Ordinal)));
+        var engLiterals = HardCodedPaths(root, "build-tools/release", "eng/").ToList();
+        Assert.Contains(engLiterals, item => item.Path == "eng/bundled-dotnet.json" && item.File.EndsWith("/PrepareContents.cs", StringComparison.Ordinal));
+        Assert.Contains(engLiterals, item => item.Path == "eng/bundled-dotnet.json" && item.File.EndsWith("/PrepareBuild.cs", StringComparison.Ordinal));
+        Assert.Contains(engLiterals, item => item.Path == "eng/TiaPortalOpenness.Offline.slnf"
+            && item.File.EndsWith("/DeveloperBuilds.cs", StringComparison.Ordinal));
+        Assert.Empty(engLiterals.Where(item => !tracked.Contains(item.Path)).Select(item => item.File + ": " + item.Path));
+        var spellings = oldNames
+            .SelectMany(name => new[] { old + "/" + name, old + "\\" + name, old + "\\\\" + name }).ToArray();
+        var offenders = new List<string>();
+        foreach (var path in tracked)
+        {
+            if (path.StartsWith("docs/archive/", StringComparison.Ordinal) || path.StartsWith("bin-build/", StringComparison.Ordinal)
+                || path == "build-tools/release/baselines/approved-check-changes.json") continue;
+            string full = Path.Combine(root, path);
+            if (!File.Exists(full)) continue;
+            string text = File.ReadAllText(full, System.Text.Encoding.Latin1);
+            if (spellings.Any(spelling => text.Contains(spelling, StringComparison.Ordinal))) offenders.Add(path);
+        }
+        Assert.Empty(offenders);
+    }
+
+    [Fact]
     public void Source_check_sees_the_workbench_projects_under_their_folder_names()
     {
         var errors = new List<string>();
