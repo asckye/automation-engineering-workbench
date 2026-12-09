@@ -35,8 +35,9 @@ internal static class DeclaredToolCache
         return Catalogs.Get((release, ambient)).Select(Copy).ToArray();
     }
 
-    // Uncached construction. The ambient release read once for the key is the one the build sees, so a stored entry
-    // always matches its key even when another thread changes the host's release key meanwhile.
+    // Uncached construction. Create's HardwareContract fallback reads see the release read once for the key, so those parts of
+    // a stored entry match its key. McpServer.ReleaseKey readers inside Create (ToolExamples.Derive, BindExampleOutputs) still
+    // read the live static, which only tests change.
     internal static ToolDescriptor Build(string name, MethodInfo method, string release, string ambientRelease)
     {
         using var ambient = HardwareContract.UseRelease(ambientRelease);

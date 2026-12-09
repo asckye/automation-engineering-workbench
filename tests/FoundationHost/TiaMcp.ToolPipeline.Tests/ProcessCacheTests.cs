@@ -61,7 +61,8 @@ public sealed class ProcessCacheTests
         {
             if (Interlocked.Increment(ref builds) > 1) return new object();
             // Hold the failing build until every reader has asked for the key, so all of them share this attempt.
-            SpinWait.SpinUntil(() => Volatile.Read(ref arrived) == Readers, TimeSpan.FromSeconds(10));
+            Assert.True(SpinWait.SpinUntil(() => Volatile.Read(ref arrived) == Readers, TimeSpan.FromSeconds(10)),
+                "Not every reader asked for the key within 10 s; the thread pool started too slowly for this check.");
             Thread.Sleep(100);
             throw new InvalidDataException("first build");
         });
