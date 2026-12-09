@@ -66,6 +66,19 @@ public sealed class WorkerFacadeTableTests
         "diagnostics.ExecuteProbeMasterCopy", "diagnostics.ExportProbeAlarmTextLists", "diagnostics.ReadProbeProjectTexts"
     };
 
+    // The root operations (WorkerOperations.Names) before the registry, in their original order.
+    private static readonly string[] PinnedRootNames = {
+        "SearchHardwareCatalog", "ReadState", "ReadPortalProcessProjects", "ReadPortalConnectReadiness", "ReadWatchTableNames",
+        "ReadTechnologyObjects", "PlanPlcExternalSourceImport", "DeletePlcExternalSource", "AddDeviceWithFallback", "ImportPlcExternalSource",
+        "GenerateBlocksFromExternalSource", "ReadSoftwareInfo", "ReadSoftwareTree", "ReadBlockInfo", "ReadTypeInfo", "ReadExternalSourceNames",
+        "Attach", "Disconnect", "ListProjects", "BindProject", "OpenProject", "CreateProject", "SaveProject", "CloseProject", "ReadProjectTree",
+        "ReadBlocks", "ReadBlockHierarchy", "ReadTypes", "ReadTagTableNames", "ListTags", "ListUserConstants", "ListSystemConstants",
+        "ImportFromDocuments", "ImportBlocksFromDocuments", "ImportBlocksFromDirectory", "ImportPlcProgramFromDirectory", "ExportAsDocuments",
+        "ExportBlocksAsDocuments", "ExportPlcWatchTable", "ExportTechnologyObject", "ExportBlocks", "ExportTypes", "ExportTagTables",
+        "ExportBlock", "ExportType", "ExportTagTable", "ImportBlocks", "ImportTypes", "ImportTagTables", "CreateTagTable", "CreateTag",
+        "CreateUserConstant", "CompileSoftware"
+    };
+
     public static IEnumerable<object[]> Families() => PortedFamilies.All.Select(family => new object[] { family.Name });
 
     [Theory, MemberData(nameof(Families))]
@@ -89,6 +102,9 @@ public sealed class WorkerFacadeTableTests
         Assert.Equal(root.Length, root.Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(WorkerOperations.Names.OrderBy(name => name, StringComparer.Ordinal), root.OrderBy(name => name, StringComparer.Ordinal));
         Assert.All(WorkerOperations.Facades.Where(row => row.Prefix.Length == 0), row => Assert.Equal("", row.Family));
+        // Names is derived from the root rows; both must keep the pinned root operations in their original order.
+        Assert.Equal(PinnedRootNames, root);
+        Assert.Equal(PinnedRootNames, WorkerOperations.Names.ToArray());
     }
 
     [Fact]

@@ -163,20 +163,8 @@ namespace TiaMcp.PlcWorker
             || name=="ReadBlockInfo" || name=="ReadTypeInfo" || name=="ReadBlocks" || name=="ReadTypes" || name=="ReadTagTableNames"
             || name=="ReadBlockHierarchy" || name=="ReadProjectTree" || name=="ListProjects";
 
-        internal static readonly HashSet<string> Names=new HashSet<string>(StringComparer.Ordinal) {
-            "SearchHardwareCatalog",
-            "ReadState","ReadPortalProcessProjects","ReadPortalConnectReadiness",
-            "ReadWatchTableNames","ReadTechnologyObjects",
-            "PlanPlcExternalSourceImport","DeletePlcExternalSource","AddDeviceWithFallback",
-            "ImportPlcExternalSource","GenerateBlocksFromExternalSource",
-            "ReadSoftwareInfo","ReadSoftwareTree",
-            "ReadBlockInfo","ReadTypeInfo","ReadExternalSourceNames",
-            "Attach","Disconnect","ListProjects","BindProject","OpenProject","CreateProject","SaveProject","CloseProject","ReadProjectTree",
-            "ReadBlocks","ReadBlockHierarchy","ReadTypes","ReadTagTableNames","ListTags","ListUserConstants","ListSystemConstants",
-            "ImportFromDocuments","ImportBlocksFromDocuments","ImportBlocksFromDirectory","ImportPlcProgramFromDirectory","ExportAsDocuments",
-                "ExportBlocksAsDocuments","ExportPlcWatchTable","ExportTechnologyObject","ExportBlocks","ExportTypes","ExportTagTables",
-                "ExportBlock","ExportType",
-                "ExportTagTable","ImportBlocks","ImportTypes","ImportTagTables","CreateTagTable","CreateTag","CreateUserConstant","CompileSoftware"
-        };
+        // The root operation names are the root rows of Facades, in table order (Facades is initialised earlier in this class).
+        internal static readonly HashSet<string> Names = new HashSet<string>(
+            Facades.Where(row => row.Prefix.Length == 0).SelectMany(row => row.Names), StringComparer.Ordinal);
     }
 }
