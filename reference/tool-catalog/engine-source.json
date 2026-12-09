@@ -17146,6 +17146,38 @@
         }
       }
     },
+    "SearchOfflineHelp": {
+      "method": "SearchOfflineHelp",
+      "path": "src/Host/Tools/Ecosystem/OfflineHelpTools.cs",
+      "owner": "OfflineHelpTools",
+      "domain": "Guide",
+      "signature": "public CallToolResult SearchOfflineHelp(\n            [Description(\"Words to find, 1-256 characters: instruction or parameter names, status codes, or Chinese terms.\")] string query,\n            [Description(\"all searches TIA help and manuals; tiaHelp or manuals searches one.\")] string source = \"all\",\n            [Description(\"Help culture such as en-US or zh-CN; empty uses the UI culture if installed (zh-CN for Chinese queries), else en-US.\")]\n            string culture = \"\",\n            [Description(\"Maximum hits, 1-50.\")] int limit = 10)",
+      "parameters": {
+        "query": {
+          "type": "string",
+          "default": null,
+          "description": "Words to find, 1-256 characters: instruction or parameter names, status codes, or Chinese terms."
+        },
+        "source": {
+          "type": "string",
+          "default": "\"all\"",
+          "description": "all searches TIA help and manuals; tiaHelp or manuals searches one.",
+          "value": "all"
+        },
+        "culture": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "Help culture such as en-US or zh-CN; empty uses the UI culture if installed (zh-CN for Chinese queries), else en-US.",
+          "value": ""
+        },
+        "limit": {
+          "type": "int",
+          "default": "10",
+          "description": "Maximum hits, 1-50.",
+          "value": 10
+        }
+      }
+    },
     "ManageStandardPackage": {
       "method": "ManageStandardPackage",
       "path": "src/Shared/Host/GenerationTools.cs",
@@ -17323,6 +17355,50 @@
         "exportDirectory": {
           "type": "string",
           "description": "Absolute new CSV output directory on the TIA host; JSON output uses exportFile. Supply at most one of outputPath or exportFile or exportDirectory; these parameters are mutually exclusive. Omit the target to use the session output directory when available; otherwise supply it explicitly."
+        }
+      }
+    },
+    "ExtractComponentLibrary": {
+      "method": "ExtractComponentLibrary",
+      "path": "src/Host/Tools/Generation/GenerationTools.Extract.cs",
+      "owner": "GenerationTools",
+      "domain": "Project",
+      "signature": "public CallToolResult ExtractComponentLibrary(\n            [Description(\"Existing absolute local directory of SimaticML .xml, SCL .scl/.udt or SIMATIC SD .s7dcl exports.\")] string sourceDirectory,\n            [Description(\"FB/FC names to package with their closure; empty returns the candidate report.\")] string[] blockNames = null!,\n            [Description(\"New package id; required with dryRun=false. Preview default components.<first block>.\")] string packageId = \"\",\n            [Description(\"New exact SemVer version; required with dryRun=false. Preview default 1.0.0.\")] string version = \"\",\n            [Description(\"true previews; false publishes the package after approval.\")] bool dryRun = true,\n            [Description(\"Exact planHash returned by a fresh preview; required for publishing.\")] string expectedPlanHash = \"\")",
+      "parameters": {
+        "sourceDirectory": {
+          "type": "string",
+          "default": null,
+          "description": "Existing absolute local directory of SimaticML .xml, SCL .scl/.udt or SIMATIC SD .s7dcl exports."
+        },
+        "blockNames": {
+          "type": "string[]",
+          "default": "null!",
+          "description": "FB/FC names to package with their closure; empty returns the candidate report.",
+          "value": null
+        },
+        "packageId": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "New package id; required with dryRun=false. Preview default components.<first block>.",
+          "value": ""
+        },
+        "version": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "New exact SemVer version; required with dryRun=false. Preview default 1.0.0.",
+          "value": ""
+        },
+        "dryRun": {
+          "type": "bool",
+          "default": "true",
+          "description": "true previews; false publishes the package after approval.",
+          "value": true
+        },
+        "expectedPlanHash": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "Exact planHash returned by a fresh preview; required for publishing.",
+          "value": ""
         }
       }
     },
@@ -18267,7 +18343,7 @@
         "guidelineProfile": {
           "type": "string",
           "default": "\"\"",
-          "description": "Optional comma-separated guideline profiles. plc-core adds offline hints after the Siemens S7-1200/1500 programming guideline and style guide (SIOS 81318674). wincc-unified also reads .js/.hmi.js script files and adds hints after the WinCC Unified engineering guideline (SIOS 109827603) and HMI style guide (SIOS 81318674). Hints go to data.guideline and never change findings or qualityPassed. Empty (default) adds nothing.",
+          "description": "Optional comma-separated guideline profiles. plc-core adds offline hints after the Siemens S7-1200/1500 programming guideline and style guide (SIOS 81318674). wincc-unified also reads .js/.hmi.js script files and adds hints after the WinCC Unified engineering guideline (SIOS 109827603) and HMI style guide (SIOS 81318674). library-unit reports FB/FC blocks whose call or PLC data type closure needs a block or type missing from the directory, after the guideline on library handling (SIOS 109747503). Hints go to data.guideline and never change findings or qualityPassed. Empty (default) adds nothing.",
           "value": ""
         }
       }

@@ -262,7 +262,7 @@ namespace TiaMcp.Logic.Generation
             return output.ToArray();
         }
 
-        private static StandardPackage Finish(IDictionary<string, byte[]> files)
+        internal static StandardPackage Finish(IDictionary<string, byte[]> files)
         {
             if (!files.ContainsKey("package.json")) throw CanonicalJson.Failure("package.json", "required", "Package root must contain package.json.");
             var documents = new Dictionary<string, JsonElement>(StringComparer.Ordinal);

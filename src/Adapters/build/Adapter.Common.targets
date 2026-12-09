@@ -1,6 +1,6 @@
 <Project>
   <ItemGroup Condition="'$(DesignTimeBuild)' != 'true'">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)../../../build-tools/native-call-weaver/NativeCallWeaver.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;TargetFramework;RuntimeIdentifier" AdditionalProperties="Configuration=Release" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../../eng/native-call-weaver/NativeCallWeaver.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;TargetFramework;RuntimeIdentifier" AdditionalProperties="Configuration=Release" />
   </ItemGroup>
   <ItemGroup>
     <CustomAdditionalCompileInputs Include="$(NativeCallWeaverPath)" />

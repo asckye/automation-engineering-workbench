@@ -167,7 +167,7 @@ public sealed class FeaturePageTests(WpfContext wpf)
         wpf.Run(() =>
         {
             using var model = Model();
-            var row = new ApprovalRow(FeaturePageFixtures.Request() with { State = state }, model);
+            var row = new ApprovalRow(FeaturePageFixtures.Request() with { State = state }, model.CollaborationPage);
             Assert.False(row.Pending); Assert.False(row.CanDecide); Assert.Equal(Loc.Current[key], row.Note);
         });
     }
@@ -276,7 +276,7 @@ public sealed class FeaturePageTests(WpfContext wpf)
             Assert.Equal(Loc.Current.T("Shell.PortOwners", "127.0.0.1:8765 PID=42 service, [::1]:8765 PID=43 host (x86)", 8765),
                 row.Issue!.Description.Resolve());
             Assert.Contains("path unavailable", row.Evidence);
-            Assert.Contains(visible.ExecutablePath, row.Evidence);
+            Assert.Contains(visible.ExecutablePath!, row.Evidence);
         });
     }
 

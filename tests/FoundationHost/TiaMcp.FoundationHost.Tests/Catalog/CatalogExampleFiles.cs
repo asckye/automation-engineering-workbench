@@ -207,6 +207,10 @@ internal sealed class CatalogExampleFiles(string release, string fixtureRoot, st
                         .WriteAllText(Path.Combine(path, "manifest.json"),
                             """{"mver":"1.0.0","control":{"identity":{"name":"Fixture","version":"1.0.0","displayname":"Fixture","type":"guid://12345678-1234-1234-1234-123456789abc"}}}""");
                     break;
+                case ("ExtractComponentLibrary", "sourceDirectory"):
+                    foreach (string name in new[] { "FB_Cylinder.scl", "UDT_CylinderCfg.xml", "UDT_CylinderLimits.udt" })
+                        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "LibraryUnit", name), Path.Combine(path, name));
+                    break;
                 case ("ValidatePlcDocumentSchemas", "schemaDirectory"):
                     File
                         .WriteAllText(Path.Combine(path, "interface.xsd"),

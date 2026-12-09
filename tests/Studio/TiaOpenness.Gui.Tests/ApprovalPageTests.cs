@@ -430,7 +430,7 @@ public sealed class ApprovalPageTests(WpfContext wpf)
                 using var fixture = new Fixture();
                 var request = FeaturePageFixtures.Request() with { Operations = Enumerable.Range(0, 50)
                     .Select(i => new ApprovalOperation(LocalizedText.Literal("Import"), "PLC1/block/block-" + i, "ImportPlcBlock")).ToArray() };
-                var row = new ApprovalRow(request, fixture.Model);
+                var row = new ApprovalRow(request, fixture.Model.CollaborationPage);
                 Assert.InRange(row.Summary.Length, 1, 400);
                 Assert.Contains("50", row.Summary); Assert.Contains(request.Project, row.Summary);
                 Assert.DoesNotContain("block-49", row.Summary); Assert.Equal(50, row.Request.Operations.Count);
@@ -635,7 +635,7 @@ public sealed class ApprovalPageTests(WpfContext wpf)
             using var fixture = new Fixture(ApprovalRisk.Destructive);
             var request = FeaturePageFixtures.Request() with { Risk = ApprovalRisk.Destructive, RiskAction = "online",
                 ParametersJson = "{\"onlineTarget\":{\"kind\":\"physical\",\"targetIpAddress\":\"192.0.2.10\"}}" };
-            var row = new ApprovalRow(request, fixture.Model);
+            var row = new ApprovalRow(request, fixture.Model.CollaborationPage);
             Assert.Contains(expected, row.ConfirmationConsequence, StringComparison.Ordinal);
             Assert.Equal(Loc.Current.T("Approval.PhysicalConsequence", "192.0.2.10"), row.ConfirmationConsequence);
         });
@@ -675,7 +675,7 @@ public sealed class ApprovalPageTests(WpfContext wpf)
             Service.Receive(request);
             Model = new FeaturePagesViewModel(Service, new FeaturePageFixtures.Journal(), new FeaturePageFixtures.Audit(),
                 new FeaturePageFixtures.Environment(), new FeaturePageFixtures.Diagnostics(), () => Now);
-            View = new ApprovalsDrawer { DecisionGuard = new(() => Now), DataContext = Model };
+            View = new ApprovalsDrawer { DecisionGuard = new(() => Now), DataContext = Model.CollaborationPage };
             window = new Window { Content = View, Width = 1100, Height = 900 };
             WpfContext.ShowWindow(window); WpfContext.Drain(); window.UpdateLayout();
             Now += TimeSpan.FromMilliseconds(500);

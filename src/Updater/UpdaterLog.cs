@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Globalization;
 using System.IO;
@@ -12,7 +13,7 @@ namespace TiaMcp.Updater
         internal string FilePath { get; }
         private UpdaterLog(string path) { FilePath = path; }
 
-        internal static UpdaterLog Open(string dataDirectory)
+        internal static UpdaterLog? Open(string dataDirectory)
         {
             try
             {

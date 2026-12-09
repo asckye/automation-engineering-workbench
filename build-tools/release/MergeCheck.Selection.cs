@@ -38,7 +38,7 @@ internal static partial class MergeCheck
     private static bool WidePath(string path) => path is "Directory.Packages.props" or "global.json" or "NuGet.Config" or ".editorconfig" or "Version.props" or "tests/test-suites.json"
         || !path.Contains('/') && (path.StartsWith("Directory.Build.", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("TiaPortalOpenness", StringComparison.OrdinalIgnoreCase) && path.EndsWith(".slnx", StringComparison.OrdinalIgnoreCase))
-        || Under(path, "tests/Shared") || Under(path, "build-tools/common")
+        || Under(path, "tests/Shared") || Under(path, "eng/common")
         || Under(path, "src/Shared") && !path[11..].Contains('/') && path.EndsWith(".props", StringComparison.OrdinalIgnoreCase)
         || Under(path, "eng/msbuild") && !path[12..].Contains('/') && path.EndsWith(".props", StringComparison.OrdinalIgnoreCase);
 
@@ -152,7 +152,7 @@ internal static partial class MergeCheck
                 else Suite(name, path);
             }
             bool product = new[] { "src/Adapters", "src/Adapters.Contracts", "src/Core/Security", "src/PlcWorker",
-                "build-tools/native-call-weaver", "sdk" }.Any(dir => Under(path, dir));
+                "eng/native-call-weaver", "sdk" }.Any(dir => Under(path, dir));
             if (product)
             {
                 mapped = true;

@@ -17,7 +17,7 @@
     <Compile Include="../../tests/Shared/TimeSensitiveTests.cs" Link="TimeSensitiveTests.cs" />
     <Compile Include="../../src/Tools/WriteGuard/ToolNames.cs" Link="Plugin/ToolNames.cs" />
     <EmbeddedResource Include="dead-reference-policy.json" />
-    <ProjectReference Include="../common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj" />
+    <ProjectReference Include="../../eng/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj" />
     <ProjectReference Include="../../src/Logic/TiaMcp.Logic.csproj" />
     <ProjectReference Include="../../src/WorkerChannel/TiaMcp.WorkerChannel.csproj" />
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">

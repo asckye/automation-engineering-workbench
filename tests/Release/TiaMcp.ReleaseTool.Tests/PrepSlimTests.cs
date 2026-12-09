@@ -58,7 +58,7 @@ public sealed class PrepSlimTests
     [InlineData("scripts/checks/Test-FoundationTransport.py", false, true)]
     [InlineData("tests/WorkerChannel/TiaMcp.WorkerChannel.TransportFixture/Program.cs", false, true)]
     [InlineData("docs/manuals/release.md", false, false)]
-    [InlineData("src/Studio/Gui/View.cs", false, false)]
+    [InlineData("src/Workbench/App/View.cs", false, false)]
     [InlineData("Directory.Build.props", false, true)]
     [InlineData("", true, true)]
     public void TransportSelectionIncludesItsBuilds(string path, bool all, bool selected)
@@ -177,7 +177,7 @@ public sealed class PrepSlimTests
     [InlineData("reference/tool-catalog/tools.json", true)]
     [InlineData("build-tools/release/ToolUsageGenerator.cs", true)]
     [InlineData("Directory.Build.props", true)]
-    [InlineData("src/Studio/Gui/View.cs", false)]
+    [InlineData("src/Workbench/App/View.cs", false)]
     public void WorkerChecksKeepNativeSafetyUsageAndCampaignInputs(string path, bool selected)
     {
         var plan = MergeCheck.Select([path], false, new JsonObject(),

@@ -30,6 +30,7 @@
                       ../TiaMcp.Engine.Harness/TechnologyMappingShapeChecks.cs;../TiaMcp.Engine.Harness/UnifiedHmiDomainShapeChecks.cs"
              Link="Harness/%(Filename)%(Extension)" />
     <Compile Include="../../Generation/TiaMcp.Generation.Tests/ComponentLibraryFixture.cs" Link="Generation/ComponentLibraryFixture.cs" />
+    <Compile Include="../../Generation/TiaMcp.Generation.Planning.Tests/PlanningFixture.cs" Link="Generation/PlanningFixture.cs" />
     <None Include="../../FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/SimaticMl/17/MCP_RC_FB.xml"
           Link="Fixtures/SimaticMl/17/MCP_RC_FB.xml" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../Shared/ServedToolOperations.cs" Link="ServedToolOperations.cs" />

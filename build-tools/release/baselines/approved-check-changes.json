@@ -12153,6 +12153,362 @@
           "identifier": "EngineeringGuidelineAuditTests/Reserved_profiles_are_refused( string value , string name ):b84d963657588be0a02cf32759d07718c2cf81afa3b6ff0e04b82488e56c0fc4:1"
         }
       ]
+    },
+    {
+      "task": "FEAT-LIB-d1",
+      "maintainerDate": "2026-12-06",
+      "reason": "维护者 2026-12-06 批准 4.5 补充授权：官方指南规则与自封装块对标. The library-unit guideline profile is now implemented, so it leaves the reserved set: the Reserved_profiles_are_refused rows (\"wincc-unified,library-unit\") and (\"library-unit\") become (\"wincc-unified,s7-migration\", \"s7-migration\") and (\"library-unit,safety-f\", \"safety-f\"), keeping the row count and the accepted-plus-reserved case; the two reserved-message assertions follow the new message text, which now names all three accepted profiles (plc-core, wincc-unified, library-unit) and says they combine with commas. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Analysis/EngineeringGuidelineAuditTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringGuidelineAuditTests/Reserved_profiles_are_refused( string value , string name ):011056f1e49c22d30fed8ddec57cfd985747e2a83e7b162bf583a7aad661f013:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Analysis/EngineeringGuidelineAuditTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringGuidelineAuditTests/Reserved_profiles_are_refused( string value , string name ):bbb03798d99e71b42a77c61639826bbce34facdb1f7ffb2182cd7a9ba87caeaf:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Analysis/EngineeringGuidelineAuditTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringGuidelineAuditTests/Reserved_profiles_are_refused( string value , string name ):d4d6210be360c578c73eff211f0011b93c549dd1d2bcea58946a0784f13624c4:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Analysis/EngineeringGuidelineUnifiedTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "EngineeringGuidelineUnifiedTests/Reserved_profile_after_wincc_unified_is_refused( ):e7fbdeb6948c58d856cbc140915c657e2171ab3a300331f54585a7487a1a2255:1"
+        }
+      ]
+    },
+    {
+      "task": "ARCH-3A-1",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056). ARCH-3A-1 moves src/Studio/{Gui,Core,Contracts,Launcher} to src/Workbench/{App,Core,Contracts,Launcher} as pure renames; csproj names, assembly names, namespaces and suite names are unchanged and the shipped runtime/studio layout is identical. The 19 changed assertions are path strings and the Gui->App project label only (same cases, same expectations); the two test Compile Include links are re-added at the new paths in the same projects with the same Link; the eight analyzer rows keep rule, member, anchor, message and reason, only path, fingerprint and project contexts change; the row count stays 193. MSBuild item evaluation of all 85 projects is equal modulo the prefix, the woven call-site lists of the V21 and V14 SP1 adapters are identical, and new tests pin the paths. Verified by independent review.",
+      "items": [
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:226c1691a79b2db9dcbff471e1e6f945a39d474b96f0df5a1bef55e9a2615498:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:927cb180d041fbb49a7b7771187b7664dc14970c43ff17645ede91a3ffb7a511:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:a00fa82103393b877d11e91030705bc06eb6b0fa0e4b6f9561e06a675a13a5c6:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:bd0323ee3942d1f268a2c1ae0129f64b4f6e9bee8c97de5ca48b36a1927f0f43:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:d897a6fe05a8996f90d1dc06ae55788ca2b74d0bfd675a18211f77a68c349012:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:da143985211a20ca8cebba78ffdce38dcb5d2d6c0862af5ae002512d1fc6e110:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:eef6b09633d8abcc5b00f685a0c47d448aed48aad24e1105c89b3f9de80e06bb:1"
+        },
+        {
+          "path": "build-tools/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:f05c91ebaeed6dac561a824ecef790fb0e4450178905fc1c6e3251fabb49afd7:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:d5036f79ddb00c8b0efd24471bb8161189f163f9918671b10162bc84beedceaf"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:f114703d7dbeb67690f4a2eb4cfd9cea4990ae0da3bf7522e5f58747ed8cb4a2"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/BundleLayoutData.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:34c80ef8a9f67a4e40da792f405caadebce5b350cfe9ce1042f3bc0bbc9b7d37:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Transport/WorkbenchControlHostTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "WorkbenchControlHostTests/Bundle_image_resolution_uses_the_gui_in_development_and_delivery( ):6cd335ec31ec3f42ae5943141f63b200e31f707928c71a5e8dc0c3026556a783:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/BundleLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:34c80ef8a9f67a4e40da792f405caadebce5b350cfe9ce1042f3bc0bbc9b7d37:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/D1OnlyDropsGuiForExclusivelyHostOrLogicReasons( string path , bool gui ):7f5629c19e97437993002dff6adf702437b405b4c61582c188d201aa5ab56d76:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/TextMentionsCannotMapAnOtherwiseUnknownPath( string path ):2d4d3beef840a73482a84a8452e11469206e9df98d35a670d5f0df57500a8f64:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/WpfItemsSelectTheirOwningSuiteWithoutGoingWide( string kind , string path ):36945aa0e214594206a5cb02409b4cc2e9d7385220deb6338d2d4cb3366f629a:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/WpfItemsSelectTheirOwningSuiteWithoutGoingWide( string kind , string path ):85e7045e8b1ebe63c3783d14b9cc30d289035b43707832ac344a0de106c41155:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/WpfItemsSelectTheirOwningSuiteWithoutGoingWide( string kind , string path ):bab81c13ef9dd9cb3e08b8eb84bbaac06710c8c3ca44b7c3659ac37b9d0afd4e:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepSlimTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepSlimTests/TransportSelectionIncludesItsBuilds( string path , bool all , bool selected ):dd35873b5f007b1122014ced97de1e84e7f05bededa8a5a9754fb4a807d06a3c:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepSlimTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepSlimTests/WorkerChecksKeepNativeSafetyUsageAndCampaignInputs( string path , bool selected ):5826809a7651abf1abc81e94df4d49a7f1f34fbc3c426d916c0b42859581cff0:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepareTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepareTests/VersionBuildTableRunsEightPropertyIsolatedItemsInRealMsbuild( ):c7f599d3f824ec740e7d805c54cf14c9693a3daf04d7e78def39216954420bdb:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/RatchetPolicyTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.RatchetPolicyTests/SourceScanExclusionsAndMissingRootsMatchPython( ):ffc842c861c0dae6b86fccd0fada3891b3c4d1829606d29c3c05b8632bee3948:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/StaticPolicyTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.StaticPolicyTests/SharedThemeDictionariesAreRequiredWithoutPrivateFonts( ):a017897b4b2a8eaeb583fa3163a80d2e2774f032146b8ec4be4d7870e5a3a0bd:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/StaticPolicyTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.StaticPolicyTests/SharedThemeDictionariesAreRequiredWithoutPrivateFonts( ):f2dec9ee560b965cb3219863e8758fa82d52441ef027b14b7a1ca892b3240e20:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/StaticPolicyTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.StaticPolicyTests/TiaFeatureCasesNoLongerIncludeStudioOpennessProjects( ):e50d49bdecd4ffc59bd52b3f5b7303556758d8bdc422426035116c0961f34ee0:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/WorkbenchFontDeliveryTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.WorkbenchFontDeliveryTests/Project_and_delivery_have_no_private_font_payload_or_licence( ):7b0668cc109143117a3a07d6eec90883cd10f027a59b6f2edb4be4e60386269b:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/StudioBundleLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:34c80ef8a9f67a4e40da792f405caadebce5b350cfe9ce1042f3bc0bbc9b7d37:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/StudioBundleLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:956712654bfdca24e97e76d0d2727d09d8f2aa43a3588162567dad73c3b37943:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/StudioBundleLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:f749aba1a003588d88cc5b801d26c8a8217c0aa8204cfd697d8cdab8f74386fd:1"
+        }
+      ]
+    },
+    {
+      "task": "FEAT-LIB-d2",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准 4.3 交接授权 3. The new FILE tool ExtractComponentLibrary is registered on all eight releases, so the exact per-release registered-tool counts in FoundationV4ContractsTests (14sp1 289->290, 15.1 330->331, 16 356->357, 17 379->380, 18 404->405, 19 480->481) and the served-example matrix count in ServedToolUsageBudgetTests (525->526) each rise by exactly one; the assertions stay exact. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Catalog/ServedToolUsageBudgetTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ServedToolUsageBudgetTests/Reviewed_examples_are_served_on_every_registered_release( string release ):3ba728b98c76fac5b84ca7e4e59a0570cfaf5b5c9a17b174d947ec80e2c6059b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):1537695dc60d6cad4f06fc8b11298858745ae3971efe63b5e7c465e1d9169945:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):23ea175307cd47a060bf5dcffaefaa62ae9ace2d093b881964508a8b99ab2db2:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):67c6971d9026571b6e535dfe2ce1851180a207fd153d67021796684cd576feaf:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):cf8618511d49db04ff590bb1b5504ddd56039b047d9a73e0ecefb3eead5963c9:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):f7c9e3d6192e50671cacdd491338fa10f951b9d4fed8a96f4a8fbca2aacb78a6:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):f85a30f1b09fbf312d1313ba04420437220b1ac74b87ec3a1a7c8669e41f13a0:1"
+        }
+      ]
+    },
+    {
+      "task": "FEAT-LIB-d2-followup",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准 4.3 交接授权 3. ExtractComponentLibrary is a FILE-class tool, so the exact count of catalog write-class tools in WriteStagesTests rises by exactly one (302->303); the tool has a NoStages HostState profile, and the assertion stays exact. Found by the host merge-check after the first approval record.",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Outcomes/WriteStagesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "WriteStagesTests/Every_catalog_write_class_tool_has_a_profile_or_a_reason( ):660e0cf5f668205dcb2e5d20e331cd1deb672b8f6d060e75ae01c4f2c4326ca2:1"
+        }
+      ]
+    },
+    {
+      "task": "FEAT-PROD-d2",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准 4.3 交接授权 2 (offline help search) and 维护者 2026-12-06 批准 4.5 补充授权：官方指南规则与自封装块对标 (data/manuals). The new READ tool SearchOfflineHelp is registered on all eight releases and in lite, so the exact per-release registered-tool counts in FoundationV4ContractsTests (14sp1 290->291, 15.1 331->332, 16 357->358, 17 380->381, 18 405->406, 19 481->482) and the served-example matrix count in ServedToolUsageBudgetTests (526->527) each rise by exactly one; the assertions stay exact. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Catalog/ServedToolUsageBudgetTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ServedToolUsageBudgetTests/Reviewed_examples_are_served_on_every_registered_release( string release ):5e76781d082cc38543c738e90192389f9fd403c03f335be01f1d3ed1880aea0f:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):3cb480e92f7df1a3c7aca35a401604725bafaed38e8e33dc7fd69ae0e217d35d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):4fa375a3f3f3e53b742e6b4cc8cef8eb601db41dc02037ce4958b86c99bd17ae:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):79d3c57611fe6bbff936a7d36492cf4abac6c0e66bba6693a49d4eb257e40dc1:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):c0ef490a370a1eec4952ad0a2c71cf2ba6f6da093c8a0fd481921ccc5418f2bd:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):e31cc1893cb1a72cff98a8820f737ba09c3859f5e853bb5844f440f2325e68c5:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/FoundationV4ContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationV4ContractsTests/EveryRegisteredEntryHasOneNameTypedSchemaAndV4Rejection( string release , int count ):e7937a1db558ff34daa2bc55f1ce5268c976697e7c1b4f06c761915c70eb286e:1"
+        }
+      ]
+    },
+    {
+      "task": "ARCH-3A-34",
+      "maintainerDate": "2026-12-03",
+      "reason": "维护者 2026-12-03 常设批准（按主导代理建议执行检查调整，事后报告）. ARCH-3A-3/4 adds 10 Windows-only updater tests ([WindowsFact]: Windows file locks, junctions and .NET Framework 4.8 end-to-end runs), so the Linux and macOS updater suite skip limit goes from 1 to 11 (exactly the 11 [WindowsFact] tests); the Windows limit stays 0 and every minimumPassed rises (33->47, Linux/macOS 32->43). The suite has 154 cases on Windows. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/test-suites.json",
+          "kind": "maximum-skipped-raised",
+          "identifier": "/updater/platforms/linux/maximumSkipped:1->11"
+        },
+        {
+          "path": "tests/test-suites.json",
+          "kind": "maximum-skipped-raised",
+          "identifier": "/updater/platforms/macos/maximumSkipped:1->11"
+        }
+      ]
+    },
+    {
+      "task": "ARCH-3A-2",
+      "maintainerDate": "2026-12-03",
+      "reason": "维护者 2026-12-03 常设批准（按主导代理建议执行检查调整，事后报告）. ARCH-3A-2 enables Nullable for the workbench Contracts and Core, so seven Gui.Tests assertions only gain a null-forgiving operator (!) on an argument (FilePath!, Error!, ExecutablePath!, hmi.Id!, BackupPath!); each assertion is otherwise byte-identical and checks the same value. Verified by diff review.",
+      "items": [
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/AccessibilityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.AccessibilityTests/Visible_page_access_keys_are_unique_and_match_the_accessible_labels( AppLanguage language ):a84c3ae42c01424f33d96f144a529bd8a6584c92b11192750a0d6c429e85e334:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/EngineResultTextTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.EngineResultTextTests/EveryV4CodeIsLocalizedInBothLanguagesAndInTheCallRow( string json ):fc137c45415fdab96bb99a4d1516ee367498d142c32391a29c8fa235726c4674:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/FeaturePageTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.FeaturePageTests/Chinese_port_banner_lists_the_owners_and_keeps_path_details_in_the_evidence( ):4189a52fc5b189dfd42bbcb33a19cc667e81ed301982a28aa11b9fce9051b273:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/ProjectPageInteractionTests.Host.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.ProjectPageInteractionTests/Native_inventories_remain_scoped_paged_and_release_aware( ):e2f441f029cdfa421456529e001a822af91481f2b05d59a31f54c0c3f6947e15:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/StudioBundleLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.StudioBundleLayoutTests/Every_client_and_release_preserves_server_url_auth_and_schema_during_migration( bool atomicWriter ):452411659ac2d3e05d5f1a27eed2783429fd8d7da415edc12034bb584795a3d8:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/StudioBundleLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.StudioBundleLayoutTests/Migration_refuses_missing_target_or_stale_preview_and_rolls_back_write_failure( ):2c68de6037c4bb4a71817f44370d76990e637f1a865bb92dffd0b873fd0d5b90:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/StudioBundleLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.StudioBundleLayoutTests/Migration_refuses_missing_target_or_stale_preview_and_rolls_back_write_failure( ):93f85d27ec15fe42d66cd455036ecad0d219b7c1d48b010f99f58b841ad2bc1b:1"
+        }
+      ]
+    },
+    {
+      "task": "ARCH-3C-1",
+      "maintainerDate": "2026-12-05",
+      "reason": "ADR 0056 approval (maintainer 2026-12-05, architecture blueprint refactor: path mappings of moved files are not loosening) and the 2026-12-03 standing approval. ARCH-3C-1 moves build-tools/{common,native-call-weaver,assets} to eng/; three assertions keep their body and only change the literal path: MergeCheckTests wide-path row build-tools/common/new.cs -> eng/common/new.cs, PlainReleaseTests /win32icon: build-tools/assets/AppIcon.ico -> eng/assets/AppIcon.ico, AppIconTests ReadAllBytes of the same icon path. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/EveryWideRuleSelectsAllRegisteredSuitesAndProductBuilds( string path ):708c4a55db542629e19f6086f5995433dc449a95364b28ae20689d5800ef19c0:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PlainReleaseTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PlainReleaseTests/RootLauncherCompilerReceivesTheWorkbenchIcon( ):6790799e91147249ced731b883dcc6f264aefd5d26470621b701df95a10f6f4e:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/AppIconTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.AppIconTests/Approval_notification_uses_the_application_icon_with_a_warning_balloon( ):91054050964a9d262a007f592f2b18971a3595de15572607ab6883f76bc5a7a2:1"
+        }
+      ]
     }
   ]
 }

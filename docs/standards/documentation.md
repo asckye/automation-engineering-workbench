@@ -177,7 +177,7 @@
 | 数据根 | 数据根 | data root | `<包根>/data`、`TIA_MCP_DATA_DIRECTORY` | 数据目录（作术语时） | 布局见[设计规范](design.md) |
 | 工作台 | 工作台 | Workbench | 包根 `TiaOpenness.exe` 启动 `runtime/studio/TiaOpenness.exe` | 配置器、统一工作台、统一桌面、Studio（指整个程序时） | “配置器”只用于 3.x 历史 |
 | 工作台页面 | **MCP 与客户端**、**项目**、**AI 调用**、**审批**、**审计日志**、**环境**、**版本控制** | **MCP & clients** 等 | 不适用 | 配置页、Studio 页 | 按界面实际文字，加粗 |
-| Studio | Studio（只作源码名） | Studio | `src/Studio` | 用来称呼用户界面 | 用户文档写“工作台”或“项目页” |
+| Studio | Studio（只作源码名） | Studio | `src/Workbench` | 用来称呼用户界面 | 用户文档写“工作台”或“项目页” |
 | MCP 宿主 | 宿主；指程序时写 FoundationHost | MCP host、FoundationHost | `runtime/v<发布键>/TiaMcp.FoundationHost.exe --release-key <发布键>` | 主机、Foundation 主机、基础宿主、基础引擎、LegacyHost（只作代码名） | 八个版本同一个宿主程序 |
 | 宿主机 | 宿主机 | host computer | 不适用 | 宿主、主机（指虚拟机外的电脑时） | 只指运行虚拟机的物理电脑 |
 | 服务（界面用语） | 服务、MCP 服务 | service、MCP service | 不适用 | 引擎、MCP 引擎、引擎设置 | 界面和用户文档对宿主及其 worker 的总称；开发文档按对象写宿主、FoundationHost 或 worker |

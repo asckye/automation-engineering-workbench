@@ -3,7 +3,7 @@
 // Usage: dotnet run src/Adapters/build/Test-WorkerIsolation.cs -- --evidence-directory <path> --native-call-weaver <dll>
 #:property PublishAot=false
 #:property NuGetAudit=false
-#:project ../../../build-tools/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj
+#:project ../../../eng/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj
 #:project ../../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj
 
 using System.Text;

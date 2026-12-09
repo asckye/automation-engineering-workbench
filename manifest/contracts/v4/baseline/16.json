@@ -742,6 +742,7 @@
     "RunCapabilitySelfTest",
     "SaveExportContent",
     "SaveProject",
+    "SearchOfflineHelp",
     "ShowWorkbenchAtlas",
     "ShowWorkbenchBlock",
     "ShowWorkbenchCall",
@@ -1628,7 +1629,7 @@
           },
           "guidelineProfile": {
             "default": "",
-            "description": "Optional comma-separated guideline profiles. plc-core adds offline hints after the Siemens S7-1200/1500 programming guideline and style guide (SIOS 81318674). wincc-unified also reads .js/.hmi.js script files and adds hints after the WinCC Unified engineering guideline (SIOS 109827603) and HMI style guide (SIOS 81318674). Hints go to data.guideline and never change findings or qualityPassed. Empty (default) adds nothing.",
+            "description": "Optional comma-separated guideline profiles. plc-core adds offline hints after the Siemens S7-1200/1500 programming guideline and style guide (SIOS 81318674). wincc-unified also reads .js/.hmi.js script files and adds hints after the WinCC Unified engineering guideline (SIOS 109827603) and HMI style guide (SIOS 81318674). library-unit reports FB/FC blocks whose call or PLC data type closure needs a block or type missing from the directory, after the guideline on library handling (SIOS 109747503). Hints go to data.guideline and never change findings or qualityPassed. Empty (default) adds nothing.",
             "type": "string"
           },
           "maxNetworks": {
@@ -7778,6 +7779,57 @@
         "type": "object"
       },
       "name": "ExportTechnologyObjectsToDirectory",
+      "outputSchemaSha256": "ad7dbb0cd0995f75c79c80524e10f48dbc51236beb673e58fd1514003bb7dda1"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "descriptionSha256": "ffec3750b6ac980edf6d2c447cd45b339219663fa2cdd1b658d116bf7fdc5cf4",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "blockNames": {
+            "description": "FB/FC names to package with their closure; empty returns the candidate report.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "dryRun": {
+            "default": true,
+            "description": "true previews; false publishes the package after approval.",
+            "type": "boolean"
+          },
+          "expectedPlanHash": {
+            "default": "",
+            "description": "Exact planHash returned by a fresh preview; required for publishing.",
+            "type": "string"
+          },
+          "packageId": {
+            "default": "",
+            "description": "New package id; required with dryRun=false. Preview default components.<first block>.",
+            "type": "string"
+          },
+          "sourceDirectory": {
+            "description": "Existing absolute local directory of SimaticML .xml, SCL .scl/.udt or SIMATIC SD .s7dcl exports.",
+            "type": "string"
+          },
+          "version": {
+            "default": "",
+            "description": "New exact SemVer version; required with dryRun=false. Preview default 1.0.0.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceDirectory"
+        ],
+        "type": "object"
+      },
+      "name": "ExtractComponentLibrary",
       "outputSchemaSha256": "ad7dbb0cd0995f75c79c80524e10f48dbc51236beb673e58fd1514003bb7dda1"
     },
     {
@@ -22716,6 +22768,51 @@
         "type": "object"
       },
       "name": "SearchInstalledGsdDevices",
+      "outputSchemaSha256": "ad7dbb0cd0995f75c79c80524e10f48dbc51236beb673e58fd1514003bb7dda1"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "descriptionSha256": "7d42f18549cf8aab9604c974559a64eabe24601872ce3419920c9e5b113834f3",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "culture": {
+            "default": "",
+            "description": "Help culture such as en-US or zh-CN; empty uses the UI culture if installed (zh-CN for Chinese queries), else en-US.",
+            "type": "string"
+          },
+          "limit": {
+            "default": 10,
+            "description": "Maximum hits, 1-50.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "query": {
+            "description": "Words to find, 1-256 characters: instruction or parameter names, status codes, or Chinese terms.",
+            "type": "string"
+          },
+          "source": {
+            "default": "all",
+            "description": "all searches TIA help and manuals; tiaHelp or manuals searches one.",
+            "enum": [
+              "all",
+              "tiaHelp",
+              "manuals"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "name": "SearchOfflineHelp",
       "outputSchemaSha256": "ad7dbb0cd0995f75c79c80524e10f48dbc51236beb673e58fd1514003bb7dda1"
     },
     {

@@ -25,7 +25,7 @@ public sealed class StudioCoreResidueTests
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root != null && !File.Exists(Path.Combine(root.FullName, "AGENTS.md"))) root = root.Parent;
         Assert.NotNull(root);
-        var source = File.ReadAllText(Path.Combine(root.FullName, "src/Studio/Core/Environment/OpennessDoctor.cs"));
+        var source = File.ReadAllText(Path.Combine(root.FullName, "src/Workbench/Core/Environment/OpennessDoctor.cs"));
         var literals = Regex.Matches(source, "\"(?:[^\"\\\\]|\\\\.)*\"").Select(match => match.Value).ToArray();
         Assert.NotEmpty(literals);
         Assert.DoesNotContain(literals, literal => literal.Contains("bridge", StringComparison.OrdinalIgnoreCase));

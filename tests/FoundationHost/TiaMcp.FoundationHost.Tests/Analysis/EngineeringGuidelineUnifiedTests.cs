@@ -12,7 +12,8 @@ public sealed class EngineeringGuidelineUnifiedTests : IDisposable
 {
     private const string Unified = "wincc-unified", Both = "plc-core,wincc-unified", Sios = "109827603";
     private const string Legacy = "guide-unified-legacy-api", TagInLoop = "guide-unified-tag-in-loop", Blocking = "guide-unified-blocking";
-    private const string Unknown = "Set guidelineProfile to plc-core, wincc-unified or plc-core,wincc-unified, or leave it empty.";
+    private const string Unknown = "Set guidelineProfile to plc-core, wincc-unified or library-unit, combine them with commas (for example "
+        + "plc-core,library-unit), or leave it empty.";
     private const string BatchAdvice = " Read or write these tags together as one tag set outside the loop.";
     private const string UnifiedScope = "Unified script hints read .js and .hmi.js files in this directory after the WinCC Unified engineering "
         + "guideline (SIOS 109827603) and the HMI style guide (SIOS 81318674). They are syntactic, never run a script and do not read scripts "
@@ -121,7 +122,8 @@ public sealed class EngineeringGuidelineUnifiedTests : IDisposable
     public void Reserved_profile_after_wincc_unified_is_refused()
     {
         var error = Assert.Throws<AdapterPreconditionException>(() => Audit("wincc-unified,safety-f"));
-        Assert.Equal("Guideline profile safety-f is reserved for a later release. Use plc-core or wincc-unified. (Parameter 'guidelineProfile')",
+        Assert.Equal("Guideline profile safety-f is reserved for a later release. Use plc-core, wincc-unified or library-unit, "
+            + "or combine them with commas. (Parameter 'guidelineProfile')",
             error.Message);
     }
 

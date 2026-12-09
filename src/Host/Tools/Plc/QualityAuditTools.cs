@@ -35,8 +35,9 @@ namespace TiaMcpServer.ModelContextProtocol
         private const string GuidelineProfileDescription =
             "Optional comma-separated guideline profiles. plc-core adds offline hints after the Siemens S7-1200/1500 programming guideline and " +
             "style guide (SIOS 81318674). wincc-unified also reads .js/.hmi.js script files and adds hints after the WinCC Unified engineering " +
-            "guideline (SIOS 109827603) and HMI style guide (SIOS 81318674). Hints go to data.guideline and never change findings or qualityPassed. " +
-            "Empty (default) adds nothing.";
+            "guideline (SIOS 109827603) and HMI style guide (SIOS 81318674). library-unit reports FB/FC blocks whose call or PLC data type " +
+            "closure needs a block or type missing from the directory, after the guideline on library handling (SIOS 109747503). Hints go to " +
+            "data.guideline and never change findings or qualityPassed. Empty (default) adds nothing.";
 
         [McpServerTool(Name = "AuditEngineeringExports"),
                 Description("[L2][Validation][FILE] Independent offline engineering quality checks: block names (optional regex policy), duplicate names, " +

@@ -1,0 +1,75 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace TiaOpenness.Core.Environment
+{
+    // Each Openness registration identifies one executable by its path, UTC modification time and Base64 SHA-256.
+    public sealed class AllowListEntry
+    {
+        public string? Path { get; set; }
+        public string? DateModified { get; set; }
+        public string? FileHash { get; set; }
+    }
+
+    public static class OpennessAllowList
+    {
+        public const string RegistryKey = @"SOFTWARE\Siemens\Automation\Openness\AllowList";
+        private const string V16Whitelist = @"SOFTWARE\Siemens\Automation\Openness\16.0\Whitelist";
+
+        // TIA can keep several identities for the same V16 executable, e.g. Entry and Entry (1).
+        internal static IEnumerable<AllowListEntry> ReadV16Entries(string application, Func<string, string[]> subKeys, Func<string, AllowListEntry?> read)
+        {
+            string key = V16Whitelist + "\\" + application;
+            foreach (string child in subKeys(key))
+            {
+                if (!Regex.IsMatch(child, @"\AEntry(?: \([1-9][0-9]*\))?\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) continue;
+                var entry = read(key + "\\" + child);
+                if (entry != null) yield return entry;
+            }
+        }
+
+        public static AllowListEntry Expected(string fullPath, DateTime lastWriteUtc, byte[] sha256)
+        {
+            if (lastWriteUtc.Kind != DateTimeKind.Utc) throw new ArgumentException("The modification time must be UTC.", nameof(lastWriteUtc));
+            return new AllowListEntry
+            {
+                Path = fullPath,
+                DateModified = lastWriteUtc.ToString("yyyy/MM/dd HH:mm:ss.fff", CultureInfo.InvariantCulture),
+                FileHash = Convert.ToBase64String(sha256),
+            };
+        }
+
+        // "match", "missing", or the first differing value: "path", "date", "hash".
+        public static string Compare(AllowListEntry expected, AllowListEntry? actual)
+        {
+            if (actual == null) return "missing";
+            if (!string.Equals(expected.Path, actual.Path, StringComparison.OrdinalIgnoreCase)) return "path";
+            if (!string.Equals(expected.DateModified, actual.DateModified, StringComparison.Ordinal)) return "date";
+            if (!string.Equals(expected.FileHash, actual.FileHash, StringComparison.Ordinal)) return "hash";
+            return "match";
+        }
+
+        public static string AdministratorSteps(IEnumerable<KeyValuePair<string, AllowListEntry>> entries)
+        {
+            var unversioned = entries.Where(entry => entry.Key != EnvironmentBundleFiles.WorkerExecutable("16")).ToArray();
+            var text = new StringBuilder();
+            text.AppendLine("To register the current worker, verify its path in the TIA Portal Openness dialog and choose 'Yes to all'.");
+            if (unversioned.Length == 0) return text.ToString().TrimEnd();
+            text.AppendLine("For the workers listed below, an administrator can alternatively import these AllowList values:");
+            text.AppendLine("Windows Registry Editor Version 5.00");
+            foreach (var entry in unversioned)
+            {
+                text.AppendLine();
+                text.AppendLine("[HKEY_LOCAL_MACHINE\\" + RegistryKey + "\\" + entry.Key + "\\Entry]");
+                text.AppendLine("\"Path\"=\"" + (entry.Value.Path ?? "").Replace("\\", "\\\\") + "\"");
+                text.AppendLine("\"DateModified\"=\"" + entry.Value.DateModified + "\"");
+                text.AppendLine("\"FileHash\"=\"" + entry.Value.FileHash + "\"");
+            }
+            return text.ToString().TrimEnd();
+        }
+    }
+}

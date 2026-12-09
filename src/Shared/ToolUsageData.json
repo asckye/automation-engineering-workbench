@@ -4924,6 +4924,13 @@
         }
       ]
     },
+    "ExtractComponentLibrary": {
+      "relationship": "no-direct-official-example",
+      "explanation": "This project-defined/composed or uncovered API tool has no matching direct example in the pinned official sources. Use the project contract/template; do not invent an official equivalent.",
+      "documents": [],
+      "sourceReleaseEvidence": "Pinned snippet source fixtures use .zap21; upstream README still says V20. Guides are reference patterns with no per-release acceptance. V14 SP1-V19 require the selected foundation contract; no newer-API compatibility claim.",
+      "manualReferences": []
+    },
     "ExtractPlcBlockMetrics": {
       "relationship": "no-direct-official-example",
       "explanation": "This project-defined/composed or uncovered API tool has no matching direct example in the pinned official sources. Use the project contract/template; do not invent an official equivalent.",
@@ -9306,6 +9313,13 @@
         "guides/skills/hardware-and-modules/SKILL.md",
         "snippets/src/TiaPortal.Openness.CodeSnippets.Plain.Startdrive/HardwareSnippets.cs"
       ],
+      "sourceReleaseEvidence": "Pinned snippet source fixtures use .zap21; upstream README still says V20. Guides are reference patterns with no per-release acceptance. V14 SP1-V19 require the selected foundation contract; no newer-API compatibility claim.",
+      "manualReferences": []
+    },
+    "SearchOfflineHelp": {
+      "relationship": "no-direct-official-example",
+      "explanation": "This project-defined/composed or uncovered API tool has no matching direct example in the pinned official sources. Use the project contract/template; do not invent an official equivalent.",
+      "documents": [],
       "sourceReleaseEvidence": "Pinned snippet source fixtures use .zap21; upstream README still says V20. Guides are reference patterns with no per-release acceptance. V14 SP1-V19 require the selected foundation contract; no newer-API compatibility claim.",
       "manualReferences": []
     },
@@ -37450,6 +37464,7 @@
             "Read data.guideline.findings per rule with its domain tag and SIOS entry ID (81318674 plc-core, 109827603 wincc-unified). These hints never change qualityPassed.",
             "data.guideline.notRun lists blocks a rule could not check; rules[].blocksChecked shows coverage. Reserved profile names are refused.",
             "wincc-unified reads .js/.hmi.js files: data.guideline.scripts counts them, and a script that does not parse lists the loop and blocking rules in notRun.",
+            "library-unit (SIOS 109747503) reports guide-library-closure for each FB or FC whose call or PLC data type closure needs a block or type that is not in the directory; data.guideline.library counts the exports it read.",
             "PDF reports include data.preflight but omit data.guideline; use the JSON result or the HTML report for the guideline hints.",
             "This release retains its full catalog. Discovery and CallTool reach only this exact release's registered tools. Native block-path analysis is unsupported before V20; supply exported file paths. Unified offline artifacts require V19 or later and do not establish native import compatibility."
           ]
@@ -38108,6 +38123,43 @@
           "resultReading": [
             "Read ok/error and meta.outcome/execution. data.contentHash binds every package resource; data.machineHash binds the complete canonical machine. A preview has executed=false. Inputs/target changes invalidate data.planHash; re-preview before execution.",
             "With query, data.matches are interface cards: interface.in/out/inOut pins with type, optional default and comment; interfaceSource is declared, source or none; requires lists package blocks to import first and unresolved names outside the package; callContract states trigger, OB classes, exclusive pins and recommended defaults. Empty matches with an empty store is normal. issues lists packages that could not be indexed. Cards also list interface.static pins; warnings names pins where the declared interface differs from the source."
+          ]
+        },
+        "SearchOfflineHelp": {
+          "arguments": {
+            "query": "MB_CLIENT 16#80C4",
+            "source": "manuals"
+          },
+          "parameters": {
+            "query": {
+              "meaning": "Instruction or parameter names, status codes such as 16#80C4, or Chinese terms; every word is matched.",
+              "exampleValue": "MB_CLIENT 16#80C4",
+              "requiresBinding": false
+            },
+            "source": {
+              "meaning": "all searches the installed TIA help and data/manuals; tiaHelp or manuals searches one."
+            },
+            "culture": {
+              "meaning": "Installed help culture folder such as en-US or zh-CN; empty selects the UI culture, zh-CN for Chinese queries, else en-US."
+            }
+          },
+          "operations": {
+            "chinese": {
+              "argumentsMode": "complete",
+              "arguments": {
+                "query": "通信 超时",
+                "source": "manuals",
+                "limit": 5
+              },
+              "meaning": "Chinese words are matched as character pairs; with source=all the zh-CN help is chosen when installed."
+            }
+          },
+          "note": "Put your own .md or .txt notes under data/manuals to search them beside the TIA help; they are never shipped. source=all or tiaHelp reads the installed help of this release; the first call may index for up to 20 seconds.",
+          "validation": "Offline checks with synthetic help zips in the verified V20/V21 layout and authored manuals; the help layout of V14 SP1-V19 is not yet verified. No Openness calls.",
+          "resultReading": [
+            "hits[] are ranked by score: source (tiaHelp or manuals), title, chapterPath, a short excerpt, file and pageId. Open the topic in the TIA Portal help or the manual for the full text.",
+            "indexComplete=false means the help index is still being built within the per-call time budget; call again to search the remaining help files. helpIndex counts zips and pages.",
+            "helpAvailable=false with helpReason means no help was searched (installation not found, layout not recognised or culture not installed); source=all still returns manual hits. manualsAvailable=false means data/manuals holds no readable notes. notRun lists sources that were not searched; warnings lists skipped files."
           ]
         },
         "DescribeStandardPackage": {
@@ -39415,6 +39467,53 @@
               "meaning": "Legacy spelling. Use exportFile or exportDirectory as described in this schema. Supply only one spelling for the same path."
             }
           }
+        },
+        "ExtractComponentLibrary": {
+          "arguments": {
+            "sourceDirectory": "C:\\Examples\\exports"
+          },
+          "parameters": {
+            "sourceDirectory": {
+              "meaning": "Use the directory of exported FB/FC blocks and PLC data types, for example from ExportPlcBlocks and ExportPlcTypes.",
+              "tools": [
+                "ExportPlcBlocks",
+                "ExportPlcTypes"
+              ],
+              "requiresBinding": true
+            },
+            "blockNames": {
+              "meaning": "Copy pure candidate names from data.candidates[].name of the candidate report.",
+              "requiresBinding": true
+            },
+            "packageId": {
+              "exampleValue": "example.cylinder"
+            },
+            "version": {
+              "exampleValue": "1.0.0"
+            }
+          },
+          "operations": {
+            "preview": {
+              "arguments": {
+                "sourceDirectory": "C:\\Examples\\exports",
+                "blockNames": [
+                  "FB_Cylinder"
+                ],
+                "packageId": "example.cylinder",
+                "version": "1.0.0",
+                "dryRun": true
+              },
+              "meaning": "Preview the package of FB_Cylinder and its closure; publish only with the returned expectedPlanHash and Workbench approval.",
+              "argumentsMode": "complete"
+            }
+          },
+          "note": "Run without blockNames first and select only candidates with pure=true; impure, near or incomplete selections are refused with their reasons.",
+          "validation": "Offline fixture checks with authored SCL and SimaticML exports; the published package is not imported into TIA Portal (native acceptance NOT RUN). No Openness calls.",
+          "resultReading": [
+            "Without blockNames data is the candidate report: candidates[] with pure, reasons, couplings (kind, operand, network or line), closure.blocks/types, missing and nearCandidate; knowHowProtected and failures list files that cannot be candidates.",
+            "With blockNames data previews the package: manifest (kind componentLibrary, targets.releases = this release), sources[] (relative source name, package path, sha256), cards[] as ListStandardPackages(query) shows them, indexErrors and warnings, and planHash. A preview has executed=false.",
+            "After publishing (executed=true) the package is enabled for AI and listed by ListStandardPackages; inputs or export changes invalidate planHash, so preview again before publishing."
+          ]
         },
         "CreatePlcBlockGroup": {
           "arguments": {
@@ -54365,6 +54464,7 @@
             "Read data.guideline.findings per rule with its domain tag and SIOS entry ID (81318674 plc-core, 109827603 wincc-unified). These hints never change qualityPassed.",
             "data.guideline.notRun lists blocks a rule could not check; rules[].blocksChecked shows coverage. Reserved profile names are refused.",
             "wincc-unified reads .js/.hmi.js files: data.guideline.scripts counts them, and a script that does not parse lists the loop and blocking rules in notRun.",
+            "library-unit (SIOS 109747503) reports guide-library-closure for each FB or FC whose call or PLC data type closure needs a block or type that is not in the directory; data.guideline.library counts the exports it read.",
             "PDF reports include data.preflight but omit data.guideline; use the JSON result or the HTML report for the guideline hints."
           ]
         },
@@ -75195,6 +75295,43 @@
             "With query, data.matches are interface cards: interface.in/out/inOut pins with type, optional default and comment; interfaceSource is declared, source or none; requires lists package blocks to import first and unresolved names outside the package; callContract states trigger, OB classes, exclusive pins and recommended defaults. Empty matches with an empty store is normal. issues lists packages that could not be indexed. Cards also list interface.static pins; warnings names pins where the declared interface differs from the source."
           ]
         },
+        "SearchOfflineHelp": {
+          "arguments": {
+            "query": "MB_CLIENT 16#80C4",
+            "source": "manuals"
+          },
+          "parameters": {
+            "query": {
+              "meaning": "Instruction or parameter names, status codes such as 16#80C4, or Chinese terms; every word is matched.",
+              "exampleValue": "MB_CLIENT 16#80C4",
+              "requiresBinding": false
+            },
+            "source": {
+              "meaning": "all searches the installed TIA help and data/manuals; tiaHelp or manuals searches one."
+            },
+            "culture": {
+              "meaning": "Installed help culture folder such as en-US or zh-CN; empty selects the UI culture, zh-CN for Chinese queries, else en-US."
+            }
+          },
+          "operations": {
+            "chinese": {
+              "argumentsMode": "complete",
+              "arguments": {
+                "query": "通信 超时",
+                "source": "manuals",
+                "limit": 5
+              },
+              "meaning": "Chinese words are matched as character pairs; with source=all the zh-CN help is chosen when installed."
+            }
+          },
+          "note": "Put your own .md or .txt notes under data/manuals to search them beside the TIA help; they are never shipped. source=all or tiaHelp reads the installed help of this release; the first call may index for up to 20 seconds.",
+          "validation": "Offline checks with synthetic help zips in the verified V20/V21 layout and authored manuals; the help layout of V14 SP1-V19 is not yet verified. No Openness calls.",
+          "resultReading": [
+            "hits[] are ranked by score: source (tiaHelp or manuals), title, chapterPath, a short excerpt, file and pageId. Open the topic in the TIA Portal help or the manual for the full text.",
+            "indexComplete=false means the help index is still being built within the per-call time budget; call again to search the remaining help files. helpIndex counts zips and pages.",
+            "helpAvailable=false with helpReason means no help was searched (installation not found, layout not recognised or culture not installed); source=all still returns manual hits. manualsAvailable=false means data/manuals holds no readable notes. notRun lists sources that were not searched; warnings lists skipped files."
+          ]
+        },
         "DescribeStandardPackage": {
           "arguments": {
             "packageId": "tiamcp.basic",
@@ -76500,6 +76637,53 @@
               "meaning": "Legacy spelling. Use exportFile or exportDirectory as described in this schema. Supply only one spelling for the same path."
             }
           }
+        },
+        "ExtractComponentLibrary": {
+          "arguments": {
+            "sourceDirectory": "C:\\Examples\\exports"
+          },
+          "parameters": {
+            "sourceDirectory": {
+              "meaning": "Use the directory of exported FB/FC blocks and PLC data types, for example from ExportPlcBlocks and ExportPlcTypes.",
+              "tools": [
+                "ExportPlcBlocks",
+                "ExportPlcTypes"
+              ],
+              "requiresBinding": true
+            },
+            "blockNames": {
+              "meaning": "Copy pure candidate names from data.candidates[].name of the candidate report.",
+              "requiresBinding": true
+            },
+            "packageId": {
+              "exampleValue": "example.cylinder"
+            },
+            "version": {
+              "exampleValue": "1.0.0"
+            }
+          },
+          "operations": {
+            "preview": {
+              "arguments": {
+                "sourceDirectory": "C:\\Examples\\exports",
+                "blockNames": [
+                  "FB_Cylinder"
+                ],
+                "packageId": "example.cylinder",
+                "version": "1.0.0",
+                "dryRun": true
+              },
+              "meaning": "Preview the package of FB_Cylinder and its closure; publish only with the returned expectedPlanHash and Workbench approval.",
+              "argumentsMode": "complete"
+            }
+          },
+          "note": "Run without blockNames first and select only candidates with pure=true; impure, near or incomplete selections are refused with their reasons.",
+          "validation": "Offline fixture checks with authored SCL and SimaticML exports; the published package is not imported into TIA Portal (native acceptance NOT RUN). No Openness calls.",
+          "resultReading": [
+            "Without blockNames data is the candidate report: candidates[] with pure, reasons, couplings (kind, operand, network or line), closure.blocks/types, missing and nearCandidate; knowHowProtected and failures list files that cannot be candidates.",
+            "With blockNames data previews the package: manifest (kind componentLibrary, targets.releases = this release), sources[] (relative source name, package path, sha256), cards[] as ListStandardPackages(query) shows them, indexErrors and warnings, and planHash. A preview has executed=false.",
+            "After publishing (executed=true) the package is enabled for AI and listed by ListStandardPackages; inputs or export changes invalidate planHash, so preview again before publishing."
+          ]
         },
         "PlanProjectGeneration": {
           "arguments": {
@@ -84960,6 +85144,12 @@
     },
     "AnalyzePlcIoList": {
       "input": "READ. Select the PLC software and the address-controller CPU from GetProjectTree. The four report files are retained in the session output directory. Inspect scope, counts, the three discrepancy lists and notRead before using the workbook."
+    },
+    "ExtractComponentLibrary": {
+      "input": "FILE; one local export directory of FB/FC blocks and PLC data types. Reads exports only; publishing writes only a new package under the user package store. No TIA calls."
+    },
+    "SearchOfflineHelp": {
+      "input": "READ; local TIA Portal help zips under <install>\\Help\\<culture> (found without the Openness option) and .md/.txt files under data/manuals. Index files stay under data/cache/help. No TIA calls, no network; excerpts are short."
     },
     "ComparePlcBlockWithLibrary": {
       "input": "READ; one exported FB/FC file or one block exported to a temporary directory, and one enabled component-library card. No save, compile, import or library write."

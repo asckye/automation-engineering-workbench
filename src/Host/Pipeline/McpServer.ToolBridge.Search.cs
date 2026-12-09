@@ -27,10 +27,16 @@ namespace TiaMcpServer.ModelContextProtocol
             return 20;
         }
 
-        private static int SearchScore(ToolDescriptor tool, string? query, string[] terms, out int tokenCount)
+        // Verbs that name no capability. In queries of three or more words, and when they come from a Chinese word, they add little score
+        // and never unlock partial credit; one- and two-word English queries score exactly as before.
+        private static readonly HashSet<string> GenericSearchTerms = new HashSet<string>(StringComparer.Ordinal)
+            { "get", "list", "create", "read", "show", "set", "write", "delete", "build", "generate", "search", "render", "call" };
+
+        // groups: one per word the user typed (a Chinese word expands to several terms within its group).
+        private static int SearchScore(ToolDescriptor tool, string? query, ToolSearchTerms.TermGroup[] groups, out int tokenCount)
         {
             tokenCount = 0;
-            if (terms.Length == 0) return 1;
+            if (groups.Length == 0) return 1;
             if (string.Equals(tool.Name, query?.Trim(), StringComparison.OrdinalIgnoreCase)) return int.MaxValue;
 
             var tokens = NameTokenBoundary.Split(tool.Name);
@@ -38,17 +44,34 @@ namespace TiaMcpServer.ModelContextProtocol
             string name = tool.Name.ToLowerInvariant();
             string aliases = ToolMetadata.SearchAliases(tool.Name).ToLowerInvariant();
             string description = ToolDescription(tool).ToLowerInvariant();
-            int score = 0;
+            int score = 0, termCount = 0;
             bool capabilityHit = false;
-            foreach (string term in terms)
+            // One or two typed words need every term (a Chinese word every term of its translation). From three typed words up to
+            // floor(n/3) of them may miss entirely; a Chinese word then counts as hit when any of its terms hits.
+            bool strict = groups.Length < 3;
+            int allowedMisses = groups.Length / 3, misses = 0;
+            foreach (var group in groups)
             {
-                int weight = SearchWeight(term, name, tokens, aliases, description);
-                if (weight == 0) return 0;
-                score += weight;
-                if (weight >= 12) capabilityHit = true;
+                bool groupHit = false, capVerbs = group.Chinese || groups.Length >= 3;
+                foreach (string term in group.Terms)
+                {
+                    termCount++;
+                    int weight = SearchWeight(term, name, tokens, aliases, description);
+                    if (weight == 0)
+                    {
+                        if (strict) return 0;
+                        continue;
+                    }
+                    groupHit = true;
+                    if (capVerbs && GenericSearchTerms.Contains(term)) weight = Math.Min(weight, 3);
+                    else if (weight >= 12) capabilityHit = true;
+                    score += weight;
+                }
+                if (!groupHit && ++misses > allowedMisses) return 0;
             }
             // Single words retain description recall. Multi-word queries also need a name or alias hit.
-            if (terms.Length == 1) return score >= 3 ? score : 0;
+            if (termCount == 1) return score >= 3 ? score : 0;
+            if (misses > 0) score = score * (groups.Length - misses) / groups.Length;
             return capabilityHit && score >= 6 ? score : 0;
         }
 
@@ -159,11 +182,12 @@ namespace TiaMcpServer.ModelContextProtocol
                 }
 
                 var terms = ToolSearchTerms.Expand(query, out bool containsCjk);
+                var groups = ToolSearchTerms.ExpandGroups(query);
                 var liteNames = BridgeLiteToolNames;
                 var scored = new List<(int Score, bool Lite, int TokenCount, string Name)>();
                 foreach (var kv in all)
                 {
-                    int score = SearchScore(kv.Value, query, terms, out int tokenCount);
+                    int score = SearchScore(kv.Value, query, groups, out int tokenCount);
                     if (score > 0) scored.Add((score, terms.Length > 0 && liteNames.Contains(kv.Key), tokenCount, kv.Key));
                 }
 

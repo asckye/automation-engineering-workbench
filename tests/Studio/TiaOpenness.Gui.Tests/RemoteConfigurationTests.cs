@@ -688,6 +688,8 @@ public sealed partial class RemoteConfigurationTests(WpfContext wpf) : IDisposab
             else Assert.Equal(engine, entry["command"]);
         }
         string hostArguments = ConfigCore.Arguments(new ServerSettings { ReleaseKey = "21", Address = "127.0.0.1", Port = 8765, TiaPath = "TIA path" }, root);
+        Assert.Equal("Invalid process argument.", Assert.Throws<ArgumentException>(
+            () => ConfigCore.Arguments(new ServerSettings { ReleaseKey = "21", Address = "127.0.0.1", Port = 8765 }, root)).Message);
         Assert.DoesNotContain("--http-api-key", hostArguments);
         Assert.Contains("--http-prefix", hostArguments);
     });

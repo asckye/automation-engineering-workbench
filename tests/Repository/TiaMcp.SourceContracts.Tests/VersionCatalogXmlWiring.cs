@@ -18,11 +18,12 @@ public sealed partial class VersionCatalogWiring
     [Fact]
     public void ConfiguratorUsesKeysNotIndices()
     {
-        var source = SourceFamily.Read(Path.Combine(ROOT, "src/Studio/Gui/Configuration/ConfigurationView.xaml.cs"));
+        var source = SourceFamily.Read(Path.Combine(ROOT, "src/Workbench/App/Configuration/ConfigurationView.xaml.cs"));
         var selected = Split(Split(source, "private string SelectedVersion", 1)[1], "private string StatePath", 1)[0];
         Assert.Contains("selected.Key", selected); Assert.DoesNotContain("SelectedIndex", selected);
         Assert.Contains("versions.ItemsSource = TiaVersionCatalog.Runnable", source);
-        var version = XDocument.Load(Path.Combine(ROOT, "src/Studio/Gui/Configuration/ConfigurationView.xaml")).Descendants().Single(n => n.Attribute(XName.Get("Name", "http://schemas.microsoft.com/winfx/2006/xaml"))?.Value == "Version");
+        var version = XDocument.Load(Path.Combine(ROOT, "src/Workbench/App/Configuration/ConfigurationView.xaml")).Descendants()
+            .Single(n => n.Attribute(XName.Get("Name", "http://schemas.microsoft.com/winfx/2006/xaml"))?.Value == "Version");
         Assert.Equal("Key", version.Attribute("SelectedValuePath")?.Value); Assert.Empty(version.Elements());
     }
     [Fact]

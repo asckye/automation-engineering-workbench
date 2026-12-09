@@ -80,7 +80,7 @@ namespace TiaOpenness.Shared
             foreach (var configuration in new[] { "Release", "Debug" })
                 foreach (var anchor in new[] { "src/FoundationHost/bin/", "tests/FoundationHost/TiaMcp.FoundationHost.Tests/bin/", "tests/FoundationHost/TiaMcp.Engine.Tests/bin/" })
                     if (SameRoot(FromAnchor(new DirectoryInfo(Path.GetFullPath(baseDirectory)), anchor + configuration + "/net10.0"), root))
-                        return Combine(root, "src/Studio/Gui/bin/" + configuration + "/net10.0-windows/TiaOpenness.exe");
+                        return Combine(root, "src/Workbench/App/bin/" + configuration + "/net10.0-windows/TiaOpenness.exe");
             return Combine(root, "runtime/studio/TiaOpenness.exe");
         }
 
@@ -210,7 +210,7 @@ namespace TiaOpenness.Shared
                     var workerRoot = FromAnchor(directory, "src/PlcWorker/bin/" + version.Key + "/" + configuration + "/net48");
                     if (workerRoot != null) return workerRoot;
                 }
-                var gui = "src/Studio/Gui/bin/" + configuration + "/net10.0-windows";
+                var gui = "src/Workbench/App/bin/" + configuration + "/net10.0-windows";
                 var guiRoot = FromAnchor(directory, gui);
                 if (guiRoot != null) return guiRoot;
                 if (!studio)
@@ -341,7 +341,7 @@ namespace TiaOpenness.Shared
         {
             if (string.IsNullOrWhiteSpace(baseDirectory) || !Path.IsPathRooted(baseDirectory)) return null;
             var output = new DirectoryInfo(baseDirectory);
-            var root = FromAnchor(output, "src/Studio/Gui/bin/" + configuration + "/net10.0-windows");
+            var root = FromAnchor(output, "src/Workbench/App/bin/" + configuration + "/net10.0-windows");
             if (root != null) return root;
             foreach (var harness in new[] { "TiaOpenness.Core.Tests", "TiaOpenness.Gui.Tests", "TiaOpenness.Configuration.Tests" })
             {
@@ -396,7 +396,7 @@ namespace TiaOpenness.Shared
                         && File.Exists(Path.Combine(directory.FullName, "Version.props"))
                         && Directory.Exists(Path.Combine(directory.FullName, "src")))
                     || (File.Exists(Path.Combine(directory.FullName, "Version.props"))
-                        && File.Exists(Path.Combine(directory.FullName, "src", "Studio", "Gui", "TiaOpenness.Gui.csproj")))) return true;
+                        && File.Exists(Path.Combine(directory.FullName, "src", "Workbench", "App", "TiaOpenness.Gui.csproj")))) return true;
             return false;
         }
 

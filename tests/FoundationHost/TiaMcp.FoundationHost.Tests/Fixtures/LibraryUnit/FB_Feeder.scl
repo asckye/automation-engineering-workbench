@@ -1,0 +1,16 @@
+// Authored in the FB_DelayPulse.scl source layout for the reusable-block extractor tests.
+// Incomplete closure: calls FC_Missing and uses the PLC data type UDT_Recipe, neither of which is exported here.
+FUNCTION_BLOCK "FB_Feeder"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+VAR_INPUT
+    run : Bool;
+    recipe : "UDT_Recipe";
+END_VAR
+VAR_OUTPUT
+    busy : Bool;
+END_VAR
+BEGIN
+    "FC_Missing"(run := #run);
+    #busy := #run;
+END_FUNCTION_BLOCK

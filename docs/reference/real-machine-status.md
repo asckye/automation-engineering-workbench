@@ -17,14 +17,14 @@ Candidate order uses the first run of each commit. A superscript ᵒ marks evide
 
 | TIA release | Registered | Calling the Siemens API | With records | All succeeded | With failures | Last candidate | Run date (UTC) |
 |---|---:|---:|---:|---:|---:|---|---|
-| V14 SP1 | 289 | 192 | 286 | 170 | 3 | 039436e3 | 2026-11-26 |
-| V15.1 | 330 | 233 | 326 | 197 | 4 | 039436e3 | 2026-11-26 |
-| V16 | 356 | 259 | 350 | 206 | 37 | 039436e3 | 2026-11-26 |
-| V17 | 379 | 281 | 374 | 221 | 26 | 039436e3 | 2026-11-26 |
-| V18 | 404 | 305 | 398 | 227 | 32 | 039436e3 | 2026-11-26 |
-| V19 | 480 | 373 | 476 | 293 | 35 | 039436e3 | 2026-11-26 |
-| V20 | 501 | 384 | 497 | 295 | 58 | 039436e3 | 2026-11-26 |
-| V21 | 520 | 397 | 519 | 316 | 67 | 5fbf8d0c | 2026-12-04 |
+| V14 SP1 | 291 | 194 | 286 | 170 | 3 | 039436e3 | 2026-11-26 |
+| V15.1 | 332 | 235 | 326 | 197 | 4 | 039436e3 | 2026-11-26 |
+| V16 | 358 | 261 | 350 | 206 | 37 | 039436e3 | 2026-11-26 |
+| V17 | 381 | 283 | 374 | 221 | 26 | 039436e3 | 2026-11-26 |
+| V18 | 406 | 307 | 398 | 227 | 32 | 039436e3 | 2026-11-26 |
+| V19 | 482 | 375 | 476 | 293 | 35 | 039436e3 | 2026-11-26 |
+| V20 | 503 | 386 | 497 | 295 | 58 | 039436e3 | 2026-11-26 |
+| V21 | 522 | 399 | 519 | 316 | 67 | 5fbf8d0c | 2026-12-04 |
 
 The API count includes only explicit foundation and worker entries in ToolExecution. Tools without an entry are excluded from that count.
 With records counts tools with an executed call.
@@ -188,6 +188,7 @@ All succeeded counts clean passes. With failures counts failed and known issues,
 | ExportTechnologyObject | FILE | ⛔ᵒ | ⛔ᵒ | ⛔ᵒ | ⛔ᵒ | ⛔ᵒ | ⛔ᵒ | ⚠ᵒ | ⛔ᵒ | ⚠ |
 | ExportTechnologyObjectsToDirectory | FILE | ⛔ᵒ | ⛔ᵒ | ⛔ᵒ | ⛔ᵒ | ⛔ᵒ | ⛔ᵒ | ⛔ᵒ | ⚠ᵒ | ⚠ |
 | ExportUnifiedEngineeringList | FILE | — | — | — | — | — | — | ⛔ᵒ | ✅ᵒ | ⛔ |
+| ExtractComponentLibrary | FILE | · | · | · | · | · | · | · | · | · |
 | ExtractPlcBlockMetrics | READ | ✅ᵒ | ✅ᵒ | ✅ᵒ | ✅ᵒ | ⚠ᵒ | ✅ᵒ | ⛔ᵒ | ✅ᵒ | ⚠ |
 | FindTools | READ | ✅ᵒ | ⚠ᵒ | ✅ᵒ | ✅ᵒ | ✅ᵒ | ✅ᵒ | ⚠ᵒ | ✅ᵒ | ⚠ |
 | GenerateAcceptanceReport | FILE | ✅ᵒ | ✅ᵒ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ᵒ | ✅ |
@@ -514,6 +515,7 @@ All succeeded counts clean passes. With failures counts failed and known issues,
 | ScanPlcSourceAnnotations | FILE | ✅ᵒ | ✅ᵒ | ✅ᵒ | ✅ᵒ | ✅ᵒ | ✅ᵒ | ✅ᵒ | ✅ᵒ | ✅ |
 | SearchHardwareCatalog | READ | — | — | — | — | ✅ᵒ | ✅ᵒ | ✅ᵒ | ✅ᵒ | ✅ |
 | SearchInstalledGsdDevices | READ | ✅ᵒ | ✅ᵒ | ✅ᵒ | ✅ᵒ | ✅ᵒ | ✅ᵒ | ⚠ᵒ | ✅ᵒ | ⚠ |
+| SearchOfflineHelp | READ | · | · | · | · | · | · | · | · | · |
 | SeedProjectFromReference | WRITE | ⛔ᵒ | ⛔ᵒ | ⛔ᵒ | ⛔ᵒ | ⛔ᵒ | ⛔ᵒ | ✅ᵒ | ⚠ᵒ | ⚠ |
 | SetDeviceAddress | WRITE | ✅ᵒ | ✅ᵒ | ⛔ᵒ | ✅ᵒ | ⛔ᵒ | ✅ᵒ | ✅ᵒ | ✅ᵒ | ⛔ |
 | SetDeviceItemAttribute | WRITE | ⛔ | ✅ | ✅ | ⛔ᵒ | ✅ | ✅ | ✅ | ✅ᵒ | ⛔ |

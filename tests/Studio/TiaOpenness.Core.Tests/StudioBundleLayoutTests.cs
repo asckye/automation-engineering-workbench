@@ -24,7 +24,7 @@ public sealed class StudioBundleLayoutTests : IDisposable
         yield return new object[] { "" };
         yield return new object[] { "runtime/studio" };
         foreach (var configuration in new[] { "Release", "Debug" })
-            yield return new object[] { "src/Studio/Gui/bin/" + configuration + "/net10.0-windows" };
+            yield return new object[] { "src/Workbench/App/bin/" + configuration + "/net10.0-windows" };
     }
 
     public static IEnumerable<object[]> RetiredBridgeAnchors()
@@ -33,11 +33,11 @@ public sealed class StudioBundleLayoutTests : IDisposable
         foreach (var configuration in new[] { "Release", "Debug" })
         foreach (var variant in new[] { "", "shared-adapter/" })
         {
-            yield return new object[] { "src/Studio/Gui/bin/" + configuration + "/" + variant + "net10.0-windows/bridge" };
+            yield return new object[] { "src/Workbench/App/bin/" + configuration + "/" + variant + "net10.0-windows/bridge" };
             yield return new object[] { "src/Studio/Bridge/bin/" + configuration + "/" + variant + "net48" };
         }
         foreach (var configuration in new[] { "Release", "Debug" })
-            yield return new object[] { "src/Studio/Gui/bin/" + configuration + "/shared-adapter/net10.0-windows" };
+            yield return new object[] { "src/Workbench/App/bin/" + configuration + "/shared-adapter/net10.0-windows" };
         foreach (var harness in new[] { "TiaOpenness.Core.Tests", "TiaOpenness.Gui.Tests", "TiaOpenness.Configuration.Tests" })
         foreach (var configuration in new[] { "Release", "Debug" })
         {
@@ -88,7 +88,7 @@ public sealed class StudioBundleLayoutTests : IDisposable
             Assert.Equal("TiaMcp.FoundationHost.exe", product.Executable);
             Assert.Equal("--release-key", product.VersionOption);
             string configuration = anchor.Contains("/Debug/", StringComparison.Ordinal) ? "Debug" : "Release";
-            string expectedEngine = anchor.StartsWith("src/Studio/", StringComparison.Ordinal)
+            string expectedEngine = anchor.StartsWith("src/Workbench/", StringComparison.Ordinal)
                 ? At(scratch, "src/FoundationHost/bin/" + configuration + "/net10.0/" + product.Executable)
                 : At(scratch, "runtime/v" + release.Key + "/" + product.Executable);
             Assert.Equal(expectedEngine, BundleLayout.WorkbenchEnginePath(scratch, release.Key, output));

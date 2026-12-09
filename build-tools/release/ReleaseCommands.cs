@@ -88,7 +88,7 @@ internal static partial class ReleaseCommands
 
     private static int GetBundledDotnet(Options options)
     {
-        var scriptDir = Path.Combine(Root, "build-tools");
+        var scriptDir = Path.Combine(Root, "eng");
         using var pin = JsonDocument.Parse(File.ReadAllText(Path.Combine(scriptDir, "bundled-dotnet.json")));
         var version = pin.RootElement.GetProperty("version").GetString()!;
         var targetRelative = pin.RootElement.GetProperty("target").GetString()!;

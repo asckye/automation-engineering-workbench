@@ -331,7 +331,8 @@ namespace TiaOpenness.Shared
             {
                 bool fileSystem = FileSystemKeys.Contains(pair.Key)
                     || pair.Key == "folderPath" && tool == "CreateVersionControlWorkspace"
-                    || pair.Key == "sourcePath" && tool is "ManageStandardPackage" or "ValidateStandardPackage";
+                    || pair.Key == "sourcePath" && tool is "ManageStandardPackage" or "ValidateStandardPackage"
+                    || pair.Key == "sourceDirectory" && tool == "ExtractComponentLibrary";
                 if (fileSystem && pair.Value is JsonValue value && value.TryGetValue<string>(out var path) && path.Length != 0)
                     paths[pair.Key] = path;
             }

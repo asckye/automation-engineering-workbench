@@ -642,7 +642,9 @@ public sealed class OutputRootApprovalTests
         var exceptions = new HashSet<string>(StringComparer.Ordinal) { "ManageStandardPackage", "ManageMachineDescription",
             "PublishGenerationRecord", "ManageGenerationArtifacts", "StageImportFiles", "CleanupStagedImportFiles",
             // Fixed data-root storage; no caller-selected output path.
-            "ManagePlcTestLibrary" };
+            "ManagePlcTestLibrary",
+            // Publishes only into the user package store, like ManageStandardPackage.
+            "ExtractComponentLibrary" };
         var actions = new[] { "", "export", "exportOpcUa", "exportCardReaderPsc", "build", "stage", "commit" };
         var covered = new HashSet<string>(StringComparer.Ordinal);
         var schemaCovered = new HashSet<string>(StringComparer.Ordinal);

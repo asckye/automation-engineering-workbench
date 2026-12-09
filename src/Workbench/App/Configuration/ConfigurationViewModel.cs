@@ -1,0 +1,82 @@
+using System.Linq;
+using TiaMcp.Versioning;
+using TiaOpenness.Gui.Common;
+
+namespace TiaMcpConfigurator;
+
+/// <summary>
+/// Typed state and controlled commands of the MCP configuration page. The view binds its inputs to these properties,
+/// reacts to their changes and runs every button through one of the commands, so a failure reaches the page's own
+/// report (activity log and toast) instead of an unobserved <c>async void</c>. Public because WPF bindings resolve
+/// properties on public types only.
+/// </summary>
+public sealed class ConfigurationViewModel : ObservableObject
+{
+    private string? releaseKey;
+    private bool releaseEnabled = true;
+    private bool remote = true;
+    private string address = "";
+    private string port = "8765";
+    private string tiaPath = "";
+    private UpdateInfo? latestUpdate;
+
+    /// <summary>Catalogue key of the selected release (the version picker's <c>SelectedValue</c>).</summary>
+    public string? ReleaseKey
+    {
+        get => releaseKey;
+        set
+        {
+            if (Set(ref releaseKey, value)) Raise(nameof(SelectedRelease));
+        }
+    }
+
+    /// <summary>Runnable catalogue entry for <see cref="ReleaseKey"/>, or null while nothing is selected.</summary>
+    public TiaVersionDescriptor? SelectedRelease =>
+        releaseKey == null ? null : TiaVersionCatalog.Runnable.FirstOrDefault(release => release.Key == releaseKey);
+
+    public bool ReleaseEnabled { get => releaseEnabled; set => Set(ref releaseEnabled, value); }
+
+    /// <summary>HTTP (remote) mode; stdio (local) otherwise. RemoteNav binds it; the view keeps LocalNav opposite.</summary>
+    public bool IsRemote
+    {
+        get => remote;
+        set
+        {
+            if (!Set(ref remote, value)) return;
+            Raise(nameof(TransportName));
+        }
+    }
+
+    public string TransportName => remote ? "HTTP" : "stdio";
+
+    /// <summary>Endpoint address as typed; validation happens where the endpoint is used.</summary>
+    public string Address { get => address; set => Set(ref address, value ?? ""); }
+
+    /// <summary>Endpoint port as typed, so an invalid entry stays visible and is reported where it is used.</summary>
+    public string Port { get => port; set => Set(ref port, value ?? ""); }
+
+    public string TiaPath { get => tiaPath; set => Set(ref tiaPath, value ?? ""); }
+
+    /// <summary>Last successful update check.</summary>
+    public UpdateInfo? LatestUpdate { get => latestUpdate; set => Set(ref latestUpdate, value); }
+
+    public required AsyncCommand TestConnection { get; init; }
+    public required AsyncCommand CopyEndpoint { get; init; }
+    public required AsyncCommand CopyStdio { get; init; }
+    public required AsyncCommand CopyClientJson { get; init; }
+    /// <summary>Writes the selected client configuration files.</summary>
+    public required AsyncCommand WriteClients { get; init; }
+    /// <summary>Saves the connection on this machine and the service settings.</summary>
+    public required AsyncCommand SaveConnection { get; init; }
+    public required AsyncCommand StartService { get; init; }
+    public required AsyncCommand StopService { get; init; }
+    public required AsyncCommand ConfigureNetwork { get; init; }
+    public required AsyncCommand BrowseInstallation { get; init; }
+    public required AsyncCommand DetectInstallation { get; init; }
+    public required AsyncCommand ClearLog { get; init; }
+    public required AsyncCommand RefreshHosts { get; init; }
+    public required AsyncCommand CheckUpdate { get; init; }
+    public required AsyncCommand RunUpdate { get; init; }
+    public required AsyncCommand OpenReleases { get; init; }
+    public required AsyncCommand OpenProjectPage { get; init; }
+}

@@ -140,7 +140,7 @@
     },
     {
       "rule": "CA1068",
-      "path": "src/Studio/Gui/Services/McpProjectClient.cs",
+      "path": "src/Workbench/App/Services/McpProjectClient.cs",
       "line": 58,
       "column": 37,
       "endLine": 58,
@@ -148,11 +148,11 @@
       "message": "Method \u0027TiaOpenness.Gui.Services.McpProjectClient.Write(string, System.Collections.Generic.Dictionary\u003Cstring, object?\u003E, System.Threading.CancellationToken, string?)\u0027 should take CancellationToken as the last parameter",
       "member": "TiaOpenness . Gui . Services/McpProjectClient/Write( string tool , Dictionary \u003C string , object ? \u003E arguments , CancellationToken token = default , string ? expectedProject = null )",
       "anchor": "Write ",
-      "fingerprint": "28c10e13cf52d9406c5b3f6bd8bd57e1c7b5f348b7fc07407d8c2ad0a738fef4",
+      "fingerprint": "927cb180d041fbb49a7b7771187b7664dc14970c43ff17645ede91a3ffb7a511",
       "reason": "existing-cancellation-order",
       "retirement": "",
       "contexts": [
-        "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
+        "ordinary|src/Workbench/App/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
       ]
     },
     {
@@ -2389,23 +2389,6 @@
     },
     {
       "rule": "CA5386",
-      "path": "src/Studio/Gui/Configuration/UpdateCheck.cs",
-      "line": 168,
-      "column": 53,
-      "endLine": 168,
-      "endColumn": 79,
-      "message": "Avoid hardcoding SecurityProtocolType Tls12, and instead use SecurityProtocolType.SystemDefault to allow the operating system to choose the best Transport Layer Security protocol to use.",
-      "member": "TiaMcpConfigurator/UpdateCheck/Latest( string installed , string repository )",
-      "anchor": "SecurityProtocolType . Tls12 ",
-      "fingerprint": "49fbd88fde03b89bac1e72484cd715e130f072ccaa2cbaae7c6523298ffbca26",
-      "reason": "net48 must request TLS 1.2 itself: the framework default can negotiate lower on older Windows",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
-      ]
-    },
-    {
-      "rule": "CA5386",
       "path": "src/Updater/Updater.Release.cs",
       "line": 146,
       "column": 53,
@@ -2419,6 +2402,23 @@
       "retirement": "",
       "contexts": [
         "ordinary|src/Updater/TiaMcp.Updater.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA5386",
+      "path": "src/Workbench/App/Configuration/UpdateCheck.cs",
+      "line": 168,
+      "column": 53,
+      "endLine": 168,
+      "endColumn": 79,
+      "message": "Avoid hardcoding SecurityProtocolType Tls12, and instead use SecurityProtocolType.SystemDefault to allow the operating system to choose the best Transport Layer Security protocol to use.",
+      "member": "TiaMcpConfigurator/UpdateCheck/Latest( string installed , string repository )",
+      "anchor": "SecurityProtocolType . Tls12 ",
+      "fingerprint": "d897a6fe05a8996f90d1dc06ae55788ca2b74d0bfd675a18211f77a68c349012",
+      "reason": "net48 must request TLS 1.2 itself: the framework default can negotiate lower on older Windows",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/Workbench/App/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
       ]
     },
     {
@@ -3032,94 +3032,6 @@
     },
     {
       "rule": "CA5392",
-      "path": "src/Studio/Core/Environment/WindowsEnvironmentSources.cs",
-      "line": 187,
-      "column": 35,
-      "endLine": 187,
-      "endColumn": 54,
-      "message": "The method GetExtendedTcpTable didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Core . Environment/WindowsEnvironmentSources/GetExtendedTcpTable( IntPtr table , ref int size , bool order , int addressFamily , int tableClass , int reserved )",
-      "anchor": "GetExtendedTcpTable ",
-      "fingerprint": "bba82fba7670d565d02537914cf1d9b803fb2e470bfe3eeb68ded94d83fc7b7c",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Studio/Core/TiaOpenness.Core.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER",
-        "ordinary|src/Studio/Core/TiaOpenness.Core.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE"
-      ]
-    },
-    {
-      "rule": "CA5392",
-      "path": "src/Studio/Core/Environment/WindowsEnvironmentSources.cs",
-      "line": 184,
-      "column": 35,
-      "endLine": 184,
-      "endColumn": 51,
-      "message": "The method NetApiBufferFree didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Core . Environment/WindowsEnvironmentSources/NetApiBufferFree( IntPtr buffer )",
-      "anchor": "NetApiBufferFree ",
-      "fingerprint": "ac2600a663d3a8673ebf9127d5d121d9c0236b96bcf6f21ef91e670c33f89dff",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Studio/Core/TiaOpenness.Core.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER",
-        "ordinary|src/Studio/Core/TiaOpenness.Core.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE"
-      ]
-    },
-    {
-      "rule": "CA5392",
-      "path": "src/Studio/Core/Environment/WindowsEnvironmentSources.cs",
-      "line": 180,
-      "column": 35,
-      "endLine": 180,
-      "endColumn": 58,
-      "message": "The method NetLocalGroupGetMembers didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Core . Environment/WindowsEnvironmentSources/NetLocalGroupGetMembers( string serverName , string groupName , int level , out IntPtr buffer , int preferredMaximumLength , out int entriesRead , out int totalEntries , ref IntPtr resumeHandle )",
-      "anchor": "NetLocalGroupGetMembers ",
-      "fingerprint": "b36e524c8c7e5495e673c0598f891f844c6f903cdf5c8088a08132ef75b6aeab",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Studio/Core/TiaOpenness.Core.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER",
-        "ordinary|src/Studio/Core/TiaOpenness.Core.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE"
-      ]
-    },
-    {
-      "rule": "CA5392",
-      "path": "src/Studio/Gui/Control/ControlInputGuard.cs",
-      "line": 42,
-      "column": 72,
-      "endLine": 42,
-      "endColumn": 84,
-      "message": "The method GetCursorPos didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Gui . ControlChannel/ControlInputGuard/GetCursorPos( out CursorPoint point )",
-      "anchor": "GetCursorPos ",
-      "fingerprint": "017769dc33a0442a0462136e2c6f1b559c28eb776a2fe51f86bfbd29f733aa18",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
-      ]
-    },
-    {
-      "rule": "CA5392",
-      "path": "src/Studio/Gui/Control/WorkbenchControlServer.cs",
-      "line": 237,
-      "column": 72,
-      "endLine": 237,
-      "endColumn": 99,
-      "message": "The method GetNamedPipeClientProcessId didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
-      "member": "TiaOpenness . Gui . ControlChannel/WorkbenchControlServer/GetNamedPipeClientProcessId( SafePipeHandle pipe , out uint pid )",
-      "anchor": "GetNamedPipeClientProcessId ",
-      "fingerprint": "a9964376c2d0ba3a2f3536381a83a570a0b6f2b8cdd99c685e616deaec4ea015",
-      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
-      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
-      "contexts": [
-        "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
-      ]
-    },
-    {
-      "rule": "CA5392",
       "path": "src/Tools/PluginLauncher/HostProcess.cs",
       "line": 101,
       "column": 32,
@@ -3324,6 +3236,76 @@
     },
     {
       "rule": "CA5392",
+      "path": "src/Workbench/App/Control/ControlInputGuard.cs",
+      "line": 42,
+      "column": 72,
+      "endLine": 42,
+      "endColumn": 84,
+      "message": "The method GetCursorPos didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
+      "member": "TiaOpenness . Gui . ControlChannel/ControlInputGuard/GetCursorPos( out CursorPoint point )",
+      "anchor": "GetCursorPos ",
+      "fingerprint": "226c1691a79b2db9dcbff471e1e6f945a39d474b96f0df5a1bef55e9a2615498",
+      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
+      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
+      "contexts": [
+        "ordinary|src/Workbench/App/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
+      ]
+    },
+    {
+      "rule": "CA5392",
+      "path": "src/Workbench/App/Control/WorkbenchControlServer.cs",
+      "line": 237,
+      "column": 72,
+      "endLine": 237,
+      "endColumn": 99,
+      "message": "The method GetNamedPipeClientProcessId didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
+      "member": "TiaOpenness . Gui . ControlChannel/WorkbenchControlServer/GetNamedPipeClientProcessId( SafePipeHandle pipe , out uint pid )",
+      "anchor": "GetNamedPipeClientProcessId ",
+      "fingerprint": "eef6b09633d8abcc5b00f685a0c47d448aed48aad24e1105c89b3f9de80e06bb",
+      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
+      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
+      "contexts": [
+        "ordinary|src/Workbench/App/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
+      ]
+    },
+    {
+      "rule": "CA5392",
+      "path": "src/Workbench/Core/Environment/WindowsEnvironmentSources.cs",
+      "line": 187,
+      "column": 35,
+      "endLine": 187,
+      "endColumn": 54,
+      "message": "The method GetExtendedTcpTable didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
+      "member": "TiaOpenness . Core . Environment/WindowsEnvironmentSources/GetExtendedTcpTable( IntPtr table , ref int size , bool order , int addressFamily , int tableClass , int reserved )",
+      "anchor": "GetExtendedTcpTable ",
+      "fingerprint": "bd0323ee3942d1f268a2c1ae0129f64b4f6e9bee8c97de5ca48b36a1927f0f43",
+      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
+      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
+      "contexts": [
+        "ordinary|src/Workbench/Core/TiaOpenness.Core.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER",
+        "ordinary|src/Workbench/Core/TiaOpenness.Core.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA5392",
+      "path": "src/Workbench/Core/Environment/WindowsEnvironmentSources.cs",
+      "line": 184,
+      "column": 35,
+      "endLine": 184,
+      "endColumn": 51,
+      "message": "The method NetApiBufferFree didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
+      "member": "TiaOpenness . Core . Environment/WindowsEnvironmentSources/NetApiBufferFree( IntPtr buffer )",
+      "anchor": "NetApiBufferFree ",
+      "fingerprint": "a00fa82103393b877d11e91030705bc06eb6b0fa0e4b6f9561e06a675a13a5c6",
+      "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
+      "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
+      "contexts": [
+        "ordinary|src/Workbench/Core/TiaOpenness.Core.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER",
+        "ordinary|src/Workbench/Core/TiaOpenness.Core.csproj|net48|NET20_OR_GREATER,NET30_OR_GREATER,NET35_OR_GREATER,NET40_OR_GREATER,NET451_OR_GREATER,NET452_OR_GREATER,NET45_OR_GREATER,NET461_OR_GREATER,NET462_OR_GREATER,NET46_OR_GREATER,NET471_OR_GREATER,NET472_OR_GREATER,NET47_OR_GREATER,NET48,NET48_OR_GREATER,NETFRAMEWORK,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA5392",
       "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Ecosystem/VersionControlAdmissionTests.cs",
       "line": 436,
       "column": 32,
@@ -3409,7 +3391,7 @@
     },
     {
       "rule": "CA5399",
-      "path": "src/Studio/Gui/Services/ProxyConnectionInspector.cs",
+      "path": "src/Workbench/App/Services/ProxyConnectionInspector.cs",
       "line": 71,
       "column": 28,
       "endLine": 71,
@@ -3417,11 +3399,11 @@
       "message": "HttpClient is created without enabling CheckCertificateRevocationList",
       "member": "TiaOpenness . Gui . Services/ProxyConnectionInspector/Probe( Uri endpoint , Uri ? proxy )",
       "anchor": "new HttpClient ( handler ) { Timeout = TimeSpan . FromSeconds ( 8 ) } ",
-      "fingerprint": "74adb709b3e92d5ad50af8cc453b064b45e2d7fbd7338f70235abfb36e31416c",
+      "fingerprint": "da143985211a20ca8cebba78ffdce38dcb5d2d6c0862af5ae002512d1fc6e110",
       "reason": "relay and proxy check reach a configured local or LAN endpoint; S5 was declined by the maintainer on 2026-11-04",
       "retirement": "",
       "contexts": [
-        "ordinary|src/Studio/Gui/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
+        "ordinary|src/Workbench/App/TiaOpenness.Gui.csproj|net10.0-windows|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE,WINDOWS,WINDOWS7_0,WINDOWS7_0_OR_GREATER"
       ]
     }
   ],

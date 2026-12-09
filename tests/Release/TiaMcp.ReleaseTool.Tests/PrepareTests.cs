@@ -286,7 +286,7 @@ public sealed class PrepareTests
     {
         using var tree = new StaticTree();
         var stale = new List<string>();
-        foreach (var parent in new[] { "src/PlcWorker", "tests/Fixture", "third_party/Dependency", "build-tools/native-call-weaver" })
+        foreach (var parent in new[] { "src/PlcWorker", "tests/Fixture", "third_party/Dependency", "eng/native-call-weaver" })
         foreach (var folder in new[] { "bin", "obj" })
             stale.Add(tree.Write(parent + "/" + folder + "/21/Release/net48/System.CodeDom.dll", "stale"));
         stale.Add(tree.Write("src/PlcWorker/bin/" + string.Join('/', Enumerable.Repeat(new string('x', 28), 10)) + "/System.Security.AccessControl.dll", "long-path stale"));
@@ -312,7 +312,7 @@ public sealed class PrepareTests
         var projects = PrepareBuild.VersionProjects(context).ToArray();
         Assert.Equal(16, projects.Length);
         Assert.DoesNotContain(projects, row => row.Kind == "Studio");
-        Assert.DoesNotContain("src/Studio/Core/TiaOpenness.Core.csproj", PrepareBuild.SharedProjects);
+        Assert.DoesNotContain("src/Workbench/Core/TiaOpenness.Core.csproj", PrepareBuild.SharedProjects);
         Assert.All(PrepareBuild.VersionProjects(context with { Root = StaticCheckVectorTests.Root }), project => Assert.True(File.Exists(project.Path), project.Path));
         var workers = projects.Where(row => row.Kind == "Worker").Select(row => row with { Path = fixture }).ToArray();
         var table = tree.Write("table.proj", PrepareBuild.BuildTableDocument(workers).ToString());

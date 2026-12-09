@@ -319,6 +319,7 @@ namespace TiaMcp.Logic.V4
             ["CleanupStagedImportFiles"] = HostState,
             ["ManageStandardPackage"] = HostState,
             ["ManageMachineDescription"] = HostState,
+            ["ExtractComponentLibrary"] = HostState,
             ["ManageGenerationArtifacts"] = HostState,
             ["PublishGenerationRecord"] = HostState,
             ["ManagePlcTestLibrary"] = HostState,

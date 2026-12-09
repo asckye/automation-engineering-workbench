@@ -21,7 +21,7 @@
 | 生成 | `dotnet run --project build-tools/release -- generate-tool-capability-matrix` | 从 manifest/tools-list.json 按大类→域生成工具矩阵，支持 `-ToolsList`、`-OutFile` 和 `-Check`（prepare 进程内调用） |
 | 历史诊断（Q2 退役） | [Audit-OpennessCoverage.cs](https://github.com/asckye/automation-engineering-workbench/blob/ab5a89af/scripts/diagnostics/Audit-OpennessCoverage.cs) | 逐成员对照官方 PublicAPI XML 与引擎源码，保留的 V21 词法诊断；当前八版报告由 audit-version-tools 生成，不用旧词法计数覆盖当前报告 |
 | 诊断 | [Sweep-WrongPathHonesty.cs](diagnostics/Sweep-WrongPathHonesty.cs) | 手动诊断：给只读工具喂不存在的路径，找出误报成功的工具；需真实工程与 TIA；`--bundle-root <bundle> --release-key <key>` 选择随包 FoundationHost |
-| 诊断 | [Workbench 诊断包](../src/Studio/Gui/Services/TiaExitEvidenceCollector.cs) | 一键包含最近 24 小时的 TIA/Windows 退出事件、TIA 进程清单、dump 文件清单和原生导出日志；不会复制 dump 内容，诊断包需按隐私说明审阅后再分享 |
+| 诊断 | [Workbench 诊断包](../src/Workbench/App/Services/TiaExitEvidenceCollector.cs) | 一键包含最近 24 小时的 TIA/Windows 退出事件、TIA 进程清单、dump 文件清单和原生导出日志；不会复制 dump 内容，诊断包需按隐私说明审阅后再分享 |
 | 诊断 | [Probe-McpServer.cs](diagnostics/Probe-McpServer.cs) | 直连 MCP 服务的探针（不经 MCP 客户端、绕过代理）：`tools [关键字]` / `call <lite 工具> '{…}'` / `bridge <任意工具> @args.json`；用 `dotnet run` 执行；连接信息取 `~/.claude.json` 的 `tia-portal-vm`、`TIA_MCP_URL/TIA_MCP_TOKEN` 或 `--url` / `--token`，token 不输出 |
 | 诊断 | [campaign/](diagnostics/campaign/) | 真机批跑：[campaign.cs](diagnostics/campaign/campaign.cs) 的 `call/run/raw/export/ledger`；21 份 `plans/plan_*.json` 为数据，`${EXPORT_ROOT}` 从配置解析到 `<bundle-root>/exports/<run>`；详见 [campaign 说明](diagnostics/campaign/README.md) |
 | 操作 | [CLI 入门](../docs/getting-started/cli.md) | 八版宿主命令 `runtime\v<发布键>\TiaMcp.FoundationHost.exe doctor`、`audit verify`、`schema`、`version`、`config`、`install-plc-tools`、`help`；`gen`、`prewarm` 等工程命令已随引擎退役，改用工程生成框架与 `ConnectPortal` 等 MCP 工具 |

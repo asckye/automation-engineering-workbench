@@ -888,7 +888,7 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
             };
             foreach (string json in new[] { "{}", "invalid", "[]", """{"onlineTarget":null}""" })
             {
-                var row = new ApprovalRow(request with { ParametersJson = json }, model);
+                var row = new ApprovalRow(request with { ParametersJson = json }, model.CollaborationPage);
                 Assert.Empty(row.Target); Assert.Empty(row.Change); Assert.Empty(row.Safeguard);
                 Assert.Empty(row.FirstObject); Assert.Empty(row.DestructiveFields);
                 Assert.Equal(request.Id, row.HistoryTools);

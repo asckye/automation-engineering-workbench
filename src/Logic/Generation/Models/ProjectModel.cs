@@ -3,6 +3,7 @@ using System;
 using System.IO;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace TiaMcp.Logic.Generation
 {
@@ -56,6 +57,7 @@ namespace TiaMcp.Logic.Generation
     {
         public string Group { get; set; } = "";
         public string? InterfaceFingerprint { get; set; }
+        public string? LibraryTypeFingerprint { get; set; }
         public Dictionary<string, string> Members { get; set; } = new Dictionary<string, string>();
     }
 
@@ -133,6 +135,8 @@ namespace TiaMcp.Logic.Generation
         public GenerationPlan Plan { get; }
         public ProjectModel Expected { get; }
         public IReadOnlyList<GenerationArtifact> Artifacts { get; }
+        // Library objects this plan places; the host observes them read-only and plans again.
+        public IReadOnlyList<GenerationLibraryRequest> LibraryRequests { get; internal set; } = Array.Empty<GenerationLibraryRequest>();
         public string CanonicalPlan => GenerationDocuments.Canonical(Plan);
         private readonly string artifactRoot;
         internal GenerationPlanningResult(GenerationPlan plan, ProjectModel expected, IReadOnlyList<GenerationArtifact> artifacts, string artifactRoot)
@@ -193,5 +197,40 @@ namespace TiaMcp.Logic.Generation
         public Dictionary<string, string> DeviceItemPaths { get; set; } = new Dictionary<string, string>();
         public string? BackupPath { get; set; }
         public int MaximumObjects { get; set; } = 10000;
+        // Read-only library facts; absent unless the plan places globalLibrary or masterCopy implementations.
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public GenerationLibraryObservations? LibraryObservations { get; set; }
+    }
+
+    // One library object a plan needs observed before it can place it.
+    public sealed class GenerationLibraryRequest
+    {
+        public string Kind { get; set; } = "";
+        public string Library { get; set; } = "";
+        public string FileName { get; set; } = "";
+        public string Path { get; set; } = "";
+    }
+
+    // The host fills this from ManageGlobalLibrary(list), GetLibraryType and ManageLibraryMasterCopy(read); nothing is opened or changed.
+    public sealed class GenerationLibraryObservations
+    {
+        // Package library id -> exact name of the open global library.
+        public Dictionary<string, string> OpenLibraries { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
+        // Key(library, typePath) -> every observed version of the type.
+        public Dictionary<string, List<GenerationLibraryTypeVersion>> TypeVersions { get; set; } =
+            new Dictionary<string, List<GenerationLibraryTypeVersion>>(StringComparer.Ordinal);
+        // Key(library, masterCopyPath) of master copies the read found.
+        public List<string> MasterCopies { get; set; } = new List<string>();
+        // Key(library, masterCopyPath) -> names of the objects the master copy contains, when the read lists them.
+        public Dictionary<string, List<string>> MasterCopyContents { get; set; } = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        // Package library id or Key(library, path) -> why the read could not establish the fact.
+        public Dictionary<string, string> Failures { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
+        public static string Key(string library, string path) => library + "|" + path;
+    }
+
+    public sealed class GenerationLibraryTypeVersion
+    {
+        public string Version { get; set; } = "";
+        public string State { get; set; } = "";
     }
 }

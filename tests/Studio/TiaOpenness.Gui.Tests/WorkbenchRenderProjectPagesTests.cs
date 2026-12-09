@@ -84,7 +84,7 @@ public sealed class WorkbenchRenderProjectPagesTests(WpfContext wpf)
                 var block = model.Engineering.FocusedBlock!;
                 approvals.Receive(FeaturePageFixtures.Request("block-review") with
                 {
-                    Release = model.SelectedReleaseKey, Project = model.Session.OpenProjectFile, Plc = model.Engineering.SelectedDevice!.Id,
+                    Release = model.SelectedReleaseKey, Project = model.Session.OpenProjectFile, Plc = model.Engineering.SelectedDevice!.Id!,
                     ParametersJson = new System.Text.Json.Nodes.JsonObject { ["blockPath"] = block.Path }.ToJsonString(),
                 });
                 WpfContext.Drain(); host.UpdateLayout();

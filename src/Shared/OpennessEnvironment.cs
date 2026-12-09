@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
@@ -7,16 +8,16 @@ namespace TiaOpenness.Shared
     // Read-only Windows facts. Each caller keeps its installation selection policy.
     internal static class OpennessEnvironment
     {
-        public static RegistryKey OpenLocalMachineKey(RegistryView view, string path)
+        public static RegistryKey? OpenLocalMachineKey(RegistryView view, string path)
         {
             using (var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view))
                 return machine.OpenSubKey(path);
         }
 
-        public static string InstalledPath(RegistryView view, int version, string section)
+        public static string? InstalledPath(RegistryView view, int version, string section)
         { return InstalledPath(view, version.ToString(System.Globalization.CultureInfo.InvariantCulture), section); }
 
-        public static string InstalledPath(RegistryView view, string version, string section)
+        public static string? InstalledPath(RegistryView view, string version, string section)
         {
             using (var key = OpenLocalMachineKey(view, @"SOFTWARE\Siemens\Automation\_InstalledSW\TIAP" + version + @"\" + section))
                 return key == null ? null : Convert.ToString(key.GetValue("Path"));

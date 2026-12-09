@@ -27,10 +27,10 @@ public sealed class EngineResultTextTests(WpfContext wpf)
             {
                 string text = EngineResultText.Error(result);
                 Assert.NotEmpty(text); Assert.DoesNotContain("[Engine.", text);
-                Assert.NotEqual(result.Error.Message, text);
+                Assert.NotEqual(result.Error!.Message, text);
                 if (language == AppLanguage.English) english = text; else chinese = text;
                 var row = new CallRow(new CallRecord("r", DateTimeOffset.UtcNow, "host", "21", "tool", false,
-                    CallResult.Failed, 1, "target", "{}", LocalizedText.Empty, result.ErrorCode,
+                    CallResult.Failed, 1, "target", "{}", LocalizedText.Empty, result.ErrorCode!,
                     LocalizedText.Literal("Untranslated native detail"), LocalizedText.Empty));
                 Assert.Contains(text, row.Error);
             });

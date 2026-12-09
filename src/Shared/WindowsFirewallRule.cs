@@ -41,6 +41,7 @@ namespace TiaOpenness.Shared
             {
                 policy = Create("HNetCfg.FwPolicy2");
                 rules = Get(policy, "Rules");
+                if (rules == null) return null;
                 rule = Find(rules, name, LegacyDisplayName(port), address);
                 if (rule == null) return false;
                 return Matches(Convert.ToBoolean(Get(rule, "Enabled")), Convert.ToInt32(Get(rule, "Direction")),
