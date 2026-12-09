@@ -83,8 +83,18 @@ namespace TiaMcp.Logic.V4
         private static readonly ProcessCache<(string Release, string Family), BehaviorPolicy> ReleasedPolicies =
             new ProcessCache<(string Release, string Family), BehaviorPolicy>(key => ReadReleased(key.Release, key.Family));
         private static readonly ProcessCache<(string Release, string Entry), (bool Found, string? Family)> EntryFamilies =
-            new ProcessCache<(string Release, string Entry), (bool Found, string? Family)>(key => Entry(key.Release, key.Entry) is { } record
-                ? (true, (string?)record["family"]) : (false, null));
+            new ProcessCache<(string Release, string Entry), (bool Found, string? Family)>(key => EntryFamily(key.Release, key.Entry));
+        // Only (release, entry) pairs the ledger lists are cached, so caller-supplied names cannot grow the cache;
+        // any other name is computed directly and has no ledger row, which gives the caller's fallback as before.
+        private static readonly Lazy<HashSet<(string? Release, string? Entry)>> LedgerEntries = new Lazy<HashSet<(string? Release, string? Entry)>>(() =>
+            new HashSet<(string? Release, string? Entry)>(Catalog.Value["behaviorEntries"]!.AsArray().OfType<JsonObject>()
+                .Select(r => ((string?)r["releaseKey"], (string?)r["entry"]))));
+
+        internal static int CachedEntryFamilies => EntryFamilies.Count;
+        internal static bool IsLedgerEntry(string release, string entry) => LedgerEntries.Value.Contains((release, entry));
+
+        private static (bool Found, string? Family) EntryFamily(string release, string entry) => Entry(release, entry) is { } record
+            ? (true, (string?)record["family"]) : (false, null);
 
         public static BehaviorPolicy Released(string release, string family) => ReleasedPolicies.Get((release, family));
 
@@ -103,7 +113,7 @@ namespace TiaMcp.Logic.V4
 
         public static BehaviorPolicy EntryPolicy(Assembly product, string release, string entry, BehaviorPolicy fallback)
         {
-            var (found, family) = EntryFamilies.Get((release, entry));
+            var (found, family) = IsLedgerEntry(release, entry) ? EntryFamilies.Get((release, entry)) : EntryFamily(release, entry);
             return !found ? fallback : Select(product, release, family!);
         }
 

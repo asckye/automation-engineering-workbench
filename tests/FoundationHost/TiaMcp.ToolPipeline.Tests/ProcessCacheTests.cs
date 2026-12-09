@@ -13,6 +13,11 @@ using Foundation = foundationhost::TiaMcp.FoundationHost;
 
 // ARCH-5C: release-derived descriptors, compiled schemas and ledger lookups are built once per process and shared read-only.
 // Sessions keep their own state; every consumer that rewrites a descriptor receives a private copy.
+[CollectionDefinition(nameof(ProcessCacheTests), DisableParallelization = true)]
+public sealed class ProcessCacheTestsCollection { }
+
+// The declaration tests change the host release key, so this class runs alone.
+[Collection(nameof(ProcessCacheTests))]
 public sealed class ProcessCacheTests
 {
     public static IEnumerable<object[]> Releases()
@@ -30,7 +35,7 @@ public sealed class ProcessCacheTests
     }
 
     [Fact]
-    public void Concurrent_first_access_builds_once()
+    public async Task Concurrent_first_access_builds_once()
     {
         int builds = 0;
         using var gate = new ManualResetEventSlim();
@@ -42,9 +47,37 @@ public sealed class ProcessCacheTests
         });
         var readers = Enumerable.Range(0, 16).Select(_ => Task.Run(() => { gate.Wait(); return cache.Get("21"); })).ToArray();
         gate.Set();
-        Task.WaitAll(readers);
+        var results = await Task.WhenAll(readers);
         Assert.Equal(1, builds);
-        Assert.All(readers, reader => Assert.Same(readers[0].Result, reader.Result));
+        Assert.All(results, result => Assert.Same(results[0], result));
+    }
+
+    [Fact]
+    public async Task A_failure_under_concurrent_readers_reaches_every_reader_and_the_next_read_rebuilds()
+    {
+        const int Readers = 16;
+        int builds = 0, arrived = 0;
+        var cache = new ProcessCache<string, object>(key =>
+        {
+            if (Interlocked.Increment(ref builds) > 1) return new object();
+            // Hold the failing build until every reader has asked for the key, so all of them share this attempt.
+            SpinWait.SpinUntil(() => Volatile.Read(ref arrived) == Readers, TimeSpan.FromSeconds(10));
+            Thread.Sleep(100);
+            throw new InvalidDataException("first build");
+        });
+        var readers = Enumerable.Range(0, Readers).Select(_ => Task.Run(() =>
+        {
+            Interlocked.Increment(ref arrived);
+            try { cache.Get("21"); return null; }
+            catch (InvalidDataException error) { return error; }
+        })).ToArray();
+        var failures = await Task.WhenAll(readers);
+        Assert.All(failures, failure => Assert.Same(failures[0], Assert.IsType<InvalidDataException>(failure)));
+        Assert.Equal(1, builds);
+        Assert.Equal(0, cache.Count);
+        var rebuilt = cache.Get("21");
+        Assert.Same(rebuilt, cache.Get("21"));
+        Assert.Equal(2, builds);
     }
 
     [Fact]
@@ -73,7 +106,7 @@ public sealed class ProcessCacheTests
             foreach (var method in methods)
             {
                 string name = ReleaseCatalogData.Name(method);
-                var fresh = DeclaredToolCache.Build(name, method, release);
+                var fresh = DeclaredToolCache.Build(name, method, release, release);
                 var first = DeclaredToolCache.Describe(name, method, release);
                 var second = DeclaredToolCache.Describe(name, method, release);
                 Assert.Equal(Serialize(fresh), Serialize(first));
@@ -84,7 +117,8 @@ public sealed class ProcessCacheTests
                 compared++;
             }
             foreach (var descriptor in catalog)
-                Assert.Equal(Serialize(DeclaredToolCache.Build(descriptor.Name, methods.First(m => ReleaseCatalogData.Name(m) == descriptor.Name), release)),
+                Assert.Equal(Serialize(DeclaredToolCache.Build(descriptor.Name,
+                        methods.First(m => ReleaseCatalogData.Name(m) == descriptor.Name), release, release)),
                     Serialize(descriptor));
             Assert.True(compared > 50, release + ": too few declarations compared: " + compared);
         }
@@ -172,6 +206,42 @@ public sealed class ProcessCacheTests
         }
         Assert.Equal(BehaviorPolicy.NotApplicable,
             BehaviorCapabilities.EntryPolicy(typeof(ProcessCacheTests).Assembly, release, "NoSuchToolEntry", BehaviorPolicy.NotApplicable));
+    }
+
+    [Fact]
+    public void A_failed_catalog_build_is_not_kept()
+    {
+        string previous = EngineHostConfiguration.ReleaseKey;
+        EngineHostConfiguration.ReleaseKey = "21";
+        try
+        {
+            // An unknown release fails inside the cached build; each read rebuilds and fails the same way.
+            Assert.Throws<KeyNotFoundException>(() => DeclaredToolCache.Catalog("99"));
+            Assert.Throws<KeyNotFoundException>(() => DeclaredToolCache.Catalog("99"));
+            Assert.NotEmpty(DeclaredToolCache.Catalog("21"));
+        }
+        finally { EngineHostConfiguration.ReleaseKey = previous; }
+    }
+
+    [Fact]
+    public void Only_ledger_entries_are_cached_and_unknown_names_keep_their_fallback()
+    {
+        var assembly = typeof(ProcessCacheTests).Assembly;
+        int before = BehaviorCapabilities.CachedEntryFamilies;
+        for (int i = 0; i < 50; i++)
+        {
+            string name = "CallerSupplied" + Guid.NewGuid().ToString("N");
+            Assert.False(BehaviorCapabilities.IsLedgerEntry("21", name));
+            Assert.Equal(BehaviorPolicy.NotApplicable, BehaviorCapabilities.EntryPolicy(assembly, "21", name, BehaviorPolicy.NotApplicable));
+            Assert.Equal(BehaviorPolicy.Current, BehaviorCapabilities.EntryPolicy(assembly, "21", name, BehaviorPolicy.Current));
+        }
+        Assert.Equal(before, BehaviorCapabilities.CachedEntryFamilies);
+        var entry = BehaviorCapabilities.Table(assembly, "21").OfType<JsonObject>().SelectMany(row => row["entries"]!.AsArray().GetValues<string>())
+            .First(name => BehaviorCapabilities.IsLedgerEntry("21", name));
+        var policy = BehaviorCapabilities.EntryPolicy(assembly, "21", entry, BehaviorPolicy.NotApplicable);
+        Assert.NotEqual(BehaviorPolicy.NotApplicable, policy);
+        Assert.Equal(policy, BehaviorCapabilities.EntryPolicy(assembly, "21", entry, BehaviorPolicy.NotApplicable));
+        Assert.InRange(BehaviorCapabilities.CachedEntryFamilies, 1, int.MaxValue);
     }
 
     private static string Serialize(ToolDescriptor descriptor) => new JsonObject

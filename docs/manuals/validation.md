@@ -146,7 +146,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `prompt-registration` | 195 | 0 |
 | `adapter-contracts` | 1,850 | 0 |
 | `worker-channel` | 275 | 0 |
-| `tool-pipeline` | 188 | 0 |
+| `tool-pipeline` | 191 | 0 |
 | `shared-session` | 6 | 0 |
 | `shared-pipeline` | 6 | 0 |
 | `worker-robustness` | 570 | 0 |

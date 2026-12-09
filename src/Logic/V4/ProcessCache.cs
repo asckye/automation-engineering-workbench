@@ -19,6 +19,8 @@ namespace TiaMcp.Logic.V4
             entries = new ConcurrentDictionary<TKey, Lazy<TValue>>(comparer ?? EqualityComparer<TKey>.Default);
         }
 
+        internal int Count => entries.Count;
+
         public TValue Get(TKey key)
         {
             var entry = entries.GetOrAdd(key, k => new Lazy<TValue>(() => build(k), LazyThreadSafetyMode.ExecutionAndPublication));

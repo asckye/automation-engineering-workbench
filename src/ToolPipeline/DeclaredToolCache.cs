@@ -14,12 +14,7 @@ namespace TiaMcp.FoundationHost;
 internal static class DeclaredToolCache
 {
     private static readonly ProcessCache<(string Name, MethodInfo Method, string Release, string AmbientRelease), ToolDescriptor> Declarations =
-        new(key =>
-        {
-            DeclaredToolMetadata.Create(key.Name, key.Method, _ => throw new InvalidOperationException("Metadata only."),
-                out var descriptor, key.Release);
-            return descriptor;
-        });
+        new(key => Build(key.Name, key.Method, key.Release, key.AmbientRelease));
 
     private static readonly ProcessCache<(string Release, string AmbientRelease), IReadOnlyList<ToolDescriptor>> Catalogs =
         new(key => ReleaseCatalogData.Releases[key.Release].Declarations(key.Release)
@@ -28,15 +23,23 @@ internal static class DeclaredToolCache
 
     // The metadata-only result of DeclaredToolMetadata.Create, as a private copy.
     internal static ToolDescriptor Describe(string name, MethodInfo method, string release)
-        => Copy(Declarations.Get((name, method, release, EngineHostConfiguration.ReleaseKey)));
+    {
+        string ambient = EngineHostConfiguration.ReleaseKey;
+        return Copy(Declarations.Get((name, method, release, ambient)));
+    }
 
     // Every declared descriptor of the release catalog in declaration order, as private copies.
     internal static IReadOnlyList<ToolDescriptor> Catalog(string release)
-        => Catalogs.Get((release, EngineHostConfiguration.ReleaseKey)).Select(Copy).ToArray();
-
-    // Uncached construction, for equivalence checks.
-    internal static ToolDescriptor Build(string name, MethodInfo method, string release)
     {
+        string ambient = EngineHostConfiguration.ReleaseKey;
+        return Catalogs.Get((release, ambient)).Select(Copy).ToArray();
+    }
+
+    // Uncached construction. The ambient release read once for the key is the one the build sees, so a stored entry
+    // always matches its key even when another thread changes the host's release key meanwhile.
+    internal static ToolDescriptor Build(string name, MethodInfo method, string release, string ambientRelease)
+    {
+        using var ambient = HardwareContract.UseRelease(ambientRelease);
         DeclaredToolMetadata.Create(name, method, _ => throw new InvalidOperationException("Metadata only."), out var descriptor, release);
         return descriptor;
     }
