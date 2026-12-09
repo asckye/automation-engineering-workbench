@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 
 namespace TiaMcp.Logic.Documentation
 {
@@ -32,5 +33,6 @@ namespace TiaMcp.Logic.Documentation
         internal Func<Func<TimeSpan>> StartClock { get; set; } = () => { var clock = Stopwatch.StartNew(); return () => clock.Elapsed; };
         internal Action? AfterZipRead { get; set; }
         internal Action? AfterPage { get; set; }
+        internal Action<string, string> ReplaceManifest { get; set; } = (temp, target) => File.Replace(temp, target, null);
     }
 }

@@ -463,9 +463,19 @@ namespace TiaMcp.Generation.Tests
         [Fact]
         public void Install_root_keys_are_normalised()
         {
-            Assert.Equal(OfflineHelpIndex.RootKey(@"C:\X\Portal V21\"), OfflineHelpIndex.RootKey("c:/x/portal v21"));
-            Assert.Equal(OfflineHelpIndex.RootKey(@"C:\X\Portal V21"), OfflineHelpIndex.RootKey(@"C:\X\.\Sub\..\Portal V21"));
-            Assert.NotEqual(OfflineHelpIndex.RootKey(@"C:\X\Portal V21"), OfflineHelpIndex.RootKey(@"C:\Y\Portal V21"));
+            string parent = Path.Combine(root, "X"), install = Path.Combine(parent, "Portal V21");
+            string key = OfflineHelpIndex.RootKey(install);
+            Assert.Equal(key, OfflineHelpIndex.RootKey(install.ToLowerInvariant().Replace('\\', '/') + "/"));
+            Assert.Equal(key, OfflineHelpIndex.RootKey(Path.Combine(parent, ".", "Sub", "..", "Portal V21")));
+            Assert.NotEqual(key, OfflineHelpIndex.RootKey(Path.Combine(root, "Y", "Portal V21")));
+
+            // A drive prefix and backslash-separated dot segments have these full-path semantics on Windows.
+            if (OperatingSystem.IsWindows())
+            {
+                Assert.Equal(OfflineHelpIndex.RootKey(@"C:\X\Portal V21\"), OfflineHelpIndex.RootKey("c:/x/portal v21"));
+                Assert.Equal(OfflineHelpIndex.RootKey(@"C:\X\Portal V21"), OfflineHelpIndex.RootKey(@"C:\X\.\Sub\..\Portal V21"));
+                Assert.NotEqual(OfflineHelpIndex.RootKey(@"C:\X\Portal V21"), OfflineHelpIndex.RootKey(@"C:\Y\Portal V21"));
+            }
         }
 
         // Fake wall time for the build budget: every indexed page costs one second, every zip read `readSeconds`.
@@ -729,11 +739,16 @@ namespace TiaMcp.Generation.Tests
             string manifest = Path.Combine(index.CacheDirectory, OfflineHelpIndex.ManifestName);
             string before = File.ReadAllText(manifest);
             DocumentationSearchResult blocked;
+            var limits = new OfflineDocumentationLimits();
+            // Windows denies replacement while the reader is open. POSIX permits that rename, so inject the I/O failure at the same operation.
+            if (!OperatingSystem.IsWindows())
+                limits.ReplaceManifest = (_, _) => throw new IOException("Manifest replacement blocked.");
             using (new FileStream(manifest, FileMode.Open, FileAccess.Read, FileShare.Read))
-                blocked = Docs().Search("LAMP_Test", "tiaHelp");
+                blocked = Docs(limits).Search("LAMP_Test", "tiaHelp");
             Assert.False(blocked.Help!.IndexComplete);
             Assert.Contains(blocked.Warnings, w => w.Contains("manifest could not be updated"));
             Assert.Equal(before, File.ReadAllText(manifest));
+            Assert.Empty(Directory.GetFiles(index.CacheDirectory, "*.tmp"));
             var repaired = Docs().Search("LAMP_Test", "tiaHelp");
             Assert.True(repaired.Help!.IndexComplete);
             Assert.Single(repaired.Hits);
