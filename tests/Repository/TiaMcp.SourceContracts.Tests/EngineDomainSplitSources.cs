@@ -74,8 +74,8 @@ public sealed class EngineDomainSplitSources
     [InlineData("Plc/PlcExternalSourceImport.cs", "PlcExchangeOperations")]
     [InlineData("Plc/PlcExternalSourceWorkflow.cs", "PlcExchangeOperations")]
     [InlineData("Plc/PlcSpecialExport.cs", "PlcExchangeOperations")]
-    [InlineData("Session/PlcFoundationEngine.Software.cs", "PlcExchangeOperations")]
-    [InlineData("Session/PlcFoundationEngine.Software.Import.cs", "PlcExchangeOperations")]
+    [InlineData("Plc/PlcExchangeOperations.Software.cs", "PlcExchangeOperations")]
+    [InlineData("Plc/PlcExchangeOperations.Software.Import.cs", "PlcExchangeOperations")]
     [InlineData("Plc/PlcExchangeOperations.Ports.cs", "PlcExchangeOperations")]
     public void Moved_file_declares_its_domain_class_only(string file, string type)
     {
@@ -84,13 +84,13 @@ public sealed class EngineDomainSplitSources
         Assert.DoesNotMatch(@"\bpartial\s+class\s+PlcFoundationEngine\b", source);
     }
 
-    // ARCH-4D-1: PlcFoundationEngine.Software.cs keeps only the exchange part (PlcExchangeOperations since ARCH-4D-2); the navigation
+    // ARCH-4D-1: PlcFoundationEngine.Software.cs keeps only the exchange part (Plc/PlcExchangeOperations.Software.cs since ARCH-4D-2); the navigation
     // core and the list reads live in PlcReadOperations, Located<T> is a top-level type and the shared result helpers are engine members
     // in PlcFoundationEngine.cs (Mutation internal since ARCH-4D-2, for the exchange port shim).
     [Fact]
     public void Software_split_keeps_the_navigation_core_in_the_read_class()
     {
-        string software = Native("Session/PlcFoundationEngine.Software.cs");
+        string software = Native("Plc/PlcExchangeOperations.Software.cs");
         Assert.DoesNotMatch(@"\bPlcObjectInfo\[\]\s+ListTags\s*\(", software);
         Assert.DoesNotMatch(@"\bclass\s+Located\b", software);
         Assert.DoesNotMatch(@"\bIEnumerable<Located<PlcSoftware>>\s+Plcs\s*\(", software);

@@ -43,7 +43,7 @@
     <Compile Include="../../../src/Core/Protocol/Locations/TiaVersionCatalog.cs" />
     <Compile Include="../../../src/Shared/NativePathSelection.cs" />
     <Compile Include="../../../src/Shared/NativeInputPolicy.cs" />
-    <Compile Include="../../../src/Adapters/Native/Session/PlcFoundationEngine.Software.Import.cs" />
+    <Compile Include="../../../src/Adapters/Native/Plc/PlcExchangeOperations.Software.Import.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareGroupOperations.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareGroupCreation.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwarePath.cs" />
