@@ -6,10 +6,14 @@ namespace TiaMcp.Adapters
     // its own constructor, so the facades only need their type names; the engine properties are never read.
     public sealed class VersionControlOperations { }
     public sealed class SafetyOperations { }
+    public sealed class OnlineOperations { }
+    public sealed class OptionalProductOperations { }
 
     public sealed partial class PlcFoundationEngine
     {
         internal VersionControlOperations VersionControl => throw new NotSupportedException();
         internal SafetyOperations Safety => throw new NotSupportedException();
+        internal OnlineOperations Online => throw new NotSupportedException();
+        internal OptionalProductOperations OptionalProducts => throw new NotSupportedException();
     }
 }

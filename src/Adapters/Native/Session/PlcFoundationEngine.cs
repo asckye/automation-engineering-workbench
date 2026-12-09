@@ -74,11 +74,15 @@ namespace TiaMcp.Adapters
             domains.Steps = new EngineeringSteps(domains);
             VersionControl = domains.VersionControl = new VersionControlOperations(domains);
             Safety = domains.Safety = new SafetyOperations(domains);
+            Online = domains.Online = new OnlineOperations(domains);
+            OptionalProducts = domains.OptionalProducts = new OptionalProductOperations(domains);
         }
 
         // Domain facades the worker registry binds (ARCH-4 plan section 1.3, recipe R5).
         public VersionControlOperations VersionControl { get; }
         public SafetyOperations Safety { get; }
+        public OnlineOperations Online { get; }
+        public OptionalProductOperations OptionalProducts { get; }
 
         void ISessionGate.RequireNotDisposed() { if (disposed) throw new ObjectDisposedException(nameof(PlcFoundationEngine)); }
         void ISessionGate.RequireActive() => disconnect.RequireActive();

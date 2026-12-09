@@ -116,8 +116,6 @@ namespace TiaMcp.Adapters
         public Func<object, object?>? RenderEngineeringValue { get; set; }
         public Func<object, object?>? RenderEngineeringReflectionValue { get; set; }
         public Func<string, Dictionary<string, object?>, string>? HmiContentToken { get; set; }
-        public Func<List<Siemens.Engineering.SW.PlcSoftware>>? OnlinePlcs { get; set; }
-        public Action<int, Exception?, string, object?[]>? OnlineLog { get; set; }
         public Func<string, Func<bool>, bool>? PlcB5AutoOffline { get; set; }
         public Func<object?, string>? PlcB5ResolvedPath { get; set; }
         public Func<string, object>? PlcB5DocumentPreflight { get; set; }

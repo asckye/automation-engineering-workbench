@@ -13,6 +13,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Online/OnlineSession.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Online/OnlineLog.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Online/OnlineWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Online/OnlineOperations.Ports.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Online/OnlineDataAdapter.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Online/OnlineDataPolicy.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Online/OnlineDownloadAdapter.cs" />
@@ -365,6 +366,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Options/OptionalProductsAdapter.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Options/OptionalProductSession.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Options/OptionalProductWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Options/OptionalProductOperations.Ports.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Options/TestSuiteAdapter.cs" />
   </ItemGroup>
   <ItemGroup>

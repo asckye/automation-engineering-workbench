@@ -38,4 +38,14 @@ public sealed class AdapterDomainsTests
         Assert.Equal(false, reply.Meta["mayHaveChanged"]);
         Assert.Equal(false, reply.Meta["writeOutcomeUnknown"]);
     }
+
+    // ARCH-4B-3: the engine builds the online facade once; the engine property and the shared domains hold the same instance.
+    [Fact]
+    public void Online_facade_is_built_once_and_shared_with_the_domains()
+    {
+        var engine = new PlcFoundationEngine("21");
+        Assert.NotNull(engine.Online);
+        Assert.Same(engine.Online, engine.DomainsForTest.Online);
+        Assert.Same(engine.Online, engine.Online);
+    }
 }

@@ -51,11 +51,11 @@ public sealed class WorkerFamilyCallbackTests
         Assert.Throws<ArgumentException>(() => engine.AdmitHardwareAmlExport!("output.aml"));
         engine.UpdateEngineeringReflectionLookupPaths!(" Available PLC paths: PLC");
         Assert.Equal(" Available PLC paths: PLC", engine.EngineeringReflectionLookupPaths!());
-        Assert.Same(engine.FamilyPlc, Assert.Single(engine.OnlinePlcs!()));
-        engine.OnlineLog!(3, cause, "failure", new object?[] { "PLC" });
-        engine.OnlineLog!(2, null, "warning", Array.Empty<object?>());
-        engine.OnlineLog!(1, null, "information", Array.Empty<object?>());
-        engine.OnlineLog!(0, null, "debug", Array.Empty<object?>());
+        Assert.Same(engine.FamilyPlc, Assert.Single(engine.Online.OnlinePlcs!()));
+        engine.Online.OnlineLog!(3, cause, "failure", new object?[] { "PLC" });
+        engine.Online.OnlineLog!(2, null, "warning", Array.Empty<object?>());
+        engine.Online.OnlineLog!(1, null, "information", Array.Empty<object?>());
+        engine.Online.OnlineLog!(0, null, "debug", Array.Empty<object?>());
         Assert.Equal("log:failure", engine.FamilyCalls.Last());
         HmiReadTrace.Lines.Clear();
         engine.WriteEngineeringHmiTrace!("trace.log", "row");

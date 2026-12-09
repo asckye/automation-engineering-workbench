@@ -54,6 +54,7 @@
     <Compile Include="../../../src/Adapters/Native/Session/AdapterDomains.cs" Link="Session/AdapterDomains.cs" />
     <Compile Include="../../../src/Adapters/Native/Vci/VersionControlOperations.Ports.cs" Link="Vci/VersionControlOperations.Ports.cs" />
     <Compile Include="../../../src/Adapters/Native/Safety/SafetyOperations.Ports.cs" Link="Safety/SafetyOperations.Ports.cs" />
+    <Compile Include="../../../src/Adapters/Native/Options/OptionalProductOperations.Ports.cs" Link="Options/OptionalProductOperations.Ports.cs" />
     <Compile Include="../../../src/Adapters/Native/Session/PlcFoundationEngine.Forwarders.cs" Link="Session/PlcFoundationEngine.Forwarders.cs" />
     <Compile Include="../../../src/Adapters/Native/Security/CertificateAdapter.cs" />
     <Compile Include="../../../src/Adapters/Native/Security/PutGetAccess.cs" />

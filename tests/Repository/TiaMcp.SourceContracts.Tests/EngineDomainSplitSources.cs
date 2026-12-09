@@ -22,6 +22,10 @@ public sealed class EngineDomainSplitSources
     [InlineData("Vci/VersionControlOperations.Ports.cs", "VersionControlOperations")]
     [InlineData("Safety/SafetyWorker.cs", "SafetyOperations")]
     [InlineData("Safety/SafetyOperations.Ports.cs", "SafetyOperations")]
+    [InlineData("Online/OnlineWorker.cs", "OnlineOperations")]
+    [InlineData("Online/OnlineOperations.Ports.cs", "OnlineOperations")]
+    [InlineData("Options/OptionalProductWorker.cs", "OptionalProductOperations")]
+    [InlineData("Options/OptionalProductOperations.Ports.cs", "OptionalProductOperations")]
     public void Moved_file_declares_its_domain_class_only(string file, string type)
     {
         string source = Native(file);

@@ -57,5 +57,9 @@ namespace TiaMcp.Adapters
         // ARCH-4D-5c: as above.
         internal static void RecordEngineeringDetails(Siemens.Engineering.EngineeringException engineering,
             Dictionary<string, object?> meta, List<string?> messages) => EngineeringSteps.RecordEngineeringDetails(engineering, meta, messages);
+
+        // ARCH-4D-5b: OptionalProductSession reaches the Hardware partial through this (moved here from OptionalProductWorker.cs).
+        internal T OptionalHardwareUtility<T>(string identifier) where T : Siemens.Engineering.HW.Utilities.HardwareUtility
+            => HardwareRequireUtility<T>(identifier);
     }
 }

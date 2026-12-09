@@ -58,7 +58,8 @@ namespace PlcExchangeTests
                     Assert.Equal("cfc-charts.ExecuteOptionalProduct", operation);
                     var request = System.Text.Json.JsonSerializer.Deserialize<TiaMcp.Adapters.Contracts
                         .OptionalProductRequest>(args["request"]!.ToJsonString())!;
-                    var reply = engineType.GetMethod("ExecuteOptionalProduct")!.Invoke(engine, new object[] { request, request.DryRun });
+                    var facade = engineType.GetProperty("OptionalProducts")!.GetValue(engine)!;
+                    var reply = facade.GetType().GetMethod("ExecuteOptionalProduct")!.Invoke(facade, new object[] { request, request.DryRun });
                     return System.Text.Json.JsonSerializer.SerializeToNode(reply);
                 }), (Func<string>)(() => "fixture.ap21") }, null)!;
             return (fake, service);

@@ -133,7 +133,7 @@ public sealed class WorkerFacadeTableTests
     [Fact]
     public void FacadeOf_resolves_shared_names_by_prefix()
     {
-        Assert.Equal("TiaMcp.Adapters.PlcFoundationEngine", WorkerOperations.FacadeOf("plc-online", "ExecuteOnline"));
+        Assert.Equal("TiaMcp.Adapters.OnlineOperations", WorkerOperations.FacadeOf("plc-online", "ExecuteOnline"));
         Assert.Equal("TiaMcp.PlcWorker.ProjectTextProbeWorker", WorkerOperations.FacadeOf("diagnostics", "ReadProbeProjectTexts"));
         Assert.Equal("TiaMcp.PlcWorker.Runtime.PlcSimAdvancedAdapter", WorkerOperations.FacadeOf("runtime-channels", "ExecutePlcSimAdvanced"));
         Assert.Equal(WorkerOperations.FacadeOf("hardware-devices", "HardwareReadCommunicationConnections"),
@@ -147,6 +147,9 @@ public sealed class WorkerFacadeTableTests
     [InlineData("version-control", "ExecuteTeamcenter", "TiaMcp.Adapters.VersionControlOperations")]
     [InlineData("plc-safety", "ExecuteSafety", "TiaMcp.Adapters.SafetyOperations")]
     [InlineData("plc-safety", "ExecuteSafetyValidation", "TiaMcp.Adapters.SafetyOperations")]
+    [InlineData("plc-online", "ExecuteOnline", "TiaMcp.Adapters.OnlineOperations")]
+    [InlineData("cfc-charts", "ExecuteOptionalProduct", "TiaMcp.Adapters.OptionalProductOperations")]
+    [InlineData("optional-products", "ExecuteOptionalProduct", "TiaMcp.Adapters.OptionalProductOperations")]
     public void Moved_rows_name_their_domain_facade(string prefix, string name, string facade)
         => Assert.Equal(facade, WorkerOperations.FacadeOf(prefix, name));
 

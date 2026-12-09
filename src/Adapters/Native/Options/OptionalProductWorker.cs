@@ -1,14 +1,11 @@
 using System;
-using Siemens.Engineering.HW.Utilities;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Options;
 
 namespace TiaMcp.Adapters;
 
-public sealed partial class PlcFoundationEngine
+public sealed partial class OptionalProductOperations
 {
-    internal T OptionalHardwareUtility<T>(string identifier) where T : HardwareUtility => HardwareRequireUtility<T>(identifier);
-
     public OptionalProductReply ExecuteOptionalProduct(OptionalProductRequest request, bool dryRun = true)
     {
         Check();
@@ -16,7 +13,7 @@ public sealed partial class PlcFoundationEngine
         var unavailable = OptionalProductCapabilities
             .Unsupported(ReleaseKey, request.Operation, request.Category, request.Kind, request.Action, request.ExecutionMode, request.Password);
         if (unavailable != null) throw new NotSupportedException(unavailable);
-        var session = new OptionalProductSession(this, request);
+        var session = new OptionalProductSession(Engine, request);
         try { return ExecuteOptionalProductCore(session, request); }
         catch (Exception error) when (OptionalProductFailures.IsAssemblyLoadFailure(error))
         {

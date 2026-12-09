@@ -44,8 +44,8 @@ namespace TiaMcp.Adapters
             ReadEngineeringHmiReadFault = () => hmiReadFault == null ? null
                 : (Dictionary<string, object?>)HmiValues.DeepClone(hmiReadFault)!;
             WriteEngineeringHmiTrace = HmiReadTrace.WriteLine;
-            OnlinePlcs = () => Plcs().Select(candidate => candidate.Value).ToList();
-            OnlineLog = (level, error, message, values) =>
+            domains.Online.OnlinePlcs = () => Plcs().Select(candidate => candidate.Value).ToList();
+            domains.Online.OnlineLog = (level, error, message, values) =>
             {
                 if (error != null) session.LogEngineeringFailure(error, message);
             };
