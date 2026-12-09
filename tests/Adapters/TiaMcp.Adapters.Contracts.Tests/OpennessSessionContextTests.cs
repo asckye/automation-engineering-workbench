@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using System.Threading;
 using TiaMcp.Adapters;
 using TiaMcp.Adapters.Contracts;
@@ -182,6 +183,23 @@ public sealed class OpennessSessionContextTests
         engine.ConfigureFixture();
         Configure(engine);
         Configure(engine);
+        // Run each registered family observer alone: one registration each, effects in the former statement order.
+        var observers = (List<IOpennessSessionObserver>)typeof(OpennessSessionContext)
+            .GetField("observers", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(engine.SessionContextForTest)!;
+        Dirty();
+        string dirtyToken = engine.HmiTokenGenerationForTest;
+        string[] Cleared() => new[] {
+            engine.BindingHmiFaultForTest == null && engine.HmiTokenGenerationForTest != dirtyToken ? "hmi" : "",
+            engine.ReflectionLookupPathsForTest == null ? "reflection" : "", engine.WorkerAnalysisExportPath == null ? "export" : "",
+            engine.UnifiedPagesForTest == null ? "pages" : "" };
+        var effects = new List<string>();
+        foreach (var observer in observers.ToArray())
+        {
+            var before = Cleared();
+            observer.SessionReset();
+            effects.Add(string.Join("+", Cleared().Where((name, i) => name.Length != 0 && before[i].Length == 0)));
+        }
+        Assert.Equal(new[] { "hmi", "reflection", "export", "pages" }, effects);
         var seen = new List<string>();
         engine.AddSessionObserverForTest(() => seen.Add(string.Join(",", engine.BindingHmiFaultForTest == null, engine.ReflectionLookupPathsForTest == null,
             engine.WorkerAnalysisExportPath == null, engine.UnifiedPagesForTest == null)));

@@ -146,6 +146,7 @@ namespace TiaMcp.Adapters
         public bool OrganisationSessionConfigured => EngineeringPlcOrganisationSession != null;
         public void ReleaseFamilyState() => sessionContext.ResetObservers();
         public bool HasSessionObserversForTest => sessionContext.HasObservers;
+        internal OpennessSessionContext SessionContextForTest => sessionContext;
         public void AddSessionObserverForTest(Action reset) => sessionContext.AddObserver(new SessionResetObserver(reset));
         public IDisposable? UnifiedPagesForTest { get => unifiedPages; set => unifiedPages = value; }
         public string HmiTokenGenerationForTest => _hmiTokenGeneration;

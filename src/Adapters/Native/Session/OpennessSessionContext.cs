@@ -12,26 +12,26 @@ namespace TiaMcp.Adapters
     // Session state the engine owns: disposal, disconnect, portal liveness and binding. The context asks for these checks and never changes them.
     internal interface ISessionGate
     {
-        void RequireNotDisposed();
-        void RequireActive();
-        void RequirePortalAlive();
-        void RequireBound();
+        public void RequireNotDisposed();
+        public void RequireActive();
+        public void RequirePortalAlive();
+        public void RequireBound();
     }
 
     // Read-only view of the engine's binding; only the engine records attach, bind and detach.
     internal interface IPlcBindingView
     {
-        int? ProcessId { get; }
-        string? ProjectFile { get; }
-        bool OwnsProject { get; }
-        bool IsLocalSession { get; }
-        void RequireBound();
+        public int? ProcessId { get; }
+        public string? ProjectFile { get; }
+        public bool OwnsProject { get; }
+        public bool IsLocalSession { get; }
+        public void RequireBound();
     }
 
     // A component whose managed state ends with the current session (binding change, detach, uncertain shutdown).
     internal interface IOpennessSessionObserver
     {
-        void SessionReset();
+        public void SessionReset();
     }
 
     internal sealed class SessionResetObserver : IOpennessSessionObserver
