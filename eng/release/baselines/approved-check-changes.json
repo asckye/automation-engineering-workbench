@@ -12643,6 +12643,18 @@
           "identifier": "/workbench-control-protocol/platforms/macos/maximumSkipped:3->6"
         }
       ]
+    },
+    {
+      "task": "UI-LIB-S2",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准 4.3 交接授权 4 (component library page, demo package refined 2026-12-08 with a bilingual title per ADR 0057) and the 2026-12-03 standing approval. The mcp-text ratchet allowlist gains exactly one reviewed bilingual-table row: the zh-CN title of the built-in demo component package manifest (StandardPackageStore.Demo.cs, 演示组件), which is package data, not MCP-facing text. The same formal update drops 21 rows whose literals no longer exist (stricter) and rebinds moved rows without changing reasons. Checked by the lead against the tool output (one added row; removals and rebinds only).",
+      "items": [
+        {
+          "path": "eng/release/baselines/mcp-text-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/allowlist:f5edcd5cbb6d48fbffbe3b8417fd5930a0c1f9b2a20b28c5856092c2a308c725:1"
+        }
+      ]
     }
   ]
 }
