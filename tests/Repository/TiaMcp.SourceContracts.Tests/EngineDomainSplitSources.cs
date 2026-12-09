@@ -115,6 +115,31 @@ public sealed class EngineDomainSplitSources
             + "Core(OptionalEngineeringRequest request, bool dryRun)", source, StringComparison.Ordinal);
     }
 
+    // ARCH-4C-4: each non-inlined core saves the ambient OptionalInputs.Current, sets the request, runs the V20+ dispatch inside
+    // try and restores the saved value in finally; before V20 it runs the legacy adapter. Compared with whitespace collapsed.
+    [Theory]
+    [InlineData("ExecuteSivarc")]
+    [InlineData("ExecuteStartdrive")]
+    [InlineData("ExecuteDcc")]
+    public void Optional_engineering_core_restores_the_ambient_inputs_in_finally(string operation)
+    {
+        string source = Native("Optional/OptionalWorker.cs");
+        int start = source.IndexOf("private HardwareAddressingReply " + operation + "Core(", StringComparison.Ordinal);
+        Assert.True(start >= 0, operation + "Core not found");
+        int end = source.IndexOf("throw new NotSupportedException(\"The requested optional-product operation is unavailable on this release.\");",
+            start, StringComparison.Ordinal);
+        Assert.True(end > start, operation + "Core has no closing refusal");
+        string body = Regex.Replace(source[start..end], @"\s+", " ");
+        const string save = "#if OPTIONAL_V20_PLUS var previous = OptionalInputs.Current; OptionalInputs.Current = request; try "
+            + "{ var session = new OptionalSession(Engine); switch (request.Operation) {";
+        const string restore = "} } finally { OptionalInputs.Current = previous; } #else return new LegacyOptionalAdapter(Engine, request)"
+            + ".Execute(); #endif ";
+        Assert.Contains(save, body, StringComparison.Ordinal);
+        Assert.EndsWith(restore, body, StringComparison.Ordinal);
+        Assert.Equal(2, Regex.Matches(body, @"OptionalInputs\.Current = ").Count);
+        Assert.Single(Regex.Matches(body, @"\bfinally\b"));
+    }
+
     // ARCH-4C-3 (plan section 1.1, Q5): without session observers, binding falls back to HmiOperations.ResetReadFaultAndToken, which
     // runs the two former engine statements in their order (HMI read fault first, then the content-token generation). The
     // Adapters.Contracts stand-in, which the observer tests run against, repeats the same body.
