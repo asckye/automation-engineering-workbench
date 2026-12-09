@@ -13350,6 +13350,53 @@
           "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):a6a34e2484412f8e4d9e97aa4c530fdf0d0ac0e77fcd7a6a56402acf1abdd192:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-4D-5a",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056), step 4D-5a (hardware devices, modules and catalog into HardwareDeviceOperations). DeviceReadbackEvidenceTests, WorkerFamilyCallbackTests and DeviceAdd PreconditionTests assert the same values on engine.HardwareDevice / fixture.Engine.HardwareDevice, the single facade instance; WorkerFacadeTableTests and WorkerFacadeApiMetadataChecks expect the subnet rows on HardwareDeviceOperations because the registry rows moved with the declaring file (stricter per-release Device/Engine assertions added). Native call sites on all eight releases unchanged. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/DeviceReadbackEvidenceTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.DeviceReadbackEvidenceTests/PlugNew_marks_only_the_lookup_after_insertion( ):737b3c23a7cb0dc6018c32007ec922b9472750b602327c7c2180a27c6aa8f156:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/DeviceReadbackEvidenceTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.DeviceReadbackEvidenceTests/PlugNew_marks_only_the_lookup_after_insertion( ):de207730322ae1e8d04b58ef91ec78a002231e04f49f9bac8922830a9a344b19:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):0cfa0feda2cfc2dc1c5b0064f51d431fc18f7c5c1b4886ddbd55ced5d3462cdd:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.DeviceAdd.Tests/PreconditionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.DeviceAdd.Tests.PreconditionTests/A_new_binding_epoch_invalidates_the_previous_device_preview( string release ):409febdcf97327e92af7caed9f813edfd958c739bf76f7652cae76c95445e667:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.DeviceAdd.Tests/PreconditionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.DeviceAdd.Tests.PreconditionTests/Device_creation_refuses_changed_identity_before_catalog_or_creation( string release , string field ):866c807bc1819fd4311f560623afa00a475d9de286b08ebedda9cbe045a7f804:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/WorkerFacadeApiMetadataChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.WorkerFacadeApiMetadataChecks/Hardware_family_rows_bind_the_declaring_class_and_share_the_communication_connection_methods( string release ):dd566ee018e3a7e9fd8e9d41aebc34a7c2e75f6f02ebe195858779a42b29f163:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/WorkerFacadeTableTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.WorkerFacadeTableTests/Moved_rows_name_their_domain_facade( string prefix , string name , string facade ):09feef082a2e1714eacffd998934f9902c86d1c8cb5e3138789f6d6ee2eb1b1f:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/WorkerFacadeTableTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.WorkerFacadeTableTests/Moved_rows_name_their_domain_facade( string prefix , string name , string facade ):d60edb064ddf3ef83f554c4fe2298d2e2b26e16a83510cd3ddc1833c3c50d232:1"
+        }
+      ]
     }
   ]
 }
