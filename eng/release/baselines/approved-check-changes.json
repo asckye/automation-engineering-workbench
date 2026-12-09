@@ -12962,6 +12962,93 @@
           "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Lifecycle_callbacks_capture_full_identity_and_release_without_rebinding( string release ):940f6c3994a063dc8204c99609c99a3c14d843d51403ab68b9fc81a5b0ef8b41:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-4C-5",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056), step 4C-5 (project lifecycle into ProjectLifecycleOperations). WorkerLaunchTests, WorkerProjectScaffoldTests and WorkerSessionCallbackTests assert the same values and call sequences on engine.ProjectLifecycle, the single facade instance the worker wires the lifecycle callbacks onto in the same order; portal creation order, owner-thread checks and session state ownership are unchanged and pinned by new source contracts. Native call sites on all eight releases unchanged. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerLaunchTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerLaunchTests/Explicit_launch_mode_preserves_native_order_and_default_headless( string key , bool ui ):358d4b7f2a45a2b10edc055844190dd7de7bf6fa8bb6e0922dc6c36c80436723:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerProjectScaffoldTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerProjectScaffoldTests/Worker_registration_uses_the_same_implementation( string release ):60e1dbcb0e8bd8acaa8f74d5725d108d79d0e4264dc6421a96d8f0e5a4e4a118:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerProjectScaffoldTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerProjectScaffoldTests/Worker_registration_uses_the_same_implementation( string release ):d95c26cad73a8516b414fcafccc33cbb5d664cdf3103d887a877cc0c40b1c1f8:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Candidate_callback_refuses_an_actual_name_change_without_save_as( string release ):0f78f6996222752f1c0c7eb02be1a75642ea68b885523c403ea98488c67fccd7:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Failed_binding_check_refuses_this_call_only( string release ):0f78f6996222752f1c0c7eb02be1a75642ea68b885523c403ea98488c67fccd7:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Lifecycle_callbacks_capture_full_identity_and_release_without_rebinding( string release ):28ab73cc363002612e8ce66565ecb700294e3defae6af4103fc316791296b958:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Lifecycle_callbacks_capture_full_identity_and_release_without_rebinding( string release ):471241fce6bb20d7abb52c9f834116651c4a94c617f87e4e2867e217d5cf98d8:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Lifecycle_callbacks_capture_full_identity_and_release_without_rebinding( string release ):92c6c69f70c3a3500a94095cfd7b015dca598268d5eb415f7138605192d98728:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Lifecycle_callbacks_capture_full_identity_and_release_without_rebinding( string release ):a324fec4ebde7682da1159bef582d3659906e62b908bbf2d9fab7e0aefa097a4:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Lifecycle_callbacks_capture_full_identity_and_release_without_rebinding( string release ):b516c7722c367ea3bb3e2c7301e5ba741b6788db8a0dcb97817b0716f098bc68:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Lifecycle_callbacks_capture_full_identity_and_release_without_rebinding( string release ):b516c7722c367ea3bb3e2c7301e5ba741b6788db8a0dcb97817b0716f098bc68:2"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Lifecycle_callbacks_capture_full_identity_and_release_without_rebinding( string release ):c49a34b9c57057f43906d1f2f3e6bef149ac8de39553ca6bcda3e5c47c5eb5be:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Safety_callbacks_check_exact_identity_and_reuse_ambient_access( string release ):0f78f6996222752f1c0c7eb02be1a75642ea68b885523c403ea98488c67fccd7:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Safety_callbacks_check_exact_identity_and_reuse_ambient_access( string release ):767faaa535cbb5e035f61c4b72582e918771420f31ed96ba18b135acbf4d4ac0:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Safety_callbacks_check_exact_identity_and_reuse_ambient_access( string release ):8cda29dfffcf65fc7efac8225d62742dd928813f3537502c64a95302515ca7f0:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Safety_callbacks_check_exact_identity_and_reuse_ambient_access( string release ):edd3fbbd53668f1a5d3db77f279ee15cd61a0ff17b03fc877ef01489e302fa93:1"
+        }
+      ]
     }
   ]
 }
