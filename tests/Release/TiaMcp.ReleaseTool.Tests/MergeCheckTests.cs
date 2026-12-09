@@ -268,6 +268,9 @@ public sealed class MergeCheckTests
         Assert.Equal("false", (string?)task.Attribute("BuildInParallel"));
         Assert.Equal("$(StopOnFirstFailure)", (string?)task.Attribute("StopOnFirstFailure"));
         Assert.Equal("@(_TiaReleaseBuild)", (string?)task.Attribute("Projects"));
+        // merge-check semantics: without an explicit property every row is attempted.
+        Assert.Equal("false", document.Descendants("StopOnFirstFailure").Single(element =>
+            (string?)element.Attribute("Condition") == "'$(StopOnFirstFailure)' == ''").Value);
         var sdk = Path.Combine(tree.Root, "sdk");
         var rows = PrepareBuild.VersionProjects(new PrepareContext(tree.Root, "", sdk, null, "python.exe", "python.exe", tree.Root,
             new(2026, 12, 9))).ToArray();

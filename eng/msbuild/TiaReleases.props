@@ -1,8 +1,9 @@
 <Project>
-  <!-- The release matrix: one row per exact Siemens PublicAPI release, keyed by the TiaReleaseKey value.
+  <!-- The release matrix: one row per exact Siemens PublicAPI release; each row's key is a TiaReleaseKey value.
        TiaRelease rows name the SDK folder under TiaPublicApiRoot; eng/msbuild/TiaReleases.proj and the release tool read them.
-       An adapter project imports this file after setting AdapterReleaseKey (its own release); its row's groups below
-       supply the target framework and the exact Siemens modules with their expected assembly identities. -->
+       The per-release groups below are selected by AdapterReleaseKey (an adapter project's own release, equal to its row key),
+       not by the requested TiaReleaseKey, so a mismatched request still reaches the adapter's release-mismatch check.
+       They supply the target framework and the exact Siemens modules with their expected assembly identities. -->
   <PropertyGroup>
     <TiaReleaseKeys>14sp1;15.1;16;17;18;19;20;21</TiaReleaseKeys>
   </PropertyGroup>

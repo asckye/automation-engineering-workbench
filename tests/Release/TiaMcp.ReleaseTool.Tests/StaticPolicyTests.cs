@@ -151,6 +151,22 @@ public sealed class StaticPolicyTests
     }
 
     [Fact]
+    public void TiaFeatureCasesRefuseAnAdapterProjectMissingFromTheTraversal()
+    {
+        using var tree = new StaticTree();
+        tree.Copy(TiaReleaseMatrix.MatrixPath); tree.Copy(TiaReleaseMatrix.TraversalPath);
+        tree.Write("tests/unit/unit.csproj", "<Project />");
+        tree.Write("tests/test-suites.json", new JsonObject
+        {
+            ["kept-code"] = new JsonObject { ["project"] = "tests/unit/unit.csproj", ["arguments"] = new JsonArray() }
+        }.ToJsonString());
+        foreach (var row in TiaReleaseMatrix.Projects(tree.Root).Where(row => row.Kind == "Adapter")) tree.Write(row.Path, "<Project />");
+        Assert.Equal(8, TiaFeatures.ProjectCases(tree.Root).Count(row => row.Project.StartsWith("src/Adapters/", StringComparison.Ordinal)));
+        tree.Write("src/Adapters/V22/Adapter.22.csproj", "<Project />");
+        Assert.Contains("src/Adapters/V22/Adapter.22.csproj", Assert.Throws<ReleaseException>(() => TiaFeatures.ProjectCases(tree.Root)).Message);
+    }
+
+    [Fact]
     public void TiaFeatureCasesEvaluateEveryTraversalAdapterOnceWithoutProperties()
     {
         var root = StaticCheckVectorTests.Root;

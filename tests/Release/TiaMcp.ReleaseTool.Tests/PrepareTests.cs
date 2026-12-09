@@ -351,6 +351,27 @@ public sealed class PrepareTests
     }
 
     [Fact]
+    public void PrepareTraversalStepsStopAtTheFirstFailingRow()
+    {
+        var context = Context(StaticCheckVectorTests.Root) with { MaxParallelism = 5 };
+        var traversal = Path.Combine(context.Root, TiaReleaseMatrix.TraversalPath);
+        var steps = PrepareBuild.TraversalSteps(context).ToArray();
+        Assert.Equal(new[] { "restore-table", "adapters", "workers" }, steps.Select(step => step.Name));
+        Assert.All(steps, step => Assert.Equal(new[] { "msbuild", traversal }, step.Arguments.Take(2)));
+        Assert.All(steps, step => Assert.Contains("-p:StopOnFirstFailure=true", step.Arguments));
+        Assert.All(steps, step => Assert.Contains("-nodeReuse:false", step.Arguments));
+        Assert.Equal(new[] { "-t:Restore", "-m:1" }, steps[0].Arguments.Where(arg => arg.StartsWith("-t:", StringComparison.Ordinal)
+            || arg.StartsWith("-m:", StringComparison.Ordinal)));
+        Assert.DoesNotContain("-p:ReleaseTarget=Rebuild", steps[0].Arguments);
+        foreach (var (step, target) in steps.Skip(1).Zip(new[] { "-t:BuildAdapters", "-t:BuildWorkers" }))
+        {
+            Assert.Contains(target, step.Arguments);
+            Assert.Contains("-p:ReleaseTarget=Rebuild", step.Arguments);
+            Assert.Contains("-m:5", step.Arguments);
+        }
+    }
+
+    [Fact]
     public void VersionProjectsAreTheTraversalRowsInTheFormerTableOrder()
     {
         var context = Context(StaticCheckVectorTests.Root);

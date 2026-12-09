@@ -11,7 +11,17 @@ internal static class TiaFeatures
     {
         var cases = new List<(string Project, Dictionary<string, string> Properties)>();
         void Add(string path, Dictionary<string, string>? properties = null) => cases.Add((Path.GetRelativePath(root, path).Replace('\\', '/'), properties ?? new()));
-        foreach (var row in TiaReleaseMatrix.Projects(root).Where(row => row.Kind == "Adapter")) Add(Path.Combine(root, row.Path));
+        var adapters = TiaReleaseMatrix.Projects(root).Where(row => row.Kind == "Adapter").Select(row => row.Path).ToArray();
+        // Until the version folders go (ARCH-4E-2), every adapter project on disk must be exactly one traversal row.
+        var onDisk = Directory.Exists(Path.Combine(root, "src/Adapters"))
+            ? Directory.EnumerateDirectories(Path.Combine(root, "src/Adapters"), "V*")
+                .SelectMany(directory => Directory.EnumerateFiles(directory, "Adapter.*.csproj"))
+                .Select(path => Path.GetRelativePath(root, path).Replace('\\', '/')).ToArray()
+            : [];
+        var unlisted = onDisk.Where(path => adapters.Count(row => row == path) != 1).Order(StringComparer.Ordinal).ToArray();
+        if (unlisted.Length != 0)
+            throw new ReleaseException(TiaReleaseMatrix.TraversalPath + " must list each adapter project exactly once: " + string.Join(", ", unlisted));
+        foreach (var path in adapters) Add(Path.Combine(root, path));
         foreach (var name in new[] { "src/PlcWorker/TiaMcp.PlcWorker.csproj", "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/TiaMcp.Engine.ApiCompileChecks.csproj" })
             foreach (var release in Releases) Add(Path.Combine(root, name), new() { ["TiaReleaseKey"] = release });
         foreach (var path in Directory.EnumerateFiles(Path.Combine(root, "tests"), "*.csproj", SearchOption.AllDirectories).Order(StringComparer.Ordinal))

@@ -48,11 +48,8 @@ internal sealed class PrepareBuild
             // The release traversal restores serially (TiaReleaseKey flows through references which
             // share obj directories). Shared projects are compiled once above and never written
             // from a per-version build. Adapters precede their worker consumers.
-            var traversal = Path.Combine(context.Root, TiaReleaseMatrix.TraversalPath);
-            RunDotnet("restore-table", ["msbuild", traversal, "-t:Restore", "-m:1", "-nodeReuse:false", "-nologo", "-v:minimal", .. properties]);
-            foreach (var (name, target) in new[] { ("adapters", "BuildAdapters"), ("workers", "BuildWorkers") })
-                RunDotnet(name, ["msbuild", traversal, "-t:" + target, "-p:ReleaseTarget=Rebuild", "-p:StopOnFirstFailure=true",
-                    "-m:" + context.MaxParallelism.ToString(CultureInfo.InvariantCulture), "-nodeReuse:false", "-nologo", "-v:minimal", .. properties]);
+            foreach (var (name, arguments) in TraversalSteps(context))
+                RunDotnet(name, [.. arguments, .. properties]);
             foreach (var key in PlcWorkerFixtures.Keys)
                 VerifyAdapter(Path.Combine(context.Root, $"src/PlcWorker/bin/{key}/Release/net48/TiaMcp.Adapter.{key}.dll"), "copied-adapter-" + key,
                     Path.Combine(VersionAuditDirectory, $"coverage-{key}.json"));
@@ -89,6 +86,17 @@ internal sealed class PrepareBuild
     ];
 
     internal sealed record Project(string Kind, string Path, string Properties);
+
+    // Prepare's three traversal calls: serial restore, then adapters and workers. Each stops at its first failing row,
+    // as the former per-project restore and the generated Rebuild tables did.
+    internal static IEnumerable<(string Name, string[] Arguments)> TraversalSteps(PrepareContext context)
+    {
+        var traversal = Path.Combine(context.Root, TiaReleaseMatrix.TraversalPath);
+        yield return ("restore-table", ["msbuild", traversal, "-t:Restore", "-p:StopOnFirstFailure=true", "-m:1", "-nodeReuse:false", "-nologo", "-v:minimal"]);
+        foreach (var (name, target) in new[] { ("adapters", "BuildAdapters"), ("workers", "BuildWorkers") })
+            yield return (name, ["msbuild", traversal, "-t:" + target, "-p:ReleaseTarget=Rebuild", "-p:StopOnFirstFailure=true",
+                "-m:" + context.MaxParallelism.ToString(CultureInfo.InvariantCulture), "-nodeReuse:false", "-nologo", "-v:minimal"]);
+    }
 
     // The rows of eng/msbuild/TiaReleases.proj with the global properties that traversal gives each of them.
     internal static IEnumerable<Project> VersionProjects(PrepareContext context)
