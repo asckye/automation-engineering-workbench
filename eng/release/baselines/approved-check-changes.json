@@ -13932,6 +13932,23 @@
           "identifier": "TiaMcp.ReleaseTool.Tests.StaticPolicyTests/TiaFeatureCasesEvaluateEveryTraversalAdapterOnceWithoutProperties( ):82e49ba5276885b4abae479ba24dff8433df4f602b6b90a484341c9c54b63214"
         }
       ]
+    },
+    {
+      "task": "ARCH-4E-3",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056), step 4E-3 (src/Shared/shared-native folded into Adapter.Sources.props as explicit domain-grouped AdapterSource items; primitives marked Primitive=true). AdapterSourceClosureTests compares the same evaluated primitive set (now AdapterSource items with Primitive=true instead of the TiaSharedNativePrimitive item type) and checks the same explicit-path rule with the new $(AdapterSourceRoot) anchor; the eight primitives are additionally pinned by name. Compile item sets, DefineConstants and references are identical per release; normalised IL and native call sites equal on all eight releases. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Adapters/AdapterSourceClosureTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "AdapterSourceClosureTests/CheckEvaluatedCompileItems( string src , string [  ] files , string [  ] primitives , Action < bool , string > check ):a41de7f705ed0761ad3cab4fb360955f44c5fc538eba5bbece52cca1262af794:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Adapters/AdapterSourceClosureTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "AdapterSourceClosureTests/Run( Action < bool , string > check , [ CallerFilePath ] string currentFile = \"\" ):6ec8c37fa370f2f57a69db1f980bfb21c9c2961444c2af67dba0300e1150f248:1"
+        }
+      ]
     }
   ]
 }
