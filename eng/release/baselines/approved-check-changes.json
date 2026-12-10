@@ -13509,6 +13509,268 @@
           "identifier": "TiaMcp.FoundationHost.Tests.WorkerFacadeTableTests/Moved_rows_name_their_domain_facade( string prefix , string name , string facade ):ba6898b4982550f3f6af9d365fd4d426db7cae2c0422bc6fdd10e27e9c8490ae:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-4D-5s",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-09 回顾审查第 A1 项批准退役 src/Adapters/Native/Studio 与 StudioThreadGuard（ADR 0056 架构重构 4D-5s）. Every removed test, assertion, closure row and compile include exercised only the deleted legacy bridge code, which has no production reference on any release (the registered version-control tool already refuses WorkspaceToProject); live equivalents stay guarded: OwnerThreadTests and the engine constructor apartment check (F3 retargeted to PlcFoundationEngine.cs), ProjectLifecyclePortTests secondary-project refusal, and a new exact-PID attach contract on PortalSessionGuards. foundation and foundation-api minimums fall by exactly the removed rows/cases (Windows 240 = 162 closure rows + 73 NativeWrite + 5 VciExport; linux/macos 235). Native sites removed only from deleted types on all eight releases. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/ProjectLifecyclePortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ProjectLifecyclePortTests/Binding_refuses_secondary_and_list_projects_reports_primary_flags( string release ):4207d365147a96d927e3ac19de37a25e01636918f0f185b1a414c86928ecf0d6:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/ProjectLifecyclePortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ProjectLifecyclePortTests/Binding_refuses_secondary_and_list_projects_reports_primary_flags( string release ):5f41e92e56d92e16f4f157c5fa11c5b44e0481efa7a644f415940ec30e444948:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/ProjectLifecyclePortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ProjectLifecyclePortTests/Binding_refuses_secondary_and_list_projects_reports_primary_flags( string release ):b0aec866ca5980159b1c667cc0eb5be91d39097ff5f2f8d54ce9350455fbe7c6:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/StudioThreadGuardTests.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:c9aecd037edf75c8be99a7c7ed5924f46eb78d5d90cf24cbce36c124cb0ec421"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:978bcff4e4264db17d6d50271239477bbe7f224e008ea94b4979eb37ecbe22b9"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:bef58922b123488544c9f8083cfd3893386bab63d7afe178f6b04788921b7f4f"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:69d71f6475d2b8546b8a5923b2b9ecc1117ac07028999d46969f7c4910cd7348"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:a40bc8cb5577ab20f1fe780ad611c3e97beb72a3ef36fa9ec1a1760fcdcb8752"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.NativeWrites.Fixture/SdRestore.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:7112757474db5ce114e862801017c99c8062ab6162b14420e6765282f419f15b"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.NativeWrites.Fixture/TiaMcp.NativeWrites.Fixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:9b31026a2403c3bf8d8f23054d84c3af5e7eaf3b0db45bd2a28edfa67afae0f2"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Adapters/AdapterSourceClosureTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "AdapterSourceClosureTests/Run( Action < bool , string > check , [ CallerFilePath ] string currentFile = \"\" ):0c232397f13b5a966d01d190a7b87c9f0787be7863ed1d17b70a86e6b221a21c:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Adapters/AdapterSourceClosureTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "AdapterSourceClosureTests/Run( Action < bool , string > check , [ CallerFilePath ] string currentFile = \"\" ):20c37d05df31ef57fa69edf035f1079d00b0d050207f10d2be699de126cada17:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Outcomes/NativeWriteFrameworkTests.cs",
+          "kind": "test-removed",
+          "identifier": "NativeWriteFrameworkTests/Discovery_continues_after_a_disposed_mapping_and_stops_on_session_loss( string scenario , string ? failure ):e22905aabb4fe43523794036578560f32103080a57d4c22ab86b7d692750162e"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Outcomes/NativeWriteFrameworkTests.cs",
+          "kind": "test-removed",
+          "identifier": "NativeWriteFrameworkTests/Workbench_connection_loss_before_dispatch_signals_a_batch_stop( string scenario , int exports ):e4bad3ce5652f1285bb45ceb8b928f82fb68d8a3a689c213a9206fadc7fc41fc"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Outcomes/NativeWriteFrameworkTests.cs",
+          "kind": "test-removed",
+          "identifier": "NativeWriteFrameworkTests/Workbench_refused_SD_mappings_never_synchronize( string scenario , string reason , int exports ):ea2f9f4a505302bc06deebf3936a634a9a319b3a50fb6584c070e0f27d5f3c18"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Outcomes/NativeWriteFrameworkTests.cs",
+          "kind": "test-removed",
+          "identifier": "NativeWriteFrameworkTests/Workbench_reports_nullness_changes_even_for_uncomparable_values( string scenario ):95aa4081126dc537d0334c96ae078a1e446105428afdfb45728606bef1f927b8"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Outcomes/NativeWriteFrameworkTests.cs",
+          "kind": "test-removed",
+          "identifier": "NativeWriteFrameworkTests/Workbench_requires_an_Equal_post_sync_status( string scenario , string outcome , string diagnostic ):10a19f12d480cb9deb5ef04a662d51dee99806ae860c73ff971189c0694b5ec7"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Outcomes/NativeWriteFrameworkTests.cs",
+          "kind": "test-removed",
+          "identifier": "NativeWriteFrameworkTests/Workbench_verifies_the_mapped_block_after_one_SD_restore( string scenario , string ? outcome , int calls ):0a8b49433ffff57d320e6ab7a42db70d628e87b98650779d706c6933c5137b02"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Legacy_proofs_read_final_content_and_isolate_a_dead_proxy( ):105c54a48cc71e802e34a887f734f766fcdf780524880abad34b531bcfc815f3:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Legacy_proofs_read_final_content_and_isolate_a_dead_proxy( ):16daffc4f49dc20455ed378cf72cb4d4f14bffdb641f50fb4271e68f8d458be3:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Legacy_proofs_read_final_content_and_isolate_a_dead_proxy( ):214e233c39740436a5f64c9f085473876c18b217c4fd00bec4a7b7e07634ed9a:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Legacy_proofs_read_final_content_and_isolate_a_dead_proxy( ):24657cb676847af0c4efd9adff3dcde17cff3a6a03a01394f0fbeae9b718fdf7:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Legacy_proofs_read_final_content_and_isolate_a_dead_proxy( ):27051e0fca9b0bddaeaba63e6b99190d80a99a125517653649fad71d586f9c3d:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Legacy_proofs_read_final_content_and_isolate_a_dead_proxy( ):4dc11660967641a0cfb3c68ed71ecf98abe8da4e04c67e260888b8e83b74c0ab:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Legacy_proofs_read_final_content_and_isolate_a_dead_proxy( ):59f6472132311e3de115e1698b5cac9c6a88d0c14c7af272d985c0a612598393:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Legacy_proofs_read_final_content_and_isolate_a_dead_proxy( ):6b52fe5820974862c8de82c069a61341f70e80c3f3ebbec5d945914aee8c97f6:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Legacy_proofs_read_final_content_and_isolate_a_dead_proxy( ):76d8f2c2e3d2bc649d941acf522a212a456907a90b28b12c23187642ce0a7566:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Legacy_proofs_read_final_content_and_isolate_a_dead_proxy( ):7dbe4e71064ab94dda8b5d0c3169fff889bfe1e7e652555e4a64e96c5aeb0cbe:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Legacy_proofs_read_final_content_and_isolate_a_dead_proxy( ):8a103e78a26819864cc4191b74f7ea0d64af2a9cb04237d68292567f6db5501b:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Legacy_proofs_read_final_content_and_isolate_a_dead_proxy( ):8e9b34d450089587254d4cf98aba6268103fb8dcf7adae074fb884e018ba8c39:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Legacy_proofs_read_final_content_and_isolate_a_dead_proxy( ):a84d56fc0b99bdcc0b4ea604d8fe6b21a70b006b24393c488edab3eb76aba624:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Legacy_proofs_read_final_content_and_isolate_a_dead_proxy( ):bc4e2e102b8d92fc8952d713f8e3678574f47fe45979e2570a64978ab9133119:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Legacy_proofs_read_final_content_and_isolate_a_dead_proxy( ):cf0b639f0ba0e9a15e609da521d04be2ab9be8453e7880a18c985886a3034d8a:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Legacy_proofs_read_final_content_and_isolate_a_dead_proxy( ):dd761dfe0d0a9836411727e80684c7e0e36fa314122b8a3eb19e9958f47c1508:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Legacy_proofs_read_final_content_and_isolate_a_dead_proxy( ):e29fe067d63e4633c221fd54ed973b5dbfcb0076819023af93cfb8532c7be747:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Legacy_proofs_read_final_content_and_isolate_a_dead_proxy( ):fd5bac7f84cfeed341d91630c909253327a72d541f11c476bc04c0c3ddce635b:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Stored_equal_requires_content_proof_and_preserves_uncertain_writes( string release ):060b66b71c8cf7d46d479e932c38a8e53e6ea42811844578eb40a4c19adf1751:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Stored_equal_requires_content_proof_and_preserves_uncertain_writes( string release ):15540118f793fb3b907fe98be601417d637841d223046f61c18fbf106302994a:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Stored_equal_requires_content_proof_and_preserves_uncertain_writes( string release ):2fe1266a28af20c2c4c38850c3f6e3f6a3c12a47873ca902e216358ec5eb5673:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Stored_equal_requires_content_proof_and_preserves_uncertain_writes( string release ):8f428b6e645258ef3359a14619f8a06064cdace895d39aa7cbdfdc8f5e315c4e:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Stored_equal_requires_content_proof_and_preserves_uncertain_writes( string release ):af1ce2d4a190278cc343e59404f940fc1e124398bf97b10ff5ebb7dfa8975907:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Stored_equal_requires_content_proof_and_preserves_uncertain_writes( string release ):e80a0707f1146e8e16b661a7b28b9f1e1d9c232e4f10a62e51ec74eb3fee2d9a:1"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Studio_compares_existing_files_before_creating_a_mapping( string release ):d3ab7be125b871ed5a19016d1b6b5e4df40190346ec4ee4a6c44170f1be47782"
+        },
+        {
+          "path": "tests/FoundationHost/Windows/VciExportFrameworkTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.VciExportFrameworkTests/Studio_uses_its_hashed_mapping_name_on_first_export_and_repair( ):200bc88e9ca0d793faa997118a9c4941f803cd030459a038446a6ca2341c0f93"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/DocumentImportSafetySources.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.DocumentImportSafetySources/Modern_Workbench_restore_handles_refusals_before_preview_or_native_dispatch( ):8a71bd9cd509f805a9ddaa0deda6f25cbbf464393f504e44af46f5b8cd08735d"
+        },
+        {
+          "path": "tests/test-suites.json",
+          "kind": "minimum-passed-lowered",
+          "identifier": "/foundation-api/minimumPassed:29116->28876"
+        },
+        {
+          "path": "tests/test-suites.json",
+          "kind": "minimum-passed-lowered",
+          "identifier": "/foundation-api/platforms/linux/minimumPassed:25280->25045"
+        },
+        {
+          "path": "tests/test-suites.json",
+          "kind": "minimum-passed-lowered",
+          "identifier": "/foundation-api/platforms/macos/minimumPassed:25280->25045"
+        },
+        {
+          "path": "tests/test-suites.json",
+          "kind": "minimum-passed-lowered",
+          "identifier": "/foundation/minimumPassed:28081->27841"
+        },
+        {
+          "path": "tests/test-suites.json",
+          "kind": "minimum-passed-lowered",
+          "identifier": "/foundation/platforms/linux/minimumPassed:26832->26597"
+        },
+        {
+          "path": "tests/test-suites.json",
+          "kind": "minimum-passed-lowered",
+          "identifier": "/foundation/platforms/macos/minimumPassed:26832->26597"
+        }
+      ]
     }
   ]
 }
