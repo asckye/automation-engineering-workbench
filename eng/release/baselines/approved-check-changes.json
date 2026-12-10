@@ -14171,6 +14171,278 @@
           "identifier": "TiaMcp.ReleaseTool.Tests.PrepareChecksTests/ComposedInventoryContainsExactlyTheRetainedChecks( ):0b8d61731360e7046a0c9fc23ba08bc3bc3f54e289f14e8dcd0f4cc5ceda50f4:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-5A",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056), plan row ARCH-5A (test fixtures move to tests/TestFixtures). Every finding is a path move: check-file-deleted items are the 100%-similarity renames, test-excluded items are Compile Include entries now pointing at the new fixture folders, the assertion-removed items are InlineData/Assert path strings with unchanged expectations, and the three baseline-grown analyzer entries are the same CA1065 FakeApi warnings re-fingerprinted because the path is part of the fingerprint (old entries removed, no new allowance). New source contracts pin that no fixture project remains at a former location and every fixture is referenced. Merge-check selection is unchanged for fixture paths. Verified by independent review.",
+      "items": [
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:3a948979cf41389c41fcc36604909a64700dc91817501648c388d162bf8f6239:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:5422dde1882eb5c2b8992ff205ceff1e6fb032807e18689a5ee6a67642e9586b:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:fb71f9022de341eb65eb0a03e3c6accd7db585c4cc2ba537a4f657847cc21de2:1"
+        },
+        {
+          "path": "tests/Fixtures/SuiteHang/TestStartBlameCollector.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:0cbcc0f6bfa7d466cb12702c9a11c3636d36cd283423f67095e50bc95cbdbd71"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.CaxTransfer.Fixture/CaxStandIns.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:4f6febb931897f8e6f577a21f9d71ee6494f90bbd12397ca165f49e740764250"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.NativeWrites.Fixture/Dynamization.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:159194ea808acacee87802489cb0b09737bced1f571f45fb13801791c9f048f2"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.NativeWrites.Fixture/ImportProviders.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:c8ea234ce365c9e46e6c3feb300fb5804314b4ca45c60c479e6d37c45054aa85"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.NativeWrites.Fixture/MappingRules.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:988a072f490deea4af75e4f4388b14c8e1a04032cee1ef2a4766f40a64de119b"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.NativeWrites.Fixture/NativeWriteFixture.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:59a7f1f35414d762faffa8dda92178c2de567ddb84206b93fb5a8038b08139a4"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.NativeWrites.Fixture/SdImports.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:ef64f5ac4dd33a602f31720cf6ca52dc1d11d3ce72f68a3825b0a6ae9262cce9"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.NativeWrites.Fixture/SdScopedImport.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:49d52713fbbf77e95410af5782f5ed8f05ed67eaa6d21b9338e681a9ae8b5045"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.NativeWrites.Fixture/UnifiedWorkerFault.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:fc36bb0bbfd162b268f657e5b604d091e327e6819429ed4b1d195a44771c32bd"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/BatchReplacementPolicyTestsFixture.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:1fbe2b905a768f950145912386019e47efb201b530363ccbbbf49ed9d4b2fa9b"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/BehaviorParityEngine.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:927ad3cf1065a112e52d9f465f80733f3ccfe165631c15731bdfae73b0146fdd"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/BundleLayoutData.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:874e18f06dbb28b888c481f1ad39df9554179cac3fb2ff3323d0e8f5acb489ce"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/HardwareAddressingParityEngine.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:7656a45d3cf2e1063289efb7db2b016c1b868cea5b12dc2fb3c4ef36c7cb03bb"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/HardwareAmlTestsData.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:8cd32170440ca531ccac7c72bd18dd077e5d7f3d4b8efb35a568dd137a28c929"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/ImportStagingTestsFixture.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:ff76f61b8985dea30111c0a316f27c411cfce73809bcf0c70eb072155c61ca1b"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/McpLocalProcessTestsData.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:70dc238212d9c069088c600ac5a104b783a49006efc6b20d721cceb0589b5b4e"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.Offline.Fixtures/V4HmiContractTestsData.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:3998bbf79de1897ebd555a03bdc439c0054ea684e9f443a1914805df9a72e6d0"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.PlcPath.Fixture/ArtifactImportStandIns.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:9f8c1da461e02dd508ae3c52c8acc05ad4a296f6f32dca0193b3ce0197f6efce"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.PlcPath.Fixture/CrossReferenceStandIns.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:c24aface7ef10fc38289b4a91ea1dda4fea932818b96a2821791e6f9c90c446c"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.PlcPath.Fixture/PathStandIns.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:a6f863f412487a0e2cc20da315a33ae1aecd0fd8e1e15e07840592f8bef13518"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.PlcPath.Fixture/UnitStandIns.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:88c9962b94506853e92da5dcc6b5430aef1ab0f73964a3d6f988323042283083"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.UnifiedWorker.Fixture/SafetyOperationsStandIns.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:d18b5b8016bfa641956106e5e9da9ae0beeb4ceb8194faa69f8cecf7110bcd3c"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.UnifiedWorker.Fixture/SafetyValidationStandIns.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:d7c677d96ade659b413a13107ef11c4c82f909d6f9602bc28276d317eed5205e"
+        },
+        {
+          "path": "tests/Fixtures/TiaMcp.UnifiedWorker.Fixture/WorkerStandIns.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:e763703e93863f13ee23d5789327ecf44bc12415bde65ba5f2cd242a95c5d0d9"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Diagnostics.Tests/FakeApi/FakeApi.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:3057bd78ba4f886862c04bfd46982b265913321f01079ec97a44dcaa3ef1a403"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.PromptRegistration.Tests/Fixture/PromptRegistrationFixture.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:728fdb0116bfb613339e0fe6bc9daebff169f018d145e62f771e6e91a8b2d20a"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.PromptRegistration.Tests/Fixture/UnrelatedFeature.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:56805187c6f3d57146852f808b13481490fe5f965f6f767cf8cded5a6d905881"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.PromptRegistration.Tests/OptionalDependency/OptionalBase.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:db8396c05bf6e1c47146a0251313b9d583217219a1aa5eace858ae1087c18587"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:bffb82f1e0f0b7ef706e54eca359dd021c93f946f75342cb8cbc75606ac399f0"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:1aff2a1b34d370a933e31ca064f7bc689ec36c7e2761a3c613d9bcc217cd02ce"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:32da44cd0cd4f6f4295bacb73007bd0f2b66426445aff1103517eaa6103f536f"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:6322754cdca32e0501bdfe41459300c2e2ff9d4c1f3eef652e70f7e66fbbbfe8"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:7e7e4f4d01fa180313250d9797352ae12339f26e15492d908b4e2528b7c1e358"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:bdd71edf6a1a2ab7de0735c365b123b912ee1cb340eb17880512e3b2019e6daa"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/TransportInputsSelectTheRealStdioFramingJob( string path ):8bdbbce7ebd359024de6d2eb79fde75dec6375dcc2d2b3c30346464b3d5b2312:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepSlimTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepSlimTests/TransportSelectionIncludesItsBuilds( string path , bool all , bool selected ):0fb0c36466869c6433ce2750e23ca6a6e9a23eb39f2601bee63496885a2214b0:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepSlimTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepSlimTests/TransportSelectionIncludesItsBuilds( string path , bool all , bool selected ):989189be4a5e99f6a0b5d571229382cb92c6bdf233a7315529c84e3c392b7946:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/ReviewPortRoundThreeTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.ReviewPortRoundThreeTests/UnregisteredTestProjectDoesNotPreserveMovedTests( ):f21523ed1d35e19db9d3649a646235dcd4d92162bf56d254e9820990e2a1a0cb:1"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.NativeWrites.Fixture/TiaMcp.NativeWrites.Fixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:13faaef29eb46be0c14c87f212935dab6cc27bb3fb8ff93d2afecfab293d9168"
+        },
+        {
+          "path": "tests/Tools/PluginHostFixture/Program.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:141904d7dd802b5eb4679accca56c5f5ad32a6c49a1dc3dd64209f7e6f0bf5f2"
+        },
+        {
+          "path": "tests/WorkerChannel/TiaMcp.PlcWorker.FaultFixture/DomainFacadeStandIns.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:a5744d19af075c70b322f81dd705379034069fc46645be0f8c2835de58580784"
+        },
+        {
+          "path": "tests/WorkerChannel/TiaMcp.PlcWorker.FaultFixture/EngineeringExceptions.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:cce64763004c58614eaf4eb6ce79ce30d72f9b34b0b85200a57cf19c8f64394b"
+        },
+        {
+          "path": "tests/WorkerChannel/TiaMcp.PlcWorker.FaultFixture/ExternalSourceGenerationFixture.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:a4036e0d847ee972ebd5919ff3bde4c0c2e3189d874d97ed68321c00310377cc"
+        },
+        {
+          "path": "tests/WorkerChannel/TiaMcp.PlcWorker.FaultFixture/Program.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:a2b5840acdabdf65ba5515ee808178f609cd006fa71aa8f1be00ab6145e770ec"
+        },
+        {
+          "path": "tests/WorkerChannel/TiaMcp.PlcWorker.FaultFixture/RefusalStampFixture.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:6a37be18454a02480e274d02cebc9e73a66d3e8712efb1f7dd1937377cb20867"
+        },
+        {
+          "path": "tests/WorkerChannel/TiaMcp.PlcWorker.FaultFixture/SafetyLoginDispatcher.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:cb4762c1368871be5146827e72f1ad0af7f28a7907847ec6627851c72dafcceb"
+        },
+        {
+          "path": "tests/WorkerChannel/TiaMcp.PlcWorker.FaultFixture/SafetyLoginFixture.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:2f26cac5ca60c682f359c5dce67e85a05f6b689b4182ffe3fde983750c4119a0"
+        },
+        {
+          "path": "tests/WorkerChannel/TiaMcp.PlcWorker.FaultFixture/SafetyLoginNativeShapes.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:e6b6d7759cd8a9c47e48531cfcdc10b5abc123431331a2169cc5dc7bf3641f85"
+        },
+        {
+          "path": "tests/WorkerChannel/TiaMcp.PlcWorker.FaultFixture/SafetyLoginSessions.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:94e2850695b4b04b0735a328ce1beb029597b951efdd18371f96364f993050b2"
+        },
+        {
+          "path": "tests/WorkerChannel/TiaMcp.WorkerChannel.TransportFixture/Program.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:781c25f0150b58a031c2410063a771cb1cc562b83bff512be78fe9f936d37ee1"
+        }
+      ]
     }
   ]
 }
