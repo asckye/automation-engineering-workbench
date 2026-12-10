@@ -155,10 +155,11 @@ namespace TiaMcp.Core.Protocol.Locations
         // test pins this literal to them). Installed packages carry them at the root.
         private static readonly string[] ContentFolders = { "templates", "hooks", "plugin" };
 
-        // Only a source checkout holds the solution file; no package carries it.
+        // The package map is the development marker: the mapping depends on it and no package ever carried it
+        // (older packages did ship TiaPortalOpenness.slnx, so the solution file cannot mark a checkout).
         public static bool IsDevelopmentRoot(string root)
         {
-            return !string.IsNullOrWhiteSpace(root) && File.Exists(Path.Combine(root, "TiaPortalOpenness.slnx"));
+            return !string.IsNullOrWhiteSpace(root) && File.Exists(Path.Combine(root, "eng", "release", "package-map.json"));
         }
 
         // Package-relative path -> file system path under the selected root, for both layouts.

@@ -6,7 +6,7 @@ multilingual comments, user and system constants, and unrelated content to prese
 They are synthetic SimaticML fixtures, not native exports.
 
 `db-v15.1.xml` and `db-v21.xml` extend
-[`DB_HMI_Interface.xml`](../../../../../templates/plc/block-xml/DB_HMI_Interface.xml)
+[`DB_HMI_Interface.xml`](../../../../../content/templates/plc/block-xml/DB_HMI_Interface.xml)
 with nested structs, an array subelement, default and explicit start values,
 Chinese and escaped names, informative members, and structured data types.
 They use the official interface v3 (V15.1) and v5 (V21) layouts. These are

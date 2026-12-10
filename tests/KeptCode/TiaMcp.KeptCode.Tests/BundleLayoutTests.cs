@@ -152,6 +152,8 @@ namespace TiaOpenness.Shared.Tests
             Bundle(scratch);
             string output = Output(scratch, "runtime/v21");
             Output(scratch, "templates/standards"); Put(scratch, "hooks/hooks.json"); Put(scratch, "plugin/skill/SKILL.md");
+            // Older packages shipped the solution file; a stray copy does not turn an installed root into a checkout.
+            Put(scratch, "TiaPortalOpenness.slnx");
             Assert.False(BundleLayout.IsDevelopmentRoot(scratch));
             Assert.Equal(At(scratch, "templates"), BundleLayout.RequireResource(BundleResource.Templates, output, scratch));
             Assert.Equal(At(scratch, "templates"), BundleLayout.FindResourceForStudio(BundleResource.Templates, output, scratch));
@@ -163,7 +165,7 @@ namespace TiaOpenness.Shared.Tests
         [Fact]
         public void Development_root_reads_package_folders_from_content()
         {
-            Bundle(scratch); Put(scratch, "TiaPortalOpenness.slnx"); Put(scratch, "manifest/delivery.json");
+            Bundle(scratch); Put(scratch, "eng/release/package-map.json"); Put(scratch, "manifest/delivery.json");
             Output(scratch, "content/templates/standards"); Put(scratch, "content/hooks/hooks.json"); Put(scratch, "content/plugin/skill/SKILL.md");
             Put(scratch, "templatesX/file.json");
             string output = Output(scratch, "src/FoundationHost/bin/Debug/net10.0");

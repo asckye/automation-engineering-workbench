@@ -130,7 +130,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `operator-host` | 68 | 0 |
 | `generation-planning` | 260 | 0 |
 | `generation-model` | 329 | 0 |
-| `release-tool` | 852 | 0 |
+| `release-tool` | 854 | 0 |
 | `kept-code` | 5,157 | 0 |
 | `version-policy` | 10 | 0 |
 | `write-guard` | 8 | 0 |
@@ -159,7 +159,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `workbench-control-host` | 98 | 0 |
 | `mcp-panel` | 48 | 0 |
 | `workbench-vci-prefill` | 63 | 0 |
-| `plugin-launcher` | 33 | 0 |
+| `plugin-launcher` | 34 | 0 |
 | `plc-exchange-worker-v20` | 128 | 0 |
 | `plc-exchange-worker-v21` | 128 | 0 |
 | `shared-lifecycle-plc` | 46 | 0 |

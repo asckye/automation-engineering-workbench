@@ -88,6 +88,58 @@ public sealed class PackageMapTests
     }
 
     [Fact]
+    public void Package_map_marks_only_a_checkout_and_is_never_delivered()
+    {
+        var rules = DeliveryRules.Load(Root);
+        Assert.False(rules.Delivered(PackageMap.MapPath));
+        Assert.False(rules.Resource(PackageMap.MapPath));
+        var contents = ReleaseCommands.Contents(Root, Repository.GitFiles(Root), rules.Delivered);
+        Assert.DoesNotContain(contents.Keys, path => path.EndsWith("package-map.json", StringComparison.Ordinal));
+        // BundleLayout uses the same file as its development marker, never the solution file that older packages shipped.
+        var layout = Repository.ReadSource(Path.Combine(Root, BundleLayoutChecks.Source));
+        var marker = Regex.Match(layout, @"public static bool IsDevelopmentRoot\(string root\)\s*\{[^}]*Path\.Combine\(root, ((?:""[^""]+"",?\s*)+)\)");
+        Assert.True(marker.Success);
+        Assert.Equal(PackageMap.MapPath, string.Join("/", Regex.Matches(marker.Groups[1].Value, "\"([^\"]+)\"").Select(match => match.Groups[1].Value)));
+        Assert.DoesNotContain("slnx", marker.Value, StringComparison.Ordinal);
+        using var tree = new StaticTree();
+        tree.Write("TiaPortalOpenness.slnx", "<Solution />");
+        Assert.Same(PackageMap.Identity, PackageMap.Load(tree.Root));
+    }
+
+    [Fact]
+    public void Plugin_manifest_paths_resolve_inside_the_staged_package()
+    {
+        var map = PackageMap.Load(Root);
+        var rules = DeliveryRules.Load(Root);
+        Assert.Empty(RepositoryChecks.PluginPathErrors(Root, rules, map));
+        using var tree = new StaticTree();
+        tree.Write(PackageMap.MapPath, Map(("content/hooks/", "hooks/"), ("content/plugin/", "plugin/")));
+        tree.Copy(".claude-plugin/plugin.json"); tree.Copy(".claude-plugin/marketplace.json");
+        tree.Write("content/hooks/hooks.json", File.ReadAllText(Path.Combine(Root, "content/hooks/hooks.json")));
+        tree.Write("content/plugin/skill/SKILL.md", "fixture");
+        var treeMap = PackageMap.Load(tree.Root);
+        Assert.Empty(RepositoryChecks.PluginPathErrors(tree.Root, rules, treeMap));
+        var plugin = Path.Combine(tree.Root, ".claude-plugin/plugin.json");
+        string original = File.ReadAllText(plugin);
+        foreach (var wrong in new[] { "./content/plugin", "./missing", "./docs/../plugin", "./eng" })
+        {
+            var node = JsonNode.Parse(original)!;
+            node["skills"] = wrong;
+            File.WriteAllText(plugin, node.ToJsonString());
+            Assert.Contains(RepositoryChecks.PluginPathErrors(tree.Root, rules, treeMap), error => error.Contains("skills", StringComparison.Ordinal));
+        }
+        File.WriteAllText(plugin, original.Replace("/runtime/tools/TiaMcp.PluginLauncher.exe", "/tools/TiaMcp.PluginLauncher.exe", StringComparison.Ordinal));
+        Assert.Contains(RepositoryChecks.PluginPathErrors(tree.Root, rules, treeMap), error => error.Contains("mcpServers", StringComparison.Ordinal));
+        File.WriteAllText(plugin, original);
+        var hooks = Path.Combine(tree.Root, "content/hooks/hooks.json");
+        File.WriteAllText(hooks, File.ReadAllText(hooks).Replace("/runtime/tools/TiaMcp.WriteGuard.exe", "/content/hooks/guard.exe", StringComparison.Ordinal));
+        Assert.Contains(RepositoryChecks.PluginPathErrors(tree.Root, rules, treeMap), error => error.Contains("hooks.json command", StringComparison.Ordinal));
+        var marketplace = Path.Combine(tree.Root, ".claude-plugin/marketplace.json");
+        File.WriteAllText(marketplace, File.ReadAllText(marketplace).Replace("\"source\": \"./\"", "\"source\": \"./content\"", StringComparison.Ordinal));
+        Assert.Contains(RepositoryChecks.PluginPathErrors(tree.Root, rules, treeMap), error => error.Contains("marketplace.json", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Bundle_layout_content_folders_equal_the_map_rows()
     {
         var source = Repository.ReadSource(Path.Combine(Root, BundleLayoutChecks.Source));
@@ -132,20 +184,26 @@ public sealed class PackageMapTests
     public void Content_documents_resolve_links_from_their_package_location()
     {
         using var tree = new StaticTree();
-        tree.Write("TiaPortalOpenness.slnx", "<Solution />");
         tree.Write(PackageMap.MapPath, Map(("content/templates/", "templates/")));
         tree.Write("docs/guide.md", "# Guide\n\n## Part\n");
         var readme = tree.Write("content/templates/README.md", "fixture");
         tree.Write("content/templates/plc/README.md", "# Plc\n");
         var developer = tree.Write("docs/standards/x.md", "fixture");
         var map = PackageMap.Load(tree.Root);
-        Assert.Null(RepositoryChecks.LocalTarget(tree.Root, readme, "../docs/guide.md", map));
-        Assert.Null(RepositoryChecks.LocalTarget(tree.Root, readme, "plc/README.md", map));
-        Assert.NotNull(RepositoryChecks.LocalTarget(tree.Root, readme, "../../docs/guide.md", map));
-        Assert.Null(RepositoryChecks.LocalTarget(tree.Root, developer, "../../templates/plc/README.md", map));
-        Assert.Null(RepositoryChecks.LocalTarget(tree.Root, developer, "../../content/templates/plc/README.md", map));
-        Assert.NotNull(RepositoryChecks.LocalTarget(tree.Root, developer, "../../templates/missing.md", map));
-        Func<string, string> locate = file => RepositoryChecks.CheckoutPath(tree.Root, RepositoryChecks.PackageLinkPath(tree.Root, readme, file, map), map);
+        // Only shipped documents (here templates/ and docs/guide.md) are read in package space.
+        Func<string, bool> delivered = path => path.StartsWith("templates/", StringComparison.Ordinal) || path == "docs/guide.md";
+        Assert.Null(RepositoryChecks.LocalTarget(tree.Root, readme, "../docs/guide.md", map, delivered));
+        Assert.Null(RepositoryChecks.LocalTarget(tree.Root, readme, "plc/README.md", map, delivered));
+        Assert.NotNull(RepositoryChecks.LocalTarget(tree.Root, readme, "plc/missing.md", map, delivered));
+        Assert.NotNull(RepositoryChecks.LocalTarget(tree.Root, readme, "../../docs/guide.md", map, delivered));
+        // A document that is not shipped links by checkout path: a package-space link fails there.
+        Assert.NotNull(RepositoryChecks.LocalTarget(tree.Root, developer, "../../templates/plc/README.md", map, delivered));
+        Assert.Null(RepositoryChecks.LocalTarget(tree.Root, developer, "../../content/templates/plc/README.md", map, delivered));
+        Assert.NotNull(RepositoryChecks.LocalTarget(tree.Root, developer, "../../content/templates/missing.md", map, delivered));
+        // Archived documents keep the links of the layout they were written for.
+        var archived = tree.Write("docs/archive/old.md", "fixture");
+        Assert.Null(RepositoryChecks.LocalTarget(tree.Root, archived, "../../templates/plc/README.md", map, delivered));
+        Func<string, string> locate = file => RepositoryChecks.ResolveLink(tree.Root, readme, file, map, delivered).File;
         Assert.Null(DocumentationLinks.AnchorError(readme, "../docs/guide.md#part", locate));
         Assert.NotNull(DocumentationLinks.AnchorError(readme, "../docs/guide.md#missing", locate));
         // A package keeps no map: the same document reads as a package path there.

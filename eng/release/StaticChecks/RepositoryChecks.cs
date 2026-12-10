@@ -8,18 +8,33 @@ namespace TiaMcp.ReleaseTool;
 internal static class RepositoryChecks
 {
     private static readonly HashSet<string> Skip = [".git", "bin-build", "bin", "bin-v20", "obj", "obj-v20", "__pycache__", "TiaMcp_Output", ".pytest_cache"];
-    internal static string? LocalTarget(string root, string source, string target) => LocalTarget(root, source, target, PackageMap.Load(root));
-    internal static string? LocalTarget(string root, string source, string target, PackageMap map)
+    internal static string? LocalTarget(string root, string source, string target)
+    {
+        var map = PackageMap.Load(root);
+        return LocalTarget(root, source, target, map, ReferenceEquals(map, PackageMap.Identity) ? _ => false : DeliveryRules.Load(root).Delivered);
+    }
+    internal static string? LocalTarget(string root, string source, string target, PackageMap map, Func<string, bool> delivered)
     {
         target = Uri.UnescapeDataString(target.Trim('<', '>').Split('#', 2)[0]);
         if (target.Length == 0 || Regex.IsMatch(target, @"\A[\w+.-]+:")) return null;
-        var path = PackageLinkPath(root, source, target, map);
+        var (path, file) = ResolveLink(root, source, target, map, delivered);
         if (!Within(root, path)) return "link leaves repository: " + target;
-        var file = CheckoutPath(root, path, map);
         return File.Exists(file) || Directory.Exists(file) ? null : "missing link: " + target;
     }
-    // Shipped documents link by package path: a document under content/ resolves its links from its package location,
-    // and a package path that the checkout keeps under content/ is found there.
+    // Shipped (and archived) documents link by package path: such a document resolves its links from its package location, and a
+    // package path that the checkout keeps under content/ is found there. Every other document links by checkout path.
+    internal static (string Path, string File) ResolveLink(string root, string source, string target, PackageMap map, Func<string, bool> delivered)
+    {
+        var relative = Path.GetRelativePath(Path.GetFullPath(root), Path.GetFullPath(source)).Replace('\\', '/');
+        // Archived documents are frozen with the links of the layout they were written for (history is never edited).
+        if (!delivered(map.ToPackage(relative)) && !relative.StartsWith("docs/archive/", StringComparison.Ordinal))
+        {
+            var local = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(source))!, target));
+            return (local, local);
+        }
+        var path = PackageLinkPath(root, source, target, map);
+        return (path, CheckoutPath(root, path, map));
+    }
     internal static string PackageLinkPath(string root, string source, string target, PackageMap map)
     {
         var relative = Path.GetRelativePath(Path.GetFullPath(root), Path.GetFullPath(source)).Replace('\\', '/');
@@ -170,6 +185,55 @@ internal static class RepositoryChecks
         var label = TiaMcp.Versioning.ProductReleaseVersion.Compose(release.Groups[1].Value.Trim(), prerelease.Success ? prerelease.Groups[1].Value.Trim() : "");
         return label == entry.Groups["v"].Value ? [] : [$"Newest CHANGELOG entry {entry.Groups["v"].Value} differs from Version.props {label}; write the entry in the release commit (release command), keep drafts in docs/releases"];
     }
+    // Claude Code resolves the plugin manifests against the mounted package root, so every relative path in them
+    // (plugin.json skills/hooks/mcpServers, marketplace sources, hooks.json commands) must name a delivered package path.
+    internal static List<string> PluginPathErrors(string root, DeliveryRules rules, PackageMap map)
+    {
+        var errors = new List<string>();
+        const string PluginRoot = "${CLAUDE_PLUGIN_ROOT}/";
+        string Relative(string file) => Path.GetRelativePath(Path.GetFullPath(root), file).Replace('\\', '/');
+        bool Staged(string path)
+        {
+            if (path.StartsWith("runtime/", StringComparison.Ordinal)) return rules.Delivered(path); // built by prepare
+            var full = Path.Combine(Path.GetFullPath(root), map.ToSource(path).Replace('/', Path.DirectorySeparatorChar));
+            if (File.Exists(full)) return map.ToPackage(Relative(full)) == path && rules.Delivered(path);
+            return Directory.Exists(full) && Directory.EnumerateFiles(full, "*", SearchOption.AllDirectories)
+                .Select(file => map.ToPackage(Relative(file)))
+                .Any(package => package.StartsWith(path + "/", StringComparison.Ordinal) && rules.Delivered(package));
+        }
+        void Require(string label, string value)
+        {
+            var path = value.StartsWith(PluginRoot, StringComparison.Ordinal) ? value[PluginRoot.Length..]
+                : value.StartsWith("./", StringComparison.Ordinal) ? value[2..] : value;
+            path = path.TrimEnd('/');
+            if (path.Length == 0) return; // the package root itself
+            if (!DeliveryRules.PlainPath(path) || !Staged(path)) errors.Add($"{label}: {value} does not resolve inside the staged package");
+        }
+        IEnumerable<string> Values(JsonNode? node) => node switch
+        {
+            JsonValue value when value.TryGetValue<string>(out var text) => [text],
+            JsonArray array => array.SelectMany(Values),
+            _ => []
+        };
+        IEnumerable<string> Commands(string text) => Regex.Matches(text, Regex.Escape(PluginRoot) + @"[^""'\\\s]+").Select(match => match.Value);
+        try
+        {
+            var plugin = JsonNode.Parse(File.ReadAllText(Path.Combine(root, ".claude-plugin/plugin.json")))!;
+            foreach (var key in new[] { "skills", "hooks", "commands", "agents" })
+                foreach (var value in Values(plugin[key])) Require("plugin.json " + key, value);
+            foreach (var (name, server) in plugin["mcpServers"]?.AsObject() ?? new JsonObject())
+                foreach (var command in Commands(server?.ToJsonString() ?? "")) Require("plugin.json mcpServers." + name, command);
+            var marketplace = JsonNode.Parse(File.ReadAllText(Path.Combine(root, ".claude-plugin/marketplace.json")))!;
+            foreach (var entry in marketplace["plugins"]?.AsArray() ?? [])
+                foreach (var value in Values(entry?["source"])) Require("marketplace.json source", value);
+            Require("hooks", "hooks/hooks.json");
+            var hooks = File.ReadAllText(Path.Combine(root, map.ToSource("hooks/hooks.json")));
+            foreach (var command in Commands(hooks)) Require("hooks.json command", command);
+        }
+        catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or InvalidOperationException)
+        { errors.Add("Plugin paths: " + ex.Message); }
+        return errors;
+    }
     internal static List<string> PluginWriteGuardErrors(string root)
     {
         var errors = new List<string>();
@@ -221,6 +285,7 @@ internal static class RepositoryChecks
         var map = PackageMap.Load(root);
         var errors = ArchiveErrors(root).Concat(ChangelogErrors(root)).ToList();
         errors.AddRange(PluginWriteGuardErrors(root));
+        errors.AddRange(PluginPathErrors(root, rules, map));
         string[] Enumerate() => Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories).Select(p => Path.GetRelativePath(root, p).Replace('\\', '/')).ToArray();
         var git = File.Exists(Path.Combine(root, ".git")) || Directory.Exists(Path.Combine(root, ".git"));
         var names = git ? ProcessRunner.Run("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], root).StandardOutput.Split('\0', StringSplitOptions.RemoveEmptyEntries) : Enumerate();
@@ -239,7 +304,7 @@ internal static class RepositoryChecks
             var relative = Path.GetRelativePath(root, source).Replace('\\', '/');
             foreach (Match match in Regex.Matches(text, "\\]\\((<[^>]+>|[^\\s)]+)(?:\\s+\"[^\"]*\")?\\)"))
             {
-                var error = LocalTarget(root, source, match.Groups[1].Value, map);
+                var error = LocalTarget(root, source, match.Groups[1].Value, map, rules.Delivered);
                 if (error is not null) errors.Add(relative + ": " + error);
                 else if (rules.Delivered(map.ToPackage(relative)))
                 {
@@ -247,7 +312,7 @@ internal static class RepositoryChecks
                     if (target.Length > 0 && !Regex.IsMatch(target, @"\A[\w+.-]+:") && !rules.Resource(Path.GetRelativePath(Path.GetFullPath(root), PackageLinkPath(root, source, target, map)).Replace('\\', '/'))) errors.Add(relative + ": shipped document links outside the delivery: " + target);
                 }
                 if (error is null && DocumentationLinks.AnchorError(source, match.Groups[1].Value,
-                        file => CheckoutPath(root, PackageLinkPath(root, source, file, map), map)) is { } anchorError)
+                        file => ResolveLink(root, source, file, map, rules.Delivered).File) is { } anchorError)
                     errors.Add(relative + ": " + anchorError);
             }
         }

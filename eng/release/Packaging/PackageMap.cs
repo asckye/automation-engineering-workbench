@@ -7,13 +7,13 @@ namespace TiaMcp.ReleaseTool;
 internal sealed class PackageMap
 {
     internal const string MapPath = "eng/release/package-map.json";
-    internal const string DevelopmentMarker = "TiaPortalOpenness.slnx";
     internal static readonly PackageMap Identity = new([]);
     internal IReadOnlyList<(string Source, string Package)> Rows { get; }
 
     private PackageMap(IReadOnlyList<(string Source, string Package)> rows) => Rows = rows;
 
-    internal static bool IsDevelopmentRoot(string root) => File.Exists(Path.Combine(root, DevelopmentMarker));
+    // The map file itself marks a checkout: no package carries it (a test pins that), while older packages shipped the .slnx.
+    internal static bool IsDevelopmentRoot(string root) => File.Exists(Path.Combine(root, MapPath));
 
     internal static PackageMap Load(string root) =>
         IsDevelopmentRoot(root) ? Parse(File.ReadAllText(Path.Combine(root, MapPath))) : Identity;

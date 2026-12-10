@@ -6,4 +6,4 @@ Its three-step cycle matches the [SimaticML fixture](../SemanticAudit/FB_CaseGoo
 The synthetic [FB_RegionJump.xml](FB_RegionJump.xml) network validates against the V21 SCL_v4 and Access_v5 schemas.
 Its declaration shape (`Access Scope="Label"` containing a `Label` with a `Token Text=":"` child) awaits confirmation from a real export.
 
-The [step sequence demo](../../../../../templates/plc/scl-examples/FB_StepSequenceDemo.scl) supplies a reset before the CASE, an ELSE transition and a second CASE on the same variable.
+The [step sequence demo](../../../../../content/templates/plc/scl-examples/FB_StepSequenceDemo.scl) supplies a reset before the CASE, an ELSE transition and a second CASE on the same variable.

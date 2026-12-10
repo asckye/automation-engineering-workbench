@@ -36,7 +36,8 @@ public sealed class PluginLauncherTests
     public async Task Source_checkout_mount_is_refused_with_the_stage_folder_to_mount()
     {
         using var fixture = new LauncherFixture();
-        File.WriteAllText(Path.Combine(fixture.Bundle, "TiaPortalOpenness.slnx"), "<Solution />");
+        Directory.CreateDirectory(Path.Combine(fixture.Bundle, "eng", "release"));
+        File.WriteAllText(Path.Combine(fixture.Bundle, "eng", "release", "package-map.json"), "{}");
         var refusal = Assert.Throws<IOException>(() => fixture.Resolve(null, "19"));
         Assert.Contains("content/", refusal.Message, StringComparison.Ordinal);
         Assert.Contains("bin-build/prepared/<version>/<package>/", refusal.Message, StringComparison.Ordinal);
@@ -45,6 +46,22 @@ public sealed class PluginLauncherTests
         await process.WaitForExitAsync().WaitAsync(TestDeadlines.Hang);
         Assert.NotEqual(0, process.ExitCode); Assert.Contains("not a plugin mount point", error, StringComparison.Ordinal);
         Assert.Equal("", await process.StandardOutput.ReadToEndAsync());
+    }
+
+    [Fact]
+    public async Task Installed_root_with_a_stray_old_solution_file_still_starts()
+    {
+        // Older packages shipped TiaPortalOpenness.slnx; a package unpacked over such a folder is still an installed bundle.
+        using var fixture = new LauncherFixture();
+        File.WriteAllText(Path.Combine(fixture.Bundle, "TiaPortalOpenness.slnx"), "<Solution />");
+        Assert.False(BundleLayout.IsDevelopmentRoot(fixture.Bundle));
+        Assert.Equal("19", fixture.Resolve(null, "19").Key);
+        using var process = fixture.Start(null, "19"); process.StandardInput.Close();
+        string error = await process.StandardError.ReadToEndAsync();
+        await process.WaitForExitAsync().WaitAsync(TestDeadlines.Hang);
+        Assert.True(process.ExitCode == 0, FixtureExit.Describe(process.ExitCode, error));
+        using var receipt = JsonDocument.Parse(error);
+        Assert.Equal(new[] { "--release-key", "19" }, receipt.RootElement.GetProperty("args").EnumerateArray().Select(a => a.GetString()));
     }
 
     [Theory]
