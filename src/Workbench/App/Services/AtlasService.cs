@@ -1,4 +1,3 @@
-extern alias PlcRendering;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -7,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using TiaOpenness.Contracts.Models;
 using TiaOpenness.Shared;
-using PlcProgramRenderer = PlcRendering::TiaMcpServer.ModelContextProtocol.PlcProgramRenderer;
+using PlcProgramRenderer = TiaMcpServer.ModelContextProtocol.PlcProgramRenderer;
 
 namespace TiaOpenness.Gui.Services.Stubs;
 

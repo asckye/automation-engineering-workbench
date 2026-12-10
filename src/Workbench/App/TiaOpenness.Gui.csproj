@@ -16,7 +16,7 @@
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="../Core/TiaOpenness.Core.csproj" /></ItemGroup>
   <ItemGroup><Resource Include="../../../eng/assets/AppIcon.ico" Link="Assets/AppIcon.ico" /></ItemGroup>
-  <ItemGroup><ProjectReference Include="../../Logic/TiaMcp.Logic.csproj" Aliases="PlcRendering" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../Logic/TiaMcp.Logic.csproj" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../../Core/Security/TiaMcp.Core.Security.csproj" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../../Core/Protocol/TiaMcp.Core.Protocol.csproj" /></ItemGroup>
   <ItemGroup>

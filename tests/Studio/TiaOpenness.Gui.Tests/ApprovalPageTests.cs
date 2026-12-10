@@ -1,4 +1,3 @@
-extern alias PlcRendering;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -444,7 +443,7 @@ public sealed class ApprovalPageTests(WpfContext wpf)
         {
             string hash = new('a', 64);
             using var arguments = System.Text.Json.JsonDocument.Parse("{}");
-            string digest = PlcRendering::TiaMcp.Logic.Generation.CanonicalJson.ArgumentHash(arguments.RootElement);
+            string digest = TiaMcp.Logic.Generation.CanonicalJson.ArgumentHash(arguments.RootElement);
             string plan = $$$"""
                 {"schema":"tiamcp.plan/1","planId":"gen-fixture","planHash":"{{{hash}}}",
                  "package":{"id":"fixture.approval","version":"1.0.0","hash":"sha256:{{{hash}}}"},"machineHash":"sha256:{{{hash}}}",
@@ -454,9 +453,9 @@ public sealed class ApprovalPageTests(WpfContext wpf)
                  "skipped":[{"key":"PLC1/block/Legacy","reason":"not selected"}],"conflicts":[{"key":"PLC1/block/Main","reason":"changed","detail":"review first"}],
                  "unavailable":[{"phase":"hmi","reason":"not available in fixture"}],"artifacts":[],"selfCheck":{"errors":0,"warnings":0},"observed":{}}
                 """;
-            var document = PlcRendering::TiaMcp.Logic.Generation.GenerationDocuments.Load<PlcRendering::TiaMcp.Logic.Generation.GenerationPlan>(plan);
-            document.PlanHash = PlcRendering::TiaMcp.Logic.Generation.GenerationDocuments.PlanHash(plan);
-            plan = PlcRendering::TiaMcp.Logic.Generation.GenerationDocuments.Canonical(document);
+            var document = TiaMcp.Logic.Generation.GenerationDocuments.Load<TiaMcp.Logic.Generation.GenerationPlan>(plan);
+            document.PlanHash = TiaMcp.Logic.Generation.GenerationDocuments.PlanHash(plan);
+            plan = TiaMcp.Logic.Generation.GenerationDocuments.Canonical(document);
             using var fixture = new Fixture(plan: plan);
             var row = fixture.Model.SelectedRequest!;
             Assert.True(row.IsGenerationPlan); Assert.False(row.IsToolRequest);

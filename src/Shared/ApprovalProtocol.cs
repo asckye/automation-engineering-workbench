@@ -1,6 +1,3 @@
-#if !TIA_GENERATION_PLANNER
-extern alias PlcRendering;
-#endif
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -164,11 +161,7 @@ namespace TiaOpenness.Shared
         // This is host policy, independent of MCP destructiveHint (which also covers ordinary overwrites).
         internal static string ClassifyRisk(string tool, JsonObject arguments)
         {
-#if TIA_GENERATION_PLANNER
             var operation = TiaMcpServer.ModelContextProtocol.ToolTaxonomy.OperationOf(tool, null).Operation;
-#else
-            var operation = PlcRendering::TiaMcpServer.ModelContextProtocol.ToolTaxonomy.OperationOf(tool, null).Operation;
-#endif
             return operation == "ONLINE-WRITE" || Deletes(tool, arguments)
                 ? "destructive" : "write";
         }
@@ -238,12 +231,7 @@ namespace TiaOpenness.Shared
 #endif
             if (tool == "DownloadPlc")
                 compact["onlineTarget"] = new JsonObject {
-#if TIA_GENERATION_PLANNER
                     ["kind"] = TiaMcpServer.Siemens.DownloadTargetPolicy.OnlineTargetKind((string?)args["targetIpAddress"], (string?)args["pgPcInterface"]),
-#else
-                    ["kind"] = PlcRendering::TiaMcpServer.Siemens.DownloadTargetPolicy.OnlineTargetKind(
-                        (string?)args["targetIpAddress"], (string?)args["pgPcInterface"]),
-#endif
                     ["targetIpAddress"] = args["targetIpAddress"]?.DeepClone(),
                     ["pgPcInterface"] = string.IsNullOrWhiteSpace((string?)args["pgPcInterface"]) ? "automatic" : (string?)args["pgPcInterface"],
                     ["rhTarget"] = args["rhTarget"]?.DeepClone() ?? JsonValue.Create("") };
@@ -280,13 +268,8 @@ namespace TiaOpenness.Shared
             {
                 var plan = JsonNode.Parse(PlanJson!)!.AsObject();
                 if ((string?)plan["planHash"] != PlanHash) throw new InvalidDataException("Approval plan hash differs.");
-#if TIA_GENERATION_PLANNER
                 if (TiaMcp.Logic.Generation.GenerationDocuments.PlanHash(PlanJson!) != PlanHash)
                     throw new InvalidDataException("Approval plan content differs.");
-#else
-                if (PlcRendering::TiaMcp.Logic.Generation.GenerationDocuments.PlanHash(PlanJson!) != PlanHash)
-                    throw new InvalidDataException("Approval plan content differs.");
-#endif
             }
         }
         internal void ValidateAttribution()

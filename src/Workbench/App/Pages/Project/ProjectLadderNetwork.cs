@@ -1,11 +1,10 @@
-extern alias PlcRendering;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using TiaMcp.Adapters.Contracts;
 using TiaOpenness.Contracts.Models;
-using LadTextRenderer = PlcRendering::TiaMcpServer.ModelContextProtocol.LadTextRenderer;
+using LadTextRenderer = TiaMcpServer.ModelContextProtocol.LadTextRenderer;
 
 namespace TiaOpenness.Gui.ViewModels;
 

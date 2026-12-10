@@ -1,4 +1,3 @@
-extern alias PlcRendering;
 using System;
 using TiaOpenness.Gui.Localization;
 using System.Collections.Generic;
@@ -8,8 +7,8 @@ using System.Linq;
 using System.Net;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using ProductReleaseVersion = PlcRendering::TiaMcp.Versioning.ProductReleaseVersion;
-using DeliveryPackage = PlcRendering::TiaMcp.Versioning.DeliveryPackage;
+using ProductReleaseVersion = TiaMcp.Versioning.ProductReleaseVersion;
+using DeliveryPackage = TiaMcp.Versioning.DeliveryPackage;
 
 namespace TiaMcpConfigurator
 {

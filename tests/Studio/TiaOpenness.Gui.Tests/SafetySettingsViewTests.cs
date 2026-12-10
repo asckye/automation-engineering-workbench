@@ -1,4 +1,3 @@
-extern alias PlcRendering;
 
 using System;
 using System.Collections.Generic;
@@ -8,7 +7,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Threading.Tasks;
-using PlcRendering::TiaMcp.Logic.V4;
+using TiaMcp.Logic.V4;
 using TiaMcp.Engine.Tests.Shared;
 using TiaOpenness.Gui.Services;
 using TiaOpenness.Shared;

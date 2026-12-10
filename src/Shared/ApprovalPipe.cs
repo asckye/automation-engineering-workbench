@@ -1,9 +1,4 @@
-#if !TIA_GENERATION_PLANNER
-extern alias PlcRendering;
-using EnvelopeMutation = PlcRendering::TiaMcp.Logic.V4.EnvelopeMutation;
-#else
 using EnvelopeMutation = TiaMcp.Logic.V4.EnvelopeMutation;
-#endif
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;

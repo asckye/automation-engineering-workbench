@@ -17,4 +17,9 @@
     <ProjectReference Include="../Security/TiaMcp.Core.Security.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier" />
     <ProjectReference Include="../../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier" />
   </ItemGroup>
+  <!-- The child-process helpers stay in src/Shared until ARCH-TAIL-1 moves them: the root launcher compiles ProcessArguments.cs by path. -->
+  <ItemGroup>
+    <Compile Include="../../Shared/LocalProcess.cs" Link="Processes/LocalProcess.cs" />
+    <Compile Include="../../Shared/ProcessArguments.cs" Link="Processes/ProcessArguments.cs" />
+  </ItemGroup>
 </Project>

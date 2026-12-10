@@ -1,10 +1,9 @@
-extern alias PlcRendering;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.IO;
 using TiaOpenness.Gui.Services;
-using PlcDocumentationLogic = PlcRendering::TiaMcpServer.ModelContextProtocol.PlcDocumentationLogic;
+using PlcDocumentationLogic = TiaMcpServer.ModelContextProtocol.PlcDocumentationLogic;
 using System.Threading;
 using System.Threading.Tasks;
 using TiaOpenness.Contracts.Models;

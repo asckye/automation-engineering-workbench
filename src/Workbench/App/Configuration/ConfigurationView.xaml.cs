@@ -1,4 +1,3 @@
-extern alias PlcRendering;
 using System.Collections.Concurrent;
 using System.Collections.Specialized;
 using System.Threading;
@@ -30,7 +29,7 @@ using TiaOpenness.Gui.Services;
 using TiaOpenness.Gui.Common;
 using System.Windows.Controls.Primitives;
 using TiaOpenness.Shared;
-using ToolUsageCatalog = PlcRendering::TiaOpenness.Shared.ToolUsageCatalog;
+using ToolUsageCatalog = TiaOpenness.Shared.ToolUsageCatalog;
 
 namespace TiaMcpConfigurator
 {

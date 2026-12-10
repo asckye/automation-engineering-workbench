@@ -1,4 +1,3 @@
-extern alias PlcRendering;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -339,7 +338,7 @@ public sealed partial class RemoteConfigurationTests(WpfContext wpf) : IDisposab
             var host = WorkbenchRenderTests.CreateHost(window);
             void CheckCounts()
             {
-                var roster = PlcRendering::TiaOpenness.Shared.ToolUsageCatalog.ProfileEntries(mcp.SelectedReleaseKey);
+                var roster = TiaOpenness.Shared.ToolUsageCatalog.ProfileEntries(mcp.SelectedReleaseKey);
                 Assert.Equal(roster.Count + " tools", mcp.ToolCount.Text);
                 Assert.Equal(Loc.Current.T("Config.ToolCount", roster.Count), mcp.ToolCount.ToolTip);
                 int lite = roster.Count(row => row!["profiles"]!.AsArray().Any(profile => (string?)profile == "lite"));

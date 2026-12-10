@@ -1,5 +1,4 @@
-extern alias PlcRendering;
-using DiffEngine = PlcRendering::TiaMcpServer.ModelContextProtocol.OfflineAnalysisLogic;
+using DiffEngine = TiaMcpServer.ModelContextProtocol.OfflineAnalysisLogic;
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -1,8 +1,7 @@
-extern alias PlcRendering;
 
 using System;
 using System.Linq;
-using PlcRendering::TiaMcp.Logic.V4;
+using TiaMcp.Logic.V4;
 
 namespace TiaOpenness.Gui.Localization;
 

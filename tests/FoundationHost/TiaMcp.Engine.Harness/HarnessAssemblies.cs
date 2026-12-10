@@ -34,7 +34,7 @@ internal static partial class Program
         return assembly;
     }
 
-    // The worker does not ship TiaMcp.Logic; the harness copies its own net48 Logic build here.
+    // The worker does not ship TiaMcp.Logic or TiaMcp.Core.Protocol; the harness copies its own net48 Logic build (with Core.Protocol) here.
     internal static string LogicDirectory => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logic-net48");
 
     internal static Type FindReferencedType(Assembly server, string name)
@@ -50,8 +50,9 @@ internal static partial class Program
             Assembly assembly;
             if (File.Exists(Path.Combine(Path.GetDirectoryName(server.Location)!, reference.Name + ".dll")))
                 assembly = LoadSibling(server, reference.Name!);
-            else if (reference.Name == "TiaMcp.Logic" && File.Exists(Path.Combine(LogicDirectory, "TiaMcp.Logic.dll")))
-                assembly = Assembly.LoadFrom(Path.Combine(LogicDirectory, "TiaMcp.Logic.dll"));
+            else if ((reference.Name is "TiaMcp.Logic" or "TiaMcp.Core.Protocol")
+                && File.Exists(Path.Combine(LogicDirectory, reference.Name + ".dll")))
+                assembly = Assembly.LoadFrom(Path.Combine(LogicDirectory, reference.Name + ".dll"));
             else
             {
                 if (reference.Name!.StartsWith("TiaMcp.", StringComparison.Ordinal)) continue;
