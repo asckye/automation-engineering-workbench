@@ -475,9 +475,11 @@ public sealed class ReadOnlySourceContracts
     [Fact]
     public void SupplementaryReadsUseExplicitSourcesTypedAccessAndReadOnlyDispatch()
     {
-        var files = XDocument.Parse(Read("src/Adapters/build/Adapter.Sources.props")).Descendants("AdapterSource").Select(n => Path.GetFullPath(Path.Combine(Root, "src", n.Attribute("Include")!.Value.Replace("$(AdapterSourceRoot)/", "", StringComparison.Ordinal)))).ToList();
-        foreach (var path in Directory.EnumerateFiles(Path.Combine(Root, "src/Shared/shared-native"), "*.props").Order(StringComparer.Ordinal))
-            foreach (var node in XDocument.Load(path).Descendants("TiaSharedNativePrimitive")) files.Add(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path)!, node.Attribute("Include")!.Value.Replace("$(MSBuildThisFileDirectory)", "", StringComparison.Ordinal))));
+        var sources = XDocument.Parse(Read("src/Adapters/build/Adapter.Sources.props")).Descendants("AdapterSource").ToArray();
+        string Full(XElement n) => Path.GetFullPath(Path.Combine(Root, "src", n.Attribute("Include")!.Value.Replace("$(AdapterSourceRoot)/", "", StringComparison.Ordinal)));
+        var files = sources.Where(n => (string?)n.Attribute("Primitive") != "true").Select(Full).ToList();
+        // The domain primitives (formerly src/Shared/shared-native) are the AdapterSource items marked Primitive="true".
+        foreach (var node in sources.Where(n => (string?)n.Attribute("Primitive") == "true")) files.Add(Full(node));
         var simulation = Path.Combine(Root, "src/OnlineChannels/Simulation");
         foreach (var node in XDocument.Load(Path.Combine(simulation, "TiaMcp.PlcSimAdvanced.csproj")).Descendants("Compile"))
             if (node.Attribute("Include") is { } include && !include.Value.Contains("..", StringComparison.Ordinal))

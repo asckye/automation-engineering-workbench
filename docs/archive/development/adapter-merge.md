@@ -298,7 +298,7 @@ Studio 仍在原位置 `ToList()`，不能为了共用代码提前物化或省�
 `evidence` 是仓库内证据输出路径，版本键必须使用字符串。不同领域单独运行证明，不能合并差量后验收；
 默认变体同时核对领域内精确去重与领域外逐调用者清单，防止同一 Siemens 成员在两个领域一增一减互相抵消。
 
-原语链接也按领域拆分：[vci.props](../../../src/Shared/shared-native/vci.props) 显式列出
+原语链接也按领域拆分：[vci.props](https://github.com/asckye/automation-engineering-workbench/blob/7988c9a8c/src/Shared/shared-native/vci.props) 显式列出
 `TiaSharedNativePrimitive` 项及其 `Link` 路径。共享引擎 props 与 `Adapter.Sources.props` 都只通配导入
 `src/Shared/shared-native/*.props` 这个专用目录，默认引擎和每版适配器消费同一项；不通配收集 C# 源码。
 以后每个领域新增自己的小 props 文件即可，避免并行任务修改同一清单，审查者仍能逐行核对进入引擎和适配器的原语源码。

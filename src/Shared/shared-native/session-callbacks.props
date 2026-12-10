@@ -1,9 +1,0 @@
-<Project>
-  <ItemGroup>
-    <TiaSharedNativePrimitive Include="$(MSBuildThisFileDirectory)../../Adapters/Native/Session/SessionCallbackPrimitives.cs" Link="Native/SessionCallbackPrimitives.cs" />
-    <TiaSharedNativePrimitive Include="$(MSBuildThisFileDirectory)../../Adapters/Native/Session/SessionProcessIdentity.cs" Link="Native/SessionProcessIdentity.cs" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(TiaFeatureProfile)' == 'Adapter'">
-    <Compile Include="$(MSBuildThisFileDirectory)../../Adapters/Session/WorkerSessionCallbacks.cs" Link="Session/WorkerSessionCallbacks.cs" />
-  </ItemGroup>
-</Project>

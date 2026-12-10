@@ -12,20 +12,27 @@ internal static class AdapterSourceClosureTests
     {
         var src=Path.GetFullPath(Path.Combine(Path.GetDirectoryName(currentFile)!,"../../../../src"));
         var props=XDocument.Load(Path.Combine(src,"Adapters/build/Adapter.Sources.props"));
-        var files=props.Descendants("AdapterSource").Select(x=>(string)x.Attribute("Include")!).Select(path=>
+        bool IsPrimitive(XElement item)=>(string?)item.Attribute("Primitive")=="true";
+        var files=props.Descendants("AdapterSource").Where(item=>!IsPrimitive(item)).Select(x=>(string)x.Attribute("Include")!).Select(path=>
         {
             check(path.StartsWith("$(AdapterSourceRoot)/",StringComparison.Ordinal),"Adapter source uses verified source root");
             return Path.GetFullPath(Path.Combine(src,path.Substring("$(AdapterSourceRoot)/".Length)));
         }).ToArray();
-            var domains=Path.GetFullPath(Path.Combine(src,"Shared/shared-native"));
-        var primitives=Directory.GetFiles(domains,"*.props").OrderBy(path=>path,StringComparer.Ordinal)
-            .SelectMany(path=>XDocument.Load(path).Descendants("TiaSharedNativePrimitive").Select(item=>
-            {
-                var include=(string)item.Attribute("Include")!;
-                check(include.StartsWith("$(MSBuildThisFileDirectory)",StringComparison.Ordinal)
-                    && include.IndexOfAny(new[]{'*','?'})<0,"Domain primitive is an explicit source path: "+include);
-                return Path.GetFullPath(Path.Combine(domains,include.Substring("$(MSBuildThisFileDirectory)".Length)));
-            })).ToArray();
+        // The domain primitives (formerly src/Shared/shared-native) are AdapterSource items marked Primitive="true" (ARCH-4E-3).
+        var primitives=props.Descendants("AdapterSource").Where(IsPrimitive).Select(item=>
+        {
+            var include=(string)item.Attribute("Include")!;
+            check(include.StartsWith("$(AdapterSourceRoot)/",StringComparison.Ordinal)
+                && include.IndexOfAny(new[]{'*','?'})<0,"Domain primitive is an explicit source path: "+include);
+            return Path.GetFullPath(Path.Combine(src,include.Substring("$(AdapterSourceRoot)/".Length)));
+        }).ToArray();
+        // The eight primitives are pinned by name: one more or one fewer is a design change, not an inventory edit.
+        var pinned=new[]{"Adapters/Native/Hardware/HardwarePrimitives.cs","Adapters/Native/Plc/PlcBlockPrimitives.cs",
+            "Adapters/Native/Plc/PlcDocumentPrimitives.cs","Adapters/Native/Plc/WatchTechnologyPrimitives.cs",
+            "Adapters/Native/Plc/WatchTechnologyPrimitives.Technology.cs","Adapters/Native/Session/SessionCallbackPrimitives.cs",
+            "Adapters/Native/Session/SessionProcessIdentity.cs","Adapters/Native/Vci/VersionControlPrimitives.cs"};
+        check(primitives.Select(path=>Path.GetRelativePath(src,path).Replace('\\','/')).Order(StringComparer.Ordinal)
+            .SequenceEqual(pinned.Order(StringComparer.Ordinal)),"Adapter primitives are exactly the eight pinned domain primitives");
         files=files.Concat(primitives).ToArray();
         check(files.Length==files.Distinct(StringComparer.Ordinal).Count(),"Explicit adapter source inventory has no duplicates");
         CheckEvaluatedCompileItems(src,files,primitives,check);
@@ -96,7 +103,7 @@ internal static class AdapterSourceClosureTests
                 WorkingDirectory=adapters,UseShellExecute=false,RedirectStandardOutput=true,RedirectStandardError=true,CreateNoWindow=true
             };
             foreach(var argument in new[]{"msbuild",project,"-nologo","-p:TiaReleaseKey="+key,
-                "-getItem:Compile,AdapterSource,TiaSharedNativePrimitive,ProjectReference","-getProperty:DefineConstants","-getProperty:AssemblyName"})
+                "-getItem:Compile,AdapterSource,ProjectReference","-getProperty:DefineConstants","-getProperty:AssemblyName"})
                 start.ArgumentList.Add(argument);
             start.Environment["DOTNET_GENERATE_ASPNET_CERTIFICATE"]="false";
             start.Environment["DOTNET_ADD_GLOBAL_TOOLS_TO_PATH"]="false";
@@ -108,9 +115,11 @@ internal static class AdapterSourceClosureTests
             check(process.ExitCode==0,"Adapter MSBuild evaluation succeeded: "+release+(process.ExitCode==0?"":"\n"+stderr+stdout));
             using var result=JsonDocument.Parse(stdout);
             var items=result.RootElement.GetProperty("Items");
-            string[] Paths(string item)=>items.GetProperty(item).EnumerateArray().Select(value=>Path.GetFullPath(value.GetProperty("FullPath").GetString()!)).ToArray();
-            var sources=Paths("AdapterSource").Concat(Paths("TiaSharedNativePrimitive")).ToArray();
-            check(primitives.ToHashSet(comparer).SetEquals(Paths("TiaSharedNativePrimitive")),"Adapter imports every explicit domain primitive: "+release);
+            string[] Paths(string item,bool primitiveOnly=false)=>items.GetProperty(item).EnumerateArray()
+                .Where(value=>!primitiveOnly || (value.TryGetProperty("Primitive",out var flag) && flag.GetString()=="true"))
+                .Select(value=>Path.GetFullPath(value.GetProperty("FullPath").GetString()!)).ToArray();
+            var sources=Paths("AdapterSource");
+            check(primitives.ToHashSet(comparer).SetEquals(Paths("AdapterSource",primitiveOnly:true)),"Adapter imports every explicit domain primitive: "+release);
             check(result.RootElement.GetProperty("Properties").GetProperty("AssemblyName").GetString()=="TiaMcp.Adapter."+key,
                 "Adapter assembly name is per release: "+release);
             var compile=Paths("Compile");

@@ -1,8 +1,30 @@
 <Project>
   <!-- Transitional shared native source, compiled separately against each exact API.
        No source glob, generated placeholder, or Siemens copy. DTOs come from Contracts. -->
-  <!-- Each domain explicitly lists its primitives; only this dedicated folder is imported. -->
-  <Import Project="$(MSBuildThisFileDirectory)../../Shared/shared-native/*.props" />
+  <!-- Version symbols of the adapter only; eng/msbuild/TiaFeatures.props is imported by other projects as well. -->
+  <PropertyGroup Label="Plc documents" Condition="'$(TiaReleaseKey)' == '21'">
+    <DefineConstants>$(DefineConstants);PLC_EXTERNAL_SOURCE_GROUP_RENAME</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Label="Plc organisation" Condition="'$(TiaReleaseKey)' != '14sp1'">
+    <DefineConstants>$(DefineConstants);PLC_SOFTWARE_PROTECTION;PLC_SOURCE_RESULTS</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Label="Plc organisation" Condition="'$(TiaReleaseKey)' == '18' or '$(TiaReleaseKey)' == '19' or '$(TiaReleaseKey)' == '20' or '$(TiaReleaseKey)' == '21'">
+    <DefineConstants>$(DefineConstants);PLC_SOFTWARE_CROSS_REFERENCES</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Label="Plc organisation" Condition="'$(TiaReleaseKey)' == '17' or '$(TiaReleaseKey)' == '18' or '$(TiaReleaseKey)' == '19' or '$(TiaReleaseKey)' == '20' or '$(TiaReleaseKey)' == '21'">
+    <DefineConstants>$(DefineConstants);PLC_SOURCE_TARGET</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Label="Plc organisation" Condition="'$(TiaReleaseKey)' == '19' or '$(TiaReleaseKey)' == '20' or '$(TiaReleaseKey)' == '21'">
+    <DefineConstants>$(DefineConstants);PLC_HMI_UNIFIED</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Label="Shared host policies">
+    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/NativeInputPolicy.cs" Link="Shared/NativeInputPolicy.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/HostFailurePolicy.cs" Link="Shared/HostFailurePolicy.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/ProcessLossPolicy.cs" Link="Shared/ProcessLossPolicy.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/SessionBehavior.cs" Link="Shared/SessionBehavior.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/NativePathSelection.cs" Link="Shared/NativePathSelection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/NativeExportPolicy.cs" Link="Shared/NativeExportPolicy.cs" />
+  </ItemGroup>
   <ItemGroup>
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringWriteJournal.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/WorkerFamilyCallbacks.cs" />
@@ -403,8 +425,19 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/UnifiedWorker.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/UnifiedWorker.Dispatch.cs" />
   </ItemGroup>
+  <ItemGroup Label="Domain primitives and session callbacks">
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hardware/HardwarePrimitives.cs" Primitive="true" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcBlockPrimitives.cs" Primitive="true" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcDocumentPrimitives.cs" Primitive="true" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/WatchTechnologyPrimitives.cs" Primitive="true" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/WatchTechnologyPrimitives.Technology.cs" Primitive="true" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/SessionCallbackPrimitives.cs" Primitive="true" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/SessionProcessIdentity.cs" Primitive="true" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Vci/VersionControlPrimitives.cs" Primitive="true" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Session/WorkerSessionCallbacks.cs" />
+  </ItemGroup>
   <ItemGroup>
-    <Compile Include="@(AdapterSource);@(TiaSharedNativePrimitive)" Link="NativeShared/%(Filename)%(Extension)" />
+    <Compile Include="@(AdapterSource)" Link="NativeShared/%(Filename)%(Extension)" />
     <Compile Include="$(MSBuildThisFileDirectory)../Diagnostics/NativeCallDiagnostics.cs" Link="Diagnostics/NativeCallDiagnostics.Shared.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../Diagnostics/NativeCallDiagnostics.Journal.cs" Link="Diagnostics/NativeCallDiagnostics.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../Shared/InvocationJournal.cs" Link="Diagnostics/InvocationJournal.Shared.cs" />
