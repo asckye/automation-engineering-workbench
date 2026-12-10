@@ -24,7 +24,7 @@ namespace TiaMcp.Adapters
         private IPlcBindingView lifecycle => domains.Context.Binding;
         private PlcFoundationEngine Engine => domains.Engine;
         private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
-        private PlcFoundationEngine.SecurityPlcSession PlcB5Session => domains.Engine.PlcB5Session;
+        private IPlcOrganisationSession PlcB5Session => domains.PlcSession;
         private HardwareAddressingReply RunHmiStep(string tool, Func<Dictionary<string, object?>, string> action, bool requiresProject,
             bool writing = true) => domains.Steps.RunHmiStep(tool, action, requiresProject, writing);
         private IDisposable SecurityEditAccess() => domains.ProjectSecurity.SecurityEditAccess();

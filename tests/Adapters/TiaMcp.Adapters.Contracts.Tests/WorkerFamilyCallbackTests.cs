@@ -201,7 +201,7 @@ public sealed class WorkerFamilyCallbackTests
 
     private static PlcFoundationEngine Create(string release)
     {
-        var engine = new PlcFoundationEngine(release);
+        var engine = new PlcFoundationEngine(release) { RecordFamilyHardware = true };
         engine.ConfigureFixture();
         engine.ConfigureWorkerFamilyCallbacks(text => "preflight:" + text,
             path => JsonSerializer.Deserialize<string[]>(path)!);

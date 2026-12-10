@@ -324,16 +324,6 @@ namespace TiaMcp.Adapters
 
         internal T? ResolveRequiredService<T>(string path) where T : class, Siemens.Engineering.IEngineeringService
             => new PlcSessionPort(domains).ResolvePlcService<T>(path, FamilyPlc, required: true);
-        internal SecurityPlcSession PlcB5Session => new(this);
-        internal sealed class SecurityPlcSession
-        {
-            private readonly PlcFoundationEngine engine;
-            internal SecurityPlcSession(PlcFoundationEngine engine) => this.engine = engine;
-            internal bool IsProjectNull() => engine.HardwareDevice.HardwareProjectMissing();
-            internal Siemens.Engineering.HW.HardwareObject ExactEngineeringHardware(string[] devicePath, string[] itemPath) =>
-                engine.HardwareDevice.ExactHardware(devicePath, itemPath);
-            internal Siemens.Engineering.SW.PlcSoftware ExactPlcForEngineering(string path, bool writing) => engine.FamilyPlc;
-        }
     }
     // ARCH-4D-5b (recipe R3): HardwareServices.cs, HardwareAddressing.cs, HardwareAddressingSteps.cs and HardwareAml.cs moved into
     // HardwareDeviceOperations; the stand-ins only they call moved here from the engine stand-in above (class header rename). The

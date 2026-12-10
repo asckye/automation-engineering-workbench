@@ -117,6 +117,8 @@ namespace TiaMcp.Adapters
         public readonly Siemens.Engineering.HW.DeviceItem FamilyItem = new();
         public readonly Siemens.Engineering.Online.OnlineProvider FamilyProvider = new();
         public bool MissingProvider { get; set; }
+        // Opt-in for WorkerFamilyCallbackTests only: the shared session records hardware lookups and answers the family object.
+        public bool RecordFamilyHardware { get; set; }
         public Exception? FamilyReadError { get; set; }
         public int ExportFailures { get; internal set; }
         public bool OrganisationSessionConfigured => PlcOrganisation.EngineeringPlcOrganisationSession != null;
@@ -223,13 +225,15 @@ namespace TiaMcp.Adapters
         }
         public PlcFoundationEngine.SoftwareContainer GetSoftwareContainer(string path)
             => (PlcFoundationEngine.SoftwareContainer)_engine.HardwareNetwork.ResolveEngineeringSoftwareContainer!(path)!;
-        // ARCH-4D-5c: the linked SecuritySession reaches this session through domains.PlcSession (formerly the engine stand-in's
-        // SecurityPlcSession): with a bound fixture project it resolves the real hardware path as that stand-in did.
+        // ARCH-4D-5c: every fixture gets the production path (HardwareDevice.ExactHardware, which refuses without a bound project), as
+        // the linked SecuritySession sees it through domains.PlcSession (DeviceUsers, WriteRefusal, SecurityPort, HardwareWriteFailure
+        // and the other security tests). Only the WorkerFamilyCallbackTests fixture opts in to recording the call and answering the
+        // family object, which Every_family_binding_uses_the_same_adapter_and_preserves_arguments asserts.
         public Siemens.Engineering.HW.HardwareObject ExactEngineeringHardware(string[] devices, string[] items)
         {
+            if (!_engine.RecordFamilyHardware) return _engine.HardwareDevice.ExactHardware(devices, items);
             _engine.FamilyCalls.Add("hardware:" + string.Join("/", devices) + ":" + string.Join("/", items));
-            return _engine.project == null ? (Siemens.Engineering.HW.HardwareObject)_engine.FamilyObject
-                : _engine.HardwareDevice.ExactHardware(devices, items);
+            return (Siemens.Engineering.HW.HardwareObject)_engine.FamilyObject;
         }
         public string SerializeEvidence(Dictionary<string, object?> evidence) => JsonSerializer.Serialize(evidence);
         public bool IsProjectNull() => _engine.HardwareDevice.HardwareProjectMissing();

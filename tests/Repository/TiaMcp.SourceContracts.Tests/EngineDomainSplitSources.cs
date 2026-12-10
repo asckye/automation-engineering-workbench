@@ -170,9 +170,11 @@ public sealed class EngineDomainSplitSources
     }
 
     // ARCH-4D-5c (plan section 1.1): no per-request session or other domain class under src/Adapters/Native depends on the
-    // foundation engine. A class that is not a part of the engine declares no field or property of type PlcFoundationEngine and no
-    // constructor parameter of that type, except the public OpennessAdapter and its nested facets, which read the domains through the
-    // engine's public properties. Every #if branch counts.
+    // foundation engine. A class that is not a part of the engine declares no field, property, constructor parameter or method
+    // parameter whose type is, or wraps (nullable, array, tuple, generic argument such as Func<>, Lazy<> or List<>), PlcFoundationEngine,
+    // except the public OpennessAdapter and its nested facets, which read the domains through the engine's public properties. Every #if
+    // branch counts: the directive lines are dropped before the file is parsed; a file whose branches do not parse together is parsed
+    // once per adapter release instead, and a file that parses neither way fails the contract rather than being skipped.
     [Fact]
     public void Only_the_public_adapter_facets_take_the_engine()
     {
@@ -181,19 +183,23 @@ public sealed class EngineDomainSplitSources
         string[] allowed = { "OpennessAdapter", "OpennessAdapter.SessionFacet", "OpennessAdapter.ProgramFacet", "OpennessAdapter.DataFacet",
             "AdapterDomains" };
         var found = new List<string>();
+        var unparsed = new List<string>();
         foreach (string file in SourceFiles(Path.Combine(Root, "src", "Adapters", "Native")).Where(file => file.EndsWith(".cs", StringComparison.Ordinal)))
         {
             string relative = Path.GetRelativePath(Root, file).Replace('\\', '/');
-            string text = string.Join("\n", File.ReadAllText(file).Split('\n').Select(line => line.TrimStart().StartsWith('#') ? "" : line));
-            found.AddRange(EngineDependents(text).Select(owner => relative + ": " + owner));
+            found.AddRange(EngineDependents(File.ReadAllText(file), AdapterReleaseDefines.Value, out var errors)
+                .Select(owner => relative + ": " + owner));
+            unparsed.AddRange(errors.Select(error => relative + ": " + error));
         }
+        Assert.Equal(8, AdapterReleaseDefines.Value.Length);
+        Assert.True(unparsed.Count == 0, "Sources that parse neither with every #if branch nor per release:\n" + string.Join("\n", unparsed));
         Assert.Contains(found, holder => holder.EndsWith(": OpennessAdapter", StringComparison.Ordinal));
         string[] outside = found.Where(holder => !allowed.Contains(holder[(holder.IndexOf(": ", StringComparison.Ordinal) + 2)..])).ToArray();
         Assert.True(outside.Length == 0, "Classes outside the engine that take or hold the engine:\n" + string.Join("\n", outside));
     }
 
-    // The scan behind the contract above finds fields, properties and constructor parameters typed (or qualified as) the engine in
-    // classes that are not parts of it, including nested classes of the engine, and names each by its nesting path.
+    // The scan behind the contract above finds fields, properties, constructor and method parameters typed (qualified as, or wrapping)
+    // the engine in classes that are not parts of it, including nested classes of the engine, and names each by its nesting path.
     [Fact]
     public void Engine_dependency_scan_finds_fields_properties_and_constructor_parameters()
     {
@@ -208,34 +214,97 @@ public sealed class EngineDomainSplitSources
                 internal sealed class Field { private readonly TiaMcp.Adapters.PlcFoundationEngine engine = null!; }
                 internal sealed class Property { private PlcFoundationEngine Engine => null!; }
                 internal sealed class Primary(PlcFoundationEngine engine) { }
-                internal sealed class Clean { internal Clean(object engine) { } }
+                internal sealed class Getter { private readonly System.Func<PlcFoundationEngine> engine = null!; }
+                internal sealed class Lazy { private System.Lazy<PlcFoundationEngine>? engine; }
+                internal sealed class Many { internal PlcFoundationEngine[] Engines { get; } = null!; }
+                internal sealed class Pair { private (int, PlcFoundationEngine) pair; }
+                internal sealed class Method { internal static void Use(System.Collections.Generic.List<PlcFoundationEngine> engines) { } }
+                internal sealed class Callback { internal void Use(System.Action<PlcFoundationEngine?> engine) { } }
+                internal sealed class Clean { internal Clean(object engine) { } internal void Use(string engine) { } }
             }
             """;
-        Assert.Equal(new[] { "PlcFoundationEngine.Nested", "Field", "Property", "Primary" }, EngineDependents(source));
+        Assert.Equal(new[] { "PlcFoundationEngine.Nested", "Field", "Property", "Primary", "Getter", "Lazy", "Many", "Pair", "Method",
+            "Callback" }, EngineDependents(source, [], out var errors));
+        Assert.Empty(errors);
     }
 
-    private static string[] EngineDependents(string source)
+    // The same scan parses a file whose #if branches do not parse together once per release (counting each release's dependents), and
+    // reports a file that parses neither way instead of skipping it.
+    [Fact]
+    public void Engine_dependency_scan_parses_per_release_and_refuses_unparsable_sources()
+    {
+        const string alternatives = """
+            internal sealed class Alternatives
+            {
+            #if V20
+                private PlcFoundationEngine? modern;
+                internal void M(int value)
+            #else
+                internal void M(long value)
+            #endif
+                { }
+            }
+            internal sealed class Legacy
+            {
+            #if !V20
+                internal void Use(PlcFoundationEngine engine) { }
+            #endif
+            }
+            """;
+        Assert.Equal(new[] { "Legacy", "Alternatives" }, EngineDependents(alternatives, [["V19"], ["V20"]], out var errors));
+        Assert.Empty(errors);
+        EngineDependents(alternatives, [], out errors);
+        Assert.NotEmpty(errors);
+        EngineDependents("internal sealed class Broken { private PlcFoundationEngine? engine; void M( { }", [["V20"]], out errors);
+        Assert.NotEmpty(errors);
+    }
+
+    // Classes (by nesting path) that hold or take the engine, from the parse with every branch or, when that parse has errors, from one
+    // parse per configuration (the same fallback as SessionHandleHolders).
+    private static string[] EngineDependents(string source, string[][] configurations, out string[] errors)
+    {
+        string text = string.Join("\n", source.Split('\n').Select(line => line.TrimStart().StartsWith('#') ? "" : line));
+        var tree = CSharpSyntaxTree.ParseText(text);
+        errors = Errors(tree, "every branch");
+        if (errors.Length == 0) return EngineDependentsIn(tree.GetRoot());
+        if (configurations.Length == 0) return [];
+        var trees = configurations.Select(defines => (defines, tree: CSharpSyntaxTree.ParseText(source,
+            CSharpParseOptions.Default.WithPreprocessorSymbols(defines)))).ToArray();
+        errors = trees.SelectMany(parsed => Errors(parsed.tree, string.Join(",", parsed.defines))).ToArray();
+        return trees.SelectMany(parsed => EngineDependentsIn(parsed.tree.GetRoot())).Distinct(StringComparer.Ordinal).ToArray();
+    }
+
+    private static string[] EngineDependentsIn(Microsoft.CodeAnalysis.SyntaxNode syntax)
     {
         static bool IsEngine(TypeSyntax type) => type switch
         {
             NullableTypeSyntax nullable => IsEngine(nullable.ElementType),
+            ArrayTypeSyntax array => IsEngine(array.ElementType),
+            PointerTypeSyntax pointer => IsEngine(pointer.ElementType),
+            RefTypeSyntax reference => IsEngine(reference.Type),
+            TupleTypeSyntax tuple => tuple.Elements.Any(element => IsEngine(element.Type)),
             QualifiedNameSyntax qualified => IsEngine(qualified.Right),
             AliasQualifiedNameSyntax alias => IsEngine(alias.Name),
+            // Any generic that carries the engine (Func<>, Lazy<>, collections, and Action<>, which hands it to the class) counts.
+            GenericNameSyntax generic => generic.Identifier.Text == "PlcFoundationEngine"
+                || generic.TypeArgumentList.Arguments.Any(IsEngine),
             SimpleNameSyntax simple => simple.Identifier.Text == "PlcFoundationEngine",
             _ => false,
         };
+        static bool TakesEngine(ParameterListSyntax? parameters) => parameters != null
+            && parameters.Parameters.Any(parameter => parameter.Type != null && IsEngine(parameter.Type));
         static string Path(TypeDeclarationSyntax type) => string.Join(".", type.AncestorsAndSelf().OfType<TypeDeclarationSyntax>().Reverse()
             .Select(declaration => declaration.Identifier.Text));
         var found = new List<string>();
-        foreach (var type in CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes().OfType<TypeDeclarationSyntax>())
+        foreach (var type in syntax.DescendantNodes().OfType<TypeDeclarationSyntax>())
         {
             if (type.Identifier.Text == "PlcFoundationEngine" && type.Modifiers.Any(modifier => modifier.Text == "partial")) continue;
             var members = type.Members;
             bool holds = members.OfType<FieldDeclarationSyntax>().Any(field => IsEngine(field.Declaration.Type))
                 || members.OfType<PropertyDeclarationSyntax>().Any(property => IsEngine(property.Type))
-                || members.OfType<ConstructorDeclarationSyntax>().Any(constructor => constructor.ParameterList.Parameters
-                    .Any(parameter => parameter.Type != null && IsEngine(parameter.Type)))
-                || type.ParameterList != null && type.ParameterList.Parameters.Any(parameter => parameter.Type != null && IsEngine(parameter.Type));
+                || members.OfType<ConstructorDeclarationSyntax>().Any(constructor => TakesEngine(constructor.ParameterList))
+                || members.OfType<MethodDeclarationSyntax>().Any(method => TakesEngine(method.ParameterList))
+                || TakesEngine(type.ParameterList);
             if (holds) found.Add(Path(type));
         }
         return found.ToArray();
