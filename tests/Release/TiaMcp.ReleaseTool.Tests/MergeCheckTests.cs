@@ -774,6 +774,34 @@ public sealed class MergeCheckTests
         Assert.Equal(new[] { "gui" }, plan.Suites.Keys);
     }
 
+    // ARCH-5D-1: a multi-targeting library's outer evaluation has no Compile items; a file it compiles in any one framework
+    // still selects every suite whose project references the library, not only projects that link the file.
+    [Theory]
+    [InlineData("net10.0")]
+    [InlineData("net48")]
+    public void MultiTargetLibrarySourcesSelectEveryReferencingSuite(string framework)
+    {
+        using var tree = new StaticTree();
+        const string path = "src/Logic/Siemens/StartdriveLogic.cs", library = "src/Logic/TiaMcp.Logic.csproj";
+        var catalog = new JsonObject { ["tool-pipeline"] = Suite("tests/pipeline.csproj"), ["other"] = Suite("tests/other.csproj") };
+        JsonArray Rows(params string[] paths) => new(paths.Select(p => (JsonNode)new JsonObject { ["FullPath"] = Path.Combine(tree.Root, p) }).ToArray());
+        var closures = MergeCheck.Closures(catalog, [], "sdk", (project, properties) => MergeCheck.Evaluate(tree.Root, project, properties,
+            (_, args, _, _) =>
+            {
+                var inner = args.FirstOrDefault(arg => arg.StartsWith("-p:TargetFramework=", StringComparison.Ordinal))?["-p:TargetFramework=".Length..];
+                var items = new JsonObject { ["Compile"] = Rows(), ["ProjectReference"] = Rows() };
+                var values = new JsonObject { ["MSBuildAllProjects"] = "", ["TargetFramework"] = inner ?? "", ["TargetFrameworks"] = "" };
+                if (project == "tests/pipeline.csproj") items["ProjectReference"] = Rows(library);
+                else if (project == library && inner == null) values["TargetFrameworks"] = "net10.0;net48";
+                else if (project == library && inner == framework) items["Compile"] = Rows(path);
+                return new(0, new JsonObject { ["Items"] = items, ["Properties"] = values }.ToJsonString(), "");
+            }, "dotnet"));
+        var plan = Select([path], catalog, closures);
+        Assert.False(plan.Wide);
+        Assert.Contains("tool-pipeline", plan.Suites.Keys);
+        Assert.DoesNotContain("other", plan.Suites.Keys);
+    }
+
     [Theory]
     [InlineData("scripts/checks/Test-CampaignInputs.py")]
     [InlineData("scripts/checks/Test-CampaignInputs.cs")]

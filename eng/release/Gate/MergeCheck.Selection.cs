@@ -46,7 +46,8 @@ internal static partial class MergeCheck
     {
         using var job = GateWatchdog.BeginJob("selection " + project);
         var result = process(dotnet, ["msbuild", Path.Combine(root, project), "-nologo", "-nodeReuse:false",
-            "-getItem:Compile,EmbeddedResource,None,Content,Page,ApplicationDefinition,Resource,ProjectReference", "-getProperty:MSBuildAllProjects", .. properties], root,
+            "-getItem:Compile,EmbeddedResource,None,Content,Page,ApplicationDefinition,Resource,ProjectReference", "-getProperty:MSBuildAllProjects",
+            "-getProperty:TargetFrameworks", "-getProperty:TargetFramework", .. properties], root,
             new Dictionary<string, string?> { ["TIA_MCP_TEST_PUBLIC_API_ROOT"] = null });
         ProcessRunner.RequireSuccess(result, "Evaluate " + project);
         int start = result.StandardOutput.IndexOf('{');
@@ -64,9 +65,19 @@ internal static partial class MergeCheck
                 if (row.TryGetProperty("DefiningProjectFullPath", out var defining)) inputs.Add(Relative(defining.GetString()!));
             }
         // This property is only a partial import list; an absent import remains unmapped and selects the wide plan.
-        inputs.AddRange(document.RootElement.GetProperty("Properties").GetProperty("MSBuildAllProjects").GetString()!
+        var evaluated = document.RootElement.GetProperty("Properties");
+        inputs.AddRange(evaluated.GetProperty("MSBuildAllProjects").GetString()!
             .Split(';', StringSplitOptions.RemoveEmptyEntries).Select(Relative));
-        return new(inputs.Distinct(StringComparer.OrdinalIgnoreCase).ToArray(), projects.ToArray());
+        // A multi-targeting project's outer evaluation has no Compile items; its inner builds (one per framework) carry them.
+        string Text(string name) => evaluated.TryGetProperty(name, out var value) ? value.GetString() ?? "" : "";
+        if (Text("TargetFramework").Length == 0 && !properties.Any(p => p.StartsWith("-p:TargetFramework=", StringComparison.OrdinalIgnoreCase)))
+            foreach (var framework in Text("TargetFrameworks").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                var inner = Evaluate(root, project, [.. properties, "-p:TargetFramework=" + framework], process, dotnet);
+                inputs.AddRange(inner.Inputs);
+                projects.AddRange(inner.Projects);
+            }
+        return new(inputs.Distinct(StringComparer.OrdinalIgnoreCase).ToArray(), projects.Distinct(StringComparer.OrdinalIgnoreCase).ToArray());
     }
 
     // Evaluate each project/property pair once per invocation, including recursive references.
