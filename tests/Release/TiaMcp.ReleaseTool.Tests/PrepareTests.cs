@@ -349,7 +349,10 @@ public sealed class PrepareTests
             var project = XDocument.Load(Path.Combine(root, row.Path));
             Assert.Equal("$(TiaReleaseKey)", project.Descendants("AdapterReleaseKey").Single().Value);
             Assert.Empty(project.Descendants("AdapterApi"));
-            Assert.EndsWith("eng/msbuild/TiaReleases.props", (string?)project.Descendants("Import").First().Attribute("Project"), StringComparison.Ordinal);
+            // Exactly one import of the matrix, and it is the first import (before Adapter.Common.props and the SDK).
+            var imports = project.Descendants("Import").Select(import => (string?)import.Attribute("Project") ?? "").ToArray();
+            var matrix = Assert.Single(imports, import => import.EndsWith("eng/msbuild/TiaReleases.props", StringComparison.Ordinal));
+            Assert.Equal(matrix, imports[0]);
         }
     }
 

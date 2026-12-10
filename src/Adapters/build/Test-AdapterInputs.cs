@@ -92,6 +92,7 @@ const string excluded = "is not one of the eight exact releases";
 await Check("excluded-v14", Api(cases[0]), new[] { "-p:TiaReleaseKey=14" }, excluded);
 await Check("excluded-v15", Api(cases[1]), new[] { "-p:TiaReleaseKey=15" }, excluded);
 await Check("excluded-v22", Api(v21), new[] { "-p:TiaReleaseKey=22" }, excluded);
+await Check("escaped-key-list", Api(v21), new[] { "-p:TiaReleaseKey=16%3B17" }, excluded);
 // No key: the project defaults to release 21 (its InternalsVisibleTo identity).
 await Check("default-release-21", Api(v21), Array.Empty<string>(), "",
     new[] { "AssemblyName=TiaMcp.Adapter." + v21.Key, "AdapterReleaseKey=" + v21.Key, "TiaReleaseKey=" + v21.Key });

@@ -7,7 +7,13 @@
   </ItemGroup>
   <!-- Runs before RequireTiaPublicApiDirectory, so an unknown key is refused before any SDK or framework check. -->
   <Target Name="ValidateAdapterRelease" BeforeTargets="RequireTiaPublicApiDirectory;ValidateAdapterInputs;PrepareForBuild;ResolveAssemblyReferences">
-    <Error Condition="!$([System.String]::Copy(';$(TiaReleaseKeys);').Contains(';$(AdapterReleaseKey);'))" Text="Adapter release $(AdapterReleaseKey) is not one of the eight exact releases ($(TiaReleaseKeys))." />
+    <!-- Exact, case-sensitive item match: one matrix key, never a substring or an escaped list such as 16%3B17. -->
+    <ItemGroup>
+      <_AdapterReleaseKeyRow Include="$(TiaReleaseKeys)" />
+      <_AdapterReleaseKeyMatch Include="@(_AdapterReleaseKeyRow)"
+                               Condition="$([System.String]::Equals('%(_AdapterReleaseKeyRow.Identity)', '$(AdapterReleaseKey)', System.StringComparison.Ordinal))" />
+    </ItemGroup>
+    <Error Condition="'@(_AdapterReleaseKeyMatch->Count())' != '1'" Text="Adapter release $(AdapterReleaseKey) is not one of the eight exact releases ($(TiaReleaseKeys))." />
   </Target>
   <Target Name="ValidateAdapterInputs" BeforeTargets="PrepareForBuild;ResolveAssemblyReferences">
     <Error Condition="'$(TiaReleaseKey)' != '$(AdapterReleaseKey)'" Text="Adapter release mismatch: this project is $(AdapterReleaseKey), requested $(TiaReleaseKey)." />
