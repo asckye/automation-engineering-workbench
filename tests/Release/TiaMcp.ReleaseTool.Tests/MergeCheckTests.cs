@@ -806,7 +806,7 @@ public sealed class MergeCheckTests
     [InlineData("src/PlcWorker/Program.cs")]
     [InlineData("src/Shared/ProgressHeartbeat.cs")]
     [InlineData("src/Host/Pipeline/ProgressHeartbeat.cs")]
-    [InlineData("tests/WorkerChannel/TiaMcp.WorkerChannel.TransportFixture/Program.cs")]
+    [InlineData("tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture/Program.cs")]
     [InlineData("scripts/checks/Test-FoundationTransport.py")]
     [InlineData("scripts/checks/Test-ResourceDiscovery.py")]
     [InlineData("scripts/checks/Test-StdioFraming.py")]

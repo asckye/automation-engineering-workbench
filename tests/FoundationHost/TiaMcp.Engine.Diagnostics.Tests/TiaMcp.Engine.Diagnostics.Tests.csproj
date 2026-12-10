@@ -6,8 +6,7 @@
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="FakeApi/**/*.cs" />
-    <ProjectReference Include="FakeApi/FakeApi.csproj" />
+    <ProjectReference Include="../../TestFixtures/FakeApi/FakeApi.csproj" />
     <!-- Build order only: the fixture is woven with the Release weaver below in every configuration. -->
     <ProjectReference Include="../../../eng/native-call-weaver/NativeCallWeaver.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" SetConfiguration="Configuration=Release" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;TargetFramework;RuntimeIdentifier" />
     <CustomAdditionalCompileInputs Include="../../../eng/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll" />

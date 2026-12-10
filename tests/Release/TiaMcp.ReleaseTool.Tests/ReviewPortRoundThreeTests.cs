@@ -50,10 +50,10 @@ public sealed class ReviewPortRoundThreeTests
     {
         using var tree = new StaticTree();
         tree.Write("tests/Registered/Tests.csproj", "<Project />");
-        tree.Write("tests/Fixtures/TiaMcp.Offline.Fixtures/Fixtures.csproj", "<Project />");
+        tree.Write("tests/TestFixtures/TiaMcp.Offline.Fixtures/Fixtures.csproj", "<Project />");
         tree.Write("tests/test-suites.json", """{"one":{"project":"tests/Registered/Tests.csproj"}}""");
         const string source = "class C { [Fact] void T(){} }";
-        Assert.Contains(CheckLoosening.Scan([new("tests/Fixtures/TiaMcp.Offline.Fixtures/T.cs", "tests/Registered/T.cs", source, source)],
+        Assert.Contains(CheckLoosening.Scan([new("tests/TestFixtures/TiaMcp.Offline.Fixtures/T.cs", "tests/Registered/T.cs", source, source)],
             ReviewTestSources.Create(tree.Root)), row => row.Kind == "check-file-deleted");
     }
 

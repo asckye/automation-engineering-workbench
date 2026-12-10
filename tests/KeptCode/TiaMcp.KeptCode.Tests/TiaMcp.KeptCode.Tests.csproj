@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="DefineConstants">
   <Import Project="../../Shared/Xunit.props" />
-  <Import Project="../../Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props" />
+  <Import Project="../../TestFixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props" />
   <Import Project="../../Shared/HostDomainBuild.targets" />
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -69,11 +69,11 @@
     <Compile Include="../../../src/Host/Tools/Hmi/UnifiedScreenItemsService.cs" />
     <PackageReference Include="Esprima" />
     <PackageReference Include="YamlDotNet" />
-    <Compile Include="../../Fixtures/TiaMcp.Offline.Fixtures/Oracle/**/*.cs" />
-    <Compile Include="../../Fixtures/TiaMcp.Offline.Fixtures/ToolBridgeFixture.cs" />
-    <Compile Include="../../Fixtures/TiaMcp.Offline.Fixtures/InfrastructureContractsTestsFixture.cs" />
-    <Compile Include="../../Fixtures/TiaMcp.Offline.Fixtures/HardwareContractsTestsFixture.cs" />
-    <Compile Include="../../Fixtures/TiaMcp.Offline.Fixtures/OptionalPackageContractsTestsFixture.cs" />
+    <Compile Include="../../TestFixtures/TiaMcp.Offline.Fixtures/Oracle/**/*.cs" />
+    <Compile Include="../../TestFixtures/TiaMcp.Offline.Fixtures/ToolBridgeFixture.cs" />
+    <Compile Include="../../TestFixtures/TiaMcp.Offline.Fixtures/InfrastructureContractsTestsFixture.cs" />
+    <Compile Include="../../TestFixtures/TiaMcp.Offline.Fixtures/HardwareContractsTestsFixture.cs" />
+    <Compile Include="../../TestFixtures/TiaMcp.Offline.Fixtures/OptionalPackageContractsTestsFixture.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/HmiSnapshot.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/HmiReadSafety.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/HmiScalar.Values.cs" />

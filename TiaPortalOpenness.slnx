@@ -21,7 +21,7 @@
     <Project Path="src/Workbench/App/TiaOpenness.Gui.csproj" />
   </Folder>
   <Folder Name="/Tests/KeptCode/">
-    <Project Path="tests/Fixtures/TiaMcp.Offline.Fixtures/TiaMcp.Offline.Fixtures.csproj" />
+    <Project Path="tests/TestFixtures/TiaMcp.Offline.Fixtures/TiaMcp.Offline.Fixtures.csproj" />
     <Project Path="tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj" />
   </Folder>
   <Folder Name="/Tests/Engine/">
@@ -34,18 +34,18 @@
     <Project Path="tests/FoundationHost/TiaMcp.FoundationHost.DeviceAdd.Tests/TiaMcp.FoundationHost.DeviceAdd.Tests.csproj" />
     <Project Path="tests/FoundationHost/TiaMcp.Engine.DiagnosticMembership.Tests/TiaMcp.Engine.DiagnosticMembership.Tests.csproj" />
     <Project Path="tests/FoundationHost/TiaMcp.Engine.Diagnostics.Tests/TiaMcp.Engine.Diagnostics.Tests.csproj" />
-    <Project Path="tests/FoundationHost/TiaMcp.Engine.Diagnostics.Tests/FakeApi/FakeApi.csproj" />
+    <Project Path="tests/TestFixtures/FakeApi/FakeApi.csproj" />
     <Project Path="tests/FoundationHost/TiaMcp.FoundationHost.HardwareCatalog.Tests/TiaMcp.FoundationHost.HardwareCatalog.Tests.csproj" />
     <Project Path="tests/FoundationHost/TiaMcp.Engine.Harness/TiaMcp.Engine.Harness.csproj" />
     <Project Path="tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj" />
     <Project Path="tests/FoundationHost/TiaMcp.Engine.Native.Tests/V20/TiaMcp.Engine.Native.Tests.V20.csproj" />
     <Project Path="tests/FoundationHost/TiaMcp.Engine.Native.Tests/V21/TiaMcp.Engine.Native.Tests.V21.csproj" />
-    <Project Path="tests/FoundationHost/TiaMcp.Engine.PromptRegistration.Tests/Fixture/Fixture.csproj" />
-    <Project Path="tests/FoundationHost/TiaMcp.Engine.PromptRegistration.Tests/OptionalDependency/OptionalDependency.csproj" />
+    <Project Path="tests/TestFixtures/PromptRegistration/Fixture/Fixture.csproj" />
+    <Project Path="tests/TestFixtures/PromptRegistration/OptionalDependency/OptionalDependency.csproj" />
     <Project Path="tests/FoundationHost/TiaMcp.Engine.PromptRegistration.Tests/TiaMcp.Engine.PromptRegistration.Tests.csproj" />
     <Project Path="tests/FoundationHost/TiaMcp.FoundationHost.SoftwareRead.Tests/TiaMcp.FoundationHost.SoftwareRead.Tests.csproj" />
     <Project Path="tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/TiaMcp.FoundationHost.SpecialExportShape.Tests.csproj" />
-    <Project Path="tests/WorkerChannel/TiaMcp.WorkerChannel.TransportFixture/TiaMcp.WorkerChannel.TransportFixture.csproj" />
+    <Project Path="tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture/TiaMcp.WorkerChannel.TransportFixture.csproj" />
     <Project Path="tests/FoundationHost/TiaMcp.Engine.VersionPolicy.Tests/TiaMcp.Engine.VersionPolicy.Tests.csproj" />
   </Folder>
   <Folder Name="/Tests/PlcAdapters/">
@@ -64,7 +64,7 @@
     <Project Path="eng/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj" />
     <Project Path="src/Tools/WriteGuard/TiaMcp.WriteGuard.csproj" />
     <Project Path="src/Tools/PluginLauncher/TiaMcp.PluginLauncher.csproj" />
-    <Project Path="tests/Tools/PluginHostFixture/PluginHostFixture.csproj" />
+    <Project Path="tests/TestFixtures/PluginHostFixture/PluginHostFixture.csproj" />
     <Project Path="tests/Tools/TiaMcp.ShippedTools.Tests/TiaMcp.ShippedTools.Tests.csproj" />
     <Project Path="eng/native-call-weaver/NativeCallWeaver.csproj" />
     <Project Path="third_party/TiaGitAddIn.Core/TiaGitAddIn.Core.csproj" />

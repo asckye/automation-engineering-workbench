@@ -3,11 +3,10 @@
   <PropertyGroup>
     <RootNamespace>TiaMcp.Engine.PromptRegistration.Tests</RootNamespace><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
   <ItemGroup>
-    <Compile Remove="Fixture/**/*.cs;OptionalDependency/**/*.cs" />
     <Compile Include="../../../src/ToolPipeline/ModelContextProtocol/McpPrompts.cs" Link="McpPrompts.cs" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="ModelContextProtocol" />
-    <ProjectReference Include="Fixture/Fixture.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../TestFixtures/PromptRegistration/Fixture/Fixture.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <Target Name="CopyFixture" AfterTargets="Build">
     <MSBuild Projects="@(_MSBuildProjectReferenceExistent)" Targets="GetCheckRuntime"
@@ -17,7 +16,7 @@
       <Output TaskParameter="TargetOutputs" ItemName="_FixtureRuntime" />
     </MSBuild>
     <ItemGroup>
-      <FixtureFiles Include="Fixture/bin/$(Configuration)/net10.0/PromptTest.*.dll" Condition="'$(CheckAllVariant)' == ''" />
+      <FixtureFiles Include="../../TestFixtures/PromptRegistration/Fixture/bin/$(Configuration)/net10.0/PromptTest.*.dll" Condition="'$(CheckAllVariant)' == ''" />
       <FixtureFiles Include="%(_FixtureRuntime.Source)PromptTest.*.dll" Condition="'$(CheckAllVariant)' != ''" />
     </ItemGroup>
     <Copy SourceFiles="@(FixtureFiles)" DestinationFolder="$(OutDir)fixtures" />

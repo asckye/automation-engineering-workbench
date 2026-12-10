@@ -106,12 +106,11 @@ public sealed class SafetyLoginFrameworkTests
     internal static JsonObject RunFixture(string caller, string scenario, JsonObject? request = null)
     {
         const string project = "TiaMcp.PlcWorker.FaultFixture";
-        string exe = TestPaths.WorkerFixture(project, project + ".exe", "net48");
+        string configuration = "Release";
 #if DEBUG
-        if (Environment.GetEnvironmentVariable("TIA_MCP_TEST_WORKER_FIXTURE_ROOT") == null)
-            exe = Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "tests", "WorkerChannel", project,
-                "bin", "Debug", "net48", project + ".exe");
+        configuration = "Debug";
 #endif
+        string exe = TestPaths.WorkerFixture(project, project + ".exe", "net48", configuration);
         var start = new ProcessStartInfo(exe) {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardInput = true,
             StandardOutputEncoding = new UTF8Encoding(false), StandardInputEncoding = new UTF8Encoding(false)

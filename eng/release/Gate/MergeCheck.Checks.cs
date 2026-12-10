@@ -58,7 +58,7 @@ internal static partial class MergeCheck
     {
         bool transport = plan.Wide || changes.Any(path =>
             new[] { "src/FoundationHost", "src/ToolPipeline", "src/WorkerChannel", "src/PlcWorker", "src/Shared", "src/Host", "src/Core", "eng/msbuild",
-                "src/Adapters/Diagnostics", "src/Adapters/Session", "tests/WorkerChannel/TiaMcp.WorkerChannel.TransportFixture" }.Any(dir => Under(path, dir))
+                "src/Adapters/Diagnostics", "src/Adapters/Session", "tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture" }.Any(dir => Under(path, dir))
             || path is "scripts/checks/Test-FoundationTransport.py" or "scripts/checks/Test-ResourceDiscovery.py"
                 or "scripts/checks/Test-StdioFraming.py" or "src/Adapters/Native/Session/SessionCallbackPrimitives.cs"
                 or "src/Adapters/Native/Session/SessionProcessIdentity.cs");
@@ -97,7 +97,7 @@ internal static partial class MergeCheck
         {
             Reason(plan.Builds, TransportFixtureProject, reason);
             var maxParallel = TransportParallelism(transportFallback, parallelism).ToString(CultureInfo.InvariantCulture);
-            const string fixture = "tests/WorkerChannel/TiaMcp.WorkerChannel.TransportFixture/bin/Release/net10.0/TiaMcp.WorkerChannel.TransportFixture.exe";
+            const string fixture = "tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture/bin/Release/net10.0/TiaMcp.WorkerChannel.TransportFixture.exe";
             Py("foundation-transport", "Test-FoundationTransport.py", true, "--max-parallel", maxParallel, "--host-exe", host, "--fixture", fixture,
                 "--releases", "14sp1", "15.1", "16", "17", "18", "19", "--temp-root", Path.Combine(output, "transport-temp"),
                 "--output", Path.Combine(output, "transport"));

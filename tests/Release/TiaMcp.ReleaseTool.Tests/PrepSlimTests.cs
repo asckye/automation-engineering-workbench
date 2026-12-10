@@ -56,7 +56,7 @@ public sealed class PrepSlimTests
     [Theory]
     [InlineData("src/WorkerChannel/Channel.cs", false, true)]
     [InlineData("scripts/checks/Test-FoundationTransport.py", false, true)]
-    [InlineData("tests/WorkerChannel/TiaMcp.WorkerChannel.TransportFixture/Program.cs", false, true)]
+    [InlineData("tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture/Program.cs", false, true)]
     [InlineData("docs/manuals/release.md", false, false)]
     [InlineData("src/Workbench/App/View.cs", false, false)]
     [InlineData("Directory.Build.props", false, true)]
@@ -74,7 +74,7 @@ public sealed class PrepSlimTests
         if (!selected) return;
         Assert.True(plan.Table);
         Assert.Contains("src/FoundationHost/TiaMcp.FoundationHost.csproj", plan.Builds.Keys);
-        Assert.Contains("tests/WorkerChannel/TiaMcp.WorkerChannel.TransportFixture/TiaMcp.WorkerChannel.TransportFixture.csproj", plan.Builds.Keys);
+        Assert.Contains("tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture/TiaMcp.WorkerChannel.TransportFixture.csproj", plan.Builds.Keys);
         if (all) Assert.True(plan.Suites.ContainsKey("configuration-page") && plan.Builds.ContainsKey(MergeCheck.ConfigurationProject));
         Assert.All(plan.Checks.Where(job => job.Name.StartsWith("foundation-transport", StringComparison.Ordinal)),
             job =>

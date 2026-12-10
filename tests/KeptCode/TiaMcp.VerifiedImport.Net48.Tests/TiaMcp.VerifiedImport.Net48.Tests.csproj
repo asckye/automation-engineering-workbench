@@ -14,7 +14,7 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" PrivateAssets="all" />
     <PackageReference Include="System.Text.Json" />
     <ProjectReference Include="../../../src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
-    <ProjectReference Include="../../Fixtures/TiaMcp.PlcPath.Fixture/TiaMcp.PlcPath.Fixture.csproj" Aliases="plcpathfixture" />
+    <ProjectReference Include="../../TestFixtures/TiaMcp.PlcPath.Fixture/TiaMcp.PlcPath.Fixture.csproj" Aliases="plcpathfixture" />
     <Compile Include="../../Adapters/TiaMcp.Adapters.Contracts.Tests/PlcArtifactRefusalTests.cs" />
     <Compile Include="../../Adapters/TiaMcp.Adapters.Contracts.Tests/EngineeringNotSupportedException.cs" />
     <Compile Include="../../../src/Logic/ModelContextProtocol/Builders/PlcDocumentEditing.cs" />

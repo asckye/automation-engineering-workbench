@@ -188,7 +188,7 @@ internal static class DotnetSuiteSelfTests
         var fixture = Directory.CreateDirectory(Path.Combine(directory, "fixture")).FullName;
         var collector = Directory.CreateDirectory(Path.Combine(directory, "collector")).FullName;
         foreach (string file in new[] { "TestStartBlameCollector.csproj", "TestStartBlameCollector.cs" })
-            File.Copy(Path.Combine(root, "tests/Fixtures/SuiteHang", file), Path.Combine(collector, file));
+            File.Copy(Path.Combine(root, "tests/TestFixtures/SuiteHang", file), Path.Combine(collector, file));
         var project = Path.Combine(fixture, "HangFixture.csproj");
         var settings = Path.Combine(directory, "planted.runsettings");
         File.WriteAllText(settings, """

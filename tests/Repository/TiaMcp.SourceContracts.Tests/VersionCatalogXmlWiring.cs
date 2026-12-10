@@ -9,7 +9,7 @@ public sealed partial class VersionCatalogWiring
     [Fact]
     public void FaultFixtureDoesNotPropagateSdkFixturePropertyToWorkerChannel()
     {
-        var project = XDocument.Load(Path.Combine(ROOT, "tests/WorkerChannel/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj"));
+        var project = XDocument.Load(Path.Combine(ROOT, "tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj"));
         var reference = Assert.Single(project.Descendants("ProjectReference"), node =>
             (node.Attribute("Include")?.Value ?? "").Replace('\\', '/').EndsWith("/WorkerChannel/TiaMcp.WorkerChannel.csproj", StringComparison.Ordinal));
         Assert.Equal("TiaMcpPlcWorkerSdkFixture", reference.Attribute("GlobalPropertiesToRemove")?.Value);
@@ -34,7 +34,7 @@ public sealed partial class VersionCatalogWiring
         Assert.DoesNotContain("/main:TiaMcpConfigurator.Tests", build);
         var project = XDocument.Load(Path.Combine(ROOT, "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj"));
         var linked = project.Descendants("Compile").Select(n => (n.Attribute("Include")?.Value ?? "").Replace('\\', '/')).ToArray();
-        var fixture = XDocument.Load(Path.Combine(ROOT, "tests/Fixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props"));
+        var fixture = XDocument.Load(Path.Combine(ROOT, "tests/TestFixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props"));
         var references = project.Descendants("ProjectReference").Concat(fixture.Descendants("ProjectReference"))
             .Select(n => (n.Attribute("Include")?.Value ?? "").Replace('\\', '/')).ToArray();
         Assert.Contains(references, p => p.EndsWith("/Logic/TiaMcp.Logic.csproj", StringComparison.Ordinal));

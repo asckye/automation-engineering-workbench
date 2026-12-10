@@ -28,7 +28,7 @@ internal static partial class MergeCheck
     }
 
     internal const string SourceHostProject = "src/FoundationHost/TiaMcp.FoundationHost.csproj";
-    internal const string TransportFixtureProject = "tests/WorkerChannel/TiaMcp.WorkerChannel.TransportFixture/TiaMcp.WorkerChannel.TransportFixture.csproj";
+    internal const string TransportFixtureProject = "tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture/TiaMcp.WorkerChannel.TransportFixture.csproj";
     internal const string ApiCompileProject = "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/TiaMcp.Engine.ApiCompileChecks.csproj";
     internal const string AdapterDiagnosticsProject = "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/TiaMcp.Adapters.Diagnostics.Tests.csproj";
     internal const string CampaignProgram = "scripts/checks/Test-CampaignInputs.cs";

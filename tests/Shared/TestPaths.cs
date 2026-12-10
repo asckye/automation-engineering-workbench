@@ -28,10 +28,10 @@ namespace TiaMcp.Engine.Tests.Shared
             return isolatedOutput;
         }
 
-        public static string WorkerFixture(string project, string file, string framework = "net10.0") =>
+        public static string WorkerFixture(string project, string file, string framework = "net10.0", string configuration = "Release") =>
             Environment.GetEnvironmentVariable("TIA_MCP_TEST_WORKER_FIXTURE_ROOT") is string fixtures
                 ? Path.Combine(fixtures, project, file)
-                : Path.Combine(RepositoryRoot(AppContext.BaseDirectory), "tests", "WorkerChannel", project, "bin", "Release", framework, file);
+                : Path.Combine(RepositoryRoot(AppContext.BaseDirectory), "tests", "TestFixtures", project, "bin", configuration, framework, file);
 
         // Parallel shard processes share one output directory, and their worker fixtures hash this file at startup.
         // File.WriteAllText truncates it in place, so another process could hash an empty file or be refused by the

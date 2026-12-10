@@ -32,7 +32,7 @@ internal static class FoundationHostChecks
         }
         else
         {
-            workerArgs = " --fixture " + Quote(Path.Combine(Root, "tests", "WorkerChannel", "TiaMcp.WorkerChannel.TransportFixture",
+            workerArgs = " --fixture " + Quote(Path.Combine(Root, "tests", "TestFixtures", "TiaMcp.WorkerChannel.TransportFixture",
                 "bin", "Release", "net10.0", "TiaMcp.WorkerChannel.TransportFixture.exe"));
         }
         return Process(Environment.GetEnvironmentVariable("TIA_MCP_TEST_PYTHON") ?? "python",

@@ -6,7 +6,7 @@
     <DefineConstants>$(DefineConstants);PLC_SAFETY;SAFETY_GLOBAL;SAFETY_PROGRAM;PLC_SOURCE_RESULTS;PLC_SOFTWARE_PROTECTION</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../Fixtures/TiaMcp.NativeWrites.Fixture/TiaMcp.NativeWrites.Fixture.csproj" Aliases="nativewrites" />
+    <ProjectReference Include="../TiaMcp.NativeWrites.Fixture/TiaMcp.NativeWrites.Fixture.csproj" Aliases="nativewrites" />
     <ProjectReference Include="../../../src/WorkerChannel/TiaMcp.WorkerChannel.csproj" GlobalPropertiesToRemove="TiaMcpPlcWorkerSdkFixture" />
     <ProjectReference Include="../../../src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
     <ProjectReference Include="../../../src/OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj" Aliases="plcsim" GlobalPropertiesToRemove="TiaMcpPlcWorkerSdkFixture" />
