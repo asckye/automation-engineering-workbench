@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Generation.Tests;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 using Xunit;
 using Xunit.Abstractions;
 using Server = TiaMcpServer.ModelContextProtocol.McpServer;

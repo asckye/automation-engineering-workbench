@@ -1,5 +1,4 @@
 using ModelContextProtocol.Protocol;
-using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
 using PlcSimScenario = TiaMcp.Logic.V4.Domain.PlcSimScenario;
 using ModelContextProtocol;

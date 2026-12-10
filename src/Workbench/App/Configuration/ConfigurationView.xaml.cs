@@ -112,7 +112,7 @@ namespace TiaMcpConfigurator
             this.preview = preview;
             this.serverStateDirectory = serverStateDirectory;
             Window = owner;
-            root = preview == null ? TiaOpenness.Shared.BundleLayout.RequireWorkbenchRoot(AppContext.BaseDirectory, bundleRoot) : bundleRoot;
+            root = preview == null ? TiaMcp.Core.Protocol.Locations.BundleLayout.RequireWorkbenchRoot(AppContext.BaseDirectory, bundleRoot) : bundleRoot;
             loadExistingServer = loadExisting && preview == null;
             settingsPage = Window.FindName("SettingsContent") as SettingsView
                 ?? throw new InvalidOperationException("The configuration page needs its owner's settings page.");

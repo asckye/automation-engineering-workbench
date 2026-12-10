@@ -91,8 +91,8 @@ namespace TiaMcpServer.ModelContextProtocol
                     if (pdf)
                     {
                         string root = EcosystemFiles.RepositoryRoot();
-                        string bridge = TiaOpenness.Shared.BundleLayout.RequirePath(root, "scripts/ecosystem/plc_tools_bridge.py");
-                        string python = TiaOpenness.Shared.DataLocations.Current.EcosystemPythonExecutable;
+                        string bridge = TiaMcp.Core.Protocol.Locations.BundleLayout.RequirePath(root, "scripts/ecosystem/plc_tools_bridge.py");
+                        string python = TiaMcp.Core.Protocol.Locations.DataLocations.Current.EcosystemPythonExecutable;
                         if (!Path.IsPathRooted(python) || !File.Exists(python))
                             throw new AdapterPreconditionException("Install the companion Python environment with tia install-plc-tools before requesting a " +
                                 "PDF report.",

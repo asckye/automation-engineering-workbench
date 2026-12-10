@@ -230,36 +230,40 @@ public sealed class UiSettingsTests : IDisposable
     [Fact]
     public void Settings_and_configuration_use_the_shared_data_locations()
     {
-        Assert.Equal(TiaOpenness.Shared.DataLocations.Current.UiFilePath, UiSettings.FilePath);
-        Assert.Equal(TiaOpenness.Shared.DataLocations.Current.ConfigDirectory, TiaMcpConfigurator.ConfigCore.StateDirectory);
+        Assert.Equal(TiaMcp.Core.Protocol.Locations.DataLocations.Current.UiFilePath, UiSettings.FilePath);
+        Assert.Equal(TiaMcp.Core.Protocol.Locations.DataLocations.Current.ConfigDirectory, TiaMcpConfigurator.ConfigCore.StateDirectory);
     }
 
     [Fact]
     public void Core_and_gui_share_the_process_data_root_even_after_environment_changes()
     {
-        var first = TiaOpenness.Shared.DataLocations.Current.Root;
+        var first = TiaMcp.Core.Protocol.Locations.DataLocations.Current.Root;
         string? previous = Environment.GetEnvironmentVariable("TIA_MCP_DATA_DIRECTORY");
         try
         {
             Environment.SetEnvironmentVariable("TIA_MCP_DATA_DIRECTORY", Path.GetDirectoryName(_path));
-            Assert.Equal(first, TiaOpenness.Shared.DataLocations.Current.Root);
+            Assert.Equal(first, TiaMcp.Core.Protocol.Locations.DataLocations.Current.Root);
         }
         finally { Environment.SetEnvironmentVariable("TIA_MCP_DATA_DIRECTORY", previous); }
         // Studio Core, the GUI and Logic compile no copy of their own: there is one process selection, override and log gate.
-        Assert.Equal("TiaMcp.Core.Protocol", typeof(TiaOpenness.Shared.DataLocations).Assembly.GetName().Name);
+        Assert.Equal("TiaMcp.Core.Protocol", typeof(TiaMcp.Core.Protocol.Locations.DataLocations).Assembly.GetName().Name);
         foreach (var assembly in new[] { typeof(TiaOpenness.Core.Inspection.InspectionEngine).Assembly, typeof(UiSettings).Assembly,
             System.Reflection.Assembly.Load("TiaMcp.Logic") })
-            foreach (var name in new[] { "TiaOpenness.Shared.DataLocations", "TiaOpenness.Shared.DataLocationIOException", "TiaOpenness.Shared.BundleLayout",
-                "TiaOpenness.Shared.JournalRetention", "TiaMcp.Versioning.TiaVersionCatalog", "TiaOpenness.Shared.BundleResource",
-                "TiaOpenness.Shared.BundleResourceUnavailableException", "TiaOpenness.Shared.JournalCoverage", "TiaMcp.Versioning.TiaVersionDescriptor" })
+            foreach (var name in new[] {
+                    "TiaMcp.Core.Protocol.Locations.DataLocations", "TiaMcp.Core.Protocol.Locations.DataLocationIOException",
+                        "TiaMcp.Core.Protocol.Locations.BundleLayout",
+                "TiaMcp.Core.Protocol.Locations.JournalRetention", "TiaMcp.Versioning.TiaVersionCatalog", "TiaMcp.Core.Protocol.Locations.BundleResource",
+                "TiaMcp.Core.Protocol.Locations.BundleResourceUnavailableException", "TiaMcp.Core.Protocol.Locations.JournalCoverage",
+                    "TiaMcp.Versioning.TiaVersionDescriptor" })
                 Assert.Null(assembly.GetType(name, throwOnError: false));
         // The audit chain, the approval and online-target settings and the control pipe name are compiled only in the protocol library too.
         foreach (var assembly in new[] { typeof(TiaOpenness.Core.Inspection.InspectionEngine).Assembly, typeof(UiSettings).Assembly,
             System.Reflection.Assembly.Load("TiaMcp.Logic") })
-            foreach (var name in new[] { "TiaOpenness.Shared.AuditRecord", "TiaOpenness.Shared.AuditVerificationReport", "TiaOpenness.Shared.AuditLog",
-                "TiaOpenness.Shared.AuditStartException", "TiaOpenness.Shared.AuditInvocation", "TiaOpenness.Shared.AuditCli",
-                "TiaOpenness.Shared.ApprovalSettings", "TiaOpenness.Shared.OnlineTargetSettings",
-                "TiaOpenness.Shared.OnlineTargetSettingsChangedException", "TiaOpenness.Shared.WorkbenchControlPipe" })
+            foreach (var name in new[] {
+                    "TiaMcp.Core.Protocol.Audit.AuditRecord", "TiaMcp.Core.Protocol.Audit.AuditVerificationReport", "TiaMcp.Core.Protocol.Audit.AuditLog",
+                "TiaMcp.Core.Protocol.Audit.AuditStartException", "TiaMcp.Core.Protocol.Audit.AuditInvocation", "TiaMcp.Core.Protocol.Audit.AuditCli",
+                "TiaMcp.Core.Protocol.Settings.ApprovalSettings", "TiaMcp.Core.Protocol.Settings.OnlineTargetSettings",
+                "TiaMcp.Core.Protocol.Settings.OnlineTargetSettingsChangedException", "TiaMcp.Core.Protocol.WorkbenchControlPipe" })
                 Assert.Null(assembly.GetType(name, throwOnError: false));
     }
 }

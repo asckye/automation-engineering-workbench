@@ -278,7 +278,8 @@ namespace TiaMcp.Adapters.Native.Plc
                 XDocument doc;
                 if (table != null)
                 {
-                    tempFile = Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory, "tia-mcp-wt-" + Guid.NewGuid().ToString("N") + ".xml");
+                    tempFile = Path
+                        .Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory, "tia-mcp-wt-" + Guid.NewGuid().ToString("N") + ".xml");
                     if (File.Exists(tempFile)) File.Delete(tempFile);
                     WatchNative.Export(table, new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(tempFile)), ExportOptions.None);
                     doc = SafeXml.LoadDocument(tempFile);
@@ -292,7 +293,8 @@ namespace TiaMcp.Adapters.Native.Plc
                 }
                 var action = WatchTableEntryXml.Upsert(doc, address, modifyValue, triggerName);
                 meta["rowAction"] = action;
-                tempFile ??= Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory, "tia-mcp-wt-" + Guid.NewGuid().ToString("N") + ".xml");
+                tempFile ??= Path
+                    .Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory, "tia-mcp-wt-" + Guid.NewGuid().ToString("N") + ".xml");
                 doc.Save(tempFile);
 
                 meta["mayHaveChanged"] = true; MutationStarted = true;

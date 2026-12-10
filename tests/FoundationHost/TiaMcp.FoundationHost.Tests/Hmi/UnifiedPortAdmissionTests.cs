@@ -447,7 +447,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
                 ["success"] = true, ["operationSuccess"] = true, ["mayHaveChanged"] = !(bool)args["dryRun"]!, ["tagCount"] = 2 } } };
         }, () => "C:/Fixture.ap21");
         var tool = new Host.UnifiedEngineeringTools(service);
-        var texts = TiaMcp.Logic.V4.V4Json.Deserialize<TiaMcp.Logic.V4.Inputs.AttributeMap<TiaMcp.Logic.V4.Inputs.AttributeMap<string>>>(
+        var texts = TiaMcp.Core.Protocol.V4.V4Json.Deserialize<TiaMcp.Logic.V4.Inputs.AttributeMap<TiaMcp.Logic.V4.Inputs.AttributeMap<string>>>(
             "{\"EventText\":{\"en-US\":\"Alarm\",\"zh-CN\":\"报警\"}}");
         var preview = tool.ManageUnifiedEngineeringObjectV4("HMI_RT_1", "discreteAlarms", "Alarm", "create", texts: texts);
         Assert.True((bool)preview.StructuredContent!["ok"]!, preview.StructuredContent.ToJsonString());
@@ -958,8 +958,8 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         arguments[parameter] = JsonNode.Parse("[{\"property\":\"Parent\"}]");
         var error = invoker.Bind(name, new TiaMcp.Logic.V4.Inputs.ToolArguments(JsonSerializer.SerializeToElement(arguments)), out var call);
         Assert.NotNull(error);
-        Assert.Equal(TiaMcp.Logic.V4.ErrorCode.InvalidArgument, error!.Code);
-        Assert.Equal("/" + parameter, Assert.IsType<TiaMcp.Logic.V4.InvalidArgumentDetails>(error.Details).Parameter);
+        Assert.Equal(TiaMcp.Core.Protocol.V4.ErrorCode.InvalidArgument, error!.Code);
+        Assert.Equal("/" + parameter, Assert.IsType<TiaMcp.Core.Protocol.V4.InvalidArgumentDetails>(error.Details).Parameter);
         Assert.Contains("Expected an array", error.Message);
         Assert.Null(call);
         Assert.Equal(0, worker.Calls);
@@ -1048,10 +1048,10 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         using var context = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
             new TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = catalog, Invoker = invoker });
         var previousWait = Host.McpServer.ApprovalWaitOverrideForTests;
-        var previousSettings = TiaOpenness.Shared.ApprovalSettings.Load(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
-        new TiaOpenness.Shared.ApprovalSettings(true, 1).Save(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
+        var previousSettings = TiaMcp.Core.Protocol.Settings.ApprovalSettings.Load(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
+        new TiaMcp.Core.Protocol.Settings.ApprovalSettings(true, 1).Save(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
         Task<TiaOpenness.Shared.ApprovalOutcome> Wait(TiaOpenness.Shared.PendingApproval pending,
-            TiaOpenness.Shared.ApprovalSettings settings, CancellationToken token)
+            TiaMcp.Core.Protocol.Settings.ApprovalSettings settings, CancellationToken token)
         {
             waits++;
             Assert.Equal(0, worker.Applies);
@@ -1074,7 +1074,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
             if (arguments.ContainsKey(field)) arguments[field] = input;
         foreach (string parameter in new[] { "directory", "exportDirectory", "sourceDirectory" })
             if (arguments.ContainsKey(parameter)) arguments[parameter] = action == "export"
-                ? TiaOpenness.Shared.DataLocations.Current.OutputRoot : directory;
+                ? TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot : directory;
         if (name == "ExchangeUnifiedScriptModules")
         {
             var script = Path.Combine(directory, arguments["fileName"]!.GetValue<string>());
@@ -1082,7 +1082,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
             File.WriteAllText(Path.ChangeExtension(script, ".yml"), "Name: Status\n");
         }
         if (arguments.ContainsKey("destinationDirectory"))
-            arguments["destinationDirectory"] = Path.Combine(TiaOpenness.Shared.DataLocations.Current.OutputRoot, "new-output");
+            arguments["destinationDirectory"] = Path.Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot, "new-output");
         // Release 19 calls the raw Foundation tool, below the wrapper that adapts canonical names.
         if (release == "19") arguments = TiaMcp.Logic.V4.CanonicalToolParameters.LegacyArguments(name, arguments);
         try
@@ -1114,7 +1114,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         finally
         {
             Host.McpServer.ApprovalWaitOverrideForTests = previousWait;
-            previousSettings.Save(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
+            previousSettings.Save(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
             Assert.StartsWith(Path.GetFullPath(AppContext.BaseDirectory), Path.GetFullPath(directory), StringComparison.OrdinalIgnoreCase);
             Directory.Delete(directory, true);
         }

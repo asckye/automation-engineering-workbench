@@ -9,6 +9,7 @@ using Siemens.Engineering.SW.Blocks;
 using Siemens.Engineering.Library.Types;
 using TiaMcp.Adapters.Contracts;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 using Documents = TiaMcp.Adapters.Native.Plc.PlcDocumentPrimitives;
 
 namespace TiaMcp.Adapters.Native.Plc

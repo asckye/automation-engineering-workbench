@@ -7,7 +7,7 @@ using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 
 namespace TiaMcpServer.ModelContextProtocol
@@ -193,7 +193,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 var row = BatchRow(rows.Count, name, result);
                 if (!issued)
                 {
-                    using var audit = TiaOpenness.Shared.AuditInvocation.Begin(true, McpServer.InvocationHostTag, ReleaseKey, name, requestId);
+                    using var audit = TiaMcp.Core.Protocol.Audit.AuditInvocation.Begin(true, McpServer.InvocationHostTag, ReleaseKey, name, requestId);
                     audit?.Complete(ResultBody(result)?.ToJsonString());
                 }
                 // An unreadable target result must never make the parent successful.
@@ -296,7 +296,8 @@ namespace TiaMcpServer.ModelContextProtocol
         private static JsonObject BatchRow(int index, string target, CallToolResult result)
         {
             var body = ResultBody(FinishApproval(result, null,
-            McpApprovalContext.Value && IsWriteTool(target) && !TiaOpenness.Shared.ApprovalSettings.Load(TiaOpenness.Shared.ApprovalSettings.SettingsPath)
+            McpApprovalContext.Value && IsWriteTool(target) && !TiaMcp.Core.Protocol.Settings.ApprovalSettings
+                .Load(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath)
                 .Enabled));
             if (body?["error"] is JsonObject error && (string?)error["code"] == "INVALID_ARGUMENT")
                 body["error"] = JsonNode.Parse(V4Json.Serialize(InvalidArgumentDetails.Prefix(V4Json.Deserialize<Error>(error.ToJsonString()),

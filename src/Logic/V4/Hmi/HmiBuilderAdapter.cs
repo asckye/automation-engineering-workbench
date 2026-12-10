@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using TiaMcp.Core.Protocol.V4;
 
 namespace TiaMcp.Logic.V4.Hmi
 {

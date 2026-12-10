@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using TiaMcp.Versioning;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Core.Protocol.Locations
 {
 #if TIA_CORE_PROTOCOL
     public enum BundleResource

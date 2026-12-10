@@ -50,7 +50,7 @@ public sealed class PlcCrossReferenceAnalysisTests
         {
             var inner = new ConsentFileTool();
             int approvals = 0;
-            var wrapper = new FoundationV4Tool(inner, release, () => new TiaOpenness.Shared.ApprovalSettings(approvalEnabled, 1),
+            var wrapper = new FoundationV4Tool(inner, release, () => new TiaMcp.Core.Protocol.Settings.ApprovalSettings(approvalEnabled, 1),
                 (_, _, _) => { approvals++; throw new InvalidOperationException("Consent must never reach approval."); });
             var request = new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, ConsentServerProxy>()) {
                 Params = new CallToolRequestParams { Name = inner.ProtocolTool.Name, Arguments = new Dictionary<string, JsonElement> {
@@ -72,7 +72,7 @@ public sealed class PlcCrossReferenceAnalysisTests
             n => n.Contains("CrossReference", StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain(Enum.GetNames<TiaMcp.Core.Protocol.WorkbenchPage>(), n => n.Contains("Settings", StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain(Enum.GetNames<TiaMcp.Core.Protocol.WorkbenchPrefillForm>(), n => n.Contains("Settings", StringComparison.OrdinalIgnoreCase));
-        foreach (var type in new[] { typeof(TiaMcp.Core.Protocol.WorkbenchControlRequest), typeof(TiaOpenness.Shared.ApprovalSettings) })
+        foreach (var type in new[] { typeof(TiaMcp.Core.Protocol.WorkbenchControlRequest), typeof(TiaMcp.Core.Protocol.Settings.ApprovalSettings) })
             Assert.DoesNotContain(type.GetProperties(), p => p.Name.Contains("CrossReference", StringComparison.OrdinalIgnoreCase));
         string name = "native-cross-references-" + Guid.NewGuid().ToString("N") + ".settings";
         string file = Path.Combine(Path.GetTempPath(), "approval.settings.sessions", name);
@@ -91,7 +91,7 @@ public sealed class PlcCrossReferenceAnalysisTests
     public void Operator_snapshot_omits_consent_and_creates_no_session_record()
     {
         using var session = new HostSession("21", "fixture", false, [], [], () => new JsonObject(), () => { });
-        string record = Path.Combine(TiaOpenness.Shared.ApprovalSettings.SettingsPath + ".sessions",
+        string record = Path.Combine(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath + ".sessions",
             "native-cross-references-" + session.SessionKey + ".settings");
         Assert.False(session.Snapshot().ContainsKey("nativeCrossReferencesAllowed"));
         Assert.False(File.Exists(record));
@@ -384,8 +384,8 @@ public sealed class PlcCrossReferenceAnalysisTests
             if (successful > 0) Assert.Equal(successful, (int)result["analysis"]!["indexedBlocks"]!);
             var envelope = PlcCrossReferenceAnalysis.Result("21", "partial-query", result);
             Assert.False(envelope.Ok);
-            Assert.Equal(successful == 0 ? TiaMcp.Logic.V4.Outcome.ReadFailed : TiaMcp.Logic.V4.Outcome.Partial, envelope.Meta.Outcome);
-            Assert.Equal(successful == 0 ? TiaMcp.Logic.V4.ErrorCode.IoFailed : TiaMcp.Logic.V4.ErrorCode.PartialFailure, envelope.Error!.Code);
+            Assert.Equal(successful == 0 ? TiaMcp.Core.Protocol.V4.Outcome.ReadFailed : TiaMcp.Core.Protocol.V4.Outcome.Partial, envelope.Meta.Outcome);
+            Assert.Equal(successful == 0 ? TiaMcp.Core.Protocol.V4.ErrorCode.IoFailed : TiaMcp.Core.Protocol.V4.ErrorCode.PartialFailure, envelope.Error!.Code);
         }
         finally { Directory.Delete(directory, true); }
     }
@@ -407,8 +407,8 @@ public sealed class PlcCrossReferenceAnalysisTests
             Assert.Single(result["analysis"]!["failures"]!.AsArray());
             var envelope = PlcCrossReferenceAnalysis.Result("21", "partial-index", result);
             Assert.False(envelope.Ok);
-            Assert.Equal(TiaMcp.Logic.V4.Outcome.Partial, envelope.Meta.Outcome);
-            Assert.Equal(TiaMcp.Logic.V4.ErrorCode.PartialFailure, envelope.Error!.Code);
+            Assert.Equal(TiaMcp.Core.Protocol.V4.Outcome.Partial, envelope.Meta.Outcome);
+            Assert.Equal(TiaMcp.Core.Protocol.V4.ErrorCode.PartialFailure, envelope.Error!.Code);
         }
         finally { Directory.Delete(directory, true); }
     }
@@ -427,7 +427,7 @@ public sealed class PlcCrossReferenceAnalysisTests
             Assert.Contains("Not queried or partial never means zero references", (string)result["scope"]!);
             var envelope = PlcCrossReferenceAnalysis.Result("21", "unindexed-query", result);
             Assert.False(envelope.Ok);
-            Assert.Equal(TiaMcp.Logic.V4.Outcome.ReadFailed, envelope.Meta.Outcome);
+            Assert.Equal(TiaMcp.Core.Protocol.V4.Outcome.ReadFailed, envelope.Meta.Outcome);
         }
         finally { Directory.Delete(directory, true); }
     }
@@ -453,12 +453,12 @@ public sealed class PlcCrossReferenceAnalysisTests
         Assert.True((bool)report["exportComplete"]!);
         Assert.False((bool)report["coverageComplete"]!);
         Assert.Equal(2, (int)report["analysis"]!["indexedBlocks"]!);
-        Assert.StartsWith(TiaOpenness.Shared.DataLocations.Current.ReportsDirectory, (string)report["exportDirectory"]!);
+        Assert.StartsWith(TiaMcp.Core.Protocol.Locations.DataLocations.Current.ReportsDirectory, (string)report["exportDirectory"]!);
         var envelope = PlcCrossReferenceAnalysis.Result("21", "completed-query", report);
         Assert.True(envelope.Ok);
-        Assert.Equal(TiaMcp.Logic.V4.Completeness.Partial, envelope.Meta.Completeness);
-        Assert.Contains(envelope.Meta.Warnings, warning => warning.Code == TiaMcp.Logic.V4.WarningCode.UnverifiedBehavior);
-        Assert.Contains(envelope.Meta.Warnings, warning => warning.Code == TiaMcp.Logic.V4.WarningCode.IncompleteData);
+        Assert.Equal(TiaMcp.Core.Protocol.V4.Completeness.Partial, envelope.Meta.Completeness);
+        Assert.Contains(envelope.Meta.Warnings, warning => warning.Code == TiaMcp.Core.Protocol.V4.WarningCode.UnverifiedBehavior);
+        Assert.Contains(envelope.Meta.Warnings, warning => warning.Code == TiaMcp.Core.Protocol.V4.WarningCode.IncompleteData);
     }
 
     [Theory]

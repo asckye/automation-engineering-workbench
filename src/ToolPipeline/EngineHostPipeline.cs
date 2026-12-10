@@ -90,7 +90,7 @@ namespace TiaMcp.FoundationHost
         internal GenerationExecutionSession Generation { get; } = new();
         internal string? HttpSessionId;
         internal string? ExportDirectory;
-        internal Func<string?> OutputRoot = () => TiaOpenness.Shared.DataLocations.Current.OutputRoot;
+        internal Func<string?> OutputRoot = () => TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot;
         private readonly object exportDirectoryGate = new();
         private readonly string exportSession = Guid.NewGuid().ToString("N");
         private bool exportDirectoryPrepared;
@@ -238,7 +238,7 @@ namespace TiaMcp.FoundationHost
             var online = new TiaMcp.Adapters.Contracts.OnlineRequest { Operation = name, TargetIpAddress = target };
             if (TiaMcp.Adapters.Contracts.OnlineCapabilities.Unsupported(EngineHostConfiguration.ReleaseKey, online) != null) return null;
             TiaMcp.Adapters.Contracts.OnlineTargetList? targets;
-            try { targets = TiaOpenness.Shared.OnlineTargetSettings.Load(TiaOpenness.Shared.OnlineTargetSettings.SettingsPath); }
+            try { targets = TiaMcp.Core.Protocol.Settings.OnlineTargetSettings.Load(TiaMcp.Core.Protocol.Settings.OnlineTargetSettings.SettingsPath); }
             catch (Exception) /* swallow(env-probe): normal admission below produces the typed invalid-list refusal before any worker call. */ { return null; }
             if (TiaMcp.Adapters.Contracts.OnlineTargetPolicy.Refusal(online, targets) != null) return null;
             JsonObject? instances = null;

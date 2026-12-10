@@ -235,7 +235,7 @@ namespace TiaMcp.Adapters
                         try
                         {
                             recovery = ExportPolicy.SingleImportRecovery(targets(document).Select(target => target.Backup),
-                                PlcBatchImportRecovery.Directory, TiaOpenness.Shared.DataLocations.Current.RecoveryAttemptedPath);
+                                PlcBatchImportRecovery.Directory, TiaMcp.Core.Protocol.Locations.DataLocations.Current.RecoveryAttemptedPath);
                         }
                         catch (Exception error) when (error is not AdapterPreconditionException { ParamName: "groupPath" or "softwarePath" })
                         {
@@ -284,7 +284,7 @@ namespace TiaMcp.Adapters
                         ex.Data["recoveryStatus"] = recovery.Status;
                         ex.Data["recoveryWarning"] = recovery.Warning;
                         ex.Data["recoverySkipped"] = recovery.Skipped.ToArray();
-                        ex.Data["attemptedPath"] = TiaOpenness.Shared.DataLocations.Current.RecoveryAttemptedPath;
+                        ex.Data["attemptedPath"] = TiaMcp.Core.Protocol.Locations.DataLocations.Current.RecoveryAttemptedPath;
                     }
                     throw;
                 }

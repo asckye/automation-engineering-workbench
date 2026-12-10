@@ -4,9 +4,10 @@ using System.IO;
 using System.Text.Json;
 using System.Threading;
 using TiaMcp.Core.Security;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.Locations;
+using TiaMcp.Core.Protocol.V4;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Core.Protocol.Audit
 {
     public sealed class AuditStartException : IOException
     {

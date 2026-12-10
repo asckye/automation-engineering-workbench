@@ -5,7 +5,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol;
 
 namespace TiaOpenness.Gui.ControlChannel;

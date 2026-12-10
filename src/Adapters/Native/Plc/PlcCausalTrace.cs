@@ -59,7 +59,8 @@ namespace TiaMcp.Adapters.Native.Plc
             var codeBlocks = blocks.Where(b => !(b is DataBlock)).ToList();
             data["scannedBlockCount"] = codeBlocks.Count;
 
-            var tmpDir = Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory, "tia_trace_" + Guid.NewGuid().ToString("N").Substring(0, 8));
+            var tmpDir = Path
+                .Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory, "tia_trace_" + Guid.NewGuid().ToString("N").Substring(0, 8));
             Directory.CreateDirectory(tmpDir);
 
             var writeSites = new List<object?>();

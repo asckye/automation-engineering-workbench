@@ -19,7 +19,7 @@ using TiaOpenness.Gui.Services;
 using TiaOpenness.Gui.Settings;
 using TiaOpenness.Gui.Themes;
 using TiaOpenness.Gui.ViewModels;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Audit;
 using Xunit;
 using static TiaOpenness.Gui.Tests.WorkbenchRenderFeaturePagesTests;
 

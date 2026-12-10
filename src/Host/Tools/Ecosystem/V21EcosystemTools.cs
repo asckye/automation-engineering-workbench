@@ -33,7 +33,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (offset < 0 || limit < 1 || limit > 100) throw new ArgumentException("offset >=0; limit 1..100.");
                 const string resource = "TiaMcp.V21Ecosystem.json";
                 using var stream = typeof(V21EcosystemTools).Assembly.GetManifestResourceStream(resource)
-                    ?? throw new TiaOpenness.Shared.BundleResourceUnavailableException(resource);
+                    ?? throw new TiaMcp.Core.Protocol.Locations.BundleResourceUnavailableException(resource);
                 using var reader = new StreamReader(stream);
                 var catalog = EcosystemFiles.ParseBundledObject(reader.ReadToEnd(), resource);
                 var rows = catalog["entries"]!.AsArray().Where(n => (source == "all" || n!["sourceKind"]!.GetValue<string>() == source)
@@ -111,7 +111,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (!Path.IsPathRooted(filePath) || !File.Exists(filePath)) throw new ArgumentException("Existing absolute filePath required.");
                 if (timeoutSeconds < 1 || timeoutSeconds > 60) throw new ArgumentException("timeoutSeconds 1..60 required.");
                 var root = EcosystemFiles.RepositoryRoot();
-                var bridge = TiaOpenness.Shared.BundleLayout.RequirePath(root, "scripts/ecosystem/simaticml_decode_bridge.py");
+                var bridge = TiaMcp.Core.Protocol.Locations.BundleLayout.RequirePath(root, "scripts/ecosystem/simaticml_decode_bridge.py");
                 var python = TiaMcp.Logic.ModelContextProtocol.DecoderRuntime.Require(root);
                 var run = await EcosystemFiles
                     .Run(python, new[] { "-I", "-S", "-B", "-X", "utf8", bridge }, root, new JsonObject { ["filePath"] = filePath }.ToJsonString(),
@@ -129,8 +129,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 string message = ok ? "Analysis-only decoded logic; do not import this output." : DecoderFailureMessage(data);
                 return new ResponseMessage { Message = message, Meta = meta };
             } catch (TiaMcp.Logic.ModelContextProtocol.DecoderRuntimeException) { throw; }
-            catch (TiaOpenness.Shared.BundleResourceUnavailableException) { throw; }
-            catch (TiaOpenness.Shared.DataLocationIOException) { throw; }
+            catch (TiaMcp.Core.Protocol.Locations.BundleResourceUnavailableException) { throw; }
+            catch (TiaMcp.Core.Protocol.Locations.DataLocationIOException) { throw; }
             catch (Exception ex) { meta["error"] = ex.Message; return new ResponseMessage { Message = "Decode failed: " + ex.Message, Meta = meta }; }
         }
 
@@ -138,7 +138,8 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             const string fallback = "Decode refused or failed.";
             if (!data.TryGetPropertyValue("error", out var error)) return fallback;
-            string reason = TiaMcp.Adapters.Contracts.NativeFailureText.BoundedMessage((string?)error ?? "", TiaMcp.Logic.V4.NativeFailureDiagnostics.Text);
+            string reason = TiaMcp.Adapters.Contracts.NativeFailureText
+                .BoundedMessage((string?)error ?? "", TiaMcp.Core.Protocol.V4.NativeFailureDiagnostics.Text);
             data["error"] = reason;
             return reason.Length == 0 ? fallback : "Decode refused or failed: " + reason;
         }

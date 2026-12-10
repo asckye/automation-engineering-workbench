@@ -10,7 +10,8 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml;
 using System.Xml.Linq;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.Locations;
+using TiaMcp.Core.Protocol.V4;
 using TiaOpenness.Shared;
 
 namespace TiaMcp.Logic.ModelContextProtocol

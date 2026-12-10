@@ -55,8 +55,8 @@ namespace TiaMcpConfigurator
         public static string? InstalledPackage(string root) { return DeliveryField(root, "package"); }
         private static string? DeliveryField(string root, string name)
         {
-            root = TiaOpenness.Shared.BundleLayout.RequireWorkbenchRoot(AppContext.BaseDirectory, root);
-            string path = TiaOpenness.Shared.BundleLayout.RequirePath(root, "manifest/delivery.json");
+            root = TiaMcp.Core.Protocol.Locations.BundleLayout.RequireWorkbenchRoot(AppContext.BaseDirectory, root);
+            string path = TiaMcp.Core.Protocol.Locations.BundleLayout.RequirePath(root, "manifest/delivery.json");
             try
             {
                 var json = ConfigCore.Json().Deserialize<Dictionary<string, object>>(File.ReadAllText(path));
@@ -67,14 +67,14 @@ namespace TiaMcpConfigurator
         }
         public static string UpdaterPath(string root)
         {
-            root = TiaOpenness.Shared.BundleLayout.RequireWorkbenchRoot(AppContext.BaseDirectory, root);
-            return TiaOpenness.Shared.BundleLayout.RequirePath(root, UpdaterRelativePath.Replace('\\', '/'));
+            root = TiaMcp.Core.Protocol.Locations.BundleLayout.RequireWorkbenchRoot(AppContext.BaseDirectory, root);
+            return TiaMcp.Core.Protocol.Locations.BundleLayout.RequirePath(root, UpdaterRelativePath.Replace('\\', '/'));
         }
         // The source repository also carries manifest\delivery.json and the updater; updating there would overwrite
         // tracked files, so the button is disabled for both a checkout and a worktree.
         public static bool IsSourceRepository(string root)
         {
-            return TiaOpenness.Shared.BundleLayout.IsSourceCheckout(root);
+            return TiaMcp.Core.Protocol.Locations.BundleLayout.IsSourceCheckout(root);
         }
 
         // Numeric MAJOR.MINOR.PATCH comparison; a leading "v" is ignored; unparsable or empty sorts lowest. When either side is a
@@ -222,10 +222,12 @@ namespace TiaMcpConfigurator
         {
             var list = new List<string>();
             var names = TiaMcp.Versioning.TiaVersionCatalog.Runnable
-                .Select(release => Path.GetFileNameWithoutExtension(TiaOpenness.Shared.BundleLayout.GetProduct(release.Key).Executable)).Distinct().ToList();
+                .Select(release => Path.GetFileNameWithoutExtension(TiaMcp.Core.Protocol.Locations.BundleLayout.GetProduct(release.Key).Executable)).Distinct()
+                    .ToList();
             names
                 .AddRange(TiaMcp.Versioning.TiaVersionCatalog.Runnable
-                    .Select(release => Path.GetFileNameWithoutExtension(TiaOpenness.Shared.BundleLayout.GetProduct(release.Key).WorkerExecutable)).Distinct());
+                    .Select(release => Path.GetFileNameWithoutExtension(TiaMcp.Core.Protocol.Locations.BundleLayout.GetProduct(release.Key).WorkerExecutable))
+                        .Distinct());
             names.AddRange(new[] { "TiaMcp.Engine.V20", "TiaMcp.Engine.V21" });
             string? boundary = string.IsNullOrWhiteSpace(root) ? null : Path.GetFullPath(root).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
             foreach (string name in names.Distinct())
@@ -245,7 +247,7 @@ namespace TiaMcpConfigurator
         }
         public static ProcessStartInfo Launch(string root, int waitForPid)
         {
-            root = TiaOpenness.Shared.BundleLayout.RequireWorkbenchRoot(AppContext.BaseDirectory, root);
+            root = TiaMcp.Core.Protocol.Locations.BundleLayout.RequireWorkbenchRoot(AppContext.BaseDirectory, root);
             if (IsSourceRepository(root)) throw new InvalidOperationException(Loc.Current["Config.CannotUpdateSource"]);
             return new ProcessStartInfo(UpdaterPath(root), LaunchArguments(UpdaterPath(root), root, waitForPid)) {
                 UseShellExecute = true, WorkingDirectory = root };

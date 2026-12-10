@@ -83,7 +83,7 @@ internal static class Program
                 engine.InvalidateUncertainShutdown, engine.Dispose,
                 () => { engine.Disconnect(); dispatcher.EndSharedSession(); }, () => engine.CanDetachOnUncertainShutdown);
             recovery.InstallProcessLossObserver();
-            using var session = new FoundationProcessLease(() => TiaOpenness.Shared.DataLocations.Current.LeasesDirectory,
+            using var session = new FoundationProcessLease(() => TiaMcp.Core.Protocol.Locations.DataLocations.Current.LeasesDirectory,
                 request => recovery.Dispatch(request, dispatcher.Dispatch),
                 () => dispatcher.State.IsAttached, () => dispatcher.Detached, () => dispatcher.SessionOutcome.Uncertain,
                 recovery.DisposeSession, recovery.Synchronize,
@@ -145,7 +145,7 @@ internal static class Program
                     var response = dispatcher.ReadManagedObservation(request) ?? session.Dispatch(request);
                     journal?.Complete();
                     return response.Failure != null ? response : ChannelResponse.WithSpill(response.ResultJson,
-                        () => WorkerReplySpill.Write(TiaOpenness.Shared.DataLocations.Current.WorkerSpillsDirectory, response.ResultJson));
+                        () => WorkerReplySpill.Write(TiaMcp.Core.Protocol.Locations.DataLocations.Current.WorkerSpillsDirectory, response.ResultJson));
                 }
                 finally { hostRequestId = null; }
             });

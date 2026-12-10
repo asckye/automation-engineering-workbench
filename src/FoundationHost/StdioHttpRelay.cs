@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Core.Security;
-using TiaOpenness.Shared;
 
 namespace TiaMcp.FoundationHost;
 

@@ -2,7 +2,7 @@ using System.Globalization;
 using System.ComponentModel;
 using System.Windows;
 using TiaOpenness.Gui.Localization;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 using System;
 using System.Collections.Generic;
 using System.IO;

@@ -182,7 +182,7 @@ public partial class SettingsView
             NotifySettings(ToastKind.Success, LocalizedText.Key("Toast.Saved"));
             return true;
         }
-        catch (TiaOpenness.Shared.OnlineTargetSettingsChangedException) /* swallow(privacy): report a fixed reload prompt without file contents. */
+        catch (TiaMcp.Core.Protocol.Settings.OnlineTargetSettingsChangedException) /* swallow(privacy): report a fixed reload prompt without file contents. */
         {
             TargetEditor.IsEnabled = false;
             ShowSafetyError("Settings.TargetsChanged");

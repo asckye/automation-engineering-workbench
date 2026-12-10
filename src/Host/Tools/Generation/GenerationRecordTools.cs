@@ -8,8 +8,7 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Logic.Generation;
-using TiaMcp.Logic.V4;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.V4;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

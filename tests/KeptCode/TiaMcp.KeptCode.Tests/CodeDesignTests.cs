@@ -5,7 +5,6 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
-using TiaMcp.Logic.V4;
 using TiaMcpServer.ModelContextProtocol;
 using TiaOpenness.Shared;
 using Xunit;

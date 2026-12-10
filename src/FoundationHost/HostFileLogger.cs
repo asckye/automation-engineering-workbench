@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Logging;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 
 namespace TiaMcp.FoundationHost;
 

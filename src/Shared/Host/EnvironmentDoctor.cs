@@ -262,7 +262,7 @@ namespace TiaMcpServer.Runtime
                 {
                     using var process = System.Diagnostics.Process.GetCurrentProcess();
                     var own = process.MainModule!.FileName;
-                    string path = TiaOpenness.Shared.BundleLayout.RequireEngine(key, Path.GetDirectoryName(own)!);
+                    string path = TiaMcp.Core.Protocol.Locations.BundleLayout.RequireEngine(key, Path.GetDirectoryName(own)!);
                     return string.Equals(Path.GetFullPath(path), Path.GetFullPath(own), StringComparison.OrdinalIgnoreCase) ? null : path;
                 }
                 catch (IOException) /* swallow(env-probe): a missing bundle or executable leaves the sibling unavailable. */ { return null; }

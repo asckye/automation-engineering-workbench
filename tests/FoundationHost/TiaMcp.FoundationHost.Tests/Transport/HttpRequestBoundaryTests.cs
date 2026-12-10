@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using TiaMcp.Core.Security;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Audit;
 using Xunit;
 using Xunit.Abstractions;
 using Boundary = TiaMcp.FoundationHost.HttpRequestBoundary;

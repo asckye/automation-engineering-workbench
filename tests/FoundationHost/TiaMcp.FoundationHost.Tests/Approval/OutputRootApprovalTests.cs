@@ -6,6 +6,8 @@ using TiaMcp.Core.Security;
 using TiaMcp.Logic.V4;
 using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
+using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol;
 

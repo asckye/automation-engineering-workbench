@@ -4,6 +4,7 @@ using ModelContextProtocol.Protocol;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using Xunit;
 using Engine = TiaMcp.FoundationHost;
 using Host = TiaMcpServer.ModelContextProtocol;

@@ -6,6 +6,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcpServer.ModelContextProtocol;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Audit;
 using Xunit;
 
 public sealed partial class PipelineTests

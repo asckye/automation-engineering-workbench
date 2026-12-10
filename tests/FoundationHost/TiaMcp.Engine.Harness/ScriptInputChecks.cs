@@ -12,7 +12,7 @@ internal static class ScriptInputChecks
     {
         const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance;
         var schemaType = Program.FindServerType(engine, "TiaMcp.Logic.V4.Inputs.InputSchema");
-        var parse = Program.FindServerType(engine, "TiaMcp.Logic.V4.V4Json").GetMethod("ParseInput", flags)!;
+        var parse = Program.FindServerType(engine, "TiaMcp.Core.Protocol.V4.V4Json").GetMethod("ParseInput", flags)!;
         var schemas = JsonNode.Parse(File.ReadAllText(catalogPath))!.AsArray().ToDictionary(t => (string)t!["name"]!, t =>
             Activator.CreateInstance(schemaType, new[] { parse.Invoke(null, new object[] { t!["inputSchema"]!.ToJsonString() }) })!);
         string release = Program.ReleaseKey(engine);

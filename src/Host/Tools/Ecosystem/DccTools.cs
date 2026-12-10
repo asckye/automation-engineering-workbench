@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Logic.V4.Domain;
 using ModelContextProtocol.Protocol;

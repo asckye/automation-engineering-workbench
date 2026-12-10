@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using HostParameters = TiaMcp.FoundationHost.CanonicalParameterTool;
 using NativeDevice = adaptertests::Siemens.Engineering.HW.Device;
 using NativeItem = adaptertests::Siemens.Engineering.HW.DeviceItem;

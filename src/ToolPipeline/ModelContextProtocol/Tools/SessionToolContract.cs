@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
 
 namespace TiaMcpServer.ModelContextProtocol
@@ -43,7 +44,7 @@ namespace TiaMcpServer.ModelContextProtocol
             bool priorMutation = TiaOpenness.Shared.HostFailurePolicy.PriorMutation(exception);
             if (priorMutation) nativeCallIssued = true;
             else if (writes && TiaOpenness.Shared.HostFailurePolicy.KnownNoMutation(exception)) nativeCallIssued = false;
-            if (!priorMutation && exception is TiaOpenness.Shared.BundleResourceUnavailableException resource)
+            if (!priorMutation && exception is TiaMcp.Core.Protocol.Locations.BundleResourceUnavailableException resource)
                 return Result(tool, null, new Error(resource.Message, new ResourceUnavailableDetails(resource.Resource)),
                     Outcome.RejectedBeforeOperation, Completeness.None, writes, current);
             var kind = TiaOpenness.Shared.HostFailurePolicy.Classify(exception, !writes || nativeCallIssued, !writes, nativeRead: nativeCallIssued);

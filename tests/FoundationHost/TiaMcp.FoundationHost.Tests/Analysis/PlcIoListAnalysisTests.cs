@@ -5,7 +5,7 @@ using System.Xml.Linq;
 using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.Exchange;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 using Xunit;
 using SlotFixture = adaptertests::TiaMcp.Adapters.Contracts.Tests.HardwareSlotResolutionTests;
 

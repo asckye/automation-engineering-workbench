@@ -65,7 +65,8 @@ public sealed class WorkbenchEnvironmentChecksTests
     {
         var fixture = new ProbeFixture();
         if (id == "installations") fixture.Report.Installations.Clear();
-        else if (id is "membership" or "framework" or "openness-readiness") fixture.Report.Checks.Single(c => c.Id == (id == "membership" ? "TIA-GROUP" : id == "framework" ? "ENV-NETFX" : "TIA-INSTALL")).Status = CheckStatus.Fail;
+        else if (id is "membership" or "framework" or "openness-readiness") fixture.Report.Checks
+            .Single(c => c.Id == (id == "membership" ? "TIA-GROUP" : id == "framework" ? "ENV-NETFX" : "TIA-INSTALL")).Status = CheckStatus.Fail;
         else if (id == "runtime" || id.StartsWith("engine-")) fixture.Sources.FileExists = _ => false;
         else if (id == "data") fixture.Sources.Writable = _ => false;
         else if (id == "port") fixture.Sources.PortOwners = _ => [new("127.0.0.1:8765", 12, "expected-host", null)];
@@ -81,7 +82,8 @@ public sealed class WorkbenchEnvironmentChecksTests
     public void Every_check_preserves_unknown_when_inspection_is_denied(string id)
     {
         var fixture = new ProbeFixture();
-        if (id is "installations" or "membership" or "openness-readiness" or "framework") fixture.Sources.Doctor = () => throw new UnauthorizedAccessException("denied");
+        if (id is "installations" or "membership" or "openness-readiness" or "framework") fixture.Sources.Doctor = () =>
+            throw new UnauthorizedAccessException("denied");
         else if (id == "runtime" || id.StartsWith("engine-")) fixture.Sources.FileExists = _ => throw new UnauthorizedAccessException("denied");
         else if (id == "data") fixture.Sources.Writable = _ => throw new UnauthorizedAccessException("denied");
         else if (id == "port") fixture.Sources.PortOwners = _ => throw new UnauthorizedAccessException("denied");
@@ -512,7 +514,9 @@ public sealed class WorkbenchEnvironmentChecksTests
         public DoctorReport Report { get; } = new()
         {
             Installations = [new() { Version = "21.0.0.0", EngineeringDllPath = "fake/PublicAPI/net48/Siemens.Engineering.Base.dll" }],
-            Checks = [new() { Id = "ENV-NETFX", Status = CheckStatus.Pass, Detail = "Release 528040" }, new() { Id = "TIA-GROUP", Status = CheckStatus.Pass, Detail = "token" },
+            Checks =
+                [new() { Id = "ENV-NETFX", Status = CheckStatus.Pass, Detail = "Release 528040" }, new() {
+                    Id = "TIA-GROUP", Status = CheckStatus.Pass, Detail = "token" },
                 new() { Id = "TIA-INSTALL", Status = CheckStatus.Pass, Detail = "V21 installed" }],
         };
         public EnvironmentCheckContext Context { get; } = new()
@@ -540,7 +544,8 @@ public sealed class WorkbenchEnvironmentChecksTests
         public static readonly DateTime Modified = new(2026, 10, 19, 13, 9, 44, 406, DateTimeKind.Utc);
         public static byte[] Hash(string path) => System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Path.GetFileName(path)));
         public string[] Workers() => TiaMcp.Versioning.TiaVersionCatalog.Runnable
-            .Select(v => Path.GetFullPath(TiaOpenness.Shared.BundleLayout.WorkerPath(Context.BundleRoot, v.Key))).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            .Select(v => Path.GetFullPath(TiaMcp.Core.Protocol.Locations.BundleLayout.WorkerPath(Context.BundleRoot, v.Key)))
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         public EnvironmentFinding Check(string id) => new WorkbenchEnvironmentChecks(Context, Sources).Run().Single(f => f.Id == id);
     }
 }

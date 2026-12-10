@@ -4,11 +4,12 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Core.Security;
-using TiaMcp.Logic.V4;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Audit;
+using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 
 public sealed class ApprovalHostTests

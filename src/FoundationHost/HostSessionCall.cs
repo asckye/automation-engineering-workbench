@@ -1,6 +1,5 @@
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol;
 
 namespace TiaMcp.FoundationHost;

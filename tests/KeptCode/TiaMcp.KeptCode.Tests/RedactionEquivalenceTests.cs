@@ -9,6 +9,7 @@ using TiaMcp.Adapters.Native.Engineering;
 using TiaMcp.Engine.Tests.Redaction;
 using TiaMcp.Logic.Generation;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaOpenness.Shared;
 using Xunit;
 

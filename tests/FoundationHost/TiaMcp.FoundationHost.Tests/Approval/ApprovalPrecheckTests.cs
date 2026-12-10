@@ -6,6 +6,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Audit;
 using Xunit;
 
 public sealed class ApprovalPrecheckTests
@@ -113,7 +114,7 @@ public sealed class ApprovalPrecheckTests
             if (condition != "expectedProjectFile") args["expectedProjectFile"] = "C:/Test.ap19";
             var result = await tool.InvokeAsync(Request(tool.ProtocolTool.Name, args));
             var body = result.StructuredContent!;
-            _ = TiaMcp.Logic.V4.V4Json.Deserialize<TiaMcp.Logic.V4.Envelope>(body.ToJsonString());
+            _ = TiaMcp.Core.Protocol.V4.V4Json.Deserialize<TiaMcp.Core.Protocol.V4.Envelope>(body.ToJsonString());
             Assert.Equal("rejected-before-operation", (string?)body["meta"]?["outcome"]);
             Assert.Equal("not-started", (string?)body["meta"]?["execution"]);
             Assert.Single(body["meta"]!["warnings"]!.AsArray(), w => (string?)w?["details"]?["stage"] == "approval-precheck");

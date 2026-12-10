@@ -5,7 +5,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
 using AddressesTools = TiaMcpServer.ModelContextProtocol.AddressesTools;

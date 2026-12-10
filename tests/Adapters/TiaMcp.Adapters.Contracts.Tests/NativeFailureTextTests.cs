@@ -16,7 +16,7 @@ public sealed class NativeFailureTextTests
         engine.ConfigureFixture();
         var reply = engine.DomainsForTest.Steps.RunHmiStep("GetSivarcRuleTree", _ => throw error, requiresProject: false);
         Assert.Equal("installation", reply.Meta["unsupportedBy"]);
-        var refusal = TiaMcp.Logic.V4.UnsupportedCapabilityDetails.ErrorFor("17", "GetSivarcRuleTree", null,
+        var refusal = TiaMcp.Core.Protocol.V4.UnsupportedCapabilityDetails.ErrorFor("17", "GetSivarcRuleTree", null,
             error.Message, (string?)reply.Meta["unsupportedBy"]);
         Assert.Contains("installation", refusal.Message);
         Assert.DoesNotContain("unavailable on TIA", refusal.Message);

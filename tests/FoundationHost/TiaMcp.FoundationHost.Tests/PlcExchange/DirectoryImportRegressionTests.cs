@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.Adapters;
 using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 using Engine = TiaMcp.FoundationHost;
 using Host = TiaMcpServer.ModelContextProtocol;
@@ -145,7 +146,7 @@ public sealed class DirectoryImportRegressionTests
             var data = JsonSerializer.SerializeToNode(batch, new JsonSerializerOptions(JsonSerializerDefaults.Web))!.AsObject();
             var mapped = TiaMcp.Logic.V4.PlcBatchImportResultMapping.Result(data, "17",
                 program ? "ImportPlcProgramFromDirectory" : "ImportPlcBlocksFromDirectory", "batch", false);
-            var body = JsonNode.Parse(TiaMcp.Logic.V4.V4Json.Serialize(mapped))!;
+            var body = JsonNode.Parse(TiaMcp.Core.Protocol.V4.V4Json.Serialize(mapped))!;
             Assert.Equal(outcome, (string?)body["meta"]?["outcome"]);
             if (!dispatched) Assert.Contains("Collection unavailable.", (string?)body["data"]?["items"]?[completed]?["result"]?["error"]?["message"]);
         }
@@ -167,7 +168,7 @@ public sealed class DirectoryImportRegressionTests
             var preview = Run();
             var data = JsonSerializer.SerializeToNode(preview, new JsonSerializerOptions(JsonSerializerDefaults.Web))!.AsObject();
             var envelope = TiaMcp.Logic.V4.PlcBatchImportResultMapping.Result(data, "17", tool, "batch", true);
-            var order = JsonNode.Parse(TiaMcp.Logic.V4.V4Json.Serialize(envelope))!["data"]!["importOrder"]!.AsArray();
+            var order = JsonNode.Parse(TiaMcp.Core.Protocol.V4.V4Json.Serialize(envelope))!["data"]!["importOrder"]!.AsArray();
             Assert.Equal(name + ".xml", (string?)Assert.Single(order));
             var args = new JsonObject { ["confirm"] = true, ["expectedPlanHash"] = preview.PlanHash, ["expectedProjectFile"] = request.Project,
                 ["importOrder"] = new JsonArray() };

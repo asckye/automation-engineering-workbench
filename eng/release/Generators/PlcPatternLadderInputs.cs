@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Construction;
 using static TiaMcp.ReleaseTool.CatalogJson;
 

@@ -8,6 +8,8 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.Audit;
+using TiaMcp.Core.Protocol.V4;
 using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol;
 using Matcher = TiaOpenness.Shared.CallJournalPayload.CredentialMatcher;

@@ -33,7 +33,7 @@ public sealed partial class ReadBatchAdmissionTests
         foreach (var (operation, usage) in previews)
         {
             var args = usage["example"]!["request"]!["params"]!["arguments"]!;
-            var calls = TiaMcp.Logic.V4.V4Json.Deserialize<TiaMcp.Logic.V4.Inputs.ToolCall[]>(args["operations"]!.ToJsonString());
+            var calls = TiaMcp.Core.Protocol.V4.V4Json.Deserialize<TiaMcp.Logic.V4.Inputs.ToolCall[]>(args["operations"]!.ToJsonString());
             var error = McpServer.ValidateBatch(calls, true, out var admitted);
             Assert.True(error == null, operation + ": " + error?.Message);
             Assert.Equal(calls.Length, admitted!.Length);

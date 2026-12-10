@@ -528,10 +528,11 @@ public sealed class PortedPortalAdmissionTests
 
     internal sealed class DisabledApproval : IDisposable
     {
-        private readonly TiaOpenness.Shared.ApprovalSettings previous = TiaOpenness.Shared.ApprovalSettings
-            .Load(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
-        internal DisabledApproval() => new TiaOpenness.Shared.ApprovalSettings(false, 1).Save(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
-        public void Dispose() => previous.Save(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
+        private readonly TiaMcp.Core.Protocol.Settings.ApprovalSettings previous = TiaMcp.Core.Protocol.Settings.ApprovalSettings
+            .Load(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
+        internal DisabledApproval() => new TiaMcp.Core.Protocol.Settings.ApprovalSettings(false, 1)
+            .Save(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
+        public void Dispose() => previous.Save(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
     }
 
     private sealed class TechnologyInputs : IDisposable
@@ -634,7 +635,7 @@ public sealed class PortedPortalAdmissionTests
             var alternatives = group.Where(alias => properties.TryGetProperty(alias.Canonical, out _)).ToArray();
             if (args.ContainsKey(group.Key) || alternatives.Length == 0 || alternatives.Any(alias => args.ContainsKey(alias.Canonical))) continue;
             if (TiaMcp.Logic.V4.CanonicalToolParameters.ValidateAliases(name, args)?.Details
-                is not TiaMcp.Logic.V4.InvalidArgumentDetails missing || missing.Parameter != "/" + group.Key) continue;
+                is not TiaMcp.Core.Protocol.V4.InvalidArgumentDetails missing || missing.Parameter != "/" + group.Key) continue;
             var target = alternatives.FirstOrDefault(alias => alias.Canonical == "sourceDirectory" && (string?)args["action"] == "import")
                 ?? alternatives[0];
             args[target.Canonical] = Path.Combine(Path.GetTempPath(), "portal-admission", name,

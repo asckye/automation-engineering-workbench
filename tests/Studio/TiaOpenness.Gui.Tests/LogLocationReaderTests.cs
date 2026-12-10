@@ -3,7 +3,8 @@ using System.IO;
 using System.Linq;
 using TiaOpenness.Core.Environment;
 using TiaOpenness.Gui.Services;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Audit;
+using TiaMcp.Core.Protocol.Locations;
 using Xunit;
 
 namespace TiaOpenness.Gui.Tests;

@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Adapters.Contracts;
 
@@ -244,7 +245,7 @@ internal static class FoundationV4Result
             data["earlierMutationMayHaveChanged"] = true;
             return Wire(release, name, id, data, Outcome.Unknown, Execution.Unknown, Completeness.Unknown, EarlierMutation(Empty), true);
         }
-        if (exception is TiaOpenness.Shared.AuditStartException auditError)
+        if (exception is TiaMcp.Core.Protocol.Audit.AuditStartException auditError)
             return Reject(release, name, id, new Error(auditError.Message, new ResourceUnavailableDetails("audit-log")));
         var worker = exception as WorkerOperationException;
         bool scriptRefusal = name == "SetUnifiedGlobalScript" && worker?.KnownNoMutation == true;

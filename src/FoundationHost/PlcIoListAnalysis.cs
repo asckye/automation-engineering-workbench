@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 using System.Xml;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.Exchange;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 
 namespace TiaMcp.FoundationHost;
 
@@ -34,7 +34,7 @@ internal static class PlcIoListAnalysis
 
     private sealed class OutputRoot
     {
-        internal readonly string Path = System.IO.Path.Combine(TiaOpenness.Shared.DataLocations.Current.ReportsDirectory,
+        internal readonly string Path = System.IO.Path.Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.ReportsDirectory,
             "io-lists", Guid.NewGuid().ToString("N"));
     }
     private static readonly ConditionalWeakTable<IFoundationWorker, OutputRoot> Roots = new();

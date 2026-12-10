@@ -10,6 +10,9 @@ using System.Threading.Tasks;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.Audit;
+using TiaMcp.Core.Protocol.Settings;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaOpenness.Shared;
 
@@ -198,7 +201,7 @@ namespace TiaMcpServer.ModelContextProtocol
             bool write = target != null && ApprovalWrite(name ?? "", (arguments ?? EmptyArguments()).Json.GetRawText());
             bool disabled = McpApprovalContext.Value && ApprovalDisabled(name ?? "", (arguments ?? EmptyArguments()).Json.GetRawText());
             string requestId = Meta.Correlate(InvocationJournal.CorrelationId);
-            using var audit = TiaOpenness.Shared.AuditInvocation.Begin(write, McpServer.InvocationHostTag, ReleaseKey, name ?? "", requestId);
+            using var audit = TiaMcp.Core.Protocol.Audit.AuditInvocation.Begin(write, McpServer.InvocationHostTag, ReleaseKey, name ?? "", requestId);
             var fenced = write ? GenerationFenceRefusal(name ?? "", (arguments ?? EmptyArguments()).Json.GetRawText()) : null;
             if (fenced != null)
             {
@@ -657,7 +660,7 @@ namespace TiaMcpServer.ModelContextProtocol
             // An audited call answers with its audit id (the journal starts with the same id at dispatch, and
             // CorrelationId would invent a new one for a refusal before dispatch).
             var meta = new Meta(DateTimeOffset.UtcNow, ReleaseKey, tool,
-                Meta.Correlate(TiaOpenness.Shared.AuditInvocation.CurrentRequestId ?? InvocationJournal.CorrelationId), outcome, execution, policy,
+                Meta.Correlate(TiaMcp.Core.Protocol.Audit.AuditInvocation.CurrentRequestId ?? InvocationJournal.CorrelationId), outcome, execution, policy,
                     completeness, paging, warnings);
             var mapped = McpResult.From(BehaviorCapabilities.Disclose(Envelope.Create(data, error, meta)));
             return new CallToolResult { IsError = mapped.IsError, StructuredContent = JsonNode.Parse(mapped.StructuredContent.GetRawText()),

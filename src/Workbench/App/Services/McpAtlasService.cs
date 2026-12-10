@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using TiaOpenness.Contracts.Models;
 using TiaOpenness.Gui.Services.Stubs;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 
 namespace TiaOpenness.Gui.Services;
 

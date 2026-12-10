@@ -3,6 +3,8 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
+using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 using Xunit.Sdk;
 using Host = TiaMcpServer.ModelContextProtocol.McpServer;
@@ -40,9 +42,10 @@ public sealed class CatalogSafetySelfTests
         fixture.Worker.Calls.Clear();
         var pending = PendingApproval.Create("fixture", "21", "FixtureOutput", args.ToJsonString(), null, 1);
         if (deny) await Host.ApprovalWaitOverrideForTests!(pending, new ApprovalSettings(), CancellationToken.None);
-        TiaMcp.Logic.V4.ErrorDetails reason = deny ? new TiaMcp.Logic.V4.ConfirmationRequiredDetails("denied", pending.PlanHash, pending.RequestId)
-            : new TiaMcp.Logic.V4.InvalidArgumentDetails("filePath", []);
-        var reply = Host.V4Reject("FixtureOutput", new TiaMcp.Logic.V4.Error("Fixture refusal.", reason)).StructuredContent!;
+        TiaMcp.Core.Protocol.V4.ErrorDetails reason = deny ? new TiaMcp.Core.Protocol.V4
+            .ConfirmationRequiredDetails("denied", pending.PlanHash, pending.RequestId)
+            : new TiaMcp.Core.Protocol.V4.InvalidArgumentDetails("filePath", []);
+        var reply = Host.V4Reject("FixtureOutput", new TiaMcp.Core.Protocol.V4.Error("Fixture refusal.", reason)).StructuredContent!;
         Safety.CheckDenied("FixtureOutput", args, reply, fixture.Worker, decisions, []);
         string output = DataLocations.Current.OutputRoot;
         Assert.Equal(Path.Combine(fixture.Root, "data", "exports"), output);
@@ -175,8 +178,8 @@ public sealed class CatalogSafetySelfTests
             var decision = await Host.ApprovalWaitOverrideForTests!(pending, new ApprovalSettings(), token);
             Assert.Equal("denied", decision.Reason);
             await fixture.Worker.Call("ReadState", new JsonObject(), token);
-            var denied = new TiaMcp.Logic.V4.ConfirmationRequiredDetails("denied", pending.PlanHash, pending.RequestId);
-            return Host.V4Reject(name, new TiaMcp.Logic.V4.Error("Fixture denial.", denied));
+            var denied = new TiaMcp.Core.Protocol.V4.ConfirmationRequiredDetails("denied", pending.PlanHash, pending.RequestId);
+            return Host.V4Reject(name, new TiaMcp.Core.Protocol.V4.Error("Fixture denial.", denied));
         }
     }
 }

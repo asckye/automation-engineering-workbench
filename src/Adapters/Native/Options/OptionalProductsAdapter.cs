@@ -8,7 +8,6 @@ using Siemens.Engineering.SW;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
 using TiaMcp.Adapters.Native.Plc;
-using TiaOpenness.Shared;
 using TiaMcpServer.ModelContextProtocol;
 #if OPTION_SINUMERIK_ARCHIVE
 using Siemens.Engineering.HW.Utilities;

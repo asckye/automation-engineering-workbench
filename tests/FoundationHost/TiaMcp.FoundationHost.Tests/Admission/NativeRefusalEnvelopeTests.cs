@@ -53,7 +53,7 @@ public sealed class NativeRefusalEnvelopeTests
             return channel.Accept(operation, input, wire);
         });
         var raw = PortedToolContract.Create(worker, release).Single(t => t.ProtocolTool.Name == tool);
-        var entry = new FoundationV4Tool(raw, release, () => new TiaOpenness.Shared.ApprovalSettings(false, 5));
+        var entry = new FoundationV4Tool(raw, release, () => new TiaMcp.Core.Protocol.Settings.ApprovalSettings(false, 5));
         using var fixture = new VersionControlAdmissionTests.FileToolFixture(release, worker: worker, replacementTool: entry);
         using var session = fixture.EnterSession();
         string input = Path.Combine(fixture.Root, "candidate.xml");
@@ -175,7 +175,7 @@ public sealed class NativeRefusalEnvelopeTests
             return channel.Accept(operation, input, wire);
         });
         var raw = PortedToolContract.Create(worker, release).Single(t => t.ProtocolTool.Name == tool);
-        var entry = new FoundationV4Tool(raw, release, () => new TiaOpenness.Shared.ApprovalSettings(false, 5));
+        var entry = new FoundationV4Tool(raw, release, () => new TiaMcp.Core.Protocol.Settings.ApprovalSettings(false, 5));
         using var fixture = new VersionControlAdmissionTests.FileToolFixture(release, worker: worker, replacementTool: entry);
         using var session = fixture.EnterSession();
         using var settings = new OnlineTargetSettingsScope("target=" + ip);

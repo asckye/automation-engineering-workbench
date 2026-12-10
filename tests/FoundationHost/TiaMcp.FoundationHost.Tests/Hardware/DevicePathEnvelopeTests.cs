@@ -5,7 +5,6 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using TiaMcp.Logic.V4;
 using Host = TiaMcpServer.ModelContextProtocol;
 using Xunit;
 
@@ -126,7 +125,7 @@ public sealed class DevicePathEnvelopeTests
         string name = read ? "GetDeviceInfo" : "GetDeviceAttributes";
         var inner = new FoundationTool(worker, release, typeof(Host.HardwareDevicesTools).GetMethod(name + "V4")!, name);
         var tool = new TiaMcp.FoundationHost.CanonicalParameterTool(
-            new FoundationV4Tool(inner, release, () => new TiaOpenness.Shared.ApprovalSettings(false, 1)), release);
+            new FoundationV4Tool(inner, release, () => new TiaMcp.Core.Protocol.Settings.ApprovalSettings(false, 1)), release);
         var args = new JsonObject { ["devicePath"] = new JsonArray("G", "X") };
         var result = await tool.InvokeAsync(new RequestContext<CallToolRequestParams>(
             DispatchProxy.Create<IMcpServer, WorkerRobustnessTests.ServerProxy>()) {

@@ -20,8 +20,8 @@ internal static class Program
             TiaMcp.FoundationHost.LocalStabilityTelemetry.StartupStage("fixture.begin");
             using var stopping = new CancellationTokenSource();
             // Select the bundle like src/FoundationHost/Program.cs does; the test output layout has no bundle anchor under check-all.
-            var root = TiaOpenness.Shared.BundleLayout.ExtractRootOption(args.Skip(1).ToArray(), out var hostArgs);
-            TiaOpenness.Shared.BundleLayout.Initialize(AppContext.BaseDirectory, root);
+            var root = TiaMcp.Core.Protocol.Locations.BundleLayout.ExtractRootOption(args.Skip(1).ToArray(), out var hostArgs);
+            TiaMcp.Core.Protocol.Locations.BundleLayout.Initialize(AppContext.BaseDirectory, root);
             using var pressure = hostArgs.Contains("--fixture-startup-pressure") ? new FixtureStartupPressure(stopping.Token) : null;
             hostArgs = hostArgs.Where(arg => arg != "--fixture-startup-pressure").ToArray();
             // The scaled budgets apply only when the test asks for them (FixtureHostWorkerBudgets); workers start under production.

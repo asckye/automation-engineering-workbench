@@ -9,6 +9,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using TiaMcp.Core.Security;
 using TiaMcp.Core.Protocol;
+using TiaMcp.Core.Protocol.Audit;
+using TiaMcp.Core.Protocol.Settings;
 
 namespace TiaOpenness.Shared
 {

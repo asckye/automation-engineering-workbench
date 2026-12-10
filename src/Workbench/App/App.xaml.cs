@@ -17,7 +17,7 @@ namespace TiaOpenness.Gui;
 public partial class App : Application
 {
     /// <summary>Where the crash log lands, so a field failure can be sent back as one file.</summary>
-    public static string CrashLogPath => CrashLogOverride ?? TiaOpenness.Shared.DataLocations.Current.LogFile("TiaOpenness.crash.log", "studio");
+    public static string CrashLogPath => CrashLogOverride ?? TiaMcp.Core.Protocol.Locations.DataLocations.Current.LogFile("TiaOpenness.crash.log", "studio");
 
     /// <summary>Tests point the crash log at a temporary file; <c>null</c> keeps the data-folder log.</summary>
     internal static string? CrashLogOverride { get; set; }
@@ -35,7 +35,7 @@ public partial class App : Application
             return;
         }
         string[] args;
-        try { TiaOpenness.Shared.BundleLayout.InitializeWorkbench(AppContext.BaseDirectory, e.Args, out args); }
+        try { TiaMcp.Core.Protocol.Locations.BundleLayout.InitializeWorkbench(AppContext.BaseDirectory, e.Args, out args); }
         catch (Exception ex)
         {
             if (Environment.GetEnvironmentVariable("TIA_OPENNESS_NETWORK_NO_DIALOG") == "1") Console.Error.WriteLine(ex.Message);
@@ -43,7 +43,7 @@ public partial class App : Application
             Shutdown(ex is ArgumentException ? 64 : 70);
             return;
         }
-        TiaOpenness.Shared.DataLocations.PruneLogsAtStartup();
+        TiaMcp.Core.Protocol.Locations.DataLocations.PruneLogsAtStartup();
         if (args.Length > 0 && args[0] == "--network")
         {
             // The elevated network helper never opens the workbench: no StartupUri is set on this path
@@ -209,7 +209,7 @@ public partial class App : Application
         catch (Exception logError)
         {
             details = Loc.Current.T("Common.IoFailed", logError.Message);
-            TiaOpenness.Shared.DataLocations.ReportLogFailure("TiaOpenness.crash", logError);
+            TiaMcp.Core.Protocol.Locations.DataLocations.ReportLogFailure("TiaOpenness.crash", logError);
         }
         return string.Join(Environment.NewLine, redactor.Redact(error.Message).Text, Loc.Current.T("Dialog.DiagnosticId", id), details);
     }

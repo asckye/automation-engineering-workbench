@@ -3,6 +3,8 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.Testing;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Audit;
+using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol;
 using Tools = TiaMcpServer.ModelContextProtocol.PlcTestLibraryTools;

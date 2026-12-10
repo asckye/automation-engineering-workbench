@@ -242,7 +242,7 @@ public sealed class FoundationRecoveryTests
         {
             Assert.Equal(stateFields.OrderBy(name => name), body["data"]!.AsObject().Select(field => field.Key).OrderBy(name => name));
             Assert.Equal(release, (string?)body["data"]!["releaseKey"]);
-            Assert.Equal(TiaOpenness.Shared.DataLocations.Current.OutputRoot, (string?)body["data"]!["outputRoot"]);
+            Assert.Equal(TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot, (string?)body["data"]!["outputRoot"]);
             Assert.IsType<JsonObject>(body["data"]!["presets"]);
         }
         var beforeUnknown = await Call("GetSessionState", new { });

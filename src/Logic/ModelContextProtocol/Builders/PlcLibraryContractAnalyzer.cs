@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using TiaMcp.Logic.Generation;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 using static TiaMcpServer.ModelContextProtocol.OfflineAnalysisLogic;
 
 namespace TiaMcpServer.ModelContextProtocol

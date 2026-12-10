@@ -32,14 +32,18 @@ namespace TiaMcp.Engine.Tests
             var received = await ApprovalFrames.Read<PendingApproval>(wire, CancellationToken.None);
             received.Validate(); Assert.Equal(pending.ArgumentDigest, received.ArgumentDigest);
             wire.SetLength(0); wire.Position = 0;
-            await ApprovalFrames.Write(wire, new ApprovalDecision { RequestId = received.RequestId, PlanHash = received.PlanHash, ArgumentDigest = received.ArgumentDigest, Decision = "granted" }, CancellationToken.None);
+            await ApprovalFrames
+                .Write(wire, new ApprovalDecision {
+                    RequestId = received.RequestId, PlanHash = received.PlanHash, ArgumentDigest = received.ArgumentDigest, Decision = "granted" },
+                    CancellationToken.None);
             wire.Position = 0;
             Assert.True((await ApprovalFrames.Read<ApprovalDecision>(wire, CancellationToken.None)).Matches(pending));
         }
         [Fact]
         public async Task Approval_display_is_bounded_but_digest_covers_full_file_content()
         {
-            var args = new JsonObject { ["files"] = new JsonArray(new JsonObject { ["fileName"] = "F.scl", ["kind"] = "scl", ["content"] = new string('x', 4194304) }) };
+            var args = new JsonObject {
+                ["files"] = new JsonArray(new JsonObject { ["fileName"] = "F.scl", ["kind"] = "scl", ["content"] = new string('x', 4194304) }) };
             var pending = PendingApproval.Create("fixture", "21", "StageImportFiles", args.ToJsonString(), "{}", 120);
             await VerifyApproval(pending);
             Assert.Equal(4194304, (int)JsonNode.Parse(pending.ParametersJson)!["files"]![0]!["byteLength"]!);
@@ -158,7 +162,8 @@ namespace TiaMcp.Engine.Tests
             Assert.NotEqual(digest, CanonicalJson.ArgumentHash(JsonSerializer.SerializeToElement(args)));
         }
         private readonly string bundle = Path.Combine(Path.GetTempPath(), "tia-stg-" + Guid.NewGuid().ToString("N").Substring(0, 8));
-        private ImportStagingStore Store(string release = "17") { Directory.CreateDirectory(bundle); return new ImportStagingStore(bundle, release, Guid.NewGuid().ToString("N")); }
+        private ImportStagingStore Store(string release = "17") {
+            Directory.CreateDirectory(bundle); return new ImportStagingStore(bundle, release, Guid.NewGuid().ToString("N")); }
         [Theory]
         [InlineData(false)][InlineData(true)]
         public async Task Manifest_replace_retries_transient_delete_sharing_locks_and_keeps_partial_batches_cleanable(bool persistent)
@@ -179,9 +184,9 @@ namespace TiaMcp.Engine.Tests
                 {
                     var partial = store.Run("StageImportFiles", new[] { File() }, dryRun: false);
                     Assert.False(partial.Ok);
-                    Assert.Equal(TiaMcp.Logic.V4.Outcome.Partial, partial.Meta.Outcome);
-                    Assert.Equal(TiaMcp.Logic.V4.Execution.Partial, partial.Meta.Execution);
-                    Assert.Equal(1, Assert.IsType<TiaMcp.Logic.V4.PartialFailureDetails>(partial.Error!.Details).Succeeded);
+                    Assert.Equal(TiaMcp.Core.Protocol.V4.Outcome.Partial, partial.Meta.Outcome);
+                    Assert.Equal(TiaMcp.Core.Protocol.V4.Execution.Partial, partial.Meta.Execution);
+                    Assert.Equal(1, Assert.IsType<TiaMcp.Core.Protocol.V4.PartialFailureDetails>(partial.Error!.Details).Succeeded);
                     Assert.Contains("Staging publication failed after batch reservation:", partial.Error.Message);
                     held!.Dispose();
                     Assert.Single(store.List()["batches"]!.AsArray());
@@ -192,7 +197,9 @@ namespace TiaMcp.Engine.Tests
                     var batch = store.Stage(new[] { File() }, false);
                     Assert.Equal(1, (int)batch["writtenFileCount"]!);
                     Assert.Null(batch["partial"]);
-                    Assert.Equal(1, (int)JsonNode.Parse(System.IO.File.ReadAllText(Path.Combine((string)batch["directory"]!, ".staging-batch.json")))!["writtenFileCount"]!);
+                    Assert
+                        .Equal(1, (int)JsonNode
+                            .Parse(System.IO.File.ReadAllText(Path.Combine((string)batch["directory"]!, ".staging-batch.json")))!["writtenFileCount"]!);
                     Assert.Single(store.List()["batches"]!.AsArray());
                 }
                 Assert.True(locked);
@@ -248,17 +255,22 @@ namespace TiaMcp.Engine.Tests
             Assert.Equal("ended", (string?)connected.List()["batches"]![0]!["ownerState"]);
             connected.Cleanup(id, false); Assert.Empty(connected.List()["batches"]!.AsArray());
         }
-        private static StagedTextFile File(string name = "F.scl", string kind = "scl", string content = "FUNCTION F : Void\nBEGIN\nEND_FUNCTION\n") => new StagedTextFile { FileName = name, Kind = kind, Content = content };
+        private static StagedTextFile File(string name = "F.scl", string kind = "scl", string content = "FUNCTION F : Void\nBEGIN\nEND_FUNCTION\n") =>
+            new StagedTextFile { FileName = name, Kind = kind, Content = content };
         [Theory]
         [InlineData("../F.scl")][InlineData("..\\F.scl")][InlineData("C:\\F.scl")][InlineData("F/F.scl")][InlineData("F\\F.scl")]
-        [InlineData("CON .scl")][InlineData("LPT1 .scl")][InlineData("CON.scl")][InlineData("nul.scl")][InlineData("LPT1.scl")][InlineData("COM¹.scl")][InlineData("F.scl ")]
+        [InlineData("CON " +
+            ".scl")][InlineData("LPT1 " +
+            ".scl")][InlineData("CON.scl")][InlineData("nul.scl")][InlineData("LPT1.scl")][InlineData("COM¹.scl")][InlineData("F.scl ")]
         [InlineData("F.scl.")][InlineData("F..scl")][InlineData("F:scl")][InlineData("F\0.scl")][InlineData("CONIN$.scl")]
         public void Unsafe_names_refuse_before_creating_files(string name)
         {
-            var store = Store(); Assert.Throws<ArgumentException>(() => store.Stage(new[] { File(name) }, false)); Assert.Empty(Directory.GetDirectories(bundle));
+            var store = Store(); Assert.Throws<ArgumentException>(() => store.Stage(new[] { File(name) }, false)); Assert
+                .Empty(Directory.GetDirectories(bundle));
         }
         [Theory]
-        [InlineData("F.xml", "scl")][InlineData("F.scl", "simaticml")][InlineData("F.txt", "tagtable")][InlineData("F.s7dcl", "s7dcl")][InlineData("F.exe", "udt")][InlineData("F.xml", "unknown")]
+        [InlineData("F.xml", "scl")][InlineData("F.scl", "simaticml")][InlineData("F.txt", "tagtable")][InlineData("F.s7dcl", "s7dcl")][InlineData("F.exe",
+                    "udt")][InlineData("F.xml", "unknown")]
         public void Kind_and_extension_are_release_bounded(string name, string kind)
         { Assert.Throws<ArgumentException>(() => Store().Stage(new[] { File(name, kind) })); }
         [Theory]
@@ -269,11 +281,15 @@ namespace TiaMcp.Engine.Tests
         [InlineData("<x/>")][InlineData("<Document xmlns=\"urn:foreign\"/>")][InlineData("<!DOCTYPE Document [<!ENTITY e 'x'>]><Document>&e;</Document>")]
         [InlineData("<?xml version=\"1.0\" encoding=\"utf-16\"?><Document/>")][InlineData("<Document>")]
         public void XML_requires_bounded_Document_without_DTD(string content)
-        { var body = Store().Run("StageImportFiles", new[] { File("F.xml", "simaticml", content) }); Assert.False(body.Ok); Assert.Empty(Directory.GetDirectories(bundle)); }
+        {
+            var body = Store().Run("StageImportFiles", new[] { File("F.xml", "simaticml", content) }); Assert.False(body.Ok); Assert
+                .Empty(Directory.GetDirectories(bundle));
+        }
         [Fact]
         public void XML_depth_and_kind_are_checked()
         {
-            var store = Store(); var deep = "<Document>" + string.Concat(Enumerable.Repeat("<x>", 65)) + string.Concat(Enumerable.Repeat("</x>", 65)) + "</Document>";
+            var store = Store(); var deep = "<Document>" + string.Concat(Enumerable.Repeat("<x>", 65)) + string.Concat(Enumerable.Repeat("</x>", 65))
+                + "</Document>";
             Assert.Throws<ArgumentException>(() => store.Stage(new[] { File("F.xml", "simaticml", deep) }));
             Assert.Throws<ArgumentException>(() => store.Stage(new[] { File("F.xml", "tagtable", "<Document><SW.Types.PlcStruct/></Document>") }));
         }
@@ -289,7 +305,8 @@ namespace TiaMcp.Engine.Tests
         [Fact]
         public void Preview_stage_list_cleanup_round_trip_owns_bundle_paths_and_hashes()
         {
-            var store = Store("21"); var source = File(); var xml = File("Tags.xml", "tagtable", "<Document><SW.Tags.PlcTagTable><AttributeList><Name>中文</Name></AttributeList></SW.Tags.PlcTagTable></Document>");
+            var store = Store("21"); var source = File(); var xml =
+                File("Tags.xml", "tagtable", "<Document><SW.Tags.PlcTagTable><AttributeList><Name>中文</Name></AttributeList></SW.Tags.PlcTagTable></Document>");
             var files = new[] { source, xml, File("DB.s7dcl", "s7dcl", "DATA_BLOCK DB\nEND_DATA_BLOCK\n") };
             Assert.False(store.Stage(files)["executed"]!.GetValue<bool>()); Assert.Empty(Directory.GetDirectories(bundle));
             var staged = store.Stage(files, false); string dir = staged["directory"]!.GetValue<string>();
@@ -330,7 +347,7 @@ namespace TiaMcp.Engine.Tests
             var store = Store(); System.IO.File.WriteAllText(Path.Combine(bundle, "staging"), "occupied");
             var result = store.Run("StageImportFiles", new[] { File() }); Assert.False(result.Ok);
             var data = JsonNode.Parse(result.Data!.Value.GetRawText())!; Assert.StartsWith(Path.Combine(bundle, "staging"), (string?)data["attemptedPath"]);
-            Assert.Equal(TiaMcp.Logic.V4.Outcome.RejectedBeforeOperation, result.Meta.Outcome);
+            Assert.Equal(TiaMcp.Core.Protocol.V4.Outcome.RejectedBeforeOperation, result.Meta.Outcome);
         }
         [Theory]
         [InlineData("20")][InlineData("21")]
@@ -351,7 +368,7 @@ namespace TiaMcp.Engine.Tests
             // Only Windows hosts hand staged paths to net48 importers; elsewhere the preview has no such limit.
             Assert.Equal(!OperatingSystem.IsWindows(), result.Ok);
             if (!OperatingSystem.IsWindows()) return;
-            Assert.Equal(TiaMcp.Logic.V4.Outcome.RejectedBeforeOperation, result.Meta.Outcome);
+            Assert.Equal(TiaMcp.Core.Protocol.V4.Outcome.RejectedBeforeOperation, result.Meta.Outcome);
             Assert.False(Directory.Exists(Path.Combine(nested, "staging")));
         }
         [Fact]
@@ -360,8 +377,8 @@ namespace TiaMcp.Engine.Tests
             var store = Store(); int writes = 0;
             store.BeforeWriteForTests = _ => { if (++writes == 2) throw new ArgumentException("Path changed to a reparse point.", "files"); };
             var result = store.Run("StageImportFiles", new[] { File("A.scl"), File("B.scl") }, dryRun: false);
-            Assert.False(result.Ok); Assert.Equal(TiaMcp.Logic.V4.Outcome.Partial, result.Meta.Outcome);
-            Assert.Equal(TiaMcp.Logic.V4.Execution.Partial, result.Meta.Execution);
+            Assert.False(result.Ok); Assert.Equal(TiaMcp.Core.Protocol.V4.Outcome.Partial, result.Meta.Outcome);
+            Assert.Equal(TiaMcp.Core.Protocol.V4.Execution.Partial, result.Meta.Execution);
             var batch = Assert.Single(store.List()["batches"]!.AsArray())!;
             Assert.True(System.IO.File.Exists((string)batch["files"]![0]!["path"]!));
             Assert.Equal(2, batch["files"]!.AsArray().Count);
@@ -429,7 +446,7 @@ namespace TiaMcp.Engine.Tests
             var warning = TiaMcp.Logic.V4.HostBehavior.BackupSkipped(new JsonObject {
                 ["recoveryStatus"] = recovery.Status, ["recoveryWarning"] = recovery.Warning,
                 ["recoverySkipped"] = JsonSerializer.SerializeToNode(recovery.Skipped) });
-            Assert.Equal(TiaMcp.Logic.V4.WarningCode.BackupSkipped, warning!.Code);
+            Assert.Equal(TiaMcp.Core.Protocol.V4.WarningCode.BackupSkipped, warning!.Code);
             Assert.Contains("Group/Existing: " + reason, warning.Message);
             Assert.Equal(reason, warning.Details["objects"][0].GetProperty("reason").GetString());
             Assert.Null(recovery.Directory);
@@ -498,10 +515,12 @@ namespace TiaMcp.Engine.Tests
                 () => throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("No writable recovery location.", "overwrite", false), bundle);
             Assert.Equal(0, exports); Assert.Equal("backup-skipped", missing.Status); Assert.Contains(bundle, missing.Warning);
             var failed = NativeExportPolicy.SingleImportRecovery(new Action<FileInfo>[] {
-                file => System.IO.File.WriteAllText(file.FullName,"<Document/>"), _ => throw new IOException("Export failed before import.") }, () => bundle, bundle);
+                file => System.IO.File.WriteAllText(file.FullName,"<Document/>"), _ => throw new IOException("Export failed before import.") }, () => bundle,
+                    bundle);
             Assert.Equal("backup-skipped", failed.Status); Assert.Single(failed.Files);
             var typedExport = NativeExportPolicy.SingleImportRecovery(new[] { new NativeExportPolicy.RecoveryTarget {
-                Object = "Group/Ready", Export = _ => throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("Recovery output is unavailable.", "exportPath") } }, () => bundle, bundle);
+                Object = "Group/Ready", Export = _ => throw new TiaMcp.Adapters.Contracts
+                    .AdapterPreconditionException("Recovery output is unavailable.", "exportPath") } }, () => bundle, bundle);
             Assert.Equal("backup-skipped", typedExport.Status); Assert.Contains("Group/Ready", typedExport.Warning);
             Assert.Equal("export-or-validation-refused (AdapterPreconditionException)", typedExport.Skipped[0]["reason"]);
             var typedLocation = NativeExportPolicy.SingleImportRecovery(new[] { new NativeExportPolicy.RecoveryTarget { Object = "Group/Ready" } },
@@ -512,7 +531,9 @@ namespace TiaMcp.Engine.Tests
             Assert.Equal(0, exports); Assert.Contains("Group/Uncompiled: inconsistent", inconsistent.Warning);
             var mixed = NativeExportPolicy.SingleImportRecovery(new[] {
                 new NativeExportPolicy.RecoveryTarget { Object = "Group/Blocked", Blocker = "inconsistent" },
-                new NativeExportPolicy.RecoveryTarget { Object = "Group/Ready", Export = file => { Assert.Equal("001.xml", file.Name); System.IO.File.WriteAllText(file.FullName, "<Document/>"); } }
+                new NativeExportPolicy.RecoveryTarget {
+                    Object = "Group/Ready", Export = file => { Assert.Equal("001.xml", file.Name); System.IO.File.WriteAllText(file.FullName, "<Document/>"); }
+                }
             }, () => bundle, bundle);
             Assert.Single(mixed.Files);
             var oversized = NativeExportPolicy.SingleImportRecovery(new Action<FileInfo>[] {
@@ -537,8 +558,9 @@ namespace TiaMcp.Engine.Tests
             Assert.Equal("caller.xml", preview["unknownEntries"]![0]!.ToString());
             Assert.True(System.IO.File.Exists(Path.Combine(folder, "F.scl")));
             var result = connected.Run("CleanupStagedImportFiles", batchId: id, dryRun: false);
-            Assert.True(result.Ok); Assert.Equal(TiaMcp.Logic.V4.Execution.Completed, result.Meta.Execution);
-            Assert.Equal(TiaMcp.Logic.V4.WarningCode.StagingFolderRetained, Assert.Single(result.Meta.Warnings).Code); Assert.False(System.IO.File.Exists(Path.Combine(folder, "F.scl")));
+            Assert.True(result.Ok); Assert.Equal(TiaMcp.Core.Protocol.V4.Execution.Completed, result.Meta.Execution);
+            Assert.Equal(TiaMcp.Core.Protocol.V4.WarningCode.StagingFolderRetained, Assert.Single(result.Meta.Warnings).Code); Assert
+                .False(System.IO.File.Exists(Path.Combine(folder, "F.scl")));
             Assert.Equal("private export", System.IO.File.ReadAllText(Path.Combine(folder, "caller.xml")));
             Assert.True((bool?)JsonNode.Parse(result.Data!.Value.GetRawText())!["folderRetained"]);
             Assert.Empty(connected.List()["batches"]![0]!["files"]!.AsArray());
@@ -575,7 +597,9 @@ namespace TiaMcp.Engine.Tests
         {
             var store = Store(); var batch = store.Stage(new[] { File() }, false);
             string folder = (string)batch["directory"]!, id = (string)batch["batchId"]!, manifest = Path.Combine(folder, ".staging-batch.json");
-            System.IO.File.WriteAllText(manifest, structural ? System.IO.File.ReadAllText(manifest).Replace("\"manifestVersion\":2", "\"manifestVersion\":999") : "{\"manifestVersion\":");
+            System.IO.File
+                .WriteAllText(manifest, structural ? System.IO.File.ReadAllText(manifest).Replace("\"manifestVersion\":2", "\"manifestVersion\":999")
+                    : "{\"manifestVersion\":");
             var listed = Assert.Single(store.List()["batches"]!.AsArray())!;
             Assert.Equal("manifest-invalid", (string?)listed["reason"]); Assert.Single(listed["files"]!.AsArray());
             var metadata = JsonNode.Parse(System.IO.File.ReadAllText(Path.Combine(folder, ".staging-batch.previous.json")))!;
@@ -629,10 +653,12 @@ namespace TiaMcp.Engine.Tests
             }
             var result = store.List(); Assert.Equal(201, (int)result["totalBatches"]!);
             Assert.Equal(200, result["batches"]!.AsArray().Count); Assert.True((bool)result["truncated"]!);
-            Assert.True(DateTimeOffset.Parse((string)result["batches"]![0]!["createdUtc"]!) > DateTimeOffset.Parse((string)result["batches"]![199]!["createdUtc"]!));
+            Assert
+                .True(DateTimeOffset.Parse((string)result["batches"]![0]!["createdUtc"]!) > DateTimeOffset
+                    .Parse((string)result["batches"]![199]!["createdUtc"]!));
             // The tool result of the same bounded list (P8-stab-1): it used to throw "Partial successful observations require a
             // warning", which the hosts reported as INVALID_ARGUMENT for every list once 201 batches existed.
-            var listed = JsonNode.Parse(TiaMcp.Logic.V4.V4Json.Serialize(store.Run("ListStagedImportFiles")))!;
+            var listed = JsonNode.Parse(TiaMcp.Core.Protocol.V4.V4Json.Serialize(store.Run("ListStagedImportFiles")))!;
             Assert.True((bool?)listed["ok"], listed.ToJsonString());
             Assert.Equal("partial", (string?)listed["meta"]?["completeness"]);
             Assert.Contains(listed["meta"]!["warnings"]!.AsArray(), warning => (string?)warning?["code"] == "INCOMPLETE_DATA");
@@ -649,11 +675,14 @@ namespace TiaMcp.Engine.Tests
             var batch = store.Stage(new[] { File("A.scl"), File("B.scl") }, false); string id = (string)batch["batchId"]!;
             store.BeforeDeleteForTests = _ => throw new IOException("First deletion refused");
             var initial = store.Run("CleanupStagedImportFiles", batchId: id, dryRun: false);
-            Assert.Equal(TiaMcp.Logic.V4.Execution.NotStarted, initial.Meta.Execution); Assert.IsType<TiaMcp.Logic.V4.IoFailedDetails>(initial.Error!.Details);
-            int deletes = 0; store.BeforeDeleteForTests = _ => { if (++deletes == 2) throw guard ? new ArgumentException("Ancestry changed") : new IOException("Second deletion refused"); };
+            Assert.Equal(TiaMcp.Core.Protocol.V4.Execution.NotStarted, initial.Meta.Execution); Assert.IsType<TiaMcp.Core.Protocol.V4
+                .IoFailedDetails>(initial.Error!.Details);
+            int deletes = 0; store.BeforeDeleteForTests = _ => {
+                if (++deletes == 2) throw guard ? new ArgumentException("Ancestry changed") : new IOException("Second deletion refused"); };
             var partial = store.Run("CleanupStagedImportFiles", batchId: id, dryRun: false);
-            Assert.Equal(TiaMcp.Logic.V4.Execution.Partial, partial.Meta.Execution); Assert.Equal(TiaMcp.Logic.V4.Outcome.Partial, partial.Meta.Outcome);
-            var details = Assert.IsType<TiaMcp.Logic.V4.PartialFailureDetails>(partial.Error!.Details);
+            Assert.Equal(TiaMcp.Core.Protocol.V4.Execution.Partial, partial.Meta.Execution); Assert
+                .Equal(TiaMcp.Core.Protocol.V4.Outcome.Partial, partial.Meta.Outcome);
+            var details = Assert.IsType<TiaMcp.Core.Protocol.V4.PartialFailureDetails>(partial.Error!.Details);
             Assert.Equal(1, details.Succeeded); Assert.Equal(1, details.Failed); Assert.Equal(0, details.NotExecuted);
             Assert.Equal(id, (string?)JsonNode.Parse(partial.Data!.Value.GetRawText())!["batchId"]);
         }
@@ -664,10 +693,15 @@ namespace TiaMcp.Engine.Tests
             int directories = 0;
             System.Collections.Generic.IEnumerable<NativeExportPolicy.RecoveryTarget> InvalidTargets()
             { yield return Fail(); }
-            NativeExportPolicy.RecoveryTarget Fail() => throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("Exact destination unavailable", parameter, false);
-            var refusal = Assert.Throws<TiaMcp.Adapters.Contracts.AdapterPreconditionException>(() => NativeExportPolicy.SingleImportRecovery(InvalidTargets(), () => { directories++; return bundle; }, bundle));
+            NativeExportPolicy.RecoveryTarget Fail() => throw new TiaMcp.Adapters.Contracts
+                .AdapterPreconditionException("Exact destination unavailable", parameter, false);
+            var refusal = Assert.Throws<TiaMcp.Adapters.Contracts
+                .AdapterPreconditionException>(() => NativeExportPolicy
+                    .SingleImportRecovery(InvalidTargets(), () => { directories++; return bundle; }, bundle));
             Assert.Equal(parameter, refusal.ParamName); Assert.Equal(0, directories);
-            var result = NativeExportPolicy.SingleImportRecovery(new[] { new NativeExportPolicy.RecoveryTarget { Object = "Group/A", InspectBlocker = () => throw new IOException() } }, () => { directories++; return bundle; }, bundle);
+            var result = NativeExportPolicy
+                .SingleImportRecovery(new[] { new NativeExportPolicy.RecoveryTarget { Object = "Group/A", InspectBlocker = () => throw new IOException() } },
+                    () => { directories++; return bundle; }, bundle);
             Assert.Equal(0, directories); Assert.Equal("target-inspection-failed (IOException)", result.Skipped[0]["reason"]);
             Assert.Contains("Group/A", result.Warning);
             Assert.Equal("backup-unavailable", Assert.Throws<TiaMcp.Adapters.Contracts.AdapterPreconditionException>(

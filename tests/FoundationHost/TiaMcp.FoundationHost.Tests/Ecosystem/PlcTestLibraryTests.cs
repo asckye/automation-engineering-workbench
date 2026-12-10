@@ -45,8 +45,8 @@ public sealed class PlcTestLibraryTests : IDisposable
         Assert.True((bool?)preview["ok"], preview.ToJsonString());
         string path = Path.Combine(root, "unavailable-audit");
         File.WriteAllText(path, "fixture");
-        using var audit = TiaOpenness.Shared.AuditInvocation.Begin(true, "fixture", "21", "RunPlcTestLibrary",
-            log: new TiaOpenness.Shared.AuditLog(path));
+        using var audit = TiaMcp.Core.Protocol.Audit.AuditInvocation.Begin(true, "fixture", "21", "RunPlcTestLibrary",
+            log: new TiaMcp.Core.Protocol.Audit.AuditLog(path));
         var result = tool.RunPlcTestLibrary(dryRun: false, expectedPlanHash: (string)preview["data"]!["planHash"]!).StructuredContent!;
         Assert.Equal("RESOURCE_UNAVAILABLE", (string?)result["error"]?["code"]);
         Assert.Contains("audit start", (string?)result["error"]?["message"]);
@@ -70,11 +70,11 @@ public sealed class PlcTestLibraryTests : IDisposable
         string bundle = Path.Combine(root, "bundle");
         Directory.CreateDirectory(Path.Combine(bundle, "manifest"));
         File.WriteAllText(Path.Combine(bundle, "manifest", "package-manifest.json"), "{}");
-        var locations = TiaOpenness.Shared.DataLocations.Resolve(bundle, null!, root, root);
+        var locations = TiaMcp.Core.Protocol.Locations.DataLocations.Resolve(bundle, null!, root, root);
         Assert.Equal(Path.Combine(bundle, "data", "test-library"), locations.TestLibraryDirectory);
         Assert.Equal(Path.Combine(bundle, "data", "test-runs"), locations.TestRunsDirectory);
         string absentBase = Path.Combine(Path.GetPathRoot(root)!, "tia-absent-" + Guid.NewGuid().ToString("N"));
-        var fallback = TiaOpenness.Shared.DataLocations.Resolve(absentBase, null!, root, root);
+        var fallback = TiaMcp.Core.Protocol.Locations.DataLocations.Resolve(absentBase, null!, root, root);
         Assert.Equal(Path.Combine(root, "TiaMcp", "test-library"), fallback.TestLibraryDirectory);
         Assert.Equal(Path.Combine(root, "TiaMcp", "test-runs"), fallback.TestRunsDirectory);
     }
@@ -275,7 +275,7 @@ public sealed class PlcTestLibraryTests : IDisposable
         json["id"] = id;
         Assert.Throws<InputRejectionException>(() => PlcTestCaseDocument.Parse(json.ToJsonString()));
         var error = TypedToolInput.For(typeof(PlcTestCaseDocument))!.Validate(JsonSerializer.SerializeToElement(json), "testCase");
-        Assert.Equal(TiaMcp.Logic.V4.ErrorCode.InvalidArgument, error!.Code);
+        Assert.Equal(TiaMcp.Core.Protocol.V4.ErrorCode.InvalidArgument, error!.Code);
         Assert.Throws<ArgumentException>(() => PlcTestCaseDocument.ValidateId(id));
         Assert.Throws<ArgumentException>(() => Store.Read(id));
         Assert.Throws<ArgumentException>(() => Store.Delete(id));

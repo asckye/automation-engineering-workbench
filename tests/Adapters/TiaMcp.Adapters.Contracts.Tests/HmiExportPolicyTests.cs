@@ -1,6 +1,6 @@
 using TiaMcp.Adapters.Native.Hmi;
 using TiaMcp.Adapters.Native.Plc;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 using Xunit;
 
 namespace TiaMcp.Adapters.Contracts.Tests

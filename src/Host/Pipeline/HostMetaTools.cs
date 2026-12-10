@@ -13,7 +13,6 @@ using System.Threading.Tasks;
 using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Domain;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.Siemens;
@@ -178,7 +177,7 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 if (string.IsNullOrWhiteSpace(outputDirectory))
                 {
-                    outputDirectory = TiaOpenness.Shared.DataLocations.Current.ReportsDirectory;
+                    outputDirectory = TiaMcp.Core.Protocol.Locations.DataLocations.Current.ReportsDirectory;
                 }
 
                 var operationId = DateTime.Now.ToString("yyyyMMdd_HHmmss");
@@ -260,7 +259,7 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 if (string.IsNullOrWhiteSpace(outputDirectory))
                 {
-                    outputDirectory = Path.Combine(TiaOpenness.Shared.DataLocations.Current.ReportsDirectory, "errors");
+                    outputDirectory = Path.Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.ReportsDirectory, "errors");
                 }
 
                 Directory.CreateDirectory(outputDirectory);

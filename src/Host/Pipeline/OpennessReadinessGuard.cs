@@ -7,7 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcpServer.ModelContextProtocol;
 using TiaMcpServer.Runtime;
 

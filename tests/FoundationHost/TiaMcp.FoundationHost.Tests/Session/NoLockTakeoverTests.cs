@@ -8,6 +8,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.WorkerChannel;
 using Xunit;
 using WorkerClient = TiaMcp.FoundationHost.WorkerClient;

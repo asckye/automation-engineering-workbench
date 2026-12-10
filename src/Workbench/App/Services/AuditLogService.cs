@@ -8,7 +8,8 @@ using System.Threading.Tasks;
 using TiaOpenness.Gui.Common;
 using TiaOpenness.Gui.Settings;
 using TiaOpenness.Gui.Localization;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Audit;
+using TiaMcp.Core.Protocol.Locations;
 
 namespace TiaOpenness.Gui.Services;
 

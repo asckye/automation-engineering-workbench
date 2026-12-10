@@ -1,4 +1,6 @@
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.Locations;
+using TiaMcp.Core.Protocol.V4;
 using System.Threading.Tasks;
 using System.Text.Json.Nodes;
 using System.Linq;

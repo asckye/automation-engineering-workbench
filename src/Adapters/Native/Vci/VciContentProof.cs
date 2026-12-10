@@ -66,7 +66,9 @@ internal sealed class VciContentProof
             Sha256 = CandidatePrimitives.ByteHash(bytes);
             string expected = CandidateImportFiles.XmlHash(bytes);
             string root = Path.GetFullPath(workspace).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
-            var temp = new DirectoryInfo(Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory, "vci-proof-" + Guid.NewGuid().ToString("N")));
+            var temp =
+                new DirectoryInfo(Path
+                    .Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory, "vci-proof-" + Guid.NewGuid().ToString("N")));
             if (temp.FullName.StartsWith(root, StringComparison.OrdinalIgnoreCase)) throw new IOException("Comparison needs a folder outside the workspace.");
             CandidateImportFiles.SafePath(temp.Parent!);
             temp.Create();

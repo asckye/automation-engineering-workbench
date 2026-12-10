@@ -622,7 +622,7 @@ public sealed class OfflineDocumentOutcomeTests
         });
         const string tool = "BuildAndImportPlcArtifact";
         var raw = TiaMcp.FoundationHost.PortedToolContract.Create(worker, "15.1").Single(t => t.ProtocolTool.Name == tool);
-        var entry = new TiaMcp.FoundationHost.FoundationV4Tool(raw, "15.1", () => new TiaOpenness.Shared.ApprovalSettings(false, 5));
+        var entry = new TiaMcp.FoundationHost.FoundationV4Tool(raw, "15.1", () => new TiaMcp.Core.Protocol.Settings.ApprovalSettings(false, 5));
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("15.1", worker: worker, replacementTool: entry);
         using var session = fixture.EnterSession();
         var speed = new { name = "Speed", datatype = "Real" };
@@ -797,7 +797,7 @@ public sealed class OfflineDocumentOutcomeTests
         if (maximum.HasValue) definition["maximum"] = maximum.Value;
         var schema = new TiaMcp.Logic.V4.Inputs.InputSchema(System.Text.Json.JsonSerializer.SerializeToElement(definition));
         var error = schema.Validate(System.Text.Json.JsonSerializer.SerializeToElement(value), "limit")!;
-        var details = Assert.IsType<TiaMcp.Logic.V4.InvalidArgumentDetails>(error.Details);
+        var details = Assert.IsType<TiaMcp.Core.Protocol.V4.InvalidArgumentDetails>(error.Details);
         Assert.Equal(type, details.Expected);
         Assert.Equal("/limit", details.Parameter);
         Assert.Empty(details.AllowedValues);
@@ -814,11 +814,11 @@ public sealed class OfflineDocumentOutcomeTests
         var schema = new TiaMcp.Logic.V4.Inputs.InputSchema(System.Text.Json.JsonSerializer.SerializeToElement(definition));
         using var small = System.Text.Json.JsonDocument.Parse(below);
         using var large = System.Text.Json.JsonDocument.Parse(above);
-        var minimum = Assert.IsType<TiaMcp.Logic.V4.InvalidArgumentDetails>(schema.Validate(small.RootElement, "field")!.Details);
+        var minimum = Assert.IsType<TiaMcp.Core.Protocol.V4.InvalidArgumentDetails>(schema.Validate(small.RootElement, "field")!.Details);
         Assert.Equal("/field", minimum.Parameter);
         Assert.Equal(type, minimum.Expected);
         Assert.Empty(minimum.AllowedValues);
-        var maximum = Assert.IsType<TiaMcp.Logic.V4.LimitExceededDetails>(schema.Validate(large.RootElement, "field")!.Details);
+        var maximum = Assert.IsType<TiaMcp.Core.Protocol.V4.LimitExceededDetails>(schema.Validate(large.RootElement, "field")!.Details);
         Assert.Equal("field", maximum.Parameter);
         Assert.Equal(1, maximum.Limit);
         Assert.Equal(2, maximum.Actual);
@@ -831,7 +831,7 @@ public sealed class OfflineDocumentOutcomeTests
         var input = System.Text.Json.JsonSerializer.SerializeToElement(new[] { "Motor" });
         var error = schema.Validate(input, "targets")!;
         Assert.Contains("/targets: at least 2 items are required", error.Message);
-        Assert.Equal("/targets", Assert.IsType<TiaMcp.Logic.V4.InvalidArgumentDetails>(error.Details).Parameter);
+        Assert.Equal("/targets", Assert.IsType<TiaMcp.Core.Protocol.V4.InvalidArgumentDetails>(error.Details).Parameter);
     }
 
     [Fact]

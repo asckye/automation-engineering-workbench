@@ -13,7 +13,7 @@ public sealed partial class PipelineTests
         // Reuse the declared credential input for a synthetic read-only native backend.
         using var fixture = new Fixture(all: true, workerTool: "GetPlcBlockFingerprints");
         using var parent = InvocationJournal.UseCorrelation("batch-credential-parent");
-        using var diagnostic = TiaMcp.Logic.V4.NativeFailureDiagnostics.Begin("batch-credential-parent",
+        using var diagnostic = TiaMcp.Core.Protocol.V4.NativeFailureDiagnostics.Begin("batch-credential-parent",
             JsonSerializer.SerializeToElement(new { previewToken = "stored-plan" }));
         fixture.Worker.NativeFailure = true;
         fixture.Worker.NativeFailureMessage = "Invalid password 'Hunter2' for user X";

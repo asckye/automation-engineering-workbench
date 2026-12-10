@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace TiaMcp.Logic.V4
+namespace TiaMcp.Core.Protocol.V4
 {
     public enum Outcome { Succeeded, RejectedBeforeOperation, ReadFailed, Failed, Partial, Unknown, InProgress }
     public enum Execution { NotStarted, ReadOnly, Completed, Partial, Unknown }

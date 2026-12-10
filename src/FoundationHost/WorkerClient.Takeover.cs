@@ -2,7 +2,7 @@ using InvocationHost = TiaMcpServer.ModelContextProtocol.McpServer;
 using System.Collections.Concurrent;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Audit;
 
 namespace TiaMcp.FoundationHost;
 

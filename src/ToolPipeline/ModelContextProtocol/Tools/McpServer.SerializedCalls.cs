@@ -71,11 +71,11 @@ namespace TiaMcpServer.ModelContextProtocol
         static partial void ApprovalBindingIdentity(ref string? identity) => identity = InvocationJournal.BindingSnapshot?.Invoke()?.ToJsonString();
 #endif
         static partial void RecordBridgeEvent(string id, string name, string phase)
-        { if (!TiaOpenness.Shared.AuditInvocation.IsReadOnlyPreview) InvocationJournal.Write(id, name, phase); }
+        { if (!TiaMcp.Core.Protocol.Audit.AuditInvocation.IsReadOnlyPreview) InvocationJournal.Write(id, name, phase); }
 #if !TIA_ENGINE_HOST
         static partial void StartCallProjection(string id, System.Reflection.MethodInfo method, object?[] arguments, ref System.IDisposable? observation)
         {
-            if (TiaOpenness.Shared.AuditInvocation.IsReadOnlyPreview) return;
+            if (TiaMcp.Core.Protocol.Audit.AuditInvocation.IsReadOnlyPreview) return;
             try
             {
                 var parameters = method.GetParameters();
@@ -194,7 +194,7 @@ namespace TiaMcpServer.ModelContextProtocol
             bool disabled = McpServer.ApprovalDisabled(ProtocolTool.Name,
                 System.Text.Json.JsonSerializer.Serialize(request?.Params?.Arguments ?? new Dictionary<string, System.Text.Json.JsonElement>()));
             string? correlation = null;
-            using var audit = TiaOpenness.Shared.AuditInvocation.Begin(write,
+            using var audit = TiaMcp.Core.Protocol.Audit.AuditInvocation.Begin(write,
                 McpServer.InvocationHostTag, McpServer.ReleaseKey, ProtocolTool.Name, correlation);
             using var nativeCalls = InvocationJournal.BeginNativeCallScope();
             var result = await inner.InvokeAsync(request, cancellationToken).ConfigureAwait(false);
@@ -224,7 +224,7 @@ namespace TiaMcpServer.ModelContextProtocol
             string? correlation = null;
             // The call projection starts at the transport boundary. The tool's BEFORE row is written inside its lane,
             // after approval, so journal BEFORE/terminal pairs never overlap on the Openness lane.
-            string id = InvocationJournal.NewId(correlation ?? TiaOpenness.Shared.AuditInvocation.CurrentRequestId);
+            string id = InvocationJournal.NewId(correlation ?? TiaMcp.Core.Protocol.Audit.AuditInvocation.CurrentRequestId);
             var input = System.Text.Json.JsonSerializer.SerializeToElement(
                 request?.Params?.Arguments ?? new Dictionary<string, System.Text.Json.JsonElement>());
             string arguments = input.GetRawText();
@@ -277,7 +277,7 @@ namespace TiaMcpServer.ModelContextProtocol
             catch (System.OperationCanceledException) /* swallow(privacy): report typed cancellation before dispatch without exposing exception text */
             {
                 var refusal = McpServer.V4TargetReject(ProtocolTool.Name,
-                    new TiaMcp.Logic.V4.Error("The request was cancelled before dispatch.", new TiaMcp.Logic.V4.CancelledDetails("tool-queue")),
+                    new TiaMcp.Core.Protocol.V4.Error("The request was cancelled before dispatch.", new TiaMcp.Core.Protocol.V4.CancelledDetails("tool-queue")),
                     McpServer.CurrentBehaviorTargets(ProtocolTool.Name, input));
                 if (!McpServer.IsReadOnlyApprovalPreview) refusal = McpServer.WithWriteStages(refusal, ProtocolTool, input);
                 return await McpServer.FinishApprovalAsync(refusal, approval, completion: "unknown").ConfigureAwait(false);
@@ -310,7 +310,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (!ToolTaxonomy.DispatchesTargets(ProtocolTool.Name))
                 {
                     await McpServer.ValidateRuntimeToolAsync(ProtocolTool.Name, ProtocolTool.Description).ConfigureAwait(false);
-                    TiaOpenness.Shared.AuditInvocation.StartCurrent();
+                    TiaMcp.Core.Protocol.Audit.AuditInvocation.StartCurrent();
                 }
                 else
                 {
@@ -321,7 +321,7 @@ namespace TiaMcpServer.ModelContextProtocol
                         .ConfigureAwait(false);
                     Dispatch.ToolDispatchLanes.Activate(auditLane);
                     if (sessionPrelude) await McpServer.ValidateRuntimeToolAsync(ProtocolTool.Name, ProtocolTool.Description).ConfigureAwait(false);
-                    TiaOpenness.Shared.AuditInvocation.StartCurrent();
+                    TiaMcp.Core.Protocol.Audit.AuditInvocation.StartCurrent();
                 }
                 credentials = CredentialScope.Enter(approval);
                 issued = true;

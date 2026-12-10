@@ -5,7 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.Json.Nodes;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Audit;
 
 internal static class AuditLogTests
 {

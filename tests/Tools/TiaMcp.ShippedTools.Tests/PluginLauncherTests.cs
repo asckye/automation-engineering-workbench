@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using System.Runtime.Versioning;
 using TiaMcp.PluginLauncher;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 using Xunit;
 using TiaMcp.Engine.Tests.Shared;
 

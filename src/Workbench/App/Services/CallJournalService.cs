@@ -39,7 +39,7 @@ public sealed class CallJournalService : ObservableObject, ICallJournalService, 
         else _ = Task.Run(() =>
         {
             var monitor = new ChangeMonitor(RefreshIfActive, _reader.PollChangedFiles,
-                directory ?? TiaOpenness.Shared.DataLocations.Current.DiagnosticsDirectory, _configDirectory);
+                directory ?? TiaMcp.Core.Protocol.Locations.DataLocations.Current.DiagnosticsDirectory, _configDirectory);
             lock (_modeLock)
             {
                 if (_disposed) { monitor.Dispose(); return; }

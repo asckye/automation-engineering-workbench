@@ -610,7 +610,7 @@ public sealed class VerifiedImportOutcomeTests
             Assert.Equal("DB_A", Assert.Single(batch.RemainingChanged).Name);
             BatchImportContract.Validate(JsonSerializer.SerializeToNode(batch)!.AsObject(), false);
             var data = JsonSerializer.SerializeToNode(batch, new JsonSerializerOptions(JsonSerializerDefaults.Web))!.AsObject();
-            var body = JsonNode.Parse(TiaMcp.Logic.V4.V4Json.Serialize(
+            var body = JsonNode.Parse(TiaMcp.Core.Protocol.V4.V4Json.Serialize(
                 TiaMcp.Logic.V4.PlcBatchImportResultMapping.Result(data, "17", "ImportPlcProgramFromDirectory", "batch", false)))!;
             Assert.Equal("partial", (string?)body["meta"]?["outcome"]);
             Assert.Equal("TIA refused the network in FC_A.", (string?)body["data"]?["items"]?[1]?["result"]?["error"]?["details"]?["nativeMessage"]);

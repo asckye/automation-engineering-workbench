@@ -100,9 +100,9 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("Number of newest matching records to skip, 0..10000.")] int offset = 0)
         {
             if (!TrySinceUtc(sinceUtc, out _))
-                return McpServer.V4Reject("GetNativeInvocationLog", new TiaMcp.Logic.V4.Error(
+                return McpServer.V4Reject("GetNativeInvocationLog", new TiaMcp.Core.Protocol.V4.Error(
                     "sinceUtc must be an ISO 8601 timestamp with Z or a numeric offset.",
-                    new TiaMcp.Logic.V4.InvalidArgumentDetails("sinceUtc", Array.Empty<string>())));
+                    new TiaMcp.Core.Protocol.V4.InvalidArgumentDetails("sinceUtc", Array.Empty<string>())));
             return SessionToolContract.Run("GetNativeInvocationLog", false, false,
                 () => ReadNativeInvocationLog(take, requestId, sinceUtc, diagnosticId, offset));
         }
@@ -125,8 +125,8 @@ namespace TiaMcpServer.ModelContextProtocol
             if (!TrySinceUtc(sinceUtc, out var since))
                 throw new ArgumentException("sinceUtc must be an ISO 8601 timestamp with Z or a numeric offset.", nameof(sinceUtc));
             var meta = TiaMcp.Logic.ModelContextProtocol.NativeJournalReader.Read(
-                TiaOpenness.Shared.DataLocations.Current.DiagnosticsDirectory, take, requestId, since, diagnosticId, offset,
-                TiaMcp.Logic.V4.NativeFailureDiagnostics.RequestId ?? InvocationJournal.CorrelationId);
+                TiaMcp.Core.Protocol.Locations.DataLocations.Current.DiagnosticsDirectory, take, requestId, since, diagnosticId, offset,
+                TiaMcp.Core.Protocol.V4.NativeFailureDiagnostics.RequestId ?? InvocationJournal.CorrelationId);
             return new ResponseMessage { Message = "Recent journal entries read; partial trailing records are counted separately.", Meta = meta };
         }
     }

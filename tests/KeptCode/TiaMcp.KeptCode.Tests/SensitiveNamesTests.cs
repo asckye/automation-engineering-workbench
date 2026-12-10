@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Core.Security;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaOpenness.Shared;
 using Xunit;
 

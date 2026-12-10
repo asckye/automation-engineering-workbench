@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Contracts.Candidates;
 using TiaMcp.WorkerChannel;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using Xunit;
 using Foundation = TiaMcp.FoundationHost;
 using Operations = TiaMcp.PlcWorker.WorkerOperations;

@@ -15,6 +15,7 @@ using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Construction;
 using TiaMcp.Logic.V4.Domain;
 using TiaMcp.Logic.V4.Inputs;
@@ -28,8 +29,8 @@ internal sealed class FoundationV4Tool : McpServerTool
     private readonly McpServerTool inner;
     private readonly string release;
     private readonly Tool tool;
-    private readonly Func<TiaOpenness.Shared.ApprovalSettings>? approvalSettings;
-    private readonly Func<TiaOpenness.Shared.PendingApproval, TiaOpenness.Shared.ApprovalSettings,
+    private readonly Func<TiaMcp.Core.Protocol.Settings.ApprovalSettings>? approvalSettings;
+    private readonly Func<TiaOpenness.Shared.PendingApproval, TiaMcp.Core.Protocol.Settings.ApprovalSettings,
         CancellationToken, Task<TiaOpenness.Shared.ApprovalOutcome>>? approvalWait;
     private readonly Func<JsonObject>? readinessForTest;
     private readonly bool sharedSession;
@@ -47,8 +48,8 @@ internal sealed class FoundationV4Tool : McpServerTool
     }
 
     internal FoundationV4Tool(McpServerTool inner, string release,
-        Func<TiaOpenness.Shared.ApprovalSettings>? approvalSettings = null,
-        Func<TiaOpenness.Shared.PendingApproval, TiaOpenness.Shared.ApprovalSettings,
+        Func<TiaMcp.Core.Protocol.Settings.ApprovalSettings>? approvalSettings = null,
+        Func<TiaOpenness.Shared.PendingApproval, TiaMcp.Core.Protocol.Settings.ApprovalSettings,
             CancellationToken, Task<TiaOpenness.Shared.ApprovalOutcome>>? approvalWait = null,
         Func<JsonObject>? readinessForTest = null, bool sharedSession = false)
     {
@@ -210,12 +211,13 @@ internal sealed class FoundationV4Tool : McpServerTool
         using var sharedStagingSession = (inner as FoundationTool)?.EnterSharedRequest(request);
         using var stagingSession = (inner as FoundationTool)?.EnterStagingRequest();
         bool write = IsApprovalWrite(arguments);
-        var settings = approvalSettings?.Invoke() ?? TiaOpenness.Shared.ApprovalSettings.Load(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
+        var settings = approvalSettings?.Invoke() ?? TiaMcp.Core.Protocol.Settings.ApprovalSettings
+            .Load(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
         TiaOpenness.Shared.ApprovalOutcome? approval = null;
-        string id = Meta.Correlate(TiaOpenness.Shared.AuditInvocation.CurrentRequestId
+        string id = Meta.Correlate(TiaMcp.Core.Protocol.Audit.AuditInvocation.CurrentRequestId
             ?? (sharedSession
                 ? TiaMcpServer.ModelContextProtocol.InvocationJournal.CorrelationId : null));
-        using var audit = TiaOpenness.Shared.AuditInvocation.Begin(write, InvocationHost.InvocationHostTag, release, tool.Name, id);
+        using var audit = TiaMcp.Core.Protocol.Audit.AuditInvocation.Begin(write, InvocationHost.InvocationHostTag, release, tool.Name, id);
         var result = await InvokeCoreAsync(request, cancellationToken, settings, value => approval = value, id, audit, write);
         var body = result.StructuredContent ?? JsonNode.Parse((result.Content.FirstOrDefault() as TextContentBlock)?.Text ?? "null");
         if (body != null && approval != null) await TiaOpenness.Shared.ApprovalClient.Complete(approval,
@@ -251,8 +253,8 @@ internal sealed class FoundationV4Tool : McpServerTool
     }
 
     private async ValueTask<CallToolResult> InvokeCoreAsync(RequestContext<CallToolRequestParams> request, CancellationToken cancellationToken,
-        TiaOpenness.Shared.ApprovalSettings settings, Action<TiaOpenness.Shared.ApprovalOutcome> capture,
-        string id, TiaOpenness.Shared.AuditInvocation? audit, bool write, bool internalPrecheck = false)
+        TiaMcp.Core.Protocol.Settings.ApprovalSettings settings, Action<TiaOpenness.Shared.ApprovalOutcome> capture,
+        string id, TiaMcp.Core.Protocol.Audit.AuditInvocation? audit, bool write, bool internalPrecheck = false)
     {
         var args = request.Params?.Arguments ?? new Dictionary<string, JsonElement>();
         var arguments = JsonSerializer.SerializeToNode(args)!.AsObject();
@@ -260,7 +262,7 @@ internal sealed class FoundationV4Tool : McpServerTool
         var candidate = internalPrecheck ? null : ApprovalWriteCandidate(arguments);
         settings = settings.WithRequiredApproval(HostBehavior.ApprovalRequired(settings.Enabled, tool.Name, arguments, candidate));
         bool requestApproval = candidate.HasValue && (candidate != WriteApprovalOperation.WorkbenchCredential
-            || !DeclaredHost.IsReadOnlyApprovalPreview && !TiaOpenness.Shared.AuditInvocation.IsReadOnlyPreview);
+            || !DeclaredHost.IsReadOnlyApprovalPreview && !TiaMcp.Core.Protocol.Audit.AuditInvocation.IsReadOnlyPreview);
         using var correlation = TiaMcpServer.ModelContextProtocol.InvocationJournal.UseCorrelation(id);
         using var journal = internalPrecheck ? null : TiaMcpServer.ModelContextProtocol.InvocationJournal
             .Observe(id, tool.Name, InvocationHost.InvocationHostTag, release,
@@ -448,7 +450,7 @@ internal sealed class FoundationV4Tool : McpServerTool
                             try
                             {
                                 using var onlinePreview = DeclaredHost.BeginReadOnlyApprovalPreview();
-                                using var readOnlyAudit = TiaOpenness.Shared.AuditInvocation.ReadOnlyPreview();
+                                using var readOnlyAudit = TiaMcp.Core.Protocol.Audit.AuditInvocation.ReadOnlyPreview();
                                 refusal = await InvokeCoreAsync(request, cancellationToken, settings, _ => { }, id, null, write: false, internalPrecheck: true);
                             }
                             finally { request.Params = originalRequest; }
@@ -586,7 +588,7 @@ internal sealed class FoundationV4Tool : McpServerTool
             }
             finally { adapted.Clear(); }
         }
-        catch (TiaOpenness.Shared.AuditStartException error)
+        catch (TiaMcp.Core.Protocol.Audit.AuditStartException error)
         { return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, new Error(error.Message, new ResourceUnavailableDetails("audit-log")))); }
         catch (Exception error) when (WriteDispatched() && error is not TiaMcp.Adapters.Contracts.AdapterPreconditionException
             && error is not WorkerOperationException { Condition: "worker-call-running" })

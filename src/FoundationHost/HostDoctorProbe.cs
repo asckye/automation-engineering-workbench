@@ -62,8 +62,8 @@ internal sealed class HostDoctorProbe : IHostDoctorProbe, IDisposable
         { return (false, apiDirectory, dll, error.Message); }
     }
 
-    public string LogDirectory() => TiaOpenness.Shared.DataLocations.Current.LogDirectory(Options.ReleaseKey);
-    public string DiagnosticsDirectory() => TiaOpenness.Shared.DataLocations.Current.DiagnosticsDirectory;
+    public string LogDirectory() => TiaMcp.Core.Protocol.Locations.DataLocations.Current.LogDirectory(Options.ReleaseKey);
+    public string DiagnosticsDirectory() => TiaMcp.Core.Protocol.Locations.DataLocations.Current.DiagnosticsDirectory;
 
     public List<EnvironmentDoctor.Check> Checks()
     {

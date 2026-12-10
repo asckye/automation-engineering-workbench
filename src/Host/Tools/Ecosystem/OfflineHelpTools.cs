@@ -11,7 +11,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.Documentation;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -116,7 +116,7 @@ namespace TiaMcpServer.ModelContextProtocol
             List<Warning> warnings)
         {
             var envelope = Envelope.Create(data, error, new Meta(DateTimeOffset.UtcNow, release, "SearchOfflineHelp",
-                Meta.Correlate(TiaOpenness.Shared.AuditInvocation.CurrentRequestId), outcome, execution, BehaviorPolicy.NotApplicable,
+                Meta.Correlate(TiaMcp.Core.Protocol.Audit.AuditInvocation.CurrentRequestId), outcome, execution, BehaviorPolicy.NotApplicable,
                 completeness, null, warnings));
             var reply = McpResult.From(envelope);
             return new CallToolResult { IsError = reply.IsError, StructuredContent = JsonNode.Parse(reply.StructuredContent.GetRawText()),

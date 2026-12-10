@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
 using System.Threading;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 
 namespace TiaMcp.Logic.Documentation
 {

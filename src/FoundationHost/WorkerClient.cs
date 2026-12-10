@@ -45,7 +45,7 @@ internal interface IFoundationSessionWorker : IFoundationWorker
 internal static class FoundationWorkerRequest
 {
     private static readonly AsyncLocal<Scope?> Current = new();
-    internal static string CorrelationId => Current.Value?.Id ?? TiaOpenness.Shared.AuditInvocation.CurrentRequestId
+    internal static string CorrelationId => Current.Value?.Id ?? TiaMcp.Core.Protocol.Audit.AuditInvocation.CurrentRequestId
         ?? TiaMcpServer.ModelContextProtocol.InvocationJournal.CurrentCallId ?? TiaMcpServer.ModelContextProtocol.InvocationJournal.CorrelationId;
     internal static string? ToolName => Current.Value?.Name ?? TiaMcpServer.ModelContextProtocol.InvocationJournal.CurrentTool;
     internal static Scope Use(string id, string name) => Current.Value = new Scope(id, name, Current.Value);
@@ -147,7 +147,7 @@ internal sealed partial class WorkerClient(string releaseKey, string workerExe, 
         && !unansweredHostProbe
         && (channel?.Poisoned != true && (channel?.CallRunning == true || channel?.InFlight == true || channel?.Unanswered == true)
             || channel?.LastFault is TimeoutException && channel.OutcomeUnknown);
-    private string SpillsDirectory => SpillsDirectoryForTest ?? TiaOpenness.Shared.DataLocations.Current.WorkerSpillsDirectory;
+    private string SpillsDirectory => SpillsDirectoryForTest ?? TiaMcp.Core.Protocol.Locations.DataLocations.Current.WorkerSpillsDirectory;
     private readonly SemaphoreSlim serial = new(1, 1);
     private static readonly AsyncLocal<WorkerClient?> Held = new();
     internal async Task<IDisposable?> AcquireLane(CancellationToken token)

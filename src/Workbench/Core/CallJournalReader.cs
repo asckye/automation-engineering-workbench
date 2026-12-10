@@ -6,7 +6,9 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.Audit;
+using TiaMcp.Core.Protocol.Locations;
+using TiaMcp.Core.Protocol.V4;
 using TiaOpenness.Shared;
 
 namespace TiaOpenness.Core

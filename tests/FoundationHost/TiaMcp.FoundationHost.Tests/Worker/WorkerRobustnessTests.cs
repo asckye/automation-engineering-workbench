@@ -3,7 +3,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using TiaMcp.Logic.V4;
 using TiaMcp.WorkerChannel;
 using Xunit;
 using Client = WorkerBackendFixture;
@@ -41,7 +40,7 @@ public sealed class WorkerRobustnessTests
 
     private static string HostDiagnosticsDirectory()
     {
-        var type = typeof(TiaOpenness.Shared.DataLocations);
+        var type = typeof(TiaMcp.Core.Protocol.Locations.DataLocations);
         const BindingFlags flags = BindingFlags.Static | BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
         var current = type.GetProperty("Current", flags)!.GetValue(null)!;
         return (string)type.GetProperty("DiagnosticsDirectory", flags)!.GetValue(current)!;

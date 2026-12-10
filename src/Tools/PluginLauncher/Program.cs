@@ -1,6 +1,6 @@
 using TiaMcp.Versioning;
 using TiaOpenness.Core.Environment;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 using System.Text.Json;
 using System.Runtime.Versioning;
 

@@ -62,7 +62,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 }
                 return prepared;
             }
-            prepared.Path = System.IO.Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory,
+            prepared.Path = System.IO.Path.Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory,
                 "tia_mcp_import_" + Guid.NewGuid().ToString("N") + ".xml");
             try
             {

@@ -10,7 +10,7 @@ using TiaOpenness.Contracts.Models;
 using TiaOpenness.Core.Environment;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Gui.Services;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 using Xunit;
 using CheckStatus = TiaOpenness.Contracts.Models.CheckStatus;
 

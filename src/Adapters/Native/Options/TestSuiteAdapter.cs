@@ -9,7 +9,6 @@ using Siemens.Engineering.SW;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
 using TiaMcp.Adapters.Native.Plc;
-using TiaOpenness.Shared;
 using Siemens.Engineering.Library.MasterCopies;
 using Siemens.Engineering.TestSuite;
 using Siemens.Engineering.TestSuite.ApplicationTest;

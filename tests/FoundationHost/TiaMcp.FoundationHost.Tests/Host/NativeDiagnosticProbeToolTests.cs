@@ -230,7 +230,7 @@ public sealed class NativeDiagnosticProbeToolTests : IDisposable
         using var worker = new Worker("ok");
         var result = await new Host.NativeDiagnosticProbeTool(worker, "16").InvokeAsync(Request(new { probe = "alarm-export-overload",
             softwarePath = "MCP_RC_PLC", textListNames = "MCP_RC_None", cultures = "en-US" }));
-        string? root = TiaOpenness.Shared.DataLocations.Current.OutputRoot;
+        string? root = TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot;
         if (root == null)
         {
             Assert.Equal("no-output-root", (string?)result.StructuredContent?["status"]);

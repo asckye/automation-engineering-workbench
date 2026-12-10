@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 
 public sealed class V151RegressionTests

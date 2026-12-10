@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Core.Security;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Settings;
 
 namespace TiaMcp.FoundationHost;
 

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using TiaMcp.Core.Protocol.V4;
 
 namespace TiaMcp.Logic.V4.Inputs
 {

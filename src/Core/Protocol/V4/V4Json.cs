@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Nodes;
 
-namespace TiaMcp.Logic.V4
+namespace TiaMcp.Core.Protocol.V4
 {
     public static class V4Json
     {

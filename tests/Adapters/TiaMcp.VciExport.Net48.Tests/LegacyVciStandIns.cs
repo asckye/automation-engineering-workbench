@@ -17,7 +17,7 @@ using Siemens.Engineering.SW.Tags;
 using Siemens.Engineering.SW.Types;
 using Siemens.Engineering.VersionControl;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Core.Protocol.Locations
 {
     internal sealed class DataLocations
     {

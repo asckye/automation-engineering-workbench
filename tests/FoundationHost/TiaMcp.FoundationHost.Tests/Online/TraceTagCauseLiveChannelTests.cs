@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.Runtime;
 using Xunit;

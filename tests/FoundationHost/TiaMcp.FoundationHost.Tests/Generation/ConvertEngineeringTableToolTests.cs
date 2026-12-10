@@ -100,7 +100,7 @@ public sealed class ConvertEngineeringTableToolTests
         string path = (string)preview["data"]!["exportFile"]!;
         Assert.Equal("ConvertEngineeringTable.Rows.csv", Path.GetFileName(path));
         Assert.EndsWith(".csv", path);
-        Assert.StartsWith(TiaOpenness.Shared.DataLocations.Current.OutputRoot, path);
+        Assert.StartsWith(TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot, path);
         Assert.False(File.Exists(path));
         var second = Body(await fixture.Call("ConvertEngineeringTable", new { kind = "rows", direction = "toTable", format = "csv",
             rows = new[] { new { Name = "x" } } }));
@@ -186,7 +186,7 @@ public sealed class ConvertEngineeringTableToolTests
     [Theory, MemberData(nameof(Releases))]
     public async Task Outside_output_root_is_denied_before_conversion_writes(string release)
     {
-        string settingsPath = TiaOpenness.Shared.ApprovalSettings.SettingsPath;
+        string settingsPath = TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath;
         byte[]? settings = File.Exists(settingsPath) ? File.ReadAllBytes(settingsPath) : null;
         var previous = TiaMcpServer.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests;
         int cards = 0;
@@ -196,9 +196,9 @@ public sealed class ConvertEngineeringTableToolTests
         };
         try
         {
-            new TiaOpenness.Shared.ApprovalSettings(true, 1).Save(settingsPath);
+            new TiaMcp.Core.Protocol.Settings.ApprovalSettings(true, 1).Save(settingsPath);
             using var fixture = new VersionControlAdmissionTests.FileToolFixture(release);
-            string target = Path.Combine(Path.GetDirectoryName(TiaOpenness.Shared.DataLocations.Current.OutputRoot)!,
+            string target = Path.Combine(Path.GetDirectoryName(TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot)!,
                 "outside-conversion-" + Guid.NewGuid().ToString("N") + ".csv");
             var result = Body(await fixture.Call("ConvertEngineeringTable", new { kind = "rows", direction = "toTable", format = "csv",
                 rows = new[] { new { Name = "x" } }, exportFile = target, dryRun = false }));
@@ -326,7 +326,7 @@ public sealed class ConvertEngineeringTableToolTests
 
     private static async Task CheckLayoutApproval(string changedFile, bool stale, string? template)
     {
-        string target = Path.Combine(Path.GetDirectoryName(TiaOpenness.Shared.DataLocations.Current.OutputRoot)!,
+        string target = Path.Combine(Path.GetDirectoryName(TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot)!,
             "reviewed-layout-" + Guid.NewGuid().ToString("N") + ".csv");
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
         Directory.CreateDirectory(Path.Combine(fixture.Root, "nested"));
@@ -335,13 +335,13 @@ public sealed class ConvertEngineeringTableToolTests
         File.Copy(LayoutFixture("db-layout.xml"), db);
         File.Copy(LayoutFixture("udt-motortype.xml"), Path.Combine(fixture.Root, "motor.XML"));
         var previous = Host.ApprovalWaitOverrideForTests;
-        string settingsPath = TiaOpenness.Shared.ApprovalSettings.SettingsPath;
+        string settingsPath = TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath;
         byte[]? saved = File.Exists(settingsPath) ? File.ReadAllBytes(settingsPath) : null;
         int approvals = 0;
         string? reviewedHash = null;
         try
         {
-            new TiaOpenness.Shared.ApprovalSettings(true, 1).Save(settingsPath);
+            new TiaMcp.Core.Protocol.Settings.ApprovalSettings(true, 1).Save(settingsPath);
             var args = new JsonObject { ["kind"] = "dataBlockLayout", ["direction"] = "toTable", ["inputPath"] = db,
                 ["format"] = "csv", ["exportFile"] = target };
             if (template != null) args["templatePath"] = Path.Combine(fixture.Root, template);
@@ -527,17 +527,17 @@ public sealed class ConvertEngineeringTableToolTests
     public async Task Approval_precheck_returns_the_same_search_limit_detail_as_layout_preview()
     {
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
-        string outside = Path.GetDirectoryName(TiaOpenness.Shared.DataLocations.Current.OutputRoot)!;
+        string outside = Path.GetDirectoryName(TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot)!;
         string output = Path.Combine(outside, "limited-layout-" + Guid.NewGuid().ToString("N") + ".csv");
         var args = new JsonObject { ["kind"] = "dataBlockLayout", ["direction"] = "toTable", ["inputPath"] = LayoutFixture("db-v21.xml"),
             ["templatePath"] = fixture.Root, ["exportFile"] = output, ["format"] = "csv" };
         using (var file = File.Create(Path.Combine(fixture.Root, "large.xml"))) file.SetLength(64 * 1024 * 1024 + 1);
-        string settingsPath = TiaOpenness.Shared.ApprovalSettings.SettingsPath;
+        string settingsPath = TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath;
         byte[]? saved = File.Exists(settingsPath) ? File.ReadAllBytes(settingsPath) : null;
         var previous = Host.ApprovalWaitOverrideForTests;
         try
         {
-            new TiaOpenness.Shared.ApprovalSettings(true, 1).Save(settingsPath);
+            new TiaMcp.Core.Protocol.Settings.ApprovalSettings(true, 1).Save(settingsPath);
             Host.ApprovalWaitOverrideForTests = (_, _, _) => throw new InvalidOperationException("A limited search must refuse before approval.");
             var preview = Body(await fixture.Call("ConvertEngineeringTable", args));
             Assert.Equal("INVALID_ARGUMENT", (string?)preview["error"]?["code"]);

@@ -125,7 +125,7 @@ public sealed class ArgumentPointerTests
         var arguments = JsonNode.Parse(cases[name])!.AsObject();
         arguments["dryRun"] = true;
         if (name == "ExportUnifiedEngineeringList")
-            arguments["destinationDirectory"] = TiaOpenness.Shared.DataLocations.Current.OutputRoot;
+            arguments["destinationDirectory"] = TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot;
         var result = await tool.InvokeAsync(new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, ServerProxy>()) {
             Params = new() { Name = name,
                 Arguments = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(arguments.ToJsonString()) } });
@@ -164,7 +164,7 @@ public sealed class ArgumentPointerTests
             {
                 arguments["softwarePath"] = "HMI";
                 arguments["name"] = "List";
-                arguments["destinationDirectory"] = TiaOpenness.Shared.DataLocations.Current.OutputRoot;
+                arguments["destinationDirectory"] = TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot;
             }
             var result = await tool.InvokeAsync(new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, ServerProxy>()) {
                 Params = new() { Name = name,
@@ -186,12 +186,12 @@ public sealed class ArgumentPointerTests
             if (operation == "ReadState") return Task.FromResult<JsonNode?>(new JsonObject {
                 ["ProcessId"] = 123, ["IsAttached"] = true, ["ProjectFile"] = "C:/Fixture.ap21" });
             Refusals++;
-            var argumentError = new TiaMcp.Logic.V4.Error("Invalid field " + parameter + ".",
-                new TiaMcp.Logic.V4.InvalidArgumentDetails(parameter, Array.Empty<string>(), expected: parameter));
+            var argumentError = new TiaMcp.Core.Protocol.V4.Error("Invalid field " + parameter + ".",
+                new TiaMcp.Core.Protocol.V4.InvalidArgumentDetails(parameter, Array.Empty<string>(), expected: parameter));
             return Task.FromResult<JsonNode?>(new JsonObject { ["Value"] = new JsonObject {
                 ["Message"] = argumentError.Message, ["Meta"] = new JsonObject {
                     ["v4Rejection"] = "INVALID_ARGUMENT", ["parameter"] = parameter,
-                    ["v4ArgumentError"] = JsonNode.Parse(TiaMcp.Logic.V4.V4Json.Serialize(argumentError)) } } });
+                    ["v4ArgumentError"] = JsonNode.Parse(TiaMcp.Core.Protocol.V4.V4Json.Serialize(argumentError)) } } });
         }
         public void Dispose() { }
     }

@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using TiaMcp.Core.Security;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Core.Protocol.Locations
 {
 #if TIA_CORE_PROTOCOL
     public sealed class JournalRetention

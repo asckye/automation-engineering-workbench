@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 using System.Xml;
 using System.Xml.Linq;
 using TiaMcp.FoundationHost;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Construction;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;

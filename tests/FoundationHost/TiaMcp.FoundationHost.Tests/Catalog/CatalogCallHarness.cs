@@ -13,6 +13,7 @@ using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Testing;
 using TiaMcp.Versioning;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 using Engine = TiaMcp.FoundationHost;
 using Host = TiaMcpServer.ModelContextProtocol;
 

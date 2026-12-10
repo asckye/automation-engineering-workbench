@@ -164,7 +164,7 @@ namespace TiaMcp.Adapters.Native.Hmi
         internal static Dictionary<string, string> ExportFingerprint(Func<DirectoryInfo, object> export)
         {
             // On .NET Framework, Directory.CreateDirectory(path).ToString() returns only the leaf name.
-            var directory = new DirectoryInfo(Path.GetFullPath(Path.Combine(TiaOpenness.Shared.DataLocations.Current.OutputRoot
+            var directory = new DirectoryInfo(Path.GetFullPath(Path.Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot
                 ?? throw new InvalidOperationException("No session output root for the tag safety export."), "tia-tag-probe-" + Guid.NewGuid().ToString("N"))));
             directory.Create();
             try

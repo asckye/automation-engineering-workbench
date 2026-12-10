@@ -127,7 +127,7 @@ namespace TiaMcp.Adapters.Native.Hmi
             UnifiedCodecs.ValidateScript(scriptCode);
             meta["syntaxValidation"] = "Esprima parse only; no script execution or TIA SyntaxCheck. Runtime references remain unverified.";
             var relativeWork = Path.Combine("TiaMcpServer", "GlobalScriptEdits", Guid.NewGuid().ToString("N"));
-            var work = Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory, relativeWork);
+            var work = Path.Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory, relativeWork);
             using var files = new ScriptEditFiles(work, meta);
             string candidate = files.CreateCandidate();
             var pair = UnifiedCodecs.ComposePair(candidate, moduleName, scriptCode);
@@ -226,7 +226,8 @@ namespace TiaMcp.Adapters.Native.Hmi
             UnifiedCodecs.ValidateScript(scriptCode);
             meta["syntaxValidation"] = "Esprima parse only; no script execution or TIA SyntaxCheck. Runtime references remain unverified.";
             if (!dryRun && string.IsNullOrWhiteSpace(expectedToken)) throw new InvalidOperationException("A preview previewToken is required before import.");
-            var work = Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory, "TiaMcpServer", "GlobalScriptEdits", Guid.NewGuid().ToString("N"));
+            var work = Path
+                .Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory, "TiaMcpServer", "GlobalScriptEdits", Guid.NewGuid().ToString("N"));
             using var editFiles = new ScriptEditFiles(work, meta);
             var backup = Path.Combine(work, "before");
             meta["backupDirectory"] = backup;

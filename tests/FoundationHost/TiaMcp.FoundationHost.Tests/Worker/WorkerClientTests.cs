@@ -89,13 +89,13 @@ public sealed class WorkerDispatchTests
     [Xunit.InlineData(false, 163)]
     public async Task Net48_worker_checks_the_data_root_before_launch(bool selectedRoot, int maximum)
     {
-        var previous = TiaOpenness.Shared.DataLocations.OverrideForTests.Value;
+        var previous = TiaMcp.Core.Protocol.Locations.DataLocations.OverrideForTests.Value;
         string SetRoot(int length)
         {
             string drive = Path.GetPathRoot(AppContext.BaseDirectory)!;
             string fallbackFolder = Path.DirectorySeparatorChar + "TiaMcp";
             string directory = drive + new string('d', length - drive.Length - (selectedRoot ? 0 : fallbackFolder.Length));
-            TiaOpenness.Shared.DataLocations.OverrideForTests.Value = TiaOpenness.Shared.DataLocations.Resolve(
+            TiaMcp.Core.Protocol.Locations.DataLocations.OverrideForTests.Value = TiaMcp.Core.Protocol.Locations.DataLocations.Resolve(
                 drive, selectedRoot ? directory : null!, directory, AppContext.BaseDirectory);
             return selectedRoot ? directory : directory + fallbackFolder;
         }
@@ -119,7 +119,7 @@ public sealed class WorkerDispatchTests
             Xunit.Assert.Equal(reason + "<path>", (string?)reply["error"]?["message"]);
             Xunit.Assert.Equal("not-started", (string?)reply["meta"]?["execution"]);
         }
-        finally { TiaOpenness.Shared.DataLocations.OverrideForTests.Value = previous; }
+        finally { TiaMcp.Core.Protocol.Locations.DataLocations.OverrideForTests.Value = previous; }
     }
 
     [Xunit.Fact]
@@ -127,7 +127,7 @@ public sealed class WorkerDispatchTests
     {
         string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
         TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.19.dll"), "offline session fixture");
-        string directory = TiaOpenness.Shared.DataLocations.Current.WorkerSpillsDirectory;
+        string directory = TiaMcp.Core.Protocol.Locations.DataLocations.Current.WorkerSpillsDirectory;
         var before = Directory.GetFiles(directory).OrderBy(path => path, StringComparer.Ordinal).ToArray();
         using var worker = new WorkerClient("19", exe, AppContext.BaseDirectory, true) { Bundled = false };
         var result = await worker.Call("FixtureSpill", new(), CancellationToken.None);

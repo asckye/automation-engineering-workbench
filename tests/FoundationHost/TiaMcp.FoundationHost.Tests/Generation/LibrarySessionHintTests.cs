@@ -6,7 +6,7 @@ using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.Generation.Tests;
 using TiaMcp.Logic.Generation;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 using Xunit;
 using Data = TiaMcp.FoundationHost.ReleaseCatalogData;
 

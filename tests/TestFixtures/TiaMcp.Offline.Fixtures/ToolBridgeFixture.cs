@@ -12,7 +12,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using TiaMcpServer.ModelContextProtocol;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using Xunit;
 
 namespace TiaMcpServer.Siemens

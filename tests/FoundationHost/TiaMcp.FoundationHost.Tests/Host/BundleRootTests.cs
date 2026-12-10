@@ -1,5 +1,5 @@
 using TiaMcp.FoundationHost;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 using System.Runtime.CompilerServices;
 using Xunit;
 

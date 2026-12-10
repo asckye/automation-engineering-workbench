@@ -11,7 +11,7 @@ using System.Threading;
 using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
 using TiaGitAddIn.Services.SimaticMl;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

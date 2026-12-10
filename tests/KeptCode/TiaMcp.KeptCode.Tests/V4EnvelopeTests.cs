@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using Xunit;
 
 namespace TiaMcp.Engine.Tests
@@ -551,7 +552,7 @@ namespace TiaMcp.Engine.Tests
             Assert.DoesNotContain(assembly.GetReferencedAssemblies(), reference =>
                 reference.Name!.StartsWith("Siemens", StringComparison.OrdinalIgnoreCase)
                 || reference.Name.StartsWith("ModelContextProtocol", StringComparison.OrdinalIgnoreCase));
-            var types = assembly.GetExportedTypes().Where(t => t.Namespace == "TiaMcp.Logic.V4").ToArray();
+            var types = assembly.GetExportedTypes().Where(t => t.Namespace == "TiaMcp.Core.Protocol.V4").ToArray();
             Assert.Contains(typeof(Plan), types);
             Assert.Equal(26, Enum.GetValues<ErrorCode>().Length);
             Assert.Equal(18, Enum.GetValues<WarningCode>().Length);

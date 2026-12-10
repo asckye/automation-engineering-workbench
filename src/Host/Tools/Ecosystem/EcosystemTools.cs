@@ -40,7 +40,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
         private static CallToolResult Render(string inputPath, string outputPath, bool atlas)
         {
-            var mapped = TiaMcp.Logic.V4.McpResult.From(PlcProgramRenderer.Write(inputPath, outputPath, atlas,
+            var mapped = TiaMcp.Core.Protocol.V4.McpResult.From(PlcProgramRenderer.Write(inputPath, outputPath, atlas,
                 McpServer.ReleaseKey, InvocationJournal.CorrelationId));
             return new CallToolResult { IsError = mapped.IsError, StructuredContent = JsonNode.Parse(mapped.StructuredContent.GetRawText()),
                 Content = new[] { new TextContentBlock { Text = mapped.Content[0].Text } } };
@@ -131,19 +131,19 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (!Path.IsPathRooted(workingDirectory) || !Directory.Exists(workingDirectory))
                     throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("Supply an existing absolute workingDirectory.", "workingDirectory");
                 string root = EcosystemFiles.RepositoryRoot();
-                string bridge = TiaOpenness.Shared.BundleLayout.RequirePath(root, "scripts/ecosystem/plc_tools_bridge.py");
+                string bridge = TiaMcp.Core.Protocol.Locations.BundleLayout.RequirePath(root, "scripts/ecosystem/plc_tools_bridge.py");
                 string python;
-                try { python = TiaOpenness.Shared.DataLocations.Current.EcosystemPythonExecutable; }
-                catch (TiaOpenness.Shared.DataLocationIOException)
+                try { python = TiaMcp.Core.Protocol.Locations.DataLocations.Current.EcosystemPythonExecutable; }
+                catch (TiaMcp.Core.Protocol.Locations.DataLocationIOException)
                 {
-                    throw new OfflineContracts.Rejected(new TiaMcp.Logic.V4.Error(
+                    throw new OfflineContracts.Rejected(new TiaMcp.Core.Protocol.V4.Error(
                         "Run tia install-plc-tools and configure TIA_MCP_PLC_TOOLS_PYTHON before using the companion.",
-                        new TiaMcp.Logic.V4.ResourceUnavailableDetails("companion-python-runtime")));
+                        new TiaMcp.Core.Protocol.V4.ResourceUnavailableDetails("companion-python-runtime")));
                 }
                 if (!Path.IsPathRooted(python) || !File.Exists(python))
-                    throw new OfflineContracts.Rejected(new TiaMcp.Logic.V4.Error(
+                    throw new OfflineContracts.Rejected(new TiaMcp.Core.Protocol.V4.Error(
                         "Run tia install-plc-tools and configure TIA_MCP_PLC_TOOLS_PYTHON before using the companion.",
-                        new TiaMcp.Logic.V4.ResourceUnavailableDetails("companion-python-runtime")));
+                        new TiaMcp.Core.Protocol.V4.ResourceUnavailableDetails("companion-python-runtime")));
                 meta["arguments"] = args.DeepClone(); meta["workingDirectory"] = workingDirectory; meta["python"] = python;
                 // envelope: legacy-single-verdict
                 if (mode == "run" && dryRun) {
@@ -161,8 +161,8 @@ namespace TiaMcpServer.ModelContextProtocol
                         Meta = meta
                 };
             }
-            catch (TiaOpenness.Shared.BundleResourceUnavailableException) { throw; }
-            catch (TiaOpenness.Shared.DataLocationIOException) { throw; }
+            catch (TiaMcp.Core.Protocol.Locations.BundleResourceUnavailableException) { throw; }
+            catch (TiaMcp.Core.Protocol.Locations.DataLocationIOException) { throw; }
             catch (TiaMcp.Adapters.Contracts.AdapterPreconditionException) { throw; }
             catch (OfflineContracts.Rejected) { throw; }
             catch (Exception ex)

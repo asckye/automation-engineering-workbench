@@ -9,10 +9,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.ModelContextProtocol;
-using TiaOpenness.Shared;
 using Xunit;
 
 namespace TiaMcp.Engine.Tests

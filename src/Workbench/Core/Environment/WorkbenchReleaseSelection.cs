@@ -12,10 +12,10 @@ namespace TiaOpenness.Core.Environment
 
         public static string DefaultKey(string? bundleRoot, IEnumerable<string>? installedVersions)
         {
-            var root = bundleRoot ?? TiaOpenness.Shared.BundleLayout.FindWorkbenchRoot(AppContext.BaseDirectory);
+            var root = bundleRoot ?? TiaMcp.Core.Protocol.Locations.BundleLayout.FindWorkbenchRoot(AppContext.BaseDirectory);
             var bundled = TiaVersionCatalog.Runnable.Where(v => root != null
-                && File.Exists(TiaOpenness.Shared.BundleLayout.WorkbenchEnginePath(root, v.Key, root))
-                && File.Exists(TiaOpenness.Shared.BundleLayout.WorkerPath(root, v.Key))).Select(v => v.Key);
+                && File.Exists(TiaMcp.Core.Protocol.Locations.BundleLayout.WorkbenchEnginePath(root, v.Key, root))
+                && File.Exists(TiaMcp.Core.Protocol.Locations.BundleLayout.WorkerPath(root, v.Key))).Select(v => v.Key);
             return Select(installedVersions ?? OpennessLocator.FindAll().Select(i => i.Version).OfType<string>(), bundled);
         }
 

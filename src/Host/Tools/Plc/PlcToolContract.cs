@@ -11,6 +11,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
 

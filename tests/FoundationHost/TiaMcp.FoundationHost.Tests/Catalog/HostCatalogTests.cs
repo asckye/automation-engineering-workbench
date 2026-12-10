@@ -44,14 +44,14 @@ public sealed class HostCatalogTests : IDisposable
         foreach (var foundation in raw.Cast<FoundationTool>().Where(tool => host.Find(tool.ProtocolTool.Name) != null))
         {
             var policy = TiaMcp.Logic.V4.BehaviorCapabilities.EntryPolicy(typeof(HostCatalogTests).Assembly, release,
-                foundation.ProtocolTool.Name, TiaMcp.Logic.V4.BehaviorPolicy.NotApplicable);
-            Assert.Equal(foundation.IsNative, policy == TiaMcp.Logic.V4.BehaviorPolicy.Current);
+                foundation.ProtocolTool.Name, TiaMcp.Core.Protocol.V4.BehaviorPolicy.NotApplicable);
+            Assert.Equal(foundation.IsNative, policy == TiaMcp.Core.Protocol.V4.BehaviorPolicy.Current);
         }
         foreach (var offline in OfflineXmlTools.Create().Concat(OfflineCompositionTools.Create()).Concat(OfflineBlockCompositionTools.Create())
             .Concat(OfflineLadderTools.Create()).Concat(OfflineSymbolManifestTools.Create()).Where(tool => host.Find(tool.ProtocolTool.Name) != null))
-            Assert.Equal(TiaMcp.Logic.V4.BehaviorPolicy.NotApplicable,
+            Assert.Equal(TiaMcp.Core.Protocol.V4.BehaviorPolicy.NotApplicable,
                 TiaMcp.Logic.V4.BehaviorCapabilities.EntryPolicy(typeof(HostCatalogTests).Assembly, release,
-                    offline.ProtocolTool.Name, TiaMcp.Logic.V4.BehaviorPolicy.NotApplicable));
+                    offline.ProtocolTool.Name, TiaMcp.Core.Protocol.V4.BehaviorPolicy.NotApplicable));
     }
 
     [Theory, InlineData("14sp1"), InlineData("15.1"), InlineData("16"), InlineData("17"), InlineData("18"), InlineData("19"),
@@ -63,8 +63,8 @@ public sealed class HostCatalogTests : IDisposable
         foreach (var tool in shared.Select(implementation => implementation.ProtocolTool).Concat(host.All.Values.Select(row => row.Tool)))
         {
             var policy = TiaMcp.Logic.V4.BehaviorCapabilities.EntryPolicy(typeof(HostCatalogTests).Assembly,
-                release, tool.Name, TiaMcp.Logic.V4.BehaviorPolicy.NotApplicable);
-            if (policy != TiaMcp.Logic.V4.BehaviorPolicy.Current) continue;
+                release, tool.Name, TiaMcp.Core.Protocol.V4.BehaviorPolicy.NotApplicable);
+            if (policy != TiaMcp.Core.Protocol.V4.BehaviorPolicy.Current) continue;
             current++;
             Assert.EndsWith(TiaMcp.Logic.V4.BehaviorCapabilities.CurrentDisclosure, tool.Description, StringComparison.Ordinal);
             Assert.Equal(tool.Description, TiaMcp.Logic.V4.BehaviorCapabilities.Describe(release, tool.Name, tool.Description));

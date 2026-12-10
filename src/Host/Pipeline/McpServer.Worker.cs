@@ -19,7 +19,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
         private static JsonObject ReadApprovalStatus()
         {
-            var settings = TiaOpenness.Shared.ApprovalSettings.Load(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
+            var settings = TiaMcp.Core.Protocol.Settings.ApprovalSettings.Load(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
             var status = TiaOpenness.Shared.ApprovalStatusBoard.Snapshot(CurrentApprovalStatusSession());
 #if TIA_ENGINE_HOST
             var available = TiaMcp.FoundationHost.EngineHostConfiguration.CurrentOrNull?.Catalog?.All.Keys
@@ -41,7 +41,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 ["downloadException"] = "An explicit PLCSIM/Softbus interface, no overlapping non-PLCSIM subnet, and a matching running PLCSIM " +
                     "Advanced instance or an exclusive PLCSIM adapter subnet are required. An automatic interface is physical; " +
                     "an interface name or instance address alone does not establish a simulator." };
-            var targets = TiaOpenness.Shared.OnlineTargetSettings.Load(TiaOpenness.Shared.OnlineTargetSettings.SettingsPath);
+            var targets = TiaMcp.Core.Protocol.Settings.OnlineTargetSettings.Load(TiaMcp.Core.Protocol.Settings.OnlineTargetSettings.SettingsPath);
             status["onlineTargets"] = new JsonObject { ["configured"] = targets != null, ["valid"] = targets?.IsValid ?? true,
                 ["entries"] = new JsonArray((targets?.Entries ?? System.Array.Empty<string>())
                     .Select(entry => (JsonNode)JsonValue.Create(entry)!).ToArray()) };
@@ -59,8 +59,8 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             if (string.IsNullOrWhiteSpace(requestId)) return V4Reject("GetCallResult", InvalidInput("requestId"));
             return Worker.LateResults.Read(ReleaseKey, requestId, Worker.Unsettled)
-                ?? V4Reject("GetCallResult", new TiaMcp.Logic.V4.Error("Call result was not found in this session.",
-                    new TiaMcp.Logic.V4.NotFoundDetails(requestId)));
+                ?? V4Reject("GetCallResult", new TiaMcp.Core.Protocol.V4.Error("Call result was not found in this session.",
+                    new TiaMcp.Core.Protocol.V4.NotFoundDetails(requestId)));
         }
 
         [McpServerTool(Name = "GetOpennessWorkerStatus"),

@@ -1,6 +1,6 @@
 using System;
 using ModelContextProtocol.Protocol;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.Siemens.Services;
 using System.ComponentModel;

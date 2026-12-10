@@ -8,7 +8,7 @@ namespace TiaMcp.Adapters
     {
         internal static void Precheck()
         {
-            var locations=TiaOpenness.Shared.DataLocations.Current;
+            var locations=TiaMcp.Core.Protocol.Locations.DataLocations.Current;
             string path=locations.RecoveryAttemptedPath;
             try
             {
@@ -24,7 +24,7 @@ namespace TiaMcp.Adapters
         internal static string Directory()
         {
             Precheck();
-            var root=TiaOpenness.Shared.DataLocations.Current.Root;
+            var root=TiaMcp.Core.Protocol.Locations.DataLocations.Current.Root;
             var path=Path.Combine(root!,"recovery","plc-import-"+Guid.NewGuid().ToString("N"));
             try
             {

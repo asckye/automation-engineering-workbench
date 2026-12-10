@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 
 namespace TiaOpenness.Core
 {

@@ -7,7 +7,7 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Logic.Generation;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 
 namespace TiaMcpServer.ModelContextProtocol
@@ -122,7 +122,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 outcome = writes ? Outcome.Partial : Outcome.ReadFailed; execution = writes ? Execution.Partial : Execution.ReadOnly;
             }
             var envelope = Envelope.Create(data, error, new Meta(DateTimeOffset.UtcNow, release, name,
-                Meta.Correlate(TiaOpenness.Shared.AuditInvocation.CurrentRequestId), outcome, execution, BehaviorPolicy.NotApplicable,
+                Meta.Correlate(TiaMcp.Core.Protocol.Audit.AuditInvocation.CurrentRequestId), outcome, execution, BehaviorPolicy.NotApplicable,
                 outcome == Outcome.Succeeded ? Completeness.Complete : outcome == Outcome.Partial ? Completeness.Partial : Completeness.None, null, Array
                     .Empty<Warning>()));
             var result = McpResult.From(envelope);

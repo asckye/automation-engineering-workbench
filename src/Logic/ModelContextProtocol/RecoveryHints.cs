@@ -77,12 +77,12 @@ namespace TiaMcp.Logic.ModelContextProtocol
                 ["validation"] = verified?["validation"]?.DeepClone(),
                 ["bindingMeaning"] =
                     "Example values are placeholders and sample targets. Resolve and review them against this session; this hint does not authorize a write." };
-            var guidance = new TiaMcp.Logic.V4.Warning(TiaMcp.Logic.V4.WarningCode.RecoveryGuidance, RecoveryCode(code, registered).Trim(),
+            var guidance = new TiaMcp.Core.Protocol.V4.Warning(TiaMcp.Core.Protocol.V4.WarningCode.RecoveryGuidance, RecoveryCode(code, registered).Trim(),
                 System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, System.Text.Json
                     .JsonElement>>(details.ToJsonString())!);
             if (body["schemaVersion"]?.GetValue<int?>() != 4)
             {
-                warnings.Add(JsonNode.Parse(TiaMcp.Logic.V4.V4Json.Serialize(guidance)));
+                warnings.Add(JsonNode.Parse(TiaMcp.Core.Protocol.V4.V4Json.Serialize(guidance)));
                 return true;
             }
             var validated = TiaMcp.Logic.V4.EnvelopeMutation.AddWarning(body, guidance).AsObject();

@@ -10,9 +10,9 @@ using Tools = TiaMcpServer.ModelContextProtocol.PlcTestLibraryTools;
 using Simulator = TiaMcpServer.Siemens.Services.PlcSimAdvancedPortService;
 using Suite = TiaMcp.Shared.TestSuitePortService;
 using Engine = TiaMcp.FoundationHost;
-using Audit = TiaOpenness.Shared.AuditInvocation;
+using Audit = TiaMcp.Core.Protocol.Audit.AuditInvocation;
 using Pending = TiaOpenness.Shared.PendingApproval;
-using Settings = TiaOpenness.Shared.ApprovalSettings;
+using Settings = TiaMcp.Core.Protocol.Settings.ApprovalSettings;
 using Approval = TiaOpenness.Shared.ApprovalOutcome;
 
 // Synthetic values use the real PlcSimAdvancedAdapter and TestSuiteAdapter reply fields and nesting.
@@ -610,7 +610,7 @@ public sealed class PlcTestRunTests
         internal async Task<JsonNode> Execute()
         {
             string hash = await Preview();
-            var log = new TiaOpenness.Shared.AuditLog(Path.Combine(root, "audit"));
+            var log = new TiaMcp.Core.Protocol.Audit.AuditLog(Path.Combine(root, "audit"));
             using var audit = Audit.UseLog(log);
             return await Call(new { dryRun = false, expectedPlanHash = hash, expectedProjectFile = Worker.Binding == null ? "" : Project });
         }

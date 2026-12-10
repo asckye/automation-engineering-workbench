@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using TiaMcp.Core.Security;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Audit;
 
 namespace TiaOpenness.Gui.Services;
 

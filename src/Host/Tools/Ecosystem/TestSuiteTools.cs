@@ -1,6 +1,7 @@
 using System;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Domain;
 using System.ComponentModel;
 using ModelContextProtocol.Server;

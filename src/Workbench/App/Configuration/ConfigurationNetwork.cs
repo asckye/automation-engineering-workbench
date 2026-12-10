@@ -11,7 +11,6 @@ using System.Windows.Controls.Primitives;
 using TiaMcp.Core.Security;
 using TiaOpenness.Gui.ViewModels;
 using TiaOpenness.Gui.Localization;
-using TiaOpenness.Shared;
 
 namespace TiaMcpConfigurator;
 

@@ -8,7 +8,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.FoundationHost;
 using TiaMcp.FoundationHost.Tests;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 using Xunit;
 
 public sealed class BatchSoftwarePathTests

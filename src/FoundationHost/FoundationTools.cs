@@ -341,7 +341,7 @@ internal sealed partial class FoundationTool : McpServerTool
             if(values["dryRun"]?.GetValue<bool>()==false)
             {
                 var refusal=TiaMcp.Logic.V4.HostBehavior.BatchApplyRefusal(definition.Name,values);
-                if(refusal?.Details is TiaMcp.Logic.V4.InvalidArgumentDetails argument) throw new AdapterPreconditionException(refusal.Message,argument.Parameter);
+                if(refusal?.Details is TiaMcp.Core.Protocol.V4.InvalidArgumentDetails argument) throw new AdapterPreconditionException(refusal.Message,argument.Parameter);
             }
 
             TiaOpenness.Shared.NativeExportPolicy.RequireBatchOptions(values["compileAfter"]?.GetValue<bool>() ?? false,
@@ -400,12 +400,12 @@ internal sealed partial class FoundationTool : McpServerTool
                     ? TiaMcp.Logic.ModelContextProtocol.ImportStagingStore.Create(release!, session) : TiaMcp.Logic.ModelContextProtocol.ImportStagingStore.Create(release!))); }
                 catch (IOException ex) { return FoundationV4Result.ImportCandidate(TiaMcp.Logic.ModelContextProtocol.ImportStagingStore.Unavailable(definition.Name, release!, ex, id)); }
                 var files = values["files"]?.Deserialize<TiaMcp.Logic.ModelContextProtocol.StagedTextFile[]>(new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow });
-                var mapped = TiaMcp.Logic.V4.McpResult.From(store.Run(definition.Name, files, (string?)values["batchId"] ?? "", (bool?)values["dryRun"] ?? true, id));
+                var mapped = TiaMcp.Core.Protocol.V4.McpResult.From(store.Run(definition.Name, files, (string?)values["batchId"] ?? "", (bool?)values["dryRun"] ?? true, id));
                 return new CallToolResult { IsError = mapped.IsError, StructuredContent = JsonNode.Parse(mapped.StructuredContent.GetRawText()), Content = new[] { new TextContentBlock { Text = mapped.Content[0].Text } } };
             }
             if (definition.ResponseMember == "PlcRender")
             {
-                var mapped = TiaMcp.Logic.V4.McpResult.From(TiaMcpServer.ModelContextProtocol.PlcProgramRenderer.Write(
+                var mapped = TiaMcp.Core.Protocol.V4.McpResult.From(TiaMcpServer.ModelContextProtocol.PlcProgramRenderer.Write(
                     values["inputPath"]!.GetValue<string>(), values["outputPath"]!.GetValue<string>(),
                     definition.Name == "RenderPlcProgramAtlas", release, id, cancellationToken));
                 return new CallToolResult { IsError = mapped.IsError, StructuredContent = JsonNode.Parse(mapped.StructuredContent.GetRawText()),

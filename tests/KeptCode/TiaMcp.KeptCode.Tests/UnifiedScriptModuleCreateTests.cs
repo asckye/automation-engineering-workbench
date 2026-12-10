@@ -48,7 +48,7 @@ public sealed class UnifiedScriptModuleCreateTests : IDisposable, IUnifiedCodecs
         finally
         {
             if (meta["candidateDirectoryRelativeToTemp"] is string relative)
-                workDirectories.Add(Path.GetDirectoryName(Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory, relative))!);
+                workDirectories.Add(Path.GetDirectoryName(Path.Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory, relative))!);
         }
     }
 
@@ -106,7 +106,7 @@ public sealed class UnifiedScriptModuleCreateTests : IDisposable, IUnifiedCodecs
             Assert.Equal("<path>", (string?)evidence["candidateDirectory"]);
             string relative = (string)evidence["candidateDirectoryRelativeToTemp"]!;
             Assert.False(Path.IsPathRooted(relative));
-            Assert.Equal(candidate, Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory, relative));
+            Assert.Equal(candidate, Path.Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory, relative));
         }
         Assert.True(File.Exists(Path.Combine(candidate, "Status.hmi.yml")));
         Assert.True(File.Exists(Path.Combine(candidate, "Status.hmi.js")));
@@ -357,7 +357,7 @@ public sealed class UnifiedScriptModuleCreateTests : IDisposable, IUnifiedCodecs
         UnifiedCodecs.Current = previousCodecs; HmiExactAccess.ContentToken = previousToken;
         foreach (var directory in workDirectories)
         {
-            Assert.StartsWith(Path.GetFullPath(TiaOpenness.Shared.DataLocations.Current.TempDirectory), Path.GetFullPath(directory),
+            Assert.StartsWith(Path.GetFullPath(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory), Path.GetFullPath(directory),
                 StringComparison.OrdinalIgnoreCase);
             Directory.Delete(directory, true);
         }

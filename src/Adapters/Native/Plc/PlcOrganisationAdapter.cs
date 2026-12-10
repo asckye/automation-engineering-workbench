@@ -232,7 +232,8 @@ namespace TiaMcp.Adapters.Native.Plc
             if (target != null && object.Equals(parent, target)) return new HardwareAddressingReply {
                 Message = "Block is already in the target group.", Meta = meta };
             if (target == null && !autoCreateGroup) throw new AdapterPreconditionException("Target group does not exist.", "targetGroupPath", false);
-            string root = Path.GetFullPath(TiaOpenness.Shared.DataLocations.Current.RecoveryAttemptedPath).TrimEnd(Path.DirectorySeparatorChar) + Path
+            string root = Path.GetFullPath(TiaMcp.Core.Protocol.Locations.DataLocations.Current.RecoveryAttemptedPath).TrimEnd(Path.DirectorySeparatorChar)
+                + Path
                 .DirectorySeparatorChar;
             string recovery = recoveryPath.Length == 0 ? Path.Combine(root, "plc-move-" + Guid.NewGuid().ToString("N"), "original.xml") : Path
                 .GetFullPath(recoveryPath);

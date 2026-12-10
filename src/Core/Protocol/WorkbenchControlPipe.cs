@@ -4,8 +4,9 @@ using System.IO.Pipes;
 using System.Security.Cryptography;
 using System.Text;
 using TiaMcp.Core.Security;
+using TiaMcp.Core.Protocol.Settings;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Core.Protocol
 {
     public static class WorkbenchControlPipe
     {

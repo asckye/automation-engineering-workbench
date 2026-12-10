@@ -8,7 +8,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Core.Protocol.Locations
 {
 #if TIA_CORE_PROTOCOL
     public sealed class DataLocationIOException : IOException

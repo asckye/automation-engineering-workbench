@@ -84,7 +84,7 @@ public sealed class PreviewToolCallTruthTests
         var call = new ToolCall("CallTool", new ToolArguments(JsonSerializer.SerializeToElement(new { invalid = true })));
         var error = Host.ValidateBatch(new[] { call }, false, out _);
         Assert.Contains("CallTool", error!.Message);
-        Assert.Equal("/operations/0/name", Assert.IsType<TiaMcp.Logic.V4.InvalidArgumentDetails>(error.Details).Parameter);
+        Assert.Equal("/operations/0/name", Assert.IsType<TiaMcp.Core.Protocol.V4.InvalidArgumentDetails>(error.Details).Parameter);
     }
 
     [Fact]

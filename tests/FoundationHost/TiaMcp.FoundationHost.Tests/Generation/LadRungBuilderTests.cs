@@ -9,7 +9,7 @@ using ModelContextProtocol.Server;
 using TiaGitAddIn.Services.SimaticMl;
 using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.FoundationHost;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Construction;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.ModelContextProtocol;

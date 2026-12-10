@@ -9,13 +9,14 @@ namespace TiaMcp.Logic.ModelContextProtocol
 {
     public static class NativeJournalReader
     {
-        public static V4.Error? PagingError(JsonElement arguments)
+        public static TiaMcp.Core.Protocol.V4.Error? PagingError(JsonElement arguments)
         {
             foreach (var bound in new[] { (Name: "take", Minimum: 1, Maximum: 500), (Name: "offset", Minimum: 0, Maximum: 10000) })
                 if (arguments.TryGetProperty(bound.Name, out var value) && value.ValueKind == JsonValueKind.Number
                     && value.TryGetDouble(out double number) && (number < bound.Minimum || number > bound.Maximum))
-                    return new V4.Error(bound.Name + " must be " + bound.Minimum + ".." + bound.Maximum + ".",
-                        new V4.InvalidArgumentDetails(bound.Name, Array.Empty<string>(), expected: "integer within the declared range"));
+                    return new TiaMcp.Core.Protocol.V4.Error(bound.Name + " must be " + bound.Minimum + ".." + bound.Maximum + ".",
+                        new TiaMcp.Core.Protocol.V4.InvalidArgumentDetails(bound.Name, Array.Empty<string>(),
+                            expected: "integer within the declared range"));
             return null;
         }
 

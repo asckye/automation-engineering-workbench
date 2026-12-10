@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
 using TiaMcp.Logic.V4.Inputs;
+using TiaMcp.Core.Protocol.V4;
 
 namespace TiaMcp.Logic.V4.Hmi
 {

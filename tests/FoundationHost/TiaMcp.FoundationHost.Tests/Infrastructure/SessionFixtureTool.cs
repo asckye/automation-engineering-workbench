@@ -38,7 +38,7 @@ internal static class SessionFixtureTool
         {
             var args = JsonSerializer.SerializeToNode(request.Params!.Arguments)?.AsObject() ?? new JsonObject();
             // Same request id as a served worker tool (WorkerToolInvoker) and the fixture outcome below.
-            string id = TiaOpenness.Shared.AuditInvocation.CurrentRequestId ?? TiaMcpServer.ModelContextProtocol.InvocationJournal.CorrelationId;
+            string id = TiaMcp.Core.Protocol.Audit.AuditInvocation.CurrentRequestId ?? TiaMcpServer.ModelContextProtocol.InvocationJournal.CorrelationId;
             var reply = await worker.Call("FixtureInvoke", new JsonObject { ["name"] = Name,
                 ["requestId"] = id, ["arguments"] = args }, token);
             var result = JsonSerializer.Deserialize<CallToolResult>(reply!["result"]!.ToJsonString(), global::ModelContextProtocol.McpJsonUtilities.DefaultOptions)!;

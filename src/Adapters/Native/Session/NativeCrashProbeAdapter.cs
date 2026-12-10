@@ -82,7 +82,7 @@ namespace TiaMcp.Adapters
             Check();
 #if PLC_ALARM_TEXTS
             return NativeCrashProbes.AlarmExport(CrashProbesEnabled, ReleaseKey, exportPath,
-                TiaOpenness.Shared.DataLocations.Current.OutputRoot, textListNames, cultures,
+                TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot, textListNames, cultures,
                 () => domains.PlcSession.ExactPlcForEngineering(softwarePath, false).GetService<PlcAlarmTextListProvider>()
                     ?? throw new PlcSoftwareException("NotSupportedOnVersion", "PlcAlarmTextListProvider unavailable on this PLC."),
                 selected => selected.Select(culture => sessionContext.Project!.LanguageSettings.Languages.Find(CultureInfo.GetCultureInfo(culture))
@@ -92,7 +92,7 @@ namespace TiaMcp.Adapters
                 Diagnostics.AdapterJournal.BeforeProbeStep);
 #else
             return NativeCrashProbes.AlarmExport(CrashProbesEnabled, ReleaseKey, exportPath,
-                TiaOpenness.Shared.DataLocations.Current.OutputRoot, textListNames, cultures,
+                TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot, textListNames, cultures,
                 () => throw new NotSupportedException(), _ => throw new NotSupportedException(), (_, _, _, _) => throw new NotSupportedException(),
                 Diagnostics.AdapterJournal.BeforeProbeStep);
 #endif

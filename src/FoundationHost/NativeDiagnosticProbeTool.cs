@@ -75,7 +75,7 @@ internal sealed class NativeDiagnosticProbeTool(IFoundationSessionWorker worker,
             if (operation == "diagnostics.ExecuteProbeMasterCopy") input["dryRun"] = dryRun;
             if (operation == "diagnostics.ExportProbeAlarmTextLists")
             {
-                string? root = TiaOpenness.Shared.DataLocations.Current.OutputRoot;
+                string? root = TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot;
                 if (root == null) data["status"] = "no-output-root";
                 else input["exportPath"] = Path.Combine(root, "crash-probes", Guid.NewGuid().ToString("N"), "alarm-textlists.xlsx");
             }
@@ -95,7 +95,7 @@ internal sealed class NativeDiagnosticProbeTool(IFoundationSessionWorker worker,
         if (operation == "diagnostics.ExecuteProbeMasterCopy" && !dryRun)
         {
             // The host approval wait used by other writes; the worker then checks confirm and the bound project.
-            var settings = TiaOpenness.Shared.ApprovalSettings.Load(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
+            var settings = TiaMcp.Core.Protocol.Settings.ApprovalSettings.Load(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
             var pending = TiaOpenness.Shared.PendingApproval.Create(DeclaredHost.InvocationHostTag, release, Definition.Name,
                 JsonSerializer.Serialize(request.Params!.Arguments), string.IsNullOrEmpty(worker.ApprovalIdentity) ? null : worker.ApprovalIdentity,
                 settings.TimeoutSeconds, id);

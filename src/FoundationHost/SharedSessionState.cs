@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
+using TiaMcp.Core.Protocol.Settings;
 
 namespace TiaMcp.FoundationHost;
 

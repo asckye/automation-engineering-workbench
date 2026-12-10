@@ -124,7 +124,7 @@ internal static class InvocationJournalGoldenTests
             InvocationJournal.ConfigureOutput(null);
             string rotation = Path.Combine(directory, "rotation");
             Environment.SetEnvironmentVariable("TIA_MCP_DIAGNOSTICS_DIRECTORY", rotation);
-            new TiaOpenness.Shared.JournalRetention(1, 3).Save(TiaOpenness.Shared.JournalRetention.SettingsPath);
+            new TiaMcp.Core.Protocol.Locations.JournalRetention(1, 3).Save(TiaMcp.Core.Protocol.Locations.JournalRetention.SettingsPath);
             InvocationJournal.ConfigureOutput(null);
             InvocationJournal.Begin("file", id);
             string file = Directory.GetFiles(rotation, "calls-*.jsonl").Single();
@@ -141,7 +141,7 @@ internal static class InvocationJournalGoldenTests
         finally
         {
             InvocationJournal.ConfigureOutput(null);
-            new TiaOpenness.Shared.JournalRetention().Save(TiaOpenness.Shared.JournalRetention.SettingsPath);
+            new TiaMcp.Core.Protocol.Locations.JournalRetention().Save(TiaMcp.Core.Protocol.Locations.JournalRetention.SettingsPath);
             InvocationJournal.BindingSnapshot = null;
             Environment.SetEnvironmentVariable("TIA_MCP_DIAGNOSTICS_DIRECTORY", previous);
         }

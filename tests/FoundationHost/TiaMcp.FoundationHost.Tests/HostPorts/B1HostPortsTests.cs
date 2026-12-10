@@ -2,7 +2,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Host = TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Adapters.Contracts;
-using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
 

@@ -12,7 +12,6 @@ using TiaOpenness.Gui.Controls;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Gui.Themes;
 using TiaOpenness.Gui.ViewModels;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol;
 using Xunit;
 

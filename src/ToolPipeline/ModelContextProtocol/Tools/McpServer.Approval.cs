@@ -7,6 +7,9 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.Audit;
+using TiaMcp.Core.Protocol.Settings;
+using TiaMcp.Core.Protocol.V4;
 using TiaOpenness.Shared;
 
 namespace TiaMcpServer.ModelContextProtocol
@@ -299,8 +302,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 && output.TryGetValue<string>(out var path) && ApprovalSettings.IsAdministrativeTarget(path))
             {
                 var rejected = PendingApproval
-                    .Create(McpServer.InvocationHostTag, ReleaseKey, tool, arguments, null, 120, TiaOpenness.Shared.AuditInvocation.CurrentRequestId);
-                TiaOpenness.Shared.AuditInvocation.RecordCurrentRequest(rejected.PlanHash);
+                    .Create(McpServer.InvocationHostTag, ReleaseKey, tool, arguments, null, 120, TiaMcp.Core.Protocol.Audit.AuditInvocation.CurrentRequestId);
+                TiaMcp.Core.Protocol.Audit.AuditInvocation.RecordCurrentRequest(rejected.PlanHash);
                 return ApprovalClient.RejectAdministrativeWrite(rejected);
             }
             var args = JsonNode.Parse(arguments)!.AsObject();
@@ -315,7 +318,7 @@ namespace TiaMcpServer.ModelContextProtocol
             if (reviewed != null) pending.Deadline = DateTimeOffset.UtcNow.AddSeconds(pending.TimeoutSeconds);
             else if (settings.Enabled && CallerInputFiles.IsDataBlockLayout(tool, args))
                 pending.PlanHash = LayoutPlanHash(pending, CallerInputFiles.Snapshot(tool, args));
-            TiaOpenness.Shared.AuditInvocation.RecordCurrentRequest(pending.PlanHash);
+            TiaMcp.Core.Protocol.Audit.AuditInvocation.RecordCurrentRequest(pending.PlanHash);
             if (settings.Enabled) ApprovalWaitSignal("begin", settings.TimeoutSeconds);
             var overrideWait = ApprovalWaitOverride.Value;
             try { return await BridgeWait.On(ApprovalStatusBoard.Wait(CurrentApprovalSession(), pending,
@@ -429,7 +432,7 @@ namespace TiaMcpServer.ModelContextProtocol
             { return await BridgeWait.On(FinishApprovalAsync(TargetFailure(name, error, false), approval)).ConfigureAwait(false); }
             if (ApprovalPreviewDepth.Value > 0) return await BridgeWait.On(FinishApprovalAsync(await BridgeWait.On(invoke()).ConfigureAwait(false), null,
                 ApprovalDisabled(name, arguments))).ConfigureAwait(false);
-            TiaOpenness.Shared.AuditInvocation.StartCurrent();
+            TiaMcp.Core.Protocol.Audit.AuditInvocation.StartCurrent();
             using var nativeCalls = InvocationJournal.BeginNativeCallScope();
             try
             {

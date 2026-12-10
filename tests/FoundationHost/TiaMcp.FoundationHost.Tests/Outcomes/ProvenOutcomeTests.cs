@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.Adapters;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using Host = TiaMcpServer.ModelContextProtocol;
 using Xunit;
 

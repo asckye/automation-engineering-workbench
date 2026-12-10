@@ -7,6 +7,8 @@ using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
+using TiaMcp.Core.Protocol.Settings;
 using Pipeline = TiaMcp.FoundationHost.EngineHostPipeline;
 using ReadinessGuard = TiaMcpServer.Dispatch.OpennessReadinessGuard;
 using Server = TiaMcpServer.ModelContextProtocol.McpServer;

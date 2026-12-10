@@ -21,7 +21,7 @@ public sealed class VersionControlAdmissionTests
     {
         using var fixture = new FileToolFixture("21");
         using var session = fixture.EnterSession();
-        string settings = Path.Combine(TiaOpenness.Shared.DataLocations.Current.ConfigDirectory, fileName);
+        string settings = Path.Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.ConfigDirectory, fileName);
         Directory.CreateDirectory(Path.GetDirectoryName(settings)!);
         byte[]? previous = File.Exists(settings) ? File.ReadAllBytes(settings) : null;
         string link = Path.Combine(Path.GetDirectoryName(settings)!, Guid.NewGuid().ToString("N") + ".scl");
@@ -76,7 +76,7 @@ public sealed class VersionControlAdmissionTests
     [InlineData(161)]
     public void Unavailable_network_and_invalid_path_identities_are_missing(int error)
     {
-        var missing = typeof(TiaOpenness.Shared.ApprovalSettings).GetMethod("MissingIdentity", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var missing = typeof(TiaMcp.Core.Protocol.Settings.ApprovalSettings).GetMethod("MissingIdentity", BindingFlags.Static | BindingFlags.NonPublic)!;
         Assert.True((bool)missing.Invoke(null, new object[] { error })!);
         Assert.False((bool)missing.Invoke(null, new object[] { 5 })!);
     }
@@ -89,8 +89,8 @@ public sealed class VersionControlAdmissionTests
         using var settings = new HumanSettingsFile();
         foreach (string path in new[] { name, @"\\.\" + name })
         {
-            Assert.False(TiaOpenness.Shared.ApprovalSettings.IsAdministrativeTarget(path));
-            Assert.False(TiaOpenness.Shared.ApprovalSettings.IsNativeCrossReferenceTarget(path));
+            Assert.False(TiaMcp.Core.Protocol.Settings.ApprovalSettings.IsAdministrativeTarget(path));
+            Assert.False(TiaMcp.Core.Protocol.Settings.ApprovalSettings.IsNativeCrossReferenceTarget(path));
             foreach (string parameter in new[] { "blockPath", "groupPath" })
                 TiaMcp.Logic.V4.CallerInputFiles.Validate("GetPlcBlockInfo", new JsonObject { [parameter] = path });
         }
@@ -128,8 +128,8 @@ public sealed class VersionControlAdmissionTests
         Directory.CreateDirectory(sessions);
         try
         {
-            Assert.True(TiaOpenness.Shared.ApprovalSettings.IsNativeCrossReferenceTarget(sessions));
-            Assert.True(TiaOpenness.Shared.ApprovalSettings.IsAdministrativeTarget(sessions));
+            Assert.True(TiaMcp.Core.Protocol.Settings.ApprovalSettings.IsNativeCrossReferenceTarget(sessions));
+            Assert.True(TiaMcp.Core.Protocol.Settings.ApprovalSettings.IsAdministrativeTarget(sessions));
             foreach (string path in new[] { sessions, "approval.settings", ".git/config" })
                 Assert.Throws<TiaMcp.Adapters.Contracts.AdapterPreconditionException>(() =>
                     TiaMcp.Logic.V4.CallerInputFiles.RefuseHumanSettingsTargets(new JsonObject { ["exportDir"] = path }));
@@ -182,18 +182,18 @@ public sealed class VersionControlAdmissionTests
 
     private sealed class GrantedApproval : IDisposable
     {
-        private readonly Func<TiaOpenness.Shared.PendingApproval, TiaOpenness.Shared.ApprovalSettings, CancellationToken,
+        private readonly Func<TiaOpenness.Shared.PendingApproval, TiaMcp.Core.Protocol.Settings.ApprovalSettings, CancellationToken,
             Task<TiaOpenness.Shared.ApprovalOutcome>>? previous = Host.McpServer.ApprovalWaitOverrideForTests;
         internal GrantedApproval() => Host.McpServer.ApprovalWaitOverrideForTests = Wait;
         internal static Task<TiaOpenness.Shared.ApprovalOutcome> Wait(TiaOpenness.Shared.PendingApproval card,
-            TiaOpenness.Shared.ApprovalSettings settings, CancellationToken token)
+            TiaMcp.Core.Protocol.Settings.ApprovalSettings settings, CancellationToken token)
             => Task.FromResult(new TiaOpenness.Shared.ApprovalOutcome(card, false, null));
         public void Dispose() => Host.McpServer.ApprovalWaitOverrideForTests = previous;
     }
 
     private sealed class HumanSettingsFile : IDisposable
     {
-        internal string Path => TiaOpenness.Shared.ApprovalSettings.SettingsPath;
+        internal string Path => TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath;
         private readonly byte[]? previous;
         internal HumanSettingsFile(bool present = true)
         {
@@ -215,7 +215,7 @@ public sealed class VersionControlAdmissionTests
     public async Task File_tools_refuse_approval_settings_including_aliases_and_nested_calls(string release)
     {
         using var fixture = new FileToolFixture(release);
-        string settings = TiaOpenness.Shared.ApprovalSettings.SettingsPath;
+        string settings = TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath;
         byte[]? previous = File.Exists(settings) ? File.ReadAllBytes(settings) : null;
         string? createdLink = null;
         try
@@ -241,7 +241,7 @@ public sealed class VersionControlAdmissionTests
                 Refused(await fixture.Call("WritePlcSclSourceFile", args));
                 Refused(await fixture.Call("CallTool", new { name = "WritePlcSclSourceFile", arguments = args }));
                 Assert.Equal(expected, File.ReadAllBytes(settings));
-                Assert.True(TiaOpenness.Shared.ApprovalSettings.Load(settings).Enabled);
+                Assert.True(TiaMcp.Core.Protocol.Settings.ApprovalSettings.Load(settings).Enabled);
             }
             Refused(await fixture.Call("PreviewToolBatch", new { expectedProject = "Fixture", operations = new[] {
                 new { name = "ExportPlcBlocks", arguments = new { softwarePath = "PLC", groupPath = "", exportPath = settings, dryRun = true } } } }));
@@ -294,7 +294,7 @@ public sealed class VersionControlAdmissionTests
             Assert.Equal("INVALID_ARGUMENT", (string?)result.StructuredContent?["error"]?["code"]);
             Assert.False(Directory.Exists(parent));
         }
-        string settings = TiaOpenness.Shared.ApprovalSettings.SettingsPath;
+        string settings = TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath;
         byte[]? previous = File.Exists(settings) ? File.ReadAllBytes(settings) : null;
         try
         {
@@ -310,8 +310,8 @@ public sealed class VersionControlAdmissionTests
             File.WriteAllText(Path.Combine(fixture.Root, "Block.xml"),
                 "<Document><SW.Blocks.FC><AttributeList><Name>Block</Name></AttributeList></SW.Blocks.FC></Document>");
             Succeeded(await fixture.Call("AnalyzePlcReferences", new { directory = fixture.Root }));
-            Assert.False(TiaOpenness.Shared.ApprovalSettings.IsAdministrativeTarget(fixture.Root));
-            Assert.False(TiaOpenness.Shared.ApprovalSettings.IsNativeCrossReferenceTarget(fixture.Root));
+            Assert.False(TiaMcp.Core.Protocol.Settings.ApprovalSettings.IsAdministrativeTarget(fixture.Root));
+            Assert.False(TiaMcp.Core.Protocol.Settings.ApprovalSettings.IsNativeCrossReferenceTarget(fixture.Root));
         }
         finally
         {
@@ -363,7 +363,7 @@ public sealed class VersionControlAdmissionTests
     public async Task Existing_export_directory_passes_file_admission_with_human_settings_present(string release)
     {
         using var fixture = new FileToolFixture(release, previewExport: true);
-        string settings = TiaOpenness.Shared.ApprovalSettings.SettingsPath;
+        string settings = TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath;
         byte[]? previous = File.Exists(settings) ? File.ReadAllBytes(settings) : null;
         string consentDirectory = settings + ".sessions";
         bool directoryExisted = Directory.Exists(consentDirectory);
@@ -377,8 +377,8 @@ public sealed class VersionControlAdmissionTests
             Succeeded(result);
             Assert.DoesNotContain("Human-only", result.StructuredContent!.ToJsonString());
             TiaMcp.Logic.V4.CallerInputFiles.Validate("ExportPlcBlocks", new JsonObject { ["exportDirectory"] = fixture.Root });
-            Assert.False(TiaOpenness.Shared.ApprovalSettings.IsAdministrativeTarget(fixture.Root));
-            Assert.False(TiaOpenness.Shared.ApprovalSettings.IsNativeCrossReferenceTarget(fixture.Root));
+            Assert.False(TiaMcp.Core.Protocol.Settings.ApprovalSettings.IsAdministrativeTarget(fixture.Root));
+            Assert.False(TiaMcp.Core.Protocol.Settings.ApprovalSettings.IsNativeCrossReferenceTarget(fixture.Root));
         }
         finally
         {
@@ -407,14 +407,14 @@ public sealed class VersionControlAdmissionTests
     internal sealed class FileToolFixture : IDisposable
     {
         internal readonly HardwareAddressingAdmissionTests.UnboundWorker Worker = new();
-        internal readonly string Root = Path.Combine(TiaOpenness.Shared.DataLocations.Current.OutputRoot,
+        internal readonly string Root = Path.Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot,
             "sec1-fixtures", Guid.NewGuid().ToString("N"));
         private readonly IReadOnlyList<McpServerTool> tools;
         private readonly TiaMcp.FoundationHost.EngineHostPipeline pipeline;
         private readonly string previousRelease;
         private readonly string? previousProfile;
         internal FileToolFixture(string release, bool previewExport = false,
-            Func<TiaOpenness.Shared.PendingApproval, TiaOpenness.Shared.ApprovalSettings, CancellationToken,
+            Func<TiaOpenness.Shared.PendingApproval, TiaMcp.Core.Protocol.Settings.ApprovalSettings, CancellationToken,
                 Task<TiaOpenness.Shared.ApprovalOutcome>>? approvalWait = null, IFoundationWorker? worker = null,
             Func<Host.IToolCatalogView, Host.IToolCatalogView>? catalogForTest = null, McpServerTool? replacementTool = null)
         {

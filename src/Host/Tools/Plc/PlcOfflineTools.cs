@@ -15,7 +15,7 @@ using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Domain;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Logic.Exchange;
@@ -461,7 +461,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 string finalPath;
                 if (string.IsNullOrWhiteSpace(outputPath))
                 {
-                    var dir = Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory, "tia_mcp_scl");
+                    var dir = Path.Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory, "tia_mcp_scl");
                     finalPath = Path.Combine(dir, defaultName + ".scl");
                 }
                 else if (Directory.Exists(outputPath) ||

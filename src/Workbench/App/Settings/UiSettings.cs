@@ -12,8 +12,9 @@ namespace TiaOpenness.Gui.Settings;
 /// </summary>
 public sealed class UiSettings
 {
-    internal static TiaOpenness.Shared.JournalRetention LoadRetention(string path) => TiaOpenness.Shared.JournalRetention.Load(path);
-    internal static void SaveRetention(string path, int fileSizeMb, int copies) => new TiaOpenness.Shared.JournalRetention(fileSizeMb, copies).Save(path);
+    internal static TiaMcp.Core.Protocol.Locations.JournalRetention LoadRetention(string path) => TiaMcp.Core.Protocol.Locations.JournalRetention.Load(path);
+    internal static void SaveRetention(string path, int fileSizeMb, int copies) => new TiaMcp.Core.Protocol.Locations.JournalRetention(fileSizeMb, copies)
+        .Save(path);
     private const string LanguageKey = "language";
     private const string ThemeKey = "theme";
     private const string AccentKey = "accent";
@@ -26,7 +27,7 @@ public sealed class UiSettings
     public bool LeftPaneOpen { get; set; } = true;
     public bool WorkbenchControlEnabled { get; set; } = true;
 
-    public static string FilePath { get; } = TiaOpenness.Shared.DataLocations.Current.UiFilePath;
+    public static string FilePath { get; } = TiaMcp.Core.Protocol.Locations.DataLocations.Current.UiFilePath;
 
     public static UiSettings Load() => Load(FilePath);
 

@@ -1,7 +1,7 @@
 using System;
 using System.Text.Json;
 
-namespace TiaMcp.Logic.V4
+namespace TiaMcp.Core.Protocol.V4
 {
     // The consumer view keeps unfamiliar codes and fields as evidence. It never
     // serializes a producer envelope or authorizes a write from diagnostic text.

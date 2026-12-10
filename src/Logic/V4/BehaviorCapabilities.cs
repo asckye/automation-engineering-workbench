@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Resources;
 using System.Text.Json.Nodes;
 using System.Text.Json;
+using TiaMcp.Core.Protocol.V4;
 
 namespace TiaMcp.Logic.V4
 {

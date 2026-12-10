@@ -1,6 +1,7 @@
 using System.Text;
 using TiaMcp.Adapters.Contracts;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Audit;
+using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 
 public sealed class OnlineTargetSettingsTests

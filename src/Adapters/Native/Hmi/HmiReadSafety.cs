@@ -29,8 +29,8 @@ namespace TiaMcp.Adapters.Native.Hmi
     {
         private static readonly object LogGate = new object();
         private static StreamWriter? Writer;
-        internal static string LogPath => TiaOpenness.Shared.DataLocations.Current
-            .LogFile("TiaMcpServer.hmi-read.log", TiaOpenness.Shared.DataLocations.HostReleaseKey);
+        internal static string LogPath => TiaMcp.Core.Protocol.Locations.DataLocations.Current
+            .LogFile("TiaMcpServer.hmi-read.log", TiaMcp.Core.Protocol.Locations.DataLocations.HostReleaseKey);
         internal string OperationId { get; } = Guid.NewGuid().ToString("N");
         internal string Phase { get; private set; } = "start";
         internal string? LastAttemptedPath { get; private set; }
@@ -49,7 +49,8 @@ namespace TiaMcp.Adapters.Native.Hmi
                 if (HmiValues.TraceWriter != null) HmiValues.TraceWriter(LogPath, HmiValues.Serialize(row));
                 else WriteLine(LogPath, HmiValues.Serialize(row));
             }
-            catch (Exception ex) { LogError = "IO_FAILED: " + ex.Message; TiaOpenness.Shared.DataLocations.ReportLogFailure("TiaMcpServer.hmi-read", ex); }
+            catch (Exception ex) {
+                LogError = "IO_FAILED: " + ex.Message; TiaMcp.Core.Protocol.Locations.DataLocations.ReportLogFailure("TiaMcpServer.hmi-read", ex); }
         }
         internal static void WriteLine(string path, string row)
         {
@@ -70,7 +71,7 @@ namespace TiaMcp.Adapters.Native.Hmi
             meta["operationId"] = OperationId;
             try { meta["diagnosticLog"] = LogPath; }
             catch (Exception ex) {
-                meta["diagnosticLog"] = null; LogError = "IO_FAILED: " + ex.Message; TiaOpenness.Shared.DataLocations
+                meta["diagnosticLog"] = null; LogError = "IO_FAILED: " + ex.Message; TiaMcp.Core.Protocol.Locations.DataLocations
                     .ReportLogFailure("TiaMcpServer.hmi-read", ex);
             }
             meta["phase"] = Phase; meta["lastAttemptedPath"] = LastAttemptedPath;

@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Logic.V4.Domain;
 using CpuSettings = TiaMcp.Logic.V4.Domain.CpuSettings;

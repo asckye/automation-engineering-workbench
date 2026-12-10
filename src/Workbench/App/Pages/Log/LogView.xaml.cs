@@ -70,7 +70,8 @@ public partial class LogView : UserControl
         var rows = results.LogRows;
         bool empty = rows.Count == 0;
         EmptyLog.Title = empty ? Loc.Current["Log.Empty"] : Loc.Current["Log.FilterEmpty"];
-        EmptyLog.Description = empty ? Loc.Current.T("Log.EmptyHelp", TiaOpenness.Shared.DataLocations.Current.LogsDirectory) : Loc.Current["Log.FilterHint"];
+        EmptyLog.Description = empty ? Loc.Current.T("Log.EmptyHelp", TiaMcp.Core.Protocol.Locations.DataLocations.Current.LogsDirectory) : Loc
+            .Current["Log.FilterHint"];
         EmptyLog.ActionCommand = empty ? _storage : null;
         ClearLogButton.IsEnabled = !empty;
         AllLevelsCount.Text = rows.Count.ToString();
@@ -132,7 +133,7 @@ public partial class LogView : UserControl
 
     internal Func<bool>? ConfirmClear { get; set; }
     internal FeatureConfirmation ClearConfirmation() => new(Loc.Current["Log.ClearTitle"],
-        Loc.Current.T("Log.ClearBody", TiaOpenness.Shared.DataLocations.Current.LogsDirectory), Loc.Current["Log.ClearAction"],
+        Loc.Current.T("Log.ClearBody", TiaMcp.Core.Protocol.Locations.DataLocations.Current.LogsDirectory), Loc.Current["Log.ClearAction"],
         new(Loc.Current["Log.Scope"], Loc.Current.T("Log.MemoryCount", Model.Activity.Entries.Count)),
         new(Loc.Current["Log.Disk"], Loc.Current["Log.Retained"]));
 

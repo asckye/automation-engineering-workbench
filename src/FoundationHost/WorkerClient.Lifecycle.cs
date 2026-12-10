@@ -51,7 +51,7 @@ internal sealed partial class WorkerClient
             if (process == null)
             {
                 if (FoundationPassiveDiagnostics.RequiresOpennessInstallation(this)
-                    && TiaOpenness.Shared.DataLocations.Current.Net48WorkerDataRootRefusal() is string refusal)
+                    && TiaMcp.Core.Protocol.Locations.DataLocations.Current.Net48WorkerDataRootRefusal() is string refusal)
                     throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException(refusal, "worker-data-root", null);
                 if (!File.Exists(workerExe) || !Directory.Exists(apiDirectory))
                     throw new FileNotFoundException("Select the compiled worker and authorized PublicAPI directory explicitly.");
@@ -69,7 +69,7 @@ internal sealed partial class WorkerClient
                 start.Environment["TIA_MCP_WORKER_SPILLS_DIRECTORY"] = SpillsDirectory;
                 start.Environment[TiaMcp.Adapters.Contracts.ProjectFilePreset.WorkerVariable] = PresetProjectFile;
                 start.Environment["TIA_MCP_HOST_PROCESS_ID"] = Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                start.Environment["TIA_MCP_DIAGNOSTICS_DIRECTORY"] = TiaOpenness.Shared.DataLocations.Current.DiagnosticsDirectory;
+                start.Environment["TIA_MCP_DIAGNOSTICS_DIRECTORY"] = TiaMcp.Core.Protocol.Locations.DataLocations.Current.DiagnosticsDirectory;
                 process = Process.Start(start) ?? throw new IOException("Worker failed to start."); WorkerJob.Bind(process); WorkerShutdown.Register(this);
                 Holders.TryAdd(this, 0);
                 attachAttempted = false;

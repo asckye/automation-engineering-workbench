@@ -13,7 +13,7 @@ using TiaOpenness.Core.Environment;
 using TiaOpenness.Gui.Common;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Gui.Services.Stubs;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 
 namespace TiaOpenness.Gui.Services;
 

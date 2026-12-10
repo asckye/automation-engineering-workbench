@@ -306,7 +306,7 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
         string? renders = Environment.GetEnvironmentVariable("TIA_WORKBENCH_RENDER_DIR");
         string root = Path.GetFullPath(Path.Combine("bin-build", "audit-render", Guid.NewGuid().ToString("N")));
         string chain = Path.Combine(root, "audit");
-        var log = new TiaOpenness.Shared.AuditLog(chain);
+        var log = new TiaMcp.Core.Protocol.Audit.AuditLog(chain);
         log.Append("request", "compile-1", "foundation", "21", "CompilePlc", actor: "mcp");
         var start = log.Append("start", "compile-1", "foundation", "21", "CompilePlc", actor: "mcp");
         log.Append("end", "compile-1", "foundation", "21", "CompilePlc", "succeeded", actor: "mcp");
@@ -372,7 +372,7 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                     var inspector = (Border)audit.FindName("AuditInspector");
                     Assert.Equal(Visibility.Visible, inspector.Visibility);
                     Assert.Equal(start.PreviousHash, ((TextBlock)audit.FindName("PreviousHashText")).Text);
-                    Assert.Equal(TiaOpenness.Shared.AuditLog.Hash(start), ((TextBlock)audit.FindName("HashText")).Text);
+                    Assert.Equal(TiaMcp.Core.Protocol.Audit.AuditLog.Hash(start), ((TextBlock)audit.FindName("HashText")).Text);
                     if (width == 1366)
                     {
                         Assert.Equal(320, inspector.ActualWidth);

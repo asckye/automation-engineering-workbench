@@ -326,24 +326,24 @@ public sealed class CallJournalPanelTests(WpfContext wpf)
         {
             var root = Path.GetFullPath(Path.Combine("bin-build", "audit-inspector", Guid.NewGuid().ToString("N")));
             string first = Path.Combine(root, "first"), second = Path.Combine(root, "second");
-            var log = new TiaOpenness.Shared.AuditLog(first, maxBytes: 1);
+            var log = new TiaMcp.Core.Protocol.Audit.AuditLog(first, maxBytes: 1);
             var previous = log.Append("request", "r1", "engine", "21", "CompileFixture");
             var current = log.Append("end", "r1", "engine", "21", "FinishFixture", "succeeded");
-            new TiaOpenness.Shared.AuditLog(second).Append("request", "r2", "engine", "20", "OtherFixture");
+            new TiaMcp.Core.Protocol.Audit.AuditLog(second).Append("request", "r2", "engine", "20", "OtherFixture");
             var rows = new AuditTailReader(first).Poll();
             var other = Assert.Single(new AuditTailReader(second).Poll());
             var audit = new FeaturePageFixtures.Audit { Events = [other, rows[1], rows[0]] };
             using var model = new FeaturePagesViewModel(FeaturePageFixtures.Approvals(), new FeaturePageFixtures.Journal(),
                 audit, new FeaturePageFixtures.Environment(), new FeaturePageFixtures.Diagnostics());
             Assert.Equal(2, model.AuditRows[0].Record.Index);
-            string hash = TiaOpenness.Shared.AuditLog.Hash(current);
+            string hash = TiaMcp.Core.Protocol.Audit.AuditLog.Hash(current);
             foreach (string query in new[] { " #2 ", "finishfixture", hash[^16..], "OK" })
             {
                 model.AuditSearch = query;
                 var row = Assert.Single(model.AuditRows);
                 Assert.Same(row, model.SelectedAudit);
                 Assert.Equal(hash, row.Hash);
-                Assert.Equal(TiaOpenness.Shared.AuditLog.Hash(previous), row.PreviousHash);
+                Assert.Equal(TiaMcp.Core.Protocol.Audit.AuditLog.Hash(previous), row.PreviousHash);
             }
             model.AuditSearch = "nothing matches";
             Assert.True(model.AuditEmpty);

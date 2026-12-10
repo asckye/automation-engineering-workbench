@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Contracts.Candidates;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcpServer.ModelContextProtocol;
 
 namespace TiaMcpServer.Siemens.Services
@@ -167,7 +167,7 @@ namespace TiaMcpServer.Siemens.Services
                 if (!dryRun && (!confirm || string.IsNullOrWhiteSpace(expectedPlanHash) || expectedProjectFile != projectIdentity()))
                     throw new AdapterPreconditionException("Move requires confirmation, the reviewed plan hash and exact project file.",
                         "expectedPlanHash", false);
-                recovery = System.IO.Path.Combine(TiaOpenness.Shared.DataLocations.Current.RecoveryAttemptedPath,
+                recovery = System.IO.Path.Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.RecoveryAttemptedPath,
                     "plc-move-" + Guid.NewGuid().ToString("N"), "original.xml");
                 var result = Step(Invoke(new PlcSoftwareRequest { Operation = "MovePlcBlockToGroup", SoftwarePath = softwarePath,
                     Name = blockName, GroupPath = targetGroupPath, AutoCreateGroup = autoCreateGroup, FilePath = recovery,

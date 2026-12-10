@@ -6,6 +6,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcpServer.ModelContextProtocol;
 using TiaMcpServer.Siemens.Services;
 using OptionalPorts = TiaMcp.Shared;
@@ -572,7 +573,7 @@ internal sealed partial class FoundationTool
             return McpServer.V4TargetReject(tool.Name, channelError, current: true);
         string? addressParameter = OnlineTargetPolicy.AddressParameter(tool.Name, channel);
         if (addressParameter is "ip" or "host" or "endpointUrl"
-            && TiaOpenness.Shared.OnlineTargetSettings.RuntimeRefusal(tool.Name, Text(addressParameter)) is { } runtimeTarget)
+            && TiaMcp.Core.Protocol.Settings.OnlineTargetSettings.RuntimeRefusal(tool.Name, Text(addressParameter)) is { } runtimeTarget)
             return McpServer.V4TargetReject(tool.Name,
                 new Error(runtimeTarget.Message, new PreconditionFailedDetails(runtimeTarget.Condition!, null)), current: true);
         var b4 = new PlcSoftwareRequest { Operation = tool.Name, Action = actionName,
@@ -601,7 +602,7 @@ internal sealed partial class FoundationTool
             if (OnlineTargetPolicy.AddressParameter(tool.Name) != null)
             {
                 OnlineTargetList? targets;
-                try { targets = TiaOpenness.Shared.OnlineTargetSettings.Load(TiaOpenness.Shared.OnlineTargetSettings.SettingsPath); }
+                try { targets = TiaMcp.Core.Protocol.Settings.OnlineTargetSettings.Load(TiaMcp.Core.Protocol.Settings.OnlineTargetSettings.SettingsPath); }
                 catch (Exception) /* swallow(env-probe): unexpected settings/path failures become a typed invalid-list refusal for address tools. */
                 {
                     targets = OnlineTargetList.Invalid;

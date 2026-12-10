@@ -20,7 +20,8 @@ namespace TiaMcp.Adapters
             var session = EngineeringPlcOrganisationSession ?? new PlcSessionPort(domains);
             if (string.IsNullOrWhiteSpace(softwarePath)) throw new ArgumentException("softwarePath is required for block-path mode.");
             if (string.IsNullOrWhiteSpace(blockPath)) throw new ArgumentException("blockPath is required for block-path mode.");
-            var tempDir = Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory, "TiaMcpServer_Export_" + Guid.NewGuid().ToString("N"));
+            var tempDir = Path
+                .Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory, "TiaMcpServer_Export_" + Guid.NewGuid().ToString("N"));
             bool outputStarted = false;
             EngineeringRecordExportPath?.Invoke(null);
             try

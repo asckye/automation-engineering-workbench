@@ -162,7 +162,7 @@ public sealed class WriteRefusalTests
         });
         Assert.NotNull(destination);
         Assert.True(Path.IsPathFullyQualified(destination));
-        Assert.Equal(Path.GetFullPath(TiaOpenness.Shared.DataLocations.Current.OutputRoot), Directory.GetParent(destination)!.FullName);
+        Assert.Equal(Path.GetFullPath(TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot), Directory.GetParent(destination)!.FullName);
         Assert.NotEmpty(fingerprint);
         Assert.False(Directory.Exists(destination));
     }

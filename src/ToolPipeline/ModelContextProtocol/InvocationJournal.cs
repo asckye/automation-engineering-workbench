@@ -63,7 +63,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (tool == "CallTool" && diagnosticArguments.ValueKind == JsonValueKind.Object
                     && diagnosticArguments.TryGetProperty("name", out var forwarded) && forwarded.ValueKind == JsonValueKind.String
                     && IsBatch(forwarded.GetString())) journalTool = forwarded.GetString()!;
-                diagnosticScope = TiaMcp.Logic.V4.NativeFailureDiagnostics.Begin(this.id, diagnosticArguments);
+                diagnosticScope = TiaMcp.Core.Protocol.V4.NativeFailureDiagnostics.Begin(this.id, diagnosticArguments);
                 Emit(() => Row(null, "BEFORE"));
             }
 

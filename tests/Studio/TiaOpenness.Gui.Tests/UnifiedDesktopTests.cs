@@ -301,7 +301,7 @@ public sealed partial class UnifiedDesktopTests(WpfContext wpf)
     {
         var root = MainWindow.FindBundleRoot(AppContext.BaseDirectory);
         Assert.Equal(root, MainWindow.FindBundleRoot(Path.Combine(root, "runtime", "studio")));
-        Assert.Throws<TiaOpenness.Shared.BundleResourceUnavailableException>(() => MainWindow.FindBundleRoot(Path.GetPathRoot(root)!));
+        Assert.Throws<TiaMcp.Core.Protocol.Locations.BundleResourceUnavailableException>(() => MainWindow.FindBundleRoot(Path.GetPathRoot(root)!));
     }
 
     [Fact]

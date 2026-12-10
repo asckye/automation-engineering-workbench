@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
 
-namespace TiaMcp.Logic.V4
+namespace TiaMcp.Core.Protocol.V4
 {
     public enum ErrorCode
     {

@@ -259,7 +259,7 @@ public class StringsTests(WpfContext wpf)
             void Check<T>(Action action, string key, params object[] args) where T : Exception
                 => Assert.Equal(Loc.Current.T(key, args), Assert.Throws<T>(action).Message);
             Check<ArgumentException>(() => ConfigCore.Prefix("not-an-ip", 8765), "Config.InvalidEndpoint");
-            Assert.Throws<TiaOpenness.Shared.BundleResourceUnavailableException>(() => ConfigCore.Engine(missing, "21"));
+            Assert.Throws<TiaMcp.Core.Protocol.Locations.BundleResourceUnavailableException>(() => ConfigCore.Engine(missing, "21"));
             string bundle = Path.Combine(Path.GetTempPath(), "studio-missing-engine-" + Guid.NewGuid().ToString("N"));
             try
             {

@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Engine.Tests.Shared;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using Xunit;
 using Foundation = TiaMcp.FoundationHost;
 using Engine = TiaMcp.FoundationHost;
@@ -702,13 +702,13 @@ public sealed class NoLockRunningTests
     {
         using var scope = new Scope("19");
         string root = TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        string settingsPath = Path.GetFullPath(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
+        string settingsPath = Path.GetFullPath(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
         Assert.True(settingsPath.StartsWith(root.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar,
                 StringComparison.OrdinalIgnoreCase)
             || settingsPath.StartsWith(Path.GetTempPath(), StringComparison.OrdinalIgnoreCase),
             "Tests require an isolated TIA_MCP_DATA_DIRECTORY: " + settingsPath);
-        var log = new TiaOpenness.Shared.AuditLog(Path.Combine(scope.DirectoryPath, "audit"));
-        using var audit = TiaOpenness.Shared.AuditInvocation.UseLog(log);
+        var log = new TiaMcp.Core.Protocol.Audit.AuditLog(Path.Combine(scope.DirectoryPath, "audit"));
+        using var audit = TiaMcp.Core.Protocol.Audit.AuditInvocation.UseLog(log);
         using var pipe = TiaOpenness.Shared.ApprovalPipe.CreateServer(TiaOpenness.Shared.ApprovalPipe.CurrentName,
             TiaOpenness.Shared.ApprovalPipe.CurrentSid, true);
         using var deadline = new CancellationTokenSource(TestDeadlines.Hang);
@@ -804,7 +804,7 @@ public sealed class NoLockRunningTests
             Engine.LateCalls.Detach(new JsonObject { ["requestId"] = "active-request", ["tool"] = "SaveProject",
                 ["sinceUtc"] = DateTimeOffset.UtcNow.ToString("O") });
             var envelope = Envelope.Create(new JsonObject(), null,
-                new Meta(DateTimeOffset.UtcNow, "19", "SaveProject", "final-request", TiaMcp.Logic.V4.Outcome.Succeeded,
+                new Meta(DateTimeOffset.UtcNow, "19", "SaveProject", "final-request", TiaMcp.Core.Protocol.V4.Outcome.Succeeded,
                     Execution.Completed, BehaviorPolicy.NotApplicable, Completeness.Complete, null, Array.Empty<Warning>()));
             var body = JsonNode.Parse(V4Json.Serialize(envelope));
             return ValueTask.FromResult(new CallToolResult { IsError = false, StructuredContent = body,
@@ -902,7 +902,7 @@ public sealed class NoLockRunningTests
                         using (new ProductionWorkerBudgets(Worker))
                             Worker.Call("FaultFixtureArm", new() { ["method"] = "adapter." + definition.Operation }, CancellationToken.None)
                                 .GetAwaiter().GetResult();
-                    if (approved) ProductionWorkerBudgets.Live(Worker)["default"] = TiaOpenness.Shared.AuditInvocation.IsReadOnlyPreview
+                    if (approved) ProductionWorkerBudgets.Live(Worker)["default"] = TiaMcp.Core.Protocol.Audit.AuditInvocation.IsReadOnlyPreview
                         ? TiaMcp.WorkerChannel.WorkerTimeoutPolicy.Defaults["default"] : TimeSpan.FromMilliseconds(20);
                     return new JsonObject { ["ready"] = true };
                 });

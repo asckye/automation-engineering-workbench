@@ -14,6 +14,7 @@ using TiaMcp.BehaviorParity;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.ModelContextProtocol;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Settings;
 
 namespace TiaMcp.Engine.Tests
 {
@@ -24,7 +25,8 @@ namespace TiaMcp.Engine.Tests
         public static Func<IDisposable>? ExternalHost { get; set; }
         public static Func<string, JsonObject, JsonNode>? ExternalCall { get; set; }
         public static object? ExternalStagingStore { get; private set; }
-        public static string CatalogJson() => JsonSerializer.Serialize(McpServer.CatalogView.All.Values, global::ModelContextProtocol.McpJsonUtilities.DefaultOptions);
+        public static string CatalogJson() => JsonSerializer
+            .Serialize(McpServer.CatalogView.All.Values, global::ModelContextProtocol.McpJsonUtilities.DefaultOptions);
         public static (string Result, bool NativeCallIssued) InvokeBody(string id, string name, string arguments, bool preview)
         {
             using var correlation = InvocationJournal.UseCorrelation(id);
@@ -68,13 +70,19 @@ namespace TiaMcp.Engine.Tests
                 {
                     var data = BehaviorParityCases.SingleBackup(scenario, dryRun);
                     if (!dryRun && scenario == "single-import-failed") InvocationJournal.NativeCallStarted();
-                    var baseResult = !dryRun && scenario == "single-import-failed" ? McpServer.TargetFailure("CreatePlcTag", new IOException("Fixture native interruption."), true) : McpServer.V4Result("CreatePlcTag", data, completed: !dryRun);
+                    var baseResult = !dryRun && scenario == "single-import-failed" ? McpServer
+                        .TargetFailure("CreatePlcTag", new IOException("Fixture native interruption."), true) : McpServer
+                        .V4Result("CreatePlcTag", data, completed: !dryRun);
                     var body = McpServer.ResultBody(baseResult)!.AsObject();
                     body["data"] = data;
-                    if (TiaMcp.Logic.V4.HostBehavior.BackupSkipped(data) is TiaMcp.Logic.V4.Warning backup)
-                        body["meta"]!["warnings"]!.AsArray().Add(JsonNode.Parse(TiaMcp.Logic.V4.V4Json.Serialize(backup)));
-                    if (!dryRun && scenario == "single-native-warning") body["meta"]!["warnings"]!.AsArray().Add(new JsonObject { ["code"] = "NATIVE_WARNING", ["message"] = "Native diagnostics include warnings; see data.warnings.", ["details"] = new JsonObject() });
-                    return new CallToolResult { IsError = baseResult.IsError, StructuredContent = body, Content = new[] { new TextContentBlock { Text = body.ToJsonString() } } };
+                    if (TiaMcp.Logic.V4.HostBehavior.BackupSkipped(data) is TiaMcp.Core.Protocol.V4.Warning backup)
+                        body["meta"]!["warnings"]!.AsArray().Add(JsonNode.Parse(TiaMcp.Core.Protocol.V4.V4Json.Serialize(backup)));
+                    if (!dryRun && scenario == "single-native-warning") body["meta"]!["warnings"]!.AsArray()
+                        .Add(new JsonObject {
+                            ["code"] = "NATIVE_WARNING", ["message"] = "Native diagnostics include warnings; see data.warnings.", ["details"] = new JsonObject()
+                        });
+                    return new CallToolResult {
+                        IsError = baseResult.IsError, StructuredContent = body, Content = new[] { new TextContentBlock { Text = body.ToJsonString() } } };
                 }
                 BehaviorParityCases.ExportAdmission(scenario);
                 if (scenario.StartsWith("blocked-export", StringComparison.Ordinal))
@@ -85,13 +93,15 @@ namespace TiaMcp.Engine.Tests
                     return McpServer.V4Result("CreatePlcTag", data);
                 }
                 if (scenario == "argument") throw new AdapterPreconditionException("Fixture argument refusal.", "name");
-                if (scenario == "wrapped-argument") throw new InvalidOperationException("Private wrapper text.", new AdapterPreconditionException("Fixture argument refusal.", "name"));
+                if (scenario == "wrapped-argument")
+                    throw new InvalidOperationException("Private wrapper text.", new AdapterPreconditionException("Fixture argument refusal.", "name"));
                 if (scenario == "existing-no-overwrite") throw new AdapterPreconditionException("Existing object; overwrite=false.", "overwrite");
                 if (scenario == "precondition") throw new AdapterPreconditionException("Fixture state refusal.", "softwarePath", false);
                 if (scenario == "cancellation") throw new OperationCanceledException();
                 if (scenario == "missing-directory" || scenario == "file-access-denied" || scenario == "file-locked")
                     NativeInputPolicy.Read<int>("filePath", () => throw (scenario == "missing-directory" ? (Exception)new DirectoryNotFoundException()
-                        : scenario == "file-locked" ? new IOException("Fixture sharing violation.", unchecked((int)0x80070020)) : new UnauthorizedAccessException()));
+                        : scenario == "file-locked" ? new IOException("Fixture sharing violation.", unchecked((int)0x80070020))
+                            : new UnauthorizedAccessException()));
                 if (scenario == "no-effect") return McpServer.V4Result("CreatePlcTag", new JsonObject {
                     ["status"] = "not-found-not-deleted", ["attempted"] = false, ["executed"] = false, ["deleted"] = false, ["targetIdentity"] = "" });
                 if (!dryRun && scenario == "unknown") { InvocationJournal.NativeCallStarted(); throw new IOException("Fixture native interruption."); }
@@ -111,7 +121,8 @@ namespace TiaMcp.Engine.Tests
             [McpServerTool(Name="ImportPlcType"),ToolClassification("L1","PLC-Software","WRITE",batchWrite:true)]
             public static CallToolResult LegacyType(string softwarePath,string groupPath,string importPath) => LegacyImport(softwarePath,groupPath,importPath);
             [McpServerTool(Name="ImportPlcTagTable"),ToolClassification("L1","PLC-Software","WRITE",batchWrite:true)]
-            public static CallToolResult LegacyTable(string softwarePath,string folderPath,string importPath) => LegacyImport(softwarePath,folderPath,importPath);
+            public static CallToolResult LegacyTable(string softwarePath,string folderPath,string importPath) =>
+                LegacyImport(softwarePath,folderPath,importPath);
             [McpServerTool(Name = "ImportPlcExternalSource"), ToolClassification("L1", "PLC-Software", "WRITE", batchWrite: true)]
             public static CallToolResult Import(string softwarePath, string groupPath, string filePath, bool dryRun = true)
                 => McpServer.V4Result("ImportPlcExternalSource", new JsonObject());
@@ -120,26 +131,41 @@ namespace TiaMcp.Engine.Tests
                 string[]? importOrder = null, string expectedPlanHash = "", bool confirm = false, string expectedProjectFile = "")
             {
                 if (batchFixture != null) return BatchApply("ImportPlcBlocksFromDirectory", new JsonObject {
-                    ["dryRun"]=dryRun,["confirm"]=confirm,["expectedPlanHash"]=expectedPlanHash,["expectedProjectFile"]=expectedProjectFile,["importOrder"]=JsonSerializer.SerializeToNode(importOrder) });
+                    ["dryRun"]=dryRun,["confirm"]=confirm,["expectedPlanHash"]=expectedPlanHash,["expectedProjectFile"]=expectedProjectFile,["importOrder"]=
+                        JsonSerializer.SerializeToNode(importOrder) });
                 if (dryRun) previews++; else writes++;
                 if (scenario is "batch-inconsistent" or "batch-protected" or "batch-unknown-consistency")
                 {
-                    var envelope = TiaMcp.Logic.V4.PlcBatchImportResultMapping.Result(BehaviorParityCases.BatchData(scenario), McpServer.ReleaseKey, "ImportPlcBlocksFromDirectory", "fixture", dryRun);
-                    var wire = TiaMcp.Logic.V4.McpResult.From(envelope);
-                    return new CallToolResult { IsError = wire.IsError, StructuredContent = JsonNode.Parse(wire.StructuredContent.GetRawText()), Content = new[] { new TextContentBlock { Text = wire.Content[0].Text } } };
+                    var envelope = TiaMcp.Logic.V4.PlcBatchImportResultMapping
+                        .Result(BehaviorParityCases.BatchData(scenario), McpServer.ReleaseKey, "ImportPlcBlocksFromDirectory", "fixture", dryRun);
+                    var wire = TiaMcp.Core.Protocol.V4.McpResult.From(envelope);
+                    return new CallToolResult {
+                        IsError = wire.IsError, StructuredContent = JsonNode.Parse(wire.StructuredContent.GetRawText()), Content = new[] {
+                            new TextContentBlock { Text = wire.Content[0].Text } }
+                    };
                 }
-                return McpServer.V4Result("ImportPlcBlocksFromDirectory", new JsonObject { ["projectFile"] = "C:/fixture.ap19", ["planHash"] = new string('a', 64) });
+                return McpServer
+                    .V4Result("ImportPlcBlocksFromDirectory", new JsonObject { ["projectFile"] = "C:/fixture.ap19", ["planHash"] = new string('a', 64) });
             }
             [McpServerTool(Name = "ImportPlcProgramFromDirectory"), ToolClassification("L1", "PLC-Software", "WRITE", batchWrite: true)]
             public static CallToolResult ImportProgram(string softwarePath,string sourceDir,string blockGroupPath="",bool dryRun=true,bool overwrite=false,
-                string[]? importOrder=null,string expectedPlanHash="",bool confirm=false,string expectedProjectFile="",bool compileAfter=false,bool stopOnImportFailure=true,string technologyFolderPath="")
-                => BatchApply("ImportPlcProgramFromDirectory",new JsonObject { ["dryRun"]=dryRun,["confirm"]=confirm,["expectedPlanHash"]=expectedPlanHash,["expectedProjectFile"]=expectedProjectFile,
-                    ["importOrder"]=JsonSerializer.SerializeToNode(importOrder),["compileAfter"]=compileAfter,["stopOnImportFailure"]=stopOnImportFailure,["technologyFolderPath"]=technologyFolderPath });
+                string[]? importOrder=null,string expectedPlanHash="",bool confirm=false,string expectedProjectFile="",bool compileAfter=false,
+                    bool stopOnImportFailure=true,string technologyFolderPath="")
+                =>
+                    BatchApply("ImportPlcProgramFromDirectory",new JsonObject {
+                        ["dryRun"]=dryRun,["confirm"]=confirm,["expectedPlanHash"]=expectedPlanHash,["expectedProjectFile"]=expectedProjectFile,
+                    ["importOrder"]=JsonSerializer.SerializeToNode(importOrder),["compileAfter"]=compileAfter,["stopOnImportFailure"]=stopOnImportFailure,
+                        ["technologyFolderPath"]=technologyFolderPath });
             private static CallToolResult BatchApply(string tool,JsonObject args)
             {
-                var data=JsonSerializer.SerializeToNode(batchFixture!.Execute(args),new JsonSerializerOptions { PropertyNamingPolicy=JsonNamingPolicy.CamelCase })!.AsObject();
-                var result=TiaMcp.Logic.V4.McpResult.From(TiaMcp.Logic.V4.PlcBatchImportResultMapping.Result(data,McpServer.ReleaseKey,tool,"fixture",false));
-                return new CallToolResult { IsError=result.IsError,StructuredContent=JsonNode.Parse(result.StructuredContent.GetRawText()),Content=new[]{new TextContentBlock { Text=result.Content[0].Text }} };
+                var data=JsonSerializer
+                    .SerializeToNode(batchFixture!.Execute(args),new JsonSerializerOptions { PropertyNamingPolicy=JsonNamingPolicy.CamelCase })!.AsObject();
+                var result=TiaMcp.Core.Protocol.V4.McpResult
+                    .From(TiaMcp.Logic.V4.PlcBatchImportResultMapping.Result(data,McpServer.ReleaseKey,tool,"fixture",false));
+                return new CallToolResult {
+                    IsError=result.IsError,StructuredContent=JsonNode.Parse(result.StructuredContent.GetRawText()),Content=new[]{
+                        new TextContentBlock { Text=result.Content[0].Text }}
+                };
             }
             [McpServerTool(Name = "CompilePlcSoftware"), ToolClassification("L1", "PLC-Software", "EXECUTE")]
             public static CallToolResult Compile(string softwarePath, bool dryRun = true)
@@ -199,7 +225,9 @@ namespace TiaMcp.Engine.Tests
                     results.Add(BehaviorParityCases.Project(Call("ListPlcTags", new JsonObject { ["plc"] = "PLC_1", ["table"] = "T" })));
                     results.Add(BehaviorParityCases.Project(Call("CreatePlcTag", BehaviorParityCases.Arguments(value))));
                 }
-                return new JsonObject { ["engineRelease"] = McpServer.ReleaseKey, ["results"] = results, ["waits"] = waits, ["writes"] = writes, ["previews"] = previews }.ToJsonString();
+                return new JsonObject {
+                    ["engineRelease"] = McpServer.ReleaseKey, ["results"] = results, ["waits"] = waits, ["writes"] = writes, ["previews"] = previews }
+                    .ToJsonString();
             }
             finally { McpServer.LeaveMcpApprovalContext(context); McpServer.ApprovalWaitOverrideForTests = wait;
                 McpServer.ApprovalSessionKeyForTests = session; settings.Save(ApprovalSettings.SettingsPath); }
@@ -212,20 +240,27 @@ namespace TiaMcp.Engine.Tests
             batchFixture=fixture;scenario="followup";writes=previews=waits=0;
             McpServer.ConfigureToolBridge(ParityCatalog(typeof(Probe)),()=>false,new HashSet<string>());
             using var external = ExternalHost?.Invoke();
-            var settings=ApprovalSettings.Load(ApprovalSettings.SettingsPath);var previousKey=McpServer.ApprovalSessionKeyForTests;var wait=McpServer.ApprovalWaitOverrideForTests;
+            var settings=ApprovalSettings.Load(ApprovalSettings.SettingsPath);var previousKey=McpServer.ApprovalSessionKeyForTests;var wait=McpServer
+                .ApprovalWaitOverrideForTests;
             bool context=McpServer.EnterMcpApprovalContext();var key=new object();
             try
             {
                 new ApprovalSettings(false,1).Save(ApprovalSettings.SettingsPath);McpServer.ApprovalSessionKeyForTests=()=>key;
-                McpServer.ApprovalWaitOverrideForTests=(pending,current,_)=> { if(current.Enabled) throw new Exception("Fixture must disable approval.");return Task.FromResult(new ApprovalOutcome(pending,true,null)); };
-                JsonNode Call(string tool,JsonObject args)=>ExternalCall?.Invoke(tool,args) ?? McpServer.ResultBody(McpServer.CallTool(tool,new ToolArguments(JsonSerializer.SerializeToElement(args))))!;
+                McpServer.ApprovalWaitOverrideForTests=(pending,current,_)=> {
+                    if(current.Enabled) throw new Exception("Fixture must disable approval.");return Task.FromResult(new ApprovalOutcome(pending,true,null)); };
+                JsonNode Call(string tool,JsonObject args)=>ExternalCall?.Invoke(tool,args) ?? McpServer
+                    .ResultBody(McpServer.CallTool(tool,new ToolArguments(JsonSerializer.SerializeToElement(args))))!;
                 var body=Call(program ? "ImportPlcProgramFromDirectory" : "ImportPlcBlocksFromDirectory",fixture.Arguments());
                 var results=new JsonArray(BehaviorParityCases.Project(body));
                 results.Add(BehaviorParityCases.Project(Call("ListPlcTags",new JsonObject { ["plc"]="PLC_1",["table"]="T" })));
                 results.Add(BehaviorParityCases.Project(Call("CreatePlcTag",BehaviorParityCases.Arguments("followup"))));
-                return new JsonObject { ["engineRelease"]=McpServer.ReleaseKey,["results"]=results,["calls"]=JsonSerializer.SerializeToNode(fixture.Calls) }.ToJsonString();
+                return new JsonObject { ["engineRelease"]=McpServer.ReleaseKey,["results"]=results,["calls"]=JsonSerializer.SerializeToNode(fixture.Calls) }
+                    .ToJsonString();
             }
-            finally { McpServer.LeaveMcpApprovalContext(context);McpServer.ApprovalSessionKeyForTests=previousKey;McpServer.ApprovalWaitOverrideForTests=wait;settings.Save(ApprovalSettings.SettingsPath);batchFixture=null; }
+            finally {
+                McpServer.LeaveMcpApprovalContext(context);McpServer.ApprovalSessionKeyForTests=previousKey;McpServer.ApprovalWaitOverrideForTests=wait;settings
+                    .Save(ApprovalSettings.SettingsPath);batchFixture=null;
+            }
         }
         private static string RunStaging(string value,bool enabled=true)
         {
@@ -234,7 +269,8 @@ namespace TiaMcp.Engine.Tests
             var store = new ImportStagingStore(bundle, McpServer.ReleaseKey, Guid.NewGuid().ToString("N"));
             var catalog = ParityCatalog(typeof(ImportStagingTools));
             McpServer.ConfigureToolBridge(catalog, () => false, new HashSet<string>());
-            EngineServices.SetServiceProvider(new ServiceCollection().AddSingleton(new ImportStagingTools(store)).AddEngine(false, catalog).BuildServiceProvider());
+            EngineServices
+                .SetServiceProvider(new ServiceCollection().AddSingleton(new ImportStagingTools(store)).AddEngine(false, catalog).BuildServiceProvider());
             ExternalStagingStore = store;
             using var external = ExternalHost?.Invoke();
             var settings = ApprovalSettings.Load(ApprovalSettings.SettingsPath); var wait = McpServer.ApprovalWaitOverrideForTests;
@@ -242,13 +278,18 @@ namespace TiaMcp.Engine.Tests
             try
             {
                 new ApprovalSettings(enabled, 1).Save(ApprovalSettings.SettingsPath);
-                McpServer.ApprovalWaitOverrideForTests = (pending, _, _) => { approvals++; return Task.FromResult(new ApprovalOutcome(pending, !enabled, value == "staging-refused" ? "denied" : null)); };
+                McpServer.ApprovalWaitOverrideForTests = (pending, _, _) => {
+                    approvals++; return Task.FromResult(new ApprovalOutcome(pending, !enabled, value == "staging-refused" ? "denied" : null)); };
                 var args = BehaviorParityCases.StagingArguments(value, store, bundle, McpServer.ReleaseKey);
-                var body = ExternalCall?.Invoke(BehaviorParityCases.StagingTool(value), args) ?? McpServer.ResultBody(McpServer.CallTool(BehaviorParityCases.StagingTool(value), new ToolArguments(JsonSerializer.SerializeToElement(args))))!;
+                var body = ExternalCall?.Invoke(BehaviorParityCases.StagingTool(value), args) ?? McpServer
+                    .ResultBody(McpServer.CallTool(BehaviorParityCases.StagingTool(value), new ToolArguments(JsonSerializer.SerializeToElement(args))))!;
                 return new JsonObject { ["engineRelease"] = McpServer.ReleaseKey, ["results"] = new JsonArray(BehaviorParityCases.Project(body)),
                     ["waits"] = approvals, ["writes"] = store.List()["batches"]!.AsArray().Count, ["previews"] = 0 }.ToJsonString();
             }
-            finally { McpServer.LeaveMcpApprovalContext(context); McpServer.ApprovalWaitOverrideForTests = wait; settings.Save(ApprovalSettings.SettingsPath); Directory.Delete(bundle, true); }
+            finally {
+                McpServer.LeaveMcpApprovalContext(context); McpServer.ApprovalWaitOverrideForTests = wait; settings.Save(ApprovalSettings.SettingsPath);
+                Directory.Delete(bundle, true);
+            }
         }
     }
 }

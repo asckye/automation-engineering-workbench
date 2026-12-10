@@ -3,7 +3,7 @@ using System.Text.Json;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using Xunit;
 
 public sealed class PlcRenderFoundationTests
@@ -14,7 +14,7 @@ public sealed class PlcRenderFoundationTests
     {
         string root = Path.Combine(Path.GetTempPath(), "foundation-render-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
-        string output = Path.Combine(TiaOpenness.Shared.DataLocations.Current.OutputRoot, Path.GetFileName(root));
+        string output = Path.Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot, Path.GetFileName(root));
         Directory.CreateDirectory(output);
         try
         {

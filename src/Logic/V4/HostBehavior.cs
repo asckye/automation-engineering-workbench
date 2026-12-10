@@ -8,6 +8,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.Core.Security;
 using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol;
+using TiaMcp.Core.Protocol.V4;
 
 namespace TiaMcp.Logic.V4
 {

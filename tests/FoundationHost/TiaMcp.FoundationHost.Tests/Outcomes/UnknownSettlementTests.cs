@@ -199,10 +199,10 @@ public sealed class UnknownSettlementTests
         using var contextWorker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var session = new HardwareAddressingAdmissionTests.SessionFixture(contextWorker, release);
         using var worker = new TextExportWorker(release, applied);
-        var previous = TiaOpenness.Shared.ApprovalSettings.Load(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
+        var previous = TiaMcp.Core.Protocol.Settings.ApprovalSettings.Load(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
         try
         {
-            new TiaOpenness.Shared.ApprovalSettings(false, 1).Save(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
+            new TiaMcp.Core.Protocol.Settings.ApprovalSettings(false, 1).Save(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
             var tool = LegacyHostToolRegistry.Create(worker, release, false).Single(item => item.ProtocolTool.Name == "ExportProjectTexts");
             var result = await tool.InvokeAsync(Request("ExportProjectTexts", new() { ["filePath"] = Path.Combine(files.Root, "texts.xlsx"),
                 ["sourceCulture"] = "en-US", ["targetCulture"] = "zh-CN", ["dryRun"] = false }));
@@ -225,7 +225,7 @@ public sealed class UnknownSettlementTests
             Assert.Equal("not-applied", (string?)body["data"]?["settlement"]?["outcome"]);
             Assert.Empty(UnsettledCalls.For(worker).Snapshot());
         }
-        finally { previous.Save(TiaOpenness.Shared.ApprovalSettings.SettingsPath); }
+        finally { previous.Save(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath); }
     }
 
     [Theory, MemberData(nameof(Releases))]

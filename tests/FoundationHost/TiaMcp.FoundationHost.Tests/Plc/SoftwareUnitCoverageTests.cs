@@ -4,7 +4,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters;
 using TiaMcp.Adapters.Contracts.Candidates;
 using TiaMcp.FoundationHost;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using Xunit;
 
 public sealed class SoftwareUnitCoverageTests

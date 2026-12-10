@@ -132,8 +132,8 @@ namespace TiaMcpServer.ModelContextProtocol
                     ResponseMeta.Failed(meta);
                     return new ResponseMessage { Message = "Inspect the output file before retrying. " + reason, Meta = meta };
                 }
-                if (cause is TiaOpenness.Shared.BundleResourceUnavailableException) throw;
-                if (cause is TiaOpenness.Shared.DataLocationIOException) throw;
+                if (cause is TiaMcp.Core.Protocol.Locations.BundleResourceUnavailableException) throw;
+                if (cause is TiaMcp.Core.Protocol.Locations.DataLocationIOException) throw;
                 if (cause is AdapterPreconditionException { Condition: "output-parent-missing" } missing
                     && toolName == "ConvertEngineeringTable")
                 {

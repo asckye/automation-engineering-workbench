@@ -47,21 +47,21 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 if (string.IsNullOrWhiteSpace(repositoryPath) || !Path.IsPathRooted(repositoryPath))
                     throw new OfflineContracts
-                        .Rejected(new TiaMcp.Logic.V4
-                            .Error("repositoryPath must be an existing absolute Git working tree directory.", new TiaMcp.Logic.V4
+                        .Rejected(new TiaMcp.Core.Protocol.V4
+                            .Error("repositoryPath must be an existing absolute Git working tree directory.", new TiaMcp.Core.Protocol.V4
                                 .InvalidArgumentDetails("repositoryPath", Array.Empty<string>())));
                 if (!Directory.Exists(repositoryPath))
                     throw new OfflineContracts
-                        .Rejected(new TiaMcp.Logic.V4
-                            .Error("repositoryPath does not exist: " + repositoryPath, new TiaMcp.Logic.V4.NotFoundDetails(repositoryPath)));
+                        .Rejected(new TiaMcp.Core.Protocol.V4
+                            .Error("repositoryPath does not exist: " + repositoryPath, new TiaMcp.Core.Protocol.V4.NotFoundDetails(repositoryPath)));
                 var workingTree = new DirectoryInfo(repositoryPath);
                 while (workingTree != null && !Directory.Exists(Path.Combine(workingTree.FullName, ".git")) && !File
                         .Exists(Path.Combine(workingTree.FullName, ".git")))
                     workingTree = workingTree.Parent;
                 if (workingTree == null)
                     throw new OfflineContracts
-                        .Rejected(new TiaMcp.Logic.V4
-                            .Error("repositoryPath is not in a Git working tree: " + repositoryPath, new TiaMcp.Logic.V4
+                        .Rejected(new TiaMcp.Core.Protocol.V4
+                            .Error("repositoryPath is not in a Git working tree: " + repositoryPath, new TiaMcp.Core.Protocol.V4
                                 .InvalidArgumentDetails("repositoryPath", Array.Empty<string>())));
                 if (limit < 1 || limit > 200) throw new ArgumentException("limit must be 1..200.");
                 var nodes = JsonNode.Parse(filesJson) as JsonArray ?? throw new ArgumentException("filesJson must be an array.");

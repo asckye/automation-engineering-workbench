@@ -21,8 +21,8 @@ namespace TiaMcp.FoundationHost
                     case "config": return Config(args, command.Host.ReleaseKey);
                     case "install-plc-tools": return InstallPlcToolsCommand.Run(args);
                     case "test": return TestReport(args, null, Console.Out, Console.Error);
-                    case "audit": return TiaOpenness.Shared.AuditCli.Verify(Opt(args, "--path") is string path
-                        ? new[] { path } : TiaOpenness.Shared.DataLocations.Current.AuditReadRoots, Console.Out);
+                    case "audit": return TiaMcp.Core.Protocol.Audit.AuditCli.Verify(Opt(args, "--path") is string path
+                        ? new[] { path } : TiaMcp.Core.Protocol.Locations.DataLocations.Current.AuditReadRoots, Console.Out);
                     case "schema": Console.WriteLine(SchemaText); return 0;
                     case "version": Console.WriteLine("tia " + AssemblyVersion()); return 0;
                     default: Console.WriteLine(UsageText); return 0;
@@ -31,7 +31,7 @@ namespace TiaMcp.FoundationHost
             catch (Exception error)
             {
                 Console.Error.WriteLine("ERROR: " + error.Message);
-                return error is TiaOpenness.Shared.BundleResourceUnavailableException ? 70 : 3;
+                return error is TiaMcp.Core.Protocol.Locations.BundleResourceUnavailableException ? 70 : 3;
             }
         }
 
@@ -40,7 +40,7 @@ namespace TiaMcp.FoundationHost
             string requested = Opt(args, "--run") ?? "latest";
             try
             {
-                runsDirectory ??= TiaOpenness.Shared.DataLocations.Current.TestRunsDirectory;
+                runsDirectory ??= TiaMcp.Core.Protocol.Locations.DataLocations.Current.TestRunsDirectory;
                 if (File.Exists(runsDirectory)) throw new IOException("The history location is not a directory.");
                 var run = requested == "latest" ? TiaMcp.Logic.Testing.PlcTestRunRecord.ReadNewest(runsDirectory)
                     : TiaMcp.Logic.Testing.PlcTestRunRecord.Read(runsDirectory, requested);

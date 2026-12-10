@@ -10,6 +10,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.ModelContextProtocol;
 
@@ -86,7 +87,7 @@ namespace TiaMcp.FoundationHost
             if (problem.Length != 0) return new Error(problem, new UnsupportedCapabilityDetails(McpServer.ReleaseKey, name, null));
             var error = ValidateArguments(tool, publicArguments, tool.Tool.InputSchema);
             if (error == null && name == "RunPlcCompanionTool"
-                && TiaOpenness.Shared.OnlineTargetSettings.CompanionRefusal(
+                && TiaMcp.Core.Protocol.Settings.OnlineTargetSettings.CompanionRefusal(
                     arguments.Json.TryGetProperty("mode", out var mode) ? mode.GetString() ?? "catalog" : "catalog") is { } companionRefusal)
                 error = new Error(companionRefusal.Message, new PreconditionFailedDetails(companionRefusal.Condition, null));
             if (error == null)
@@ -97,7 +98,7 @@ namespace TiaMcp.FoundationHost
                 if (McpServer.TraceChannelInputError(name, channel, Text) is { } channelError) return channelError;
                 string? parameter = OnlineTargetPolicy.AddressParameter(name, channel);
                 if (parameter is "ip" or "host" or "endpointUrl"
-                    && TiaOpenness.Shared.OnlineTargetSettings.RuntimeRefusal(name, Text(parameter)) is { } refusal)
+                    && TiaMcp.Core.Protocol.Settings.OnlineTargetSettings.RuntimeRefusal(name, Text(parameter)) is { } refusal)
                     error = new Error(refusal.Message, new PreconditionFailedDetails(refusal.Condition!, null));
             }
             if (error == null) call = new BoundCall(this, tool, arguments);
@@ -248,7 +249,7 @@ namespace TiaMcp.FoundationHost
                 TiaMcpServer.Dispatch.ToolDispatchLanes.Activate(lane);
                 if (PresetProjectGuard.Check(tool.Name, JsonNode.Parse(arguments.Json.GetRawText())!.AsObject()) is { } queuedPresetError)
                     return new ToolInvocationResult(CanonicalParameterTool.Reject(McpServer.ReleaseKey, tool.Name, queuedPresetError), false);
-                string id = TiaOpenness.Shared.AuditInvocation.CurrentRequestId ?? InvocationJournal.CorrelationId;
+                string id = TiaMcp.Core.Protocol.Audit.AuditInvocation.CurrentRequestId ?? InvocationJournal.CorrelationId;
                 string phase = "THREW";
                 InvocationJournal.Write(id, "worker:" + tool.Name, "BEFORE");
                 try

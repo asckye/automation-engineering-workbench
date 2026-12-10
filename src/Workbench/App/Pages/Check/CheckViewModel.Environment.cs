@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 using TiaMcp.Versioning;
 using TiaOpenness.Core.Environment;
 using TiaOpenness.Gui.Localization;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 
 namespace TiaOpenness.Gui.ViewModels;
 

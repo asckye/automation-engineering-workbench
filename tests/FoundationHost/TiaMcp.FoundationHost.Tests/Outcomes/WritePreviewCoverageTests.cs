@@ -81,7 +81,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
                 ["mayHaveChanged"] = !(bool)args["dryRun"]! } } };
         }, () => "C:/Projects/original.ap21");
         var tool = new TiaMcpServer.ModelContextProtocol.RuntimeSettingsTools(service);
-        var changes = TiaMcp.Logic.V4.V4Json.Deserialize<TiaMcp.Logic.V4.Inputs.AttributeMap<TiaMcp.Logic.V4.Inputs.Scalar>>(
+        var changes = TiaMcp.Core.Protocol.V4.V4Json.Deserialize<TiaMcp.Logic.V4.Inputs.AttributeMap<TiaMcp.Logic.V4.Inputs.Scalar>>(
             nested ? "{\"MaxLoginRuntimeSettings.MaxLoginErrors\":5}" : "{\"GMPEnabled\":true}");
         var preview = tool.UpdateUnifiedRuntimeSettingsV4("HMI", "Fixture", changes);
         Assert.True((bool?)preview.StructuredContent?["ok"], preview.StructuredContent!.ToJsonString());
@@ -103,7 +103,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
             Assert.Equal("not-started", (string?)refused.StructuredContent?["meta"]?["execution"]);
             Assert.Single(received);
         }
-        var altered = TiaMcp.Logic.V4.V4Json.Deserialize<TiaMcp.Logic.V4.Inputs.AttributeMap<TiaMcp.Logic.V4.Inputs.Scalar>>(
+        var altered = TiaMcp.Core.Protocol.V4.V4Json.Deserialize<TiaMcp.Logic.V4.Inputs.AttributeMap<TiaMcp.Logic.V4.Inputs.Scalar>>(
             nested ? "{\"MaxLoginRuntimeSettings.MaxLoginErrors\":6}" : "{\"GMPEnabled\":false}");
         var stale = tool.UpdateUnifiedRuntimeSettingsV4("HMI", "Fixture", altered, false, "native-token", hash, "C:/Projects/original.ap21");
         Assert.Equal("PLAN_STALE", (string?)stale.StructuredContent?["error"]?["code"]);

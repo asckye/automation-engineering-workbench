@@ -12,7 +12,6 @@ using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaOpenness.Gui.Services;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol;
 
 namespace TiaOpenness.Gui.Tests;
@@ -140,7 +139,7 @@ internal sealed class McpOperatorFixture : IAsyncDisposable
         if (TiaMcp.Logic.V4.ParameterPresets.Refusal(name, arguments, names, Presets) is { } presetError)
         {
             var refusal = Envelope(name, new(), "INVALID_ARGUMENT");
-            refusal.StructuredContent!["error"] = JsonNode.Parse(TiaMcp.Logic.V4.V4Json.Serialize(presetError));
+            refusal.StructuredContent!["error"] = JsonNode.Parse(TiaMcp.Core.Protocol.V4.V4Json.Serialize(presetError));
             refusal.Content = [new TextContentBlock { Text = refusal.StructuredContent.ToJsonString() }];
             return refusal;
         }

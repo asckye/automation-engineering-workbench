@@ -2,7 +2,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Core.Protocol.Audit
 {
     public static class AuditCli
     {

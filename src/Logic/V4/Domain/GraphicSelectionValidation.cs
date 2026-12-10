@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4.Inputs;
+using TiaMcp.Core.Protocol.V4;
 
 namespace TiaMcp.Logic.V4.Domain
 {

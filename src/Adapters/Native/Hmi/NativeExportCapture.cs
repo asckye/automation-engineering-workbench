@@ -30,9 +30,10 @@ namespace TiaMcp.Adapters.Native.Hmi
             get
             {
                 try {
-                    return TiaOpenness.Shared.DataLocations.Current.LogFile("TiaMcpServer.native-export.log", TiaOpenness.Shared.DataLocations.HostReleaseKey);
+                    return TiaMcp.Core.Protocol.Locations.DataLocations.Current
+                        .LogFile("TiaMcpServer.native-export.log", TiaMcp.Core.Protocol.Locations.DataLocations.HostReleaseKey);
                 }
-                catch (Exception ex) { TiaOpenness.Shared.DataLocations.ReportLogFailure("TiaMcpServer.native-export", ex); return null; }
+                catch (Exception ex) { TiaMcp.Core.Protocol.Locations.DataLocations.ReportLogFailure("TiaMcpServer.native-export", ex); return null; }
             }
         }
 
@@ -50,10 +51,11 @@ namespace TiaMcp.Adapters.Native.Hmi
             try { Console.Error.WriteLine(text); } catch /* swallow(logging-failure): closed stderr must not fail the native export read */ { }
             try {
                 lock (LogGate) {
-                    TiaOpenness.Shared.DataLocations.Current.AppendLog("TiaMcpServer.native-export.log", TiaOpenness.Shared.DataLocations.HostReleaseKey, text);
+                    TiaMcp.Core.Protocol.Locations.DataLocations.Current
+                        .AppendLog("TiaMcpServer.native-export.log", TiaMcp.Core.Protocol.Locations.DataLocations.HostReleaseKey, text);
                 }
             }
-            catch (Exception ex) { TiaOpenness.Shared.DataLocations.ReportLogFailure("TiaMcpServer.native-export", ex); }
+            catch (Exception ex) { TiaMcp.Core.Protocol.Locations.DataLocations.ReportLogFailure("TiaMcpServer.native-export", ex); }
         }
 
         internal static NativeExportCapture Read(object target, string scope, bool libraryVersion, DirectoryInfo directory)

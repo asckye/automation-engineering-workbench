@@ -17,7 +17,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
         internal static string RepositoryRoot(string baseDirectory, string? configured)
         {
-            return TiaOpenness.Shared.BundleLayout.RequireRoot(baseDirectory, configured);
+            return TiaMcp.Core.Protocol.Locations.BundleLayout.RequireRoot(baseDirectory, configured);
         }
 
         public static JsonObject ParseBundledObject(string text, string resource)
@@ -25,20 +25,20 @@ namespace TiaMcpServer.ModelContextProtocol
             try
             {
                 return JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false }) as JsonObject
-                    ?? throw new TiaOpenness.Shared.BundleResourceUnavailableException(resource);
+                    ?? throw new TiaMcp.Core.Protocol.Locations.BundleResourceUnavailableException(resource);
             }
-            catch (JsonException) { throw new TiaOpenness.Shared.BundleResourceUnavailableException(resource); }
+            catch (JsonException) { throw new TiaMcp.Core.Protocol.Locations.BundleResourceUnavailableException(resource); }
         }
 
         public static JsonObject Guidance(string root, string query, string document, int offset, int limit)
         {
             if (offset < 0 || limit < 1 || limit > 500) throw new ArgumentException("offset >= 0; limit 1..500 lines/items.");
-            var folder = TiaOpenness.Shared.BundleLayout.RequirePath(root, "reference/siemens-openness/skills", true);
+            var folder = TiaMcp.Core.Protocol.Locations.BundleLayout.RequirePath(root, "reference/siemens-openness/skills", true);
             // Use an enumerated identifier, not an arbitrary caller-controlled filesystem path.
             var files = Directory.GetFiles(folder, "*.md", SearchOption.AllDirectories)
                 .Select(p => new { Path = p, Id = p.Substring(folder.Length + 1).Replace('\\', '/') }).OrderBy(p => p.Id, StringComparer.Ordinal).ToList();
             const string resource = "reference/siemens-openness/UPSTREAM.json";
-            var provenance = ParseBundledObject(File.ReadAllText(TiaOpenness.Shared.BundleLayout.RequirePath(root, resource)), resource);
+            var provenance = ParseBundledObject(File.ReadAllText(TiaMcp.Core.Protocol.Locations.BundleLayout.RequirePath(root, resource)), resource);
             var result = new JsonObject {
                 ["source"] = "siemens/tia-portal-ai-extensions", ["commit"] = provenance["commit"]!.DeepClone(),
                 ["scope"] = provenance["scope"]?.DeepClone(), ["referenceDataOnly"] = true };

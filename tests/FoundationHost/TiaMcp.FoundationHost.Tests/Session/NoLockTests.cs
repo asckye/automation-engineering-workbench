@@ -4,7 +4,6 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
-using TiaMcp.Logic.V4;
 using Xunit;
 using UnsettledCalls = TiaMcp.FoundationHost.UnsettledCalls;
 

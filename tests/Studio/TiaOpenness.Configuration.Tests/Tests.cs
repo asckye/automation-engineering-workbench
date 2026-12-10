@@ -62,7 +62,8 @@ namespace TiaMcpConfigurator
                 Reject<FileNotFoundException>(() => ConfigCore.Engine(temp, version.Key), version.DisplayName + " missing install never probes source output");
                 string gui = Path.Combine(temp, "src", "Workbench", "App", "bin", "Release", "net10.0-windows");
                 Directory.CreateDirectory(gui);
-                Assert(ConfigCore.Engine(temp, version.Key, gui) == sourceEngine, version.DisplayName + " formal GUI output selects matching engine development output");
+                Assert(ConfigCore.Engine(temp, version.Key, gui) == sourceEngine, version.DisplayName
+                        + " formal GUI output selects matching engine development output");
                 }
                 string runtimeEngine = Path.Combine(temp, "runtime", version.RuntimeDirectory, "TiaMcp.FoundationHost.exe");
                 Directory.CreateDirectory(Path.GetDirectoryName(runtimeEngine)); File.WriteAllText(runtimeEngine, "stub");
@@ -74,8 +75,10 @@ namespace TiaMcpConfigurator
                     version.DisplayName + " settings retain the persisted integer Version schema");
             }
             var legacy = new ServerSettings { Version = 15, ReleaseKey = "15.1", TiaPath = temp, Address = "127.0.0.1", Port = 8735 };
-            Assert(ConfigCore.Arguments(legacy, temp).Contains("--release-key") && ConfigCore.Arguments(legacy, temp).Contains("15.1"), "V15.1 launch arguments retain exact minor identity");
-            Assert(ConfigCore.Json().Deserialize<ServerSettings>("{\"Version\":20}").EffectiveReleaseKey == "20", "old saved V20 configuration remains readable");
+            Assert(ConfigCore.Arguments(legacy, temp).Contains("--release-key") && ConfigCore.Arguments(legacy, temp).Contains("15.1"),
+                    "V15.1 launch arguments retain exact minor identity");
+            Assert(ConfigCore.Json().Deserialize<ServerSettings>("{\"Version\":20}").EffectiveReleaseKey == "20",
+                    "old saved V20 configuration remains readable");
         }
 
         private static void Probe(bool unavailable)
@@ -97,7 +100,8 @@ namespace TiaMcpConfigurator
                         bool failure = unavailable && i == 1;
                         string body = i == 0 ? "{\"fileVersion\":\"test\"}" : "{\"mcpHostReady\":true}";
                         string response = "HTTP/1.1 " + (failure ? "503 Service Unavailable" : "200 OK")
-                            + "\r\nContent-Type: application/json\r\nContent-Length: " + Encoding.UTF8.GetByteCount(body) + "\r\nConnection: close\r\n\r\n" + body;
+                            + "\r\nContent-Type: application/json\r\nContent-Length: " + Encoding.UTF8.GetByteCount(body) + "\r\nConnection: close\r\n\r\n"
+                                + body;
                         byte[] bytes = Encoding.UTF8.GetBytes(response); stream.Write(bytes, 0, bytes.Length);
                     }
                 }
@@ -126,7 +130,9 @@ namespace TiaMcpConfigurator
                         File.WriteAllText(Path.Combine(item.Root, "manifest", "package-manifest.json"), "{}");
                     }
                 string expected = (inputs & 4) != 0 ? cli : (inputs & 2) != 0 ? environment : (inputs & 1) != 0 ? anchor : null;
-                Assert(expected == TiaOpenness.Shared.BundleLayout.ResolveWorkbenchRoot(anchor, (inputs & 4) != 0 ? cli : null, (inputs & 2) != 0 ? environment : null), "Workbench root precedence " + inputs);
+                Assert(expected == TiaMcp.Core.Protocol.Locations.BundleLayout
+                        .ResolveWorkbenchRoot(anchor, (inputs & 4) != 0 ? cli : null, (inputs & 2) != 0 ? environment : null), "Workbench root precedence "
+                        + inputs);
             }
             foreach (var profile in ClientProfiles.All())
             foreach (var release in TiaVersionCatalog.Runnable)
@@ -134,7 +140,10 @@ namespace TiaMcpConfigurator
                 string engine = ConfigCore.Engine(temp, release.Key, temp);
                 var local = ClientProfiles.Entry(profile, false, null, 0, engine, release.Key, "TIA path");
                 string[] launch = profile.Client == "opencode" ? ((string[])local["command"]).Skip(1).ToArray() : (string[])local["args"];
-                Assert(launch.SequenceEqual(new[] { "--bundle-root", temp, ConfigCore.VersionArgument(release.Key), release.Key, "--tia-portal-location", "TIA path" }), profile.Id + " " + release.Key + " product arguments");
+                Assert(launch
+                        .SequenceEqual(new[] { "--bundle-root", temp, ConfigCore.VersionArgument(release.Key), release.Key, "--tia-portal-location", "TIA path"
+                        }),
+                        profile.Id + " " + release.Key + " product arguments");
                 var remote = ClientProfiles.Entry(profile, true, "127.0.0.1", 8765, engine, release.Key, null);
                 Assert(ClientProfiles.ServerName(profile, false) == "tia-portal" && ClientProfiles.ServerName(profile, true) == "tia-portal-vm"
                     && RelayShape(profile, remote, engine, release.Key, "127.0.0.1"), profile.Id + " " + release.Key + " relay connection fields");
@@ -190,7 +199,10 @@ namespace TiaMcpConfigurator
             // TIA Portal is found (an empty explicit SDK folder), so they do not depend on what this checkout's runtime/ holds or on
             // the machine (P8-90).
             string pickerRoot = Path.Combine(output, "picker-bundle-" + Guid.NewGuid().ToString("N"));
-            foreach (var relative in new[] { "manifest/package-manifest.json", "manifest/delivery.json", "runtime/v21/TiaMcp.FoundationHost.exe", "runtime/v21/worker/TiaMcp.PlcWorker.21.exe" })
+            foreach (var relative in new[] {
+                    "manifest/package-manifest.json", "manifest/delivery.json", "runtime/v21/TiaMcp.FoundationHost.exe",
+                        "runtime/v21/worker/TiaMcp.PlcWorker.21.exe"
+                })
             {
                 string file = Path.Combine(pickerRoot, relative.Replace('/', Path.DirectorySeparatorChar));
                 Directory.CreateDirectory(Path.GetDirectoryName(file));
@@ -211,12 +223,15 @@ namespace TiaMcpConfigurator
                 {
                     var versions = (System.Windows.Controls.ComboBox)picker.FindName("Version");
                     Assert(versions.Items.Cast<TiaVersionDescriptor>().Select(x => x.Key).SequenceEqual(TiaVersionCatalog.Runnable.Select(x => x.Key))
-                        && versions.Items.Cast<TiaVersionDescriptor>().All(x => x.IsRunnable), "version picker is populated only from runnable catalog descriptors");
+                        && versions.Items.Cast<TiaVersionDescriptor>().All(x => x.IsRunnable),
+                            "version picker is populated only from runnable catalog descriptors");
                     Assert(versions.DisplayMemberPath == "DisplayName" && versions.SelectedValuePath == "Key" && (string)versions.SelectedValue == "21",
                         "version picker displays catalog names, selects stable keys and defaults to V21");
-                    versions.Items.SortDescriptions.Add(new System.ComponentModel.SortDescription("MajorVersion", System.ComponentModel.ListSortDirection.Ascending));
+                    versions.Items.SortDescriptions
+                        .Add(new System.ComponentModel.SortDescription("MajorVersion", System.ComponentModel.ListSortDirection.Ascending));
                     versions.SelectedValue = "20";
-                    Assert(versions.SelectedIndex == versions.Items.Count - 2 && ((System.Windows.Controls.TextBlock)picker.FindName("LinkServer")).Text.EndsWith("V20"),
+                    Assert(versions.SelectedIndex == versions.Items.Count - 2 && ((System.Windows.Controls.TextBlock)picker.FindName("LinkServer")).Text
+                            .EndsWith("V20"),
                         "selecting the V20 catalog key uses its identity even when the display order is reversed");
                     versions.Items.SortDescriptions.Clear();
                     versions.SelectedValue = "21";
@@ -243,7 +258,9 @@ namespace TiaMcpConfigurator
                 var installedItem = (System.Windows.Controls.TextBlock)settings.FindName("UpdateInstalledItem");
                 string bundleRoot = MainWindow.FindBundleRoot(AppDomain.CurrentDomain.BaseDirectory);
                 Assert(File.Exists(Path.Combine(bundleRoot, "manifest", "package-manifest.json"))
-                    && !string.Equals(bundleRoot.TrimEnd(Path.DirectorySeparatorChar), AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase),
+                    && !string
+                        .Equals(bundleRoot.TrimEnd(Path.DirectorySeparatorChar), AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar),
+                            StringComparison.OrdinalIgnoreCase),
                     "configuration console output resolves its bundle through the development anchor");
                 string installed = UpdateCheck.Installed(null);
                 bool sourceRepository = UpdateCheck.IsSourceRepository(bundleRoot);
@@ -262,7 +279,8 @@ namespace TiaMcpConfigurator
                         ? new[] { "外观与语言", "安全与审批", "存储与日志", "关于与更新" }
                         : new[] { "Appearance & language", "Safety & approval", "Storage & logs", "About & updates" }),
                         "settings lists Appearance, Safety, Storage and About in order in " + Loc.Current.Language);
-                    string Content(string name) => ((System.Windows.Controls.ContentControl)(window.FindName(name) ?? settings.FindName(name))).Content.ToString();
+                    string Content(string name) => ((System.Windows.Controls.ContentControl)(window.FindName(name) ?? settings.FindName(name))).Content
+                        .ToString();
                     var labels = new (Func<string> Read, string En, string Zh)[] {
                         (() => Content("RailEngineering"), "Project", "项目"),
                         (() => Content("RailMcp"), "MCP", "MCP"),
@@ -317,7 +335,8 @@ namespace TiaMcpConfigurator
                 Assert(((System.Windows.Documents.Run)form.FindName("EndpointAddress")).Text == "192.168.2.10:8765"
                     && ((System.Windows.Controls.TextBlock)form.FindName("LinkState")).Text == "idle"
                     && ((System.Windows.Controls.TextBlock)form.FindName("LinkClient")).Text == "1 selected"
-                    && ((System.Windows.Controls.TextBlock)form.FindName("LinkClient")).ToolTip.ToString() == "DeepSeek", "remote mode shows the live endpoint, state and selected client");
+                    && ((System.Windows.Controls.TextBlock)form.FindName("LinkClient")).ToolTip.ToString() == "DeepSeek",
+                        "remote mode shows the live endpoint, state and selected client");
                 Assert(((System.Windows.Controls.Border)clients.FindName("ClientActionsBand")).Visibility == System.Windows.Visibility.Visible
                     && form.AddressRow.IsVisible,
                     "remote mode shows the client actions band and the address row");
@@ -348,9 +367,12 @@ namespace TiaMcpConfigurator
                 Assert(pill.IsVisible && pillRight < shell.ActualWidth && Inside(pill, form.RuntimeActions),
                     "the visible HTTP status chip stays inside the runtime row and the window");
                 var caption = (System.Windows.FrameworkElement)window.FindName("CaptionBar");
-                Assert(caption.ActualHeight == 38 && caption.TransformToAncestor(shell).Transform(new System.Windows.Point(0, 0)).Y == 1, "title bar occupies 38 pixels inside the frame");
+                Assert(caption.ActualHeight == 38 && caption.TransformToAncestor(shell).Transform(new System.Windows.Point(0, 0)).Y == 1,
+                        "title bar occupies 38 pixels inside the frame");
                 using (var png = File.OpenRead(Path.Combine(output, "remote.png")))
-                    Assert(System.Windows.Media.Imaging.BitmapFrame.Create(png, System.Windows.Media.Imaging.BitmapCreateOptions.None, System.Windows.Media.Imaging.BitmapCacheOption.OnLoad).PixelWidth
+                    Assert(System.Windows.Media.Imaging.BitmapFrame
+                            .Create(png, System.Windows.Media.Imaging.BitmapCreateOptions.None, System.Windows.Media.Imaging.BitmapCacheOption.OnLoad)
+                            .PixelWidth
                         >= shell.ActualWidth + shell.Margin.Left + shell.Margin.Right - 1, "capture covers the full window, margins included");
                 form.CapturePage(Path.Combine(output, "remote-bottom.png"), 0, true);
                 window.Width = window.MinWidth; window.Height = window.MinHeight;
@@ -367,9 +389,11 @@ namespace TiaMcpConfigurator
                     && window.FontFamily.Source == ((System.Windows.Media.FontFamily)System.Windows.Application.Current.FindResource("Ui.Font")).Source,
                     "configuration window uses the system Ui.Font chain");
                 ThemeManager.Current.Theme = AppTheme.Dark;
-                Assert(((System.Windows.Media.SolidColorBrush)((System.Windows.Controls.Grid)window.FindName("Root")).Background).Color.ToString() == "#FF141B26", "dark palette switches live");
+                Assert(((System.Windows.Media.SolidColorBrush)((System.Windows.Controls.Grid)window.FindName("Root")).Background).Color
+                        .ToString() == "#FF141B26", "dark palette switches live");
                 ThemeManager.Current.Theme = AppTheme.Light;
-                Assert(((System.Windows.Media.SolidColorBrush)((System.Windows.Controls.Grid)window.FindName("Root")).Background).Color.ToString() == "#FFF8FAFD", "light palette switches live");
+                Assert(((System.Windows.Media.SolidColorBrush)((System.Windows.Controls.Grid)window.FindName("Root")).Background).Color
+                        .ToString() == "#FFF8FAFD", "light palette switches live");
                 var port = (System.Windows.Controls.TextBox)form.FindName("ServerPort");
                 port.Text = "8766";
                 Loc.Current.Language = AppLanguage.Chinese;
@@ -378,7 +402,8 @@ namespace TiaMcpConfigurator
                     && ((System.Windows.Controls.Button)clients.FindName("SaveClient")).Content.ToString() == "写入客户端配置"
                     && ((System.Windows.Controls.TextBlock)form.FindName("LinkState")).Text == "空闲", "Chinese page updates title, action and service state");
                 Assert(port.Text == "8766" && ((System.Windows.Controls.TextBox)form.FindName("ServerAddress")).Text == "192.168.2.10"
-                    && choices.SelectedItems.Count == 1 && (string)versions.SelectedValue == "21", "language switch preserves the port, address, client and version");
+                    && choices.SelectedItems.Count == 1 && (string)versions.SelectedValue == "21",
+                        "language switch preserves the port, address, client and version");
                 ((System.Windows.Controls.RadioButton)form.FindName("LocalNav")).IsChecked = true;
                 Assert(((System.Windows.Controls.TextBlock)window.FindName("CurrentPageTitle")).Text == "MCP 服务"
                     && (string)((System.Windows.Controls.RadioButton)form.FindName("LocalNav")).ToolTip == "同一台电脑，一次完成"
@@ -408,7 +433,8 @@ namespace TiaMcpConfigurator
                     window.ShowToast(TiaOpenness.Gui.ViewModels.ToastKind.Success,
                         LocalizedText.Literal("Last test · HTTP reachable, MCP ready. Version 1.4.2. TIA project connection not yet verified."),
                         "connection-test");
-                    ((TiaOpenness.Gui.Controls.WorkbenchLogView)form.FindName("ActivityLog")).LogText="09:41:02   Config loaded · tia-portal-vm\n09:41:03   Install path detected (registry)\n09:41:03   Client scan · 3 detected\n09:42:17   Remote endpoint configured\n09:42:40   Both-side config saved\n09:43:05   Test · HTTP ok · MCP ready\n09:43:05   Status · Connection OK";
+                    ((TiaOpenness.Gui.Controls.WorkbenchLogView)form.FindName("ActivityLog")).LogText=
+                        "09:41:02   Config loaded · tia-portal-vm\n09:41:03   Install path detected (registry)\n09:41:03   Client scan · 3 detected\n09:42:17   Remote endpoint configured\n09:42:40   Both-side config saved\n09:43:05   Test · HTTP ok · MCP ready\n09:43:05   Status · Connection OK";
                     ((System.Windows.Controls.TextBlock)form.FindName("LogCount")).Text="7 entries";
                     form.CapturePage(Path.Combine(capture,"configurator-light.png"),0);
                     ThemeManager.Current.Theme = AppTheme.Dark;
@@ -420,7 +446,8 @@ namespace TiaMcpConfigurator
                     ((System.Windows.Controls.ContentControl)form.FindName("DetectionChip")).Tag=TiaOpenness.Gui.ViewModels.FeatureTone.Accent;
                     window.ShowToast(TiaOpenness.Gui.ViewModels.ToastKind.Success,
                         LocalizedText.Literal("上次测试 · HTTP 可达，MCP 就绪。版本 1.4.2。尚未验证 TIA 工程连接。"), "connection-test");
-                    ((TiaOpenness.Gui.Controls.WorkbenchLogView)form.FindName("ActivityLog")).LogText="09:41:02   配置已载入 · tia-portal-vm\n09:41:03   已检测到安装路径（注册表）\n09:41:03   客户端扫描 · 已检测到 3 个\n09:42:17   远程端点已配置\n09:42:40   两端配置已保存\n09:43:05   测试 · HTTP 正常 · MCP 就绪\n09:43:05   状态 · 连接正常";
+                    ((TiaOpenness.Gui.Controls.WorkbenchLogView)form.FindName("ActivityLog")).LogText=
+                        "09:41:02   配置已载入 · tia-portal-vm\n09:41:03   已检测到安装路径（注册表）\n09:41:03   客户端扫描 · 已检测到 3 个\n09:42:17   远程端点已配置\n09:42:40   两端配置已保存\n09:43:05   测试 · HTTP 正常 · MCP 就绪\n09:43:05   状态 · 连接正常";
                     ((System.Windows.Controls.TextBlock)form.FindName("LogCount")).Text="7 条记录";
                     form.CapturePage(Path.Combine(capture,"configurator-zh-dark.png"),0);
                     form.CapturePage(Path.Combine(capture,"configurator-local-zh-dark.png"),1);
@@ -458,7 +485,8 @@ namespace TiaMcpConfigurator
                 window.Navigate("Mcp");
                 form.CapturePage(Path.Combine(output, "remote-1044x780-" + state + ".png"), 0);
                 window.UpdateLayout();
-                var probe = new System.Windows.Controls.TextBlock { Text = title.Text, FontFamily = title.FontFamily, FontSize = title.FontSize, FontWeight = title.FontWeight };
+                var probe = new System.Windows.Controls.TextBlock {
+                    Text = title.Text, FontFamily = title.FontFamily, FontSize = title.FontSize, FontWeight = title.FontWeight };
                 System.Windows.Media.TextOptions.SetTextFormattingMode(probe, System.Windows.Media.TextOptions.GetTextFormattingMode(title));
                 probe.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
                 double titleEnd = title.TransformToAncestor(head).Transform(new System.Windows.Point()).X + probe.DesiredSize.Width;
@@ -474,7 +502,8 @@ namespace TiaMcpConfigurator
                     && Inside(form.TiaPath, installation) && Inside(form.DetectTia, installation),
                     $"1044x780 {state}: HTTP controls stay in the service panel and the path and re-detect button stay in the release card");
                 form.InstallDetails.IsExpanded = false;
-                Assert(head.IsWrapped ? segments.TransformToAncestor(head).Transform(new System.Windows.Point()).Y >= title.ActualHeight : titleEnd <= segmentsStart + 0.5,
+                Assert(head.IsWrapped ? segments.TransformToAncestor(head).Transform(new System.Windows.Point()).Y >= title.ActualHeight
+                        : titleEnd <= segmentsStart + 0.5,
                     $"1044x780 {state}: the page title ends at {titleEnd:F1} before the mode control at {segmentsStart:F1}");
             }
             Loc.Current.Language = AppLanguage.English; ThemeManager.Current.Theme = AppTheme.Light;
@@ -549,15 +578,18 @@ namespace TiaMcpConfigurator
                 VersionCatalogTests(Path.Combine(temp, "version-catalog"));
                 string relayEngine = ConfigCore.Engine(Path.Combine(temp, "version-catalog"), "21");
                 string config = Path.Combine(temp, "claude.json");
-                string original = "{\"theme\":\"dark\",\"projects\":{\"D:/demo\":{\"allowedTools\":[\"one\"]}},\"mcpServers\":{\"other\":{\"command\":\"keep.exe\"},\"tia-portal-vm\":{\"url\":\"old\"}}}";
+                string original =
+                    "{\"theme\":\"dark\",\"projects\":{\"D:/demo\":{\"allowedTools\":[\"one\"]}},\"mcpServers\":{\"other\":{\"command\":\"keep.exe\"},\"tia-portal-vm\":{\"url\":\"old\"}}}";
                 File.WriteAllText(config, original);
                 ConfigCore.MergeServer(config, "tia-portal-vm", ConfigCore.RemoteEntry("192.0.2.10", 8765, relayEngine));
                 var root = ConfigCore.Json().Deserialize<Dictionary<string, object>>(File.ReadAllText(config));
                 var servers = (Dictionary<string, object>)root["mcpServers"];
-                Assert((string)root["theme"] == "dark" && root.ContainsKey("projects") && servers.ContainsKey("other"), "merge preserves unrelated settings and servers");
+                Assert((string)root["theme"] == "dark" && root.ContainsKey("projects") && servers.ContainsKey("other"),
+                        "merge preserves unrelated settings and servers");
                 Assert(File.ReadAllText(Directory.GetFiles(temp, "claude.json.bak_*").Single()) == original, "exact pre-write backup");
                 var remote = (Dictionary<string, object>)servers["tia-portal-vm"];
-                Assert(RelayShape(new ClientProfile("claude-code", "Claude Code", "", ""), remote, relayEngine, "21", "192.0.2.10"), "remote relay schema excludes headers");
+                Assert(RelayShape(new ClientProfile("claude-code", "Claude Code", "", ""), remote, relayEngine, "21", "192.0.2.10"),
+                        "remote relay schema excludes headers");
                 string bad = Path.Combine(temp, "bad.json"); File.WriteAllText(bad, "{broken");
                 Reject(() => ConfigCore.MergeServer(bad, "x", remote), "malformed JSON is rejected");
                 Assert(File.ReadAllText(bad) == "{broken", "malformed config untouched");
@@ -567,7 +599,8 @@ namespace TiaMcpConfigurator
                 string[] roundtrip = { "", sampleArg, "C:\\space path\\", "a\\\"b", "\"", "a&echo nope", "end\\\\" };
                 // This project's own apphost (next to the test assembly); its Main keeps the --echo mode.
                 string self = Path.Combine(AppContext.BaseDirectory, "TiaOpenness.Configuration.Tests.exe");
-                var info = new ProcessStartInfo(self, "--echo " + string.Join(" ", roundtrip.Select(ConfigCore.Quote))) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8 };
+                var info = new ProcessStartInfo(self, "--echo " + string.Join(" ", roundtrip.Select(ConfigCore.Quote))) {
+                    UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8 };
                 // Child console uses the same explicit UTF-8 encoding below.
                 using (var child = Process.Start(info))
                 {
@@ -582,7 +615,8 @@ namespace TiaMcpConfigurator
                     skip("HTTP 503 is not reported as ready", "TIA_MCP_TEST_NO_NETWORK=1");
                 }
                 var profiles = ClientProfiles.All();
-                Assert(profiles.Count == 12, "twelve cards: Claude Code, Codex, Gemini CLI, Qwen, Kimi, Yuanbao, DeepSeek, GLM, Grok, Qwen Agent, Cursor, VS Code");
+                Assert(profiles.Count == 12,
+                        "twelve cards: Claude Code, Codex, Gemini CLI, Qwen, Kimi, Yuanbao, DeepSeek, GLM, Grok, Qwen Agent, Cursor, VS Code");
                 Assert(profiles.All(x => x.Name.All(c => c < 128) && x.Kind.All(c => c < 128)), "2.7.62: every client name and kind is English (maintainer)");
                 Assert(profiles.First(x => x.Id == "zhipu").Name == "GLM", "2.8.0: the Zhipu card is named GLM (maintainer)");
                 Assert(profiles[0].Id == "claude-code" && profiles[1].Id == "codex", "Claude Code and Codex are the first two cards");
@@ -598,25 +632,38 @@ namespace TiaMcpConfigurator
                         Loc.Current.Language = language;
                         string detected = language == AppLanguage.Chinese ? "已检测" : "Detected";
                         string missing = language == AppLanguage.Chinese ? "未检测到" : "Not detected";
-                        Assert(profiles.All(x => !string.IsNullOrEmpty(x.Evidence) && x.Category.EndsWith(x.Detected ? detected : missing) && x.Tooltip.Contains(x.Path)), "every card reports detection in " + language);
+                        Assert(profiles
+                                .All(x => !string.IsNullOrEmpty(x.Evidence) && x.Category.EndsWith(x.Detected ? detected : missing) && x.Tooltip
+                                    .Contains(x.Path)),
+                                "every card reports detection in " + language);
                     }
                 }
                 finally { Loc.Current.Language = previousLanguage; }
                 var agent = profiles.First(x => x.Id == "qwen-agent");
                 var agentEntry = ClientProfiles.Entry(agent, true, "192.0.2.10", 8765, relayEngine, 21, null);
-                Assert(agent.Path.EndsWith(Path.Combine(".qwen-agent", "mcp.json")) && ClientProfiles.RootKey(agent) == "mcpServers" && RelayShape(agent, agentEntry, relayEngine, "21", "192.0.2.10") && !agentEntry.ContainsKey("type"), "Qwen Agent writes ~/.qwen-agent/mcp.json with relay command/args and no type");
-                Assert(ClientProfiles.OnPath("cmd") != null && ClientProfiles.OnPath("no-such-executable-2761") == null, "PATH lookup finds cmd.exe and nothing for a bogus name");
-                Assert(profiles.First(x => x.Id == "vscode").Path.EndsWith(Path.Combine("User", "mcp.json")), "VS Code writes the user mcp.json of the edition present on this machine");
+                Assert(agent.Path.EndsWith(Path.Combine(".qwen-agent", "mcp.json")) && ClientProfiles.RootKey(agent) == "mcpServers"
+                        && RelayShape(agent, agentEntry, relayEngine, "21", "192.0.2.10") && !agentEntry.ContainsKey("type"),
+                        "Qwen Agent writes ~/.qwen-agent/mcp.json with relay command/args and no type");
+                Assert(ClientProfiles.OnPath("cmd") != null && ClientProfiles.OnPath("no-such-executable-2761") == null,
+                        "PATH lookup finds cmd.exe and nothing for a bogus name");
+                Assert(profiles.First(x => x.Id == "vscode").Path.EndsWith(Path.Combine("User", "mcp.json")),
+                        "VS Code writes the user mcp.json of the edition present on this machine");
                 Assert(!profiles.Any(x => x.Id == "windsurf" || x.Id == "cline" || x.Id == "claude"), "Windsurf, Cline and Claude Desktop cards are gone");
                 Assert(profiles.Select(x => x.Id).Distinct().Count() == profiles.Count, "card ids are unique");
                 foreach (var profile in profiles)
                 {
-                    var testProfile = new ClientProfile(profile.Id, profile.Name, Path.Combine(temp, profile.Id + (profile.Client == "codex" ? ".toml" : ".json")), profile.Hint, profile.Client, profile.Kind);
-                    if (profile.Client == "codex") File.WriteAllText(testProfile.Path, "# preserved\r\nmodel = \"keep\"\r\n[mcp_servers.other]\r\ncommand = \"other.exe\"\r\n");
-                    else File.WriteAllText(testProfile.Path, "{ // existing settings\n\"keep\": true, \"" + ClientProfiles.RootKey(profile) + "\": {\"other\":{\"command\":\"keep.exe\"},},}");
+                    var testProfile =
+                        new ClientProfile(profile.Id, profile.Name, Path.Combine(temp, profile.Id + (profile.Client == "codex" ? ".toml" : ".json")), profile
+                            .Hint, profile.Client, profile.Kind);
+                    if (profile.Client == "codex") File
+                        .WriteAllText(testProfile.Path, "# preserved\r\nmodel = \"keep\"\r\n[mcp_servers.other]\r\ncommand = \"other.exe\"\r\n");
+                    else File
+                        .WriteAllText(testProfile.Path, "{ // existing settings\n\"keep\": true, \"" + ClientProfiles.RootKey(profile)
+                            + "\": {\"other\":{\"command\":\"keep.exe\"},},}");
                     ClientProfiles.Save(testProfile, true, "192.0.2.10", 8765, relayEngine, 21, null, confirmed: true);
                     string saved = File.ReadAllText(testProfile.Path);
-                    Assert(saved.Contains("other") && saved.Contains("keep") && saved.Contains("tia-portal-vm"), profile.Name + " remote merge preserves other config");
+                    Assert(saved.Contains("other") && saved.Contains("keep") && saved.Contains("tia-portal-vm"), profile.Name
+                            + " remote merge preserves other config");
                     if (profile.Client != "codex")
                     {
                         var doc = ConfigCore.Json().Deserialize<Dictionary<string, object>>(saved);
@@ -624,38 +671,60 @@ namespace TiaMcpConfigurator
                         var entry = (Dictionary<string, object>)map[ClientProfiles.ServerName(profile, true)];
                         Assert(RelayShape(profile, entry, relayEngine, "21", "192.0.2.10"), profile.Name + " native stdio relay schema");
                     }
-                    ClientProfiles.Save(testProfile, false, null, 0, ConfigCore.Engine(Path.Combine(temp, "version-catalog"), "21"), 21, @"C:\Siemens\Portal V21", confirmed: true);
+                    ClientProfiles
+                        .Save(testProfile, false, null, 0, ConfigCore.Engine(Path.Combine(temp, "version-catalog"), "21"), 21, @"C:\Siemens\Portal V21",
+                            confirmed: true);
                     Assert(File.ReadAllText(testProfile.Path).Contains("--tia-portal-location"), profile.Name + " local stdio saves explicit TIA path");
                 }
                 // 各客户端继续使用自己的 stdio schema；远程参数指向 relay。
                 var qwen = ClientProfiles.Entry(profiles.First(x => x.Id == "qwen"), true, "192.0.2.10", 8765, relayEngine, 21, null);
-                Assert(RelayShape(profiles.First(x => x.Id == "qwen"), qwen, relayEngine, "21", "192.0.2.10") && !qwen.ContainsKey("type"), "Qwen → Qwen Code uses stdio relay without a type field");
+                Assert(RelayShape(profiles.First(x => x.Id == "qwen"), qwen, relayEngine, "21", "192.0.2.10") && !qwen.ContainsKey("type"),
+                        "Qwen → Qwen Code uses stdio relay without a type field");
                 var kimi = ClientProfiles.Entry(profiles.First(x => x.Id == "kimi"), true, "192.0.2.10", 8765, relayEngine, 21, null);
-                Assert(RelayShape(profiles.First(x => x.Id == "kimi"), kimi, relayEngine, "21", "192.0.2.10") && !kimi.ContainsKey("type"), "Kimi → Kimi Code CLI uses stdio relay command/args");
+                Assert(RelayShape(profiles.First(x => x.Id == "kimi"), kimi, relayEngine, "21", "192.0.2.10") && !kimi.ContainsKey("type"),
+                        "Kimi → Kimi Code CLI uses stdio relay command/args");
                 Assert(profiles.First(x => x.Id == "kimi").Path.EndsWith("mcp.json"), "Kimi Code CLI writes mcp.json, not config.toml");
                 var buddy = ClientProfiles.Entry(profiles.First(x => x.Id == "codebuddy"), true, "192.0.2.10", 8765, relayEngine, 21, null);
-                Assert((string)buddy["type"] == "stdio" && RelayShape(profiles.First(x => x.Id == "codebuddy"), buddy, relayEngine, "21", "192.0.2.10") && profiles.First(x => x.Id == "codebuddy").Path.EndsWith(".mcp.json"), "Yuanbao → CodeBuddy uses type=stdio in .codebuddy\\.mcp.json");
+                Assert((string)buddy["type"] == "stdio" && RelayShape(profiles.First(x => x.Id == "codebuddy"), buddy, relayEngine, "21", "192.0.2.10")
+                        && profiles.First(x => x.Id == "codebuddy").Path.EndsWith(".mcp.json"), "Yuanbao → CodeBuddy uses type=stdio in .codebuddy\\.mcp.json");
                 var brands = profiles.Where(x => x.Client == "opencode").ToList();
-                Assert(brands.Select(x => x.Id).SequenceEqual(new[] { "deepseek", "zhipu", "grok" }) && brands.Select(x => x.Path).Distinct().Count() == 1, "DeepSeek / 智谱 / Grok are brand cards over one OpenCode file");
-                Assert(brands.All(x => x.CategoryBase == "CLI · OpenCode") && profiles.First(x => x.Id == "qwen").CategoryBase == "CLI · Qwen Code" && profiles.First(x => x.Id == "codex").CategoryBase == "CLI" && agent.CategoryBase == "Desktop", "brand cards show the client they write to; native cards show only the kind");
+                Assert(brands.Select(x => x.Id).SequenceEqual(new[] { "deepseek", "zhipu", "grok" }) && brands.Select(x => x.Path).Distinct().Count() == 1,
+                        "DeepSeek / 智谱 / Grok are brand cards over one OpenCode file");
+                Assert(brands.All(x => x.CategoryBase == "CLI · OpenCode") && profiles.First(x => x.Id == "qwen").CategoryBase == "CLI · Qwen Code" && profiles
+                        .First(x => x.Id == "codex").CategoryBase == "CLI" && agent.CategoryBase == "Desktop",
+                        "brand cards show the client they write to; native cards show only the kind");
                 var openRemote = ClientProfiles.Entry(brands[0], true, "192.0.2.10", 8765, relayEngine, 21, null);
-                Assert((string)openRemote["type"] == "local" && (bool)openRemote["enabled"] && RelayShape(brands[0], openRemote, relayEngine, "21", "192.0.2.10"), "OpenCode relay entry carries type=local and enabled");
-                var openLocal = ClientProfiles.Entry(brands[0], false, null, 0, ConfigCore.Engine(Path.Combine(temp, "version-catalog"), "21"), 21, @"C:\Siemens\Portal V21");
+                Assert((string)openRemote["type"] == "local" && (bool)openRemote["enabled"]
+                        && RelayShape(brands[0], openRemote, relayEngine, "21", "192.0.2.10"), "OpenCode relay entry carries type=local and enabled");
+                var openLocal = ClientProfiles
+                    .Entry(brands[0], false, null, 0, ConfigCore.Engine(Path.Combine(temp, "version-catalog"), "21"), 21, @"C:\Siemens\Portal V21");
                 var openCommand = (string[])openLocal["command"];
-                Assert((string)openLocal["type"] == "local" && openCommand[0] == ConfigCore.Engine(Path.Combine(temp, "version-catalog"), "21") && openCommand.Contains("--tia-portal-location") && !openLocal.ContainsKey("args"), "OpenCode local entry is one command array starting with the executable");
-                Assert(ClientProfiles.RootKey(brands[0]) == "mcp" && ClientProfiles.RootKey(profiles.First(x => x.Id == "qwen")) == "mcpServers", "OpenCode servers live under 'mcp', the CLIs under 'mcpServers'");
-                string originalToml = "model = \"keep\"\r\n[mcp_servers.\"tia-portal-vm\"] # old\r\nurl = \"old\"\r\n[mcp_servers.\"tia-portal-vm\".http_headers]\r\nAuthorization = \"oldsecret\"\r\n[projects.\"D:/work\"]\r\ntrust_level = \"trusted\"\r\n";
+                Assert((string)openLocal["type"] == "local" && openCommand[0] == ConfigCore.Engine(Path.Combine(temp, "version-catalog"), "21") && openCommand
+                        .Contains("--tia-portal-location") && !openLocal.ContainsKey("args"),
+                        "OpenCode local entry is one command array starting with the executable");
+                Assert(ClientProfiles.RootKey(brands[0]) == "mcp" && ClientProfiles.RootKey(profiles.First(x => x.Id == "qwen")) == "mcpServers",
+                        "OpenCode servers live under 'mcp', the CLIs under 'mcpServers'");
+                string originalToml =
+                    "model = \"keep\"\r\n[mcp_servers.\"tia-portal-vm\"] # old\r\nurl = " +
+                    "\"old\"\r\n[mcp_servers.\"tia-portal-vm\".http_headers]\r\nAuthorization = \"oldsecret\"\r\n[projects.\"D:/work\"]\r\ntrust_level = " +
+                    "\"trusted\"\r\n";
                 string changedToml = ClientProfiles.MergeToml(originalToml, "tia-portal-vm", true, "192.0.2.10", 8765, relayEngine, 21, null);
-                Assert(changedToml.Contains("[projects.\"D:/work\"]\r\ntrust_level = \"trusted\"\r\n") && !changedToml.Contains("oldsecret"), "Codex removes only target tables and preserves unrelated bytes");
-                Reject(() => ClientProfiles.MergeToml("mcp_servers = {}", "tia-portal-vm", true, "192.0.2.10", 8765, relayEngine, 21, null), "Codex inline MCP table rejected without destructive merge");
+                Assert(changedToml.Contains("[projects.\"D:/work\"]\r\ntrust_level = \"trusted\"\r\n") && !changedToml.Contains("oldsecret"),
+                        "Codex removes only target tables and preserves unrelated bytes");
+                Reject(() => ClientProfiles.MergeToml("mcp_servers = {}", "tia-portal-vm", true, "192.0.2.10", 8765, relayEngine, 21, null),
+                        "Codex inline MCP table rejected without destructive merge");
                 string multi = "instructions = \"\"\"\n[mcp_servers.tia-portal-vm]\nthis is text, not a table\n\"\"\"\n";
-                Assert(ClientProfiles.MergeToml(multi, "tia-portal-vm", true, "192.0.2.10", 8765, relayEngine, 21, null).StartsWith(multi), "Codex multiline instructions remain byte-identical");
-                Assert(profiles.All(x => ClientProfiles.ServerName(x, true) == "tia-portal-vm" && ClientProfiles.ServerName(x, false) == "tia-portal"), "every card uses tia-portal-vm remotely and tia-portal locally, matching the plugin");
+                Assert(ClientProfiles.MergeToml(multi, "tia-portal-vm", true, "192.0.2.10", 8765, relayEngine, 21, null).StartsWith(multi),
+                        "Codex multiline instructions remain byte-identical");
+                Assert(profiles.All(x => ClientProfiles.ServerName(x, true) == "tia-portal-vm" && ClientProfiles.ServerName(x, false) == "tia-portal"),
+                        "every card uses tia-portal-vm remotely and tia-portal locally, matching the plugin");
                 string jsonc = "{\"url\":\"http://example/a/*b*/\",/*comment*/\"list\":[1,],}";
                 var parsedJsonc = ConfigCore.Json().Deserialize<Dictionary<string, object>>(ClientProfiles.StripJsonComments(jsonc));
                 Assert((string)parsedJsonc["url"] == "http://example/a/*b*/", "JSONC URLs preserved while removing comments and trailing commas");
                 // 2.8.0 update band: pure logic without network, then the band itself in the rendered window.
-                Assert(UpdateCheck.Compare("2.8.0", "2.7.62") > 0 && UpdateCheck.Compare("v2.7.62", "2.7.62") == 0 && UpdateCheck.Compare("2.7.9", "2.7.62") < 0 && UpdateCheck.Compare(null, "1.0.0") < 0, "update: numeric version comparison ignores a leading v and sorts empty lowest");
+                Assert(UpdateCheck.Compare("2.8.0", "2.7.62") > 0 && UpdateCheck.Compare("v2.7.62", "2.7.62") == 0 && UpdateCheck
+                        .Compare("2.7.9", "2.7.62") < 0 && UpdateCheck.Compare(null, "1.0.0") < 0,
+                        "update: numeric version comparison ignores a leading v and sorts empty lowest");
                 Assert(UpdateCheck.TagFromLocation("https://github.com/asckye/automation-engineering-workbench/releases/tag/v2.7.62") == "v2.7.62"
                     && UpdateCheck.TagFromLocation("https://github.com/x/y/releases") == null, "update: release page redirect yields the tag");
                 string releaseJson = "{\"tag_name\":\"v2.8.0\",\"html_url\":\"https://github.com/asckye/automation-engineering-workbench/releases/tag/v2.8.0\","
@@ -678,27 +747,42 @@ namespace TiaMcpConfigurator
                     Assert(UpdateCheck.ParseRelease(json, "2.7.62", repository).ReleaseUrl == expected, "update: release page for " + url);
                     Assert(UpdateCheck.ParseReleaseList("[" + json + "]", "2.7.62", repository).ReleaseUrl == expected, "update: list page for " + url);
                 }
-                Assert(release.UpdateAvailable && release.Latest == "2.8.0" && release.ZipName == "TIA_MCP_Delivery_v2.8.0_20260921.zip" && release.ZipSize == 16147645 && release.HasSha256 && release.ZipSizeText == "15.4 MB" && release.Source == "api", "update: GitHub release JSON gives version, ZIP asset, size and the .sha256 sidecar");
-                Assert(!UpdateCheck.ParseRelease(releaseJson, "2.8.0", UpdateCheck.Repository).UpdateAvailable && !UpdateCheck.ParseRelease(releaseJson, "2.9.0", UpdateCheck.Repository).UpdateAvailable, "update: same or newer installed version means nothing to do");
-                Reject(() => UpdateCheck.ParseRelease("{\"tag_name\":\"latest\"}", "2.7.62", UpdateCheck.Repository), "update: a tag that is not a version is rejected");
+                Assert(release.UpdateAvailable && release.Latest == "2.8.0" && release.ZipName == "TIA_MCP_Delivery_v2.8.0_20260921.zip" && release
+                        .ZipSize == 16147645 && release.HasSha256 && release.ZipSizeText == "15.4 MB" && release.Source == "api",
+                        "update: GitHub release JSON gives version, ZIP asset, size and the .sha256 sidecar");
+                Assert(!UpdateCheck.ParseRelease(releaseJson, "2.8.0", UpdateCheck.Repository).UpdateAvailable && !UpdateCheck
+                        .ParseRelease(releaseJson, "2.9.0", UpdateCheck.Repository).UpdateAvailable,
+                        "update: same or newer installed version means nothing to do");
+                Reject(() => UpdateCheck.ParseRelease("{\"tag_name\":\"latest\"}", "2.7.62", UpdateCheck.Repository),
+                        "update: a tag that is not a version is rejected");
                 string delivery = Path.Combine(temp, "delivery"); Directory.CreateDirectory(Path.Combine(delivery, "manifest"));
-                File.WriteAllText(Path.Combine(delivery, "manifest", "delivery.json"), "{\"release\":\"2.7.62\",\"package\":\"TIA_MCP_Delivery_v2.7.62_20260921\"}");
+                File
+                    .WriteAllText(Path.Combine(delivery, "manifest", "delivery.json"),
+                        "{\"release\":\"2.7.62\",\"package\":\"TIA_MCP_Delivery_v2.7.62_20260921\"}");
                 File.WriteAllText(Path.Combine(delivery, "manifest", "package-manifest.json"), "{}");
                 Directory.CreateDirectory(Path.Combine(delivery, "runtime", "tools"));
                 File.WriteAllText(Path.Combine(delivery, "runtime", "tools", "TiaMcp.Updater.exe"), "fixture");
-                Assert(UpdateCheck.Installed(delivery) == "2.7.62" && UpdateCheck.InstalledPackage(delivery) == "TIA_MCP_Delivery_v2.7.62_20260921", "update: installed version comes from manifest\\delivery.json, absent elsewhere");
+                Assert(UpdateCheck.Installed(delivery) == "2.7.62" && UpdateCheck.InstalledPackage(delivery) == "TIA_MCP_Delivery_v2.7.62_20260921",
+                        "update: installed version comes from manifest\\delivery.json, absent elsewhere");
                 Directory.CreateDirectory(Path.Combine(delivery, ".git"));
                 Assert(UpdateCheck.IsSourceRepository(delivery), "update: a .git folder marks the source repository (no in-place update there)");
                 string launch = UpdateCheck.LaunchArguments(@"C:\TIA MCP\runtime\tools\TiaMcp.Updater.exe", @"C:\TIA MCP\", 4242);
-                Assert(launch == "-InstallRoot \"C:\\TIA MCP\" -WaitForPid 4242 -RelaunchConfigurator", "update: the bundled updater gets the install root, caller pid and relaunch switch");
+                Assert(launch == "-InstallRoot \"C:\\TIA MCP\" -WaitForPid 4242 -RelaunchConfigurator",
+                        "update: the bundled updater gets the install root, caller pid and relaunch switch");
                 Reject<InvalidOperationException>(() => UpdateCheck.Launch(delivery, 1), "update: launch boundary refuses a worktree or checkout");
-                Assert(UpdateCheck.UpdaterPath(delivery).EndsWith(@"runtime\tools\TiaMcp.Updater.exe"), "update: updater executable is selected from runtime/tools");
+                Assert(UpdateCheck.UpdaterPath(delivery).EndsWith(@"runtime\tools\TiaMcp.Updater.exe"),
+                        "update: updater executable is selected from runtime/tools");
                 // RunningEngines also lists every release's PlcWorker (the updater refuses while one runs), so another checkout's
                 // running worker is a valid machine-wide entry; the format stays "<name>.exe PID <id>" (P8-04l).
                 var runningPrefixes = new[] { "TiaMcp.Engine.V20.exe PID ", "TiaMcp.Engine.V21.exe PID ", "TiaMcp.FoundationHost.exe PID " }
-                    .Concat(TiaVersionCatalog.Runnable.Select(v => System.IO.Path.GetFileNameWithoutExtension(TiaOpenness.Shared.BundleLayout.GetProduct(v.Key).WorkerExecutable) + ".exe PID ")).ToArray();
-                Assert(runningPrefixes.Count(prefix => prefix.StartsWith("TiaMcp.PlcWorker.", StringComparison.Ordinal)) == 8, "update: the running-process list covers the eight PlcWorker names");
-                Assert(UpdateCheck.RunningEngines().All(x => runningPrefixes.Any(x.StartsWith)), "update: running engines are listed by pid (the updater refuses while any runs)");
+                    .Concat(TiaVersionCatalog.Runnable
+                            .Select(v => System.IO.Path
+                                .GetFileNameWithoutExtension(TiaMcp.Core.Protocol.Locations.BundleLayout.GetProduct(v.Key).WorkerExecutable) + ".exe PID "))
+                        .ToArray();
+                Assert(runningPrefixes.Count(prefix => prefix.StartsWith("TiaMcp.PlcWorker.", StringComparison.Ordinal)) == 8,
+                        "update: the running-process list covers the eight PlcWorker names");
+                Assert(UpdateCheck.RunningEngines().All(x => runningPrefixes.Any(x.StartsWith)),
+                        "update: running engines are listed by pid (the updater refuses while any runs)");
                 WorkbenchUiTests(output);
                 if (passed < 182) throw new Exception("Expected at least 182 configuration checks.");
             }

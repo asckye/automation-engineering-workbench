@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace TiaMcp.Logic.V4
+namespace TiaMcp.Core.Protocol.V4
 {
     // Transport-neutral MCP values; the eventual host only copies them into its SDK result.
     public sealed class McpResult

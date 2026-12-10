@@ -6,8 +6,10 @@ using System.Text;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 using TiaMcp.Core.Security;
+using TiaMcp.Core.Protocol.Audit;
+using TiaMcp.Core.Protocol.Locations;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Core.Protocol.Settings
 {
     public sealed class ApprovalSettings
     {

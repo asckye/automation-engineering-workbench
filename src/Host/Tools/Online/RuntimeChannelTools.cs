@@ -1,5 +1,4 @@
 using ModelContextProtocol.Protocol;
-using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
 using OpenPipeRequest = TiaMcp.Logic.V4.Domain.OpenPipeRequest;
 using ModelContextProtocol;

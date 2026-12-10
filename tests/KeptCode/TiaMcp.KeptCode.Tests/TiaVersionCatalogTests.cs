@@ -223,7 +223,7 @@ namespace TiaMcp.Engine.Tests
             {
                 var entry = TiaVersionCatalog.RequireRunnable(major);
                 check(entry.MajorVersion == major && entry.RuntimeDirectory == "v" + major, "runtime path preserves V" + major);
-                var product = TiaOpenness.Shared.BundleLayout.GetProduct(entry.Key);
+                var product = TiaMcp.Core.Protocol.Locations.BundleLayout.GetProduct(entry.Key);
                 check(product.RuntimeDirectory == "v" + major && product.Executable == "TiaMcp.FoundationHost.exe", "packaged host path preserves V" + major);
                 TiaVersionCatalog.RequireMatchingEngine(major, major);
                 foreach (var flag in new[] { "--tia-version", "--tia-major-version", "-tia-major-version" })

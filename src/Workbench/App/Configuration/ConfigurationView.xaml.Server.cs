@@ -22,7 +22,7 @@ using TiaMcp.Versioning;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Gui.Controls;
 using TiaOpenness.Gui.Services;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 
 namespace TiaMcpConfigurator
 {

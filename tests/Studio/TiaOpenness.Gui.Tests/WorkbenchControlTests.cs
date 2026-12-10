@@ -18,7 +18,6 @@ using TiaOpenness.Gui.Services;
 using TiaOpenness.Gui.Services.Stubs;
 using TiaOpenness.Gui.Settings;
 using TiaOpenness.Gui.ViewModels;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol;
 using Xunit;
 

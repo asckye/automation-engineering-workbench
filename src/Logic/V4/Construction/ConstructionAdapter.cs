@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using System.Xml;
 using System.Xml.Linq;
 using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Core.Protocol.V4;
 
 namespace TiaMcp.Logic.V4.Construction
 {

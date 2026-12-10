@@ -9,7 +9,6 @@ using Siemens.Engineering.SW;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
 using TiaMcp.Adapters.Native.Plc;
-using TiaOpenness.Shared;
 using Siemens.Engineering.SW.FunctionCharts;
 
 namespace TiaMcp.Adapters.Native.Options;
@@ -35,7 +34,7 @@ internal sealed class CfcAdapter
             var temp =
                 new FileInfo(TiaOpenness.Shared.NativeInputPolicy
                     .FullPath(Path
-                        .Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory, "tia-mcp-cfc-preflight-" + Guid.NewGuid().ToString("N")
+                        .Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory, "tia-mcp-cfc-preflight-" + Guid.NewGuid().ToString("N")
                             + ".xml.zip")));
             try
             {

@@ -11,6 +11,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.AI;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

@@ -23,12 +23,12 @@ namespace TiaOpenness.Core.Environment
     public static class EnvironmentBundleFiles
     {
         public static string HostExecutable(string key)
-        { return TiaOpenness.Shared.BundleLayout.GetProduct(key).Executable; }
+        { return TiaMcp.Core.Protocol.Locations.BundleLayout.GetProduct(key).Executable; }
 
-        public static string WorkerExecutable(string key) { return TiaOpenness.Shared.BundleLayout.GetProduct(key).WorkerExecutable; }
+        public static string WorkerExecutable(string key) { return TiaMcp.Core.Protocol.Locations.BundleLayout.GetProduct(key).WorkerExecutable; }
 
         public static string Host(string? root, string key)
-        { return TiaOpenness.Shared.BundleLayout.WorkbenchEnginePath(root, key, root); }
+        { return TiaMcp.Core.Protocol.Locations.BundleLayout.WorkbenchEnginePath(root, key, root); }
 
         public static string? SelectHost(string? root, string? releaseKey, Func<string, bool> exists)
         {
@@ -59,14 +59,14 @@ namespace TiaOpenness.Core.Environment
                 yield return Path.ChangeExtension(host, ".dll");
                 yield return Path.ChangeExtension(host, ".deps.json");
                 yield return Path.ChangeExtension(host, ".runtimeconfig.json");
-                yield return TiaOpenness.Shared.BundleLayout.WorkerPath(root, key);
+                yield return TiaMcp.Core.Protocol.Locations.BundleLayout.WorkerPath(root, key);
                 yield return Path.Combine(directory, "TiaMcp.WorkerChannel.dll");
                 yield return Path.Combine(directory, "TiaMcp.Core.Security.dll");
                 yield return Path.Combine(directory, "TiaMcp.Core.Protocol.dll");
                 yield return Path.Combine(directory, "worker", "TiaMcp.Adapters.Contracts.dll");
                 yield return Path.Combine(directory, "worker", "TiaMcp.Core.Security.dll");
                 yield return Path.Combine(directory, "worker", "TiaMcp.Adapter." + key + ".dll");
-                yield return TiaOpenness.Shared.BundleLayout.WorkerPath(root, key) + ".config";
+                yield return TiaMcp.Core.Protocol.Locations.BundleLayout.WorkerPath(root, key) + ".config";
                 // Every release loads the same host dependency graph, including the runtime assembly.
                 yield return Path.Combine(directory, "TiaMcp.Runtime.dll");
             }
@@ -265,7 +265,8 @@ namespace TiaOpenness.Core.Environment
             if (sources.AllowListEntry == null || sources.FileIdentity == null)
                 return Unknown("The Openness AllowList cannot be read on this platform.");
             var workers = TiaVersionCatalog.Runnable.Where(v => installed.Contains(v.Key))
-                .Select(v => Path.GetFullPath(TiaOpenness.Shared.BundleLayout.WorkerPath(context.BundleRoot, v.Key))).Where(sources.FileExists).ToArray();
+                .Select(v => Path.GetFullPath(TiaMcp.Core.Protocol.Locations.BundleLayout.WorkerPath(context.BundleRoot, v.Key))).Where(sources.FileExists)
+                    .ToArray();
             if (workers.Length == 0) return Unknown("No bundled worker executable is present for the installed releases.");
             var lines = new List<string>();
             var missing = new List<KeyValuePair<string, AllowListEntry>>();

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4.Inputs;
+using TiaMcp.Core.Protocol.V4;
 using ContractSchema = TiaMcp.Logic.V4.Inputs.InputSchema;
 
 namespace TiaMcp.Logic.V4.Hmi

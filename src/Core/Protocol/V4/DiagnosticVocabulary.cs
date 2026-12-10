@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace TiaMcp.Logic.V4
+namespace TiaMcp.Core.Protocol.V4
 {
     public static class DiagnosticVocabulary
     {

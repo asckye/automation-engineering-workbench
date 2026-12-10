@@ -99,11 +99,11 @@ namespace TiaMcpServer.ModelContextProtocol
                 TiaMcp.Adapters.Contracts.SimaticMlImportWindow.RequireBlockProgram(HardwareContract.ReleaseKey, document, "spec");
                 var classifiedKind = PlcProgramImport.ClassifyPlcXml(document, normalizedKind, out var subKind, out var classifiedObjectName);
                 // Only the implicit approval check validates in memory. Execution builds its own file for import.
-                bool precheck = dryRun && McpServer.IsReadOnlyApprovalPreview && TiaOpenness.Shared.AuditInvocation.IsReadOnlyPreview;
+                bool precheck = dryRun && McpServer.IsReadOnlyApprovalPreview && TiaMcp.Core.Protocol.Audit.AuditInvocation.IsReadOnlyPreview;
                 string? tempDir = null;
                 if (!precheck)
                 {
-                    tempDir = Path.GetFullPath(Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory,
+                    tempDir = Path.GetFullPath(Path.Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory,
                         "tia_mcp_plc_build_import_" + DateTime.Now.ToString("yyyyMMdd_HHmmss_fff")));
                     var fileName = EngineeringFileNames.MakeSafeFileName(classifiedObjectName) + ".xml";
                     xmlPath = Path.Combine(tempDir, fileName);
@@ -176,7 +176,7 @@ namespace TiaMcpServer.ModelContextProtocol
             catch (Exception error) when (!importStarted && xmlPath != null)
             {
                 if ((bool?)fileState["mayHaveWrittenFiles"] != true)
-                    throw new TiaOpenness.Shared.DataLocationIOException(xmlPath, "Could not create the candidate XML");
+                    throw new TiaMcp.Core.Protocol.Locations.DataLocationIOException(xmlPath, "Could not create the candidate XML");
                 throw new CandidateFileException(xmlPath, error);
             }
             catch (Exception ex) when (ex is not McpException && ex is not NotSupportedException && ex is not TiaMcp.Adapters.Contracts

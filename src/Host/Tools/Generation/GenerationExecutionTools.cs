@@ -12,6 +12,10 @@ using TiaMcp.Adapters.Contracts.Candidates;
 using TiaMcp.Core.Security;
 using TiaMcp.Logic.Generation;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.Audit;
+using TiaMcp.Core.Protocol.Locations;
+using TiaMcp.Core.Protocol.Settings;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaOpenness.Shared;
 

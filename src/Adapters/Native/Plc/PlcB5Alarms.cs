@@ -330,7 +330,7 @@ namespace TiaMcp.Adapters.Native.Plc
                     DirectoryInfo? directory = null;
                     try
                     {
-                        directory = Directory.CreateDirectory(Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory,
+                        directory = Directory.CreateDirectory(Path.Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory,
                             "alarm-readback-" + Guid.NewGuid().ToString("N")));
                         var export = new FileInfo(Path.Combine(directory.FullName, "InstanceTexts.xlsx"));
                         var snapshot = provider.ExportInstanceTextsToXlsx(export, Array.Empty<Language>(), PlcAlarmTextXlsxExportOption.All);

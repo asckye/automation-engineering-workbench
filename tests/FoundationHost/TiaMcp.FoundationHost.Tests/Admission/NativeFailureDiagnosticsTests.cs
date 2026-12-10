@@ -5,6 +5,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using Host = TiaMcpServer.ModelContextProtocol;
 using Xunit;
 
@@ -730,7 +731,7 @@ public sealed class NativeFailureDiagnosticsTests
     private sealed class Fixture : IDisposable
     {
         private readonly string? previousDiagnostics = Environment.GetEnvironmentVariable("TIA_MCP_DIAGNOSTICS_DIRECTORY");
-        private readonly TiaOpenness.Shared.ApprovalSettings previousApproval;
+        private readonly TiaMcp.Core.Protocol.Settings.ApprovalSettings previousApproval;
         private readonly string root = Path.Combine(AppContext.BaseDirectory, "native-diagnostic-" + Guid.NewGuid().ToString("N"));
         internal Worker Worker { get; } = new();
         internal IReadOnlyList<McpServerTool> Tools { get; }
@@ -748,8 +749,8 @@ public sealed class NativeFailureDiagnosticsTests
                 () => TiaMcpServer.ModelContextProtocol.InvocationJournal.CurrentCallId
                     ?? TiaMcpServer.ModelContextProtocol.InvocationJournal.CorrelationId);
             TiaMcpServer.ModelContextProtocol.InvocationJournal.ConfigureOutput(line => File.AppendAllText(Log, line + "\n"));
-            previousApproval = TiaOpenness.Shared.ApprovalSettings.Load(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
-            new TiaOpenness.Shared.ApprovalSettings(false, 1).Save(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
+            previousApproval = TiaMcp.Core.Protocol.Settings.ApprovalSettings.Load(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
+            new TiaMcp.Core.Protocol.Settings.ApprovalSettings(false, 1).Save(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
             TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
             var catalog = new Catalog(release);
             session = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
@@ -773,7 +774,7 @@ public sealed class NativeFailureDiagnosticsTests
             }
             tools.Add(new FoundationV4Tool(Host.DeclaredToolMetadata.CreateToolCore(
                 typeof(Host.EngineeringDiagnosticsTools).GetMethod("GetNativeInvocationLogV4")!, null,
-                _ => new Host.EngineeringDiagnosticsTools()), release, () => new TiaOpenness.Shared.ApprovalSettings(false, 1)));
+                _ => new Host.EngineeringDiagnosticsTools()), release, () => new TiaMcp.Core.Protocol.Settings.ApprovalSettings(false, 1)));
             Tools = tools;
         }
         internal async Task<CallToolResult> Call(string name, JsonObject args)
@@ -790,7 +791,7 @@ public sealed class NativeFailureDiagnosticsTests
             Host.InvocationJournal.ConfigureOutput(null);
             TiaMcpServer.ModelContextProtocol.InvocationJournal.ConfigureOutput(null);
             Environment.SetEnvironmentVariable("TIA_MCP_DIAGNOSTICS_DIRECTORY", previousDiagnostics);
-            previousApproval.Save(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
+            previousApproval.Save(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
             session.Dispose();
             lifetime.Dispose();
             TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease;

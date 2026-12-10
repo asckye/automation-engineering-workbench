@@ -4,7 +4,8 @@ using System.IO;
 using System.Linq;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Core.Security;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Audit;
+using TiaMcp.Core.Protocol.Settings;
 
 namespace TiaOpenness.Gui.Services;
 

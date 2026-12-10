@@ -7,8 +7,10 @@ using System.Security.Cryptography;
 using System.Globalization;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Core.Security;
+using TiaMcp.Core.Protocol.Audit;
+using TiaMcp.Core.Protocol.Locations;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Core.Protocol.Settings
 {
     public static class OnlineTargetSettings
     {

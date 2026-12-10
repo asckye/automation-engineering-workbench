@@ -1,5 +1,4 @@
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcp.Logic.V4;
 using CpuSettings = TiaMcp.Logic.V4.Domain.CpuSettings;
 using ModelContextProtocol.Protocol;
 using System.ComponentModel;

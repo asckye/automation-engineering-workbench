@@ -4,7 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text.Json;
 
-namespace TiaMcp.Logic.V4
+namespace TiaMcp.Core.Protocol.V4
 {
     // Construction and deserialization use the same invariants. Domain policies still own
     // capability verification, redaction, page-size budgets and native execution evidence.

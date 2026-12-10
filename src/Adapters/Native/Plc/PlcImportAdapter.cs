@@ -249,7 +249,8 @@ namespace TiaMcp.Adapters.Native.Plc
         }
         private static string AuditDirectory()
         {
-            string path = Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory, "plc-import-readback-" + Guid.NewGuid().ToString("N"));
+            string path = Path
+                .Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory, "plc-import-readback-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(path); return path;
         }
         // Readback directories are temporary and removed after hashing (API audit F5).

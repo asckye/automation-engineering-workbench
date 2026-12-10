@@ -15,7 +15,7 @@ return CampaignInputChecks.Run(args[0], File.ReadAllText(args[1]), File.ReadAllT
 
 internal static class CampaignInputChecks
 {
-    private static JsonElement Parse(string text) => TiaMcp.Logic.V4.V4Json.ParseInput(text);
+    private static JsonElement Parse(string text) => TiaMcp.Core.Protocol.V4.V4Json.ParseInput(text);
 
     internal static int Run(string release, string catalog, string inputs, string resultPath)
     {

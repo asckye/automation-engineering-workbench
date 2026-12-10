@@ -6,6 +6,7 @@ using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using TiaMcp.Logic.V4.Inputs;
+using TiaMcp.Core.Protocol.V4;
 
 namespace TiaMcp.Logic.V4.Hmi
 {

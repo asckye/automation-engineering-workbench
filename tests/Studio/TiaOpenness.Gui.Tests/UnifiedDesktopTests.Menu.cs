@@ -69,7 +69,7 @@ public sealed partial class UnifiedDesktopTests
             var id = Guid.NewGuid().ToString("N");
             string root = Directory.CreateDirectory(Path.Combine(McpOperatorFixture.RepositoryRoot, "bin-build", "approval-chip", id)).FullName;
             string policy = Path.Combine(root, "approval.settings");
-            var approvals = new ApprovalService(policy, "tia-gui-chip-" + id, new TiaOpenness.Shared.AuditLog(Path.Combine(root, "audit")));
+            var approvals = new ApprovalService(policy, "tia-gui-chip-" + id, new TiaMcp.Core.Protocol.Audit.AuditLog(Path.Combine(root, "audit")));
             var window = new MainWindow(new MainViewModel(new FakeProjectClient(), new FakeDialogService()), false, approvals, toastClock: () => TimeSpan.Zero);
             try
             {
@@ -161,7 +161,7 @@ public sealed partial class UnifiedDesktopTests
                 Assert.True(window.ApprovalStatusButton.IsEnabled);
                 ClickApprovalControl(window.ApprovalStatusButton, window.Approvals, nameof(window.Approvals.Enabled));
                 Assert.Equal(!approvalEnabled, window.Approvals.Enabled);
-                Assert.Equal(!approvalEnabled, TiaOpenness.Shared.ApprovalSettings.Load(policy).Enabled);
+                Assert.Equal(!approvalEnabled, TiaMcp.Core.Protocol.Settings.ApprovalSettings.Load(policy).Enabled);
                 Assert.Equal(controlEnabled, App.Settings.WorkbenchControlEnabled);
                 var settingsRail = (RadioButton)window.FindName("SettingsButton");
                 Assert.False(settingsRail.IsChecked);

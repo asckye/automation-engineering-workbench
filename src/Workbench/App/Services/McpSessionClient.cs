@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Core.Security;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol;
 
 namespace TiaOpenness.Gui.Services;

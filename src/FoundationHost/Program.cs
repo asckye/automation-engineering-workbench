@@ -10,10 +10,10 @@ Console.SetError(new StreamWriter(Console.OpenStandardError(), new UTF8Encoding(
 try
 {
     HostOptions.RejectEngineOptions(args, AppContext.BaseDirectory);
-    var root = TiaOpenness.Shared.BundleLayout.ExtractRootOption(args, out args);
-    TiaOpenness.Shared.BundleLayout.Initialize(AppContext.BaseDirectory, root);
+    var root = TiaMcp.Core.Protocol.Locations.BundleLayout.ExtractRootOption(args, out args);
+    TiaMcp.Core.Protocol.Locations.BundleLayout.Initialize(AppContext.BaseDirectory, root);
 }
-catch (TiaOpenness.Shared.BundleResourceUnavailableException ex) { Console.Error.WriteLine(ex.Message); return 70; }
+catch (TiaMcp.Core.Protocol.Locations.BundleResourceUnavailableException ex) { Console.Error.WriteLine(ex.Message); return 70; }
 catch (ArgumentException ex) { Console.Error.WriteLine("RESOURCE_UNAVAILABLE: " + ex.Message); return 64; }
 if (args.Length > 0 && args[0] == "--relay")
 {
@@ -39,19 +39,19 @@ if (HostCliOptions.IsCommand(args))
 {
     HostCliOptions command;
     try { command = HostCliOptions.Parse(args, AppContext.BaseDirectory); }
-    catch (TiaOpenness.Shared.BundleResourceUnavailableException ex) { Console.Error.WriteLine(ex.Message); return 70; }
+    catch (TiaMcp.Core.Protocol.Locations.BundleResourceUnavailableException ex) { Console.Error.WriteLine(ex.Message); return 70; }
     catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
     { Console.Error.WriteLine("ERROR: " + ex.Message); return 64; }
     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
     { Console.Error.WriteLine("ERROR: " + ex.Message); return 70; }
-    TiaOpenness.Shared.DataLocations.InitializeHost(command.Host.ReleaseKey);
-    TiaOpenness.Shared.DataLocations.PruneLogsAtStartup();
+    TiaMcp.Core.Protocol.Locations.DataLocations.InitializeHost(command.Host.ReleaseKey);
+    TiaMcp.Core.Protocol.Locations.DataLocations.PruneLogsAtStartup();
     return HostCliCommands.Run(command);
 }
 try { options = HostOptions.Parse(args, AppContext.BaseDirectory); }
 catch (ArgumentException ex) { Console.Error.WriteLine(ex.Message); return 2; }
-TiaOpenness.Shared.DataLocations.InitializeHost(options.ReleaseKey);
-TiaOpenness.Shared.DataLocations.PruneLogsAtStartup();
+TiaMcp.Core.Protocol.Locations.DataLocations.InitializeHost(options.ReleaseKey);
+TiaMcp.Core.Protocol.Locations.DataLocations.PruneLogsAtStartup();
 LocalStabilityTelemetry.StartupStage("program.logging.begin");
 var fileLogger = new HostFileLogger(options.ReleaseKey);
 fileLogger.Write("TiaMcpServer.log", DateTimeOffset.UtcNow.ToString("O") + " release=" + options.ReleaseKey);

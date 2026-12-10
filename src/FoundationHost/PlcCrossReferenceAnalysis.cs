@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcpServer.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost;
@@ -21,7 +22,7 @@ internal static class PlcCrossReferenceAnalysis
 
     private sealed class OutputRoot
     {
-        internal readonly string Path = System.IO.Path.Combine(TiaOpenness.Shared.DataLocations.Current.ReportsDirectory,
+        internal readonly string Path = System.IO.Path.Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.ReportsDirectory,
             "cross-references", Guid.NewGuid().ToString("N"));
     }
     private static readonly ConditionalWeakTable<IFoundationWorker, OutputRoot> Roots = new();
@@ -32,7 +33,7 @@ internal static class PlcCrossReferenceAnalysis
     {
         if (operation != "ExportBlocks" || !AnalysisExports.TryGetValue(arguments, out var directory)) return false;
         if ((string?)arguments["exportPath"] != directory
-            || !CallerInputFiles.IsInsideOutputRoot(directory, TiaOpenness.Shared.DataLocations.Current.ReportsDirectory))
+            || !CallerInputFiles.IsInsideOutputRoot(directory, TiaMcp.Core.Protocol.Locations.DataLocations.Current.ReportsDirectory))
             throw new IOException("The analysis export must remain in its session output directory.");
         return true;
     }
@@ -42,7 +43,7 @@ internal static class PlcCrossReferenceAnalysis
         int maximum = (int)values["maxBlocks"]!;
         ValidateMaximum(maximum);
         string directory = Path.Combine(Roots.GetValue(worker, _ => new OutputRoot()).Path, Guid.NewGuid().ToString("N"));
-        string reports = TiaOpenness.Shared.DataLocations.Current.ReportsDirectory;
+        string reports = TiaMcp.Core.Protocol.Locations.DataLocations.Current.ReportsDirectory;
         Directory.CreateDirectory(reports);
         if (!CallerInputFiles.IsInsideOutputRoot(directory, reports)) throw new IOException("The analysis output directory must be under reports.");
         Directory.CreateDirectory(directory);

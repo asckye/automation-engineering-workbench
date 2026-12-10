@@ -8,7 +8,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.Versioning;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 using Xunit;
 using HelpTools = TiaMcpServer.ModelContextProtocol.OfflineHelpTools;
 using Server = TiaMcpServer.ModelContextProtocol.McpServer;

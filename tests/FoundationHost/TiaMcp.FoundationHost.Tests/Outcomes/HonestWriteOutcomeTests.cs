@@ -654,7 +654,7 @@ public sealed class HonestWriteOutcomeTests
         var error = TiaMcp.Logic.V4.HostBehavior.KnownRefusal(new JsonObject { ["status"] = status, ["mayHaveChanged"] = false }, null, "21", "Fixture")!;
         Assert.Equal(code, error.Code.ToString());
         Assert.False(string.IsNullOrWhiteSpace(error.Message));
-        if (status == "INVALID_ARGUMENT") Assert.Equal("/arguments", Assert.IsType<TiaMcp.Logic.V4.InvalidArgumentDetails>(error.Details).Parameter);
+        if (status == "INVALID_ARGUMENT") Assert.Equal("/arguments", Assert.IsType<TiaMcp.Core.Protocol.V4.InvalidArgumentDetails>(error.Details).Parameter);
     }
 
     [Fact]

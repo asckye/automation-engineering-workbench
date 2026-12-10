@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using TiaMcp.Core.Security;
 using TiaMcp.Core.Protocol;
+using TiaMcp.Core.Protocol.Locations;
 #if TIA_APPROVAL_PRIVATE_JOURNAL
 using ApprovalDisplayPayload = TiaOpenness.Shared.ApprovalJournalPayload;
 #else

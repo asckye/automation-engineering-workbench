@@ -6,6 +6,7 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Logic.Generation;
 using TiaMcpServer.ModelContextProtocol;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Audit;
 using Xunit;
 
 namespace TiaMcp.EngineHost.Tests;
@@ -105,10 +106,10 @@ public sealed class GenerationExecutionTests : IDisposable
             if (changeIdentity && writes == 1) bindingGeneration = "2";
             if (writes == stopAt && failure == "throw") throw new IOException("Injected dispatch failure");
             if (writes == stopAt && failure != null) return McpServer.V4Result(name, new JsonObject(),
-                new TiaMcp.Logic.V4.Error("Injected failure", new TiaMcp.Logic.V4.PreconditionFailedDetails("fixture", null)),
-                failure == "unknown" ? TiaMcp.Logic.V4.Outcome.Unknown : TiaMcp.Logic.V4.Outcome.Failed,
-                failure == "unknown" ? TiaMcp.Logic.V4.Execution.Unknown : TiaMcp.Logic.V4.Execution.Completed,
-                failure == "unknown" ? TiaMcp.Logic.V4.Completeness.Unknown : TiaMcp.Logic.V4.Completeness.None);
+                new TiaMcp.Core.Protocol.V4.Error("Injected failure", new TiaMcp.Core.Protocol.V4.PreconditionFailedDetails("fixture", null)),
+                failure == "unknown" ? TiaMcp.Core.Protocol.V4.Outcome.Unknown : TiaMcp.Core.Protocol.V4.Outcome.Failed,
+                failure == "unknown" ? TiaMcp.Core.Protocol.V4.Execution.Unknown : TiaMcp.Core.Protocol.V4.Execution.Completed,
+                failure == "unknown" ? TiaMcp.Core.Protocol.V4.Completeness.Unknown : TiaMcp.Core.Protocol.V4.Completeness.None);
             return Result(name, new JsonObject());
         }, name => Descriptor(name), (pending, _, _) => {
             approvals++; pending.Validate(); Assert.Equal("plan", pending.Kind); Assert.NotNull(pending.PlanJson);

@@ -124,7 +124,8 @@ namespace TiaMcp.Adapters.Native.Hmi
         {
             var directory =
                 new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy
-                    .FullPath(Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory, "tia-mcp-read-" + Guid.NewGuid().ToString("N"))));
+                    .FullPath(Path
+                            .Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory, "tia-mcp-read-" + Guid.NewGuid().ToString("N"))));
             directory.Create();
             try
             {

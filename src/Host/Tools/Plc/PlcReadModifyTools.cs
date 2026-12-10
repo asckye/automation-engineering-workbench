@@ -8,6 +8,7 @@ using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.Siemens;
 using TiaMcpServer.Siemens.Services;
@@ -451,7 +452,7 @@ namespace TiaMcpServer.ModelContextProtocol
             string softwarePath,
             string blockPath)
         {
-            var tempDir = Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory, "TiaMcpLogic_" + Guid.NewGuid().ToString("N"));
+            var tempDir = Path.Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory, "TiaMcpLogic_" + Guid.NewGuid().ToString("N"));
             try
             {
                 Directory.CreateDirectory(tempDir);

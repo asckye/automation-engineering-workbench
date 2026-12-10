@@ -327,7 +327,7 @@ namespace TiaMcp.Adapters.Native.Plc
         internal static PlcBlockGroup BlockGroup(object plc) => ((PlcFoundationEngine.Software)plc).BlockGroup;
     }
 }
-namespace TiaOpenness.Shared
+namespace TiaMcp.Core.Protocol.Locations
 {
     internal sealed class DataLocations
     {

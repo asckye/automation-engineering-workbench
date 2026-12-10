@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using TiaMcp.Logic.V4;
 using TiaMcp.Engine.Tests.Shared;
 using TiaOpenness.Gui.Services;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Settings;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Gui.Views;
 using Xunit;

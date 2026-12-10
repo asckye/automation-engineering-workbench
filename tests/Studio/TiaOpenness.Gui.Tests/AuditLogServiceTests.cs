@@ -6,7 +6,8 @@ using System.Linq;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Gui.Services;
 using TiaOpenness.Gui.ViewModels;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Audit;
+using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 
 namespace TiaOpenness.Gui.Tests;

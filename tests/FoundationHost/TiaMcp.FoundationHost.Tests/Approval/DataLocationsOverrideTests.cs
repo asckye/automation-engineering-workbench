@@ -1,4 +1,5 @@
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
+using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 
 // Logic, FoundationHost and ToolPipeline share the protocol library's single DataLocations, so one test override redirects them all.

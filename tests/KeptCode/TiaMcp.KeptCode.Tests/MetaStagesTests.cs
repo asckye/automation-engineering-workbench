@@ -6,9 +6,10 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Engine.Tests.Shared;
-using static TiaMcp.Logic.V4.StageState;
+using static TiaMcp.Core.Protocol.V4.StageState;
 using Xunit;
 
 namespace TiaMcp.Engine.Tests;

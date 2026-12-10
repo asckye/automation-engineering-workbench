@@ -187,7 +187,7 @@ internal static class CatalogAudits
             var schema = new TiaMcp.Logic.V4.Inputs.InputSchema(JsonSerializer.SerializeToElement(schemas[name]));
             var error = schema.Validate(JsonSerializer.SerializeToElement(arguments), "arguments");
             error ??= TiaMcp.Logic.V4.CanonicalToolParameters.ValidateAliases(name, arguments);
-            if (error != null) problems.Add(release + "/" + location + ": " + TiaMcp.Logic.V4.V4Json.Serialize(error));
+            if (error != null) problems.Add(release + "/" + location + ": " + TiaMcp.Core.Protocol.V4.V4Json.Serialize(error));
         }
         JsonObject Bound(JsonNode arguments) => JsonNode.Parse(arguments.ToJsonString()
             .Replace("{release}", release, StringComparison.Ordinal).Replace("{major}", release is "14sp1" ? "14" : release is "15.1" ? "15" : release, StringComparison.Ordinal)

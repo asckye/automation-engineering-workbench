@@ -26,7 +26,7 @@ public sealed class WritePreviewJournalTests
         var evidence = new JsonObject { ["rollbackCompleted"] = restored,
             ["cleanupRequired"] = restored ? new JsonArray() : new JsonArray(new JsonObject { ["target"] = "/HMI/Tags/Start" }) };
         Assert.True(TiaMcp.Logic.V4.NativeResultState.TryUnsuccessful(evidence, true, out var outcome, out var error));
-        Assert.Equal(restored ? TiaMcp.Logic.V4.Outcome.Failed : TiaMcp.Logic.V4.Outcome.Unknown, outcome);
+        Assert.Equal(restored ? TiaMcp.Core.Protocol.V4.Outcome.Failed : TiaMcp.Core.Protocol.V4.Outcome.Unknown, outcome);
         Assert.NotNull(error);
     }
 

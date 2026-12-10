@@ -1,7 +1,7 @@
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4.Hmi;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;

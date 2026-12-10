@@ -5,6 +5,7 @@ using System.IO.Pipes;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
 using Xunit;
 
 namespace TiaMcp.WorkbenchControl.Tests;

@@ -4,8 +4,7 @@ using System.Net.Http.Json;
 using System.Net.Sockets;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using TiaMcp.Logic.V4;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 using TiaMcp.Engine.Tests.Shared;
 

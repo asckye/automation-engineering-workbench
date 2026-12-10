@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using ModelContextProtocol.Server;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.Siemens;
 using TiaMcpServer.Siemens.Services;

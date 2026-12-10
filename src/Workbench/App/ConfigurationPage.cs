@@ -29,7 +29,7 @@ public partial class MainWindow
 
         internal static string FindBundleRoot(string start)
         {
-            return TiaOpenness.Shared.BundleLayout.RequireWorkbenchRoot(start);
+            return TiaMcp.Core.Protocol.Locations.BundleLayout.RequireWorkbenchRoot(start);
         }
 
     internal void ShowConfiguration(bool loadExisting = true, string? bundleRoot = null)

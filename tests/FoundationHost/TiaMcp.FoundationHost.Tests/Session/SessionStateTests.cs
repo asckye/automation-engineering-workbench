@@ -12,7 +12,7 @@ using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 using GenerationSession = TiaMcpServer.ModelContextProtocol.GenerationExecutionSession;
 using Session = TiaMcp.FoundationHost.HostSession;
 using SessionTests = OperatorSessionTestsPlc;
-using ApprovalSettings = TiaOpenness.Shared.ApprovalSettings;
+using ApprovalSettings = TiaMcp.Core.Protocol.Settings.ApprovalSettings;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class SessionStateTests
@@ -221,7 +221,7 @@ public sealed class SessionStateTests
     [Fact]
     public async Task Approval_switch_follows_only_the_settings_file()
     {
-        string path = TiaOpenness.Shared.ApprovalSettings.SettingsPath;
+        string path = TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath;
         byte[]? previous = File.Exists(path) ? File.ReadAllBytes(path) : null;
         try
         {
@@ -329,7 +329,7 @@ public sealed class SessionStateTests
         Assert.Equal(123, (int?)data["processId"]);
         Assert.Equal("C:/fixture.ap21", (string?)data["projectFile"]);
         Assert.Equal("cached", (string?)data["identityStatus"]);
-        Assert.Equal(TiaOpenness.Shared.DataLocations.Current.OutputRoot, (string?)data["outputRoot"]);
+        Assert.Equal(TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot, (string?)data["outputRoot"]);
         Assert.Equal("target-id", (string?)Assert.Single(data["sessionState"]!["unsettled"]!.AsArray())!["requestId"]);
     }
 

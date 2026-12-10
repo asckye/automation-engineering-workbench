@@ -94,7 +94,7 @@ public sealed partial class McpProjectClient : IProjectClient
         var data = await Read("ListPortalProcessProjects");
         var records = ProcessRecords(data);
         var rows = await ProcessRowsAsync(data, records);
-        return rows.Select((row, i) => new ProjectProcessObservation(row, ObserveLease(TiaOpenness.Shared.DataLocations.Current.LeasesDirectory,
+        return rows.Select((row, i) => new ProjectProcessObservation(row, ObserveLease(TiaMcp.Core.Protocol.Locations.DataLocations.Current.LeasesDirectory,
             row.ProcessId, (string?)records[i]["osStartTimeUtc"]))).ToArray();
     }
 

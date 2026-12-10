@@ -8,6 +8,8 @@ using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
+using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol;
 using Xunit;
 using Session = TiaMcp.FoundationHost.HostSession;

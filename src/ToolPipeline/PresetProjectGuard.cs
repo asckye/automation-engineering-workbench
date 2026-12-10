@@ -3,6 +3,7 @@ using System.IO;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.Generation;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcpServer.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost;
@@ -54,7 +55,7 @@ internal static class PresetProjectGuard
                 catch (System.Text.Json.JsonException) { /* swallow(parse-fallback): an invalid spec cannot establish the preset target. */ return Refuse(); }
                 if (spec == null) return Refuse();
                 try { target = GenerationProjectPath.CreationFile(EngineHostConfiguration.ReleaseKey,
-                    spec["directoryPath"] == null ? TiaOpenness.Shared.DataLocations.Current.SystemTempDirectory
+                    spec["directoryPath"] == null ? TiaMcp.Core.Protocol.Locations.DataLocations.Current.SystemTempDirectory
                         : StringValue(spec["directoryPath"]), StringValue(spec["projectName"])); }
                 catch (ArgumentException) { /* swallow(parse-fallback): an invalid creation path cannot match the preset. */ return Refuse(); }
                 break;

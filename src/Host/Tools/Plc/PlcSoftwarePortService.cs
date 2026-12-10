@@ -262,7 +262,7 @@ namespace TiaMcpServer.Siemens.Services
                 var hmiScreenFolderPath = manifest?["hmiScreenFolderPath"]?.ToString() ?? "";
                 var hmiTagTableFolderPath = manifest?["hmiTagTableFolderPath"]?.ToString() ?? "";
 
-                var tempDir = Path.Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory, "tia-seed-" + Guid.NewGuid().ToString("N"));
+                var tempDir = Path.Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory, "tia-seed-" + Guid.NewGuid().ToString("N"));
                 Directory.CreateDirectory(tempDir);
 
                 layout.Stage(tempDir, placeholders);

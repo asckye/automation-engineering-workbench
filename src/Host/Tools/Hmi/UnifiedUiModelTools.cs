@@ -1,6 +1,7 @@
 using TiaMcp.Logic.V4.Domain;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using ModelContextProtocol.Protocol;
 using System.Collections.Generic;
 using System.ComponentModel;

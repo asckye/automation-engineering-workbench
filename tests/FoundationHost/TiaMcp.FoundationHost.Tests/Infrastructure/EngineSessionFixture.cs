@@ -3,6 +3,8 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.Locations;
+using TiaMcp.Core.Protocol.V4;
 using TiaMcp.WorkerChannel;
 using TiaMcpServer.Siemens;
 using TiaOpenness.Shared;

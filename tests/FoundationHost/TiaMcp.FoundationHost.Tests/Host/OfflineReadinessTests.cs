@@ -7,6 +7,7 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 using Host = TiaMcpServer.ModelContextProtocol;
 using Pipeline = TiaMcp.FoundationHost.EngineHostPipeline;
 using Xunit;

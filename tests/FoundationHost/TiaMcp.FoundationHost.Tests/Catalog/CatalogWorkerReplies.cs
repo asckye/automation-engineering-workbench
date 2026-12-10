@@ -197,7 +197,7 @@ internal static class CatalogWorkerReplies
                     if (action == "DescribePlcBlockLogic")
                     {
                         string folder = (string)args["request"]!["FilePath"]!;
-                        if (Path.GetDirectoryName(folder) != TiaOpenness.Shared.DataLocations.Current.TempDirectory)
+                        if (Path.GetDirectoryName(folder) != TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory)
                             throw new InvalidDataException("Unexpected block export directory.");
                         File.Copy(CatalogExampleFiles.BlockXml, Path.Combine(folder, "Block.xml"));
                         plc.Data = new() { ["Name"] = "MCP_RC_FC", ["ProgrammingLanguage"] = "LAD", ["Warnings"] = Array.Empty<string>() };

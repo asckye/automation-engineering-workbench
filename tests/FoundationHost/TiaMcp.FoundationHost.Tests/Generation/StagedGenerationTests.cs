@@ -10,6 +10,7 @@ using TiaMcp.Generation.Planning.Tests;
 using TiaMcp.Logic.Generation;
 using TiaMcp.Logic.V4.Inputs;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 using Descriptor = TiaMcpServer.ModelContextProtocol.ToolDescriptor;
@@ -47,7 +48,7 @@ public sealed class StagedGenerationTests
         using var fixture = new Fixture("20");
         fixture.Worker.Objects.Add(new PlcExternalSourceObject { Name = "Other", Path = "Other", Kind = "unknown" });
         var refusal = Assert.Throws<TiaMcpServer.ModelContextProtocol.GenerationCallRejectionException>(() => fixture.Plan());
-        var details = Assert.IsType<TiaMcp.Logic.V4.PreconditionFailedDetails>(refusal.Error.Details);
+        var details = Assert.IsType<TiaMcp.Core.Protocol.V4.PreconditionFailedDetails>(refusal.Error.Details);
         Assert.Equal("/machine/target/project/softwarePath", details.Parameter);
         Assert.Contains("unrecognized inventory row", refusal.Message);
         Assert.Equal(0, fixture.Worker.Writes);
@@ -113,7 +114,8 @@ public sealed class StagedGenerationTests
     }
 
     public static IEnumerable<object[]> DecidingFields => Releases.SelectMany(row => new[] {
-        "status", "release", "projectFile", "processId", "softwarePath", "groupPath", "filePath", "inputSha256", "byteCount", "requestedSourceName", "sourcesBefore",
+        "status", "release", "projectFile", "processId", "softwarePath", "groupPath", "filePath", "inputSha256", "byteCount", "requestedSourceName",
+            "sourcesBefore",
         "sourceName", "generationOption", "resultBasis", "objectsBefore", "sourceIdentity", "planHash" }.Select(f => new object[] { row[0], f }));
 
     internal static async Task<(JsonNode Page, JsonNode Run)> ApplyThroughServedTool()
@@ -177,7 +179,8 @@ public sealed class StagedGenerationTests
         {
             this.plcPreset = plcPreset;
             Release = release;
-            Project = Path.Combine(Root, "project", projectName + ".ap" + (release == "14sp1" ? "14" : release == "15.1" ? "15_1" : release)).Replace('\\', '/');
+            Project = Path.Combine(Root, "project", projectName + ".ap" + (release == "14sp1" ? "14" : release == "15.1" ? "15_1" : release))
+                .Replace('\\', '/');
             NewProject = newProject;
             BindingGeneration = "ee1d86cbdfd1483c9d772d68c251728a";
             if (newProject) Project = GenerationProjectPath.CreationFile(release, Path.Combine(Root, "project"), "Fixture");
@@ -208,7 +211,9 @@ public sealed class StagedGenerationTests
                         return Task.FromResult(GenerationStepApproval.Match(pending) ?? throw new Exception("Source requested a second approval."));
                     })).ToArray();
             var record = new FoundationV4Tool(new GenerationTool("PublishGenerationRecord", Release, executionSession: Session), Release,
-                () => new ApprovalSettings(true, 1), (pending, _, _) => { StepWaits++; return Task.FromResult(GenerationStepApproval.Match(pending) ?? throw new Exception("Record requested a second approval.")); });
+                () => new ApprovalSettings(true, 1), (pending, _, _) => {
+                    StepWaits++; return Task.FromResult(GenerationStepApproval.Match(pending) ?? throw new Exception("Record requested a second approval."));
+                });
             McpServerTool[] registered = tools.Append(record).ToArray();
             if (plcPreset)
             {
@@ -220,7 +225,9 @@ public sealed class StagedGenerationTests
                 }))).Select(tool => (McpServerTool)new TiaMcp.FoundationHost.CanonicalParameterTool(tool, Release)).ToArray();
             }
             catalog = new Catalog(registered, plcPreset ? Ordinary : null);
-            Host.ConfigureToolBridge(catalog, new TiaMcp.FoundationHost.WorkerToolInvoker(catalog, Worker, lifetime, registered), () => false, new HashSet<string>());
+            Host
+                .ConfigureToolBridge(catalog, new TiaMcp.FoundationHost.WorkerToolInvoker(catalog, Worker, lifetime, registered), () => false,
+                    new HashSet<string>());
         }
         internal void Reconnect()
         {
@@ -243,7 +250,9 @@ public sealed class StagedGenerationTests
         internal JsonObject Apply(JsonObject? plan = null, string[]? phases = null)
         {
             plan ??= LastPlan ?? Plan();
-            var request = new ModelContextProtocol.Server.RequestContext<CallToolRequestParams>(System.Reflection.DispatchProxy.Create<ModelContextProtocol.Server.IMcpServer, ApprovalPrecheckTests.ServerProxy>())
+            var request = new ModelContextProtocol.Server
+                .RequestContext<CallToolRequestParams>(System.Reflection.DispatchProxy.Create<ModelContextProtocol.Server.IMcpServer, ApprovalPrecheckTests
+                    .ServerProxy>())
                 { Params = new CallToolRequestParams { Name = "ApplyGenerationPlan", Arguments = new Dictionary<string, JsonElement>() } };
             using var progress = Host.UseProgressRequest(request, CancellationToken.None);
             return Session.Apply((string)plan["planId"]!, (string)plan["planHash"]!, Project, phases, false).StructuredContent!.AsObject();
@@ -259,22 +268,44 @@ public sealed class StagedGenerationTests
                     ["connected"] = Connected, ["binding"] = Identity() is { } identity ? new JsonObject { ["identity"] = identity } : null,
                     ["workerGeneration"] = 1 } });
             }
-            if (name == "GetProjectTree" && NewProject && !DeviceCreated && TransitionFault != "nonempty") return Host.V4Result(name, new JsonObject { ["tree"] = "```\nFixture\n  Ungrouped devices\n\n```" });
-            if (name == "GetProjectTree") return Host.V4Result(name, new JsonObject { ["devices"] = new JsonArray(new JsonObject { ["kind"] = "device", ["name"] = "PLC1", ["articleNumber"] = "synthetic.article", ["version"] = "V1", ["slot"] = 0 }) });
-            if (name == "GetSoftwareTree") return Host.V4Result(name, new JsonObject { ["paths"] = new JsonArray(Worker.Objects.Select(o => (JsonNode)new JsonObject { ["kind"] = o.Kind, ["name"] = o.Name, ["objectPath"] = o.Path })
-                .Concat(Groups.Select(g => (JsonNode)new JsonObject { ["kind"] = "block-group", ["name"] = g.Split('/').Last(), ["objectPath"] = g })).ToArray()) });
+            if (name == "GetProjectTree" && NewProject && !DeviceCreated && TransitionFault != "nonempty") return Host
+                .V4Result(name, new JsonObject { ["tree"] = "```\nFixture\n  Ungrouped devices\n\n```" });
+            if (name == "GetProjectTree") return Host
+                .V4Result(name, new JsonObject {
+                    ["devices"] =
+                        new JsonArray(new JsonObject {
+                            ["kind"] = "device", ["name"] = "PLC1", ["articleNumber"] = "synthetic.article", ["version"] = "V1", ["slot"] = 0 })
+                });
+            if (name == "GetSoftwareTree") return Host
+                .V4Result(name, new JsonObject {
+                    ["paths"] =
+                        new JsonArray(Worker.Objects.Select(o => (JsonNode)new JsonObject { ["kind"] = o.Kind, ["name"] = o.Name, ["objectPath"] = o.Path })
+                .Concat(Groups.Select(g => (JsonNode)new JsonObject { ["kind"] = "block-group", ["name"] = g.Split('/').Last(), ["objectPath"] = g }))
+                    .ToArray()) });
             if (name is "GetPlcBlockInfo" or "GetPlcTypeInfo")
-            { var value = Worker.Objects.Single(o => o.Path == (string?)args[name == "GetPlcBlockInfo" ? "blockPath" : "typePath"]); return Host.V4Result(name, new JsonObject { ["modifiedDate"] = value.ModifiedDate.ToString("O") }); }
+            {
+                var value = Worker.Objects.Single(o => o.Path == (string?)args[name == "GetPlcBlockInfo" ? "blockPath" : "typePath"]); return Host
+                    .V4Result(name, new JsonObject { ["modifiedDate"] = value.ModifiedDate.ToString("O") });
+            }
             if (name == "GetPlcObjectFingerprints")
-            { var value = Worker.Objects.Single(o => o.Path == (string?)args["objectPath"]); return Host.V4Result(name, new JsonObject { ["meta"] = new JsonObject { ["records"] = new JsonArray(new JsonObject { ["id"] = "Code", ["value"] = value.ModifiedDate.ToString("O") }) } }); }
+            {
+                var value = Worker.Objects.Single(o => o.Path == (string?)args["objectPath"]); return Host
+                    .V4Result(name, new JsonObject {
+                        ["meta"] = new JsonObject {
+                            ["records"] = new JsonArray(new JsonObject { ["id"] = "Code", ["value"] = value.ModifiedDate.ToString("O") }) }
+                    });
+            }
             if (name == "ReadPlcUserConstants") return Host.V4Result(name, new JsonObject { ["items"] = new JsonArray() });
             if (name.StartsWith("List", StringComparison.Ordinal))
             {
-                if (name == "ListPlcExternalSources" && ReadFailure && Worker.Previews > 0) throw new InvalidOperationException("Injected inventory read failure.");
+                if (name == "ListPlcExternalSources" && ReadFailure && Worker.Previews > 0)
+                    throw new InvalidOperationException("Injected inventory read failure.");
                 var items = name == "ListPlcExternalSources" ? Worker.Sources.Keys.Select(s => (JsonNode?)JsonValue.Create(s)).ToArray()
                     : name == "ListPlcTagTables" ? Tables.Select(s => (JsonNode?)JsonValue.Create(s)).ToArray()
-                    : name == "ListPlcTags" ? Tags.Values.Where(t => (string?)t["table"] == (string?)args["table"]).Select(t => (JsonNode?)t.DeepClone()).ToArray() : Array.Empty<JsonNode?>();
-                if (name == "ListPlcExternalSources" && Mutation == "sourcesBefore" && Worker.Previews > 0) items = items.Concat(new[] { (JsonNode?)JsonValue.Create("unexpected.scl") }).ToArray();
+                    : name == "ListPlcTags" ? Tags.Values.Where(t => (string?)t["table"] == (string?)args["table"]).Select(t => (JsonNode?)t.DeepClone())
+                        .ToArray() : Array.Empty<JsonNode?>();
+                if (name == "ListPlcExternalSources" && Mutation == "sourcesBefore" && Worker.Previews > 0) items = items
+                    .Concat(new[] { (JsonNode?)JsonValue.Create("unexpected.scl") }).ToArray();
                 return Host.V4Result(name, new JsonObject { ["items"] = new JsonArray(items) });
             }
             if (new[] { "ImportPlcExternalSource", "GenerateBlocksFromExternalSource", "DeletePlcExternalSource", "PublishGenerationRecord" }.Contains(name))
@@ -290,7 +321,8 @@ public sealed class StagedGenerationTests
                     bool generateField = new[] { "sourceName", "generationOption", "resultBasis", "objectsBefore", "sourceIdentity" }.Contains(Mutation);
                     if (generateField == (name == "GenerateBlocksFromExternalSource"))
                         data[Mutation] = Mutation == "processId" || Mutation == "byteCount" ? JsonValue.Create(99999)
-                            : Mutation == "objectsBefore" ? new JsonArray(new JsonObject { ["kind"] = "block", ["path"] = "FB_Motor", ["name"] = "FB_Motor" }) : JsonValue.Create(Mutation == "sourceIdentity" || Mutation == "planHash" ? "" : "changed");
+                            : Mutation == "objectsBefore" ? new JsonArray(new JsonObject { ["kind"] = "block", ["path"] = "FB_Motor", ["name"] = "FB_Motor" })
+                                : JsonValue.Create(Mutation == "sourceIdentity" || Mutation == "planHash" ? "" : "changed");
                 }
                 return result;
             }
@@ -305,11 +337,16 @@ public sealed class StagedGenerationTests
             if (name == "CompilePlcDiagnostics" && CompileFails) return Host.V4Result(name, new JsonObject { ["errorCount"] = 1 });
             if (name == "CreateDevice") DeviceCreated = true;
             if (name == "CreatePlcTagTable") Tables.Add((string)args["name"]!);
-            if (name == "CreatePlcTag") Tags[(string)args["name"]!] = new JsonObject { ["name"] = (string)args["name"]!, ["table"] = (string)args["table"]!, ["dataType"] = (string)args["dataType"]!, ["value"] = (string)args["address"]! };
+            if (name == "CreatePlcTag") Tags[(string)args["name"]!] = new JsonObject {
+                ["name"] = (string)args["name"]!, ["table"] = (string)args["table"]!, ["dataType"] = (string)args["dataType"]!, ["value"] =
+                    (string)args["address"]!
+            };
             if (name == "CreatePlcBlockGroup") Groups.Add((string)args["groupPath"]!);
             if (name == "CreateProject")
             {
-                if (TransitionFault == "rejected") return Host.V4Reject(name, new TiaMcp.Logic.V4.Error("Injected creation refusal.", new TiaMcp.Logic.V4.PreconditionFailedDetails("fixture", null)));
+                if (TransitionFault == "rejected") return Host
+                    .V4Reject(name, new TiaMcp.Core.Protocol.V4
+                        .Error("Injected creation refusal.", new TiaMcp.Core.Protocol.V4.PreconditionFailedDetails("fixture", null)));
                 Created = true;
                 if (TransitionFault != "epoch")
                     BindingGeneration = "c6474692c3e740658035993a02ea915e";
@@ -353,14 +390,18 @@ public sealed class StagedGenerationTests
             while (path != null && !File.Exists(Path.Combine(path.FullName, "CLAUDE.md"))) path = path.Parent;
             var schemas = BaselineSchemas(Path.Combine(path!.FullName, "manifest/contracts/v4/baseline", Release + ".json"));
             if (!schemas.TryGetValue(name, out var schema)) return null;
-            var result = new Descriptor(name, "", new Tool { Name = name, InputSchema = schema }, null, "", Array.Empty<TiaMcpServer.ModelContextProtocol.ToolParameterDescriptor>(), new(true, true), null, "foundation");
+            var result =
+                new Descriptor(name, "", new Tool { Name = name, InputSchema = schema }, null, "", Array.Empty<TiaMcpServer.ModelContextProtocol
+                    .ToolParameterDescriptor>(), new(true, true), null, "foundation");
             return plcPreset ? TiaMcp.FoundationHost.CanonicalParameterTool.Describe(result) : result;
         }
         // Parse each 10-21 MB baseline once instead of on every step (same reason as GenerationExecutionTests.BaselineSchemas);
         // duplicate tool names still fail.
-        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, IReadOnlyDictionary<string, JsonElement>> Schemas = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, IReadOnlyDictionary<string, JsonElement>> Schemas =
+            new(StringComparer.OrdinalIgnoreCase);
         private static IReadOnlyDictionary<string, JsonElement> BaselineSchemas(string path) => Schemas.GetOrAdd(path, file =>
-            JsonNode.Parse(File.ReadAllText(file))!["tools"]!.AsArray().ToDictionary(t => (string)t!["name"]!, t => JsonSerializer.SerializeToElement(t!["inputSchema"]), StringComparer.Ordinal));
+            JsonNode.Parse(File.ReadAllText(file))!["tools"]!.AsArray()
+                .ToDictionary(t => (string)t!["name"]!, t => JsonSerializer.SerializeToElement(t!["inputSchema"]), StringComparer.Ordinal));
         public void Dispose()
         {
             try { lifetime.Dispose(); }
@@ -424,11 +465,13 @@ public sealed class StagedGenerationTests
         public JsonObject Snapshot() => new() { ["readiness"] = new JsonObject { ["ready"] = true } };
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => Task.FromResult(Snapshot());
-        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token) => throw new NotSupportedException();
+        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token) =>
+            throw new NotSupportedException();
         public void Dispose() { }
         public Task<JsonNode?> Call(string operation, JsonObject args, CancellationToken token)
         {
-            if (operation == "ReadState") return Task.FromResult<JsonNode?>(new JsonObject { ["IsAttached"] = true, ["ProcessId"] = 123, ["ProjectPath"] = fixture.Project, ["ReleaseKey"] = fixture.Release });
+            if (operation == "ReadState") return Task.FromResult<JsonNode
+                ?>(new JsonObject { ["IsAttached"] = true, ["ProcessId"] = 123, ["ProjectPath"] = fixture.Project, ["ReleaseKey"] = fixture.Release });
             bool dry = (bool?)args["dryRun"] == true;
             if (dry) Previews++;
             if (fixture.PreviewRefused && dry) throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("Injected preview refusal.", "softwarePath");
@@ -440,8 +483,10 @@ public sealed class StagedGenerationTests
             {
                 string path = (string)args["filePath"]!, name = Path.GetFileName(path);
                 using var input = File.OpenRead(path);
-                result = PlcExternalSourceWorkflowPolicy.Import(new PlcExternalSourceImportResult { Operation = operation, Release = fixture.Release, ProjectFile = fixture.Project,
-                    ProcessId = 123, SoftwarePath = "PLC1", FilePath = path, RequestedSourceName = name }, input, dry, hash, !dry, expected, () => Sources.Keys, () => { }, (n, p) => {
+                result = PlcExternalSourceWorkflowPolicy
+                    .Import(new PlcExternalSourceImportResult { Operation = operation, Release = fixture.Release, ProjectFile = fixture.Project,
+                    ProcessId = 123, SoftwarePath = "PLC1", FilePath = path, RequestedSourceName = name }, input, dry, hash, !dry, expected, () => Sources.Keys,
+                        () => { }, (n, p) => {
                         Writes++; Sources[n] = File.ReadAllText(p); fixture.OnWrite?.Invoke(); return n;
                     });
             }
@@ -450,8 +495,10 @@ public sealed class StagedGenerationTests
                 string name = (string)args["externalSourceName"]!;
                 if (fixture.Failure == "throw" && !dry) throw new IOException("Injected worker exit.");
                 PlcExternalSourceObject[] generated = Array.Empty<PlcExternalSourceObject>();
-                result = PlcExternalSourceWorkflowPolicy.Generate(new PlcExternalSourceGenerationResult { Operation = operation, Release = fixture.Release, ProjectFile = fixture.Project,
-                    ProcessId = 123, SoftwarePath = "PLC1", SourceName = name, SourceIdentity = "identity:" + name }, dry, hash, !dry, expected, () => Objects.ToArray(), () => { }, () => {
+                result = PlcExternalSourceWorkflowPolicy
+                    .Generate(new PlcExternalSourceGenerationResult { Operation = operation, Release = fixture.Release, ProjectFile = fixture.Project,
+                    ProcessId = 123, SoftwarePath = "PLC1", SourceName = name, SourceIdentity = "identity:" + name }, dry, hash, !dry, expected, () => Objects
+                        .ToArray(), () => { }, () => {
                         Writes++; Generations++;
                         if (fixture.Failure == "unknown") throw new IOException("Unknown native result.");
                         if (fixture.Failure == "failed") throw new ArgumentException("Known generation diagnostic.");
@@ -465,16 +512,22 @@ public sealed class StagedGenerationTests
             else if (operation == "DeletePlcExternalSource")
             {
                 string name = (string)args["externalSourceName"]!;
-                var request = new PlcExternalSourceDeleteRequest { Release = fixture.Release, Project = fixture.Project, ProcessId = 123, Software = "PLC1", Name = name,
+                var request = new PlcExternalSourceDeleteRequest {
+                    Release = fixture.Release, Project = fixture.Project, ProcessId = 123, Software = "PLC1", Name = name,
                     RootIdentity = "root", DryRun = dry, Confirm = (bool?)args["confirm"] == true, ExpectedProject = expected, ExpectedHash = hash };
-                var deleted = PlcExternalSourceDeletePolicy.Run(request, () => Sources.Keys.Select(s => new PlcExternalSourceDeleteItem { Name = s, Identity = "identity:" + s, ParentVerified = true }),
+                var deleted = PlcExternalSourceDeletePolicy
+                    .Run(request, () => Sources.Keys
+                        .Select(s => new PlcExternalSourceDeleteItem { Name = s, Identity = "identity:" + s, ParentVerified = true }),
                     () => { }, _ => { }, _ => { Writes++; Sources.Remove(name); fixture.OnWrite?.Invoke(); });
                 return Task.FromResult(JsonSerializer.SerializeToNode(deleted, deleted.GetType()));
             }
             else throw new NotSupportedException(operation);
             return Task.FromResult(JsonSerializer.SerializeToNode(result, result.GetType()));
         }
-        private static PlcExternalSourceObject Object(string name, string kind = "block") => new() { Kind = kind, Path = name, Name = name, TypeName = kind == "block" ? "PlcBlock" : "PlcType", ProgrammingLanguage = "SCL", ModifiedDate = new DateTime(2026, 10, 10), IsConsistent = true };
+        private static PlcExternalSourceObject Object(string name, string kind = "block") => new() {
+            Kind = kind, Path = name, Name = name, TypeName = kind == "block" ? "PlcBlock" : "PlcType", ProgrammingLanguage = "SCL", ModifiedDate =
+                new DateTime(2026, 10, 10), IsConsistent = true
+        };
     }
 
     [Theory, MemberData(nameof(Releases))]
@@ -604,7 +657,9 @@ public sealed class StagedGenerationTests
     {
         using var f = new Fixture(release); f.Failure = "throw"; var result = f.Apply();
         Assert.Equal("unknown", (string?)result["data"]!["status"]); Assert.Equal(1, f.Worker.Writes);
-        Assert.All(result["data"]!["steps"]!.AsArray().SkipWhile(s => (string?)s!["status"] != "unknown").Skip(1), s => Assert.Equal("NOT_EXECUTED", (string?)s!["status"]));
+        Assert
+            .All(result["data"]!["steps"]!.AsArray().SkipWhile(s => (string?)s!["status"] != "unknown").Skip(1), s => Assert
+                .Equal("NOT_EXECUTED", (string?)s!["status"]));
     }
     [Theory, MemberData(nameof(Releases))]
     public void ApprovalEnabledAlsoUsesOnlyOnePlanApproval(string release)
@@ -635,9 +690,13 @@ public sealed class StagedGenerationTests
         using (GenerationStepApproval.Enter(approval, step, final, previewId, hash))
         {
             Assert.Null(GenerationStepApproval.Match(PendingApproval.Create("foundation", release, step.Tool, final.ToJsonString(), "{}", 120))!.Reason);
-            Assert.Equal("denied", GenerationStepApproval.Match(PendingApproval.Create("foundation", release, step.Tool, final.ToJsonString(), "{}", 120))!.Reason);
+            Assert
+                .Equal("denied", GenerationStepApproval.Match(PendingApproval.Create("foundation", release, step.Tool, final.ToJsonString(), "{}", 120))!
+                    .Reason);
             var forged = final.DeepClone().AsObject(); forged["expectedPlanHash"] = new string('b',64);
-            Assert.Equal("denied", GenerationStepApproval.Match(PendingApproval.Create("foundation", release, step.Tool, forged.ToJsonString(), "{}", 120))!.Reason);
+            Assert
+                .Equal("denied", GenerationStepApproval.Match(PendingApproval.Create("foundation", release, step.Tool, forged.ToJsonString(), "{}", 120))!
+                    .Reason);
             Assert.Throws<InvalidOperationException>(() => GenerationStepApproval.Enter(approval, step, final, previewId, hash));
         }
         var different = final.DeepClone().AsObject(); different["filePath"] = "C:/Other.scl";
@@ -665,14 +724,17 @@ public sealed class StagedGenerationTests
         using (GenerationStepApproval.Enter(approval, step, final, previewId, hash))
         {
             var changed = final.DeepClone().AsObject(); changed["filePath"] = "C:/Other.scl";
-            Assert.Equal("denied", GenerationStepApproval.Match(PendingApproval.Create("foundation", release, step.Tool, changed.ToJsonString(), "{}", 120))!.Reason);
+            Assert
+                .Equal("denied", GenerationStepApproval.Match(PendingApproval.Create("foundation", release, step.Tool, changed.ToJsonString(), "{}", 120))!
+                    .Reason);
         }
         Assert.Equal("first-private-password", step.Arguments["password"].GetString());
     }
     [Theory, MemberData(nameof(Releases))]
     public void DeleteRuleUsesTheRunIdentityAndVerifiesSingleRemoval(string release)
     {
-        using var f = new Fixture(release); var result = f.Apply(phases: GenerationPlanner.Phases.Where(p => p is not ("cleanup" or "save" or "record")).ToArray()); Assert.True((bool?)result["ok"]);
+        using var f = new Fixture(release); var result = f
+            .Apply(phases: GenerationPlanner.Phases.Where(p => p is not ("cleanup" or "save" or "record")).ToArray()); Assert.True((bool?)result["ok"]);
         var plan = GenerationDocuments.Load<GenerationPlan>(f.LastPlan!.ToJsonString()); var facts = new RunFacts(plan);
         foreach (var row in result["data"]!["events"]!.AsArray().OfType<JsonObject>())
         {
@@ -683,13 +745,23 @@ public sealed class StagedGenerationTests
         var import = plan.Steps.First(s => s.Tool == "ImportPlcExternalSource"); string name = import.Expect.Contains!;
         var generate = plan.Steps.Single(s => s.Tool == "GenerateBlocksFromExternalSource" && s.Arguments["externalSourceName"].GetString() == name);
         Dictionary<string, JsonElement> Fields(object value) => JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(JsonSerializer.Serialize(value))!;
-        var delete = new GenerationPlanStepsItem { Id = "cleanup", Tool = "DeletePlcExternalSource", Arguments = Fields(new { softwarePath = "PLC1", groupPath = "", externalSourceName = name, dryRun = false, confirm = true, expectedProjectFile = f.Project }),
-            Review = new GenerationStepReview { Rule = StepReviewRules.Delete, Expect = Fields(new { softwarePath = "PLC1", groupPath = "", sourceName = new { fact = import.Id + ".sourceName" }, sourcesBefore = "observed+run" }),
-                Witness = new Dictionary<string, string> { ["planHash"] = "sha256", ["targetIdentity"] = "fact:" + generate.Id + ".sourceIdentity" }, Effect = Fields(new { sourcesRemoved = new[] { name } }) } };
-        IEnumerable<PlcExternalSourceDeleteItem> Inventory() => f.Worker.Sources.Keys.Select(s => new PlcExternalSourceDeleteItem { Name = s, Identity = "identity:" + s, ParentVerified = true });
-        var request = new PlcExternalSourceDeleteRequest { Release = release, Project = f.Project, ProcessId = 123, Software = "PLC1", Name = name, RootIdentity = "root", DryRun = true };
+        var delete = new GenerationPlanStepsItem {
+            Id = "cleanup", Tool = "DeletePlcExternalSource", Arguments =
+                Fields(new { softwarePath = "PLC1", groupPath = "", externalSourceName = name, dryRun = false, confirm = true, expectedProjectFile = f.Project
+                }),
+            Review = new GenerationStepReview {
+                Rule = StepReviewRules.Delete, Expect =
+                    Fields(new { softwarePath = "PLC1", groupPath = "", sourceName = new { fact = import.Id + ".sourceName" }, sourcesBefore = "observed+run"
+                    }),
+                Witness = new Dictionary<string, string> { ["planHash"] = "sha256", ["targetIdentity"] = "fact:" + generate.Id + ".sourceIdentity" }, Effect =
+                    Fields(new { sourcesRemoved = new[] { name } }) } };
+        IEnumerable<PlcExternalSourceDeleteItem> Inventory() => f.Worker.Sources.Keys
+            .Select(s => new PlcExternalSourceDeleteItem { Name = s, Identity = "identity:" + s, ParentVerified = true });
+        var request = new PlcExternalSourceDeleteRequest {
+            Release = release, Project = f.Project, ProcessId = 123, Software = "PLC1", Name = name, RootIdentity = "root", DryRun = true };
         var preview = PlcExternalSourceDeletePolicy.Run(request, Inventory, () => { }, _ => { }, _ => throw new Exception("preview wrote"));
-        JsonObject Wire(object value) => JsonSerializer.SerializeToNode(value, value.GetType(), new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })!.AsObject();
+        JsonObject Wire(object value) => JsonSerializer
+            .SerializeToNode(value, value.GetType(), new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })!.AsObject();
         var projection = Wire(preview); projection["sourcesBefore"] = JsonSerializer.SerializeToNode(f.Worker.Sources.Keys);
         Assert.True(StepReviewRules.Compare(plan, delete, projection, facts, 123).Matches);
         var swapped = projection.DeepClone().AsObject(); swapped["targetIdentity"] = "replacement";
@@ -721,7 +793,9 @@ public sealed class StagedGenerationTests
         Assert.Equal(new[] { "acquire", "release" }, result["data"]!["events"]!.AsArray().OfType<JsonObject>()
             .Where(e => (string?)e["event"] == "fence").Select(e => (string?)e["action"]));
     }
-    public static IEnumerable<object[]> StopTypes => Releases.SelectMany(r => new[] { "success", "failed", "unknown", "throw", "diverged", "effect", "cancelled", "cap", "shutdown" }.Select(s => new object[] { r[0], s }));
+    public static IEnumerable<object[]> StopTypes => Releases
+        .SelectMany(r => new[] { "success", "failed", "unknown", "throw", "diverged", "effect", "cancelled", "cap", "shutdown" }
+            .Select(s => new object[] { r[0], s }));
     [Theory, MemberData(nameof(StopTypes))]
     public void FenceReleasesForEveryStopAndShutdown(string release, string stop)
     {
@@ -732,7 +806,9 @@ public sealed class StagedGenerationTests
         if (stop == "cancelled") f.OnWrite = () => f.Cancelled = true;
         if (stop == "shutdown") f.OnWrite = () => GenerationWriteFence.Shutdown(f.Worker.SessionKey);
         var result = f.Apply();
-        Assert.Equal(stop switch { "success" => "succeeded", "throw" => "unknown", "effect" => "effect-diverged", "shutdown" => "cancelled", _ => stop }, (string?)result["data"]!["status"]);
+        Assert
+            .Equal(stop switch { "success" => "succeeded", "throw" => "unknown", "effect" => "effect-diverged", "shutdown" => "cancelled", _ => stop },
+                (string?)result["data"]!["status"]);
         Assert.Null(GenerationWriteFence.RefusedRun(f.Worker.SessionKey, release, "SaveProject", "{}"));
         if (stop == "shutdown") Assert.True(GenerationWriteFence.Ended(f.Worker.SessionKey));
     }
@@ -740,7 +816,9 @@ public sealed class StagedGenerationTests
     public void RequestCancellationFinishesTheRunningWriteAndStopsBeforeTheNext(string release)
     {
         using var f = new Fixture(release); using var cancellation = new CancellationTokenSource();
-        var request = new ModelContextProtocol.Server.RequestContext<CallToolRequestParams>(System.Reflection.DispatchProxy.Create<ModelContextProtocol.Server.IMcpServer, ApprovalPrecheckTests.ServerProxy>())
+        var request = new ModelContextProtocol.Server
+            .RequestContext<CallToolRequestParams>(System.Reflection.DispatchProxy.Create<ModelContextProtocol.Server.IMcpServer, ApprovalPrecheckTests
+                .ServerProxy>())
             { Params = new CallToolRequestParams { Name = "ApplyGenerationPlan" } };
         var plan = f.Plan(); f.OnWrite = () => {
             cancellation.Cancel(); Assert.False(Host.WorkerDispatchCancellation.IsCancellationRequested);
@@ -760,12 +838,15 @@ public sealed class StagedGenerationTests
         Assert.Equal("transition", (string?)plan["steps"]![0]!["review"]?["mode"]);
         Assert.Equal(f.Project, (string?)plan["target"]!["projectIdentity"]);
         Assert.DoesNotContain(plan["steps"]!.AsArray(), row => (string?)row!["tool"] == "ArchiveSavedProject");
-        Assert.All(plan["steps"]!.AsArray().Where(row => row!["arguments"]!["expectedProjectFile"] != null), row => Assert.Equal(f.Project, (string?)row!["arguments"]!["expectedProjectFile"]));
+        Assert
+            .All(plan["steps"]!.AsArray().Where(row => row!["arguments"]!["expectedProjectFile"] != null), row => Assert
+                .Equal(f.Project, (string?)row!["arguments"]!["expectedProjectFile"]));
         var result = f.Apply(plan); Assert.True((bool?)result["ok"], result.ToJsonString()); Assert.Equal(1, f.Approvals);
         Assert.Equal(f.Project, (string?)result["data"]!["createdProjects"]![0]); Assert.True(f.Worker.Generations > 0);
         Assert.Single(result["data"]!["events"]!.AsArray().Where(row => (string?)row!["event"] == "transition"));
     }
-    public static IEnumerable<object[]> TransitionFaults => Releases.SelectMany(r => new[] { "rejected", "path", "process", "start", "epoch", "nonempty" }.Select(f => new object[] { r[0], f }));
+    public static IEnumerable<object[]> TransitionFaults => Releases
+        .SelectMany(r => new[] { "rejected", "path", "process", "start", "epoch", "nonempty" }.Select(f => new object[] { r[0], f }));
     [Theory, MemberData(nameof(TransitionFaults))]
     public void NewProjectFaultStopsRetainsCreationAndCanReplanExisting(string release, string fault)
     {
@@ -803,7 +884,8 @@ public sealed class StagedGenerationTests
         {
             string predicted = GenerationProjectPath.CreationFile(release, directory, "Fixture");
             Assert.Equal(PlcLifecyclePolicy.CreationFile(release, directory, "Fixture"), predicted);
-            MutationIdentityPolicy.ValidateTarget(false, true, predicted, "CreateProject", release, "", directory, "Fixture", _ => throw new Exception("must be unbound"));
+            MutationIdentityPolicy
+                .ValidateTarget(false, true, predicted, "CreateProject", release, "", directory, "Fixture", _ => throw new Exception("must be unbound"));
         }
         foreach (var name in new[] { "CON", "a/b", "..", "A.", "A ", "x:y" })
             Assert.Throws<ArgumentException>(() => GenerationProjectPath.CreationFile(release, "C:/Projects", name));
@@ -838,11 +920,14 @@ public sealed class StagedGenerationTests
         using var f = new Fixture(release); var first = f.Plan(); var result = f.Apply(first);
         Assert.True((bool?)result["ok"], result.ToJsonString());
         var record = GenerationRecord.Parse(File.ReadAllText(GenerationRecordFile.DefaultPath(f.Project)));
-        string? backup = first["steps"]!.AsArray().SingleOrDefault(s => (string?)s!["tool"] == "ArchiveSavedProject")?["arguments"]?["archivePath"]?.GetValue<string>();
+        string? backup = first["steps"]!.AsArray().SingleOrDefault(s => (string?)s!["tool"] == "ArchiveSavedProject")?["arguments"]?["archivePath"]?
+            .GetValue<string>();
         Assert.Equal(backup, (string?)result["data"]!["backupPath"]);
         Assert.Equal(backup, Assert.Single(record.Runs).BackupPath);
         Assert.Equal(backup != null, result["data"]!.AsObject().ContainsKey("backupPath"));
-        Assert.Equal(backup != null, JsonNode.Parse(File.ReadAllText(GenerationRecordFile.DefaultPath(f.Project)))!["runs"]![0]!.AsObject().ContainsKey("backupPath"));
+        Assert
+            .Equal(backup != null, JsonNode.Parse(File.ReadAllText(GenerationRecordFile.DefaultPath(f.Project)))!["runs"]![0]!.AsObject()
+                .ContainsKey("backupPath"));
         Assert.All(record.Objects, o => { Assert.Equal("owned", o.State); Assert.NotNull(o.Witness); });
         Assert.All(record.Objects.Where(o => o.Key.Contains("/block/")),
             o => Assert.Equal(release != "14sp1" ? "plc-object-fingerprints" : "modified-date", o.Witness!.Kind));
@@ -949,7 +1034,8 @@ public sealed class StagedGenerationTests
     {
         using var f = new Fixture(release); Assert.True((bool?)f.Apply()["ok"]);
         f.Planner.Sources["sources/motor.scl"] = f.Planner.Sources["sources/motor.scl"].Replace("#Run := #Feedback;", "#Run := NOT #Feedback;");
-        var plan = f.Plan(); Assert.Contains(plan["conflicts"]!.AsArray(), c => (string?)c!["key"] == "PLC1/block/FB_Motor" && (string?)c["reason"] == "regeneration-required");
+        var plan = f.Plan(); Assert
+            .Contains(plan["conflicts"]!.AsArray(), c => (string?)c!["key"] == "PLC1/block/FB_Motor" && (string?)c["reason"] == "regeneration-required");
         Assert.DoesNotContain(plan["steps"]!.AsArray(), s => (string?)s!["key"] == "PLC1/block/FB_Motor");
     }
     [Theory, MemberData(nameof(Releases))]
@@ -968,7 +1054,8 @@ public sealed class StagedGenerationTests
         Assert.Equal("partial", (string?)result["meta"]!["outcome"]);
         Assert.Contains(result["data"]!["events"]!.AsArray(), e => (string?)e!["event"] == "witness");
         Assert.Empty(f.Plan()["steps"]!.AsArray()); Assert.False(f.Worker.Uncertain);
-        var preview = f.Session.Publish(GenerationRecordFile.DefaultPath(f.Project), "", (string)result["data"]!["runId"]!, true, "").StructuredContent!["data"]!;
+        var preview = f.Session.Publish(GenerationRecordFile.DefaultPath(f.Project), "", (string)result["data"]!["runId"]!, true, "")
+            .StructuredContent!["data"]!;
         Assert.Equal("changed by fixture", File.ReadAllText(GenerationRecordFile.DefaultPath(f.Project)));
         Assert.NotEmpty((string)preview["planHash"]!);
     }
@@ -980,8 +1067,10 @@ public sealed class StagedGenerationTests
         f.Failure = null; f.Worker.Sources.Clear();
 
         f.Worker.Objects.Add(new PlcExternalSourceObject { Kind = "block", Name = "FB_Motor", Path = "FB_Motor", ModifiedDate = new DateTime(2026, 10, 10) });
-        var plan = f.Plan(); Assert.Contains(plan["conflicts"]!.AsArray(), c => (string?)c!["key"] == "PLC1/block/FB_Motor" && (string?)c["reason"] == "unknown-outcome");
-        var adopted = f.Plan(new[] { "PLC1/block/FB_Motor" }); Assert.Contains(adopted["skipped"]!.AsArray(), s => (string?)s!["key"] == "PLC1/block/FB_Motor" && (string?)s["reason"] == "adopted");
+        var plan = f.Plan(); Assert
+            .Contains(plan["conflicts"]!.AsArray(), c => (string?)c!["key"] == "PLC1/block/FB_Motor" && (string?)c["reason"] == "unknown-outcome");
+        var adopted = f.Plan(new[] { "PLC1/block/FB_Motor" }); Assert
+            .Contains(adopted["skipped"]!.AsArray(), s => (string?)s!["key"] == "PLC1/block/FB_Motor" && (string?)s["reason"] == "adopted");
         var applied = f.Apply(adopted); Assert.True((bool?)applied["ok"], applied.ToJsonString());
         var record = GenerationRecord.Parse(File.ReadAllText(GenerationRecordFile.DefaultPath(f.Project)));
         var item = Assert.Single(record.Objects.Where(o => o.Key == "PLC1/block/FB_Motor")); Assert.Equal("adopted", item.State); Assert.NotNull(item.Witness);
@@ -995,7 +1084,9 @@ public sealed class StagedGenerationTests
             f.Worker.Sources["manual.scl"] = "retained"; f.CompileFails = true; var result = f.Apply();
             Assert.Equal("partial", (string?)result["meta"]!["outcome"]); Assert.Equal("failed", (string?)result["data"]!["status"]);
             Assert.True(f.Worker.Sources.Count > 1);
-            Assert.All(result["data"]!["steps"]!.AsArray().Where(s => (string?)s!["phase"] is "cleanup" or "save" or "record"), s => Assert.Equal("NOT_EXECUTED", (string?)s!["status"]));
+            Assert
+                .All(result["data"]!["steps"]!.AsArray().Where(s => (string?)s!["phase"] is "cleanup" or "save" or "record"), s => Assert
+                    .Equal("NOT_EXECUTED", (string?)s!["status"]));
         }
         using (var f = new Fixture(release))
         {
@@ -1009,7 +1100,8 @@ public sealed class StagedGenerationTests
         string path = GenerationRecordFile.DefaultPath(f.Project), runId = (string)result["data"]!["runId"]!;
         var preview = f.Session.Publish(path, "", runId, true, "").StructuredContent!["data"]!;
         File.AppendAllText(path, " "); var before = File.ReadAllBytes(path);
-        Assert.Throws<ArgumentException>(() => f.Session.Publish(path, "", runId, false, (string)preview["planHash"]!)); Assert.Equal(before, File.ReadAllBytes(path));
+        Assert.Throws<ArgumentException>(() => f.Session.Publish(path, "", runId, false, (string)preview["planHash"]!)); Assert
+            .Equal(before, File.ReadAllBytes(path));
     }
 
     [Theory, MemberData(nameof(Releases))]
@@ -1034,13 +1126,15 @@ public sealed class StagedGenerationTests
         var import = initial["steps"]!.AsArray().Single(s => (string?)s!["tool"] == "ImportPlcExternalSource" && (string?)s["expect"]!["contains"] == source);
         f.Worker.Sources[source] = File.ReadAllText((string)import!["arguments"]!["filePath"]!);
         string path = GenerationRecordFile.DefaultPath(f.Project); var record = GenerationRecord.Parse(File.ReadAllText(path));
-        var owned = record.Objects.Single(o => o.Key == "PLC1/externalSource/" + source); owned.Witness!.Values["present"] = JsonSerializer.SerializeToElement(true);
+        var owned = record.Objects.Single(o => o.Key == "PLC1/externalSource/" + source); owned.Witness!.Values["present"] = JsonSerializer
+            .SerializeToElement(true);
         record.RecordHash = GenerationRecord.Hash(record); File.WriteAllText(path, GenerationDocuments.Canonical(record));
         var plan = f.Plan(); var replacement = Assert.Single(plan["steps"]!.AsArray().Where(s => ((string?)s!["key"])?.EndsWith("/replace") == true));
         Assert.Equal(StepReviewRules.Delete, (string?)replacement!["review"]!["rule"]);
         var newImport = plan["steps"]!.AsArray().Single(s => (string?)s!["tool"] == "ImportPlcExternalSource");
         Assert.Contains(newImport!["dependsOn"]!.AsArray(), n => (string?)n == (string?)replacement["id"]);
-        var result = f.Apply(plan); Assert.True((bool?)result["ok"], result.ToJsonString()); Assert.Empty(f.Worker.Sources); Assert.Empty(f.Plan()["steps"]!.AsArray());
+        var result = f.Apply(plan); Assert.True((bool?)result["ok"], result.ToJsonString()); Assert.Empty(f.Worker.Sources); Assert
+            .Empty(f.Plan()["steps"]!.AsArray());
     }
 
 }

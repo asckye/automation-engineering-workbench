@@ -31,7 +31,7 @@ namespace TiaMcpConfigurator
 
     public static class ConfigCore
     {
-        public static readonly string StateDirectory = TiaOpenness.Shared.DataLocations.Current.ConfigDirectory;
+        public static readonly string StateDirectory = TiaMcp.Core.Protocol.Locations.DataLocations.Current.ConfigDirectory;
         public static string ClaudePath { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".claude.json"); } }
         public static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLength = 32 * 1024 * 1024, RecursionLimit = 256 }; }
 
@@ -71,18 +71,18 @@ namespace TiaMcpConfigurator
         public static string Engine(string? root, string versionKey, string baseDirectory)
         {
             var version = TiaVersionCatalog.RequireRunnable(versionKey);
-            root = TiaOpenness.Shared.BundleLayout.RequireWorkbenchRoot(baseDirectory, root);
-            var path = TiaOpenness.Shared.BundleLayout.WorkbenchEnginePath(root, versionKey, baseDirectory);
+            root = TiaMcp.Core.Protocol.Locations.BundleLayout.RequireWorkbenchRoot(baseDirectory, root);
+            var path = TiaMcp.Core.Protocol.Locations.BundleLayout.WorkbenchEnginePath(root, versionKey, baseDirectory);
             if (!File.Exists(path)) throw new FileNotFoundException(Loc.Current.T("Config.EngineNotFound", version.DisplayName) + " " + path, path);
             return path;
         }
 
         public static string[] LocalArguments(string engine, string versionKey, string tia)
         {
-            var product = TiaOpenness.Shared.BundleLayout.GetProduct(versionKey);
+            var product = TiaMcp.Core.Protocol.Locations.BundleLayout.GetProduct(versionKey);
             var directory = Path.GetDirectoryName(Path.GetFullPath(engine)) ?? string.Empty;
-            var root = TiaOpenness.Shared.BundleLayout.ResolveWorkbenchRoot(directory, null, null)
-                ?? throw new TiaOpenness.Shared.BundleResourceUnavailableException(Path.Combine(directory, "manifest", "package-manifest.json"));
+            var root = TiaMcp.Core.Protocol.Locations.BundleLayout.ResolveWorkbenchRoot(directory, null, null)
+                ?? throw new TiaMcp.Core.Protocol.Locations.BundleResourceUnavailableException(Path.Combine(directory, "manifest", "package-manifest.json"));
             var expected = Engine(root, versionKey, directory);
             if (!string.Equals(Path.GetFullPath(engine), Path.GetFullPath(expected), StringComparison.OrdinalIgnoreCase))
                 throw new FileNotFoundException(Loc.Current.T("Config.EngineNotFound", TiaVersionCatalog.Get(versionKey).DisplayName) + " " + expected,
@@ -194,11 +194,11 @@ namespace TiaMcpConfigurator
         }
 
         public static string VersionArgument(string releaseKey)
-        { return TiaOpenness.Shared.BundleLayout.GetProduct(releaseKey).VersionOption; }
+        { return TiaMcp.Core.Protocol.Locations.BundleLayout.GetProduct(releaseKey).VersionOption; }
 
         public static string Arguments(ServerSettings settings, string? bundleRoot = null)
         {
-            var root = TiaOpenness.Shared.BundleLayout.RequireWorkbenchRoot(AppContext.BaseDirectory, bundleRoot);
+            var root = TiaMcp.Core.Protocol.Locations.BundleLayout.RequireWorkbenchRoot(AppContext.BaseDirectory, bundleRoot);
             return string
                 .Join(" ", new[] {
                     "--bundle-root", root, VersionArgument(settings.EffectiveReleaseKey), settings.EffectiveReleaseKey, "--tia-portal-location",

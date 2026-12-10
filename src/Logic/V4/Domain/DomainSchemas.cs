@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using static TiaMcp.Logic.V4.Domain.DomainShape;
 
 using TiaMcp.Logic.V4.Inputs;
+using TiaMcp.Core.Protocol.V4;
 
 namespace TiaMcp.Logic.V4.Domain
 {

@@ -11,7 +11,7 @@ using TiaMcpConfigurator;
 using TiaOpenness.Core.Environment;
 using TiaOpenness.Gui.Common;
 using TiaOpenness.Gui.Localization;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 
 namespace TiaOpenness.Gui.Services;
 

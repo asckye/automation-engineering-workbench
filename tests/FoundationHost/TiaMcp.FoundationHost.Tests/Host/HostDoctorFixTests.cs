@@ -7,7 +7,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.Versioning;
 using TiaMcpServer.Siemens;
 using TiaOpenness.Gui.Services;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Locations;
 using Xunit;
 using EnvironmentDoctor = TiaMcpServer.Runtime.EnvironmentDoctor;
 using HostCliCommands = TiaMcp.FoundationHost.HostCliCommands;

@@ -8,6 +8,7 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Settings;
 using HostMcp = TiaMcpServer.ModelContextProtocol.McpServer;
 using Descriptor = TiaMcpServer.ModelContextProtocol.ToolDescriptor;
 using CatalogView = TiaMcpServer.ModelContextProtocol.IToolCatalogView;

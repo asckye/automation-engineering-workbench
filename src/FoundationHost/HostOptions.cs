@@ -70,8 +70,8 @@ internal sealed class HostOptions
     public static HostOptions Parse(string[] args, string directory)
     {
         RejectEngineOptions(args, directory);
-        string explicitRoot = TiaOpenness.Shared.BundleLayout.ExtractRootOption(args, out args);
-        string bundleRoot = TiaOpenness.Shared.BundleLayout.RequireRoot(directory, explicitRoot);
+        string explicitRoot = TiaMcp.Core.Protocol.Locations.BundleLayout.ExtractRootOption(args, out args);
+        string bundleRoot = TiaMcp.Core.Protocol.Locations.BundleLayout.RequireRoot(directory, explicitRoot);
         var options = new Dictionary<string, string>(StringComparer.Ordinal);
         var flags = new HashSet<string>(StringComparer.Ordinal);
         var valued = new[] {
@@ -182,7 +182,7 @@ internal sealed class HostOptions
             WorkerTimeoutConfig = options.ContainsKey("--worker-timeout-config") ? File.ReadAllText(Path.GetFullPath(Value("--worker-timeout-config"))) : null,
             TiaPortalLocation = options.ContainsKey("--tia-portal-location") ? Value("--tia-portal-location") : null, Profile = profile,
             // The same bundled worker path for all eight releases (runtime/vK/worker), as for V14 SP1-V19 before.
-            WorkerExe = Value("--worker-exe", TiaOpenness.Shared.BundleLayout.WorkerPath(bundleRoot, release)),
+            WorkerExe = Value("--worker-exe", TiaMcp.Core.Protocol.Locations.BundleLayout.WorkerPath(bundleRoot, release)),
             BundledWorker = !options.ContainsKey("--worker-exe"),
             ApiDirectory = api, ApiDirectorySource = apiSource, PublicApiOption = !string.IsNullOrWhiteSpace(Value("--public-api")), NativeEnabled = !flags
                 .Contains("--offline"), CatalogOnly = flags.Contains("--catalog"), Transport = transport, HttpPrefix = prefix,

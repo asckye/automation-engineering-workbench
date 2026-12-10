@@ -1,4 +1,6 @@
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol;
+using TiaMcp.Core.Protocol.Audit;
+using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 
 namespace TiaMcp.WorkbenchControl.Tests;

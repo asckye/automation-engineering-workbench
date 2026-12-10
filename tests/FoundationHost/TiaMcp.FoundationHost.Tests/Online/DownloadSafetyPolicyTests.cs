@@ -2,7 +2,8 @@ using System.Text.Json.Nodes;
 using System.Net.NetworkInformation;
 using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.Logic.V4;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Settings;
+using TiaMcp.Core.Protocol.V4;
 using Xunit;
 
 public sealed class DownloadSafetyPolicyTests(Xunit.Abstractions.ITestOutputHelper output)

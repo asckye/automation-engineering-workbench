@@ -7,7 +7,6 @@ using Microsoft.Win32;
 using TiaMcp.Core.Security;
 using TiaOpenness.Core.Environment;
 using TiaOpenness.Gui.Localization;
-using TiaOpenness.Shared;
 
 namespace TiaOpenness.Gui.Services;
 

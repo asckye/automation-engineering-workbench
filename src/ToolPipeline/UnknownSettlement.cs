@@ -1,5 +1,5 @@
 using TiaMcp.Adapters.Contracts;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.V4;
 using System;
 using System.Collections.Generic;
 using System.IO;

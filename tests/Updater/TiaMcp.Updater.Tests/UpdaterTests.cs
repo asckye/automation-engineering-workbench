@@ -314,11 +314,11 @@ namespace TiaMcp.Updater.Tests
             using var fixture = new Fixture();
             string host = Directory.CreateDirectory(Path.Combine(fixture.Root, "runtime", "v" + release)).FullName;
             string worker = Directory.CreateDirectory(Path.Combine(host, "worker")).FullName;
-            var root = TiaOpenness.Shared.BundleLayout.FindInstallRoot(host, fixture.Root);
+            var root = TiaMcp.Core.Protocol.Locations.BundleLayout.FindInstallRoot(host, fixture.Root);
             Assert.Equal(fixture.Root, root);
             Assert.Equal(Path.Combine(fixture.Root, "runtime", "tools", "TiaMcp.Updater.exe"),
-                TiaOpenness.Shared.BundleLayout.RequirePath(root, "runtime/tools/TiaMcp.Updater.exe"));
-            Assert.Null(TiaOpenness.Shared.BundleLayout.FindInstallRoot(worker, fixture.Root));
+                TiaMcp.Core.Protocol.Locations.BundleLayout.RequirePath(root, "runtime/tools/TiaMcp.Updater.exe"));
+            Assert.Null(TiaMcp.Core.Protocol.Locations.BundleLayout.FindInstallRoot(worker, fixture.Root));
         }
 
         [Fact] public void Check_reports_release_without_changing_install() { using (var f = new Fixture()) { byte[] before = f.Read("TiaOpenness.exe"); Assert.Equal(0, f.Run(check: true)); Assert.Equal(before, f.Read("TiaOpenness.exe")); } }

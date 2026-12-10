@@ -1,5 +1,4 @@
 using TiaMcp.Adapters.Contracts;
-using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;

@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using static TiaMcp.Logic.V4.StageState;
+using TiaMcp.Core.Protocol.V4;
+using static TiaMcp.Core.Protocol.V4.StageState;
 
 namespace TiaMcp.Logic.V4
 {

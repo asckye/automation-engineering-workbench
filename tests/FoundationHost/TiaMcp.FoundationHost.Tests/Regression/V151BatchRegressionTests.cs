@@ -3,7 +3,6 @@ using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4.Inputs;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol;
@@ -104,7 +103,7 @@ public sealed class V151BatchRegressionTests
         }
         else
         {
-            var details = Assert.IsType<TiaMcp.Logic.V4.InvalidArgumentDetails>(error?.Details);
+            var details = Assert.IsType<TiaMcp.Core.Protocol.V4.InvalidArgumentDetails>(error?.Details);
             Assert.Equal("/operations/0/arguments/" + missing, details.Parameter);
             Assert.Null(validated);
         }

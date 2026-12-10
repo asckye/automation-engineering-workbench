@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using TiaMcp.Core.Security;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Audit;
 
 namespace TiaMcp.FoundationHost;
 

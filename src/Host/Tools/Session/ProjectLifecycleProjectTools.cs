@@ -50,8 +50,8 @@ internal sealed class ProjectLifecycleProjectTools
                 return SessionToolContract.Failure("BuildProjectScaffold", error, !dryRun, true, nativeCallIssued: false);
             }
             var refused = UnsupportedSteps(plan).FirstOrDefault();
-            TiaMcp.Logic.V4.Error Refusal() => new TiaMcp.Logic.V4.Error(refused!.Detail!,
-                new TiaMcp.Logic.V4.UnsupportedCapabilityDetails(_service.ReleaseKey, "BuildProjectScaffold", null));
+            TiaMcp.Core.Protocol.V4.Error Refusal() => new TiaMcp.Core.Protocol.V4.Error(refused!.Detail!,
+                new TiaMcp.Core.Protocol.V4.UnsupportedCapabilityDetails(_service.ReleaseKey, "BuildProjectScaffold", null));
             if (!dryRun && refused != null)
                 return McpServer.V4Reject("BuildProjectScaffold", Refusal());
             var result = SessionToolContract.Run("BuildProjectScaffold", !dryRun, true, () => ScaffoldProject(plan, dryRun));
@@ -124,7 +124,8 @@ internal sealed class ProjectLifecycleProjectTools
             var directoryPath = S("directoryPath");
             if (string.IsNullOrWhiteSpace(directoryPath))
                 directoryPath = System.IO.Path
-                    .Combine(TiaOpenness.Shared.DataLocations.Current.TempDirectory, "tia_mcp_scaffold_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
+                    .Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory, "tia_mcp_scaffold_" + DateTime.Now
+                            .ToString("yyyyMMdd_HHmmss"));
             var plcName = S("plcName", "PLC_1");
             var plcFamily = S("plcFamily", "S7-1500");
             var plcMlfb = S("plcMlfb");

@@ -92,7 +92,7 @@ namespace TiaMcp.Engine.Tests
             string output = Directory.CreateDirectory(At(scratch, anchor)).FullName;
             if (anchor.StartsWith("src/Engine/", StringComparison.Ordinal))
             {
-                var error = Assert.Throws<TiaOpenness.Shared.BundleResourceUnavailableException>(() => EcosystemFiles.RepositoryRoot(output, null));
+                var error = Assert.Throws<TiaMcp.Core.Protocol.Locations.BundleResourceUnavailableException>(() => EcosystemFiles.RepositoryRoot(output, null));
                 Assert.Equal(At(output, "manifest/package-manifest.json"), error.Resource);
             }
             else Assert.Equal(scratch, EcosystemFiles.RepositoryRoot(output, null));
@@ -110,7 +110,7 @@ namespace TiaMcp.Engine.Tests
             Put(scratch, "reference/siemens-openness/skills/blocks/SKILL.md");
             Put(scratch, "reference/siemens-openness/UPSTREAM.json", "{\"commit\":\"fixture\"}");
             if (missing.EndsWith("skills")) Directory.Delete(At(scratch, missing), true); else File.Delete(At(scratch, missing));
-            Assert.Equal(At(scratch, missing), Assert.Throws<TiaOpenness.Shared.BundleResourceUnavailableException>(
+            Assert.Equal(At(scratch, missing), Assert.Throws<TiaMcp.Core.Protocol.Locations.BundleResourceUnavailableException>(
                 () => EcosystemFiles.Guidance(scratch, "", "", 0, 100)).Resource);
         }
 

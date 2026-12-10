@@ -9,7 +9,7 @@ using TiaMcp.Logic.Testing;
 using TiaMcp.Shared;
 using TiaMcpServer.Runtime;
 using TiaMcpServer.Siemens.Services;
-using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Audit;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

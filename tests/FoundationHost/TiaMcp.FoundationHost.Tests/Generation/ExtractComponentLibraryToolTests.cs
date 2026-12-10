@@ -3,12 +3,12 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using TiaMcp.Core.Protocol;
 using TiaMcp.FoundationHost;
 using TiaMcp.Generation.Tests;
 using TiaMcp.Logic.Generation;
 using TiaMcpServer.ModelContextProtocol;
 using TiaOpenness.Shared;
+using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 
 public sealed class ExtractComponentLibraryToolTests : IDisposable

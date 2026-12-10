@@ -13,7 +13,7 @@ namespace TiaMcpServer.ModelContextProtocol
     {
         private static readonly object Sync = new object();
         private static readonly int ProcessId = Process.GetCurrentProcess().Id;
-        private static readonly string ProcessKey = TiaOpenness.Shared.DataLocations.ProcessKey;
+        private static readonly string ProcessKey = TiaMcp.Core.Protocol.Locations.DataLocations.ProcessKey;
         private static readonly AsyncLocal<string?> Current = new AsyncLocal<string?>();
         private static readonly AsyncLocal<NativeCallScope?> ActiveNativeCallScope = new AsyncLocal<NativeCallScope?>();
         private static IJournalSink sink = new FileJournalSink();
@@ -91,12 +91,12 @@ namespace TiaMcpServer.ModelContextProtocol
         }
         private sealed class FileJournalSink : IJournalSink, IDisposable
         {
-            private TiaOpenness.Shared.JournalRetention retention = new TiaOpenness.Shared.JournalRetention();
+            private TiaMcp.Core.Protocol.Locations.JournalRetention retention = new TiaMcp.Core.Protocol.Locations.JournalRetention();
             private long settingsRead;
             private string? currentPath;
             public void Write(Func<string> row, bool flush)
             {
-                var root = TiaOpenness.Shared.DataLocations.Current.DiagnosticsDirectory;
+                var root = TiaMcp.Core.Protocol.Locations.DataLocations.Current.DiagnosticsDirectory;
                 if (!Path.IsPathRooted(root)) throw new IOException("Diagnostic path must be absolute: " + root);
                 Directory.CreateDirectory(root);
                 string path = Path.Combine(root, "calls-" + ProcessKey + ".jsonl");
@@ -107,7 +107,10 @@ namespace TiaMcpServer.ModelContextProtocol
                 long now = Stopwatch.GetTimestamp();
                 bool checkRetention = settingsRead == 0 || now - settingsRead >= Stopwatch.Frequency;
                 if (checkRetention)
-                { retention = TiaOpenness.Shared.JournalRetention.Load(TiaOpenness.Shared.JournalRetention.SettingsPath); settingsRead = now; }
+                {
+                    retention = TiaMcp.Core.Protocol.Locations.JournalRetention.Load(TiaMcp.Core.Protocol.Locations.JournalRetention.SettingsPath);
+                    settingsRead = now;
+                }
                 byte[] bytes = Encoding.UTF8.GetBytes(text + Environment.NewLine);
                 // The size check reads the open handle, so a file changed outside this writer still rotates on time.
                 bool rotate = currentPath != path || checkRetention || !File.Exists(path);

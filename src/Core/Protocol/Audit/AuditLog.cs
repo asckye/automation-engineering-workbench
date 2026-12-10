@@ -12,9 +12,10 @@ using System.Threading;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 using TiaMcp.Core.Security;
-using TiaMcp.Logic.V4;
+using TiaMcp.Core.Protocol.Locations;
+using TiaMcp.Core.Protocol.V4;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Core.Protocol.Audit
 {
     public sealed class AuditRecord
     {

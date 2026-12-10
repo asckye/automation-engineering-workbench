@@ -54,7 +54,7 @@ namespace TiaMcpServer.ModelContextProtocol
             => FindInstallRoot(HostBaseDirectory);
 
         internal static string? FindInstallRoot(string baseDirectory, string? bundleRoot = null)
-            => TiaOpenness.Shared.BundleLayout.FindInstallRoot(baseDirectory, bundleRoot);
+            => TiaMcp.Core.Protocol.Locations.BundleLayout.FindInstallRoot(baseDirectory, bundleRoot);
 
         [McpServerTool(Name = "CheckProductUpdate"), Description(
             "[L0][Diagnostics][SESSION] Read-only update check: compares this service's version with the latest GitHub release of the project and reports the "
@@ -89,7 +89,7 @@ namespace TiaMcpServer.ModelContextProtocol
             meta["currentVersion"] = current;
             meta["currentFileVersion"] = typeof(McpServer).Assembly.GetName().Version?.ToString();
             var root = FindInstallRoot();
-            var updater = root != null ? TiaOpenness.Shared.BundleLayout.RequirePath(root, UpdateLogic.UpdaterRelativePath) : null;
+            var updater = root != null ? TiaMcp.Core.Protocol.Locations.BundleLayout.RequirePath(root, UpdateLogic.UpdaterRelativePath) : null;
             bool updaterPresent = updater != null && File.Exists(updater);
             meta["installRoot"] = root;
             meta["updaterScript"] = updaterPresent ? updater : null;

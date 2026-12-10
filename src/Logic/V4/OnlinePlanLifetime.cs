@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TiaMcp.Core.Protocol.V4;
 
 namespace TiaMcp.Logic.V4
 {
