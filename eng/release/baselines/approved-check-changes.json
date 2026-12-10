@@ -15973,6 +15973,28 @@
           "identifier": "TiaMcp.Adapters.Contracts.Tests.OpennessSessionContextTests/Hmi_token_and_pages_live_on_the_hmi_facade_and_reset_first_and_fourth( ):ffa478559099b552ad1a649b3a650cc05de6459b66294fe37ec7172b13dbdd44:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-6A-1",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056) and plan row ARCH-6A (6A-1): hooks/ moved to content/hooks/, so the updater test reads the checkout copy from content/hooks/hooks.json and still compares the same bytes with the package fixture; the kept-code minimum pin rises 5155 -> 5157 with the two added BundleLayout cases (tightening). Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/DotnetSuitesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.DotnetSuitesTests/KeptSuiteKeepsItsDefineAndPlatformGates( ):0153f3cd292265d44bc793a24a9a17bf69d681ea7c44c72b24bdea62b9399800:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/DotnetSuitesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.DotnetSuitesTests/KeptSuiteKeepsItsDefineAndPlatformGates( ):4a4cb77fe17245817b1e0c426df0669a542bc0000e186636192f9b2196c43d81:1"
+        },
+        {
+          "path": "tests/Updater/TiaMcp.Updater.Tests/UpdaterTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Updater.Tests.UpdaterTests/Relocated_schemas_replace_legacy_paths_and_roll_back( ):bef04e024a0ce6c806bfa453d098c61fc4dfc0c6063c3d7f76492f6578080ea4:1"
+        }
+      ]
     }
   ]
 }
