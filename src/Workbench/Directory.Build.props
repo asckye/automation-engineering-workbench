@@ -1,7 +1,7 @@
 <Project>
   <Import Project="$(MSBuildThisFileDirectory)../../eng/msbuild/DependencyVersions.props" Condition="'$(TiaMcpDependencyVersionsImported)' != 'true'" />
   <Import Project="$(MSBuildThisFileDirectory)../../eng/msbuild/CodeAnalysis.props" Condition="'$(TiaMcpCodeAnalysisImported)' != 'true'" />
-  <Import Project="$(MSBuildThisFileDirectory)../../Version.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../eng/msbuild/Version.props" />
   <PropertyGroup>
     <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
   </PropertyGroup>

@@ -2389,7 +2389,7 @@
     },
     {
       "rule": "CA5392",
-      "path": "scripts/operations/vci-watch/WindowsProcesses.cs",
+      "path": "content/scripts/operations/vci-watch/WindowsProcesses.cs",
       "line": 23,
       "column": 91,
       "endLine": 23,
@@ -2397,16 +2397,16 @@
       "message": "The method CreateToolhelp32Snapshot didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
       "member": "TiaMcp . DiagnosticClients/WindowsProcesses/CreateToolhelp32Snapshot( uint flags , uint pid )",
       "anchor": "CreateToolhelp32Snapshot ",
-      "fingerprint": "759018c7a55d51230820c8f6599b75c9c81d9b33f072e679b070411da1e1ea69",
+      "fingerprint": "c19ca763f9c19e45d075af43b72191186076b82a97ed5d49e680a9efdccf28a8",
       "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
       "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
       "contexts": [
-        "ordinary|scripts/diagnostics/TiaMcp.DiagnosticClients/TiaMcp.DiagnosticClients.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+        "ordinary|eng/scripts/diagnostics/TiaMcp.DiagnosticClients/TiaMcp.DiagnosticClients.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
       ]
     },
     {
       "rule": "CA5392",
-      "path": "scripts/operations/vci-watch/WindowsProcesses.cs",
+      "path": "content/scripts/operations/vci-watch/WindowsProcesses.cs",
       "line": 27,
       "column": 56,
       "endLine": 27,
@@ -2414,16 +2414,16 @@
       "message": "The method NtQueryInformationProcess didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
       "member": "TiaMcp . DiagnosticClients/WindowsProcesses/NtQueryInformationProcess( SafeProcessHandle process , int informationClass , IntPtr information , int length , out int required )",
       "anchor": "NtQueryInformationProcess ",
-      "fingerprint": "2baee0dcf5d6ec5eb93fbd45e8acfb419901963c7a5a70c0f962a4ce966f9e7b",
+      "fingerprint": "58eee33badf44dc9b75b6de42ed6206ec098f538c7d735e661db34e8b067870c",
       "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
       "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
       "contexts": [
-        "ordinary|scripts/diagnostics/TiaMcp.DiagnosticClients/TiaMcp.DiagnosticClients.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+        "ordinary|eng/scripts/diagnostics/TiaMcp.DiagnosticClients/TiaMcp.DiagnosticClients.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
       ]
     },
     {
       "rule": "CA5392",
-      "path": "scripts/operations/vci-watch/WindowsProcesses.cs",
+      "path": "content/scripts/operations/vci-watch/WindowsProcesses.cs",
       "line": 26,
       "column": 94,
       "endLine": 26,
@@ -2431,16 +2431,16 @@
       "message": "The method OpenProcess didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
       "member": "TiaMcp . DiagnosticClients/WindowsProcesses/OpenProcess( uint access , bool inherit , int pid )",
       "anchor": "OpenProcess ",
-      "fingerprint": "b66e686bedc9e718f61ea674302c9b1994790c1f5d87644f13a8f9b45cb9a0ea",
+      "fingerprint": "c81bde67d5d554568cac732efeaa5bf6818ec075f974f9913830d4cb0c7d89c3",
       "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
       "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
       "contexts": [
-        "ordinary|scripts/diagnostics/TiaMcp.DiagnosticClients/TiaMcp.DiagnosticClients.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+        "ordinary|eng/scripts/diagnostics/TiaMcp.DiagnosticClients/TiaMcp.DiagnosticClients.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
       ]
     },
     {
       "rule": "CA5392",
-      "path": "scripts/operations/vci-watch/WindowsProcesses.cs",
+      "path": "content/scripts/operations/vci-watch/WindowsProcesses.cs",
       "line": 24,
       "column": 148,
       "endLine": 24,
@@ -2448,16 +2448,16 @@
       "message": "The method Process32FirstW didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
       "member": "TiaMcp . DiagnosticClients/WindowsProcesses/Process32FirstW( SafeFileHandle snapshot , ref Entry entry )",
       "anchor": "Process32FirstW ",
-      "fingerprint": "742f47091557018befa8163f8f25372999603b7a5da3552a5ff58cd8a695944f",
+      "fingerprint": "0c4990c10daf3a3bb5bb15d9be55e56b29f29b91bb5bb73efdb19dfb52b06250",
       "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
       "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
       "contexts": [
-        "ordinary|scripts/diagnostics/TiaMcp.DiagnosticClients/TiaMcp.DiagnosticClients.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+        "ordinary|eng/scripts/diagnostics/TiaMcp.DiagnosticClients/TiaMcp.DiagnosticClients.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
       ]
     },
     {
       "rule": "CA5392",
-      "path": "scripts/operations/vci-watch/WindowsProcesses.cs",
+      "path": "content/scripts/operations/vci-watch/WindowsProcesses.cs",
       "line": 25,
       "column": 148,
       "endLine": 25,
@@ -2465,11 +2465,11 @@
       "message": "The method Process32NextW didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
       "member": "TiaMcp . DiagnosticClients/WindowsProcesses/Process32NextW( SafeFileHandle snapshot , ref Entry entry )",
       "anchor": "Process32NextW ",
-      "fingerprint": "81c0ff698cfc45460ee1c4072b1a3b40516ee785c33b9a896019662f19416f95",
+      "fingerprint": "040efafac468bed8662c8ca130bf25e3384b7a17fadc7eaf5a4b97bbdf1c7241",
       "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
       "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
       "contexts": [
-        "ordinary|scripts/diagnostics/TiaMcp.DiagnosticClients/TiaMcp.DiagnosticClients.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+        "ordinary|eng/scripts/diagnostics/TiaMcp.DiagnosticClients/TiaMcp.DiagnosticClients.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
       ]
     },
     {

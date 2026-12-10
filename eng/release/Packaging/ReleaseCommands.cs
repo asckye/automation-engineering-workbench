@@ -217,7 +217,7 @@ internal static partial class ReleaseCommands
         var current = new DirectoryInfo(Path.GetFullPath(start));
         while (current is not null)
         {
-            if (File.Exists(Path.Combine(current.FullName, "TiaPortalOpenness.slnx")) && Directory.Exists(Path.Combine(current.FullName, "scripts"))) return current.FullName;
+            if (File.Exists(Path.Combine(current.FullName, "TiaPortalOpenness.slnx")) && PackageMap.IsDevelopmentRoot(current.FullName)) return current.FullName;
             current = current.Parent;
         }
         throw new ReleaseException("Could not find repository root (TiaPortalOpenness.slnx).");

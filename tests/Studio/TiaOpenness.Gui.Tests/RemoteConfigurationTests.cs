@@ -40,7 +40,7 @@ public sealed partial class RemoteConfigurationTests(WpfContext wpf) : IDisposab
     private static string FindRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Version.props"))) directory = directory.Parent;
+        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "eng/msbuild/Version.props"))) directory = directory.Parent;
         return directory?.FullName ?? throw new DirectoryNotFoundException("worktree");
     }
     private const string Secret = "synthetic-http-access-key";

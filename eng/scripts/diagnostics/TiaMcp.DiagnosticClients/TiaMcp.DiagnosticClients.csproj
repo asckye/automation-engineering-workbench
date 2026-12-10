@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
+    <ProjectReference Include="../../../common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj" />
+    <Compile Include="../../../../content/scripts/operations/vci-watch/WatchOperations.cs" Link="WatchOperations.cs" />
+    <Compile Include="../../../../content/scripts/operations/vci-watch/WindowsProcesses.cs" Link="WindowsProcesses.cs" />
+  </ItemGroup>
+</Project>

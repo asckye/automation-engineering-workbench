@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Product FileVersion/InformationalVersion from the release property the hosts use (Version.props), so the shipped
        updater carries the release label (for example 4.0.0-beta.1); the binding identity stays AssemblyVersion 1.0.0.0. -->
-  <Import Project="$(MSBuildThisFileDirectory)../../Version.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../eng/msbuild/Version.props" />
   <PropertyGroup><AssemblyVersion>1.0.0.0</AssemblyVersion></PropertyGroup>
   <PropertyGroup>
     <OutputType>Exe</OutputType>

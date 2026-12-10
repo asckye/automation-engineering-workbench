@@ -230,7 +230,7 @@ runtime/v<发布键>/        （八个发布键相同）
 | V21 | 522 | 106 |
 <!-- generated:tool-counts:end -->
 
-交付包由 `prepare` 按 [`delivery-files.json`](../../scripts/operations/delivery-files.json) 过滤 Git 文件集，再加入清单中的运行文件，排除 `runtime/verification/`；开发源码、检查脚本和开发文档不分发，不能只复制 EXE。文件清单 `manifest/multi-version-build.json` 只在暂存目录生成，不入 Git；工具范围见[版本工具矩阵](../reference/version-tools.md)。已发布的归档保留各自记录的范围。
+交付包由 `prepare` 按 [`delivery-files.json`](../../content/scripts/operations/delivery-files.json) 过滤 Git 文件集，再加入清单中的运行文件，排除 `runtime/verification/`；开发源码、检查脚本和开发文档不分发，不能只复制 EXE。文件清单 `manifest/multi-version-build.json` 只在暂存目录生成，不入 Git；工具范围见[版本工具矩阵](../reference/version-tools.md)。已发布的归档保留各自记录的范围。
 
 以下交付路径已冻结，不能作为仓库目录整理的一部分移动：
 
@@ -810,7 +810,7 @@ stdout 只输出一份信封 JSON，诊断写 stderr；用户要求的人类可�
 | MUST：一个进程只使用一个准确的 API 身份；解析器核对所选目录和程序集身份（包括 V21 拆分的程序集）。选择发布键不转换 XML、不升级项目，也不让该版不可用的工具变得可用 | `src/Core/Protocol/Locations/TiaVersionCatalog.cs`、`eng/msbuild/TiaPublicApi.props` |
 | MUST：注册、发现、用法、桥接和被动诊断共用逐工具、逐发布键的支持表；部分动作缺 API 的工具保留，并在原生调用前对该动作返回 `UNSUPPORTED_CAPABILITY`；已知但本版不可用的名称与完全未知的名称可区分 | `src/Adapters.Contracts/Releases/PortedFamilies.cs` |
 | MUST：编译期差异只用 `eng/msbuild/TiaFeatures.props` 的特性符号表达（如过程映像服务只在 V21），适配器按精确 PublicAPI 编译八次；运行期不靠工具名或相邻版本推断能力。`TiaFeatureProfile` 选择消费方：`Adapter` 启用 `PLC_*`，`Studio` 启用 `STUDIO_*` | `eng/msbuild/TiaFeatures.props` |
-| MUST：特性符号表的任何变化都要显式审查期望差异：`check-tia-features` 在 Release 配置下求值八版 `DefineConstants`，与提交的期望比较，不还原、不编译、不加载 Siemens API；捕获只写候选文件，从不自动更新期望 | `scripts/checks/tia-feature-expectations.json` |
+| MUST：特性符号表的任何变化都要显式审查期望差异：`check-tia-features` 在 Release 配置下求值八版 `DefineConstants`，与提交的期望比较，不还原、不编译、不加载 Siemens API；捕获只写候选文件，从不自动更新期望 | `eng/scripts/checks/tia-feature-expectations.json` |
 | MUST：产品选件、许可证和对象级支持是独立于版本可用性的检查；被动的 `InitializeEnvironment` 与 `RunCapabilitySelfTest` 只检查配置、注册表形态和操作映射，不探测原生就绪，也不调用 worker；缓存的 `GetSessionState` 不能证明原生连接存活 | 宿主被动诊断 |
 | MUST：工具名不是 API 契约；参数名、预览与确认输入、信封和错误以所选宿主的 schema 和 `GetToolUsage` 为准；各版工具数量与排除项见[版本工具矩阵](../reference/version-tools.md)，工作流缺口见[功能矩阵](../../content/reference/version-feature-matrix.json) | 生成目录 |
 | MUST：新增能力同时更新类型化路由、准入、统一示例和有意义的功能检查 | 第 6.8 节 |

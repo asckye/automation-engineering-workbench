@@ -167,7 +167,7 @@ def main():
     engine = [str(args.foundation.resolve())] + common + ['--release-key', release,
         '--engine-worker', str(args.engine.resolve()), '--engine-catalog', str(args.engine.with_name('tool-catalog.json').resolve())]
     if args.public_api:
-        sys.path.insert(0, str(ROOT / 'scripts/checks'))
+        sys.path.insert(0, str(ROOT / 'eng/scripts/checks'))
         from importlib import import_module
         installation = import_module('Test-ResourceDiscovery').sdk_only_installation(
             args.public_api, int(release), args.output.parent / (args.output.stem + '-installation'))

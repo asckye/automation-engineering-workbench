@@ -17,7 +17,7 @@ public sealed class AuditPdfReportBlocksTests
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
         };
         foreach (string argument in new[] { "-I", "-X", "utf8", "-c", Script,
-            Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "scripts", "ecosystem", "plc_tools_bridge.py"), report.ToJsonString() })
+            Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "content", "scripts", "ecosystem", "plc_tools_bridge.py"), report.ToJsonString() })
             start.ArgumentList.Add(argument);
         using var process = Process.Start(start)!;
         var error = process.StandardError.ReadToEndAsync();

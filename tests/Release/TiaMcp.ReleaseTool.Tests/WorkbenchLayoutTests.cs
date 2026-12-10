@@ -100,7 +100,7 @@ public sealed class WorkbenchLayoutTests
         // approval audit's one legacy ledger path (it reads revisions from before the move).
         var history = new Dictionary<string, int>(StringComparer.Ordinal)
         {
-            [DeliveryRules.PolicyPath] = 1,
+            [PackageMap.Load(root).ToSource(DeliveryRules.PolicyPath)] = 1,
             ["eng/release/StaticChecks/CheckChangeApprovals.cs"] = 1,
             ["tests/Release/TiaMcp.ReleaseTool.Tests/Vectors/Scorecard/review-subjects.txt"] = 1,
             // The progress log and ADR 0056 are dated records that describe the move itself; the counts are frozen at the move,
@@ -108,7 +108,7 @@ public sealed class WorkbenchLayoutTests
             ["docs/plan/progress.md"] = 4,
             ["docs/standards/decisions/0056-architecture-blueprint-refactor.md"] = 1
         };
-        var prefixes = JsonNode.Parse(File.ReadAllText(Path.Combine(root, DeliveryRules.PolicyPath)))!["legacyCleanup"]!["prefixes"]!.AsArray();
+        var prefixes = JsonNode.Parse(File.ReadAllText(DeliveryRules.PolicyFile(root)))!["legacyCleanup"]!["prefixes"]!.AsArray();
         Assert.Contains(old + "/", prefixes.Select(prefix => (string?)prefix));
         var offenders = new List<string>();
         foreach (var path in tracked)

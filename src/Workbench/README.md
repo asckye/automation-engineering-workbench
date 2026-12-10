@@ -22,7 +22,7 @@ From a clean repository, use the [release manual](../../docs/manuals/release.md)
 dotnet run --project eng/release -- prepare -Version <version> -BuildOnly -PublicApiRoot <eight-version-sdk-root> -Python <absolute-python.exe>
 ```
 
-Match `<version>` to `Version.props`. This mode is available on any branch and builds the desktop into `runtime/studio`; it does not create a publishable candidate. To build only the GUI for local development:
+Match `<version>` to `eng/msbuild/Version.props`. This mode is available on any branch and builds the desktop into `runtime/studio`; it does not create a publishable candidate. To build only the GUI for local development:
 
 ```powershell
 dotnet build src/Workbench/App/TiaOpenness.Gui.csproj -c Debug

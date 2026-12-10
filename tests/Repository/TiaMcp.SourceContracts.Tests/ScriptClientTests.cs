@@ -247,7 +247,7 @@ public sealed class ScriptClientTests
             "ImportTechnologyObjectsFromDirectory InvokeObject InvokeService ManageOnlineDriveFunctions SeedProjectFromReference SetDeviceItemAttribute " +
             "SetOpcUaInterfaceEnabled SetPlcCpuSettings SetPlcWatchTableModifyValue SetUnifiedHmiButtonEventScriptCode SetUnifiedHmiRuntimeState").Split(' '), StringComparer.Ordinal);
         int writes = 0, reads = 0;
-        var directory = Path.Combine(Repository.FindRoot(Environment.CurrentDirectory), "scripts/diagnostics/campaign/plans");
+        var directory = Path.Combine(Repository.FindRoot(Environment.CurrentDirectory), "eng/scripts/diagnostics/campaign/plans");
         foreach (string file in Directory.GetFiles(directory, "plan_*.json"))
         foreach (var row in JsonNode.Parse(File.ReadAllText(file))!.AsArray())
         {
@@ -324,7 +324,7 @@ public sealed class ScriptClientTests
     public void FrozenPlansHaveOnlyConfiguredExportRoots()
     {
         var root = Repository.FindRoot(Environment.CurrentDirectory);
-        var files = Directory.GetFiles(Path.Combine(root, "scripts/diagnostics/campaign/plans"), "plan_*.json");
+        var files = Directory.GetFiles(Path.Combine(root, "eng/scripts/diagnostics/campaign/plans"), "plan_*.json");
         Assert.Equal(21, files.Length); var count = 0;
         var exportRoot = Campaign.ExportRoot(new JsonObject { ["bundleRoot"] = "C:\\bundle" }, "fixture");
         Assert.Equal("C:/bundle/exports/fixture", exportRoot);
@@ -342,7 +342,8 @@ public sealed class ScriptClientTests
     public void HistoricalLedgerHandlesNullSuccessAndChecksExactBytes()
     {
         var root = Path.Combine(Repository.FindRoot(Environment.CurrentDirectory), "bin-build", "ledger-fixture-" + Guid.NewGuid().ToString("N"));
-        var campaign = Path.Combine(root, "scripts/diagnostics/campaign"); Directory.CreateDirectory(Path.Combine(campaign, "ledger")); Directory.CreateDirectory(Path.Combine(root, "manifest"));
+        var campaign = Path.Combine(root, "eng/scripts/diagnostics/campaign"); Directory.CreateDirectory(Path.Combine(campaign, "ledger"));
+        Directory.CreateDirectory(Path.Combine(root, "manifest"));
         try
         {
             File.WriteAllText(Path.Combine(root, "manifest/tools-list.json"), "{\"tools\":[{\"name\":\"ReadFixture\",\"domain\":\"Fixture\"}]}");

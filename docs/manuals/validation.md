@@ -59,7 +59,7 @@ dotnet test tests/WorkerChannel/TiaMcp.WorkerChannel.Tests/TiaMcp.WorkerChannel.
 
 ### 检查变更审批
 
-`check-loosening` 对比 merge-base 与当前工作树，包含已提交、暂存、未暂存和未跟踪文件。它检查测试删除、跳过、断言删除、`#if false`、测试编译排除、套件过滤缩小、套件最低通过数和最大跳过数，以及五份棘轮基线增长。C# 测试按成员名或相同方法体跨文件匹配，正常跨项目移动和只改方法名不会报告删除；改为非源码扩展名或移到未被测试工程编译的目录则按文件删除报告。测试工程只取 tests/test-suites.json 注册的项目，范围静态读取工程文件和可解析的本地导入、默认源码目录、显式 Include/Remove/Exclude。整份测试或检查源码文件删除只产生一项报告。项目/props 文件移动不视为测试源码删除，注册套件消失仍报告。`InlineData`、`MemberData` 属性和直接 `TheoryData` 初始化行、Add 调用按断言检查；行重排不算删除。tests/ 与 scripts/ 中的 C# 方法体及顶层程序 `Check(...)`、`check(...)` 按断言检查，src/ 中的同名调用不按断言检查。Python 的函数体和全局语句中的 assert、require/check 调用也检查。只有顶层关系式的常量上限或下限收紧才免报；嵌套表达式内部的数字变化仍报告。对于下限型 Check，逐个比较所有直接数值参数，任意位置的数值降低或数值参数消失都报告。正向断言保留原条件并新增合取条件不误报，删除合取条件会报告；平台覆盖值按原有继承值比较，新增覆盖也不能降低门槛。数值检测只覆盖维护的明确位置：`MergeCheck.CheckResult`、`PlcReleaseChecks.BuildReleaseCountRules`、`PrepareChecks.RequirePreparedFoundationApproval` 的下限，`SuiteHang.Timeout`、`PublicationBudget.RemainingMilliseconds` 和 xUnit `Timeout` 的上限；Python 检查脚本中命名的 timeout、min/max（含 minimum/maximum）、threshold/margin/budget 参数及其命令行默认值也检查。C# 数值按成员身份及出现顺序比较，删除尾部数值也报告门槛删除；修改错误消息不再掩盖数值放宽。
+`check-loosening` 对比 merge-base 与当前工作树，包含已提交、暂存、未暂存和未跟踪文件。它检查测试删除、跳过、断言删除、`#if false`、测试编译排除、套件过滤缩小、套件最低通过数和最大跳过数，以及五份棘轮基线增长。C# 测试按成员名或相同方法体跨文件匹配，正常跨项目移动和只改方法名不会报告删除；改为非源码扩展名或移到未被测试工程编译的目录则按文件删除报告。测试工程只取 tests/test-suites.json 注册的项目，范围静态读取工程文件和可解析的本地导入、默认源码目录、显式 Include/Remove/Exclude。整份测试或检查源码文件删除只产生一项报告。项目/props 文件移动不视为测试源码删除，注册套件消失仍报告。`InlineData`、`MemberData` 属性和直接 `TheoryData` 初始化行、Add 调用按断言检查；行重排不算删除。tests/、eng/scripts/ 与 content/scripts/ 中的 C# 方法体及顶层程序 `Check(...)`、`check(...)` 按断言检查，src/ 中的同名调用不按断言检查。Python 的函数体和全局语句中的 assert、require/check 调用也检查。只有顶层关系式的常量上限或下限收紧才免报；嵌套表达式内部的数字变化仍报告。对于下限型 Check，逐个比较所有直接数值参数，任意位置的数值降低或数值参数消失都报告。正向断言保留原条件并新增合取条件不误报，删除合取条件会报告；平台覆盖值按原有继承值比较，新增覆盖也不能降低门槛。数值检测只覆盖维护的明确位置：`MergeCheck.CheckResult`、`PlcReleaseChecks.BuildReleaseCountRules`、`PrepareChecks.RequirePreparedFoundationApproval` 的下限，`SuiteHang.Timeout`、`PublicationBudget.RemainingMilliseconds` 和 xUnit `Timeout` 的上限；Python 检查脚本中命名的 timeout、min/max（含 minimum/maximum）、threshold/margin/budget 参数及其命令行默认值也检查。C# 数值按成员身份及出现顺序比较，删除尾部数值也报告门槛删除；修改错误消息不再掩盖数值放宽。
 
 实现者不能批准自己的发现。任务说明应在实现前列出计划修改的断言、阈值或用例及原因。主导审查者将当前发现逐项与该说明核对，确认没有超出已批准范围后记录；`-Reason` 必填且不得为空，应写任务说明或维护者决定的名称。它是审查引用，不代表工具能验证决定内容。示例：
 
@@ -130,14 +130,14 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `operator-host` | 68 | 0 |
 | `generation-planning` | 260 | 0 |
 | `generation-model` | 329 | 0 |
-| `release-tool` | 858 | 0 |
-| `kept-code` | 5,160 | 0 |
+| `release-tool` | 866 | 0 |
+| `kept-code` | 5,162 | 0 |
 | `version-policy` | 10 | 0 |
 | `write-guard` | 8 | 0 |
 | `crash-evidence` | 7 | 0 |
-| `updater` | 47 | 0 |
-| `foundation` | 27,861 | 1 |
-| `foundation-api` | 28,897 | 1 |
+| `updater` | 49 | 0 |
+| `foundation` | 27,866 | 1 |
+| `foundation-api` | 28,902 | 1 |
 | `software-read` | 258 | 0 |
 | `special-export-shape` | 12 | 0 |
 | `device-add` | 116 | 0 |
@@ -164,8 +164,8 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `plc-exchange-worker-v21` | 128 | 0 |
 | `shared-lifecycle-plc` | 46 | 0 |
 | `worker-progress-foundation` | 3 | 0 |
-| `studio-core` | 555 | 0 |
-| `studio-gui` | 2,899 | 4 |
+| `studio-core` | 557 | 0 |
+| `studio-gui` | 2,900 | 4 |
 | `configuration-page` | 517 | 0 |
 
 ### 保留检查的执行位置

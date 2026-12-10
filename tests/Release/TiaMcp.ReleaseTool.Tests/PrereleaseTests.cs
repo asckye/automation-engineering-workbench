@@ -12,7 +12,8 @@ public sealed partial class PrereleaseTests
         get
         {
             for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
-                if (File.Exists(Path.Combine(directory.FullName, "Version.props")) && Directory.Exists(Path.Combine(directory.FullName, "eng/release"))) return directory.FullName;
+                if (File.Exists(Path.Combine(directory.FullName, "eng/msbuild/Version.props")) && Directory.Exists(Path.Combine(directory.FullName,
+                    "eng/release"))) return directory.FullName;
             throw new DirectoryNotFoundException("repository root");
         }
     }
@@ -69,16 +70,21 @@ public sealed partial class PrereleaseTests
     public void VersionPropsCarriesOneSourceSplitIntoReleaseAndPrerelease()
     {
         var directory = Directory.CreateTempSubdirectory("p890-props-").FullName;
+        Directory.CreateDirectory(Path.Combine(directory, "eng/msbuild"));
         try
         {
-            File.WriteAllText(Path.Combine(directory, "Version.props"), "<Project><PropertyGroup><TiaMcpRelease>4.0.0</TiaMcpRelease><TiaMcpPrerelease>beta.1</TiaMcpPrerelease></PropertyGroup></Project>");
+            File.WriteAllText(Path.Combine(directory, "eng/msbuild/Version.props"),
+                "<Project><PropertyGroup><TiaMcpRelease>4.0.0</TiaMcpRelease><TiaMcpPrerelease>beta.1</TiaMcpPrerelease></PropertyGroup></Project>");
             Assert.Equal("4.0.0-beta.1", ReleaseVersions.ReadLabel(directory));
             Assert.Equal("4.0.0.0", ReleaseVersions.ReadVersionProps(directory).FileVersion);
-            File.WriteAllText(Path.Combine(directory, "Version.props"), "<Project><PropertyGroup><TiaMcpRelease>4.0.0</TiaMcpRelease><TiaMcpPrerelease></TiaMcpPrerelease></PropertyGroup></Project>");
+            File.WriteAllText(Path.Combine(directory, "eng/msbuild/Version.props"),
+                "<Project><PropertyGroup><TiaMcpRelease>4.0.0</TiaMcpRelease><TiaMcpPrerelease></TiaMcpPrerelease></PropertyGroup></Project>");
             Assert.Equal("4.0.0", ReleaseVersions.ReadLabel(directory));
-            File.WriteAllText(Path.Combine(directory, "Version.props"), "<Project><PropertyGroup><TiaMcpRelease>4.0.0</TiaMcpRelease></PropertyGroup></Project>");
+            File.WriteAllText(Path.Combine(directory, "eng/msbuild/Version.props"),
+                "<Project><PropertyGroup><TiaMcpRelease>4.0.0</TiaMcpRelease></PropertyGroup></Project>");
             Assert.Equal("4.0.0", ReleaseVersions.ReadLabel(directory));
-            File.WriteAllText(Path.Combine(directory, "Version.props"), "<Project><PropertyGroup><TiaMcpRelease>4.0.0</TiaMcpRelease><TiaMcpPrerelease>feature-x</TiaMcpPrerelease></PropertyGroup></Project>");
+            File.WriteAllText(Path.Combine(directory, "eng/msbuild/Version.props"),
+                "<Project><PropertyGroup><TiaMcpRelease>4.0.0</TiaMcpRelease><TiaMcpPrerelease>feature-x</TiaMcpPrerelease></PropertyGroup></Project>");
             Assert.Throws<ReleaseException>(() => ReleaseVersions.ReadVersionProps(directory));
         }
         finally { Directory.Delete(directory, true); }
@@ -87,7 +93,7 @@ public sealed partial class PrereleaseTests
     [Fact]
     public void RepositoryVersionPropsKeepsTheNumericAssemblyVersions()
     {
-        var text = File.ReadAllText(Path.Combine(Root, "Version.props"));
+        var text = File.ReadAllText(Path.Combine(Root, "eng/msbuild/Version.props"));
         Assert.Contains("<AssemblyVersion>$(TiaMcpRelease)</AssemblyVersion>", text, StringComparison.Ordinal);
         Assert.Contains("<FileVersion>$(TiaMcpRelease).0</FileVersion>", text, StringComparison.Ordinal);
         Assert.Contains("<InformationalVersion>$(TiaMcpReleaseLabel)</InformationalVersion>", text, StringComparison.Ordinal);
@@ -110,14 +116,17 @@ public sealed partial class PrereleaseTests
     public void RepositoryChangelogCheckComparesTheFullLabel()
     {
         var directory = Directory.CreateTempSubdirectory("p890-changelog-").FullName;
+        Directory.CreateDirectory(Path.Combine(directory, "eng/msbuild"));
         try
         {
-            File.WriteAllText(Path.Combine(directory, "Version.props"), "<Project><PropertyGroup><TiaMcpRelease>4.0.0</TiaMcpRelease><TiaMcpPrerelease>beta.1</TiaMcpPrerelease></PropertyGroup></Project>");
+            File.WriteAllText(Path.Combine(directory, "eng/msbuild/Version.props"),
+                "<Project><PropertyGroup><TiaMcpRelease>4.0.0</TiaMcpRelease><TiaMcpPrerelease>beta.1</TiaMcpPrerelease></PropertyGroup></Project>");
             File.WriteAllText(Path.Combine(directory, "CHANGELOG.md"), "## [4.0.0-beta.1] - 2026-10-21\n## [3.3.0]\n");
             Assert.Empty(RepositoryChecks.ChangelogErrors(directory));
             File.WriteAllText(Path.Combine(directory, "CHANGELOG.md"), "## [4.0.0] - 2026-10-21\n## [3.3.0]\n");
             Assert.Single(RepositoryChecks.ChangelogErrors(directory));
-            File.WriteAllText(Path.Combine(directory, "Version.props"), "<Project><PropertyGroup><TiaMcpRelease>3.3.0</TiaMcpRelease><TiaMcpPrerelease></TiaMcpPrerelease></PropertyGroup></Project>");
+            File.WriteAllText(Path.Combine(directory, "eng/msbuild/Version.props"),
+                "<Project><PropertyGroup><TiaMcpRelease>3.3.0</TiaMcpRelease><TiaMcpPrerelease></TiaMcpPrerelease></PropertyGroup></Project>");
             File.WriteAllText(Path.Combine(directory, "CHANGELOG.md"), "## [4.0.0-beta.1] - draft\n## [3.3.0]\n");
             Assert.Single(RepositoryChecks.ChangelogErrors(directory));
         }

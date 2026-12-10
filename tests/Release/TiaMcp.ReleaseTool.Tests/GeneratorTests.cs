@@ -605,7 +605,7 @@ public sealed class GeneratorTests
         var audits = Source(Root, "eng/release/Generators/CatalogAudits.cs");
         Assert.DoesNotContain("results[\"manifest/version-tools.json\"]", audits);
         Assert.DoesNotContain("results[\"docs/reference/version-tool-catalog.md\"]", audits);
-        Assert.Contains("audit-tool-usage is the only writer", Source(Root, "scripts/checks/Test-ToolUsage.py"));
+        Assert.Contains("audit-tool-usage is the only writer", Source(Root, "eng/scripts/checks/Test-ToolUsage.py"));
     }
     [Fact]
     public void UnknownTaxonomyGrammarAndCategoryDowngradeAreRefused()
@@ -734,7 +734,8 @@ public sealed class GeneratorTests
     {
         using var tree = new StaticTree();
         var (input, sdk, _) = WriteNativeAuditInputs(tree);
-        foreach (var file in Repository.GitFiles(Root, "Version.props", "src/FoundationHost/*.cs", "src/Adapters.Contracts/Releases/PortedFamilies.cs",
+        foreach (var file in Repository.GitFiles(Root, "eng/msbuild/Version.props", "src/FoundationHost/*.cs",
+            "src/Adapters.Contracts/Releases/PortedFamilies.cs",
             "src/Logic/Siemens/ToolVersionPolicy.cs", "src/Logic/ModelContextProtocol/ToolMetadata.Classifications.cs", "src/Host/Tools/Plc/PlcOfflineTools.cs",
             "src/Host/Tools/Plc/OfflineAnalysisTools.LibraryCompare.cs",
             "src/ToolPipeline/SharedToolCatalog.cs", "content/reference/tool-catalog/*.json", "manifest/history/contracts-v3/baseline/*.json"))

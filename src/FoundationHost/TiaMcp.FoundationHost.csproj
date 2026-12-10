@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="$(MSBuildThisFileDirectory)../../Version.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../eng/msbuild/Version.props" />
   <PropertyGroup>
     <RootNamespace>TiaMcp.FoundationHost</RootNamespace><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>TiaMcp.FoundationHost</AssemblyName><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
   <PropertyGroup>

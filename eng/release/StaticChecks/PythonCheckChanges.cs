@@ -61,11 +61,11 @@ internal static class PythonCheckChanges
     {
         var rows = changes.ToArray();
         var after = rows
-            .SelectMany(change => Tests(change.After ?? "", change.Path.StartsWith("scripts/checks/", StringComparison.Ordinal))
+            .SelectMany(change => Tests(change.After ?? "", CheckLoosening.CheckScript(change.Path))
                 .Select(test => (Change: change, Test: test)))
             .ToList();
         foreach (var change in rows)
-        foreach (var test in Tests(change.Before ?? "", change.OldPath.StartsWith("scripts/checks/", StringComparison.Ordinal)))
+        foreach (var test in Tests(change.Before ?? "", CheckLoosening.CheckScript(change.OldPath)))
         {
             int match = after.FindIndex(candidate => candidate.Test.Nested == test.Nested && candidate.Test.Name == test.Name);
             string Body(string text) => Regex.Replace(text, @"^(\s*(?:async\s+)?def)\s+\w+", "$1 _");
@@ -95,9 +95,9 @@ internal static class PythonCheckChanges
         foreach (var change in rows.Where(change => change.After != null))
         {
             var oldMarkers =
-                UnscopedSkips(change.Before ?? "", Tests(change.Before ?? "", change.OldPath.StartsWith("scripts/checks/", StringComparison.Ordinal)));
+                UnscopedSkips(change.Before ?? "", Tests(change.Before ?? "", CheckLoosening.CheckScript(change.OldPath)));
             foreach (var (marker, count) in UnscopedSkips(change.After!,
-                        Tests(change.After!, change.Path.StartsWith("scripts/checks/", StringComparison.Ordinal))))
+                        Tests(change.After!, CheckLoosening.CheckScript(change.Path))))
                 for (int index = oldMarkers.GetValueOrDefault(marker); index < count; index++)
                     findings.Add(new(change.Path, "test-skipped", "python-marker:" + CheckLoosening.Hash(marker) + ":" + (index + 1),
                         "Added class/module Python skip: " + marker));

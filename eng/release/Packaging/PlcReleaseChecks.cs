@@ -39,7 +39,7 @@ internal static partial class ReleaseCommands
         return systemTemp;
     }
 
-    internal static readonly string[] PlcReleaseFilePrograms = ["scripts/checks/Test-CampaignInputs.cs"];
+    internal static readonly string[] PlcReleaseFilePrograms = ["eng/scripts/checks/Test-CampaignInputs.cs"];
     internal const string PlcReleaseSystemTempVariable = "TIA_MCP_CHECK_SYSTEM_TEMP_ROOT";
 
     internal static void InstallReleasePlcWorker(string root, string key)

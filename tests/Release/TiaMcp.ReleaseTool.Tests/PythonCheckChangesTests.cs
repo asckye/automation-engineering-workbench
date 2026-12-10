@@ -21,6 +21,7 @@ public sealed class PythonCheckChangesTests
 
     [Theory]
     [InlineData("scripts/checks/transport.py", "check_outer")]
+    [InlineData("eng/scripts/checks/transport.py", "check_outer")]
     [InlineData("tests/test_transport.py", "test_outer")]
     public void Each_removed_assertion_belongs_to_its_innermost_function(string path, string outer)
     {
@@ -62,6 +63,24 @@ public sealed class PythonCheckChangesTests
         const string after = "def test_connected():\n    def probe():\n        assert ready\n";
         var finding = Assert.Single(CheckLoosening.Scan([new(path, path, before, after)]));
         Assert.Equal("test_connected:" + CheckLoosening.Hash("assert ready") + ":1", finding.Identifier);
+    }
+
+    // Check scripts moved from scripts/checks/ to eng/scripts/checks/ (6A-3): the move itself is clean, and every rule that
+    // applied to the old folder (assertions, limits, deletion) applies to the new one.
+    [Fact]
+    public void Check_scripts_under_eng_scripts_keep_every_check_script_rule()
+    {
+        const string old = "scripts/checks/transport.py", moved = "eng/scripts/checks/transport.py";
+        const string source = "TIMEOUT = 30\ndef check_ready(result):\n    assert result.ready\n";
+        Assert.Empty(CheckLoosening.Scan([new(moved, old, source, source)]));
+        var loosened = Assert.Single(CheckLoosening.Scan([new(moved, old, source, source.Replace("    assert result.ready\n", "    pass\n"))]));
+        Assert.Equal(("assertion-removed", old), (loosened.Kind, loosened.Path));
+        Assert.StartsWith("check_ready:", loosened.Identifier, StringComparison.Ordinal);
+        Assert.Single(CheckLoosening.Scan([new(moved, moved, source, source.Replace("    assert result.ready\n", "    pass\n"))]),
+            finding => finding.Kind == "assertion-removed");
+        Assert.NotEmpty(CheckLoosening.Scan([new(moved, moved, source, source.Replace("TIMEOUT = 30", "TIMEOUT = 60"))]));
+        Assert.Contains(CheckLoosening.Scan([new(moved, moved, source, null)]), finding => finding.Kind == "check-file-deleted");
+        Assert.Contains(CheckLoosening.Scan([new("eng/notes/transport.py", moved, source, source)]), finding => finding.Kind == "check-file-deleted");
     }
 
     [Fact]

@@ -100,9 +100,9 @@ namespace TiaMcp.Core.Protocol.Locations
                 || !TiaVersionCatalog.Runnable.Any(v => string.Equals(v.RuntimeDirectory, directory.Name, StringComparison.OrdinalIgnoreCase)))
                 return null;
             // A checkout's own runtime/vK (release chain, check-all) is a development layout, not an installed bundle:
-            // only a package places the updater in runtime/tools, and no package carries Version.props (the package-mode
-            // rule of prepare). Packages are unaffected; the development layout answers like the bin layout.
-            if (!File.Exists(Combine(root, RelativePath(BundleResource.Updater))) && File.Exists(Combine(root, "Version.props")))
+            // only a package places the updater in runtime/tools, and no package carries the package map or eng/msbuild/Version.props
+            // (the package-mode rule of prepare). Packages are unaffected; the development layout answers like the bin layout.
+            if (!File.Exists(Combine(root, RelativePath(BundleResource.Updater))) && IsCheckoutFolder(root))
                 return null;
             RequirePath(root, "manifest/delivery.json");
             return root;
@@ -153,7 +153,7 @@ namespace TiaMcp.Core.Protocol.Locations
 
         // A source checkout keeps these package folders under content/ (eng/release/package-map.json rows; a release-tool
         // test pins this literal to them). Installed packages carry them at the root.
-        private static readonly string[] ContentFolders = { "templates", "hooks", "plugin", "reference" };
+        private static readonly string[] ContentFolders = { "templates", "hooks", "plugin", "reference", "scripts/ecosystem", "scripts/operations" };
 
         // The package map is the development marker: the mapping depends on it and no package ever carried it
         // (older packages did ship TiaPortalOpenness.slnx, so the solution file cannot mark a checkout).
@@ -414,12 +414,20 @@ namespace TiaMcp.Core.Protocol.Locations
             // Git worktrees use a .git file; source archives may have no Git metadata.
             for (var directory = new DirectoryInfo(root); directory != null; directory = directory.Parent)
                 if (Directory.Exists(Path.Combine(directory.FullName, ".git")) || File.Exists(Path.Combine(directory.FullName, ".git"))
+                    || IsCheckoutFolder(directory.FullName)
+                    // A source archive may also carry Version.props at its root.
                     || (File.Exists(Path.Combine(directory.FullName, "CLAUDE.md"))
                         && File.Exists(Path.Combine(directory.FullName, "Version.props"))
                         && Directory.Exists(Path.Combine(directory.FullName, "src")))
                     || (File.Exists(Path.Combine(directory.FullName, "Version.props"))
                         && File.Exists(Path.Combine(directory.FullName, "src", "Workbench", "App", "TiaOpenness.Gui.csproj")))) return true;
             return false;
+        }
+
+        // A source tree without Git metadata: the package map or the version source, neither of which any package carries.
+        private static bool IsCheckoutFolder(string root)
+        {
+            return IsDevelopmentRoot(root) || File.Exists(Path.Combine(root, "eng", "msbuild", "Version.props"));
         }
 
         private static bool SameRoot(string candidate, string root)

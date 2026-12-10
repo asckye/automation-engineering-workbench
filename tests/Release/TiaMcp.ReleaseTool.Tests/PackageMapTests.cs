@@ -70,7 +70,8 @@ public sealed class PackageMapTests
         Assert.True(PackageMap.IsDevelopmentRoot(Root));
         var map = PackageMap.Load(Root);
         Assert.Equal(new[] { ("content/templates/", "templates/"), ("content/hooks/", "hooks/"), ("content/plugin/", "plugin/"),
-            ("content/reference/", "reference/") }, map.Rows);
+            ("content/reference/", "reference/"), ("content/scripts/ecosystem/", "scripts/ecosystem/"),
+            ("content/scripts/operations/", "scripts/operations/") }, map.Rows);
         var tracked = Repository.GitFiles(Root);
         Assert.Empty(map.Errors(tracked));
         var rules = DeliveryRules.Load(Root);
@@ -209,5 +210,27 @@ public sealed class PackageMapTests
         Assert.NotNull(DocumentationLinks.AnchorError(readme, "../docs/guide.md#missing", locate));
         // A package keeps no map: the same document reads as a package path there.
         Assert.Same(PackageMap.Identity, PackageMap.Load(Path.Combine(tree.Root, "docs")));
+    }
+
+    [Fact]
+    public void Archived_documents_follow_the_moved_developer_scripts_and_version_source()
+    {
+        using var tree = new StaticTree();
+        tree.Write(PackageMap.MapPath, Map(("content/templates/", "templates/")));
+        tree.Write("eng/scripts/checks/Test-Example.py", "fixture");
+        tree.Write("eng/scripts/README.md", "fixture");
+        tree.Write("eng/msbuild/Version.props", "<Project />");
+        var archived = tree.Write("docs/archive/development/old.md", "fixture");
+        var developer = tree.Write("docs/standards/x.md", "fixture");
+        var map = PackageMap.Load(tree.Root);
+        Func<string, bool> delivered = _ => false;
+        foreach (var link in new[] { "../../../scripts/checks/Test-Example.py", "../../../scripts/checks", "../../../scripts/README.md",
+                     "../../../Version.props" })
+            Assert.Null(RepositoryChecks.LocalTarget(tree.Root, archived, link, map, delivered));
+        Assert.NotNull(RepositoryChecks.LocalTarget(tree.Root, archived, "../../../scripts/checks/Missing.py", map, delivered));
+        Assert.NotNull(RepositoryChecks.LocalTarget(tree.Root, archived, "../../../scripts/ecosystem/bridge.py", map, delivered));
+        // Current documents link by today's checkout path only.
+        Assert.NotNull(RepositoryChecks.LocalTarget(tree.Root, developer, "../../scripts/checks/Test-Example.py", map, delivered));
+        Assert.Null(RepositoryChecks.LocalTarget(tree.Root, developer, "../../eng/scripts/checks/Test-Example.py", map, delivered));
     }
 }

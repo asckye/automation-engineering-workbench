@@ -366,7 +366,7 @@ public sealed class PrepareChecksTests
     public void ApprovalReadinessSelectsThePackagedWorkerOrTheExistingDefault(bool packaged)
     {
         using var tree = new StaticTree();
-        var script = Path.Combine(Repository.FindRoot(), "scripts/checks/Test-ReleaseApprovalGate.py");
+        var script = Path.Combine(Repository.FindRoot(), "eng/scripts/checks/Test-ReleaseApprovalGate.py");
         const string code = """
             import contextlib, importlib.util, sys
             from pathlib import Path
@@ -402,7 +402,7 @@ public sealed class PrepareChecksTests
                  patch.object(gate.resources, 'sdk_only_installation', lambda *a: directory):
                 report = gate.run_engine(args)
             assert report['checksPassed'] == report['checksExpected'] == 8
-            expected = worker if packaged else script.parents[2] / 'src/PlcWorker/bin/21/Release/net48/TiaMcp.PlcWorker.21.exe'
+            expected = worker if packaged else script.parents[3] / 'src/PlcWorker/bin/21/Release/net48/TiaMcp.PlcWorker.21.exe'
             assert calls[-1]['plc_worker'] == expected, (calls[-1]['plc_worker'], expected)
             assert calls[-1]['sdk_ready'] is False
             assert all(call['plc_worker'] == args.plc_worker for call in calls[:2])

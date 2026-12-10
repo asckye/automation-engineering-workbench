@@ -168,7 +168,7 @@ public sealed class MergeCheckTests
     private static MergeCheck.Plan Select(string[] paths, JsonObject? catalog = null,
         Dictionary<string, HashSet<string>>? closures = null, bool all = false, Func<string, string, bool>? mentions = null) =>
         MergeCheck.Select(paths, all, catalog ?? Catalog(), closures ?? new(), mentions ?? ((_, _) => false),
-            ["scripts/checks/a.cs"], "dotnet", "python", "sdk", "output");
+            ["eng/scripts/checks/a.cs"], "dotnet", "python", "sdk", "output");
 
     [Theory]
     [InlineData("src/FoundationHost/FoundationTools.cs", true)]
@@ -177,8 +177,8 @@ public sealed class MergeCheckTests
     [InlineData("eng/release/Packaging/PrepareContents.cs", true)]
     [InlineData("eng/release/TrendNotice.cs", false)]
     [InlineData("tests/FoundationHost/TiaMcp.Engine.Harness/TestApproval.cs", false)]
-    [InlineData("scripts/checks/Test-ReleaseApprovalGate.py", false)]
-    [InlineData("scripts/checks/Test-ResourceDiscovery.py", false)]
+    [InlineData("eng/scripts/checks/Test-ReleaseApprovalGate.py", false)]
+    [InlineData("eng/scripts/checks/Test-ResourceDiscovery.py", false)]
     [InlineData("eng/release/ApprovalChecks.cs", true)]
     [InlineData("eng/release/Packaging/PrepareBuild.cs", true)]
     [InlineData("eng/release/Packaging/TiaReleaseMatrix.cs", true)]
@@ -212,6 +212,8 @@ public sealed class MergeCheckTests
     [InlineData("eng/release/StaticChecks/New.cs")]
     [InlineData("eng/release/Generators/New.cs")]
     [InlineData("eng/release/Scorecard/New.cs")]
+    [InlineData("eng/scripts/checks/New.py")]
+    [InlineData("eng/scripts/diagnostics/New.cs")]
     public void ReleaseToolFoldersSelectTheReleaseToolSuiteWithoutGoingWide(string path)
     {
         var plan = Select([path]);
@@ -640,6 +642,8 @@ public sealed class MergeCheckTests
     [InlineData("third_party/library/source.cs")]
     [InlineData("scripts/ecosystem/tool.py")]
     [InlineData("scripts/operations/tool.py")]
+    [InlineData("content/scripts/ecosystem/tool.py")]
+    [InlineData("content/scripts/operations/tool.py")]
     [InlineData("templates/standards/tiamcp.basic/README.md")]
     [InlineData("content/templates/standards/tiamcp.basic/README.md")]
     [InlineData("content/hooks/hooks.json")]
@@ -668,6 +672,7 @@ public sealed class MergeCheckTests
     [InlineData("NuGet.Config")]
     [InlineData(".editorconfig")]
     [InlineData("Version.props")]
+    [InlineData("eng/msbuild/Version.props")]
     [InlineData("TiaPortalOpenness.slnx")]
     [InlineData("tests/test-suites.json")]
     [InlineData("src/Shared/Adapter.Sources.props")]
@@ -683,7 +688,7 @@ public sealed class MergeCheckTests
         Assert.True(plan.Table);
         Assert.Contains(MergeCheck.ConfigurationProject, plan.Builds.Keys);
         Assert.Contains(MergeCheck.DiagnosticsProject, plan.Builds.Keys);
-        Assert.Contains("file:scripts/checks/a.cs", plan.Builds.Keys);
+        Assert.Contains("file:eng/scripts/checks/a.cs", plan.Builds.Keys);
     }
 
     [Fact]
@@ -808,26 +813,26 @@ public sealed class MergeCheckTests
     }
 
     [Theory]
-    [InlineData("scripts/checks/Test-CampaignInputs.py")]
-    [InlineData("scripts/checks/Test-CampaignInputs.cs")]
+    [InlineData("eng/scripts/checks/Test-CampaignInputs.py")]
+    [InlineData("eng/scripts/checks/Test-CampaignInputs.cs")]
     public void CampaignSelfTestsAlwaysBuildTheValidator(string path)
     {
         var plan = Select([path]);
         Assert.False(plan.Wide);
-        Assert.Contains(path, plan.Builds["file:scripts/checks/Test-CampaignInputs.cs"]);
+        Assert.Contains(path, plan.Builds["file:eng/scripts/checks/Test-CampaignInputs.cs"]);
         Assert.Contains(plan.Checks, job => job.Name == "campaign-self-test");
         Assert.Contains(plan.Checks, job => job.Name == "campaign-validator-self-test");
     }
 
     [Theory]
-    [InlineData("scripts/checks/Test-FoundationTransport.py")]
-    [InlineData("scripts/checks/Test-ResourceDiscovery.py")]
+    [InlineData("eng/scripts/checks/Test-FoundationTransport.py")]
+    [InlineData("eng/scripts/checks/Test-ResourceDiscovery.py")]
     [InlineData("Directory.Build.props")]
     public void TransportClientChangesSelectLoopbackSelfTests(string path)
     {
         var plan = Select([path]);
         var check = Assert.Single(plan.Checks, job => job.Name == "Test-FoundationTransport");
-        Assert.Equal(new[] { "scripts/checks/Test-FoundationTransport.py", "--self-test" }, check.Arguments);
+        Assert.Equal(new[] { "eng/scripts/checks/Test-FoundationTransport.py", "--self-test" }, check.Arguments);
         Assert.Contains(plan.Checks, job => job.Name == "foundation-transport");
         Assert.Contains(plan.Checks, job => job.Name == "foundation-transport-plc");
         Assert.Contains(plan.Checks, job => job.Name == "stdio-framing");
@@ -841,9 +846,9 @@ public sealed class MergeCheckTests
     [InlineData("src/Shared/ProgressHeartbeat.cs")]
     [InlineData("src/Host/Pipeline/ProgressHeartbeat.cs")]
     [InlineData("tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture/Program.cs")]
-    [InlineData("scripts/checks/Test-FoundationTransport.py")]
-    [InlineData("scripts/checks/Test-ResourceDiscovery.py")]
-    [InlineData("scripts/checks/Test-StdioFraming.py")]
+    [InlineData("eng/scripts/checks/Test-FoundationTransport.py")]
+    [InlineData("eng/scripts/checks/Test-ResourceDiscovery.py")]
+    [InlineData("eng/scripts/checks/Test-StdioFraming.py")]
     [InlineData("src/Adapters/Diagnostics/NativeCallDiagnostics.cs")]
     [InlineData("src/Adapters/Session/WorkerSessionCallbacks.cs")]
     [InlineData("src/Adapters/Native/Session/SessionCallbackPrimitives.cs")]
@@ -857,7 +862,7 @@ public sealed class MergeCheckTests
         Assert.True(job.PostSuite);
         Assert.True(job.Isolated);
         Assert.DoesNotContain("--self-test", job.Arguments);
-        Assert.Equal(new[] { "scripts/checks/Test-StdioFraming.py", "--exe",
+        Assert.Equal(new[] { "eng/scripts/checks/Test-StdioFraming.py", "--exe",
             "src/FoundationHost/bin/Release/net10.0/TiaMcp.FoundationHost.exe", "--release", "19", "--iterations", "2000",
             "--output", Path.Combine("output", "stdio-framing") }, job.Arguments);
         Assert.Contains(MergeCheck.SourceHostProject, plan.Builds.Keys);
@@ -1310,7 +1315,7 @@ public sealed class MergeCheckTests
     public void EndToEndAccountsForEachFailureAndCanSucceed(string? failure, bool variant, bool foundation)
     {
         using var tree = new StaticTree();
-        foreach (var folder in new[] { "scripts", "src", "eng" }) Directory.CreateDirectory(Path.Combine(tree.Root, folder));
+        foreach (var folder in new[] { "content/scripts", "src", "eng" }) Directory.CreateDirectory(Path.Combine(tree.Root, folder));
         var sdk = WriteSdk(tree);
         var python = tree.Write("python.exe", "fixture");
         tree.Write("source.cs", "public class Source {}\n");
@@ -1375,11 +1380,11 @@ public sealed class MergeCheckTests
     public void WorkerChecksBuildFixturesAfterTheTableAndRunTransportAfterSuites()
     {
         using var tree = new StaticTree();
-        foreach (var folder in new[] { "scripts", "src", "eng" }) Directory.CreateDirectory(Path.Combine(tree.Root, folder));
+        foreach (var folder in new[] { "content/scripts", "src", "eng" }) Directory.CreateDirectory(Path.Combine(tree.Root, folder));
         var sdk = WriteSdk(tree);
         var python = tree.Write("python.exe", "fixture");
         const string source = "src/WorkerChannel/Channel.cs";
-        const string uncompiled = "scripts/checks/Uncompiled.cs";
+        const string uncompiled = "eng/scripts/checks/Uncompiled.cs";
         var compiledPath = tree.Write(source, "class Channel { }");
         var project = tree.Write("tests/one.csproj", "<Project />");
         tree.Write("tests/test-suites.json", new JsonObject { ["fixture"] = Suite("tests/one.csproj") }.ToJsonString());

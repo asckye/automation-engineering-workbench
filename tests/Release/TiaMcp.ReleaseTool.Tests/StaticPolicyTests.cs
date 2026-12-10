@@ -23,7 +23,7 @@ internal sealed class StaticTree(bool tolerateLockedCleanup = false) : IDisposab
     {
         var path = Path.Combine(Root, name);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.Copy(Path.Combine(StaticCheckVectorTests.Root, name), path, true);
+        File.Copy(Path.Combine(StaticCheckVectorTests.Root, PackageMap.Load(StaticCheckVectorTests.Root).ToSource(name)), path, true);
     }
 
     public void Dispose()
@@ -487,7 +487,7 @@ public sealed class StaticPolicyTests
         Assert.Single(RepositoryChecks.ProductNames(tree.Root, ["runtime/v21/" + old]));
         Assert.Equal(4, RepositoryChecks.ForbiddenScripts(["scripts/old.ps1", "hooks/old.PSM1", "scripts/old.bat", "scripts/old.cmd", "scripts/current.py"]).Count);
         Assert.Empty(RepositoryChecks.ForbiddenScripts(["scripts/current.py"]));
-        tree.Write("Version.props", "<Project><TiaMcpRelease>3.3.0</TiaMcpRelease></Project>");
+        tree.Write("eng/msbuild/Version.props", "<Project><TiaMcpRelease>3.3.0</TiaMcpRelease></Project>");
         tree.Write("CHANGELOG.md", "# Changes\n\n## [3.3.0] - 2026-10-03\n");
         Assert.Empty(RepositoryChecks.ChangelogErrors(tree.Root));
         tree.Write("CHANGELOG.md", "## [4.0.0] - draft\n## [3.3.0]\n");
@@ -574,9 +574,9 @@ public sealed class StaticPolicyTests
     {
         using var tree = new StaticTree();
         tree.Copy("src/Logic/ModelContextProtocol/ToolProfiles.resx");
-        tree.Write("scripts/probe." + extension, source);
+        tree.Write("eng/scripts/probe." + extension, source);
         Assert.Equal(1, ScriptToolCalls.Run(tree.Root));
-        tree.Write("scripts/probe." + extension, source.Replace("RemovedTool", "GetSessionState", StringComparison.Ordinal));
+        tree.Write("eng/scripts/probe." + extension, source.Replace("RemovedTool", "GetSessionState", StringComparison.Ordinal));
         Assert.Equal(0, ScriptToolCalls.Run(tree.Root));
     }
 

@@ -79,7 +79,7 @@ internal sealed class Scorecard(string root, string primary, string api)
 
     internal static string WriteSample(Scorecard context, Options options)
     {
-        var props = XDocument.Load(Path.Combine(context.Root, "Version.props"));
+        var props = XDocument.Load(Path.Combine(context.Root, ReleaseVersions.PropsPath));
         string release = props.Descendants("TiaMcpRelease").Single().Value;
         string suffix = props.Descendants("TiaMcpPrerelease").SingleOrDefault()?.Value ?? "";
         string seed = options.Get("Seed", release + (suffix.Length == 0 ? "" : "-" + suffix));

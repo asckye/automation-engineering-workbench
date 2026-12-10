@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="../../Version.props" />
+  <Import Project="../../eng/msbuild/Version.props" />
   <PropertyGroup>
     <AssemblyName>TiaMcp.ToolPipeline</AssemblyName>
     <RootNamespace>TiaMcp.EngineHost</RootNamespace>

@@ -2,7 +2,7 @@
   <!-- One PLC foundation worker per release; it references the single adapter project built for the same TiaReleaseKey. -->
   <!-- Product FileVersion/InformationalVersion from the release property the hosts use (Version.props);
        the binding identity stays AssemblyVersion 1.0.0.0. -->
-  <Import Project="$(MSBuildThisFileDirectory)../../Version.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../eng/msbuild/Version.props" />
   <PropertyGroup><AssemblyVersion>1.0.0.0</AssemblyVersion></PropertyGroup>
   <PropertyGroup>
     <RootNamespace>TiaMcp.PlcWorker</RootNamespace>

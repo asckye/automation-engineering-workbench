@@ -182,7 +182,7 @@ public sealed class HostCliTests : IDisposable
 
     // TiaMcpRelease is the numeric X.Y.Z; a pre-release label (TiaMcpPrerelease) never reaches the file version.
     private static string CurrentRelease() =>
-        (string?)System.Xml.Linq.XDocument.Load(Path.Combine(Root(), "Version.props")).Root?.Element("PropertyGroup")?.Element("TiaMcpRelease")
+        (string?)System.Xml.Linq.XDocument.Load(Path.Combine(Root(), "eng/msbuild/Version.props")).Root?.Element("PropertyGroup")?.Element("TiaMcpRelease")
             ?? throw new InvalidOperationException("Version.props has no TiaMcpRelease");
 
     private static readonly (string Verb, string Old, string New)[] AcceptedLines =

@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="DefineConstants">
-  <Import Project="../../../Version.props" />
+  <Import Project="../../../eng/msbuild/Version.props" />
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
     <AssemblyName>TiaMcp.PlcSimAdvanced</AssemblyName>

@@ -4,6 +4,8 @@
     { "source": "content/templates/", "package": "templates/" },
     { "source": "content/hooks/", "package": "hooks/" },
     { "source": "content/plugin/", "package": "plugin/" },
-    { "source": "content/reference/", "package": "reference/" }
+    { "source": "content/reference/", "package": "reference/" },
+    { "source": "content/scripts/ecosystem/", "package": "scripts/ecosystem/" },
+    { "source": "content/scripts/operations/", "package": "scripts/operations/" }
   ]
 }

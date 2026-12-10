@@ -55,7 +55,7 @@ public sealed class PrepSlimTests
 
     [Theory]
     [InlineData("src/WorkerChannel/Channel.cs", false, true)]
-    [InlineData("scripts/checks/Test-FoundationTransport.py", false, true)]
+    [InlineData("eng/scripts/checks/Test-FoundationTransport.py", false, true)]
     [InlineData("tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture/Program.cs", false, true)]
     [InlineData("docs/manuals/release.md", false, false)]
     [InlineData("src/Workbench/App/View.cs", false, false)]

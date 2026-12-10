@@ -223,6 +223,42 @@ namespace TiaOpenness.Shared.Tests
                 () => BundleLayout.RequirePath(scratch, "reference/tool-examples/calls.json")).Resource);
         }
 
+        [Fact]
+        public void Installed_root_reads_the_shipped_scripts_at_the_root()
+        {
+            Bundle(scratch);
+            string output = Output(scratch, "runtime/v21");
+            Put(scratch, "scripts/ecosystem/plc_tools_bridge.py"); Put(scratch, "scripts/ecosystem/simaticml_decode_bridge.py");
+            Put(scratch, "scripts/operations/delivery-files.json");
+            Assert.False(BundleLayout.IsDevelopmentRoot(scratch));
+            Assert.Equal(At(scratch, "scripts/ecosystem/plc_tools_bridge.py"), BundleLayout.RequireResource(BundleResource.PlcToolsBridge, output, scratch));
+            Assert.Equal(At(scratch, "scripts/ecosystem/simaticml_decode_bridge.py"),
+                BundleLayout.FindResource(BundleResource.SimaticMlDecodeBridge, output, scratch));
+            Assert.Equal(At(scratch, "scripts/ecosystem/plc_tools_bridge.py"), BundleLayout.RequirePath(scratch, "scripts/ecosystem/plc_tools_bridge.py"));
+            Assert.Equal(At(scratch, "scripts/operations/delivery-files.json"), BundleLayout.RequirePath(scratch, "scripts/operations/delivery-files.json"));
+        }
+
+        [Fact]
+        public void Development_root_reads_the_shipped_scripts_from_content()
+        {
+            Bundle(scratch); Put(scratch, "eng/release/package-map.json");
+            Put(scratch, "content/scripts/ecosystem/plc_tools_bridge.py"); Put(scratch, "content/scripts/ecosystem/simaticml_decode_bridge.py");
+            Put(scratch, "content/scripts/operations/delivery-files.json"); Put(scratch, "eng/scripts/checks/check.py");
+            string output = Output(scratch, "src/FoundationHost/bin/Debug/net10.0");
+            Assert.True(BundleLayout.IsDevelopmentRoot(scratch));
+            Assert.Equal(At(scratch, "content/scripts/ecosystem/plc_tools_bridge.py"),
+                BundleLayout.RequireResource(BundleResource.PlcToolsBridge, output, scratch));
+            Assert.Equal(At(scratch, "content/scripts/ecosystem/simaticml_decode_bridge.py"),
+                BundleLayout.FindResourceForStudio(BundleResource.SimaticMlDecodeBridge, output, scratch));
+            Assert.Equal(At(scratch, "content/scripts/operations/delivery-files.json"),
+                BundleLayout.RequirePath(scratch, "scripts/operations/delivery-files.json"));
+            // Only the two shipped script folders are mapped; other script paths and stray root copies are never read from content/.
+            Assert.Equal(At(scratch, "scripts/checks/check.py"), BundleLayout.ResolvePath(scratch, "scripts/checks/check.py"));
+            Put(scratch, "scripts/ecosystem/other.py");
+            Assert.Equal(At(scratch, "content/scripts/ecosystem/other.py"),
+                Assert.Throws<BundleResourceUnavailableException>(() => BundleLayout.RequirePath(scratch, "scripts/ecosystem/other.py")).Resource);
+        }
+
         [Theory]
         [InlineData("help", "--bundle-root", "relative")]
         [InlineData("--bundle-root")]

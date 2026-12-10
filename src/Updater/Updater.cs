@@ -122,7 +122,11 @@ namespace TiaMcp.Updater
             for (DirectoryInfo? directory = new DirectoryInfo(root); directory != null; directory = directory.Parent)
             {
                 string path = directory.FullName;
+                // A source tree without Git metadata carries the package map or the version source; no package carries either.
+                // A source archive may also carry Version.props at its root.
                 if (Directory.Exists(Path.Combine(path, ".git")) || File.Exists(Path.Combine(path, ".git"))
+                    || File.Exists(Path.Combine(path, "eng", "release", "package-map.json"))
+                    || File.Exists(Path.Combine(path, "eng", "msbuild", "Version.props"))
                     || (File.Exists(Path.Combine(path, "CLAUDE.md")) && File.Exists(Path.Combine(path, "Version.props")) && Directory
                             .Exists(Path.Combine(path, "src")))
                     || (File.Exists(Path.Combine(path, "Version.props")) && File

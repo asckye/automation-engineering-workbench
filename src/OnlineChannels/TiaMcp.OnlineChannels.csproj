@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="$(MSBuildThisFileDirectory)../../Version.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../eng/msbuild/Version.props" />
   <PropertyGroup>
     <RootNamespace>TiaMcp.OnlineChannels</RootNamespace>
     <AssemblyName>TiaMcp.Runtime</AssemblyName>

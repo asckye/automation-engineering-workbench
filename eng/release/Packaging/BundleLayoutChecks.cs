@@ -6,6 +6,7 @@ namespace TiaMcp.ReleaseTool;
 
 internal sealed class DeliveryRules
 {
+    // Package path; a checkout keeps it under content/ (eng/release/package-map.json), an extracted package at its root.
     internal const string PolicyPath = "scripts/operations/delivery-files.json";
     internal JsonObject Data { get; }
     internal DeliveryRules(JsonObject data)
@@ -22,7 +23,8 @@ internal sealed class DeliveryRules
         if (required.Length == 0 || required.Distinct().Count() != required.Length || required.Any(p => !PlainPath(p) || !Delivered(p))) throw new ReleaseException("Invalid required delivery files");
     }
     internal static string[] Strings(JsonNode? node) => node is JsonArray rows ? rows.Select(r => r!.GetValue<string>()).ToArray() : throw new ReleaseException("Expected path list");
-    internal static DeliveryRules Load(string root) => new(JsonNode.Parse(File.ReadAllText(Path.Combine(root, PolicyPath)))!.AsObject());
+    internal static string PolicyFile(string root) => Path.Combine(root, PackageMap.Load(root).ToSource(PolicyPath));
+    internal static DeliveryRules Load(string root) => new(JsonNode.Parse(File.ReadAllText(PolicyFile(root)))!.AsObject());
     internal static bool PlainPath(string path) => path.Length > 0 && !path.Any(c => "\\:*?[]".Contains(c)) && path.Split('/').All(p => p is not ("" or "." or ".."));
     private bool Matches(string path, string group) => Strings(Data[group]!["files"]).Contains(path) || Strings(Data[group]!["prefixes"]).Any(p => path.StartsWith(p, StringComparison.Ordinal));
     internal bool Delivered(string path) => PlainPath(path) && Matches(path, "include") && !Matches(path, "exclude");

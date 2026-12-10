@@ -33,7 +33,21 @@ internal static class RepositoryChecks
             return (local, local);
         }
         var path = PackageLinkPath(root, source, target, map);
+        if (relative.StartsWith("docs/archive/", StringComparison.Ordinal)) path = ArchivedCheckoutPath(root, path);
         return (path, CheckoutPath(root, path, map));
+    }
+    // Archived documents link to developer scripts and the version source where the checkout kept them when they were written.
+    internal static readonly (string Old, string New)[] ArchivedCheckoutMoves = [("scripts/checks", "eng/scripts/checks"),
+        ("scripts/diagnostics", "eng/scripts/diagnostics"), ("scripts/README.md", "eng/scripts/README.md"),
+        ("scripts/mcp_results.py", "eng/scripts/mcp_results.py"), ("Version.props", "eng/msbuild/Version.props")];
+    private static string ArchivedCheckoutPath(string root, string path)
+    {
+        if (!Within(root, path)) return path;
+        var relative = Path.GetRelativePath(Path.GetFullPath(root), path).Replace('\\', '/');
+        foreach (var (old, moved) in ArchivedCheckoutMoves)
+            if (relative == old || relative.StartsWith(old + "/", StringComparison.Ordinal))
+                return Path.Combine(Path.GetFullPath(root), (moved + relative[old.Length..]).Replace('/', Path.DirectorySeparatorChar));
+        return path;
     }
     internal static string PackageLinkPath(string root, string source, string target, PackageMap map)
     {
@@ -154,6 +168,7 @@ internal static class RepositoryChecks
         var pattern = new Regex(oldEngine + @"\.(?:exe|dll|deps\.json|runtimeconfig\.json)\b|" + oldLauncher + @"\.exe\b", RegexOptions.IgnoreCase);
         var identity = new Regex("(?:Get-Process|GetProcessesByName|InternalsVisibleTo|Assembly\\.Load|<AssemblyName>|-match).*(?:" + oldEngine + "|" + oldLauncher + ")(?:[\"'<)|])", RegexOptions.IgnoreCase);
         var errors = new List<string>();
+        var map = PackageMap.Load(root);
         foreach (var name in names.Distinct().Order(StringComparer.Ordinal))
         {
             if (historical.Any(p => name.StartsWith(p, StringComparison.Ordinal)) || evidence.Contains(name) || name.Split('/').Any(Skip.Contains)) continue;
@@ -161,7 +176,7 @@ internal static class RepositoryChecks
             if (!extensions.Contains(Path.GetExtension(name).ToLowerInvariant()) && name != ".gitignore") continue;
             var path = Path.Combine(root, name); if (!File.Exists(path)) continue;
             var cleanup = new HashSet<string>();
-            if (name == DeliveryRules.PolicyPath)
+            if (map.ToPackage(name) == DeliveryRules.PolicyPath)
             {
                 var rules = JsonNode.Parse(File.ReadAllText(path))!;
                 cleanup = DeliveryRules.Strings(rules["exclude"]!["files"]).Intersect(DeliveryRules.Strings(rules["legacyCleanup"]!["files"])).ToHashSet();
@@ -178,7 +193,7 @@ internal static class RepositoryChecks
     }
     internal static List<string> ChangelogErrors(string root)
     {
-        var props = Repository.ReadSource(Path.Combine(root, "Version.props"));
+        var props = Repository.ReadSource(Path.Combine(root, ReleaseVersions.PropsPath));
         var release = Regex.Match(props, @"<TiaMcpRelease>([^<]+)</TiaMcpRelease>");
         var prerelease = Regex.Match(props, @"<TiaMcpPrerelease>([^<]*)</TiaMcpPrerelease>");
         var entry = ReleaseVersions.NewestChangelogEntry(Repository.ReadSource(Path.Combine(root, "CHANGELOG.md")));

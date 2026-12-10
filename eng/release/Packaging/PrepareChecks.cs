@@ -178,7 +178,7 @@ internal static partial class ReleaseCommands
         PrepareCheckJob Command(string name, string executable, IEnumerable<string> args, bool bundled = false, Action<CommandResult>? validate = null) =>
             ActionJob(name, () => { var result = Run(name, executable, args, bundled: bundled); ProcessRunner.RequireSuccess(result, name); validate?.Invoke(result); });
         PrepareCheckJob Python(string name, string script, string[] args, bool bundled = false, Action<CommandResult>? validate = null) =>
-            Command(name, context.Python, [Path.Combine(root, "scripts/checks", script), .. args], bundled, validate);
+            Command(name, context.Python, [Path.Combine(root, "eng/scripts/checks", script), .. args], bundled, validate);
         jobs.Add(Python("product-smoke", "Test-ReleaseSmoke.py", ["--runtime-root", Path.Combine(bundle, "runtime"), "--public-api-root", context.PublicApiRoot,
             "--temp-root", temp, "--output", Path.Combine(context.Logs, "smoke.json")], bundled: true));
         jobs.Add(Python("relocated-bundle", "Test-RelocatedBundle.py", ["--bundle-root", bundle, "--public-api-root", context.PublicApiRoot], bundled: true));

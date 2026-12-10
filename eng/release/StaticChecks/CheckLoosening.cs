@@ -28,10 +28,10 @@ internal static class CheckLoosening
     {
         var findings = new List<ReviewFinding>();
         testSource ??= path => path.StartsWith("tests/", StringComparison.Ordinal) &&
-            Path.GetExtension(path) is ".cs" or ".py" || path.StartsWith("scripts/checks/", StringComparison.Ordinal) &&
+            Path.GetExtension(path) is ".cs" or ".py" || CheckScript(path) &&
             Path.GetExtension(path) is ".cs" or ".py";
         bool TestFile(CheckChange change) => change.OldPath.StartsWith("tests/", StringComparison.Ordinal) ||
-            change.OldPath.StartsWith("scripts/checks/", StringComparison.Ordinal) ||
+            CheckScript(change.OldPath) ||
             change.OldPath.EndsWith(".cs", StringComparison.Ordinal) && Parse(change.Before ?? "").DescendantNodes()
                 .OfType<MethodDeclarationSyntax>().Any(IsTest);
         var rows = changes.Where(change => !(ReviewChangeSet.Regenerated(change.Path) && ReviewChangeSet.Regenerated(change.OldPath)))
@@ -48,7 +48,7 @@ internal static class CheckLoosening
         {
             if (change.After == null && Path.GetExtension(change.OldPath) is not (".csproj" or ".props") &&
                 (change.Path.StartsWith("tests/", StringComparison.Ordinal) ||
-                change.Path.StartsWith("scripts/checks/", StringComparison.Ordinal)))
+                CheckScript(change.Path)))
             {
                 findings.Add(new(change.OldPath, "check-file-deleted", "file:" + Hash(change.Before ?? ""), "Check/test file deleted"));
                 continue;
@@ -79,8 +79,13 @@ internal static class CheckLoosening
         .Where(argument => argument.NameEquals?.Name.Identifier.Text is "Skip" or "SkipWhen" or "SkipUnless")
         .Select(Tokens);
 
+    // Check scripts live in eng/scripts/checks/ (scripts/checks/ before the 6A-3 move; base revisions still carry that path).
+    internal static bool CheckScript(string path) => path.StartsWith("scripts/checks/", StringComparison.Ordinal) ||
+        path.StartsWith("eng/scripts/checks/", StringComparison.Ordinal);
+
     private static bool ConsoleAssertions(string path) => path.StartsWith("tests/", StringComparison.Ordinal) ||
-        path.StartsWith("scripts/", StringComparison.Ordinal);
+        path.StartsWith("scripts/", StringComparison.Ordinal) || path.StartsWith("eng/scripts/", StringComparison.Ordinal) ||
+        path.StartsWith("content/scripts/", StringComparison.Ordinal);
 
     private static IEnumerable<SyntaxNode> Assertions(SyntaxNode syntax, bool console) => syntax.DescendantNodes().Where(node => node switch
     {

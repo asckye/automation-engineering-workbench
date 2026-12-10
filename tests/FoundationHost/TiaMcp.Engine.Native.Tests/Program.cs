@@ -27,7 +27,7 @@ namespace NativeTests
                 {
                     Console.WriteLine("Native lifecycle smoke tests V" + Major + ". Default: NOT RUN.\n" +
                         "--self-test: offline safety checks; --preflight: registry/API identity only.\n" +
-                        "Use scripts/checks/Test-NativeLifecycle.py for supervised live execution.\n" +
+                        "Use eng/scripts/checks/Test-NativeLifecycle.py for supervised live execution.\n" +
                         "Live: --run-live --confirm-new-portal --output <new absolute directory> --iterations <1..100>");
                     return 0;
                 }

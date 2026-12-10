@@ -7,7 +7,8 @@ namespace TiaMcp.ReleaseTool;
 
 internal static class ScriptToolCalls
 {
-    internal static readonly string[] DataAllowlist = ["scripts/diagnostics/campaign/historical_tool_names.json", "eng/release/baselines/write-guard-operations-v3.3.0.json"];
+    internal static readonly string[] DataAllowlist = ["eng/scripts/diagnostics/campaign/historical_tool_names.json",
+        "eng/release/baselines/write-guard-operations-v3.3.0.json"];
     private static readonly string[] Helpers = ["call", "call_raw", "call_guide_tool", "S", "Call", "invoke_tool", "CallTool", "InvokeTool", "CallRaw", "CallGuideTool", "InvokeToolAsync", "CallToolAsync"];
     private static readonly string[] Protocol = ["initialize", "notifications/initialized", "tools/list", "tools/call", "ping",
         "resources/list", "resources/templates/list", "resources/read", "prompts/list", "prompts/get"];
@@ -94,7 +95,8 @@ internal static class ScriptToolCalls
     {
         var names = Registrations(root);
         var errors = new List<string>(); var count = 0;
-        foreach (var path in SourceCheck.Files(Path.Combine(root, "scripts")).Where(p => Path.GetExtension(p) is ".cs" or ".json" or ".py" or ".ps1" or ".cmd" or ".bat" or ".sh").Order(StringComparer.Ordinal))
+        var scripts = new[] { "content/scripts", "eng/scripts" }.SelectMany(folder => SourceCheck.Files(Path.Combine(root, folder)));
+        foreach (var path in scripts.Where(p => Path.GetExtension(p) is ".cs" or ".json" or ".py" or ".ps1" or ".cmd" or ".bat" or ".sh").Order(StringComparer.Ordinal))
         {
             var relative = Path.GetRelativePath(root, path).Replace('\\', '/'); count++;
             errors.AddRange(Check(relative, Repository.ReadSource(path), names).Select(c => $"{relative}:{c.Line}: unregistered tool {c.Name}"));

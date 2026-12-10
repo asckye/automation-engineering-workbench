@@ -39,10 +39,10 @@ JSONL 每行的 `tool` 为直接工具名；包装调用使用 `CallTool` 加 `a
 
 ## 生产 MCP 会话测试
 
-`scripts/checks/Test-NativeMcpSession.py` 经 FoundationHost 的生产 STDIO 入口（`--transport stdio --release-key <主版本>`）和每会话 worker 测试会话与项目生命周期，只支持 V20/V21。
+`eng/scripts/checks/Test-NativeMcpSession.py` 经 FoundationHost 的生产 STDIO 入口（`--transport stdio --release-key <主版本>`）和每会话 worker 测试会话与项目生命周期，只支持 V20/V21。
 
 ```powershell
-python scripts/checks/Test-NativeMcpSession.py --exe '<包根>\runtime\v21\TiaMcp.FoundationHost.exe' --major 21 --output '<不存在的绝对目录>'
+python eng/scripts/checks/Test-NativeMcpSession.py --exe '<包根>\runtime\v21\TiaMcp.FoundationHost.exe' --major 21 --output '<不存在的绝对目录>'
 ```
 
 - 默认只显示计划，不启动进程、不建目录；在获准的测试环境加 `--run-live --confirm-new-portal` 才执行。写入时保持工作台打开逐条批准，或在 MCP 菜单关闭审批；客户端不绕过审批。
@@ -53,7 +53,7 @@ python scripts/checks/Test-NativeMcpSession.py --exe '<包根>\runtime\v21\TiaMc
 
 ## 独立原生生命周期测试
 
-`tests/FoundationHost/TiaMcp.Engine.Native.Tests` 的 V20、V21 测试程序（x64/net48）直接调用 Openness，不经 MCP 分发；`scripts/checks/Test-NativeLifecycle.py` 监督整个测试进程。
+`tests/FoundationHost/TiaMcp.Engine.Native.Tests` 的 V20、V21 测试程序（x64/net48）直接调用 Openness，不经 MCP 分发；`eng/scripts/checks/Test-NativeLifecycle.py` 监督整个测试进程。
 
 - 场景：只建自己的 `WithoutUserInterface` 实例和唯一 scratch 目录，没有 Attach、项目路径、PLC 地址或 PID 参数。每轮建项目，提交一个设备组事务、回滚另一个，保存、关闭、重开并核对持久化，共 7 项断言；只关闭本轮的 `Project`，只释放本轮的 `TiaPortal`。
 - 判定：进程正常退出、版本与轮次和 7 项断言正确、各阶段 `BEFORE`/`RETURNED`/`THREW` 日志完全配对、清理完成，才报告 PASSED。失败保留 scratch 和证据；监督器只终止它启动的程序，超时后原生结果未知，TIA 可能仍在运行。
@@ -61,7 +61,7 @@ python scripts/checks/Test-NativeMcpSession.py --exe '<包根>\runtime\v21\TiaMc
 - 获准执行时需要匹配版本的 TIA、许可、Openness 用户组和测试 EXE 的防火墙许可，先跑 1 轮；`--timeout-seconds` 是总期限：
 
 ```powershell
-python scripts/checks/Test-NativeLifecycle.py --runner tests/FoundationHost/TiaMcp.Engine.Native.Tests/V21/bin/Release/net48/TiaMcp.Engine.Native.Tests.V21.exe --major 21 --run-live --confirm-new-portal --output '<不存在的绝对目录>' --iterations 1 --timeout-seconds 600
+python eng/scripts/checks/Test-NativeLifecycle.py --runner tests/FoundationHost/TiaMcp.Engine.Native.Tests/V21/bin/Release/net48/TiaMcp.Engine.Native.Tests.V21.exe --major 21 --run-live --confirm-new-portal --output '<不存在的绝对目录>' --iterations 1 --timeout-seconds 600
 ```
 
 输出 `supervisor-result.json`、`runner-output.log`、`native/native-result.json` 和 `native/native-events.jsonl`；报告缺失本身就是失败证据。依据为项目保存的 Siemens 指南 [openness-testing](../../content/reference/siemens-openness/skills/openness-testing/SKILL.md)、[session-and-project](../../content/reference/siemens-openness/skills/session-and-project/SKILL.md)、[threading-and-concurrency](../../content/reference/siemens-openness/skills/threading-and-concurrency/SKILL.md)；指南面向 V21+，V20 另按本地 PublicAPI 编译核对。

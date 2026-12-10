@@ -13,7 +13,7 @@
     <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildBinPath)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" />
     <Compile Include="../../Shared/SourceFamily.cs" Link="Shared/SourceFamily.cs" />
     <ProjectReference Include="../../../eng/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj" />
-    <ProjectReference Include="../../../scripts/diagnostics/TiaMcp.DiagnosticClients/TiaMcp.DiagnosticClients.csproj" />
+    <ProjectReference Include="../../../eng/scripts/diagnostics/TiaMcp.DiagnosticClients/TiaMcp.DiagnosticClients.csproj" />
     <None Update="Vectors/*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

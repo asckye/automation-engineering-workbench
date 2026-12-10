@@ -76,7 +76,7 @@ public sealed class ScorecardRound2Tests
     [Fact]
     public void SampleCollectorExcludesDeletedRealSource()
     {
-        using var tree = new StaticTree(); tree.Write("Version.props", Fixture("Version.props"));
+        using var tree = new StaticTree(); tree.Write("eng/msbuild/Version.props", Fixture("Version.props"));
         var paths = JsonNode.Parse(Fixture("sample-diff.json"))!;
         string[]? arguments = null;
         var context = new Scorecard(tree.Root, tree.Root, "sdk")

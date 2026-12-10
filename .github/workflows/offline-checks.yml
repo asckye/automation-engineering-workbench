@@ -64,7 +64,7 @@ jobs:
           dotnet run --project eng/release -- check-tools-list
       - name: Script calls must use registered V4 tools
         run: |
-          python scripts/checks/Test-CampaignInputs.py --self-test
+          python eng/scripts/checks/Test-CampaignInputs.py --self-test
           dotnet run --project eng/release -- check-script-tool-calls
       - name: Descriptions must not name unregistered tools
         run: dotnet run --project eng/release -- check-dead-tool-references
@@ -79,8 +79,8 @@ jobs:
           dotnet run --project eng/release -- check-adapter-boundary
       - name: Static V4 contract inventories
         run: |
-          python3 scripts/checks/Snapshot-ToolContracts.py self-test
-          python3 scripts/checks/Snapshot-ToolContracts.py verify
+          python3 eng/scripts/checks/Snapshot-ToolContracts.py self-test
+          python3 eng/scripts/checks/Snapshot-ToolContracts.py verify
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:

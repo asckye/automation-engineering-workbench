@@ -33,7 +33,7 @@ internal static class CheckLimitChanges
             return;
         }
         if (change.Path.EndsWith(".cs", StringComparison.Ordinal)) CSharp(change, findings);
-        if (change.Path.StartsWith("scripts/checks/", StringComparison.Ordinal) && change.Path.EndsWith(".py", StringComparison.Ordinal))
+        if (CheckLoosening.CheckScript(change.Path) && change.Path.EndsWith(".py", StringComparison.Ordinal))
             PythonCheckChanges.Limits(change, findings);
     }
 

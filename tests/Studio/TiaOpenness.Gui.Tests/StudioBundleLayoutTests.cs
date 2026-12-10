@@ -208,7 +208,7 @@ public sealed class StudioBundleLayoutTests(WpfContext wpf) : IDisposable
     }
 
     [Theory]
-    [InlineData("file")] [InlineData("directory")] [InlineData("source-archive")] [InlineData("ancestor-worktree")]
+    [InlineData("file")] [InlineData("directory")] [InlineData("source-archive")] [InlineData("eng-source-archive")] [InlineData("ancestor-worktree")]
     public void Update_launch_refuses_worktrees_and_source_checkouts_at_the_boundary(string kind)
     {
         Bundle();
@@ -218,6 +218,8 @@ public sealed class StudioBundleLayoutTests(WpfContext wpf) : IDisposable
         {
             Put(scratch, "CLAUDE.md"); Put(scratch, "Version.props"); Directory.CreateDirectory(At(scratch, "src"));
         }
+        // After 6A-3 the version source lives in eng/msbuild; a source archive needs no root Version.props.
+        if (kind == "eng-source-archive") Put(scratch, "eng/msbuild/Version.props");
         string root = scratch;
         if (kind == "ancestor-worktree")
         {

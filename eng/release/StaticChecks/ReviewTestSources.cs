@@ -46,7 +46,8 @@ internal static class ReviewTestSources
         bool Matches(string path, string pattern) => Regex.IsMatch(path,
             "^" + Regex.Escape(pattern).Replace("\\*\\*/", "(?:.*/)?").Replace("\\*\\*", ".*").Replace("\\*", "[^/]*").Replace("\\?", ".") + "$",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-        return path => path.EndsWith(".py", StringComparison.Ordinal) && path.StartsWith("scripts/checks/", StringComparison.Ordinal) ||
+        // Check scripts, Python or file-based C# programs that no project compiles, are test sources too.
+        return path => (path.EndsWith(".py", StringComparison.Ordinal) || path.EndsWith(".cs", StringComparison.Ordinal)) && CheckLoosening.CheckScript(path) ||
             path.EndsWith(".cs", StringComparison.Ordinal) && !path.Split('/').Any(part => part is "bin" or "obj") &&
             projects.Any(project => (project.Defaults && path.StartsWith(project.Directory, StringComparison.OrdinalIgnoreCase) ||
                 project.Includes.Any(pattern => Matches(path, pattern))) && !project.Removes.Any(pattern => Matches(path, pattern)));

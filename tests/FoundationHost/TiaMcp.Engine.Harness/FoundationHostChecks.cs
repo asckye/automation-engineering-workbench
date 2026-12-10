@@ -36,7 +36,7 @@ internal static class FoundationHostChecks
                 "bin", "Release", "net10.0", "TiaMcp.WorkerChannel.TransportFixture.exe"));
         }
         return Process(Environment.GetEnvironmentVariable("TIA_MCP_TEST_PYTHON") ?? "python",
-            Quote(Path.Combine(Root, "scripts", "checks", "Test-FoundationTransport.py")) + " --releases " + release
+            Quote(Path.Combine(Root, "eng", "scripts", "checks", "Test-FoundationTransport.py")) + " --releases " + release
             + " --host-exe " + Quote(host) + workerArgs
             + " --output " + Quote(output) + " --temp-root " + Quote(Path.Combine(output, "transport-temp"))
             + (stdioOnly ? " --stdio-only" : ""));

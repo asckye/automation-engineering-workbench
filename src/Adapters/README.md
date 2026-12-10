@@ -12,7 +12,7 @@ Native implementations live in [Native](Native), API-independent DTOs and interf
 
 ## Build and validation
 
-From a clean checkout, `prepare -BuildOnly` builds and packages all eight releases. Match `-Version` to `Version.props` and supply the local licensed SDK root and pinned decoder Python required by the [release manual](../../docs/manuals/release.md):
+From a clean checkout, `prepare -BuildOnly` builds and packages all eight releases. Match `-Version` to `eng/msbuild/Version.props` and supply the local licensed SDK root and pinned decoder Python required by the [release manual](../../docs/manuals/release.md):
 
 ```powershell
 dotnet run --project eng/release -- prepare -Version <version> -BuildOnly -PublicApiRoot <eight-version-sdk-root> -Python <absolute-python.exe>

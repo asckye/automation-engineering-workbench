@@ -286,14 +286,16 @@ public sealed class AnalyzerWarningTests
     public void FileProgramDiscoveryIncludesDirectivesAndUnprojectedStatements()
     {
         using var tree = new StaticTree();
-        tree.Write("scripts/a.cs", "Console.WriteLine(1);\n");
-        tree.Write("scripts/project/p.csproj", "<Project/>\n");
-        tree.Write("scripts/project/p.cs", "Console.WriteLine(1);\n");
-        tree.Write("scripts/project/app.cs", "#:property PublishAot=false\nConsole.WriteLine(1);\n");
+        tree.Write("eng/scripts/a.cs", "Console.WriteLine(1);\n");
+        tree.Write("eng/scripts/project/p.csproj", "<Project/>\n");
+        tree.Write("eng/scripts/project/p.cs", "Console.WriteLine(1);\n");
+        tree.Write("eng/scripts/project/app.cs", "#:property PublishAot=false\nConsole.WriteLine(1);\n");
         tree.Write("tests/test.cs", "#!/usr/bin/env dotnet\nConsole.WriteLine(1);\n");
-        tree.Write("scripts/obj/generated.cs", "Console.WriteLine(1);\n");
+        tree.Write("eng/scripts/obj/generated.cs", "Console.WriteLine(1);\n");
+        tree.Write("content/scripts/operations/watch/watch.cs", "#:property PublishAot=false\nConsole.WriteLine(1);\n");
         tree.Write("content/reference/siemens-code-snippets/sample.cs", "#:property PublishAot=false\nConsole.WriteLine(1);\n");
-        Assert.Equal(new[] { "scripts/a.cs", "scripts/project/app.cs", "tests/test.cs" }, FileBasedPrograms.Discover(tree.Root));
+        Assert.Equal(new[] { "content/scripts/operations/watch/watch.cs", "eng/scripts/a.cs", "eng/scripts/project/app.cs", "tests/test.cs" },
+            FileBasedPrograms.Discover(tree.Root));
     }
 
     [Fact]

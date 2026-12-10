@@ -64,7 +64,7 @@ public sealed partial class VersionCatalogWiring
         Assert.Equal(12, (excluded).Count());
         var registered = (FindAll("McpServerTool\\(Name\\s*=\\s*\"([^\"]+)\"", Sources.AllText())).ToHashSet();
         Assert.False((excluded).ToHashSet().Except(registered).Any());
-        Assert.Contains("exercise_engine", Read(Path.Combine(ROOT, "scripts/checks/Test-FoundationTransport.py")), StringComparison.Ordinal);
+        Assert.Contains("exercise_engine", Read(Path.Combine(ROOT, "eng/scripts/checks/Test-FoundationTransport.py")), StringComparison.Ordinal);
     }
 
     [Fact]

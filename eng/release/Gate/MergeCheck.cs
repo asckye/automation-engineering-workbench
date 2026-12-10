@@ -32,7 +32,7 @@ internal static partial class MergeCheck
     internal const string ApiCompileProject = "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/TiaMcp.Engine.ApiCompileChecks.csproj";
     internal const string AdapterDiagnosticsProject = "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/TiaMcp.Adapters.Diagnostics.Tests.csproj";
     internal const string EngineHarnessProject = "tests/FoundationHost/TiaMcp.Engine.Harness.Tests/TiaMcp.Engine.Harness.Tests.csproj";
-    internal const string CampaignProgram = "scripts/checks/Test-CampaignInputs.cs";
+    internal const string CampaignProgram = "eng/scripts/checks/Test-CampaignInputs.cs";
 
     internal sealed record BuildProject(string Path, string? Properties = null);
 

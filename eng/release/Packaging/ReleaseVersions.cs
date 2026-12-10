@@ -20,7 +20,9 @@ internal static class ReleaseVersions
     internal static bool IsValid(string? text) => ProductReleaseVersion.TryParse(text, out _);
 
     /// <summary>The label from Version.props, or "" when TiaMcpRelease is missing; a missing TiaMcpPrerelease means a plain release.</summary>
-    internal static string ReadLabel(string root) => ReadLabel(XDocument.Load(Path.Combine(root, "Version.props")));
+    internal const string PropsPath = "eng/msbuild/Version.props";
+
+    internal static string ReadLabel(string root) => ReadLabel(XDocument.Load(Path.Combine(root, PropsPath)));
 
     internal static string ReadLabel(XDocument props)
     {

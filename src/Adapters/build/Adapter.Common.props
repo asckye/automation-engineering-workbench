@@ -2,7 +2,7 @@
   <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/ReproducibleBuild.props" Condition="'$(TiaReproducibleBuildImported)' != 'true'" />
   <!-- Product FileVersion/InformationalVersion from the release property the hosts use (Version.props);
        the binding identity stays AssemblyVersion 1.0.0.0. -->
-  <Import Project="$(MSBuildThisFileDirectory)../../../Version.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/Version.props" />
   <PropertyGroup><AssemblyVersion>1.0.0.0</AssemblyVersion></PropertyGroup>
   <PropertyGroup><TiaPublicApiReleaseKey>$(AdapterReleaseKey)</TiaPublicApiReleaseKey></PropertyGroup>
   <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/TiaPublicApi.props" />

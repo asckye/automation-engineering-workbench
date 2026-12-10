@@ -7,7 +7,8 @@ using Xunit;
 namespace TiaMcp.Updater.Tests
 {
     // CheckProductUpdate and the updater describe an installed bundle only. A checkout's own runtime/vK copy (release
-    // chain, check-all) answers like the bin layout; a package, with or without Version.props, keeps its install root.
+    // chain, check-all) answers like the bin layout; a package, with or without a leftover root Version.props, keeps its install root.
+    // A checkout is marked by eng/release/package-map.json or eng/msbuild/Version.props, which no package carries.
     public sealed class InstallRootLayoutTests : IDisposable
     {
         private readonly string scratch = Path.Combine(Path.GetTempPath(), "install root 中文 " + Guid.NewGuid().ToString("N"));
@@ -56,7 +57,7 @@ namespace TiaMcp.Updater.Tests
         [MemberData(nameof(Releases))]
         public void Checkout_runtime_layout_answers_like_the_bin_layout(string release)
         {
-            Put(scratch, "manifest/package-manifest.json"); Put(scratch, "manifest/delivery.json"); Put(scratch, "Version.props");
+            Put(scratch, "manifest/package-manifest.json"); Put(scratch, "manifest/delivery.json"); Put(scratch, "eng/msbuild/Version.props");
             Put(scratch, "runtime/tools/TiaMcp.WriteGuard.exe"); Put(scratch, "runtime/tools/TiaMcp.PluginLauncher.exe");
             string host = Host(release);
             Assert.Null(BundleLayout.FindInstallRoot(host, scratch));
@@ -71,10 +72,28 @@ namespace TiaMcp.Updater.Tests
         public void Bin_layout_and_worker_directories_never_report_an_install_root(bool packaged)
         {
             Put(scratch, "manifest/package-manifest.json"); Put(scratch, "manifest/delivery.json");
-            if (packaged) Put(scratch, "runtime/tools/TiaMcp.Updater.exe"); else Put(scratch, "Version.props");
+            if (packaged) Put(scratch, "runtime/tools/TiaMcp.Updater.exe"); else Put(scratch, "eng/msbuild/Version.props");
             foreach (string configuration in new[] { "Release", "Debug" })
                 Assert.Null(BundleLayout.FindInstallRoot(Directory.CreateDirectory(At(scratch, "src/FoundationHost/bin/" + configuration + "/net10.0")).FullName, scratch));
             Assert.Null(BundleLayout.FindInstallRoot(Directory.CreateDirectory(At(scratch, "runtime/v21/worker")).FullName, scratch));
+        }
+
+        // The version source left the root (eng/msbuild/Version.props); either checkout marker alone still identifies a checkout.
+        [Theory]
+        [InlineData("eng/release/package-map.json")]
+        [InlineData("eng/msbuild/Version.props")]
+        public void Checkout_without_root_Version_props_is_still_a_checkout(string marker)
+        {
+            Put(scratch, "manifest/package-manifest.json"); Put(scratch, "manifest/delivery.json"); Put(scratch, marker);
+            Assert.False(File.Exists(At(scratch, "Version.props")));
+            Assert.Null(BundleLayout.FindInstallRoot(Host("21"), scratch));
+            Assert.True(BundleLayout.IsSourceCheckout(scratch));
+            Assert.True(UpdaterEngine.IsSourceCheckout(scratch));
+            Assert.True(UpdaterEngine.IsSourceCheckout(Directory.CreateDirectory(At(scratch, "runtime/v21/worker")).FullName));
+            File.Delete(At(scratch, marker));
+            Assert.Equal(scratch, BundleLayout.FindInstallRoot(Host("21"), scratch));
+            Assert.False(BundleLayout.IsSourceCheckout(scratch));
+            Assert.False(UpdaterEngine.IsSourceCheckout(scratch));
         }
 
         public void Dispose() { if (Directory.Exists(scratch)) Directory.Delete(scratch, true); }

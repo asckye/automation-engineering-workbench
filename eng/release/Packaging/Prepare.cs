@@ -274,7 +274,7 @@ internal static class Prepare
         if (!Path.IsPathFullyQualified(python) || !File.Exists(python))
             throw new ReleaseException("Decoder Python is missing; pass -Python <absolute-python.exe> or set TIA_MCP_DECODER_PYTHON");
         var companion = ReleaseCommands.ReleaseCompanionPython(options, root);
-        ReleasePrerequisites.RequireEcosystemPython(companion, Path.Combine(root, "scripts/ecosystem/plc_tools_bridge.py"), python, companionProbe);
+        ReleasePrerequisites.RequireEcosystemPython(companion, Path.Combine(root, "content/scripts/ecosystem/plc_tools_bridge.py"), python, companionProbe);
         var output = Path.Combine(root, "bin-build/prepared", version);
         PrepareBuild.RequireOwnedTree(root, output);
         return new(root, version, api, nuget, python, companion, output, date, parallelism, testParallelism, checkTimeoutMinutes);

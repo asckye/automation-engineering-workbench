@@ -32,7 +32,7 @@
 
 - 生成文件只由生成器产生：依次运行 `generate-catalogs`、`generate-tool-usage`、`generate-tool-counts`，迁移表变化时运行 `generate-release-migration`，各自的 `-Check` 通过。
 - 契约变化通过正式工具重新捕获工具定义快照并逐项解释差异；破坏性变化写入发布说明和迁移表；新增 MCP 文本为英文。全部八版逐工具响应捕获的移除见 [ADR 0031](../standards/decisions/0031-release-path.md)。
-- 用户可见的变化写入 `CHANGELOG.md` 的 `[Unreleased]` 段；准备发布前由维护者统一版本条目、日期、`Version.props`、插件版本与发布说明，`prepare` 只检查一致性，不改写这些输入。
+- 用户可见的变化写入 `CHANGELOG.md` 的 `[Unreleased]` 段；准备发布前由维护者统一版本条目、日期、`eng/msbuild/Version.props`、插件版本与发布说明，`prepare` 只检查一致性，不改写这些输入。
 
 ## 4 验证
 

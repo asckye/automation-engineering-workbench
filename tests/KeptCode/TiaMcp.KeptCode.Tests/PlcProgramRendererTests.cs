@@ -228,7 +228,7 @@ namespace TiaMcp.Engine.Tests
         public void Catalog_matches_generated_golden_and_preserves_all_export_data()
         {
             var repository = new DirectoryInfo(AppContext.BaseDirectory);
-            while (repository != null && !File.Exists(Path.Combine(repository.FullName, "Version.props"))) repository = repository.Parent;
+            while (repository != null && !File.Exists(Path.Combine(repository.FullName, "eng/msbuild/Version.props"))) repository = repository.Parent;
             Assert.NotNull(repository);
             var inputs = Directory.GetFiles(Path.Combine(repository!.FullName, "content/templates/mcp-full-e2e-verify/plc/blocks"), "*LAD*.xml")
                 .OrderBy(p => p, StringComparer.Ordinal).ToArray();
@@ -292,7 +292,7 @@ namespace TiaMcp.Engine.Tests
         public void Repository_samples_match_generated_html_goldens()
         {
             var repository = new DirectoryInfo(AppContext.BaseDirectory);
-            while (repository != null && !File.Exists(Path.Combine(repository.FullName, "Version.props"))) repository = repository.Parent;
+            while (repository != null && !File.Exists(Path.Combine(repository.FullName, "eng/msbuild/Version.props"))) repository = repository.Parent;
             Assert.NotNull(repository);
             var goldenRoot = Path.Combine(repository!.FullName, "tests/KeptCode/TiaMcp.KeptCode.Tests/Fixtures/PlcRender");
             var fixtures = Directory.GetFiles(goldenRoot, "*.html");
@@ -581,7 +581,7 @@ namespace TiaMcp.Engine.Tests
         private string RenderFixture(string relative, out string input)
         {
             var repository = new DirectoryInfo(AppContext.BaseDirectory);
-            while (repository != null && !File.Exists(Path.Combine(repository.FullName, "Version.props"))) repository = repository.Parent;
+            while (repository != null && !File.Exists(Path.Combine(repository.FullName, "eng/msbuild/Version.props"))) repository = repository.Parent;
             Assert.NotNull(repository);
             input = Path.GetFullPath(Path.Combine(repository!.FullName, relative));
             string output = Output(Guid.NewGuid().ToString("N") + ".html");

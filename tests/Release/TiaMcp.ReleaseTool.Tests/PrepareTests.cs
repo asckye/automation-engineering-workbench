@@ -26,9 +26,9 @@ public sealed class PrepareTests
     }
 
     [Theory]
-    [InlineData(" M Version.props", "master", "clean working tree")]
+    [InlineData(" M eng/msbuild/Version.props", "master", "clean working tree")]
     [InlineData("?? new-file.txt", "master", "clean working tree")]
-    [InlineData("M  Version.props", "master", "clean working tree")]
+    [InlineData("M  eng/msbuild/Version.props", "master", "clean working tree")]
     [InlineData("", "refactor/NEW-REL-A", "requires master")]
     [InlineData("", "", "requires master")]
     public void RefusesUncommittedFilesAndNonMasterBranches(string status, string branch, string error)
@@ -38,7 +38,7 @@ public sealed class PrepareTests
     public void AcceptsCleanMaster() => Prepare.RequireRepository("\n", "master\n");
 
     [Theory]
-    [InlineData("Version.props", "<Project><PropertyGroup><TiaMcpRelease>3.0.0</TiaMcpRelease></PropertyGroup></Project>", "Version.props")]
+    [InlineData("eng/msbuild/Version.props", "<Project><PropertyGroup><TiaMcpRelease>3.0.0</TiaMcpRelease></PropertyGroup></Project>", "Version.props")]
     [InlineData(".claude-plugin/plugin.json", "{\"version\":\"3.0.0\"}", "plugin.json")]
     [InlineData(".claude-plugin/marketplace.json", "{\"plugins\":[{\"version\":\"3.0.0\"}]}", "marketplace.json")]
     [InlineData(".claude-plugin/marketplace.json", "{\"plugins\":[]}", "marketplace.json")]
@@ -418,7 +418,8 @@ public sealed class PrepareTests
     public void CreateContextEnforcesEveryPrerequisite(string refusal, string message)
     {
         using var tree = ContextTree();
-        if (refusal == "version") tree.Write("Version.props", "<Project><PropertyGroup><TiaMcpRelease>3.0.0</TiaMcpRelease></PropertyGroup></Project>");
+        if (refusal == "version") tree.Write("eng/msbuild/Version.props",
+            "<Project><PropertyGroup><TiaMcpRelease>3.0.0</TiaMcpRelease></PropertyGroup></Project>");
         if (refusal == "notes") File.Delete(Path.Combine(tree.Root, PrereleaseNotes.NotesPath("4.0.0-beta.6")));
         if (refusal == "api") File.Delete(Path.Combine(tree.Root, "sdk", ReleaseCommands.PlcWorkerApi("21").Directory, "Siemens.Engineering.dll"));
         SealRepository(tree);
@@ -692,7 +693,8 @@ public sealed class PrepareTests
     private static StaticTree VersionTree()
     {
         var tree = new StaticTree();
-        tree.Write("Version.props", "<Project><PropertyGroup><TiaMcpRelease>4.0.0</TiaMcpRelease><TiaMcpPrerelease>beta.6</TiaMcpPrerelease></PropertyGroup></Project>");
+        tree.Write("eng/msbuild/Version.props",
+            "<Project><PropertyGroup><TiaMcpRelease>4.0.0</TiaMcpRelease><TiaMcpPrerelease>beta.6</TiaMcpPrerelease></PropertyGroup></Project>");
         tree.Write(".claude-plugin/plugin.json", "{\"version\":\"4.0.0-beta.6\"}");
         tree.Write(".claude-plugin/marketplace.json", "{\"plugins\":[{\"version\":\"4.0.0-beta.6\"}]}");
         tree.Write("CHANGELOG.md", "## [Unreleased]\n\n## [4.0.0-beta.6] - 2026-11-02\n\n## [3.0.0] - 2025-11-02\n");

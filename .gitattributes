@@ -43,8 +43,8 @@ content/templates/standards/tiamcp.basic/** text eol=lf
 tests/Generation/**/Golden/** text eol=lf
 
 # Campaign plan data is compared against the Python LF generation oracle.
-scripts/diagnostics/campaign/plans/*.json text eol=lf
-scripts/diagnostics/campaign/ledger-history.json text eol=lf
+eng/scripts/diagnostics/campaign/plans/*.json text eol=lf
+eng/scripts/diagnostics/campaign/ledger-history.json text eol=lf
 
 # Product generators compare raw UTF-8 bytes on Windows and Ubuntu.
 content/reference/plc-patterns/** text eol=lf

@@ -69,7 +69,8 @@ internal static class ToolsListChecks
         Require(seenNew.SetEquals(newFoundation.Select(p => p.Key)), "Foundation addition coverage differs");
         foreach (var (current, old) in withdrawn) Require(baseline.ContainsKey(Text(old)) && data.Mapping[Text(old)] == current && !listed.ContainsKey(current), "Withdrawn tool exposed: " + current);
         // Batch 4 still owns the snapshot verifier; preserve its source/default/output-schema assertions.
-        var snapshot = ProcessRunner.Run(Environment.GetEnvironmentVariable("PYTHON") ?? "python", ["-B", "scripts/checks/Snapshot-ToolContracts.py", "verify"], root); ProcessRunner.RequireSuccess(snapshot, "V4 contract verification");
+        var snapshot = ProcessRunner.Run(Environment.GetEnvironmentVariable("PYTHON") ?? "python",
+            ["-B", "eng/scripts/checks/Snapshot-ToolContracts.py", "verify"], root); ProcessRunner.RequireSuccess(snapshot, "V4 contract verification");
         var contracts = new Dictionary<string, JsonNode?>();
         foreach (var key in Keys)
             foreach (var tool in Read(root, $"manifest/contracts/v4/baseline/{key}.json")["tools"]!.AsArray()) contracts[Text(tool!["name"])] = tool;

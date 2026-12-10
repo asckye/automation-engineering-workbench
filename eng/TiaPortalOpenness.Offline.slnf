@@ -36,7 +36,7 @@
       "tests/Studio/TiaOpenness.Configuration.Tests/TiaOpenness.Configuration.Tests.csproj",
       "tests/Studio/TiaOpenness.Core.Tests/TiaOpenness.Core.Tests.csproj",
       "tests/Studio/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj",
-      "scripts/diagnostics/TiaMcp.DiagnosticClients/TiaMcp.DiagnosticClients.csproj",
+      "eng/scripts/diagnostics/TiaMcp.DiagnosticClients/TiaMcp.DiagnosticClients.csproj",
       "src/Updater/TiaMcp.Updater.csproj",
       "eng/release/TiaMcp.ReleaseTool.csproj",
       "eng/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj",

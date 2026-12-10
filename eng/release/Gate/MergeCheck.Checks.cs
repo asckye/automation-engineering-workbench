@@ -14,13 +14,13 @@ internal static partial class MergeCheck
     private static void AddChecks(Plan plan, string[] changes, string dotnet, string python, string api, string output)
     {
         void Tool(string name, params string[] args) => plan.Checks.Add(new(name, dotnet, [typeof(Program).Assembly.Location, name, .. args]));
-        void Py(string name, string script, params string[] args) => plan.Checks.Add(new(name, python, ["scripts/checks/" + script, .. args]));
+        void Py(string name, string script, params string[] args) => plan.Checks.Add(new(name, python, ["eng/scripts/checks/" + script, .. args]));
         foreach (var name in new[] { "generate-catalogs", "generate-tool-usage", "generate-release-migration", "generate-tool-capability-matrix" }) Tool(name, "-Check");
         foreach (var name in new[] { "check-tools-list", "check-script-tool-calls", "check-adapter-boundary", "check-tia-features" }) Tool(name);
         Tool("check-analyzer-warnings", "-Check", "-DiagnosticsDirectory", Path.Combine(output, "analyzers"));
         Py("contract-verify", "Snapshot-ToolContracts.py", "verify");
-        plan.Checks.Add(new("match-plc-name", dotnet, ["run", "scripts/checks/Test-MatchPlcName.cs", "--", "-SourceOnly"]));
-        bool Changed(params string[] names) => plan.Wide || changes.Any(path => names.Any(name => path == "scripts/checks/" + name));
+        plan.Checks.Add(new("match-plc-name", dotnet, ["run", "eng/scripts/checks/Test-MatchPlcName.cs", "--", "-SourceOnly"]));
+        bool Changed(params string[] names) => plan.Wide || changes.Any(path => names.Any(name => path == "eng/scripts/checks/" + name));
         foreach (var script in new[] { "Test-ReleaseApprovalGate.py", "Test-RelocatedBundle.py", "Test-ReleaseSmoke.py", "Compare-NativeCallOrder.py",
             "Test-NativeLifecycle.py", "Test-NativeMcpSession.py", "Test-ResourceDiscovery.py" })
             if (Changed(script)) Py(Path.GetFileNameWithoutExtension(script), script, "--self-test");
@@ -30,9 +30,9 @@ internal static partial class MergeCheck
         if (Changed("Test-V21Ecosystem.py")) Py("ecosystem-self-test", "Test-V21Ecosystem.py", "--self-test", "--output", Path.Combine(output, "ecosystem"));
         if (Changed("Test-CampaignInputs.py", "Test-CampaignInputs.cs"))
         {
-            foreach (var path in changes.Where(path => path is "scripts/checks/Test-CampaignInputs.py" or "scripts/checks/Test-CampaignInputs.cs"))
-                Reason(plan.Builds, "file:scripts/checks/Test-CampaignInputs.cs", path);
-            if (plan.Wide) Reason(plan.Builds, "file:scripts/checks/Test-CampaignInputs.cs", "wide change");
+            foreach (var path in changes.Where(path => path is "eng/scripts/checks/Test-CampaignInputs.py" or "eng/scripts/checks/Test-CampaignInputs.cs"))
+                Reason(plan.Builds, "file:eng/scripts/checks/Test-CampaignInputs.cs", path);
+            if (plan.Wide) Reason(plan.Builds, "file:eng/scripts/checks/Test-CampaignInputs.cs", "wide change");
             Py("campaign-self-test", "Test-CampaignInputs.py", "--self-test");
             Py("campaign-validator-self-test", "Test-CampaignInputs.py", "--validator-self-test");
         }
@@ -48,7 +48,8 @@ internal static partial class MergeCheck
         {
             Reason(plan.Builds, DiagnosticsProject, "native-diagnostics");
             Reason(plan.Builds, "eng/native-call-weaver/NativeCallWeaver.csproj", "native-diagnostics");
-            plan.Checks.Add(new("native-diagnostics", python, ["scripts/checks/Test-NativeDiagnostics.py", "--fixture", "tests/FoundationHost/TiaMcp.Engine.Diagnostics.Tests/bin/Release/net48/TiaMcp.Engine.Diagnostics.Tests.exe",
+            plan.Checks.Add(new("native-diagnostics", python, ["eng/scripts/checks/Test-NativeDiagnostics.py", "--fixture",
+                "tests/FoundationHost/TiaMcp.Engine.Diagnostics.Tests/bin/Release/net48/TiaMcp.Engine.Diagnostics.Tests.exe",
                 "--weaver", "eng/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll", "--output", Path.Combine(output, "native-diagnostics")], true));
         }
     }
@@ -59,8 +60,8 @@ internal static partial class MergeCheck
         bool transport = plan.Wide || changes.Any(path =>
             new[] { "src/FoundationHost", "src/ToolPipeline", "src/WorkerChannel", "src/PlcWorker", "src/Shared", "src/Host", "src/Core", "eng/msbuild",
                 "src/Adapters/Diagnostics", "src/Adapters/Session", "tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture" }.Any(dir => Under(path, dir))
-            || path is "scripts/checks/Test-FoundationTransport.py" or "scripts/checks/Test-ResourceDiscovery.py"
-                or "scripts/checks/Test-StdioFraming.py" or "src/Adapters/Native/Session/SessionCallbackPrimitives.cs"
+            || path is "eng/scripts/checks/Test-FoundationTransport.py" or "eng/scripts/checks/Test-ResourceDiscovery.py"
+                or "eng/scripts/checks/Test-StdioFraming.py" or "src/Adapters/Native/Session/SessionCallbackPrimitives.cs"
                 or "src/Adapters/Native/Session/SessionProcessIdentity.cs");
         bool worker = WorkerChange(plan.Wide, changes);
         bool approval = all || changes.Any(path =>
@@ -80,7 +81,7 @@ internal static partial class MergeCheck
         Reason(plan.Builds, "plc-fixtures", reason);
         var host = "src/FoundationHost/bin/Release/net10.0/TiaMcp.FoundationHost.exe";
         void Py(string name, string script, bool post, params string[] args) =>
-            plan.Checks.Add(new(name, python, ["scripts/checks/" + script, .. args], PostSuite: post, Isolated: true));
+            plan.Checks.Add(new(name, python, ["eng/scripts/checks/" + script, .. args], PostSuite: post, Isolated: true));
         if (approval)
         {
             foreach (var key in new[] { "20", "21" })
@@ -136,8 +137,8 @@ internal static partial class MergeCheck
             "src/Shared", "src/Host", "src/Core", "eng/msbuild", "content/reference/tool-catalog", "content/reference/tool-examples", "eng/native-call-weaver",
             "tests/FoundationHost/TiaMcp.Engine.Native.Tests", "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks",
             "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests" }.Any(dir => Under(path, dir))
-        || path is "scripts/checks/Test-ToolUsage.py" or "scripts/checks/tool_usage_checks.py"
-            or "scripts/checks/Test-CampaignInputs.py" or CampaignProgram
+        || path is "eng/scripts/checks/Test-ToolUsage.py" or "eng/scripts/checks/tool_usage_checks.py"
+            or "eng/scripts/checks/Test-CampaignInputs.py" or CampaignProgram
             or "eng/release/Generators/CatalogGenerator.cs" or "eng/release/Generators/CatalogData.cs"
             or "eng/release/Generators/ToolUsageGenerator.cs" or "eng/release/Generators/ToolCountGenerator.cs");
 

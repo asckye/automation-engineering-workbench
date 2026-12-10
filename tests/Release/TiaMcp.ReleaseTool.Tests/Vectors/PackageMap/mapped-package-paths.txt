@@ -83,6 +83,9 @@ reference/siemens-openness/skills/tia-addin-scaffold/references/packaged-exe.md
 reference/siemens-openness/skills/tia-addin-scaffold/references/sdk-layout.md
 reference/siemens-openness/skills/tia-addin-scaffold/references/verification.md
 reference/v21-ecosystem.json
+scripts/ecosystem/plc_tools_bridge.py
+scripts/ecosystem/simaticml_decode_bridge.py
+scripts/operations/delivery-files.json
 templates/README.md
 templates/hmi/README.md
 templates/hmi/hmi_tag_binding_snippets.json

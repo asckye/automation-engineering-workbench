@@ -207,7 +207,8 @@ namespace TiaMcp.Updater.Tests
             }
             else Assert.False(Directory.Exists(Path.Combine(fixture.Root, "runtime", "studio", "bridge")));
             Assert.False(fixture.Exists(client));
-            using var rules = JsonDocument.Parse(File.ReadAllText(Path.Combine(Fixture.FindRepositoryRoot(), "scripts/operations/delivery-files.json")));
+            using var rules = JsonDocument.Parse(File.ReadAllText(Path.Combine(Fixture.FindRepositoryRoot(),
+                "content/scripts/operations/delivery-files.json")));
             string[] Rows(string group, string kind) =>
                 rules.RootElement.GetProperty(group).GetProperty(kind).EnumerateArray().Select(row => row.GetString()).ToArray();
             string[] required = rules.RootElement.GetProperty("requiredFiles").EnumerateArray().Select(row => row.GetString()).ToArray();
@@ -254,7 +255,8 @@ namespace TiaMcp.Updater.Tests
             var before = fixture.CurrentInventory();
             Assert.Equal(0, fixture.Run(force: true));
             Assert.False(fixture.Exists("manifest/release-build.json"));
-            using var rules = JsonDocument.Parse(File.ReadAllText(Path.Combine(Fixture.FindRepositoryRoot(), "scripts/operations/delivery-files.json")));
+            using var rules = JsonDocument.Parse(File.ReadAllText(Path.Combine(Fixture.FindRepositoryRoot(),
+                "content/scripts/operations/delivery-files.json")));
             foreach (string key in new[] { "20", "21" })
             {
                 string prefix = "runtime/v" + key + "/worker/";
@@ -533,7 +535,7 @@ namespace TiaMcp.Updater.Tests
 
         internal static void AddDeliveryLayout(Action<string, string> add, Action<string, string> addFile)
         {
-            string rules = File.ReadAllText(Path.Combine(FindRepositoryRoot(), "scripts/operations/delivery-files.json"));
+            string rules = File.ReadAllText(Path.Combine(FindRepositoryRoot(), "content/scripts/operations/delivery-files.json"));
             add("scripts/operations/delivery-files.json", rules);
             add("reference/schemas/standards/v1/package.schema.json",
                 File.ReadAllText(Path.Combine(FindRepositoryRoot(), "content/reference/schemas/standards/v1/package.schema.json")));
