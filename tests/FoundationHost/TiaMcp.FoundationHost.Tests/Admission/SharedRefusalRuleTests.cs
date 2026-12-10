@@ -1,11 +1,10 @@
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.FoundationHost.Tests;
 using TiaMcpServer.Siemens;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 
 public sealed class SharedRefusalRuleTests
 {
@@ -91,7 +90,7 @@ public sealed class SharedRefusalRuleTests
     {
         using var release = Host.HardwareContract.UseRelease("16");
         int dispatches = 0;
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, _) => {
+        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, _) => {
             dispatches++;
             throw new InvalidOperationException("Unexpected worker call.");
         }, () => true, () => "Project.ap16");
@@ -106,7 +105,7 @@ public sealed class SharedRefusalRuleTests
     public void Unsupported_archive_write_proves_no_mutation_before_dispatch_on_V17()
     {
         using var release = Host.HardwareContract.UseRelease("17");
-        var service = new toolpipeline::TiaMcp.Shared.OptionalProductsPortService(
+        var service = new TiaMcp.Shared.OptionalProductsPortService(
             (_, _) => throw new InvalidOperationException("Unexpected worker call."), () => "Project.ap17");
         Host.ResponseMessage Archive() => service.ManageSinumerikArchive("fAddressArchive", Path.GetFullPath("fixture.dsf"), dryRun: false);
         var error = Assert.Throws<NotSupportedException>(() => Archive());
@@ -119,7 +118,7 @@ public sealed class SharedRefusalRuleTests
     {
         using var release = Host.HardwareContract.UseRelease("20");
         int calls = 0;
-        var service = new toolpipeline::TiaMcp.Shared.OptionalProductsPortService((_, _) => { calls++; return null; }, () => "Project.ap20");
+        var service = new TiaMcp.Shared.OptionalProductsPortService((_, _) => { calls++; return null; }, () => "Project.ap20");
         var body = Host.OptionalPackageContract.Run("ExportScadaData", true, () =>
             service.ExportScadaData(Path.GetFullPath("fixture.xml"), dryRun: false)).StructuredContent!;
         Assert.Equal(1, calls);
@@ -132,7 +131,7 @@ public sealed class SharedRefusalRuleTests
     {
         using var release = Host.HardwareContract.UseRelease("21");
         int calls = 0;
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.OptionalEngineeringService(
+        var service = new TiaMcpServer.Siemens.Services.OptionalEngineeringService(
             (_, _) => { calls++; return null; }, () => "Project.ap21");
         var tool = new Host.OptionalEngineeringTools(service);
         var refused = tool.ManageSivarcRule("screen", [new TiaMcp.Logic.V4.Inputs.PropertyStep("Parent")], "Rule", "create", dryRun: false);
@@ -216,7 +215,7 @@ public sealed class SharedRefusalRuleTests
     public void Engineering_write_without_a_project_is_rejected_before_dispatch()
     {
         using var release = Host.HardwareContract.UseRelease("21");
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.PlcOrganisationPortService(
+        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService(
             (_, _) => throw new InvalidOperationException("Unexpected worker call."), () => false, () => "");
         var body = Host.EngineeringToolContract.Run("ManagePlcSoftwareUnit", true, () =>
             service.ManagePlcSoftwareUnit("PLC", "create", "Unit", dryRun: false)).StructuredContent!;
@@ -259,7 +258,7 @@ public sealed class SharedRefusalRuleTests
         using var release = Host.HardwareContract.UseRelease("21");
         var reply = new JsonObject { ["Failure"] = new JsonObject { ["Code"] = code, ["Message"] = "Worker refused." }, ["MayHaveChanged"] = false };
         if (unknown.HasValue) reply["OutcomeUnknown"] = unknown.Value;
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, _) => reply, () => true, () => "Project.ap21");
+        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, _) => reply, () => true, () => "Project.ap21");
         var body = Host.EngineeringToolContract.Run("ManagePlcSoftwareUnit", true, () =>
             service.ManagePlcSoftwareUnit("PLC", "create", "Unit", dryRun: false)).StructuredContent!;
         Envelope(body, expected);
@@ -288,7 +287,7 @@ public sealed class SharedRefusalRuleTests
     public void Unbound_workspace_direction_refusal_keeps_the_no_change_evidence(string direction, string expected)
     {
         using var release = Host.HardwareContract.UseRelease("21");
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.VersionControlPortService(
+        var service = new TiaMcpServer.Siemens.Services.VersionControlPortService(
             (_, _) => throw new InvalidOperationException("Unexpected worker call."), () => "");
         var meta = service.SyncVersionControlWorkspace(direction, dryRun: false).Meta!;
         Assert.Equal(expected, (string?)meta["v4Rejection"]);
@@ -299,7 +298,7 @@ public sealed class SharedRefusalRuleTests
     public void Cfc_chart_guard_records_a_pre_dispatch_refusal()
     {
         using var release = Host.HardwareContract.UseRelease("21");
-        var service = new toolpipeline::TiaMcp.Shared.CfcPortService((_, _) => throw new InvalidOperationException("Unexpected worker call."), () => "");
+        var service = new TiaMcp.Shared.CfcPortService((_, _) => throw new InvalidOperationException("Unexpected worker call."), () => "");
         var meta = service.ManageCfcChartProtection("PLC", "chart", "set", dryRun: false).Meta!;
         Assert.Equal("UNSUPPORTED_CAPABILITY", (string?)meta["rejectionCode"]);
         Assert.Equal(false, (bool?)meta["mayHaveChanged"]);

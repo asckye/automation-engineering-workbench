@@ -1,10 +1,9 @@
-extern alias toolpipeline;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4.Inputs;
-using Examples = toolpipeline::TiaMcpServer.ModelContextProtocol.ToolExamples;
+using Examples = TiaMcpServer.ModelContextProtocol.ToolExamples;
 using Preflight = TiaMcpServer.ModelContextProtocol.PreflightLogic;
 using Xunit;
 
@@ -252,7 +251,7 @@ public sealed class ServedExamplesTests(Xunit.Abstractions.ITestOutputHelper out
         var usage = await fixture.Call("GetToolUsage", new { toolName = "ManageDeviceServiceObjects", operation });
         var args = usage["data"]!["example"]!["request"]!["params"]!["arguments"]!;
         Assert.Equal("certificateServices", (string?)args["family"]);
-        toolpipeline::TiaMcpServer.Siemens.DeviceServiceObjectRules.ValidateServiceObjectRequest(
+        TiaMcpServer.Siemens.DeviceServiceObjectRules.ValidateServiceObjectRequest(
             (string)args["family"]!, operation, (string?)args["name"] ?? "", args["properties"]?.AsObject() ?? new JsonObject(),
             (string?)args["filePath"] ?? "", (bool)args["confirmChange"]!, (bool)args["dryRun"]!);
         if (operation == "update") Assert.Equal(30, (int?)args["properties"]?["RemainingCertificateLifetime"]);

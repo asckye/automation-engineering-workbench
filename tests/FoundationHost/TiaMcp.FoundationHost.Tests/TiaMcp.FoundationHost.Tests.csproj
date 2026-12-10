@@ -1,5 +1,4 @@
-<!-- Keep the test-host define when a caller supplies additional constants. -->
-<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="DefineConstants">
+<Project Sdk="Microsoft.NET.Sdk">
   <Import Project="../../Shared/Xunit.props" />
   <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
     <ProjectReference Include="../../Adapters/TiaMcp.VciInitial.Net48.Tests/TiaMcp.VciInitial.Net48.Tests.csproj"
@@ -8,11 +7,11 @@
     <ProjectReference Include="../../Adapters/TiaMcp.VciModern.Net48.Tests/TiaMcp.VciModern.Net48.Tests.csproj"
                       ReferenceOutputAssembly="false" OutputItemType="VciModernExe" SkipGetTargetFrameworkProperties="true"
                       GlobalPropertiesToRemove="TargetFramework;TargetFrameworks;DefineConstants" />
-    <Compile Include="../Windows/VciExportFrameworkTests.cs" Link="VciExportFrameworkTests.cs" />
     <ProjectReference Include="../../Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj"
                       ReferenceOutputAssembly="false" OutputItemType="VciFixtureExe" SkipGetTargetFrameworkProperties="true"
                       GlobalPropertiesToRemove="TargetFramework;TargetFrameworks;DefineConstants" />
   </ItemGroup>
+  <ItemGroup><Compile Remove="Windows/**" Condition="'$(OS)' != 'Windows_NT'" /></ItemGroup>
   <ItemGroup><None Update="Fixtures/SimaticMl/17/*" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
   <ItemGroup><None Update="Fixtures/SimaticMl/21/*" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
   <ItemGroup><None Update="Fixtures/SemanticAudit/*" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
@@ -27,7 +26,7 @@
   <ItemGroup><None Update="Fixtures/Manuals/*" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
   <ItemGroup><Compile Include="../../Shared/DownloadTargetCases.cs" Link="Shared/DownloadTargetCases.cs" /></ItemGroup>
   <PropertyGroup>
-    <RootNamespace>TiaMcp.FoundationHost.Tests</RootNamespace><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><DefineConstants>$(DefineConstants);TIA_FOUNDATION_TEST_HOST</DefineConstants>
+    <RootNamespace>TiaMcp.FoundationHost.Tests</RootNamespace><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
     <!-- The worker fault fixtures are outside the solutions; keep this build's configuration so they reach the bin/Release paths the tests open. -->
     <ShouldUnsetParentConfigurationAndPlatform>false</ShouldUnsetParentConfigurationAndPlatform></PropertyGroup>
   <ItemGroup>
@@ -44,16 +43,13 @@
     <Compile Include="../../../src/Adapters/Native/Engineering/EngineeringWriteJournal.cs" />
     <Compile Include="../../Generation/TiaMcp.Generation.Tests/ComponentLibraryFixture.cs" Link="Generation/ComponentLibraryFixture.cs" />
     <Compile Include="../../Generation/TiaMcp.Generation.Planning.Tests/PlanningFixture.cs" Link="Generation/PlanningFixture.cs" />
-    <Compile Include="../../../src/FoundationHost/GenerationTool.cs" Link="GenerationTool.cs" />
-    <Compile Include="../../../src/FoundationHost/OfflineHelpTool.cs" Link="OfflineHelpTool.cs" />
-    <Compile Include="../../../src/FoundationHost/TiaInstallRoot.cs" Link="TiaInstallRoot.cs" />
     <ProjectReference Include="../../TestFixtures/TiaMcp.WorkerChannel.TransportFixture/TiaMcp.WorkerChannel.TransportFixture.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../KeptCode/TiaMcp.VerifiedImport.Net48.Tests/TiaMcp.VerifiedImport.Net48.Tests.csproj"
                       ReferenceOutputAssembly="false" OutputItemType="VerifiedFixtureExe" SkipGetTargetFrameworkProperties="true"
                       GlobalPropertiesToRemove="TargetFramework;TargetFrameworks;DefineConstants" />
     <ProjectReference Include="../../TestFixtures/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj" ReferenceOutputAssembly="false" AdditionalProperties="TiaMcpPlcWorkerSdkFixture=true" />
-    <ProjectReference Include="../../../src/FoundationHost/TiaMcp.FoundationHost.csproj" Aliases="foundationhost" GlobalPropertiesToRemove="DefineConstants" />
-    <ProjectReference Include="../../../src/ToolPipeline/TiaMcp.ToolPipeline.csproj" Aliases="toolpipeline" GlobalPropertiesToRemove="DefineConstants" />
+    <ProjectReference Include="../../../src/FoundationHost/TiaMcp.FoundationHost.csproj" GlobalPropertiesToRemove="DefineConstants" />
+    <ProjectReference Include="../../../src/ToolPipeline/TiaMcp.ToolPipeline.csproj" GlobalPropertiesToRemove="DefineConstants" />
     <ProjectReference Include="../../TestFixtures/TiaMcp.Offline.Fixtures/TiaMcp.Offline.Fixtures.csproj" Aliases="enginefixture" />
     <Compile Include="../../TestFixtures/TiaMcp.Offline.Fixtures/BehaviorParityCases.cs" Link="BehaviorParityCases.cs" />
   </ItemGroup>
@@ -65,54 +61,20 @@
     <Compile Include="../../../src/Adapters/Native/Session/BindingSnapshotContract.cs" Link="BindingSnapshotContract.cs" />
     <Compile Include="../../../src/Adapters/Native/Session/BindingSnapshotProcessSource.cs" Link="BindingSnapshotProcessSource.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcExternalSourceWorkflowPolicy.cs" Link="PlcExternalSourceWorkflowPolicy.cs" />
-    <Compile Include="../../../src/FoundationHost/ExternalSourceWorkflowContract.cs" Link="ExternalSourceWorkflowContract.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/PlcDeviceAddPolicy.cs" />
-    <Compile Include="../../../src/FoundationHost/DeviceAddContract.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcBatchDocumentExportPolicy.cs" Link="PlcBatchDocumentExportPolicy.cs" />
-    <Compile Include="../../../src/FoundationHost/BatchDocumentExportContract.cs" Link="BatchDocumentExportContract.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcExternalSourceDeletePolicy.cs" Link="PlcExternalSourceDeletePolicy.cs" />
-    <Compile Include="../../../src/FoundationHost/ExternalSourceDeleteContract.cs" Link="ExternalSourceDeleteContract.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/PlcHardwareCatalogPolicy.cs" Link="PlcHardwareCatalogPolicy.cs" />
-    <Compile Include="../../../src/FoundationHost/HardwareCatalogContract.cs" Link="HardwareCatalogContract.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcExternalSourceImportPolicy.cs" Link="PlcExternalSourceImportPolicy.cs" />
-    <Compile Include="../../../src/FoundationHost/ExternalSourcePlanContract.cs" Link="ExternalSourcePlanContract.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcDocumentExportPolicy.cs" Link="PlcDocumentExportPolicy.cs" />
-    <Compile Include="../../../src/FoundationHost/DocumentExportContract.cs" Link="DocumentExportContract.cs" />
     <Compile Include="../../../src/Adapters/Native/Session/PlcDisconnectPolicy.cs" Link="PlcDisconnectPolicy.cs" />
-    <Compile Include="../../../src/FoundationHost/DisconnectContract.cs" Link="DisconnectContract.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcSpecialExportPolicy.cs" Link="PlcSpecialExportPolicy.cs" />
-    <Compile Include="../../../src/FoundationHost/SpecialExportContract.cs" Link="SpecialExportContract.cs" />
-    <Compile Include="../../../src/FoundationHost/OfflineLadderBuilders.cs" Link="OfflineLadderBuilders.cs" />
-    <Compile Include="../../../src/FoundationHost/OfflineLadderTools.cs" Link="OfflineLadderTools.cs" />
-
-    <Compile Include="../../../src/FoundationHost/CompatibilityTools.cs" Link="CompatibilityTools.cs" />
-    <Compile Include="../../../src/FoundationHost/CanonicalBatchTools.cs" Link="CanonicalBatchTools.cs" />
-    <Compile Include="../../../src/FoundationHost/FoundationPassiveDiagnostics.cs" Link="FoundationPassiveDiagnostics.cs" />
-    <Compile Include="../../../src/FoundationHost/FoundationHostPorts.cs" Link="FoundationHostPorts.cs" />
-    <Compile Include="../../../src/FoundationHost/SharedSessionState.cs" Link="SharedSessionState.cs" />
-    <Compile Include="../../../src/FoundationHost/FoundationPassiveDiagnosticTools.cs" Link="FoundationPassiveDiagnosticTools.cs" />
-    <Compile Include="../../../src/FoundationHost/OfflineSymbolManifest.cs" Link="OfflineSymbolManifest.cs" />
-    <Compile Include="../../../src/FoundationHost/OfflineSymbolManifestTools.cs" Link="OfflineSymbolManifestTools.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcBatchImportPolicy.cs" Link="PlcBatchImportPolicy.cs" />
-    <Compile Include="../../../src/FoundationHost/BatchImportContract.cs" Link="BatchImportContract.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcBatchExportPolicy.cs" Link="PlcBatchExportPolicy.cs" />
-    <Compile Include="../../../src/FoundationHost/PlcCrossReferenceAnalysis.cs" Link="PlcCrossReferenceAnalysis.cs" />
-    <Compile Include="../../../src/FoundationHost/PlcIoListAnalysis.cs" Link="PlcIoListAnalysis.cs" />
-    <Compile Include="../../../src/FoundationHost/BatchExportContract.cs" Link="BatchExportContract.cs" />
-    <Compile Include="../../../src/FoundationHost/OfflineBlockCompositionBuilders.cs" Link="OfflineBlockCompositionBuilders.cs" />
-    <Compile Include="../../../src/FoundationHost/OfflineBlockCompositionTools.cs" Link="OfflineBlockCompositionTools.cs" />
-
-    <Compile Include="../../../src/FoundationHost/RuntimeQueryContract.cs" Link="RuntimeQueryContract.cs" />
     <Compile Include="../../../src/Adapters/Policy/PlcRuntimeQueryPolicy.cs" Link="PlcRuntimeQueryPolicy.cs" />
-    <Compile Include="../../../src/FoundationHost/OfflineCompositionBuilders.cs" Link="OfflineCompositionBuilders.cs" />
-    <Compile Include="../../../src/FoundationHost/OfflineCompositionTools.cs" Link="OfflineCompositionTools.cs" />
-    <Compile Include="../../../src/FoundationHost/SupplementaryReadContract.cs" Link="SupplementaryReadContract.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcSupplementaryReadPolicy.cs" Link="PlcSupplementaryReadPolicy.cs" />
     <PackageReference Include="Newtonsoft.Json" />
     <PackageReference Include="ModelContextProtocol" />
-    <Compile Include="../../../src/FoundationHost/WorkbenchControlClient.cs" Link="WorkbenchControlClient.cs" />
-    <Compile Include="../../../src/FoundationHost/WorkbenchControlSession.cs" Link="WorkbenchControlSession.cs" />
-    <Compile Include="../../../src/FoundationHost/WorkbenchControlTools.cs" Link="WorkbenchControlTools.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/HmiExchangePolicy.cs" Link="Native/Hmi/HmiExchangePolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/HmiScalar.cs" Link="Native/Hmi/HmiScalar.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/HmiScalar.Values.cs" Link="Native/Hmi/HmiScalar.Values.cs" />
@@ -134,43 +96,15 @@
     <Compile Include="../../../src/Adapters/Native/Hmi/MigrationRead.cs" Link="Native/Hmi/MigrationRead.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/MigrationPages.cs" Link="Native/Hmi/MigrationPages.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcSoftwareValues.cs" Link="Native/Plc/PlcSoftwareValues.cs" />
-    <Compile Include="../../../src/FoundationHost/FoundationV4Tool.cs" Link="FoundationV4Tool.cs" />
-    <Compile Include="../../../src/FoundationHost/FoundationV4Result.cs" Link="FoundationV4Result.cs" />
-    <Compile Include="../../../src/FoundationHost/FoundationTools.cs" Link="FoundationTools.cs" />
-    <Compile Include="../../../src/FoundationHost/PortedToolContract.cs" Link="PortedToolContract.cs" />
-    <Compile Include="../../../src/FoundationHost/HardwareAddressingWire.cs" Link="HardwareAddressingWire.cs" />
-    <Compile Include="../../../src/FoundationHost/HardwareFamilyWire.cs" Link="HardwareFamilyWire.cs" />
-    <Compile Include="../../../src/FoundationHost/SoftwareReadContract.cs" Link="SoftwareReadContract.cs" />
-    <Compile Include="../../../src/FoundationHost/WorkerClient.cs" Link="WorkerClient.cs" />
-    <Compile Include="../../../src/FoundationHost/WorkerClient.Calls.cs" Link="WorkerClient.Calls.cs" />
-    <Compile Include="../../../src/FoundationHost/WorkerClient.Lifecycle.cs" Link="WorkerClient.Lifecycle.cs" />
-    <Compile Include="../../../src/FoundationHost/WorkerClient.Supervisor.cs" Link="WorkerClient.Supervisor.cs" />
-    <Compile Include="../../../src/FoundationHost/WorkerClient.Recovery.cs" Link="WorkerClient.Recovery.cs" />
-    <Compile Include="../../../src/FoundationHost/WorkerClient.Takeover.cs" Link="WorkerClient.Takeover.cs" />
-    <Compile Include="../../../src/FoundationHost/RebindTargetResolver.cs" Link="RebindTargetResolver.cs" />
-    <Compile Include="../../../src/FoundationHost/PortalWindowProbe.cs" Link="PortalWindowProbe.cs" />
-    <Compile Include="../../../src/FoundationHost/WorkerDialog.cs" Link="WorkerDialog.cs" />
-    <Compile Include="../../../src/FoundationHost/WorkerSdkFixture.cs" Link="WorkerSdkFixture.cs" />
-    <Compile Include="../../../src/PlcWorker/WorkerLaunchOptions.cs" Link="WorkerLaunchOptions.cs" />
-    <Compile Include="../../../src/FoundationHost/HostSessionCall.cs" Link="HostSessionCall.cs" />
-    <Compile Include="../../../src/FoundationHost/WorkerJob.cs" Link="WorkerJob.cs" />
-    <Compile Include="../../../src/FoundationHost/DeclarationReadContract.cs" Link="DeclarationReadContract.cs" />
-    <Compile Include="../../../src/FoundationHost/V17ReadEnvelope.cs" Link="V17ReadEnvelope.cs" />
-    <Compile Include="../../../src/FoundationHost/WorkerProtocol.cs" Link="WorkerProtocol.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcReadPathPolicy.cs" Link="PlcReadPathPolicy.cs" />
-    <Compile Include="../../../src/Adapters/Native/Session/MutationIdentityPolicy.cs" Link="MutationIdentityPolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcExportPublication.cs" Link="PlcExportPublication.cs" />
     <Compile Include="../../../src/Adapters/Policy/PlcBlockXmlPolicy.cs" Link="PlcBlockXmlPolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcExchangePolicy.cs" Link="PlcExchangePolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcObjectPath.cs" Link="PlcObjectPath.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcFoundationPolicy.cs" Link="PlcFoundationPolicy.cs" />
-    <Compile Include="../../../src/FoundationHost/V17MutationEnvelope.cs" Link="V17MutationEnvelope.cs" />
-    <Compile Include="../../../src/FoundationHost/V17CompileEnvelope.cs" Link="V17CompileEnvelope.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcCompilePolicy.cs" Link="PlcCompilePolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcOfflinePolicy.cs" Link="PlcOfflinePolicy.cs" />
     <Compile Include="../../../src/Adapters/Policy/PlcLifecyclePolicy.cs" Link="PlcLifecyclePolicy.cs" />
-    <Compile Include="../../../src/FoundationHost/V17ProjectEnvelope.cs" Link="V17ProjectEnvelope.cs" />
-    <Compile Include="../../../src/PlcWorker/WorkerOperations.cs" Link="WorkerOperations.cs" />
     <Compile Include="../../../src/PlcWorker/FoundationProcessLease.cs" Link="FoundationProcessLease.cs" />
     <Compile Include="../../../src/PlcWorker/FoundationWorkerDispatcher.cs" Link="FoundationWorkerDispatcher.cs" />
     <Compile Include="../../../src/PlcWorker/PlcVerifiedImportBridge.cs" />
@@ -179,25 +113,11 @@
     <Compile Include="../../../src/PlcWorker/WorkerJson.cs" Link="WorkerJson.cs" />
     <Compile Include="../../../src/PlcWorker/WorkerSessionOutcomeState.cs" Link="WorkerSessionOutcomeState.cs" />
     <Compile Include="../../../src/PlcWorker/WorkerFailurePolicy.cs" Link="WorkerFailurePolicy.cs" />
-    <Compile Include="../../../src/FoundationHost/OfflineXmlBuilders.cs" Link="OfflineXmlBuilders.cs" />
-    <Compile Include="../../../src/FoundationHost/OfflineXmlTools.cs" Link="OfflineXmlTools.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcDocumentImportPolicy.cs" Link="PlcDocumentImportPolicy.cs" />
-    <Compile Include="../../../src/FoundationHost/DocumentImportContract.cs" Link="DocumentImportContract.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcBatchDocumentImportPolicy.cs" Link="PlcBatchDocumentImportPolicy.cs" />
-    <Compile Include="../../../src/FoundationHost/BatchDocumentImportContract.cs" Link="BatchDocumentImportContract.cs" />
-  </ItemGroup>
-  <ItemGroup><Compile Include="../../../src/Shared/ImportDependencyPlanner.cs" Link="Shared/ImportDependencyPlanner.cs" /></ItemGroup>
-  <ItemGroup><Compile Include="../../../src/FoundationHost/ImportOrderTool.cs" Link="ImportOrderTool.cs" /><Compile Include="../../../src/FoundationHost/HostOptions.cs" Link="HostOptions.cs" /></ItemGroup>
-  <ItemGroup>
-    <Compile Include="../../../src/FoundationHost/ToolUsageTool.cs" Link="ToolUsageTool.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../../src/Logic/TiaMcp.Logic.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Include="../../../src/Shared/InvocationJournal.cs" Link="Journal/InvocationJournal.Shared.cs" />
-    <Compile Include="../../../src/ToolPipeline/ModelContextProtocol/InvocationJournal.cs" Link="Journal/InvocationJournal.cs" />
-    <Compile Include="../../../src/Shared/CallJournalPayload.cs" Link="Journal/CallJournalPayload.cs" />
   </ItemGroup>
   <!-- The Workbench's doctor fix command and the PlcWorker's group results, read against the host CLI. -->
   <ItemGroup>

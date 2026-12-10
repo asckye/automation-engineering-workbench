@@ -1,4 +1,3 @@
-extern alias foundationhost;
 using ModelContextProtocol;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
@@ -34,7 +33,7 @@ public sealed class SessionToolContractFailureTests
     public void Known_no_mutation_worker_refusal_keeps_its_reason_when_wrapped()
     {
         const string reason = "The worker refused Save As before changing the project.";
-        var refusal = new foundationhost::TiaMcp.FoundationHost.WorkerOperationException(reason, -32603, "rejected-before-operation");
+        var refusal = new TiaMcp.FoundationHost.WorkerOperationException(reason, -32603, "rejected-before-operation");
         refusal.Data["foundationKnownNoMutation"] = true;
         var exception = new McpException("Unexpected error saving the project.", refusal, McpErrorCode.InternalError);
         var body = SessionToolContract.Failure("SaveProjectCopy", exception, true, false, true).StructuredContent!;

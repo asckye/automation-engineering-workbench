@@ -1,11 +1,5 @@
-#if TIA_FOUNDATION_TEST_HOST
-extern alias toolpipeline;
-using VersionPolicyTool = toolpipeline::TiaMcpServer.ModelContextProtocol.VersionPolicyTool;
-using AuditCallTool = toolpipeline::TiaMcpServer.ModelContextProtocol.AuditCallTool;
-#else
 using VersionPolicyTool = TiaMcpServer.ModelContextProtocol.VersionPolicyTool;
 using AuditCallTool = TiaMcpServer.ModelContextProtocol.AuditCallTool;
-#endif
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;

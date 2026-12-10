@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
@@ -7,7 +6,7 @@ using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.Runtime;
 using TiaOpenness.Shared;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 
 public sealed class RuntimeOnlineTargetAdmissionTests
 {

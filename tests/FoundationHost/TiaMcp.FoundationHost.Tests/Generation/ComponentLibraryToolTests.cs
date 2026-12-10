@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -54,9 +53,9 @@ public sealed class ComponentLibraryToolTests : IDisposable
         const string name = "PlanProjectGeneration";
         ComponentLibraryFixture.Install(Store.UserRoot);
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
-        using var context = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new toolpipeline::TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = new PortedPortalAdmissionTests.Catalog("21") });
-        var session = new toolpipeline::TiaMcpServer.ModelContextProtocol.GenerationExecutionSession(() => root,
+        using var context = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
+            new TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = new PortedPortalAdmissionTests.Catalog("21") });
+        var session = new TiaMcpServer.ModelContextProtocol.GenerationExecutionSession(() => root,
             (_, _, _) => throw new InvalidOperationException("Component libraries must be rejected before project reads."));
         var tool = new GenerationTool(name, "21", () => Store, session);
         var machine = JsonNode.Parse(Store.Load("tiamcp.basic", "1.0.0").ReadFile("examples/machine.json"));

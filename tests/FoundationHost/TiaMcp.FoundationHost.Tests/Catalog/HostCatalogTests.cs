@@ -1,5 +1,3 @@
-extern alias foundationhost;
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,15 +6,15 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
 using Xunit;
-using Catalog = toolpipeline::TiaMcp.FoundationHost.FoundationCatalog;
-using Data = toolpipeline::TiaMcp.FoundationHost.ReleaseCatalogData;
+using Catalog = TiaMcp.FoundationHost.FoundationCatalog;
+using Data = TiaMcp.FoundationHost.ReleaseCatalogData;
 
 namespace TiaMcp.FoundationHost.Tests;
 
 public sealed class HostCatalogTests : IDisposable
 {
-    private readonly string previousRelease = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
-    public void Dispose() => toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease;
+    private readonly string previousRelease = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+    public void Dispose() => TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease;
 
     [Theory, InlineData("14sp1"), InlineData("15.1"), InlineData("16"), InlineData("17")]
     [InlineData("18"), InlineData("19"), InlineData("20"), InlineData("21")]
@@ -230,7 +228,7 @@ public sealed class HostCatalogTests : IDisposable
         Assert.All(host.Lite, tool => Assert.True(host.All.ContainsKey(tool.Name)));
         Assert.NotEmpty(host.Lite);
         Assert.True(host.Lite.Count < host.All.Count);
-        var catalog = foundationhost::TiaMcp.FoundationHost.SharedReleaseHost.CatalogDocument(release,
+        var catalog = TiaMcp.FoundationHost.SharedReleaseHost.CatalogDocument(release,
             host.All.Values.Select(tool => tool.Tool), host.BehaviorCapabilities, new JsonObject());
         Assert.Equal(new[] { "behaviorCapabilities", "callDiscipline", "profile", "releaseKey", "tools" },
             catalog.Select(pair => pair.Key).Order(StringComparer.Ordinal));
@@ -239,7 +237,7 @@ public sealed class HostCatalogTests : IDisposable
         Assert.Contains("FindTools", data.Instructions);
         Assert.Contains("CallTool", data.Instructions);
         Assert.Contains("InitializeEnvironment", data.Instructions);
-        Assert.Equal("lite", foundationhost::TiaMcp.FoundationHost.HostOptions.Parse(new[] { "--release-key", release }, AppContext.BaseDirectory).Profile);
+        Assert.Equal("lite", TiaMcp.FoundationHost.HostOptions.Parse(new[] { "--release-key", release }, AppContext.BaseDirectory).Profile);
     }
 
     [Theory, InlineData("14sp1"), InlineData("15.1"), InlineData("16"), InlineData("17"), InlineData("18"), InlineData("19"), InlineData("20"),
@@ -249,11 +247,11 @@ public sealed class HostCatalogTests : IDisposable
         var universe = Data.Releases.Keys.SelectMany(key => ToolUsageCatalog.ProfileEntries(key))
             .Select(row => (string)row!["currentName"]!).ToHashSet(StringComparer.Ordinal);
         var (host, _, _) = Build(release);
-        var requirements = toolpipeline::TiaMcpServer.ModelContextProtocol.McpPromptRegistration.Requirements(universe);
+        var requirements = TiaMcpServer.ModelContextProtocol.McpPromptRegistration.Requirements(universe);
         Assert.Equal(30, requirements.Count);
         Assert.All(requirements.Values, tools => Assert.Contains("GetToolUsage", tools));
         var services = new ServiceCollection();
-        toolpipeline::TiaMcpServer.ModelContextProtocol.McpPromptRegistration.Configure(services.AddMcpServer(), host.All.Keys, universe);
+        TiaMcpServer.ModelContextProtocol.McpPromptRegistration.Configure(services.AddMcpServer(), host.All.Keys, universe);
         using var provider = services.BuildServiceProvider();
         var actual = provider.GetServices<McpServerPrompt>().Select(prompt => prompt.ProtocolPrompt.Name).OrderBy(name => name, StringComparer.Ordinal);
         var expected = requirements.Where(pair => pair.Value.All(host.All.ContainsKey)).Select(pair => pair.Key).OrderBy(name => name, StringComparer.Ordinal);
@@ -360,7 +358,7 @@ public sealed class HostCatalogTests : IDisposable
 
     private static (Catalog Host, IReadOnlyList<McpServerTool> Shared, ISet<string> Essentials) Build(string release)
     {
-        toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+        TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
         using var worker = new MetadataWorker();
         var shared = LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false);
         var essentials = ToolUsageCatalog.ProfileEntries(release)

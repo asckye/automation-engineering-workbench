@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -7,8 +6,8 @@ using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
-using Engine = toolpipeline::TiaMcp.FoundationHost;
+using Host = TiaMcpServer.ModelContextProtocol;
+using Engine = TiaMcp.FoundationHost;
 using Xunit;
 
 public sealed class PortedCallRouteTests

@@ -1,8 +1,7 @@
-extern alias foundationhost;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using Xunit;
-using Foundation = foundationhost::TiaMcp.FoundationHost;
+using Foundation = TiaMcp.FoundationHost;
 
 public sealed class WorkerDialogTests
 {

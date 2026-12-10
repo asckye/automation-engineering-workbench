@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -8,7 +7,7 @@ using System.Diagnostics;
 using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 
 public sealed class OnlineTargetAdmissionTests
 {

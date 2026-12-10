@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters;
@@ -7,8 +6,8 @@ using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
-using Organisation = toolpipeline::TiaMcpServer.Siemens.Services.PlcOrganisationPortService;
-using HostContract = toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareContract;
+using Organisation = TiaMcpServer.Siemens.Services.PlcOrganisationPortService;
+using HostContract = TiaMcpServer.ModelContextProtocol.HardwareContract;
 
 public sealed class SoftwareUnitDirectoryPreviewTests
 {

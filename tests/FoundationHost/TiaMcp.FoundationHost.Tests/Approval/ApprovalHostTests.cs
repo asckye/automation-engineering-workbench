@@ -1,7 +1,5 @@
-extern alias toolpipeline;
 extern alias adaptertests;
-extern alias foundationhost;
-using CloseHost = foundationhost::TiaMcp.FoundationHost;
+using CloseHost = TiaMcp.FoundationHost;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
@@ -30,7 +28,7 @@ public sealed class ApprovalHostTests
             return project;
         }
         public string ApprovalIdentity => "{}";
-        public bool SharedSession => toolpipeline::TiaMcp.FoundationHost.ReleaseCatalogData.Releases["19"].SharedSession;
+        public bool SharedSession => TiaMcp.FoundationHost.ReleaseCatalogData.Releases["19"].SharedSession;
         public bool Bundled => false;
         public TiaMcp.Logic.ModelContextProtocol.ImportStagingSession? StagingOwner => null;
         public IDisposable? EnterRequest(RequestContext<CallToolRequestParams> request) => null;
@@ -458,8 +456,8 @@ public sealed class ApprovalHostTests
     }
 
     private static IDisposable LiveApprovalSession()
-        => toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new toolpipeline::TiaMcp.FoundationHost.EngineSessionContext(new HardwareAddressingAdmissionTests.UnboundWorker()));
+        => TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
+            new TiaMcp.FoundationHost.EngineSessionContext(new HardwareAddressingAdmissionTests.UnboundWorker()));
 
     private sealed class Worker : IFoundationWorker
     {

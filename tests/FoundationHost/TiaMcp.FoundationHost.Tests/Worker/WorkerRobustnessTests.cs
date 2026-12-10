@@ -1,5 +1,3 @@
-extern alias foundationhost;
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -9,11 +7,11 @@ using TiaMcp.Logic.V4;
 using TiaMcp.WorkerChannel;
 using Xunit;
 using Client = WorkerBackendFixture;
-using Options = foundationhost::TiaMcp.FoundationHost.HostOptions;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
-using Journal = toolpipeline::TiaMcpServer.ModelContextProtocol.InvocationJournal;
-using Foundation = foundationhost::TiaMcp.FoundationHost;
-using Engine = toolpipeline::TiaMcp.FoundationHost;
+using Options = TiaMcp.FoundationHost.HostOptions;
+using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Journal = TiaMcpServer.ModelContextProtocol.InvocationJournal;
+using Foundation = TiaMcp.FoundationHost;
+using Engine = TiaMcp.FoundationHost;
 
 // Scope sets the process-wide data directory and fault variables. Classes running beside it read
 // DataLocations.Current (approval settings, audit directory) and observed that directory mid-test.
@@ -121,7 +119,7 @@ public sealed class WorkerRobustnessTests
         private readonly string? previousFacts = Environment.GetEnvironmentVariable("TIA_MCP_FIXTURE_RECOVERY_PROCESSES");
         private readonly string gate;
         private readonly Foundation.HostSession session;
-        private readonly toolpipeline::TiaMcpServer.ModelContextProtocol.ImportStagingHostLifetime lifetime = new();
+        private readonly TiaMcpServer.ModelContextProtocol.ImportStagingHostLifetime lifetime = new();
         private readonly McpServerTool engine;
         private readonly McpServerTool shared;
         internal readonly string SpillsDirectory = Path.Combine(AppContext.BaseDirectory, "worker-fixture-spills", Guid.NewGuid().ToString("N"));

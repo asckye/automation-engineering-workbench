@@ -1,10 +1,9 @@
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.Testing;
 using TiaMcp.Logic.V4;
 using Xunit;
-using Contracts = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Contracts = TiaMcpServer.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost.Tests;
 

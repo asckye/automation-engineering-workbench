@@ -1,15 +1,6 @@
-#if TIA_FOUNDATION_TEST_HOST
-extern alias toolpipeline;
-using AuditCallTool = toolpipeline::TiaMcpServer.ModelContextProtocol.AuditCallTool;
-using BatchPlanStore = TiaMcpServer.ModelContextProtocol.BatchPlanStore;
-using InvocationHost = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
-using UnsettledCalls = toolpipeline::TiaMcp.FoundationHost.UnsettledCalls;
-using LateCalls = toolpipeline::TiaMcp.FoundationHost.LateCalls;
-#else
 using InvocationHost = TiaMcpServer.ModelContextProtocol.McpServer;
 using AuditCallTool = TiaMcpServer.ModelContextProtocol.AuditCallTool;
 using BatchPlanStore = TiaMcpServer.ModelContextProtocol.BatchPlanStore;
-#endif
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;

@@ -1,4 +1,3 @@
-extern alias foundationhost;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;

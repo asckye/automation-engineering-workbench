@@ -1,11 +1,10 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Generation.Tests;
 using TiaOpenness.Shared;
 using Xunit;
 using Xunit.Abstractions;
-using Server = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
+using Server = TiaMcpServer.ModelContextProtocol.McpServer;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class ComparePlcBlockWithLibraryToolTests(ITestOutputHelper output) : IDisposable

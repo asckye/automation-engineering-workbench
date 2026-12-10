@@ -1,9 +1,3 @@
-#if TIA_FOUNDATION_TEST_HOST
-extern alias toolpipeline;
-using GenerationTools = toolpipeline::TiaMcpServer.ModelContextProtocol.GenerationTools;
-using DeclaredToolMetadata = toolpipeline::TiaMcpServer.ModelContextProtocol.DeclaredToolMetadata;
-using GenerationExecutionSession = toolpipeline::TiaMcpServer.ModelContextProtocol.GenerationExecutionSession;
-#endif
 using System.Reflection;
 using System.Text.Json;
 using ModelContextProtocol.Protocol;

@@ -1,5 +1,4 @@
 extern alias plcpathfixture;
-extern alias toolpipeline;
 using PathEngine = plcpathfixture::TiaMcp.Adapters.PlcFoundationEngine;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -7,7 +6,7 @@ using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4;
 using TiaMcpServer.ModelContextProtocol;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 using Xunit;
 
 public sealed class PlcBlockImportAdmissionTests
@@ -130,7 +129,7 @@ public sealed class PlcBlockImportAdmissionTests
         {
             var blocks = Directory.CreateDirectory(Path.Combine(reference.FullName, "plc", "blocks"));
             File.WriteAllText(Path.Combine(blocks.FullName, "a.xml"), Before.Replace("V15.1", "V20"));
-            var service = new toolpipeline::TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, args) => {
+            var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, args) => {
                 Assert.Equal("importBlockDirectory", (string?)args["request"]?["Action"]);
                 return new JsonObject { ["MayHaveChanged"] = true, ["OutcomeUnknown"] = true, ["Failure"] = new JsonObject {
                     ["Code"] = "OpennessError", ["Message"] = "No confirmed object names", ["Evidence"] = new JsonObject {

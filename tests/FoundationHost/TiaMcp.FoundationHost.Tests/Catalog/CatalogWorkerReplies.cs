@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters;
@@ -6,7 +5,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Contracts.Paging;
 using TiaMcp.FoundationHost.Tests;
 using TiaMcp.PlcWorker;
-using EnvironmentDoctor = toolpipeline::TiaMcpServer.Runtime.EnvironmentDoctor;
+using EnvironmentDoctor = TiaMcpServer.Runtime.EnvironmentDoctor;
 
 internal static class CatalogWorkerReplies
 {

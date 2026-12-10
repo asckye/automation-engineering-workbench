@@ -1,6 +1,5 @@
-extern alias toolpipeline;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 
 public sealed class OnlineCompareRefusalTests
 {

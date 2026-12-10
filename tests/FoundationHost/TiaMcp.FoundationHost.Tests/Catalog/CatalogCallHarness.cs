@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
@@ -14,8 +13,8 @@ using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Testing;
 using TiaMcp.Versioning;
 using TiaOpenness.Shared;
-using Engine = toolpipeline::TiaMcp.FoundationHost;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Engine = TiaMcp.FoundationHost;
+using Host = TiaMcpServer.ModelContextProtocol;
 
 internal sealed class CatalogCallHarness : IDisposable
 {

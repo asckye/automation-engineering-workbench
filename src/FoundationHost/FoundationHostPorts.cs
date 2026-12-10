@@ -1,20 +1,5 @@
-#if TIA_FOUNDATION_TEST_HOST
-extern alias toolpipeline;
-using EngineHostPipeline = toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline;
-using IEngineWorker = toolpipeline::TiaMcp.FoundationHost.IEngineWorker;
-using IEngineWorkerProgress = toolpipeline::TiaMcp.FoundationHost.IEngineWorkerProgress;
-using EngineReply = toolpipeline::TiaMcp.FoundationHost.EngineReply;
-using IWorkerLane = toolpipeline::TiaMcpServer.Dispatch.ToolDispatchLanes.IWorkerLane;
-using IHostToolServices = toolpipeline::TiaMcpServer.ModelContextProtocol.IHostToolServices;
-using ReleaseCatalogData = toolpipeline::TiaMcp.FoundationHost.ReleaseCatalogData;
-using UnsettledCalls = toolpipeline::TiaMcp.FoundationHost.UnsettledCalls;
-using LateCalls = toolpipeline::TiaMcp.FoundationHost.LateCalls;
-using McpServer = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
-using TiaMcpServer.ModelContextProtocol;
-#else
 using IWorkerLane = TiaMcpServer.Dispatch.ToolDispatchLanes.IWorkerLane;
 using TiaMcpServer.ModelContextProtocol;
-#endif
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
 

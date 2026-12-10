@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using TiaMcp.Adapters.Native.Engineering;
@@ -17,7 +16,7 @@ public sealed class UnifiedRuntimeSettingsNestedTests : IDisposable
         HmiValues.TraceWriter = (_, _) => { };
         UnifiedRequestValues.Decoder = text => {
             using var document = JsonDocument.Parse(text);
-            return toolpipeline::TiaMcpServer.Siemens.Services.UnifiedInputCodec.Decode(document.RootElement);
+            return TiaMcpServer.Siemens.Services.UnifiedInputCodec.Decode(document.RootElement);
         };
     }
 

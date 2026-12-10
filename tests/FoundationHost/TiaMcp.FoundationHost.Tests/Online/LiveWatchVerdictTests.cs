@@ -1,9 +1,8 @@
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
 using TiaMcpServer.Runtime;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
-using Services = toolpipeline::TiaMcpServer.Siemens.Services;
+using Host = TiaMcpServer.ModelContextProtocol;
+using Services = TiaMcpServer.Siemens.Services;
 
 public sealed class LiveWatchVerdictTests
 {
@@ -51,10 +50,10 @@ public sealed class LiveWatchVerdictTests
     {
         using var scope = Host.HardwareContract.UseRelease(release);
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
-        var catalog = new toolpipeline::TiaMcp.FoundationHost.FoundationCatalog(release,
+        var catalog = new TiaMcp.FoundationHost.FoundationCatalog(release,
             TiaMcp.FoundationHost.LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false));
-        using var session = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new toolpipeline::TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = catalog });
+        using var session = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
+            new TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = catalog });
         var service = new Services.PlcOrganisationPortService((_, _) => new JsonObject { ["Report"] = new JsonObject {
             ["Ok"] = false, ["Message"] = "Watch table not found.", ["Data"] = new JsonObject(), ["Meta"] = new JsonObject {
                 ["status"] = "NotFound", ["mayHaveChanged"] = false, ["parameter"] = "watchTableName", ["nativeMessage"] = "Watch table not found." } } },

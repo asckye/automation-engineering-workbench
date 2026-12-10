@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Diagnostics;
 using System.IO.Enumeration;
 using System.Text.Json;
@@ -9,7 +8,7 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 using Metadata = TiaMcpServer.ModelContextProtocol.ToolMetadata;
 
 [Collection(BundleSelectionCollection.Name)]

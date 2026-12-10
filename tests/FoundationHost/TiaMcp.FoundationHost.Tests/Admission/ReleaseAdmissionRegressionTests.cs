@@ -1,8 +1,7 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 using Xunit;
 
 namespace TiaMcp.FoundationHost.Tests;
@@ -76,7 +75,7 @@ public sealed class ReleaseAdmissionRegressionTests
         Assert.Equal(documents, description.Contains("LAD S7DCL"));
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var services = FoundationHostPorts.CreateServices(worker, release, () => new JsonObject { ["ready"] = false }, null);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline(release, services,
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, services,
             Array.Empty<ModelContextProtocol.Server.McpServerTool>());
         using var context = pipeline.EnterSession();
         var compatibility = new Host.EngineeringDiagnosticsTools().GetOpennessCompatibilityV4().StructuredContent!;
@@ -129,7 +128,7 @@ public sealed class ReleaseAdmissionRegressionTests
     {
         using var fixture = new HardwareAddressingAdmissionTests.SessionFixture(new HardwareAddressingAdmissionTests.UnboundWorker(), "15.1");
         int calls = 0;
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, input) =>
+        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, input) =>
         {
             Assert.True((bool?)input["confirm"]);
             Assert.Equal(expected, (string?)input["expectedProjectFile"]);

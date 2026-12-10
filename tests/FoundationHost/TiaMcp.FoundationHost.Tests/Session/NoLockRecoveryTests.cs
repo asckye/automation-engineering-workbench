@@ -1,5 +1,3 @@
-extern alias toolpipeline;
-extern alias foundationhost;
 using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
@@ -12,7 +10,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.WorkerChannel;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 
 [Collection(WorkerDataDirectoryCollection.Name)]
 public sealed class NoLockRecoveryTests
@@ -487,7 +485,7 @@ public sealed class NoLockRecoveryTests
         using var production = new ProductionWorkerBudgets(scope.Worker);
         await scope.Bind();
         var services = FoundationHostPorts.CreateServices(scope.Worker, "19", () => new() { ["ready"] = true }, AppContext.BaseDirectory);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("19", services, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("19", services, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         using var invocation = FoundationWorkerRequest.Use("export-loss", name);
         await scope.Arm("plc-alarms.ExecutePlcB5");
@@ -525,7 +523,7 @@ public sealed class NoLockRecoveryTests
             Params = new() { Name = name, Arguments = new Dictionary<string, JsonElement> { ["filePath"] = JsonSerializer.SerializeToElement(path) } }
         };
         var services = FoundationHostPorts.CreateServices(scope.Worker, "19", () => new() { ["ready"] = true }, AppContext.BaseDirectory);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("19", services, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("19", services, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var result = await tool.InvokeAsync(request);
         Assert.True((bool?)result.StructuredContent?["ok"], result.StructuredContent?.ToJsonString());
@@ -623,10 +621,10 @@ public sealed class NoLockRecoveryTests
         using var production = new ProductionWorkerBudgets(scope.Worker);
         await scope.Bind();
         var services = FoundationHostPorts.CreateServices(scope.Worker, release, () => new() { ["ready"] = true }, AppContext.BaseDirectory);
-        var context = new toolpipeline::TiaMcp.FoundationHost.EngineSessionContext(services);
-        using var session = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.Enter(context);
+        var context = new TiaMcp.FoundationHost.EngineSessionContext(services);
+        using var session = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(context);
         string token = context.BatchPlans.Add(new() { State = "old", Project = scope.ProjectFile }, DateTime.UtcNow);
-        string handle = toolpipeline::TiaMcp.FoundationHost.SessionExportStore.PutAndSlice("fixture", "fixture", "retained", 4).id;
+        string handle = TiaMcp.FoundationHost.SessionExportStore.PutAndSlice("fixture", "fixture", "retained", 4).id;
         services.ResetExports = () => {
             context.Exports.Dispose();
             context.Exports = new();
@@ -636,10 +634,10 @@ public sealed class NoLockRecoveryTests
             scope.StopOwnedChild();
             await scope.Worker.Call("ReadBlocks", new(), CancellationToken.None);
             Assert.Throws<ArgumentException>(() => context.BatchPlans.Take(token, DateTime.UtcNow));
-            Assert.Equal("retained", toolpipeline::TiaMcp.FoundationHost.SessionExportStore.Get(handle)!.Content);
+            Assert.Equal("retained", TiaMcp.FoundationHost.SessionExportStore.Get(handle)!.Content);
             var restarted = await services.Restart(true, CancellationToken.None);
             Assert.True((bool?)restarted["restarted"]);
-            Assert.Null(toolpipeline::TiaMcp.FoundationHost.SessionExportStore.Get(handle));
+            Assert.Null(TiaMcp.FoundationHost.SessionExportStore.Get(handle));
         }
         finally { context.Exports.Dispose(); }
     }
@@ -651,7 +649,7 @@ public sealed class NoLockRecoveryTests
         using var production = new ProductionWorkerBudgets(scope.Worker);
         await scope.Bind();
         var services = FoundationHostPorts.CreateServices(scope.Worker, release, () => new() { ["ready"] = true }, AppContext.BaseDirectory);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline(release, services,
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, services,
             Array.Empty<ModelContextProtocol.Server.McpServerTool>());
         using var session = pipeline.EnterSession();
         int writes = 0;
@@ -700,7 +698,7 @@ public sealed class NoLockRecoveryTests
         using var scope = new Scope(release: release);
         using var production = new ProductionWorkerBudgets(scope.Worker);
         await scope.Bind();
-        using var session = new foundationhost::TiaMcp.FoundationHost.HostSession(release, "fixture", false,
+        using var session = new TiaMcp.FoundationHost.HostSession(release, "fixture", false,
             Array.Empty<ModelContextProtocol.Server.McpServerTool>(), Array.Empty<ModelContextProtocol.Server.McpServerTool>(),
             () => SharedSessionState.For(scope.Worker).OperatorSnapshot(release), () => { });
         scope.StopOwnedChild();
@@ -981,7 +979,7 @@ public sealed class NoLockRecoveryTests
         using var scope = new Scope(release: release, shared: shared);
         using var production = new ProductionWorkerBudgets(scope.Worker);
         var services = FoundationHostPorts.CreateServices(scope.Worker, release, () => new() { ["ready"] = true }, AppContext.BaseDirectory);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline(release, services,
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, services,
             Array.Empty<ModelContextProtocol.Server.McpServerTool>());
         using var session = pipeline.EnterSession();
         await scope.Bind();
@@ -1015,7 +1013,7 @@ public sealed class NoLockRecoveryTests
         using var scope = new Scope(release: release);
         using var production = new ProductionWorkerBudgets(scope.Worker);
         var services = FoundationHostPorts.CreateServices(scope.Worker, release, () => new JsonObject { ["ready"] = true }, null);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline(release, services, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, services, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         await scope.Bind();
         int approvals = 0;

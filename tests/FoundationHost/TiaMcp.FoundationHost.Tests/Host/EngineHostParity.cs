@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 extern alias enginefixture;
 using System.Reflection;
 using ModelContextProtocol.Server;
@@ -9,12 +8,12 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaOpenness.Shared;
-using HostMcp = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
-using Descriptor = toolpipeline::TiaMcpServer.ModelContextProtocol.ToolDescriptor;
-using CatalogView = toolpipeline::TiaMcpServer.ModelContextProtocol.IToolCatalogView;
-using Invoker = toolpipeline::TiaMcp.FoundationHost.WorkerToolInvoker;
-using IEngineWorker = toolpipeline::TiaMcp.FoundationHost.IEngineWorker;
-using EngineReply = toolpipeline::TiaMcp.FoundationHost.EngineReply;
+using HostMcp = TiaMcpServer.ModelContextProtocol.McpServer;
+using Descriptor = TiaMcpServer.ModelContextProtocol.ToolDescriptor;
+using CatalogView = TiaMcpServer.ModelContextProtocol.IToolCatalogView;
+using Invoker = TiaMcp.FoundationHost.WorkerToolInvoker;
+using IEngineWorker = TiaMcp.FoundationHost.IEngineWorker;
+using EngineReply = TiaMcp.FoundationHost.EngineReply;
 using EngineFixture = enginefixture::TiaMcp.Engine.Tests.BehaviorParityEngine;
 
 internal sealed class EngineHostParity
@@ -67,11 +66,11 @@ internal sealed class EngineHostParity
             var all = JsonSerializer.Deserialize<Descriptor[]>(EngineFixture.CatalogJson(), global::ModelContextProtocol.McpJsonUtilities.DefaultOptions)!
                 .ToDictionary(d => d.Name, StringComparer.OrdinalIgnoreCase);
             if (complete)
-                foreach (var method in toolpipeline::TiaMcpServer.ModelContextProtocol.PortedToolDeclarations.Methods(release))
+                foreach (var method in TiaMcpServer.ModelContextProtocol.PortedToolDeclarations.Methods(release))
                 {
                     var name = method.GetCustomAttribute<global::ModelContextProtocol.Server.McpServerToolAttribute>()!.Name!;
                     if (all.ContainsKey(name)) continue;
-                    toolpipeline::TiaMcpServer.ModelContextProtocol.DeclaredToolMetadata.Create(name, method, _ => throw new InvalidOperationException("Metadata only."), out var descriptor);
+                    TiaMcpServer.ModelContextProtocol.DeclaredToolMetadata.Create(name, method, _ => throw new InvalidOperationException("Metadata only."), out var descriptor);
                     all.Add(name, descriptor);
                 }
             All = all;
@@ -81,23 +80,23 @@ internal sealed class EngineHostParity
 
     private sealed class Scope : IDisposable
     {
-        private readonly toolpipeline::TiaMcpServer.ModelContextProtocol.ImportStagingHostLifetime lifetime = new();
+        private readonly TiaMcpServer.ModelContextProtocol.ImportStagingHostLifetime lifetime = new();
         private readonly bool context;
         private readonly bool approvalContext;
         internal Scope(bool approvalContext, bool complete = false, FoundationFixture? port = null)
         {
             var type = typeof(EngineFixture).Assembly.GetType("TiaMcpServer.ModelContextProtocol.McpServer")!;
             string release = (string)type.GetProperty("ReleaseKey", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
-            toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
             var worker = new Worker(port?.Worker);
-            toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.Worker = worker;
+            TiaMcp.FoundationHost.EngineHostConfiguration.Worker = worker;
             var declared = new Catalog(release, complete);
             var shared = port?.Tools(release, declared) ?? Array.Empty<McpServerTool>();
-            CatalogView catalog = port == null ? declared : new toolpipeline::TiaMcp.FoundationHost.SharedToolCatalog(declared, shared, new HashSet<string>());
+            CatalogView catalog = port == null ? declared : new TiaMcp.FoundationHost.SharedToolCatalog(declared, shared, new HashSet<string>());
             var invoker = new Invoker(catalog, worker, lifetime, shared);
             if (EngineFixture.ExternalStagingStore is ImportStagingStore store)
-                invoker.SetLocalTarget(typeof(toolpipeline::TiaMcpServer.ModelContextProtocol.ImportStagingTools),
-                    new toolpipeline::TiaMcpServer.ModelContextProtocol.ImportStagingTools(store));
+                invoker.SetLocalTarget(typeof(TiaMcpServer.ModelContextProtocol.ImportStagingTools),
+                    new TiaMcpServer.ModelContextProtocol.ImportStagingTools(store));
             HostMcp.ConfigureToolBridge(catalog, invoker, () => false, new HashSet<string>());
             HostMcp.ApprovalWaitOverrideForTests = (pending, settings, token) =>
                 ((Func<PendingApproval, ApprovalSettings, CancellationToken, Task<ApprovalOutcome>>)type.GetProperty("ApprovalWaitOverrideForTests", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!)(pending, settings, token);
@@ -168,9 +167,9 @@ internal sealed class EngineHostParity
 
     private sealed class Worker(IFoundationWorker? foundation = null) : IEngineWorker
     {
-        public toolpipeline::TiaMcp.FoundationHost.UnsettledCalls Unsettled
-            => toolpipeline::TiaMcp.FoundationHost.UnsettledCalls.For((object?)foundation ?? this);
-        public toolpipeline::TiaMcp.FoundationHost.LateCalls LateResults => toolpipeline::TiaMcp.FoundationHost.LateCalls.For((object?)foundation ?? this);
+        public TiaMcp.FoundationHost.UnsettledCalls Unsettled
+            => TiaMcp.FoundationHost.UnsettledCalls.For((object?)foundation ?? this);
+        public TiaMcp.FoundationHost.LateCalls LateResults => TiaMcp.FoundationHost.LateCalls.For((object?)foundation ?? this);
         public bool Faulted => false;
         public JsonNode? Binding => null;
         public object SessionKey { get; } = new();

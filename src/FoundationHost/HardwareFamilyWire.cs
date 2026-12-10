@@ -47,7 +47,7 @@ internal static partial class HardwareFamilyWire
         (nameof(PlcSeedHmiReply.Failed), node => node == null || node is JsonArray failures && failures
             .All(f => Exactly(f, ("Path", OptionalText), ("Error", OptionalText)))));
 
-    private static Func<JsonNode?, bool> Contract(Type reply, params (string Name, Func<JsonNode?, bool> Valid)[] overrides)
+    internal static Func<JsonNode?, bool> Contract(Type reply, params (string Name, Func<JsonNode?, bool> Valid)[] overrides)
     {
         var checks = overrides.ToDictionary(member => member.Name, member => member.Valid, StringComparer.Ordinal);
         var nullability = new NullabilityInfoContext();

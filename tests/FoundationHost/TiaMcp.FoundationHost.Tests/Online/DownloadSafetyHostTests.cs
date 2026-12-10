@@ -1,11 +1,10 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 
 public sealed class DownloadSafetyHostTests
 {
@@ -58,9 +57,9 @@ public sealed class DownloadSafetyHostTests
     [InlineData("{\"Value\":{\"Ok\":false,\"Errors\":42}}")]
     public void Unknown_download_without_a_typed_value_propagates_the_original_worker_failure(string? evidence)
     {
-        using var release = toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease("21");
+        using var release = TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease("21");
         var failure = new WorkerOperationException("The write outcome is unknown.", -32603, "unknown", evidence);
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.OnlineDownloadService((_, _) => throw failure, () => BoundWorker.Project);
+        var service = new TiaMcpServer.Siemens.Services.OnlineDownloadService((_, _) => throw failure, () => BoundWorker.Project);
         Assert.Same(failure, Assert.Throws<WorkerOperationException>(() => service.DownloadToPlc("PLC_1")));
     }
 
@@ -479,7 +478,7 @@ public sealed class DownloadSafetyHostTests
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
         using var session = fixture.EnterSession();
         JsonNode? request = null;
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.OnlineDownloadService((operation, arguments) =>
+        var service = new TiaMcpServer.Siemens.Services.OnlineDownloadService((operation, arguments) =>
         {
             Assert.Equal("plc-online.ExecuteOnline", operation);
             request = arguments["request"]!.DeepClone();
@@ -597,7 +596,7 @@ public sealed class DownloadSafetyHostTests
         public void Dispose() { }
     }
 
-    private sealed class BoundWorker : IFoundationWorker, toolpipeline::TiaMcp.FoundationHost.IEngineWorker
+    private sealed class BoundWorker : IFoundationWorker, TiaMcp.FoundationHost.IEngineWorker
     {
         internal const string Project = "C:/Projects/fixture.ap21";
         internal int Calls, OnlineCalls, Listings;
@@ -617,7 +616,7 @@ public sealed class DownloadSafetyHostTests
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException("No restart expected.");
         public Task<IDisposable> Acquire(CancellationToken token) => Task.FromResult<IDisposable>(new Lane());
-        public Task<toolpipeline::TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject args, bool preview, CancellationToken token)
+        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject args, bool preview, CancellationToken token)
             => throw new InvalidOperationException("No engine dispatch expected.");
         public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
         {

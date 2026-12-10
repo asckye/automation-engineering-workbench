@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -10,7 +9,7 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Logic.Exchange;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 
 public sealed class ConvertEngineeringTableToolTests
 {
@@ -22,7 +21,7 @@ public sealed class ConvertEngineeringTableToolTests
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         IReadOnlyList<McpServerTool>? published = null;
         var registry = LegacyHostToolRegistry.Create(worker, release, false, usageRoster: () => published!, hostPorts: false);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline(release, worker, registry);
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, registry);
         published = pipeline.AllTools;
         using var session = pipeline.EnterSession();
         async Task<CallToolResult> Call(string name, object args) => await published.Single(t => t.ProtocolTool.Name == name).InvokeAsync(
@@ -30,7 +29,7 @@ public sealed class ConvertEngineeringTableToolTests
                 Params = new() { Name = name, Arguments = JsonSerializer.SerializeToElement(args).Deserialize<Dictionary<string, JsonElement>>() } });
         var found = Body(await Call("FindTools", new { query = "ConvertEngineeringTable", limit = 1 }));
         Assert.True((bool?)found["ok"], found.ToJsonString()); Assert.Contains("ConvertEngineeringTable", found.ToJsonString());
-        var descriptor = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.AllToolDescriptors()["ConvertEngineeringTable"];
+        var descriptor = TiaMcpServer.ModelContextProtocol.McpServer.AllToolDescriptors()["ConvertEngineeringTable"];
         Assert.Contains("64-bit scalar types", descriptor.Tool.Description); Assert.Contains("malformed XML", descriptor.Tool.Description);
         Assert.False(descriptor.Tool.InputSchema.GetProperty("properties").TryGetProperty("expectedPlanHash", out _));
         var described = TiaOpenness.Shared.ToolUsageCatalog.Describe("ConvertEngineeringTable", release, "full-engine", descriptor.Tool.Description!,
@@ -189,9 +188,9 @@ public sealed class ConvertEngineeringTableToolTests
     {
         string settingsPath = TiaOpenness.Shared.ApprovalSettings.SettingsPath;
         byte[]? settings = File.Exists(settingsPath) ? File.ReadAllBytes(settingsPath) : null;
-        var previous = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests;
+        var previous = TiaMcpServer.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests;
         int cards = 0;
-        toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests = (card, _, _) => {
+        TiaMcpServer.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests = (card, _, _) => {
             cards++; Assert.Equal("ConvertEngineeringTable", card.Tool);
             return Task.FromResult(new TiaOpenness.Shared.ApprovalOutcome(card, false, "denied"));
         };
@@ -209,7 +208,7 @@ public sealed class ConvertEngineeringTableToolTests
         }
         finally
         {
-            toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests = previous;
+            TiaMcpServer.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests = previous;
             if (settings == null) File.Delete(settingsPath); else File.WriteAllBytes(settingsPath, settings);
         }
     }

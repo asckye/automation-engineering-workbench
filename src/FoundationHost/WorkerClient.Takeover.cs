@@ -1,11 +1,4 @@
-#if TIA_FOUNDATION_TEST_HOST
-extern alias foundationhost;
-extern alias toolpipeline;
-using HostSession = foundationhost::TiaMcp.FoundationHost.HostSession;
-using InvocationHost = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
-#else
 using InvocationHost = TiaMcpServer.ModelContextProtocol.McpServer;
-#endif
 using System.Collections.Concurrent;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;

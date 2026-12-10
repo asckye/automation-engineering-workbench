@@ -1,5 +1,4 @@
 extern alias adaptertests;
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.FoundationHost;
@@ -72,10 +71,10 @@ public sealed class V151RegressionTests
     [Fact]
     public void Protection_refusals_identify_the_missing_input_before_dispatch()
     {
-        using var selected = toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease("15.1");
-        var hardware = new toolpipeline::TiaMcpServer.Siemens.Services.HardwareSecurityPortService(
+        using var selected = TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease("15.1");
+        var hardware = new TiaMcpServer.Siemens.Services.HardwareSecurityPortService(
             (_, _) => throw new InvalidOperationException("Unexpected worker dispatch."), () => true, () => "C:/Fixture/Project.ap15_1");
-        var tools = new toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareServicesTools(hardware);
+        var tools = new TiaMcpServer.ModelContextProtocol.HardwareServicesTools(hardware);
         string[] device = { "MCP_RC_PLC" };
         var credential = tools.ManagePlcProtection(device, action: "setAccessPassword", accessLevel: "FullAccess").StructuredContent!;
         Assert.Equal("INVALID_ARGUMENT", (string?)credential["error"]?["code"]);
@@ -127,14 +126,14 @@ public sealed class V151RegressionTests
         Assert.True((bool?)result["error"]?["details"]?["evidence"]?["mayHaveWrittenFiles"]);
         Assert.Equal("<UANodeSet", File.ReadAllText(filePath));
         Assert.False(state.Uncertain);
-        Assert.Empty(toolpipeline::TiaMcp.FoundationHost.UnsettledCalls.For(worker).Snapshot());
+        Assert.Empty(TiaMcp.FoundationHost.UnsettledCalls.For(worker).Snapshot());
     }
 
     [Theory, InlineData(true), InlineData(false)]
     public void Psc_export_failure_offers_cleanup_only_after_export_started(bool started)
     {
         string filePath = Path.GetFullPath("card.psc");
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.HardwareServicesPortService((_, input) => {
+        var service = new TiaMcpServer.Siemens.Services.HardwareServicesPortService((_, input) => {
             var reply = adaptertests::TiaMcp.Adapters.Contracts.Tests.MutationEvidenceTests.RunStep("15.1", "ManageHardwareUtilities", meta => {
                 meta["action"] = (string?)input["action"];
                 meta["filePath"] = (string?)input["filePath"];
@@ -143,7 +142,7 @@ public sealed class V151RegressionTests
             });
             return JsonNode.Parse(WorkerJson.Serialize(reply));
         }, () => true, () => "C:/Fixture/Project.ap15_1");
-        var tools = new toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareServicesPortTools(service);
+        var tools = new TiaMcpServer.ModelContextProtocol.HardwareServicesPortTools(service);
         var body = tools.ManageHardwareUtilities("exportCardReaderPsc", devicePath: new[] { "PLC" }, filePath: filePath, dryRun: false).StructuredContent!;
         Assert.Equal("failed", (string?)body["meta"]?["outcome"]);
         Assert.Equal("NATIVE_OPERATION_FAILED", (string?)body["error"]?["code"]);
@@ -156,7 +155,7 @@ public sealed class V151RegressionTests
     public void Tag_table_preview_refuses_a_missing_HMI_without_import_or_plan_hash()
     {
         using var worker = new WritePreviewCoverageTests.PlanWorker();
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("15.1", worker,
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("15.1", worker,
             Array.Empty<ModelContextProtocol.Server.McpServerTool>());
         using var session = pipeline.EnterSession();
         string file = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".xml");
@@ -164,7 +163,7 @@ public sealed class V151RegressionTests
         {
             File.WriteAllText(file, """<Document><Engineering version="V15.1"/><Hmi.Tag.TagTable ID="0"><AttributeList><Name>Main</Name></AttributeList></Hmi.Tag.TagTable></Document>""");
             int checks = 0;
-            var service = new toolpipeline::TiaMcpServer.Siemens.Services.HmiExchangeService((operation, input) => {
+            var service = new TiaMcpServer.Siemens.Services.HmiExchangeService((operation, input) => {
                 checks++;
                 Assert.Equal("hmi-generic.ExecuteHmi", operation);
                 Assert.True((bool?)input["dryRun"]);
@@ -176,7 +175,7 @@ public sealed class V151RegressionTests
                 return new JsonObject { ["MayHaveChanged"] = false, ["OutcomeUnknown"] = false, ["Failure"] = new JsonObject {
                     ["Code"] = "NotFound", ["Message"] = "HMI software not found: HMI_RT_1" } };
             }, () => "C:/Fixture/Project.ap15_1");
-            var tool = new toolpipeline::TiaMcpServer.ModelContextProtocol.HmiExchangeTools(service);
+            var tool = new TiaMcpServer.ModelContextProtocol.HmiExchangeTools(service);
             var result = tool.ImportHmiTagTableV4("HMI_RT_1", "", file).StructuredContent!;
             Assert.Equal(1, checks);
             Assert.Equal("NOT_FOUND", (string?)result["error"]?["code"]);

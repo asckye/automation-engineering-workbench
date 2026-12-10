@@ -1,12 +1,11 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.Runtime;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 using Builders = TiaMcpServer.ModelContextProtocol;
-using Services = toolpipeline::TiaMcpServer.Siemens.Services;
+using Services = TiaMcpServer.Siemens.Services;
 
 namespace TiaMcp.FoundationHost.Tests;
 

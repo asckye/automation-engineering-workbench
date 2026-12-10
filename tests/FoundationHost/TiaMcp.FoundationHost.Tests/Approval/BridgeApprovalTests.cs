@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
@@ -7,9 +6,9 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaOpenness.Shared;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
-using Pipeline = toolpipeline::TiaMcp.FoundationHost;
-using Protocol = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Pipeline = TiaMcp.FoundationHost;
+using Protocol = TiaMcpServer.ModelContextProtocol;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class BridgeApprovalTests
@@ -188,7 +187,7 @@ public sealed class BridgeApprovalTests
             Assert.True(ApprovalSettings.Load(path).Enabled);
             Assert.Equal(bytes, File.ReadAllBytes(path));
         }
-        string exportId = toolpipeline::TiaMcp.FoundationHost.SessionExportStore.PutAndSlice("fixture", "test", "export payload", 4).id;
+        string exportId = TiaMcp.FoundationHost.SessionExportStore.PutAndSlice("fixture", "test", "export payload", 4).id;
         var entries = Directory.GetFileSystemEntries(fixture.Root).Order(StringComparer.Ordinal).ToArray();
         int cards = 0;
         var previous = Host.ApprovalWaitOverrideForTests;

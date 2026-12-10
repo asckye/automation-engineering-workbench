@@ -1,4 +1,3 @@
-extern alias foundationhost;
 using System.IO.Pipelines;
 using System.Diagnostics;
 using System.Text;
@@ -10,7 +9,7 @@ using ModelContextProtocol.Server;
 using TiaMcp.Engine.Tests.Shared;
 using Xunit;
 using Xunit.Abstractions;
-using StdioFrameTransport = foundationhost::TiaMcp.FoundationHost.StdioFrameTransport;
+using StdioFrameTransport = TiaMcp.FoundationHost.StdioFrameTransport;
 
 namespace TiaMcp.EngineHost.Tests;
 

@@ -1,11 +1,10 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Engine.Tests.Shared;
-using toolpipeline::TiaMcpServer.ModelContextProtocol;
-using toolpipeline::TiaMcpServer.Siemens.Services;
-using OptionalPorts = toolpipeline::TiaMcp.Shared;
+using TiaMcpServer.ModelContextProtocol;
+using TiaMcpServer.Siemens.Services;
+using OptionalPorts = TiaMcp.Shared;
 using Xunit;
 
 namespace TiaMcp.FoundationHost.Tests;

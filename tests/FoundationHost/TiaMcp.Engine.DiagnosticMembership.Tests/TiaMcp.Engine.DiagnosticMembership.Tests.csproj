@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable><ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../src/FoundationHost/TiaMcp.FoundationHost.csproj" Aliases="foundationhost" />
+    <ProjectReference Include="../../../src/FoundationHost/TiaMcp.FoundationHost.csproj" />
     <Compile Include="../../../src/PlcWorker/WindowsOpennessGroup.cs" Link="WindowsOpennessGroup.cs" />
     <Compile Include="../../../src/PlcWorker/WindowsOpennessGroupPlatform.cs" Link="WindowsOpennessGroupPlatform.cs" />
   </ItemGroup>

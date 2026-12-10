@@ -1,5 +1,4 @@
-extern alias foundationhost;
-using HostSession = foundationhost::TiaMcp.FoundationHost.HostSession;
+using HostSession = TiaMcp.FoundationHost.HostSession;
 using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;

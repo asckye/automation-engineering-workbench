@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -37,8 +36,8 @@ public sealed class HardwareFamilyAdmissionTests
     [InlineData(72, 65)]
     public void Gsd_search_reports_the_matching_total_and_requested_page(int total, int limit)
     {
-        using var release = toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease("21");
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.HardwareDevicesService((operation, args) => {
+        using var release = TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease("21");
+        var service = new TiaMcpServer.Siemens.Services.HardwareDevicesService((operation, args) => {
             Assert.Equal("hardware-devices.HardwareLegacySearchInstalledGsdDevices", operation);
             Assert.Equal(limit, (int?)args["limit"]);
             var matches = Enumerable.Range(0, total).Select(i => new DeviceCreationRules.GsdMatch {
@@ -47,7 +46,7 @@ public sealed class HardwareFamilyAdmissionTests
             WorkerProtocol.ValidateExchangeResult(operation, args, rows);
             return rows;
         }, () => true, () => "fixture.ap21");
-        var tools = new toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareDevicesTools(service);
+        var tools = new TiaMcpServer.ModelContextProtocol.HardwareDevicesTools(service);
         var result = limit == 50 ? tools.SearchInstalledGsdDevicesV4("FIXTURE") : tools.SearchInstalledGsdDevicesV4("FIXTURE", limit);
         var data = result.StructuredContent!["data"]!;
         Assert.Equal(Math.Min(total, limit), data["items"]!.AsArray().Count);
@@ -71,15 +70,15 @@ public sealed class HardwareFamilyAdmissionTests
     [InlineData(3, 2)]
     public void Gsd_create_relays_its_page_limit_and_reports_truncation(int limit, int total)
     {
-        using var selected = toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease("21");
+        using var selected = TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease("21");
         using var worker = new CreationPreviewWorker();
         using var foundationWorker = new FakeWorker();
         var shared = LegacyHostToolRegistry.Create(foundationWorker, "21", false, hostPorts: false);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
         using var session = pipeline.EnterSession();
         const string exact = "GSD:FIXTURE.XML/DAP/DAP1";
         int calls = 0;
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.HardwareDevicesService((operation, args) => {
+        var service = new TiaMcpServer.Siemens.Services.HardwareDevicesService((operation, args) => {
             calls++;
             Assert.Equal("hardware-devices.HardwareCreateGsdDevice", operation);
             Assert.Equal(limit, (int?)args["limit"]);
@@ -92,7 +91,7 @@ public sealed class HardwareFamilyAdmissionTests
             WorkerProtocol.ValidateExchangeResult(operation, args, reply);
             return reply;
         }, () => true, () => "C:/Fixture/Fixture.ap21");
-        var tools = new toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareDevicesTools(service);
+        var tools = new TiaMcpServer.ModelContextProtocol.HardwareDevicesTools(service);
         var preview = limit == 50 ? tools.CreateGsdDeviceV4(exact, "ENC_1") : tools.CreateGsdDeviceV4(exact, "ENC_1", limit: limit);
         string hash = (string)preview.StructuredContent!["data"]!["planHash"]!;
         string project = (string)preview.StructuredContent["data"]!["targetIdentity"]!["identity"]!["projectPath"]!;
@@ -109,7 +108,7 @@ public sealed class HardwareFamilyAdmissionTests
     [Fact]
     public void Published_gsd_description_explains_return_and_traversal_limits()
     {
-        var method = typeof(toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareDevicesTools).GetMethod("SearchInstalledGsdDevicesV4")!;
+        var method = typeof(TiaMcpServer.ModelContextProtocol.HardwareDevicesTools).GetMethod("SearchInstalledGsdDevicesV4")!;
         string text = method.GetCustomAttribute<System.ComponentModel.DescriptionAttribute>()!.Description;
         Assert.Contains("The limit bounds returned candidates. Truncated results include the total match count.", text, StringComparison.Ordinal);
         Assert.Contains("synchronous native Find run to completion.", text, StringComparison.Ordinal);
@@ -135,11 +134,11 @@ public sealed class HardwareFamilyAdmissionTests
     public void Invalid_gsd_limits_are_refused_before_search_or_creation(int limit)
     {
         using var worker = new CreationPreviewWorker();
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.HardwareDevicesService((_, _) =>
+        var service = new TiaMcpServer.Siemens.Services.HardwareDevicesService((_, _) =>
             throw new InvalidOperationException("Unexpected worker call"), () => true, () => "fixture.ap21");
-        var tools = new toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareDevicesTools(service);
+        var tools = new TiaMcpServer.ModelContextProtocol.HardwareDevicesTools(service);
         foreach (var result in new[] { tools.SearchInstalledGsdDevicesV4("FIXTURE", limit), tools.CreateGsdDeviceV4("FIXTURE", "ENC_1", limit: limit) })
         {
             Assert.Equal("INVALID_ARGUMENT", (string?)result.StructuredContent!["error"]?["code"]);
@@ -150,7 +149,7 @@ public sealed class HardwareFamilyAdmissionTests
     [Fact]
     public void File_only_gsd_rows_keep_their_dap_without_a_creatable_identifier()
     {
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.HardwareDevicesService((operation, args) => {
+        var service = new TiaMcpServer.Siemens.Services.HardwareDevicesService((operation, args) => {
             var rows = new JsonArray(new JsonObject { ["TypeIdentifier"] = "", ["Source"] = "GSDML", ["DapId"] = "DAP1", ["TotalMatches"] = 5 });
             WorkerProtocol.ValidateExchangeResult(operation, args, rows);
             return rows;
@@ -164,14 +163,14 @@ public sealed class HardwareFamilyAdmissionTests
     [Fact]
     public void Transfer_routes_keep_interfaces_with_different_target_addresses()
     {
-        using var selected = toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease("18");
+        using var selected = TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease("18");
         var route = new JsonObject { ["name"] = "TeleService", ["number"] = 1, ["addresses"] = new JsonArray(), ["subnets"] = new JsonArray(),
             ["targetInterfaces"] = new JsonArray(new JsonObject { ["name"] = "1 X1", ["addresses"] = new JsonArray() },
                 new JsonObject { ["name"] = "1 X2", ["addresses"] = new JsonArray() }) };
         var other = route.DeepClone();
         other["targetInterfaces"]![1]!["addresses"] = new JsonArray(new JsonObject { ["name"] = "LAN", ["address"] = "192.0.2.1" });
         var modes = new JsonArray(new JsonObject { ["name"] = "TeleService", ["pcInterfaces"] = new JsonArray(route, route.DeepClone(), other) });
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.OnlineDownloadService((_, _) =>
+        var service = new TiaMcpServer.Siemens.Services.OnlineDownloadService((_, _) =>
             new JsonObject { ["Value"] = new JsonObject { ["Meta"] = new JsonObject { ["modes"] = modes } } }, () => "");
         var routes = service.ReadTransferRoutes("PLC").Meta!["modes"]![0]!["pcInterfaces"]!.AsArray();
         Assert.Equal(2, routes.Count);
@@ -181,7 +180,7 @@ public sealed class HardwareFamilyAdmissionTests
     [Theory, InlineData(null, ""), InlineData("Firmware", "Firmware")]
     public void Device_attribute_worker_receives_a_string_for_an_optional_filter(string? filter, string expected)
     {
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.HardwareDevicesService((operation, args) => {
+        var service = new TiaMcpServer.Siemens.Services.HardwareDevicesService((operation, args) => {
             Assert.Equal("hardware-devices.HardwareLegacyDumpDeviceAttributes", operation);
             Assert.Equal(expected, args["nameFilter"]!.GetValue<string>());
             return new JsonObject { ["device"] = "PLC_1" };
@@ -200,10 +199,10 @@ public sealed class HardwareFamilyAdmissionTests
     [InlineData("21")]
     public void RefusedNetworkLeaseIsTypedAndUnchanged(string release)
     {
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.HardwareNetworkPortService((_, _) => JsonValue.Create(
+        var service = new TiaMcpServer.Siemens.Services.HardwareNetworkPortService((_, _) => JsonValue.Create(
             "Result: NOT CONNECTED: exclusive access refused; nothing changed. Fixture refusal\nRollback evidence: " +
             "{\"operationSuccess\":false,\"failureCode\":\"PRECONDITION_FAILED\",\"mayHaveChanged\":false}"), () => true, () => "fixture");
-        var result = ApplyConnection(new toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareNetworkTools(service), "PLC", "HMI", release: release).StructuredContent!;
+        var result = ApplyConnection(new TiaMcpServer.ModelContextProtocol.HardwareNetworkTools(service), "PLC", "HMI", release: release).StructuredContent!;
         Assert.Equal("PRECONDITION_FAILED", (string?)result["error"]?["code"]);
         Assert.Equal("rejected-before-operation", (string?)result["meta"]?["outcome"]);
         Assert.Equal("not-started", (string?)result["meta"]?["execution"]);
@@ -215,10 +214,10 @@ public sealed class HardwareFamilyAdmissionTests
     [InlineData("21")]
     public void Unattached_connection_refuses_without_claiming_an_unknown_write(string release)
     {
-        using var selected = toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease(release);
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.HardwareNetworkPortService(
+        using var selected = TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease(release);
+        var service = new TiaMcpServer.Siemens.Services.HardwareNetworkPortService(
             (_, _) => throw new InvalidOperationException("No native dispatch is expected."), () => false, () => "");
-        var tool = new toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareNetworkTools(service);
+        var tool = new TiaMcpServer.ModelContextProtocol.HardwareNetworkTools(service);
         var result = ApplyConnection(tool, "Fixture/CPU", "Fixture/HMI", release: release);
         Assert.Equal("PROJECT_NOT_BOUND", (string?)result.StructuredContent?["error"]?["code"]);
         Assert.Equal("not-started", (string?)result.StructuredContent?["meta"]?["execution"]);
@@ -257,21 +256,21 @@ public sealed class HardwareFamilyAdmissionTests
     [InlineData("21")]
     public void A_typed_creation_refusal_is_rejected_before_operation_with_its_candidates(string release)
     {
-        using var selected = toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease(release);
+        using var selected = TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease(release);
         using var worker = new CreationPreviewWorker();
         using var foundationWorker = new FakeWorker();
         var shared = LegacyHostToolRegistry.Create(foundationWorker, release, false, hostPorts: false);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline(release, worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, shared);
         using var session = pipeline.EnterSession();
         var candidates = DeviceCreationRules.CandidateText("6ES7 513-1AM03-0AB0", new[] { "OrderNumber:6ES7 513-1AM03-0AB0/V3.0" });
         int calls = 0;
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.HardwareDevicesService((operation, _) =>
+        var service = new TiaMcpServer.Siemens.Services.HardwareDevicesService((operation, _) =>
         {
             calls++;
             Assert.Equal("hardware-devices.HardwareCreateDevice", operation);
             throw DeviceCreationRules.TiaRefusal("OrderNumber:6ES7 513-1AM03-0AB0/V9.9", "PLC_2", "Invalid TypeIdentifier", candidates, "orderNumber/version", new InvalidOperationException("native"));
         }, () => true, () => "C:/Fixture/Fixture.ap21");
-        var tool = new toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareDevicesTools(service);
+        var tool = new TiaMcpServer.ModelContextProtocol.HardwareDevicesTools(service);
         var preview = tool.CreateDeviceV4("6ES7 513-1AM03-0AB0", "V9.9", "PLC_2").StructuredContent!;
         var result = tool.CreateDeviceV4("6ES7 513-1AM03-0AB0", "V9.9", "PLC_2", dryRun: false, confirm: true,
             expectedPlanHash: (string)preview["data"]!["planHash"]!,
@@ -283,7 +282,7 @@ public sealed class HardwareFamilyAdmissionTests
         Assert.Contains("OrderNumber:6ES7 513-1AM03-0AB0/V3.0", (string?)result["error"]?["message"], StringComparison.Ordinal);
     }
 
-    private sealed class CreationPreviewWorker : toolpipeline::TiaMcp.FoundationHost.IEngineWorker
+    private sealed class CreationPreviewWorker : TiaMcp.FoundationHost.IEngineWorker
     {
         public bool Faulted => false;
         public JsonNode? Binding { get; } = new JsonObject { ["identity"] = new JsonObject {
@@ -293,7 +292,7 @@ public sealed class HardwareFamilyAdmissionTests
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new NotSupportedException();
         public Task<IDisposable> Acquire(CancellationToken token) => throw new NotSupportedException();
-        public Task<toolpipeline::TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview,
+        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview,
             CancellationToken token) => throw new NotSupportedException();
         public void Dispose() { }
     }
@@ -408,9 +407,9 @@ public sealed class HardwareFamilyAdmissionTests
             "(both nodes read back on subnet 'nothing was changed')", "succeeded", null)]
         public void Connect_result_uses_the_workers_verified_outcome(string report, string outcome, string? code)
         {
-            var service = new toolpipeline::TiaMcpServer.Siemens.Services.HardwareNetworkPortService((_, _) => JsonValue.Create(report), () => true, () =>
+            var service = new TiaMcpServer.Siemens.Services.HardwareNetworkPortService((_, _) => JsonValue.Create(report), () => true, () =>
                 "fixture");
-            var body = ApplyConnection(new toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareNetworkTools(service), "PLC", "HMI").StructuredContent!;
+            var body = ApplyConnection(new TiaMcpServer.ModelContextProtocol.HardwareNetworkTools(service), "PLC", "HMI").StructuredContent!;
             Assert.Equal(outcome, (string?)body["meta"]?["outcome"]);
             Assert.Equal(code, (string?)body["error"]?["code"]);
             Assert.Equal(outcome == "unknown", (string?)body["meta"]?["outcome"] == "unknown");
@@ -426,20 +425,20 @@ public sealed class HardwareFamilyAdmissionTests
         public void Connect_rejects_control_characters_before_worker_dispatch(string subnet)
         {
             int calls = 0;
-            var service = new toolpipeline::TiaMcpServer.Siemens.Services.HardwareNetworkPortService((_, _) => { calls++;
+            var service = new TiaMcpServer.Siemens.Services.HardwareNetworkPortService((_, _) => { calls++;
                 return JsonValue.Create("Result: ConnectToSubnet: OK"); }, () => true, () => "fixture");
-            var body = ApplyConnection(new toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareNetworkTools(service), "PLC", "HMI", subnet)
+            var body = ApplyConnection(new TiaMcpServer.ModelContextProtocol.HardwareNetworkTools(service), "PLC", "HMI", subnet)
                 .StructuredContent!;
             Assert.Equal("rejected-before-operation", (string?)body["meta"]?["outcome"]);
             Assert.Equal("INVALID_ARGUMENT", (string?)body["error"]?["code"]);
             Assert.Equal(0, calls);
         }
-    private static CallToolResult ApplyConnection(toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareNetworkTools tools,
+    private static CallToolResult ApplyConnection(TiaMcpServer.ModelContextProtocol.HardwareNetworkTools tools,
         string first, string second, string subnet = "PN_IE_1", string release = "21")
     {
         using var worker = new CreationPreviewWorker();
-        using var selected = toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease(release);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var selected = TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease(release);
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var preview = tools.ConnectDeviceNodesToProfinetSubnet(first, second, subnet).StructuredContent!;
         return tools.ConnectDeviceNodesToProfinetSubnet(first, second, subnet, dryRun: false,

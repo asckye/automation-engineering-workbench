@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -147,7 +146,7 @@ public sealed class SessionAuditHostTests
         Assert.Equal(Secret, worker.Password);
         using var session = fixture.EnterSession();
         var handle = (string)applied["data"]!["export"]!["id"]!;
-        var payload = toolpipeline::TiaMcp.FoundationHost.SessionExportStore.Get(handle)!.Content;
+        var payload = TiaMcp.FoundationHost.SessionExportStore.Get(handle)!.Content;
         Assert.Contains(marker, payload);
         Assert.DoesNotContain(Secret, payload);
         Assert.Equal(diagnostic + "••••", (string?)JsonNode.Parse(payload)?["data"]?["diagnostic"]);
@@ -269,7 +268,7 @@ public sealed class SensitiveArgumentDigestTests
     [InlineData("18")] [InlineData("19")] [InlineData("20")] [InlineData("21")]
     public void Approval_binds_values_in_the_digest_and_masks_only_declared_credentials(string release)
     {
-        var parameters = toolpipeline::TiaMcpServer.ModelContextProtocol.PortedToolDeclarations.Methods(release)
+        var parameters = TiaMcpServer.ModelContextProtocol.PortedToolDeclarations.Methods(release)
             .SelectMany(method => method.GetParameters().Where(p => p.ParameterType == typeof(string) && CallJournalPayload.Sensitive(p.Name!))
                 .Select(p => (Tool: method.GetCustomAttribute<ModelContextProtocol.Server.McpServerToolAttribute>()!.Name!, Parameter: p.Name!)))
             .Concat(FoundationTools.Definitions.Select(d => FoundationTools.ForRelease(d, release))

@@ -1,7 +1,3 @@
-#if TIA_FOUNDATION_TEST_HOST
-extern alias toolpipeline;
-using LateCalls = toolpipeline::TiaMcp.FoundationHost.LateCalls;
-#endif
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using TiaOpenness.Shared;

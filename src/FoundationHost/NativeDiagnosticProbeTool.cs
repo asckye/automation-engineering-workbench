@@ -1,10 +1,4 @@
-#if TIA_FOUNDATION_TEST_HOST
-extern alias toolpipeline;
-using DeclaredHost = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
-using EngineHostConfiguration = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration;
-#else
 using DeclaredHost = TiaMcpServer.ModelContextProtocol.McpServer;
-#endif
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol;

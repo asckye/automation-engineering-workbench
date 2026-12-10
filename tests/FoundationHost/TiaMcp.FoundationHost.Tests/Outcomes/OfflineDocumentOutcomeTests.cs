@@ -1,9 +1,8 @@
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using Xunit;
 using Editing = TiaMcpServer.ModelContextProtocol.PlcDocumentEditing;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class OfflineDocumentOutcomeTests
@@ -130,7 +129,7 @@ public sealed class OfflineDocumentOutcomeTests
         var result = (await fixture.Call("PatchPlcBlockDocument", new { filePath, expectedDocumentHash = (string)data["documentFingerprint"]!,
             exportFile = outputPath, dryRun = false, changes = new[] { change } })).StructuredContent!;
         Assert.Equal(succeeds, (bool?)result["ok"]);
-        Assert.Empty(toolpipeline::TiaMcp.FoundationHost.UnsettledCalls.For(fixture.Worker).Snapshot());
+        Assert.Empty(TiaMcp.FoundationHost.UnsettledCalls.For(fixture.Worker).Snapshot());
         Assert.Equal(succeeds, File.Exists(outputPath));
         if (succeeds)
             Assert.Equal(new[] { "1.5", "3.5" }, XDocument.Load(outputPath).Descendants().Where(e => e.Name.LocalName == "StartValue").Select(e => e.Value));
@@ -231,7 +230,7 @@ public sealed class OfflineDocumentOutcomeTests
             throw error;
         });
         var services = TiaMcp.FoundationHost.FoundationHostPorts.CreateServices(worker, "21", () => new JsonObject(), null);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("21", services, []);
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", services, []);
         using var session = pipeline.EnterSession();
         string file = Path.GetTempFileName();
         try
@@ -272,7 +271,7 @@ public sealed class OfflineDocumentOutcomeTests
             return reply;
         });
         var services = TiaMcp.FoundationHost.FoundationHostPorts.CreateServices(worker, "21", () => new JsonObject(), null);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("21", services, []);
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", services, []);
         using var session = pipeline.EnterSession();
         JsonNode Render() => new Host.PlcDocumentationTools().RenderPlcBlockDocumentV4(softwarePath: "PLC", blockPath: "Main").StructuredContent!;
         Assert.Equal("OUTCOME_UNKNOWN", (string?)Render()["error"]?["code"]);
@@ -301,7 +300,7 @@ public sealed class OfflineDocumentOutcomeTests
             throw new ArgumentException("Right block refused.") { Data = { ["foundationKnownNoMutation"] = true } };
         });
         var services = TiaMcp.FoundationHost.FoundationHostPorts.CreateServices(worker, "21", () => new JsonObject(), null);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("21", services, []);
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", services, []);
         using var session = pipeline.EnterSession();
         var body = new Host.OfflineAnalysisTools().ComparePlcBlockDocumentsV4(softwarePath: "PLC", leftBlockPath: "Left", rightBlockPath: "Right")
             .StructuredContent!;
@@ -377,7 +376,7 @@ public sealed class OfflineDocumentOutcomeTests
         AssertRefused(result);
         if (tool == "GetPlcBlockEditCapabilities") Assert.Equal("/filePath", (string?)result["error"]!["details"]!["parameter"]);
         if (tool == "BuildDeviceAmlDocument") AssertUnnamedArgument(result);
-        Assert.Empty(toolpipeline::TiaMcp.FoundationHost.UnsettledCalls.For(worker).Snapshot());
+        Assert.Empty(TiaMcp.FoundationHost.UnsettledCalls.For(worker).Snapshot());
         Assert.Empty(worker.Requests);
     }
 
@@ -565,7 +564,7 @@ public sealed class OfflineDocumentOutcomeTests
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("15.1");
         using var session = fixture.EnterSession();
         int imports = 0;
-        var port = new toolpipeline::TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, _) => {
+        var port = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, _) => {
             imports++; throw new InvalidOperationException("Unexpected import.");
         }, () => failure == "before-dispatch" ? throw new IOException("Session unavailable before dispatch.") : true, () => "C:/fixture.ap15_1");
         string? candidate = null;
@@ -594,7 +593,7 @@ public sealed class OfflineDocumentOutcomeTests
     {
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("15.1");
         using var session = fixture.EnterSession();
-        var port = new toolpipeline::TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, _) =>
+        var port = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, _) =>
             throw new InvalidOperationException("Unexpected import."), () => true, () => "C:/fixture.ap15_1");
         string? candidate = null;
         var tool = new Host.PlcBuildTools(port) {
@@ -629,7 +628,7 @@ public sealed class OfflineDocumentOutcomeTests
         var speed = new { name = "Speed", datatype = "Real" };
         var body = (await fixture.Call("BuildAndImportPlcArtifact", new { softwarePath = "PLC", kind = "udt", dryRun = false,
             spec = new { name = "Drive", members = valid ? new[] { speed } : new[] { speed, speed } } })).StructuredContent!;
-        var unsettled = toolpipeline::TiaMcp.FoundationHost.UnsettledCalls.For(worker).Snapshot();
+        var unsettled = TiaMcp.FoundationHost.UnsettledCalls.For(worker).Snapshot();
         Assert.True(calls == (valid ? 1 : 0), body.ToJsonString());
         if (valid)
         {
@@ -652,7 +651,7 @@ public sealed class OfflineDocumentOutcomeTests
         var body = (await fixture.Call("ComparePlcBlockDocuments", new { leftFilePath = left, rightFilePath = right })).StructuredContent!;
         AssertRefused(body);
         Assert.Equal(malformedLeft ? "/leftFilePath" : "/rightFilePath", (string?)body["error"]?["details"]?["parameter"]);
-        Assert.Empty(toolpipeline::TiaMcp.FoundationHost.UnsettledCalls.For(fixture.Worker).Snapshot());
+        Assert.Empty(TiaMcp.FoundationHost.UnsettledCalls.For(fixture.Worker).Snapshot());
     }
 
     [Theory]
@@ -706,7 +705,7 @@ public sealed class OfflineDocumentOutcomeTests
         }
         else
         {
-            var service = new toolpipeline::TiaMcpServer.Siemens.Services.HardwareAmlService((_, _) =>
+            var service = new TiaMcpServer.Siemens.Services.HardwareAmlService((_, _) =>
                 throw new InvalidOperationException("Unexpected native call."), () => false, () => "");
             var tool = new Host.HardwareAmlTools(service) { VerifyOutput = Fail };
             var device = new TiaMcp.Logic.V4.Hmi.AmlDeviceSpec("PLC", "System:Device.S71500", Array.Empty<TiaMcp.Logic.V4.Hmi.DeviceItemSpec>());
@@ -736,7 +735,7 @@ public sealed class OfflineDocumentOutcomeTests
         using var session = fixture.EnterSession();
         int imports = 0;
         string? candidate = null;
-        var port = new toolpipeline::TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, _) => {
+        var port = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, _) => {
             imports++; throw new InvalidOperationException("Unexpected import.");
         }, () => true, () => throw (failure switch {
             "cancel" => (Exception)new OperationCanceledException(),
@@ -760,8 +759,8 @@ public sealed class OfflineDocumentOutcomeTests
         Assert.Equal(candidate, (string?)body["data"]?["filePath"]);
         Assert.Equal(candidate, (string?)body["data"]?["cleanupRequired"]?[0]?["target"]);
         if (failure == "precondition") Assert.Equal("project-changed", (string?)body["error"]?["details"]?["condition"]);
-        Assert.False(toolpipeline::TiaMcp.FoundationHost.UnsettledCalls.HasUnknownOutcome(body));
-        Assert.Empty(toolpipeline::TiaMcp.FoundationHost.UnsettledCalls.For(fixture.Worker).Snapshot());
+        Assert.False(TiaMcp.FoundationHost.UnsettledCalls.HasUnknownOutcome(body));
+        Assert.Empty(TiaMcp.FoundationHost.UnsettledCalls.For(fixture.Worker).Snapshot());
     }
 
     [Fact]

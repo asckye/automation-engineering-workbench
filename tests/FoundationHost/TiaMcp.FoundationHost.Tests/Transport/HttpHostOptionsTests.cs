@@ -1,9 +1,8 @@
-extern alias foundationhost;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Configuration.Json;
 using Xunit;
-using HttpHostOptions = foundationhost::TiaMcp.FoundationHost.HttpHostOptions;
+using HttpHostOptions = TiaMcp.FoundationHost.HttpHostOptions;
 
 // The HTTP hosts must not watch the working directory they were started from.
 public sealed class HttpHostOptionsTests
@@ -32,16 +31,16 @@ public sealed class HttpHostOptionsTests
         string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string prefix = $"http://{address}:8765/";
         string[] options = ["--bundle-root", root, "--release-key", "21", "--public-api", root, "--transport", "http", "--http-prefix", prefix];
-        if (allowed) Assert.Equal(prefix, foundationhost::TiaMcp.FoundationHost.HostOptions.Parse(options, root).HttpPrefix);
+        if (allowed) Assert.Equal(prefix, TiaMcp.FoundationHost.HostOptions.Parse(options, root).HttpPrefix);
         else Assert.Contains("--http-prefix", Assert.Throws<ArgumentException>(() =>
-            foundationhost::TiaMcp.FoundationHost.HostOptions.Parse(options, root)).Message);
+            TiaMcp.FoundationHost.HostOptions.Parse(options, root)).Message);
     }
 
     [Fact]
     public void Removed_http_key_reports_the_migration_without_echoing_the_value()
     {
         string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        var error = Assert.Throws<ArgumentException>(() => foundationhost::TiaMcp.FoundationHost.HostOptions.Parse(
+        var error = Assert.Throws<ArgumentException>(() => TiaMcp.FoundationHost.HostOptions.Parse(
             ["--bundle-root", root, "--release-key", "21", "--http-api-key", "private-fixture"], root));
         Assert.Equal("--http-api-key was removed (ADR 0035); HTTP no longer uses an access key", error.Message);
     }
@@ -52,7 +51,7 @@ public sealed class HttpHostOptionsTests
     public void Http_listener_rejects_credentials_and_fragments_without_echoing_them(string prefix)
     {
         string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        var error = Assert.Throws<ArgumentException>(() => foundationhost::TiaMcp.FoundationHost.HostOptions.Parse(
+        var error = Assert.Throws<ArgumentException>(() => TiaMcp.FoundationHost.HostOptions.Parse(
             ["--bundle-root", root, "--release-key", "21", "--transport", "http", "--http-prefix", prefix],
             Path.Combine(root, "bin-build", "relay-option-fixture")));
         Assert.DoesNotContain("fixture-secret", error.Message);

@@ -1,4 +1,3 @@
-extern alias foundationhost;
 using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
 using System.Runtime.CompilerServices;
@@ -103,7 +102,7 @@ public sealed class BundleRootTests : IDisposable
         Put("manifest/package-manifest.json", "fixture");
         Put("runtime/v" + release + "/release-key.txt", release);
         string packaged = At("runtime/v" + release);
-        var host = typeof(foundationhost::TiaMcp.FoundationHost.HostOptions).Assembly.Location;
+        var host = typeof(TiaMcp.FoundationHost.HostOptions).Assembly.Location;
         foreach (string file in Directory.EnumerateFiles(Path.GetDirectoryName(host)!))
             File.Copy(file, Path.Combine(packaged, Path.GetFileName(file)), true);
         // A real checkout's private output with real engine-shaped files: only the host's own location differs.
@@ -139,7 +138,7 @@ public sealed class BundleRootTests : IDisposable
             Environment.SetEnvironmentVariable(RetiredEngineCrossCheckVariable, checkoutPrivate);
             try
             {
-                Assert.Throws<ArgumentException>(() => foundationhost::TiaMcp.FoundationHost.HostOptions.Parse(["--bundle-root", scratch,
+                Assert.Throws<ArgumentException>(() => TiaMcp.FoundationHost.HostOptions.Parse(["--bundle-root", scratch,
                     "--release-key", release, "--engine-worker", Path.Combine(probe, "TiaMcp.Engine.V" + release + ".exe"),
                     "--engine-catalog", Path.Combine(probe, "tool-catalog.json")], packaged));
             }
@@ -171,11 +170,11 @@ public sealed class BundleRootTests : IDisposable
                 Environment.SetEnvironmentVariable(RetiredEngineCrossCheckVariable, variable);
                 foreach (var host in new[] { directory, At("bin-build/engine-compat/v" + release), At("runtime/v" + release) })
                 {
-                    var error = Assert.Throws<ArgumentException>(() => foundationhost::TiaMcp.FoundationHost.HostOptions.Parse(args, host));
+                    var error = Assert.Throws<ArgumentException>(() => TiaMcp.FoundationHost.HostOptions.Parse(args, host));
                     Assert.Contains("Engine worker options are retired", error.Message);
                     Assert.Contains("--worker-exe", error.Message);
                 }
-                Assert.Throws<ArgumentException>(() => foundationhost::TiaMcp.FoundationHost.HostOptions.Parse([.. args, "--plc-worker"], directory));
+                Assert.Throws<ArgumentException>(() => TiaMcp.FoundationHost.HostOptions.Parse([.. args, "--plc-worker"], directory));
             }
         }
         finally { Environment.SetEnvironmentVariable(RetiredEngineCrossCheckVariable, previous); }

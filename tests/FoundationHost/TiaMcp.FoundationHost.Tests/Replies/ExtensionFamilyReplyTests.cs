@@ -1,10 +1,9 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 using Xunit;
 
 public sealed class ExtensionFamilyReplyTests
@@ -16,7 +15,7 @@ public sealed class ExtensionFamilyReplyTests
     public void Unified_preview_has_no_null_members(string release)
     {
         using var scope = Host.HardwareContract.UseRelease(release);
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.UnifiedHmiService(
+        var service = new TiaMcpServer.Siemens.Services.UnifiedHmiService(
             (_, _) => throw new InvalidOperationException("An offline preview must not call the worker."), () => "fixture");
         var response = service.EnsureUnifiedHmiScreen("HMI", "Overview");
         var data = Host.UnifiedHmiContract.Map("EnsureUnifiedHmiScreen", response, true, false).StructuredContent!["data"]!.AsObject();
@@ -51,7 +50,7 @@ public sealed class ExtensionFamilyReplyTests
         var capture = JsonNode.Parse(File.ReadAllText(Path.Combine(root,
             "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/GraphicSelection/V21Comparison.json")))!;
         var pending = new Queue<JsonNode>(new[] { capture["beforePages"]![0]!, capture["afterPages"]![0]! });
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.GraphicSelectionService((operation, args) => {
+        var service = new TiaMcpServer.Siemens.Services.GraphicSelectionService((operation, args) => {
             Assert.EndsWith(".ExecuteUnified", operation);
             Assert.Equal("GetUnifiedGraphicSelection", (string?)args["request"]?["Operation"]);
             var metadata = pending.Dequeue().DeepClone();
@@ -117,7 +116,7 @@ public sealed class ExtensionFamilyReplyTests
         string savedPages = new JsonArray(data["page"]!.DeepClone()).ToJsonString();
         var pages = TiaMcp.Logic.V4.Domain.DomainValidation.Read<TiaMcp.Logic.V4.Domain.GraphicSelectionPage[]>(savedPages);
         TiaMcp.Logic.V4.Domain.DomainValidation.GraphicSelections(pages, pages);
-        var comparison = toolpipeline::TiaMcpServer.Siemens.Services.UnifiedGraphicComparison.Compare(savedPages, savedPages);
+        var comparison = TiaMcpServer.Siemens.Services.UnifiedGraphicComparison.Compare(savedPages, savedPages);
         Assert.Equal(0, (int)comparison["changedObjectCount"]!);
 
         foreach (string beforeTool in new[] { "GetUnifiedGraphicSelection", "ReadUnifiedGraphicSelection" })
@@ -130,7 +129,7 @@ public sealed class ExtensionFamilyReplyTests
             var before = TiaMcp.Logic.V4.Domain.DomainValidation.Read<TiaMcp.Logic.V4.Domain.GraphicSelectionPage[]>(beforeJson);
             var after = TiaMcp.Logic.V4.Domain.DomainValidation.Read<TiaMcp.Logic.V4.Domain.GraphicSelectionPage[]>(afterJson);
             TiaMcp.Logic.V4.Domain.DomainValidation.GraphicSelections(before, after);
-            var compatible = toolpipeline::TiaMcpServer.Siemens.Services.UnifiedGraphicComparison.Compare(beforeJson, afterJson);
+            var compatible = TiaMcpServer.Siemens.Services.UnifiedGraphicComparison.Compare(beforeJson, afterJson);
             Assert.True((bool)compatible["success"]!);
             Assert.Equal(0, (int)compatible["changedObjectCount"]!);
 
@@ -139,7 +138,7 @@ public sealed class ExtensionFamilyReplyTests
             string differentJson = differentScreen.ToJsonString();
             var different = TiaMcp.Logic.V4.Domain.DomainValidation.Read<TiaMcp.Logic.V4.Domain.GraphicSelectionPage[]>(differentJson);
             Assert.Throws<ArgumentException>(() => TiaMcp.Logic.V4.Domain.DomainValidation.GraphicSelections(before, different));
-            Assert.Throws<ArgumentException>(() => toolpipeline::TiaMcpServer.Siemens.Services.UnifiedGraphicComparison.Compare(beforeJson, differentJson));
+            Assert.Throws<ArgumentException>(() => TiaMcpServer.Siemens.Services.UnifiedGraphicComparison.Compare(beforeJson, differentJson));
         }
 
 
@@ -156,7 +155,7 @@ public sealed class ExtensionFamilyReplyTests
     {
         using var release = Host.HardwareContract.UseRelease("21");
 
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.PlcB5PortService((operation, args) => {
+        var service = new TiaMcpServer.Siemens.Services.PlcB5PortService((operation, args) => {
             var json = JsonNode.Parse(WorkerJson.Serialize(new PlcB5Reply {
                 Failure = new PlcSoftwareFailure { Code = code, Message = "Native result unavailable after a change." },
                 MayHaveChanged = true, OutcomeUnknown = true }));
@@ -178,7 +177,7 @@ public sealed class ExtensionFamilyReplyTests
     {
         using var release = Host.HardwareContract.UseRelease("21");
 
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.PlcB5PortService((operation, args) => {
+        var service = new TiaMcpServer.Siemens.Services.PlcB5PortService((operation, args) => {
             var json = JsonNode.Parse(WorkerJson.Serialize(new PlcB5Reply {
                 Failure = new PlcSoftwareFailure { Code = code, Message = "Native result unavailable after a change." },
                 MayHaveChanged = true, OutcomeUnknown = true }));
@@ -231,7 +230,7 @@ public sealed class ExtensionFamilyReplyTests
     {
         using var release = Host.HardwareContract.UseRelease("21");
         const string message = "Export failed: Synthetic native export refusal.";
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.PlcB5PortService((operation, args) => {
+        var service = new TiaMcpServer.Siemens.Services.PlcB5PortService((operation, args) => {
             var json = JsonNode.Parse(WorkerJson.Serialize(new PlcB5Reply { Message = message,
                 Meta = legacyMeta ? new() { ["success"] = false } : null }));
             WorkerProtocol.ValidateExchangeResult(operation, args, json);
@@ -252,7 +251,7 @@ public sealed class ExtensionFamilyReplyTests
         using var release = Host.HardwareContract.UseRelease("21");
         const string message = "Synthetic OPC UA native refusal.";
 
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.PlcB5PortService((operation, args) => {
+        var service = new TiaMcpServer.Siemens.Services.PlcB5PortService((operation, args) => {
             var json = JsonNode.Parse(WorkerJson.Serialize(new PlcB5Reply {
                 Failure = new PlcSoftwareFailure { Code = code, Message = message } }));
             WorkerProtocol.ValidateExchangeResult(operation, args, json);
@@ -287,7 +286,7 @@ public sealed class ExtensionFamilyReplyTests
     [InlineData(true)]
     public void Projectless_probes_preserve_the_existing_response_shape(bool whitelist)
     {
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.HardwareNetworkPortService((operation, _) =>
+        var service = new TiaMcpServer.Siemens.Services.HardwareNetworkPortService((operation, _) =>
             JsonNode.Parse(WorkerJson.Serialize(new HardwareProbeReply {
                 Lines = new[] { "Project is null" }, FailureCode = "PROJECT_NOT_BOUND" })),
             () => true, () => "fixture");
@@ -303,7 +302,7 @@ public sealed class ExtensionFamilyReplyTests
     [InlineData(true)]
     public void Missing_probe_root_is_returned_as_the_not_found_target(bool whitelist)
     {
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.HardwareNetworkPortService((operation, _) =>
+        var service = new TiaMcpServer.Siemens.Services.HardwareNetworkPortService((operation, _) =>
             JsonNode.Parse(WorkerJson.Serialize(new HardwareProbeReply {
                 Lines = new[] { "HMI root: Missing -> <not found>" }, FailureCode = "NOT_FOUND", Target = "Missing" })),
             () => true, () => "fixture");

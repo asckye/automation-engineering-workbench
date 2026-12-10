@@ -1,6 +1,3 @@
-#if TIA_FOUNDATION_TEST_HOST
-extern alias toolpipeline;
-#endif
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -9,17 +6,9 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4;
-#if TIA_FOUNDATION_TEST_HOST
-using toolpipeline::TiaMcpServer.ModelContextProtocol;
-using toolpipeline::TiaMcpServer.Siemens.Services;
-using OptionalPorts = toolpipeline::TiaMcp.Shared;
-using WorkerToolInvoker = toolpipeline::TiaMcp.FoundationHost.WorkerToolInvoker;
-using DeclaredToolCache = toolpipeline::TiaMcp.FoundationHost.DeclaredToolCache;
-#else
 using TiaMcpServer.ModelContextProtocol;
 using TiaMcpServer.Siemens.Services;
 using OptionalPorts = TiaMcp.Shared;
-#endif
 
 namespace TiaMcp.FoundationHost;
 

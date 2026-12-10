@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters;
@@ -7,7 +6,7 @@ using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
 using TiaMcp.Logic.V4.Inputs;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 using Xunit;
 
 public sealed class VmDefectRegressionTests

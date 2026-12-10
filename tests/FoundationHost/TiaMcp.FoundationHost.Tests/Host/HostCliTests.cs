@@ -1,14 +1,12 @@
-extern alias foundationhost;
-extern alias toolpipeline;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json.Nodes;
-using HostCliOptions = foundationhost::TiaMcp.FoundationHost.HostCliOptions;
-using HostCliCommands = foundationhost::TiaMcp.FoundationHost.HostCliCommands;
-using HostDoctorProbe = foundationhost::TiaMcp.FoundationHost.HostDoctorProbe;
-using EnvironmentDoctor = toolpipeline::TiaMcpServer.Runtime.EnvironmentDoctor;
-using Installer = foundationhost::TiaMcpServer.Cli.McpConfigInstaller;
+using HostCliOptions = TiaMcp.FoundationHost.HostCliOptions;
+using HostCliCommands = TiaMcp.FoundationHost.HostCliCommands;
+using HostDoctorProbe = TiaMcp.FoundationHost.HostDoctorProbe;
+using EnvironmentDoctor = TiaMcpServer.Runtime.EnvironmentDoctor;
+using Installer = TiaMcpServer.Cli.McpConfigInstaller;
 using TiaMcp.Versioning;
 using Xunit;
 

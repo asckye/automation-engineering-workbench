@@ -1,12 +1,11 @@
-extern alias toolpipeline;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.Testing;
 using TiaOpenness.Shared;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
-using Tools = toolpipeline::TiaMcpServer.ModelContextProtocol.PlcTestLibraryTools;
+using Host = TiaMcpServer.ModelContextProtocol;
+using Tools = TiaMcpServer.ModelContextProtocol.PlcTestLibraryTools;
 
 // Persisted records come from PlcTestLibraryRunner with synthetic native replies. No native execution.
 [Collection(BundleSelectionCollection.Name)]
@@ -74,7 +73,7 @@ public sealed class PlcTestReportTests : IDisposable
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var registry = TiaMcp.FoundationHost.LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline(release, worker, registry);
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, registry);
         using var session = pipeline.EnterSession();
         var descriptor = Host.McpServer.CatalogView.Find("ExportPlcTestReport")!;
         Assert.NotNull(descriptor);
@@ -388,16 +387,16 @@ public sealed class PlcTestReportTests : IDisposable
     public async Task Default_target_is_the_session_directory_under_output_root_without_worker_dispatch()
     {
         var run = Record("passed"); run.Save(Path.Combine(root, "runs"));
-        string previous = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+        string previous = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
         try
         {
             using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
             var registry = TiaMcp.FoundationHost.LegacyHostToolRegistry.Create(worker, "21", false, hostPorts: false);
-            using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("21", worker, registry);
+            using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, registry);
             using (pipeline.EnterSession())
             {
-                toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.CurrentOrNull!.OutputRoot = () => Path.Combine(root, "exports");
-                var invoker = (toolpipeline::TiaMcp.FoundationHost.WorkerToolInvoker)Host.McpServer.ToolInvoker;
+                TiaMcp.FoundationHost.EngineHostConfiguration.CurrentOrNull!.OutputRoot = () => Path.Combine(root, "exports");
+                var invoker = (TiaMcp.FoundationHost.WorkerToolInvoker)Host.McpServer.ToolInvoker;
                 invoker.SetLocalTarget(typeof(Tools), new Tools(() => root, () => Path.Combine(root, "runs")));
             }
             var result = await ToolHintOnceTests.Invoke(pipeline.Tools.Single(t => t.ProtocolTool.Name == "ExportPlcTestReport"), new { format = "junit" });
@@ -408,7 +407,7 @@ public sealed class PlcTestReportTests : IDisposable
             Assert.Equal(PlcTestReportBuilder.WriteJUnit(run), File.ReadAllText(file));
             Assert.Equal(0, worker.Calls);
         }
-        finally { toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous; }
+        finally { TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous; }
     }
 
     [Fact]

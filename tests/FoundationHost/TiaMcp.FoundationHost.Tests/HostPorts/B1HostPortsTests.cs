@@ -1,7 +1,6 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
@@ -93,13 +92,13 @@ public sealed class B1HostPortsTests
         using var scope = EngineHostParity.EnterScope();
         var tool = global::ModelContextProtocol.Server.McpServerTool.Create(
             (string[] files) => string.Join(",", files), new() { Name = "SharedArrayFixture" });
-        var catalog = new toolpipeline::TiaMcp.FoundationHost.SharedToolCatalog(Host.McpServer.CatalogView,
+        var catalog = new TiaMcp.FoundationHost.SharedToolCatalog(Host.McpServer.CatalogView,
             new[] { tool }, new HashSet<string>());
-        var worker = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.Worker;
+        var worker = TiaMcp.FoundationHost.EngineHostConfiguration.Worker;
         using var lifetime = new Host.ImportStagingHostLifetime();
-        var invoker = new toolpipeline::TiaMcp.FoundationHost.WorkerToolInvoker(catalog, worker, lifetime, new[] { tool });
-        using var context = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new toolpipeline::TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = catalog, Invoker = invoker });
+        var invoker = new TiaMcp.FoundationHost.WorkerToolInvoker(catalog, worker, lifetime, new[] { tool });
+        using var context = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
+            new TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = catalog, Invoker = invoker });
         Assert.Null(invoker.Bind("SharedArrayFixture", new ToolArguments(JsonSerializer.SerializeToElement(
             new { files = new[] { "one.scl", "two.scl" } })), out var call));
         Assert.NotNull(call);

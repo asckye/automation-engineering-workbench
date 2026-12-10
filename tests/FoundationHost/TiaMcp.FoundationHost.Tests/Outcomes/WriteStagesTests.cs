@@ -1,19 +1,18 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters;
 using TiaMcp.Engine.Tests.Shared;
-using ProtocolHost = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using ProtocolHost = TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.FoundationHost;
 using TiaMcp.FoundationHost.Tests;
 using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
 using Xunit;
-using Engine = toolpipeline::TiaMcp.FoundationHost;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
+using Engine = TiaMcp.FoundationHost;
+using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 
 public sealed class WriteStagesTests(Xunit.Abstractions.ITestOutputHelper output)
 {
@@ -155,14 +154,14 @@ public sealed class WriteStagesTests(Xunit.Abstractions.ITestOutputHelper output
         }
         else
         {
-            using var scope = toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease("21");
-            var service = new toolpipeline::TiaMcpServer.Siemens.Services.UnifiedUiModelService((_, _) =>
+            using var scope = TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease("21");
+            var service = new TiaMcpServer.Siemens.Services.UnifiedUiModelService((_, _) =>
             {
                 Assert.Equal("read", action);
                 return new JsonObject { ["Value"] = new JsonObject { ["Meta"] = new JsonObject {
                     ["action"] = action, ["operationSuccess"] = true, ["entriesSupported"] = false, ["mayHaveChanged"] = false } } };
             }, () => "C:/Fixture.ap21");
-            var tool = new toolpipeline::TiaMcpServer.ModelContextProtocol.UnifiedUiModelTools(service);
+            var tool = new TiaMcpServer.ModelContextProtocol.UnifiedUiModelTools(service);
             body = tool.ManageUnifiedListEntriesV4("HMI", "textLists", "Messages", action, dryRun: false).StructuredContent!.AsObject();
             var stages = WriteStages.For(name, body);
             if (action == "read")

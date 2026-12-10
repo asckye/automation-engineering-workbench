@@ -1,5 +1,3 @@
-extern alias foundationhost;
-extern alias toolpipeline;
 using TiaMcp.Engine.Tests.Shared;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -11,8 +9,8 @@ using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.WorkerChannel;
 using Xunit;
-using Pipeline = toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline;
-using Server = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
+using Pipeline = TiaMcp.FoundationHost.EngineHostPipeline;
+using Server = TiaMcpServer.ModelContextProtocol.McpServer;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class SharedWorkerRegressionTests
@@ -27,7 +25,7 @@ public sealed class SharedWorkerRegressionTests
         var services = FoundationHostPorts.CreateServices(fixture.Worker, release, () => new JsonObject { ["ready"] = true }, null);
         using var pipeline = new Pipeline(release, services, Array.Empty<McpServerTool>());
         using var context = pipeline.EnterSession();
-        var response = new toolpipeline::TiaMcpServer.ModelContextProtocol.HostMetaTools().RunOnlineMonitoringSafetySelfTest();
+        var response = new TiaMcpServer.ModelContextProtocol.HostMetaTools().RunOnlineMonitoringSafetySelfTest();
         Assert.Equal("pass", Assert.Single(response.Items!, item => item.Id == "safety.reflection-hard-deny-semantics").Status);
     }
 
@@ -39,7 +37,7 @@ public sealed class SharedWorkerRegressionTests
         using var pipeline = new Pipeline(release, services, Array.Empty<McpServerTool>());
         using var context = pipeline.EnterSession();
         string directory = Path.Combine(fixture.Root, "acceptance");
-        var response = await new toolpipeline::TiaMcpServer.ModelContextProtocol.HostMetaTools().GenerateAcceptanceReport(directory);
+        var response = await new TiaMcpServer.ModelContextProtocol.HostMetaTools().GenerateAcceptanceReport(directory);
         Assert.True(File.Exists(response.MarkdownPath));
         Assert.True(File.Exists(response.JsonPath));
         Assert.NotEmpty(File.ReadAllText(response.MarkdownPath));
@@ -63,7 +61,7 @@ public sealed class SharedWorkerRegressionTests
         using var context = pipeline.EnterSession();
         var observed = await services.Observe("assemblies", new(), CancellationToken.None);
         Assert.Equal(copied, (string?)Assert.Single(observed!.AsArray())!["location"]);
-        var response = new toolpipeline::TiaMcpServer.ModelContextProtocol.EngineeringDiagnosticsTools().GetOpennessCompatibilityV4();
+        var response = new TiaMcpServer.ModelContextProtocol.EngineeringDiagnosticsTools().GetOpennessCompatibilityV4();
         Assert.False(response.IsError == true, response.StructuredContent?.ToJsonString());
         Assert.DoesNotContain("v20OptionWrappersCompiled", response.StructuredContent!.ToJsonString(), StringComparison.Ordinal);
     }
@@ -146,7 +144,7 @@ public sealed class SharedWorkerRegressionTests
         Assert.True(JsonNode.DeepEquals(expected["error"], next.StructuredContent?["error"]));
         Assert.Equal((string?)production.Snapshot()["state"], (string?)services.Snapshot()["state"]);
         Assert
-            .Equal(((foundationhost::TiaMcp.FoundationHost.IFoundationWorkerSupervisor)production.Client).OperatorSnapshot().ToJsonString(), worker
+            .Equal(((TiaMcp.FoundationHost.IFoundationWorkerSupervisor)production.Client).OperatorSnapshot().ToJsonString(), worker
                 .OperatorSnapshot().ToJsonString());
         Assert.Null(services.Snapshot()["fault"]);
         using var stopped = new Fixture(release);
@@ -203,13 +201,13 @@ public sealed class SharedWorkerRegressionTests
         using var pipeline = new Pipeline(release, services, Array.Empty<McpServerTool>());
         using var context = pipeline.EnterSession();
         Assert.True(JsonNode.DeepEquals(Missing(), worker.Readiness(Missing)));
-        Assert.False(toolpipeline::TiaMcpServer.Runtime.OpennessReadiness.Ready);
+        Assert.False(TiaMcpServer.Runtime.OpennessReadiness.Ready);
         Assert.Null(worker.OperatorSnapshot()["pid"]);
         await worker.Observe("status", new(), CancellationToken.None);
         Assert.True((bool?)worker.SharedStatus?["readiness"]?["ready"]);
         Assert.True(JsonNode.DeepEquals(Missing(), worker.Readiness(Missing)));
-        Assert.False(toolpipeline::TiaMcpServer.Runtime.OpennessReadiness.Ready);
-        Assert.Equal((string?)Missing()["cause"], toolpipeline::TiaMcpServer.Runtime.OpennessReadiness.Cause);
+        Assert.False(TiaMcpServer.Runtime.OpennessReadiness.Ready);
+        Assert.Equal((string?)Missing()["cause"], TiaMcpServer.Runtime.OpennessReadiness.Cause);
     }
 
     [Theory, InlineData("20", "doctor"), InlineData("21", "doctor"),
@@ -235,14 +233,14 @@ public sealed class SharedWorkerRegressionTests
         }
         else if (diagnostic == "self-test")
         {
-            var result = await new toolpipeline::TiaMcpServer.ModelContextProtocol.HostMetaTools().RunCapabilitySelfTest();
+            var result = await new TiaMcpServer.ModelContextProtocol.HostMetaTools().RunCapabilitySelfTest();
             var group = Assert.Single(result.Items!, item => item.Id == "openness.user-group");
             Assert.Equal("fail", group.Status);
             Assert.Equal("Current user is not in the Openness group, or membership could not be confirmed.", group.Detail);
         }
         else
         {
-            var result = new toolpipeline::TiaMcpServer.ModelContextProtocol.EngineeringDiagnosticsTools().GetOpennessCompatibilityV4();
+            var result = new TiaMcpServer.ModelContextProtocol.EngineeringDiagnosticsTools().GetOpennessCompatibilityV4();
             Assert.False(result.IsError == true, result.StructuredContent?.ToJsonString());
         }
         Assert.Null(worker.OperatorSnapshot()["pid"]);
@@ -614,7 +612,7 @@ public sealed class SharedWorkerRegressionTests
         internal WorkerBackendFixture ProductionWorker()
         {
             string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-            return new(new foundationhost::TiaMcp.FoundationHost.HostOptions { ReleaseKey = release, WorkerExe = exe,
+            return new(new TiaMcp.FoundationHost.HostOptions { ReleaseKey = release, WorkerExe = exe,
                 ApiDirectory = AppContext.BaseDirectory, BundleRoot = AppContext.BaseDirectory, NativeEnabled = true, BundledWorker = false });
         }
         internal void ClearBusy() => File.Delete(Path.Combine(root, "busy"));

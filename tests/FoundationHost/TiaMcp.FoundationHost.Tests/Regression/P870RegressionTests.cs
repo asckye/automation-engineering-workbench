@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -9,8 +8,8 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
-using Services = toolpipeline::TiaMcpServer.Siemens.Services;
+using Host = TiaMcpServer.ModelContextProtocol;
+using Services = TiaMcpServer.Siemens.Services;
 
 namespace TiaMcp.FoundationHost.Tests;
 
@@ -115,14 +114,14 @@ public sealed class P870RegressionTests
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         // The 20/21 version policy reads the process-wide engine release; earlier tests in the same shard may leave another one.
-        string previousRelease = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+        string previousRelease = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
         string[] names;
         try
         {
-            toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
             names = LegacyHostToolRegistry.Create(worker, release, false).Select(tool => tool.ProtocolTool.Name).ToArray();
         }
-        finally { toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease; }
+        finally { TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease; }
         foreach (var name in new[] { "GetOpcUaAccessControl", "ManageOpcUaAccessControl" })
         {
             Assert.Equal(available, PortedFamilies.Available(release, name));

@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -8,7 +7,7 @@ using System.Xml.Linq;
 using TiaMcp.Logic.Testing;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
-using Tools = toolpipeline::TiaMcpServer.ModelContextProtocol.PlcTestLibraryTools;
+using Tools = TiaMcpServer.ModelContextProtocol.PlcTestLibraryTools;
 
 // Replies below use synthetic values with the real PlcSimAdvancedAdapter and TestSuiteAdapter field names/nesting.
 [Collection(BundleSelectionCollection.Name)]
@@ -85,15 +84,15 @@ public sealed class PlcTestLibraryTests : IDisposable
     [InlineData(Suite)]
     public async Task Pipeline_saves_and_reads_a_typed_document_without_worker_dispatch(string json)
     {
-        string previous = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+        string previous = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
         try
         {
             using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
             var shared = TiaMcp.FoundationHost.LegacyHostToolRegistry.Create(worker, "21", false, hostPorts: false);
-            using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
+            using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
             using (pipeline.EnterSession())
             {
-                var invoker = (toolpipeline::TiaMcp.FoundationHost.WorkerToolInvoker)toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.ToolInvoker;
+                var invoker = (TiaMcp.FoundationHost.WorkerToolInvoker)TiaMcpServer.ModelContextProtocol.McpServer.ToolInvoker;
                 invoker.SetLocalTarget(typeof(Tools), Tool);
             }
             var tool = pipeline.Tools.Single(t => t.ProtocolTool.Name == "ManagePlcTestLibrary");
@@ -104,7 +103,7 @@ public sealed class PlcTestLibraryTests : IDisposable
             Assert.Equal(id, (string?)read["data"]?["testCase"]?["id"]);
             Assert.Equal(0, worker.Calls);
         }
-        finally { toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous; }
+        finally { TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous; }
     }
 
     [Theory]
@@ -153,7 +152,7 @@ public sealed class PlcTestLibraryTests : IDisposable
         trace["truncated"] = truncated;
         var response = new { ok = true, data = new { trace, steps = new[] { new { kind = "cycles", ok = true } }, verdict = "passed" },
             meta = new { dataComplete = true, writeOutcomeKnown = true } };
-        var result = toolpipeline::TiaMcpServer.ModelContextProtocol.RuntimeToolContract.Map("RunPlcSimAdvancedTestScenario", response, false, true);
+        var result = TiaMcpServer.ModelContextProtocol.RuntimeToolContract.Map("RunPlcSimAdvancedTestScenario", response, false, true);
         var body = result.StructuredContent!.AsObject();
         Assert.Equal(completeness, (string?)body["meta"]!["completeness"]);
         Assert.True((bool?)body["ok"]);
@@ -787,17 +786,17 @@ public sealed class PlcTestLibraryTests : IDisposable
     private sealed class LibraryDiscoveryFixture : IDisposable
     {
         private readonly HardwareAddressingAdmissionTests.UnboundWorker worker = new();
-        private readonly toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline pipeline;
-        private readonly string previous = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+        private readonly TiaMcp.FoundationHost.EngineHostPipeline pipeline;
+        private readonly string previous = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
         internal IReadOnlyList<ModelContextProtocol.Server.McpServerTool> Tools => pipeline.Tools.ToArray();
         internal LibraryDiscoveryFixture(string release)
         {
-            toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
             IReadOnlyList<ModelContextProtocol.Server.McpServerTool>? roster = null;
             // Production gives GetToolUsage the merged host catalog, including host-only F01 tools.
             var shared = TiaMcp.FoundationHost.LegacyHostToolRegistry.Create(worker, release, false, usageRoster: () => roster!,
                 exampleProfile: name => TiaOpenness.Shared.ToolUsageCatalog.ExampleSource(name, release), hostPorts: false);
-            pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline(release, worker, shared);
+            pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, shared);
             roster = Tools;
         }
         internal async Task<JsonNode> Call(string name, object args)
@@ -818,7 +817,7 @@ public sealed class PlcTestLibraryTests : IDisposable
         public void Dispose()
         {
             pipeline.Dispose(); worker.Dispose();
-            toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous;
+            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous;
         }
     }
 

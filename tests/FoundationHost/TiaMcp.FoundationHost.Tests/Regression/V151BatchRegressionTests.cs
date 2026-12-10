@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
@@ -7,8 +6,8 @@ using TiaMcp.Logic.V4.Inputs;
 using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
-using Services = toolpipeline::TiaMcpServer.Siemens.Services;
+using Host = TiaMcpServer.ModelContextProtocol;
+using Services = TiaMcpServer.Siemens.Services;
 
 namespace TiaMcp.FoundationHost.Tests;
 
@@ -41,7 +40,7 @@ public sealed class V151BatchRegressionTests
     [Theory, InlineData("15.1", 15, "V15.1"), InlineData("14sp1", 14, "V14 SP1")]
     public void Doctor_reports_the_full_release_in_both_languages(string release, int major, string display)
     {
-        var checks = toolpipeline::TiaMcpServer.Runtime.EnvironmentDoctor.RunHost(release, major, (true, "install", "api.dll", null), [], null);
+        var checks = TiaMcpServer.Runtime.EnvironmentDoctor.RunHost(release, major, (true, "install", "api.dll", null), [], null);
         var install = checks.Single(row => row.Id == "tia-install");
         var match = checks.Single(row => row.Id == "engine-version");
         Assert.Equal("detected " + display, install.DetailEn);
@@ -117,7 +116,7 @@ public sealed class V151BatchRegressionTests
     {
         using var fixture = new PreviewHostFixture("15.1");
         using var session = fixture.Pipeline.EnterSession();
-        string id = toolpipeline::TiaMcp.FoundationHost.SessionExportStore.PutAndSlice("fixture", "PLC", "retained", 4).id;
+        string id = TiaMcp.FoundationHost.SessionExportStore.PutAndSlice("fixture", "PLC", "retained", 4).id;
         var tools = new Host.ExportTools();
         foreach (int offset in new[] { 0, 4 })
         {

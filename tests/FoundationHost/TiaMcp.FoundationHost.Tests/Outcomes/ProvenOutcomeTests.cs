@@ -1,11 +1,10 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 using Xunit;
 
 public sealed class ProvenOutcomeTests
@@ -35,7 +34,7 @@ public sealed class ProvenOutcomeTests
         string parameter = typed == "PRECONDITION_FAILED" ? "outputPath" : "softwarePath";
         var evidence = new JsonObject { ["v4FailureCode"] = typed, ["parameter"] = parameter };
         if (condition != null) evidence["condition"] = condition;
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.HmiExchangeService((_, _) => new JsonObject {
+        var service = new TiaMcpServer.Siemens.Services.HmiExchangeService((_, _) => new JsonObject {
             ["Failure"] = new JsonObject { ["Code"] = code, ["Message"] = "native import refused",
                 ["Evidence"] = evidence.DeepClone() },
             ["MayHaveChanged"] = mayHaveChanged, ["OutcomeUnknown"] = outcomeUnknown }, () => "fixture.ap21");

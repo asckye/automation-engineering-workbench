@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Text;
 using System.Reflection;
 using System.Text.Json;
@@ -16,7 +15,7 @@ using TiaMcp.Logic.V4.Construction;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using Xunit.Abstractions;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 
 public sealed class LadRungReleaseTests(ITestOutputHelper output)
 {

@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
@@ -7,7 +6,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
 using Xunit;
-using Engine = toolpipeline::TiaMcp.FoundationHost;
+using Engine = TiaMcp.FoundationHost;
 
 public sealed class DeviceCreationEnvelopeTests
 {

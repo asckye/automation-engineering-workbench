@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -94,7 +93,7 @@ namespace PlcExchangeTests
             Assert.Equal(0, (int?)body["data"]?["executionEvidence"]?["issued"]);
         }
 
-        private static readonly Assembly Host = typeof(toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline).Assembly;
+        private static readonly Assembly Host = typeof(TiaMcp.FoundationHost.EngineHostPipeline).Assembly;
         private static Type HostType(string name) => Host.GetType(name, true)!;
         public PlcExchangeContractsTests()
         {
@@ -114,7 +113,7 @@ namespace PlcExchangeTests
                 .GetValue(null)!;
             ((IDisposable)context.GetType().GetProperty("Exports", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(context)!).Dispose();
         }
-        private sealed class HostWorker : toolpipeline::TiaMcp.FoundationHost.IEngineWorker
+        private sealed class HostWorker : TiaMcp.FoundationHost.IEngineWorker
         {
             public bool Faulted => false;
             public JsonNode? Binding => null;
@@ -123,7 +122,7 @@ namespace PlcExchangeTests
             public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
             public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new NotSupportedException();
             public Task<IDisposable> Acquire(CancellationToken token) => throw new NotSupportedException();
-            public Task<toolpipeline::TiaMcp.FoundationHost
+            public Task<TiaMcp.FoundationHost
                 .EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token) => throw new NotSupportedException();
             public void Dispose() { }
         }
@@ -197,7 +196,7 @@ namespace PlcExchangeTests
         public void Native_reference_read_and_requested_delete_preview_dispatch_without_consent()
         {
             var requests = new List<JsonObject>();
-            var port = new toolpipeline::TiaMcpServer.Siemens.Services.PlcOrganisationPortService((operation, arguments) => {
+            var port = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((operation, arguments) => {
                 var request = arguments["request"]!.AsObject();
                 requests.Add(request);
                 Assert.EndsWith(".ExecutePlcOrganisation", operation);
@@ -208,10 +207,10 @@ namespace PlcExchangeTests
                 return new JsonObject { ["Data"] = new JsonObject { ["dryRun"] = true, ["resolvedBlockPath"] = "Group/Target",
                     ["crossReferenceQueried"] = true, ["crossReferenceAvailable"] = true, ["crossReferenceCount"] = 1 } };
             }, () => true, () => "C:/Project/Example");
-            var query = new toolpipeline::TiaMcpServer.ModelContextProtocol.PlcReadModifyTools(port);
+            var query = new TiaMcpServer.ModelContextProtocol.PlcReadModifyTools(port);
             var read = Body(query.GetCrossReferencesV4("PLC", "Group/Target"));
             Assert.True((bool?)read["ok"], read.ToJsonString());
-            var delete = new toolpipeline::TiaMcpServer.ModelContextProtocol.PlcOrganisationTools(port);
+            var delete = new TiaMcpServer.ModelContextProtocol.PlcOrganisationTools(port);
             var preview = Body(delete.DeletePlcBlockV4("PLC", "Group/Target", dryRun: true, crossReferences: true));
             Assert.True((bool?)preview["ok"], preview.ToJsonString());
             Assert.Equal(new[] { "GetPlcCrossReferences", "DeletePlcBlock" }, requests.Select(request => (string?)request["Operation"]));

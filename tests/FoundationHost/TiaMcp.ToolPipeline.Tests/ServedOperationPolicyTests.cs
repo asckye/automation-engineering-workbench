@@ -1,15 +1,12 @@
-extern alias toolpipeline;
-extern alias foundationhost;
-
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.Generation;
 using ClassicHmi = TiaMcp.Adapters.Native.Hmi.ClassicHmiLogic;
 using HardwarePath = TiaMcp.Adapters.Hardware.HardwarePath;
 using LibraryPolicy = TiaMcp.Adapters.Libraries.LibraryPolicy;
-using HostTools = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using HostTools = TiaMcpServer.ModelContextProtocol;
 using Motion = TiaMcp.Adapters.Native.Plc.PlcMotionPolicy;
-using MotionInputs = toolpipeline::TiaMcpServer.Siemens.MotionProDiagClassicHmiLogic;
-using StartdriveLogic = toolpipeline::TiaMcpServer.Siemens.StartdriveLogic;
+using MotionInputs = TiaMcpServer.Siemens.MotionProDiagClassicHmiLogic;
+using StartdriveLogic = TiaMcpServer.Siemens.StartdriveLogic;
 using TiaMcpServer.Siemens;
 using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol;
@@ -96,7 +93,7 @@ public sealed class ServedOperationPolicyTests
                 string action = Text("action");
                 if (name == "ValidateStandardPackage")
                 {
-                    var tools = new toolpipeline::TiaMcpServer.ModelContextProtocol.GenerationTools(release, () => store);
+                    var tools = new TiaMcpServer.ModelContextProtocol.GenerationTools(release, () => store);
                     var result = tools.ValidateStandardPackage(Text("packageId"), Text("version"), BindPath("sourcePath"));
                     Assert.True((bool?)result.StructuredContent!["data"]?["valid"], result.StructuredContent.ToJsonString());
                 }
@@ -224,19 +221,19 @@ public sealed class ServedOperationPolicyTests
         },
         ["BuildUnifiedHmiButtonActionScript"] = i =>
         {
-            var recipe = toolpipeline::TiaMcpServer.ModelContextProtocol.HmiDesignBuilder.BuildUnifiedHmiButtonActionScript(
+            var recipe = TiaMcpServer.ModelContextProtocol.HmiDesignBuilder.BuildUnifiedHmiButtonActionScript(
                 i.Text("actionKind"), i.Text("eventType"), i.Text("targetTag"), i.Text("targetScreen"), i.Text("targetPopup")).Meta!;
             Assert.True((bool?)recipe["ok"], recipe.ToJsonString());
             Assert.Equal(i.Text("actionKind") is "confirm-write" or "open-popup", (bool?)recipe["applyBlocked"]);
         },
-        ["BuildPlcLadFcBlock"] = i => foundationhost::TiaMcp.FoundationHost.OfflineLadderBuilders
+        ["BuildPlcLadFcBlock"] = i => TiaMcp.FoundationHost.OfflineLadderBuilders
             .BuildForRelease("BuildPlcLadFcBlock", i.Text("outputReleaseKey"), i.Json("ladFcBlock")),
         ["ManageMachineDescription"] = i =>
         {
             if (i.Text("action") is "export" or "validate") TiaMcp.Logic.Generation.GenerationDocuments.MachineHash(i.Json("machine"));
             else Assert.Null(i.Arguments["machine"]);
         },
-        ["ManagePlcUserGroup"] = i => toolpipeline::TiaMcpServer.Siemens.Services.PlcOrganisationPortService
+        ["ManagePlcUserGroup"] = i => TiaMcpServer.Siemens.Services.PlcOrganisationPortService
             .ValidateGroup(i.Text("groupPath"), i.Text("family") == "types", i.Text("family") == "blocks"),
         ["ManageDeviceUserGroup"] = i =>
         {

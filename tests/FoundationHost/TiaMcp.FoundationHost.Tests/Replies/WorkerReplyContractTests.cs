@@ -74,7 +74,7 @@ public sealed class WorkerReplyContractTests
     [InlineData(typeof(SecurityResult))]
     [InlineData(typeof(OptionalProductReply))]
     public void Other_step_contracts_match_the_same_step_rule(Type type)
-        => CheckSamples("ReadPortalInfo", type, HardwareFamilyWire.TestContract(type));
+        => CheckSamples("ReadPortalInfo", type, HardwareFamilyWire.Contract(type));
 
     private static JsonObject Serialized(object dto) => JsonNode.Parse(WorkerJson.Serialize(FamilyReplyShapes.Populate(dto)))!.AsObject();
 
@@ -116,7 +116,7 @@ public sealed class WorkerReplyContractTests
     [Fact]
     public void A_new_nullable_member_is_required_even_when_it_serializes_as_null()
     {
-        var accepts = HardwareFamilyWire.TestContract(typeof(ExtendedHmiReply));
+        var accepts = HardwareFamilyWire.Contract(typeof(ExtendedHmiReply));
         var reply = Serialized(new ExtendedHmiReply());
         Assert.True(accepts(reply));
         reply[nameof(ExtendedHmiReply.MoreResults)] = true;
@@ -130,7 +130,7 @@ public sealed class WorkerReplyContractTests
     [Fact]
     public void An_override_must_name_a_serialized_member()
     {
-        var error = Assert.Throws<InvalidOperationException>(() => HardwareFamilyWire.TestContract(typeof(HmiReply), ("Missing", _ => true)));
+        var error = Assert.Throws<InvalidOperationException>(() => HardwareFamilyWire.Contract(typeof(HmiReply), ("Missing", _ => true)));
         Assert.Contains("Missing", error.Message);
     }
 
@@ -142,7 +142,7 @@ public sealed class WorkerReplyContractTests
     [Fact]
     public void An_unsupported_collection_is_rejected_when_building_the_contract()
     {
-        var error = Assert.Throws<InvalidOperationException>(() => HardwareFamilyWire.TestContract(typeof(UnsupportedCollectionReply)));
+        var error = Assert.Throws<InvalidOperationException>(() => HardwareFamilyWire.Contract(typeof(UnsupportedCollectionReply)));
         Assert.Contains(typeof(IReadOnlyCollection<string>).ToString(), error.Message);
         Assert.Contains($"{nameof(UnsupportedCollectionReply)}.{nameof(UnsupportedCollectionReply.Names)}", error.Message);
     }
@@ -161,7 +161,7 @@ public sealed class WorkerReplyContractTests
     {
         var reply = JsonNode.Parse(WorkerJson.Serialize(new PropertySelectionReply()))!.AsObject();
         Assert.Equal(nameof(PropertySelectionReply.Items), Assert.Single(reply).Key);
-        var accepts = HardwareFamilyWire.TestContract(typeof(PropertySelectionReply));
+        var accepts = HardwareFamilyWire.Contract(typeof(PropertySelectionReply));
         Assert.True(accepts(reply));
         reply[nameof(PropertySelectionReply.Items)] = null;
         Assert.False(accepts(reply));
@@ -248,15 +248,5 @@ public sealed class WorkerReplyContractTests
                 ("Meta", OptionalObject)),
             _ => false
         };
-    }
-}
-
-// This part is compiled only by the test project, which links HardwareFamilyWire.cs.
-namespace TiaMcp.FoundationHost
-{
-    internal static partial class HardwareFamilyWire
-    {
-        internal static Func<JsonNode?, bool> TestContract(Type reply, params (string Name, Func<JsonNode?, bool> Valid)[] overrides)
-            => Contract(reply, overrides);
     }
 }

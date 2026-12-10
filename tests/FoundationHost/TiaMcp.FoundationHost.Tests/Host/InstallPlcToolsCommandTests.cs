@@ -1,7 +1,6 @@
-extern alias foundationhost;
 using System.Diagnostics;
 using TiaMcp.Engine.Tests.Shared;
-using InstallPlcToolsCommand = foundationhost::TiaMcpServer.Cli.InstallPlcToolsCommand;
+using InstallPlcToolsCommand = TiaMcpServer.Cli.InstallPlcToolsCommand;
 using Xunit;
 
 public sealed class InstallPlcToolsCommandTests

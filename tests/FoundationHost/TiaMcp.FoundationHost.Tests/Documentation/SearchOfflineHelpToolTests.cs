@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Reflection;
@@ -11,8 +10,8 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Versioning;
 using TiaOpenness.Shared;
 using Xunit;
-using HelpTools = toolpipeline::TiaMcpServer.ModelContextProtocol.OfflineHelpTools;
-using Server = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
+using HelpTools = TiaMcpServer.ModelContextProtocol.OfflineHelpTools;
+using Server = TiaMcpServer.ModelContextProtocol.McpServer;
 
 // SearchOfflineHelp (FEAT-PROD-d2) through the served tool roster. The installation is a temporary folder named by TiaPortalLocation
 // holding synthetic help zips in the verified V20/V21 layout (<install>\Help\<culture>\*.zip); the data root is temporary and gets

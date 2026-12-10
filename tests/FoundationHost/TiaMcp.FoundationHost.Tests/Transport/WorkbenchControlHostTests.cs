@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using TiaMcp.Core.Security;
 using TiaMcp.Engine.Tests.Shared;
 using System.IO.Pipes;
@@ -14,7 +13,7 @@ using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol;
 using Xunit;
 using Taxonomy = TiaMcpServer.ModelContextProtocol.ToolTaxonomy;
-using Descriptor = toolpipeline::TiaMcpServer.ModelContextProtocol.ToolDescriptor;
+using Descriptor = TiaMcpServer.ModelContextProtocol.ToolDescriptor;
 
 public sealed class WindowsWorkbenchTheoryAttribute : TheoryAttribute
 {
@@ -24,7 +23,7 @@ public sealed class WindowsWorkbenchTheoryAttribute : TheoryAttribute
 
 public sealed class WorkbenchControlHostTests
 {
-    private sealed class Worker : IFoundationSessionWorker, toolpipeline::TiaMcp.FoundationHost.IEngineWorker
+    private sealed class Worker : IFoundationSessionWorker, TiaMcp.FoundationHost.IEngineWorker
     {
         internal string Project = "C:/Projects/Fixture.ap21";
         internal bool EngineIdentity;
@@ -40,7 +39,7 @@ public sealed class WorkbenchControlHostTests
         public Task<JsonObject> Status(CancellationToken token) => throw new Exception("Worker status is forbidden.");
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new Exception("Worker restart is forbidden.");
         public Task<IDisposable> Acquire(CancellationToken token) => throw new Exception("Worker lane is forbidden.");
-        public Task<toolpipeline::TiaMcp.FoundationHost
+        public Task<TiaMcp.FoundationHost
             .EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token) =>
             throw new Exception("Engine dispatch is forbidden.");
         public bool Bundled => true;
@@ -377,7 +376,7 @@ public sealed class WorkbenchControlHostTests
         Assert.Equal("INVALID_ARGUMENT", (string?)invalid.StructuredContent?["error"]?["code"]);
         Assert.True(server.Verified);
     }
-    private sealed class EmptyCatalog : toolpipeline::TiaMcpServer.ModelContextProtocol.IToolCatalogView
+    private sealed class EmptyCatalog : TiaMcpServer.ModelContextProtocol.IToolCatalogView
     {
         public IReadOnlyDictionary<string, Descriptor> All { get; } = new Dictionary<string, Descriptor>();
         public IReadOnlyDictionary<string, Descriptor> IncludingUnavailable => All;
@@ -414,7 +413,7 @@ public sealed class WorkbenchControlHostTests
             Assert.Equal("Workbench", Taxonomy.For(name).Domain); Assert.Equal("session", Taxonomy.CategoryOf("Workbench"));
         }
         var essentials = WorkbenchControlTools.Names.ToHashSet(StringComparer.Ordinal);
-        var catalog = new toolpipeline::TiaMcp.FoundationHost.SharedToolCatalog(new EmptyCatalog(), tools, essentials);
+        var catalog = new TiaMcp.FoundationHost.SharedToolCatalog(new EmptyCatalog(), tools, essentials);
         foreach (string name in WorkbenchControlTools.Names)
         {
             Assert.Contains(catalog.Lite, tool => tool.Name == name);
@@ -487,27 +486,27 @@ public sealed class WorkbenchControlHostTests
     {
         using var worker = new Worker();
         var tools = WorkbenchControlTools.Create(worker, "21").ToArray();
-        var catalog = new toolpipeline::TiaMcp.FoundationHost.SharedToolCatalog(new EmptyCatalog(), tools, WorkbenchControlTools.Names.ToHashSet());
-        using var engine = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration
-            .Enter(new toolpipeline::TiaMcp.FoundationHost.EngineSessionContext(worker));
-        toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
-        toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.ConfigureToolBridge(catalog, new NeverInvoker(), () => false, new HashSet<string>());
-        var error = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.ValidateBatch(new[] {
+        var catalog = new TiaMcp.FoundationHost.SharedToolCatalog(new EmptyCatalog(), tools, WorkbenchControlTools.Names.ToHashSet());
+        using var engine = TiaMcp.FoundationHost.EngineHostConfiguration
+            .Enter(new TiaMcp.FoundationHost.EngineSessionContext(worker));
+        TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
+        TiaMcpServer.ModelContextProtocol.McpServer.ConfigureToolBridge(catalog, new NeverInvoker(), () => false, new HashSet<string>());
+        var error = TiaMcpServer.ModelContextProtocol.McpServer.ValidateBatch(new[] {
             new TiaMcp.Logic.V4.Inputs
                 .ToolCall(WorkbenchControlTools.Names[index], new TiaMcp.Logic.V4.Inputs.ToolArguments(JsonSerializer.SerializeToElement(Arguments(index)))) },
                 preview, out _);
         Assert.Equal(ErrorCode.UnsupportedCapability, error!.Code);
         Assert.Equal("workbench-ui-batch", ((UnsupportedCapabilityDetails)error.Details).Capability);
     }
-    private sealed class NeverInvoker : toolpipeline::TiaMcpServer.ModelContextProtocol.IToolInvoker
+    private sealed class NeverInvoker : TiaMcpServer.ModelContextProtocol.IToolInvoker
     {
         public Error
-            ? Bind(string name, TiaMcp.Logic.V4.Inputs.ToolArguments arguments, out toolpipeline::TiaMcpServer.ModelContextProtocol.IBoundToolCall? invocation)
+            ? Bind(string name, TiaMcp.Logic.V4.Inputs.ToolArguments arguments, out TiaMcpServer.ModelContextProtocol.IBoundToolCall? invocation)
             => throw new Exception("Batch binding is forbidden.");
-        public toolpipeline::TiaMcpServer.ModelContextProtocol
+        public TiaMcpServer.ModelContextProtocol
             .ToolInvocationResult Invoke(string name, TiaMcp.Logic.V4.Inputs.ToolArguments arguments, bool preview) =>
             throw new Exception("Batch dispatch is forbidden.");
-        public Task<toolpipeline::TiaMcpServer.ModelContextProtocol
+        public Task<TiaMcpServer.ModelContextProtocol
             .ToolInvocationResult> InvokeAsync(string name, TiaMcp.Logic.V4.Inputs.ToolArguments arguments, bool preview) =>
             throw new Exception("Batch dispatch is forbidden.");
         public Error? ValidateArguments(Descriptor tool, JsonElement arguments, JsonElement schema, bool typedFamiliesOnly = false) =>
@@ -519,16 +518,16 @@ public sealed class WorkbenchControlHostTests
     public void Stored_UI_batch_is_refused_before_approval_revalidation_or_native_state(int index)
     {
         using var worker = new Worker();
-        var context = new toolpipeline::TiaMcp.FoundationHost.EngineSessionContext(worker);
-        using var engine = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.Enter(context);
-        toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
+        var context = new TiaMcp.FoundationHost.EngineSessionContext(worker);
+        using var engine = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(context);
+        TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
         var tools = WorkbenchControlTools.Create(worker, "21").ToArray();
-        var catalog = new toolpipeline::TiaMcp.FoundationHost.SharedToolCatalog(new EmptyCatalog(), tools, WorkbenchControlTools.Names.ToHashSet());
-        toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.ConfigureToolBridge(catalog, new NeverInvoker(), () => false, new HashSet<string>());
+        var catalog = new TiaMcp.FoundationHost.SharedToolCatalog(new EmptyCatalog(), tools, WorkbenchControlTools.Names.ToHashSet());
+        TiaMcpServer.ModelContextProtocol.McpServer.ConfigureToolBridge(catalog, new NeverInvoker(), () => false, new HashSet<string>());
         var plan = new TiaMcpServer.ModelContextProtocol.BatchPlanStore.Plan { Operations = new JsonArray(new JsonObject {
             ["name"] = WorkbenchControlTools.Names[index], ["arguments"] = Arguments(index) }) };
         string token = context.BatchPlans.Add(plan, DateTime.UtcNow);
-        var result = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.ApplyToolBatch(token).StructuredContent!;
+        var result = TiaMcpServer.ModelContextProtocol.McpServer.ApplyToolBatch(token).StructuredContent!;
         Assert.Equal("UNSUPPORTED_CAPABILITY", (string?)result["error"]?["code"]);
         Assert.Equal("workbench-ui-batch", (string?)result["error"]?["details"]?["capability"]);
         Assert.Equal("not-started", (string?)result["meta"]?["execution"]);

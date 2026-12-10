@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -6,8 +5,8 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
-using Service = toolpipeline::TiaMcpServer.Siemens.Services.PlcOrganisationPortService;
+using Host = TiaMcpServer.ModelContextProtocol;
+using Service = TiaMcpServer.Siemens.Services.PlcOrganisationPortService;
 using Xunit;
 
 public sealed class B3HostPortsTests
@@ -36,7 +35,7 @@ public sealed class B3HostPortsTests
     {
         using var host = new TiaMcp.FoundationHost.Tests.PreviewHostFixture("17");
         using var session = host.Pipeline.EnterSession();
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.PlcB5PortService(
+        var service = new TiaMcpServer.Siemens.Services.PlcB5PortService(
             (_, _) => throw new InvalidOperationException("Unexpected dispatch"), () => "fixture.ap17");
         var result = new Host.PlcProDiagTools(service).ManagePlcSupervision("PLC", action).StructuredContent!;
         Assert.Equal("INVALID_ARGUMENT", (string?)result["error"]?["code"]);
@@ -290,7 +289,7 @@ public sealed class B3HostPortsTests
         using var worker = new FakeWorker();
         var registry = LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false);
         using var engineWorker = new WritePreviewCoverageTests.PlanWorker();
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline(release, engineWorker, registry);
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, engineWorker, registry);
         using var session = pipeline.EnterSession();
         var examples = JsonNode.Parse(File.ReadAllText(Path.Combine(
             TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "reference", "tool-examples", "calls.json")))!;
@@ -316,7 +315,7 @@ public sealed class B3HostPortsTests
         IReadOnlyList<McpServerTool>? published = null;
         var registry = LegacyHostToolRegistry.Create(worker, release, false, usageRoster: () => published!, hostPorts: false);
         using var engineWorker = new WritePreviewCoverageTests.PlanWorker();
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline(release, engineWorker, registry);
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, engineWorker, registry);
         published = pipeline.AllTools;
         using var session = pipeline.EnterSession();
         var examples = JsonNode.Parse(File.ReadAllText(Path.Combine(

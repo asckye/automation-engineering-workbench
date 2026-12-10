@@ -1,8 +1,7 @@
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 
 public sealed class LegacyUnknownWriteTests
 {
@@ -16,7 +15,7 @@ public sealed class LegacyUnknownWriteTests
         {
             var workerReply = new TiaMcp.Adapters.Contracts.PlcB5Reply { Message = "Import failed" };
             if (tool != "ImportAlarmClasses") workerReply.Meta = new() { ["success"] = false };
-            var service = new toolpipeline::TiaMcpServer.Siemens.Services.PlcB5PortService((_, _) =>
+            var service = new TiaMcpServer.Siemens.Services.PlcB5PortService((_, _) =>
                 System.Text.Json.JsonSerializer.SerializeToNode(workerReply), () => "C:/fixture.ap21");
             var result = Host.EngineeringToolContract.Run(tool, true, () => tool switch {
                 "ImportAlarmClasses" => service.ImportAlarmClasses("PLC", source),
@@ -84,7 +83,7 @@ public sealed class LegacyUnknownWriteTests
         File.WriteAllText(file, "<AlarmClasses />");
         try
         {
-            var service = new toolpipeline::TiaMcpServer.Siemens.Services.PlcB5PortService((_, _) =>
+            var service = new TiaMcpServer.Siemens.Services.PlcB5PortService((_, _) =>
                 System.Text.Json.JsonSerializer.SerializeToNode(new TiaMcp.Adapters.Contracts.PlcB5Reply {
                     Failure = new TiaMcp.Adapters.Contracts.PlcSoftwareFailure { Code = "OpennessError", Message = "Synthetic native result unavailable." },
                     MayHaveChanged = false, OutcomeUnknown = true }), () => "C:/fixture.ap21");

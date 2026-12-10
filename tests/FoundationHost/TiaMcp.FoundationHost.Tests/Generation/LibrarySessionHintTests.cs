@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -9,7 +8,7 @@ using TiaMcp.Generation.Tests;
 using TiaMcp.Logic.Generation;
 using TiaOpenness.Shared;
 using Xunit;
-using Data = toolpipeline::TiaMcp.FoundationHost.ReleaseCatalogData;
+using Data = TiaMcp.FoundationHost.ReleaseCatalogData;
 
 public sealed class LibrarySessionHintTests : IDisposable
 {

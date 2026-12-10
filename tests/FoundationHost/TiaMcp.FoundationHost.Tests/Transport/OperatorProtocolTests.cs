@@ -1,4 +1,3 @@
-extern alias foundationhost;
 using TiaMcp.Core.Security;
 using TiaMcp.Engine.Tests.Shared;
 using System.Diagnostics;
@@ -12,11 +11,11 @@ using ModelContextProtocol.Protocol;
 using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol;
 using Xunit;
-using Connection = foundationhost::TiaMcp.FoundationHost.OperatorConnection;
-using Endpoint = foundationhost::TiaMcp.FoundationHost.OperatorEndpoint;
-using Session = foundationhost::TiaMcp.FoundationHost.HostSession;
-using Options = foundationhost::TiaMcp.FoundationHost.HostOptions;
-using Registration = foundationhost::TiaMcp.FoundationHost.HostRegistration;
+using Connection = TiaMcp.FoundationHost.OperatorConnection;
+using Endpoint = TiaMcp.FoundationHost.OperatorEndpoint;
+using Session = TiaMcp.FoundationHost.HostSession;
+using Options = TiaMcp.FoundationHost.HostOptions;
+using Registration = TiaMcp.FoundationHost.HostRegistration;
 using SessionTests = OperatorSessionTestsPlc;
 
 [Collection(BundleSelectionCollection.Name)]
@@ -142,7 +141,7 @@ public sealed class OperatorProtocolTests
         registration.Publish();
         var owner = Process.GetCurrentProcess();
         // The fixture injects a trusted peer and memory streams; production Start still performs all kernel checks.
-        var endpoint = new Endpoint(registration, _ => Task.FromResult<foundationhost::TiaMcp.FoundationHost.IHostSession>(session),
+        var endpoint = new Endpoint(registration, _ => Task.FromResult<TiaMcp.FoundationHost.IHostSession>(session),
             _ => Environment.ProcessId, listener, owner, options.Transport == "operator");
         await using var endpointShutdown = new BoundedDisposal(endpoint);
         using var deadline = new CancellationTokenSource(SessionTests.Peer.RequestBudget);
@@ -180,7 +179,7 @@ public sealed class OperatorProtocolTests
     {
         public async ValueTask DisposeAsync() => await endpoint.DisposeAsync().AsTask().WaitAsync(SessionTests.Peer.ShutdownBudget);
     }
-    private sealed class MemoryListener : foundationhost::TiaMcp.FoundationHost.IOperatorListener
+    private sealed class MemoryListener : TiaMcp.FoundationHost.IOperatorListener
     {
         private readonly Channel<Stream> pending = Channel.CreateUnbounded<Stream>();
         internal Stream Connect()
@@ -294,17 +293,17 @@ public sealed class OperatorProtocolTests
     public void Startup_refuses_missing_owner_invalid_pid_and_stdio_owner(string option, string value)
     {
         using var fixture = new SessionTests.Fixture("19");
-        Assert.Throws<ArgumentException>(() => foundationhost::TiaMcp.FoundationHost.HostOptions.Parse(
+        Assert.Throws<ArgumentException>(() => TiaMcp.FoundationHost.HostOptions.Parse(
             ["--bundle-root", fixture.Options.BundleRoot, "--release-key", "19", option, value], AppContext.BaseDirectory));
     }
     [WindowsWorkbenchTheory, InlineData("operator"), InlineData("http")]
     public void Startup_accepts_owned_transport_options_and_rejects_the_wrong_owner_image(string transport)
     {
         using var fixture = new SessionTests.Fixture("19");
-        var options = foundationhost::TiaMcp.FoundationHost.HostOptions.Parse(["--bundle-root", fixture.Options.BundleRoot, "--release-key", "19",
+        var options = TiaMcp.FoundationHost.HostOptions.Parse(["--bundle-root", fixture.Options.BundleRoot, "--release-key", "19",
             "--transport", transport, "--operator-owner", Environment.ProcessId.ToString()], AppContext.BaseDirectory);
         Assert.Equal(Environment.ProcessId, options.OperatorOwner);
-        Assert.Throws<UnauthorizedAccessException>(() => foundationhost::TiaMcp.FoundationHost.OperatorEndpoint.Start(options, _ => throw new InvalidOperationException("Unexpected create.")));
+        Assert.Throws<UnauthorizedAccessException>(() => TiaMcp.FoundationHost.OperatorEndpoint.Start(options, _ => throw new InvalidOperationException("Unexpected create.")));
     }
     private static OperatorHandshake Handshake(string action) => new() { Action = action,
         SessionKey = action == "attach" ? Guid.NewGuid().ToString("N") : null,

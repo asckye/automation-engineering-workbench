@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.FoundationHost;
@@ -8,8 +7,8 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.Runtime;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
-using Services = toolpipeline::TiaMcpServer.Siemens.Services;
+using Host = TiaMcpServer.ModelContextProtocol;
+using Services = TiaMcpServer.Siemens.Services;
 
 public sealed class TraceTagCauseLiveChannelTests
 {

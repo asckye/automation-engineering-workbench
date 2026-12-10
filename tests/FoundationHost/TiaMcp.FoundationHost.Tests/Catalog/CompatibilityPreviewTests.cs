@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
@@ -6,14 +5,14 @@ using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 
 public sealed class CompatibilityPreviewTests
 {
     [Fact]
     public void CreateDevice_registers_the_method_classified_as_a_write()
     {
-        var methods = typeof(toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareDevicesTools).GetMethods();
+        var methods = typeof(TiaMcpServer.ModelContextProtocol.HardwareDevicesTools).GetMethods();
         var registered = Assert.Single(methods, method => method.GetCustomAttribute<McpServerToolAttribute>()?.Name == "CreateDevice");
         Assert.Equal("CreateDeviceV4", registered.Name);
         Assert.Equal("WRITE", TiaMcpServer.ModelContextProtocol.ToolMetadata.RuntimeOperation(registered.Name));
@@ -24,12 +23,12 @@ public sealed class CompatibilityPreviewTests
     {
         const string project = "C:/Projects/original.ap21";
         string hash = new string('b', 64);
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, arguments) => {
+        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, arguments) => {
             Assert.True((bool?)arguments["request"]?["DryRun"]);
             return new JsonObject { ["Message"] = "Move preview", ["Meta"] = new JsonObject {
                 ["planHash"] = hash, ["dryRun"] = true, ["operationSuccess"] = true, ["mayHaveChanged"] = false } };
         }, () => true, () => project);
-        var result = new toolpipeline::TiaMcpServer.ModelContextProtocol.PlcOrganisationTools(service)
+        var result = new TiaMcpServer.ModelContextProtocol.PlcOrganisationTools(service)
             .MoveBlockToGroupV4("PLC", "Motor", "Target");
         Assert.True((bool?)result.StructuredContent?["ok"]);
         var projection = TiaMcp.Logic.Generation.StepReviewRules.Project(result.StructuredContent!["data"]!.AsObject());
@@ -43,9 +42,9 @@ public sealed class CompatibilityPreviewTests
         using var worker = new PlanWorker();
         using var foundationWorker = new FakeWorker();
         var shared = LegacyHostToolRegistry.Create(foundationWorker, "21", false, hostPorts: false);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
         using var session = pipeline.EnterSession();
-        var tools = new toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareDevicesTools(null!);
+        var tools = new TiaMcpServer.ModelContextProtocol.HardwareDevicesTools(null!);
         var preview = tools.CreateDeviceFromRequest("article", "version", "Device");
         Assert.True((bool?)preview.StructuredContent?["ok"]);
         Assert.False(preview.StructuredContent!["data"]!["plannedChanges"]!.AsObject().ContainsKey("family"));
@@ -74,7 +73,7 @@ public sealed class CompatibilityPreviewTests
         using var worker = new PlanWorker();
         using var foundationWorker = new FakeWorker();
         var shared = LegacyHostToolRegistry.Create(foundationWorker, "21", false, hostPorts: false);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
         using var session = pipeline.EnterSession();
         int calls = 0;
         CallToolResult Execute() { calls++; return Host.V4Result("CreateDevice", new JsonObject(), completed: true); }
@@ -92,7 +91,7 @@ public sealed class CompatibilityPreviewTests
         using var worker = new PlanWorker();
         using var foundationWorker = new FakeWorker();
         var shared = LegacyHostToolRegistry.Create(foundationWorker, "21", false, hostPorts: false);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
         using var session = pipeline.EnterSession();
         int calls = 0;
         CallToolResult Execute() { calls++; return Host.V4Result("CreateDevice", new JsonObject(), completed: true); }
@@ -125,7 +124,7 @@ public sealed class CompatibilityPreviewTests
         Assert.Equal("denied", GenerationStepApproval.Match(canonical)!.Reason);
     }
 
-    private sealed class PlanWorker : toolpipeline::TiaMcp.FoundationHost.IEngineWorker
+    private sealed class PlanWorker : TiaMcp.FoundationHost.IEngineWorker
     {
         internal JsonObject Identity = new() { ["identity"] = new JsonObject { ["processId"] = 123, ["projectPath"] = "C:/Projects/original.ap21" } };
         public bool Faulted => false;
@@ -135,7 +134,7 @@ public sealed class CompatibilityPreviewTests
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new NotSupportedException();
         public Task<IDisposable> Acquire(CancellationToken token) => throw new NotSupportedException();
-        public Task<toolpipeline::TiaMcp.FoundationHost
+        public Task<TiaMcp.FoundationHost
             .EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token) => throw new NotSupportedException();
         public void Dispose() { }
     }

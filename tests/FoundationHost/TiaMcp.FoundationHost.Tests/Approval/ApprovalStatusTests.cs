@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -6,8 +5,8 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaOpenness.Shared;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
-using Engine = toolpipeline::TiaMcp.FoundationHost;
+using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Engine = TiaMcp.FoundationHost;
 
 public sealed class ApprovalStatusTests
 {

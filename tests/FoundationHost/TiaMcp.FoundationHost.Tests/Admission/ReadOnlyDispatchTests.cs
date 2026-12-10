@@ -1,13 +1,12 @@
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
 using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
 using Xunit;
 using Fixture = BatchSoftwarePathTests.Fixture;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
-using Journal = toolpipeline::TiaMcpServer.ModelContextProtocol.InvocationJournal;
-using Services = toolpipeline::TiaMcpServer.Siemens.Services;
+using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Journal = TiaMcpServer.ModelContextProtocol.InvocationJournal;
+using Services = TiaMcpServer.Siemens.Services;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class ReadOnlyDispatchTests

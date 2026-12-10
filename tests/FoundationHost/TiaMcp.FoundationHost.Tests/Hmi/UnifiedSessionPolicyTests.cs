@@ -1,9 +1,8 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json.Nodes;
 using TiaMcp.FoundationHost;
 using Xunit;
-using Profile = toolpipeline::TiaMcp.FoundationHost.ReleaseCatalogData;
+using Profile = TiaMcp.FoundationHost.ReleaseCatalogData;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class UnifiedSessionPolicyTests
@@ -48,7 +47,7 @@ public sealed class UnifiedSessionPolicyTests
         Assert.Equal("ReadPortalProcessProjects", worker.Calls.Last());
         Assert.Equal(10, worker.Calls.Count);
         Assert.Empty((await services.Observe("tool-names", new(), CancellationToken.None))!.AsArray());
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline(release, services,
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, services,
             Array.Empty<ModelContextProtocol.Server.McpServerTool>());
         var tools = pipeline.AllTools;
         services.Roster = () => tools;

@@ -1,22 +1,3 @@
-#if TIA_FOUNDATION_TEST_HOST
-extern alias toolpipeline;
-using CredentialScope = toolpipeline::TiaMcpServer.ModelContextProtocol.CredentialScope;
-using ResponseGuard = toolpipeline::TiaMcpServer.ModelContextProtocol.ResponseGuardTool;
-using DispatchJournal = toolpipeline::TiaMcpServer.ModelContextProtocol.InvocationJournal;
-using DeclaredHost = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
-using DeclaredToolMetadata = toolpipeline::TiaMcpServer.ModelContextProtocol.DeclaredToolMetadata;
-using ProgressHeartbeat = toolpipeline::TiaMcpServer.ModelContextProtocol.ProgressHeartbeat;
-using VersionPolicyTool = toolpipeline::TiaMcpServer.ModelContextProtocol.VersionPolicyTool;
-using ReleaseCatalogData = toolpipeline::TiaMcp.FoundationHost.ReleaseCatalogData;
-using EngineHostConfiguration = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration;
-using InvocationHost = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
-using UnsettledCalls = toolpipeline::TiaMcp.FoundationHost.UnsettledCalls;
-using UnknownSettlement = toolpipeline::TiaMcp.FoundationHost.UnknownSettlement;
-using LateCalls = toolpipeline::TiaMcp.FoundationHost.LateCalls;
-using WriteDigest = toolpipeline::TiaMcp.FoundationHost.WriteDigest;
-using UnifiedInputAdmission = toolpipeline::TiaMcpServer.Siemens.Services.UnifiedPortService;
-using PresetProjectGuard = toolpipeline::TiaMcp.FoundationHost.PresetProjectGuard;
-#else
 using CredentialScope = TiaMcpServer.ModelContextProtocol.CredentialScope;
 using ResponseGuard = TiaMcpServer.ModelContextProtocol.ResponseGuardTool;
 using DispatchJournal = TiaMcpServer.ModelContextProtocol.InvocationJournal;
@@ -26,7 +7,6 @@ using DeclaredToolMetadata = TiaMcpServer.ModelContextProtocol.DeclaredToolMetad
 using ProgressHeartbeat = TiaMcpServer.ModelContextProtocol.ProgressHeartbeat;
 using VersionPolicyTool = TiaMcpServer.ModelContextProtocol.VersionPolicyTool;
 using UnifiedInputAdmission = TiaMcpServer.Siemens.Services.UnifiedPortService;
-#endif
 using SchemaHintsLogic = TiaMcpServer.ModelContextProtocol.SchemaHintsLogic;
 using System.Text.Json;
 using TiaMcp.Adapters.Contracts;

@@ -1,6 +1,5 @@
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 using ModelContextProtocol.Server;
 using Xunit;
 

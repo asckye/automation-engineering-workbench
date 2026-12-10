@@ -1,9 +1,8 @@
-extern alias toolpipeline;
 using System.Diagnostics;
 using TiaOpenness.Shared;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
-using InvocationJournal = toolpipeline::TiaMcpServer.ModelContextProtocol.InvocationJournal;
+using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using InvocationJournal = TiaMcpServer.ModelContextProtocol.InvocationJournal;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class CatalogExampleTests(Xunit.Abstractions.ITestOutputHelper output)

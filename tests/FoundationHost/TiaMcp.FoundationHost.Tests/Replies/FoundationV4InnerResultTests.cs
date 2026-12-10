@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Collections.Concurrent;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
@@ -9,7 +8,7 @@ using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 using Xunit;
 
 public sealed class FoundationV4InnerResultTests : IDisposable
@@ -178,7 +177,7 @@ public sealed class FoundationV4InnerResultTests : IDisposable
     [InlineData("18"), InlineData("19"), InlineData("20"), InlineData("21")]
     public async Task Compile_export_commit_usage_preserves_schema_arguments_and_export_bindings(string release)
     {
-        var git = McpServerTool.Create(new toolpipeline::TiaMcpServer.ModelContextProtocol.GitWorkflowTools().ManagePlcGitRepositoryV4);
+        var git = McpServerTool.Create(new TiaMcpServer.ModelContextProtocol.GitWorkflowTools().ManagePlcGitRepositoryV4);
         var inner = new ToolUsageTool(release, () => new[] { git });
         var request = Request("GetToolUsage");
         request.Params = new CallToolRequestParams { Name = "GetToolUsage",

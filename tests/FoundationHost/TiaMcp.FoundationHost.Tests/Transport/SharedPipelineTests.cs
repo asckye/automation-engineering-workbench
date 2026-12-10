@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -9,9 +8,9 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaOpenness.Shared;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
-using Descriptor = toolpipeline::TiaMcpServer.ModelContextProtocol.ToolDescriptor;
-using View = toolpipeline::TiaMcpServer.ModelContextProtocol.IToolCatalogView;
+using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Descriptor = TiaMcpServer.ModelContextProtocol.ToolDescriptor;
+using View = TiaMcpServer.ModelContextProtocol.IToolCatalogView;
 
 public sealed class SharedPipelineTests
 {
@@ -29,10 +28,10 @@ public sealed class SharedPipelineTests
                 OutputSchema = FoundationV4Result.Schema };
             All = new Dictionary<string, Descriptor> { [tool.Name] = new(tool.Name, tool.Description, tool,
                 new("L1", "Hardware", "WRITE", false, true), name + "()",
-                Array.Empty<toolpipeline::TiaMcpServer.ModelContextProtocol.ToolParameterDescriptor>(), new(false, false), null, "worker") };
+                Array.Empty<TiaMcpServer.ModelContextProtocol.ToolParameterDescriptor>(), new(false, false), null, "worker") };
         }
     }
-    internal sealed class Worker : IFoundationSessionWorker, toolpipeline::TiaMcp.FoundationHost.IEngineWorker
+    internal sealed class Worker : IFoundationSessionWorker, TiaMcp.FoundationHost.IEngineWorker
     {
         internal bool EngineUnknown, FoundationUnknown;
         internal Func<Exception>? EngineFailure;
@@ -42,7 +41,7 @@ public sealed class SharedPipelineTests
         public JsonNode? Binding => new JsonObject { ["projectPath"] = "C:/fixture.ap21" };
         public object SessionKey { get; } = new();
         public string ApprovalIdentity => Binding!.ToJsonString();
-        public toolpipeline::TiaMcp.FoundationHost.UnsettledCalls Unsettled { get; } = new();
+        public TiaMcp.FoundationHost.UnsettledCalls Unsettled { get; } = new();
         public bool Bundled => false;
         public bool SharedSession => true;
         public TiaMcp.Logic.ModelContextProtocol.ImportStagingSession? StagingOwner => null;
@@ -63,27 +62,27 @@ public sealed class SharedPipelineTests
             return Task.FromResult<JsonNode?>(operation == "ReadState" ? new JsonObject { ["ReleaseKey"] = "21", ["IsAttached"] = true }
                 : new JsonObject { ["Executed"] = (bool?)arguments["dryRun"] != true, ["ProjectFile"] = "C:/fixture.ap21" });
         }
-        public Task<toolpipeline::TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
         {
             EngineCalls++; EngineId = id;
             if (EngineFailure != null) throw EngineFailure();
             var result = EngineUnknown ? Host.V4Result(name, new JsonObject { ["nativeOutcomeUnknown"] = true },
                 new Error("fixture interruption", new OutcomeUnknownDetails("engine", new Dictionary<string, JsonElement>())), Outcome.Unknown, Execution.Unknown, Completeness.Unknown)
                 : Host.V4Result(name, Binding!.AsObject());
-            return Task.FromResult(new toolpipeline::TiaMcp.FoundationHost.EngineReply(result, true, Binding, null, null));
+            return Task.FromResult(new TiaMcp.FoundationHost.EngineReply(result, true, Binding, null, null));
         }
         public void Dispose() { }
     }
     internal sealed class Scope : IDisposable
     {
         internal readonly Worker Worker = new();
-        private readonly toolpipeline::TiaMcpServer.ModelContextProtocol.ImportStagingHostLifetime lifetime = new();
+        private readonly TiaMcpServer.ModelContextProtocol.ImportStagingHostLifetime lifetime = new();
         internal Scope()
         {
-            toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
-            toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.Worker = Worker;
+            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
+            TiaMcp.FoundationHost.EngineHostConfiguration.Worker = Worker;
             var catalog = new Catalog();
-            Host.ConfigureToolBridge(catalog, new toolpipeline::TiaMcp.FoundationHost.WorkerToolInvoker(catalog, Worker, lifetime), () => false, new HashSet<string>());
+            Host.ConfigureToolBridge(catalog, new TiaMcp.FoundationHost.WorkerToolInvoker(catalog, Worker, lifetime), () => false, new HashSet<string>());
         }
         internal FoundationV4Tool Foundation(string source) => new(new FoundationTool(FoundationTools.Definitions.Single(d => d.Name == source), Worker), "21", () => new(false, 1));
         internal void RegisterShared(FoundationV4Tool tool)
@@ -91,8 +90,8 @@ public sealed class SharedPipelineTests
             var catalog = new Catalog();
             ((Dictionary<string, Descriptor>)catalog.All)[tool.ProtocolTool.Name] = new(tool.ProtocolTool.Name,
                 tool.ProtocolTool.Description!, tool.ProtocolTool, new("L1", "PLC", "WRITE", false, true), "shared fixture",
-                Array.Empty<toolpipeline::TiaMcpServer.ModelContextProtocol.ToolParameterDescriptor>(), new(false, false), null, "foundation");
-            Host.ConfigureToolBridge(catalog, new toolpipeline::TiaMcp.FoundationHost.WorkerToolInvoker(catalog, Worker, lifetime, new[] { tool }), () => false, new HashSet<string>());
+                Array.Empty<TiaMcpServer.ModelContextProtocol.ToolParameterDescriptor>(), new(false, false), null, "foundation");
+            Host.ConfigureToolBridge(catalog, new TiaMcp.FoundationHost.WorkerToolInvoker(catalog, Worker, lifetime, new[] { tool }), () => false, new HashSet<string>());
         }
         internal static RequestContext<CallToolRequestParams> Request(string name, JsonObject arguments) => new(DispatchProxy.Create<IMcpServer, ApprovalPrecheckTests.ServerProxy>())
         { Params = new() { Name = name, Arguments = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(arguments.ToJsonString()) } };
@@ -108,11 +107,11 @@ public sealed class SharedPipelineTests
     {
         const string name = "BuildAndImportPlcArtifact";
         using var scope = new Scope();
-        using var lifetime = new toolpipeline::TiaMcpServer.ModelContextProtocol.ImportStagingHostLifetime();
+        using var lifetime = new TiaMcpServer.ModelContextProtocol.ImportStagingHostLifetime();
         var catalog = new Catalog(name);
         using var noRoute = new FakeWorker();
         var services = FoundationHostPorts.CreateServices(failure == "no-route" ? noRoute : scope.Worker, "21", scope.Worker.Snapshot, null);
-        var invoker = new toolpipeline::TiaMcp.FoundationHost.WorkerToolInvoker(catalog, services, lifetime);
+        var invoker = new TiaMcp.FoundationHost.WorkerToolInvoker(catalog, services, lifetime);
         Host.ConfigureToolBridge(catalog, invoker, () => false, new HashSet<string>());
         var tool = new FoundationV4Tool(invoker.CreateTool(catalog.All[name]), "21", () => new ApprovalSettings(false));
         scope.Worker.EngineFailure = () => failure switch {
@@ -190,7 +189,7 @@ public sealed class SharedPipelineTests
     {
         using var scope = new Scope(); const string id = "abcdef0123456789abcdef0123456789";
         using var foundationJournal = TiaMcpServer.ModelContextProtocol.InvocationJournal.UseCorrelation(id);
-        using var engineJournal = toolpipeline::TiaMcpServer.ModelContextProtocol.InvocationJournal.UseCorrelation(id);
+        using var engineJournal = TiaMcpServer.ModelContextProtocol.InvocationJournal.UseCorrelation(id);
         var shared = await scope.Foundation("GetSessionState").InvokeAsync(Scope.Request("GetSessionState", new()));
         Host.ToolInvoker.Invoke(SessionFixtureTool.Name, new ToolArguments(JsonSerializer.SerializeToElement(new JsonObject())), false);
         Assert.Equal(id, (string?)shared.StructuredContent?["meta"]?["requestId"]);

@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.FoundationHost;
@@ -44,12 +43,12 @@ public sealed class CapabilityGuidanceTests
     public void Drive_parameter_read_view_reports_the_same_limit_at_the_service_boundary()
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("19", worker,
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("19", worker,
             Array.Empty<ModelContextProtocol.Server.McpServerTool>());
         using var session = pipeline.EnterSession();
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.StartdriveService((_, _) => throw new InvalidOperationException("Unexpected call."),
+        var service = new TiaMcpServer.Siemens.Services.StartdriveService((_, _) => throw new InvalidOperationException("Unexpected call."),
             () => throw new InvalidOperationException("Unexpected write identity."));
-        var result = new toolpipeline::TiaMcpServer.ModelContextProtocol.StartdriveTools(service)
+        var result = new TiaMcpServer.ModelContextProtocol.StartdriveTools(service)
             .ReadDriveParameters(new[] { "Drive" }, new[] { "Axis" }, driveObjectIndex: 0, source: "read");
         var body = result.StructuredContent!;
         Assert.Equal("UNSUPPORTED_CAPABILITY", (string?)body["error"]?["code"]);

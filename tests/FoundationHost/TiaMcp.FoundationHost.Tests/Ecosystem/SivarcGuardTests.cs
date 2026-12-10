@@ -1,5 +1,4 @@
 extern alias adaptertests;
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -7,9 +6,9 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
-using Port = toolpipeline::TiaMcpServer.Siemens.Services.OptionalEngineeringPort;
-using Service = toolpipeline::TiaMcpServer.Siemens.Services.SivarcService;
+using Host = TiaMcpServer.ModelContextProtocol;
+using Port = TiaMcpServer.Siemens.Services.OptionalEngineeringPort;
+using Service = TiaMcpServer.Siemens.Services.SivarcService;
 using Xunit;
 
 public sealed class SivarcGuardTests

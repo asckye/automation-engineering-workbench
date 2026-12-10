@@ -1,7 +1,5 @@
-extern alias foundationhost;
-extern alias toolpipeline;
-using Host = foundationhost::TiaMcp.FoundationHost;
-using Pipeline = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.FoundationHost;
+using Pipeline = TiaMcpServer.ModelContextProtocol;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;

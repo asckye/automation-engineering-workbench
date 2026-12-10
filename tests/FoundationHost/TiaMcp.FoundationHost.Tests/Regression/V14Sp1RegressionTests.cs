@@ -1,5 +1,4 @@
 extern alias adaptertests;
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters;
 using TiaMcp.Adapters.Contracts;
@@ -7,7 +6,7 @@ using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
 using CaxProvider = adaptertests::Siemens.Engineering.Cax.CaxProvider;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 using Xunit;
 
 public sealed class V14Sp1RegressionTests
@@ -49,7 +48,7 @@ public sealed class V14Sp1RegressionTests
         var second = await fixture.Call("ExportDeviceAml", new { devicePath, exportFile = Path.Combine(fixture.Root, "RC-14sp1-A-plc.aml") });
         Rejected(second.StructuredContent!, "PRECONDITION_FAILED");
         Assert.Equal(1, worker.Exports);
-        Assert.Empty(toolpipeline::TiaMcp.FoundationHost.UnsettledCalls.For(worker).Snapshot());
+        Assert.Empty(TiaMcp.FoundationHost.UnsettledCalls.For(worker).Snapshot());
     }
 
     [Theory, InlineData("14sp1", false), InlineData("14sp1", true), InlineData("21", false), InlineData("21", true)]

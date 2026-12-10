@@ -1,5 +1,3 @@
-extern alias foundationhost;
-extern alias toolpipeline;
 using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
@@ -8,8 +6,8 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Engine.Tests.Shared;
 using Xunit;
-using Foundation = foundationhost::TiaMcp.FoundationHost;
-using EngineHost = toolpipeline::TiaMcp.FoundationHost;
+using Foundation = TiaMcp.FoundationHost;
+using EngineHost = TiaMcp.FoundationHost;
 
 namespace TiaMcp.FoundationHost.Tests;
 

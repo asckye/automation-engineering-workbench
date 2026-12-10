@@ -1,4 +1,3 @@
-extern alias foundationhost;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
@@ -9,8 +8,8 @@ using TiaMcp.Core.Security;
 using TiaOpenness.Shared;
 using Xunit;
 using Xunit.Abstractions;
-using Boundary = foundationhost::TiaMcp.FoundationHost.HttpRequestBoundary;
-using Options = foundationhost::TiaMcp.FoundationHost.HostOptions;
+using Boundary = TiaMcp.FoundationHost.HttpRequestBoundary;
+using Options = TiaMcp.FoundationHost.HostOptions;
 
 public sealed class HttpRequestBoundaryTests(ITestOutputHelper output)
 {

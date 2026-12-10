@@ -1,11 +1,10 @@
-extern alias foundationhost;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
 using Xunit;
-using Foundation = foundationhost::TiaMcp.FoundationHost;
+using Foundation = TiaMcp.FoundationHost;
 
 public sealed class HmiExampleSelfCheckTests
 {

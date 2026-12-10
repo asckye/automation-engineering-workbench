@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
@@ -6,7 +5,7 @@ using ModelContextProtocol.Server;
 using TiaOpenness.Shared;
 using Xunit;
 using Xunit.Sdk;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 using Safety = CatalogApprovalSafetyTests;
 
 [Collection(BundleSelectionCollection.Name)]

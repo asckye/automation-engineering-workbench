@@ -1,11 +1,10 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 using Xunit;
 
 namespace TiaMcp.FoundationHost.Tests;
@@ -15,11 +14,11 @@ public sealed class UnsettledStateTests
     [Fact]
     public async Task Forwarding_does_not_install_a_progress_or_cancellation_context_for_the_bridge()
     {
-        using var context = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new toolpipeline::TiaMcp.FoundationHost.EngineSessionContext(new SharedPipelineTests.Worker()));
+        using var context = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
+            new TiaMcp.FoundationHost.EngineSessionContext(new SharedPipelineTests.Worker()));
         using var scope = new SharedPipelineTests.Scope();
         var services = FoundationHostPorts.CreateServices(scope.Worker, "21", () => new JsonObject { ["ready"] = true }, null);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("21", services, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", services, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         using var cancellation = new CancellationTokenSource();
         var inner = new SessionStateTests.HostOnlyTool(_ => {
@@ -37,7 +36,7 @@ public sealed class UnsettledStateTests
     [Fact]
     public void Learning_start_time_settles_early_calls_only_for_that_process()
     {
-        var calls = new toolpipeline::TiaMcp.FoundationHost.UnsettledCalls();
+        var calls = new TiaMcp.FoundationHost.UnsettledCalls();
         calls.BindProcess(17, null);
         calls.Record("early", "SaveProject", null, DateTimeOffset.UtcNow);
         calls.BindProcess(17, "2026-11-24T00:00:00Z");
@@ -48,13 +47,13 @@ public sealed class UnsettledStateTests
     [Fact]
     public async Task CallTool_records_only_its_target_even_when_the_wrapper_has_its_own_request_id()
     {
-        using var context = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new toolpipeline::TiaMcp.FoundationHost.EngineSessionContext(new SharedPipelineTests.Worker()));
+        using var context = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
+            new TiaMcp.FoundationHost.EngineSessionContext(new SharedPipelineTests.Worker()));
         using var scope = new SharedPipelineTests.Scope();
         const string name = "CreatePlcTag";
         scope.Worker.FoundationUnknown = true;
         var services = FoundationHostPorts.CreateServices(scope.Worker, "21", () => new JsonObject { ["ready"] = true }, null);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("21", services, new[] { scope.Foundation(name) });
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", services, new[] { scope.Foundation(name) });
         using var session = pipeline.EnterSession();
         var args = new JsonObject { ["plc"] = "PLC_1", ["table"] = "T", ["name"] = "Ready", ["dataType"] = "Bool", ["address"] = "%M0.0",
             ["dryRun"] = false, ["confirm"] = true, ["expectedProjectFile"] = "C:/fixture.ap21" };
@@ -119,7 +118,7 @@ public sealed class UnsettledStateTests
         var services = FoundationHostPorts.CreateServices(worker, "20", () => new JsonObject(), null);
         var getState = new FoundationTool(FoundationTools.Definitions.Single(d => d.Name == "GetSessionState"), worker);
         var stateTool = new FoundationV4Tool(getState, "20");
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("20", services, new[] { stateTool });
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("20", services, new[] { stateTool });
         using var context = pipeline.EnterSession();
         var current = await stateTool.InvokeAsync(Request("GetSessionState"));
         var settled = current.StructuredContent!["data"]!["sessionState"]!["settled"]!.AsArray();
@@ -177,7 +176,7 @@ public sealed class UnsettledStateTests
             return Task.FromResult(new TiaOpenness.Shared.ApprovalOutcome(pending, false, null));
         };
         using var metadataWorker = new FakeWorker();
-        var schema = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.Current.Catalog!.All.TryGetValue(name, out var descriptor)
+        var schema = TiaMcp.FoundationHost.EngineHostConfiguration.Current.Catalog!.All.TryGetValue(name, out var descriptor)
             ? descriptor.Tool.InputSchema : FoundationTools.Create(metadataWorker).Single(item => item.ProtocolTool.Name == name).ProtocolTool.InputSchema;
         var tool = Host.WrapTools(new McpServerTool[] { new SessionStateTests.HostOnlyTool(_ => {
             calls++;

@@ -1,9 +1,8 @@
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
-using Suite = toolpipeline::TiaMcp.Shared.TestSuitePortService;
+using Host = TiaMcpServer.ModelContextProtocol;
+using Suite = TiaMcp.Shared.TestSuitePortService;
 
 public sealed class TestSuiteOutcomeTests
 {

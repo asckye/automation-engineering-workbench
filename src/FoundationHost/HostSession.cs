@@ -1,8 +1,3 @@
-#if TIA_FOUNDATION_TEST_HOST
-extern alias toolpipeline;
-using LateCalls = toolpipeline::TiaMcp.FoundationHost.LateCalls;
-using UnsettledCalls = toolpipeline::TiaMcp.FoundationHost.UnsettledCalls;
-#endif
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;

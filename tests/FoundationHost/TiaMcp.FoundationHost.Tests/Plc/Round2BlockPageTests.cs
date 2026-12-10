@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -6,35 +5,35 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts.Paging;
 using TiaMcp.FoundationHost;
-using Pipeline = toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline;
+using Pipeline = TiaMcp.FoundationHost.EngineHostPipeline;
 using Xunit;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class Round2BlockPageTests : IDisposable
 {
-    private readonly string previousRelease = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
-    public Round2BlockPageTests() => toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
-    public void Dispose() => toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease;
+    private readonly string previousRelease = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+    public Round2BlockPageTests() => TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
+    public void Dispose() => TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease;
 
     [Fact]
     public async Task Generation_fixture_restores_the_host_context_before_paging_and_decoder_tests()
     {
-        var previousRelease = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+        var previousRelease = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
-        var context = new toolpipeline::TiaMcp.FoundationHost.EngineSessionContext(worker);
-        using var scope = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.Enter(context);
+        var context = new TiaMcp.FoundationHost.EngineSessionContext(worker);
+        using var scope = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(context);
         try
         {
-            toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
+            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
             new StagedGenerationTests().FirstPreviewRefusalDoesNotConsumeAndCanRunAgain("17");
             await Default_native_pages_fit_and_keep_cursor_through_CallTool(false);
             await Default_native_pages_fit_and_keep_cursor_through_CallTool(true);
             await Missing_or_invalid_decoder_runtime_is_rejected_without_install_path(false);
             await Missing_or_invalid_decoder_runtime_is_rejected_without_install_path(true);
-            Assert.Equal("21", toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey);
-            Assert.Same(context, toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.CurrentOrNull);
+            Assert.Equal("21", TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey);
+            Assert.Same(context, TiaMcp.FoundationHost.EngineHostConfiguration.CurrentOrNull);
         }
-        finally { toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease; }
+        finally { TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease; }
     }
 
     private sealed class Worker(JsonNode? malformed = null) : IFoundationWorker
@@ -118,7 +117,7 @@ public sealed class Round2BlockPageTests : IDisposable
     {
         var payload = new JsonObject { ["success"] = false, ["analysisOnly"] = true };
         var original = payload.DeepClone();
-        Assert.Equal("Decode refused or failed.", toolpipeline::TiaMcpServer.ModelContextProtocol.V21EcosystemTools.DecoderFailureMessage(payload));
+        Assert.Equal("Decode refused or failed.", TiaMcpServer.ModelContextProtocol.V21EcosystemTools.DecoderFailureMessage(payload));
         Assert.True(JsonNode.DeepEquals(original, payload));
     }
 
@@ -130,7 +129,7 @@ public sealed class Round2BlockPageTests : IDisposable
         using var session = fixture.EnterSession();
         string file = Path.Combine(fixture.Root, "invalid.xml");
         File.WriteAllText(file, "<Document/>");
-        var tools = new toolpipeline::TiaMcpServer.ModelContextProtocol.V21EcosystemTools();
+        var tools = new TiaMcpServer.ModelContextProtocol.V21EcosystemTools();
         var reply = await tools.DecodePlcSimaticMl(file);
         Assert.Contains("Exactly one PLC block in a Document is required.", reply.Message);
     }

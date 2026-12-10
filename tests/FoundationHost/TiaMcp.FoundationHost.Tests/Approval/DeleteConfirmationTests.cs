@@ -1,8 +1,7 @@
-extern alias toolpipeline;
 using ModelContextProtocol.Protocol;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
-using Services = toolpipeline::TiaMcpServer.Siemens.Services;
+using Host = TiaMcpServer.ModelContextProtocol;
+using Services = TiaMcpServer.Siemens.Services;
 
 public sealed class DeleteConfirmationTests
 {

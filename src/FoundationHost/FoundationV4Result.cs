@@ -1,12 +1,5 @@
-#if TIA_FOUNDATION_TEST_HOST
-extern alias toolpipeline;
-using LateCalls = toolpipeline::TiaMcp.FoundationHost.LateCalls;
-using HostMcp = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
-using UnifiedInputAdmission = toolpipeline::TiaMcpServer.Siemens.Services.UnifiedPortService;
-#else
 using HostMcp = TiaMcpServer.ModelContextProtocol.McpServer;
 using UnifiedInputAdmission = TiaMcpServer.Siemens.Services.UnifiedPortService;
-#endif
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;

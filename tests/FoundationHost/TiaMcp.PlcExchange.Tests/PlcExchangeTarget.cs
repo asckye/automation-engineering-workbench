@@ -1,4 +1,3 @@
-extern alias foundationhost;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -39,12 +38,12 @@ internal static class PlcExchangeTarget
     // The four engine-only PlcExternalSourcesTools entries; the kept host registers them as shared tools.
     internal static readonly string[] EngineOnlyExternalSourceTools = { "ListPlcExternalSources", "ImportPlcExternalSource", "DeletePlcExternalSource", "GenerateBlocksFromExternalSource" };
     private static readonly Lazy<IReadOnlyList<McpServerTool>> Registered = new(() =>
-        foundationhost::TiaMcp.FoundationHost.LegacyHostToolRegistry.Create(new MetadataWorker(), Release, false, hostPorts: false));
+        TiaMcp.FoundationHost.LegacyHostToolRegistry.Create(new MetadataWorker(), Release, false, hostPorts: false));
     // Production registration (LegacyHostToolRegistry) against a worker that refuses any dispatch.
     internal static IReadOnlyList<McpServerTool> HostTools => Registered.Value;
     internal static FoundationCatalog HostCatalog() => new(Release, HostTools);
     internal static McpServerTool RegisteredTool(string name) => HostTools.Single(tool => tool.ProtocolTool.Name == name);
-    private sealed class MetadataWorker : foundationhost::TiaMcp.FoundationHost.IFoundationWorker
+    private sealed class MetadataWorker : TiaMcp.FoundationHost.IFoundationWorker
     {
         public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
             => throw new InvalidOperationException("Registration and pre-operation refusals must not dispatch a worker operation.");

@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Engine.Tests.Shared;
@@ -6,7 +5,7 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
 using Xunit.Abstractions;
-using Server = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
+using Server = TiaMcpServer.ModelContextProtocol.McpServer;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class ServedSizeBudgetTests(ITestOutputHelper output)
@@ -74,7 +73,7 @@ public sealed class ServedSizeBudgetTests(ITestOutputHelper output)
         Assert.Equal(KnownCodes, index["errorDetails"]!.AsObject().Select(field => field.Key).Order(StringComparer.Ordinal));
         Assert.True(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(EnvelopeSchema.ErrorDetails), index["errorDetails"]));
         using var session = fixture.EnterSession();
-        var pipeline = new toolpipeline::TiaMcpServer.ModelContextProtocol.ToolUsageTools().GetToolUsage().StructuredContent!;
+        var pipeline = new TiaMcpServer.ModelContextProtocol.ToolUsageTools().GetToolUsage().StructuredContent!;
         Assert.True(JsonNode.DeepEquals(index, pipeline["data"]), $"{release} Foundation and ToolPipeline usage indexes differ.");
         Assert.True(JsonNode.DeepEquals(body["meta"]!["paging"], pipeline["meta"]!["paging"]));
     }

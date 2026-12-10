@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Globalization;
 using System.Reflection;
 using System.Text;
@@ -14,7 +13,7 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Construction;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.ModelContextProtocol;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 using Xunit;
 
 public sealed class LadRungBuilderTests

@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -6,7 +5,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 using Xunit;
 
 public sealed class NativeFailureDiagnosticsTests
@@ -271,7 +270,7 @@ public sealed class NativeFailureDiagnosticsTests
     {
         using var fixture = new Fixture("21");
         const string reason = "The collection path stopped at 'ScriptModules' (missing). Inspect its public properties with DescribeObject.";
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.ReflectionPortService((_, _) => new JsonObject {
+        var service = new TiaMcpServer.Siemens.Services.ReflectionPortService((_, _) => new JsonObject {
             ["Failure"] = new JsonObject { ["Code"] = "InvalidParams", ["Message"] = reason,
                 ["Evidence"] = new JsonObject { ["parameter"] = "collectionProperty" } }
         }, () => "C:/Fixture.ap21");
@@ -738,7 +737,7 @@ public sealed class NativeFailureDiagnosticsTests
         private readonly HardwareAddressingAdmissionTests.UnboundWorker contextWorker = new();
         private readonly Host.ImportStagingHostLifetime lifetime = new();
         private readonly IDisposable session;
-        private readonly string previousRelease = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+        private readonly string previousRelease = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
         internal string Log { get; }
         internal Fixture(string release, bool wrapped = true)
         {
@@ -751,11 +750,11 @@ public sealed class NativeFailureDiagnosticsTests
             TiaMcpServer.ModelContextProtocol.InvocationJournal.ConfigureOutput(line => File.AppendAllText(Log, line + "\n"));
             previousApproval = TiaOpenness.Shared.ApprovalSettings.Load(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
             new TiaOpenness.Shared.ApprovalSettings(false, 1).Save(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
-            toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
             var catalog = new Catalog(release);
-            session = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-                new toolpipeline::TiaMcp.FoundationHost.EngineSessionContext(contextWorker) {
-                    Catalog = catalog, Invoker = new toolpipeline::TiaMcp.FoundationHost.WorkerToolInvoker(catalog, contextWorker, lifetime) });
+            session = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
+                new TiaMcp.FoundationHost.EngineSessionContext(contextWorker) {
+                    Catalog = catalog, Invoker = new TiaMcp.FoundationHost.WorkerToolInvoker(catalog, contextWorker, lifetime) });
             var tools = new List<McpServerTool>();
             foreach (var entry in new[] {
                 (Owner: typeof(Host.StartdriveTools), Method: "ReadDriveObjects", Name: "ListDriveObjects"),
@@ -794,7 +793,7 @@ public sealed class NativeFailureDiagnosticsTests
             previousApproval.Save(TiaOpenness.Shared.ApprovalSettings.SettingsPath);
             session.Dispose();
             lifetime.Dispose();
-            toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease;
+            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease;
             contextWorker.Dispose();
             Worker.Dispose();
             Directory.Delete(root, true);

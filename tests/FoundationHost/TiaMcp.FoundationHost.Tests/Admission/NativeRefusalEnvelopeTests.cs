@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -6,8 +5,8 @@ using TiaMcp.FoundationHost;
 using TiaMcp.WorkerChannel;
 using TiaMcp.Engine.Tests.Shared;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
-using Services = toolpipeline::TiaMcpServer.Siemens.Services;
+using Host = TiaMcpServer.ModelContextProtocol;
+using Services = TiaMcpServer.Siemens.Services;
 
 public sealed class NativeRefusalEnvelopeTests
 {
@@ -68,7 +67,7 @@ public sealed class NativeRefusalEnvelopeTests
             Assert.Equal("OUTCOME_UNKNOWN", (string?)body["error"]?["code"]);
             Assert.Equal("unknown", (string?)body["meta"]?["outcome"]);
             if (priorChange) Assert.True((bool?)body["data"]?["evidence"]?["mayHaveChanged"]);
-            Assert.NotEmpty(toolpipeline::TiaMcp.FoundationHost.UnsettledCalls.For(worker).Snapshot());
+            Assert.NotEmpty(TiaMcp.FoundationHost.UnsettledCalls.For(worker).Snapshot());
             return;
         }
         Assert.True((string?)body["error"]?["code"] == (compile ? "COMPILE_ERRORS" : "NATIVE_OPERATION_FAILED"), body.ToJsonString());
@@ -97,7 +96,7 @@ public sealed class NativeRefusalEnvelopeTests
             Assert.Contains("same session", (string?)evidence["refusalProof"]);
             Assert.Null(evidence["cleanupRequired"]);
         }
-        Assert.Empty(toolpipeline::TiaMcp.FoundationHost.UnsettledCalls.For(worker).Snapshot());
+        Assert.Empty(TiaMcp.FoundationHost.UnsettledCalls.For(worker).Snapshot());
     }
 
     [Theory]
@@ -210,7 +209,7 @@ public sealed class NativeRefusalEnvelopeTests
             if (scenario.Contains("throw", StringComparison.Ordinal)) Assert.Contains("Offline transition refused", (string?)meta["nativeMessage"]);
             if (scenario == "disconnect-missing") Assert.Equal("online-provider", (string?)body["error"]?["details"]?["condition"]);
         }
-        var unsettled = toolpipeline::TiaMcp.FoundationHost.UnsettledCalls.For(worker).Snapshot();
+        var unsettled = TiaMcp.FoundationHost.UnsettledCalls.For(worker).Snapshot();
         if (outcome == "unknown") Assert.Single(unsettled); else Assert.Empty(unsettled);
     }
 

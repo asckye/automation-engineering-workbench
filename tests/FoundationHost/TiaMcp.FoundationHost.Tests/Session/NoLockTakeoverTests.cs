@@ -1,4 +1,3 @@
-extern alias foundationhost;
 using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
@@ -11,11 +10,11 @@ using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
 using TiaMcp.WorkerChannel;
 using Xunit;
-using WorkerClient = foundationhost::TiaMcp.FoundationHost.WorkerClient;
-using HostSession = foundationhost::TiaMcp.FoundationHost.HostSession;
-using FoundationTool = foundationhost::TiaMcp.FoundationHost.FoundationTool;
-using FoundationTools = foundationhost::TiaMcp.FoundationHost.FoundationTools;
-using FoundationV4Tool = foundationhost::TiaMcp.FoundationHost.FoundationV4Tool;
+using WorkerClient = TiaMcp.FoundationHost.WorkerClient;
+using HostSession = TiaMcp.FoundationHost.HostSession;
+using FoundationTool = TiaMcp.FoundationHost.FoundationTool;
+using FoundationTools = TiaMcp.FoundationHost.FoundationTools;
+using FoundationV4Tool = TiaMcp.FoundationHost.FoundationV4Tool;
 
 [Collection(WorkerDataDirectoryCollection.Name)]
 public sealed class NoLockTakeoverTests

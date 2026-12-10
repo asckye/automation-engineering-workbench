@@ -1,5 +1,3 @@
-extern alias toolpipeline;
-
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Engine.Tests.Shared;
@@ -63,7 +61,7 @@ public sealed class ServedFileOperationTests : IDisposable
         // The dataBlockLayout example names the UDT export directory; it holds the MotorType UDT the DB uses.
         Directory.CreateDirectory(Path.Combine(root, "exports"));
         File.Copy(Path.Combine(fixtures, "udt-motortype.xml"), Path.Combine(root, "exports", "MotorType.xml"));
-        var tools = new toolpipeline::TiaMcpServer.ModelContextProtocol.PlcOfflineTools();
+        var tools = new TiaMcpServer.ModelContextProtocol.PlcOfflineTools();
         var requests = new ServedToolOperations(release).For("ConvertEngineeringTable").ToArray();
         Assert.NotEmpty(requests);
         string Input(string path)

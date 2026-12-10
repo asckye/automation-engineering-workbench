@@ -1,7 +1,6 @@
-extern alias foundationhost;
 using System;
 using Xunit;
-using Diagnostics = foundationhost::TiaMcp.FoundationHost.FoundationPassiveDiagnostics;
+using Diagnostics = TiaMcp.FoundationHost.FoundationPassiveDiagnostics;
 
 public sealed class HostMembershipTests
 {

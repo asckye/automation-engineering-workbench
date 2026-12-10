@@ -1,10 +1,9 @@
-extern alias toolpipeline;
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 
@@ -62,7 +61,7 @@ public sealed class UpdateFallbackTests
         Assert.False((bool?)result.Meta!["success"]);
         Assert.Null(result.Meta["latestVersion"]);
         Assert.NotNull(result.Meta["apiProblem"]);
-        var body = toolpipeline::TiaMcpServer.ModelContextProtocol.SessionToolContract.Map("CheckProductUpdate", result, false, false).StructuredContent!;
+        var body = TiaMcpServer.ModelContextProtocol.SessionToolContract.Map("CheckProductUpdate", result, false, false).StructuredContent!;
         Assert.Equal("RESOURCE_UNAVAILABLE", (string?)body["error"]?["code"]);
         Assert.Contains("rate limited, try later", (string?)body["error"]?["message"]);
         Assert.Contains("latest release is unknown", result.Message);

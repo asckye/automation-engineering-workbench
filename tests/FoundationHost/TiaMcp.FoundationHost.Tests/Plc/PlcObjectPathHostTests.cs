@@ -1,14 +1,13 @@
 extern alias plcpathfixture;
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using Xunit;
 using PathEngine = plcpathfixture::TiaMcp.Adapters.PlcFoundationEngine;
-using Engine = toolpipeline::TiaMcp.FoundationHost;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
-using Services = toolpipeline::TiaMcpServer.Siemens.Services;
+using Engine = TiaMcp.FoundationHost;
+using Host = TiaMcpServer.ModelContextProtocol;
+using Services = TiaMcpServer.Siemens.Services;
 
 public sealed class PlcObjectPathHostTests
 {

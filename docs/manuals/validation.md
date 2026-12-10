@@ -130,7 +130,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `operator-host` | 68 | 0 |
 | `generation-planning` | 260 | 0 |
 | `generation-model` | 329 | 0 |
-| `release-tool` | 832 | 0 |
+| `release-tool` | 834 | 0 |
 | `kept-code` | 5,155 | 0 |
 | `version-policy` | 10 | 0 |
 | `write-guard` | 8 | 0 |
@@ -148,12 +148,12 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `adapter-diagnostics` | 166 | 0 |
 | `engine-harness` | 7,377 | 0 |
 | `worker-channel` | 275 | 0 |
-| `tool-pipeline` | 1,882 | 0 |
+| `tool-pipeline` | 1,883 | 0 |
 | `shared-session` | 6 | 0 |
 | `shared-pipeline` | 6 | 0 |
 | `worker-robustness` | 570 | 0 |
 | `shared-lifecycle` | 6 | 0 |
-| `source-contracts` | 291 | 0 |
+| `source-contracts` | 295 | 0 |
 | `workbench-control-protocol` | 114 | 0 |
 | `workbench-control` | 182 | 0 |
 | `workbench-control-host` | 98 | 0 |

@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
@@ -216,7 +215,7 @@ internal static class ToolUsageTests
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         IReadOnlyList<McpServerTool>? published = null;
         var registry = LegacyHostToolRegistry.Create(worker, release, false, usageRoster: () => published!, hostPorts: false);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline(release, worker, registry);
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, registry);
         published = pipeline.AllTools;
         using var session = pipeline.EnterSession();
         var guide = published.Single(tool => tool.ProtocolTool.Name == "GetToolUsage");

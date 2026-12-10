@@ -1,8 +1,7 @@
-extern alias toolpipeline;
 using Xunit;
-using Catalog = toolpipeline::TiaMcp.FoundationHost.FoundationCatalog;
-using Data = toolpipeline::TiaMcp.FoundationHost.ReleaseCatalogData;
-using Configuration = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration;
+using Catalog = TiaMcp.FoundationHost.FoundationCatalog;
+using Data = TiaMcp.FoundationHost.ReleaseCatalogData;
+using Configuration = TiaMcp.FoundationHost.EngineHostConfiguration;
 
 namespace TiaMcp.FoundationHost.Tests;
 

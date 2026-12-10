@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -6,7 +5,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Engine.Tests.Shared;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class EngineeringQualityAuditPreflightTests : IDisposable

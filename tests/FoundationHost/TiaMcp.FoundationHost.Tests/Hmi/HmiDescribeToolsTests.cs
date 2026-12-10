@@ -1,7 +1,6 @@
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
-using Service = toolpipeline::TiaMcpServer.Siemens.Services.HmiDescribeService;
+using Host = TiaMcpServer.ModelContextProtocol;
+using Service = TiaMcpServer.Siemens.Services.HmiDescribeService;
 using Xunit;
 
 public sealed class HmiDescribeToolsTests

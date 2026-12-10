@@ -1,9 +1,3 @@
-#if TIA_FOUNDATION_TEST_HOST
-extern alias toolpipeline;
-using UnsettledCalls = toolpipeline::TiaMcp.FoundationHost.UnsettledCalls;
-using LateCalls = toolpipeline::TiaMcp.FoundationHost.LateCalls;
-using EngineHostConfiguration = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration;
-#endif
 using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
 using TiaOpenness.Shared;

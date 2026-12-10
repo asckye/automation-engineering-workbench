@@ -1,6 +1,4 @@
 extern alias adaptertests;
-extern alias foundationhost;
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -8,8 +6,8 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.WorkerChannel;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
-using Foundation = foundationhost::TiaMcp.FoundationHost;
+using Host = TiaMcpServer.ModelContextProtocol;
+using Foundation = TiaMcp.FoundationHost;
 using Xunit;
 
 public sealed class WriteOutcomeContractTests
@@ -43,7 +41,7 @@ public sealed class WriteOutcomeContractTests
         Assert.Contains(items, item => item.StartsWith("PLC/FC1 |") && item.Contains("FC1 is not consistent"));
         Assert.Contains(items, item => item.StartsWith("PLC/FB2 |") && item.Contains("FB2 could not be exported"));
         Assert.DoesNotContain("sensitiveValue", body.ToJsonString());
-        Assert.Empty(toolpipeline::TiaMcp.FoundationHost.UnsettledCalls.For(worker).Snapshot());
+        Assert.Empty(TiaMcp.FoundationHost.UnsettledCalls.For(worker).Snapshot());
     }
 
     [Theory, InlineData("ImportPlcBlockDocuments", true), InlineData("ImportPlcBlocksDocuments", true)]

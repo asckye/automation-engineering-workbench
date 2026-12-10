@@ -1,5 +1,4 @@
 extern alias adaptertests;
-extern alias toolpipeline;
 extern alias validationfixture;
 using System.Text;
 using System.Text.Json;
@@ -8,8 +7,8 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.PlcWorker;
 using TiaMcp.FoundationHost;
 using TiaMcpServer.ModelContextProtocol;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
-using Services = toolpipeline::TiaMcpServer.Siemens.Services;
+using Host = TiaMcpServer.ModelContextProtocol;
+using Services = TiaMcpServer.Siemens.Services;
 using Fixture = adaptertests::TiaMcp.Adapters.Contracts.Tests.HardwareWriteFailureTests;
 using Step = adaptertests::TiaMcp.Adapters.Contracts.Tests.MutationEvidenceTests;
 using Xunit;
@@ -103,7 +102,7 @@ public sealed class ReturnedWriteOutcomeTests
         Assert.Equal("failed", (string?)body["meta"]?["outcome"]);
         Assert.Equal("completed", (string?)body["meta"]?["execution"]);
         Assert.False(state.Uncertain);
-        Assert.False(toolpipeline::TiaMcp.FoundationHost.UnsettledCalls.HasUnknownOutcome(body));
+        Assert.False(TiaMcp.FoundationHost.UnsettledCalls.HasUnknownOutcome(body));
         Assert.False((bool?)body["data"]?["evidence"]?["nativeBooleanResult"]);
         Assert.Equal(output, (string?)body["data"]?["filePath"]);
         Assert.Contains(log, (string?)body["data"]?["messages"]?[0]);

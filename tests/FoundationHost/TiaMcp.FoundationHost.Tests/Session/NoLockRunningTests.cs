@@ -1,5 +1,3 @@
-extern alias foundationhost;
-extern alias toolpipeline;
 using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
@@ -10,9 +8,9 @@ using ModelContextProtocol.Server;
 using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.Logic.V4;
 using Xunit;
-using Foundation = foundationhost::TiaMcp.FoundationHost;
-using Engine = toolpipeline::TiaMcp.FoundationHost;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
+using Foundation = TiaMcp.FoundationHost;
+using Engine = TiaMcp.FoundationHost;
+using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 
 [Collection(WorkerDataDirectoryCollection.Name)]
 public sealed class NoLockRunningTests

@@ -1,5 +1,3 @@
-extern alias foundationhost;
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -8,11 +6,11 @@ using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
-using HostSession = foundationhost::TiaMcp.FoundationHost.HostSession;
-using IHostSession = foundationhost::TiaMcp.FoundationHost.IHostSession;
-using HostOptions = foundationhost::TiaMcp.FoundationHost.HostOptions;
-using HostRegistration = foundationhost::TiaMcp.FoundationHost.HostRegistration;
-using OperatorConnection = foundationhost::TiaMcp.FoundationHost.OperatorConnection;
+using HostSession = TiaMcp.FoundationHost.HostSession;
+using IHostSession = TiaMcp.FoundationHost.IHostSession;
+using HostOptions = TiaMcp.FoundationHost.HostOptions;
+using HostRegistration = TiaMcp.FoundationHost.HostRegistration;
+using OperatorConnection = TiaMcp.FoundationHost.OperatorConnection;
 
 public sealed class PlcCrossReferenceAnalysisTests
 {
@@ -22,7 +20,7 @@ public sealed class PlcCrossReferenceAnalysisTests
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
         using var session = fixture.EnterSession();
         File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "SimaticMl", "21", "FC_Latch.xml"), Path.Combine(fixture.Root, "FC_Latch.xml"));
-        var tool = new toolpipeline::TiaMcpServer.ModelContextProtocol.PlcOfflineTools();
+        var tool = new TiaMcpServer.ModelContextProtocol.PlcOfflineTools();
         var body = tool.AnalyzePlcReferencesV4(fixture.Root, "accesses").StructuredContent!;
         Assert.Equal("INVALID_ARGUMENT", (string?)body["error"]?["code"]);
         Assert.Equal("rejected-before-operation", (string?)body["meta"]?["outcome"]);

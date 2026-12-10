@@ -1,4 +1,3 @@
-extern alias foundationhost;
 using TiaMcp.Engine.Tests.Shared;
 using System.Diagnostics;
 using System.Reflection;
@@ -9,8 +8,8 @@ using TiaMcp.Adapters.Contracts.Candidates;
 using TiaMcp.WorkerChannel;
 using TiaMcp.Logic.V4;
 using Xunit;
-using Foundation = foundationhost::TiaMcp.FoundationHost;
-using Operations = foundationhost::TiaMcp.PlcWorker.WorkerOperations;
+using Foundation = TiaMcp.FoundationHost;
+using Operations = TiaMcp.PlcWorker.WorkerOperations;
 
 [Collection(WorkerDataDirectoryCollection.Name)]
 public sealed class PlcWorkerRobustnessTests

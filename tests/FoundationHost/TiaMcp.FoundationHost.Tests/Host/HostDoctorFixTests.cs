@@ -1,5 +1,3 @@
-extern alias foundationhost;
-extern alias toolpipeline;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
@@ -11,11 +9,11 @@ using TiaMcpServer.Siemens;
 using TiaOpenness.Gui.Services;
 using TiaOpenness.Shared;
 using Xunit;
-using EnvironmentDoctor = toolpipeline::TiaMcpServer.Runtime.EnvironmentDoctor;
-using HostCliCommands = foundationhost::TiaMcp.FoundationHost.HostCliCommands;
-using HostCliOptions = foundationhost::TiaMcp.FoundationHost.HostCliOptions;
-using HostDoctorGroupOutcome = foundationhost::TiaMcp.FoundationHost.HostDoctorGroupOutcome;
-using IHostDoctorProbe = foundationhost::TiaMcp.FoundationHost.IHostDoctorProbe;
+using EnvironmentDoctor = TiaMcpServer.Runtime.EnvironmentDoctor;
+using HostCliCommands = TiaMcp.FoundationHost.HostCliCommands;
+using HostCliOptions = TiaMcp.FoundationHost.HostCliOptions;
+using HostDoctorGroupOutcome = TiaMcp.FoundationHost.HostDoctorGroupOutcome;
+using IHostDoctorProbe = TiaMcp.FoundationHost.IHostDoctorProbe;
 
 namespace TiaMcp.FoundationHost.Tests;
 
@@ -76,10 +74,10 @@ public sealed class HostDoctorFixTests : IDisposable
         {
             Engineering.TiaMajorVersion = 19;
             Engineering.TiaPortalLocationOverride = null;
-            var options = new foundationhost::TiaMcp.FoundationHost.HostOptions { ReleaseKey = release, WorkerExe = "missing-worker",
+            var options = new TiaMcp.FoundationHost.HostOptions { ReleaseKey = release, WorkerExe = "missing-worker",
                 ApiDirectory = api, BundleRoot = Root(), TiaPortalLocation = installation, NativeEnabled = false, BundledWorker = false };
-            using var session = await foundationhost::TiaMcp.FoundationHost.SharedReleaseHost.CreateHostSession(options, false);
-            var report = toolpipeline::TiaMcpServer.ModelContextProtocol.ClassicHmiTemporaryImportPreflightSuite
+            using var session = await TiaMcp.FoundationHost.SharedReleaseHost.CreateHostSession(options, false);
+            var report = TiaMcpServer.ModelContextProtocol.ClassicHmiTemporaryImportPreflightSuite
                 .Run(Root(), Path.Combine(scratch, "reports"));
             Assert.Equal(major, Engineering.TiaMajorVersion);
             Assert.Equal(api, (string?)report["environment"]?["publicApiPath"]);

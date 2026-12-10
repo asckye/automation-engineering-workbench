@@ -1,8 +1,7 @@
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
 using TiaMcp.FoundationHost;
 using TiaMcp.WorkerChannel;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 using Xunit;
 
 namespace TiaMcp.FoundationHost.Tests;

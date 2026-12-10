@@ -1,10 +1,9 @@
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
 using Xunit;
-using HardwareContract = toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareContract;
-using HardwareSecurityPortService = toolpipeline::TiaMcpServer.Siemens.Services.HardwareSecurityPortService;
-using SecurityToolContract = toolpipeline::TiaMcpServer.ModelContextProtocol.SecurityToolContract;
-using ResponseMessage = toolpipeline::TiaMcpServer.ModelContextProtocol.ResponseMessage;
+using HardwareContract = TiaMcpServer.ModelContextProtocol.HardwareContract;
+using HardwareSecurityPortService = TiaMcpServer.Siemens.Services.HardwareSecurityPortService;
+using SecurityToolContract = TiaMcpServer.ModelContextProtocol.SecurityToolContract;
+using ResponseMessage = TiaMcpServer.ModelContextProtocol.ResponseMessage;
 
 namespace TiaMcp.FoundationHost.Tests;
 

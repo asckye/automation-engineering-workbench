@@ -1,12 +1,10 @@
 extern alias adaptertests;
-extern alias toolpipeline;
-extern alias foundationhost;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Xunit;
-using HardwareContract = toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareContract;
-using HardwareTools = toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareNetworkTools;
-using HardwareService = toolpipeline::TiaMcpServer.Siemens.Services.HardwareNetworkPortService;
+using HardwareContract = TiaMcpServer.ModelContextProtocol.HardwareContract;
+using HardwareTools = TiaMcpServer.ModelContextProtocol.HardwareNetworkTools;
+using HardwareService = TiaMcpServer.Siemens.Services.HardwareNetworkPortService;
 
 namespace TiaMcp.FoundationHost.Tests.Operator;
 
@@ -59,14 +57,14 @@ public sealed class HardwareReadFlagsTests
     public void Network_wire_refusal_accepts_only_the_project_not_bound_shape()
     {
         const string operation = "HardwareGetDeviceItemNetworkInfo";
-        foundationhost::TiaMcp.FoundationHost.HardwareFamilyWire.Validate(operation,
+        TiaMcp.FoundationHost.HardwareFamilyWire.Validate(operation,
             new JsonObject { ["failureCode"] = "PROJECT_NOT_BOUND", ["message"] = "No project open." });
         var samples = FamilyReplyShapes.For("hardware-network." + operation, "System.Object");
         Assert.Contains(samples, sample => (sample.Reply as JsonObject)?["failureCode"]?.GetValue<string>() == "PROJECT_NOT_BOUND");
-        Assert.All(samples, sample => foundationhost::TiaMcp.FoundationHost.HardwareFamilyWire.Validate(operation, sample.Arguments, sample.Reply));
-        Assert.Throws<IOException>(() => foundationhost::TiaMcp.FoundationHost.HardwareFamilyWire.Validate(operation,
+        Assert.All(samples, sample => TiaMcp.FoundationHost.HardwareFamilyWire.Validate(operation, sample.Arguments, sample.Reply));
+        Assert.Throws<IOException>(() => TiaMcp.FoundationHost.HardwareFamilyWire.Validate(operation,
             new JsonObject { ["failureCode"] = "NOT_FOUND", ["message"] = "No project open." }));
-        Assert.Throws<IOException>(() => foundationhost::TiaMcp.FoundationHost.HardwareFamilyWire.Validate(operation,
+        Assert.Throws<IOException>(() => TiaMcp.FoundationHost.HardwareFamilyWire.Validate(operation,
             new JsonObject { ["failureCode"] = "PROJECT_NOT_BOUND", ["message"] = "No project open.", ["extra"] = true }));
     }
 
@@ -82,7 +80,7 @@ public sealed class HardwareReadFlagsTests
     private static HardwareService NativeNetworkService(string release, string failure) => new((operation, _) => {
         Assert.Equal("hardware-network.HardwareGetDeviceItemNetworkInfo", operation);
         var reply = JsonSerializer.SerializeToNode(adaptertests::TiaMcp.Adapters.Contracts.Tests.HardwareNetworkReadTests.ReadReply(release, failure));
-        foundationhost::TiaMcp.FoundationHost.HardwareFamilyWire.Validate("HardwareGetDeviceItemNetworkInfo", reply);
+        TiaMcp.FoundationHost.HardwareFamilyWire.Validate("HardwareGetDeviceItemNetworkInfo", reply);
         return reply;
     }, () => true, () => "fixture");
 
@@ -134,12 +132,12 @@ public sealed class HardwareReadFlagsTests
             .GetMethod("NativeFixture", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
         var fixture = (System.Runtime.CompilerServices.ITuple)factory.Invoke(null, new object[] { release, true })!;
         var engine = (adaptertests::TiaMcp.Adapters.PlcFoundationEngine)fixture[0]!;
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.HardwareServicesPortService((operation, arguments) => {
+        var service = new TiaMcpServer.Siemens.Services.HardwareServicesPortService((operation, arguments) => {
             Assert.Equal("hardware-devices.HardwareReadHardwareFeatures", operation);
             return JsonSerializer.SerializeToNode(engine.HardwareDevice.HardwareReadHardwareFeatures(new[] { "PLC" }, new[] { "CPU" },
                 (int)arguments["offset"]!, (int)arguments["limit"]!));
         }, () => true, () => "fixture");
-        var tools = new toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareServicesPortTools(service);
+        var tools = new TiaMcpServer.ModelContextProtocol.HardwareServicesPortTools(service);
         var body = tools.GetHardwareFeatures(new[] { "PLC" }, new[] { "CPU" }).StructuredContent!;
         Assert.True((bool?)body["data"]?["dataComplete"]);
         var unprobed = body["data"]!["records"]!.AsArray().Single(row => (string?)row?["feature"] == "AddressController");

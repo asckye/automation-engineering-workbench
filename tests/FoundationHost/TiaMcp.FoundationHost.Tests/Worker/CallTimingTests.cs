@@ -1,5 +1,3 @@
-extern alias foundationhost;
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -11,9 +9,9 @@ using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol;
 using Xunit;
-using Engine = toolpipeline::TiaMcp.FoundationHost;
-using Session = foundationhost::TiaMcp.FoundationHost.HostSession;
-using ResponseGuard = toolpipeline::TiaMcpServer.ModelContextProtocol.ResponseGuardTool;
+using Engine = TiaMcp.FoundationHost;
+using Session = TiaMcp.FoundationHost.HostSession;
+using ResponseGuard = TiaMcpServer.ModelContextProtocol.ResponseGuardTool;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class CallTimingTests
@@ -89,7 +87,7 @@ public sealed class CallTimingTests
             if (lateFailure) throw new InvalidOperationException("Detached fixture failed");
             return FoundationV4Result.Composite("19", name, id, new JsonObject(), Outcome.Succeeded, Execution.Completed);
         }, name);
-        var lookup = new FixtureTool(() => Task.FromResult(toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.GetCallResult(id)), "GetCallResult");
+        var lookup = new FixtureTool(() => Task.FromResult(TiaMcpServer.ModelContextProtocol.McpServer.GetCallResult(id)), "GetCallResult");
         using var session = new Session("19", "", true, [], [original, lookup], () => new JsonObject(), () => { },
             lateResults: late, unsettled: worker.Unsettled, clock: clock);
         var interim = await InvokeTool(session, name, preview ? true : null);

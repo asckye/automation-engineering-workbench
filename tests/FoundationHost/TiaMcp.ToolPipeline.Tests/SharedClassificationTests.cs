@@ -1,11 +1,10 @@
-extern alias foundationhost;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
-using Foundation = foundationhost::TiaMcp.FoundationHost;
+using Foundation = TiaMcp.FoundationHost;
 
 // A shared host implementation takes its tool's reviewed classification (ToolMetadata), as a declaration does.
 // Batch admission and the outcome of a failure depend on it; before P8-04k3b the host synthesized

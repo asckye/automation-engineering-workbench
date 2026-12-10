@@ -1,13 +1,12 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters;
 using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
 using Xunit;
-using Engine = toolpipeline::TiaMcp.FoundationHost;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
-using Organisation = toolpipeline::TiaMcpServer.Siemens.Services.PlcOrganisationPortService;
+using Engine = TiaMcp.FoundationHost;
+using Host = TiaMcpServer.ModelContextProtocol;
+using Organisation = TiaMcpServer.Siemens.Services.PlcOrganisationPortService;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class DirectoryImportRegressionTests

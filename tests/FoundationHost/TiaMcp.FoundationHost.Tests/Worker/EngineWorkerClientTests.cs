@@ -1,11 +1,10 @@
-extern alias foundationhost;
 using TiaMcp.Engine.Tests.Shared;
 using Xunit;
 using System.Text.Json.Nodes;
 using System.Diagnostics;
 using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
-using Options = foundationhost::TiaMcp.FoundationHost.HostOptions;
+using Options = TiaMcp.FoundationHost.HostOptions;
 
 [Collection(WorkerDataDirectoryCollection.Name)]
 public sealed class EngineWorkerClientTests

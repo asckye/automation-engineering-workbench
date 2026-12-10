@@ -1,19 +1,17 @@
 extern alias adaptertests;
-extern alias toolpipeline;
-extern alias foundationhost;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters;
 using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using System.Reflection;
-using Services = toolpipeline::TiaMcpServer.Siemens.Services;
-using Foundation = foundationhost::TiaMcp.FoundationHost;
+using Services = TiaMcpServer.Siemens.Services;
+using Foundation = TiaMcp.FoundationHost;
 
 public sealed class HonestWriteOutcomeTests
 {
@@ -205,7 +203,7 @@ public sealed class HonestWriteOutcomeTests
         var body = Body(await registered.InvokeAsync(request));
         Assert.Equal(1, worker.Imports);
         Assert.Equal(outcome, (string?)body["meta"]?["outcome"]);
-        var unsettled = toolpipeline::TiaMcp.FoundationHost.UnsettledCalls.For(worker).Snapshot();
+        var unsettled = TiaMcp.FoundationHost.UnsettledCalls.For(worker).Snapshot();
         if (outcome == "unknown")
         {
             Assert.Equal("OUTCOME_UNKNOWN", (string?)body["error"]?["code"]);
@@ -863,7 +861,7 @@ public sealed class HonestWriteOutcomeTests
     {
         using var release = Host.HardwareContract.UseRelease("21");
 
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.PlcOrganisationPortService((operation, arguments) => {
+        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((operation, arguments) => {
             var json = JsonNode.Parse(WorkerJson.Serialize(new PlcSoftwareReply {
                 Failure = new PlcSoftwareFailure { Code = nameof(AdapterPreconditionException), Message = "TIA Portal did not grant exclusive access." },
                 MayHaveChanged = false, OutcomeUnknown = false }));

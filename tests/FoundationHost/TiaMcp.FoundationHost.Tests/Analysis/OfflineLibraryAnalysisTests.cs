@@ -1,7 +1,6 @@
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 
 public sealed class OfflineLibraryAnalysisTests : IDisposable
 {
@@ -15,7 +14,7 @@ public sealed class OfflineLibraryAnalysisTests : IDisposable
     public void Unsupported_master_copy_import_refuses_preview_and_apply(string release)
     {
         using var worker = new WritePreviewCoverageTests.PlanWorker();
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost
+        using var pipeline = new TiaMcp.FoundationHost
             .EngineHostPipeline(release, worker, Array.Empty<ModelContextProtocol.Server.McpServerTool>());
         using var scope = pipeline.EnterSession();
         var tools = new Host.LibraryTools(null!);

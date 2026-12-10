@@ -1,11 +1,9 @@
-extern alias foundationhost;
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
-using View = toolpipeline::TiaMcpServer.ModelContextProtocol.IToolCatalogView;
-using Descriptor = toolpipeline::TiaMcpServer.ModelContextProtocol.ToolDescriptor;
-using Parameter = toolpipeline::TiaMcpServer.ModelContextProtocol.ToolParameterDescriptor;
+using View = TiaMcpServer.ModelContextProtocol.IToolCatalogView;
+using Descriptor = TiaMcpServer.ModelContextProtocol.ToolDescriptor;
+using Parameter = TiaMcpServer.ModelContextProtocol.ToolParameterDescriptor;
 
 // This descriptor lives only in the test assembly; the internal test entry replaces
 // the registered tool after the production registry has been built.
@@ -15,12 +13,12 @@ internal static class SessionFixtureTool
     // replaces its descriptor/schema/owner.
     internal const string Name = "ListPlcBlocks";
     internal static IReadOnlyList<global::ModelContextProtocol.Server.McpServerTool> PlcTools(
-        foundationhost::TiaMcp.FoundationHost.IFoundationSessionWorker worker,
+        TiaMcp.FoundationHost.IFoundationSessionWorker worker,
         IReadOnlyList<global::ModelContextProtocol.Server.McpServerTool> tools)
     {
         var descriptor = new Catalog(new EmptyView()).All[Name];
         var fixture = new PlcTool(worker, descriptor.Tool);
-        var wrapped = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.WrapTools(new[] { fixture }).Single();
+        var wrapped = TiaMcpServer.ModelContextProtocol.McpServer.WrapTools(new[] { fixture }).Single();
         return tools.Where(tool => tool.ProtocolTool.Name != Name).Append(wrapped).ToArray();
     }
     private sealed class EmptyView : View
@@ -31,7 +29,7 @@ internal static class SessionFixtureTool
         public JsonArray BehaviorCapabilities { get; } = new();
         public Descriptor? Find(string name, bool includeUnavailable = false) => null;
     }
-    private sealed class PlcTool(foundationhost::TiaMcp.FoundationHost.IFoundationSessionWorker worker, Tool tool)
+    private sealed class PlcTool(TiaMcp.FoundationHost.IFoundationSessionWorker worker, Tool tool)
         : global::ModelContextProtocol.Server.McpServerTool
     {
         public override Tool ProtocolTool => tool;
@@ -40,13 +38,13 @@ internal static class SessionFixtureTool
         {
             var args = JsonSerializer.SerializeToNode(request.Params!.Arguments)?.AsObject() ?? new JsonObject();
             // Same request id as a served worker tool (WorkerToolInvoker) and the fixture outcome below.
-            string id = TiaOpenness.Shared.AuditInvocation.CurrentRequestId ?? toolpipeline::TiaMcpServer.ModelContextProtocol.InvocationJournal.CorrelationId;
+            string id = TiaOpenness.Shared.AuditInvocation.CurrentRequestId ?? TiaMcpServer.ModelContextProtocol.InvocationJournal.CorrelationId;
             var reply = await worker.Call("FixtureInvoke", new JsonObject { ["name"] = Name,
                 ["requestId"] = id, ["arguments"] = args }, token);
             var result = JsonSerializer.Deserialize<CallToolResult>(reply!["result"]!.ToJsonString(), global::ModelContextProtocol.McpJsonUtilities.DefaultOptions)!;
             if ((string?)result.StructuredContent?["meta"]?["outcome"] == "unknown")
                 worker.Unsettled.Record(id, Name,
-                    toolpipeline::TiaMcp.FoundationHost.UnsettledCalls.WriteDigest(Name, args, null), DateTimeOffset.UtcNow);
+                    TiaMcp.FoundationHost.UnsettledCalls.WriteDigest(Name, args, null), DateTimeOffset.UtcNow);
             return result;
         }
     }

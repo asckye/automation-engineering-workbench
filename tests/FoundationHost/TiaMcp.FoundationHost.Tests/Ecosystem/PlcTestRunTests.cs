@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
@@ -6,11 +5,11 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.Testing;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
-using Tools = toolpipeline::TiaMcpServer.ModelContextProtocol.PlcTestLibraryTools;
-using Simulator = toolpipeline::TiaMcpServer.Siemens.Services.PlcSimAdvancedPortService;
-using Suite = toolpipeline::TiaMcp.Shared.TestSuitePortService;
-using Engine = toolpipeline::TiaMcp.FoundationHost;
+using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Tools = TiaMcpServer.ModelContextProtocol.PlcTestLibraryTools;
+using Simulator = TiaMcpServer.Siemens.Services.PlcSimAdvancedPortService;
+using Suite = TiaMcp.Shared.TestSuitePortService;
+using Engine = TiaMcp.FoundationHost;
 using Audit = TiaOpenness.Shared.AuditInvocation;
 using Pending = TiaOpenness.Shared.PendingApproval;
 using Settings = TiaOpenness.Shared.ApprovalSettings;
@@ -208,8 +207,8 @@ public sealed class PlcTestRunTests
         fixture.Reply = call => call == 1 ? reply.DeepClone().AsObject() : ScenarioReply("passed");
         JsonNode expected;
         using (fixture.Pipeline.EnterSession())
-            expected = toolpipeline::TiaMcpServer.ModelContextProtocol.OptionalPackageContract.Map("RunTestSuiteCase",
-                new toolpipeline::TiaMcpServer.ModelContextProtocol.ResponseMessage {
+            expected = TiaMcpServer.ModelContextProtocol.OptionalPackageContract.Map("RunTestSuiteCase",
+                new TiaMcpServer.ModelContextProtocol.ResponseMessage {
                     Message = (string?)reply["Message"], Meta = reply["Meta"]!.DeepClone().AsObject() }, true).StructuredContent!;
         var result = await fixture.Execute();
         Assert.Equal(outcome, (string?)expected["meta"]?["outcome"]);
@@ -519,11 +518,11 @@ public sealed class PlcTestRunTests
         var registry = LegacyHostToolRegistry.Create(worker, "21", false, hostPorts: false);
         using var pipeline = new Engine.EngineHostPipeline("21", worker, registry);
         using var scope = pipeline.EnterSession();
-        var runner = new toolpipeline::TiaMcpServer.ModelContextProtocol.PlcTestLibraryRunner(
+        var runner = new TiaMcpServer.ModelContextProtocol.PlcTestLibraryRunner(
             new Simulator((_, _) => reply.DeepClone()), new Suite((_, _) => reply.DeepClone(), () => Fixture.Project));
         try
         {
-            runner.Execute(new[] { new toolpipeline::TiaMcpServer.ModelContextProtocol.PlcTestLibraryRunner.Entry {
+            runner.Execute(new[] { new TiaMcpServer.ModelContextProtocol.PlcTestLibraryRunner.Entry {
                 Case = document, Hash = document.Sha256 } }, root, "21", "plan-hash", Fixture.Project,
                 new[] { document.Id }, Array.Empty<string>());
             return PlcTestRunRecord.Read(root, "latest");
@@ -625,7 +624,7 @@ public sealed class PlcTestRunTests
     }
 
     private sealed class Worker(bool bound) : IFoundationWorker, Engine.IEngineWorker,
-        toolpipeline::TiaMcpServer.ModelContextProtocol.IHostToolServices
+        TiaMcpServer.ModelContextProtocol.IHostToolServices
     {
         internal int StatusCalls;
         internal Func<string, JsonObject, JsonNode>? RawCall;

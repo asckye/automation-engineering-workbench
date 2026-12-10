@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -41,14 +40,14 @@ public sealed class ToolHintOnceTests
 internal sealed class DiscoveryFixture : IDisposable
 {
     private readonly IFoundationWorker worker;
-    private readonly toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline pipeline;
-    private readonly string previous = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+    private readonly TiaMcp.FoundationHost.EngineHostPipeline pipeline;
+    private readonly string previous = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
     internal IReadOnlyList<McpServerTool> Tools => pipeline.Tools.ToArray();
     internal DiscoveryFixture(string release) : this(release, new HardwareAddressingAdmissionTests.UnboundWorker()) { }
     internal DiscoveryFixture(string release, IFoundationWorker worker, WorkbenchControlClient? workbench = null)
     {
         this.worker = worker;
-        toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+        TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
         IReadOnlyList<McpServerTool>? roster = null;
         var shared = LegacyHostToolRegistry.Create(worker, release, false, usageRoster: () => roster!, hostPorts: false);
         if (workbench != null)
@@ -57,7 +56,7 @@ internal sealed class DiscoveryFixture : IDisposable
                 t => (McpServerTool)new UsageHintTool(new FoundationV4Tool(t, release)));
             shared = shared.Select(tool => ui.GetValueOrDefault(tool.ProtocolTool.Name, tool)).ToArray();
         }
-        pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline(release, (toolpipeline::TiaMcp.FoundationHost.IEngineWorker)worker, shared);
+        pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, (TiaMcp.FoundationHost.IEngineWorker)worker, shared);
         roster = pipeline.AllTools;
     }
     internal IDisposable EnterSession() => pipeline.EnterSession();
@@ -80,6 +79,6 @@ internal sealed class DiscoveryFixture : IDisposable
     public void Dispose()
     {
         pipeline.Dispose(); worker.Dispose();
-        toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous;
+        TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous;
     }
 }

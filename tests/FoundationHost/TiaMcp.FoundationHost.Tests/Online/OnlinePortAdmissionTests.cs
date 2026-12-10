@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
 using System.Text.Json;
 using System.Reflection;
@@ -8,9 +7,9 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.WorkerChannel;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
-using Engine = toolpipeline::TiaMcp.FoundationHost;
-using Service = toolpipeline::TiaMcpServer.Siemens.Services.OnlineDownloadService;
+using Host = TiaMcpServer.ModelContextProtocol;
+using Engine = TiaMcp.FoundationHost;
+using Service = TiaMcpServer.Siemens.Services.OnlineDownloadService;
 
 public sealed class OnlinePortAdmissionTests
 {

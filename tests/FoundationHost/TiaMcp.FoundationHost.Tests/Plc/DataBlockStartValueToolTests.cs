@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using System.Text;
@@ -24,7 +23,7 @@ public sealed class DataBlockStartValueToolTests
     {
         using var fixture = new VersionControlAdmissionTests.FileToolFixture(release);
         using var session = fixture.EnterSession();
-        var catalog = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.AllToolDescriptors();
+        var catalog = TiaMcpServer.ModelContextProtocol.McpServer.AllToolDescriptors();
         var descriptor = catalog["ConvertEngineeringTable"];
         var schema = JsonNode.Parse(descriptor.Tool.InputSchema.GetRawText())!.AsObject();
         Assert.Contains("dataBlockStartValues", schema["properties"]!["kind"]!.ToJsonString());

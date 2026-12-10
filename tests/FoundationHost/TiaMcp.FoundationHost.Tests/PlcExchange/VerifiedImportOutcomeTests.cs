@@ -1,7 +1,5 @@
 extern alias plcpathfixture;
 extern alias adaptertests;
-extern alias foundationhost;
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
@@ -11,11 +9,11 @@ using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
 using TiaMcpServer.ModelContextProtocol;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 using Fixture = adaptertests::TiaMcp.Adapters.Contracts.Tests.MutationEvidenceTests;
 using TypeImportFixture = adaptertests::TiaMcp.Adapters.Contracts.Tests.ScopedImportOutcomeTests;
 using NativeException = adaptertests::Siemens.Engineering.EngineeringException;
-using Foundation = foundationhost::TiaMcp.FoundationHost;
+using Foundation = TiaMcp.FoundationHost;
 using TestPaths = TiaMcp.Engine.Tests.Shared.TestPaths;
 using Xunit;
 
@@ -431,9 +429,9 @@ public sealed class VerifiedImportOutcomeTests
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, "21");
         var shared = LegacyHostToolRegistry.Create(worker, "21", false, hostPorts: false);
-        using var catalog = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new toolpipeline::TiaMcp.FoundationHost.EngineSessionContext(worker) {
-                Catalog = new toolpipeline::TiaMcp.FoundationHost.FoundationCatalog("21", shared) });
+        using var catalog = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
+            new TiaMcp.FoundationHost.EngineSessionContext(worker) {
+                Catalog = new TiaMcp.FoundationHost.FoundationCatalog("21", shared) });
         using var calls = Host.InvocationJournal.BeginNativeCallScope();
         Host.InvocationJournal.NativeCallStarted();
         var failure = new InvalidOperationException("Fixture failure after dispatch.");
@@ -448,8 +446,8 @@ public sealed class VerifiedImportOutcomeTests
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, release);
-        using var catalog = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new toolpipeline::TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = new PortedPortalAdmissionTests.Catalog(release) });
+        using var catalog = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
+            new TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = new PortedPortalAdmissionTests.Catalog(release) });
         foreach (bool preview in new[] { true, false })
         {
             var body = Host.McpServer.TargetFailure("DeletePlcBlock", new InvalidOperationException("Fixture error"), true,

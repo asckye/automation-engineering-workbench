@@ -1,5 +1,3 @@
-extern alias toolpipeline;
-extern alias foundationhost;
 using TiaMcp.Engine.Tests.Shared;
 using System.Diagnostics;
 using System.Reflection;
@@ -13,8 +11,8 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
-using Foundation = foundationhost::TiaMcp.FoundationHost;
+using Host = TiaMcpServer.ModelContextProtocol;
+using Foundation = TiaMcp.FoundationHost;
 using Xunit;
 
 [Collection(BundleSelectionCollection.Name)]
@@ -79,7 +77,7 @@ public sealed class FixR1RegressionTests
     {
         using var previewWorker = new WritePreviewCoverageTests.PlanWorker();
         previewWorker.Identity["identity"]!["projectPath"] = "C:/fixture.ap21";
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("21", previewWorker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", previewWorker, Array.Empty<McpServerTool>());
         using var previewSession = pipeline.EnterSession();
         string root = Path
             .Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "fix-r1-seed-" + Guid.NewGuid().ToString("N"));

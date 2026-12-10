@@ -1,5 +1,3 @@
-extern alias foundationhost;
-extern alias toolpipeline;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Text.Json;
@@ -9,9 +7,9 @@ using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaOpenness.Shared;
-using Pipeline = toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline;
-using ReadinessGuard = toolpipeline::TiaMcpServer.Dispatch.OpennessReadinessGuard;
-using Server = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
+using Pipeline = TiaMcp.FoundationHost.EngineHostPipeline;
+using ReadinessGuard = TiaMcpServer.Dispatch.OpennessReadinessGuard;
+using Server = TiaMcpServer.ModelContextProtocol.McpServer;
 using Xunit;
 
 // The packaged worker cannot start without its Openness assemblies. Exercise the public pipeline with a missing
@@ -130,7 +128,7 @@ public sealed class PackagedNoTiaReadinessTests
             "PreviewToolBatch" => JsonSerializer.SerializeToNode(new { expectedProject = "Example", operations = new[] {
                 new { name = "ManagePlcExternalSources", arguments = new { softwarePath = "PLC_1", action = "createGroup", name = "ExampleSources",
                     dryRun = true, confirm = true } } } })!.AsObject(),
-            "ApplyToolBatch" => new JsonObject { ["previewToken"] = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.Current.BatchPlans.Add(
+            "ApplyToolBatch" => new JsonObject { ["previewToken"] = TiaMcp.FoundationHost.EngineHostConfiguration.Current.BatchPlans.Add(
                 new TiaMcpServer.ModelContextProtocol.BatchPlanStore.Plan { Project = "Example" }, DateTime.UtcNow) },
             _ => new JsonObject()
         };
@@ -349,24 +347,24 @@ public sealed class PackagedNoTiaReadinessTests
     public void Explicit_public_api_is_not_a_tia_installation(string release)
     {
         using var files = new ApiFiles(release);
-        var options = foundationhost::TiaMcp.FoundationHost.HostOptions.Parse(["--bundle-root", files.Bundle, "--release-key", release, "--public-api", files.Api, "--offline"], files.Bundle);
+        var options = TiaMcp.FoundationHost.HostOptions.Parse(["--bundle-root", files.Bundle, "--release-key", release, "--public-api", files.Api, "--offline"], files.Bundle);
         Assert.True(options.PublicApiOption);
         Assert.Equal(files.Api, options.ApiDirectory);
-        Assert.Equal(((string?)null, (string?)null), foundationhost::TiaMcp.FoundationHost.SharedReleaseHost.ReadinessInstallation(options));
-        options = foundationhost::TiaMcp.FoundationHost.HostOptions.Parse(["--bundle-root", files.Bundle, "--release-key", release, "--public-api", files.Api, "--tia-portal-location", files.Installation, "--offline"], files.Bundle);
-        Assert.Equal((files.InstalledApi, "host-option"), foundationhost::TiaMcp.FoundationHost.SharedReleaseHost.ReadinessInstallation(options));
+        Assert.Equal(((string?)null, (string?)null), TiaMcp.FoundationHost.SharedReleaseHost.ReadinessInstallation(options));
+        options = TiaMcp.FoundationHost.HostOptions.Parse(["--bundle-root", files.Bundle, "--release-key", release, "--public-api", files.Api, "--tia-portal-location", files.Installation, "--offline"], files.Bundle);
+        Assert.Equal((files.InstalledApi, "host-option"), TiaMcp.FoundationHost.SharedReleaseHost.ReadinessInstallation(options));
         // Without --public-api the API directory found from the TIA location stays the installation, as before.
-        options = foundationhost::TiaMcp.FoundationHost.HostOptions.Parse(["--bundle-root", files.Bundle, "--release-key", release, "--tia-portal-location", files.Installation, "--offline"], files.Bundle);
+        options = TiaMcp.FoundationHost.HostOptions.Parse(["--bundle-root", files.Bundle, "--release-key", release, "--tia-portal-location", files.Installation, "--offline"], files.Bundle);
         Assert.False(options.PublicApiOption);
-        Assert.Equal((files.InstalledApi, "host-option"), foundationhost::TiaMcp.FoundationHost.SharedReleaseHost.ReadinessInstallation(options));
+        Assert.Equal((files.InstalledApi, "host-option"), TiaMcp.FoundationHost.SharedReleaseHost.ReadinessInstallation(options));
     }
 
     [Theory, InlineData("14sp1"), InlineData("15.1"), InlineData("16"), InlineData("17"), InlineData("18"), InlineData("19")]
     public void Sdk_only_directory_does_not_supply_an_old_release_installation(string release)
     {
         using var files = new ApiFiles(release);
-        var options = foundationhost::TiaMcp.FoundationHost.HostOptions.Parse(["--bundle-root", files.Bundle, "--release-key", release, "--public-api", files.Api, "--offline"], files.Bundle);
-        Assert.Equal(((string?)null, (string?)null), foundationhost::TiaMcp.FoundationHost.SharedReleaseHost.ReadinessInstallation(options));
+        var options = TiaMcp.FoundationHost.HostOptions.Parse(["--bundle-root", files.Bundle, "--release-key", release, "--public-api", files.Api, "--offline"], files.Bundle);
+        Assert.Equal(((string?)null, (string?)null), TiaMcp.FoundationHost.SharedReleaseHost.ReadinessInstallation(options));
     }
 
     private sealed class IsolatedData : IDisposable
@@ -378,7 +376,7 @@ public sealed class PackagedNoTiaReadinessTests
 
     private sealed class Host : IDisposable
     {
-        private readonly string previous = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+        private readonly string previous = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
         private readonly string scratch = Path.Combine(Path.GetTempPath(), "packaged-no-tia-" + Guid.NewGuid().ToString("N"));
         internal string Scratch => scratch;
         private readonly Pipeline pipeline;
@@ -388,7 +386,7 @@ public sealed class PackagedNoTiaReadinessTests
             // As EngineReleaseHost does before it builds the registry: the version policy that wraps the ported tools reads the
             // process release key. Without it a V21 case depended on the key an earlier test left (the beta.1 release run failed
             // the five V21 cases when a V20 test ran before them in the same shard).
-            toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
             var bundledPath = Path.Combine(scratch, "runtime", "v" + release, "worker", "TiaMcp.PlcWorker." + release + ".exe");
             Worker = new WorkerClient(release, workerExe ?? bundledPath, "", true) { Bundled = workerExe == null, SharedSession = true };
             Func<JsonObject> environment = () => FoundationPassiveDiagnostics.Readiness(release, _ => installedApi, () => installedApi != null);
@@ -408,14 +406,14 @@ public sealed class PackagedNoTiaReadinessTests
             var request = new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, ApprovalPrecheckTests.ServerProxy>())
             { Params = new() { Name = name, Arguments = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(arguments.ToJsonString()) } };
             // As the MCP server's serialized-call wrapper does: a bridged target is invoked on the current call's server.
-            using var call = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.UseProgressRequest(request, CancellationToken.None);
+            using var call = TiaMcpServer.ModelContextProtocol.McpServer.UseProgressRequest(request, CancellationToken.None);
             var result = await tool.InvokeAsync(request);
             return result.StructuredContent?.AsObject() ?? JsonNode.Parse(((TextContentBlock)result.Content.Single()).Text)!.AsObject();
         }
         public void Dispose()
         {
             pipeline.Dispose(); Worker.Dispose();
-            toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous;
+            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous;
             if (Directory.Exists(scratch)) Directory.Delete(scratch, true);
         }
     }

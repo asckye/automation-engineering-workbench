@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -8,8 +7,8 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.V4;
 using TiaOpenness.Shared;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
-using Pipeline = toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline;
+using Host = TiaMcpServer.ModelContextProtocol;
+using Pipeline = TiaMcp.FoundationHost.EngineHostPipeline;
 using Xunit;
 
 [Collection(BundleSelectionCollection.Name)]
@@ -109,12 +108,12 @@ public sealed class OfflineReadinessTests
 
     private sealed class ReleaseScope : IDisposable
     {
-        private readonly string previous = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
-        internal ReleaseScope(string release) => toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
-        public void Dispose() => toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous;
+        private readonly string previous = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+        internal ReleaseScope(string release) => TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+        public void Dispose() => TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous;
     }
 
-    private sealed class ForbiddenWorker : IFoundationSessionWorker, toolpipeline::TiaMcp.FoundationHost.IEngineWorker
+    private sealed class ForbiddenWorker : IFoundationSessionWorker, TiaMcp.FoundationHost.IEngineWorker
     {
         internal int Calls;
         public bool Bundled => true;
@@ -128,7 +127,7 @@ public sealed class OfflineReadinessTests
         public JsonObject Snapshot() => new() { ["readiness"] = Unready() };
         public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
         { Calls++; throw new InvalidOperationException("Offline tool dispatched " + operation); }
-        public Task<toolpipeline::TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
         { Calls++; throw new InvalidOperationException("Offline tool dispatched " + name); }
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException();

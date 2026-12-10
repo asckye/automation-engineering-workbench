@@ -1,15 +1,14 @@
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
 using Xunit;
-using EngineeringServicesPortService = toolpipeline::TiaMcpServer.Siemens.Services.EngineeringServicesPortService;
-using ProjectLifecyclePortService = toolpipeline::TiaMcpServer.Siemens.Services.ProjectLifecyclePortService;
-using ProjectLifecycleProjectTools = toolpipeline::TiaMcpServer.ModelContextProtocol.ProjectLifecycleProjectTools;
-using HardwareSecurityPortService = toolpipeline::TiaMcpServer.Siemens.Services.HardwareSecurityPortService;
-using ResponseImportBatch = toolpipeline::TiaMcpServer.ModelContextProtocol.ResponseImportBatch;
-using ResponseMessage = toolpipeline::TiaMcpServer.ModelContextProtocol.ResponseMessage;
+using EngineeringServicesPortService = TiaMcpServer.Siemens.Services.EngineeringServicesPortService;
+using ProjectLifecyclePortService = TiaMcpServer.Siemens.Services.ProjectLifecyclePortService;
+using ProjectLifecycleProjectTools = TiaMcpServer.ModelContextProtocol.ProjectLifecycleProjectTools;
+using HardwareSecurityPortService = TiaMcpServer.Siemens.Services.HardwareSecurityPortService;
+using ResponseImportBatch = TiaMcpServer.ModelContextProtocol.ResponseImportBatch;
+using ResponseMessage = TiaMcpServer.ModelContextProtocol.ResponseMessage;
 
 namespace TiaMcp.FoundationHost.Tests;
 

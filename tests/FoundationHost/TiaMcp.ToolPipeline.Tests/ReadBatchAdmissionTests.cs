@@ -1,4 +1,3 @@
-extern alias foundationhost;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -7,7 +6,7 @@ using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
-using Foundation = foundationhost::TiaMcp.FoundationHost;
+using Foundation = TiaMcp.FoundationHost;
 
 // RunReadOnlyToolBatch admission on the host catalog of every release (P8-82): the 47 reads the batch review opened
 // (bin-build/refactor/batch-flag-review.md section 3.1), the two admitted reads it closed (GetUnifiedCrossReferences,

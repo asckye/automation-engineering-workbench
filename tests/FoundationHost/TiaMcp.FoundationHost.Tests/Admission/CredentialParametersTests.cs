@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -56,13 +55,13 @@ public sealed class CredentialParametersTests
         const string args = """{"action":"read","password":"fixture"}""";
         const string tool = "ManagePlcBlockWriteProtection";
         var refusal = Assert.Throws<ArgumentException>(() => EngineeringCredentialRules.ValidateBlockWritePassword("read", "fixture"));
-        var rejected = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.TargetFailure(tool, refusal, false, args).StructuredContent!;
+        var rejected = TiaMcpServer.ModelContextProtocol.McpServer.TargetFailure(tool, refusal, false, args).StructuredContent!;
         Assert.Equal("The request argument was refused before operation.", (string?)rejected["error"]?["message"]);
         Assert.Equal("/password", (string?)rejected["error"]?["details"]?["parameter"]);
         Assert.Null(rejected["data"]!["evidence"]!["workerMessage"]);
 
         var io = new IOException("Fixture read failed.");
-        var failed = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer.TargetFailure(tool, io, true, args).StructuredContent!;
+        var failed = TiaMcpServer.ModelContextProtocol.McpServer.TargetFailure(tool, io, true, args).StructuredContent!;
         Assert.Equal(io.Message, (string?)failed["data"]?["evidence"]?["workerMessage"]);
     }
 

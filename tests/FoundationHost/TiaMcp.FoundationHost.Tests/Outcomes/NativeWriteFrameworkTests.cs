@@ -1,9 +1,8 @@
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using TiaMcp.Engine.Tests.Shared;
 using Xunit;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 
 public sealed class NativeWriteFrameworkTests
 {
@@ -397,7 +396,7 @@ public sealed class NativeWriteFrameworkTests
     private static string? PublicImportOutcome(JsonNode probe, string site, string file)
     {
         using var release = Host.HardwareContract.UseRelease("19");
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.PlcB5PortService((_, _) => probe["reply"]!.DeepClone(), () => "C:/fixture.ap19");
+        var service = new TiaMcpServer.Siemens.Services.PlcB5PortService((_, _) => probe["reply"]!.DeepClone(), () => "C:/fixture.ap19");
         var tool = site switch { "alarm-class" => "ImportAlarmClasses", "alarm-text" => "ImportAlarmTextLists", _ => "ImportOpcUaInterface" };
         var result = Host.EngineeringToolContract.Run(tool, true, () => tool switch {
             "ImportAlarmClasses" => service.ImportAlarmClasses("PLC", file),

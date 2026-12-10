@@ -1,9 +1,8 @@
-extern alias toolpipeline;
 using System.Text.Json.Nodes;
 using TiaMcp.FoundationHost;
 using TiaMcpServer.ModelContextProtocol;
 using TiaOpenness.Shared;
-using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcpServer.ModelContextProtocol;
 using Xunit;
 
 public sealed class ShowObjectInEditorTests

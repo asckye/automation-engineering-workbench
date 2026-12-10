@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
@@ -8,9 +7,9 @@ using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.Engine.Tests.Shared;
 using Xunit;
-using UnsettledCalls = toolpipeline::TiaMcp.FoundationHost.UnsettledCalls;
-using LateCalls = toolpipeline::TiaMcp.FoundationHost.LateCalls;
-using UnknownSettlement = toolpipeline::TiaMcp.FoundationHost.UnknownSettlement;
+using UnsettledCalls = TiaMcp.FoundationHost.UnsettledCalls;
+using LateCalls = TiaMcp.FoundationHost.LateCalls;
+using UnknownSettlement = TiaMcp.FoundationHost.UnknownSettlement;
 
 namespace TiaMcp.FoundationHost.Tests;
 

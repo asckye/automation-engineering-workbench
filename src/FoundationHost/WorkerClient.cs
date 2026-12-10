@@ -1,19 +1,6 @@
-#if TIA_FOUNDATION_TEST_HOST
-extern alias toolpipeline;
-using McpServer = toolpipeline::TiaMcpServer.ModelContextProtocol.McpServer;
-using ImportStagingTools = toolpipeline::TiaMcpServer.ModelContextProtocol.ImportStagingTools;
-using WorkerSupervisorReplies = toolpipeline::TiaMcp.FoundationHost.WorkerSupervisorReplies;
-using WorkerSupervisorState = toolpipeline::TiaMcp.FoundationHost.WorkerSupervisorState;
-using ReleaseCatalogData = toolpipeline::TiaMcp.FoundationHost.ReleaseCatalogData;
-using UnsettledCalls = toolpipeline::TiaMcp.FoundationHost.UnsettledCalls;
-using LateCalls = toolpipeline::TiaMcp.FoundationHost.LateCalls;
-using UnknownSettlement = toolpipeline::TiaMcp.FoundationHost.UnknownSettlement;
-using ResponseGuardTool = toolpipeline::TiaMcpServer.ModelContextProtocol.ResponseGuardTool;
-#else
 using McpServer = TiaMcpServer.ModelContextProtocol.McpServer;
 using ImportStagingTools = TiaMcpServer.ModelContextProtocol.ImportStagingTools;
 using ResponseGuardTool = TiaMcpServer.ModelContextProtocol.ResponseGuardTool;
-#endif
 using System.Diagnostics;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;

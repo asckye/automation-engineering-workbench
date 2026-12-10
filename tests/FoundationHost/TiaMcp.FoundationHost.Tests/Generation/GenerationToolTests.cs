@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -75,7 +74,7 @@ public sealed class GenerationToolTests : IDisposable
         public override ValueTask<CallToolResult> InvokeAsync(RequestContext<CallToolRequestParams> request, CancellationToken cancellationToken = default)
         {
             Entered = true;
-            if (dispatched) toolpipeline::TiaMcpServer.ModelContextProtocol.InvocationJournal.NativeCallStarted();
+            if (dispatched) TiaMcpServer.ModelContextProtocol.InvocationJournal.NativeCallStarted();
             throw failure switch {
                 "argument" => new ArgumentException("Invalid fixture argument."),
                 "state" => new InvalidOperationException("Invalid fixture state."),
@@ -117,9 +116,9 @@ public sealed class GenerationToolTests : IDisposable
         else if (invalid == "locale") machine["machine"]!["name"]!["privateField"] = "privateValue";
         else machine["devices"]![0]!["station"] = "MissingStation";
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
-        using var context = toolpipeline::TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new toolpipeline::TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = new PortedPortalAdmissionTests.Catalog("20") });
-        var session = new toolpipeline::TiaMcpServer.ModelContextProtocol.GenerationExecutionSession(() => root,
+        using var context = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
+            new TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = new PortedPortalAdmissionTests.Catalog("20") });
+        var session = new TiaMcpServer.ModelContextProtocol.GenerationExecutionSession(() => root,
             (_, _, _) => throw new InvalidOperationException("Validation must finish before project reads."));
         var tool = new FoundationV4Tool(new GenerationTool(name, "20", () => store, session), "20");
         using var diagnostics = new GenerationFailureDiagnostics();

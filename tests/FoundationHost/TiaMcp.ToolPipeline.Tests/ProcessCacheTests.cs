@@ -1,4 +1,3 @@
-extern alias foundationhost;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -9,7 +8,7 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
-using Foundation = foundationhost::TiaMcp.FoundationHost;
+using Foundation = TiaMcp.FoundationHost;
 
 // ARCH-5C: release-derived descriptors, compiled schemas and ledger lookups are built once per process and shared read-only.
 // Sessions keep their own state; every consumer that rewrites a descriptor receives a private copy.

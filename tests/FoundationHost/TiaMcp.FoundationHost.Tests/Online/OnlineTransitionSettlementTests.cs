@@ -1,12 +1,11 @@
-extern alias toolpipeline;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.FoundationHost;
 using TiaMcp.FoundationHost.Tests;
 using Xunit;
-using LateCalls = toolpipeline::TiaMcp.FoundationHost.LateCalls;
-using UnknownSettlement = toolpipeline::TiaMcp.FoundationHost.UnknownSettlement;
-using UnsettledCalls = toolpipeline::TiaMcp.FoundationHost.UnsettledCalls;
+using LateCalls = TiaMcp.FoundationHost.LateCalls;
+using UnknownSettlement = TiaMcp.FoundationHost.UnknownSettlement;
+using UnsettledCalls = TiaMcp.FoundationHost.UnsettledCalls;
 
 public sealed class OnlineTransitionSettlementTests
 {

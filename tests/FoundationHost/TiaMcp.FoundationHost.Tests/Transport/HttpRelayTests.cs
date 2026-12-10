@@ -1,4 +1,3 @@
-extern alias foundationhost;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
@@ -10,7 +9,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Xunit;
 using Xunit.Abstractions;
-using Relay = foundationhost::TiaMcp.FoundationHost.StdioHttpRelay;
+using Relay = TiaMcp.FoundationHost.StdioHttpRelay;
 using Policy = TiaMcp.Core.Security.RemoteProxyPolicy;
 
 public sealed class HttpRelayTests(ITestOutputHelper output)

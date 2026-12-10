@@ -1,4 +1,3 @@
-extern alias toolpipeline;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -6,11 +5,11 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using Xunit;
-using HostContract = toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareContract;
-using AddressService = toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareAddressingService;
-using AddressesTools = toolpipeline::TiaMcpServer.ModelContextProtocol.AddressesTools;
-using NetworkContract = toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareToolContract;
-using ResponseJsonReport = toolpipeline::TiaMcpServer.ModelContextProtocol.ResponseJsonReport;
+using HostContract = TiaMcpServer.ModelContextProtocol.HardwareContract;
+using AddressService = TiaMcpServer.ModelContextProtocol.HardwareAddressingService;
+using AddressesTools = TiaMcpServer.ModelContextProtocol.AddressesTools;
+using NetworkContract = TiaMcpServer.ModelContextProtocol.HardwareToolContract;
+using ResponseJsonReport = TiaMcpServer.ModelContextProtocol.ResponseJsonReport;
 using ResponseMeta = TiaMcpServer.ModelContextProtocol.ResponseMeta;
 
 public sealed class DeviceItemPathFailureTests
@@ -23,10 +22,10 @@ public sealed class DeviceItemPathFailureTests
     public void Missing_item_is_not_found_with_the_tried_path(string release)
     {
         using var selected = HostContract.UseRelease(release);
-        var service = new toolpipeline::TiaMcpServer.Siemens.Services.HardwareDevicesService((operation, _) => {
+        var service = new TiaMcpServer.Siemens.Services.HardwareDevicesService((operation, _) => {
             Assert.Equal("hardware-devices.HardwareDescribeItemAt", operation); return null;
         }, () => true, () => "C:/Fixture/Fixture.ap21");
-        var tool = new toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareDevicesTools(service);
+        var tool = new TiaMcpServer.ModelContextProtocol.HardwareDevicesTools(service);
         AssertFailure(tool.GetDeviceItemInfoV4("PLC_A/Missing"), "NOT_FOUND", "PLC_A/Missing");
     }
 
@@ -58,7 +57,7 @@ public sealed class DeviceItemPathFailureTests
     public void Io_address_preview_hash_binds_the_requested_address()
     {
         using var worker = new WritePreviewCoverageTests.PlanWorker();
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var scope = pipeline.EnterSession();
         int writes = 0;
         var service = new AddressService((operation, args) => {
@@ -112,7 +111,7 @@ public sealed class DeviceItemPathFailureTests
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var shared = LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false);
-        using var pipeline = new toolpipeline::TiaMcp.FoundationHost.EngineHostPipeline(release, worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, shared);
         using var session = pipeline.EnterSession();
         var tool = LegacyHostToolRegistry.Create(worker, release, false).Single(t => t.ProtocolTool.Name == "GeneratePlcLoadableFile");
         var target = tool.ProtocolTool.InputSchema.GetProperty("properties").GetProperty("targetOption");
