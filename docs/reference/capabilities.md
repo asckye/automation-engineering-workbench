@@ -15,7 +15,7 @@
 
 ## V4 候选发布的行为能力
 
-`InitializeEnvironment` 和 `RunCapabilitySelfTest` 的 `data.behaviorCapabilities` 按连接发布键返回八个 D1 行为族，每行包含 `family`、`state`、`l5` 和实际 `entries`。V20/V21 的 `GetPortalInfo` 提供相同能力表。`GetToolUsage()` 在 `data.behaviorCapabilitiesSource` 中指明查询入口。当前八版每个适用 D1 行为族全部为 `current / NOT RUN`；V4 信封和类型输入已迁移，不代表 safe-v4 原生政策已生效。D1 描述与每类目标结果均披露 current 和 `UNVERIFIED_BEHAVIOR`，原有原生行为继续保留。离线、schema 或构建通过不改变此状态。逐版入口清单见[生成的行为台账](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/reference/real-machine-ledger.md)及[功能矩阵](https://github.com/asckye/automation-engineering-workbench/blob/master/reference/version-feature-matrix.json)。
+`InitializeEnvironment` 和 `RunCapabilitySelfTest` 的 `data.behaviorCapabilities` 按连接发布键返回八个 D1 行为族，每行包含 `family`、`state`、`l5` 和实际 `entries`。V20/V21 的 `GetPortalInfo` 提供相同能力表。`GetToolUsage()` 在 `data.behaviorCapabilitiesSource` 中指明查询入口。当前八版每个适用 D1 行为族全部为 `current / NOT RUN`；V4 信封和类型输入已迁移，不代表 safe-v4 原生政策已生效。D1 描述与每类目标结果均披露 current 和 `UNVERIFIED_BEHAVIOR`，原有原生行为继续保留。离线、schema 或构建通过不改变此状态。逐版入口清单见[生成的行为台账](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/reference/real-machine-ledger.md)及[功能矩阵](https://github.com/asckye/automation-engineering-workbench/blob/master/content/reference/version-feature-matrix.json)。
 
 ## AI 如何取得正确示例
 

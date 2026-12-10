@@ -113,7 +113,7 @@ is unchanged, and `Node.DisconnectFromSubnet` remains outside this addition.
 Native acceptance is **NOT RUN**; see the [unreleased acceptance boundary](https://github.com/asckye/automation-engineering-workbench/blob/master/docs/reference/real-machine-ledger.md#未发布改动的验收边界).
 
 Reviewed on 2026-10-03 against the eight supplied SDK XML sets, current source routes
-and the advertised catalogs. The [functional matrix JSON](https://github.com/asckye/automation-engineering-workbench/blob/master/reference/version-feature-matrix.json)
+and the advertised catalogs. The [functional matrix JSON](https://github.com/asckye/automation-engineering-workbench/blob/master/content/reference/version-feature-matrix.json)
 contains exact identifiers, input hashes, source files, tool names and follow-up work
 for every row below. It is separate from the generated member-reference audit and
 does not redistribute the SDKs. The table covers 29 workflows/families, not all

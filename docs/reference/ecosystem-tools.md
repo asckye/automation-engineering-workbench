@@ -7,7 +7,7 @@
 | 来源 | 本项目当前用途 | 来源与许可记录 |
 |---|---|---|
 | Siemens `tia-portal-ai-extensions` | 官方 Openness 指南供检索和统一示例引用；资料不会自行执行。 | [固定来源](../../reference/siemens-openness/UPSTREAM.json) |
-| Siemens Openness Code Snippets | C# 官方示例作为参考语料纳入统一示例库，区分官方源代码与本项目 MCP 参数。 | [固定来源](https://github.com/asckye/automation-engineering-workbench/blob/master/reference/siemens-code-snippets/UPSTREAM.json) |
+| Siemens Openness Code Snippets | C# 官方示例作为参考语料纳入统一示例库，区分官方源代码与本项目 MCP 参数。 | [固定来源](https://github.com/asckye/automation-engineering-workbench/blob/master/content/reference/siemens-code-snippets/UPSTREAM.json) |
 | `asckye/tia-openness-studio` | 已合入桌面工程；八个直接 Openness 适配器、共用工作流、中英界面，不再使用 MCP 通道。 | [工作台 说明](https://github.com/asckye/automation-engineering-workbench/blob/master/src/Workbench/README.md)、[来源](https://github.com/asckye/automation-engineering-workbench/blob/master/third_party/tia-openness-studio/UPSTREAM.json) |
 | EidoTia工作台 | `PlanArtifactImportOrder` 复用依赖排序算法，八版共用；移除原 V21 域启发式假设。 | [改动与 MIT 许可](https://github.com/asckye/automation-engineering-workbench/blob/master/third_party/eido-import-planner/README.md) |
 | `Czarnak/tia-git-addin` | MIT Core 的 SimaticML 解析、结构差异和 LAD 布局；结合本项目 HTML/Git 适配器。未复制桌面 UI。 | [固定来源](https://github.com/asckye/automation-engineering-workbench/blob/master/third_party/TiaGitAddIn.Core/UPSTREAM.json) |

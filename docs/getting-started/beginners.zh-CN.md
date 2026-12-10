@@ -119,7 +119,7 @@ V4 工具返回 `ok`、`data`、`error` 和 `meta`；先检查 `meta.outcome`。
 
 ## 4. 第一个 AI 练习：导入加法函数并编译
 
-交付包已有完整的小例子：[FC_Add.scl](https://github.com/asckye/automation-engineering-workbench/blob/master/reference/tool-examples/languages/FC_Add.scl)。它有两个 `Int` 输入 `LeftValue`、`RightValue`，返回二者之和。无需先让 AI 从零编写代码。
+交付包已有完整的小例子：[FC_Add.scl](https://github.com/asckye/automation-engineering-workbench/blob/master/content/reference/tool-examples/languages/FC_Add.scl)。它有两个 `Int` 输入 `LeftValue`、`RightValue`，返回二者之和。无需先让 AI 从零编写代码。
 
 1. 先完成上一节，选择一个含 S7 PLC 的练习工程及准确 PLC 路径，并在 TIA 中结束工程内所有设备的在线连接后再编译。
 2. 确认工程中还没有自己的 `FC_Add`，避免覆盖同名程序。
