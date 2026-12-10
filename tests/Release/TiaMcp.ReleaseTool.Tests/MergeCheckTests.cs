@@ -313,8 +313,8 @@ public sealed class MergeCheckTests
     }
 
     [Theory]
-    [InlineData("src/Adapters/V21/Release.props", false)]
-    [InlineData("src/Adapters/V21/Adapter.21.csproj", false)]
+    [InlineData("src/Adapters/build/Adapter.Common.targets", false)]
+    [InlineData("src/Adapters/TiaMcp.Adapter.csproj", false)]
     [InlineData("eng/msbuild/TiaReleases.props", true)]
     [InlineData("eng/msbuild/TiaReleases.proj", true)]
     [InlineData("eng/msbuild/TiaPublicApi.props", true)]
@@ -416,7 +416,7 @@ public sealed class MergeCheckTests
     [Fact]
     public void PreSuiteProgramsAlwaysBuildBeforeNoBuildRunsOnNarrowPlans()
     {
-        var plan = Select(["src/Adapters/V20/changed.cs"]);
+        var plan = Select(["src/Adapters/Policy/changed.cs"]);
         Assert.False(plan.Wide);
         foreach (var name in new[] { "adapter-inputs", "worker-isolation" })
         {
@@ -847,7 +847,7 @@ public sealed class MergeCheckTests
     }
 
     [Theory]
-    [InlineData("src/Adapters/V17/x.cs")]
+    [InlineData("src/Adapters/TiaMcp.Adapter.csproj")]
     [InlineData("src/Adapters/Native/x.cs")]
     [InlineData("src/PlcWorker/new.cs")]
     [InlineData("src/Core/Security/LocalPipeSecurity.cs")]

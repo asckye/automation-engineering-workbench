@@ -1,10 +1,10 @@
 # Release adapters and PLC workers
 
-Status: Current · Last checked: 2026-12-09, ARCH-4D-5s
+Status: Current · Last checked: 2026-12-09, ARCH-4E-2
 
 All eight releases (`14sp1`, `15.1`, `16`, `17`, `18`, `19`, `20`, `21`) use FoundationHost and a PLC worker per MCP session. Each worker loads its matching adapter. The public profile is `plc-foundation`, with a lite catalog by default and a full roster available on every release. Native calls run on STA for V14 SP1–V19 and MTA for V20/V21; changing that thread model remains planned work.
 
-Native implementations live in [Native](Native), API-independent DTOs and interfaces in [Adapters.Contracts](../Adapters.Contracts), and source selection in [Adapter.Sources.props](build/Adapter.Sources.props). Each version's project and its `Release.props` name the release key; the release matrix [TiaReleases.props](../../eng/msbuild/TiaReleases.props) supplies that release's framework, SDK folder and exact Siemens modules with their identities, and [Adapter.Common.props](build/Adapter.Common.props) supplies shared build settings. The version feature symbols come from [TiaFeatures.props](../../eng/msbuild/TiaFeatures.props).
+Native implementations live in [Native](Native), API-independent DTOs and interfaces in [Adapters.Contracts](../Adapters.Contracts), and source selection in [Adapter.Sources.props](build/Adapter.Sources.props). One project, [TiaMcp.Adapter.csproj](TiaMcp.Adapter.csproj), builds every release: `TiaReleaseKey` selects the release (default `21`) and the assembly is `TiaMcp.Adapter.<key>.dll` under `bin/<key>/`; the release matrix [TiaReleases.props](../../eng/msbuild/TiaReleases.props) supplies that release's framework, SDK folder and exact Siemens modules with their identities, and [Adapter.Common.props](build/Adapter.Common.props) supplies shared build settings. The version feature symbols come from [TiaFeatures.props](../../eng/msbuild/TiaFeatures.props).
 
 ## Layout
 
@@ -18,7 +18,7 @@ From a clean checkout, `prepare -BuildOnly` builds and packages all eight releas
 dotnet run --project eng/release -- prepare -Version <version> -BuildOnly -PublicApiRoot <eight-version-sdk-root> -Python <absolute-python.exe>
 ```
 
-One traversal, [TiaReleases.proj](../../eng/msbuild/TiaReleases.proj), builds all eight adapters and then all eight workers in one MSBuild graph. `merge-check` and `prepare` use it. Its rows do not build project references, so build the shared projects (`PrepareBuild.SharedProjects`) in Release first:
+One traversal, [TiaReleases.proj](../../eng/msbuild/TiaReleases.proj), builds the adapter project and then the worker project once per release key in one MSBuild graph. `merge-check` and `prepare` use it. Its rows do not build project references, so build the shared projects (`PrepareBuild.SharedProjects`) in Release first:
 
 ```powershell
 foreach ($p in 'eng/native-call-weaver/NativeCallWeaver.csproj', 'src/Core/Security/TiaMcp.Core.Security.csproj',
@@ -28,11 +28,11 @@ dotnet msbuild eng/msbuild/TiaReleases.proj -t:Restore -p:TiaPublicApiRoot=<eigh
 dotnet msbuild eng/msbuild/TiaReleases.proj -t:Build -m -p:TiaPublicApiRoot=<eight-version-sdk-root>
 ```
 
-An individual adapter can be built against its exact SDK, for example:
+One release of the adapter can be built against its exact SDK, for example:
 
 ```powershell
 dotnet build eng/native-call-weaver/NativeCallWeaver.csproj -c Debug
-dotnet build src/Adapters/V20/Adapter.20.csproj -c Debug -p:SiemensEngineeringDirectory="C:/authorized-sdk/TIA_V20_PublicAPI/V20"
+dotnet build src/Adapters/TiaMcp.Adapter.csproj -c Debug -p:TiaReleaseKey=20 -p:SiemensEngineeringDirectory="C:/authorized-sdk/TIA_V20_PublicAPI/V20"
 ```
 
 Adapters and PLC workers target .NET Framework 4.8. Siemens references are non-copy-local. Adapter compilation invokes the native-call weaver and verifies coverage; `prepare` also verifies the copied adapter in each worker output. Missing instrumentation or coverage failures stop the build.

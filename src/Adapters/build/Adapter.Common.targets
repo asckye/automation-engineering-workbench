@@ -5,8 +5,13 @@
   <ItemGroup>
     <CustomAdditionalCompileInputs Include="$(NativeCallWeaverPath)" />
   </ItemGroup>
+  <!-- Runs before RequireTiaPublicApiDirectory, so an unknown key is refused before any SDK or framework check. -->
+  <Target Name="ValidateAdapterRelease" BeforeTargets="RequireTiaPublicApiDirectory;ValidateAdapterInputs;PrepareForBuild;ResolveAssemblyReferences">
+    <Error Condition="!$([System.String]::Copy(';$(TiaReleaseKeys);').Contains(';$(AdapterReleaseKey);'))" Text="Adapter release $(AdapterReleaseKey) is not one of the eight exact releases ($(TiaReleaseKeys))." />
+  </Target>
   <Target Name="ValidateAdapterInputs" BeforeTargets="PrepareForBuild;ResolveAssemblyReferences">
     <Error Condition="'$(TiaReleaseKey)' != '$(AdapterReleaseKey)'" Text="Adapter release mismatch: this project is $(AdapterReleaseKey), requested $(TiaReleaseKey)." />
+    <Error Condition="'$(AssemblyName)' != 'TiaMcp.Adapter.$(AdapterReleaseKey)'" Text="Adapter assembly name must be TiaMcp.Adapter.$(AdapterReleaseKey)." />
     <Error Condition="'$(TargetFramework)' != '$(AdapterExpectedFramework)'" Text="Adapter framework mismatch: $(AdapterReleaseKey) requires $(AdapterExpectedFramework)." />
     <Error Condition="'$(OutputType)' != 'Library' or '$(PlatformTarget)' != 'x64'" Text="This adapter requires an x64 library." />
     <Error Condition="'$(EnableDefaultCompileItems)' != 'false'" Text="Adapter sources must use the explicit allowlist." />

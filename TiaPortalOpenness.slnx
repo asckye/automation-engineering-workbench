@@ -11,28 +11,7 @@
     <Project Path="src/FoundationHost/TiaMcp.FoundationHost.csproj" />
   </Folder>
   <Folder Name="/PlcAdapters/">
-    <Project Path="src/Adapters/V14Sp1/Adapter.14sp1.csproj">
-      <BuildDependency Project="eng/native-call-weaver/NativeCallWeaver.csproj" />
-    </Project>
-    <Project Path="src/Adapters/V15_1/Adapter.15.1.csproj">
-      <BuildDependency Project="eng/native-call-weaver/NativeCallWeaver.csproj" />
-    </Project>
-    <Project Path="src/Adapters/V16/Adapter.16.csproj">
-      <BuildDependency Project="eng/native-call-weaver/NativeCallWeaver.csproj" />
-    </Project>
-    <Project Path="src/Adapters/V17/Adapter.17.csproj">
-      <BuildDependency Project="eng/native-call-weaver/NativeCallWeaver.csproj" />
-    </Project>
-    <Project Path="src/Adapters/V18/Adapter.18.csproj">
-      <BuildDependency Project="eng/native-call-weaver/NativeCallWeaver.csproj" />
-    </Project>
-    <Project Path="src/Adapters/V19/Adapter.19.csproj">
-      <BuildDependency Project="eng/native-call-weaver/NativeCallWeaver.csproj" />
-    </Project>
-    <Project Path="src/Adapters/V20/Adapter.20.csproj">
-      <BuildDependency Project="eng/native-call-weaver/NativeCallWeaver.csproj" />
-    </Project>
-    <Project Path="src/Adapters/V21/Adapter.21.csproj">
+    <Project Path="src/Adapters/TiaMcp.Adapter.csproj">
       <BuildDependency Project="eng/native-call-weaver/NativeCallWeaver.csproj" />
     </Project>
   </Folder>

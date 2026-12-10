@@ -103,10 +103,28 @@ internal static partial class ReleaseCommands
                 logPath: Path.Combine(directory, Path.GetFileNameWithoutExtension(solution) + ".log"));
             Console.Write(result.StandardOutput); Console.Error.Write(result.StandardError); ProcessRunner.RequireSuccess(result, solution);
         }
+        // The solution holds the adapter project once (default release 21); the release traversal compiles all eight releases
+        // with the same analyzer environment, after the solution has built the shared projects its rows reference.
+        foreach (var (name, arguments) in SolutionAdapterSteps(Root, properties, parallelism))
+        {
+            var result = ProcessRunner.Run(Dotnet, arguments, Root, environment, logPath: Path.Combine(directory, name + ".log"));
+            Console.Write(result.StandardOutput); Console.Error.Write(result.StandardError); ProcessRunner.RequireSuccess(result, name);
+        }
         var scripts = FileBasedPrograms.Build(Root, directory, Dotnet, nuget == null ? null : Path.GetFullPath(nuget), parallelism);
         Console.Write(scripts.StandardOutput); Console.Error.Write(scripts.StandardError); ProcessRunner.RequireSuccess(scripts, "File-based programs");
         AnalyzerWarnings.RememberDirectory(Root, directory);
         var analyzerResult = AnalyzerWarnings.Run(Root, Options.Parse(["-Check", "-DiagnosticsDirectory", directory], new HashSet<string> { "Check" }));
         return analyzerResult;
+    }
+
+    // Serial restore, then the eight adapter rows of the release traversal, with the solution build's properties.
+    internal static IEnumerable<(string Name, string[] Arguments)> SolutionAdapterSteps(string root, IReadOnlyList<string> properties,
+        int parallelism)
+    {
+        var traversal = Path.Combine(root, TiaReleaseMatrix.TraversalPath);
+        var shared = properties.Where(property => !property.StartsWith("-m:", StringComparison.Ordinal)).ToArray();
+        yield return ("release-adapters-restore", ["msbuild", traversal, "-t:Restore", "-nologo", "-m:1", .. shared]);
+        yield return ("release-adapters", ["msbuild", traversal, "-t:BuildAdapters", "-nologo", "-m:" + parallelism,
+            "-p:Configuration=Release", .. shared]);
     }
 }

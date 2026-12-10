@@ -151,13 +151,14 @@ public sealed class OnlineTargetSourceContracts
 
     private static IEnumerable<string[]> ReleaseSymbols(string root)
     {
-        foreach (string release in new[] { "V14Sp1", "V15_1", "V16", "V17", "V18", "V19", "V20", "V21" })
+        // The single adapter project, evaluated once for each of the eight release keys.
+        string project = Path.Combine(root, "src/Adapters/TiaMcp.Adapter.csproj");
+        foreach (string release in new[] { "14sp1", "15.1", "16", "17", "18", "19", "20", "21" })
         {
-            string project = Directory.GetFiles(Path.Combine(root, "src/Adapters", release), "*.csproj").Single();
             var start = new ProcessStartInfo("dotnet") { WorkingDirectory = root, UseShellExecute = false,
                 RedirectStandardOutput = true, RedirectStandardError = true };
             foreach (string argument in new[] { "msbuild", project, "-nologo", "-getProperty:DefineConstants", "-p:Configuration=Debug",
-                "-m:1", "-nodeReuse:false" }) start.ArgumentList.Add(argument);
+                "-p:TiaReleaseKey=" + release, "-m:1", "-nodeReuse:false" }) start.ArgumentList.Add(argument);
             var process = ProcessDeadline.Capture(start);
             string output = process.StandardOutput;
             Assert.True(process.ExitCode == 0, project + ": " + process.StandardError);

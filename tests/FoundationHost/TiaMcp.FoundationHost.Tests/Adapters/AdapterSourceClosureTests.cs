@@ -77,17 +77,27 @@ internal static class AdapterSourceClosureTests
     private static void CheckEvaluatedCompileItems(string src,string[] files,string[] primitives,Action<bool,string> check)
     {
         var adapters=Path.Combine(src,"Adapters");
-        var projects=Directory.GetFiles(adapters,"Adapter.*.csproj",SearchOption.AllDirectories);
-        check(projects.Length==8,"Evaluate all eight exact adapter projects");
+        // One adapter project, evaluated once per release key of the release matrix.
+        var project=Path.Combine(adapters,"TiaMcp.Adapter.csproj");
+        var keys=XDocument.Load(Path.Combine(src,"../eng/msbuild/TiaReleases.props")).Descendants("TiaRelease")
+            .Select(row=>(string)row.Attribute("Include")!).ToArray();
+        check(keys.Length==8 && keys.Distinct(StringComparer.Ordinal).Count()==8,"Evaluate all eight exact adapter projects");
+        var others=Directory.GetFiles(adapters,"*.csproj",SearchOption.AllDirectories)
+            .Where(path=>!Path.GetRelativePath(adapters,path).Split('\\','/').Any(part=>part is "bin" or "obj"))
+            .Where(path=>!string.Equals(Path.GetFullPath(path),Path.GetFullPath(project),StringComparison.OrdinalIgnoreCase)).ToArray();
+        check(File.Exists(project) && others.Length==0,"No other adapter project under src/Adapters: "+string.Join(", ",others));
         var comparer=OperatingSystem.IsWindows()?StringComparer.OrdinalIgnoreCase:StringComparer.Ordinal;
         var expected=files.ToHashSet(comparer);
-        foreach(var project in projects.OrderBy(path=>path,StringComparer.Ordinal))
+        foreach(var key in keys)
         {
+            var release="TiaMcp.Adapter.csproj -p:TiaReleaseKey="+key;
             var start=new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH")??"dotnet")
             {
                 WorkingDirectory=adapters,UseShellExecute=false,RedirectStandardOutput=true,RedirectStandardError=true,CreateNoWindow=true
             };
-            foreach(var argument in new[]{"msbuild",project,"-nologo","-getItem:Compile,AdapterSource,TiaSharedNativePrimitive,ProjectReference","-getProperty:DefineConstants"}) start.ArgumentList.Add(argument);
+            foreach(var argument in new[]{"msbuild",project,"-nologo","-p:TiaReleaseKey="+key,
+                "-getItem:Compile,AdapterSource,TiaSharedNativePrimitive,ProjectReference","-getProperty:DefineConstants","-getProperty:AssemblyName"})
+                start.ArgumentList.Add(argument);
             start.Environment["DOTNET_GENERATE_ASPNET_CERTIFICATE"]="false";
             start.Environment["DOTNET_ADD_GLOBAL_TOOLS_TO_PATH"]="false";
             start.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"]="1";
@@ -95,21 +105,21 @@ internal static class AdapterSourceClosureTests
             var stdout=process.StandardOutput;
             var stderr=process.StandardError;
             // The evaluation JSON carries volatile item metadata (AccessedTime); keep it out of the label of a passing row.
-            check(process.ExitCode==0,"Adapter MSBuild evaluation succeeded: "+project+(process.ExitCode==0?"":"\n"+stderr+stdout));
+            check(process.ExitCode==0,"Adapter MSBuild evaluation succeeded: "+release+(process.ExitCode==0?"":"\n"+stderr+stdout));
             using var result=JsonDocument.Parse(stdout);
             var items=result.RootElement.GetProperty("Items");
             string[] Paths(string item)=>items.GetProperty(item).EnumerateArray().Select(value=>Path.GetFullPath(value.GetProperty("FullPath").GetString()!)).ToArray();
             var sources=Paths("AdapterSource").Concat(Paths("TiaSharedNativePrimitive")).ToArray();
-            check(primitives.ToHashSet(comparer).SetEquals(Paths("TiaSharedNativePrimitive")),"Adapter imports every explicit domain primitive: "+project);
+            check(primitives.ToHashSet(comparer).SetEquals(Paths("TiaSharedNativePrimitive")),"Adapter imports every explicit domain primitive: "+release);
+            check(result.RootElement.GetProperty("Properties").GetProperty("AssemblyName").GetString()=="TiaMcp.Adapter."+key,
+                "Adapter assembly name is per release: "+release);
             var compile=Paths("Compile");
-            var release=Path.GetFileName(project);
             var contracts=Path.Combine(src,"Adapters.Contracts");
             check(Paths("ProjectReference").Count(path=>comparer.Equals(path,Path.Combine(contracts,"TiaMcp.Adapters.Contracts.csproj")))==1,"Adapter references Contracts exactly once: "+release);
             check(!compile.Any(path=>path.StartsWith(contracts+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)),"Adapter does not source-link contract DTOs: "+release);
             check(result.RootElement.GetProperty("Properties").GetProperty("DefineConstants").GetString()!.Split(';').Contains("TIA_ADAPTER_INTERNAL_VERSIONING"),"Adapter version catalog copies are internal: "+release);
             check(!Paths("ProjectReference").Any(path=>path.Contains("TiaOpenness.Core",StringComparison.Ordinal)
                 || path.Contains("TiaOpenness.Contracts",StringComparison.Ordinal)),"Studio native code does not depend on legacy host/JSON contracts: "+release);
-            var key=release.Substring("Adapter.".Length).Replace(".csproj", "", StringComparison.Ordinal);
             var defines=result.RootElement.GetProperty("Properties").GetProperty("DefineConstants").GetString()!.Split(';');
             check(defines.Contains("STUDIO_VCI")==!new[]{"14sp1","15.1"}.Contains(key),"Studio VCI release support: "+release);
             check(defines.Contains("STUDIO_VCI_INITIAL")==new[]{"16","17"}.Contains(key),"Studio initial VCI support: "+release);

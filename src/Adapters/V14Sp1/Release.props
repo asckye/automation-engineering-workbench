@@ -1,8 +1,0 @@
-<Project>
-  <!-- This project's release key; the framework and the exact Siemens modules come from the release matrix. -->
-  <PropertyGroup>
-    <AdapterReleaseKey>14sp1</AdapterReleaseKey>
-    <TiaReleaseKey Condition="'$(TiaReleaseKey)' == ''">14sp1</TiaReleaseKey>
-  </PropertyGroup>
-  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/TiaReleases.props" />
-</Project>

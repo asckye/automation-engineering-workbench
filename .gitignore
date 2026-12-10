@@ -48,7 +48,7 @@ __pycache__/
 /tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/bin/
 /tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/bin/
 /src/PlcWorker/bin/
-/src/Adapters/*/bin/
+/src/Adapters/bin/
 
 *.ap14
 *.zap14

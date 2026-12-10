@@ -167,14 +167,41 @@ public sealed class StaticPolicyTests
     }
 
     [Fact]
-    public void TiaFeatureCasesEvaluateEveryTraversalAdapterOnceWithoutProperties()
+    public void TiaFeatureCasesEvaluateTheAdapterProjectOncePerReleaseKey()
     {
         var root = StaticCheckVectorTests.Root;
-        var adapters = TiaReleaseMatrix.Projects(root).Where(row => row.Kind == "Adapter").Select(row => row.Path).ToArray();
-        Assert.Equal(8, adapters.Length);
+        var keys = TiaReleaseMatrix.Releases(root).Select(release => release.Key).ToArray();
+        Assert.Equal(8, keys.Length);
         var cases = TiaFeatures.ProjectCases(root).Where(row => row.Project.StartsWith("src/Adapters/", StringComparison.Ordinal)).ToArray();
-        Assert.Equal(adapters.Order(StringComparer.Ordinal), cases.Select(row => row.Project));
-        Assert.All(cases, row => Assert.Empty(row.Properties));
+        // Fewer than eight distinct releases would mean that a release is silently not evaluated.
+        Assert.Equal(8, cases.Select(row => row.Properties.GetValueOrDefault("TiaReleaseKey")).Distinct(StringComparer.Ordinal).Count());
+        Assert.All(cases, row => Assert.Equal("src/Adapters/TiaMcp.Adapter.csproj", row.Project));
+        Assert.All(cases, row => Assert.Equal(["TiaReleaseKey"], row.Properties.Keys));
+        Assert.Equal(keys.Order(StringComparer.Ordinal), cases.Select(row => row.Properties["TiaReleaseKey"]).Order(StringComparer.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("14sp1", "")]
+    [InlineData("21", "15.1")]
+    public void TiaFeatureCasesRefuseAdapterRowsThatDoNotCoverEachReleaseOnce(string key, string replacement)
+    {
+        using var tree = new StaticTree();
+        tree.Copy(TiaReleaseMatrix.MatrixPath); tree.Copy(TiaReleaseMatrix.TraversalPath);
+        tree.Write("tests/unit/unit.csproj", "<Project />");
+        tree.Write("tests/test-suites.json", new JsonObject
+        {
+            ["kept-code"] = new JsonObject { ["project"] = "tests/unit/unit.csproj", ["arguments"] = new JsonArray() }
+        }.ToJsonString());
+        // Seven adapter rows (one removed), or two rows with one key (one re-keyed).
+        var traversal = Path.Combine(tree.Root, TiaReleaseMatrix.TraversalPath);
+        var document = System.Xml.Linq.XDocument.Load(traversal);
+        var row = document.Descendants("TiaReleaseProject")
+            .Single(element => (string?)element.Attribute("Kind") == "Adapter" && (string?)element.Attribute("TiaReleaseKey") == key);
+        if (replacement.Length == 0) row.Remove(); else row.SetAttributeValue("TiaReleaseKey", replacement);
+        document.Save(traversal);
+        foreach (var adapter in TiaReleaseMatrix.Projects(tree.Root).Where(project => project.Kind == "Adapter")) tree.Write(adapter.Path, "<Project />");
+        Assert.Contains("adapter rows must cover each release key exactly once",
+            Assert.Throws<ReleaseException>(() => TiaFeatures.ProjectCases(tree.Root)).Message);
     }
 
     [Fact]

@@ -22,7 +22,7 @@ Environment.SetEnvironmentVariable("DOTNET_SKIP_FIRST_TIME_EXPERIENCE", "1");
 Environment.SetEnvironmentVariable("DOTNET_ADD_GLOBAL_TOOLS_TO_PATH", "false");
 
 var repo = FindRoot(Directory.GetCurrentDirectory());
-var adapterRoot = Path.Combine(repo, "src", "Adapters");
+var adapter = Path.Combine(repo, "src", "Adapters", "TiaMcp.Adapter.csproj");
 var worker = Path.Combine(repo, "src", "PlcWorker", "TiaMcp.PlcWorker.csproj");
 var results = new JsonArray();
 var passed = 0;
@@ -37,8 +37,15 @@ foreach (var key in TiaMcp.Adapters.Contracts.ReleaseRange.All)
                 "-getProperty:TargetFramework"
         }, repo);
     await File.WriteAllTextAsync(selectionLog, selection.Output, new UTF8Encoding(false));
-    var correct = selection.ExitCode == 0 && HasSelectedReferences(selection.Output, "/Adapter." + key + ".csproj")
-        && TargetFramework(selection.Output) == "net48";
+    // The worker selects the single adapter project; that project, built for the same key, is TiaMcp.Adapter.<key>.
+    var adapterIdentity = RunValidation(dotnet, new[] {
+        "msbuild", adapter, "-nologo", "-p:TiaReleaseKey=" + key, "-getProperty:AssemblyName", "-getProperty:AdapterReleaseKey"
+    }, repo);
+    await File.WriteAllTextAsync(Path.Combine(evidenceDirectory, "selection-" + key + "-adapter.json"), adapterIdentity.Output,
+        new UTF8Encoding(false));
+    var correct = selection.ExitCode == 0 && HasSelectedReferences(selection.Output, "/Adapters/TiaMcp.Adapter.csproj")
+        && TargetFramework(selection.Output) == "net48" && adapterIdentity.ExitCode == 0
+        && Property(adapterIdentity.Output, "AssemblyName") == "TiaMcp.Adapter." + key && Property(adapterIdentity.Output, "AdapterReleaseKey") == key;
     Record("selection-" + key, correct, selection.ExitCode);
 
     var binary = Path.Combine(repo, "src", "PlcWorker", "bin", key, "Release", "net48", "TiaMcp.Adapter." + key + ".dll");
@@ -75,17 +82,16 @@ foreach (var test in cases)
 var identityLog = Path.Combine(evidenceDirectory, "identity-override.json");
 var identity =
     RunValidation(dotnet, new[] {
-        "msbuild", worker, "-nologo", "-v:quiet", "-t:ValidateWorkerAdapter", "-p:TiaReleaseKey=20", "-p:SelectedAdapterDirectory=V21",
+        "msbuild", worker, "-nologo", "-v:quiet", "-t:ValidateWorkerAdapter", "-p:TiaReleaseKey=20",
             "-p:SelectedAdapterProject=invalid.csproj", "-getItem:ProjectReference"
     }, repo);
 await File.WriteAllTextAsync(identityLog, identity.Output, new UTF8Encoding(false));
-Record("identity-override-ignored", identity.ExitCode == 0 && HasSelectedReferences(identity.Output, "/V20/Adapter.20.csproj"), identity.ExitCode);
+Record("identity-override-ignored", identity.ExitCode == 0 && HasSelectedReferences(identity.Output, "/Adapters/TiaMcp.Adapter.csproj"), identity.ExitCode);
 
-var adapter = Path.Combine(adapterRoot, "V20", "Adapter.20.csproj");
 var missingWeaverLog = Path.Combine(evidenceDirectory, "missing-weaver.log");
 var missingWeaver =
     RunValidation(dotnet, new[] {
-        "msbuild", adapter, "-nologo", "-v:minimal", "-t:InstrumentAdapterNativeBoundaries", "-p:NativeCallWeaverPath=" + Path
+        "msbuild", adapter, "-nologo", "-v:minimal", "-t:InstrumentAdapterNativeBoundaries", "-p:TiaReleaseKey=20", "-p:NativeCallWeaverPath=" + Path
             .Combine(evidenceDirectory, "absent-weaver.dll")
     }, repo);
 await File.WriteAllTextAsync(missingWeaverLog, missingWeaver.Output, new UTF8Encoding(false));
@@ -127,10 +133,12 @@ static bool HasSelectedReferences(string output, string adapterSuffix)
     catch /* swallow(parse-fallback): invalid project-reference JSON means the worker is not selected. */ { return false; }
 }
 
-static string TargetFramework(string output)
+static string TargetFramework(string output) => Property(output, "TargetFramework");
+
+static string Property(string output, string name)
 {
-    try { return JsonNode.Parse(output)!["Properties"]!["TargetFramework"]!.GetValue<string>(); }
-    catch /* swallow(parse-fallback): missing or invalid target-framework JSON cannot provide a framework value. */ { return ""; }
+    try { return JsonNode.Parse(output)!["Properties"]![name]!.GetValue<string>(); }
+    catch /* swallow(parse-fallback): missing or invalid property JSON cannot provide a property value. */ { return ""; }
 }
 
 static string? Take(List<string> values, string key)

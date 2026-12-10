@@ -11,17 +11,23 @@ internal static class TiaFeatures
     {
         var cases = new List<(string Project, Dictionary<string, string> Properties)>();
         void Add(string path, Dictionary<string, string>? properties = null) => cases.Add((Path.GetRelativePath(root, path).Replace('\\', '/'), properties ?? new()));
-        var adapters = TiaReleaseMatrix.Projects(root).Where(row => row.Kind == "Adapter").Select(row => row.Path).ToArray();
-        // Until the version folders go (ARCH-4E-2), every adapter project on disk must be exactly one traversal row.
-        var onDisk = Directory.Exists(Path.Combine(root, "src/Adapters"))
-            ? Directory.EnumerateDirectories(Path.Combine(root, "src/Adapters"), "V*")
-                .SelectMany(directory => Directory.EnumerateFiles(directory, "Adapter.*.csproj"))
-                .Select(path => Path.GetRelativePath(root, path).Replace('\\', '/')).ToArray()
+        var adapters = TiaReleaseMatrix.Projects(root).Where(row => row.Kind == "Adapter").ToArray();
+        // One adapter project is evaluated once per release: the traversal's adapter rows cover exactly the matrix keys,
+        // and every adapter project on disk is a traversal adapter row.
+        var keys = TiaReleaseMatrix.Releases(root).Select(release => release.Key).ToArray();
+        if (!adapters.Select(row => row.Key).Order(StringComparer.Ordinal).SequenceEqual(keys.Order(StringComparer.Ordinal)))
+            throw new ReleaseException(TiaReleaseMatrix.TraversalPath + " adapter rows must cover each release key exactly once: "
+                + string.Join(", ", adapters.Select(row => row.Key)));
+        var adapterRoot = Path.Combine(root, "src/Adapters");
+        var onDisk = Directory.Exists(adapterRoot)
+            ? Directory.EnumerateFiles(adapterRoot, "*.csproj", SearchOption.AllDirectories)
+                .Select(path => Path.GetRelativePath(root, path).Replace('\\', '/'))
+                .Where(path => !path.Split('/').Any(part => part is "bin" or "obj")).ToArray()
             : [];
-        var unlisted = onDisk.Where(path => adapters.Count(row => row == path) != 1).Order(StringComparer.Ordinal).ToArray();
+        var unlisted = onDisk.Where(path => adapters.All(row => row.Path != path)).Order(StringComparer.Ordinal).ToArray();
         if (unlisted.Length != 0)
-            throw new ReleaseException(TiaReleaseMatrix.TraversalPath + " must list each adapter project exactly once: " + string.Join(", ", unlisted));
-        foreach (var path in adapters) Add(Path.Combine(root, path));
+            throw new ReleaseException(TiaReleaseMatrix.TraversalPath + " must list each adapter project as its adapter rows: " + string.Join(", ", unlisted));
+        foreach (var row in adapters) Add(Path.Combine(root, row.Path), new() { ["TiaReleaseKey"] = row.Key });
         foreach (var name in new[] { "src/PlcWorker/TiaMcp.PlcWorker.csproj", "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/TiaMcp.Engine.ApiCompileChecks.csproj" })
             foreach (var release in Releases) Add(Path.Combine(root, name), new() { ["TiaReleaseKey"] = release });
         foreach (var path in Directory.EnumerateFiles(Path.Combine(root, "tests"), "*.csproj", SearchOption.AllDirectories).Order(StringComparer.Ordinal))

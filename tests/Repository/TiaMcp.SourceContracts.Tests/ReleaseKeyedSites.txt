@@ -14,7 +14,6 @@ Adapters.Contracts/Releases/ReleaseRange.cs|"14sp1", "15.1", "16", "17", "18", "
 Adapters.Contracts/PlcExchange/SimaticMlImportWindow.cs|"16" or "17" or "18" or "19" or "20" or "21" => new Version
 Adapters/Native/Session/MutationIdentityPolicy.cs|&& releaseKey!="20" && releaseKey!="21")
 Adapters/Native/Session/MutationIdentityPolicy.cs|major!="19" && major!="20" && major!="21")
-Adapters/build/Test-AdapterInputs.cs|("V20", "20", "TIA_V20_PublicAPI/V20"), ("V21", "21", "TIA_V21_PublicAPI/V21/net48")
 FoundationHost/BatchImportContract.cs|"14sp1" or "15.1" or "16" or "17" or "18" or "19" or "20" or "21"
 FoundationHost/ExternalSourceDeleteContract.cs|"14sp1" or "15.1" or "16" or "17" or "18" or "19" or "20" or "21"
 FoundationHost/ExternalSourcePlanContract.cs|"14sp1" or "15.1" or "16" or "17" or "18" or "19" or "20" or "21"

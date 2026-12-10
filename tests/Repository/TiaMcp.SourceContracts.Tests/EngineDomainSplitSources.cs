@@ -480,7 +480,7 @@ public sealed class EngineDomainSplitSources
 
     private static readonly Lazy<string[][]> AdapterReleaseDefines = new(() => System.Text.Json.Nodes.JsonNode.Parse(
             File.ReadAllText(Path.Combine(Root, "eng", "release", "baselines", "tia-feature-expectations.json")))!.AsArray()
-        .Where(row => ((string)row!["project"]!).StartsWith("src/Adapters/V", StringComparison.Ordinal))
+        .Where(row => (string)row!["project"]! == "src/Adapters/TiaMcp.Adapter.csproj")
         .Select(row => row!["defineConstants"]!.AsArray().Select(define => (string)define!).ToArray()).ToArray());
 
     private static readonly string[] SessionHandleTypes = { "TiaPortal", "Project", "ProjectBase", "LocalSession" };

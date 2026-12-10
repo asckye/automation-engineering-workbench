@@ -1,5 +1,5 @@
-<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="SelectedAdapterProject;SelectedAdapterDirectory;WorkerExpectedFramework">
-  <!-- One PLC foundation worker per release. Full V20/V21 MCP engines remain separate. -->
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="SelectedAdapterProject;WorkerExpectedFramework">
+  <!-- One PLC foundation worker per release; it references the single adapter project built for the same TiaReleaseKey. -->
   <!-- Product FileVersion/InformationalVersion from the release property the hosts use (Version.props);
        the binding identity stays AssemblyVersion 1.0.0.0. -->
   <Import Project="$(MSBuildThisFileDirectory)../../Version.props" />
@@ -10,10 +10,8 @@
     <TargetFramework>$(WorkerExpectedFramework)</TargetFramework>
     <OutputType>Exe</OutputType><AssemblyName>TiaMcp.PlcWorker.$(TiaReleaseKey)</AssemblyName>
     <PlatformTarget>x64</PlatformTarget><LangVersion>latest</LangVersion><Nullable>enable</Nullable>
-    <SelectedAdapterDirectory Condition="'$(TiaReleaseKey)' == '14sp1'">V14Sp1</SelectedAdapterDirectory>
-    <SelectedAdapterDirectory Condition="'$(TiaReleaseKey)' == '15.1'">V15_1</SelectedAdapterDirectory>
-    <SelectedAdapterDirectory Condition="'$(TiaReleaseKey)' == '16' or '$(TiaReleaseKey)' == '17' or '$(TiaReleaseKey)' == '18' or '$(TiaReleaseKey)' == '19' or '$(TiaReleaseKey)' == '20' or '$(TiaReleaseKey)' == '21'">V$(TiaReleaseKey)</SelectedAdapterDirectory>
-    <SelectedAdapterProject Condition="'$(SelectedAdapterDirectory)' != ''">../Adapters/$(SelectedAdapterDirectory)/Adapter.$(TiaReleaseKey).csproj</SelectedAdapterProject>
+    <SelectedAdapterProject></SelectedAdapterProject>
+    <SelectedAdapterProject Condition="'$(TiaReleaseKey)' == '14sp1' or '$(TiaReleaseKey)' == '15.1' or '$(TiaReleaseKey)' == '16' or '$(TiaReleaseKey)' == '17' or '$(TiaReleaseKey)' == '18' or '$(TiaReleaseKey)' == '19' or '$(TiaReleaseKey)' == '20' or '$(TiaReleaseKey)' == '21'">../Adapters/TiaMcp.Adapter.csproj</SelectedAdapterProject>
     <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
     <UseReferenceAssemblyPackage Condition="'$(UseReferenceAssemblyPackage)' == ''">true</UseReferenceAssemblyPackage>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
@@ -114,7 +112,7 @@
     </PropertyGroup>
     <Error Condition="('$(TiaMcpPlcWorkerSdkFixture)' == 'true' or '$(TiaMcpTestPolicy)' != '') and '$(TiaMcpPlcWorkerFixtureRoot)' == ''" Text="PlcWorker test metadata requires an isolated TiaMcpPlcWorkerFixtureRoot; production outputs cannot enable fixtures." />
     <Error Condition="'$(TiaMcpPlcWorkerFixtureRoot)' != '' and !$([System.String]::Copy('$(WorkerFixtureFullPath)').StartsWith('$(WorkerFixtureAllowedRoot)', System.StringComparison.OrdinalIgnoreCase))" Text="PlcWorker fixture outputs must be isolated under this worktree's bin-build directory." />
-    <Error Condition="'$(SelectedAdapterDirectory)' == '' or !Exists('$(SelectedAdapterProject)')" Text="Worker requires one of eight exact release adapters; original V14/V15 excluded. No default version is selected." />
+    <Error Condition="'$(SelectedAdapterProject)' == '' or !Exists('$(SelectedAdapterProject)')" Text="Worker requires one of eight exact release adapters; original V14/V15 excluded. No default version is selected." />
     <Error Condition="'$(TargetFramework)' != '$(WorkerExpectedFramework)'" Text="Worker framework mismatch for $(TiaReleaseKey)." />
     <Error Condition="'$(PlatformTarget)' != 'x64' or '$(OutputType)' != 'Exe'" Text="The source-preview worker requires an x64 executable." />
     <ItemGroup><WorkerAdapterReference Include="@(ProjectReference)" Condition="'%(ProjectReference.Identity)' != '../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj' and '%(ProjectReference.Identity)' != '../WorkerChannel/TiaMcp.WorkerChannel.csproj' and '%(ProjectReference.Identity)' != '../OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj'" /></ItemGroup>

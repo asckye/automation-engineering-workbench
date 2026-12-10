@@ -1,5 +1,6 @@
 <Project>
-  <!-- Builds the eight release adapters and the eight PlcWorker variants in one MSBuild graph.
+  <!-- Builds the adapter project and the PlcWorker project once per release (eight each) in one MSBuild graph;
+       each row's TiaReleaseKey selects the release, and the rows of one project stay distinct by that property.
        dotnet msbuild eng/msbuild/TiaReleases.proj -t:Restore -p:TiaPublicApiRoot=<sdk root>
        dotnet msbuild eng/msbuild/TiaReleases.proj -t:Build -p:TiaPublicApiRoot=<sdk root>
        Restore is serial (the variants share reference obj folders); the two build targets run their rows in parallel.
@@ -15,21 +16,21 @@
     <_TiaReleaseRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)../../'))</_TiaReleaseRoot>
   </PropertyGroup>
   <ItemGroup>
-    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/V14Sp1/Adapter.14sp1.csproj" Kind="Adapter" TiaReleaseKey="14sp1" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/TiaMcp.Adapter.csproj" Kind="Adapter" TiaReleaseKey="14sp1" />
     <TiaReleaseProject Include="$(_TiaReleaseRoot)src/PlcWorker/TiaMcp.PlcWorker.csproj" Kind="Worker" TiaReleaseKey="14sp1" />
-    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/V15_1/Adapter.15.1.csproj" Kind="Adapter" TiaReleaseKey="15.1" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/TiaMcp.Adapter.csproj" Kind="Adapter" TiaReleaseKey="15.1" />
     <TiaReleaseProject Include="$(_TiaReleaseRoot)src/PlcWorker/TiaMcp.PlcWorker.csproj" Kind="Worker" TiaReleaseKey="15.1" />
-    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/V16/Adapter.16.csproj" Kind="Adapter" TiaReleaseKey="16" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/TiaMcp.Adapter.csproj" Kind="Adapter" TiaReleaseKey="16" />
     <TiaReleaseProject Include="$(_TiaReleaseRoot)src/PlcWorker/TiaMcp.PlcWorker.csproj" Kind="Worker" TiaReleaseKey="16" />
-    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/V17/Adapter.17.csproj" Kind="Adapter" TiaReleaseKey="17" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/TiaMcp.Adapter.csproj" Kind="Adapter" TiaReleaseKey="17" />
     <TiaReleaseProject Include="$(_TiaReleaseRoot)src/PlcWorker/TiaMcp.PlcWorker.csproj" Kind="Worker" TiaReleaseKey="17" />
-    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/V18/Adapter.18.csproj" Kind="Adapter" TiaReleaseKey="18" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/TiaMcp.Adapter.csproj" Kind="Adapter" TiaReleaseKey="18" />
     <TiaReleaseProject Include="$(_TiaReleaseRoot)src/PlcWorker/TiaMcp.PlcWorker.csproj" Kind="Worker" TiaReleaseKey="18" />
-    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/V19/Adapter.19.csproj" Kind="Adapter" TiaReleaseKey="19" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/TiaMcp.Adapter.csproj" Kind="Adapter" TiaReleaseKey="19" />
     <TiaReleaseProject Include="$(_TiaReleaseRoot)src/PlcWorker/TiaMcp.PlcWorker.csproj" Kind="Worker" TiaReleaseKey="19" />
-    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/V20/Adapter.20.csproj" Kind="Adapter" TiaReleaseKey="20" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/TiaMcp.Adapter.csproj" Kind="Adapter" TiaReleaseKey="20" />
     <TiaReleaseProject Include="$(_TiaReleaseRoot)src/PlcWorker/TiaMcp.PlcWorker.csproj" Kind="Worker" TiaReleaseKey="20" />
-    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/V21/Adapter.21.csproj" Kind="Adapter" TiaReleaseKey="21" />
+    <TiaReleaseProject Include="$(_TiaReleaseRoot)src/Adapters/TiaMcp.Adapter.csproj" Kind="Adapter" TiaReleaseKey="21" />
     <TiaReleaseProject Include="$(_TiaReleaseRoot)src/PlcWorker/TiaMcp.PlcWorker.csproj" Kind="Worker" TiaReleaseKey="21" />
   </ItemGroup>
 

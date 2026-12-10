@@ -541,17 +541,19 @@ public sealed class ReadOnlySourceContracts
     [InlineData("V18", true, false)] [InlineData("V19", true, true)] [InlineData("V20", true, true)] [InlineData("V21", true, true)]
     public void SupplementaryReleaseSymbols(string release, bool watch, bool technology)
     {
-        var project = Directory.EnumerateFiles(Path.Combine(Root, "src/Adapters", release), "*.csproj").Single();
-        var constants = DefineConstants(project).Split(';');
+        // The labels are the former version folders; each maps to its release key of the single adapter project.
+        string key = release switch { "V14Sp1" => "14sp1", "V15_1" => "15.1", _ => release[1..] };
+        var constants = DefineConstants(Path.Combine(Root, "src/Adapters/TiaMcp.Adapter.csproj"), "-p:TiaReleaseKey=" + key).Split(';');
         Assert.Equal(watch, constants.Contains("PLC_WATCH_READ")); Assert.Equal(technology, constants.Contains("PLC_TECH_GROUP_READ"));
     }
 
     // The same MSBuild evaluation as the release tool's TiaFeatures.Evaluate, without referencing the release tool project:
     // building that reference rewrote the running release tool's output during the release pipeline (locked BuildCommon.dll).
-    private static string DefineConstants(string project)
+    private static string DefineConstants(string project, params string[] properties)
     {
         var start = new System.Diagnostics.ProcessStartInfo("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, WorkingDirectory = Root };
-        foreach (var argument in new[] { "msbuild", project, "-nologo", "-getProperty:DefineConstants", "-p:Configuration=Release" }) start.ArgumentList.Add(argument);
+        foreach (var argument in new[] { "msbuild", project, "-nologo", "-getProperty:DefineConstants", "-p:Configuration=Release" }.Concat(properties))
+            start.ArgumentList.Add(argument);
         var process = ProcessDeadline.Capture(start, 120000);
         string output = process.StandardOutput;
         Assert.True(process.ExitCode == 0, project + " evaluation failed: " + process.StandardError);

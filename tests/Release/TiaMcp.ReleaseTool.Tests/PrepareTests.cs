@@ -340,13 +340,16 @@ public sealed class PrepareTests
             Assert.All(modules, module => Assert.StartsWith(module.ApiName + ", Version=", module.ExpectedIdentity, StringComparison.Ordinal));
             Assert.Equal(release.Key == "21" ? 13 : 1, modules.Count);
         }
-        // Each adapter project keeps its own key and takes everything else from the matrix.
-        foreach (var row in TiaReleaseMatrix.Projects(root).Where(row => row.Kind == "Adapter"))
+        // The single adapter project derives its key from TiaReleaseKey and takes everything else from the matrix.
+        var adapterRows = TiaReleaseMatrix.Projects(root).Where(row => row.Kind == "Adapter").ToArray();
+        Assert.Equal(releases.Select(row => row.Key), adapterRows.Select(row => row.Key));
+        foreach (var row in adapterRows)
         {
-            var release = XDocument.Load(Path.Combine(root, Path.GetDirectoryName(row.Path)!, "Release.props"));
-            Assert.Equal(row.Key, release.Descendants("AdapterReleaseKey").Single().Value);
-            Assert.Empty(release.Descendants("AdapterApi"));
-            Assert.EndsWith("eng/msbuild/TiaReleases.props", (string?)release.Descendants("Import").Single().Attribute("Project"), StringComparison.Ordinal);
+            Assert.Equal("src/Adapters/TiaMcp.Adapter.csproj", row.Path);
+            var project = XDocument.Load(Path.Combine(root, row.Path));
+            Assert.Equal("$(TiaReleaseKey)", project.Descendants("AdapterReleaseKey").Single().Value);
+            Assert.Empty(project.Descendants("AdapterApi"));
+            Assert.EndsWith("eng/msbuild/TiaReleases.props", (string?)project.Descendants("Import").First().Attribute("Project"), StringComparison.Ordinal);
         }
     }
 
@@ -372,15 +375,31 @@ public sealed class PrepareTests
     }
 
     [Fact]
+    public void BuildSolutionsCompilesTheEightAdapterRowsWithTheSolutionProperties()
+    {
+        // The solution holds the adapter project once (release 21); build-solutions adds the traversal's eight adapter rows.
+        string[] properties = ["-p:NuGetAudit=false", "-p:UseSharedCompilation=false", "-m:1", "-nodeReuse:false", "-p:TiaPublicApiRoot=C:/sdk"];
+        var steps = ReleaseCommands.SolutionAdapterSteps(StaticCheckVectorTests.Root, properties, 6).ToArray();
+        var traversal = Path.Combine(StaticCheckVectorTests.Root, TiaReleaseMatrix.TraversalPath);
+        Assert.Equal(new[] { "release-adapters-restore", "release-adapters" }, steps.Select(step => step.Name));
+        Assert.All(steps, step => Assert.Equal(new[] { "msbuild", traversal }, step.Arguments.Take(2)));
+        Assert.All(steps, step => Assert.All(properties.Where(property => property != "-m:1"), property => Assert.Contains(property, step.Arguments)));
+        string[] Switches(string[] arguments) => arguments.Where(arg => arg.StartsWith("-t:", StringComparison.Ordinal)
+            || arg.StartsWith("-m:", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(new[] { "-t:Restore", "-m:1" }, Switches(steps[0].Arguments));
+        Assert.Equal(new[] { "-t:BuildAdapters", "-m:6" }, Switches(steps[1].Arguments));
+    }
+
+    [Fact]
     public void VersionProjectsAreTheTraversalRowsInTheFormerTableOrder()
     {
         var context = Context(StaticCheckVectorTests.Root);
-        static string Folder(string key) => key switch { "14sp1" => "V14Sp1", "15.1" => "V15_1", _ => "V" + key };
+        // The adapter rows are the single adapter project with the eight keys in matrix order.
         var expected = PlcWorkerFixtures.Keys.SelectMany(key =>
         {
             var api = Path.Combine(context.PublicApiRoot, ReleaseCommands.PlcWorkerApi(key).Directory);
             var properties = $"TiaReleaseKey={key};SiemensEngineeringDirectory={api}";
-            return new[] { new PrepareBuild.Project("Adapter", Path.Combine(context.Root, $"src/Adapters/{Folder(key)}/Adapter.{key}.csproj"), properties),
+            return new[] { new PrepareBuild.Project("Adapter", Path.Combine(context.Root, "src/Adapters/TiaMcp.Adapter.csproj"), properties),
                 new PrepareBuild.Project("Worker", Path.Combine(context.Root, "src/PlcWorker/TiaMcp.PlcWorker.csproj"), properties) };
         });
         Assert.Equal(expected, PrepareBuild.VersionProjects(context));
