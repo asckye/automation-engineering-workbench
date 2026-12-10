@@ -26,7 +26,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "013b15d6bd49324da4d8f8e25a7fd1fa45fadbdf3538f4823afeb502128402fd",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 93,
       "cjk": 15,
       "literal": "\"请使用与已安装 TIA Portal 版本匹配的 TIA MCP 引擎和 Openness API。\"",
@@ -116,7 +116,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "06fd721fcf485173a5585d85f5a50701ff2869bccdf9590aa4d5919158e51557",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 89,
       "cjk": 29,
       "literal": "\"请安装受支持的 TIA Portal 版本并选择 Openness 组件，或将 TiaPortalLocation 设置为安装目录；运行 `tia doctor` 查看详情。\"",
@@ -284,7 +284,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "148c9945ecffc8dd0a6afab99d2add35a53cd1681f2e6acaf96d196c176ccfb7",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 317,
       "cjk": 3,
       "literal": [
@@ -452,7 +452,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "22e2e711e322201cccbcc2f71583e1264a630a6e1d81c02ca6f73490d315859c",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 317,
       "cjk": 4,
       "literal": "\"未检测到\"",
@@ -1032,7 +1032,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "42bf4e1a9455feb0fba2795dfb866cd3a6d5f1ddc7f71a8bf01a3bfc6a71ad0a",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 286,
       "cjk": 4,
       "literal": [
@@ -1120,7 +1120,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "4670053fcda0268cb7f75053ea01ef9d1bb4891ad625099a4942439154880634",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 78,
       "cjk": 14,
       "literal": "\"请运行 `tia doctor` 检查 TIA Openness 安装并查看修复步骤。\"",
@@ -1390,7 +1390,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "5b49780dda9b99d721a4787bbd1e5a3b6ade1f8d9ee7aff3223a255b776d2f2b",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 80,
       "cjk": 20,
       "literal": "\"请修复与 TIA Portal 版本匹配的 Openness 安装，并确认相应 PublicAPI 文件完整。\"",
@@ -1550,7 +1550,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "674bc8283315ec4f9b9a36f9a34e416e95ddc8ad1ac88ba37cfc5113e03b0a25",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 220,
       "cjk": 2,
       "literal": "\"TIA Portal 安装\"",
@@ -1730,7 +1730,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "7319ad5114c621d15cfff975ef0fb92e3eaf36bdf6f7e76db5430392b397b25e",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 246,
       "cjk": 4,
       "literal": "\"原因未知\"",
@@ -1770,7 +1770,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "7685eff466519cd3729c923abbf3475423c890299e47696786e0d2aa6dad5366",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 357,
       "cjk": 11,
       "literal": "\"文件未被 Windows 标记为网络来源 (MOTW)\"",
@@ -1780,7 +1780,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "776d3fec8c0091c8ddccaca1e058fd59c434d51207942c9de4cfc9148671009c",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 359,
       "cjk": 8,
       "literal": [
@@ -2036,7 +2036,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "8cdfb7a6c000bb7517526e3d3d643cae5a3e4fa846bdca40d9a5307502ae7ca7",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 292,
       "cjk": 14,
       "literal": "\"请使用 TiaMcp.FoundationHost.exe doctor --release-key <发布键> 选择受支持的版本。\"",
@@ -2186,7 +2186,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "97740d562c05b05412c069574b4c35e92332af1f8ac1f44286d755e767a09349",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 286,
       "cjk": 6,
       "literal": "\"，本机版本未知\"",
@@ -2246,7 +2246,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "9cf180573cdac9ca72fbd838a35d3acc534a1ac77750df29e6f526560d8c0c1b",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 225,
       "cjk": 27,
       "literal": [
@@ -2284,7 +2284,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "9f8176d023a5ea5b679a069f61a76173f63022c52f2b4e15159b2dee1e0e926e",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 244,
       "cjk": 4,
       "literal": "\"Openness 编程接口 DLL\"",
@@ -2374,7 +2374,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "a76ca02b2bc5149c9f7d6b4e47c823bbbce973e31188990538414f643685baea",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 359,
       "cjk": 16,
       "literal": "\"引擎目录下的文件没有网络来源标记\"",
@@ -2584,7 +2584,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "b94ac25ede0af64103809390e1deb4b800c52d3a4f7aa09de92ae3321735515f",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 246,
       "cjk": 4,
       "literal": "\"无法解析——\"",
@@ -2644,7 +2644,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "be6b55c9e83e08589d880ded869d31e643dc4d3d2e0a0384bac056ca32921061",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 317,
       "cjk": 6,
       "literal": [
@@ -2662,7 +2662,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "c28b2f1988a3e9a3112716aec0cebbf27f6ce69c89f7011057c66cbb26a4aec2",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 286,
       "cjk": 5,
       "literal": [
@@ -2720,7 +2720,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "c8a664bcb535efdfbfe74eb10d6a1e4b65e904630569c58615e0bb51d7f1843c",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 284,
       "cjk": 7,
       "literal": "\"引擎 exe 与 TIA 版本匹配\"",
@@ -3030,7 +3030,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "daeb029088de0468fe15251849cf3a203aee56e3d2df3b12796479961b134ecf",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 222,
       "cjk": 21,
       "literal": "\"未检测到 TIA Portal（注册表 / TiaPortalLocation 环境变量 / 默认安装目录都查过了）\"",
@@ -3130,7 +3130,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "e45ce0abec2fee76af12766446c8431947e224bcb051a9aede8c016cdb7dc9c4",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 222,
       "cjk": 3,
       "literal": [
@@ -3168,7 +3168,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "e56f01729bf896e7a607b8261a6cfb4e1f7c1676a9d2c69daaca64cc7e061f40",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 76,
       "cjk": 26,
       "literal": "\"请将当前 Windows 用户添加到本机“Siemens TIA Openness”组，注销并重新登录，然后重启 MCP 客户端。\"",
@@ -3208,7 +3208,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "e91d7df0397ba9b32ac14d586d7dc5049b647592875360907cd1ed67205b12f7",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 361,
       "cjk": 5,
       "literal": "\"用 PowerShell 解除阻止：  \"",
@@ -3248,7 +3248,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "ebb015dbee80fa3955d5603d26ff56eceed4a8429e578d910c483e5f91d04f78",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 246,
       "cjk": 3,
       "literal": "\"可解析：\"",
@@ -3496,7 +3496,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "fce26b764d87a3537a1d28b9586b88453231b3d82f4dbd1fdebd7828096f72b8",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 319,
       "cjk": 10,
       "literal": "\"安装 .NET Framework 4.8 运行时（Windows 10 1903 及以上、Windows 11 自带）。\"",

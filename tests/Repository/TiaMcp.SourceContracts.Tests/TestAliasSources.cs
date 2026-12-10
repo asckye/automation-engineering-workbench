@@ -64,6 +64,19 @@ public sealed class TestAliasSources
         }
     }
 
+    // ARCH-TAIL-1b: a source that one referenced project owns lives in that project and is compiled once.
+    [Fact]
+    public void Single_owner_sources_live_in_their_owning_project()
+    {
+        string[] gui = CompiledSources("src/Workbench/App/TiaOpenness.Gui.csproj");
+        Assert.Contains("src/Workbench/Core/Environment/WindowsFirewallRule.cs", CompiledSources("src/Workbench/Core/TiaOpenness.Core.csproj"));
+        Assert.DoesNotContain(gui, path => path.EndsWith("/WindowsFirewallRule.cs", StringComparison.Ordinal));
+        Assert.Contains("src/Logic/ModelContextProtocol/ToolUsageCatalog.cs", CompiledSources("src/Logic/TiaMcp.Logic.csproj"));
+        foreach (string moved in new[] { "ToolUsageCatalog.cs", "ToolUsageData.json", "WindowsFirewallRule.cs" })
+            Assert.False(File.Exists(Path.Combine(Root, "src/Shared", moved)), moved);
+        Assert.False(Directory.Exists(Path.Combine(Root, "src/Shared/Host")));
+    }
+
     // ARCH-5D-4: the remaining aliases are fixture families (one test process needs two builds of the same type names, which is what
     // extern alias is for) plus the product alias plcsim. The set only shrinks: a new alias needs the maintainer's approval.
     private static readonly string[] AllowedAliasDeclarations =

@@ -794,61 +794,7 @@
     },
     {
       "rule": "CA1416",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
-      "line": 130,
-      "column": 40,
-      "endLine": 130,
-      "endColumn": 78,
-      "message": "This call site is reachable on all platforms. \u0027IdentityReference.Value\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaMcpServer . Runtime/EnvironmentDoctor/CurrentUserInOpennessGroup( )",
-      "anchor": "sid . Translate ( typeof ( NTAccount ) ) . Value ",
-      "fingerprint": "389b9869f86951687b978f54d15e514f3c87fbae10f37c7899530747bf765ab7",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
-        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
-      "line": 123,
-      "column": 39,
-      "endLine": 123,
-      "endColumn": 67,
-      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.GetCurrent()\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaMcpServer . Runtime/EnvironmentDoctor/CurrentUserInOpennessGroup( )",
-      "anchor": "WindowsIdentity . GetCurrent ( ) ",
-      "fingerprint": "6dbc60ff4f50643c2235e83f60fd2db320c16f7382e3d5d86934cb0d992136d7",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
-        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
-      "line": 130,
-      "column": 40,
-      "endLine": 130,
-      "endColumn": 72,
-      "message": "This call site is reachable on all platforms. \u0027IdentityReference.Translate(Type)\u0027 is only supported on: \u0027windows\u0027.",
-      "member": "TiaMcpServer . Runtime/EnvironmentDoctor/CurrentUserInOpennessGroup( )",
-      "anchor": "sid . Translate ( typeof ( NTAccount ) ) ",
-      "fingerprint": "b1d1e7487f6d9ce6e3340a5e8830d732ca26ac08c27b543408529a5cd0e3b25e",
-      "reason": "windows-platform-boundary",
-      "retirement": "",
-      "contexts": [
-        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
-        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
-      ]
-    },
-    {
-      "rule": "CA1416",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 125,
       "column": 25,
       "endLine": 125,
@@ -856,7 +802,7 @@
       "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.Groups\u0027 is only supported on: \u0027windows\u0027.",
       "member": "TiaMcpServer . Runtime/EnvironmentDoctor/CurrentUserInOpennessGroup( )",
       "anchor": "identity . Groups ",
-      "fingerprint": "d9a959e23c18af5c073c07791e974b78e2f2a14657d31433042891ddc043779c",
+      "fingerprint": "740b56b7acc4be98cc283312899d65e03dec58c017b90fddd3266f7e8cc38fb0",
       "reason": "windows-platform-boundary",
       "retirement": "",
       "contexts": [
@@ -866,7 +812,7 @@
     },
     {
       "rule": "CA1416",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 126,
       "column": 41,
       "endLine": 126,
@@ -874,7 +820,61 @@
       "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.Groups\u0027 is only supported on: \u0027windows\u0027.",
       "member": "TiaMcpServer . Runtime/EnvironmentDoctor/CurrentUserInOpennessGroup( )",
       "anchor": "identity . Groups ",
-      "fingerprint": "d9a959e23c18af5c073c07791e974b78e2f2a14657d31433042891ddc043779c",
+      "fingerprint": "740b56b7acc4be98cc283312899d65e03dec58c017b90fddd3266f7e8cc38fb0",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
+        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Shared/EnvironmentDoctor.cs",
+      "line": 130,
+      "column": 40,
+      "endLine": 130,
+      "endColumn": 78,
+      "message": "This call site is reachable on all platforms. \u0027IdentityReference.Value\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcpServer . Runtime/EnvironmentDoctor/CurrentUserInOpennessGroup( )",
+      "anchor": "sid . Translate ( typeof ( NTAccount ) ) . Value ",
+      "fingerprint": "7460e785e3b5dd6189ef0ac3adfe1bee77bbb85fcbf3eceab69816ff781e0dfc",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
+        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Shared/EnvironmentDoctor.cs",
+      "line": 123,
+      "column": 39,
+      "endLine": 123,
+      "endColumn": 67,
+      "message": "This call site is reachable on all platforms. \u0027WindowsIdentity.GetCurrent()\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcpServer . Runtime/EnvironmentDoctor/CurrentUserInOpennessGroup( )",
+      "anchor": "WindowsIdentity . GetCurrent ( ) ",
+      "fingerprint": "da386bb3820e4753bdadb06c5d38c287ccbb3b51da6689dd1ea846621ea93206",
+      "reason": "windows-platform-boundary",
+      "retirement": "",
+      "contexts": [
+        "ordinary|src/ToolPipeline/TiaMcp.ToolPipeline.csproj|net10.0|DEBUG,NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,TIA_ENGINE_HOST,TRACE",
+        "ordinary|tests/FoundationHost/TiaMcp.Engine.Tests/TiaMcp.Engine.Tests.csproj|net10.0|NET,NET10_0,NET10_0_OR_GREATER,NET5_0_OR_GREATER,NET6_0_OR_GREATER,NET7_0_OR_GREATER,NET8_0_OR_GREATER,NET9_0_OR_GREATER,NETCOREAPP,NETCOREAPP1_0_OR_GREATER,NETCOREAPP1_1_OR_GREATER,NETCOREAPP2_0_OR_GREATER,NETCOREAPP2_1_OR_GREATER,NETCOREAPP2_2_OR_GREATER,NETCOREAPP3_0_OR_GREATER,NETCOREAPP3_1_OR_GREATER,RELEASE,TRACE"
+      ]
+    },
+    {
+      "rule": "CA1416",
+      "path": "src/Shared/EnvironmentDoctor.cs",
+      "line": 130,
+      "column": 40,
+      "endLine": 130,
+      "endColumn": 72,
+      "message": "This call site is reachable on all platforms. \u0027IdentityReference.Translate(Type)\u0027 is only supported on: \u0027windows\u0027.",
+      "member": "TiaMcpServer . Runtime/EnvironmentDoctor/CurrentUserInOpennessGroup( )",
+      "anchor": "sid . Translate ( typeof ( NTAccount ) ) ",
+      "fingerprint": "f01146f1fc3ec6e92dfa5bacc38307107f5e875dc827668e4f9f738c743f228d",
       "reason": "windows-platform-boundary",
       "retirement": "",
       "contexts": [
@@ -2909,7 +2909,7 @@
     },
     {
       "rule": "CA5392",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 357,
       "column": 36,
       "endLine": 357,
@@ -2917,7 +2917,7 @@
       "message": "The method CloseHandle didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
       "member": "TiaMcpServer . Runtime/EnvironmentDoctor/CloseHandle( IntPtr hObject )",
       "anchor": "CloseHandle ",
-      "fingerprint": "14e1d7fd0b0862265898d6207588fc0b560ffcd6912508ce19042488b97af539",
+      "fingerprint": "cc185c14fefbeb498c05e1417e2987a55d40315d9d818bd42c1ea96e8be0577d",
       "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
       "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
       "contexts": [
@@ -2933,7 +2933,7 @@
     },
     {
       "rule": "CA5392",
-      "path": "src/Shared/Host/EnvironmentDoctor.cs",
+      "path": "src/Shared/EnvironmentDoctor.cs",
       "line": 353,
       "column": 38,
       "endLine": 353,
@@ -2941,7 +2941,7 @@
       "message": "The method CreateFileW didn\u0027t use DefaultDllImportSearchPaths attribute for P/Invokes.",
       "member": "TiaMcpServer . Runtime/EnvironmentDoctor/CreateFileW( string lpFileName , uint dwDesiredAccess , uint dwShareMode , IntPtr lpSecurityAttributes , uint dwCreationDisposition , uint dwFlagsAndAttributes , IntPtr hTemplateFile )",
       "anchor": "CreateFileW ",
-      "fingerprint": "6ec84d84b5743cf2c4a068e8c3a7756e3bb65c1b3899cdae5107e1cd616fb524",
+      "fingerprint": "9128cb81406ef275ed8dc7cd48ebecff7b41cd2036347e239d1899f0c6f6700a",
       "reason": "existing P/Invoke: declared before this rule was enabled; recorded once under maintainer decision D1",
       "retirement": "after beta.4: add DefaultDllImportSearchPaths to each declaration",
       "contexts": [

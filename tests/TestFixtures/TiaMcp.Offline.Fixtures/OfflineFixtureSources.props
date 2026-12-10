@@ -27,7 +27,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Tools/Hardware/HardwareNetworkTools.Contract.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Tools/Hardware/HardwareServicesPortService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Tools/Hardware/HardwareToolContract.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/Host/EnvironmentDoctor.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/EnvironmentDoctor.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Pipeline/McpServer.Batch.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Pipeline/McpServer.ExportFailure.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Pipeline/McpServer.ToolBridge.cs" />

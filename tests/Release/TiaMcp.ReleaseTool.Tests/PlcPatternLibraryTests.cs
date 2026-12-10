@@ -102,7 +102,7 @@ public sealed class PlcPatternLibraryTests
     {
         var generated = ToolUsageGenerator.Generate(Root);
         Assert.Equal(Encode(ToolUsageGenerator.Generate(Root, [])), Encode(generated));
-        Assert.Equal(File.ReadAllBytes(Path.Combine(Root, "src/Shared/ToolUsageData.json")), Encoding.UTF8.GetBytes(Encode(generated)));
+        Assert.Equal(File.ReadAllBytes(Path.Combine(Root, ToolUsageGenerator.Output)), Encoding.UTF8.GetBytes(Encode(generated)));
         Assert.DoesNotContain(generated["languages"]!.AsArray(), l => Text(l!["id"]) == "plc-pattern");
         Assert.DoesNotContain(generated["examples"]!.AsArray(), e => Text(e!["id"]).StartsWith("pattern/", StringComparison.Ordinal));
     }

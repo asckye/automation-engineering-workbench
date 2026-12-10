@@ -163,7 +163,7 @@
 | Foundation 适配器 | `src/Adapters/Native/`、`src/Adapters/Policy/`、`src/Adapters/build/Adapter.Sources.props` |
 | 版本目录与编译特性 | `src/Core/Protocol/Locations/TiaVersionCatalog.cs`、`eng/msbuild/TiaFeatures.props`、`eng/msbuild/TiaPublicApi.props` |
 | V4 信封、错误、计划 | `src/Core/Protocol/V4/` |
-| 工具分类、执行位置、档案、用法 | `src/Logic/ModelContextProtocol/ToolTaxonomy.cs`、`ToolMetadata.cs`、`ToolExecution.cs`、`ToolProfiles.resx`；`src/Shared/ToolUsageCatalog.cs` |
+| 工具分类、执行位置、档案、用法 | `src/Logic/ModelContextProtocol/ToolTaxonomy.cs`、`ToolMetadata.cs`、`ToolExecution.cs`、`ToolProfiles.resx`；`src/Logic/ModelContextProtocol/ToolUsageCatalog.cs` |
 | 安装布局与数据目录 | `src/Core/Protocol/Locations/BundleLayout.cs`、`src/Core/Protocol/Locations/DataLocations.cs` |
 | 审批 | `src/Shared/ApprovalPipe.cs`、`ApprovalProtocol.cs`；`src/Core/Protocol/Settings/ApprovalSettings.cs`；工作台 `src/Workbench/App/Services/ApprovalService.cs` |
 | 审计链与调用日志 | `src/Core/Protocol/Audit/`（`AuditLog.cs`、`AuditInvocation.cs`、`AuditCli.cs`）、`src/Shared/InvocationJournal.cs`、`src/Core/Protocol/Locations/JournalRetention.cs`、`eng/native-call-weaver` |

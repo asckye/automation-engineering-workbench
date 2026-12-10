@@ -21,6 +21,5 @@
   <ItemGroup><ProjectReference Include="../../Core/Protocol/TiaMcp.Core.Protocol.csproj" /></ItemGroup>
   <ItemGroup>
     <Compile Include="../../Shared/OpennessEnvironment.cs" Link="Configuration/OpennessEnvironment.cs" />
-    <Compile Include="../../Shared/WindowsFirewallRule.cs" Link="Configuration/WindowsFirewallRule.cs" />
   </ItemGroup>
 </Project>

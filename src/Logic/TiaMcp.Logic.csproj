@@ -37,9 +37,8 @@
     <Compile Include="../Shared/ProductReleaseVersion.cs" Link="Shared/ProductReleaseVersion.cs" />
     <Compile Include="../Shared/DeliveryPackage.cs" Link="Shared/DeliveryPackage.cs" />
     <Compile Include="../Shared/CallJournalPayload.cs" Link="Shared/CallJournalPayload.cs" />
-    <Compile Include="../Shared/ToolUsageCatalog.cs" Link="Shared/ToolUsageCatalog.cs" />
     <Compile Include="../Shared/ImportDependencyPlanner.cs" Link="Generation/Ordering/ImportDependencyPlanner.cs" />
-    <EmbeddedResource Include="../Shared/ToolUsageData.json" LogicalName="TiaMcp.ToolUsage.json" />
+    <EmbeddedResource Include="ModelContextProtocol/ToolUsageData.json" LogicalName="TiaMcp.ToolUsage.json" />
     <EmbeddedResource Include="Exchange/IoListText.json" LogicalName="TiaMcp.Exchange.IoListText.json" />
     <EmbeddedResource Include="ModelContextProtocol/ToolSearchTerms.json" LogicalName="TiaMcp.ToolSearchTerms.json" />
   </ItemGroup>

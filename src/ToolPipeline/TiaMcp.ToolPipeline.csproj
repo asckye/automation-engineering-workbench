@@ -15,7 +15,7 @@
     <PackageReference Include="ModelContextProtocol" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
     <Compile Include="../Host/Pipeline/**/*.cs;../Host/Tools/**/*.cs" Link="Host/%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="../Shared/Host/EnvironmentDoctor.cs" Link="ToolPipeline/EnvironmentDoctor.cs" />
+    <Compile Include="../Shared/EnvironmentDoctor.cs" Link="ToolPipeline/EnvironmentDoctor.cs" />
     <Compile Include="../Shared/UnifiedHmiPropertyPolicy.cs" Link="ToolPipeline/UnifiedHmiPropertyPolicy.cs" />
     <Compile Include="../Shared/InvocationJournal.cs" Link="Shared/InvocationJournal.cs" />
     <Compile Include="../Shared/CallJournalPayload.cs" Link="Shared/CallJournalPayload.cs" />

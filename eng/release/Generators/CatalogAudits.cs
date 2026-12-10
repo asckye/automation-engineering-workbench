@@ -116,7 +116,7 @@ internal static class CatalogAudits
     internal static JsonObject Usage(string root, string? inputsRoot = null, string? recordsPath = null)
     {
         var input = inputsRoot ?? Path.Combine(root, "bin-build"); var matrix = Read(root, "manifest/version-tools.json")["releases"]!.AsObject();
-        var source = "src/Shared/ToolUsageData.json"; var catalog = Read(root, source);
+        var source = ToolUsageGenerator.Output; var catalog = Read(root, source);
         if (recordsPath is not null)
         {
             // The remaining Python STDIO capturers emit one receipt per release.
@@ -172,7 +172,12 @@ internal static class CatalogAudits
         }
         Require(Set(releases.Select(p => p.Key)).SetEquals(matrix.Select(p => p.Key)), "Usage release coverage differs"); var union = Set(matrix.SelectMany(p => Strings(p.Value!["tools"]))); Require(union.SetEquals(catalog["tools"]!.AsObject().Select(p => p.Key)), "Missing or obsolete usage mapping");
         return new JsonObject { ["basis"] = "Actual MCP tools/list and GetToolUsage responses for every tool/operation on all eight releases. Parameterized calls, input origins, result contracts, language files, sequence calls and source hashes checked. Allowlisted in-memory call examples execute on every release; target-bound native example operations NOT executed.",
-            ["catalogSha256"] = Hash(Encoding.UTF8.GetBytes(Source(root, "src/Shared/ToolUsageData.json"))), ["uniqueTools"] = union.Count, ["documents"] = catalog["documents"]!.AsArray().Count, ["versionToolPairs"] = matrix.Sum(p => p.Value!["toolCount"]!.GetValue<int>()), ["offlineCallExecutions"] = releases.Sum(p => p.Value!["offlineCallExamplesExecuted"]!.AsArray().Count), ["indexedExampleBlocksOrMethods"] = catalog["documents"]!.AsArray().Sum(d => d!["examples"]!.AsArray().Count), ["programmingExamples"] = catalog["examples"]!.AsArray().Count, ["callSequences"] = catalog["sequences"]!.AsArray().Count,
+            ["catalogSha256"] = Hash(Encoding.UTF8.GetBytes(Source(root, ToolUsageGenerator.Output))),
+            ["uniqueTools"] = union.Count, ["documents"] = catalog["documents"]!.AsArray().Count,
+            ["versionToolPairs"] = matrix.Sum(p => p.Value!["toolCount"]!.GetValue<int>()),
+            ["offlineCallExecutions"] = releases.Sum(p => p.Value!["offlineCallExamplesExecuted"]!.AsArray().Count),
+            ["indexedExampleBlocksOrMethods"] = catalog["documents"]!.AsArray().Sum(d => d!["examples"]!.AsArray().Count),
+            ["programmingExamples"] = catalog["examples"]!.AsArray().Count, ["callSequences"] = catalog["sequences"]!.AsArray().Count,
             ["languages"] = new JsonArray(catalog["languages"]!.AsArray().Select(l => Copy(l!["id"]!)).ToArray()), ["relatedOfficialPatternMappings"] = catalog["tools"]!.AsObject().Count(p => Text(p.Value!["relationship"]) == "related-api-patterns"), ["noDirectVendoredExampleMappings"] = catalog["tools"]!.AsObject().Count(p => Text(p.Value!["relationship"]) == "no-direct-official-example"), ["sources"] = Copy(catalog["sources"]!), ["nativeTiaExecuted"] = false, ["releases"] = releases };
     }
 

@@ -33,7 +33,7 @@
 |---|---|---|---|
 | MCP 客户端与模型 → FoundationHost | 工具调用、参数、批次 | V4 准入与类型化参数；写调用审批；预览不执行 | `src/Core/Protocol/V4/`（信封、错误与校验）、`src/Logic/V4/`（参数准入与宿主行为）、`src/FoundationHost/FoundationTools.cs` |
 | 项目内容、导入文件 → 模型 | 块注释、变量名、导出的 XML 与源 | 作为数据返回，不作为指令执行；写入仍须审批 | 同上 |
-| 宿主机 → 虚拟机中的 HTTP 端点 | MCP over HTTP | 可信局域网或虚拟机仅主机网络；绑定的 IP 字面量与 Host/Origin 校验；防火墙规则只开放本地子网 | `src/FoundationHost/EngineReleaseHost.cs`、`src/FoundationHost/HostOptions.cs`、`src/Shared/WindowsFirewallRule.cs` |
+| 宿主机 → 虚拟机中的 HTTP 端点 | MCP over HTTP | 可信局域网或虚拟机仅主机网络；绑定的 IP 字面量与 Host/Origin 校验；防火墙规则只开放本地子网 | `src/FoundationHost/EngineReleaseHost.cs`、`src/FoundationHost/HostOptions.cs`、`src/Workbench/Core/Environment/WindowsFirewallRule.cs` |
 | FoundationHost ↔ 工作台审批管道 | 待批请求与决定 | 受保护 DACL、拒绝远程客户端、双方核对 SID；宿主生成 nonce；重放请求被拒绝 | `src/Core/Security/LocalPipeSecurity.cs`、`src/Shared/ApprovalPipe.cs` |
 | AI → 工作台控制通道 | 显示、读取、预填 | 同上，另核对工作台映像路径；协议中没有审批操作 | `src/Core/Protocol/WorkbenchControlPipe.cs`、`src/Core/Protocol/WorkbenchControlProtocol.cs`、`src/Workbench/App/WorkbenchControl.cs` |
 | 工作台 ↔ MCP 会话（操作端管道） | 项目页发起的调用 | 同上，另核对映像路径；发起的写调用同样须审批 | `src/Core/Security/OperatorPipe.cs` |
@@ -118,7 +118,7 @@
 - `/mcp/health` 返回版本、发布键和档位；`/mcp/ready` 返回宿主就绪状态。
 - 配置网络时，以提升权限添加只授予当前用户的 URL ACL，并添加只允许本地子网（`LocalSubnet`）的入站防火墙规则；规则对全部网络配置文件生效，含公用网络。
 - 远程客户端使用随包 stdio 中继连接远程 HTTP 端点，中继不添加 HTTP 访问密钥。工具调用可能包含 PLC 或工程凭据。私网、回环和链路本地地址绕过代理，其他地址遵守环境/系统代理及 NO_PROXY。不跟随重定向，不记录 HTTP 异常正文或凭据，不自动重放请求。
-- 实现：`src/FoundationHost/HostOptions.cs`、`EngineReleaseHost.cs`、`HttpRequestBoundary.cs`、`StdioHttpRelay.cs`、`src/Core/Security/HttpEndpoint.cs`、`RemoteProxyPolicy.cs`、`src/Workbench/App/Configuration/ConfigCore.cs`、`src/Shared/WindowsFirewallRule.cs`。
+- 实现：`src/FoundationHost/HostOptions.cs`、`EngineReleaseHost.cs`、`HttpRequestBoundary.cs`、`StdioHttpRelay.cs`、`src/Core/Security/HttpEndpoint.cs`、`RemoteProxyPolicy.cs`、`src/Workbench/App/Configuration/ConfigCore.cs`、`src/Workbench/Core/Environment/WindowsFirewallRule.cs`。
 - 测试：`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Transport/EngineHttpSessionTests.cs`、`HttpHostOptionsTests.cs`、`HttpRequestBoundaryTests.cs`、`HttpRelayTests.cs`、`tests/Studio/TiaOpenness.Gui.Tests/RemoteConfigurationTests.cs`、`tests/Studio/TiaOpenness.Core.Tests/WindowsFirewallRuleTests.cs`。
 
 ### SEC-06 敏感值与诊断信息不外泄

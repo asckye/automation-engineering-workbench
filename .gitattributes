@@ -48,7 +48,7 @@ eng/scripts/diagnostics/campaign/ledger-history.json text eol=lf
 
 # Product generators compare raw UTF-8 bytes on Windows and Ubuntu.
 content/reference/plc-patterns/** text eol=lf
-src/Shared/ToolUsageData.json text eol=lf
+src/Logic/ModelContextProtocol/ToolUsageData.json text eol=lf
 src/Logic/ModelContextProtocol/ToolProfiles.resx text eol=lf
 content/reference/tool-catalog/*.json text eol=lf
 content/reference/version-feature-matrix.json text eol=lf

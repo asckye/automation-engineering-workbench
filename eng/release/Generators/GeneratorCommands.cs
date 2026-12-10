@@ -25,7 +25,7 @@ internal static partial class ReleaseCommands
             case "generate-tool-usage":
                 var usage = ToolUsageGenerator.Generate(root);
                 if (options.Has("Check")) ToolUsageGenerator.ValidateServedExamples(root, usage);
-                outputs = new() { ["src/Shared/ToolUsageData.json"] = CatalogJson.Encode(usage) };
+                outputs = new() { [ToolUsageGenerator.Output] = CatalogJson.Encode(usage) };
                 break;
             case "generate-release-migration": outputs = new() { [ReleaseMigrationGenerator.Output] = ReleaseMigrationGenerator.Render(root) }; break;
             case "audit-version-tools":

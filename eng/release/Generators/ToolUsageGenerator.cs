@@ -9,6 +9,8 @@ namespace TiaMcp.ReleaseTool;
 
 internal static class ToolUsageGenerator
 {
+    internal const string Output = "src/Logic/ModelContextProtocol/ToolUsageData.json";
+
     internal static void ValidateServedExamples(string root, JsonObject usage)
     {
         var runtime = System.Xml.Linq.XDocument.Load(Path.Combine(root, CatalogGenerator.Resource)).Root!.Elements("data")

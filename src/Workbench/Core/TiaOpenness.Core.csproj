@@ -10,7 +10,6 @@
   </ItemGroup>
   <ItemGroup><Compile Include="../../Shared/SessionBehavior.cs" Link="Shared/SessionBehavior.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../../Shared/OpennessEnvironment.cs" Link="Shared/OpennessEnvironment.cs" /></ItemGroup>
-  <ItemGroup><Compile Include="../../Shared/WindowsFirewallRule.cs" Link="Shared/WindowsFirewallRule.cs" /></ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="TiaOpenness.Core.Tests" />
   </ItemGroup>

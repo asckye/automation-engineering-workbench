@@ -2,7 +2,7 @@
 
 Status: Current · Last checked: 2026-12-06, master `2e24e8ab`
 
-[TiaMcp.ToolPipeline](../ToolPipeline/TiaMcp.ToolPipeline.csproj) compiles the MCP pipeline and the generic export-handle tools in [Pipeline](Pipeline) and the host tool sources in `Tools/<domain>/`. It also compiles three files that stay shared with other projects: [EnvironmentDoctor](../Shared/Host/EnvironmentDoctor.cs), [UnifiedHmiPropertyPolicy](../Shared/UnifiedHmiPropertyPolicy.cs) and [StartdriveLogic](../Logic/Siemens/StartdriveLogic.cs).
+[TiaMcp.ToolPipeline](../ToolPipeline/TiaMcp.ToolPipeline.csproj) compiles the MCP pipeline and the generic export-handle tools in [Pipeline](Pipeline) and the host tool sources in `Tools/<domain>/`. It also compiles files that stay shared with other projects: [EnvironmentDoctor](../Shared/EnvironmentDoctor.cs) and [UnifiedHmiPropertyPolicy](../Shared/UnifiedHmiPropertyPolicy.cs) (compiled with different symbols per project), plus [InvocationJournal](../Shared/InvocationJournal.cs), [CallJournalPayload](../Shared/CallJournalPayload.cs) and [ImportDependencyPlanner](../Shared/ImportDependencyPlanner.cs), whose host types differ in name or namespace from the copies in Logic.
 
 [Tools/Hmi](Tools/Hmi) contains the Classic and Unified HMI host tools and their supporting services.
 

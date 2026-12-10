@@ -22,7 +22,7 @@ public sealed class GeneratorTests
                      select PackageMap.Load(Root).ToSource(Text(file!["path"]));
         var paths = inputs.Concat(CatalogGenerator.Generate(Root).Keys).Concat(ToolCountGenerator.Targets)
             .Concat([RealMachineStatusGenerator.Page, RealMachineStatusGenerator.Manifest, ReleaseMigrationGenerator.Output,
-                "src/Shared/ToolUsageData.json", "docs/reference/tool-matrix.md"]).Distinct(StringComparer.Ordinal).ToArray();
+                ToolUsageGenerator.Output, "docs/reference/tool-matrix.md"]).Distinct(StringComparer.Ordinal).ToArray();
         var result = ReviewChangeSet.Git("git", ["check-attr", "-z", "eol", "text", "--", .. paths], Root);
         ProcessRunner.RequireSuccess(result, "Check Git attributes for LF inputs");
         var preserved = result.StandardOutput.Split('\0', StringSplitOptions.RemoveEmptyEntries).Chunk(3)
@@ -284,7 +284,8 @@ public sealed class GeneratorTests
     public void ProductBytesAndLegacyGeneratorNamesRemainReviewable()
     {
         var root = Root; var outputs = CatalogGenerator.Generate(root, legacyNames: true);
-        outputs["src/Shared/ToolUsageData.json"] = Encode(ToolUsageGenerator.Generate(root)); outputs[ReleaseMigrationGenerator.Output] = ReleaseMigrationGenerator.Render(root, legacyNames: true);
+        outputs[ToolUsageGenerator.Output] = Encode(ToolUsageGenerator.Generate(root));
+        outputs[ReleaseMigrationGenerator.Output] = ReleaseMigrationGenerator.Render(root, legacyNames: true);
         foreach (var p in outputs)
         {
             var expected = Source(root, p.Key);
@@ -300,7 +301,13 @@ public sealed class GeneratorTests
     public void GeneratorsUseInvariantFormatting(string culture)
     {
         var old = CultureInfo.CurrentCulture; var oldUi = CultureInfo.CurrentUICulture;
-        try { CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture); CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture); var outputs = CatalogGenerator.Generate(Root); outputs[ReleaseMigrationGenerator.Output] = ReleaseMigrationGenerator.Render(Root); outputs["src/Shared/ToolUsageData.json"] = Encode(ToolUsageGenerator.Generate(Root)); Assert.All(outputs.Values, s => { Assert.DoesNotContain('\r', s); Assert.False(s.StartsWith('\ufeff')); }); Assert.Equal(0, Write(Root, outputs, true)); }
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture); CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            var outputs = CatalogGenerator.Generate(Root); outputs[ReleaseMigrationGenerator.Output] = ReleaseMigrationGenerator.Render(Root);
+            outputs[ToolUsageGenerator.Output] = Encode(ToolUsageGenerator.Generate(Root));
+            Assert.All(outputs.Values, s => { Assert.DoesNotContain('\r', s); Assert.False(s.StartsWith('\ufeff')); }); Assert.Equal(0, Write(Root, outputs, true));
+        }
         finally { CultureInfo.CurrentCulture = old; CultureInfo.CurrentUICulture = oldUi; }
     }
     [Theory]
@@ -755,10 +762,13 @@ public sealed class GeneratorTests
     [Fact]
     public void UsageAuditRequiresEveryToolReleaseAndNoNativeExampleCalls()
     {
-        var matrix = Read(Root, "manifest/version-tools.json")["releases"]!.AsObject(); var catalog = Read(Root, "src/Shared/ToolUsageData.json"); var records = new JsonArray();
+        var matrix = Read(Root, "manifest/version-tools.json")["releases"]!.AsObject(); var catalog = Read(Root, ToolUsageGenerator.Output);
+        var records = new JsonArray();
         foreach (var key in Keys) records.Add(new JsonObject { ["releaseKey"] = key, ["profile"] = "full", ["transport"] = "stdio", ["exampleCallsExecuted"] = false, ["registeredToolCount"] = Copy(matrix[key]!["toolCount"]!), ["checkedToolCount"] = Copy(matrix[key]!["toolCount"]!), ["tools"] = new JsonArray(Strings(matrix[key]!["tools"]).Select(n => (JsonNode)new JsonObject { ["toolName"] = n }).ToArray()), ["offlineCallExamplesExecuted"] = new JsonArray(),
             ["inputSchemas"] = CurrentInputSchemas(key) });
-        var result = CatalogAudits.UsageFromRecords(Root, matrix, catalog, records); Assert.Equal(8, result["releases"]!.AsObject().Count); Assert.Equal(Hash(Encoding.UTF8.GetBytes(Source(Root, "src/Shared/ToolUsageData.json"))), Text(result["catalogSha256"])); Assert.Null(result["releases"]!["21"]!["profile"]);
+        var result = CatalogAudits.UsageFromRecords(Root, matrix, catalog, records); Assert.Equal(8, result["releases"]!.AsObject().Count);
+        Assert.Equal(Hash(Encoding.UTF8.GetBytes(Source(Root, ToolUsageGenerator.Output))), Text(result["catalogSha256"]));
+        Assert.Null(result["releases"]!["21"]!["profile"]);
         records[0]!["exampleCallsExecuted"] = true; Assert.Throws<ReleaseException>(() => CatalogAudits.UsageFromRecords(Root, matrix, catalog, records)); records[0]!["exampleCallsExecuted"] = false;
         records[0]!["checkedToolCount"] = 0; Assert.Throws<ReleaseException>(() => CatalogAudits.UsageFromRecords(Root, matrix, catalog, records)); records[0]!["checkedToolCount"] = Copy(matrix["14sp1"]!["toolCount"]!);
         records.RemoveAt(7); Assert.Throws<ReleaseException>(() => CatalogAudits.UsageFromRecords(Root, matrix, catalog, records));
