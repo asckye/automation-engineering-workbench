@@ -20,8 +20,6 @@ namespace TiaMcp.Adapters
 
         private void Check(bool allowDisconnected = false) => domains.Context.Check(allowDisconnected);
         private EngineeringProject? project => domains.Context.Project;
-        // The per-request SecuritySession still takes the engine (recipe R5).
-        private PlcFoundationEngine Engine => domains.Engine;
         // Owned by EngineeringSteps since ARCH-4B-1.
         private HardwareAddressingReply RunHmiStep(string tool, Func<Dictionary<string, object?>, string> action, bool requiresProject,
             bool writing = true) => domains.Steps.RunHmiStep(tool, action, requiresProject, writing);

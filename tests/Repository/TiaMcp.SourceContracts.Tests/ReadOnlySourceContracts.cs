@@ -41,7 +41,7 @@ public sealed class ReadOnlySourceContracts
         int show = manage.IndexOf("rs.ShowInEditor()", StringComparison.Ordinal);
         Assert.True(mode >= 0 && mode < preview && preview < show);
         Contains(manage, "throw new AdapterPreconditionException", "_session.PortalMode");
-        Contains(Read("src/Adapters/Native/Options/OptionalProductSession.cs"), "_engine.ProjectPortal!.GetCurrentProcess().Mode");
+        Contains(Read("src/Adapters/Native/Options/OptionalProductSession.cs"), "_domains.ProjectLifecycle.ProjectPortal!.GetCurrentProcess().Mode");
     }
 
     [Fact]
@@ -272,7 +272,8 @@ public sealed class ReadOnlySourceContracts
         Contains(guards, "secret = EngineeringCredentialRules.ToSecureString(password!);", "credentials.SetPassword(secret);",
             "internal UmacDelegate? Delegate => secret == null ? null : new UmacDelegate(Fill);", "portal.Authentication += handler;",
             "portal.Authentication -= handler", "e.AuthenticationTypeProvider = AuthenticationTypeProvider.Credentials;", "public void Dispose() => secret?.Dispose();");
-        Contains(engine, "connection.Projects.Open(input, login.Delegate)", "using var login = UmacCredentialsFor(umacUserName, umacPassword, umacUserType, \"umacUserName\");");
+        Contains(engine, "connection.Projects.Open(input, login.Delegate)",
+            "using var login = ProjectLifecycleOperations.UmacCredentialsFor(umacUserName, umacPassword, umacUserType, \"umacUserName\");");
         Contains(lifecycle, "connection.Projects.Retrieve(file, directory, login.Delegate)", "connection.Projects.RetrieveWithUpgrade(file, directory, login.Delegate)");
         Excludes(guards + engine + lifecycle, "WriteLine(password", "umacPassword +", "+ umacPassword", "password +", "UmacPassword +");
         // F17: confirmations are refused by default, notifications logged, Disposed marks the session lost.
@@ -408,8 +409,9 @@ public sealed class ReadOnlySourceContracts
         Contains(Read("src/Adapters/Native/Hmi/HmiSession.cs"), "internal SoftwareContainer? GetSoftwareContainer(string path) => session.GetSoftwareContainer(path);");
         Contains(Read("src/Adapters/Native/Engineering/WorkerFamilyCallbacks.cs"), "ResolveEngineeringSoftwareContainer = path => session.ReadContainer(path);");
         var organisation = Read("src/Adapters/Native/Plc/PlcSessionPort.cs");
-        Contains(organisation, "public SoftwareContainer? GetSoftwareContainer(string path) => engine.ResolveEngineeringSoftwareContainer != null",
-            "? engine.ResolveEngineeringSoftwareContainer(path) as SoftwareContainer : ReadContainer(path);");
+        Contains(organisation,
+            "public SoftwareContainer? GetSoftwareContainer(string path) => domains.HardwareNetwork.ResolveEngineeringSoftwareContainer != null",
+            "? domains.HardwareNetwork.ResolveEngineeringSoftwareContainer(path) as SoftwareContainer : ReadContainer(path);");
         var discovery = EngineSources.BlockAfter(organisation, "internal SoftwareContainer ReadContainer(string path)");
         Contains(discovery, "foreach (var device in project.Devices) Device(device, Array.Empty<string>(), \"devices\");",
             "foreach (var group in project.DeviceGroups) Group(group, Array.Empty<string>(), \"device-groups\", 0);",

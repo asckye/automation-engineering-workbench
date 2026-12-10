@@ -9,19 +9,19 @@ namespace TiaMcp.Adapters.Native.Safety;
 
 internal sealed class SafetyValidationSession
 {
-    private readonly PlcFoundationEngine _engine;
+    private readonly AdapterDomains _domains;
     private readonly SafetyValidationRequest _request;
-    internal SafetyValidationSession(PlcFoundationEngine engine, SafetyValidationRequest request)
+    internal SafetyValidationSession(AdapterDomains domains, SafetyValidationRequest request)
     {
-        _engine = engine;
+        _domains = domains;
         _request = request;
     }
-    internal Siemens.Engineering.Project? CurrentProject => _engine.PlcB5Session.CurrentProject;
-    internal IDisposable AcquireHmiEditAccess() => _engine.PlcB5Session.AcquireHmiEditAccess();
-    internal MasterCopy ExactMasterCopy(string library, string path) => _engine.PlcB5Session.ExactMasterCopy(library, path);
+    internal Siemens.Engineering.Project? CurrentProject => _domains.PlcSession.CurrentProject;
+    internal IDisposable AcquireHmiEditAccess() => _domains.PlcSession.AcquireHmiEditAccess();
+    internal MasterCopy ExactMasterCopy(string library, string path) => _domains.PlcSession.ExactMasterCopy(library, path);
     internal string[] HardwareOwnerPath(object item) => HardwareAddressPrimitives.HardwareOwnerPath(item);
     internal HardwareAddressingReply RunHmiStepTool(string tool, Func<HmiObject, string> action)
-        => _engine.RunHmiStep(tool, values => {
+        => _domains.Steps.RunHmiStep(tool, values => {
             var meta = new HmiObject(values);
             try { return action(meta); }
             finally { foreach (var pair in meta) values[pair.Key] = pair.Value; }

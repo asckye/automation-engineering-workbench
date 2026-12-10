@@ -161,7 +161,7 @@ public sealed class HardwareWriteFailureTests
     public void Not_supported_service_reports_the_status()
     {
         var fixture = NativeFixture();
-        var result = fixture.Engine.RunHmiStep("Fixture", _ => throw new NotSupportedException("Service unavailable."), true, false);
+        var result = fixture.Engine.DomainsForTest.Steps.RunHmiStep("Fixture", _ => throw new NotSupportedException("Service unavailable."), true, false);
         Assert.Equal("NotSupportedOnVersion", result.Meta["status"]);
         Assert.Equal("Service unavailable.", result.Meta["nativeMessage"]);
         Assert.False(result.MayHaveChanged);
@@ -172,7 +172,7 @@ public sealed class HardwareWriteFailureTests
     public void Typed_hmi_refusal_keeps_its_status_and_parameter(bool notFound)
     {
         var fixture = NativeFixture();
-        var result = fixture.Engine.RunHmiStep("Fixture", _ => throw (notFound
+        var result = fixture.Engine.DomainsForTest.Steps.RunHmiStep("Fixture", _ => throw (notFound
             ? AdapterPreconditionException.NotFound("Target absent.", "target")
             : new AdapterPreconditionException("Invalid target.", "target")), true, false);
         Assert.Equal(notFound ? "NotFound" : "InvalidParams", result.Meta["status"]);
@@ -291,7 +291,8 @@ public sealed class HardwareWriteFailureTests
         if (family == "security") security = SyslogUpdate(fixture.Engine, new());
         else if (family == "hardware")
             hardware = fixture.Engine.HardwareNetwork.HardwareManageIoSystem(new[] { "PLC" }, new[] { "CPU" }, "create", dryRun: false);
-        else hardware = fixture.Engine.RunHmiStep("GetHmiProgramInfo", _ => throw new InvalidOperationException("Unbound HMI body must not run."), true);
+        else hardware = fixture.Engine.DomainsForTest.Steps.RunHmiStep("GetHmiProgramInfo",
+            _ => throw new InvalidOperationException("Unbound HMI body must not run."), true);
         Assert.Equal(0, fixture.Portal.ExclusiveCalls);
         var meta = security?.Meta ?? hardware!.Meta;
         Assert.Equal("InvalidState", meta["status"]);
@@ -338,7 +339,7 @@ public sealed class HardwareWriteFailureTests
     {
         var request = new SecurityDeepRequest { Properties = properties, Attributes = attributes ?? new() };
         var adapter = new TiaMcp.Adapters.Native.Security.SecurityDeepAdapter(
-            new TiaMcp.Adapters.Native.Security.SecuritySession(engine, new Dictionary<string, SecurityValidationFault>()), request);
+            new TiaMcp.Adapters.Native.Security.SecuritySession(engine.DomainsForTest, new Dictionary<string, SecurityValidationFault>()), request);
         return adapter.ManageSyslogServers(scope: "plc", action: "update", devicePathJson: new[] { "PLC" }, itemPathJson: new[] { "CPU" }, dryRun: false);
     }
 

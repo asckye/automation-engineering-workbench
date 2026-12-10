@@ -42,7 +42,7 @@ namespace TiaMcp.Adapters
         public Action<Exception, string>? OrganisationLogFailure { get; set; }
 
         private PlcOrganisationAdapter CreateOrganisationAdapter() =>
-            new PlcOrganisationAdapter(EngineeringPlcOrganisationSession ?? new PlcSessionPort(Engine));
+            new PlcOrganisationAdapter(EngineeringPlcOrganisationSession ?? new PlcSessionPort(domains));
 
         private void DispatchOrganisationRequest(PlcSoftwareRequest request, bool dryRun, PlcOrganisationAdapter adapter, PlcSoftwareReply reply)
         {
@@ -93,7 +93,7 @@ namespace TiaMcp.Adapters
                     .ExportPlcWatchTablesToDirectory(request.SoftwarePath, request.FilePath, request.RegexName,
                         request.Kind.Length == 0 ? "watch" : request.Kind, dryRun, request.ExpectedPlanHash); break;
                 case "ListPlcForceTables": reply.Names = adapter.GetPlcForceTables(request.SoftwarePath)?.ToArray(); if (reply.Names == null) reply.Reason =
-                    (EngineeringPlcOrganisationSession ?? new PlcSessionPort(Engine)).AvailablePlcPathsSuffix(); break;
+                    (EngineeringPlcOrganisationSession ?? new PlcSessionPort(domains)).AvailablePlcPathsSuffix(); break;
                 case "SetPlcWatchTableModifyValue": step = adapter
                     .EnsureWatchTableEntry(request.SoftwarePath, request.Path, request.AddressOrValue, request.Value.Text, request.GenerateOption); break;
                 case "ImportPlcWatchTableOffline": step = adapter
@@ -168,7 +168,7 @@ namespace TiaMcp.Adapters
                 break;
                 case "ManagePlcTagDefinition": step = adapter.ManagePlcTagDefinition(request); break;
                 case "GetPlcCrossReferences":
-                    reply.References = new PlcCrossReferences(EngineeringPlcOrganisationSession ?? new PlcSessionPort(Engine))
+                    reply.References = new PlcCrossReferences(EngineeringPlcOrganisationSession ?? new PlcSessionPort(domains))
                         .GetCrossReferences(request.SoftwarePath, request.Path, request.Kind, request.Filter, out var reason, out var queried, request
                             .UnitName, request.UnitKind)
                         ?.ToArray();
@@ -188,7 +188,7 @@ namespace TiaMcp.Adapters
                         .ImportType(request.SoftwarePath, request.GroupPath, request.FilePath, request.Overwrite);
                     else if (request.Action == "importTagTable") {
                         adapter.ImportPlcTagTable(request.SoftwarePath, request.GroupPath, request.FilePath, request.Overwrite); reply.Found = true; }
-                    else if (request.Action == "softwarePath") reply.Message = (EngineeringPlcOrganisationSession ?? new PlcSessionPort(Engine))
+                    else if (request.Action == "softwarePath") reply.Message = (EngineeringPlcOrganisationSession ?? new PlcSessionPort(domains))
                         .SelectPlc(request.SoftwarePath).ExactPath;
                     else if (request.Action == "compile") {
                         var watch = System.Diagnostics.Stopwatch.StartNew();

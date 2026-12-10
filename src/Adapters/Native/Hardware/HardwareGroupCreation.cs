@@ -54,7 +54,7 @@ namespace TiaMcp.Adapters.Hardware
                     "Type group creation failed at '" + prefix + "'. Groups already created (not rolled back): " + "[" + string
                         .Join(",", created.Select(value => Quote((string)value!))) + "]" + ". " + ex.Message);
             }
-            var result = PlcFoundationEngine.HardwareStepMeta(null, true);
+            var result = EngineeringSteps.HardwareStepMeta(null, true);
             foreach (var pair in new Dictionary<string, object?> { ["groupPath"] = string.Join("/", parts),
                 ["dryRun"] = dryRun, ["createdCount"] = created.Count, ["createdPaths"] = created,
                 ["missingPaths"] = missing, ["alreadyExisted"] = missing.Count == 0 }) result[pair.Key] = pair.Value;

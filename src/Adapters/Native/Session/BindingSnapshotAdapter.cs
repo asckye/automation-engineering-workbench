@@ -24,7 +24,7 @@ namespace TiaMcp.Adapters
             catch(Exception) /* swallow(native-fallback): failed binding reads return Unknown instead of claiming a verified project identity */ { return BindingObservation.Unknown("BindingObservationFailed"); }
         }
         private BindingObservation CaptureBindingObservation(BindingProcessObservation? anchor) =>
-            BindingObservationPolicy.Capture(new BoundProjectObservationSource(this),bindingProcesses,anchor);
+            BindingObservationPolicy.Capture(new BoundProjectObservationSource(sessionContext),bindingProcesses,anchor);
 
         // Future serialized lifecycle integration must call before an actual non-preview attempt.
         // This method only observes; it does not attach, mutate, launch, close or dispose anything.
@@ -67,18 +67,18 @@ namespace TiaMcp.Adapters
         }
         private sealed class BoundProjectObservationSource : IBindingProjectObservationSource
         {
-            private readonly PlcFoundationEngine owner;
-            internal BoundProjectObservationSource(PlcFoundationEngine owner) { this.owner=owner; }
+            private readonly OpennessSessionContext context;
+            internal BoundProjectObservationSource(OpennessSessionContext context) { this.context=context; }
             public BindingCachedFields ReadFields()
             {
-                owner.Check();
-                return new BindingCachedFields(owner.portal!=null,owner.project!=null,owner.lifecycle.ProcessId,
-                    owner.lifecycle.ProjectFile,owner.lifecycle.IsLocalSession);
+                context.Check();
+                return new BindingCachedFields(context.Portal!=null,context.Project!=null,context.Binding.ProcessId,
+                    context.Binding.ProjectFile,context.Binding.IsLocalSession);
             }
             public BindingProjectObservation ReadProject()
             {
-                owner.Check();
-                var current=owner.project ?? throw new InvalidOperationException("No bound native project.");
+                context.Check();
+                var current=context.Project ?? throw new InvalidOperationException("No bound native project.");
                 // Already used by ProjectDetails/BindProject: typed properties only, no SDK shape invention.
                 return new BindingProjectObservation(current.Name,current.Path.FullName);
             }

@@ -31,8 +31,6 @@ namespace TiaMcp.Adapters
         // Session-owner state: the flag stays an engine field (the process-loss observer reads it, Q13).
         private bool workerStartedPortal { get => domains.Engine.WorkerStartedPortal; set => domains.Engine.WorkerStartedPortal = value; }
         private IPlcBindingView lifecycle => domains.Context.Binding;
-        // The per-request ProjectMultiuserAdapter still takes the engine (recipe R5).
-        private PlcFoundationEngine Engine => domains.Engine;
         private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
         // Owned by PlcOrganisationOperations since ARCH-4D-3.
         private IPlcOrganisationSession PlcB5Session => domains.PlcOrganisation.PlcB5Session;

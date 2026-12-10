@@ -12,7 +12,7 @@ namespace TiaMcp.Adapters
         {
             var service = plc.GetService<T>();
             if (service != null) return service;
-            var selected = engine.ReadSelection(path);
+            var selected = domains.PlcRead.ReadSelection(path);
             var items = required ? new List<Siemens.Engineering.HW.DeviceItem>() : null;
             var cpu = selected.Context as Siemens.Engineering.HW.DeviceItem;
             for (var item = cpu; item != null;

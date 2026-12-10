@@ -13,7 +13,7 @@ public sealed partial class OptionalProductOperations
         var unavailable = OptionalProductCapabilities
             .Unsupported(ReleaseKey, request.Operation, request.Category, request.Kind, request.Action, request.ExecutionMode, request.Password);
         if (unavailable != null) throw new NotSupportedException(unavailable);
-        var session = new OptionalProductSession(Engine, request);
+        var session = new OptionalProductSession(domains, request);
         try { return ExecuteOptionalProductCore(session, request); }
         catch (Exception error) when (OptionalProductFailures.IsAssemblyLoadFailure(error))
         {

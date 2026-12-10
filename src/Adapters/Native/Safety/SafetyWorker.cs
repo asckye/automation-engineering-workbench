@@ -31,7 +31,7 @@ public sealed partial class SafetyOperations
 #if !SAFETY_GLOBAL_READ
         if (request.Action == "read") throw new NotSupportedException("GlobalSettings getters require V17 or later.");
 #endif
-        var adapter = new SafetyManagementAdapter(new SafetySession(Engine, request));
+        var adapter = new SafetyManagementAdapter(new SafetySession(domains, request));
         switch (request.Operation)
         {
             case "ManageSafetyGlobalSettings": return adapter.ManageSafetyGlobalSettings(request.Action, "{}", request.DryRun);
@@ -58,7 +58,7 @@ public sealed partial class SafetyOperations
                 || (request.Plan.Writes || request.Plan.WritesFile) == dryRun)
             throw new ArgumentException("Conflicting Safety Validation preview mode.");
 #if SAFETY_V21
-        var adapter = new SafetyValidationAdapter(new SafetyValidationSession(Engine, request));
+        var adapter = new SafetyValidationAdapter(new SafetyValidationSession(domains, request));
         switch (request.Operation)
         {
             case "ListSafetyActivationTests": return adapter

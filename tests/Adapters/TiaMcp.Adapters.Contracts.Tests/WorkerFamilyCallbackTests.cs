@@ -22,7 +22,7 @@ public sealed class WorkerFamilyCallbackTests
         Assert.Same(engine.FamilyObject, engine.HardwareDevice.ResolveEngineeringDevice!("Station"));
         Assert.Same(engine.FamilyItem, engine.HardwareDevice.ResolveEngineeringItem!("Station/CPU"));
         Assert.NotNull(engine.HardwareNetwork.ResolveEngineeringSoftwareContainer!("HMI"));
-        Assert.Same(engine.FamilyObject, engine.ResolveEngineeringHmiSoftware!("HMI"));
+        Assert.Same(engine.FamilyObject, engine.DomainsForTest.Steps.ResolveEngineeringHmiSoftware!("HMI"));
         Assert.Equal((engine.FamilyObject, "/Folder/Screen"), engine.Libraries.ResolveEngineeringHmiScreen!("HMI", "/Folder/Screen"));
         Assert.Same(engine.FamilyObject, engine.Libraries.ResolveEngineeringLibraryDevice!("[\"Group\",\"Station\"]"));
         Assert.Same(engine.FamilyItem, engine.Hmi.ResolveUnifiedHmiDeviceItem!("Station/HMI"));
@@ -41,11 +41,11 @@ public sealed class WorkerFamilyCallbackTests
         Assert.Same(engine.FamilyObject, engine.Libraries.RenderEngineeringValue!(engine.FamilyObject));
         Assert.Same(engine.FamilyObject, engine.EngineeringServices.RenderEngineeringReflectionValue!(engine.FamilyObject));
         Assert.Equal("option:package", engine.Libraries.EngineeringLibraryOptionKind!("package"));
-        Assert.Equal("Folder/Subfolder", engine.EngineeringBlockGroupPath!(new Siemens.Engineering.SW.Blocks.PlcBlockGroup()));
+        Assert.Equal("Folder/Subfolder", engine.PlcExchange.EngineeringBlockGroupPath!(new Siemens.Engineering.SW.Blocks.PlcBlockGroup()));
         Assert.Equal("exact/path", engine.PlcOrganisation.PlcB5ResolvedPath!(engine.FamilyObject));
         Assert.Equal("", engine.PlcOrganisation.PlcB5ResolvedPath!(null));
         Assert.Equal("preflight:document", engine.PlcOrganisation.PlcB5DocumentPreflight!("document"));
-        engine.EngineeringRecordExportPath!("output.xml");
+        engine.PlcExchange.EngineeringRecordExportPath!("output.xml");
         Assert.Equal("output.xml", engine.WorkerAnalysisExportPath);
         string output = System.IO.Path.Combine(AppContext.BaseDirectory, "output-" + Guid.NewGuid().ToString("N") + ".aml");
         Assert.Null(Record.Exception(() => engine.HardwareDevice.AdmitHardwareAmlExport!(output)));
@@ -59,7 +59,7 @@ public sealed class WorkerFamilyCallbackTests
         engine.Online.OnlineLog!(0, null, "debug", Array.Empty<object?>());
         Assert.Equal("log:failure", engine.FamilyCalls.Last());
         HmiReadTrace.Lines.Clear();
-        engine.WriteEngineeringHmiTrace!("trace.log", "row");
+        engine.DomainsForTest.Steps.WriteEngineeringHmiTrace!("trace.log", "row");
         Assert.Equal(("trace.log", "row"), Assert.Single(HmiReadTrace.Lines));
     }
 
@@ -69,29 +69,30 @@ public sealed class WorkerFamilyCallbackTests
     {
         var engine = Create(release);
         int calls = 0;
-        var missing = engine.EngineeringStep!("Tool", _ => { calls++; return "unexpected"; });
+        var missing = engine.DomainsForTest.Steps.EngineeringStep!("Tool", _ => { calls++; return "unexpected"; });
         Assert.Equal("Project is null", missing.Message);
         Assert.Equal("InvalidState", missing.Meta["status"]);
         Assert.False((bool)missing.Meta["operationSuccess"]!);
         Assert.Equal(0, calls);
-        var independent = engine.EngineeringServicesStep!("CompareLibraries", false, _ => { calls++; return "read"; });
+        var independent = engine.DomainsForTest.Steps.EngineeringServicesStep!("CompareLibraries", false, _ => { calls++; return "read"; });
         Assert.Equal("read", independent.Message);
         Assert.True((bool)independent.Meta["operationSuccess"]!);
         Bind(engine);
-        var hardware = engine.EngineeringStep!("Hardware", _ => throw new HardwareAddressingException("NotFound", "missing"));
+        var hardware = engine.DomainsForTest.Steps.EngineeringStep!("Hardware", _ => throw new HardwareAddressingException("NotFound", "missing"));
         Assert.Equal("NotFound", hardware.Meta["status"]);
         Assert.False(hardware.OutcomeUnknown);
-        var changed = engine.EngineeringStep!("Write", meta => { meta["mayHaveChanged"] = true; throw new InvalidOperationException("failed after write"); });
+        var changed = engine.DomainsForTest.Steps.EngineeringStep!("Write",
+            meta => { meta["mayHaveChanged"] = true; throw new InvalidOperationException("failed after write"); });
         Assert.True(changed.OutcomeUnknown);
         Assert.False((bool)changed.Meta["operationSuccess"]!);
-        var unknown = engine.EngineeringServicesStep!("Write", true, meta =>
+        var unknown = engine.DomainsForTest.Steps.EngineeringServicesStep!("Write", true, meta =>
         { meta["mayHaveChanged"] = true; meta["writeOutcomeUnknown"] = true; return "unknown"; });
         Assert.True(unknown.OutcomeUnknown);
-        var native = engine.EngineeringStep!("Native", _ => throw new Siemens.Engineering.EngineeringException("native error"));
+        var native = engine.DomainsForTest.Steps.EngineeringStep!("Native", _ => throw new Siemens.Engineering.EngineeringException("native error"));
         Assert.Equal("native message", ((Dictionary<string, object?>)native.Meta["messageData"]!)["text"]);
         Assert.False((bool)native.Meta["apiCallSuccess"]!);
         Assert.Equal(3, engine.ExportFailures);
-        var unavailable = engine.EngineeringStep!("Read", meta => { meta["connectionUnavailable"] = true; return "partial"; });
+        var unavailable = engine.DomainsForTest.Steps.EngineeringStep!("Read", meta => { meta["connectionUnavailable"] = true; return "partial"; });
         Assert.True(unavailable.OutcomeUnknown);
     }
 
@@ -103,29 +104,29 @@ public sealed class WorkerFamilyCallbackTests
         Bind(engine);
         var properties = new List<object?> { "Name" };
         var meta = new Dictionary<string, object?> { ["error"] = "remote connection unavailable", ["appliedProperties"] = properties };
-        engine.HmiReadFault!(meta);
+        engine.DomainsForTest.Steps.HmiReadFault!(meta);
         properties.Add("mutated after recording");
         Assert.True((bool)meta["connectionUnavailable"]!);
         Assert.False(meta.ContainsKey("requiresExplicitRebind"));
-        var snapshot = engine.ReadEngineeringHmiReadFault!()!;
+        var snapshot = engine.DomainsForTest.Steps.ReadEngineeringHmiReadFault!()!;
         Assert.Single((List<object?>)snapshot["appliedProperties"]!);
         snapshot["error"] = "mutated returned fault";
-        Assert.Equal("remote connection unavailable", engine.ReadEngineeringHmiReadFault!()!["error"]);
+        Assert.Equal("remote connection unavailable", engine.DomainsForTest.Steps.ReadEngineeringHmiReadFault!()!["error"]);
         engine.ClearCalls();
         int calls = 0;
-        var following = engine.EngineeringServicesStep!("CompareLibraries", false, _ => { calls++; return "Read completed"; });
+        var following = engine.DomainsForTest.Steps.EngineeringServicesStep!("CompareLibraries", false, _ => { calls++; return "Read completed"; });
         Assert.Equal(1, calls);
         Assert.False(following.OutcomeUnknown);
         Assert.Empty(engine.NativeCalls);
         var project = engine.NewProject("Replacement");
         engine.ProjectLifecycle.ProjectReleased!();
         engine.ProjectLifecycle.ProjectRetrieved!(project);
-        Assert.Null(engine.ReadEngineeringHmiReadFault!());
-        Assert.Equal("read", engine.EngineeringStep!("Tool", _ => "read").Message);
-        var lost = engine.EngineeringStep!("Tool", _ => throw new ObjectDisposedException("Openness handle"));
+        Assert.Null(engine.DomainsForTest.Steps.ReadEngineeringHmiReadFault!());
+        Assert.Equal("read", engine.DomainsForTest.Steps.EngineeringStep!("Tool", _ => "read").Message);
+        var lost = engine.DomainsForTest.Steps.EngineeringStep!("Tool", _ => throw new ObjectDisposedException("Openness handle"));
         Assert.True(lost.OutcomeUnknown);
         Assert.True((bool)lost.Meta["connectionUnavailable"]!);
-        Assert.NotNull(engine.ReadEngineeringHmiReadFault!());
+        Assert.NotNull(engine.DomainsForTest.Steps.ReadEngineeringHmiReadFault!());
     }
 
     [Theory]
@@ -177,11 +178,11 @@ public sealed class WorkerFamilyCallbackTests
         string saved = engine.Hmi.HmiContentToken!("screen", content);
         Assert.NotEqual(replacement, saved);
         engine.EngineeringServices.UpdateEngineeringReflectionLookupPaths!("paths");
-        engine.EngineeringRecordExportPath!("file.xml");
-        engine.HmiReadFault!(new Dictionary<string, object?> { ["error"] = "fault" });
+        engine.PlcExchange.EngineeringRecordExportPath!("file.xml");
+        engine.DomainsForTest.Steps.HmiReadFault!(new Dictionary<string, object?> { ["error"] = "fault" });
         engine.ProjectLifecycle.ProjectReleased!();
         Assert.NotEqual(saved, engine.Hmi.HmiContentToken!("screen", content));
-        Assert.Null(engine.ReadEngineeringHmiReadFault!());
+        Assert.Null(engine.DomainsForTest.Steps.ReadEngineeringHmiReadFault!());
         Assert.Null(engine.EngineeringServices.EngineeringReflectionLookupPaths!());
         Assert.Null(engine.WorkerAnalysisExportPath);
         var plain = new Dictionary<string, object?> { ["elapsedMs"] = 1 };

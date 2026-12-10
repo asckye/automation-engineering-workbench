@@ -27,8 +27,6 @@ namespace TiaMcp.Adapters
         private EngineeringProject? project => domains.Context.Project;
         private EngineeringProject Project() => domains.Context.RequireProject();
         private IPlcBindingView lifecycle => domains.Context.Binding;
-        // The per-request PlcSessionPort still takes the engine (recipe R5).
-        private PlcFoundationEngine Engine => domains.Engine;
         private IPlcOrganisationSession? EngineeringPlcOrganisationSession => domains.PlcOrganisation.EngineeringPlcOrganisationSession;
         // Session-owner identity check; stays an engine member.
         private void RequireProjectIdentity(string expectedProjectFile) => domains.Engine.RequireProjectIdentity(expectedProjectFile);

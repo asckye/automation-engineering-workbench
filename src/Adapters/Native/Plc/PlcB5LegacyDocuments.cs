@@ -179,7 +179,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 ?? throw new PortalException("InvalidState", "No project is open; document export did not run.");
 
             TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,
-                engine.B5ContainerPath(_session.GetSoftwareContainer(softwarePath)), true);
+                domains.PlcOrganisation.B5ContainerPath(_session.GetSoftwareContainer(softwarePath)), true);
             TiaOpenness.Shared.NativeExportPolicy.RequireConsistent("blocks", list.Where(x => !Documents.IsConsistent(x)).Select(Documents.Name), "groupPath");
 
             for (int i = 0; i < list.Count(); i++)

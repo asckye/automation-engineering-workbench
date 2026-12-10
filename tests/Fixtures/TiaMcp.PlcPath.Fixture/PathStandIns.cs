@@ -192,6 +192,8 @@ namespace TiaMcp.Adapters
         public PlcFoundationEngine(string release) => ReleaseKey = release;
         public string ReleaseKey { get; }
         internal (Software Value, string Path) ReadSelection(string path) => (Plc, path);
+        // The linked PlcSessionPort.Paths.cs reads the selection through domains.PlcRead (ARCH-4D-5c); the engine stand-in answers it.
+        internal PlcFoundationEngine PlcRead => this;
         public PlcBlock? ExactBlock(string path) => new PlcSessionPort(this).GetBlock("PLC", path);
         public PlcType? ExactType(string path) => new PlcSessionPort(this).GetType("PLC", path);
         public string GroupPath(PlcBlockGroup group) => new PlcSessionPort(this).GetPlcBlockGroupPath(group);
@@ -217,6 +219,7 @@ namespace TiaMcp.Adapters
     {
         private readonly PlcFoundationEngine engine;
         public PlcSessionPort(PlcFoundationEngine engine) => this.engine = engine;
+        private PlcFoundationEngine domains => engine;
         public string ReleaseKey => engine.ReleaseKey;
         public void VerifyBinding(string tool) { }
         public HardwareAddressingReply RunHmiStepTool(string tool, Func<Dictionary<string, object?>, string> operation)

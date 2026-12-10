@@ -135,7 +135,7 @@ namespace TiaMcp.Adapters.Hardware
                     result["changed"] = true;
                 }
             }
-            foreach (var pair in PlcFoundationEngine.HardwareStepMeta(null, true)) result[pair.Key] = pair.Value;
+            foreach (var pair in EngineeringSteps.HardwareStepMeta(null, true)) result[pair.Key] = pair.Value;
             return result;
         }
     }

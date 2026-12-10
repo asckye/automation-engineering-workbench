@@ -17,7 +17,7 @@ public sealed class TechnologyParameterPortTests
     {
         const string name = "Retain.CtrlParams.Gain";
         var engine = HardwareWriteFailureTests.NativeFixture().Engine;
-        engine.EngineeringServicesStep = (_, _, execute) =>
+        engine.DomainsForTest.Steps.EngineeringServicesStep = (_, _, execute) =>
         {
             var reply = new HardwareAddressingReply();
             reply.Message = execute(reply.Meta);

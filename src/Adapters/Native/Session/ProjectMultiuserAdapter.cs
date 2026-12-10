@@ -13,9 +13,9 @@ namespace TiaMcp.Adapters.Native.Session;
 #if PROJECT_MULTIUSER
 internal sealed class ProjectMultiuserAdapter
 {
-    private readonly PlcFoundationEngine engine;
+    private readonly ProjectLifecycleOperations lifecycle;
     private readonly MultiuserRequest request;
-    internal ProjectMultiuserAdapter(PlcFoundationEngine engine, MultiuserRequest request) { this.engine = engine; this.request = request; }
+    internal ProjectMultiuserAdapter(ProjectLifecycleOperations lifecycle, MultiuserRequest request) { this.lifecycle = lifecycle; this.request = request; }
     private void Validate(string stage)
     {
         if (!request.Faults.TryGetValue(stage, out var error)) return;
@@ -35,8 +35,9 @@ internal sealed class ProjectMultiuserAdapter
         // ---- Multiuser ----
         private ProjectServer ExactProjectServer(string serverName)
         {
-            if (engine.ProjectPortal == null) throw new PortalException(PortalErrorCode.InvalidState, "Connect to TIA first.");
-            var matches = engine.ProjectPortal.ProjectServers.Where(s => string.Equals(s.ServerName, serverName, StringComparison.Ordinal)).Take(2).ToArray();
+            if (lifecycle.ProjectPortal == null) throw new PortalException(PortalErrorCode.InvalidState, "Connect to TIA first.");
+            var matches = lifecycle.ProjectPortal.ProjectServers.Where(s => string.Equals(s.ServerName, serverName, StringComparison.Ordinal)).Take(2)
+                .ToArray();
             if (matches.Length > 1) throw new InvalidOperationException("Ambiguous server alias: " + serverName);
             return matches.SingleOrDefault() ?? throw new PortalException(PortalErrorCode.NotFound, "Exact project server alias not found: " + serverName);
         }
@@ -49,7 +50,7 @@ internal sealed class ProjectMultiuserAdapter
         internal SecurityResult ManageMultiuserSession(string action = "read", string serverName = "", string projectName = "", string protocol = "Https",
                 string host = "", int port = 0,
             string commitComment = "", int offset = 0, int limit = 100, bool confirmChange = false, bool dryRun = true)
-            => engine.RunProjectLifecycleStep("ManageMultiuserSession", meta => {
+            => lifecycle.RunProjectLifecycleStep("ManageMultiuserSession", meta => {
                 try { return Multiuser(meta, action, serverName, projectName, protocol, host, port, commitComment, offset, limit, dryRun); }
                 // commit is excluded: the SDK does not say whether a failed CloseAndCommit committed or closed part of the session,
                 // so its failure keeps the unknown outcome (session reset required).
@@ -70,22 +71,22 @@ internal sealed class ProjectMultiuserAdapter
                 meta["mayHaveChanged"] = false; meta["mayHaveWrittenFiles"] = false;
                 Validate("action");
                 Validate("page");
-                if (engine.ProjectPortal == null) throw new PortalException(PortalErrorCode.InvalidState, "Connect to TIA first.");
+                if (lifecycle.ProjectPortal == null) throw new PortalException(PortalErrorCode.InvalidState, "Connect to TIA first.");
                 meta["action"] = action; meta["dryRun"] = dryRun; meta["mayHaveChanged"] = false;
                 switch (action)
                 {
                     case "read":
                     {
-                        meta["projectServers"] = new HmiArray(engine.ProjectPortal.ProjectServers.Select(s => (object?)HmiScalar.Read(s)).ToArray());
-                        meta["localSessions"] = new HmiArray(engine.ProjectPortal.LocalSessions.Select(s => (object?)s.Project?.Name).ToArray());
-                        meta["boundSessionActive"] = engine.ProjectLocalSession != null;
-                        if (engine.ProjectLocalSession != null)
+                        meta["projectServers"] = new HmiArray(lifecycle.ProjectPortal.ProjectServers.Select(s => (object?)HmiScalar.Read(s)).ToArray());
+                        meta["localSessions"] = new HmiArray(lifecycle.ProjectPortal.LocalSessions.Select(s => (object?)s.Project?.Name).ToArray());
+                        meta["boundSessionActive"] = lifecycle.ProjectLocalSession != null;
+                        if (lifecycle.ProjectLocalSession != null)
                         {
-                            var bound = new HmiObject { ["projectName"] = engine.ProjectLocalSession.Project?.Name };
-                            try { bound["isUpToDate"] = engine.ProjectLocalSession.IsUptoDate(); } catch (Exception ex) {
+                            var bound = new HmiObject { ["projectName"] = lifecycle.ProjectLocalSession.Project?.Name };
+                            try { bound["isUpToDate"] = lifecycle.ProjectLocalSession.IsUptoDate(); } catch (Exception ex) {
                                 bound["isUpToDate"] = null; bound["isUpToDateError"] = ex.GetBaseException().Message; }
 #if PROJECT_MULTIUSER_MARKINGS
-                            Markings markings = engine.ProjectLocalSession.MarkingService.GetMarkings();
+                            Markings markings = lifecycle.ProjectLocalSession.MarkingService.GetMarkings();
                             var all = HardwareGroupOperations.Items(markings.AllMarkings).ToArray();
                             bound["conflictedMarkingCount"] = HardwareGroupOperations.Items(markings.ConflictedMarkings).Count();
                             var rows = Page(all.Select(m => (object?)new HmiObject {
@@ -143,13 +144,13 @@ internal sealed class ProjectMultiuserAdapter
                     }
                     case "connectServer":
                     {
-                        if (engine.ProjectPortal.ProjectServers.Any(s => string.Equals(s.ServerName, serverName, StringComparison.Ordinal)))
+                        if (lifecycle.ProjectPortal.ProjectServers.Any(s => string.Equals(s.ServerName, serverName, StringComparison.Ordinal)))
                             throw new InvalidOperationException("Server alias already configured: " + serverName);
                         var mode = (Protocol)Enum.Parse(typeof(Protocol), protocol);
                         meta["request"] = new HmiObject { ["alias"] = serverName, ["protocol"] = protocol, ["host"] = host, ["port"] = port };
                         if (dryRun) return "Project server connection preview; nothing created.";
                         meta["mayHaveChanged"] = true;
-                        var created = engine.ProjectPortal.ProjectServers.Create(serverName, mode, host, port);
+                        var created = lifecycle.ProjectPortal.ProjectServers.Create(serverName, mode, host, port);
                         meta["apiCallSuccess"] = true; meta["after"] = HmiScalar.Read(created);
                         if (created.ServerName != serverName || created.Host != host || created.Port != port)
                             throw new InvalidOperationException("Server connection created but readback differs.");
@@ -161,24 +162,24 @@ internal sealed class ProjectMultiuserAdapter
                         if (dryRun) return "Project server connection removal preview; nothing changed.";
                         meta["mayHaveChanged"] = true;
                         server.DeleteConnection(); meta["apiCallSuccess"] = true;
-                        if (engine.ProjectPortal.ProjectServers.Any(s => string.Equals(s.ServerName, serverName, StringComparison.Ordinal)))
+                        if (lifecycle.ProjectPortal.ProjectServers.Any(s => string.Equals(s.ServerName, serverName, StringComparison.Ordinal)))
                             throw new InvalidOperationException("DeleteConnection returned but the alias is still configured.");
                         meta["verifiedAbsent"] = true;
                         return "Project server connection removed and verified absent.";
                     }
                     default: // commit
                     {
-                        if (engine.ProjectLocalSession == null)
+                        if (lifecycle.ProjectLocalSession == null)
                             throw new PortalException(PortalErrorCode.InvalidState,
                                 "No bound local session; commit applies only to a multiuser local session opened via OpenSession.");
-                        meta["sessionProject"] = engine.ProjectLocalSession.Project?.Name; meta["commitComment"] = commitComment;
+                        meta["sessionProject"] = lifecycle.ProjectLocalSession.Project?.Name; meta["commitComment"] = commitComment;
                         if (dryRun)
                             return "Commit preview: CloseAndCommit would commit the local session changes to the server AND close the bound session. Nothing " +
                             "executed.";
                         meta["mayHaveChanged"] = true; meta["sessionClosed"] = false;
-                        int committed = engine.ProjectLocalSession.CloseAndCommit(commitComment);
+                        int committed = lifecycle.ProjectLocalSession.CloseAndCommit(commitComment);
                         meta["apiCallSuccess"] = true; meta["nativeResult"] = committed; meta["sessionClosed"] = true;
-                        engine.ProjectReleaseBinding();
+                        lifecycle.ProjectReleaseBinding();
                         return "Local session committed and closed by the native CloseAndCommit; the MCP project binding was cleared. Re-open a session " +
                             "explicitly to continue.";
                     }

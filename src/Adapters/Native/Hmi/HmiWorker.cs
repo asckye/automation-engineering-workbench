@@ -24,7 +24,7 @@ namespace TiaMcp.Adapters
             if (request.DryRun != dryRun) throw new ArgumentException("Conflicting HMI preview mode.");
             var unavailable = HmiCapabilities.Unsupported(ReleaseKey, request.Operation);
             if (unavailable != null) throw new NotSupportedException(unavailable);
-            var session = new HmiSession(Engine, EngineeringPlcSession, request);
+            var session = new HmiSession(domains, EngineeringPlcSession, request);
             var reply = new HmiReply();
             var previous = HmiValues.Renderer;
             var previousExportFailure = HmiValues.ExportFailure;

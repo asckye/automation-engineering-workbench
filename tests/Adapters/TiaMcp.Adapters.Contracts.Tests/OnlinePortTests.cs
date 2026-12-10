@@ -55,7 +55,7 @@ public sealed class OnlinePortTests
         var engine = new PlcFoundationEngine("21");
         engine.ServiceCpu.Parent = new Siemens.Engineering.HW.DeviceItem { Name = "Rack" };
         engine.ServiceCpu.TypeIdentifier = "OrderNumber:CPU/V3.1";
-        var result = engine.RunHmiStep(service, _ =>
+        var result = engine.DomainsForTest.Steps.RunHmiStep(service, _ =>
         {
             if (service == "LoadableProvider") engine.ResolveRequiredService<LoadableProvider>("PLC_1");
             else engine.ResolveRequiredService<FingerprintDataProvider>("PLC_1");

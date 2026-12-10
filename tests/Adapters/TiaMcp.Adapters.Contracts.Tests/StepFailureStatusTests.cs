@@ -10,7 +10,7 @@ public sealed class StepFailureStatusTests
     public void Hardware_utility_credential_refusal_preserves_plain_text_in_both_step_replies(bool useHmiStep)
     {
         var engine = HardwareWriteFailureTests.NativeFixture().Engine;
-        if (!useHmiStep) engine.EngineeringStep = null;
+        if (!useHmiStep) engine.DomainsForTest.Steps.EngineeringStep = null;
         var reply = engine.HardwareDevice.HardwareManageHardwareUtilities(action: "list", password: "fixture");
         const string expected = "password applies to exportCardReaderPsc only (encrypted PSC, CPU V40.0+; never echoed).";
         var diagnostic = Assert.IsType<string>(reply.Meta["error"]);
@@ -27,10 +27,10 @@ public sealed class StepFailureStatusTests
     {
         var engine = HardwareWriteFailureTests.NativeFixture().Engine;
         var error = new IOException("Fixture read failed.");
-        engine.EngineeringStep = null;
+        engine.DomainsForTest.Steps.EngineeringStep = null;
         engine.HardwareDevice.EngineeringProjectMissing = () => throw error;
         var reply = useHmiStep
-            ? engine.RunHmiStep("Fixture", _ => throw error, requiresProject: false, writing: false)
+            ? engine.DomainsForTest.Steps.RunHmiStep("Fixture", _ => throw error, requiresProject: false, writing: false)
             : engine.HardwareDevice.HardwareManageHardwareUtilities();
         Assert.Equal(error.ToString(), reply.Meta["error"]);
     }
@@ -158,7 +158,7 @@ public sealed class StepFailureStatusTests
         string directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         string path = Path.Combine(directory, "new.aml");
         var engine = new PlcFoundationEngine("21");
-        var result = engine.RunHmiStep("Export", _ =>
+        var result = engine.DomainsForTest.Steps.RunHmiStep("Export", _ =>
         {
             if (helper == "aml-export") HardwareAmlPolicy.RequireExportTarget(path);
             else

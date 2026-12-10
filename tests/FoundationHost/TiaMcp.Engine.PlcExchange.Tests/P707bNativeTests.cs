@@ -44,7 +44,10 @@ namespace PlcExchangeTests
             // ARCH-4D-3: the configured session lives on the organisation facade.
             var organisation = engineType.GetProperty("PlcOrganisation")!.GetValue(engine)!;
             organisation.GetType().GetProperty("EngineeringPlcOrganisationSession")!.SetValue(organisation, fake);
-            engineType.GetProperty("EngineeringServicesStep")!.SetValue(engine,
+            // ARCH-4D-5c: the step callback lives on the engine's shared EngineeringSteps (the engine forwarder is retired).
+            var domains = engineType.GetField("domains", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+            var steps = domains.GetType().GetProperty("Steps", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(domains)!;
+            steps.GetType().GetProperty("EngineeringServicesStep")!.SetValue(steps,
                 (Func<string, bool, Func<Dictionary<string, object?>, string>, TiaMcp.Adapters.Contracts
                         .HardwareAddressingReply>)((tool, requiresProject, action) =>
                 {
@@ -135,8 +138,10 @@ namespace PlcExchangeTests
             var (fake, _) = CfcFixture();
             var sessionType = fake.Engine.GetType().Assembly.GetType("TiaMcp.Adapters.Native.Options.OptionalProductSession", true)!;
             var request = new TiaMcp.Adapters.Contracts.OptionalProductRequest { Operation = "ExchangeCfcCharts", DryRun = true };
+            // ARCH-4D-5c: the per-request session takes the engine's shared domains instead of the engine.
+            var domains = fake.Engine.GetType().GetField("domains", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(fake.Engine)!;
             var session = Activator.CreateInstance(sessionType, BindingFlags.Instance | BindingFlags.NonPublic, null,
-                new object[] { fake.Engine, request }, null)!;
+                new object[] { domains, request }, null)!;
             var method = sessionType.GetMethod("RunHmiStepTool", BindingFlags.Instance | BindingFlags.NonPublic)!;
             var actionType = method.GetParameters()[1].ParameterType;
             var parameter = Expression.Parameter(actionType.GetGenericArguments()[0]);

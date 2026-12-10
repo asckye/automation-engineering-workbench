@@ -23,7 +23,7 @@ namespace TiaMcp.Adapters
     {
         private readonly PlcFoundationEngine engine;
         internal HmiOperations(PlcFoundationEngine engine) => this.engine = engine;
-        private PlcFoundationEngine Engine => engine;
+        private PlcFoundationEngine domains => engine;
         private string ReleaseKey => "21";
         private void Check() { }
         private HmiOperations EngineeringPlcSession => this;

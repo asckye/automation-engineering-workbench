@@ -314,9 +314,6 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/OpennessSessionContext.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/AdapterDomains.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.Forwarders.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.PlcForwarders.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.HardwareForwarders.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.Project.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.CloseProject.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcSecondaryProjects.cs" />

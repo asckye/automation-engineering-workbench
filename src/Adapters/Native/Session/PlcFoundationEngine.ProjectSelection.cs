@@ -74,7 +74,8 @@ namespace TiaMcp.Adapters
             return result.ToArray();
         }
         private static PlcProjectDetails ProjectDetails(EngineeringProject p,bool session) => new PlcProjectDetails {
-            Name=p.Name,Attributes=ReadAttributes(p),Meta=new Dictionary<string,object> { ["projectFile"]=p.Path.FullName,["isLocalSession"]=session
+            Name=p.Name,Attributes=PlcReadOperations.ReadAttributes(p),
+            Meta=new Dictionary<string,object> { ["projectFile"]=p.Path.FullName,["isLocalSession"]=session
 #if PROJECT_UMAC
                 , ["isPrimary"]=p.IsPrimary
 #endif

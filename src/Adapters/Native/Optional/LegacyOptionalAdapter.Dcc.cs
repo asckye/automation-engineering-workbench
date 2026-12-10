@@ -95,7 +95,7 @@ internal sealed partial class LegacyOptionalAdapter
             if (!writing) return "DCB extension library import preview; nothing imported into the project library.";
             using var access = Edit(true);
             meta["mayHaveChanged"] = true; meta["nativeSignature"] = "ProjectLibrary.ImportDcbLibrary(string)";
-            _engine.PlcB5Session.CurrentProject!.ProjectLibrary.ImportDcbLibrary(file.FullName);
+            _domains.PlcSession.CurrentProject!.ProjectLibrary.ImportDcbLibrary(file.FullName);
             return "DCB extension library imported into the project library; no save.";
 #else
             throw new NotSupportedException("ProjectLibrary.ImportDcbLibrary requires V16 or later; V21 uses DcbLibraryImporter.");

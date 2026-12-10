@@ -50,7 +50,7 @@ namespace TiaMcp.Adapters.Native.Plc
         }
         private bool AutoOffline(Func<bool> operation)
         {
-            if (engine.PlcB5AutoOffline != null) return engine.PlcB5AutoOffline(request.SoftwarePath, operation);
+            if (domains.PlcOrganisation.PlcB5AutoOffline != null) return domains.PlcOrganisation.PlcB5AutoOffline(request.SoftwarePath, operation);
             try { return operation(); }
             catch (Exception error) when (OnlineModeError(error) && (request.Operation != "ImportPlcBlockDocuments" ||
                 error is not AdapterPreconditionException && !exchange.Events.Any(e => e.Kind == "start")))

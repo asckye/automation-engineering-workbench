@@ -8,22 +8,28 @@ namespace TiaMcp.Adapters
     // Hosts share raw operations while retaining their policies.
     public sealed class PlcServices
     {
+        // The one borrowed getter: every surface reads the project through this facade per access (ARCH-4D-5c).
+        private readonly Func<ProjectBase> project;
+
         private PlcServices(Func<ProjectBase> project)
         {
-            PlcProgram = new ProgramSurface(project);
-            PlcData = new DataSurface(project);
-            WatchTechnology = new WatchTechnologySurface(project);
+            this.project = project;
+            PlcProgram = new ProgramSurface(this);
+            PlcData = new DataSurface(this);
+            WatchTechnology = new WatchTechnologySurface(this);
 #if PLC_HARDWARE_CATALOG
-            Hardware = new HardwareSurface(project);
+            Hardware = new HardwareSurface(this);
 #endif
 #if PLC_DOCUMENT_EXPORT
-            Documents = new DocumentSurface(project);
+            Documents = new DocumentSurface(this);
 #endif
 #if STUDIO_VCI_MODERN
-            VersionControl = new VersionControlSurface(project);
-            PlcBlocks = new BlockSurface(project);
+            VersionControl = new VersionControlSurface(this);
+            PlcBlocks = new BlockSurface(this);
 #endif
         }
+
+        private ProjectBase Borrow() => project();
 
         public static PlcServices Over(Func<ProjectBase> project)
             => new PlcServices(project ?? throw new ArgumentNullException(nameof(project)));
@@ -34,18 +40,18 @@ namespace TiaMcp.Adapters
 
         public sealed class WatchTechnologySurface
         {
-            private readonly Func<ProjectBase> project;
-            internal WatchTechnologySurface(Func<ProjectBase> project) { this.project = project; }
-            public ProjectBase CurrentProject => project();
+            private readonly PlcServices services;
+            internal WatchTechnologySurface(PlcServices services) { this.services = services; }
+            public ProjectBase CurrentProject => services.Borrow();
         }
 #if PLC_HARDWARE_CATALOG
         public HardwareSurface Hardware { get; }
 
         public sealed class HardwareSurface
         {
-            private readonly Func<ProjectBase> project;
-            internal HardwareSurface(Func<ProjectBase> project) { this.project = project; }
-            public ProjectBase CurrentProject => project();
+            private readonly PlcServices services;
+            internal HardwareSurface(PlcServices services) { this.services = services; }
+            public ProjectBase CurrentProject => services.Borrow();
         }
 #endif
 #if PLC_DOCUMENT_EXPORT
@@ -53,9 +59,9 @@ namespace TiaMcp.Adapters
 
         public sealed class DocumentSurface
         {
-            private readonly Func<ProjectBase> project;
-            internal DocumentSurface(Func<ProjectBase> project) { this.project = project; }
-            public ProjectBase CurrentProject => project();
+            private readonly PlcServices services;
+            internal DocumentSurface(PlcServices services) { this.services = services; }
+            public ProjectBase CurrentProject => services.Borrow();
         }
 #endif
 #if STUDIO_VCI_MODERN
@@ -64,18 +70,18 @@ namespace TiaMcp.Adapters
 
         public sealed class BlockSurface
         {
-            private readonly Func<ProjectBase> project;
-            internal BlockSurface(Func<ProjectBase> project) { this.project = project; }
-            public ProjectBase CurrentProject => project();
+            private readonly PlcServices services;
+            internal BlockSurface(PlcServices services) { this.services = services; }
+            public ProjectBase CurrentProject => services.Borrow();
         }
 
         // Borrow the engine's handle at the point of use; the engine retains cache lifetime,
         // refusal policy and serialization on its existing MTA thread.
         public sealed class VersionControlSurface
         {
-            private readonly Func<ProjectBase> project;
-            internal VersionControlSurface(Func<ProjectBase> project) { this.project = project; }
-            public ProjectBase CurrentProject => project();
+            private readonly PlcServices services;
+            internal VersionControlSurface(PlcServices services) { this.services = services; }
+            public ProjectBase CurrentProject => services.Borrow();
             // Use the exact owner already checked against the engine's service cache.
             public global::Siemens.Engineering.VersionControl.VersionControlInterface Acquire(ProjectBase owner)
                 => TiaOpenness.Openness.VersionControlPrimitives.Service(owner as IEngineeringServiceProvider);
@@ -84,16 +90,16 @@ namespace TiaMcp.Adapters
 
         public sealed class ProgramSurface
         {
-            private readonly Func<ProjectBase> project;
-            internal ProgramSurface(Func<ProjectBase> project) { this.project = project; }
-            internal ProjectBase CurrentProject => project();
+            private readonly PlcServices services;
+            internal ProgramSurface(PlcServices services) { this.services = services; }
+            internal ProjectBase CurrentProject => services.Borrow();
         }
 
         public sealed class DataSurface
         {
-            private readonly Func<ProjectBase> project;
-            internal DataSurface(Func<ProjectBase> project) { this.project = project; }
-            internal ProjectBase CurrentProject => project();
+            private readonly PlcServices services;
+            internal DataSurface(PlcServices services) { this.services = services; }
+            internal ProjectBase CurrentProject => services.Borrow();
         }
     }
 }

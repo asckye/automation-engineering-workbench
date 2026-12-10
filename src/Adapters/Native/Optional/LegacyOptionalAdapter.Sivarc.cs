@@ -25,7 +25,7 @@ internal sealed partial class LegacyOptionalAdapter
         var type = ApiType("Siemens.Engineering.SiVArc.GenerationOptions");
         var options = Enum.ToObject(type, flags.Aggregate(0, (value, name) => value | Convert.ToInt32(Enum.Parse(type, name), CultureInfo.InvariantCulture)));
         using var access = Edit(!_request.DryRun);
-        Device Device(string name) => _engine.PlcB5Session.ExactEngineeringHardware(new[] { name }, Array.Empty<string>()) as Device
+        Device Device(string name) => _domains.PlcSession.ExactEngineeringHardware(new[] { name }, Array.Empty<string>()) as Device
             ?? throw new ArgumentException("Exact HMI device required.");
         var device = Device(_request.HmiDeviceName);
         var targets = new List<Device> { device };
@@ -38,8 +38,8 @@ internal sealed partial class LegacyOptionalAdapter
         var devices = new[] { device.Name }.Concat(extras).ToArray();
         if (devices.Distinct(StringComparer.Ordinal).Count() != devices.Length) throw new ArgumentException("HMI device names repeat.");
         var paths = ExactPaths(_request.PlcSoftwarePathsJson);
-        var plcs = paths.Select(p => _engine.PlcB5Session.ExactPlcForEngineering(p, !_request.DryRun).Name).ToArray();
-        var selectedPlcs = paths.Select(path => SivarcGeneration.Plc(_engine.PlcB5Session.ResolveSoftwareContainerUncached(path), path)).ToArray();
+        var plcs = paths.Select(p => _domains.PlcSession.ExactPlcForEngineering(p, !_request.DryRun).Name).ToArray();
+        var selectedPlcs = paths.Select(path => SivarcGeneration.Plc(_domains.PlcSession.ResolveSoftwareContainerUncached(path), path)).ToArray();
         var plcDevices = selectedPlcs.Select(plc => plc.Device).ToArray();
         if (plcDevices.Distinct(StringComparer.Ordinal).Count() != plcDevices.Length)
             throw new InvalidOperationException("Native PLC device names repeat (two PLC paths inside the same device).");
@@ -185,9 +185,9 @@ internal sealed partial class LegacyOptionalAdapter
             return "SiVArc container read; no generation.";
         }
         object? version = null;
-        if (_request.Action == "createFromType") version = _engine.OptionalTypeVersion(_engine.OptionalLibraryType(
-            _engine.ExactOpenEngineeringLibrary(_request.LibraryName), string.Join("/", EngineeringInputValidation.HmiFolderParts(_request.TypePath))),
-            _request.TypeVersion);
+        if (_request.Action == "createFromType") version = _domains.OptionalEngineering.OptionalTypeVersion(_domains.OptionalEngineering.OptionalLibraryType(
+            _domains.EngineeringServices.ExactOpenEngineeringLibrary(_request.LibraryName),
+            string.Join("/", EngineeringInputValidation.HmiFolderParts(_request.TypePath))), _request.TypeVersion);
         if (_request.Action == "delete")
         {
             if (target == null) throw new PlcSoftwareException("NotFound", "SiVArc container not found: " + _request.Path);
@@ -241,7 +241,7 @@ internal sealed partial class LegacyOptionalAdapter
             throw new PlcSoftwareException("NotFound", "SiVArc rule not found: " + _request.RulePath);
         if (_request.Action == "delete" && _request.Kind == "group") RequireEmpty(target!);
         if (_request.Action == "create" && target != null) throw new InvalidOperationException("SiVArc rule already exists.");
-        var copy = _request.Action == "createFromMasterCopy" ? _engine.PlcB5Session.ExactMasterCopy(_request.LibraryName, _request.MasterCopyPath) : null;
+        var copy = _request.Action == "createFromMasterCopy" ? _domains.PlcSession.ExactMasterCopy(_request.LibraryName, _request.MasterCopyPath) : null;
         if (!writing) return "SiVArc rule preview; nothing changed.";
         meta["mayHaveChanged"] = true;
         if (_request.Action == "delete")
@@ -273,12 +273,13 @@ internal sealed partial class LegacyOptionalAdapter
 
     private object Reference(SivarcPolicy.Reference reference)
     {
-        if (reference.Kind == "plcBlock") return _engine.PlcB5Session.ExactMasterCopyPlcSource(reference.SoftwarePath, reference.Path, true) as CodeBlock
+        if (reference.Kind == "plcBlock") return _domains.PlcSession.ExactMasterCopyPlcSource(reference.SoftwarePath, reference.Path, true) as CodeBlock
             ?? throw new ArgumentException("Referenced block is not a CodeBlock: " + reference.Path);
-        if (reference.Kind == "masterCopy") return _engine.PlcB5Session.ExactMasterCopy(reference.LibraryName, reference.Path);
-        var library = _engine.ExactOpenEngineeringLibrary(reference.LibraryName);
-        if (reference.Kind == "libraryType") return _engine.OptionalLibraryType(library, reference.Path);
-        return _engine.HmiLibraryFolder(library, reference.Path, reference.Kind == "masterCopyFolder" ? "MasterCopySystemFolder" : "LibraryTypeSystemFolder");
+        if (reference.Kind == "masterCopy") return _domains.PlcSession.ExactMasterCopy(reference.LibraryName, reference.Path);
+        var library = _domains.EngineeringServices.ExactOpenEngineeringLibrary(reference.LibraryName);
+        if (reference.Kind == "libraryType") return _domains.OptionalEngineering.OptionalLibraryType(library, reference.Path);
+        return _domains.Hmi.HmiLibraryFolder(library, reference.Path,
+            reference.Kind == "masterCopyFolder" ? "MasterCopySystemFolder" : "LibraryTypeSystemFolder");
     }
 
     private string Definitions(HmiObject meta)
@@ -286,8 +287,8 @@ internal sealed partial class LegacyOptionalAdapter
         bool writing = _request.Operation == "ManageSivarcBlockDefinition" && SivarcPolicy.ValidateDefinitionRequest(_request.BlockPath,
             _request.Kind, _request.Name, _request.Action, _request.PropertiesJson, _request.TextsJson, _request.ConfirmDelete, _request.DryRun);
         using var access = Edit(writing);
-        _engine.PlcB5Session.ExactPlcForEngineering(_request.SoftwarePath, writing);
-        var block = _engine.PlcB5Session.ExactMasterCopyPlcSource(_request.SoftwarePath, _request.BlockPath, true) as PlcBlock;
+        _domains.PlcSession.ExactPlcForEngineering(_request.SoftwarePath, writing);
+        var block = _domains.PlcSession.ExactMasterCopyPlcSource(_request.SoftwarePath, _request.BlockPath, true) as PlcBlock;
         SivarcPolicy.RequireSupportedBlockClass(block?.GetType().Name ?? "non-code block");
         var provider = Service(block!, "SiVArc.SivarcDataProvider");
         if (_request.Operation == "ListSivarcBlockDefinitions")

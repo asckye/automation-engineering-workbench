@@ -16,29 +16,30 @@ namespace TiaMcp.Adapters
     // The PLC organisation session every domain shares (formerly the engine's nested OrganisationSession).
     internal sealed partial class PlcSessionPort : IPlcOrganisationSession
     {
-        private readonly PlcFoundationEngine engine;
-        internal PlcSessionPort(PlcFoundationEngine engine) => this.engine = engine;
-        public Siemens.Engineering.HW.HardwareObject ExactEngineeringHardware(string[] devicePath, string[] itemPath) => engine
-            .ExactHardware(devicePath, itemPath);
-        public string PlcSoftwarePath(PlcSoftware? software) => software == null ? "" : engine.Plcs().Single(p => object.Equals(p.Value, software)).Path;
+        private readonly AdapterDomains domains;
+        internal PlcSessionPort(AdapterDomains domains) => this.domains = domains;
+        public Siemens.Engineering.HW.HardwareObject ExactEngineeringHardware(string[] devicePath, string[] itemPath) => domains
+            .HardwareDevice.ExactHardware(devicePath, itemPath);
+        public string PlcSoftwarePath(PlcSoftware? software)
+            => software == null ? "" : domains.PlcRead.Plcs().Single(p => object.Equals(p.Value, software)).Path;
         public (PlcSoftware Plc, string ExactPath) SelectPlc(string softwarePath)
         {
-            var selected = engine.ReadSelection(softwarePath);
+            var selected = domains.PlcRead.ReadSelection(softwarePath);
             return (selected.Value, selected.ExactPath);
         }
-        public string ReleaseKey => engine.ReleaseKey;
+        public string ReleaseKey => domains.Context.ReleaseKey;
         public string SerializeEvidence(Dictionary<string, object?> evidence) =>
-            (engine.OrganisationEvidenceJson ?? throw new InvalidOperationException("Missing evidence formatter."))(evidence);
-        public void RecordExportFailure(Exception error) => engine.OrganisationExportFailure?.Invoke(error);
-        public void LogEngineeringFailure(Exception error, string message) => engine.OrganisationLogFailure?.Invoke(error, message);
-        public void RecordExportPath(string? path) => engine.EngineeringRecordExportPath?.Invoke(path);
-        public bool IsProjectNull() => engine.HardwareProjectMissing();
-        public TiaPortal? CurrentPortal => engine.portal;
+            (domains.PlcOrganisation.OrganisationEvidenceJson ?? throw new InvalidOperationException("Missing evidence formatter."))(evidence);
+        public void RecordExportFailure(Exception error) => domains.PlcOrganisation.OrganisationExportFailure?.Invoke(error);
+        public void LogEngineeringFailure(Exception error, string message) => domains.PlcOrganisation.OrganisationLogFailure?.Invoke(error, message);
+        public void RecordExportPath(string? path) => domains.PlcExchange.EngineeringRecordExportPath?.Invoke(path);
+        public bool IsProjectNull() => domains.HardwareDevice.HardwareProjectMissing();
+        public TiaPortal? CurrentPortal => domains.Context.Portal;
         public char[] RegexChars => new[] { '.', '*', '+', '?', '^', '$', '[', ']', '(', ')', '{', '}', '|', '\\' };
         public IEqualityComparer<object> ReferenceEqualityComparer => ReferenceComparer.Instance;
-        public IDisposable AcquireHmiEditAccess() => engine.HardwareEditAccess();
-        public SoftwareContainer? GetSoftwareContainer(string path) => engine.ResolveEngineeringSoftwareContainer != null
-            ? engine.ResolveEngineeringSoftwareContainer(path) as SoftwareContainer : ReadContainer(path);
+        public IDisposable AcquireHmiEditAccess() => domains.HardwareNetwork.HardwareEditAccess();
+        public SoftwareContainer? GetSoftwareContainer(string path) => domains.HardwareNetwork.ResolveEngineeringSoftwareContainer != null
+            ? domains.HardwareNetwork.ResolveEngineeringSoftwareContainer(path) as SoftwareContainer : ReadContainer(path);
         public Func<object?> GetHmiImportSoftwareReader(string path)
         {
             // Resolve the container once. Admission and import read its current Software on the owning thread.
@@ -67,16 +68,16 @@ namespace TiaMcp.Adapters
                 foreach (var device in group.Devices) Device(device, groups, exact + "/devices");
                 foreach (var child in group.Groups) Group(child, groups, exact + "/groups", depth + 1);
             }
-            var project = engine.Project();
+            var project = domains.Context.RequireProject();
             foreach (var device in project.Devices) Device(device, Array.Empty<string>(), "devices");
             foreach (var group in project.DeviceGroups) Group(group, Array.Empty<string>(), "device-groups", 0);
             foreach (var device in project.UngroupedDevicesGroup.Devices) Device(device, Array.Empty<string>(), "ungrouped");
             var selected = PlcReadPathPolicy.Select(values, path);
-            engine.RememberB5Container(selected.Value, selected.ExactPath + "/" + selected.Host);
+            domains.PlcOrganisation.RememberB5Container(selected.Value, selected.ExactPath + "/" + selected.Host);
             return selected.Value;
         }
 
-        public PlcSoftware? GetPlcSoftware(string path) => engine.ReadSelection(path).Value;
+        public PlcSoftware? GetPlcSoftware(string path) => domains.PlcRead.ReadSelection(path).Value;
         public List<(string Path, bool? Consistent)> ReadPlcConsistency(string path)
         {
             var plc = GetPlcSoftware(path)!;
@@ -117,21 +118,22 @@ namespace TiaMcp.Adapters
         public object? ResolvePlcTagTableGroup(PlcSoftware plc) => plc.TagTableGroup;
         public PlcSoftware ExactPlcForEngineering(string path, bool write)
         {
-            var selected = engine.ReadSelection(path);
-            if (write) engine.RequireTargetOffline(selected);
+            var selected = domains.PlcRead.ReadSelection(path);
+            if (write) domains.PlcRead.RequireTargetOffline(selected);
             return selected.Value;
         }
         public object ExactMasterCopyPlcSource(string path, string objectPath, bool block)
             => (block ? (object?)GetBlock(path, objectPath) : GetType(path, objectPath))
                 ?? throw new PlcSoftwareException("NotFound", "Exact PLC object not found: " + objectPath);
-        public void VerifyBinding(string operation) { engine.Check(); engine.RequireProjectIdentity(engine.ReadState().ProjectFile); }
-        public string BindingIdentity() => engine.organisationWorkerIdentity + "\n" + System.Runtime.CompilerServices.RuntimeHelpers
-            .GetHashCode(engine.project!) + "\n" + engine.ReadState().ProjectFile + "\n" + engine.ReadState().ProcessId;
-        public Project? CurrentProject => engine.Project() as Project;
+        public void VerifyBinding(string operation) { domains.Context.Check(); domains.Engine.RequireProjectIdentity(domains.Engine.ReadState().ProjectFile); }
+        public string BindingIdentity() => domains.PlcOrganisation.organisationWorkerIdentity + "\n" + System.Runtime.CompilerServices.RuntimeHelpers
+            .GetHashCode(domains.Context.Project!) + "\n" + domains.Engine.ReadState().ProjectFile + "\n" + domains.Engine.ReadState().ProcessId;
+        public Project? CurrentProject => domains.Context.RequireProject() as Project;
         public Siemens.Engineering.Library.MasterCopies.MasterCopy ExactMasterCopy(string libraryName, string path)
         {
-            object library = string.IsNullOrEmpty(libraryName) ? (object)engine.Project().ProjectLibrary : engine.portal!.GlobalLibraries
-                .FirstOrDefault(l => l.Name == libraryName) ?? throw new PlcSoftwareException("NotFound", "Exact global library not found: " + libraryName);
+            object library = string.IsNullOrEmpty(libraryName) ? (object)domains.Context.RequireProject().ProjectLibrary : domains.Context.Portal!
+                .GlobalLibraries.FirstOrDefault(l => l.Name == libraryName)
+                ?? throw new PlcSoftwareException("NotFound", "Exact global library not found: " + libraryName);
             var parts = PlcGroupOperations.Parts(path);
             object folder = PlcGroupOperations.Get(library, "MasterCopyFolder");
             foreach (var part in parts.Take(parts.Length - 1)) folder = PlcGroupOperations.Find(PlcGroupOperations.Get(folder, "Folders"), part)
@@ -156,19 +158,19 @@ namespace TiaMcp.Adapters
             .Get(unit, "TypeGroup");
         public List<PlcBlock>? GetBlocks(string path, string regex = "")
         {
-            var all = engine.Blocks(path).Select(x => x.Value);
+            var all = domains.PlcRead.Blocks(path).Select(x => x.Value);
             return (regex.Length == 0 ? all : all.Where(b => Regex.IsMatch(b.Name, regex, RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1)))).ToList();
         }
         public void GetBlocksRecursive(PlcBlockGroup root, List<PlcBlock> result)
             => result.AddRange(BlockGroups(root).SelectMany(g => g.Value.Blocks));
         public List<string>? GetPlcTagTables(string path, out string? reason)
-        { reason = null; return engine.Tables(path).Select(t => t.Path).ToList(); }
-        public string AvailablePlcPathsSuffix() => " Available PLC paths: " + string.Join(", ", engine.Plcs().Select(p => p.Path));
+        { reason = null; return domains.PlcRead.Tables(path).Select(t => t.Path).ToList(); }
+        public string AvailablePlcPathsSuffix() => " Available PLC paths: " + string.Join(", ", domains.PlcRead.Plcs().Select(p => p.Path));
         public bool CompilerLoggingEnabled => false;
         public void LogCompilerMessage(string path, string state, string description, int errors, int warnings, DateTime time, int nested) { }
         public void GroupCreated(string name) { }
-        public HardwareAddressingReply RunHmiStepTool(string tool, Func<Dictionary<string, object?>, string> action) => engine
-            .RunHardwareAddressStep(tool, action, writing: tool != "CompileDevice");
+        public HardwareAddressingReply RunHmiStepTool(string tool, Func<Dictionary<string, object?>, string> action) => domains
+            .Steps.RunHardwareAddressStep(tool, action, writing: tool != "CompileDevice");
         public List<PlcCrossReference>? GetCrossReferences(string path, string objectPath, string kind, string filter, out string? reason, out bool queried)
         => new PlcCrossReferences(this).GetCrossReferences(path, objectPath, kind, filter, out reason, out queried, "", "unit");
         public string? CrossReferenceRefusal(string path) => new PlcCrossReferences(this).CrossReferenceRefusal(path);

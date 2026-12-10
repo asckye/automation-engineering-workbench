@@ -88,7 +88,8 @@ namespace TiaMcp.Adapters.Native.Plc
                 bool replace = (option & ImportDocumentOptions.Override) != 0;
                 var plan = new PlcSdBlockSnapshot(text, name, () => group.Blocks.Find(name), replace, () => ExistsOutsideGroup(root, group, name));
                 foreach (var pair in plan.Evidence) meta[pair.Key] = pair.Value;
-                meta["formatPreflight"] = (engine.PlcB5DocumentPreflight ?? throw new InvalidOperationException("Missing document preflight."))(text);
+                meta["formatPreflight"] = (domains.PlcOrganisation.PlcB5DocumentPreflight
+                    ?? throw new InvalidOperationException("Missing document preflight."))(text);
                 if (dryRun) return plan.Refusal ?? "Exact scope import preview; review formatPreflight before applying.";
                 plan.RequireAdmission();
                 plan.Backup();

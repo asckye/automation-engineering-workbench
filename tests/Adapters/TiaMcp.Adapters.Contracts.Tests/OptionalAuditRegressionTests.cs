@@ -101,7 +101,7 @@ public sealed class OptionalAuditRegressionTests
     }
 
     public static HardwareAddressingReply MissingGenerationConnection(bool dryRun, bool hasHmiSoftware = true)
-        => HardwareWriteFailureTests.NativeFixture().Engine.RunHmiStep("GenerateSivarc", meta => {
+        => HardwareWriteFailureTests.NativeFixture().Engine.DomainsForTest.Steps.RunHmiStep("GenerateSivarc", meta => {
             meta["dryRun"] = dryRun;
             OptionalNativeOperations.RequireGenerationConnections("MCP_B5_HMI", new[] { "PLC_1" }, Array.Empty<string>(), hasHmiSoftware, "hmiDeviceName");
             return "Generation passed the connection check.";

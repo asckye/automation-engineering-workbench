@@ -191,7 +191,7 @@ public sealed partial class ProjectLifecycleOperations
     {
         Check();
 #if PROJECT_MULTIUSER
-        return new ProjectMultiuserAdapter(Engine, request).ManageMultiuserSession(request.Action, request.ServerName,
+        return new ProjectMultiuserAdapter(this, request).ManageMultiuserSession(request.Action, request.ServerName,
             request.ProjectName, request.Protocol, request.Host, request.Port, request.CommitComment,
             request.Offset, request.Limit, request.ConfirmChange, request.DryRun);
 #else

@@ -15,8 +15,6 @@ namespace TiaMcp.Adapters
 
         private void Check(bool allowDisconnected = false) => domains.Context.Check(allowDisconnected);
         private string ReleaseKey => domains.Context.ReleaseKey;
-        // The per-request HmiSession and UnifiedSession still take the engine (recipe R5).
-        private PlcFoundationEngine Engine => domains.Engine;
         private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
         // Owned by EngineeringSteps since ARCH-4B-1.
         private Action<string, string>? WriteEngineeringHmiTrace => domains.Steps.WriteEngineeringHmiTrace;

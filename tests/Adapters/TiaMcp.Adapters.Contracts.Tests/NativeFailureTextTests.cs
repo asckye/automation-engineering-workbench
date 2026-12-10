@@ -14,7 +14,7 @@ public sealed class NativeFailureTextTests
         Assert.Equal("installation", error.Data["unsupportedBy"]);
         var engine = new PlcFoundationEngine("17");
         engine.ConfigureFixture();
-        var reply = engine.RunHmiStep("GetSivarcRuleTree", _ => throw error, requiresProject: false);
+        var reply = engine.DomainsForTest.Steps.RunHmiStep("GetSivarcRuleTree", _ => throw error, requiresProject: false);
         Assert.Equal("installation", reply.Meta["unsupportedBy"]);
         var refusal = TiaMcp.Logic.V4.UnsupportedCapabilityDetails.ErrorFor("17", "GetSivarcRuleTree", null,
             error.Message, (string?)reply.Meta["unsupportedBy"]);
@@ -112,7 +112,7 @@ public sealed class NativeFailureTextTests
         var error = new Siemens.Engineering.EngineeringException("Native base reason");
         error.MessageData.Text = "";
         error.MessageData.DetailText = "";
-        var reply = engine.RunHmiStep("ImportLibraryTypeDocuments", _ => throw error, false);
+        var reply = engine.DomainsForTest.Steps.RunHmiStep("ImportLibraryTypeDocuments", _ => throw error, false);
         Assert.Equal("Native base reason", reply.Meta["nativeMessage"]);
     }
 
@@ -126,7 +126,7 @@ public sealed class NativeFailureTextTests
         var error = new Siemens.Engineering.EngineeringException("Error when calling method Import");
         error.MessageData.Text = error.Message;
         error.MessageData.DetailText = "Action is not supported within ExclusiveAccess.";
-        var reply = engine.RunHmiStep("ImportLibraryTypeDocuments", _ => throw error, false);
+        var reply = engine.DomainsForTest.Steps.RunHmiStep("ImportLibraryTypeDocuments", _ => throw error, false);
         Assert.Equal("Error when calling method Import; Action is not supported within ExclusiveAccess.", reply.Meta["nativeMessage"]);
     }
 
@@ -135,7 +135,7 @@ public sealed class NativeFailureTextTests
     {
         var engine = new TiaMcp.Adapters.PlcFoundationEngine("19");
         engine.ConfigureFixture();
-        var reply = engine.RunHmiStep("ManagePlcSafety", meta => {
+        var reply = engine.DomainsForTest.Steps.RunHmiStep("ManagePlcSafety", meta => {
             meta["mayHaveChanged"] = true;
             SafetyLoginFailure.Attempt(() => throw new ObjectDisposedException("safety connection"),
                 () => throw new InvalidOperationException("Unexpected readback"), () => throw new InvalidOperationException("Unexpected logoff"));
@@ -155,12 +155,13 @@ public sealed class NativeFailureTextTests
         native.MessageData.DetailText = "Template unavailable";
         native.DetailMessageData = new[] { new Siemens.Engineering.ExceptionMessageData { Text = "WebServer", DetailText = "Unsupported usage" } };
         var error = new InvalidOperationException("Certificate template lookup", native);
-        var reply = engine.RunHmiStep("ManagePlcCertificate", meta => { meta["phase"] = "get-certificate-template"; throw error; }, false);
+        var reply = engine.DomainsForTest.Steps.RunHmiStep("ManagePlcCertificate", meta => { meta["phase"] = "get-certificate-template"; throw error; }, false);
         Assert.Equal("Certificate template lookup; Store refused the request; Template unavailable; WebServer; Unsupported usage; Firmware diagnostic",
             reply.Meta["nativeMessage"]);
         var sensitiveInner = new Exception("Firmware diagnostic; password=inner-secret");
         var wrapped = new InvalidOperationException("Certificate template lookup", sensitiveInner);
-        var redacted = engine.RunHmiStep("ManagePlcCertificate", meta => { meta["phase"] = "get-certificate-template"; throw wrapped; }, false);
+        var redacted = engine.DomainsForTest.Steps.RunHmiStep("ManagePlcCertificate",
+            meta => { meta["phase"] = "get-certificate-template"; throw wrapped; }, false);
         var message = Assert.IsType<string>(redacted.Meta["nativeMessage"]);
         Assert.Contains("Firmware diagnostic", message);
         Assert.DoesNotContain("inner-secret", message);
@@ -175,9 +176,9 @@ public sealed class NativeFailureTextTests
         error.MessageData.Text = error.Message;
         error.MessageData.DetailText = hasDetail ? "Unsupported usage" : "";
         int probes = 0;
-        var reply = engine.RunHmiStep("ManagePlcCertificate", meta => {
+        var reply = engine.DomainsForTest.Steps.RunHmiStep("ManagePlcCertificate", meta => {
             meta["phase"] = "get-certificate-template";
-            return PlcFoundationEngine.ReadCertificateTemplate<string>(meta, () => throw error,
+            return EngineeringSteps.ReadCertificateTemplate<string>(meta, () => throw error,
                 () => { probes++; return "V2.9"; }, () => { probes++; return false; }, () => { probes++; return 3; });
         }, false);
         Assert.Equal(hasDetail ? 0 : 3, probes);

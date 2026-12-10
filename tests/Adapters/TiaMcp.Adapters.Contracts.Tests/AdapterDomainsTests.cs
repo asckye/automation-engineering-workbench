@@ -14,7 +14,7 @@ public sealed class AdapterDomainsTests
         var first = engine.DomainsForTest.PlcSession;
         Assert.IsType<PlcSessionPort>(first);
         Assert.NotSame(first, engine.DomainsForTest.PlcSession);
-        var configured = new PlcSessionPort(engine);
+        var configured = new PlcSessionPort(engine.DomainsForTest);
         engine.PlcOrganisation.EngineeringPlcOrganisationSession = configured;
         Assert.Same(configured, engine.DomainsForTest.PlcSession);
         Assert.Same(configured, engine.DomainsForTest.PlcSession);
@@ -25,13 +25,14 @@ public sealed class AdapterDomainsTests
     {
         var engine = new PlcFoundationEngine("21");
         var seen = new List<string>();
-        engine.EngineeringStep = (tool, action) =>
+        Func<string, Func<Dictionary<string, object?>, string>, HardwareAddressingReply> step = (tool, action) =>
         {
             seen.Add(tool);
             var meta = new Dictionary<string, object?>();
             return new HardwareAddressingReply { Message = action(meta), Meta = meta };
         };
-        Assert.Same(engine.EngineeringStep, engine.DomainsForTest.Steps.EngineeringStep);
+        engine.DomainsForTest.Steps.EngineeringStep = step;
+        Assert.Same(step, engine.DomainsForTest.Steps.EngineeringStep);
         var reply = engine.DomainsForTest.Steps.RunHardwareAddressStep("Probe", _ => "body", writing: false);
         Assert.Equal(["Probe"], seen);
         Assert.Equal("body", reply.Message);

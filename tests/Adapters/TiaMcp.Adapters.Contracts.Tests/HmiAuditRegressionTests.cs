@@ -291,7 +291,7 @@ public sealed class HmiAuditRegressionTests
         int writes = 0;
         var engine = new TiaMcp.Adapters.PlcFoundationEngine("20");
         engine.ConfigureFixture();
-        var missing = engine.RunHmiStep(tool, _ => Bind("Absent"), false);
+        var missing = engine.DomainsForTest.Steps.RunHmiStep(tool, _ => Bind("Absent"), false);
         Assert.Equal("NotFound", missing.Meta["status"]);
         Assert.Equal(parameter, missing.Meta["parameter"]);
         Assert.Equal("Absent", missing.Meta["target"]);
@@ -299,7 +299,7 @@ public sealed class HmiAuditRegressionTests
         Assert.Equal(false, missing.Meta["mayHaveChanged"]);
         Assert.False(missing.OutcomeUnknown);
         Assert.Equal(0, writes);
-        var present = engine.RunHmiStep(tool, _ => Bind("Present"), false);
+        var present = engine.DomainsForTest.Steps.RunHmiStep(tool, _ => Bind("Present"), false);
         Assert.Equal(true, present.Meta["operationSuccess"]);
         Assert.Equal(1, writes);
         Assert.Equal(new[] { "Absent", "Present" }, software.Tags.Lookups);

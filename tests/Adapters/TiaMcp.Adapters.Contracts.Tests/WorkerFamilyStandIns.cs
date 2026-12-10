@@ -109,8 +109,6 @@ namespace TiaMcp.Adapters
 {
     public sealed partial class PlcFoundationEngine
     {
-        public Func<object, string>? EngineeringBlockGroupPath { get; set; }
-        public Action<string?>? EngineeringRecordExportPath { get; set; }
         internal Exception? NetworkLeaseError;
         public readonly List<string> FamilyCalls = new();
         public int HardwareEditAccessCalls { get; set; }
@@ -130,7 +128,7 @@ namespace TiaMcp.Adapters
         public string HmiTokenGenerationForTest => domains.Hmi._hmiTokenGeneration;
         public string? ReflectionLookupPathsForTest => domains.EngineeringServices.reflectionLookupPaths;
 
-        private IEnumerable<(string Path, Siemens.Engineering.SW.PlcSoftware Value)> Plcs()
+        internal IEnumerable<(string Path, Siemens.Engineering.SW.PlcSoftware Value)> Plcs()
         { FamilyCalls.Add("plcs"); return new[] { ("PLC", FamilyPlc) }; }
         internal sealed class SoftwareContainer
         {
@@ -152,7 +150,7 @@ namespace TiaMcp.Adapters
     }
     // Stand-in for the HMI facade (ARCH-4C-3 moved HmiWorker.cs, UnifiedHmiWorker.cs, UnifiedWorker*.cs and UnifiedHmiHardware.cs into
     // HmiOperations; this project links none of them). It holds the members that moved off the engine stand-in, which the linked
-    // WorkerFamilyCallbacks.cs, WorkerSessionCallbacks.cs, PlcFoundationEngine.ProjectSelection.cs and PlcFoundationEngine.Forwarders.cs
+    // WorkerFamilyCallbacks.cs, WorkerSessionCallbacks.cs, PlcFoundationEngine.ProjectSelection.cs and the linked per-request sessions
     // reach through domains.Hmi.
     public sealed partial class HmiOperations
     {
@@ -181,7 +179,7 @@ namespace TiaMcp.Adapters
             return new HmiReply { Failure = engine.HmiFailure, Value = new HmiImportBatch {
                 Imported = new List<string> { "imported" }, Failed = new List<HmiImportFailure> { new() { Path = "failed", Error = "fixture" } } } };
         }
-        // Reached only through the linked engine forwarders; no test here calls them.
+        // Reached only through the per-request sessions (not linked here); no test here calls them.
         internal object HmiLibraryFolder(object library, string path, string root) => throw new NotSupportedException();
         internal Func<Type, string, Dictionary<string, object?>?>? UnifiedPropertyAdmission => throw new NotSupportedException();
         internal Siemens.Engineering.HW.DeviceItem? UnifiedHmiDeviceItem(string path) => throw new NotSupportedException();
@@ -193,7 +191,7 @@ namespace TiaMcp.Adapters
     }
     // Stand-in for the SiVArc/Startdrive/DCC facade (ARCH-4C-4 moved OptionalWorker.cs into OptionalEngineeringOperations; this project
     // does not link it). OptionalLibraryKind moved here from the engine stand-in, which the linked WorkerFamilyCallbacks.cs now
-    // qualifies; the helpers are reached only through the linked engine forwarders, and no test here calls them.
+    // qualifies; the helpers are reached only through the per-request sessions (not linked here), and no test here calls them.
     public sealed partial class OptionalEngineeringOperations
     {
         internal OptionalEngineeringOperations(AdapterDomains domains) { }
@@ -209,8 +207,10 @@ namespace TiaMcp.Adapters
     internal sealed partial class PlcSessionPort : IPlcOrganisationSession
     {
         private readonly PlcFoundationEngine _engine;
+        private readonly AdapterDomains domains;
         private PlcFoundationEngine engine => _engine;
-        public PlcSessionPort(PlcFoundationEngine engine) => _engine = engine;
+        // ARCH-4D-5c: takes the shared domains, as in production; the fixture state stays on the engine stand-in.
+        public PlcSessionPort(AdapterDomains domains) { this.domains = domains; _engine = domains.Engine; }
         private static object? TryGetEngineeringAttribute(object owner, string attributeName)
             => PlcFoundationEngine.TryGetEngineeringAttribute(owner, attributeName);
         public object GetBlock(string software, string block)
@@ -222,11 +222,17 @@ namespace TiaMcp.Adapters
             return new PlcFoundationEngine.SoftwareContainer(_engine.FamilyObject);
         }
         public PlcFoundationEngine.SoftwareContainer GetSoftwareContainer(string path)
-            => (PlcFoundationEngine.SoftwareContainer)_engine.ResolveEngineeringSoftwareContainer!(path)!;
-        public object ExactEngineeringHardware(string[] devices, string[] items)
-        { _engine.FamilyCalls.Add("hardware:" + string.Join("/", devices) + ":" + string.Join("/", items)); return _engine.FamilyObject; }
+            => (PlcFoundationEngine.SoftwareContainer)_engine.HardwareNetwork.ResolveEngineeringSoftwareContainer!(path)!;
+        // ARCH-4D-5c: the linked SecuritySession reaches this session through domains.PlcSession (formerly the engine stand-in's
+        // SecurityPlcSession): with a bound fixture project it resolves the real hardware path as that stand-in did.
+        public Siemens.Engineering.HW.HardwareObject ExactEngineeringHardware(string[] devices, string[] items)
+        {
+            _engine.FamilyCalls.Add("hardware:" + string.Join("/", devices) + ":" + string.Join("/", items));
+            return _engine.project == null ? (Siemens.Engineering.HW.HardwareObject)_engine.FamilyObject
+                : _engine.HardwareDevice.ExactHardware(devices, items);
+        }
         public string SerializeEvidence(Dictionary<string, object?> evidence) => JsonSerializer.Serialize(evidence);
-        public bool IsProjectNull() => _engine.HardwareDevice.EngineeringProjectMissing!();
+        public bool IsProjectNull() => _engine.HardwareDevice.HardwareProjectMissing();
         public IDisposable AcquireHmiEditAccess()
         {
             _engine.HardwareEditAccessCalls++;
@@ -248,6 +254,7 @@ namespace TiaMcp.Adapters.Native.Plc
     internal interface IPlcOrganisationSession
     {
         public bool IsProjectNull();
+        public Siemens.Engineering.HW.HardwareObject ExactEngineeringHardware(string[] devicePath, string[] itemPath);
         public IDisposable AcquireHmiEditAccess();
         public void RecordExportFailure(Exception error);
         public PlcFoundationEngine.SoftwareContainer GetSoftwareContainer(string path);

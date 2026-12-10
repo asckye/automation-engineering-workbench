@@ -39,6 +39,6 @@ namespace TiaMcp.Adapters
         private static bool HardwareAttributeWritable(Siemens.Engineering.EngineeringAttributeInfo info) => PlcFoundationEngine.HardwareAttributeWritable(info);
         private static string HardwareAttributeTypes(Siemens.Engineering.EngineeringAttributeInfo info) => PlcFoundationEngine.HardwareAttributeTypes(info);
     }
-    // ARCH-4D-5b: the stand-ins of the production engine forwarders that stood here are replaced by the linked production file
-    // PlcFoundationEngine.HardwareForwarders.cs, whose remaining forwarders all reach owners this project compiles.
+    // ARCH-4D-5b replaced the stand-ins of the production engine forwarders that stood here by the linked production forwarder file;
+    // ARCH-4D-5c retired that file, and its callers reach the owners this project compiles directly.
 }

@@ -15,7 +15,7 @@ public sealed class HardwareFeatureReadTests
     public void Device_service_read_and_preview_clear_unknown_write_outcomes(string action, bool preview, bool writing)
     {
         var engine = HardwareWriteFailureTests.NativeFixture().Engine;
-        engine.EngineeringStep = (_, _) => new HardwareAddressingReply { OutcomeUnknown = true };
+        engine.DomainsForTest.Steps.EngineeringStep = (_, _) => new HardwareAddressingReply { OutcomeUnknown = true };
         var result = engine.HardwareDevice.HardwareManageDeviceServiceObjects(new[] { "PLC" }, new[] { "CPU" }, "certificate", action, dryRun: preview);
         Assert.Equal(writing, result.OutcomeUnknown);
     }

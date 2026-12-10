@@ -70,8 +70,13 @@ namespace TiaMcp.Adapters.Native.Plc
 
     internal sealed partial class PlcB5Adapter
     {
-        private readonly SdFixtureEngine engine = new();
-        private sealed class SdFixtureEngine
+        // ARCH-4D-5c: the linked PlcB5Documents.cs reads the preflight through domains.PlcOrganisation, as in production.
+        private readonly SdFixtureDomains domains = new();
+        private sealed class SdFixtureDomains
+        {
+            internal SdFixtureOrganisation PlcOrganisation { get; } = new();
+        }
+        private sealed class SdFixtureOrganisation
         {
             internal Func<string, object>? PlcB5DocumentPreflight { get; set; } = SdBlockDeclaration.Scan;
         }

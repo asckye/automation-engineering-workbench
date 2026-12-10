@@ -26,7 +26,7 @@ public sealed class WriteRefusalTests
                 ReadUsers = () => new Siemens.Engineering.HW.WebserverUserComposition { reads++ == 0 ? stale : native }
             };
         var request = new DeviceUserRequest { Permissions = new[] { "ReadFiles" } };
-        var adapter = new DeviceUsersAdapter(new SecuritySession(fixture.Engine, request.Faults), request);
+        var adapter = new DeviceUsersAdapter(new SecuritySession(fixture.Engine.DomainsForTest, request.Faults), request);
         var reply = adapter.ManageDeviceUsers(new[] { "PLC" }, new[] { "CPU" }, "webserver", "setPermissions", name, dryRun: false);
         Assert.True(reads >= 2);
         Assert.Equal(changed, reply.OutcomeUnknown);
@@ -75,7 +75,7 @@ public sealed class WriteRefusalTests
         var composition = fixture.Syslog.SysLogServerConfiguration;
         composition.CreateFailure = new InvalidOperationException("TIA refused server.");
         if (!dryRun) fixture.Cpu.ServiceFailures[fixture.Syslog.GetType()] = new InvalidOperationException("Apply read the CPU syslog service.");
-        var session = new SecuritySession(fixture.Engine, new Dictionary<string, SecurityValidationFault>());
+        var session = new SecuritySession(fixture.Engine.DomainsForTest, new Dictionary<string, SecurityValidationFault>());
         var adapter = new SecurityDeepAdapter(session, new SecurityDeepRequest());
         var reply = adapter.ManageSyslogServers(scope: "plc", action: "createServer", devicePathJson: new[] { "PLC" }, itemPathJson: new[] { "CPU" },
             serverAddress: "192.0.2.1", serverPort: 514, dryRun: dryRun);
@@ -103,7 +103,7 @@ public sealed class WriteRefusalTests
         var fixture = HardwareWriteFailureTests.NativeFixture();
         fixture.Syslog.EnableSystemLogging = true;
         var servers = fixture.Syslog.SysLogServerConfiguration;
-        var session = new SecuritySession(fixture.Engine, new Dictionary<string, SecurityValidationFault>());
+        var session = new SecuritySession(fixture.Engine.DomainsForTest, new Dictionary<string, SecurityValidationFault>());
         var adapter = new SecurityDeepAdapter(session, new SecurityDeepRequest());
         SecurityResult Create(string cpu, bool dryRun) => adapter.ManageSyslogServers("plc", "createServer", devicePathJson: new[] { "PLC" },
             itemPathJson: new[] { cpu }, serverAddress: address, serverPort: 6514, dryRun: dryRun);

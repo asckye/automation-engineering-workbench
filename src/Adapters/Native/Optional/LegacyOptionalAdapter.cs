@@ -18,15 +18,15 @@ namespace TiaMcp.Adapters.Native.Optional;
 
 internal sealed partial class LegacyOptionalAdapter
 {
-    private readonly PlcFoundationEngine _engine;
+    private readonly AdapterDomains _domains;
     private readonly OptionalEngineeringRequest _request;
     private readonly string _release;
 
-    internal LegacyOptionalAdapter(PlcFoundationEngine engine, OptionalEngineeringRequest request)
+    internal LegacyOptionalAdapter(AdapterDomains domains, OptionalEngineeringRequest request)
     {
-        _engine = engine;
+        _domains = domains;
         _request = request;
-        _release = engine.ReleaseKey;
+        _release = domains.Context.ReleaseKey;
     }
 
     private static object Get(object target, string name) => Group.Get(target, name);
@@ -46,8 +46,8 @@ internal sealed partial class LegacyOptionalAdapter
         ?? throw new NotSupportedException("Official API type unavailable on this release: " + name);
     private static object EnumValue(string name, string value) => Enum.Parse(ApiType(name), value, false);
     private static object Service(object owner, string name) => HardwareOfficialService.Require(owner, "Siemens.Engineering." + name, "Siemens.Engineering");
-    private IDisposable? Edit(bool writing) => writing ? _engine.PlcB5Session.AcquireHmiEditAccess() : null;
-    private DeviceItem DriveItem() => _engine.PlcB5Session.ExactEngineeringHardware(
+    private IDisposable? Edit(bool writing) => writing ? _domains.PlcSession.AcquireHmiEditAccess() : null;
+    private DeviceItem DriveItem() => _domains.PlcSession.ExactEngineeringHardware(
         SivarcPolicy.ParseNames(_request.DevicePathJson, "devicePath"), SivarcPolicy.ParseNames(_request.ItemPathJson, "itemPath")) as DeviceItem
         ?? throw new ArgumentException("itemPath must select a drive device item.");
     private object Drive()
@@ -61,7 +61,7 @@ internal sealed partial class LegacyOptionalAdapter
         ? new[] { Service(item, "Startdrive.DriveObject") }
         : Items(Get(Service(item, "MC.Drives.DriveObjectContainer"), "DriveObjects"));
     private object Dcc() => Service(Drive(), "MC.Drives.Dcc.DriveControlChartContainer");
-    private object Sivarc() => Service(_engine.PlcB5Session.CurrentProject!, "SiVArc.Sivarc");
+    private object Sivarc() => Service(_domains.PlcSession.CurrentProject!, "SiVArc.Sivarc");
     private object Rules() => Get(Sivarc(), SivarcPolicy.AnchorProperty(_request.Category));
 
     internal HardwareAddressingReply Execute()
@@ -72,7 +72,7 @@ internal sealed partial class LegacyOptionalAdapter
         OptionalInputs.Current = _request;
         try
         {
-            return _engine.RunHmiStep(_request.Operation, values => {
+            return _domains.Steps.RunHmiStep(_request.Operation, values => {
                 var meta = new HmiObject(values);
                 meta["mayHaveChanged"] = false;
                 meta["mayHaveWrittenFiles"] = false;

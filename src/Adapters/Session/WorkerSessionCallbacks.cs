@@ -60,9 +60,10 @@ namespace TiaMcp.Adapters
                 VerifyWorkerBinding("Project access");
                 return false;
             };
-            domains.ProjectLifecycle.ProjectValidationTree = () => domains.HardwareDevice.EngineeringProjectMissing!() ? string.Empty : ReadProjectTree();
+            domains.ProjectLifecycle.ProjectValidationTree = () => domains.HardwareDevice.EngineeringProjectMissing!() ? string.Empty
+                : domains.PlcRead.ReadProjectTree();
             domains.HardwareDevice.AcquireEngineeringEditAccess = () => SessionCallbackPrimitives.EditAccess(portal != null,
-                () => VerifyWorkerBinding("Write"), () => HasEngineeringTransaction,
+                () => VerifyWorkerBinding("Write"), () => domains.EngineeringServices.HasEngineeringTransaction,
                 () => portal!.ExclusiveAccess(ExclusiveAccessText()));
             domains.HardwareDevice.SharedFamilyMutationIdentity = expected =>
                 MutationIdentityPolicy.RequireSameProject(expected, ReadState().ProjectFile);
@@ -82,7 +83,7 @@ namespace TiaMcp.Adapters
         }
 
         public PlcSeedHmiReply ImportProjectLifecycleSeedHmi(SeedHmiRequest request)
-            => SessionCallbackPrimitives.SeedImport(request, ExecuteHmi, _workerSeedReply!);
+            => SessionCallbackPrimitives.SeedImport(request, domains.Hmi.ExecuteHmi, _workerSeedReply!);
 
         private Dictionary<string, object?> WorkerBindingSnapshot()
         {

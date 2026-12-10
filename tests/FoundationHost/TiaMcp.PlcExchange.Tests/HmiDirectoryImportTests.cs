@@ -68,7 +68,10 @@ public sealed class HmiDirectoryImportTests
                 var session = (ImportSession)DispatchProxy.Create(port.PropertyType, typeof(ImportSession));
                 session.Software = software;
                 port.SetValue(organisation, session);
-                engineType.GetProperty("ResolveEngineeringHmiSoftware")!.SetValue(engine, (Func<string, object>)(_ => software));
+                // ARCH-4D-5c: the resolver callback lives on the engine's shared EngineeringSteps (the engine forwarder is retired).
+                var domains = engineType.GetField("domains", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+                var steps = domains.GetType().GetProperty("Steps", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(domains)!;
+                steps.GetType().GetProperty("ResolveEngineeringHmiSoftware")!.SetValue(steps, (Func<string, object>)(_ => software));
                 var request = new HmiRequest { Operation = screens ? "ImportHmiScreensFromDirectory" : "ImportHmiTagTablesFromDirectory",
                     SoftwarePath = "HMI_RT_1", Dir = root, RegexName = "^match-", Overwrite = true, DryRun = false };
                 var hmi = engineType.GetProperty("Hmi")!.GetValue(engine)!;

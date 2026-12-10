@@ -107,7 +107,7 @@ public sealed class LibraryInstantiationScopeTests
         hmi.TagFolder = new OfficialApiAuditTests.Folder { TagTables = new[] { new OfficialApiAuditTests.Table { Name = "RootTable" } },
             Folders = new[] {
                 new OfficialApiAuditTests.Folder { Name = "Nested", TagTables = new[] { new OfficialApiAuditTests.Table { Name = "DeepTable" } } } } };
-        fixture.Engine.ResolveEngineeringHmiSoftware = _ => hmi;
+        fixture.Engine.DomainsForTest.Steps.ResolveEngineeringHmiSoftware = _ => hmi;
         Assert.Equal(new[] { "RootScreen", "Folder%2FOne/DeepScreen" }, fixture.Engine.Libraries.LibraryInstantiationScope("classicScreen", "HMI", "")
             .Select(row => row.Path));
         Assert.Equal(new[] { "RootTable", "Nested/DeepTable" }, fixture.Engine.Libraries.LibraryInstantiationScope("classicTagTable", "HMI", "")

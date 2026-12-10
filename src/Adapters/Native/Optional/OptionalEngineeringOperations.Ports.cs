@@ -12,8 +12,6 @@ namespace TiaMcp.Adapters
 
         private void Check(bool allowDisconnected = false) => domains.Context.Check(allowDisconnected);
         private string ReleaseKey => domains.Context.ReleaseKey;
-        // The per-request HmiSession, OptionalSession and LegacyOptionalAdapter still take the engine (recipe R5).
-        private PlcFoundationEngine Engine => domains.Engine;
         private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
         // Owned by PlcOrganisationOperations since ARCH-4D-3.
         private IPlcOrganisationSession PlcB5Session => domains.PlcOrganisation.PlcB5Session;

@@ -9,7 +9,7 @@ namespace TiaMcp.Adapters;
 public sealed partial class OptionalEngineeringOperations
 {
     internal object OptionalHmiScreen(string software, string screen)
-        => new TiaMcp.Adapters.Native.Hmi.HmiSession(Engine, EngineeringPlcSession, new HmiRequest { Operation = "ManageSivarcScreenLayout" })
+        => new TiaMcp.Adapters.Native.Hmi.HmiSession(domains, EngineeringPlcSession, new HmiRequest { Operation = "ManageSivarcScreenLayout" })
             .ResolveHmiScreenOrThrow(software, screen);
 
     public static string OptionalLibraryKind(object value)
@@ -51,7 +51,7 @@ public sealed partial class OptionalEngineeringOperations
         OptionalInputs.Current = request;
         try
         {
-            var session = new OptionalSession(Engine);
+            var session = new OptionalSession(domains);
             switch (request.Operation)
             {
                 case "GetSivarcRuleTree": return new SivarcAdapter(session)
@@ -91,7 +91,7 @@ public sealed partial class OptionalEngineeringOperations
         }
         finally { OptionalInputs.Current = previous; }
 #else
-        return new LegacyOptionalAdapter(Engine, request).Execute();
+        return new LegacyOptionalAdapter(domains, request).Execute();
 #endif
         throw new NotSupportedException("The requested optional-product operation is unavailable on this release.");
     }
@@ -110,7 +110,7 @@ public sealed partial class OptionalEngineeringOperations
         OptionalInputs.Current = request;
         try
         {
-            var session = new OptionalSession(Engine);
+            var session = new OptionalSession(domains);
             switch (request.Operation)
             {
                 case "ListDriveObjects": return new StartdriveAdapter(session)
@@ -155,7 +155,7 @@ public sealed partial class OptionalEngineeringOperations
         }
         finally { OptionalInputs.Current = previous; }
 #else
-        return new LegacyOptionalAdapter(Engine, request).Execute();
+        return new LegacyOptionalAdapter(domains, request).Execute();
 #endif
         throw new NotSupportedException("The requested optional-product operation is unavailable on this release.");
     }
@@ -175,7 +175,7 @@ public sealed partial class OptionalEngineeringOperations
         OptionalInputs.Current = request;
         try
         {
-            var session = new OptionalSession(Engine);
+            var session = new OptionalSession(domains);
             switch (request.Operation)
             {
                 case "ListDccCharts": return new DccAdapter(session)
@@ -210,7 +210,7 @@ public sealed partial class OptionalEngineeringOperations
         }
         finally { OptionalInputs.Current = previous; }
 #else
-        return new LegacyOptionalAdapter(Engine, request).Execute();
+        return new LegacyOptionalAdapter(domains, request).Execute();
 #endif
         throw new NotSupportedException("The requested optional-product operation is unavailable on this release.");
     }

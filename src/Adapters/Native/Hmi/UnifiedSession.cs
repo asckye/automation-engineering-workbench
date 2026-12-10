@@ -7,20 +7,20 @@ namespace TiaMcp.Adapters.Native.Hmi
 {
     internal sealed class UnifiedSession : IUnifiedSession
     {
-        private readonly PlcFoundationEngine engine;
+        private readonly AdapterDomains domains;
         private readonly HmiSession hmi;
-        internal UnifiedSession(PlcFoundationEngine engine, bool readOnly)
+        internal UnifiedSession(AdapterDomains domains, bool readOnly)
         {
-            this.engine = engine;
-            hmi = new HmiSession(engine, engine.UnifiedPlcSession, new HmiRequest { DryRun = readOnly });
+            this.domains = domains;
+            hmi = new HmiSession(domains, domains.Hmi.UnifiedPlcSession, new HmiRequest { DryRun = readOnly });
         }
         internal bool MayHaveChanged => hmi.MayHaveChanged;
-        public object? CurrentProject => engine.UnifiedPlcSession.CurrentProject;
+        public object? CurrentProject => domains.Hmi.UnifiedPlcSession.CurrentProject;
         public object ResolveHmiSoftwareOrThrow(string path) => hmi.ResolveHmiSoftwareOrThrow(path);
         public object ExactUnifiedRoot(string path) => hmi.ExactUnifiedRoot(path);
         public object ExactPlantViews()
         {
-            var project = engine.UnifiedPlcSession.CurrentProject!;
+            var project = domains.Hmi.UnifiedPlcSession.CurrentProject!;
 #if HMI_CPM_PROVIDER
             return project.GetService<Siemens.Engineering.HmiUnified.Cpm.PlantViewsProvider>()?.PlantViews
                 ?? throw new NotSupportedException("Project does not expose PlantViewsProvider; check installed Unified/CPM capability.");
@@ -32,8 +32,8 @@ namespace TiaMcp.Adapters.Native.Hmi
         public HmiMessage RunHmiStepTool(string tool, Func<HmiObject, string> action, bool requiresProject = true)
             => hmi.RunHmiStepTool(tool, action, requiresProject);
         public void RecordHmiReadFault(HmiObject meta) => hmi.RecordHmiReadFault(meta);
-        public object? HmiReadFault => engine.UnifiedReadFault;
-        public MigrationPages MigrationPages => engine.UnifiedPages;
+        public object? HmiReadFault => domains.Hmi.UnifiedReadFault;
+        public MigrationPages MigrationPages => domains.Hmi.UnifiedPages;
         public string UnifiedCollection(string category) => category switch
         {
             "alarmClasses" => "AlarmClasses", "discreteAlarms" => "DiscreteAlarms", "analogAlarms" => "AnalogAlarms",

@@ -14,24 +14,24 @@ namespace TiaMcp.Adapters.Native.Safety;
 
 internal sealed class SafetySession
 {
-    private readonly PlcFoundationEngine _engine;
+    private readonly AdapterDomains _domains;
     private readonly SafetyRequest _request;
-    internal SafetySession(PlcFoundationEngine engine, SafetyRequest request)
+    internal SafetySession(AdapterDomains domains, SafetyRequest request)
     {
-        _engine = engine;
+        _domains = domains;
         _request = request;
     }
 
-    internal TiaPortal? CurrentPortal => _engine.PlcB5Session.CurrentPortal;
-    internal SoftwareContainer? GetSoftwareContainer(string path) => _engine.PlcB5Session.GetSoftwareContainer(path);
-    internal IDisposable AcquireHmiEditAccess() => _engine.PlcB5Session.AcquireHmiEditAccess();
-    internal PlcSoftware ExactPlcForEngineering(string path, bool writing) => _engine.PlcB5Session.ExactPlcForEngineering(path, writing);
-    internal T? ResolvePlcService<T>(string path, PlcSoftware plc) where T : class, IEngineeringService => _engine.PlcB5Session.ResolvePlcService<T>(path, plc);
-    internal object ExactMasterCopyPlcSource(string software, string path, bool block) => _engine.PlcB5Session.ExactMasterCopyPlcSource(software, path, block);
-    internal void GetBlocksRecursive(PlcBlockGroup group, List<PlcBlock> blocks) => _engine.PlcB5Session.GetBlocksRecursive(group, blocks);
+    internal TiaPortal? CurrentPortal => _domains.PlcSession.CurrentPortal;
+    internal SoftwareContainer? GetSoftwareContainer(string path) => _domains.PlcSession.GetSoftwareContainer(path);
+    internal IDisposable AcquireHmiEditAccess() => _domains.PlcSession.AcquireHmiEditAccess();
+    internal PlcSoftware ExactPlcForEngineering(string path, bool writing) => _domains.PlcSession.ExactPlcForEngineering(path, writing);
+    internal T? ResolvePlcService<T>(string path, PlcSoftware plc) where T : class, IEngineeringService => _domains.PlcSession.ResolvePlcService<T>(path, plc);
+    internal object ExactMasterCopyPlcSource(string software, string path, bool block) => _domains.PlcSession.ExactMasterCopyPlcSource(software, path, block);
+    internal void GetBlocksRecursive(PlcBlockGroup group, List<PlcBlock> blocks) => _domains.PlcSession.GetBlocksRecursive(group, blocks);
 
     internal HardwareAddressingReply RunHmiStepTool(string tool, Func<HmiObject, string> action, bool requiresProject = true)
-        => _engine.RunHmiStep(tool, values => {
+        => _domains.Steps.RunHmiStep(tool, values => {
             var meta = new HmiObject(values);
             try { return action(meta); }
             finally { foreach (var pair in meta) values[pair.Key] = pair.Value; }

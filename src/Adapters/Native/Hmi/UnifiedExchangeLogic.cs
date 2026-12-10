@@ -132,7 +132,7 @@ namespace TiaMcp.Adapters.Native.Hmi
             catch (Siemens.Engineering.EngineeringException error) when (!HmiReadPolicy.ConnectionUnavailable(error))
             {
                 var messages = new List<string?> { error.Message };
-                PlcFoundationEngine.RecordEngineeringDetails(error, meta, messages);
+                EngineeringSteps.RecordEngineeringDetails(error, meta, messages);
                 if (!NamedImportRefused(messages, tagFingerprint != null)) throw;
                 string native = NativeFailureText.Compose(null, null, messages);
                 record = null;

@@ -34,7 +34,7 @@ namespace TiaMcp.Adapters
             if (request.DryRun != dryRun) throw new ArgumentException("Conflicting PLC B5 preview mode.");
             var unavailable = PlcB5Capabilities.Unsupported(ReleaseKey, request);
             if (unavailable != null) throw new NotSupportedException(unavailable);
-            var adapter = new PlcB5Adapter(EngineeringPlcSession, Engine, request);
+            var adapter = new PlcB5Adapter(EngineeringPlcSession, domains, request);
             try
             {
                 return request.Operation switch {

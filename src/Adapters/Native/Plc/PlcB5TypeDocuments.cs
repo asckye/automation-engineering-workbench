@@ -159,7 +159,7 @@ namespace TiaMcp.Adapters.Native.Plc
                     }
                     return objectKind + " created from master copy; project not saved / compiled.";
                 }
-                var library = engine.ExactOpenEngineeringLibrary(libraryName);
+                var library = domains.EngineeringServices.ExactOpenEngineeringLibrary(libraryName);
                 var libraryType = ExactLibraryType(library, typePath);
                 var selected = ExactTypeVersion(libraryType, version);
                 meta["libraryTypeVersion"] = new PlcB5Object {

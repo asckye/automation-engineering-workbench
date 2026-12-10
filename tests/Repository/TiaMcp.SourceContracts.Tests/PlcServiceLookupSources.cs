@@ -26,7 +26,7 @@ public sealed class PlcServiceLookupSources
         string source = Read("src/Adapters/Native/Plc/PlcSessionPort.cs");
         source = source[source.IndexOf("public T? ResolvePlcService<T>", StringComparison.Ordinal)..];
         int plc = source.IndexOf("plc.GetService<T>()", StringComparison.Ordinal);
-        int selection = source.IndexOf("engine.ReadSelection(path)", StringComparison.Ordinal);
+        int selection = source.IndexOf("domains.PlcRead.ReadSelection(path)", StringComparison.Ordinal);
         int item = source.IndexOf("((IEngineeringServiceProvider)item).GetService<T>()", StringComparison.Ordinal);
         int device = source.IndexOf("(selected.DeviceContext as IEngineeringServiceProvider)?.GetService<T>()", StringComparison.Ordinal);
         Assert.True(plc >= 0 && plc < selection && selection < item && item < device);

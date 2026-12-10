@@ -140,8 +140,8 @@ public sealed class EngineDomainSplitSources
     }
 
     // ARCH-4D-5b (plan section 1.5): after the domain moves the foundation engine is declared only in its root files (the 12 of the
-    // plan, plus the project-lifecycle receivers that stayed with the session owner in ARCH-4C-5) and in the transitional forwarder
-    // files that ARCH-4D-5c retires.
+    // plan, plus the project-lifecycle receivers that stayed with the session owner in ARCH-4C-5). ARCH-4D-5c retired the transitional
+    // forwarder files this contract also admitted, so it now admits exactly these 13 files (name kept: checks are not renamed).
     [Fact]
     public void Engine_is_declared_only_in_its_root_and_forwarder_files()
     {
@@ -160,17 +160,85 @@ public sealed class EngineDomainSplitSources
             "src/Adapters/Native/Session/PortalSessionGuards.cs",
             "src/Adapters/Session/WorkerSessionCallbacks.cs",
         };
-        string[] forwarders = {
-            "src/Adapters/Native/Session/PlcFoundationEngine.Forwarders.cs",
-            "src/Adapters/Native/Session/PlcFoundationEngine.HardwareForwarders.cs",
-            "src/Adapters/Native/Session/PlcFoundationEngine.PlcForwarders.cs",
-        };
         var declaring = Directory.EnumerateFiles(Path.Combine(Root, "src"), "*.cs", SearchOption.AllDirectories)
             .Where(file => Regex.IsMatch(File.ReadAllText(file), @"\bpartial\s+class\s+PlcFoundationEngine\b"))
             .Select(file => Path.GetRelativePath(Root, file).Replace('\\', '/')).OrderBy(file => file, StringComparer.Ordinal).ToArray();
-        Assert.Equal(root.Concat(forwarders).OrderBy(file => file, StringComparer.Ordinal), declaring);
-        foreach (string file in forwarders)
-            Assert.DoesNotContain("ARCH-4D-5b:", File.ReadAllText(Path.Combine(Root, file)), StringComparison.Ordinal);
+        Assert.Equal(13, root.Length);
+        Assert.Equal(root.OrderBy(file => file, StringComparer.Ordinal), declaring);
+        foreach (string forwarder in new[] { "Forwarders", "HardwareForwarders", "PlcForwarders" })
+            Assert.False(File.Exists(Path.Combine(Root, "src", "Adapters", "Native", "Session", "PlcFoundationEngine." + forwarder + ".cs")), forwarder);
+    }
+
+    // ARCH-4D-5c (plan section 1.1): no per-request session or other domain class under src/Adapters/Native depends on the
+    // foundation engine. A class that is not a part of the engine declares no field or property of type PlcFoundationEngine and no
+    // constructor parameter of that type, except the public OpennessAdapter and its nested facets, which read the domains through the
+    // engine's public properties. Every #if branch counts.
+    [Fact]
+    public void Only_the_public_adapter_facets_take_the_engine()
+    {
+        // AdapterDomains is the composition registry the engine builds over itself; its Engine property is the root reference through
+        // which the domain ports reach the engine's own root members (plan Q3 keeps the engine as the root until ARCH-6B).
+        string[] allowed = { "OpennessAdapter", "OpennessAdapter.SessionFacet", "OpennessAdapter.ProgramFacet", "OpennessAdapter.DataFacet",
+            "AdapterDomains" };
+        var found = new List<string>();
+        foreach (string file in SourceFiles(Path.Combine(Root, "src", "Adapters", "Native")).Where(file => file.EndsWith(".cs", StringComparison.Ordinal)))
+        {
+            string relative = Path.GetRelativePath(Root, file).Replace('\\', '/');
+            string text = string.Join("\n", File.ReadAllText(file).Split('\n').Select(line => line.TrimStart().StartsWith('#') ? "" : line));
+            found.AddRange(EngineDependents(text).Select(owner => relative + ": " + owner));
+        }
+        Assert.Contains(found, holder => holder.EndsWith(": OpennessAdapter", StringComparison.Ordinal));
+        string[] outside = found.Where(holder => !allowed.Contains(holder[(holder.IndexOf(": ", StringComparison.Ordinal) + 2)..])).ToArray();
+        Assert.True(outside.Length == 0, "Classes outside the engine that take or hold the engine:\n" + string.Join("\n", outside));
+    }
+
+    // The scan behind the contract above finds fields, properties and constructor parameters typed (or qualified as) the engine in
+    // classes that are not parts of it, including nested classes of the engine, and names each by its nesting path.
+    [Fact]
+    public void Engine_dependency_scan_finds_fields_properties_and_constructor_parameters()
+    {
+        const string source = """
+            namespace TiaMcp.Adapters
+            {
+                public sealed partial class PlcFoundationEngine
+                {
+                    private PlcFoundationEngine? self;
+                    private sealed class Nested { internal Nested(PlcFoundationEngine owner) { } }
+                }
+                internal sealed class Field { private readonly TiaMcp.Adapters.PlcFoundationEngine engine = null!; }
+                internal sealed class Property { private PlcFoundationEngine Engine => null!; }
+                internal sealed class Primary(PlcFoundationEngine engine) { }
+                internal sealed class Clean { internal Clean(object engine) { } }
+            }
+            """;
+        Assert.Equal(new[] { "PlcFoundationEngine.Nested", "Field", "Property", "Primary" }, EngineDependents(source));
+    }
+
+    private static string[] EngineDependents(string source)
+    {
+        static bool IsEngine(TypeSyntax type) => type switch
+        {
+            NullableTypeSyntax nullable => IsEngine(nullable.ElementType),
+            QualifiedNameSyntax qualified => IsEngine(qualified.Right),
+            AliasQualifiedNameSyntax alias => IsEngine(alias.Name),
+            SimpleNameSyntax simple => simple.Identifier.Text == "PlcFoundationEngine",
+            _ => false,
+        };
+        static string Path(TypeDeclarationSyntax type) => string.Join(".", type.AncestorsAndSelf().OfType<TypeDeclarationSyntax>().Reverse()
+            .Select(declaration => declaration.Identifier.Text));
+        var found = new List<string>();
+        foreach (var type in CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes().OfType<TypeDeclarationSyntax>())
+        {
+            if (type.Identifier.Text == "PlcFoundationEngine" && type.Modifiers.Any(modifier => modifier.Text == "partial")) continue;
+            var members = type.Members;
+            bool holds = members.OfType<FieldDeclarationSyntax>().Any(field => IsEngine(field.Declaration.Type))
+                || members.OfType<PropertyDeclarationSyntax>().Any(property => IsEngine(property.Type))
+                || members.OfType<ConstructorDeclarationSyntax>().Any(constructor => constructor.ParameterList.Parameters
+                    .Any(parameter => parameter.Type != null && IsEngine(parameter.Type)))
+                || type.ParameterList != null && type.ParameterList.Parameters.Any(parameter => parameter.Type != null && IsEngine(parameter.Type));
+            if (holds) found.Add(Path(type));
+        }
+        return found.ToArray();
     }
 
     // ARCH-4D-5s: the Studio native residue (src/Adapters/Native/Studio and Policy/StudioThreadGuard.cs) had no production caller
@@ -191,8 +259,8 @@ public sealed class EngineDomainSplitSources
         }
     }
 
-    // ARCH-4D-5s (plan section 1.1; the 4D-5c spec then narrows the allowance to the session context alone): a session handle is
-    // held only by the 4A-1 session context and the engine's root files. A holder is a field or an auto-property whose type is,
+    // ARCH-4D-5s (plan section 1.1), narrowed by ARCH-4D-5c to an exact list: a session handle is held only by the 4A-1 session
+    // context and by each remaining holder named below, field by field. A holder is a field or an auto-property whose type is,
     // or wraps (nullable, array, generic argument such as Lazy<>, Func<> or List<>), TiaPortal, Project, ProjectBase, LocalSession
     // or a using alias of one. Every #if branch counts: the directive lines are dropped before the file is parsed. A file whose
     // alternative branches do not parse together (for example two signatures of one method) is parsed once per adapter
@@ -202,20 +270,14 @@ public sealed class EngineDomainSplitSources
     public void Only_the_session_context_and_engine_root_files_hold_a_session_handle_field()
     {
         string[] allowed = {
-            "src/Adapters/Native/Session/OpennessSessionContext.cs",
-            "src/Adapters/Native/Engineering/WorkerFamilyCallbacks.cs",
-            "src/Adapters/Native/Session/BindingSnapshotAdapter.cs",
-            "src/Adapters/Native/Session/NativeCrashProbeAdapter.cs",
-            "src/Adapters/Native/Session/PlcFoundationEngine.CloseProject.cs",
-            "src/Adapters/Native/Session/PlcFoundationEngine.Project.cs",
-            "src/Adapters/Native/Session/PlcFoundationEngine.ProjectLifecycle.cs",
-            "src/Adapters/Native/Session/PlcFoundationEngine.ProjectSelection.cs",
-            "src/Adapters/Native/Session/PlcFoundationEngine.cs",
-            "src/Adapters/Native/Session/PlcRuntimeQueries.cs",
-            "src/Adapters/Native/Session/PlcSecondaryProjects.cs",
-            "src/Adapters/Native/Session/PortalDialogHandlers.cs",
-            "src/Adapters/Native/Session/PortalSessionGuards.cs",
-            "src/Adapters/Session/WorkerSessionCallbacks.cs",
+            "src/Adapters/Native/Session/OpennessSessionContext.cs: portal",
+            "src/Adapters/Native/Session/OpennessSessionContext.cs: project",
+            "src/Adapters/Native/Session/OpennessSessionContext.cs: localSession",
+            // The engine root's portal-event subscription (released when the portal is replaced or disposed).
+            "src/Adapters/Native/Session/PortalSessionGuards.cs: observedPortal",
+            // The public borrowed-project entry point PlcServices.Over(Func<ProjectBase>) keeps its one caller-supplied getter; its seven
+            // surfaces read the project through this facade per access (ARCH-4D-5c; the harness AdapterIntegrationChecks pins Over).
+            "src/Adapters/Native/Plc/PlcServices.cs: project",
         };
         var holders = new List<string>();
         var unparsed = new List<string>();
@@ -229,10 +291,7 @@ public sealed class EngineDomainSplitSources
         Assert.Equal(8, AdapterReleaseDefines.Value.Length);
         Assert.True(unparsed.Count == 0, "Sources that parse neither with every #if branch nor per release:\n" + string.Join("\n", unparsed));
         Assert.Contains("src/Adapters/Native/Session/OpennessSessionContext.cs: portal", holders);
-        string[] outside = holders.Where(holder => !allowed.Contains(holder[..holder.IndexOf(": ", StringComparison.Ordinal)])).ToArray();
-        Assert.Equal(BorrowedGetters, outside.Where(BorrowedGetters.Contains).ToArray());
-        outside = outside.Where(holder => !BorrowedGetters.Contains(holder)).ToArray();
-        Assert.True(outside.Length == 0, "Session handle holders outside the allowlist:\n" + string.Join("\n", outside));
+        Assert.Equal(allowed.Order(StringComparer.Ordinal), holders.Order(StringComparer.Ordinal));
     }
 
     // The scan behind the contract above recognises every holder shape it claims to, and refuses a source it cannot parse.
@@ -293,11 +352,6 @@ public sealed class EngineDomainSplitSources
         SessionHandleHolders("internal sealed class Broken { private Project? project; void M( { }", [["V20"]], out errors);
         Assert.NotEmpty(errors);
     }
-
-    // Known borrowed getters outside the allowlist, listed exactly (one per declaration) so that any new one fails: the PLC
-    // service surfaces keep the engine's Func<ProjectBase> and read the project per call (PlcServices.cs:7-8 "never reads, owns or
-    // caches native handles"). Lead decision pending whether 4D-5c routes them through the session context.
-    private static readonly string[] BorrowedGetters = Enumerable.Repeat("src/Adapters/Native/Plc/PlcServices.cs: project", 7).ToArray();
 
     private static readonly Lazy<string[][]> AdapterReleaseDefines = new(() => System.Text.Json.Nodes.JsonNode.Parse(
             File.ReadAllText(Path.Combine(Root, "eng", "release", "baselines", "tia-feature-expectations.json")))!.AsArray()
@@ -438,8 +492,8 @@ public sealed class EngineDomainSplitSources
         Assert.True(end > start, operation + "Core has no closing refusal");
         string body = Regex.Replace(source[start..end], @"\s+", " ");
         const string save = "#if OPTIONAL_V20_PLUS var previous = OptionalInputs.Current; OptionalInputs.Current = request; try "
-            + "{ var session = new OptionalSession(Engine); switch (request.Operation) {";
-        const string restore = "} } finally { OptionalInputs.Current = previous; } #else return new LegacyOptionalAdapter(Engine, request)"
+            + "{ var session = new OptionalSession(domains); switch (request.Operation) {";
+        const string restore = "} } finally { OptionalInputs.Current = previous; } #else return new LegacyOptionalAdapter(domains, request)"
             + ".Execute(); #endif ";
         Assert.Contains(save, body, StringComparison.Ordinal);
         Assert.EndsWith(restore, body, StringComparison.Ordinal);

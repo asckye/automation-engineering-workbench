@@ -121,7 +121,7 @@ public sealed class DeviceReadbackEvidenceTests
         if (action == "setPermissions") users.Add(new WebserverUser { UserName = "Operator", Set = _ => Write() });
         fixture.Cpu.Services[typeof(WebserverUserManagement)] = new WebserverUserManagement { ReadUsers = () => users };
         var request = new DeviceUserRequest { Permissions = ["ReadFiles"] };
-        var service = new DeviceUsersAdapter(new SecuritySession(fixture.Engine, request.Faults), request);
+        var service = new DeviceUsersAdapter(new SecuritySession(fixture.Engine.DomainsForTest, request.Faults), request);
         service.ManageDeviceUsers(["PLC"], ["CPU"], "webserver", action, "Operator", dryRun: false);
         Assert.Equal(true, error.Data["mayHaveChanged"]);
     }

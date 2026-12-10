@@ -20,8 +20,6 @@ namespace TiaMcp.Adapters
         private void Check(bool allowDisconnected = false) => domains.Context.Check(allowDisconnected);
         private string ReleaseKey => domains.Context.ReleaseKey;
         private EngineeringProject Project() => domains.Context.RequireProject();
-        // The per-request PlcSessionPort and PlcB5Adapter still take the engine (recipe R5).
-        private PlcFoundationEngine Engine => domains.Engine;
         private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
         // Owned by HmiOperations since ARCH-4C-3 (seed HMI import).
         private HmiReply ExecuteHmi(HmiRequest request, bool dryRun = true) => domains.Hmi.ExecuteHmi(request, dryRun);

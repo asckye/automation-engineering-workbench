@@ -7,10 +7,10 @@ using TiaMcp.Adapters.Native.Hmi;
 namespace TiaMcp.Adapters.Native.Security;
 public sealed class PutGetAccess
 {
-    private readonly PlcFoundationEngine engine;
-    internal PutGetAccess(PlcFoundationEngine engine) => this.engine = engine;
-    internal Device? GetDevice(string path) => engine.ResolveEngineeringDevice != null ? engine.ResolveEngineeringDevice(path) as Device : engine
-        .SecurityLegacyDevice(path);
+    private readonly AdapterDomains domains;
+    internal PutGetAccess(AdapterDomains domains) => this.domains = domains;
+    internal Device? GetDevice(string path) => domains.HardwareDevice.ResolveEngineeringDevice != null
+        ? domains.HardwareDevice.ResolveEngineeringDevice(path) as Device : domains.ProjectSecurity.SecurityLegacyDevice(path);
     // Exact names only. Enumeration failures make uniqueness unknowable and must refuse.
     public static (DeviceItem? item, string? attrName) FindPutGetAttribute(Device device, string[]? itemPath = null)
     {
@@ -54,7 +54,7 @@ public sealed class PutGetAccess
         // Read whether a CPU permits remote PUT/GET access (precondition for ReadPlcLiveValuesS7 on DB areas).
         internal HmiObject GetPutGetAccess(string devicePath, string[]? itemPath = null)
         {
-            if (engine.PlcB5Session.IsProjectNull()) return new HmiObject {
+            if (domains.PlcSession.IsProjectNull()) return new HmiObject {
                 ["found"] = false, ["failureCode"] = "PROJECT_NOT_BOUND", ["mayHaveChanged"] = false, ["message"] = "No project open." };
             var device = GetDevice(devicePath);
             if (device == null) return new HmiObject {

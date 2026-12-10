@@ -12,30 +12,30 @@ namespace TiaMcp.Adapters.Native.Options;
 
 internal sealed class OptionalProductSession
 {
-    private readonly PlcFoundationEngine _engine;
+    private readonly AdapterDomains _domains;
     private readonly OptionalProductRequest _request;
-    internal OptionalProductSession(PlcFoundationEngine engine, OptionalProductRequest request)
+    internal OptionalProductSession(AdapterDomains domains, OptionalProductRequest request)
     {
-        _engine = engine;
+        _domains = domains;
         _request = request;
     }
-    internal string ReleaseKey => _engine.PlcB5Session.ReleaseKey;
-    internal Siemens.Engineering.TiaPortalMode PortalMode => _engine.ProjectPortal!.GetCurrentProcess().Mode;
+    internal string ReleaseKey => _domains.PlcSession.ReleaseKey;
+    internal Siemens.Engineering.TiaPortalMode PortalMode => _domains.ProjectLifecycle.ProjectPortal!.GetCurrentProcess().Mode;
 #if PLC_SAFETY
-    internal Siemens.Engineering.ProjectBase? CurrentProject => _engine.SecurityProject;
+    internal Siemens.Engineering.ProjectBase? CurrentProject => _domains.ProjectSecurity.SecurityProject;
 #else
-    internal Siemens.Engineering.Project? CurrentProject => _engine.SecurityProject;
+    internal Siemens.Engineering.Project? CurrentProject => _domains.ProjectSecurity.SecurityProject;
 #endif
-    internal IDisposable AcquireHmiEditAccess() => _engine.PlcB5Session.AcquireHmiEditAccess();
-    internal PlcSoftware ExactPlcForEngineering(string path, bool writing) => _engine.PlcB5Session.ExactPlcForEngineering(path, writing);
-    internal SoftwareContainer? ResolveSoftwareContainerUncached(string path) => _engine.PlcB5Session.ResolveSoftwareContainerUncached(path);
+    internal IDisposable AcquireHmiEditAccess() => _domains.PlcSession.AcquireHmiEditAccess();
+    internal PlcSoftware ExactPlcForEngineering(string path, bool writing) => _domains.PlcSession.ExactPlcForEngineering(path, writing);
+    internal SoftwareContainer? ResolveSoftwareContainerUncached(string path) => _domains.PlcSession.ResolveSoftwareContainerUncached(path);
     internal HardwareObject ExactEngineeringHardware(string[] devicePath, string[] itemPath)
     {
         Validate();
-        return _engine.PlcB5Session.ExactEngineeringHardware(devicePath, itemPath);
+        return _domains.PlcSession.ExactEngineeringHardware(devicePath, itemPath);
     }
-    internal MasterCopy ExactMasterCopy(string library, string path) => _engine.PlcB5Session.ExactMasterCopy(library, path);
-    internal T RequireHardwareUtility<T>(string identifier) where T : HardwareUtility => _engine.OptionalHardwareUtility<T>(identifier);
+    internal MasterCopy ExactMasterCopy(string library, string path) => _domains.PlcSession.ExactMasterCopy(library, path);
+    internal T RequireHardwareUtility<T>(string identifier) where T : HardwareUtility => _domains.HardwareDevice.HardwareRequireUtility<T>(identifier);
 #if PLC_UNITS
     internal Siemens.Engineering.SW.Units.PlcUnitProvider RequireUnitProvider(PlcSoftware plc) => PlcUnitScope.RequireProvider(plc);
 #endif
@@ -57,7 +57,7 @@ internal sealed class OptionalProductSession
     }
     internal OptionalProductReply RunHmiStepTool(string tool, Func<HmiObject, string> action, bool requiresProject = true)
     {
-        var reply = _engine.RunHmiStep(tool, values =>
+        var reply = _domains.Steps.RunHmiStep(tool, values =>
         {
             var meta = new HmiObject(values);
             try { return action(meta); }

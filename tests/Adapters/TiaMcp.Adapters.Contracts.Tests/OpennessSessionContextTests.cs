@@ -204,8 +204,8 @@ public sealed class OpennessSessionContextTests
         engine.AddSessionObserverForTest(() => seen.Add(string.Join(",", engine.BindingHmiFaultForTest == null, engine.ReflectionLookupPathsForTest == null,
             engine.WorkerAnalysisExportPath == null, engine.UnifiedPagesForTest == null)));
         int expected = 0;
-        void Dirty() { engine.HmiReadFault!(new Dictionary<string, object?> { ["error"] = "fault" });
-            engine.EngineeringServices.UpdateEngineeringReflectionLookupPaths!("paths"); engine.EngineeringRecordExportPath!("file.xml");
+        void Dirty() { engine.DomainsForTest.Steps.HmiReadFault!(new Dictionary<string, object?> { ["error"] = "fault" });
+            engine.EngineeringServices.UpdateEngineeringReflectionLookupPaths!("paths"); engine.PlcExchange.EngineeringRecordExportPath!("file.xml");
             engine.UnifiedPagesForTest = new RecordingPages(); }
         void Reset(Action site)
         {
@@ -236,7 +236,7 @@ public sealed class OpennessSessionContextTests
         Configure(engine);
         bool later = false;
         engine.AddSessionObserverForTest(() => later = true);
-        engine.HmiReadFault!(new Dictionary<string, object?> { ["error"] = "fault" });
+        engine.DomainsForTest.Steps.HmiReadFault!(new Dictionary<string, object?> { ["error"] = "fault" });
         engine.EngineeringServices.UpdateEngineeringReflectionLookupPaths!("paths");
         var pages = new RecordingPages { Failure = new IOException("pages") };
         engine.UnifiedPagesForTest = pages;
@@ -303,7 +303,7 @@ public sealed class OpennessSessionContextTests
         var observers = (List<IOpennessSessionObserver>)typeof(OpennessSessionContext)
             .GetField("observers", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(engine.SessionContextForTest)!;
         Assert.Equal(4, observers.Count);
-        engine.HmiReadFault!(new Dictionary<string, object?> { ["error"] = "fault" });
+        engine.DomainsForTest.Steps.HmiReadFault!(new Dictionary<string, object?> { ["error"] = "fault" });
         var pages = new RecordingPages();
         engine.Hmi.unifiedPages = pages;
         string token = engine.Hmi._hmiTokenGeneration;

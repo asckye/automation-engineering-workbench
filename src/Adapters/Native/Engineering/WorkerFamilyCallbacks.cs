@@ -21,30 +21,31 @@ namespace TiaMcp.Adapters
             Check();
             if (documentPreflight == null) throw new ArgumentNullException(nameof(documentPreflight));
             if (devicePath == null) throw new ArgumentNullException(nameof(devicePath));
-            var session = new PlcSessionPort(this);
+            var session = new PlcSessionPort(domains);
             domains.PlcOrganisation.EngineeringPlcOrganisationSession = session;
-            EngineeringStep = (tool, action) => RunHmiStepCore(tool, action, true);
-            EngineeringServicesStep = (tool, requiresProject, action) => RunHmiStepCore(tool, action, requiresProject);
+            domains.Steps.EngineeringStep = (tool, action) => domains.Steps.RunHmiStepCore(tool, action, true);
+            domains.Steps.EngineeringServicesStep = (tool, requiresProject, action) => domains.Steps.RunHmiStepCore(tool, action, requiresProject);
             domains.HardwareDevice.ResolveEngineeringBlock = (software, block) => session.GetBlock(software, block);
             domains.HardwareDevice.ResolveEngineeringDevice = path => domains.HardwareDevice.HardwareLegacyDevice(path);
             domains.HardwareDevice.ResolveEngineeringItem = path => domains.HardwareDevice.HardwareLegacyItem(path);
             domains.HardwareNetwork.ResolveEngineeringSoftwareContainer = path => session.ReadContainer(path);
-            ResolveEngineeringHmiSoftware = path => HmiOperations.DefaultHmiSoftware(session, path);
-            domains.Libraries.ResolveEngineeringHmiScreen = (software, screen) => HmiExactAccess.Screen(ResolveEngineeringHmiSoftware(software), screen);
+            domains.Steps.ResolveEngineeringHmiSoftware = path => HmiOperations.DefaultHmiSoftware(session, path);
+            domains.Libraries.ResolveEngineeringHmiScreen = (software, screen)
+                => HmiExactAccess.Screen(domains.Steps.ResolveEngineeringHmiSoftware(software), screen);
             domains.Libraries.ResolveEngineeringLibraryDevice = path => session.ExactEngineeringHardware(devicePath(path), Array.Empty<string>());
             domains.Hmi.ResolveUnifiedHmiDeviceItem = path => domains.HardwareDevice.HardwareLegacyItem(path);
             domains.EngineeringServices.ResolveEngineeringUnifiedScripts = (path, software, collection) =>
-                UnifiedScriptAccess.Resolve(ResolveEngineeringHmiSoftware, path, software, collection);
+                UnifiedScriptAccess.Resolve(domains.Steps.ResolveEngineeringHmiSoftware, path, software, collection);
             domains.HardwareNetwork.FormatEngineeringException = error => error.ToString();
             domains.EngineeringServices.EngineeringReflectionFailure = DefaultEngineeringFailure;
             domains.Libraries.RenderEngineeringValue = LibraryOperations.DefaultLibraryValue;
             domains.EngineeringServices.RenderEngineeringReflectionValue = LibraryOperations.DefaultLibraryValue;
             domains.Hmi.HmiContentToken = domains.Hmi.DefaultUnifiedHmiToken;
-            HmiReadFault = RecordHmiFaultCore;
-            ReadEngineeringHmiReadFault = () => hmiReadFault == null ? null
-                : (Dictionary<string, object?>)HmiValues.DeepClone(hmiReadFault)!;
-            WriteEngineeringHmiTrace = HmiReadTrace.WriteLine;
-            domains.Online.OnlinePlcs = () => Plcs().Select(candidate => candidate.Value).ToList();
+            domains.Steps.HmiReadFault = domains.Steps.RecordHmiFaultCore;
+            domains.Steps.ReadEngineeringHmiReadFault = () => domains.Steps.hmiReadFault == null ? null
+                : (Dictionary<string, object?>)HmiValues.DeepClone(domains.Steps.hmiReadFault)!;
+            domains.Steps.WriteEngineeringHmiTrace = HmiReadTrace.WriteLine;
+            domains.Online.OnlinePlcs = () => domains.PlcRead.Plcs().Select(candidate => candidate.Value).ToList();
             domains.Online.OnlineLog = (level, error, message, values) =>
             {
                 if (error != null) session.LogEngineeringFailure(error, message);
@@ -53,8 +54,8 @@ namespace TiaMcp.Adapters
             domains.PlcOrganisation.PlcB5ResolvedPath = domains.PlcOrganisation.DefaultB5ContainerPath;
             domains.PlcOrganisation.PlcB5DocumentPreflight = documentPreflight;
             domains.Libraries.EngineeringLibraryOptionKind = OptionalEngineeringOperations.OptionalLibraryKind;
-            EngineeringBlockGroupPath = group => session.GetPlcBlockGroupPath((PlcBlockGroup)group);
-            EngineeringRecordExportPath = path => _workerAnalysisExportPath = path;
+            domains.PlcExchange.EngineeringBlockGroupPath = group => session.GetPlcBlockGroupPath((PlcBlockGroup)group);
+            domains.PlcExchange.EngineeringRecordExportPath = path => _workerAnalysisExportPath = path;
             domains.HardwareDevice.AdmitHardwareAmlExport = HardwareAmlPolicy.RequireExportTarget;
             domains.EngineeringServices.UpdateEngineeringReflectionLookupPaths = paths => domains.EngineeringServices.reflectionLookupPaths = paths;
             domains.EngineeringServices.EngineeringReflectionLookupPaths = () => domains.EngineeringServices.reflectionLookupPaths;
@@ -63,7 +64,7 @@ namespace TiaMcp.Adapters
                 // Registered once, in the statement order of the former reset delegate.
                 sessionContext.AddObserver(new SessionResetObserver(() =>
                 {
-                    hmiReadFault = null;
+                    domains.Steps.hmiReadFault = null;
                     domains.Hmi._hmiTokenGeneration = Guid.NewGuid().ToString("N");
                 }));
                 sessionContext.AddObserver(new SessionResetObserver(() => domains.EngineeringServices.reflectionLookupPaths = null));

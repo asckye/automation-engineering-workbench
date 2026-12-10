@@ -15,7 +15,5 @@ namespace TiaMcp.Adapters
         private string ReleaseKey => domains.Context.ReleaseKey;
         private IPlcOrganisationSession? EngineeringPlcOrganisationSession => domains.PlcOrganisation.EngineeringPlcOrganisationSession;
         private IEnumerable<Located<PlcSoftware>> Plcs() => domains.PlcRead.Plcs();
-        // PlcSessionPort still takes the engine until ARCH-4D-3 (recipe R5).
-        private PlcFoundationEngine Engine => domains.Engine;
     }
 }

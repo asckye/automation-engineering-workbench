@@ -14,22 +14,22 @@ namespace TiaMcp.Adapters.Native.Hmi
 {
     internal sealed partial class HmiSession : IHmiInspectionSession
     {
-        private readonly PlcFoundationEngine engine;
+        private readonly AdapterDomains domains;
         private readonly IPlcOrganisationSession session;
         private readonly HmiRequest request;
         internal bool MayHaveChanged { get; private set; }
         internal int ImportDispatchCount { get; private set; }
-        internal HmiSession(PlcFoundationEngine engine, IPlcOrganisationSession session, HmiRequest request)
-        { this.engine = engine; this.session = session; this.request = request; }
+        internal HmiSession(AdapterDomains domains, IPlcOrganisationSession session, HmiRequest request)
+        { this.domains = domains; this.session = session; this.request = request; }
         internal void MarkHmiChanged() => MayHaveChanged = true;
         internal bool IsProjectNull() => session.IsProjectNull();
         internal TiaPortal? CurrentPortal => session.CurrentPortal;
         internal SoftwareContainer? GetSoftwareContainer(string path) => session.GetSoftwareContainer(path);
         internal Func<object?> GetHmiImportSoftwareReader(string path) => session.GetHmiImportSoftwareReader(path);
         internal IDisposable AcquireHmiEditAccess() => session.AcquireHmiEditAccess();
-        internal object? GetBindingIdentity() => engine.HmiBindingIdentity != null ? engine.HmiBindingIdentity() : session.BindingIdentity();
-        public object ResolveHmiSoftwareOrThrow(string path) => engine.ResolveEngineeringHmiSoftware != null ? engine.ResolveEngineeringHmiSoftware(path)
-            : PlcFoundationEngine.DefaultHmiSoftware(session, path);
+        internal object? GetBindingIdentity() => domains.Hmi.HmiBindingIdentity != null ? domains.Hmi.HmiBindingIdentity() : session.BindingIdentity();
+        public object ResolveHmiSoftwareOrThrow(string path) => domains.Steps.ResolveEngineeringHmiSoftware != null
+            ? domains.Steps.ResolveEngineeringHmiSoftware(path) : HmiOperations.DefaultHmiSoftware(session, path);
         internal HmiTarget ExactClassicHmi(string path)
         {
             var software = session.ResolveSoftwareContainerUncached(path)?.Software
@@ -50,8 +50,8 @@ namespace TiaMcp.Adapters.Native.Hmi
             return project.Graphics;
 #endif
         }
-        internal object ExactOpenEngineeringLibrary(string name) => engine.ExactOpenEngineeringLibrary(name);
-        internal object EngineeringLibraryFolder(object library, string path, string root) => engine.HmiLibraryFolder(library, path, root);
+        internal object ExactOpenEngineeringLibrary(string name) => domains.EngineeringServices.ExactOpenEngineeringLibrary(name);
+        internal object EngineeringLibraryFolder(object library, string path, string root) => domains.Hmi.HmiLibraryFolder(library, path, root);
         internal IEnumerable<OpennessMember> DescribeMembers(object value, int limit)
             => new ReflectionSession((_, __, ___, ____) => null, () => null).DescribeMembers(value, limit);
         internal int CountMembers(object value)
@@ -83,7 +83,7 @@ namespace TiaMcp.Adapters.Native.Hmi
         }
         public HmiMessage RunHmiStepTool(string tool, Func<HmiObject, string> action, bool requiresProject = true)
         {
-            var reply = engine.RunHmiStep(tool, values => {
+            var reply = domains.Steps.RunHmiStep(tool, values => {
                 var meta = new HmiObject(values);
                 try { return action(meta); }
                 finally
@@ -95,7 +95,7 @@ namespace TiaMcp.Adapters.Native.Hmi
             }, requiresProject, writing: !request.DryRun);
             return new HmiMessage { Message = reply.Message, Meta = reply.Meta };
         }
-        public void RecordHmiReadFault(HmiObject meta) => engine.RecordHmiFault(meta);
+        public void RecordHmiReadFault(HmiObject meta) => domains.Steps.RecordHmiFault(meta);
         internal string Capture(HmiObject meta, Func<HmiObject, string> action)
         {
             meta["mayHaveChanged"] = false; meta["mayHaveWrittenFiles"] = false;

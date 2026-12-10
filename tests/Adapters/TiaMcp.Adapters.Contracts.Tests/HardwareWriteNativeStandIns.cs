@@ -323,15 +323,15 @@ namespace TiaMcp.Adapters
             => (FamilyPlc, name, ServiceDevice.Name, ServiceCpu, ServiceDevice);
 
         internal T? ResolveRequiredService<T>(string path) where T : class, Siemens.Engineering.IEngineeringService
-            => new PlcSessionPort(this).ResolvePlcService<T>(path, FamilyPlc, required: true);
+            => new PlcSessionPort(domains).ResolvePlcService<T>(path, FamilyPlc, required: true);
         internal SecurityPlcSession PlcB5Session => new(this);
         internal sealed class SecurityPlcSession
         {
             private readonly PlcFoundationEngine engine;
             internal SecurityPlcSession(PlcFoundationEngine engine) => this.engine = engine;
-            internal bool IsProjectNull() => engine.HardwareProjectMissing();
+            internal bool IsProjectNull() => engine.HardwareDevice.HardwareProjectMissing();
             internal Siemens.Engineering.HW.HardwareObject ExactEngineeringHardware(string[] devicePath, string[] itemPath) =>
-                engine.ExactHardware(devicePath, itemPath);
+                engine.HardwareDevice.ExactHardware(devicePath, itemPath);
             internal Siemens.Engineering.SW.PlcSoftware ExactPlcForEngineering(string path, bool writing) => engine.FamilyPlc;
         }
     }

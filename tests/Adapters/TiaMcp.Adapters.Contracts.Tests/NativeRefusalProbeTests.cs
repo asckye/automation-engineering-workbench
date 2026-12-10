@@ -102,7 +102,7 @@ public sealed class NativeRefusalProbeTests
         users.Creating = Refuse;
         existing.Set = _ => Refuse();
         var request = new DeviceUserRequest { Permissions = ["ReadFiles"] };
-        var adapter = new DeviceUsersAdapter(new SecuritySession(fixture.Engine, request.Faults), request);
+        var adapter = new DeviceUsersAdapter(new SecuritySession(fixture.Engine.DomainsForTest, request.Faults), request);
         var reply = adapter.ManageDeviceUsers(["PLC"], ["CPU"], "webserver", action, "Operator", dryRun: false);
         Assert.Equal(1, calls);
         Assert.Equal("Web server is disabled.", reply.Meta["nativeMessage"]);

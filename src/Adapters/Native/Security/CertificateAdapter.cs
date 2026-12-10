@@ -68,7 +68,7 @@ namespace TiaMcp.Adapters.Native.Security
                         meta["enableGlobalCertificatesStoreError"] = ex.GetBaseException().Message; }
                     return "Public certificate metadata listed; no private key exported.";
                 }
-                CertificateTemplate ReadTemplate(CertificateUsage kind) => PlcFoundationEngine.ReadCertificateTemplate(meta,
+                CertificateTemplate ReadTemplate(CertificateUsage kind) => EngineeringSteps.ReadCertificateTemplate(meta,
                     () => store.GetCertificateTemplate(kind), () => item.GetAttribute("FirmwareVersion")?.ToString(),
                     () => manager.EnableGlobalCertificatesStore, () => store.Certificates.Count());
                 Certificate? certificate = null;

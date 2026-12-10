@@ -13,7 +13,7 @@ namespace TiaMcp.Adapters
     {
         public PlcTypeGroup? GetPlcTypeGroupByPath(string path, string groupPath)
         {
-            object root = engine.ReadSelection(path).Value.TypeGroup;
+            object root = domains.PlcRead.ReadSelection(path).Value.TypeGroup;
             foreach (var part in PlcObjectPath.Parts(groupPath, true)) {
                 var next = PlcGroupOperations.Find(PlcGroupOperations.Get(root, "Groups"), part); if (next == null) return null; root = next; }
             return (PlcTypeGroup)root;
@@ -26,7 +26,7 @@ namespace TiaMcp.Adapters
         }
         public PlcBlock? GetBlock(string path, string blockPath)
         {
-            var parts = PlcObjectPath.Parts(blockPath, parameter: "blockPath"); var root = engine.ReadSelection(path).Value.BlockGroup;
+            var parts = PlcObjectPath.Parts(blockPath, parameter: "blockPath"); var root = domains.PlcRead.ReadSelection(path).Value.BlockGroup;
             return FindBlock(root, parts);
         }
         private static PlcBlock? FindBlock(PlcBlockGroup root, string[] parts)
@@ -47,7 +47,7 @@ namespace TiaMcp.Adapters
         public PlcBlock GetBlockForRead(string path, string blockPath)
         {
             var parts = PlcObjectPath.Parts(blockPath, parameter: "blockPath");
-            var root = engine.ReadSelection(path).Value.BlockGroup;
+            var root = domains.PlcRead.ReadSelection(path).Value.BlockGroup;
             var exact = FindBlock(root, parts);
             if (exact != null) return exact;
             var matches = new Dictionary<string, PlcBlock>(StringComparer.Ordinal);
@@ -65,7 +65,7 @@ namespace TiaMcp.Adapters
         }
         public PlcType? GetType(string path, string typePath)
         {
-            var parts = PlcObjectPath.Parts(typePath, parameter: "typePath"); var root = engine.ReadSelection(path).Value.TypeGroup;
+            var parts = PlcObjectPath.Parts(typePath, parameter: "typePath"); var root = domains.PlcRead.ReadSelection(path).Value.TypeGroup;
             var group = FindGroup(root, parts.Take(parts.Length - 1)) as PlcTypeGroup;
             return group?.Types.Find(parts.Last());
         }
@@ -77,7 +77,7 @@ namespace TiaMcp.Adapters
         }
         public PlcBlockGroup? GetPlcBlockGroupByPath(string path, string groupPath)
         {
-            object current = engine.ReadSelection(path).Value.BlockGroup;
+            object current = domains.PlcRead.ReadSelection(path).Value.BlockGroup;
             foreach (var segment in PlcObjectPath.Parts(groupPath, true))
             { var next = PlcGroupOperations.Find(PlcGroupOperations.Get(current, "Groups"), segment); if (next == null) return null; current = next; }
             return (PlcBlockGroup)current;

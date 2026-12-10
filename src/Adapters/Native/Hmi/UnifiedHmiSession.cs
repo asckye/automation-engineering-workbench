@@ -82,11 +82,12 @@ namespace TiaMcp.Adapters.Native.Hmi
             return string.Join("; ", parts);
         }
         internal HmiArray ToHmiArray(IEnumerable<string> values) => new HmiArray(values.Cast<object?>().ToArray());
-        internal DeviceItem? GetDeviceItemByPath(string path) => engine.UnifiedHmiDeviceItem(path);
-        internal void FillUnifiedHmiPartnerNetworkInfo(DeviceItem root, UnifiedHmiPlcPartnerInfo info) => engine.FillUnifiedHmiPartnerNetworkInfo(root, info);
+        internal DeviceItem? GetDeviceItemByPath(string path) => domains.Hmi.UnifiedHmiDeviceItem(path);
+        internal void FillUnifiedHmiPartnerNetworkInfo(DeviceItem root, UnifiedHmiPlcPartnerInfo info)
+            => domains.Hmi.FillUnifiedHmiPartnerNetworkInfo(root, info);
         internal HmiObject? ValidateUnifiedProperties(Type type, string input)
         {
-            var admission = engine.UnifiedPropertyAdmission
+            var admission = domains.Hmi.UnifiedPropertyAdmission
                 ?? throw new InvalidOperationException("Unified screen item property admission is unavailable.");
             return admission(type, input) is Dictionary<string, object?> error ? new HmiObject(error) : null;
         }

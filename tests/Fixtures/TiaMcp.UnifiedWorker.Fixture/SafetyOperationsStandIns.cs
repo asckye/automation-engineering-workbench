@@ -6,7 +6,7 @@ namespace TiaMcp.Adapters
         private readonly PlcFoundationEngine engine;
         internal SafetyOperations(PlcFoundationEngine engine) => this.engine = engine;
         private string ReleaseKey => engine.ReleaseKey;
-        private PlcFoundationEngine Engine => engine;
+        private PlcFoundationEngine domains => engine;
         private void Check() => engine.Check();
     }
 }

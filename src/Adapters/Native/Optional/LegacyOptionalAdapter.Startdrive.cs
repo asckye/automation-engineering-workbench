@@ -209,7 +209,7 @@ internal sealed partial class LegacyOptionalAdapter
             .ValidateTechnologyExtensionRequest(_request.Action, _request.Identifier, _request.FilePath, _request.ConfirmUninstallInUse, _request.DryRun);
         if (StartdrivePolicy.IsPortalScopedExtensionAction(_request.Action))
         {
-            var provider = Service(_engine.PlcB5Session.CurrentPortal!, "MC.Drives.TechnologyExtensionInstallationProvider");
+            var provider = Service(_domains.PlcSession.CurrentPortal!, "MC.Drives.TechnologyExtensionInstallationProvider");
             var packages = Get(provider, "TechnologyExtensionPackages");
             meta["before"] = new HmiArray(Items(packages).Select(v => (object?)Row(v)).ToArray());
             if (_request.Action == "readPackages") return "Installed technology extension packages read.";
@@ -296,7 +296,7 @@ internal sealed partial class LegacyOptionalAdapter
                 if (_request.Action == "erase") Call(composition, "EraseTelegram", type);
                 else
                 {
-                    var technology = _engine.OptionalTechnology(plan.SoftwarePath, plan.ObjectPath, true);
+                    var technology = _domains.OptionalEngineering.OptionalTechnology(plan.SoftwarePath, plan.ObjectPath, true);
                     var provider =
                         Service(technology, plan.InterfaceKind == "encoder" ? "SW.TechnologicalObjects.Motion.EncoderHardwareConnectionProvider"
                             : "SW.TechnologicalObjects.Motion.AxisHardwareConnectionProvider");

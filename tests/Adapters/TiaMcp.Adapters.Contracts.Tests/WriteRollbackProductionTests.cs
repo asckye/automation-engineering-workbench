@@ -18,7 +18,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
             var root = new FaultGroup();
             var original = new FaultGroup("Group", root.Groups);
             root.Groups.Add(original);
-            var result = engine.RunHmiStep("ManageDeviceUserGroup", meta => {
+            var result = engine.DomainsForTest.Steps.RunHmiStep("ManageDeviceUserGroup", meta => {
                 meta["mayHaveChanged"] = false;
                 meta["result"] = HardwareGroupOperations.Manage(root, action == "create" ? "New" : "Group", action, "New", false, "Devices");
                 return "unreachable";
@@ -37,7 +37,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
             var root = new FaultGroup();
             root.Groups.Refuse = true;
             root.Groups.Add(new FaultGroup("Group", root.Groups));
-            var result = engine.RunHmiStep("ManageDeviceUserGroup", meta => {
+            var result = engine.DomainsForTest.Steps.RunHmiStep("ManageDeviceUserGroup", meta => {
                 meta["mayHaveChanged"] = false;
                 HardwareGroupOperations.Manage(root, action == "create" ? "New" : "Group", action, "New", false, "Devices");
                 return "unreachable";
@@ -53,7 +53,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
             var engine = HardwareWriteFailureTests.NativeFixture().Engine;
             var root = new FaultGroup();
             root.Groups.CreateParent = true;
-            var result = engine.RunHmiStep("ManageDeviceUserGroup", meta => {
+            var result = engine.DomainsForTest.Steps.RunHmiStep("ManageDeviceUserGroup", meta => {
                 HardwareGroupOperations.Manage(root, "Parent/Child", "create", "", false, "Devices");
                 return "unreachable";
             }, true);
@@ -74,7 +74,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
             var groups = root.Groups;
             groups.Refuse = true;
             groups.OnRefusal = () => root.FailGroupRead = true;
-            var result = engine.RunHmiStep("ManageDeviceUserGroup", meta => {
+            var result = engine.DomainsForTest.Steps.RunHmiStep("ManageDeviceUserGroup", meta => {
                 HardwareGroupOperations.Manage(root, "Child", "create", "", false, "Devices");
                 return "unreachable";
             }, true);
@@ -206,7 +206,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
         public void A_refused_child_plant_node_create_verifies_absence_and_preserves_the_native_reason()
         {
             var nodes = new PlantNodes();
-            var step = HardwareWriteFailureTests.NativeFixture().Engine.RunHmiStep("ManageUnifiedPlantNode", meta => {
+            var step = HardwareWriteFailureTests.NativeFixture().Engine.DomainsForTest.Steps.RunHmiStep("ManageUnifiedPlantNode", meta => {
                 meta["mayHaveChanged"] = true;
                 PlcGroupOperations.CreateNamed(nodes, "/G/Node", "Node", new[] { typeof(string), typeof(string) }, "MCP_B5_Unknown");
                 return "Created.";
@@ -247,7 +247,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
         }
 
         public static HardwareAddressingReply RefusedWatchImport()
-            => HardwareWriteFailureTests.NativeFixture().Engine.RunHmiStep("ImportPlcWatchTableOffline", meta => {
+            => HardwareWriteFailureTests.NativeFixture().Engine.DomainsForTest.Steps.RunHmiStep("ImportPlcWatchTableOffline", meta => {
                 meta["mayHaveChanged"] = true;
                 TiaMcp.Adapters.Native.Engineering.EngineeringWriteJournal.Creating(() => null, "G/T");
                 throw NativeRefusal("Watch table import refused.");
@@ -271,7 +271,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
                     ["Value"] = new HardwareScalar { Kind = "number", Text = "2" } });
             }
             var target = new LostTarget(failure);
-            return fixture.Engine.RunHmiStep(tool, meta => {
+            return fixture.Engine.DomainsForTest.Steps.RunHmiStep(tool, meta => {
                 if (failure == "unknown") meta["writeOutcomeUnknown"] = true;
                 HardwareScalarEvidence.Apply(target, new() { (typeof(LostTarget).GetProperty(nameof(LostTarget.Value))!, 2) }, meta);
                 return "unreachable";
@@ -309,7 +309,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
         {
             var fixture = HardwareWriteFailureTests.NativeFixture();
             var collection = new Copies();
-            var result = fixture.Engine.RunHmiStep("ManageSivarcTableRule", meta => {
+            var result = fixture.Engine.DomainsForTest.Steps.RunHmiStep("ManageSivarcTableRule", meta => {
                 var item = (Copy)OptionalNativeOperations.Call(collection, "CreateFrom", "source")!;
                 HardwareScalarEvidence.Apply(item, new() { (typeof(Copy).GetProperty(nameof(Copy.Value))!, 2) }, meta);
                 return "unreachable";
@@ -325,7 +325,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
         {
             var fixture = HardwareWriteFailureTests.NativeFixture();
             var item = new RuntimeItem();
-            var result = fixture.Engine.RunHmiStep("ManageDccChart", meta => {
+            var result = fixture.Engine.DomainsForTest.Steps.RunHmiStep("ManageDccChart", meta => {
                 HardwareScalarEvidence.Apply(item, new() { (typeof(RuntimeItem).GetProperty(nameof(RuntimeItem.Value))!, 2) }, meta);
                 OptionalNativeOperations.Call(item, "MoveInRuntimeSequence", (uint)3);
                 throw new InvalidOperationException("Later readback failed.");
@@ -343,7 +343,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
         {
             var fixture = HardwareWriteFailureTests.NativeFixture();
             var item = new RuntimeItem();
-            var result = fixture.Engine.RunHmiStep("ManageDccChart", meta => {
+            var result = fixture.Engine.DomainsForTest.Steps.RunHmiStep("ManageDccChart", meta => {
                 meta["mayHaveChanged"] = true;
                 OptionalNativeOperations.Call(item, "MoveInRuntimeSequence", (uint)3);
                 return "Moved.";
@@ -359,7 +359,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
         {
             var fixture = HardwareWriteFailureTests.NativeFixture();
             var item = new Attributes();
-            var result = fixture.Engine.RunHmiStep("ManageSivarcTableRule", meta => {
+            var result = fixture.Engine.DomainsForTest.Steps.RunHmiStep("ManageSivarcTableRule", meta => {
                 OptionalNativeOperations.Call(item, "SetAttributes", new List<KeyValuePair<string, object>> {
                     new("A", true), new("B", true) });
                 return "unreachable";
@@ -486,7 +486,7 @@ namespace TiaMcp.Adapters.Native.Plc
         public T? ResolvePlcService<T>(string path, Siemens.Engineering.SW.PlcSoftware plc) where T : class
             => new Siemens.Engineering.Online.OnlineProvider { State = Siemens.Engineering.Online.OnlineState.Offline } as T;
         public HardwareAddressingReply RunHmiStepTool(string tool, Func<Dictionary<string, object?>, string> action)
-            => engine.RunHmiStep(tool, action, true);
+            => engine.DomainsForTest.Steps.RunHmiStep(tool, action, true);
     }
 
     internal static class PlcOrganisationPrimitives

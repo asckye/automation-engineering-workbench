@@ -15,7 +15,7 @@ public sealed class PlcTechnologyRefusalTests
     public void Only_the_reported_native_type_failure_after_verified_rollback_is_a_precondition(string nativeMessage, bool absent, bool expected)
     {
         var engine = new PlcFoundationEngine("21");
-        var result = engine.RunHmiStep("ManageTechnologyObject", meta =>
+        var result = engine.DomainsForTest.Steps.RunHmiStep("ManageTechnologyObject", meta =>
         {
             meta["mayHaveChanged"] = true;
             meta["typeIdentifier"] = "PID_Compact";

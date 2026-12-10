@@ -20,7 +20,7 @@ public sealed class SecurityPortTests
     public static SecurityResult ExecuteDeviceUsers(DeviceUserRequest request)
     {
         var fixture = TiaMcp.Adapters.Contracts.Tests.HardwareWriteFailureTests.NativeFixture();
-        var session = new TiaMcp.Adapters.Native.Security.SecuritySession(fixture.Engine, request.Faults);
+        var session = new TiaMcp.Adapters.Native.Security.SecuritySession(fixture.Engine.DomainsForTest, request.Faults);
         var adapter = new TiaMcp.Adapters.Native.Security.DeviceUsersAdapter(session, request);
         return adapter.ManageDeviceUsers(request.DevicePath, request.ItemPath, request.Family, request.Action, request.UserName, request.Password,
             active: request.Active, newName: request.NewName, confirmDelete: request.ConfirmDelete, dryRun: request.DryRun);

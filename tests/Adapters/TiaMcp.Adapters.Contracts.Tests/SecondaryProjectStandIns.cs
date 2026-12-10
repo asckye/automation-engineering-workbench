@@ -33,8 +33,7 @@ namespace TiaMcp.Adapters
 {
     public sealed partial class PlcFoundationEngine
     {
-        public Dictionary<string, object?>? BindingHmiFaultForTest { get => hmiReadFault; set => hmiReadFault = value; }
-        private static PlcAttributeValue[] ReadAttributes(Siemens.Engineering.Project value) => Array.Empty<PlcAttributeValue>();
+        public Dictionary<string, object?>? BindingHmiFaultForTest { get => domains.Steps.hmiReadFault; set => domains.Steps.hmiReadFault = value; }
         private static void RequireVisibleProject(string file) { }
         private PlcMutationResult Mutation(string operation, bool dryRun) => new() { Operation = operation, Executed = !dryRun,
             ProjectFile = project?.Path.FullName };

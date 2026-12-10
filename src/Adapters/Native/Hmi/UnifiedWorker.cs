@@ -43,7 +43,7 @@ namespace TiaMcp.Adapters
             HmiValues.TraceWriter = WriteEngineeringHmiTrace;
             HmiValues.ExportFailure = EngineeringPlcSession.RecordExportFailure;
             var reply = new HmiReply();
-            var session = new UnifiedSession(Engine, request.DryRun);
+            var session = new UnifiedSession(domains, request.DryRun);
             try
             {
                 reply.Value = DispatchUnified(request, session);

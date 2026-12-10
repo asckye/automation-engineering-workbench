@@ -62,7 +62,8 @@ namespace TiaMcp.Adapters
                 };
                 return source as IMasterCopySource
                     ?? throw new NotSupportedException("Selected object is not a supported native master-copy source.");
-            }, () => ((MasterCopyFolder)LibraryOperations.EngineeringLibraryFolder(ExactOpenEngineeringLibrary(libraryName), "", "MasterCopyFolder"))
+            }, () => ((MasterCopyFolder)LibraryOperations.EngineeringLibraryFolder(domains.EngineeringServices.ExactOpenEngineeringLibrary(libraryName), "",
+                    "MasterCopyFolder"))
                 .MasterCopies,
                 (copies, source) => ((MasterCopyComposition)copies).Create((IMasterCopySource)source), Diagnostics.AdapterJournal.BeforeProbeStep);
         }

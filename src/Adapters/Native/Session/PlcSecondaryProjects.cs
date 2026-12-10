@@ -86,7 +86,7 @@ namespace TiaMcp.Adapters
             var connection = Portal();
             if (connection.Projects.Any(p => string.Equals(p.Path.FullName, input.FullName, StringComparison.OrdinalIgnoreCase)))
                 throw new AdapterPreconditionException("Project is already open; secondary open never replaces an open project.", "path", false);
-            using var login = UmacCredentialsFor(umacUserName, umacPassword, umacUserType, "umacUserName");
+            using var login = ProjectLifecycleOperations.UmacCredentialsFor(umacUserName, umacPassword, umacUserType, "umacUserName");
             long holderStart = SecondaryProcessStart(lifecycle.ProcessId!.Value)
                 ?? throw new AdapterPreconditionException("Cannot identify the holding TIA process start time.", "openMode", false);
             if (!dryRun)

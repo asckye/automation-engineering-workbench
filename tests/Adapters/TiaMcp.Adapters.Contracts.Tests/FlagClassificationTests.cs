@@ -15,7 +15,7 @@ public sealed class FlagClassificationTests
     {
         var fixture = HardwareWriteFailureTests.NativeFixture(release);
         int calls = 0;
-        var reply = fixture.Engine.RunHmiStep("Fixture", meta => {
+        var reply = fixture.Engine.DomainsForTest.Steps.RunHmiStep("Fixture", meta => {
             calls++;
             meta["connectionUnavailable"] = true;
             throw new IOException("Synthetic connection lost before mutation evidence was recorded.");
@@ -32,7 +32,7 @@ public sealed class FlagClassificationTests
     public void Failed_hmi_read_does_not_set_outcome_unknown(string release)
     {
         var fixture = HardwareWriteFailureTests.NativeFixture(release);
-        var reply = fixture.Engine.RunHmiStep("GetHmiProgramInfo", meta => {
+        var reply = fixture.Engine.DomainsForTest.Steps.RunHmiStep("GetHmiProgramInfo", meta => {
             meta["connectionUnavailable"] = true;
             throw new IOException("Synthetic connection lost during a read.");
         }, true, writing: false);
@@ -46,7 +46,7 @@ public sealed class FlagClassificationTests
     public void Compile_with_errors_does_not_set_outcome_unknown(string release)
     {
         var fixture = HardwareWriteFailureTests.NativeFixture(release);
-        var reply = fixture.Engine.RunHmiStep("CompileDevice", meta => {
+        var reply = fixture.Engine.DomainsForTest.Steps.RunHmiStep("CompileDevice", meta => {
             meta["mayHaveChanged"] = true;
             meta["nativeCompleted"] = true;
             meta["apiCallSuccess"] = true;

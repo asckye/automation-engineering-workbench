@@ -42,7 +42,6 @@ namespace TiaMcp.Adapters
         internal void RecordExportFailure(Exception error) { }
         internal DeviceItem Module { get; } = new();
         private void Check() { }
-        internal static Dictionary<string, object?> HardwareStepMeta(DateTime? time, bool success) => new() { ["success"] = success };
     }
     // ARCH-4D-5a (recipe R3): HardwareLegacyWrites.Scalars.cs moved into HardwareDeviceOperations; the stand-ins only it calls moved
     // here from the engine stand-in (class header rename), and three shims reach the engine stand-in, whose two members they use
@@ -57,7 +56,7 @@ namespace TiaMcp.Adapters
         private bool HardwareProjectMissing() => !Bound;
         private void Check() { }
         private DeviceItem? HardwareResolveItem(string path) => HardwareLegacyItem(path);
-        private static Dictionary<string, object?> HardwareStepMeta(DateTime? time, bool success) => PlcFoundationEngine.HardwareStepMeta(time, success);
+        private static Dictionary<string, object?> HardwareStepMeta(DateTime? time, bool success) => EngineeringSteps.HardwareStepMeta(time, success);
         private static List<object?> HardwareToArray(IEnumerable<string> values) => values.Cast<object?>().ToList();
         private static string HardwareAttributeTypes(AttributeInfo info) => "System.Int32";
         private static bool HardwareAttributeWritable(AttributeInfo info) => info.AccessMode == "ReadWrite";
@@ -80,6 +79,9 @@ namespace TiaMcp.Adapters
         internal EngineeringSteps(PlcFoundationEngine engine) => this.engine = engine;
         private PlcFoundationEngine EngineeringPlcSession => engine;
         private Func<string, bool, Func<Dictionary<string, object?>, string>, HardwareAddressingReply>? EngineeringServicesStep => null;
+        // ARCH-4D-5c: the linked HardwareGroupCreation.cs and HardwareGroupOperations.cs call the owner directly; the stand-in moved here
+        // from the engine stand-in (class header rename).
+        internal static Dictionary<string, object?> HardwareStepMeta(DateTime? time, bool success) => new() { ["success"] = success };
     }
 }
 

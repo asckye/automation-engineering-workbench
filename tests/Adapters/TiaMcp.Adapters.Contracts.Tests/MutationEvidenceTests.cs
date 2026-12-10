@@ -85,5 +85,5 @@ public sealed class MutationEvidenceTests
     }
 
     public static HardwareAddressingReply RunStep(string release, string tool, Func<Dictionary<string, object?>, string> execute)
-        => HardwareWriteFailureTests.NativeFixture(release).Engine.RunHmiStep(tool, execute, true);
+        => HardwareWriteFailureTests.NativeFixture(release).Engine.DomainsForTest.Steps.RunHmiStep(tool, execute, true);
 }

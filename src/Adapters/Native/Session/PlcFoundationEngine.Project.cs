@@ -50,7 +50,7 @@ namespace TiaMcp.Adapters
                 throw new AdapterPreconditionException("Local session already open; bind it explicitly.","path");
 #endif
             RequireNoOpenProject(p, "OpenProject");
-            using var login = UmacCredentialsFor(umacUserName, umacPassword, umacUserType, "umacUserName");
+            using var login = ProjectLifecycleOperations.UmacCredentialsFor(umacUserName, umacPassword, umacUserType, "umacUserName");
             if (!dryRun)
             {
 #if PROJECT_MULTIUSER
