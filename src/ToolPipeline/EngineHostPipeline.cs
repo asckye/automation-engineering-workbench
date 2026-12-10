@@ -60,6 +60,8 @@ namespace TiaMcp.FoundationHost
         internal static EngineSessionContext Current => Session.Value is { Ended: false } context ? context
             : throw new InvalidOperationException("The MCP engine session is unavailable; initialize a new session.");
         internal static EngineSessionContext? CurrentOrNull => Session.Value is { Ended: false } context ? context : null;
+        // Journal lines written outside an engine session (a worker disconnect after the session ended) carry no binding.
+        internal static JsonObject? SessionBinding => CurrentOrNull?.Worker.Binding as JsonObject;
         internal static IEngineWorker Worker { get => Current.Worker; set => Session.Value = new EngineSessionContext(value); }
         internal static Func<TiaMcp.Logic.ModelContextProtocol.ImportStagingSession> StagingOwner {
             get => Current.StagingOwner!; set => Current.StagingOwner = value; }
@@ -164,7 +166,7 @@ namespace TiaMcp.FoundationHost
             McpServer.SetProfileOverride(profile);
             McpServer.ConfigureToolBridge(published, new WorkerToolInvoker(published, worker, stagingLifetime, sharedTools), McpServer.IsLiteProfile,
                 new HashSet<string>(published.Lite.Select(t => t.Name), StringComparer.Ordinal));
-            InvocationJournal.BindingSnapshot = () => EngineHostConfiguration.Worker.Binding as JsonObject;
+            InvocationJournal.BindingSnapshot = () => EngineHostConfiguration.SessionBinding;
             var selected = McpServer.IsLiteProfile() ? published.Lite : published.All.Values.ToArray();
             foreach (var descriptor in published.All.Values.Where(t => t.Execution == "foundation"))
                 if (sharedTools == null || sharedTools.Count(t => t.ProtocolTool.Name == descriptor.Name) != 1)
@@ -189,7 +191,7 @@ namespace TiaMcp.FoundationHost
             BehaviorCapabilities = catalog.BehaviorCapabilities;
             McpServer.ConfigureToolBridge(catalog, new WorkerToolInvoker(catalog, worker, stagingLifetime, sharedTools),
                 () => false, new HashSet<string>(catalog.Lite.Select(t => t.Name), StringComparer.Ordinal));
-            InvocationJournal.BindingSnapshot = () => EngineHostConfiguration.Worker.Binding as JsonObject;
+            InvocationJournal.BindingSnapshot = () => EngineHostConfiguration.SessionBinding;
             // Sparse in-process fixtures can inspect native contracts without implementations.
             // The public runtime constructor above still requires complete Foundation coverage.
             Tools = catalog.All.Values.SelectMany(t => t.Execution == "foundation" && sharedTools.Any(s => s.ProtocolTool.Name == t.Name)
