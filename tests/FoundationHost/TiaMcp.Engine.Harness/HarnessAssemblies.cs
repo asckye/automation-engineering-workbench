@@ -11,8 +11,12 @@ internal static partial class Program
     internal static Type FindServerType(Assembly server, string name)
         => FindReferencedType(server, name);
 
+    // Set by --host-directory: the Foundation host build whose net10 assemblies sit beside the worker in a package.
+    internal static string? HostDirectoryOverride;
+
     internal static string HostDirectory(Assembly worker)
     {
+        if (HostDirectoryOverride != null) return HostDirectoryOverride;
         var directory = new FileInfo(worker.Location).Directory!;
         return directory.Name.Equals("worker", StringComparison.OrdinalIgnoreCase) ? directory.Parent!.FullName : directory.FullName;
     }
@@ -30,6 +34,9 @@ internal static partial class Program
         return assembly;
     }
 
+    // The worker does not ship TiaMcp.Logic; the harness copies its own net48 Logic build here.
+    internal static string LogicDirectory => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logic-net48");
+
     internal static Type FindReferencedType(Assembly server, string name)
     {
         var direct = server.GetType(name, false);
@@ -43,6 +50,8 @@ internal static partial class Program
             Assembly assembly;
             if (File.Exists(Path.Combine(Path.GetDirectoryName(server.Location)!, reference.Name + ".dll")))
                 assembly = LoadSibling(server, reference.Name!);
+            else if (reference.Name == "TiaMcp.Logic" && File.Exists(Path.Combine(LogicDirectory, "TiaMcp.Logic.dll")))
+                assembly = Assembly.LoadFrom(Path.Combine(LogicDirectory, "TiaMcp.Logic.dll"));
             else
             {
                 if (reference.Name!.StartsWith("TiaMcp.", StringComparison.Ordinal)) continue;

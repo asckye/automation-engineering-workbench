@@ -9,14 +9,27 @@
     <RootNamespace>TiaMcp.Engine.Harness</RootNamespace>
   </PropertyGroup>
   <ItemGroup><Reference Include="System.Web.Extensions" /></ItemGroup>
-  <!-- Compile-only SDK/JSON types; runtime dependencies resolve beside the loaded EXE.
-       Keep transitive build targets so net48 uses its inbox System.ValueTuple. -->
-  <ItemGroup><PackageReference Include="ModelContextProtocol.Core" IncludeAssets="compile" /><PackageReference Include="Microsoft.Bcl.Memory" IncludeAssets="compile" /></ItemGroup>
-  <ItemGroup><PackageReference Include="System.Net.ServerSentEvents" IncludeAssets="compile" /></ItemGroup>
+  <!-- The worker ships no MCP SDK, so the harness carries the net48 ModelContextProtocol.Core closure its own types need.
+       JSON types stay compile-only; they resolve beside the loaded worker. Keep transitive build targets so net48 uses its
+       inbox System.ValueTuple. -->
+  <ItemGroup><PackageReference Include="ModelContextProtocol.Core" /><PackageReference Include="Microsoft.Bcl.Memory" /></ItemGroup>
+  <ItemGroup><PackageReference Include="System.Net.ServerSentEvents" /></ItemGroup>
   <ItemGroup><PackageReference Include="System.Text.Json" IncludeAssets="compile;buildTransitive" /></ItemGroup>
   <ItemGroup><Compile Include="../TiaMcp.Engine.Tests/HmiScreenTraversalTests.cs" Link="HmiScreenTraversalTests.cs" /></ItemGroup>
   <Import Project="../../Shared/HostDomainBuild.targets" />
   <ItemGroup><ProjectReference Include="../../../src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" Private="false" /><ProjectReference Include="../../../src/Core/Security/TiaMcp.Core.Security.csproj" Private="false" /></ItemGroup>
+  <!-- The worker does not ship TiaMcp.Logic; the harness loads its own net48 Logic build from logic-net48. -->
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Logic/TiaMcp.Logic.csproj" ReferenceOutputAssembly="false" Private="false"
+                      SetTargetFramework="TargetFramework=net48" SkipGetTargetFrameworkProperties="true" OutputItemType="HarnessLogicAssembly" />
+  </ItemGroup>
+  <Target Name="CopyHarnessLogic" AfterTargets="Build">
+    <Error Condition="'@(HarnessLogicAssembly->Count())' != '1' or !Exists('@(HarnessLogicAssembly)')" Text="Missing the net48 TiaMcp.Logic build." />
+    <ItemGroup><HarnessLogicFiles Include="%(HarnessLogicAssembly.RootDir)%(HarnessLogicAssembly.Directory)*.dll" /></ItemGroup>
+    <Copy SourceFiles="@(HarnessLogicFiles)" DestinationFolder="$(TargetDir)logic-net48" SkipUnchangedFiles="true">
+      <Output TaskParameter="CopiedFiles" ItemName="FileWrites" />
+    </Copy>
+  </Target>
   <ItemGroup>
     <Compile Include="../../Shared/FixtureCrashGuard.cs" Link="Shared/FixtureCrashGuard.cs" />
     <Compile Include="../../Shared/FixtureExit.cs" Link="Shared/FixtureExit.cs" />

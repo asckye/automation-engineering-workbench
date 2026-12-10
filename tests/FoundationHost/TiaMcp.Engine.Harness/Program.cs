@@ -48,6 +48,14 @@ internal static partial class Program
                 Console.WriteLine(BitConverter.ToString(bytes.ToArray()));
                 return 0;
             }
+            int hostOption = Array.IndexOf(args, "--host-directory");
+            if (hostOption >= 0)
+            {
+                if (hostOption + 1 >= args.Length || !Directory.Exists(args[hostOption + 1]))
+                    throw new ArgumentException("--host-directory requires an existing Foundation host directory.");
+                HostDirectoryOverride = Path.GetFullPath(args[hostOption + 1]);
+                args = args.Take(hostOption).Concat(args.Skip(hostOption + 2)).ToArray();
+            }
             string exe=Path.GetFullPath(args[0]); string dir=Path.GetDirectoryName(exe)!;
             bool hostBuildNoTia = args.Length > 1 && args[1] == "host-build-no-tia";
             AppDomain.CurrentDomain.AssemblyResolve+=(sender,e)=>{
@@ -55,6 +63,11 @@ internal static partial class Program
                 if(hostBuildNoTia && name.StartsWith("Siemens.Engineering",StringComparison.Ordinal)) return null;
                 string dependency=Path.Combine(dir,name+".dll");
                 return File.Exists(dependency)?Assembly.LoadFrom(dependency):null;
+            };
+            // After the worker directory: Logic's own dependencies that the worker does not ship.
+            AppDomain.CurrentDomain.AssemblyResolve += (_, requested) => {
+                string dependency = Path.Combine(LogicDirectory, new AssemblyName(requested.Name).Name + ".dll");
+                return File.Exists(dependency) ? Assembly.LoadFrom(dependency) : null;
             };
             Server=Assembly.LoadFrom(exe);
             if (args.Length > 2 && Directory.Exists(args[2]))

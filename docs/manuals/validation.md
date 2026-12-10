@@ -41,7 +41,7 @@ dotnet build tests/WorkerChannel/TiaMcp.WorkerChannel.Tests/TiaMcp.WorkerChannel
 dotnet test tests/WorkerChannel/TiaMcp.WorkerChannel.Tests/TiaMcp.WorkerChannel.Tests.csproj -c Debug --no-build --filter "FullyQualifiedName~<测试类全名>"
 ```
 
-主导代理在主机运行 `merge-check`、`prepare`、解决方案构建和注册套件；注册套件的正式运行使用 `test-suites -Suite <名称>`，保留注册的参数、平台差异、最低通过数和最大跳过数。适配器诊断与配置页面的检查已是注册套件 `adapter-diagnostics`、`configuration-page`，每项检查对应 TRX 中的一个用例；其余未迁移的控制台工程使用 `dotnet run --project <工程> -c Release`，`dotnet test` 不执行其控制台断言。需要 Siemens 程序集的单工程构建传入该版 `-p:SiemensEngineeringDirectory=<绝对路径>`；不要给八版工程统一传入某一版 SDK。
+主导代理在主机运行 `merge-check`、`prepare`、解决方案构建和注册套件；注册套件的正式运行使用 `test-suites -Suite <名称>`，保留注册的参数、平台差异、最低通过数和最大跳过数。适配器诊断与配置页面的检查已是注册套件 `adapter-diagnostics`、`configuration-page`，Engine harness 的断言模式与 V20/V21 原生安全自检是注册套件 `engine-harness`，Foundation host 的领域形状模式是 `tool-pipeline` 中的行，每项检查对应 TRX 中的一个用例；其余未迁移的控制台工程使用 `dotnet run --project <工程> -c Release`，`dotnet test` 不执行其控制台断言。需要 Siemens 程序集的单工程构建传入该版 `-p:SiemensEngineeringDirectory=<绝对路径>`；不要给八版工程统一传入某一版 SDK。
 
 ## 自动审查检查
 
@@ -123,7 +123,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 
 套件名称、项目、过滤条件、构建属性及数量门槛的权威来源是 [`tests/test-suites.json`](../../tests/test-suites.json)。`merge-check -All` 读取全部条目，Foundation 使用现有分片执行器；所有结果要求零失败、通过数达到 `minimumPassed`、跳过数不超过 `maximumSkipped`。平台例外只采用注册表已声明的值，不临时放宽。
 
-下表直接摘录核对的 master 注册表，共 39 个套件。经批准的测试精简会更新注册表，本表不授权删减或调整门槛。
+下表直接摘录核对的 master 注册表，共 40 个套件。经批准的测试精简会更新注册表，本表不授权删减或调整门槛。
 
 | 套件 | 最低通过数 | 最大跳过数（Windows） |
 |---|---:|---:|
@@ -146,8 +146,9 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `prompt-registration` | 195 | 0 |
 | `adapter-contracts` | 1,895 | 0 |
 | `adapter-diagnostics` | 166 | 0 |
+| `engine-harness` | 7,373 | 0 |
 | `worker-channel` | 275 | 0 |
-| `tool-pipeline` | 191 | 0 |
+| `tool-pipeline` | 1,874 | 0 |
 | `shared-session` | 6 | 0 |
 | `shared-pipeline` | 6 | 0 |
 | `worker-robustness` | 570 | 0 |
@@ -177,7 +178,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | 原生边界 | 八版适配器的 weaver 校验；`native-mcp-session-self-test` 至少 8 项，`nativelifecycle-self-test` 至少 1 项（必须大于 0），保留现有判定 |
 | 合并门：适配器输入与 worker 隔离 | `src/Adapters/build/Test-AdapterInputs.cs`、`Test-WorkerIsolation.cs`：核对八版输入选择与 worker 隔离，必须产生通过的结果记录 |
 | 合并门：原生诊断夹具 | `Test-NativeDiagnostics.py --fixture <诊断测试程序>`：行为检查至少 36 项、拒绝检查至少 5 项，`nativeTiaExecuted` 必须为 false |
-| 合并门：V20/V21 worker | `native-safety`、`usage`（`check_usage`）和 `campaign-inputs`；构建 ApiCompileChecks 与 Native.Tests，并在八版构建之后运行 `adapter-diagnostics` 套件（诊断运行时与八版 worker、适配器 PE 引用，Siemens 模块及其版本、公钥标记以 `eng/msbuild/TiaReleases.props` 为准）。Worker、适配器、工具目录或相应检查变更以及宽范围计划时选择 |
+| 合并门：V20/V21 worker | `usage`（`check_usage`）和 `campaign-inputs`；构建 ApiCompileChecks，并在八版构建之后运行 `engine-harness` 套件（net48 harness 的 `engineering-api-only`、`hardware-contracts-only`、`usage-contracts-only`、`child-stdin-only` 以八版 worker 和本树 Foundation host 构建运行，每条 `PASS` 一行，`COMPLETE` 数须等于行数；V20、V21 原生安全自检各 25 条标注行，替代原 `native-safety` 作业）和 `adapter-diagnostics` 套件（诊断运行时与八版 worker、适配器 PE 引用，Siemens 模块及其版本、公钥标记以 `eng/msbuild/TiaReleases.props` 为准）。Worker、适配器、工具目录或相应检查变更以及宽范围计划时选择；harness、Native.Tests 或 `DomainShapeProgram.cs` 变更另选 `engine-harness` |
 | 合并门：传输与行为 | `foundation-transport`、`foundation-transport-plc` 在套件之后运行，使用源码宿主、独立数据目录和 V20/V21 SDK worker 夹具。FoundationHost、ToolPipeline、WorkerChannel、PlcWorker、Shared、传输脚本或夹具变更，以及宽范围计划时选择；HTTP 使用本机回环合成服务 |
 | 合并门：工作台配置与生态 | `configuration-page` 注册套件（含原 `--bundle-tests-only` 的捆绑配置检查）按注册表门槛判定，不低于原控制台下限 157 项；`Test-V21Ecosystem.py --self-test` 保留解码器、PDF 及伴随 PLC Tools 依赖 |
 | 契约与交付字节 | 八版 `Snapshot-ToolContracts.py` 实际捕获后比较工具定义；核对测试过的 `runtime/` 与 ZIP 中的文件一致，包括随包更新器 |

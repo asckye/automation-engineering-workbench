@@ -31,6 +31,7 @@ internal static partial class MergeCheck
     internal const string TransportFixtureProject = "tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture/TiaMcp.WorkerChannel.TransportFixture.csproj";
     internal const string ApiCompileProject = "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/TiaMcp.Engine.ApiCompileChecks.csproj";
     internal const string AdapterDiagnosticsProject = "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/TiaMcp.Adapters.Diagnostics.Tests.csproj";
+    internal const string EngineHarnessProject = "tests/FoundationHost/TiaMcp.Engine.Harness.Tests/TiaMcp.Engine.Harness.Tests.csproj";
     internal const string CampaignProgram = "scripts/checks/Test-CampaignInputs.cs";
 
     internal sealed record BuildProject(string Path, string? Properties = null);
@@ -368,9 +369,6 @@ internal static partial class MergeCheck
             var file = name == "adapter-inputs" ? "input-results.json" : "worker-isolation-results.json";
             PrepareChecks.RequireEvidence(Path.Combine(output, name, file));
         }
-        if (name.StartsWith("native-safety-", StringComparison.Ordinal)
-            && !System.Text.RegularExpressions.Regex.IsMatch(result.StandardOutput, @"COMPLETE: (\d+) native harness safety checks passed; live TIA tests NOT RUN"))
-            return result with { ExitCode = 1, StandardError = "Native safety check count missing." };
         if (name is "approval-v20-host" or "approval-v21-host")
             ReleaseCommands.ValidateApproval(Path.Combine(output, name, "result.json"));
         if (name == "native-diagnostics")

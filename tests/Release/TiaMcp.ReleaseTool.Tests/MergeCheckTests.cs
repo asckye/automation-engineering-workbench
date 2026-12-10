@@ -161,7 +161,8 @@ public sealed class MergeCheckTests
         ["kept-code"] = Suite("tests/kept.csproj"), ["plc-exchange-worker-v20"] = Suite("tests/plc.csproj", "-p:TiaReleaseKey=20"),
         ["plc-exchange-worker-v21"] = Suite("tests/plc.csproj", "-p:TiaReleaseKey=21"),
         ["source-contracts"] = Suite("tests/source.csproj"), ["release-tool"] = Suite("tests/release.csproj"),
-        ["configuration-page"] = Suite(MergeCheck.ConfigurationProject), ["adapter-diagnostics"] = Suite(MergeCheck.AdapterDiagnosticsProject)
+        ["configuration-page"] = Suite(MergeCheck.ConfigurationProject), ["adapter-diagnostics"] = Suite(MergeCheck.AdapterDiagnosticsProject),
+        ["engine-harness"] = Suite(MergeCheck.EngineHarnessProject)
     };
 
     private static MergeCheck.Plan Select(string[] paths, JsonObject? catalog = null,
@@ -840,11 +841,42 @@ public sealed class MergeCheckTests
         var plan = Select([path], closures: new() { ["foundation-api"] = new() { path } });
         Assert.False(plan.Wide);
         Assert.Contains("foundation-api", plan.Suites.Keys);
+        // The native safety self-tests are labeled rows of the engine-harness suite, selected wherever the native jobs were.
+        Assert.Contains("engine-harness", plan.Suites.Keys);
+        Assert.Contains(MergeCheck.EngineHarnessProject, plan.Builds.Keys);
+        Assert.True(plan.Table);
         foreach (var key in new[] { "20", "21" })
         {
-            Assert.Contains(plan.Checks, job => job.Name == "native-safety-v" + key + "-plc");
+            Assert.DoesNotContain(plan.Checks, job => job.Name == "native-safety-v" + key + "-plc");
             Assert.Contains(plan.Checks, job => job.Name == "approval-v" + key + "-host");
         }
+    }
+
+    [Theory]
+    [InlineData("tests/FoundationHost/TiaMcp.Engine.Harness/SafetyShapeChecks.cs")]
+    [InlineData("tests/FoundationHost/TiaMcp.Engine.Harness.Tests/EngineHarnessChecks.cs")]
+    [InlineData("tests/FoundationHost/TiaMcp.ToolPipeline.Tests/DomainShapeProgram.cs")]
+    [InlineData("tests/FoundationHost/TiaMcp.Engine.Native.Tests/Program.cs")]
+    public void HarnessAndNativeSafetyInputsRunTheEngineHarnessSuiteOnTheEightReleaseTable(string path)
+    {
+        // Mapped to another suite only: the explicit harness rule, not the project closure, selects engine-harness.
+        var plan = Select([path], closures: new() { ["source-contracts"] = new() { path } });
+        Assert.False(plan.Wide);
+        Assert.Contains("engine-harness", plan.Suites.Keys);
+        Assert.True(plan.Table);
+        Assert.Contains(MergeCheck.EngineHarnessProject, plan.Builds.Keys);
+        Assert.DoesNotContain(plan.Checks, job => job.Name.StartsWith("native-safety-", StringComparison.Ordinal));
+        Assert.DoesNotContain(Select([path], all: true).Checks, job => job.Name.StartsWith("native-safety-", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void EngineHarnessClosureImpliesTheEightReleaseTable()
+    {
+        const string path = "src/Logic/x.cs";
+        var plan = Select([path], closures: new() { ["engine-harness"] = new() { path } });
+        Assert.False(plan.Wide);
+        Assert.Contains("engine-harness", plan.Suites.Keys);
+        Assert.Contains(path, plan.Builds["eight-release-table"]);
     }
 
     [Theory]
@@ -1077,18 +1109,17 @@ public sealed class MergeCheckTests
         Assert.Equal(1, MergeCheck.CheckResult("native-diagnostics", success, tree.Root).ExitCode);
     }
 
-    [Theory]
-    [InlineData("20")]
-    [InlineData("21")]
-    public void NativeSafetyRequiresCompletionLineEvenWithSuccessfulExit(string key)
+    [Fact]
+    public void NativeSafetyCountIsTheEngineHarnessSuiteFloor()
     {
+        // The console COMPLETE regex is gone: each release's 25 labeled self-test rows (plus a row proving COMPLETE equals them)
+        // are TRX rows of the registered engine-harness suite, which allows no skipped row.
+        var registered = JsonNode.Parse(File.ReadAllText(Path.Combine(StaticCheckVectorTests.Root, "tests/test-suites.json")))!["engine-harness"]!;
+        Assert.Equal(MergeCheck.EngineHarnessProject, (string)registered["project"]!);
+        Assert.True((int)registered["minimumPassed"]! >= 2 * 25 && (int)registered["maximumSkipped"]! == 0 && (bool)registered["publicApiRoot"]!);
         using var tree = new StaticTree();
-        var success = new CommandResult(0, "Process finished without its completion count.", "");
-        Assert.Equal(1, MergeCheck.CheckResult("native-safety-v" + key + "-plc", success, tree.Root).ExitCode);
-        Assert.Equal(0, MergeCheck.CheckResult("native-safety-v" + key + "-plc", success with
-        {
-            StandardOutput = "COMPLETE: 1 native harness safety checks passed; live TIA tests NOT RUN"
-        }, tree.Root).ExitCode);
+        var unparsed = new CommandResult(0, "Process finished without its completion count.", "");
+        Assert.Equal(unparsed, MergeCheck.CheckResult("native-safety-v20-plc", unparsed, tree.Root));
     }
 
     private static string WriteSdk(StaticTree tree, string directory = "sdk")

@@ -112,13 +112,9 @@ internal static partial class MergeCheck
         if (!worker) return;
         Reason(plan.Builds, ApiCompileProject, reason);
         Reason(plan.Builds, "campaign-file-program", reason);
+        // The V20/V21 native safety self-tests run as labeled rows of the engine-harness suite, which builds Native.Tests.
         foreach (var key in new[] { "20", "21" })
         {
-            var native = $"tests/FoundationHost/TiaMcp.Engine.Native.Tests/V{key}/TiaMcp.Engine.Native.Tests.V{key}.csproj";
-            Reason(plan.Builds, native, reason);
-            plan.Checks.Add(new("native-safety-v" + key + "-plc",
-                $"tests/FoundationHost/TiaMcp.Engine.Native.Tests/V{key}/bin/Release/net48/TiaMcp.Engine.Native.Tests.V{key}.exe",
-                ["--self-test"], Isolated: true));
             Py("usage-v" + key + "-plc", "Test-ToolUsage.py", false, "--foundation-host", host,
                 "--plc-worker", key + "=" + ReleaseCommands.ReleasePlcFixture(output, key), "--public-api-root", api,
                 "--releases", key, "--evidence", Path.Combine(output, "usage-v" + key + "-plc"),
@@ -129,7 +125,12 @@ internal static partial class MergeCheck
         }
     }
 
-    // Worker inputs select the worker checks and the adapter-diagnostics suite (which reads the eight-release table).
+    // The engine harness, its host domain helper and the native safety programs select the engine-harness suite.
+    internal static bool EngineHarnessChange(string[] changes) => changes.Any(path =>
+        new[] { "tests/FoundationHost/TiaMcp.Engine.Harness", "tests/FoundationHost/TiaMcp.Engine.Harness.Tests" }.Any(dir => Under(path, dir))
+        || path == "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/DomainShapeProgram.cs");
+
+    // Worker inputs select the worker checks and the adapter-diagnostics and engine-harness suites (both read the eight-release table).
     internal static bool WorkerChange(bool wide, string[] changes) => wide || changes.Any(path =>
         new[] { "src/PlcWorker", "src/WorkerChannel", "src/Adapters", "src/Adapters.Contracts", "src/ToolPipeline", "src/FoundationHost",
             "src/Shared", "src/Host", "src/Core", "eng/msbuild", "reference/tool-catalog", "reference/tool-examples", "eng/native-call-weaver",

@@ -132,25 +132,38 @@ namespace NativeTests
         internal static int SelfTest()
         {
             int passed = 0;
-            void Assert(bool value) { if (!value) throw new Exception("Safety assertion " + (passed + 1) + " failed"); passed++; }
-            void Reject(params string[] args) { try { Parse(args); } catch (ArgumentException) { passed++; return; } throw new Exception("Unsafe arguments accepted"); }
+            // One PASS line per assertion, in order, before the COMPLETE line; the engine-harness suite counts them.
+            void Assert(bool value, string label)
+            {
+                if (!value) throw new Exception("Safety assertion " + (passed + 1) + " failed: " + label);
+                passed++; Console.WriteLine("PASS " + label);
+            }
+            void Reject(string label, params string[] args)
+            {
+                try { Parse(args); }
+                catch (ArgumentException) { passed++; Console.WriteLine("PASS rejects " + label); return; }
+                throw new Exception("Unsafe arguments accepted: " + label);
+            }
             string fresh = Path.Combine(Path.GetTempPath(), "tia-native-selftest-" + Guid.NewGuid().ToString("N"));
             var valid = new[] { "--run-live", "--confirm-new-portal", "--output", fresh };
-            Assert(Parse(valid).Iterations == 1);
-            Assert(Parse(valid.Concat(new[] { "--iterations", "100" }).ToArray()).Iterations == 100);
-            Reject(); Reject("--run-live"); Reject("--confirm-new-portal");
-            Reject(valid.Concat(new[] { "--pid", "123" }).ToArray());
-            Reject(valid.Concat(new[] { "--project", "AutomaticDipCoatingMachine" }).ToArray());
-            Reject(valid.Concat(new[] { "--run-live" }).ToArray());
-            foreach (var count in new[] { "0", "101", "-1", "abc" }) Reject(valid.Concat(new[] { "--iterations", count }).ToArray());
-            foreach (var path in new[] { "relative", @"C:relative", @"\rooted", @"\\host\share", @"\\?\C:\device", @"C:\", Path.GetTempPath() })
-                Reject("--run-live", "--confirm-new-portal", "--output", path);
-            Assert(IsWithin(Path.Combine(fresh, "Scratch", "child"), fresh));
-            Assert(!IsWithin(fresh + "-sibling", fresh));
-            Assert(!IsWithin(Path.Combine(fresh, "..", "outside"), fresh));
-            Assert(!Directory.Exists(fresh));
-            Assert(!AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name.StartsWith("Siemens.Engineering", StringComparison.Ordinal)));
-            Assert(System.Threading.Thread.CurrentThread.GetApartmentState() == System.Threading.ApartmentState.MTA);
+            Assert(Parse(valid).Iterations == 1, "both live opt-in flags and a new output default to one iteration");
+            Assert(Parse(valid.Concat(new[] { "--iterations", "100" }).ToArray()).Iterations == 100, "100 iterations are accepted");
+            Reject("no arguments"); Reject("--run-live alone", "--run-live"); Reject("--confirm-new-portal alone", "--confirm-new-portal");
+            Reject("an attach --pid", valid.Concat(new[] { "--pid", "123" }).ToArray());
+            Reject("an existing --project", valid.Concat(new[] { "--project", "AutomaticDipCoatingMachine" }).ToArray());
+            Reject("a repeated --run-live", valid.Concat(new[] { "--run-live" }).ToArray());
+            foreach (var count in new[] { "0", "101", "-1", "abc" })
+                Reject("--iterations " + count, valid.Concat(new[] { "--iterations", count }).ToArray());
+            foreach (var (label, path) in new[] { ("relative", "relative"), ("drive-relative", @"C:relative"), ("rooted", @"\rooted"),
+                ("UNC", @"\\host\share"), ("device", @"\\?\C:\device"), ("drive root", @"C:\"), ("existing TEMP", Path.GetTempPath()) })
+                Reject("a " + label + " output path", "--run-live", "--confirm-new-portal", "--output", path);
+            Assert(IsWithin(Path.Combine(fresh, "Scratch", "child"), fresh), "a child path is within the output");
+            Assert(!IsWithin(fresh + "-sibling", fresh), "a sibling that shares the output prefix is outside");
+            Assert(!IsWithin(Path.Combine(fresh, "..", "outside"), fresh), "a parent-relative path is outside");
+            Assert(!Directory.Exists(fresh), "the self-test creates no output directory");
+            Assert(!AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name.StartsWith("Siemens.Engineering", StringComparison.Ordinal)),
+                "no Siemens.Engineering assembly is loaded");
+            Assert(System.Threading.Thread.CurrentThread.GetApartmentState() == System.Threading.ApartmentState.MTA, "the self-test thread is MTA");
             Console.WriteLine("COMPLETE: " + passed + " native harness safety checks passed; live TIA tests NOT RUN");
             return 0;
         }

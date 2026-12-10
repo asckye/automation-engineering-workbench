@@ -37,6 +37,7 @@
     <Project Path="tests/TestFixtures/FakeApi/FakeApi.csproj" />
     <Project Path="tests/FoundationHost/TiaMcp.FoundationHost.HardwareCatalog.Tests/TiaMcp.FoundationHost.HardwareCatalog.Tests.csproj" />
     <Project Path="tests/FoundationHost/TiaMcp.Engine.Harness/TiaMcp.Engine.Harness.csproj" />
+    <Project Path="tests/FoundationHost/TiaMcp.Engine.Harness.Tests/TiaMcp.Engine.Harness.Tests.csproj" />
     <Project Path="tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj" />
     <Project Path="tests/FoundationHost/TiaMcp.Engine.Native.Tests/V20/TiaMcp.Engine.Native.Tests.V20.csproj" />
     <Project Path="tests/FoundationHost/TiaMcp.Engine.Native.Tests/V21/TiaMcp.Engine.Native.Tests.V21.csproj" />

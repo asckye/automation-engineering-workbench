@@ -27,7 +27,8 @@
                       ../TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs;../TiaMcp.Engine.Harness/PilotToolChecks.cs;
                       ../TiaMcp.Engine.Harness/SafetyShapeChecks.cs;../TiaMcp.Engine.Harness/SecurityDeepShapeChecks.cs;
                       ../TiaMcp.Engine.Harness/SessionToolChecks.cs;../TiaMcp.Engine.Harness/SivarcShapeChecks.cs;
-                      ../TiaMcp.Engine.Harness/TechnologyMappingShapeChecks.cs;../TiaMcp.Engine.Harness/UnifiedHmiDomainShapeChecks.cs"
+                      ../TiaMcp.Engine.Harness/TechnologyMappingShapeChecks.cs;../TiaMcp.Engine.Harness/UnifiedHmiDomainShapeChecks.cs;
+                      ../TiaMcp.Engine.Harness/RuntimeChannelsShapeChecks.cs"
              Link="Harness/%(Filename)%(Extension)" />
     <Compile Include="../../Generation/TiaMcp.Generation.Tests/ComponentLibraryFixture.cs" Link="Generation/ComponentLibraryFixture.cs" />
     <Compile Include="../../Generation/TiaMcp.Generation.Planning.Tests/PlanningFixture.cs" Link="Generation/PlanningFixture.cs" />

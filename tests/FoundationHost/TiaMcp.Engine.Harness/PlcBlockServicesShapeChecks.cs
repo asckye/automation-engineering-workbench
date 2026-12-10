@@ -77,7 +77,11 @@ internal static class PlcBlockServicesShapeChecks
         foreach(var value in new[]{"ThrowIfExists","Rename","Replace"}) check(Enum.GetNames(T(core,"Siemens.Engineering.Library.MasterCopies.MasterCopyMode")).Contains(value),"MasterCopyMode."+value);
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
         var tools = EngineSurface.ForAdapter(server);
-        check(tools.Adapter!.GetType("TiaMcp.Adapters.Native.Plc.PlcOrganisationAdapter", true)!.GetField("_blockGroupDeleteGate", all) != null,
-            "Block group deletion gate belongs to the native adapter");
+        // DES-2 removed the per-adapter deletion lock: empty block group deletion forwards to the one user-group implementation.
+        var organisation = tools.Adapter!.GetType("TiaMcp.Adapters.Native.Plc.PlcOrganisationAdapter", true)!;
+        var unified = organisation.GetMethod("ManagePlcUserGroup", all)!;
+        check(DomainShapeChecks.HmiCallsService(organisation.GetMethod("DeleteEmptyPlcBlockGroup", all)!, unified, organisation,
+                new System.Collections.Generic.HashSet<MethodBase>()),
+            "Block group deletion forwards to PlcOrganisationAdapter.ManagePlcUserGroup");
     }
 }

@@ -187,17 +187,21 @@ public sealed class PrepSlimTests
     public void WorkerChecksKeepNativeSafetyUsageAndCampaignInputs(string path, bool selected)
     {
         var catalog = new JsonObject { ["adapter-diagnostics"] = new JsonObject
-            { ["project"] = MergeCheck.AdapterDiagnosticsProject, ["arguments"] = new JsonArray() } };
+            { ["project"] = MergeCheck.AdapterDiagnosticsProject, ["arguments"] = new JsonArray() },
+            ["engine-harness"] = new JsonObject { ["project"] = MergeCheck.EngineHarnessProject, ["arguments"] = new JsonArray() } };
         var plan = MergeCheck.Select([path], false, catalog,
             new Dictionary<string, HashSet<string>> { ["worker-channel"] = new() { path } },
             (_, _) => false, [], "dotnet", "python", "sdk", "output");
         Assert.Equal(selected, plan.Builds.ContainsKey(MergeCheck.ApiCompileProject));
         Assert.Equal(selected, plan.Builds.ContainsKey(MergeCheck.AdapterDiagnosticsProject));
         Assert.Equal(selected, plan.Suites.ContainsKey("adapter-diagnostics"));
+        // Native.Tests now build as references of the engine-harness suite, whose rows replace the native-safety jobs.
+        Assert.Equal(selected, plan.Builds.ContainsKey(MergeCheck.EngineHarnessProject));
+        Assert.Equal(selected, plan.Suites.ContainsKey("engine-harness"));
         foreach (var key in new[] { "20", "21" })
         {
-            Assert.Equal(selected, plan.Builds.ContainsKey($"tests/FoundationHost/TiaMcp.Engine.Native.Tests/V{key}/TiaMcp.Engine.Native.Tests.V{key}.csproj"));
-            foreach (var name in new[] { "native-safety", "usage", "campaign-inputs" })
+            Assert.DoesNotContain(plan.Checks, job => job.Name == "native-safety-v" + key + "-plc");
+            foreach (var name in new[] { "usage", "campaign-inputs" })
                 Assert.Equal(selected, plan.Checks.Any(job => job.Name == name + "-v" + key + "-plc"));
         }
     }

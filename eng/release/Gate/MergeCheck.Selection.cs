@@ -168,6 +168,7 @@ internal static partial class MergeCheck
         }
         Suite("source-contracts", "non-docs change");
         if (!plan.Wide && WorkerChange(false, changes)) Suite("adapter-diagnostics", string.Join(", ", changes));
+        if (!plan.Wide && (WorkerChange(false, changes) || EngineHarnessChange(changes))) Suite("engine-harness", string.Join(", ", changes));
         if (!plan.Wide)
             foreach (var name in plan.Suites.Keys.Where(name => name == "studio-gui" || DerivedSuiteGates.Supersets.GetValueOrDefault(name) == "studio-gui").ToArray())
                 if (plan.Suites[name].All(path => Under(path, "src/FoundationHost") || Under(path, "src/Logic"))) plan.Suites.Remove(name);
@@ -185,7 +186,7 @@ internal static partial class MergeCheck
             bool variant = DotnetSuites.BuildArguments(catalog[name]!["arguments"]!.AsArray().Select(arg => arg!.GetValue<string>())).Any();
             foreach (var path in reasons) Reason(plan.Builds, variant ? "variant:" + name : catalog[name]!["project"]!.GetValue<string>(), path);
         }
-        foreach (var name in plan.Suites.Keys.Where(name => name is "foundation-api" or "adapter-diagnostics"
+        foreach (var name in plan.Suites.Keys.Where(name => name is "foundation-api" or "adapter-diagnostics" or "engine-harness"
             || name.StartsWith("plc-exchange-worker-", StringComparison.Ordinal)))
             foreach (var path in plan.Suites[name]) Reason(plan.Builds, "eight-release-table", path);
         foreach (var program in filePrograms.Where(program => plan.Wide || changes.Contains(program, StringComparer.OrdinalIgnoreCase)))
@@ -196,6 +197,7 @@ internal static partial class MergeCheck
     }
 
     private static bool IsAdapterSuite(string name) => name is "foundation-api" or "adapter-contracts" or "kept-code" or "adapter-diagnostics"
+        or "engine-harness"
         || name.StartsWith("plc-exchange-worker-", StringComparison.Ordinal);
 
     internal static string Describe(Plan plan, IEnumerable<PrepareBuild.Project>? table = null) => string.Join('\n',

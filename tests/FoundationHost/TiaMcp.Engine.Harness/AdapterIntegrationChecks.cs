@@ -19,10 +19,11 @@ internal static class AdapterIntegrationChecks
         var adapter = surface.Adapter ?? throw new InvalidOperationException("The engine has no shared adapter reference.");
         check(Path.GetDirectoryName(adapter.Location) == Path.GetDirectoryName(engine.Location),
             "EngineSurface loads the adapter next to the woven engine");
-        var assemblies = new[] { engine, adapter, Program.LoadSibling(engine, "TiaMcp.Logic"), Program.LoadSibling(engine, "TiaMcp.Adapters.Contracts") };
+        // The deployed net48 closure: the worker never ships TiaMcp.Logic (it links the few Logic sources it needs).
+        var assemblies = new[] { engine, adapter, Program.LoadSibling(engine, "TiaMcp.Adapters.Contracts") };
         var duplicates = assemblies.SelectMany(assembly => assembly.GetExportedTypes()).GroupBy(type => type.FullName)
             .Where(group => group.Count() > 1).Select(group => group.Key).ToArray();
-        check(duplicates.Length == 0, "No duplicate public types across engine, Logic, contracts and adapter: " + string.Join(", ", duplicates));
+        check(duplicates.Length == 0, "No duplicate public types across worker, contracts and adapter: " + string.Join(", ", duplicates));
         var toolNames = assemblies.Take(2).SelectMany(assembly => assembly.GetTypes())
             .Where(type => type.GetCustomAttribute<McpServerToolTypeAttribute>() != null)
             .SelectMany(type => type.GetMethods(All)).Select(method => new { Method = method, Tool = method.GetCustomAttribute<McpServerToolAttribute>() })

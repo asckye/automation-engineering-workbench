@@ -5,20 +5,23 @@ using System.Reflection;
 
 // Shape checks for the RuntimeChannels family. These channels do not use Openness;
 // the native dependency is the official Siemens.Simatic.S7.Webserver.API client that
-// ships next to the server exe. Every type/member S7WebApiChannel.cs calls is listed
+// ships next to the net10 Foundation host. Every type/member S7WebApiChannel.cs calls is listed
 // here, plus the tool-level safety defaults (preview + confirm flags).
 internal static class RuntimeChannelsShapeChecks
 {
     internal static void Run(Assembly server, Action<bool,string> check)
     {
-        Assembly api;
-        try { api = Assembly.Load("Siemens.Simatic.S7.Webserver.API"); }
-        catch (FileNotFoundException)
-        {
-            var path = Path.Combine(Path.GetDirectoryName(server.Location)!, "Siemens.Simatic.S7.Webserver.API.dll");
-            check(File.Exists(path), "Siemens.Simatic.S7.Webserver.API.dll ships next to the server");
-            api = Assembly.LoadFrom(path);
-        }
+        // The Web API channel runs in the net10 Foundation host, which ships the net10 client library;
+        // the net10 helper checks that library's shape (RunApi).
+        var path = Path.Combine(Program.HostDirectory(server), "Siemens.Simatic.S7.Webserver.API.dll");
+        check(File.Exists(path), "Siemens.Simatic.S7.Webserver.API.dll ships next to the host");
+        DomainShapeChecks.RunHelper(server, check, "--runtime-channel-api-shape");
+        DomainShapeChecks.RunHostDomains(server, check, "--runtime-channel-shape");
+    }
+
+    internal static void RunApi(Action<bool,string> check)
+    {
+        var api = Assembly.Load("Siemens.Simatic.S7.Webserver.API");
         check(api.GetName().Version!.Major == 3, "S7 Webserver API client major version 3 (" + api.GetName().Version + ")");
         Type T(string n) => api.GetType(n, true)!;
         bool Has(Type t, string name, params Type[] sig) => t.GetMethod(name, sig) != null;
@@ -81,8 +84,7 @@ internal static class RuntimeChannelsShapeChecks
         check(T(ns + "Models.Responses.ResponseResults.ApiPlcReadSystemTimeResult").GetField("Timestamp")?.FieldType == typeof(DateTime), "ApiPlcReadSystemTimeResult.Timestamp is a DateTime field");
         check(T(ns + "Exceptions.InvalidHttpRequestException").IsSubclassOf(typeof(Exception)), "InvalidHttpRequestException (HTTP 401 => re-login path)");
         var handlerType = httpClientType.Assembly.GetType("System.Net.Http.HttpClientHandler");
-        check(handlerType?.GetProperty("ServerCertificateCustomValidationCallback") != null, "HttpClientHandler.ServerCertificateCustomValidationCallback (per-handler certificate policy, net48)");
-
-        DomainShapeChecks.RunHostDomains(server, check, "--runtime-channel-shape");
+        check(handlerType?.GetProperty("ServerCertificateCustomValidationCallback") != null,
+            "HttpClientHandler.ServerCertificateCustomValidationCallback (per-handler certificate policy)");
     }
 }

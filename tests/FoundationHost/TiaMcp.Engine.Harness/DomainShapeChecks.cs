@@ -11,12 +11,12 @@ internal static class DomainShapeChecks
     {
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
         RunHostDomains(server, check);
-        var runtime = Program.LoadSibling(server, "TiaMcp.Runtime");
+        // TiaMcp.Runtime is the net10 host's protocol assembly; its ownership rows run in the net10 helper.
+        RunHostChecks(server, check, "--runtime-assembly-shape", null);
         foreach (var name in new[] { "S7LiveReader", "OpcUaLiveReader", "S7WebApiChannel", "UnifiedOpenPipeChannel" })
-            check(server.GetType("TiaMcpServer.Runtime." + name) == null && runtime.GetType("TiaMcpServer.Runtime." + name) != null,
-                name + " belongs to the protocol assembly with its namespace preserved");
+            check(server.GetType("TiaMcpServer.Runtime." + name) == null, name + " is not compiled into the worker");
         var simulationAssembly = Assembly.LoadFrom(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(server.Location)!, "TiaMcp.PlcSimAdvanced.dll"));
-        check(server.GetType("TiaMcpServer.Runtime.PlcSimAdvancedChannel") == null && runtime.GetType("TiaMcpServer.Runtime.PlcSimAdvancedChannel") == null
+        check(server.GetType("TiaMcpServer.Runtime.PlcSimAdvancedChannel") == null
             && simulationAssembly.GetType("TiaMcpServer.Runtime.PlcSimAdvancedChannel") != null,
             "PlcSimAdvancedChannel belongs to the worker's net48 protocol assembly");
         var simulation = simulationAssembly.GetType("TiaMcp.PlcWorker.Runtime.PlcSimAdvancedAdapter", true)!;
@@ -25,11 +25,6 @@ internal static class DomainShapeChecks
                     "RunPlcSimAdvancedTestScenario"
             })
             check(simulation.GetMethod(member) != null, "net48 PLCSIM Advanced adapter retains " + member);
-        check(!runtime.GetReferencedAssemblies().Any(reference => reference.Name!.StartsWith("Siemens.Engineering", StringComparison.Ordinal)
-            || reference.Name.StartsWith("Siemens.Simatic.Simulation", StringComparison.Ordinal) || reference.Name
-                .StartsWith("TiaMcp.Engine.", StringComparison.Ordinal)),
-            "Runtime assembly has no engineering dependency");
-        check(!runtime.GetTypes().Any(type => type.FullName!.Contains("NativeCall")), "Runtime assembly is not woven");
         var surface = EngineSurface.ForAdapter(server);
         var vci = surface.Adapter!.GetType("TiaMcp.Adapters.Native.Vci.VersionControlAdapter", true)!;
         var constructor = vci.GetConstructors(all).Single();
@@ -153,11 +148,30 @@ internal static class DomainShapeChecks
                             "GenerateSivarc" => "GenerateSiVArc", "ListVersionControlWorkspaces" => "GetVersionControlWorkspaces",
                             "SynchronizeVersionControlWorkspace" => "SyncVersionControlWorkspace", _ => serviceMethodName
                         };
+                    var callbacks = EngineSurface.MethodFamily(tool).Where(method =>
+                        method.Name.StartsWith("<" + tool.Name + ">", StringComparison.Ordinal));
+                    if (name == "CreateVersionControlWorkspace")
+                    {
+                        // VMFIX-16 removed the tool-class implementation; the V4 boundary previews and applies through the port.
+                        var port = service.GetMethod(name, all)!;
+                        bool callsPort = callbacks.Any(callback => {
+                            var body = callback.GetMethodBody()!.GetILAsByteArray()!;
+                            return Enumerable.Range(0, Math.Max(0, body.Length - 4)).Any(index =>
+                                (body[index] == 0x28 || body[index] == 0x6f) && BitConverter.ToInt32(body, index + 1) == port.MetadataToken); });
+                        EngineSurface.CheckIl(check, callsPort, name + " V4 boundary calls VersionControlPortService." + name, tool, port);
+                        continue;
+                    }
                     var implementation = tools.GetMethod(serviceMethodName, all)!;
                     check(implementation.GetCustomAttribute<McpServerToolAttribute>() == null,
                         name + " retains its unregistered service implementation without an alias");
-                    var callbacks = EngineSurface.MethodFamily(tool).Where(method =>
-                        method.Name.StartsWith("<" + tool.Name + ">", StringComparison.Ordinal));
+                    if (name == "ImportMasterCopyFromGlobalLibrary")
+                    {
+                        // LOW-C: no Openness API instantiates screen items from a master copy; the V4 boundary refuses.
+                        var reject = facade.GetMethods(all).Where(method => method.Name == "V4TargetReject").ToArray();
+                        check(reject.Length != 0 && reject.Any(method => HmiCallsService(tool, method, tools, new HashSet<MethodBase>())),
+                            name + " V4 boundary refuses through McpServer.V4TargetReject");
+                        continue;
+                    }
                     check(callbacks.Any(callback => {
                         var body = callback.GetMethodBody()!.GetILAsByteArray()!;
                         return Enumerable.Range(0, Math.Max(0, body.Length - 4)).Any(index =>
@@ -225,6 +239,8 @@ internal static class DomainShapeChecks
                 check(document.RootElement.GetArrayLength() == (mode == "--domain-shape" ? 50 : 16),
                     "Moved host domain receipt has the exact reviewed result count"));
     }
+
+    internal static void RunHelper(Assembly worker, Action<bool, string> check, string mode) => RunHostChecks(worker, check, mode, null);
 
     internal static void RunReleaseChecks(Assembly worker, Action<bool, string> check, string mode)
         => RunHostChecks(worker, check, mode + " " + Program.ReleaseKey(worker), null);

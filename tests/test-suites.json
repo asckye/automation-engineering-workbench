@@ -188,6 +188,13 @@
     "maximumSkipped": 0,
     "arguments": []
   },
+  "engine-harness": {
+    "project": "tests/FoundationHost/TiaMcp.Engine.Harness.Tests/TiaMcp.Engine.Harness.Tests.csproj",
+    "minimumPassed": 7373,
+    "maximumSkipped": 0,
+    "arguments": [],
+    "publicApiRoot": true
+  },
   "worker-channel": {
     "project": "tests/WorkerChannel/TiaMcp.WorkerChannel.Tests/TiaMcp.WorkerChannel.Tests.csproj",
     "minimumPassed": 275,
@@ -196,7 +203,7 @@
   },
   "tool-pipeline": {
     "project": "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/TiaMcp.ToolPipeline.Tests.csproj",
-    "minimumPassed": 191,
+    "minimumPassed": 1874,
     "maximumSkipped": 0,
     "arguments": []
   },

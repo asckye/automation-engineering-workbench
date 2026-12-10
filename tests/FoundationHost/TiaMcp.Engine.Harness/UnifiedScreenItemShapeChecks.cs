@@ -47,7 +47,8 @@ internal static class UnifiedScreenItemShapeChecks
         foreach(var name in new[]{"HmiCircle","HmiRectangle","HmiText","HmiLine","HmiPolygon","HmiGraphicView","HmiButton","HmiIOField","HmiSymbolicIOField","HmiSlider","HmiGauge","HmiBar","HmiClock","HmiTextBox","HmiToggleSwitch","HmiAlarmControl","HmiTrendControl","HmiScreenWindow","HmiFaceplateContainer"})
             check(typeList.Any(t=>t.Name==name),"catalog contains "+name);
         var groups=catalog.Select(r=>(string)Obj(r)["group"]).Distinct().OrderBy(g=>g).ToArray();
-        check(groups.SequenceEqual(new[]{"Controls","Screens","Shapes","Widgets"}),"catalog groups are Controls/Screens/Shapes/Widgets");
+        // Base holds the two custom container types the catalog lists since the beta.2 HMI review (HmiCustomWebControlContainer, HmiCustomWidgetContainer).
+        check(groups.SequenceEqual(new[]{"Base","Controls","Screens","Shapes","Widgets"}),"catalog groups are Base/Controls/Screens/Shapes/Widgets");
         // Resolution and schema on the real API
         var resolve=logic.GetMethod("ResolveItemType",BindingFlags.NonPublic|BindingFlags.Static)!;
         check(((Type)resolve.Invoke(null,new object[]{unified,"Circle"})!).FullName==ui+"Shapes.HmiCircle","ResolveItemType(Circle) -> UI.Shapes.HmiCircle");

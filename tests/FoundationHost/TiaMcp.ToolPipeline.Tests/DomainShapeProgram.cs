@@ -46,7 +46,14 @@ internal static class DomainShapeProgram
     {
         var results = new List<object>();
         int failed = 0;
-        void Check(bool ok, string name) { results.Add(new { ok, name }); if (!ok) failed++; }
+        Checks(args, (ok, name) => { results.Add(new { ok, name }); if (!ok) failed++; });
+        Console.WriteLine("HOST-DOMAIN:" + JsonSerializer.Serialize(results));
+        return failed == 0 ? 0 : 1;
+    }
+
+    // The harness reads these results as a HOST-DOMAIN receipt; DomainShapeChecks rows call them in-process.
+    internal static void Checks(string[] args, Action<bool, string> Check)
+    {
         if (args.Length == 2 && args[0] is ("--hardware-contracts" or "--engineering-shape"))
         {
             EngineHostConfiguration.ReleaseKey = args[1];
@@ -66,8 +73,26 @@ internal static class DomainShapeProgram
                 SivarcShapeChecks.RunHost(pipeline, Check, args[1] == "20");
                 DomainShapeChecks.RunHost(pipeline, Check, args[1]);
             }
-            Console.WriteLine("HOST-DOMAIN:" + JsonSerializer.Serialize(results));
-            return failed == 0 ? 0 : 1;
+            return;
+        }
+        if (args.Length == 1 && args[0] == "--runtime-channel-api-shape")
+        {
+            RuntimeChannelsShapeChecks.RunApi(Check);
+            return;
+        }
+        if (args.Length == 1 && args[0] == "--runtime-assembly-shape")
+        {
+            // The net10 host's protocol assembly; the worker side of these rows stays in the net48 harness.
+            var protocol = typeof(TiaMcpServer.Runtime.S7LiveReader).Assembly;
+            foreach (var name in new[] { "S7LiveReader", "OpcUaLiveReader", "S7WebApiChannel", "UnifiedOpenPipeChannel" })
+                Check(protocol.GetType("TiaMcpServer.Runtime." + name) != null, name + " belongs to the protocol assembly with its namespace preserved");
+            Check(protocol.GetType("TiaMcpServer.Runtime.PlcSimAdvancedChannel") == null, "PlcSimAdvancedChannel stays out of the host protocol assembly");
+            Check(!protocol.GetReferencedAssemblies().Any(reference => reference.Name!.StartsWith("Siemens.Engineering", StringComparison.Ordinal)
+                || reference.Name.StartsWith("Siemens.Simatic.Simulation", StringComparison.Ordinal) || reference.Name
+                    .StartsWith("TiaMcp.Engine.", StringComparison.Ordinal)),
+                "Runtime assembly has no engineering dependency");
+            Check(!protocol.GetTypes().Any(type => type.FullName!.Contains("NativeCall")), "Runtime assembly is not woven");
+            return;
         }
         if (args.Length != 1 || args[0] is not ("--domain-shape" or "--runtime-channel-shape")) throw new ArgumentException("Expected a domain shape mode.");
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
@@ -90,8 +115,7 @@ internal static class DomainShapeProgram
             Check(Equals(modeTool.GetParameters().Single(p => p.Name == "confirmModeChange").DefaultValue, false), "SetPlcWebOperatingMode requires explicit confirmModeChange");
             foreach (var name in new[] { "GetPlcWebVars", "WritePlcWebVars", "GetPlcWebDiagnostics", "SetPlcWebOperatingMode" })
                 Check(Equals(local[name].GetParameters().Single(p => p.Name == "ignoreCertificateErrors").DefaultValue, false), name + " validates certificates by default");
-            Console.WriteLine("HOST-DOMAIN:" + JsonSerializer.Serialize(results));
-            return failed == 0 ? 0 : 1;
+            return;
         }
         var callback = new CallbackInvoker();
         EngineHostConfiguration.Worker = null!;
@@ -124,8 +148,6 @@ internal static class DomainShapeProgram
         var runtime = typeof(TiaMcpServer.Runtime.S7LiveReader).Assembly;
         Check(runtime.GetType("TiaMcpServer.Runtime.PlcSimAdvancedChannel") == null, "net10 host protocol assembly excludes PlcSimAdvancedChannel");
         Check(runtime.GetType("TiaMcp.PlcWorker.Runtime.PlcSimAdvancedAdapter") == null, "net10 host protocol assembly excludes PlcSimAdvancedAdapter");
-        Console.WriteLine("HOST-DOMAIN:" + JsonSerializer.Serialize(results));
-        return failed == 0 ? 0 : 1;
     }
 
     private sealed class EmptyCatalog : IToolCatalogView

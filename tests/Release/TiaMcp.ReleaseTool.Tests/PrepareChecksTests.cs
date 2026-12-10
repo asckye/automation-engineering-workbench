@@ -133,7 +133,7 @@ public sealed class PrepareChecksTests
             "bundle-write-guard", "foundation-approval", "approval-v20-bundle", "approval-v21-bundle", "native-mcp-session-self-test", "nativelifecycle-self-test" }
             .Concat(PlcWorkerFixtures.Keys.SelectMany(key => new[] { "weave-v" + key + "-bundle", "contracts-v" + key }));
         Assert.Equal(expected.Order(), All(plan).Select(job => job.Name).Order());
-        Assert.Equal(39, DotnetSuites.LoadCatalog(Path.Combine(Repository.FindRoot(), "tests/test-suites.json"), Repository.FindRoot()).Count);
+        Assert.Equal(40, DotnetSuites.LoadCatalog(Path.Combine(Repository.FindRoot(), "tests/test-suites.json"), Repository.FindRoot()).Count);
     }
 
     [Fact]

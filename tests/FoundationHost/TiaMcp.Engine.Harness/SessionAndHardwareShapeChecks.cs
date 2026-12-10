@@ -11,8 +11,8 @@ internal static class SessionAndHardwareShapeChecks
 {
     internal static void Run(Assembly server, Action<bool,string> check)
     {
-        HardwareContractsTests.Run(server, check);
         Assembly Api(string split,string legacy) { try { return Assembly.Load(split); } catch(FileNotFoundException) { return Assembly.Load(legacy); } }
+        // The hardware tool contracts live in the net10 pipeline: hardware-contracts-only and --hardware-contracts run them per release.
         var core=Api("Siemens.Engineering.Base","Siemens.Engineering");
         bool v20=core.GetType("Siemens.Engineering.TextCategory")==null;
         Type T(string n)=>core.GetType(n,true)!;
