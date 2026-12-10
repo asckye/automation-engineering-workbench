@@ -320,6 +320,24 @@ public sealed class ReadOnlySourceContracts
             "if (Thread.CurrentThread.GetApartmentState() != PlcLifecyclePolicy.OwnerApartment(releaseKey))");
     }
 
+    // F10 (retired with the Studio session in ARCH-4D-5s) lives on in the engine: attach resolves exactly the requested process id
+    // with the targeted lookup, then attaches that process; it never enumerates, starts or picks another TIA instance.
+    [Fact]
+    public void Attach_resolves_exactly_the_requested_process_id()
+    {
+        var attach = EngineSources.BlockAfter(Read("src/Adapters/Native/Session/PlcFoundationEngine.cs"),
+            "public PlcConnectionResult Attach(int processId)");
+        int find = attach.IndexOf("var process = FindProcess(processId);", StringComparison.Ordinal);
+        int native = attach.IndexOf("process.Attach()", StringComparison.Ordinal);
+        Assert.True(find >= 0 && find < native, "Attach looks up the requested process id before the native attach");
+        Excludes(attach, "GetProcesses(", "new TiaPortal(", "TiaPortal.GetProcess(");
+        var lookup = EngineSources.BlockAfter(Read("src/Adapters/Native/Session/PortalSessionGuards.cs"),
+            "private static TiaPortalProcess FindProcess(int processId)");
+        Contains(lookup, "process = TiaPortal.GetProcess(processId, ProcessLookupTimeout);",
+            "return process ?? throw new AdapterPreconditionException(");
+        Excludes(lookup, "GetProcesses(", "new TiaPortal(", ".Attach(");
+    }
+
     [Fact]
     public void DeviceWalksShareOneEnumerationIncludingTheUngroupedDevicesGroup()
     {

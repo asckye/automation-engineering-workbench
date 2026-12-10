@@ -172,13 +172,13 @@
     "platforms": {
       "linux": {
         "minimumPassed": 1878,
-        "maximumSkipped": 3,
-        "reason": "Three new Studio STA ownership/reentry checks require Windows."
+        "maximumSkipped": 0,
+        "reason": "POSIX runs fewer Windows-only adapter-contract cases; none is skipped since the Studio STA checks were retired (ARCH-4D-5s)."
       },
       "macos": {
         "minimumPassed": 1878,
-        "maximumSkipped": 3,
-        "reason": "Three new Studio STA ownership/reentry checks require Windows."
+        "maximumSkipped": 0,
+        "reason": "POSIX runs fewer Windows-only adapter-contract cases; none is skipped since the Studio STA checks were retired (ARCH-4D-5s)."
       }
     }
   },
@@ -235,7 +235,7 @@
   },
   "source-contracts": {
     "project": "tests/Repository/TiaMcp.SourceContracts.Tests/TiaMcp.SourceContracts.Tests.csproj",
-    "minimumPassed": 272,
+    "minimumPassed": 274,
     "maximumSkipped": 0,
     "arguments": []
   },

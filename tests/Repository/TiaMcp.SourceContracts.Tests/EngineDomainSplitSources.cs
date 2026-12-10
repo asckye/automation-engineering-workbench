@@ -192,8 +192,12 @@ public sealed class EngineDomainSplitSources
     }
 
     // ARCH-4D-5s (plan section 1.1; the 4D-5c spec then narrows the allowance to the session context alone): a session handle is
-    // held in a field only by the 4A-1 session context and the engine's root files. Every #if branch counts, because the
-    // directive lines are dropped before the file is parsed.
+    // held only by the 4A-1 session context and the engine's root files. A holder is a field or an auto-property whose type is,
+    // or wraps (nullable, array, generic argument such as Lazy<>, Func<> or List<>), TiaPortal, Project, ProjectBase, LocalSession
+    // or a using alias of one. Every #if branch counts: the directive lines are dropped before the file is parsed. A file whose
+    // alternative branches do not parse together (for example two signatures of one method) is parsed once per adapter
+    // release with that release's defines from the checked eng/release/baselines/tia-feature-expectations.json instead; a file
+    // that parses neither way fails the contract rather than being skipped.
     [Fact]
     public void Only_the_session_context_and_engine_root_files_hold_a_session_handle_field()
     {
@@ -213,31 +217,146 @@ public sealed class EngineDomainSplitSources
             "src/Adapters/Native/Session/PortalSessionGuards.cs",
             "src/Adapters/Session/WorkerSessionCallbacks.cs",
         };
-        string[] handles = { "TiaPortal", "Project", "ProjectBase", "LocalSession" };
         var holders = new List<string>();
+        var unparsed = new List<string>();
         foreach (string file in SourceFiles(Path.Combine(Root, "src", "Adapters")).Where(file => file.EndsWith(".cs", StringComparison.Ordinal)))
         {
-            string text = string.Join("\n", File.ReadAllLines(file).Select(line => line.TrimStart().StartsWith('#') ? "" : line));
-            var syntax = CSharpSyntaxTree.ParseText(text).GetRoot();
-            var names = new HashSet<string>(handles, StringComparer.Ordinal);
-            foreach (var alias in syntax.DescendantNodes().OfType<UsingDirectiveSyntax>().Where(u => u.Alias != null))
-                if (handles.Contains(Rightmost(alias.NamespaceOrType))) names.Add(alias.Alias!.Name.Identifier.Text);
             string relative = Path.GetRelativePath(Root, file).Replace('\\', '/');
-            foreach (var field in syntax.DescendantNodes().OfType<FieldDeclarationSyntax>().Where(f => names.Contains(Rightmost(f.Declaration.Type))))
-                holders.AddRange(field.Declaration.Variables.Select(variable => relative + ": " + variable.Identifier.Text));
+            holders.AddRange(SessionHandleHolders(File.ReadAllText(file), AdapterReleaseDefines.Value, out var errors)
+                .Select(name => relative + ": " + name));
+            unparsed.AddRange(errors.Select(error => relative + ": " + error));
         }
+        Assert.Equal(8, AdapterReleaseDefines.Value.Length);
+        Assert.True(unparsed.Count == 0, "Sources that parse neither with every #if branch nor per release:\n" + string.Join("\n", unparsed));
         Assert.Contains("src/Adapters/Native/Session/OpennessSessionContext.cs: portal", holders);
         string[] outside = holders.Where(holder => !allowed.Contains(holder[..holder.IndexOf(": ", StringComparison.Ordinal)])).ToArray();
-        Assert.Equal(Array.Empty<string>(), outside);
+        Assert.Equal(BorrowedGetters, outside.Where(BorrowedGetters.Contains).ToArray());
+        outside = outside.Where(holder => !BorrowedGetters.Contains(holder)).ToArray();
+        Assert.True(outside.Length == 0, "Session handle holders outside the allowlist:\n" + string.Join("\n", outside));
     }
 
-    private static string Rightmost(TypeSyntax type) => type switch
+    // The scan behind the contract above recognises every holder shape it claims to, and refuses a source it cannot parse.
+    [Fact]
+    public void Session_handle_scan_finds_fields_auto_properties_and_wrapped_handles()
     {
-        NullableTypeSyntax nullable => Rightmost(nullable.ElementType),
-        QualifiedNameSyntax qualified => qualified.Right.Identifier.Text,
-        AliasQualifiedNameSyntax alias => alias.Name.Identifier.Text,
-        SimpleNameSyntax simple => simple.Identifier.Text,
-        _ => type.ToString(),
+        const string source = """
+            using System;
+            using System.Collections.Generic;
+            using Siemens.Engineering;
+            using Siemens.Engineering.Multiuser;
+            using EngineeringProject = Siemens.Engineering.ProjectBase;
+            namespace Fixture
+            {
+                internal sealed class Holder
+                {
+                    private TiaPortal? portal;
+                    private readonly Siemens.Engineering.Project[] projects = Array.Empty<Siemens.Engineering.Project>();
+                    private Lazy<Project> lazy = null!;
+                    private Func<EngineeringProject?> getter = null!;
+                    private Dictionary<string, List<TiaPortal>> nested = new();
+                    private (int, LocalSession) pair;
+                    internal Project? Auto { get; set; }
+                    internal TiaPortal Init { get; init; } = null!;
+            #if PROJECT_BASE
+                    internal ProjectBase? Conditional { get; private set; }
+            #endif
+                    internal Project? Computed => null;
+                    internal TiaPortal? Forwarded { get => portal; set => portal = value; }
+                    internal Action<TiaPortal>? Callback { get; set; }
+                    private int count;
+                    private ProjectSettings? settings;
+                    internal void Use() { Project local = null!; _ = local; }
+                }
+                internal interface IHolder { Project? Current { get; } }
+            }
+            """;
+        Assert.Equal(new[] { "portal", "projects", "lazy", "getter", "nested", "pair", "Auto", "Init", "Conditional" },
+            SessionHandleHolders(source, [], out var errors));
+        Assert.Empty(errors);
+        // Two signatures of one method do not parse together; each release configuration parses, and its holders count.
+        const string alternatives = """
+            internal sealed class Alternatives
+            {
+            #if V20
+                private Project? modern;
+                internal void M(int value)
+            #else
+                internal void M(long value)
+            #endif
+                { }
+            }
+            """;
+        Assert.Equal(new[] { "modern" }, SessionHandleHolders(alternatives, [["V19"], ["V20"]], out errors));
+        Assert.Empty(errors);
+        SessionHandleHolders(alternatives, [], out errors);
+        Assert.NotEmpty(errors);
+        SessionHandleHolders("internal sealed class Broken { private Project? project; void M( { }", [["V20"]], out errors);
+        Assert.NotEmpty(errors);
+    }
+
+    // Known borrowed getters outside the allowlist, listed exactly (one per declaration) so that any new one fails: the PLC
+    // service surfaces keep the engine's Func<ProjectBase> and read the project per call (PlcServices.cs:7-8 "never reads, owns or
+    // caches native handles"). Lead decision pending whether 4D-5c routes them through the session context.
+    private static readonly string[] BorrowedGetters = Enumerable.Repeat("src/Adapters/Native/Plc/PlcServices.cs: project", 7).ToArray();
+
+    private static readonly Lazy<string[][]> AdapterReleaseDefines = new(() => System.Text.Json.Nodes.JsonNode.Parse(
+            File.ReadAllText(Path.Combine(Root, "eng", "release", "baselines", "tia-feature-expectations.json")))!.AsArray()
+        .Where(row => ((string)row!["project"]!).StartsWith("src/Adapters/V", StringComparison.Ordinal))
+        .Select(row => row!["defineConstants"]!.AsArray().Select(define => (string)define!).ToArray()).ToArray());
+
+    private static readonly string[] SessionHandleTypes = { "TiaPortal", "Project", "ProjectBase", "LocalSession" };
+
+    // Fields and auto-properties (accessors without bodies, outside interfaces) whose type mentions a session handle type or alias,
+    // from the parse with every branch or, when that parse has errors, from one parse per configuration.
+    private static string[] SessionHandleHolders(string source, string[][] configurations, out string[] errors)
+    {
+        string text = string.Join("\n", source.Split('\n').Select(line => line.TrimStart().StartsWith('#') ? "" : line));
+        var tree = CSharpSyntaxTree.ParseText(text);
+        errors = Errors(tree, "every branch");
+        if (errors.Length == 0) return HoldersIn(tree.GetRoot());
+        if (configurations.Length == 0) return [];
+        var trees = configurations.Select(defines => (defines, tree: CSharpSyntaxTree.ParseText(source,
+            CSharpParseOptions.Default.WithPreprocessorSymbols(defines)))).ToArray();
+        errors = trees.SelectMany(parsed => Errors(parsed.tree, string.Join(",", parsed.defines))).ToArray();
+        return trees.SelectMany(parsed => HoldersIn(parsed.tree.GetRoot())).Distinct(StringComparer.Ordinal).ToArray();
+    }
+
+    private static string[] Errors(Microsoft.CodeAnalysis.SyntaxTree tree, string configuration) => tree.GetDiagnostics()
+        .Where(d => d.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error)
+        .Select(d => "[" + configuration + "] " + (d.Location.GetLineSpan().StartLinePosition.Line + 1) + ": " + d.GetMessage()).ToArray();
+
+    private static string[] HoldersIn(Microsoft.CodeAnalysis.SyntaxNode syntax)
+    {
+        var names = new HashSet<string>(SessionHandleTypes, StringComparer.Ordinal);
+        foreach (var alias in syntax.DescendantNodes().OfType<UsingDirectiveSyntax>().Where(u => u.Alias != null))
+            if (MentionsHandle(alias.NamespaceOrType!, names)) names.Add(alias.Alias!.Name.Identifier.Text);
+        var holders = new List<string>();
+        foreach (var member in syntax.DescendantNodes().OfType<MemberDeclarationSyntax>())
+        {
+            if (member is FieldDeclarationSyntax field && MentionsHandle(field.Declaration.Type, names))
+                holders.AddRange(field.Declaration.Variables.Select(variable => variable.Identifier.Text));
+            else if (member is PropertyDeclarationSyntax property && property.Parent is not InterfaceDeclarationSyntax
+                && property.AccessorList is { } accessors && accessors.Accessors.All(a => a.Body == null && a.ExpressionBody == null)
+                && MentionsHandle(property.Type, names))
+                holders.Add(property.Identifier.Text);
+        }
+        return holders.ToArray();
+    }
+
+    private static bool MentionsHandle(TypeSyntax type, HashSet<string> names) => type switch
+    {
+        NullableTypeSyntax nullable => MentionsHandle(nullable.ElementType, names),
+        ArrayTypeSyntax array => MentionsHandle(array.ElementType, names),
+        PointerTypeSyntax pointer => MentionsHandle(pointer.ElementType, names),
+        RefTypeSyntax reference => MentionsHandle(reference.Type, names),
+        TupleTypeSyntax tuple => tuple.Elements.Any(element => MentionsHandle(element.Type, names)),
+        QualifiedNameSyntax qualified => MentionsHandle(qualified.Right, names),
+        AliasQualifiedNameSyntax alias => MentionsHandle(alias.Name, names),
+        // An Action<> only receives its arguments; every other generic (Func<>, Lazy<>, collections) can return or keep them.
+        GenericNameSyntax generic => names.Contains(generic.Identifier.Text) || generic.Identifier.Text != "Action"
+            && generic.TypeArgumentList.Arguments.Any(argument => MentionsHandle(argument, names)),
+        SimpleNameSyntax simple => names.Contains(simple.Identifier.Text),
+        _ => false,
     };
 
     private static IEnumerable<string> SourceFiles(string folder)
