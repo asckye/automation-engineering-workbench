@@ -16047,6 +16047,153 @@
           "identifier": "TiaMcp.Updater.Tests.UpdaterTests/Relocated_schemas_replace_legacy_paths_and_roll_back( ):1b506822ca3af14ac12beb9caedf2f45b675f9294c974d2d7a2a4ad11d0a821b:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-6A-3",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056) and plan row ARCH-6A (6A-3): scripts/ split into content/scripts/ and eng/scripts/, Version.props moved to eng/msbuild/; the assertion items re-point InlineData and expected paths to the new checkout locations with the same strength, the PackageMap rows assertion gains the two scripts rows, the kept-code minimum pin rises 5160 -> 5162 (tightening), and the five analyzer baseline entries (CA5392 in WindowsProcesses.cs) are remapped path for path with fingerprints recomputed and independently verified (191 entries before and after, rule/member/anchor/message unchanged). Verified by independent review.",
+      "items": [
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:040efafac468bed8662c8ca130bf25e3384b7a17fadc7eaf5a4b97bbdf1c7241:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:0c4990c10daf3a3bb5bb15d9be55e56b29f29b91bb5bb73efdb19dfb52b06250:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:58eee33badf44dc9b75b6de42ed6206ec098f538c7d735e661db34e8b067870c:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:c19ca763f9c19e45d075af43b72191186076b82a97ed5d49e680a9efdccf28a8:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:c81bde67d5d554568cac732efeaa5bf6818ec075f974f9913830d4cb0c7d89c3:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/AnalyzerWarningTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.AnalyzerWarningTests/FileProgramDiscoveryIncludesDirectivesAndUnprojectedStatements( ):3226f1ecde0065522a0b0e5524c6e16d19adc863429bad6e77685dc310294e23:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/DotnetSuitesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.DotnetSuitesTests/KeptSuiteKeepsItsDefineAndPlatformGates( ):e2ccdee7ac48c7f8a15811ef10f6363b17eb2752721b8555690665ce7175da0d:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/DotnetSuitesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.DotnetSuitesTests/KeptSuiteKeepsItsDefineAndPlatformGates( ):ff052ab84cc020ff622302ef4b5d5eb84671c8b5e765b8a0f04d89dfe84e656e:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/SingleWriterOwnershipIsExplicit( ):2ff83ca0ac42772cb4c13488e848f98caafbb3cb3ea84c5300dfe9d4502e74c4:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/ApprovalHostChecksFollowAffectedInputs( string path , bool expected ):301a3a6dcb76fece726b4da67aa2f067fe9a3046330666634bfccb3ff3aa89f7:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/ApprovalHostChecksFollowAffectedInputs( string path , bool expected ):75339809d73d41dc92c160bf659709779831be8fb7b9bd4906baf81e79b0197d:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/CampaignSelfTestsAlwaysBuildTheValidator( string path ):2298f2b9a36684bfd194b82b464b45e99ffa584cda1b3e2c7b48dc01ebbb75a4:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/CampaignSelfTestsAlwaysBuildTheValidator( string path ):31cbffca91db9c84bbdf2cdef49ee5eee3697dc9bef39268bc9f94bf49cbc4ea:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/CampaignSelfTestsAlwaysBuildTheValidator( string path ):da53f99384e94405cf07601b5bf7e35f261385780c9755114509c44e54e16ce5:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/EveryWideRuleSelectsAllRegisteredSuitesAndProductBuilds( string path ):5f0d720021c6b5bb533d4cc0181c7d001b064e9cf292d4ee3967602d83c88fbe:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/TransportClientChangesSelectLoopbackSelfTests( string path ):417bd40d23617ad376da73c87472d01e0b44e10330d5dd3bdca6b8954f63d239:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/TransportClientChangesSelectLoopbackSelfTests( string path ):774dfc26eb4984bd903ccc05d5a21e0ada3853e360d00cfacbfe141ffbb83511:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/TransportClientChangesSelectLoopbackSelfTests( string path ):ccbfa5ef83e9036408a35d3ffca06668df87b6ce7e2c6b68f6ffb3eae83917f5:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/TransportInputsSelectTheRealStdioFramingJob( string path ):417bd40d23617ad376da73c87472d01e0b44e10330d5dd3bdca6b8954f63d239:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/TransportInputsSelectTheRealStdioFramingJob( string path ):774dfc26eb4984bd903ccc05d5a21e0ada3853e360d00cfacbfe141ffbb83511:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/TransportInputsSelectTheRealStdioFramingJob( string path ):7a2bb95cb932d27b3aa7b9c39e38b28f1b8440e8183566bacffac78765d4d090:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/TransportInputsSelectTheRealStdioFramingJob( string path ):e4259f54015d4eb58d9fe6e98a02439f07315e3a52edd1dbf0e950e1fc34410a:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PackageMapTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PackageMapTests/Real_tree_maps_its_delivered_files_to_the_pinned_package_paths( ):b63ad2add2b5e14417edcf996581d33937a4cc9c6101a1cefd6f443736d75a10:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepSlimTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepSlimTests/TransportSelectionIncludesItsBuilds( string path , bool all , bool selected ):adf14c42ca74989d0aae48d0f6c3394f1579706081ef4fc571dde8cd6f396440:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepareTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepareTests/RefusesEachReleaseInputMismatch( string path , string contents , string error ):1423a5219609a519e9cd5a2fe4aaf50c0ecdb66e22d2a5bf6a8218b4a691cc2a:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepareTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepareTests/RefusesUncommittedFilesAndNonMasterBranches( string status , string branch , string error ):61d31c29ac72dc5aaed2d7ce72ffdfc4a878dec4d3bd9ce15206abee6c4f33f9:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepareTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepareTests/RefusesUncommittedFilesAndNonMasterBranches( string status , string branch , string error ):ffff8c07eba871c1728bfaa4775cd73bb87345b411baae8f32c2da35a0dfc380:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/VersionCatalogWiring.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.VersionCatalogWiring/VersionExclusionsHaveRealRegisteredNames( ):afc0216d0a9571e7f7fa06dd791c89bfbb405b339d88b16ab95c86da072ea369:1"
+        }
+      ]
     }
   ]
 }
