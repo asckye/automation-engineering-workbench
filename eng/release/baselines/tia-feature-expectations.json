@@ -1,7 +1,9 @@
 [
   {
-    "project": "src/Adapters/V14Sp1/Adapter.14sp1.csproj",
-    "properties": {},
+    "project": "src/Adapters/TiaMcp.Adapter.csproj",
+    "properties": {
+      "TiaReleaseKey": "14sp1"
+    },
     "targetFramework": "net48",
     "defineConstants": [
       "OPTION_SIMOTION",
@@ -15,8 +17,10 @@
     ]
   },
   {
-    "project": "src/Adapters/V15_1/Adapter.15.1.csproj",
-    "properties": {},
+    "project": "src/Adapters/TiaMcp.Adapter.csproj",
+    "properties": {
+      "TiaReleaseKey": "15.1"
+    },
     "targetFramework": "net48",
     "defineConstants": [
       "LIBRARY_V151",
@@ -46,8 +50,10 @@
     ]
   },
   {
-    "project": "src/Adapters/V16/Adapter.16.csproj",
-    "properties": {},
+    "project": "src/Adapters/TiaMcp.Adapter.csproj",
+    "properties": {
+      "TiaReleaseKey": "16"
+    },
     "targetFramework": "net48",
     "defineConstants": [
       "ENGINEERING_COMPILATION_PROPERTIES",
@@ -92,8 +98,10 @@
     ]
   },
   {
-    "project": "src/Adapters/V17/Adapter.17.csproj",
-    "properties": {},
+    "project": "src/Adapters/TiaMcp.Adapter.csproj",
+    "properties": {
+      "TiaReleaseKey": "17"
+    },
     "targetFramework": "net48",
     "defineConstants": [
       "ENGINEERING_COMPILATION_PROPERTIES",
@@ -161,8 +169,10 @@
     ]
   },
   {
-    "project": "src/Adapters/V18/Adapter.18.csproj",
-    "properties": {},
+    "project": "src/Adapters/TiaMcp.Adapter.csproj",
+    "properties": {
+      "TiaReleaseKey": "18"
+    },
     "targetFramework": "net48",
     "defineConstants": [
       "CFC_CHARTS",
@@ -252,8 +262,10 @@
     ]
   },
   {
-    "project": "src/Adapters/V19/Adapter.19.csproj",
-    "properties": {},
+    "project": "src/Adapters/TiaMcp.Adapter.csproj",
+    "properties": {
+      "TiaReleaseKey": "19"
+    },
     "targetFramework": "net48",
     "defineConstants": [
       "CFC_CHARTS",
@@ -358,8 +370,10 @@
     ]
   },
   {
-    "project": "src/Adapters/V20/Adapter.20.csproj",
-    "properties": {},
+    "project": "src/Adapters/TiaMcp.Adapter.csproj",
+    "properties": {
+      "TiaReleaseKey": "20"
+    },
     "targetFramework": "net48",
     "defineConstants": [
       "CFC_CHARTS",
@@ -482,8 +496,10 @@
     ]
   },
   {
-    "project": "src/Adapters/V21/Adapter.21.csproj",
-    "properties": {},
+    "project": "src/Adapters/TiaMcp.Adapter.csproj",
+    "properties": {
+      "TiaReleaseKey": "21"
+    },
     "targetFramework": "net48",
     "defineConstants": [
       "CFC_CHARTS",
