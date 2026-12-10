@@ -1,4 +1,4 @@
-using System.Xml.Linq;
+using System.Text.Json.Nodes;
 using TiaMcp.BuildCommon;
 using Xunit;
 
@@ -19,13 +19,27 @@ public sealed class TestAliasSources
             .Select(path => Path.GetRelativePath(Root, path).Replace('\\', '/'))
             .Where(path => !path.Split('/').Any(part => part is "bin" or "obj"));
 
+    // Evaluated through MSBuild for every target framework, so a link that a props or targets import adds is seen too.
     private static string[] CompiledSources(string project)
     {
-        string directory = Path.GetDirectoryName(Path.Combine(Root, project))!;
-        return XDocument.Load(Path.Combine(Root, project)).Descendants("Compile")
-            .SelectMany(item => ((string?)item.Attribute("Include") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries))
-            .Select(include => Path.GetRelativePath(Root, Path.GetFullPath(Path.Combine(directory, include))).Replace('\\', '/'))
-            .ToArray();
+        JsonNode Evaluate(params string[] arguments)
+        {
+            var start = new System.Diagnostics.ProcessStartInfo("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true,
+                UseShellExecute = false, WorkingDirectory = Root };
+            foreach (var argument in new[] { "msbuild", Path.Combine(Root, project), "-nologo", "-nodeReuse:false" }.Concat(arguments))
+                start.ArgumentList.Add(argument);
+            var process = ProcessDeadline.Capture(start, 120000);
+            Assert.True(process.ExitCode == 0, project + " evaluation failed: " + process.StandardError + process.StandardOutput);
+            return JsonNode.Parse(process.StandardOutput)!;
+        }
+        // Two properties keep the output JSON (one property prints its bare value).
+        var outer = Evaluate("-getProperty:TargetFrameworks", "-getProperty:TargetFramework")["Properties"]!;
+        var frameworks = ((string?)outer["TargetFrameworks"] is { Length: > 0 } list ? list : (string?)outer["TargetFramework"] ?? "")
+            .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        Assert.NotEmpty(frameworks);
+        return frameworks.SelectMany(framework => Evaluate("-p:TargetFramework=" + framework, "-getItem:Compile")["Items"]!["Compile"]!
+                .AsArray().Select(item => Path.GetRelativePath(Root, (string)item!["FullPath"]!).Replace('\\', '/')))
+            .Distinct(StringComparer.Ordinal).ToArray();
     }
 
     [Fact]

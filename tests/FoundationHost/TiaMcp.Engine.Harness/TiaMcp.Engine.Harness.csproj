@@ -18,7 +18,7 @@
   <ItemGroup><Compile Include="../TiaMcp.Engine.Tests/HmiScreenTraversalTests.cs" Link="HmiScreenTraversalTests.cs" /></ItemGroup>
   <Import Project="../../Shared/HostDomainBuild.targets" />
   <ItemGroup><ProjectReference Include="../../../src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" Private="false" /><ProjectReference Include="../../../src/Core/Security/TiaMcp.Core.Security.csproj" Private="false" /></ItemGroup>
-  <!-- The worker does not ship TiaMcp.Logic; the harness loads its own net48 Logic build from logic-net48. -->
+  <!-- The worker ships neither TiaMcp.Logic nor TiaMcp.Core.Protocol; the harness loads both from its own net48 Logic build in logic-net48. -->
   <ItemGroup>
     <ProjectReference Include="../../../src/Logic/TiaMcp.Logic.csproj" ReferenceOutputAssembly="false" Private="false"
                       SetTargetFramework="TargetFramework=net48" SkipGetTargetFrameworkProperties="true" OutputItemType="HarnessLogicAssembly" />

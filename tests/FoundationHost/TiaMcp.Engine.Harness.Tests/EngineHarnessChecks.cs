@@ -44,7 +44,7 @@ public sealed class EngineHarnessChecks
     [MemberData(nameof(WorkerClosureRows), DisableDiscoveryEnumeration = true)]
     public void WorkerClosure(CheckRow row) => row.Verify();
 
-    // The harness carries its own ModelContextProtocol and TiaMcp.Logic copies and reads TiaMcp.Runtime from the host.
+    // The harness carries its own ModelContextProtocol, TiaMcp.Logic and TiaMcp.Core.Protocol copies and reads TiaMcp.Runtime from the host.
     // Those copies must never hide a dependency the shipped worker folder would miss at run time.
     public static IEnumerable<object[]> WorkerClosureRows() => Releases.SelectMany(key => CheckSuite.Run("worker closure V" + key, check =>
     {
@@ -52,7 +52,8 @@ public sealed class EngineHarnessChecks
         Present(check, Directory.Exists(folder), "the eight-release table worker folder exists", folder);
         if (!Directory.Exists(folder)) return;
         var missing = UnshippedHarnessReferences(folder);
-        check(missing.Length == 0, "the worker folder ships every ModelContextProtocol, TiaMcp.Logic or TiaMcp.Runtime assembly it references"
+        check(missing.Length == 0,
+            "the worker folder ships every ModelContextProtocol, TiaMcp.Logic, TiaMcp.Core.Protocol or TiaMcp.Runtime assembly it references"
             + (missing.Length == 0 ? "" : ": " + string.Join(", ", missing)));
     }));
 
@@ -66,7 +67,8 @@ public sealed class EngineHarnessChecks
             if (!pe.HasMetadata) return Array.Empty<string>();
             var metadata = pe.GetMetadataReader();
             return metadata.AssemblyReferences.Select(handle => metadata.GetString(metadata.GetAssemblyReference(handle).Name))
-                .Where(name => name.StartsWith("ModelContextProtocol", StringComparison.Ordinal) || name is "TiaMcp.Logic" or "TiaMcp.Runtime")
+                .Where(name => name.StartsWith("ModelContextProtocol", StringComparison.Ordinal)
+                    || name is "TiaMcp.Logic" or "TiaMcp.Core.Protocol" or "TiaMcp.Runtime")
                 .Where(name => !File.Exists(Path.Combine(folder, name + ".dll")))
                 .Select(name => Path.GetFileName(file) + " -> " + name).ToArray();
         }).OrderBy(entry => entry, StringComparer.Ordinal).ToArray();
