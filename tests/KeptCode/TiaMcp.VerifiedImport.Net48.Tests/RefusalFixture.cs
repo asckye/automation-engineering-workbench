@@ -67,7 +67,7 @@ internal static class RefusalFixture
                         if (parts.Length > 1) hardware.Module.Addresses.Clear();
                         throw setterError;
                     };
-                    return hardware.SetHardwareIoAddress("PLC/IO", "Input", 8);
+                    return hardware.HardwareDevice.SetHardwareIoAddress("PLC/IO", "Input", 8);
                 }
                 hardware.Module.SetValue = _ => throw setterError;
                 return parts[0] == "SetDeviceItemAttribute" ? hardware.HardwareDevice.HardwareLegacySetDeviceItemAttribute("PLC/IO", "Value", "8")

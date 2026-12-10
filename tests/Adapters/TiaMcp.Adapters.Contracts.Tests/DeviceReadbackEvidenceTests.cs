@@ -24,7 +24,7 @@ public sealed class DeviceReadbackEvidenceTests
         var error = Ambiguity();
         bool inserted = false;
         device.Plugging = () => { inserted = true; return new DeviceItem { Name = "Module" }; };
-        fixture.Engine.ResolveEngineeringDevice = _ => inserted ? throw error : device;
+        fixture.Engine.HardwareDevice.ResolveEngineeringDevice = _ => inserted ? throw error : device;
         Assert.Same(error, Assert.Throws<PlcSoftwareException>(() =>
             fixture.Engine.HardwareDevice.HardwarePlugModule("PLC", "OrderNumber:Module/V1", "", 1, "Module", false, plugOnDevice: true)));
         Assert.Equal(true, error.Data["mayHaveChanged"]);
@@ -40,20 +40,20 @@ public sealed class DeviceReadbackEvidenceTests
         {
             case "deleteDevice":
                 fixture.Project.Devices.Single().Deleting = Written;
-                fixture.Engine.HardwareManageHardwareObject(["PLC"], action, [], dryRun: false);
+                fixture.Engine.HardwareDevice.HardwareManageHardwareObject(["PLC"], action, [], dryRun: false);
                 break;
             case "changeType":
                 const string identifier = "OrderNumber:6ES7 513-1AM03-0AB0/V3.0";
                 fixture.Portal.HardwareCatalog.Entries.Add(new() { TypeIdentifier = identifier });
                 fixture.Cpu.ChangingType = _ => Written();
-                fixture.Engine.HardwareManageHardwareObject(["PLC"], action, ["CPU"], dryRun: false, typeIdentifier: identifier);
+                fixture.Engine.HardwareDevice.HardwareManageHardwareObject(["PLC"], action, ["CPU"], dryRun: false, typeIdentifier: identifier);
                 break;
             case "certificate":
                 var configuration = new CertificateManagementConfiguration();
                 configuration.CertificateSupportedServices.Add(new() { Id = 1, Deleting = Written });
                 fixture.Cpu.Services[typeof(CertificateManagementConfiguration)] = configuration;
-                fixture.Engine.HardwareManageDeviceServiceObjects(["PLC"], ["CPU"], "certificateServices", "deleteService", "1", confirmChange: true,
-                    dryRun: false);
+                fixture.Engine.HardwareDevice.HardwareManageDeviceServiceObjects(["PLC"], ["CPU"], "certificateServices", "deleteService", "1",
+                    confirmChange: true, dryRun: false);
                 break;
             case "transferArea":
                 var network = new NetworkInterface();
@@ -74,7 +74,7 @@ public sealed class DeviceReadbackEvidenceTests
         const string identifier = "OrderNumber:6ES7 513-1AM03-0AB0/V3.0";
         fixture.Portal.HardwareCatalog.Entries.Add(new() { TypeIdentifier = identifier });
         fixture.Cpu.ChangingType = _ => fixture.Engine.DeviceInventoryFailure = error;
-        var reply = fixture.Engine.HardwareManageHardwareObject(["PLC"], "changeType", ["CPU"], dryRun: false, typeIdentifier: identifier);
+        var reply = fixture.Engine.HardwareDevice.HardwareManageHardwareObject(["PLC"], "changeType", ["CPU"], dryRun: false, typeIdentifier: identifier);
         Assert.Equal(true, error.Data["mayHaveChanged"]);
         Assert.True(reply.MayHaveChanged);
     }

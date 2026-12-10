@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Siemens.Engineering;
 using Siemens.Engineering.HW;
-using Siemens.Engineering.HW.Utilities;
+using Siemens.Engineering.SW;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Contracts.Candidates;
 using TiaMcp.Adapters.Native.Plc;
@@ -14,9 +14,10 @@ using EngineeringProject = Siemens.Engineering.Project;
 
 namespace TiaMcp.Adapters
 {
-    // Hardware devices, modules, the catalog and the legacy device writes (hardware-devices F18 apart from the service and user-group
-    // rows, the F20 subnet rows, root SearchHardwareCatalog and AddDeviceWithFallback). Port shims: the moved bodies keep the engine
-    // member names they used (ARCH-4 plan section 1.2, recipe R2). No native call here.
+    // Hardware devices, modules, the catalog, the legacy device writes, the device services, addressing and AML (hardware-devices F18
+    // apart from the user-group row, the F20 subnet and communication-connection rows, hardware-addressing F19, hardware-aml F21, root
+    // SearchHardwareCatalog and AddDeviceWithFallback). Port shims: the moved bodies keep the engine member names they used (ARCH-4
+    // plan section 1.2, recipe R2). No native call here.
     public sealed partial class HardwareDeviceOperations
     {
         private readonly AdapterDomains domains;
@@ -45,9 +46,15 @@ namespace TiaMcp.Adapters
         private bool WorkerSessionBindingConfigured => domains.Engine.WorkerSessionBindingConfigured;
         private CandidateIdentity DeviceCreationBindingIdentity(Func<string> path) => domains.Engine.DeviceCreationBindingIdentity(path);
         private void RequireProjectIdentity(string expectedProjectFile) => domains.Engine.RequireProjectIdentity(expectedProjectFile);
-        // Still engine members until ARCH-4D-5b (HardwareAddressingSteps.cs, HardwareAml.cs, HardwareServices.cs).
-        private Func<bool>? EngineeringProjectMissing => domains.Engine.EngineeringProjectMissing;
-        private Func<string, object?>? ResolveEngineeringDevice => domains.Engine.ResolveEngineeringDevice;
-        private T HardwareRequireUtility<T>(string identifier) where T : HardwareUtility => domains.Engine.HardwareRequireUtility<T>(identifier);
+        private static string ExclusiveAccessText() => PlcFoundationEngine.ExclusiveAccessText();
+        // Owned by EngineeringSteps since ARCH-4B-1 (the services, addressing and AML facades moved here in ARCH-4D-5b).
+        private HardwareAddressingReply RunHardwareAddressStep(string tool, Func<Dictionary<string, object?>, string> action,
+            bool requiresProject = true, bool writing = true) => domains.Steps.RunHardwareAddressStep(tool, action, requiresProject, writing);
+        // Owned by PlcReadOperations since ARCH-4D-1.
+        private PlcReadCandidate<PlcSoftware> ReadSelection(string softwarePath) => domains.PlcRead.ReadSelection(softwarePath);
+        // Owned by HardwareNetworkOperations since ARCH-4D-4.
+        private Subnet HardwareExactSubnet(string subnetName) => domains.HardwareNetwork.HardwareExactSubnet(subnetName);
+        private void HardwareWriteAdmission() => domains.HardwareNetwork.HardwareWriteAdmission();
+        private IDisposable HardwareEditAccess() => domains.HardwareNetwork.HardwareEditAccess();
     }
 }

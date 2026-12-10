@@ -8,7 +8,7 @@ using TiaMcp.Adapters.Hardware;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareDeviceOperations
     {
         private static IoAddressWriteReply IoWrite(bool ok, string message, IoAddressInfo? before, IoAddressInfo? after, bool verifiedRefusal = false,
             string? nativeMessage = null)

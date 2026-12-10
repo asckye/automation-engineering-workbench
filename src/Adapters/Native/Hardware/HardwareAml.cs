@@ -10,7 +10,7 @@ using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareDeviceOperations
     {
         // These managed hooks preserve the original worker's file admission and
         // binding checks at their original points without a host policy dependency.

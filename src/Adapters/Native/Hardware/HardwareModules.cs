@@ -445,7 +445,7 @@ namespace TiaMcp.Adapters
             var seen = new HashSet<string>(StringComparer.Ordinal);
             void Walk(DeviceItem current, int depth)
             {
-                foreach (var row in TiaMcp.Adapters.PlcFoundationEngine.ReadAddresses(current))
+                foreach (var row in TiaMcp.Adapters.HardwareDeviceOperations.ReadAddresses(current))
                     if (seen.Add(row.IoType + "|" + row.StartAddress + "|" + row.Length)) rows.Add(row);
                 if (depth >= 3) return;
                 foreach (DeviceItem child in current.DeviceItems) if (child != null) Walk(child, depth + 1);

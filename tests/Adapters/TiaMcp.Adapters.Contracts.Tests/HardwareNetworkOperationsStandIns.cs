@@ -28,24 +28,17 @@ namespace TiaMcp.Adapters
         private HardwareAddressingReply RunHardwareAddressStep(string tool, Func<Dictionary<string, object?>, string> action,
             bool requiresProject = true, bool writing = true) => domains.Steps.RunHardwareAddressStep(tool, action, requiresProject, writing);
         private bool HasEngineeringTransaction => domains.EngineeringServices.HasEngineeringTransaction;
-        private Func<IDisposable>? AcquireEngineeringEditAccess => domains.Engine.AcquireEngineeringEditAccess;
-        private Func<bool>? EngineeringProjectMissing => domains.Engine.EngineeringProjectMissing;
-        private bool HardwareProjectMissing() => domains.Engine.HardwareProjectMissing();
+        // ARCH-4D-5b: owned by the hardware device facade, as in production (HardwareNetworkOperations.Ports.cs).
+        private Func<IDisposable>? AcquireEngineeringEditAccess => domains.HardwareDevice.AcquireEngineeringEditAccess;
+        private Func<bool>? EngineeringProjectMissing => domains.HardwareDevice.EngineeringProjectMissing;
+        private bool HardwareProjectMissing() => domains.HardwareDevice.HardwareProjectMissing();
         private Siemens.Engineering.HW.HardwareObject? HardwareResolveItem(string path) => domains.Engine.HardwareResolveItem(path);
         private Siemens.Engineering.HW.HardwareObject ExactHardware(string[] devicePath, string[] itemPath)
-            => domains.Engine.ExactHardware(devicePath, itemPath);
+            => domains.HardwareDevice.ExactHardware(devicePath, itemPath);
         private string HardwareExceptionDetail(Exception error) => domains.Engine.HardwareExceptionDetail(error);
         private static bool HardwareAttributeWritable(Siemens.Engineering.EngineeringAttributeInfo info) => PlcFoundationEngine.HardwareAttributeWritable(info);
         private static string HardwareAttributeTypes(Siemens.Engineering.EngineeringAttributeInfo info) => PlcFoundationEngine.HardwareAttributeTypes(info);
     }
-    // Stand-ins of the production engine forwarders (PlcFoundationEngine.HardwareForwarders.cs, not linked: its other forwarders target
-    // HardwareNetworkLegacy.cs, which this project stands in on the engine), for the linked HardwareServices.cs, HardwareAml.cs and the
-    // PlcSessionPort stand-in.
-    public sealed partial class PlcFoundationEngine
-    {
-        internal IDisposable HardwareEditAccess() => domains.HardwareNetwork.HardwareEditAccess();
-        internal Func<string, object?>? ResolveEngineeringSoftwareContainer => domains.HardwareNetwork.ResolveEngineeringSoftwareContainer;
-        private Siemens.Engineering.HW.Subnet HardwareExactSubnet(string subnetName) => domains.HardwareNetwork.HardwareExactSubnet(subnetName);
-        private void HardwareWriteAdmission() => domains.HardwareNetwork.HardwareWriteAdmission();
-    }
+    // ARCH-4D-5b: the stand-ins of the production engine forwarders that stood here are replaced by the linked production file
+    // PlcFoundationEngine.HardwareForwarders.cs, whose remaining forwarders all reach owners this project compiles.
 }

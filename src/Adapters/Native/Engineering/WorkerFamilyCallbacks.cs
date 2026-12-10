@@ -25,8 +25,8 @@ namespace TiaMcp.Adapters
             domains.PlcOrganisation.EngineeringPlcOrganisationSession = session;
             EngineeringStep = (tool, action) => RunHmiStepCore(tool, action, true);
             EngineeringServicesStep = (tool, requiresProject, action) => RunHmiStepCore(tool, action, requiresProject);
-            ResolveEngineeringBlock = (software, block) => session.GetBlock(software, block);
-            ResolveEngineeringDevice = path => domains.HardwareDevice.HardwareLegacyDevice(path);
+            domains.HardwareDevice.ResolveEngineeringBlock = (software, block) => session.GetBlock(software, block);
+            domains.HardwareDevice.ResolveEngineeringDevice = path => domains.HardwareDevice.HardwareLegacyDevice(path);
             domains.HardwareDevice.ResolveEngineeringItem = path => domains.HardwareDevice.HardwareLegacyItem(path);
             domains.HardwareNetwork.ResolveEngineeringSoftwareContainer = path => session.ReadContainer(path);
             ResolveEngineeringHmiSoftware = path => HmiOperations.DefaultHmiSoftware(session, path);
@@ -55,7 +55,7 @@ namespace TiaMcp.Adapters
             domains.Libraries.EngineeringLibraryOptionKind = OptionalEngineeringOperations.OptionalLibraryKind;
             EngineeringBlockGroupPath = group => session.GetPlcBlockGroupPath((PlcBlockGroup)group);
             EngineeringRecordExportPath = path => _workerAnalysisExportPath = path;
-            AdmitHardwareAmlExport = HardwareAmlPolicy.RequireExportTarget;
+            domains.HardwareDevice.AdmitHardwareAmlExport = HardwareAmlPolicy.RequireExportTarget;
             domains.EngineeringServices.UpdateEngineeringReflectionLookupPaths = paths => domains.EngineeringServices.reflectionLookupPaths = paths;
             domains.EngineeringServices.EngineeringReflectionLookupPaths = () => domains.EngineeringServices.reflectionLookupPaths;
             if (!_workerFamilyObserversRegistered)
@@ -82,8 +82,8 @@ namespace TiaMcp.Adapters
         private bool WithWorkerDocumentOfflineRequirement(string path, Func<bool> action)
             => OnlineOfflinePolicy.WithOfflineRequirement(action, () =>
             {
-                var software = EngineeringPlcSession.ExactPlcForEngineering(path, false);
-                var provider = EngineeringPlcSession.ResolvePlcService<Siemens.Engineering.Online.OnlineProvider>(path, software);
+                var software = domains.PlcSession.ExactPlcForEngineering(path, false);
+                var provider = domains.PlcSession.ResolvePlcService<Siemens.Engineering.Online.OnlineProvider>(path, software);
                 return provider?.State.ToString().ToLowerInvariant() ?? "unknown";
             });
     }

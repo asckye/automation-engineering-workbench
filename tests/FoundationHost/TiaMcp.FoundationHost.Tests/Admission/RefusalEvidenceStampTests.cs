@@ -42,7 +42,7 @@ public sealed class RefusalEvidenceStampTests
     {
         using var scope = Host.HardwareContract.UseRelease(release);
         var engine = new adaptertests::TiaMcp.Adapters.PlcFoundationEngine(release);
-        var hardware = engine.UpdateHardwareAddress(new HardwareAddressUpdate { DryRun = false }, false);
+        var hardware = engine.HardwareDevice.UpdateHardwareAddress(new HardwareAddressUpdate { DryRun = false }, false);
         var hmi = await NativeRefusalEnvelopeTests.Reply("unbound-step");
         foreach (var wire in new[] { JsonSerializer.SerializeToNode(hardware)!, hmi })
         {

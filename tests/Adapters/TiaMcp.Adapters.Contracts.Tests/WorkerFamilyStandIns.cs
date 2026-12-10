@@ -129,9 +129,7 @@ namespace TiaMcp.Adapters
         public IDisposable? UnifiedPagesForTest { get => domains.Hmi.unifiedPages; set => domains.Hmi.unifiedPages = value; }
         public string HmiTokenGenerationForTest => domains.Hmi._hmiTokenGeneration;
         public string? ReflectionLookupPathsForTest => domains.EngineeringServices.reflectionLookupPaths;
-        internal Siemens.Engineering.HW.Device HardwareLegacyDevice(string path) { FamilyCalls.Add("device:" + path);
-            return (Siemens.Engineering.HW.Device)FamilyObject; }
-        internal Siemens.Engineering.HW.DeviceItem HardwareLegacyItem(string path) { FamilyCalls.Add("item:" + path); return FamilyItem; }
+
         private IEnumerable<(string Path, Siemens.Engineering.SW.PlcSoftware Value)> Plcs()
         { FamilyCalls.Add("plcs"); return new[] { ("PLC", FamilyPlc) }; }
         internal sealed class SoftwareContainer
@@ -139,6 +137,18 @@ namespace TiaMcp.Adapters
             public object Software { get; }
             public SoftwareContainer(object software) => Software = software;
         }
+    }
+    // ARCH-4D-5b (recipe R3): the device lookups the linked WorkerFamilyCallbacks.cs and the moved hardware files call live on the
+    // hardware device facade, as in production; they moved here from the engine stand-in above (class header rename) and record into
+    // its fixture state.
+    public sealed partial class HardwareDeviceOperations
+    {
+        private List<string> FamilyCalls => domains.Engine.FamilyCalls;
+        private object FamilyObject => domains.Engine.FamilyObject;
+        private Siemens.Engineering.HW.DeviceItem FamilyItem => domains.Engine.FamilyItem;
+        internal Siemens.Engineering.HW.Device HardwareLegacyDevice(string path) { FamilyCalls.Add("device:" + path);
+            return (Siemens.Engineering.HW.Device)FamilyObject; }
+        internal Siemens.Engineering.HW.DeviceItem HardwareLegacyItem(string path) { FamilyCalls.Add("item:" + path); return FamilyItem; }
     }
     // Stand-in for the HMI facade (ARCH-4C-3 moved HmiWorker.cs, UnifiedHmiWorker.cs, UnifiedWorker*.cs and UnifiedHmiHardware.cs into
     // HmiOperations; this project links none of them). It holds the members that moved off the engine stand-in, which the linked
@@ -216,7 +226,7 @@ namespace TiaMcp.Adapters
         public object ExactEngineeringHardware(string[] devices, string[] items)
         { _engine.FamilyCalls.Add("hardware:" + string.Join("/", devices) + ":" + string.Join("/", items)); return _engine.FamilyObject; }
         public string SerializeEvidence(Dictionary<string, object?> evidence) => JsonSerializer.Serialize(evidence);
-        public bool IsProjectNull() => _engine.EngineeringProjectMissing!();
+        public bool IsProjectNull() => _engine.HardwareDevice.EngineeringProjectMissing!();
         public IDisposable AcquireHmiEditAccess()
         {
             _engine.HardwareEditAccessCalls++;

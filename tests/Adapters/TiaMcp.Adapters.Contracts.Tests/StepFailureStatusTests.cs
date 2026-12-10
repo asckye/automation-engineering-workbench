@@ -11,7 +11,7 @@ public sealed class StepFailureStatusTests
     {
         var engine = HardwareWriteFailureTests.NativeFixture().Engine;
         if (!useHmiStep) engine.EngineeringStep = null;
-        var reply = engine.HardwareManageHardwareUtilities(action: "list", password: "fixture");
+        var reply = engine.HardwareDevice.HardwareManageHardwareUtilities(action: "list", password: "fixture");
         const string expected = "password applies to exportCardReaderPsc only (encrypted PSC, CPU V40.0+; never echoed).";
         var diagnostic = Assert.IsType<string>(reply.Meta["error"]);
         Assert.StartsWith(new ArgumentException(expected).ToString() + Environment.NewLine, diagnostic, StringComparison.Ordinal);
@@ -28,10 +28,10 @@ public sealed class StepFailureStatusTests
         var engine = HardwareWriteFailureTests.NativeFixture().Engine;
         var error = new IOException("Fixture read failed.");
         engine.EngineeringStep = null;
-        engine.EngineeringProjectMissing = () => throw error;
+        engine.HardwareDevice.EngineeringProjectMissing = () => throw error;
         var reply = useHmiStep
             ? engine.RunHmiStep("Fixture", _ => throw error, requiresProject: false, writing: false)
-            : engine.HardwareManageHardwareUtilities();
+            : engine.HardwareDevice.HardwareManageHardwareUtilities();
         Assert.Equal(error.ToString(), reply.Meta["error"]);
     }
 

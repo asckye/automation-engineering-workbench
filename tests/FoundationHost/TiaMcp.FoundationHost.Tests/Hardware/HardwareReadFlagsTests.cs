@@ -136,7 +136,7 @@ public sealed class HardwareReadFlagsTests
         var engine = (adaptertests::TiaMcp.Adapters.PlcFoundationEngine)fixture[0]!;
         var service = new toolpipeline::TiaMcpServer.Siemens.Services.HardwareServicesPortService((operation, arguments) => {
             Assert.Equal("hardware-devices.HardwareReadHardwareFeatures", operation);
-            return JsonSerializer.SerializeToNode(engine.HardwareReadHardwareFeatures(new[] { "PLC" }, new[] { "CPU" },
+            return JsonSerializer.SerializeToNode(engine.HardwareDevice.HardwareReadHardwareFeatures(new[] { "PLC" }, new[] { "CPU" },
                 (int)arguments["offset"]!, (int)arguments["limit"]!));
         }, () => true, () => "fixture");
         var tools = new toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareServicesPortTools(service);

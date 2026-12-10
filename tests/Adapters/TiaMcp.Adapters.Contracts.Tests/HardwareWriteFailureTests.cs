@@ -32,10 +32,10 @@ public sealed class HardwareWriteFailureTests
         var address = new Siemens.Engineering.HW.Address { StartAddress = 1 };
         fixture.Cpu.Addresses.Add(address);
         var block = new Siemens.Engineering.SW.Blocks.OB { Name = "Main" };
-        fixture.Engine.ResolveEngineeringBlock = (_, _) => block;
+        fixture.Engine.HardwareDevice.ResolveEngineeringBlock = (_, _) => block;
         Siemens.Engineering.SW.Blocks.OB? assigned = null;
         address.AssignProcessImage = target => { assigned = target; throw new InvalidOperationException("Assignment reply lost."); };
-        var result = fixture.Engine.UpdateHardwareAddress(new HardwareAddressUpdate { DevicePath = ["PLC"], ItemPath = ["CPU"], IoType = "Input",
+        var result = fixture.Engine.HardwareDevice.UpdateHardwareAddress(new HardwareAddressUpdate { DevicePath = ["PLC"], ItemPath = ["CPU"], IoType = "Input",
             StartAddress = 1, Properties = new() { ["StartAddress"] = new HardwareScalar { Kind = "number", Text = "2" } },
             DryRun = false, SoftwarePath = "PLC", ProcessImageObName = "Main" }, false);
         Assert.Same(block, assigned);
@@ -63,7 +63,7 @@ public sealed class HardwareWriteFailureTests
             "item" => new[] { "PLC" },
             _ => new[] { "Missing" }
         };
-        var result = fixture.Engine.ReadHardwareAddressing(devicePath, target == "item" ? new[] { "Missing" } : Array.Empty<string>());
+        var result = fixture.Engine.HardwareDevice.ReadHardwareAddressing(devicePath, target == "item" ? new[] { "Missing" } : Array.Empty<string>());
         Assert.Equal("NotFound", result.Meta["status"]);
         Assert.Equal(message, result.Meta["nativeMessage"]);
         Assert.False(result.MayHaveChanged);
@@ -87,7 +87,7 @@ public sealed class HardwareWriteFailureTests
             path = new[] { "Group", "PLC" };
         }
         device.Deleting = () => devices.Remove(device);
-        var result = fixture.Engine.HardwareManageHardwareObject(path, "deleteDevice", Array.Empty<string>(), dryRun: false);
+        var result = fixture.Engine.HardwareDevice.HardwareManageHardwareObject(path, "deleteDevice", Array.Empty<string>(), dryRun: false);
         Assert.Equal(1, device.DeleteCalls);
         Assert.Empty(devices);
         Assert.Equal(true, result.Meta["operationSuccess"]);
@@ -95,7 +95,7 @@ public sealed class HardwareWriteFailureTests
         Assert.True(result.MayHaveChanged);
         Assert.False(result.OutcomeUnknown);
 
-        var readback = fixture.Engine.ReadHardwareAddressing(path, Array.Empty<string>());
+        var readback = fixture.Engine.HardwareDevice.ReadHardwareAddressing(path, Array.Empty<string>());
         Assert.Equal("NotFound", readback.Meta["status"]);
         Assert.Equal(grouped ? "Device not found: Group/PLC. Candidates: none."
             : "Device not found: PLC. Candidates: none.", readback.Meta["nativeMessage"]);
@@ -107,7 +107,7 @@ public sealed class HardwareWriteFailureTests
     {
         var fixture = NativeFixture();
         var device = fixture.Project.Devices.Single();
-        var result = fixture.Engine.HardwareManageHardwareObject(new[] { "PLC" }, "deleteDevice", Array.Empty<string>(), dryRun: false);
+        var result = fixture.Engine.HardwareDevice.HardwareManageHardwareObject(new[] { "PLC" }, "deleteDevice", Array.Empty<string>(), dryRun: false);
         Assert.Equal(1, device.DeleteCalls);
         Assert.Contains(device, fixture.Project.Devices);
         Assert.Equal(false, result.Meta["operationSuccess"]);
@@ -125,7 +125,7 @@ public sealed class HardwareWriteFailureTests
         var fixture = NativeFixture();
         var device = fixture.Project.Devices.Single();
         device.Deleting = () => fixture.Engine.DeviceInventoryFailure = new HardwareAddressingException(status, message);
-        var result = fixture.Engine.HardwareManageHardwareObject(new[] { "PLC" }, "deleteDevice", Array.Empty<string>(), dryRun: false);
+        var result = fixture.Engine.HardwareDevice.HardwareManageHardwareObject(new[] { "PLC" }, "deleteDevice", Array.Empty<string>(), dryRun: false);
         Assert.Equal(1, device.DeleteCalls);
         Assert.Equal(false, result.Meta["operationSuccess"]);
         Assert.False(result.Meta.ContainsKey("verifiedAbsent"));
@@ -139,7 +139,7 @@ public sealed class HardwareWriteFailureTests
         var fixture = NativeFixture();
         var device = fixture.Project.Devices.Single();
         device.Deleting = () => fixture.Engine.DeviceInventoryFailure = new InvalidOperationException("Exact unique device not found.");
-        var result = fixture.Engine.HardwareManageHardwareObject(new[] { "PLC" }, "deleteDevice", Array.Empty<string>(), dryRun: false);
+        var result = fixture.Engine.HardwareDevice.HardwareManageHardwareObject(new[] { "PLC" }, "deleteDevice", Array.Empty<string>(), dryRun: false);
         Assert.Equal(false, result.Meta["operationSuccess"]);
         Assert.False(result.Meta.ContainsKey("verifiedAbsent"));
         Assert.Equal("ReadOrWriteFailed", result.Meta["status"]);
@@ -150,7 +150,7 @@ public sealed class HardwareWriteFailureTests
     public void Argument_refusal_reports_invalid_params_and_the_native_text()
     {
         var fixture = NativeFixture();
-        var result = fixture.Engine.ReadHardwareAddressing(new[] { "PLC" }, Array.Empty<string>(), -1);
+        var result = fixture.Engine.HardwareDevice.ReadHardwareAddressing(new[] { "PLC" }, Array.Empty<string>(), -1);
         Assert.Equal("InvalidParams", result.Meta["status"]);
         Assert.Equal("offset>=0, limit 1..500 required.", result.Meta["nativeMessage"]);
         Assert.False(result.MayHaveChanged);
@@ -473,7 +473,8 @@ public sealed class HardwareWriteFailureTests
         System.IO.File.WriteAllText(source, "<CAEXFile SchemaVersion=\"2.15\" FileName=\"input.aml\"><InstanceHierarchy Name=\"Project\" /></CAEXFile>");
         try
         {
-            var result = fixture.Engine.ImportHardwareAml(source, System.IO.Path.Combine(directory, "import.log"), confirmImport: true, dryRun: false);
+            var result = fixture.Engine.HardwareDevice.ImportHardwareAml(source, System.IO.Path.Combine(directory, "import.log"),
+                confirmImport: true, dryRun: false);
             Assert.Equal("PreconditionFailed", result.Meta["status"]);
             Assert.Equal("exclusive-access", result.Meta["precondition"]);
             Assert.Equal(false, result.Meta["operationSuccess"]);
@@ -491,7 +492,7 @@ public sealed class HardwareWriteFailureTests
         var fixture = NativeFixture("15.1");
         var provider = new Siemens.Engineering.Cax.CaxProvider { WriteLog = writeLog };
         fixture.Project.Services[typeof(Siemens.Engineering.Cax.CaxProvider)] = provider;
-        var reply = fixture.Engine.ImportHardwareAml(source, log, confirmImport: true, dryRun: false);
+        var reply = fixture.Engine.HardwareDevice.ImportHardwareAml(source, log, confirmImport: true, dryRun: false);
         Assert.Equal(1, provider.ImportCalls);
         return reply;
     }

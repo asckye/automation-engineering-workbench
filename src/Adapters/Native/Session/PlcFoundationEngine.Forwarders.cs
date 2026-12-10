@@ -59,13 +59,11 @@ namespace TiaMcp.Adapters
         internal static void RecordEngineeringDetails(Siemens.Engineering.EngineeringException engineering,
             Dictionary<string, object?> meta, List<string?> messages) => EngineeringSteps.RecordEngineeringDetails(engineering, meta, messages);
 
-        // ARCH-4D-5b: OptionalProductSession reaches the Hardware partial through this (moved here from OptionalProductWorker.cs).
+        // ARCH-4D-5c: the per-request OptionalProductSession (moved here from OptionalProductWorker.cs; owned by HardwareDeviceOperations
+        // since ARCH-4D-5b).
         internal T OptionalHardwareUtility<T>(string identifier) where T : Siemens.Engineering.HW.Utilities.HardwareUtility
-            => HardwareRequireUtility<T>(identifier);
+            => domains.HardwareDevice.HardwareRequireUtility<T>(identifier);
 
-        // ARCH-4D-5b: the Hardware and Plc partials and WorkerFamilyCallbacks reach the shared PLC session under this name
-        // (EngineeringServicesOperations declares the accessor since ARCH-4C-1).
-        private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
         // ARCH-4D-5c: NativeCrashProbeAdapter, PlcB5TypeDocuments and the per-request HmiSession, OptionalSession and
         // LegacyOptionalAdapter call this (owned by EngineeringServicesOperations since ARCH-4C-1).
         internal object ExactOpenEngineeringLibrary(string libraryName) => domains.EngineeringServices.ExactOpenEngineeringLibrary(libraryName);

@@ -245,7 +245,7 @@ public sealed class WorkerFacadeTableTests
     [InlineData("", "CompileSoftware", "TiaMcp.Adapters.PlcOrganisationOperations")]
     // ARCH-4D-4: hardware-network (F20) and the F18 user-group row. The rows follow the class that declares each method: the subnet
     // methods (HardwareLegacyWrites.cs) bind the hardware device facade since ARCH-4D-5a, and the communication-connection methods
-    // shared with F18 (HardwareServices.cs) stay in an engine file until ARCH-4D-5b.
+    // shared with F18 (HardwareServices.cs) since ARCH-4D-5b.
     [InlineData("hardware-network", "HardwareReadIoSystems", "TiaMcp.Adapters.HardwareNetworkOperations")]
     [InlineData("hardware-network", "HardwareManageIoSystem", "TiaMcp.Adapters.HardwareNetworkOperations")]
     [InlineData("hardware-network", "HardwareReadNetworkDomains", "TiaMcp.Adapters.HardwareNetworkOperations")]
@@ -262,12 +262,11 @@ public sealed class WorkerFacadeTableTests
     [InlineData("hardware-network", "ReadHardwareWhitelistedServices", "TiaMcp.Adapters.HardwareNetworkOperations")]
     [InlineData("hardware-network", "HardwareGetDeviceItemNetworkInfo", "TiaMcp.Adapters.HardwareNetworkOperations")]
     [InlineData("hardware-network", "HardwareProbeConnectDeviceNodesToSubnet", "TiaMcp.Adapters.HardwareNetworkOperations")]
-    [InlineData("hardware-network", "HardwareReadCommunicationConnections", "TiaMcp.Adapters.PlcFoundationEngine")]
-    [InlineData("hardware-network", "HardwareManageCommunicationConnection", "TiaMcp.Adapters.PlcFoundationEngine")]
+    [InlineData("hardware-network", "HardwareReadCommunicationConnections", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-network", "HardwareManageCommunicationConnection", "TiaMcp.Adapters.HardwareDeviceOperations")]
     [InlineData("hardware-devices", "HardwareManageDeviceUserGroup", "TiaMcp.Adapters.HardwareNetworkOperations")]
     // ARCH-4D-5a: the hardware device facade binds the first 16 hardware-devices (F18) names, the two F20 subnet rows above (whose
-    // methods live in HardwareLegacyWrites.cs) and the root catalog search and device creation; the F18 service rows stay engine rows
-    // until ARCH-4D-5b.
+    // methods live in HardwareLegacyWrites.cs) and the root catalog search and device creation; ARCH-4D-5b adds the F18 service rows.
     [InlineData("hardware-devices", "HardwareCreateDevice", "TiaMcp.Adapters.HardwareDeviceOperations")]
     [InlineData("hardware-devices", "HardwareCreateCatalogDevice", "TiaMcp.Adapters.HardwareDeviceOperations")]
     [InlineData("hardware-devices", "HardwareCreateGsdDevice", "TiaMcp.Adapters.HardwareDeviceOperations")]
@@ -286,8 +285,40 @@ public sealed class WorkerFacadeTableTests
     [InlineData("hardware-devices", "HardwarePlugModule", "TiaMcp.Adapters.HardwareDeviceOperations")]
     [InlineData("", "SearchHardwareCatalog", "TiaMcp.Adapters.HardwareDeviceOperations")]
     [InlineData("", "AddDeviceWithFallback", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    // ARCH-4D-5b: the F18 service rows (HardwareServices.cs; the two communication-connection rows of F20 above share their methods),
+    // hardware-addressing (F19) and hardware-aml (F21).
+    [InlineData("hardware-devices", "HardwareManageHardwareObject", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareReadCommunicationConnections", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareManageCommunicationConnection", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareExchangeSystemDiagnosticsSettings", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareReadHardwareFeatures", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareManageDeviceServiceObjects", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-devices", "HardwareManageHardwareUtilities", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-addressing", "ReadHardwareIoAddresses", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-addressing", "DescribeHardwareIoChildren", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-addressing", "SetHardwareIoAddress", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-addressing", "ReadHardwareAddressing", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-addressing", "UpdateHardwareAddress", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-addressing", "ReadHardwareIpAddress", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-aml", "ExportHardwareAml", "TiaMcp.Adapters.HardwareDeviceOperations")]
+    [InlineData("hardware-aml", "ImportHardwareAml", "TiaMcp.Adapters.HardwareDeviceOperations")]
     public void Moved_rows_name_their_domain_facade(string prefix, string name, string facade)
         => Assert.Equal(facade, WorkerOperations.FacadeOf(prefix, name));
+
+    // ARCH-4D-5b: after the domain moves only the root session rows and the three engine crash probes (diagnostics) still name the
+    // foundation engine; every other row names a domain facade class.
+    [Fact]
+    public void Only_root_session_rows_and_engine_probes_name_the_foundation_engine()
+    {
+        var engine = WorkerOperations.Facades.Where(row => row.Facade == "TiaMcp.Adapters.PlcFoundationEngine")
+            .SelectMany(row => row.Names.Select(name => row.Prefix + "." + name)).ToArray();
+        Assert.Equal(new[] {
+            ".ReadState", ".ReadPortalProcessProjects", ".ReadPortalConnectReadiness", ".Attach", ".Disconnect", ".ListProjects", ".BindProject",
+            ".OpenProject", ".CreateProject", ".SaveProject", ".CloseProject", "diagnostics.ReadProbeSivarc", "diagnostics.ExecuteProbeMasterCopy",
+            "diagnostics.ExportProbeAlarmTextLists" }, engine);
+        Assert.All(WorkerOperations.Facades.Where(row => row.Prefix.Length != 0 && row.Prefix != "diagnostics"), row =>
+            Assert.NotEqual("TiaMcp.Adapters.PlcFoundationEngine", row.Facade));
+    }
 
     public static IEnumerable<object[]> Releases() => TiaMcp.Versioning.TiaVersionCatalog.Runnable.Select(release => new object[] { release.Key });
 

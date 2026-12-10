@@ -115,7 +115,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
                 if (failure == "unreadable-after") sibling.ReadingStart = () => throw new IOException("Row unavailable");
                 throw Failure(failure);
             };
-            var reply = engine.SetHardwareIoAddress("PLC/CPU", "Input", 8);
+            var reply = engine.HardwareDevice.SetHardwareIoAddress("PLC/CPU", "Input", 8);
             Assert.Equal(1, calls);
             Assert.False(reply.Ok);
             Assert.Equal(failure != "unchanged", reply.OutcomeUnknown);

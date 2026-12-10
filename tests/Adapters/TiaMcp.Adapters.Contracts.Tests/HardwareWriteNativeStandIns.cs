@@ -306,22 +306,15 @@ namespace TiaMcp.Adapters
     }
     public sealed partial class PlcFoundationEngine
     {
-        internal bool HardwareProjectMissing() => EngineeringProjectMissing?.Invoke() ?? project == null;
         internal Exception? DeviceInventoryFailure
         {
             get => project!.DeviceReadFailure;
             set => project!.DeviceReadFailure = value;
         }
-        private IEnumerable<Siemens.Engineering.HW.Device> EnumerateAllDevices() => DeviceInventoryFailure != null
-            ? throw DeviceInventoryFailure : project!.Devices;
-        private Siemens.Engineering.TiaPortal Portal() => portal!;
+        internal Siemens.Engineering.TiaPortal Portal() => portal!;
         internal readonly List<(object Node, string Path)> NetworkNodes = new();
-        private IEnumerable<(object Node, string Path)> FindNetworkNodes(Siemens.Engineering.HW.DeviceItem item) => NetworkNodes;
-        private object? TryGetPropertyValue(object value, string name) => null;
-        private string? TryGetName(object? value) => null;
         internal static object? TryGetEngineeringAttribute(object owner, string attributeName)
             => ((Siemens.Engineering.HW.DeviceItem)owner).AttributeReader?.Invoke(attributeName);
-        private string? ReadNodeAddress(object value) => null;
         internal bool IsIndustrialEthernetNode(object value) => ReferenceEquals(value, RollbackNode);
         private Siemens.Engineering.SW.PlcSoftware? ResolvePlc(string name) => null;
         internal Siemens.Engineering.HW.Device ServiceDevice { get; } = new() { Name = "Station" };
@@ -341,6 +334,20 @@ namespace TiaMcp.Adapters
                 engine.ExactHardware(devicePath, itemPath);
             internal Siemens.Engineering.SW.PlcSoftware ExactPlcForEngineering(string path, bool writing) => engine.FamilyPlc;
         }
+    }
+    // ARCH-4D-5b (recipe R3): HardwareServices.cs, HardwareAddressing.cs, HardwareAddressingSteps.cs and HardwareAml.cs moved into
+    // HardwareDeviceOperations; the stand-ins only they call moved here from the engine stand-in above (class header rename). The
+    // fixture state they read (project, DeviceInventoryFailure, NetworkNodes) stays on the engine stand-in; the device shims reach it
+    // (HardwareDeviceOperationsStandIns.cs).
+    public sealed partial class HardwareDeviceOperations
+    {
+        internal bool HardwareProjectMissing() => EngineeringProjectMissing?.Invoke() ?? project == null;
+        private IEnumerable<Siemens.Engineering.HW.Device> EnumerateAllDevices() => DeviceInventoryFailure != null
+            ? throw DeviceInventoryFailure : project!.Devices;
+        private IEnumerable<(object Node, string Path)> FindNetworkNodes(Siemens.Engineering.HW.DeviceItem item) => NetworkNodes;
+        private object? TryGetPropertyValue(object value, string name) => null;
+        private string? TryGetName(object? value) => null;
+        private string? ReadNodeAddress(object value) => null;
     }
     // ARCH-4D-5a (recipe R3): HardwareTraverseDeviceItems moved into HardwareDeviceOperations with HardwareDevices.cs; the linked
     // SivarcGeneration.cs and PutGetAccess.cs call it there (class header rename).

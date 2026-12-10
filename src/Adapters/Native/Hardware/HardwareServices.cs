@@ -19,7 +19,7 @@ using static TiaMcp.Adapters.Hardware.HardwareAddressPrimitives;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareDeviceOperations
     {
         internal T HardwareRequireUtility<T>(string identifier) where T : HardwareUtility
         {

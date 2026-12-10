@@ -31,7 +31,7 @@ public sealed class HardwareAddressingTests
         cpu.Services[typeof(AddressController)] = controller;
         controller.RegisteredAddresses.Add(new Address { Parent = module, StartAddress = 4, Length = 8 });
 
-        var reply = engine.ReadHardwareAddressing(["Station"], ["CPU"]);
+        var reply = engine.HardwareDevice.ReadHardwareAddressing(["Station"], ["CPU"]);
         var row = Assert.Single(Assert.IsType<Dictionary<string, object?>[]>(reply.Meta["registeredAddresses"]));
         Assert.Equal(new[] { "Station", "DI" }, Assert.IsType<string[]>(row["ownerPath"]));
         Assert.Equal(3, row["ownerPositionNumber"]);

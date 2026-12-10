@@ -31,10 +31,10 @@ namespace TiaMcp.Adapters
             bool requiresProject = true, bool writing = true) => domains.Steps.RunHardwareAddressStep(tool, action, requiresProject, writing);
         // Owned by EngineeringServicesOperations since ARCH-4C-1.
         private bool HasEngineeringTransaction => domains.EngineeringServices.HasEngineeringTransaction;
-        // Still engine members until their domain step (ARCH-4D-5b Hardware).
-        private Func<IDisposable>? AcquireEngineeringEditAccess => domains.Engine.AcquireEngineeringEditAccess;
-        private Func<bool>? EngineeringProjectMissing => domains.Engine.EngineeringProjectMissing;
-        private HardwareObject ExactHardware(string[] devicePath, string[] itemPath) => domains.Engine.ExactHardware(devicePath, itemPath);
+        // Owned by HardwareDeviceOperations since ARCH-4D-5b.
+        private Func<IDisposable>? AcquireEngineeringEditAccess => domains.HardwareDevice.AcquireEngineeringEditAccess;
+        private Func<bool>? EngineeringProjectMissing => domains.HardwareDevice.EngineeringProjectMissing;
+        private HardwareObject ExactHardware(string[] devicePath, string[] itemPath) => domains.HardwareDevice.ExactHardware(devicePath, itemPath);
         // Owned by HardwareDeviceOperations since ARCH-4D-5a.
         private bool HardwareProjectMissing() => domains.HardwareDevice.HardwareProjectMissing();
         private DeviceItem? HardwareResolveItem(string path) => domains.HardwareDevice.HardwareResolveItem(path);

@@ -18,8 +18,8 @@ public sealed class WorkerFamilyCallbackTests
         var engine = Create(release);
         Assert.Empty(engine.FamilyCalls);
         Assert.True(engine.OrganisationSessionConfigured);
-        Assert.Same(engine.FamilyObject, engine.ResolveEngineeringBlock!("PLC", "Folder/Block"));
-        Assert.Same(engine.FamilyObject, engine.ResolveEngineeringDevice!("Station"));
+        Assert.Same(engine.FamilyObject, engine.HardwareDevice.ResolveEngineeringBlock!("PLC", "Folder/Block"));
+        Assert.Same(engine.FamilyObject, engine.HardwareDevice.ResolveEngineeringDevice!("Station"));
         Assert.Same(engine.FamilyItem, engine.HardwareDevice.ResolveEngineeringItem!("Station/CPU"));
         Assert.NotNull(engine.HardwareNetwork.ResolveEngineeringSoftwareContainer!("HMI"));
         Assert.Same(engine.FamilyObject, engine.ResolveEngineeringHmiSoftware!("HMI"));
@@ -48,8 +48,8 @@ public sealed class WorkerFamilyCallbackTests
         engine.EngineeringRecordExportPath!("output.xml");
         Assert.Equal("output.xml", engine.WorkerAnalysisExportPath);
         string output = System.IO.Path.Combine(AppContext.BaseDirectory, "output-" + Guid.NewGuid().ToString("N") + ".aml");
-        Assert.Null(Record.Exception(() => engine.AdmitHardwareAmlExport!(output)));
-        Assert.Throws<ArgumentException>(() => engine.AdmitHardwareAmlExport!("output.aml"));
+        Assert.Null(Record.Exception(() => engine.HardwareDevice.AdmitHardwareAmlExport!(output)));
+        Assert.Throws<ArgumentException>(() => engine.HardwareDevice.AdmitHardwareAmlExport!("output.aml"));
         engine.EngineeringServices.UpdateEngineeringReflectionLookupPaths!(" Available PLC paths: PLC");
         Assert.Equal(" Available PLC paths: PLC", engine.EngineeringServices.EngineeringReflectionLookupPaths!());
         Assert.Same(engine.FamilyPlc, Assert.Single(engine.Online.OnlinePlcs!()));

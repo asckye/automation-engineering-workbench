@@ -57,7 +57,7 @@ namespace TiaMcp.Adapters
                 object source = sourceKind switch {
                     "block" => domains.Libraries.ExactMasterCopyPlcSource(softwarePath, sourcePath, true),
                     "plcType" => domains.Libraries.ExactMasterCopyPlcSource(softwarePath, sourcePath, false),
-                    "blockGroup" => PlcGroupOperations.Group(EngineeringPlcSession.ExactPlcForEngineering(softwarePath, false).BlockGroup, sourcePath),
+                    "blockGroup" => PlcGroupOperations.Group(domains.PlcSession.ExactPlcForEngineering(softwarePath, false).BlockGroup, sourcePath),
                     _ => ProbeTagTable(softwarePath, sourcePath)
                 };
                 return source as IMasterCopySource
@@ -70,7 +70,7 @@ namespace TiaMcp.Adapters
         private object ProbeTagTable(string softwarePath, string sourcePath)
         {
             var parts = PlcGroupOperations.Parts(sourcePath);
-            var group = PlcGroupOperations.Group(EngineeringPlcSession.ExactPlcForEngineering(softwarePath, false).TagTableGroup,
+            var group = PlcGroupOperations.Group(domains.PlcSession.ExactPlcForEngineering(softwarePath, false).TagTableGroup,
                 string.Join("/", parts.Take(parts.Length - 1)));
             return PlcGroupOperations.Find(PlcGroupOperations.Get(group, "TagTables"), parts.Last())
                 ?? throw new PlcSoftwareException("NotFound", "Exact PLC tag table not found.");
@@ -82,7 +82,7 @@ namespace TiaMcp.Adapters
 #if PLC_ALARM_TEXTS
             return NativeCrashProbes.AlarmExport(CrashProbesEnabled, ReleaseKey, exportPath,
                 TiaOpenness.Shared.DataLocations.Current.OutputRoot, textListNames, cultures,
-                () => EngineeringPlcSession.ExactPlcForEngineering(softwarePath, false).GetService<PlcAlarmTextListProvider>()
+                () => domains.PlcSession.ExactPlcForEngineering(softwarePath, false).GetService<PlcAlarmTextListProvider>()
                     ?? throw new PlcSoftwareException("NotSupportedOnVersion", "PlcAlarmTextListProvider unavailable on this PLC."),
                 selected => selected.Select(culture => project!.LanguageSettings.Languages.Find(CultureInfo.GetCultureInfo(culture))
                     ?? throw new PlcSoftwareException("NotFound", "Project language not found.")).ToList(),

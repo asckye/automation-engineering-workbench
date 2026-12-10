@@ -254,7 +254,8 @@ public sealed class WriteRefusalTests
         {
             var source = Path.Combine(directory.FullName, "device.aml");
             File.WriteAllText(source, """<CAEXFile SchemaVersion="2.15" FileName="device.aml"><InstanceHierarchy Name="Project"/></CAEXFile>""");
-            var reply = fixture.Engine.ImportHardwareAml(source, Path.Combine(directory.FullName, "import.log"), confirmImport: true, dryRun: false);
+            var reply = fixture.Engine.HardwareDevice.ImportHardwareAml(source, Path.Combine(directory.FullName, "import.log"),
+                confirmImport: true, dryRun: false);
             Assert.Equal(1, provider.ImportCalls);
             return reply;
         }

@@ -106,7 +106,7 @@ public sealed class V151RegressionTests
             Assert.Equal("hardware-devices.HardwareManageHardwareUtilities", operation);
             Assert.Equal("exportOpcUa", (string?)input["action"]);
             bool preview = (bool)input["dryRun"]!;
-            var reply = native.Engine.HardwareManageHardwareUtilities((string)input["action"]!,
+            var reply = native.Engine.HardwareDevice.HardwareManageHardwareUtilities((string)input["action"]!,
                 devicePathJson: input["devicePathJson"]!.Deserialize<string[]>()!, itemPathJson: input["itemPathJson"]!.Deserialize<string[]>()!,
                 filePath: (string)input["filePath"]!, dryRun: preview);
             return JsonNode.Parse(WorkerOperationResponse.Complete(reply, preview, state).ResultJson);

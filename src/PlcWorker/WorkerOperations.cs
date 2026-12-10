@@ -90,17 +90,16 @@ namespace TiaMcp.PlcWorker
             new WorkerFacade("plc-technology", "F13", "TiaMcp.Adapters.PlcOrganisationOperations", "ExecutePlcOrganisation"),
             new WorkerFacade("plc-integrity", "F16", "TiaMcp.Adapters.PlcOrganisationOperations", "ExecutePlcOrganisation"),
             new WorkerFacade("plc-compile", "F17", "TiaMcp.Adapters.PlcOrganisationOperations", "ExecutePlcOrganisation"),
-            new WorkerFacade("hardware-addressing", "F19", Engine,
+            new WorkerFacade("hardware-addressing", "F19", "TiaMcp.Adapters.HardwareDeviceOperations",
                 "ReadHardwareIoAddresses", "DescribeHardwareIoChildren", "SetHardwareIoAddress", "ReadHardwareAddressing", "UpdateHardwareAddress",
                 "ReadHardwareIpAddress"),
-            // ARCH-4D-4 and 4D-5a: the F18 and F20 rows split into consecutive rows by the class that declares each method, so
-            // FamilyNames keeps its order; the service and communication-connection methods stay in an engine file until ARCH-4D-5b.
+            // ARCH-4D-4, 4D-5a and 4D-5b: the F18 and F20 rows split into consecutive rows by the class that declares each method, so
+            // FamilyNames keeps its order.
             new WorkerFacade("hardware-devices", "F18", "TiaMcp.Adapters.HardwareDeviceOperations",
                 "HardwareCreateDevice", "HardwareCreateCatalogDevice", "HardwareCreateGsdDevice", "HardwareCreateDeviceFallback",
                 "HardwareLegacySearchInstalledGsdDevices", "HardwareLegacySearchHardwareCatalog", "HardwareDescribeDevices", "HardwareDescribeDeviceAt",
                 "HardwareDescribeItemAt", "HardwareReadItemTree", "HardwareReadPlcNames", "HardwareLegacySetDeviceItemAttribute",
-                "HardwareLegacySetCpuCommonSettings", "HardwareLegacyDumpDeviceAttributes", "HardwareReadPlugLocations", "HardwarePlugModule"),
-            new WorkerFacade("hardware-devices", "F18", Engine,
+                "HardwareLegacySetCpuCommonSettings", "HardwareLegacyDumpDeviceAttributes", "HardwareReadPlugLocations", "HardwarePlugModule",
                 "HardwareManageHardwareObject", "HardwareReadCommunicationConnections", "HardwareManageCommunicationConnection",
                 "HardwareExchangeSystemDiagnosticsSettings", "HardwareReadHardwareFeatures", "HardwareManageDeviceServiceObjects",
                 "HardwareManageHardwareUtilities"),
@@ -113,8 +112,9 @@ namespace TiaMcp.PlcWorker
                 "HardwareAttachDeviceNodeToSubnet"),
             new WorkerFacade("hardware-network", "F20", "TiaMcp.Adapters.HardwareNetworkOperations", "ReadHardwareOwnerCandidates",
                 "ReadHardwareWhitelistedServices", "HardwareGetDeviceItemNetworkInfo", "HardwareProbeConnectDeviceNodesToSubnet"),
-            new WorkerFacade("hardware-network", "F20", Engine, "HardwareReadCommunicationConnections", "HardwareManageCommunicationConnection"),
-            new WorkerFacade("hardware-aml", "F21", Engine, "ExportHardwareAml", "ImportHardwareAml")
+            new WorkerFacade("hardware-network", "F20", "TiaMcp.Adapters.HardwareDeviceOperations", "HardwareReadCommunicationConnections",
+                "HardwareManageCommunicationConnection"),
+            new WorkerFacade("hardware-aml", "F21", "TiaMcp.Adapters.HardwareDeviceOperations", "ExportHardwareAml", "ImportHardwareAml")
         };
         // The rows a release dispatches: every non-family row, and the rows of the ported families available in that release.
         internal static IEnumerable<WorkerFacade> FacadesFor(string release) => Facades.Where(row =>

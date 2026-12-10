@@ -53,18 +53,18 @@ namespace TiaMcp.Adapters
             _workerProcessReserved = processReserved;
             domains.ProjectLifecycle.ProjectCachedBinding = WorkerBindingSnapshot;
             domains.ProjectLifecycle.ProjectExpectedProjectName = () => _workerBinding?.ProjectName;
-            EngineeringProjectMissing = () =>
+            domains.HardwareDevice.EngineeringProjectMissing = () =>
             {
                 Check();
                 if (project == null) return true;
                 VerifyWorkerBinding("Project access");
                 return false;
             };
-            domains.ProjectLifecycle.ProjectValidationTree = () => EngineeringProjectMissing!() ? string.Empty : ReadProjectTree();
-            AcquireEngineeringEditAccess = () => SessionCallbackPrimitives.EditAccess(portal != null,
+            domains.ProjectLifecycle.ProjectValidationTree = () => domains.HardwareDevice.EngineeringProjectMissing!() ? string.Empty : ReadProjectTree();
+            domains.HardwareDevice.AcquireEngineeringEditAccess = () => SessionCallbackPrimitives.EditAccess(portal != null,
                 () => VerifyWorkerBinding("Write"), () => HasEngineeringTransaction,
                 () => portal!.ExclusiveAccess(ExclusiveAccessText()));
-            SharedFamilyMutationIdentity = expected =>
+            domains.HardwareDevice.SharedFamilyMutationIdentity = expected =>
                 MutationIdentityPolicy.RequireSameProject(expected, ReadState().ProjectFile);
             SharedHardwareCandidateIdentity = path =>
             {

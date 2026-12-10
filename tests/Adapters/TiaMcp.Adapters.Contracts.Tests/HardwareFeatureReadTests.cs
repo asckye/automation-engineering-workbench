@@ -16,7 +16,7 @@ public sealed class HardwareFeatureReadTests
     {
         var engine = HardwareWriteFailureTests.NativeFixture().Engine;
         engine.EngineeringStep = (_, _) => new HardwareAddressingReply { OutcomeUnknown = true };
-        var result = engine.HardwareManageDeviceServiceObjects(new[] { "PLC" }, new[] { "CPU" }, "certificate", action, dryRun: preview);
+        var result = engine.HardwareDevice.HardwareManageDeviceServiceObjects(new[] { "PLC" }, new[] { "CPU" }, "certificate", action, dryRun: preview);
         Assert.Equal(writing, result.OutcomeUnknown);
     }
 
@@ -24,7 +24,7 @@ public sealed class HardwareFeatureReadTests
     public void Unprobed_feature_is_not_reported_absent(string release)
     {
         var fixture = HardwareWriteFailureTests.NativeFixture(release);
-        var reply = fixture.Engine.HardwareReadHardwareFeatures(new[] { "PLC" }, new[] { "CPU" });
+        var reply = fixture.Engine.HardwareDevice.HardwareReadHardwareFeatures(new[] { "PLC" }, new[] { "CPU" });
         var rows = Rows(reply);
         var absentType = rows.Single(row => Equals(row["feature"], "AddressController"));
         Assert.Null(absentType["present"]);
@@ -48,7 +48,7 @@ public sealed class HardwareFeatureReadTests
         var fixture = HardwareWriteFailureTests.NativeFixture(release);
         foreach (var (offset, limit) in new[] { (0, 1), (1, 100), (100, 100) })
         {
-            var reply = fixture.Engine.HardwareReadHardwareFeatures(new[] { "PLC" }, new[] { "CPU" }, offset, limit);
+            var reply = fixture.Engine.HardwareDevice.HardwareReadHardwareFeatures(new[] { "PLC" }, new[] { "CPU" }, offset, limit);
             Assert.Equal(false, reply.Meta["dataComplete"]);
         }
     }
@@ -59,7 +59,7 @@ public sealed class HardwareFeatureReadTests
         var fixture = HardwareWriteFailureTests.NativeFixture(release);
         fixture.Cpu.ServiceFailures[typeof(Siemens.Engineering.HW.Features.NetworkInterface)] =
             new InvalidOperationException("Service probe failed.");
-        var reply = fixture.Engine.HardwareReadHardwareFeatures(new[] { "PLC" }, new[] { "CPU" });
+        var reply = fixture.Engine.HardwareDevice.HardwareReadHardwareFeatures(new[] { "PLC" }, new[] { "CPU" });
         var row = Rows(reply).Single(row => Equals(row["feature"], "NetworkInterface"));
         Assert.Null(row["present"]);
         Assert.Equal("Service probe failed.", row["probeError"]);
@@ -73,7 +73,7 @@ public sealed class HardwareFeatureReadTests
         var fixture = HardwareWriteFailureTests.NativeFixture(release);
         fixture.Cpu.Services[typeof(Siemens.Engineering.HW.Features.NetworkInterface)] =
             new Siemens.Engineering.HW.Features.NetworkInterface { FailScalarRead = true };
-        var reply = fixture.Engine.HardwareReadHardwareFeatures(new[] { "PLC" }, new[] { "CPU" });
+        var reply = fixture.Engine.HardwareDevice.HardwareReadHardwareFeatures(new[] { "PLC" }, new[] { "CPU" });
         var row = Rows(reply).Single(row => Equals(row["feature"], "NetworkInterface"));
         Assert.Equal(true, row["present"]);
         var values = Assert.IsType<Dictionary<string, object?>>(row["values"]);
@@ -108,7 +108,7 @@ public sealed class HardwareFeatureReadTests
         var fixture = HardwareWriteFailureTests.NativeFixture("14sp1");
         var type = typeof(Siemens.Engineering.HW.Features.NetworkInterface);
         fixture.Cpu.AdvertisedServices.Add(new Siemens.Engineering.EngineeringServiceInfo { Type = type });
-        Dictionary<string, object?> Probe() => Rows(fixture.Engine.HardwareReadHardwareFeatures(new[] { "PLC" }, new[] { "CPU" }))
+        Dictionary<string, object?> Probe() => Rows(fixture.Engine.HardwareDevice.HardwareReadHardwareFeatures(new[] { "PLC" }, new[] { "CPU" }))
             .Single(row => Equals(row["type"], type.FullName));
         var advertised = Probe();
         Assert.Equal(true, advertised["advertised"]);

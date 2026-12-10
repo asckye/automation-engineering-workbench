@@ -57,12 +57,13 @@ public sealed class V14Sp1RegressionTests
     {
         using var worker = new AmlWorker(args => {
             var native = adaptertests::TiaMcp.Adapters.Contracts.Tests.LowBetaRegressionTests.ExportFixture(release);
-            native.Engine.ResolveEngineeringDevice = _ => native.Project.Devices.Single();
+            native.Engine.HardwareDevice.ResolveEngineeringDevice = _ => native.Project.Devices.Single();
             native.Project.Services[typeof(CaxProvider)] = new CaxProvider { OnExport = file => {
                 File.WriteAllText(file.FullName, "<CAEXFile");
                 throw new IOException("CAx export interrupted.");
             } };
-            var error = Assert.Throws<IOException>(() => native.Engine.ExportHardwareAml((string)args["devicePath"]!, (string)args["exportPath"]!));
+            var error = Assert.Throws<IOException>(() => native.Engine.HardwareDevice.ExportHardwareAml((string)args["devicePath"]!,
+                (string)args["exportPath"]!));
             var failure = WorkerFailurePolicy.Classify(error, enteredOperation: true, readOnly: false);
             throw WorkerOperationException.FromChannelFailure(
                 new ChannelFailureException(error.Message, failure.Code, failure.Outcome, WorkerJson.Evidence(error)));

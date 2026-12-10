@@ -3,9 +3,9 @@ extern alias legacycax;
 
 using System.Text;
 using Cax = caxfixture::Siemens.Engineering.Cax;
-using CaxEngine = caxfixture::TiaMcp.Adapters.PlcFoundationEngine;
+using CaxEngine = caxfixture::TiaMcp.Adapters.HardwareDeviceOperations;
 using LegacyCax = legacycax::Siemens.Engineering.Cax;
-using LegacyEngine = legacycax::TiaMcp.Adapters.PlcFoundationEngine;
+using LegacyEngine = legacycax::TiaMcp.Adapters.HardwareDeviceOperations;
 using Xunit;
 
 namespace TiaMcp.Adapters.Contracts.Tests;

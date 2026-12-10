@@ -41,18 +41,21 @@ namespace TiaMcp.Adapters
         internal IDisposable AcquireHmiEditAccess() => throw new InvalidOperationException("Unexpected edit lock.");
         internal void RecordExportFailure(Exception error) { }
         internal DeviceItem Module { get; } = new();
-        internal DeviceItem? HardwareLegacyItem(string path) => path == "PLC/IO" ? Module : null;
-        internal bool HardwareProjectMissing() => !Bound;
         private void Check() { }
         internal static Dictionary<string, object?> HardwareStepMeta(DateTime? time, bool success) => new() { ["success"] = success };
     }
     // ARCH-4D-5a (recipe R3): HardwareLegacyWrites.Scalars.cs moved into HardwareDeviceOperations; the stand-ins only it calls moved
     // here from the engine stand-in (class header rename), and three shims reach the engine stand-in, whose two members they use
-    // became internal (access only). The facade itself is built over the engine by the linked DeviceAdd fakes.
+    // became internal (access only). The facade itself is built over the engine by the linked DeviceAdd fakes. ARCH-4D-5b: the linked
+    // HardwareAddressing.cs moved into the facade too, so HardwareLegacyItem and HardwareProjectMissing moved here from the engine
+    // stand-in with their bodies (class header rename); they read the engine's fixture state (Module, Bound).
     public sealed partial class HardwareDeviceOperations
     {
-        private DeviceItem? HardwareLegacyItem(string path) => engine.HardwareLegacyItem(path);
-        private bool HardwareProjectMissing() => engine.HardwareProjectMissing();
+        private DeviceItem Module => engine.Module;
+        private bool Bound => engine.Bound;
+        private DeviceItem? HardwareLegacyItem(string path) => path == "PLC/IO" ? Module : null;
+        private bool HardwareProjectMissing() => !Bound;
+        private void Check() { }
         private DeviceItem? HardwareResolveItem(string path) => HardwareLegacyItem(path);
         private static Dictionary<string, object?> HardwareStepMeta(DateTime? time, bool success) => PlcFoundationEngine.HardwareStepMeta(time, success);
         private static List<object?> HardwareToArray(IEnumerable<string> values) => values.Cast<object?>().ToList();
@@ -95,7 +98,7 @@ namespace TiaMcp.Engine.Tests
                 if (moved) output.StartAddress = 8;
                 throw new InvalidOperationException("Start address refused");
             };
-            var reply = engine.SetHardwareIoAddress("PLC/IO", "Input", 8);
+            var reply = engine.HardwareDevice.SetHardwareIoAddress("PLC/IO", "Input", 8);
             Assert.False(reply.Ok);
             Assert.Equal(moved, reply.MayHaveChanged);
             Assert.Equal(moved, reply.OutcomeUnknown);

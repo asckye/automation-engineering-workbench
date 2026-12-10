@@ -34,7 +34,7 @@ public sealed class LowBetaRegressionTests
             }
         });
         string file = Path.Combine(AppContext.BaseDirectory, Guid.NewGuid().ToString("N") + ".xml");
-        var result = fixture.Engine.HardwareManageHardwareUtilities("exportOpcUa", devicePathJson: new[] { cpu.Name },
+        var result = fixture.Engine.HardwareDevice.HardwareManageHardwareUtilities("exportOpcUa", devicePathJson: new[] { cpu.Name },
             itemPathJson: new[] { cpu.Name }, filePath: file, dryRun: false);
         Assert.Equal(1, exports);
         Assert.Equal("ReadOrWriteFailed", result.Meta["status"]);
@@ -76,7 +76,7 @@ public sealed class LowBetaRegressionTests
     {
         var fixture = HardwareWriteFailureTests.NativeFixture();
         string file = Path.Combine(AppContext.BaseDirectory, Guid.NewGuid().ToString("N") + (action == "exportOpcUa" ? ".xml" : ".psc"));
-        var reply = fixture.Engine.HardwareManageHardwareUtilities(action, devicePathJson: new[] { "PLC" },
+        var reply = fixture.Engine.HardwareDevice.HardwareManageHardwareUtilities(action, devicePathJson: new[] { "PLC" },
             itemPathJson: action == "exportOpcUa" ? Array.Empty<string>() : new[] { "CPU" }, filePath: file, dryRun: dryRun);
         Assert.Equal("InvalidParams", reply.Meta["status"]);
         Assert.Equal("itemPath", reply.Meta["parameter"]);

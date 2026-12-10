@@ -102,6 +102,10 @@ public sealed class EngineDomainSplitSources
     [InlineData("Hardware/PlcDeviceAdd.cs", "HardwareDeviceOperations")]
     [InlineData("Hardware/PlcHardwareCatalog.cs", "HardwareDeviceOperations")]
     [InlineData("Hardware/HardwareDeviceOperations.Ports.cs", "HardwareDeviceOperations")]
+    [InlineData("Hardware/HardwareServices.cs", "HardwareDeviceOperations")]
+    [InlineData("Hardware/HardwareAddressing.cs", "HardwareDeviceOperations")]
+    [InlineData("Hardware/HardwareAddressingSteps.cs", "HardwareDeviceOperations")]
+    [InlineData("Hardware/HardwareAml.cs", "HardwareDeviceOperations")]
     public void Moved_file_declares_its_domain_class_only(string file, string type)
     {
         string source = Native(file);
@@ -131,6 +135,40 @@ public sealed class EngineDomainSplitSources
             .Where(file => Regex.IsMatch(File.ReadAllText(file), @"\bclass\s+Located<"))
             .Select(file => Path.GetRelativePath(Root, file).Replace('\\', '/')).ToArray();
         Assert.Equal(new[] { "src/Adapters/Native/Plc/Located.cs" }, nested);
+    }
+
+    // ARCH-4D-5b (plan section 1.5): after the domain moves the foundation engine is declared only in its root files (the 12 of the
+    // plan, plus the project-lifecycle receivers that stayed with the session owner in ARCH-4C-5) and in the transitional forwarder
+    // files that ARCH-4D-5c retires.
+    [Fact]
+    public void Engine_is_declared_only_in_its_root_and_forwarder_files()
+    {
+        string[] root = {
+            "src/Adapters/Native/Engineering/WorkerFamilyCallbacks.cs",
+            "src/Adapters/Native/Session/BindingSnapshotAdapter.cs",
+            "src/Adapters/Native/Session/NativeCrashProbeAdapter.cs",
+            "src/Adapters/Native/Session/PlcFoundationEngine.CloseProject.cs",
+            "src/Adapters/Native/Session/PlcFoundationEngine.Project.cs",
+            "src/Adapters/Native/Session/PlcFoundationEngine.ProjectLifecycle.cs",
+            "src/Adapters/Native/Session/PlcFoundationEngine.ProjectSelection.cs",
+            "src/Adapters/Native/Session/PlcFoundationEngine.cs",
+            "src/Adapters/Native/Session/PlcRuntimeQueries.cs",
+            "src/Adapters/Native/Session/PlcSecondaryProjects.cs",
+            "src/Adapters/Native/Session/PortalDialogHandlers.cs",
+            "src/Adapters/Native/Session/PortalSessionGuards.cs",
+            "src/Adapters/Session/WorkerSessionCallbacks.cs",
+        };
+        string[] forwarders = {
+            "src/Adapters/Native/Session/PlcFoundationEngine.Forwarders.cs",
+            "src/Adapters/Native/Session/PlcFoundationEngine.HardwareForwarders.cs",
+            "src/Adapters/Native/Session/PlcFoundationEngine.PlcForwarders.cs",
+        };
+        var declaring = Directory.EnumerateFiles(Path.Combine(Root, "src"), "*.cs", SearchOption.AllDirectories)
+            .Where(file => Regex.IsMatch(File.ReadAllText(file), @"\bpartial\s+class\s+PlcFoundationEngine\b"))
+            .Select(file => Path.GetRelativePath(Root, file).Replace('\\', '/')).OrderBy(file => file, StringComparer.Ordinal).ToArray();
+        Assert.Equal(root.Concat(forwarders).OrderBy(file => file, StringComparer.Ordinal), declaring);
+        foreach (string file in forwarders)
+            Assert.DoesNotContain("ARCH-4D-5b:", File.ReadAllText(Path.Combine(Root, file)), StringComparison.Ordinal);
     }
 
     [Fact]

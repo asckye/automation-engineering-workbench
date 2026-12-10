@@ -3,7 +3,8 @@ using System;
 namespace TiaMcp.Adapters
 {
     // The linked product FoundationWorkerDispatcher binds the domain facades (ARCH-4 recipe R4). This fixture dispatches through
-    // its own constructor, so the facades only need their type names; the engine properties are never read.
+    // its own constructor, so the facades only need their type names; the engine properties are never read, except HardwareDevice
+    // (below), whose mutation-identity hook the dispatcher reads.
     public sealed class VersionControlOperations { }
     public sealed class SafetyOperations { }
     public sealed class OnlineOperations { }
@@ -16,7 +17,12 @@ namespace TiaMcp.Adapters
     public sealed class ProjectLifecycleOperations { }
     public sealed class PlcReadOperations { }
     public sealed class HardwareNetworkOperations { }
-    public sealed class HardwareDeviceOperations { }
+    // ARCH-4D-5b: the dispatcher reads SharedFamilyMutationIdentity from the hardware device facade; the fixture member moved here
+    // from the engine stand-in (SafetyLoginDispatcher.cs; class header rename).
+    public sealed class HardwareDeviceOperations
+    {
+        internal Action<string>? SharedFamilyMutationIdentity => null;
+    }
 
     public sealed partial class PlcFoundationEngine
     {
@@ -32,7 +38,7 @@ namespace TiaMcp.Adapters
         internal ProjectLifecycleOperations ProjectLifecycle => throw new NotSupportedException();
         internal PlcReadOperations PlcRead => throw new NotSupportedException();
         internal HardwareNetworkOperations HardwareNetwork => throw new NotSupportedException();
-        internal HardwareDeviceOperations HardwareDevice => throw new NotSupportedException();
+        internal HardwareDeviceOperations HardwareDevice { get; } = new();
         // ARCH-4D-2: SafetyLoginFixture runs the linked external-source workflow through the exchange facade.
         private PlcExchangeOperations? plcExchange;
         internal PlcExchangeOperations PlcExchange => plcExchange ??= new PlcExchangeOperations(this);

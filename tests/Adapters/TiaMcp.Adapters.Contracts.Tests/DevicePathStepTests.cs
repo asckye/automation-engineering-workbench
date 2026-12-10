@@ -23,7 +23,7 @@ public sealed class DevicePathStepTests
         group.Devices.Add(new() { Name = "Dup" }); project.DeviceGroups.Add(group);
         foreach (string target in new[] { "Dup", "Missing" })
         {
-            var reply = engine.ReadHardwareAddressing(new[] { target }, Array.Empty<string>());
+            var reply = engine.HardwareDevice.ReadHardwareAddressing(new[] { target }, Array.Empty<string>());
             Assert.Equal(target == "Dup" ? "Ambiguous" : "NotFound", reply.Meta["status"]);
             Assert.Equal(target, reply.Meta["target"]);
             if (target == "Missing") Assert.Equal(target, reply.Meta["missingDeviceTarget"]);

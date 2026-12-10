@@ -45,7 +45,7 @@ public sealed class HardwareSlotResolutionTests
         controller.RegisteredAddresses.Add(new Address { Parent = item, StartAddress = start, Length = 8, IoType = ioType });
 
     private Dictionary<string, object?>[] Read() =>
-        Assert.IsType<Dictionary<string, object?>[]>(engine.ReadHardwareAddressing(["Station"], ["CPU"]).Meta["registeredAddresses"]);
+        Assert.IsType<Dictionary<string, object?>[]>(engine.HardwareDevice.ReadHardwareAddressing(["Station"], ["CPU"]).Meta["registeredAddresses"]);
 
     private void AssertReads(params string[] items)
     {

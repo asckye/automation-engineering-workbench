@@ -59,7 +59,7 @@ namespace Siemens.Engineering
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine(string release, CaxProvider provider)
+    public sealed partial class HardwareDeviceOperations(string release, CaxProvider provider)
     {
         private readonly Project project = new(provider);
         private string ReleaseKey => release;

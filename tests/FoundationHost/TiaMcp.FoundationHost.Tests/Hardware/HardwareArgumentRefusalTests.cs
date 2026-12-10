@@ -38,7 +38,7 @@ public sealed class HardwareArgumentRefusalTests
         using var session = pipeline.EnterSession();
         var engine = NativeFixture("21");
         string file = Path.Combine(AppContext.BaseDirectory, Guid.NewGuid().ToString("N") + (action == "exportOpcUa" ? ".xml" : ".psc"));
-        var native = engine.HardwareManageHardwareUtilities(action, devicePathJson: new[] { "PLC" },
+        var native = engine.HardwareDevice.HardwareManageHardwareUtilities(action, devicePathJson: new[] { "PLC" },
             itemPathJson: action == "exportOpcUa" ? Array.Empty<string>() : new[] { "CPU" }, filePath: file, dryRun: dryRun);
         var result = toolpipeline::TiaMcpServer.ModelContextProtocol.HardwareToolContract.MapResult("ManageHardwareUtilities",
             new toolpipeline::TiaMcpServer.ModelContextProtocol.ResponseMessage {
@@ -140,8 +140,9 @@ public sealed class HardwareArgumentRefusalTests
         network.Nodes.Add(new adaptertests::Siemens.Engineering.HW.Node { Name = "Second" });
         item.Services[typeof(adaptertests::Siemens.Engineering.HW.Features.NetworkInterface)] = network;
         var engine = new NativeEngine("21");
-        var method = typeof(NativeEngine).GetMethod("HardwareExactInterfaceNode", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        var thrown = Assert.Throws<TargetInvocationException>(() => method.Invoke(engine, new object[] { item, "", internalName }));
+        var method = typeof(adaptertests::TiaMcp.Adapters.HardwareDeviceOperations).GetMethod("HardwareExactInterfaceNode",
+            BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var thrown = Assert.Throws<TargetInvocationException>(() => method.Invoke(engine.HardwareDevice, new object[] { item, "", internalName }));
         var refusal = Assert.IsType<ArgumentException>(thrown.InnerException);
         Assert.Equal(declaredName, refusal.ParamName);
         Assert.Contains(declaredName, refusal.Message, StringComparison.Ordinal);

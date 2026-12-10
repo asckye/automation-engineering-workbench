@@ -23,7 +23,7 @@ public sealed class HardwareManagementNativeTests
         fixture.Engine.DeviceInventoryFailure = new InvalidOperationException("Hardware lookup must not run.");
         int editAccess = fixture.Engine.HardwareEditAccessCalls, exclusive = fixture.Portal.ExclusiveCalls, nativeCalls = 0;
         fixture.Portal.EngineeringCall = () => nativeCalls++;
-        var result = fixture.Engine.HardwareManageHardwareObject(new[] { "PLC" }, action, new[] { "CPU" }, new[] { "PLC" },
+        var result = fixture.Engine.HardwareDevice.HardwareManageHardwareObject(new[] { "PLC" }, action, new[] { "CPU" }, new[] { "PLC" },
             Array.Empty<string>(), 2, preview);
         Assert.Equal("InvalidParams", result.Meta["status"]);
         Assert.Equal("action", result.Meta["parameter"]);
@@ -42,7 +42,7 @@ public sealed class HardwareManagementNativeTests
         var fixture = HardwareWriteFailureTests.NativeFixture();
         fixture.Cpu.AttributeReader = name => name == "TypeIdentifier" ? "OldType" : "6ES7 513-1AM03-0AB0";
         fixture.Portal.HardwareCatalog.Entries.Add(new() { TypeIdentifier = TargetType });
-        var result = fixture.Engine.HardwareManageHardwareObject(new[] { "PLC" }, "changeType", new[] { "CPU" }, typeIdentifier: TargetType);
+        var result = fixture.Engine.HardwareDevice.HardwareManageHardwareObject(new[] { "PLC" }, "changeType", new[] { "CPU" }, typeIdentifier: TargetType);
         Assert.Equal(true, result.Meta["operationSuccess"]);
         Assert.Equal("OldType", result.Meta["currentTypeIdentifier"]);
         Assert.Equal("6ES7 513-1AM03-0AB0", result.Meta["orderNumber"]);
@@ -74,7 +74,7 @@ public sealed class HardwareManagementNativeTests
             device.DeviceItems.Add(new DeviceItem { Name = "CPU", Parent = device, AttributeReader = _ => state == "unreadable"
                 ? throw new InvalidOperationException("Fresh type readback unavailable.") : state == "matching" ? TargetType : "DifferentType" });
         };
-        var result = fixture.Engine.HardwareManageHardwareObject(new[] { "PLC" }, "changeType", new[] { "CPU" }, dryRun: false,
+        var result = fixture.Engine.HardwareDevice.HardwareManageHardwareObject(new[] { "PLC" }, "changeType", new[] { "CPU" }, dryRun: false,
             typeIdentifier: TargetType);
         Assert.Equal(1, fixture.Cpu.ChangeTypeCalls);
         Assert.True(result.MayHaveChanged);
@@ -107,7 +107,7 @@ public sealed class HardwareManagementNativeTests
             fixture.Portal.HardwareCatalog.Entries.Add(new() { TypeIdentifier = TargetType });
         }
         if (catalog == "different-case") fixture.Portal.HardwareCatalog.Entries.Add(new() { TypeIdentifier = TargetType.ToLowerInvariant() });
-        var result = fixture.Engine.HardwareManageHardwareObject(new[] { "PLC" }, "changeType", new[] { "CPU" }, dryRun: false,
+        var result = fixture.Engine.HardwareDevice.HardwareManageHardwareObject(new[] { "PLC" }, "changeType", new[] { "CPU" }, dryRun: false,
             typeIdentifier: TargetType);
         Assert.Equal(false, result.Meta["operationSuccess"]);
         Assert.Equal(0, fixture.Cpu.ChangeTypeCalls);
@@ -121,13 +121,14 @@ public sealed class HardwareManagementNativeTests
     public void Subnet_creation_previews_a_free_name_and_reads_back_the_created_subnet(string type, string netType)
     {
         var fixture = HardwareWriteFailureTests.NativeFixture();
-        var preview = fixture.Engine.HardwareManageHardwareObject(Array.Empty<string>(), "createSubnet", typeIdentifier: type, subnetName: "New");
+        var preview = fixture.Engine.HardwareDevice.HardwareManageHardwareObject(Array.Empty<string>(), "createSubnet", typeIdentifier: type,
+            subnetName: "New");
         Assert.Equal(true, preview.Meta["operationSuccess"]);
         Assert.Equal(true, preview.Meta["nameAvailable"]);
         Assert.False(preview.MayHaveChanged);
         Assert.Empty(fixture.Project.Subnets);
         Assert.Equal(0, fixture.Project.Subnets.CreateCalls);
-        var result = fixture.Engine.HardwareManageHardwareObject(Array.Empty<string>(), "createSubnet", dryRun: false,
+        var result = fixture.Engine.HardwareDevice.HardwareManageHardwareObject(Array.Empty<string>(), "createSubnet", dryRun: false,
             typeIdentifier: type, subnetName: "New");
         Assert.Equal(1, fixture.Project.Subnets.CreateCalls);
         Assert.Equal(type, Assert.Single(fixture.Project.Subnets).TypeIdentifier);
@@ -146,7 +147,7 @@ public sealed class HardwareManagementNativeTests
         var fixture = HardwareWriteFailureTests.NativeFixture();
         var existing = new Subnet { Name = "Existing" };
         fixture.Project.Subnets.Add(existing);
-        var result = fixture.Engine.HardwareManageHardwareObject(Array.Empty<string>(), "createSubnet", dryRun: preview,
+        var result = fixture.Engine.HardwareDevice.HardwareManageHardwareObject(Array.Empty<string>(), "createSubnet", dryRun: preview,
             typeIdentifier: "System:Subnet.Ethernet", subnetName: "Existing");
         Assert.Equal(false, result.Meta["operationSuccess"]);
         Assert.False(result.MayHaveChanged);
@@ -159,7 +160,7 @@ public sealed class HardwareManagementNativeTests
     {
         var fixture = HardwareWriteFailureTests.NativeFixture();
         fixture.Project.Subnets.Created = _ => throw new InvalidOperationException("Native failure after insertion.");
-        var result = fixture.Engine.HardwareManageHardwareObject(Array.Empty<string>(), "createSubnet", dryRun: false,
+        var result = fixture.Engine.HardwareDevice.HardwareManageHardwareObject(Array.Empty<string>(), "createSubnet", dryRun: false,
             typeIdentifier: "System:Subnet.Ethernet", subnetName: "New");
         Assert.Equal(1, fixture.Project.Subnets.CreateCalls);
         Assert.Empty(fixture.Project.Subnets);
@@ -179,7 +180,7 @@ public sealed class HardwareManagementNativeTests
         subnet.IoSystems.Add(new IoSystem { Name = "IO_1" });
         subnet.Deleting = () => fixture.Project.Subnets.Remove(subnet);
         fixture.Project.Subnets.Add(subnet);
-        var preview = fixture.Engine.HardwareManageHardwareObject(Array.Empty<string>(), "deleteSubnet", subnetName: subnet.Name);
+        var preview = fixture.Engine.HardwareDevice.HardwareManageHardwareObject(Array.Empty<string>(), "deleteSubnet", subnetName: subnet.Name);
         Assert.Equal(true, preview.Meta["operationSuccess"]);
         Assert.Equal(2, preview.Meta["connectedNodeCount"]);
         var nodes = Assert.IsType<Dictionary<string, object?>[]>(preview.Meta["connectedNodes"]);
@@ -187,7 +188,7 @@ public sealed class HardwareManagementNativeTests
         Assert.Equal(new[] { "PLC", "PN/IE" }, nodes[1]["interfacePath"]);
         Assert.Equal(new[] { "IO_1" }, preview.Meta["ioSystems"]);
         Assert.Equal(0, subnet.DeleteCalls);
-        var result = fixture.Engine.HardwareManageHardwareObject(Array.Empty<string>(), "deleteSubnet", dryRun: false, subnetName: subnet.Name);
+        var result = fixture.Engine.HardwareDevice.HardwareManageHardwareObject(Array.Empty<string>(), "deleteSubnet", dryRun: false, subnetName: subnet.Name);
         Assert.Equal(1, subnet.DeleteCalls);
         Assert.Empty(fixture.Project.Subnets);
         Assert.Equal(true, result.Meta["verifiedAbsent"]);
@@ -203,7 +204,7 @@ public sealed class HardwareManagementNativeTests
         var subnet = new Subnet { Name = "PN_IE_1" };
         subnet.Deleting = () => { fixture.Project.Subnets.Remove(subnet); throw new InvalidOperationException("Delete readback unavailable."); };
         fixture.Project.Subnets.Add(subnet);
-        var result = fixture.Engine.HardwareManageHardwareObject(Array.Empty<string>(), "deleteSubnet", dryRun: false, subnetName: subnet.Name);
+        var result = fixture.Engine.HardwareDevice.HardwareManageHardwareObject(Array.Empty<string>(), "deleteSubnet", dryRun: false, subnetName: subnet.Name);
         Assert.Equal(1, subnet.DeleteCalls);
         Assert.Empty(fixture.Project.Subnets);
         Assert.Equal(false, result.Meta["operationSuccess"]);

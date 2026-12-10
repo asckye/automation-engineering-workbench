@@ -58,7 +58,6 @@ namespace TiaMcp.Adapters
         internal string ReleaseKey => "19";
         internal bool CanDetachOnUncertainShutdown => false;
         internal bool DisconnectAttempted => false;
-        internal Action<string>? SharedFamilyMutationIdentity => null;
         internal void RequireProjectIdentity(string expected) => MutationIdentityPolicy.RequireSameProject(expected, ProjectPath);
         internal PlcRuntimeState ReadState() => new PlcRuntimeState { IsAttached = true, ProjectFile = ProjectPath };
         internal (PlcSoftware Value, DeviceItem Context, string ExactPath, string Device, string Host) ReadSelection(string softwarePath)

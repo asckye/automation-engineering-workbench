@@ -35,7 +35,7 @@ public sealed class WriteReadbackTests
         object Fresh() { reads++; return native.ToArray(); }
         var meta = new Dictionary<string, object?>();
         if (kind == "domain") HardwareNetworkOperations.DeleteNetworkDomain(target, Fresh, target.Name, meta);
-        else PlcFoundationEngine.DeleteCommunicationConnection(target, Fresh, target.LocalConnectionName, meta);
+        else HardwareDeviceOperations.DeleteCommunicationConnection(target, Fresh, target.LocalConnectionName, meta);
         Assert.Single(stale);
         Assert.Equal(2, reads);
         Assert.Equal(true, meta["verifiedAbsent"]);
@@ -50,7 +50,7 @@ public sealed class WriteReadbackTests
         var target = new Connection();
         var reply = MutationEvidenceTests.RunStep("21", kind == "domain" ? "ManageNetworkDomain" : "ManageCommunicationConnection",
             meta => kind == "domain" ? HardwareNetworkOperations.DeleteNetworkDomain(target, () => new[] { target }, target.Name, meta)
-                : PlcFoundationEngine.DeleteCommunicationConnection(target, () => new[] { target }, target.LocalConnectionName, meta));
+                : HardwareDeviceOperations.DeleteCommunicationConnection(target, () => new[] { target }, target.LocalConnectionName, meta));
         Assert.True(reply.OutcomeUnknown);
         Assert.False(reply.Meta.ContainsKey("readbackFailed"));
     }
@@ -65,7 +65,7 @@ public sealed class WriteReadbackTests
             created.OnDelete = () => native.Remove(created);
             native.Add(created);
             meta["writeReturned"] = true;
-            return PlcFoundationEngine.FinishCommunicationConnection(created,
+            return HardwareDeviceOperations.FinishCommunicationConnection(created,
                 () => countThrows ? throw new InvalidOperationException("count unavailable token=fixtureSecret") : native.ToArray(), "Link", 0, meta);
         });
         Assert.Equal("Link", Assert.Single(native).LocalConnectionName);
@@ -92,7 +92,7 @@ public sealed class WriteReadbackTests
             created.OnDelete = () => { if (deleteWorks) native.Remove(created); };
             native.Add(created);
             meta["writeReturned"] = true;
-            return PlcFoundationEngine.FinishCommunicationConnection(created, () => native.ToArray(), "Link", 0, meta);
+            return HardwareDeviceOperations.FinishCommunicationConnection(created, () => native.ToArray(), "Link", 0, meta);
         });
         Assert.Equal(false, reply.Meta["writeReturned"]);
         Assert.False(reply.Meta.ContainsKey("readbackFailed"));
@@ -338,7 +338,7 @@ public sealed class WriteReadbackTests
         var reply = MutationEvidenceTests.RunStep("21", "ManageCommunicationConnection", meta => {
             meta["mayHaveChanged"] = true;
             meta["writeReturned"] = true;
-            return PlcFoundationEngine.FinishCommunicationConnection(new Connection(), () => throw new CommunicationObjectFaultedException(), "", 0, meta);
+            return HardwareDeviceOperations.FinishCommunicationConnection(new Connection(), () => throw new CommunicationObjectFaultedException(), "", 0, meta);
         });
         Assert.True(reply.OutcomeUnknown);
         Assert.False(reply.Meta.ContainsKey("readbackFailed"));

@@ -12,7 +12,7 @@ using static TiaMcp.Adapters.Hardware.HardwareAddressPrimitives;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class HardwareDeviceOperations
     {
         // Transitional engines supply their existing shared-session hooks. Older
         // PlcWorkers execute the same native algorithm with their own session.

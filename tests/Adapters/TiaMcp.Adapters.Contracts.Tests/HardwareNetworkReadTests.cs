@@ -65,7 +65,7 @@ public sealed class HardwareNetworkReadTests
         device.DeviceItems.Add(fixture.Cpu);
         if (located) fixture.Project.Devices.Add(device);
         fixture.Engine.NetworkNodes.Add((new object(), "CPU/PN"));
-        var result = fixture.Engine.ReadHardwareIpAddress("Station");
+        var result = fixture.Engine.HardwareDevice.ReadHardwareIpAddress("Station");
         Assert.Equal(expected, Assert.Single(result.Nodes).InterfacePath);
     }
 

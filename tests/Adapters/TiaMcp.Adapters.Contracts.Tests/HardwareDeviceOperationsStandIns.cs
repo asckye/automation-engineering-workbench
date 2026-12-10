@@ -10,6 +10,11 @@ namespace TiaMcp.Adapters
     // PlcHardwareCatalog.cs into HardwareDeviceOperations; this project links HardwareModules.cs, HardwareLegacyWrites.cs and
     // .Scalars.cs). The shims answer from the engine stand-in as before, whose members they reach became internal (access only).
     // The host callback that the linked WorkerFamilyCallbacks.cs sets moved here from the engine stand-in (class header rename).
+    // ARCH-4D-5b moved HardwareServices.cs, HardwareAddressing.cs, HardwareAddressingSteps.cs and HardwareAml.cs (all linked here)
+    // into the facade as well: HardwareProjectMissing, HardwareLegacyDevice, HardwareLegacyItem and the other stand-ins only they
+    // call now live on this class with their bodies (HardwareWriteNativeStandIns.cs, WorkerFamilyStandIns.cs), and the shims below
+    // reach the fixture state that stays on the engine stand-in, or the owner production reaches (EngineeringSteps, the hardware
+    // network facade).
     public sealed partial class HardwareDeviceOperations
     {
         private readonly AdapterDomains domains;
@@ -17,20 +22,28 @@ namespace TiaMcp.Adapters
         public Func<string, object?>? ResolveEngineeringItem { get; set; }
 
         private void Check(bool allowDisconnected = false) { }
+        private string ReleaseKey => domains.Engine.ReleaseKey;
+        private Siemens.Engineering.Project? project => domains.Engine.project;
+        private Siemens.Engineering.TiaPortal? portal => domains.Engine.portal;
+        private Siemens.Engineering.TiaPortal Portal() => domains.Engine.Portal();
+        private static string ExclusiveAccessText() => PlcFoundationEngine.ExclusiveAccessText();
         private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
         private static Dictionary<string, object?> HardwareStepMeta(DateTime? timestamp, bool success)
             => EngineeringSteps.HardwareStepMeta(timestamp, success);
-        private Func<string, object?>? ResolveEngineeringDevice => domains.Engine.ResolveEngineeringDevice;
-        internal bool HardwareProjectMissing() => domains.Engine.HardwareProjectMissing();
-        internal Siemens.Engineering.HW.Device HardwareLegacyDevice(string path) => domains.Engine.HardwareLegacyDevice(path);
-        internal Siemens.Engineering.HW.DeviceItem HardwareLegacyItem(string path) => domains.Engine.HardwareLegacyItem(path);
+        private HardwareAddressingReply RunHardwareAddressStep(string tool, Func<Dictionary<string, object?>, string> action,
+            bool requiresProject = true, bool writing = true) => domains.Steps.RunHardwareAddressStep(tool, action, requiresProject, writing);
+        private (Siemens.Engineering.SW.PlcSoftware Value, string ExactPath, string Device, object Context, object DeviceContext) ReadSelection(
+            string name) => domains.Engine.ReadSelection(name);
+        private Exception? DeviceInventoryFailure => domains.Engine.DeviceInventoryFailure;
+        private List<(object Node, string Path)> NetworkNodes => domains.Engine.NetworkNodes;
+        private Siemens.Engineering.HW.Subnet HardwareExactSubnet(string subnetName) => domains.HardwareNetwork.HardwareExactSubnet(subnetName);
+        private void HardwareWriteAdmission() => domains.HardwareNetwork.HardwareWriteAdmission();
+        private IDisposable HardwareEditAccess() => domains.HardwareNetwork.HardwareEditAccess();
         private Siemens.Engineering.HW.HardwareObject? HardwareResolveItem(string path) => domains.Engine.HardwareResolveItem(path);
         private static bool HardwareAttributeWritable(Siemens.Engineering.EngineeringAttributeInfo info) => PlcFoundationEngine.HardwareAttributeWritable(info);
         private static string HardwareAttributeTypes(Siemens.Engineering.EngineeringAttributeInfo info) => PlcFoundationEngine.HardwareAttributeTypes(info);
         private string HardwareExceptionDetail(Exception error) => domains.Engine.HardwareExceptionDetail(error);
         private Siemens.Engineering.HW.Subnet? HardwareFindSubnet(string name) => domains.Engine.HardwareFindSubnet(name);
         private bool IsIndustrialEthernetNode(object value) => domains.Engine.IsIndustrialEthernetNode(value);
-        private T HardwareRequireUtility<T>(string identifier) where T : Siemens.Engineering.HW.Utilities.HardwareUtility
-            => domains.Engine.HardwareRequireUtility<T>(identifier);
     }
 }
