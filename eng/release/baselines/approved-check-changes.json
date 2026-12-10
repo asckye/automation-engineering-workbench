@@ -15467,6 +15467,93 @@
           "identifier": "file:6c12fa6a999c4e985ee44abadd2d71685e4c9c0ad7165c00f5d8c3b4ae5da92b"
         }
       ]
+    },
+    {
+      "task": "ARCH-5D-4",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056) and plan row ARCH-5D; the TestFixtureLayoutSources change is the tightening the maintainer asked for in the 2026-12-09 cross-review (solution files no longer count as consumers, sibling fixtures only count when transitively consumed). The other findings are the retired tests/FoundationHost/TiaMcp.Engine.Tests folder moved into KeptCode.Tests and the harness: compile links replaced by the default glob with the same compile set, file deletions that are renames, golden path literals updated, a Compile Remove that excludes only the generate.cs program, and five analyzer-baseline entries re-fingerprinted because the path is part of the fingerprint (old entries removed, no new allowance). Verified by independent review.",
+      "items": [
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:1d30097b33212f46f0d9fe77d0290f57af5ca09a67535636a5bfbef6b5466db6:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:369197292d34f50e478907ce89622b19e1e4b28617e350db3b5c464886c374eb:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:478ae07929b82fa0f459e40cb8495109e4d1284ad9fc6e827b34bdca2c8158de:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:88fa94a6bb1698d876e8e19acef58107837ff82b68a1d44fdf152678eae64073:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:fa4a2bcf01df300a69225bec7d1ffdd1c1c44a31fb04e60bede13cfbb2460d0f:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/TiaMcp.Engine.Harness.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:e7feae7f45208c3e05e874b5f5f22b1ba7be956ba69144bd6733c7d74ccf8ad7"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Tests/Fixtures/PlcRender/generate.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:d0c6873d58f0071e0c42959491ff3ff105f5cdfd0df60f7e0cd7d810480a14a4"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Tests/HmiScreenTraversalTests.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:400f6e1e01d840b7f2ad719a4f01f46e6c99f20acbfb8456311ce50c3844c49e"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/PlcProgramRendererTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcProgramRendererTests/Catalog_matches_generated_golden_and_preserves_all_export_data( ):68fca9f809d4a851c81cf758f5cdfbdca3f1e32e5084c808d1dff4dfb77f19df:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "925b787f2ec7a7a31606810e34c15128f73f66b518495f30294ce5a68ac81135"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:06efa9fb6008f826f75c6ab664a66c2e3e9cf5ba1389df2bd2b7f2c0676aa638"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:80080873edd6759e101cae18d67fbf6ae3ddf25164b9e731aa39879d973f107b"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:a92a7fd33b8af0013dea5a03e79955bea4aaf8f9247bd76aa0e572c6e79a6976"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:f1829aa48b7fdfe27f0390629d19a84fe5066abb6d23be918c3a7512a571cc59"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:f993d87dae3c8c53b0bfdf12b1a6fe85ef8b6c57fe44d2e739a7cdb477b100d4"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/TestFixtureLayoutSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.TestFixtureLayoutSources/Every_fixture_project_is_referenced_by_a_test_project_or_a_release_tool_path( ):722923cf2ff368d173453cae68c6c11043f4df7f631d81002672eff40701e8f0:1"
+        }
+      ]
     }
   ]
 }
