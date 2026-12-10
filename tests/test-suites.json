@@ -190,7 +190,7 @@
   },
   "engine-harness": {
     "project": "tests/FoundationHost/TiaMcp.Engine.Harness.Tests/TiaMcp.Engine.Harness.Tests.csproj",
-    "minimumPassed": 7373,
+    "minimumPassed": 7377,
     "maximumSkipped": 0,
     "arguments": [],
     "publicApiRoot": true
@@ -203,7 +203,7 @@
   },
   "tool-pipeline": {
     "project": "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/TiaMcp.ToolPipeline.Tests.csproj",
-    "minimumPassed": 1874,
+    "minimumPassed": 1882,
     "maximumSkipped": 0,
     "arguments": []
   },

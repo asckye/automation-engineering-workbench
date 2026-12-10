@@ -58,13 +58,21 @@ public sealed class HostDomainShapeChecks
         CheckSuite.Run("host domain " + mode + " V" + release, check =>
         {
             string previous = EngineHostConfiguration.ReleaseKey;
+            var session = EngineHostConfiguration.CurrentOrNull;
             var results = new List<(bool Ok, string Name)>();
-            try
+            // --domain-shape replaces the engine session and its tool bridge (ConfigureToolBridge with an empty catalog);
+            // the scope puts the previous session, and with it the previous bridge configuration, back afterwards.
+            using (EngineHostConfiguration.Enter(session!))
             {
-                EngineHostConfiguration.ReleaseKey = release;
-                DomainShapeProgram.Checks([mode, .. arguments], (ok, name) => results.Add((ok, name)));
+                try
+                {
+                    EngineHostConfiguration.ReleaseKey = release;
+                    DomainShapeProgram.Checks([mode, .. arguments], (ok, name) => results.Add((ok, name)));
+                }
+                finally { EngineHostConfiguration.ReleaseKey = previous; }
             }
-            finally { EngineHostConfiguration.ReleaseKey = previous; }
+            check(ReferenceEquals(EngineHostConfiguration.CurrentOrNull, session) && EngineHostConfiguration.ReleaseKey == previous,
+                mode + " restores the previous engine session, tool bridge and release key");
             if (exactCount is int count) check(results.Count == count, "Moved host domain receipt has the exact reviewed result count");
             else check(results.Count != 0, "Host check receipt is not empty for " + mode);
             foreach (var (ok, name) in results) check(ok, name);
