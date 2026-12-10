@@ -184,14 +184,16 @@ public sealed class EngineHarnessChecks
         catch (Exception error) { identityFailure = error; throw; }
         finally
         {
-            RunCleanup(identityFailure, () =>
-            {
-                try { process.Kill(entireProcessTree: true); }
-                catch (Exception error) when ((error is InvalidOperationException or Win32Exception) && process.HasExited)
-                { /* swallow(cleanup): the owned program exited before termination. */ }
-                if (!process.WaitForExit(10_000))
-                    throw new TimeoutException("Engine harness program PID " + process.Id + " did not exit within 10 seconds.");
-            });
+            RunCleanup(identityFailure, () => Terminate(process));
         }
+    }
+
+    private static void Terminate(Process process)
+    {
+        try { process.Kill(entireProcessTree: true); }
+        catch (Exception error) when ((error is InvalidOperationException or Win32Exception) && process.HasExited)
+        { /* swallow(cleanup): the owned program exited before termination. */ }
+        if (!process.WaitForExit(10_000))
+            throw new TimeoutException("Engine harness program PID " + process.Id + " did not exit within 10 seconds.");
     }
 }
