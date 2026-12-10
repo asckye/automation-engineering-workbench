@@ -16194,6 +16194,63 @@
           "identifier": "TiaMcp.SourceContracts.Tests.VersionCatalogWiring/VersionExclusionsHaveRealRegisteredNames( ):afc0216d0a9571e7f7fa06dd791c89bfbb405b339d88b16ab95c86da072ea369:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-TAIL-1bc",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056) and plan row ARCH-TAIL-1 (TAIL-1b/1c): src/Shared/Host/EnvironmentDoctor.cs moved to src/Shared/, so its seven analyzer baseline entries are remapped path for path with fingerprints recomputed and independently verified (191 entries before and after, no new warning); the generator and pattern-library tests read the moved ToolUsageData.json through ToolUsageGenerator.Output with the same assertions; the offline fixture compile include points at the moved file (still compiled). Verified by independent review.",
+      "items": [
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:740b56b7acc4be98cc283312899d65e03dec58c017b90fddd3266f7e8cc38fb0:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:740b56b7acc4be98cc283312899d65e03dec58c017b90fddd3266f7e8cc38fb0:2"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:7460e785e3b5dd6189ef0ac3adfe1bee77bbb85fcbf3eceab69816ff781e0dfc:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:9128cb81406ef275ed8dc7cd48ebecff7b41cd2036347e239d1899f0c6f6700a:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:cc185c14fefbeb498c05e1417e2987a55d40315d9d818bd42c1ea96e8be0577d:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:da386bb3820e4753bdadb06c5d38c287ccbb3b51da6689dd1ea846621ea93206:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:f01146f1fc3ec6e92dfa5bacc38307107f5e875dc827668e4f9f738c743f228d:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/UsageAuditRequiresEveryToolReleaseAndNoNativeExampleCalls( ):2b297e65dd094a3b08b2cf1228e0749e727e44b62a41488c1a04ddf69f8a2042:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PlcPatternLibraryTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PlcPatternLibraryTests/Not_run_library_leaves_generated_usage_byte_identical( ):6bd8b4624f87c9491b45b37d02c3abaf14cfd764e19f337e8cd82048f6d9f81b:1"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:733b8a1f0f6595d012dc55d5b8f5be4d9f2d055583dbac55eb718b269c69ad9d"
+        }
+      ]
     }
   ]
 }
