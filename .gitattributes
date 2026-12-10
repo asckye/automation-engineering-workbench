@@ -15,7 +15,7 @@ manifest/** -text whitespace=cr-at-eol
 *.svg text eol=lf
 
 # Renderer goldens are compared byte for byte; keep their LF bytes on every checkout.
-tests/FoundationHost/TiaMcp.Engine.Tests/Fixtures/PlcRender/** -text
+tests/KeptCode/TiaMcp.KeptCode.Tests/Fixtures/PlcRender/** -text
 
 # LAD candidate goldens compare the existing composer's exact output bytes.
 tests/FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/LadRung/**/*.xml -text
@@ -35,7 +35,7 @@ tests/Release/TiaMcp.ReleaseTool.Tests/Vectors/** -text
 manifest/history/contracts-v3/** -text
 
 # GitHub language statistics: renderer goldens are test data and the tool examples are snippets in target languages.
-tests/FoundationHost/TiaMcp.Engine.Tests/Fixtures/PlcRender/** linguist-generated
+tests/KeptCode/TiaMcp.KeptCode.Tests/Fixtures/PlcRender/** linguist-generated
 reference/tool-examples/** linguist-documentation
 
 # Standard inventories and SCL golden bytes must survive Windows/Linux checkout.
@@ -50,7 +50,6 @@ scripts/diagnostics/campaign/ledger-history.json text eol=lf
 reference/plc-patterns/** text eol=lf
 src/Shared/ToolUsageData.json text eol=lf
 src/Logic/ModelContextProtocol/ToolProfiles.resx text eol=lf
-tests/FoundationHost/TiaMcp.Engine.Tests/FullEngineRejections.json text eol=lf
 reference/tool-catalog/*.json text eol=lf
 reference/version-feature-matrix.json text eol=lf
 docs/reference/version-tool-catalog.md text eol=lf

@@ -156,7 +156,7 @@
 - 生态工具以 `python -I -X utf8` 运行桥接脚本，参数经 stdin 以 JSON 传递；`LocalProcess` 不使用 shell，限制超时、输出大小和参数数量，并要求绝对工作目录。桥接脚本只接受固定的命令组。该工具分类为 ONLINE-WRITE，默认 `dryRun`。
 - Openness 用户组修复以 `runas` 运行 `net.exe localgroup`，不经 shell，并拒绝含引号和控制字符的账户名（[ADR 0017](decisions/0017-own-openness-group-code.md)）。
 - 实现：`src/Host/Tools/Ecosystem/EcosystemTools.cs`、`src/Shared/LocalProcess.cs`、`scripts/ecosystem/plc_tools_bridge.py`、`src/PlcWorker/WindowsOpennessGroup.cs`。
-- 测试：`tests/FoundationHost/TiaMcp.Engine.Tests/McpLocalProcessTests.cs`、`tests/FoundationHost/TiaMcp.Engine.DiagnosticMembership.Tests/WindowsOpennessGroupTests.cs`。
+- 测试：`tests/KeptCode/TiaMcp.KeptCode.Tests/McpLocalProcessTests.cs`、`tests/FoundationHost/TiaMcp.Engine.DiagnosticMembership.Tests/WindowsOpennessGroupTests.cs`。
 
 ### SEC-11 更新器核对完整性
 

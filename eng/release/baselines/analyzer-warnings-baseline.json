@@ -2201,7 +2201,7 @@
     },
     {
       "rule": "CA2208",
-      "path": "tests/FoundationHost/TiaMcp.Engine.Tests/CodeDesignTests.cs",
+      "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/CodeDesignTests.cs",
       "line": 66,
       "column": 22,
       "endLine": 66,
@@ -2209,7 +2209,7 @@
       "message": "Method Preconditions_keep_the_message_parameter_and_failure_mapping passes \u0027input\u0027 as the paramName argument to a ArgumentException constructor. Replace this argument with one of the method\u0027s parameter names. Note that the provided parameter name should have the exact casing as declared on the method.",
       "member": "TiaMcp . Engine . Tests/CodeDesignTests/Preconditions_keep_the_message_parameter_and_failure_mapping( bool argument )",
       "anchor": "new ArgumentException ( \u0022Rejected.\u0022 , \u0022input\u0022 ) ",
-      "fingerprint": "8d30c1961492c9948fc74e45e9d5b9f13d6ac2291836241834e73eed240f4b51",
+      "fingerprint": "478ae07929b82fa0f459e40cb8495109e4d1284ad9fc6e827b34bdca2c8158de",
       "reason": "fault-injection",
       "retirement": "",
       "contexts": [
@@ -2218,7 +2218,7 @@
     },
     {
       "rule": "CA2208",
-      "path": "tests/FoundationHost/TiaMcp.Engine.Tests/UnifiedScriptSyntaxCheckTests.cs",
+      "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/UnifiedScriptSyntaxCheckTests.cs",
       "line": 67,
       "column": 68,
       "endLine": 67,
@@ -2226,7 +2226,7 @@
       "message": "Call the ArgumentException constructor that contains a message and/or paramName parameter",
       "member": "TiaMcp . Engine . Tests/UnifiedScriptSyntaxCheckTests/RunClassifierTests( Action \u003C bool , string \u003E check )",
       "anchor": "new ArgumentException ( ) ",
-      "fingerprint": "5a188872c13601a74588aebd27783912433e2c56b3e8213c4dc9b481e53e8d1b",
+      "fingerprint": "88fa94a6bb1698d876e8e19acef58107837ff82b68a1d44fdf152678eae64073",
       "reason": "fault-injection",
       "retirement": "",
       "contexts": [
@@ -2287,7 +2287,7 @@
     },
     {
       "rule": "CA2219",
-      "path": "tests/FoundationHost/TiaMcp.Engine.Tests/McpLocalProcessTests.cs",
+      "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/McpLocalProcessTests.cs",
       "line": 57,
       "column": 113,
       "endLine": 57,
@@ -2295,7 +2295,7 @@
       "message": "Do not raise an exception from within a finally clause",
       "member": "TiaMcp . Engine . Tests/McpLocalProcessTests/RunAsync( Action \u003C bool , string \u003E check )",
       "anchor": "throw new InvalidOperationException ( \u0022Invalid test cleanup root\u0022 ) ; ",
-      "fingerprint": "ab30ea09a87e6da292244c9922760cf97823a2ba2d2eada4ad66857af9e83aed",
+      "fingerprint": "369197292d34f50e478907ce89622b19e1e4b28617e350db3b5c464886c374eb",
       "reason": "fixture-cleanup-evidence",
       "retirement": "",
       "contexts": [
@@ -2304,7 +2304,7 @@
     },
     {
       "rule": "CA2219",
-      "path": "tests/FoundationHost/TiaMcp.Engine.Tests/PlcEditingTests.cs",
+      "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/PlcEditingTests.cs",
       "line": 119,
       "column": 109,
       "endLine": 119,
@@ -2312,7 +2312,7 @@
       "message": "Do not raise an exception from within a finally clause",
       "member": "TiaMcp . Engine . Tests/PlcEditingTests/Run( Action \u003C bool , string \u003E check )",
       "anchor": "throw new Exception ( \u0022Unsafe fixture path\u0022 ) ; ",
-      "fingerprint": "917fae7e8df5475aaf30a194f3b91cd872013d81733297cecab27d01fb96f3a4",
+      "fingerprint": "1d30097b33212f46f0d9fe77d0290f57af5ca09a67535636a5bfbef6b5466db6",
       "reason": "fixture-cleanup-evidence",
       "retirement": "",
       "contexts": [
@@ -2321,7 +2321,7 @@
     },
     {
       "rule": "CA2219",
-      "path": "tests/FoundationHost/TiaMcp.Engine.Tests/V21EcosystemTests.cs",
+      "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/V21EcosystemTests.cs",
       "line": 70,
       "column": 103,
       "endLine": 70,
@@ -2329,7 +2329,7 @@
       "message": "Do not raise an exception from within a finally clause",
       "member": "TiaMcp . Engine . Tests/V21EcosystemTests/Run( Action \u003C bool , string \u003E check )",
       "anchor": "throw new Exception ( \u0022Unsafe test cleanup\u0022 ) ; ",
-      "fingerprint": "7fdf0acbe8398d28dce31187496e18f5b17dcc8813a546c970a61a3c4ff919da",
+      "fingerprint": "fa4a2bcf01df300a69225bec7d1ffdd1c1c44a31fb04e60bede13cfbb2460d0f",
       "reason": "fixture-cleanup-evidence",
       "retirement": "",
       "contexts": [

@@ -5,7 +5,7 @@
 From the repository root, run:
 
 ```text
-dotnet run tests/FoundationHost/TiaMcp.Engine.Tests/Fixtures/PlcRender/generate.cs
+dotnet run tests/KeptCode/TiaMcp.KeptCode.Tests/Fixtures/PlcRender/generate.cs
 ```
 
 The generator invokes `PlcProgramRenderer.Write` through a temporary .NET runner
