@@ -17,9 +17,18 @@ namespace TiaMcp.Adapters
         public Action<string?>? UpdateEngineeringReflectionLookupPaths { get; set; }
         public Func<string?>? EngineeringReflectionLookupPaths { get; set; }
         internal string? reflectionLookupPaths;
-        public bool HasEngineeringTransaction { get; set; }
-        // The session-reset observer that the linked WorkerFamilyCallbacks.cs registers (the real body drops the three scope fields).
-        internal void ForgetEngineeringTransaction() => HasEngineeringTransaction = false;
+        // The transaction scope as src/Adapters/Native/Engineering/EngineeringTransaction.cs keeps it: an id while a scope is open; the
+        // dispose call needs that id. The portal observer that the linked WorkerFamilyCallbacks.cs registers forgets the scope (the real
+        // body drops the three scope fields).
+        private string? engineeringTransactionId;
+        public bool HasEngineeringTransaction { get => engineeringTransactionId != null; set => engineeringTransactionId = value ? "fixture" : null; }
+        public string BeginEngineeringTransactionForTest() => engineeringTransactionId = Guid.NewGuid().ToString("N");
+        public void DisposeEngineeringTransaction(string id)
+        {
+            if (id != engineeringTransactionId) throw new InvalidOperationException("The worker transaction scope is unavailable.");
+            engineeringTransactionId = null;
+        }
+        internal void ForgetEngineeringTransaction() => engineeringTransactionId = null;
         internal sealed class EngineeringAmbientAccess : IDisposable { public void Dispose() { } }
         public object ExactOpenEngineeringLibrary(string libraryName) => throw new NotSupportedException();
         internal Dictionary<string, object?> EngineeringLibraryRef(object library) => throw new NotSupportedException();

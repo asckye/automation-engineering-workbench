@@ -144,7 +144,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `hardware-catalog` | 57 | 0 |
 | `diagnostic-membership` | 10 | 0 |
 | `prompt-registration` | 195 | 0 |
-| `adapter-contracts` | 1,899 | 0 |
+| `adapter-contracts` | 1,901 | 0 |
 | `adapter-diagnostics` | 166 | 0 |
 | `engine-harness` | 7,377 | 0 |
 | `worker-channel` | 275 | 0 |

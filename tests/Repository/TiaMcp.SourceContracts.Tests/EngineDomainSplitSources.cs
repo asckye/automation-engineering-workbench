@@ -647,22 +647,41 @@ public sealed class EngineDomainSplitSources
         Assert.Equal(2, Regex.Matches(admission, @"return convert\(refusal\);").Count);
     }
 
-    // ARCH-TAIL-1a: the family callbacks register two more session-reset observers after the four former ones: the engineering
-    // transaction scope (HasEngineeringTransaction reads engineeringTransactionAccess) and the cached Teamcenter adapter. The
-    // transaction observer drops the three scope fields without a native call.
+    // ARCH-TAIL-1a: the family callbacks register one more session-reset observer after the four former ones, the cached Teamcenter
+    // adapter, and one portal observer, the engineering transaction scope (HasEngineeringTransaction reads engineeringTransactionAccess).
+    // The scope is forgotten only when the context releases or replaces the portal (InvalidateSharedSession, DisconnectCore and
+    // ShutdownPortal release it), never on a reset that keeps the portal; the forget drops the three scope fields without a native call.
     [Fact]
     public void Session_reset_observers_forget_the_engineering_transaction_and_the_teamcenter_adapter()
     {
         string callbacks = Native("Engineering/WorkerFamilyCallbacks.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
         Assert.Contains("domains.Hmi.unifiedPages = null; }));\n#endif\n"
-            + "                // ARCH-TAIL-1a: the open engineering transaction scope and the Teamcenter adapter end with the session too.\n"
-            + "                sessionContext.AddObserver(new SessionResetObserver(domains.EngineeringServices.ForgetEngineeringTransaction));\n"
+            + "                // ARCH-TAIL-1a: the Teamcenter adapter ends with the session; the open engineering transaction scope only with its portal.\n"
             + "                sessionContext.AddObserver(new SessionResetObserver(domains.VersionControl.ResetTeamcenter));\n"
+            + "                sessionContext.AddPortalObserver(new SessionResetObserver(domains.EngineeringServices.ForgetEngineeringTransaction));\n"
             + "                _workerFamilyObserversRegistered = true;", callbacks, StringComparison.Ordinal);
         string transaction = Native("Engineering/EngineeringTransaction.cs");
         Assert.Contains("public bool HasEngineeringTransaction => engineeringTransactionAccess != null;", transaction, StringComparison.Ordinal);
         Assert.Equal("{ engineeringTransaction = null; engineeringTransactionId = null; engineeringTransactionAccess = null; }",
             Regex.Replace(EngineSources.BlockAfter(transaction, "internal void ForgetEngineeringTransaction()"), @"\s+", " "));
+        var adapter = new[] { "Native", "Session" }.SelectMany(folder => Directory.EnumerateFiles(Path.Combine(Root, "src", "Adapters", folder), "*.cs",
+            SearchOption.AllDirectories)).Select(File.ReadAllText).ToArray();
+        Assert.Equal(2, adapter.Sum(text => Regex.Matches(text, @"\bForgetEngineeringTransaction\b").Count));
+        Assert.Equal(1, adapter.Sum(text => Regex.Matches(text, @"\.AddPortalObserver\(").Count));
+        string context = Native("Session/OpennessSessionContext.cs");
+        Assert.Equal("{ RequireOwnerThread(); var previous = portal; portal = value; if (previous != null && !ReferenceEquals(previous, value))"
+            + " foreach (var observer in portalObservers.ToArray()) observer.SessionReset(); }",
+            Regex.Replace(EngineSources.BlockAfter(context, "internal void SetPortal(TiaPortal? value)"), @"\s+", " "));
+        Assert.Single(Regex.Matches(context, @"\bportal = "));
+        foreach (var (file, method) in new[] { ("Session/PlcFoundationEngine.cs", "public void InvalidateSharedSession()"),
+            ("Session/PlcFoundationEngine.cs", "private PlcDisconnectResult DisconnectCore(bool userRequested)"),
+            ("Session/PortalSessionGuards.cs", "sessionContext.ResetObservers();\n            sessionContext.SetPortal(null);") })
+        {
+            string source = Native(file).Replace("\r\n", "\n", StringComparison.Ordinal);
+            Assert.Contains("sessionContext.SetPortal(null);", method.Contains('\n') ? method : EngineSources.BlockAfter(source, method),
+                StringComparison.Ordinal);
+            if (method.Contains('\n')) Assert.Contains(method, source, StringComparison.Ordinal);
+        }
     }
 
     // ARCH-4C-4: each non-inlined core saves the ambient OptionalInputs.Current, sets the request, runs the V20+ dispatch inside

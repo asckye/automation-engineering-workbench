@@ -49,6 +49,7 @@ namespace TiaMcp.Adapters
     {
         private readonly ISessionGate gate;
         private readonly List<IOpennessSessionObserver> observers = new List<IOpennessSessionObserver>();
+        private readonly List<IOpennessSessionObserver> portalObservers = new List<IOpennessSessionObserver>();
         private TiaPortal? portal;
         private EngineeringProject? project;
 #if PROJECT_MULTIUSER
@@ -71,7 +72,15 @@ namespace TiaMcp.Adapters
         internal bool HasProject => project != null;
 
         internal TiaPortal? Portal { get { RequireOwnerThread(); return portal; } }
-        internal void SetPortal(TiaPortal? value) { RequireOwnerThread(); portal = value; }
+        // Releasing or replacing the portal (not setting the same one again) then runs the portal observers in registration order.
+        internal void SetPortal(TiaPortal? value)
+        {
+            RequireOwnerThread();
+            var previous = portal;
+            portal = value;
+            if (previous != null && !ReferenceEquals(previous, value))
+                foreach (var observer in portalObservers.ToArray()) observer.SessionReset();
+        }
         internal EngineeringProject? Project { get { RequireOwnerThread(); return project; } }
         internal void SetProject(EngineeringProject? value) { RequireOwnerThread(); project = value; }
 #if PROJECT_MULTIUSER
@@ -103,6 +112,14 @@ namespace TiaMcp.Adapters
         {
             RequireOwnerThread();
             observers.Add(observer ?? throw new ArgumentNullException(nameof(observer)));
+        }
+
+        // ARCH-TAIL-1a: state bound to the portal itself (an open engineering transaction scope) ends only when the portal is released
+        // or replaced, never on a session reset that keeps the same portal (project binding, path refresh after SaveAs).
+        internal void AddPortalObserver(IOpennessSessionObserver observer)
+        {
+            RequireOwnerThread();
+            portalObservers.Add(observer ?? throw new ArgumentNullException(nameof(observer)));
         }
 
         // Sequential in registration order; the first exception propagates and later observers do not run.

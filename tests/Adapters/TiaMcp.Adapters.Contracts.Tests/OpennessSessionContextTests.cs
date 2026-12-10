@@ -76,7 +76,8 @@ public sealed class OpennessSessionContextTests
         string expected = Assert.Throws<InvalidOperationException>(() => PlcLifecyclePolicy.RequireOwner(release, -1)).Message;
         foreach (var action in new Action[] { () => context.Check(), () => context.Check(true), () => _ = context.Portal, () => _ = context.Project,
             () => context.SetPortal(null), () => context.SetProject(null), () => context.RequirePortal(), () => context.RequireProject(),
-            () => context.AddObserver(new SessionResetObserver(() => { })), () => context.ResetObservers() })
+            () => context.AddObserver(new SessionResetObserver(() => { })), () => context.ResetObservers(),
+            () => context.AddPortalObserver(new SessionResetObserver(() => { })) })
         {
             var error = Assert.IsType<InvalidOperationException>(Refusal(action));
             Assert.Equal(expected, error.Message);
@@ -203,7 +204,7 @@ public sealed class OpennessSessionContextTests
         }
         Assert.Equal(new[] { "hmi", "reflection", "export", "pages" }, effects);
         // ARCH-TAIL-1a: the engineering transaction and Teamcenter observers follow the four former family observers.
-        Assert.Equal(new[] { "transaction", "teamcenter" }, later);
+        Assert.Equal(new[] { "teamcenter" }, later);
         var seen = new List<string>();
         engine.AddSessionObserverForTest(() => seen.Add(string.Join(",", engine.BindingHmiFaultForTest == null, engine.ReflectionLookupPathsForTest == null,
             engine.WorkerAnalysisExportPath == null, engine.UnifiedPagesForTest == null)));
@@ -307,7 +308,7 @@ public sealed class OpennessSessionContextTests
         Assert.Same(engine.Hmi, engine.DomainsForTest.Hmi);
         var observers = (List<IOpennessSessionObserver>)typeof(OpennessSessionContext)
             .GetField("observers", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(engine.SessionContextForTest)!;
-        Assert.Equal(6, observers.Count);
+        Assert.Equal(5, observers.Count);
         engine.DomainsForTest.Steps.HmiReadFault!(new Dictionary<string, object?> { ["error"] = "fault" });
         var pages = new RecordingPages();
         engine.Hmi.unifiedPages = pages;
@@ -353,28 +354,83 @@ public sealed class OpennessSessionContextTests
         Assert.NotEqual(token, engine.Hmi._hmiTokenGeneration);
     }
 
-    // ARCH-TAIL-1a: a session reset also ends the open engineering transaction scope (HasEngineeringTransaction is false afterwards)
-    // and drops the cached Teamcenter adapter with its connection; both observers run after the four former family observers.
+    // ARCH-TAIL-1a: a session reset drops the cached Teamcenter adapter with its connection (the observer after the four former family
+    // observers); the open engineering transaction scope ends only when its portal is released or replaced.
     [Fact]
-    public void Session_reset_forgets_the_engineering_transaction_and_the_teamcenter_adapter()
+    public void Session_reset_drops_the_teamcenter_adapter_and_portal_loss_forgets_the_engineering_transaction()
     {
         var engine = new PlcFoundationEngine("21");
         engine.ConfigureFixture();
         Configure(engine);
         var observers = (List<IOpennessSessionObserver>)typeof(OpennessSessionContext)
             .GetField("observers", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(engine.SessionContextForTest)!;
+        engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
         engine.EngineeringServices.HasEngineeringTransaction = true;
         engine.VersionControl.teamcenter = new object();
         observers[4].SessionReset();
-        Assert.False(engine.EngineeringServices.HasEngineeringTransaction);
-        Assert.NotNull(engine.VersionControl.teamcenter);
-        observers[5].SessionReset();
         Assert.Null(engine.VersionControl.teamcenter);
-        engine.EngineeringServices.HasEngineeringTransaction = true;
+        Assert.True(engine.EngineeringServices.HasEngineeringTransaction);
         engine.VersionControl.teamcenter = new object();
         engine.ClearWorkerSessionBinding();
-        Assert.False(engine.EngineeringServices.HasEngineeringTransaction);
         Assert.Null(engine.VersionControl.teamcenter);
+        Assert.True(engine.EngineeringServices.HasEngineeringTransaction);
+        string id = engine.EngineeringServices.BeginEngineeringTransactionForTest();
+        engine.ReplacePortalHandle(null);
+        Assert.False(engine.EngineeringServices.HasEngineeringTransaction);
+        Assert.Throws<InvalidOperationException>(() => engine.EngineeringServices.DisposeEngineeringTransaction(id));
+        engine.ReplacePortalHandle(engine.Connection);
+        id = engine.EngineeringServices.BeginEngineeringTransactionForTest();
+        engine.ReplacePortalHandle(new Siemens.Engineering.TiaPortal());
+        Assert.False(engine.EngineeringServices.HasEngineeringTransaction);
+        Assert.Throws<InvalidOperationException>(() => engine.EngineeringServices.DisposeEngineeringTransaction(id));
+    }
+
+    // ARCH-TAIL-1a review: resets that keep the same portal (binding a project, the path refresh after SaveAs, a refresh after the
+    // project handle changed) leave the open transaction scope as it was, and its id still disposes it.
+    [Fact]
+    public void Engineering_transaction_survives_resets_that_keep_the_portal()
+    {
+        var engine = new PlcFoundationEngine("21");
+        engine.ConfigureFixture();
+        Configure(engine);
+        engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
+        var primary = engine.NewProject("Line1");
+        engine.Connection.Projects.Add(primary);
+        string id = engine.EngineeringServices.BeginEngineeringTransactionForTest();
+        engine.BindProject("Line1", primary.Path.FullName);
+        Assert.True(engine.EngineeringServices.HasEngineeringTransaction);
+        engine.RenameProject("Copy");
+        engine.ProjectLifecycle.ProjectSavedAs!();
+        Assert.True(engine.EngineeringServices.HasEngineeringTransaction);
+        engine.ReplaceProjectHandle(engine.NewProject("Other"));
+        engine.RefreshWorkerSessionBinding();
+        Assert.True(engine.EngineeringServices.HasEngineeringTransaction);
+        engine.ReplacePortalHandle(engine.Connection);
+        Assert.True(engine.EngineeringServices.HasEngineeringTransaction);
+        engine.EngineeringServices.DisposeEngineeringTransaction(id);
+        Assert.False(engine.EngineeringServices.HasEngineeringTransaction);
+    }
+
+    // ARCH-TAIL-1a review: portal observers run in registration order when a set portal is released or replaced, never when the same
+    // portal is set again or the first portal is set, and never on a session reset.
+    [Fact]
+    public void Portal_observers_run_only_when_the_portal_is_released_or_replaced()
+    {
+        var context = Create(new RecordingGate());
+        var calls = new List<string>();
+        context.AddPortalObserver(new SessionResetObserver(() => calls.Add("first")));
+        context.AddPortalObserver(new SessionResetObserver(() => calls.Add("second:" + (context.Portal == null ? "none" : "set"))));
+        var first = new Siemens.Engineering.TiaPortal();
+        context.SetPortal(first);
+        context.SetPortal(first);
+        context.ResetObservers();
+        Assert.Empty(calls);
+        context.SetPortal(new Siemens.Engineering.TiaPortal());
+        Assert.Equal(new[] { "first", "second:set" }, calls);
+        context.SetPortal(null);
+        Assert.Equal(new[] { "first", "second:set", "first", "second:none" }, calls);
+        context.SetPortal(null);
+        Assert.Equal(4, calls.Count);
     }
 
     private static void Configure(PlcFoundationEngine engine)

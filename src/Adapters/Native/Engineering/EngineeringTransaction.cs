@@ -12,8 +12,8 @@ namespace TiaMcp.Adapters
         private string? engineeringTransactionId;
         public bool HasEngineeringTransaction => engineeringTransactionAccess != null;
 
-        // Session reset: the open scope belonged to the reset session, so the facade forgets it. Managed references only; the native
-        // transaction and exclusive access are not disposed here (the reset session's handles stay alive until worker exit).
+        // Portal released or replaced: the open scope belonged to that portal, so the facade forgets it. Managed references only; the
+        // native transaction and exclusive access are not disposed here (the released portal's handles stay alive until worker exit).
         internal void ForgetEngineeringTransaction()
         {
             engineeringTransaction = null; engineeringTransactionId = null; engineeringTransactionAccess = null;

@@ -151,6 +151,8 @@ namespace TiaMcp.Adapters {
         }
         public Siemens.Engineering.Project NewProject(string name) => new() { Name = name, Path = new FileInfo("C:/fixture/P.ap" + PlcLifecyclePolicy.FileSuffix(ReleaseKey)) };
         public void ReplaceProjectHandle(Siemens.Engineering.Project replacement) { sessionContext.SetProject(replacement); }
+        // The portal release of InvalidateSharedSession, DisconnectCore and ShutdownPortal (not linked here), or a new portal.
+        public void ReplacePortalHandle(Siemens.Engineering.TiaPortal? replacement) { sessionContext.SetPortal(replacement); }
         public void RenameProjectOnly(string name) { sessionContext.Project!.Name = name; }
         public string ReadProjectTree()
         {

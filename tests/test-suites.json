@@ -166,17 +166,17 @@
   },
   "adapter-contracts": {
     "project": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
-    "minimumPassed": 1899,
+    "minimumPassed": 1901,
     "maximumSkipped": 0,
     "arguments": [],
     "platforms": {
       "linux": {
-        "minimumPassed": 1882,
+        "minimumPassed": 1884,
         "maximumSkipped": 0,
         "reason": "POSIX runs fewer Windows-only adapter-contract cases; none is skipped since the Studio STA checks were retired (ARCH-4D-5s)."
       },
       "macos": {
-        "minimumPassed": 1882,
+        "minimumPassed": 1884,
         "maximumSkipped": 0,
         "reason": "POSIX runs fewer Windows-only adapter-contract cases; none is skipped since the Studio STA checks were retired (ARCH-4D-5s)."
       }
