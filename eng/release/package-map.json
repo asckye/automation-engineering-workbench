@@ -3,6 +3,7 @@
   "rows": [
     { "source": "content/templates/", "package": "templates/" },
     { "source": "content/hooks/", "package": "hooks/" },
-    { "source": "content/plugin/", "package": "plugin/" }
+    { "source": "content/plugin/", "package": "plugin/" },
+    { "source": "content/reference/", "package": "reference/" }
   ]
 }

@@ -169,7 +169,7 @@ public sealed class StlSourceAnalysisTests
         Assert.Null(jump["targetLine"]);
         Assert.Null(jump["targetNetwork"]);
 
-        string languages = Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "reference/tool-examples/languages");
+        string languages = Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "content/reference/tool-examples/languages");
         string body = File.ReadAllText(Path.Combine(languages, "stl-boolean.txt"));
         var fragment = await Data(host, "AnalyzePlcSclSource", new { sourceText = body, language = "stl" });
         var anonymous = Assert.Single(fragment["stl"]!["blocks"]!.AsArray())!;

@@ -55,7 +55,7 @@ dotnet test tests/WorkerChannel/TiaMcp.WorkerChannel.Tests/TiaMcp.WorkerChannel.
 | 38 条数据流规则 | `prepare` 构建，属性 `TiaSecurityAnalysisProfile=release` | 仅物理 `src/` 源文件，包含链接源文件 | 不增加合并门成本 |
 | `check-vulnerable-packages [-Output <file>]` | 完整 `prepare` 首步、独立 CI 工作流 | `-BuildOnly` 跳过；合并门不联网 | 不增加合并门成本 |
 
-纯文档计划运行原来的三个检查和长行差异检查。复杂度报告按方法超过 60 行或估算圈复杂度超过 15、文件超过 600 行列出，新增超限项排在前面；它是 Roslyn 语法估算，包含条件编译分支和注释行，不是新门禁。不带 `-Base` 时扫描已跟踪的 C# 文件，排除 `third_party/`、`reference/`、`archive/`，供后续评分使用。
+纯文档计划运行原来的三个检查和长行差异检查。复杂度报告按方法超过 60 行或估算圈复杂度超过 15、文件超过 600 行列出，新增超限项排在前面；它是 Roslyn 语法估算，包含条件编译分支和注释行，不是新门禁。不带 `-Base` 时扫描已跟踪的 C# 文件，排除 `third_party/`、`content/reference/`、`archive/`，供后续评分使用。
 
 ### 检查变更审批
 
@@ -130,8 +130,8 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `operator-host` | 68 | 0 |
 | `generation-planning` | 260 | 0 |
 | `generation-model` | 329 | 0 |
-| `release-tool` | 854 | 0 |
-| `kept-code` | 5,157 | 0 |
+| `release-tool` | 858 | 0 |
+| `kept-code` | 5,160 | 0 |
 | `version-policy` | 10 | 0 |
 | `write-guard` | 8 | 0 |
 | `crash-evidence` | 7 | 0 |
@@ -206,7 +206,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 
 ## 生成内容、源码与文档检查
 
-工具示例只在 `reference/tool-examples` 维护。示例变更后，从仓库根目录依次生成，再构建与检查八版检索及功能：
+工具示例只在 `content/reference/tool-examples` 维护。示例变更后，从仓库根目录依次生成，再构建与检查八版检索及功能：
 
 ```powershell
 dotnet run --project eng/release -- generate-catalogs

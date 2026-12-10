@@ -108,7 +108,8 @@ internal static class DeadToolReferences
                 foreach (Match match in pattern.Matches(text))
                 {
                     var name = match.Groups[1].Value;
-                    if (allowed.Contains(name) || path.StartsWith("reference/siemens-openness/", StringComparison.Ordinal) && Policy["OPENNESS_REFERENCE_NAMES"]!.AsObject().ContainsKey(name)) continue;
+                    if (allowed.Contains(name) || path.StartsWith("content/reference/siemens-openness/", StringComparison.Ordinal)
+                        && Policy["OPENNESS_REFERENCE_NAMES"]!.AsObject().ContainsKey(name)) continue;
                     var location = path + ":" + line;
                     if (!bad.TryGetValue(name, out var locations)) bad[name] = locations = [];
                     if (!locations.Contains(location)) locations.Add(location);

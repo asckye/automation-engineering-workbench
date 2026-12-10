@@ -176,7 +176,7 @@ public sealed class PrepSlimTests
     [Theory]
     [InlineData("src/WorkerChannel/channel.cs", true)]
     [InlineData("src/Adapters/Native/tool.cs", true)]
-    [InlineData("reference/tool-catalog/tools.json", true)]
+    [InlineData("content/reference/tool-catalog/tools.json", true)]
     [InlineData("eng/release/Generators/ToolUsageGenerator.cs", true)]
     [InlineData("eng/release/Generators/CatalogGenerator.cs", true)]
     [InlineData("eng/release/Generators/CatalogData.cs", true)]

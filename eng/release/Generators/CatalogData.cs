@@ -60,9 +60,10 @@ internal sealed class CatalogData
 
     internal CatalogData(string root)
     {
-        Root = root; EngineSource = CatalogJson.Read(root, "reference/tool-catalog/engine-source.json").AsObject();
-        Additions = CatalogJson.Read(root, "reference/tool-catalog/new-v4-tools.json").AsObject();
-        Renames = CatalogJson.Read(root, "reference/tool-catalog/v3-v4-renames.json").AsObject().ToDictionary(p => p.Key, p => CatalogJson.Text(p.Value));
+        Root = root; EngineSource = CatalogJson.Read(root, "content/reference/tool-catalog/engine-source.json").AsObject();
+        Additions = CatalogJson.Read(root, "content/reference/tool-catalog/new-v4-tools.json").AsObject();
+        Renames = CatalogJson.Read(root, "content/reference/tool-catalog/v3-v4-renames.json").AsObject()
+            .ToDictionary(p => p.Key, p => CatalogJson.Text(p.Value));
         Families = PortedFamilies.Load(root, CatalogJson.Keys);
         FoundationCandidates = PortedFamilies.FoundationCandidates(root, CatalogJson.Keys);
         Reviewed = CatalogJson.Keys.ToDictionary(k => k, k => PortedFamilies.Additions(Families, k));

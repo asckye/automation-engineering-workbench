@@ -27,8 +27,8 @@ public sealed class ApprovalStatusCatalogTests
             Assert.Empty(row["arguments"]!.AsObject());
             Assert.Contains(row["profiles"]!.AsArray(), profile => (string?)profile == "lite");
         }
-        var examples = CatalogJson.Read(root, "reference/tool-examples/calls.json");
-        ToolUsageGenerator.ValidateFoundation(root, examples, CatalogJson.Read(root, "reference/tool-examples/sequences.json").AsArray());
+        var examples = CatalogJson.Read(root, "content/reference/tool-examples/calls.json");
+        ToolUsageGenerator.ValidateFoundation(root, examples, CatalogJson.Read(root, "content/reference/tool-examples/sequences.json").AsArray());
         Assert.All(examples["profiles"]!.AsObject(), profile =>
             Assert.Empty(profile.Value!["GetApprovalStatus"]!["arguments"]!.AsObject()));
     }

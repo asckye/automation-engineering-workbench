@@ -62,7 +62,7 @@ public sealed class LowBetaFindingsSources
     [Fact]
     public void Graphic_selection_examples_teach_the_public_label()
     {
-        foreach (string path in new[] { "reference/tool-examples/calls.json", "reference/tool-catalog/EngineSourceExamples.json" })
+        foreach (string path in new[] { "content/reference/tool-examples/calls.json", "content/reference/tool-catalog/EngineSourceExamples.json" })
             Assert.DoesNotContain("ReadUnifiedGraphicSelection", Read(path));
     }
 }

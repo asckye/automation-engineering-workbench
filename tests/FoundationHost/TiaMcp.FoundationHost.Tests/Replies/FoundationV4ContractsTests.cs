@@ -35,7 +35,7 @@ public sealed class FoundationV4ContractsTests
     private static JsonObject UsageArguments(string tool, string profile)
     {
         string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        return JsonNode.Parse(File.ReadAllText(Path.Combine(root, "reference/tool-examples/calls.json")))!
+        return JsonNode.Parse(File.ReadAllText(Path.Combine(root, "content/reference/tool-examples/calls.json")))!
             ["profiles"]![profile]![tool]!["arguments"]!.DeepClone().AsObject();
     }
 
@@ -216,7 +216,7 @@ public sealed class FoundationV4ContractsTests
     }
 
     private static readonly HashSet<string> LegacyNames = JsonNode.Parse(File.ReadAllText(Path.Combine(
-        TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "reference/tool-catalog/v3-v4-renames.json")))!.AsObject()
+        TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "content/reference/tool-catalog/v3-v4-renames.json")))!.AsObject()
         .Where(pair => pair.Key != pair.Value!.GetValue<string>()).Select(pair => pair.Key).ToHashSet(StringComparer.Ordinal);
     private static RequestContext<CallToolRequestParams> Request(string name, string json = "{}") =>
         new(DispatchProxy.Create<IMcpServer, ServerProxy>()) { Params = new() { Name = name,

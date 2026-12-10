@@ -185,6 +185,44 @@ namespace TiaOpenness.Shared.Tests
             Assert.Throws<ArgumentException>(() => BundleLayout.RequirePath(scratch, "templates/../../../outside"));
         }
 
+        [Fact]
+        public void Installed_root_reads_reference_data_at_the_root()
+        {
+            Bundle(scratch);
+            string output = Output(scratch, "runtime/v21");
+            Output(scratch, "reference/siemens-openness/skills"); Put(scratch, "reference/siemens-openness/UPSTREAM.json");
+            Put(scratch, "reference/v21-ecosystem.json");
+            Assert.False(BundleLayout.IsDevelopmentRoot(scratch));
+            Assert.Equal(At(scratch, "reference/siemens-openness/skills"), BundleLayout.RequireResource(BundleResource.OpennessGuides, output, scratch));
+            Assert.Equal(At(scratch, "reference/siemens-openness/UPSTREAM.json"),
+                BundleLayout.RequireResource(BundleResource.OpennessProvenance, output, scratch));
+            Assert.Equal(At(scratch, "reference/v21-ecosystem.json"), BundleLayout.FindResource(BundleResource.V21EcosystemCatalog, output, scratch));
+            Assert.Equal(At(scratch, "reference/siemens-openness/skills"), BundleLayout.RequirePath(scratch, "reference/siemens-openness/skills", true));
+        }
+
+        [Fact]
+        public void Development_root_reads_reference_data_from_content()
+        {
+            Bundle(scratch); Put(scratch, "eng/release/package-map.json");
+            Output(scratch, "content/reference/siemens-openness/skills"); Put(scratch, "content/reference/siemens-openness/UPSTREAM.json");
+            Put(scratch, "content/reference/v21-ecosystem.json"); Put(scratch, "referenceX/file.json");
+            string output = Output(scratch, "src/FoundationHost/bin/Debug/net10.0");
+            Assert.True(BundleLayout.IsDevelopmentRoot(scratch));
+            Assert.Equal(At(scratch, "content/reference/siemens-openness/skills"),
+                BundleLayout.RequireResource(BundleResource.OpennessGuides, output, scratch));
+            Assert.Equal(At(scratch, "content/reference/siemens-openness/UPSTREAM.json"),
+                BundleLayout.FindResource(BundleResource.OpennessProvenance, output, scratch));
+            Assert.Equal(At(scratch, "content/reference/v21-ecosystem.json"),
+                BundleLayout.FindResourceForStudio(BundleResource.V21EcosystemCatalog, output, scratch));
+            Assert.Equal(At(scratch, "content/reference/siemens-openness/skills"),
+                BundleLayout.RequirePath(scratch, "reference/siemens-openness/skills", true));
+            Assert.Equal(At(scratch, "referenceX/file.json"), BundleLayout.RequirePath(scratch, "referenceX/file.json"));
+            // A stray root copy of reference data is never read from a checkout.
+            Put(scratch, "reference/tool-examples/calls.json");
+            Assert.Equal(At(scratch, "content/reference/tool-examples/calls.json"), Assert.Throws<BundleResourceUnavailableException>(
+                () => BundleLayout.RequirePath(scratch, "reference/tool-examples/calls.json")).Resource);
+        }
+
         [Theory]
         [InlineData("help", "--bundle-root", "relative")]
         [InlineData("--bundle-root")]

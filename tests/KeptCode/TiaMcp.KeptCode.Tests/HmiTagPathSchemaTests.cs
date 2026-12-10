@@ -12,7 +12,7 @@ namespace TiaMcp.Engine.Tests
         public void Both_usage_profiles_publish_a_valid_literal_table_path()
         {
             string root = Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-            var calls = JsonNode.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "reference/tool-examples/calls.json")))!;
+            var calls = JsonNode.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "content/reference/tool-examples/calls.json")))!;
             string pattern = ToolMetadata.Parameter("DeleteHmiTag", "tagTablePath")!.Pattern!;
             foreach (string profile in new[] { "plc-foundation", "full-engine" })
             {

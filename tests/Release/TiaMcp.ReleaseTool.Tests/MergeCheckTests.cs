@@ -644,6 +644,8 @@ public sealed class MergeCheckTests
     [InlineData("content/templates/standards/tiamcp.basic/README.md")]
     [InlineData("content/hooks/hooks.json")]
     [InlineData("content/plugin/skill/SKILL.md")]
+    [InlineData("content/reference/x.md")]
+    [InlineData("content/reference/tool-examples/metadata.json")]
     [InlineData("docs/reference/real-machine-ledger.md")]
     [InlineData("docs/reference/version-tool-catalog.md")]
     [InlineData("docs/reference/tool-matrix.md")]
@@ -1022,6 +1024,7 @@ public sealed class MergeCheckTests
     [InlineData("src/Shared/a.cs", true)]
     [InlineData("Directory.Build.props", true)]
     [InlineData("reference/x", true)]
+    [InlineData("content/reference/x", true)]
     public void D1OnlyDropsGuiForExclusivelyHostOrLogicReasons(string path, bool gui)
     {
         var closures = new Dictionary<string, HashSet<string>> { ["studio-gui"] = new() { "src/Logic/a.cs", path }, ["workbench-control"] = new() { "src/Logic/a.cs", path } };

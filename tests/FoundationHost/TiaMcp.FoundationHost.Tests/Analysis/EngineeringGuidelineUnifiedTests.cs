@@ -20,7 +20,7 @@ public sealed class EngineeringGuidelineUnifiedTests : IDisposable
     private readonly string root = Directory.CreateTempSubdirectory("audit-guideline-unified-").FullName;
     private static string Fixtures => Path.Combine(AppContext.BaseDirectory, "Fixtures");
     private static string ReadActualValue => Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory),
-        "reference", "tool-examples", "languages", "ReadActualValue.hmi.js");
+        "content", "reference", "tool-examples", "languages", "ReadActualValue.hmi.js");
     public void Dispose() => Directory.Delete(root, true);
 
     private string In(string name) => Path.Combine(root, name);

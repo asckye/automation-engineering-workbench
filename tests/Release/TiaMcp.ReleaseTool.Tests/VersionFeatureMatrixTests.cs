@@ -12,7 +12,7 @@ namespace TiaMcp.ReleaseTool.Tests;
 public sealed class VersionFeatureMatrixTests
 {
     private static string Root => Repository.FindRoot();
-    public static IEnumerable<object[]> Releases => Strings(Read(Root, "reference/version-feature-matrix.json")["releases"])
+    public static IEnumerable<object[]> Releases => Strings(Read(Root, "content/reference/version-feature-matrix.json")["releases"])
         .Select(release => new object[] { release });
 
     [Theory, MemberData(nameof(Releases))]
@@ -103,7 +103,7 @@ public sealed class VersionFeatureMatrixTests
     [Theory, MemberData(nameof(Releases))]
     public void Technology_export_matches_advertised_release_tools_and_preserves_sdk_evidence(string release)
     {
-        var matrix = Read(Root, "reference/version-feature-matrix.json");
+        var matrix = Read(Root, "content/reference/version-feature-matrix.json");
         var feature = matrix["features"]!.AsArray().Single(row => Text(row!["id"]) == "technology-export")!;
         var roster = Strings(Read(Root, "manifest/version-tools.json")["releases"]![release]!["tools"]);
         Assert.Equal("implemented", Text(feature["implementation"]![release]));
@@ -119,7 +119,7 @@ public sealed class VersionFeatureMatrixTests
     [Fact]
     public void Technology_export_coverage_cells_match_the_reviewed_feature_matrix()
     {
-        var matrix = Read(Root, "reference/version-feature-matrix.json");
+        var matrix = Read(Root, "content/reference/version-feature-matrix.json");
         var feature = matrix["features"]!.AsArray().Single(row => Text(row!["id"]) == "technology-export")!;
         var row = File.ReadLines(Path.Combine(Root, "docs/reference/openness-coverage.md"))
             .Single(line => line.StartsWith("| Export technology-object XML |", StringComparison.Ordinal));

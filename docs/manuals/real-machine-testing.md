@@ -64,7 +64,7 @@ python scripts/checks/Test-NativeMcpSession.py --exe '<包根>\runtime\v21\TiaMc
 python scripts/checks/Test-NativeLifecycle.py --runner tests/FoundationHost/TiaMcp.Engine.Native.Tests/V21/bin/Release/net48/TiaMcp.Engine.Native.Tests.V21.exe --major 21 --run-live --confirm-new-portal --output '<不存在的绝对目录>' --iterations 1 --timeout-seconds 600
 ```
 
-输出 `supervisor-result.json`、`runner-output.log`、`native/native-result.json` 和 `native/native-events.jsonl`；报告缺失本身就是失败证据。依据为项目保存的 Siemens 指南 [openness-testing](../../reference/siemens-openness/skills/openness-testing/SKILL.md)、[session-and-project](../../reference/siemens-openness/skills/session-and-project/SKILL.md)、[threading-and-concurrency](../../reference/siemens-openness/skills/threading-and-concurrency/SKILL.md)；指南面向 V21+，V20 另按本地 PublicAPI 编译核对。
+输出 `supervisor-result.json`、`runner-output.log`、`native/native-result.json` 和 `native/native-events.jsonl`；报告缺失本身就是失败证据。依据为项目保存的 Siemens 指南 [openness-testing](../../content/reference/siemens-openness/skills/openness-testing/SKILL.md)、[session-and-project](../../content/reference/siemens-openness/skills/session-and-project/SKILL.md)、[threading-and-concurrency](../../content/reference/siemens-openness/skills/threading-and-concurrency/SKILL.md)；指南面向 V21+，V20 另按本地 PublicAPI 编译核对。
 
 ## 会话移交核对（NO-LOCK Part 6）
 
@@ -116,12 +116,12 @@ NO-LOCK Part 4 的真机核对当前为 NOT RUN。获准连接测试环境后，
 | `exceptionType`、`hresult`、`exceptionChain` | 有界的异常类型链，不含消息 |
 
 - 包装原样抛出异常，不重试、不换线程、不改参数。不记录密码、脚本正文、变量值、参数数组或返回内容，写日志不额外调用 Openness getter。`BEFORE` 写入后刷盘，日志 I/O 失败不阻止原操作，失败计数见 `journalHealth`。`merge-check` 另用假 API 夹具（`Test-NativeDiagnostics.py --fixture`）验证这些行为，以及进程中途退出时最后一条 `BEFORE` 已落盘。
-- 按 `nativeCallId` 配对。缺终止记录时结合进程退出时间和 Windows 事件定位；日志轮转（约 10 MiB 加一个 `.previous`）或 I/O 故障也会造成缺失，不能单凭缺失认定某个 API 导致崩溃。依据：[crash-diagnosis 指南](../../reference/siemens-openness/skills/crash-diagnosis/SKILL.md)；worker 恢复见 [worker 指南](../guides/openness-worker-isolation.md)，进程租约见 [ADR 0011](../standards/decisions/0011-tia-process-lease-on-all-releases.md)。
+- 按 `nativeCallId` 配对。缺终止记录时结合进程退出时间和 Windows 事件定位；日志轮转（约 10 MiB 加一个 `.previous`）或 I/O 故障也会造成缺失，不能单凭缺失认定某个 API 导致崩溃。依据：[crash-diagnosis 指南](../../content/reference/siemens-openness/skills/crash-diagnosis/SKILL.md)；worker 恢复见 [worker 指南](../guides/openness-worker-isolation.md)，进程租约见 [ADR 0011](../standards/decisions/0011-tia-process-lease-on-all-releases.md)。
 
 ## 工具示例库
 
-经典 PLC 模式的源文件和元数据维护在 `reference/plc-patterns`，证据集中在
-[`evidence.json`](../../reference/plc-patterns/evidence.json)。每个 SCL 变体必须覆盖全部八版与声明的每个 CPU 家族：
+经典 PLC 模式的源文件和元数据维护在 `content/reference/plc-patterns`，证据集中在
+[`evidence.json`](../../content/reference/plc-patterns/evidence.json)。每个 SCL 变体必须覆盖全部八版与声明的每个 CPU 家族：
 每格为 `verified`（外部源导入、块生成、软件编译零错误），或为附原生消息与 Siemens 官方网址的 `absent`；
 至少一格必须实测通过。任一格为 `NOT RUN` 或 `failed` 时整个变体不提供。七个 LAD 候选变体单独以 V21 验证，
 未注册 builder 不算指令缺失。负责人从 VM 记录填写 TIA 更新、CPU 订货号与固件、包或提交、日期、运行编号、
@@ -147,7 +147,7 @@ S7-1500（CM PtP）分别验证：除指令名称与版本，还须核对 `PORT`
 不覆盖 S7-1200 运动类型或 G2；逐版记录技术版本和有无技术对象时的编译结果。全部证据保持 NOT RUN，
 直至负责人完成对应的原生导入与编译记录。
 
-工具参数、调用序列、结果解释和官方出处只在 `reference/tool-examples` 维护（`calls.json` 的 `plc-foundation`、`full-engine` 是按工具与 schema 选择的示例来源，八版对外 profile 均为 `plc-foundation`，另有 `sequences.json`、`metadata.json`、`languages/catalog.json` 及其源文件），由 `GetToolUsage` 按发布键返回；发现和错误中的内联示例、兼容入口读同一数据。规则见[设计规范](../standards/design.md)第 6.6 节。
+工具参数、调用序列、结果解释和官方出处只在 `content/reference/tool-examples` 维护（`calls.json` 的 `plc-foundation`、`full-engine` 是按工具与 schema 选择的示例来源，八版对外 profile 均为 `plc-foundation`，另有 `sequences.json`、`metadata.json`、`languages/catalog.json` 及其源文件），由 `GetToolUsage` 按发布键返回；发现和错误中的内联示例、兼容入口读同一数据。规则见[设计规范](../standards/design.md)第 6.6 节。
 
 | `GetToolUsage` 参数 | 返回 |
 |---|---|
@@ -168,7 +168,7 @@ S7-1500（CM PtP）分别验证：除指令名称与版本，还须核对 `PORT`
 
 | 来源 | 固定提交 | 许可 | 范围 |
 |---|---|---|---|
-| [Siemens TIA Portal AI extensions](https://github.com/siemens/tia-portal-ai-extensions) | `6aa36504d76ddb9f92e3e52c1f7ff0cc571c4d48` | MIT，© Siemens AG，[许可证](../../reference/siemens-openness/LICENSE) | 32 组指南（36 个 Markdown 文件），在 `reference/siemens-openness` |
-| [Siemens TIA Portal Openness Code Snippets](https://github.com/siemens/tia-portal-openness-code-snippets) | `4a8cc79d0666633e524e52f3335d99ff993f8830` | 源码按许可证第 2 节为 MIT，完整[许可证](../licenses/SiemensCodeSnippets-LICENSE.md)保留 | 41 个 C# 文件、8 个项目文件、README、许可证和 2 个构建文件，在 `reference/siemens-code-snippets` |
+| [Siemens TIA Portal AI extensions](https://github.com/siemens/tia-portal-ai-extensions) | `6aa36504d76ddb9f92e3e52c1f7ff0cc571c4d48` | MIT，© Siemens AG，[许可证](../../content/reference/siemens-openness/LICENSE) | 32 组指南（36 个 Markdown 文件），在 `content/reference/siemens-openness` |
+| [Siemens TIA Portal Openness Code Snippets](https://github.com/siemens/tia-portal-openness-code-snippets) | `4a8cc79d0666633e524e52f3335d99ff993f8830` | 源码按许可证第 2 节为 MIT，完整[许可证](../licenses/SiemensCodeSnippets-LICENSE.md)保留 | 41 个 C# 文件、8 个项目文件、README、许可证和 2 个构建文件，在 `content/reference/siemens-code-snippets` |
 
 Code Snippets 的夹具选 V21 而 README 写 V20，两者都不证明旧版本兼容。语料不是 Siemens 发布过的全部示例；示例模板覆盖已注册的工具，不等于每个调用都针对具体目标完成或经过真机核对。动态属性必须先读取对象的自描述，示例不能让编造的属性名生效。

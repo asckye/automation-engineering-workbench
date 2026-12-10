@@ -6,7 +6,7 @@ They preserve the FB envelope, interface namespace and StructuredText token form
 Each file identifies its edits in the opening comment.
 
 The LAD fixture uses the synthetic [V21 rising-edge rung](../LadRung/21/rising.xml) and the text SCL fixture adapts the V17 FB using the
-[FB_DelayPulse source example](../../../../../reference/tool-examples/languages/FB_DelayPulse.scl).
+[FB_DelayPulse source example](../../../../../content/reference/tool-examples/languages/FB_DelayPulse.scl).
 These edited fixtures exercise the offline audit. Native export and compile verification of the edited blocks is pending.
 
 [The default audit golden](default-audit.golden.json) was captured by building and running the audit and parser from commit

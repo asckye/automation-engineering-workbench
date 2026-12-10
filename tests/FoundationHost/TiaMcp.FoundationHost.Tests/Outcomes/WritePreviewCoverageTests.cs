@@ -1552,7 +1552,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         var target = constructor.Invoke(services);
         var tool = new TiaMcp.FoundationHost.CanonicalParameterTool(McpServerTool.Create(method, target), release);
         var path = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
-            "reference", "tool-examples", "calls.json");
+            "content", "reference", "tool-examples", "calls.json");
         var arguments = JsonNode.Parse(File.ReadAllText(path))!["profiles"]!["plc-foundation"]![name]!["arguments"]!.DeepClone().AsObject();
         arguments["dryRun"] = true;
         arguments.Remove("expectedPlanHash");

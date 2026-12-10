@@ -95,7 +95,7 @@ public sealed class OnlineTargetSourceContracts
         string source = File.ReadAllText(Path.Combine(root, "src/Host/Tools/Online/OnlineDownloadTools.cs"));
         var method = CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
             .Single(method => method.Identifier.ValueText == name);
-        using var catalog = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "reference/tool-catalog/engine-source.json")));
+        using var catalog = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "content/reference/tool-catalog/engine-source.json")));
         var declaration = catalog.RootElement.GetProperty("registrations").GetProperty(tool);
         Assert.Equal(source[method.Modifiers.First().SpanStart..method.ParameterList.Span.End], declaration.GetProperty("signature").GetString());
         Assert.Equal(method.ParameterList.Parameters.Select(item => item.Identifier.ValueText),

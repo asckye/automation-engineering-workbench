@@ -75,7 +75,7 @@ var repository=new DirectoryInfo(AppContext.BaseDirectory);
 while(repository!=null&&!File.Exists(Path.Combine(repository.FullName,"AGENTS.md")))repository=repository.Parent;
 Check(repository!=null,"shipped document repository located");
 Check(PlcDocumentDeclaration.Parse(File.ReadAllBytes(Path.Combine(repository!.FullName,
-    "reference/tool-examples/languages/DB_Example.s7dcl")))=="DB_Example","Shipped_db_example_passes_admission");
+    "content/reference/tool-examples/languages/DB_Example.s7dcl")))=="DB_Example","Shipped_db_example_passes_admission");
 foreach(var bad in new[]{
         code+" DATA_BLOCK Other VAR x:Bool; END_VAR END_DATA_BLOCK",code.Replace("DATA_BLOCK \"Demo\"","DATA_BLOCK Demo FB1"),code.Replace("DInt","String"),code
             .Replace("Count :","Flag :"),code.Replace("S7_Optimized","S7_Safety"),code.Replace("S7_Optimized","S7_Number"),code

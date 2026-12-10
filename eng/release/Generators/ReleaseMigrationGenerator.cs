@@ -55,7 +55,7 @@ internal static class ReleaseMigrationGenerator
     }
     internal static string Render(string root, bool legacyNames = false)
     {
-        var mapping = Read(root, "reference/tool-catalog/v3-v4-renames.json").AsObject().ToDictionary(p => p.Key, p => Text(p.Value)); var families =
+        var mapping = Read(root, "content/reference/tool-catalog/v3-v4-renames.json").AsObject().ToDictionary(p => p.Key, p => Text(p.Value)); var families =
             PortedFamilies.Load(root, CatalogJson.Keys);
         var oldDocs = new Dictionary<string, JsonNode>(); var newDocs = new Dictionary<string, JsonNode>();
         foreach (var key in Keys) {

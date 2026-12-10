@@ -14,8 +14,9 @@ public sealed class HmiTagPathCatalogTests
         var resource = CatalogGenerator.Generate(root)[CatalogGenerator.Resource];
         var catalog = JsonNode.Parse(System.Xml.Linq.XDocument.Parse(resource).Descendants("data")
             .Single(element => (string?)element.Attribute("name") == "Catalog").Element("value")!.Value)!;
-        var frozen = CatalogJson.Read(root, "reference/tool-catalog/EngineSourceExamples.json")["DeleteHmiTag"]!["arguments"]!.AsObject();
-        var maintained = CatalogJson.Read(root, "reference/tool-examples/calls.json")["profiles"]!["full-engine"]!["DeleteHmiTag"]!["arguments"]!.AsObject();
+        var frozen = CatalogJson.Read(root, "content/reference/tool-catalog/EngineSourceExamples.json")["DeleteHmiTag"]!["arguments"]!.AsObject();
+        var maintained = CatalogJson.Read(root, "content/reference/tool-examples/calls.json")
+            ["profiles"]!["full-engine"]!["DeleteHmiTag"]!["arguments"]!.AsObject();
         foreach (var release in CatalogJson.Keys)
         {
             var row = catalog["releases"]![release]!.AsArray().Single(item => (string?)item!["currentName"] == "DeleteHmiTag")!;
@@ -85,9 +86,9 @@ public sealed class HmiTagPathCatalogTests
         }
         // Engine-source comparison rows keep the frozen parameter set and take every maintained value.
         // Client examples use releases instead; the frozen fixture remains comparison and rejection evidence.
-        var fixture = CatalogJson.Read(root, "reference/tool-catalog/EngineSourceExamples.json");
+        var fixture = CatalogJson.Read(root, "content/reference/tool-catalog/EngineSourceExamples.json");
         var frozen = fixture["DeleteHmiTag"]!["arguments"]!.AsObject();
-        var calls = CatalogJson.Read(root, "reference/tool-examples/calls.json")["profiles"]!["full-engine"]!.AsObject();
+        var calls = CatalogJson.Read(root, "content/reference/tool-examples/calls.json")["profiles"]!["full-engine"]!.AsObject();
         string pattern = TiaMcpServer.ModelContextProtocol.ToolMetadata.Parameter("DeleteHmiTag", "tagTablePath")!.Pattern!;
         Assert.Equal("exact", (string?)frozen["tagTablePath"]);
         foreach (string release in new[] { "20", "21" })

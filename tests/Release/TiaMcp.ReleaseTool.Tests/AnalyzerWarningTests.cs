@@ -292,7 +292,7 @@ public sealed class AnalyzerWarningTests
         tree.Write("scripts/project/app.cs", "#:property PublishAot=false\nConsole.WriteLine(1);\n");
         tree.Write("tests/test.cs", "#!/usr/bin/env dotnet\nConsole.WriteLine(1);\n");
         tree.Write("scripts/obj/generated.cs", "Console.WriteLine(1);\n");
-        tree.Write("reference/siemens-code-snippets/sample.cs", "#:property PublishAot=false\nConsole.WriteLine(1);\n");
+        tree.Write("content/reference/siemens-code-snippets/sample.cs", "#:property PublishAot=false\nConsole.WriteLine(1);\n");
         Assert.Equal(new[] { "scripts/a.cs", "scripts/project/app.cs", "tests/test.cs" }, FileBasedPrograms.Discover(tree.Root));
     }
 

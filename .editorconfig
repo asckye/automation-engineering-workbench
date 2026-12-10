@@ -260,6 +260,6 @@ dotnet_naming_rule.async_methods.severity = none
 
 # 第三方与官方示例保持原样（B-08）。放在文件末尾：同一文件匹配多个段时后出现的段生效；
 # 按规则 ID 设置的严重性优先于全局设置，因此另用 generated_code 让分析器与样式规则跳过这些文件。
-[{third_party,reference,sdk}/**.cs]
+[{third_party,content/reference,sdk}/**.cs]
 generated_code = true
 dotnet_analyzer_diagnostic.severity = none

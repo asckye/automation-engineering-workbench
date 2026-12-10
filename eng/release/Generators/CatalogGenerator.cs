@@ -61,8 +61,8 @@ internal static class CatalogGenerator
                 && Source(root, "src/ToolPipeline/ModelContextProtocol/Tools/ToolUsageTools.cs").Contains("ToolUsageCatalog.Examples(", StringComparison.Ordinal)
                 && Source(root, "src/ToolPipeline/ModelContextProtocol/Tools/ToolUsageTools.cs").Contains("exampleId", StringComparison.Ordinal),
                 "Guide merge proof differs");
-        var calls = Read(root, "reference/tool-examples/calls.json")["profiles"]!; var sourceExamples =
-            Read(root, "reference/tool-catalog/EngineSourceExamples.json");
+        var calls = Read(root, "content/reference/tool-examples/calls.json")["profiles"]!; var sourceExamples =
+            Read(root, "content/reference/tool-catalog/EngineSourceExamples.json");
         foreach (var key in Keys)
             Require(data.Rosters[key].All(name => calls.AsObject().Any(profile => profile.Value!.AsObject().ContainsKey(name))), "Missing call examples: "
                 + key);
@@ -80,7 +80,7 @@ internal static class CatalogGenerator
         var typed = new Dictionary<string, Dictionary<string, HashSet<string>>>();
         foreach (var key in Keys) foreach (var (name, row) in tools[key]) foreach (var p in row!["inputSchema"]!["properties"]!.AsObject())
             if (p.Key.EndsWith("Json", StringComparison.Ordinal) || name == "PlcBuildAndImport" && p.Key == "json") { if (!typed.TryGetValue(name, out var entry)) typed[name] = entry = []; if (!entry.TryGetValue(p.Key, out var supported)) entry[p.Key] = supported = []; supported.Add(key); }
-        var shapes = Read(root, "reference/tool-catalog/parameter-shapes.json");
+        var shapes = Read(root, "content/reference/tool-catalog/parameter-shapes.json");
         foreach (var (old, signature) in signatures)
         {
             Require(Regex.IsMatch(signature, @"\b(?:CallToolResult|Task<CallToolResult>)\s+\w+\s*\("), "Full-engine entry must return a V4 envelope: " + old);
@@ -117,7 +117,7 @@ internal static class CatalogGenerator
                 }
             }
         }
-        var liteGroups = Read(root, "reference/tool-catalog/lite-groups.json").AsObject();
+        var liteGroups = Read(root, "content/reference/tool-catalog/lite-groups.json").AsObject();
         var proposal = Set(liteGroups.SelectMany(group => Text(group.Value).Split(' ')));
         Require(proposal.Count == liteGroups.Sum(group => Text(group.Value).Split(' ').Length), "Duplicate lite proposal");
         ValidateLiteProposal(proposal, data);
@@ -143,7 +143,7 @@ internal static class CatalogGenerator
         var ledger = Source(root, "docs/reference/real-machine-ledger.md"); var policies = BehaviorRecords(ledger); var entries = new JsonArray();
         var candidates = data.EngineSource["behaviorCandidates"]!.AsArray().Select(row => (Entry: Text(row!["entry"]), Family: Text(row["family"])))
             .Distinct().OrderBy(p => p.Entry, PythonStringComparer.Instance).ThenBy(p => p.Family, PythonStringComparer.Instance);
-        var behaviorExamples = Read(root, "reference/tool-catalog/behavior-examples.json");
+        var behaviorExamples = Read(root, "content/reference/tool-catalog/behavior-examples.json");
         JsonNode Example(string key, string entry, string family) => Copy(behaviorExamples[key]![entry + "/" + family] ?? throw new ReleaseException("Missing reviewed candidate example: " + entry + "/" + family));
         foreach (var key in Keys) foreach (var candidate in candidates)
             if (tools[key].Any(p => data.Renames[p.Key] == candidate.Entry))
@@ -263,7 +263,8 @@ internal static class CatalogGenerator
         // Release records own the surrounding package formatting; retain it only when the derived fields agree.
         outputs["manifest/package-manifest.json"] = JsonNode.DeepEquals(original, package) ? Source(root, "manifest/package-manifest.json") : Encode(package);
         var capabilities = new JsonObject(); foreach (var key in Keys) { var rows = new JsonArray(); foreach (var policy in policies.Where(p => Text(p!["releaseKey"]) == key)) rows.Add(new JsonObject { ["family"] = Copy(policy!["family"]!), ["state"] = Copy(policy["state"]!), ["l5"] = Copy(policy["l5"]!), ["entries"] = new JsonArray(Sorted(entries.Where(e => Text(e!["releaseKey"]) == key && Text(e["family"]) == Text(policy["family"])).Select(e => Text(e!["entry"])).Distinct()).Select(s => (JsonNode?)JsonValue.Create(s)).ToArray()) }); capabilities[key] = rows; }
-        var matrix = Read(root, "reference/version-feature-matrix.json"); matrix["behaviorCapabilities"] = capabilities.DeepClone(); outputs["reference/version-feature-matrix.json"] = Encode(matrix);
+        var matrix = Read(root, "content/reference/version-feature-matrix.json"); matrix["behaviorCapabilities"] = capabilities.DeepClone();
+        outputs["content/reference/version-feature-matrix.json"] = Encode(matrix);
         var lines = new List<string> { "逐版行为能力由 `" + (legacyNames ? "Generate-Phase6Plan.py" : "generate-catalogs") + "` 从上面的 L5 台账与实际入口目录生成。空入口数组表示该宿主无此族 MCP 入口；不授予原生验收。", "", "| releaseKey | family | state | L5 | entries |", "|---|---|---|---|---|" };
         foreach (var (key, rows) in capabilities) foreach (var row in rows!.AsArray()) lines.Add("| " + string.Join(" | ", key, Text(row!["family"]), Text(row["state"]), Text(row["l5"]), row["entries"]!.AsArray().Count > 0 ? string.Join(", ", Strings(row["entries"])) : "—") + " |");
         const string begin = "<!-- behavior-capabilities:start -->", end = "<!-- behavior-capabilities:end -->";

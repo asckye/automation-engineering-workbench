@@ -407,6 +407,6 @@ public sealed class ExtractComponentLibraryToolTests : IDisposable
         var catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(repository, "manifest", "version-tools.json")))!;
         foreach (var (key, release) in catalog["releases"]!.AsObject())
             Assert.Contains(Name, release!["tools"]!.AsArray().Select(t => (string)t!));
-        Assert.DoesNotContain(Name, File.ReadAllText(Path.Combine(repository, "reference", "tool-catalog", "lite-groups.json")));
+        Assert.DoesNotContain(Name, File.ReadAllText(Path.Combine(repository, "content", "reference", "tool-catalog", "lite-groups.json")));
     }
 }

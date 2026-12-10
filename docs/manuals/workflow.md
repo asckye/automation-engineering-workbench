@@ -114,7 +114,7 @@
 可能结果未知的阶段、会话是否锁定、恢复步骤，以及为什么不自动重放。
 
 ## 9 示例
-- `reference/tool-examples` 记录与 `GetToolUsage` 示例编号（每个动作一条，项目相关值放在绑定中）；`validation` 文字；真机核对的发布键、日期和台账条目：
+- `content/reference/tool-examples` 记录与 `GetToolUsage` 示例编号（每个动作一条，项目相关值放在绑定中）；`validation` 文字；真机核对的发布键、日期和台账条目：
 
 ## 10 测试与捕获
 - 新增或修改的测试 csproj 与 `tests/test-suites.json` 套件；必须覆盖的失败路径；要运行的生成器；工具定义契约基线的预期差异：

@@ -12,7 +12,7 @@ internal static class CatalogGitFixture
         if (File.Exists(Path.Combine(git, "HEAD"))) return;
         Directory.CreateDirectory(Path.Combine(git, "refs/heads"));
         Directory.CreateDirectory(Path.Combine(root, "PLC_1"));
-        byte[] source = File.ReadAllBytes(Path.Combine(CatalogExampleFiles.Repository, "reference/tool-examples/languages/FC_Add.scl"));
+        byte[] source = File.ReadAllBytes(Path.Combine(CatalogExampleFiles.Repository, "content/reference/tool-examples/languages/FC_Add.scl"));
         File.WriteAllBytes(Path.Combine(root, "PLC_1/FC_Ready.scl"), source);
         byte[] blob = Write("blob", source);
         byte[] folder = Write("tree", Encoding.UTF8.GetBytes("100644 FC_Ready.scl\0").Concat(blob).ToArray());

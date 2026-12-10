@@ -153,7 +153,7 @@ namespace TiaMcp.Core.Protocol.Locations
 
         // A source checkout keeps these package folders under content/ (eng/release/package-map.json rows; a release-tool
         // test pins this literal to them). Installed packages carry them at the root.
-        private static readonly string[] ContentFolders = { "templates", "hooks", "plugin" };
+        private static readonly string[] ContentFolders = { "templates", "hooks", "plugin", "reference" };
 
         // The package map is the development marker: the mapping depends on it and no package ever carried it
         // (older packages did ship TiaPortalOpenness.slnx, so the solution file cannot mark a checkout).

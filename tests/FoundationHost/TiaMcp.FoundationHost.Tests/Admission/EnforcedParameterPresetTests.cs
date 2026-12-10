@@ -228,7 +228,7 @@ public sealed class EnforcedParameterPresetTests
     [Fact]
     public void Every_configured_description_is_registered_in_the_source_catalog()
     {
-        var catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(Root(), "reference/tool-catalog/engine-source.json")))!;
+        var catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(Root(), "content/reference/tool-catalog/engine-source.json")))!;
         var descriptions = catalog["presetDescriptions"]!.AsObject();
         var encountered = new HashSet<string>(StringComparer.Ordinal);
         foreach (string release in new[] { "14sp1", "15.1", "16", "17", "18", "19", "20", "21" })

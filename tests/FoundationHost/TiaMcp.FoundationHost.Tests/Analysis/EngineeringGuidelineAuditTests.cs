@@ -19,7 +19,7 @@ public sealed class EngineeringGuidelineAuditTests : IDisposable
     private readonly string root = Directory.CreateTempSubdirectory("audit-guideline-").FullName;
     private static string Fixtures => Path.Combine(AppContext.BaseDirectory, "Fixtures");
     private static string DelayPulse => Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory),
-        "reference", "tool-examples", "languages", "FB_DelayPulse.scl");
+        "content", "reference", "tool-examples", "languages", "FB_DelayPulse.scl");
     public void Dispose() => Directory.Delete(root, true);
 
     private string Copy(string group, string name)

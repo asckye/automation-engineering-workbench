@@ -416,7 +416,7 @@ public sealed class ScopedCompileContractTests
         Assert.Equal("software", properties.GetProperty("scope").GetProperty("default").GetString());
         Assert.False(properties.TryGetProperty("expectedPlanHash", out _)); Assert.False(native.IsWrite);
         string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        var registration = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "reference/tool-catalog/engine-source.json")))!["registrations"]![name]!;
+        var registration = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "content/reference/tool-catalog/engine-source.json")))!["registrations"]![name]!;
         foreach (var property in properties.EnumerateObject())
         {
             Assert.NotNull(registration["parameters"]![property.Name]);

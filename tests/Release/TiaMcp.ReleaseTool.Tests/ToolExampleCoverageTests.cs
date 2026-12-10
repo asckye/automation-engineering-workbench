@@ -16,9 +16,9 @@ public sealed class ToolExampleCoverageTests(Xunit.Abstractions.ITestOutputHelpe
     [InlineData("18"), InlineData("19"), InlineData("20"), InlineData("21")]
     public void Registered_parameters_and_operations_have_maintained_examples_or_guidance(string release)
     {
-        var calls = Read("reference/tool-examples/calls.json");
-        var shared = Read("reference/tool-examples/metadata.json")["parameterSources"]!.AsObject();
-        var steps = Read("reference/tool-examples/sequences.json").AsArray().Where(sequence =>
+        var calls = Read("content/reference/tool-examples/calls.json");
+        var shared = Read("content/reference/tool-examples/metadata.json")["parameterSources"]!.AsObject();
+        var steps = Read("content/reference/tool-examples/sequences.json").AsArray().Where(sequence =>
             sequence!["releaseKeys"]!.AsArray().Any(key => (string?)key == release))
             .SelectMany(sequence => sequence!["steps"]!.AsArray()).ToLookup(step => (string)step!["tool"]!);
         var missing = new List<string>();

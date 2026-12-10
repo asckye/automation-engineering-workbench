@@ -255,7 +255,7 @@ public sealed class LadRungBoxBuilderTests
     public void MaintainedBoxExamplesAndSequenceUseTheTypedContract(string profile, ConstructionProfile contractProfile)
     {
         string root = TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        var calls = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "reference/tool-examples/calls.json")))!;
+        var calls = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "content/reference/tool-examples/calls.json")))!;
         var block = calls["profiles"]![profile]!["BuildPlcLadFcBlock"]!["operations"]!["rung-boxes"]!
             ["arguments"]!["ladFcBlock"]!;
         var input = new ConstructionInput<LadFcBlockSpec>(contractProfile).Read(block.ToJsonString(), "ladFcBlock");
@@ -267,7 +267,7 @@ public sealed class LadRungBoxBuilderTests
         Assert.Contains(flg[1].Descendants(Ns + "Part"), p => (string?)p.Attribute("Name") == "CTU");
         Assert.Equal("FB", (string?)flg[2].Descendants(Ns + "CallInfo").Single().Attribute("BlockType"));
         Assert.Equal("NOT RUN", candidate.NativeAcceptance);
-        var sequences = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "reference/tool-examples/sequences.json")))!.AsArray();
+        var sequences = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "content/reference/tool-examples/sequences.json")))!.AsArray();
         var sequence = sequences.Single(s => (string?)s!["id"] == "sequence/plc-lad-rung-build-import")!;
         var step = sequence["steps"]!.AsArray().Single(s => (string?)s!["tool"] == "BuildPlcLadFcBlock")!;
         input = new ConstructionInput<LadFcBlockSpec>(contractProfile)

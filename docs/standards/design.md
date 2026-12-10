@@ -274,7 +274,7 @@ runtime/v<发布键>/        （八个发布键相同）
 | 更新器 | `runtime/tools/TiaMcp.Updater.exe` 及其 `.config` |
 | 命令行模板 | `templates`，默认 HMI 模板 `templates/hmi`；`__BUNDLE__` 引用的具体文件也必须在选定根中 |
 
-- V21 生态目录查询读取 `TiaMcp.ToolPipeline` 程序集中嵌入的 `TiaMcp.V21Ecosystem.json`，磁盘副本缺失不影响查询；可编辑源是 [`reference/v21-ecosystem.json`](../../reference/v21-ecosystem.json)，修改后须重建宿主。
+- V21 生态目录查询读取 `TiaMcp.ToolPipeline` 程序集中嵌入的 `TiaMcp.V21Ecosystem.json`，磁盘副本缺失不影响查询；可编辑源是 [`content/reference/v21-ecosystem.json`](../../content/reference/v21-ecosystem.json)，修改后须重建宿主。
 - 伴随 Python 的解释器由 `TIA_MCP_PLC_TOOLS_PYTHON` 指定，缺省为 `%LOCALAPPDATA%\TiaMcp\ecosystem-python\Scripts\python.exe`；缺失或不可写报 `IO_FAILED` 与具体路径，不在安装目录创建环境。
 - 私人报告与夹具命令行要求 `--workspace-root <已存在的绝对目录>`（独立于 `--bundle-root`）；HMI 模板要求 `--hmi-template-directory`，组件目录分析要求具体的 `--global-library-probe-json-path`。缺输入返回 `INVALID_ARGUMENT`，不猜当前目录、私人模板目录或最新报告。
 
@@ -812,7 +812,7 @@ stdout 只输出一份信封 JSON，诊断写 stderr；用户要求的人类可�
 | MUST：编译期差异只用 `eng/msbuild/TiaFeatures.props` 的特性符号表达（如过程映像服务只在 V21），适配器按精确 PublicAPI 编译八次；运行期不靠工具名或相邻版本推断能力。`TiaFeatureProfile` 选择消费方：`Adapter` 启用 `PLC_*`，`Studio` 启用 `STUDIO_*` | `eng/msbuild/TiaFeatures.props` |
 | MUST：特性符号表的任何变化都要显式审查期望差异：`check-tia-features` 在 Release 配置下求值八版 `DefineConstants`，与提交的期望比较，不还原、不编译、不加载 Siemens API；捕获只写候选文件，从不自动更新期望 | `scripts/checks/tia-feature-expectations.json` |
 | MUST：产品选件、许可证和对象级支持是独立于版本可用性的检查；被动的 `InitializeEnvironment` 与 `RunCapabilitySelfTest` 只检查配置、注册表形态和操作映射，不探测原生就绪，也不调用 worker；缓存的 `GetSessionState` 不能证明原生连接存活 | 宿主被动诊断 |
-| MUST：工具名不是 API 契约；参数名、预览与确认输入、信封和错误以所选宿主的 schema 和 `GetToolUsage` 为准；各版工具数量与排除项见[版本工具矩阵](../reference/version-tools.md)，工作流缺口见[功能矩阵](../../reference/version-feature-matrix.json) | 生成目录 |
+| MUST：工具名不是 API 契约；参数名、预览与确认输入、信封和错误以所选宿主的 schema 和 `GetToolUsage` 为准；各版工具数量与排除项见[版本工具矩阵](../reference/version-tools.md)，工作流缺口见[功能矩阵](../../content/reference/version-feature-matrix.json) | 生成目录 |
 | MUST：新增能力同时更新类型化路由、准入、统一示例和有意义的功能检查 | 第 6.8 节 |
 
 格式与导入边界：
@@ -835,7 +835,7 @@ stdout 只输出一份信封 JSON，诊断写 stderr；用户要求的人类可�
 
 | 规则 | 依据 |
 |---|---|
-| MUST：标准包是“目录 + JSON 清单与分部文件”，分发时整个目录无损打成 zip；包清单与分部只用 JSON，按 [`reference/schemas/standards/v1`](../../reference/schemas/standards/v1/README.md) 的 JSON Schema 2020-12 校验，并做静态交叉引用检查。包用 SemVer，格式用整数 `schemaVersion` | [ADR 0049](decisions/0049-standard-packages-and-machine-description.md) |
+| MUST：标准包是“目录 + JSON 清单与分部文件”，分发时整个目录无损打成 zip；包清单与分部只用 JSON，按 [`content/reference/schemas/standards/v1`](../../content/reference/schemas/standards/v1/README.md) 的 JSON Schema 2020-12 校验，并做静态交叉引用检查。包用 SemVer，格式用整数 `schemaVersion` | [ADR 0049](decisions/0049-standard-packages-and-machine-description.md) |
 | MUST：规则只用声明式结构（`forEach`、`when`、命名模板）和受限占位符（字段路径与白名单函数）；不执行包内代码，不用正则替换链、任意表达式或网络访问；包可以带 SCL、库文件等资源，但不运行它们。复杂逻辑放在包的 SCL 源或库类型中 | [ADR 0049](decisions/0049-standard-packages-and-machine-description.md)；SEC-08 |
 | MUST：`extends` 与 `dependsOn` 用包 id 加版本范围；派生包按条目 id 整条替换，不做深层合并；`parts.rules` 是精确文件路径列表，不展开 glob | `src/Logic/Generation/` |
 | MUST：加载限制默认 1,024 个文件、2,048 个条目、单文件 16 MiB、总量 64 MiB、压缩 zip 32 MiB；路径最多 240 个 UTF-16 单元、16 段，NFC、正斜杠，拒绝越界、链接、Windows 保留名、大小写重复和文件与目录冲突；JSON 是无 BOM 的严格 UTF-8，拒绝重复键和非法 Unicode，深度最多 64；zip 只在内存中读取，不解压 | SEC-08 |

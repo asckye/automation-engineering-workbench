@@ -379,7 +379,7 @@ public sealed class ComponentLibraryStoreTests : IDisposable
     {
         Write(Source, (_, l) => {
             foreach (var file in new[] { "FB_LadStart.s7dcl", "FB_LadStart.s7res" })
-                File.Copy(Path.Combine(Repository, "reference", "tool-examples", "languages", file), Path.Combine(Source, file));
+                File.Copy(Path.Combine(Repository, "content", "reference", "tool-examples", "languages", file), Path.Combine(Source, file));
             DocumentType(l)["implementations"]![0]!["files"] = new JsonArray("FB_LadStart.s7dcl");
         });
         var package = StandardPackageLoader.LoadDirectory(Source);

@@ -176,7 +176,7 @@ public sealed class LadCompositeRegressionTests
     [Theory, InlineData("plc-foundation"), InlineData("full-engine")]
     public void Maintained_rung_source_contains_only_the_verified_network(string profile)
     {
-        var profiles = JsonNode.Parse(File.ReadAllText(Path.Combine(Root, "reference/tool-examples/calls.json")))!["profiles"]!;
+        var profiles = JsonNode.Parse(File.ReadAllText(Path.Combine(Root, "content/reference/tool-examples/calls.json")))!["profiles"]!;
         var args = profiles[profile]!["BuildPlcLadFcBlock"]!["operations"]!["rung"]!["arguments"]!;
         var contract = profile == "full-engine" ? ConstructionProfile.FullEngine : ConstructionProfile.Foundation;
         var input = new ConstructionInput<LadFcBlockSpec>(contract).Read(args["ladFcBlock"]!.ToJsonString(), "ladFcBlock");

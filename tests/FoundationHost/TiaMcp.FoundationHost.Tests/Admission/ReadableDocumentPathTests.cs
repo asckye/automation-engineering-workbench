@@ -39,7 +39,7 @@ public sealed class ReadableDocumentPathTests
     public async Task Saved_document_paths_preview_with_readable_worker_identities(string release, string toolName)
     {
         string repository = TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        byte[] resource = File.ReadAllBytes(Path.Combine(repository, "reference", "tool-examples", "languages", "FB_LadStart.s7res"));
+        byte[] resource = File.ReadAllBytes(Path.Combine(repository, "content", "reference", "tool-examples", "languages", "FB_LadStart.s7res"));
         string root = Path.Combine(repository, "bin-build", "refactor", "round1",
             "document-path-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);

@@ -292,7 +292,7 @@ public sealed class B3HostPortsTests
         using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, engineWorker, registry);
         using var session = pipeline.EnterSession();
         var examples = JsonNode.Parse(File.ReadAllText(Path.Combine(
-            TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "reference", "tool-examples", "calls.json")))!;
+            TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "content", "reference", "tool-examples", "calls.json")))!;
         var names = release is "19" or "20" or "21"
             ? new[] { "ImportPlcTagTable", "EnsureUnifiedHmiTag" } : new[] { "ImportPlcTagTable" };
         foreach (string name in names)
@@ -319,7 +319,7 @@ public sealed class B3HostPortsTests
         published = pipeline.AllTools;
         using var session = pipeline.EnterSession();
         var examples = JsonNode.Parse(File.ReadAllText(Path.Combine(
-            TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "reference", "tool-examples", "calls.json")))!;
+            TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "content", "reference", "tool-examples", "calls.json")))!;
         foreach (string profile in new[] { "plc-foundation", "full-engine" })
         {
             var preview = examples["profiles"]![profile]!["PreviewToolBatch"]!;
@@ -341,7 +341,8 @@ public sealed class B3HostPortsTests
             }
         }
         var sequences = JsonNode.Parse(File.ReadAllText(Path.Combine(
-            TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "reference", "tool-examples", "sequences.json")))!.AsArray();
+            TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "content", "reference", "tool-examples", "sequences.json")))!
+            .AsArray();
         var authored = sequences.Single(sequence => (string?)sequence!["id"] == "sequence/bulk-plc-objects")!;
         foreach (var step in authored["steps"]!.AsArray())
         {

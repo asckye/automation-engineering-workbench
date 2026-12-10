@@ -19,7 +19,7 @@ public sealed class GeneratorTests
         var inputs = from pattern in patterns
                      from variant in pattern!["variants"]!.AsArray()
                      from file in variant!["files"]!.AsArray()
-                     select Text(file!["path"]);
+                     select PackageMap.Load(Root).ToSource(Text(file!["path"]));
         var paths = inputs.Concat(CatalogGenerator.Generate(Root).Keys).Concat(ToolCountGenerator.Targets)
             .Concat([RealMachineStatusGenerator.Page, RealMachineStatusGenerator.Manifest, ReleaseMigrationGenerator.Output,
                 "src/Shared/ToolUsageData.json", "docs/reference/tool-matrix.md"]).Distinct(StringComparer.Ordinal).ToArray();
@@ -60,7 +60,7 @@ public sealed class GeneratorTests
     [Fact]
     public void Unknown_topic_tool_fails_generation_with_the_spelling_from_the_rules()
     {
-        var rules = Read(Root, "reference/tool-catalog/usage-topic-rules.json");
+        var rules = Read(Root, "content/reference/tool-catalog/usage-topic-rules.json");
         rules["tools"]!["ComparePorjects"] = new JsonArray("change-detection");
         var names = new CatalogData(Root).Rosters.Values.SelectMany(tools => tools).ToHashSet(StringComparer.Ordinal);
         Assert.Contains("ComparePorjects", Assert.Throws<ReleaseException>(() => ToolUsageGenerator.ValidateTopicTools(rules, names)).Message);
@@ -149,12 +149,12 @@ public sealed class GeneratorTests
     [Fact]
     public void Catalog_rows_take_the_maintained_parameter_set()
     {
-        string frozenPath = Path.Combine(Root, "reference/tool-catalog/EngineSourceExamples.json");
+        string frozenPath = Path.Combine(Root, "content/reference/tool-catalog/EngineSourceExamples.json");
         byte[] before = File.ReadAllBytes(frozenPath);
         var resource = CatalogGenerator.Generate(Root)[CatalogGenerator.Resource];
         var catalog = JsonNode.Parse(System.Xml.Linq.XDocument.Parse(resource).Descendants("data")
             .Single(element => (string?)element.Attribute("name") == "Catalog").Element("value")!.Value)!;
-        var calls = Read(Root, "reference/tool-examples/calls.json")["profiles"]!;
+        var calls = Read(Root, "content/reference/tool-examples/calls.json")["profiles"]!;
         foreach (string release in Keys)
         {
             var row = catalog["releases"]![release]!.AsArray().Single(entry => (string?)entry!["currentName"] == "ListIoSystems")!;
@@ -204,7 +204,7 @@ public sealed class GeneratorTests
         var catalog = JsonNode
             .Parse(System.Xml.Linq.XDocument.Parse(resource).Descendants("data").Single(element => (string?)element.Attribute("name") == "Catalog")
                 .Element("value")!.Value)!;
-        var proposal = Set(Read(Root, "reference/tool-catalog/lite-groups.json").AsObject().SelectMany(group => Text(group.Value).Split(' ')));
+        var proposal = Set(Read(Root, "content/reference/tool-catalog/lite-groups.json").AsObject().SelectMany(group => Text(group.Value).Split(' ')));
         var unified = Set(proposal.Concat(data.Rosters["19"].Except(data.Ported["19"]).Except(data.HostOnly.Keys))
             .Concat(data.Families["F00"].Tools).Concat(data.Bridge)
             .Concat(data.HostOnly.Keys.Where(name => !data.Additions.ContainsKey(name)
@@ -240,7 +240,7 @@ public sealed class GeneratorTests
     public void Lite_proposal_rejects_unknown_names_before_roster_intersection()
     {
         var data = new CatalogData(Root);
-        var proposal = Read(Root, "reference/tool-catalog/lite-groups.json").AsObject()
+        var proposal = Read(Root, "content/reference/tool-catalog/lite-groups.json").AsObject()
             .SelectMany(group => Text(group.Value).Split(' ')).ToArray();
         CatalogGenerator.ValidateLiteProposal(proposal, data);
         var error = Assert.Throws<ReleaseException>(() =>
@@ -252,7 +252,7 @@ public sealed class GeneratorTests
     public void Each_maintained_schema_variant_is_required_even_when_another_source_has_the_tool(string source)
     {
         var data = new CatalogData(Root);
-        var calls = Read(Root, "reference/tool-examples/calls.json");
+        var calls = Read(Root, "content/reference/tool-examples/calls.json");
         ToolUsageGenerator.ValidateCoverage(data.Rosters, calls, data.Families["F00"].Tools);
         calls["profiles"]![source]!.AsObject().Remove("ManageStartdriveParameter");
         Assert.Throws<ReleaseException>(() => ToolUsageGenerator.ValidateCoverage(data.Rosters, calls, data.Families["F00"].Tools));
@@ -328,7 +328,9 @@ public sealed class GeneratorTests
     [InlineData("json-name")]
     public void ReviewDataFailsClosed(string mutation)
     {
-        var data = new CatalogData(Root); var additions = (JsonObject)data.Additions.DeepClone(); var mapping = Read(Root, "reference/tool-catalog/v3-v4-renames.json").AsObject().ToDictionary(p => p.Key, p => Text(p.Value)); var archived = Set(data.Archives.Values.SelectMany(v => v.Select(p => p.Key)));
+        var data = new CatalogData(Root); var additions = (JsonObject)data.Additions.DeepClone();
+        var mapping = Read(Root, "content/reference/tool-catalog/v3-v4-renames.json").AsObject().ToDictionary(p => p.Key, p => Text(p.Value));
+        var archived = Set(data.Archives.Values.SelectMany(v => v.Select(p => p.Key)));
         switch (mutation) { case "owner": additions["RenderPlcBlock"]!["owner"] = "P6-67"; break; case "operation": additions["RenderPlcBlock"]!["operation"] = "READ"; break; case "release": additions["RenderPlcBlock"]!["releases"] = new JsonArray("21"); break; case "missing": additions.Remove("RenderPlcBlock"); break; case "duplicate-rename": mapping["CompileSoftware"] = mapping["CompileAndDiagnosePlc"]; break; case "missing-rename": mapping.Remove(mapping.Keys.First()); break; case "json-name": mapping[mapping.Keys.First()] = "GetJsonResult"; break; }
         Assert.Throws<ReleaseException>(() => CatalogData.ValidateReviewedData(additions, mapping, archived));
     }
@@ -441,8 +443,9 @@ public sealed class GeneratorTests
     [InlineData("release")]
     public void RetestLessonsCannotDisappear(string mutation)
     {
-        var calls = Read(Root, "reference/tool-examples/calls.json"); var sequences = Read(Root, "reference/tool-examples/sequences.json").AsArray();
-        var metadata = Read(Root, "reference/tool-examples/metadata.json"); var table = sequences
+        var calls = Read(Root, "content/reference/tool-examples/calls.json");
+        var sequences = Read(Root, "content/reference/tool-examples/sequences.json").AsArray();
+        var metadata = Read(Root, "content/reference/tool-examples/metadata.json"); var table = sequences
             .First(s => Text(s!["id"]) == "sequence/foundation-tag-table-round-trip")!; var block = sequences
             .First(s => Text(s!["id"]) == "sequence/foundation-block-round-trip")!; var entry = calls["profiles"]!["plc-foundation"]!["ImportPlcTagTable"]!;
         switch (mutation) {
@@ -465,9 +468,9 @@ public sealed class GeneratorTests
     [InlineData("ListPlcBlocks")]
     public void RoundTripAllowsOnlyTrailingEditorUiSteps(string trailingTool)
     {
-        var calls = Read(Root, "reference/tool-examples/calls.json");
-        var sequences = Read(Root, "reference/tool-examples/sequences.json").AsArray();
-        var metadata = Read(Root, "reference/tool-examples/metadata.json");
+        var calls = Read(Root, "content/reference/tool-examples/calls.json");
+        var sequences = Read(Root, "content/reference/tool-examples/sequences.json").AsArray();
+        var metadata = Read(Root, "content/reference/tool-examples/metadata.json");
         var block = sequences.Single(s => Text(s!["id"]) == "sequence/foundation-block-round-trip")!;
         Assert.Equal("ShowObjectInEditor", Text(block["steps"]!.AsArray()[^1]!["tool"]));
         ToolUsageGenerator.ValidateRetest(Root, calls, sequences, metadata);
@@ -483,9 +486,9 @@ public sealed class GeneratorTests
     [Fact]
     public void TrailingEditorUiDoesNotLoosenExplicitExecutionIdentityCheck()
     {
-        var calls = Read(Root, "reference/tool-examples/calls.json");
-        var sequences = Read(Root, "reference/tool-examples/sequences.json").AsArray();
-        var metadata = Read(Root, "reference/tool-examples/metadata.json");
+        var calls = Read(Root, "content/reference/tool-examples/calls.json");
+        var sequences = Read(Root, "content/reference/tool-examples/sequences.json").AsArray();
+        var metadata = Read(Root, "content/reference/tool-examples/metadata.json");
         var block = sequences.Single(s => Text(s!["id"]) == "sequence/foundation-block-round-trip")!;
         block["steps"]!.AsArray()[^1]!["arguments"]!["dryRun"] = false;
         Assert.Contains("Sequence identity lesson", Assert.Throws<ReleaseException>(() =>
@@ -499,13 +502,14 @@ public sealed class GeneratorTests
     [InlineData("ImportPlcBlocksFromDirectory")]
     [InlineData("ImportPlcProgramFromDirectory")]
     public void FoundationBatchExamplesRequireExactPaths(string name) {
-        var calls = Read(Root, "reference/tool-examples/calls.json"); calls["profiles"]!["plc-foundation"]![name]!["arguments"]!["softwarePath"] = "PLC_1";
+        var calls = Read(Root, "content/reference/tool-examples/calls.json");
+        calls["profiles"]!["plc-foundation"]![name]!["arguments"]!["softwarePath"] = "PLC_1";
         Assert.Throws<ReleaseException>(() => ToolUsageGenerator.ValidateFoundation(Root, calls, []));
     }
     [Fact]
     public void UsageExecutionIdentityRequirementFollowsTheActualContract()
     {
-        var calls = Read(Root, "reference/tool-examples/calls.json");
+        var calls = Read(Root, "content/reference/tool-examples/calls.json");
         // File-only source generation has no expectedProjectFile parameter; project writes still require it.
         calls["profiles"]!["plc-foundation"]!["GeneratePlcSourceFromBlocks"]!["arguments"]!["dryRun"] = false;
         ToolUsageGenerator.ValidateFoundation(Root, calls, []);
@@ -526,7 +530,7 @@ public sealed class GeneratorTests
     [InlineData("full-engine", "ManageOnlineDriveFunctions")]
     public void ReadExamplesUseTheApprovalFreeReadMode(string profile, string tool)
     {
-        var arguments = Read(Root, "reference/tool-examples/calls.json")["profiles"]![profile]![tool]!["arguments"]!;
+        var arguments = Read(Root, "content/reference/tool-examples/calls.json")["profiles"]![profile]![tool]!["arguments"]!;
         Assert.True((bool?)arguments["dryRun"]);
         Assert.Null(arguments["expectedProjectFile"]);
         if (tool is "InvokeObject" or "InvokeService")
@@ -549,7 +553,7 @@ public sealed class GeneratorTests
 
     public static IEnumerable<object[]> PreviewWriteEffectSequences()
     {
-        foreach (var sequence in Read(Root, "reference/tool-examples/sequences.json").AsArray())
+        foreach (var sequence in Read(Root, "content/reference/tool-examples/sequences.json").AsArray())
             if (sequence!["steps"]!.AsArray().Any(step => PreviewWriteTools.Contains(Text(step!["tool"]))))
                 yield return new object[] { Text(sequence["id"]) };
     }
@@ -558,7 +562,7 @@ public sealed class GeneratorTests
     [MemberData(nameof(PreviewWriteEffectSequences))]
     public void PreviewWriteSequencesApplyBeforeFollowingSteps(string sequenceId)
     {
-        var sequence = Read(Root, "reference/tool-examples/sequences.json").AsArray()
+        var sequence = Read(Root, "content/reference/tool-examples/sequences.json").AsArray()
             .Single(item => Text(item!["id"]) == sequenceId)!;
         var steps = sequence["steps"]!.AsArray();
         for (var index = 0; index < steps.Count - 1; index++)
@@ -733,7 +737,7 @@ public sealed class GeneratorTests
         foreach (var file in Repository.GitFiles(Root, "Version.props", "src/FoundationHost/*.cs", "src/Adapters.Contracts/Releases/PortedFamilies.cs",
             "src/Logic/Siemens/ToolVersionPolicy.cs", "src/Logic/ModelContextProtocol/ToolMetadata.Classifications.cs", "src/Host/Tools/Plc/PlcOfflineTools.cs",
             "src/Host/Tools/Plc/OfflineAnalysisTools.LibraryCompare.cs",
-            "src/ToolPipeline/SharedToolCatalog.cs", "reference/tool-catalog/*.json", "manifest/history/contracts-v3/baseline/*.json"))
+            "src/ToolPipeline/SharedToolCatalog.cs", "content/reference/tool-catalog/*.json", "manifest/history/contracts-v3/baseline/*.json"))
             tree.Copy(file);
 
         const string manifestPath = "manifest/tools-list.json";
@@ -835,7 +839,7 @@ public sealed class GeneratorTests
     [InlineData("SetUnifiedRuntimeSettings", "previewToken", "expectedToken")]
     public void SourceBindingHintsCannotDetachFromRenamedParameters(string name, string current, string old)
     {
-        var examples = Read(Root, "reference/tool-catalog/EngineSourceExamples.json");
+        var examples = Read(Root, "content/reference/tool-catalog/EngineSourceExamples.json");
         var hints = examples[name]!["parameters"]!.AsObject();
         Assert.True(hints[current]!["requiresBinding"]!.GetValue<bool>());
         ToolUsageGenerator.ValidateSourceHints(Root, examples);

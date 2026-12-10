@@ -6,7 +6,7 @@
 
 - 遵循[《工程开发规范》2.0](https://github.com/asckye/engineering-standards/tree/v2.0)的 `general/` 和 `desktop/`，等级 M（审批与数据安全按 L）；`mcp/` 是草稿，尚未采纳，MCP 和厂商 API 规则暂按 1.1 的领域 A、C；项目自己的选择和偏差见 [docs/standards/README.md](docs/standards/README.md)。任务说明按通用规范模板 T.4，完成按通用规范第 23 节的完成定义；只写主要功能，不做防御性堆砌和无目标的实验。
 - 规范在 `docs/standards/`（开发、设计、UI、安全、文档各一份，决定在 `docs/standards/decisions/`）；范围、任务状态和放行门槛见 [docs/plan/plan.md](docs/plan/plan.md)，当前状态见 [docs/plan/progress.md](docs/plan/progress.md)，操作步骤见 `docs/manuals/`，逐版缺口见 `docs/reference/openness-coverage.md`。机器地址、PID 和旧会话状态从当前环境确认，不从历史文档推断。
-- 工具示例、语言代码、参数来源、结果解释和官方出处统一在 `reference/tool-examples` 维护，由 `GetToolUsage` 按版本返回；兼容入口复用同一数据，不为个别问题新增规则文档。修改示例后先运行 `dotnet run --project eng/release -- generate-catalogs` 和 `dotnet run --project eng/release -- generate-tool-usage`，再构建并执行八版检索和功能检查。
+- 工具示例、语言代码、参数来源、结果解释和官方出处统一在 `content/reference/tool-examples` 维护，由 `GetToolUsage` 按版本返回；兼容入口复用同一数据，不为个别问题新增规则文档。修改示例后先运行 `dotnet run --project eng/release -- generate-catalogs` 和 `dotnet run --project eng/release -- generate-tool-usage`，再构建并执行八版检索和功能检查。
 - 本地 SDK、用户工程、设计交接和密钥不纳入发布。第三方来源和许可证保留；纯逻辑优先复用，共用代码与版本 API 差异分别维护。
 - 产品或测试源码变动后按 [docs/manuals/validation.md](docs/manuals/validation.md) 完成对应构建和检查。任何检查、断言和阈值只在维护者批准后才能删除、跳过或放宽。文档变动核对链接、路径、工具适用版本和引用；不手工改测试哈希。
 - 构建和发布自动化维护在 `eng/release`；不新增受跟踪的 `.ps1`、`.psm1`、`.bat` 或 `.cmd` 文件。运行二进制不进 Git；提交信息用英文，不添加 AI 署名。

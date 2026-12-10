@@ -51,7 +51,7 @@ def main():
     unknown=folder/'unknown.xml'; unknown.write_text(XML.replace('Name="Contact"','Name="UnknownBox"'), encoding='utf-8')
     code,data=decode(unknown)
     check(code != 0 or data['hasWarnings'], 'Unknown logic silently accepted')
-    catalog=json.loads((ROOT/'reference/v21-ecosystem.json').read_text(encoding='utf-8'))
+    catalog=json.loads((ROOT/'content/reference/v21-ecosystem.json').read_text(encoding='utf-8'))
     check(len(catalog['entries']) >= 80 and len(catalog['search']['hits']) == 144, 'Survey lost entries')
     check(len({e['id'] for e in catalog['entries']}) == len(catalog['entries']), 'Duplicate catalog ID')
     check(all(e['localNativeValidated'] is False for e in catalog['entries']), 'Catalog invents native validation')

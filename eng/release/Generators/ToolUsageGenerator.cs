@@ -44,7 +44,8 @@ internal static class ToolUsageGenerator
         var sources = new JsonArray(); var documents = new JsonArray();
         foreach (var (folder, prefix) in new[] { ("siemens-openness", "guides"), ("siemens-code-snippets", "snippets") })
         {
-            var directory = Path.Combine(root, "reference", folder); var upstream = Read(root, "reference/" + folder + "/UPSTREAM.json").AsObject();
+            var directory = Path.Combine(root, "content", "reference", folder);
+            var upstream = Read(root, "content/reference/" + folder + "/UPSTREAM.json").AsObject();
             var source = (JsonObject)upstream.DeepClone(); source["id"] = prefix; sources.Add(source);
             var search = prefix == "guides" ? Path.Combine(directory, "skills") : directory;
             var files = Directory.GetFiles(search, "*", SearchOption.AllDirectories).Order(Comparer<string>.Create((a, b) => ComparePath(Path.GetRelativePath(directory, a), Path.GetRelativePath(directory, b))));
@@ -73,9 +74,9 @@ internal static class ToolUsageGenerator
         }
         Require(Set(data.Rosters["21"].Except(data.Registrations.Keys)).IsSubsetOf(data.Rosters["19"]), "New registrations must come from Foundation");
         var names = Set(data.Rosters.Values.SelectMany(v => v));
-        var topicRules = Read(root, "reference/tool-catalog/usage-topic-rules.json");
+        var topicRules = Read(root, "content/reference/tool-catalog/usage-topic-rules.json");
         ValidateTopicTools(topicRules, names);
-        var manuals = Read(root, "reference/siemens-openness/manual-examples.json")["references"]!.AsArray();
+        var manuals = Read(root, "content/reference/siemens-openness/manual-examples.json")["references"]!.AsArray();
         var mappings = new JsonObject();
         foreach (var name in Sorted(names))
         {
@@ -117,7 +118,7 @@ internal static class ToolUsageGenerator
         }
         var ids = Set(documents.Select(d => Text(d!["id"])));
         Require(mappings.All(p => Strings(p.Value!["documents"]).All(ids.Contains)), "Unknown source document mapping");
-        var library = Read(root, "reference/tool-examples/languages/catalog.json");
+        var library = Read(root, "content/reference/tool-examples/languages/catalog.json");
         var examplesList = library["examples"]!.AsArray();
         foreach (var pattern in patterns) examplesList.Add(Copy(pattern!));
         if (patterns.Count > 0)
@@ -138,14 +139,15 @@ internal static class ToolUsageGenerator
                 asset["content"] = content; asset["contentSha256"] = Hash(Encoding.UTF8.GetBytes(content));
             }
         }
-        var meta = Read(root, "reference/tool-examples/metadata.json"); var calls = Read(root, "reference/tool-examples/calls.json"); var sequences =
-            Read(root, "reference/tool-examples/sequences.json").AsArray();
+        var meta = Read(root, "content/reference/tool-examples/metadata.json"); var calls = Read(root, "content/reference/tool-examples/calls.json");
+        var sequences =
+            Read(root, "content/reference/tool-examples/sequences.json").AsArray();
         ValidateCoverage(data.Rosters, calls, data.Families["F00"].Tools); ValidateFoundation(root, calls, sequences);
         ValidateRetest(root, calls, sequences, meta);
-        ValidateSourceHints(root, Read(root, "reference/tool-catalog/EngineSourceExamples.json"));
+        ValidateSourceHints(root, Read(root, "content/reference/tool-catalog/EngineSourceExamples.json"));
         // The frozen engine examples stay comparison evidence; the served copy follows the same rule as the catalog examples:
         // it uses the maintained call-library arguments when they exist, and every declared input pattern must hold.
-        var engineSourceCalls = Read(root, "reference/tool-catalog/EngineSourceExamples.json");
+        var engineSourceCalls = Read(root, "content/reference/tool-catalog/EngineSourceExamples.json");
         foreach (var (name, row) in engineSourceCalls.AsObject().ToList())
         {
             if (row?["arguments"] is JsonObject sourceArguments)
@@ -156,7 +158,7 @@ internal static class ToolUsageGenerator
         var result = new JsonObject { ["schemaVersion"] = 2, ["scope"] = "Pinned Siemens source documents and project-authored MCP/programming examples. Per-release contracts are read from the running engine. Templates, complete sources and fragments are distinguished; native acceptance is separate.",
             ["sources"] = sources, ["documents"] = documents, ["tools"] = mappings,
             ["languages"] = Copy(library["languages"]!), ["examples"] = Copy(library["examples"]!),
-            ["engineSourceCalls"] = engineSourceCalls, ["engineSourceSequences"] = Read(root, "reference/tool-catalog/EngineSourceSequences.json"),
+            ["engineSourceCalls"] = engineSourceCalls, ["engineSourceSequences"] = Read(root, "content/reference/tool-catalog/EngineSourceSequences.json"),
             ["calls"] = calls, ["sequences"] = sequences };
         var guidanceRenames = Strings(data.EngineSource["foundationSourceNames"]).ToDictionary(name => name, name => data.Renames[name]);
         foreach (var p in meta.AsObject().Where(p => p.Key != "schemaVersion"))
@@ -196,7 +198,7 @@ internal static class ToolUsageGenerator
     }
     internal static void ValidateSourceHints(string root, JsonNode examples)
     {
-        var registrations = Read(root, "reference/tool-catalog/engine-source.json")["registrations"]!.AsObject();
+        var registrations = Read(root, "content/reference/tool-catalog/engine-source.json")["registrations"]!.AsObject();
         foreach (var (name, tool) in registrations)
             if (examples[name] is JsonObject example)
                 ValidateHints(example, tool!["parameters"]!.AsObject().Select(p => p.Key), "engine-source/" + name);

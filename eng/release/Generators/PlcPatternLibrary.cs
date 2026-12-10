@@ -29,8 +29,10 @@ internal sealed class PlcPatternLibrary
 
     private static PlcPatternLibrary LoadCore(string root)
     {
-        string directory = Path.Combine(root, "reference/plc-patterns");
-        var evidence = Read(root, "reference/plc-patterns/evidence.json");
+        // Pattern files name package paths (served text); a checkout keeps them under content/ (eng/release/package-map.json).
+        var map = PackageMap.Load(root);
+        string directory = Path.Combine(root, map.ToSource("reference/plc-patterns"));
+        var evidence = Read(root, map.ToSource("reference/plc-patterns/evidence.json"));
         Shape(evidence, ["schemaVersion", "rows"]);
         Require(evidence["schemaVersion"]!.GetValue<int>() == 1, "Unsupported pattern evidence schema");
         var library = new PlcPatternLibrary(evidence["rows"]!.AsArray());
@@ -51,7 +53,7 @@ internal sealed class PlcPatternLibrary
             var variantIds = new HashSet<string>(StringComparer.Ordinal);
             foreach (var variant in variants)
             {
-                ValidateVariant(root, id, variant!, rosters);
+                ValidateVariant(root, map, id, variant!, rosters);
                 string variantId = Text(variant!["id"]);
                 Require(variantIds.Add(variantId), "Duplicate pattern variant: " + id + "/" + variantId);
                 foreach (string release in Releases(variant))
@@ -71,7 +73,7 @@ internal sealed class PlcPatternLibrary
         return library;
     }
 
-    private static void ValidateVariant(string root, string id, JsonNode variant, JsonNode rosters)
+    private static void ValidateVariant(string root, PackageMap map, string id, JsonNode variant, JsonNode rosters)
     {
         Shape(variant, ["id", "kind", "cpuFamilies", "files", "contains", "instructions", "importSequence", "tools"], ["notReleased"]);
         string variantId = Nonempty(variant, "id");
@@ -135,8 +137,8 @@ internal sealed class PlcPatternLibrary
             Shape(file!, ["path", "encoding"]);
             string relative = Nonempty(file!, "path");
             string prefix = "reference/plc-patterns/" + id + "/";
-            string absolute = Path.GetFullPath(Path.Combine(root, relative));
-            string boundary = Path.GetFullPath(Path.Combine(root, prefix)).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            string absolute = Path.GetFullPath(Path.Combine(root, map.ToSource(relative)));
+            string boundary = Path.GetFullPath(Path.Combine(root, map.ToSource(prefix))).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
             Require(relative.StartsWith(prefix, StringComparison.Ordinal) && !relative.Contains('\\')
                 && !relative.Split('/').Contains("..") && absolute.StartsWith(boundary, StringComparison.OrdinalIgnoreCase)
                 && paths.Add(absolute) && File.Exists(absolute), "Pattern file outside directory, duplicate or missing: " + relative);

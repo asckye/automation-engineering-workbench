@@ -34,13 +34,13 @@
   },
   "release-tool": {
     "project": "tests/Release/TiaMcp.ReleaseTool.Tests/TiaMcp.ReleaseTool.Tests.csproj",
-    "minimumPassed": 854,
+    "minimumPassed": 858,
     "maximumSkipped": 0,
     "arguments": []
   },
   "kept-code": {
     "project": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
-    "minimumPassed": 5157,
+    "minimumPassed": 5160,
     "maximumSkipped": 0,
     "arguments": []
   },

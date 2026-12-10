@@ -45,7 +45,7 @@ public sealed class VciConnectTests
             if (scenario != "missing-before") Directory.CreateDirectory(folder);
             if (scenario is not ("empty" or "missing-before"))
             {
-                string examples = Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "reference", "tool-examples", "languages");
+                string examples = Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "content", "reference", "tool-examples", "languages");
                 File.Copy(Path.Combine(examples, "FB_LadStart.s7dcl"), Path.Combine(folder, stem + ".s7dcl"));
                 File.Copy(Path.Combine(examples, "FB_LadStart.s7res"), resource);
             }

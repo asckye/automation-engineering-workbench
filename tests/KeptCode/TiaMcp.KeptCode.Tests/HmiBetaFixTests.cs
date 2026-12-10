@@ -728,7 +728,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
         public void Both_example_profiles_use_Unified_roots_real_types_and_bound_faceplate_values()
         {
             string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-            var profiles = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "reference/tool-examples/calls.json")))!["profiles"]!.AsObject();
+            var profiles = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "content/reference/tool-examples/calls.json")))!["profiles"]!.AsObject();
             foreach (var profile in profiles)
             {
                 var tools = profile.Value!.AsObject();

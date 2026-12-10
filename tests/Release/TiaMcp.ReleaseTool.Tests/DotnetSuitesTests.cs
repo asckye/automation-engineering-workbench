@@ -133,8 +133,8 @@ public class DotnetSuitesTests
         foreach (var name in DotnetSuites.OfflineSuites)
         {
             int Minimum(JsonObject catalog, string name) => catalog[name]!["minimumPassed"]!.GetValue<int>();
-            Assert.Equal(5157, Minimum(windows, name));
-            Assert.Equal(5157, Minimum(linux, name));
+            Assert.Equal(5160, Minimum(windows, name));
+            Assert.Equal(5160, Minimum(linux, name));
             Assert.Equal(windows[name]!["arguments"]!.ToJsonString(), linux[name]!["arguments"]!.ToJsonString());
             Assert.Equal(0, windows[name]!["maximumSkipped"]!.GetValue<int>());
             Assert.Equal(0, linux[name]!["maximumSkipped"]!.GetValue<int>());

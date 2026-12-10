@@ -13,7 +13,7 @@ internal sealed class CatalogExampleFiles(string release, string fixtureRoot, st
 {
     internal static readonly string Repository = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
     internal static readonly string BlockXml = Path.Combine(Repository, "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/SimaticMl/17/MCP_RC_FC.xml");
-    private static readonly string Languages = Path.Combine(Repository, "reference/tool-examples/languages");
+    private static readonly string Languages = Path.Combine(Repository, "content/reference/tool-examples/languages");
     private static readonly string Tables = Path.Combine(Repository, "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/Fixtures/TableExchange");
     private string Tags => Path.Combine(Tables, release == "14sp1" ? "tags-v14sp1.xml" : "tags-v21.xml");
     private string Version => TiaVersionCatalog.Get(release).DisplayName;

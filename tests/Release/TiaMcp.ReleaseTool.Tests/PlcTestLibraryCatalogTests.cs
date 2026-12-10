@@ -22,7 +22,7 @@ public sealed class PlcTestLibraryCatalogTests
             Assert.Equal("FILE", new CatalogData(root).HostOnly["ManagePlcTestLibrary"]);
             Assert.Equal("host", TiaMcpServer.ModelContextProtocol.ToolExecution.Table["ManagePlcTestLibrary"]);
         }
-        var calls = CatalogJson.Read(root, "reference/tool-examples/calls.json");
+        var calls = CatalogJson.Read(root, "content/reference/tool-examples/calls.json");
         ToolUsageGenerator.ValidateFoundation(root, calls, new JsonArray());
         calls["profiles"]!["plc-foundation"]!["UnregisteredLibraryTool"] = new JsonObject { ["arguments"] = new JsonObject() };
         Assert.Throws<ReleaseException>(() => ToolUsageGenerator.ValidateFoundation(root, calls, new JsonArray()));

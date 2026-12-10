@@ -784,7 +784,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
     private static JsonObject Arguments(string name, string? action = null)
     {
         var root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(Path.GetDirectoryName(typeof(UnifiedPortAdmissionTests).Assembly.Location)!);
-        var source = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "reference/tool-examples/calls.json")))!;
+        var source = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "content/reference/tool-examples/calls.json")))!;
         var example = source["profiles"]!["full-engine"]![name]!;
         var arguments = example["arguments"]!.DeepClone().AsObject();
         if (action != null && name is "ExchangeUnifiedTags" or "ExchangeUnifiedScriptModules"

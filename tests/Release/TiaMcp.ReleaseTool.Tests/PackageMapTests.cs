@@ -69,7 +69,8 @@ public sealed class PackageMapTests
     {
         Assert.True(PackageMap.IsDevelopmentRoot(Root));
         var map = PackageMap.Load(Root);
-        Assert.Equal(new[] { ("content/templates/", "templates/"), ("content/hooks/", "hooks/"), ("content/plugin/", "plugin/") }, map.Rows);
+        Assert.Equal(new[] { ("content/templates/", "templates/"), ("content/hooks/", "hooks/"), ("content/plugin/", "plugin/"),
+            ("content/reference/", "reference/") }, map.Rows);
         var tracked = Repository.GitFiles(Root);
         Assert.Empty(map.Errors(tracked));
         var rules = DeliveryRules.Load(Root);

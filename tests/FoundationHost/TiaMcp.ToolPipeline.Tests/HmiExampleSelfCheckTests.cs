@@ -15,7 +15,7 @@ public sealed class HmiExampleSelfCheckTests
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(root.FullName, "CLAUDE.md"))) root = root.Parent ?? throw new Exception("Repository not found.");
-        var directory = Path.Combine(root.FullName, "reference/tool-examples");
+        var directory = Path.Combine(root.FullName, "content/reference/tool-examples");
         // Parse every maintained example file, even when it has no calls for this release.
         var files = Directory.GetFiles(directory, "*.json", SearchOption.AllDirectories)
             .ToDictionary(p => Path.GetRelativePath(directory, p).Replace('\\', '/'), p => JsonNode.Parse(File.ReadAllText(p))!);

@@ -12,7 +12,7 @@ public sealed class ServedUsageExampleTests
     [Theory, InlineData("14sp1", "write"), InlineData("19", "write"), InlineData("20", "read"), InlineData("21", "read")]
     public void Served_drive_example_uses_the_native_parameter_view_for_its_release(string release, string source)
     {
-        var calls = JsonNode.Parse(File.ReadAllText(Path.Combine(Repository.FindRoot(), "reference", "tool-examples", "calls.json")))!;
+        var calls = JsonNode.Parse(File.ReadAllText(Path.Combine(Repository.FindRoot(), "content", "reference", "tool-examples", "calls.json")))!;
         var args = ToolUsageCatalog.ReleaseArguments(calls, Tool, release, calls["profiles"]!["plc-foundation"]![Tool]!["arguments"]!);
         Assert.Equal(source, (string?)args["source"]);
         Assert.Null(ReleaseCapabilityQuery.Problem(Tool, release, args));
@@ -74,7 +74,7 @@ public sealed class ServedUsageExampleTests
     {
         const string release = "14sp1";
         string root = Repository.FindRoot();
-        var calls = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "reference", "tool-examples", "calls.json")))!;
+        var calls = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "content", "reference", "tool-examples", "calls.json")))!;
         var source = calls["profiles"]!["plc-foundation"]![Tool]!;
         var minimal = new JsonObject {
             ["calls"] = new JsonObject {

@@ -117,7 +117,7 @@ public sealed class CanonicalParameterRound2Tests
     public void Machine_csv_examples_pass_runtime_alias_validation()
     {
         string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        var calls = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "reference/tool-examples/calls.json")))!["profiles"]!.AsObject();
+        var calls = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "content/reference/tool-examples/calls.json")))!["profiles"]!.AsObject();
         foreach (var profile in calls)
         {
             var row = profile.Value!["ManageMachineDescription"]!;
@@ -135,7 +135,7 @@ public sealed class CanonicalParameterRound2Tests
     {
         using var fixture = new Fixture(release);
         string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        var profiles = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "reference/tool-examples/calls.json")))!["profiles"]!.AsObject();
+        var profiles = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "content/reference/tool-examples/calls.json")))!["profiles"]!.AsObject();
         foreach (var profile in profiles)
             foreach (var row in profile.Value!.AsObject())
             {

@@ -133,7 +133,7 @@ internal static partial class MergeCheck
     // Worker inputs select the worker checks and the adapter-diagnostics and engine-harness suites (both read the eight-release table).
     internal static bool WorkerChange(bool wide, string[] changes) => wide || changes.Any(path =>
         new[] { "src/PlcWorker", "src/WorkerChannel", "src/Adapters", "src/Adapters.Contracts", "src/ToolPipeline", "src/FoundationHost",
-            "src/Shared", "src/Host", "src/Core", "eng/msbuild", "reference/tool-catalog", "reference/tool-examples", "eng/native-call-weaver",
+            "src/Shared", "src/Host", "src/Core", "eng/msbuild", "content/reference/tool-catalog", "content/reference/tool-examples", "eng/native-call-weaver",
             "tests/FoundationHost/TiaMcp.Engine.Native.Tests", "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks",
             "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests" }.Any(dir => Under(path, dir))
         || path is "scripts/checks/Test-ToolUsage.py" or "scripts/checks/tool_usage_checks.py"

@@ -42,9 +42,10 @@ public sealed class FoundationCoverageRegressionTests
     public void Foundation_usage_examples_keep_source_extensions_ascii_and_separate_reviewed_operations()
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
-        while (root != null && !File.Exists(Path.Combine(root.FullName, "reference/tool-examples/calls.json"))) root = root.Parent;
+        while (root != null && !File.Exists(Path.Combine(root.FullName, "content/reference/tool-examples/calls.json"))) root = root.Parent;
         Assert.NotNull(root);
-        var calls = JsonNode.Parse(File.ReadAllText(Path.Combine(root!.FullName, "reference/tool-examples/calls.json")))!["profiles"]!["plc-foundation"]!;
+        var calls = JsonNode.Parse(File.ReadAllText(Path.Combine(root!.FullName, "content/reference/tool-examples/calls.json")))!
+            ["profiles"]!["plc-foundation"]!;
         foreach (var name in new[] { "PlanPlcExternalSourceImport", "ImportPlcExternalSource", "GenerateBlocksFromExternalSource", "DeletePlcExternalSource" })
         {
             var row = calls[name]!;
@@ -55,7 +56,7 @@ public sealed class FoundationCoverageRegressionTests
             else Assert.NotNull(row["execution"]?["arguments"]?["expectedPlanHash"]);
             if (name is "GenerateBlocksFromExternalSource" or "DeletePlcExternalSource") Assert.Equal("FC_Add.scl", (string?)row["arguments"]?["externalSourceName"]);
         }
-        var sequence = JsonNode.Parse(File.ReadAllText(Path.Combine(root.FullName, "reference/tool-examples/sequences.json")))!.AsArray()
+        var sequence = JsonNode.Parse(File.ReadAllText(Path.Combine(root.FullName, "content/reference/tool-examples/sequences.json")))!.AsArray()
             .Single(s => (string?)s?["id"] == "sequence/plc-scl-block-foundation")!;
         foreach (var operation in new[] { "ImportPlcExternalSource", "GenerateBlocksFromExternalSource", "DeletePlcExternalSource" })
         {

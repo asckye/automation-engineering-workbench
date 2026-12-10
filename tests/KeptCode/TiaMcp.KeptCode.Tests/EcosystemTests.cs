@@ -129,6 +129,24 @@ namespace TiaMcp.Engine.Tests
             Assert.Equal("fixture", guidance["commit"]!.GetValue<string>());
         }
 
+        // EcosystemFiles reads the guides by package path through BundleLayout.RequirePath: content/ in a checkout.
+        [Fact]
+        public void Guidance_reads_the_checkout_copy_under_content_and_reports_it_when_missing()
+        {
+            Put(scratch, "manifest/package-manifest.json"); Put(scratch, "eng/release/package-map.json");
+            Put(scratch, "content/reference/siemens-openness/skills/blocks/SKILL.md", "Fixture guidance");
+            Put(scratch, "content/reference/siemens-openness/UPSTREAM.json", "{\"commit\":\"checkout\"}");
+            Put(scratch, "reference/siemens-openness/skills/stray/SKILL.md", "Stray root copy");
+            var guidance = EcosystemFiles.Guidance(scratch, "", "", 0, 100);
+            Assert.Equal("checkout", guidance["commit"]!.GetValue<string>());
+            Assert.Equal("blocks/SKILL.md", Assert.Single(guidance["documents"]!.AsArray())!["id"]!.GetValue<string>());
+            File.Delete(At(scratch, "content/reference/siemens-openness/UPSTREAM.json"));
+            Put(scratch, "reference/siemens-openness/UPSTREAM.json", "{\"commit\":\"stray\"}");
+            Assert.Equal(At(scratch, "content/reference/siemens-openness/UPSTREAM.json"),
+                Assert.Throws<TiaMcp.Core.Protocol.Locations.BundleResourceUnavailableException>(
+                () => EcosystemFiles.Guidance(scratch, "", "", 0, 100)).Resource);
+        }
+
         public void Dispose() { if (Directory.Exists(scratch)) Directory.Delete(scratch, true); }
     }
 }

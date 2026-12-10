@@ -59,6 +59,6 @@
     <Compile Include="../../../src/Adapters.Contracts/Legacy/PortalErrorCode.cs" />
     <Compile Include="../../../src/Adapters.Contracts/Legacy/PortalException.cs" />
     <None Include="../../FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/SimaticMl/17/MCP_RC_FC.xml" Link="MCP_RC_FC.xml" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../../reference/tool-examples/languages/FC_Add_SD.s7dcl" Link="FC_Add_SD.s7dcl" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../content/reference/tool-examples/languages/FC_Add_SD.s7dcl" Link="FC_Add_SD.s7dcl" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

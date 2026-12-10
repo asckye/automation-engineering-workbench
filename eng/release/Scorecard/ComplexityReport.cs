@@ -76,7 +76,7 @@ internal static class ComplexityReport
                 paths = files.StandardOutput.Split('\0', StringSplitOptions.RemoveEmptyEntries);
             }
             paths = paths.Where(path => path.EndsWith(".cs", StringComparison.Ordinal) &&
-                !path.StartsWith("third_party/", StringComparison.Ordinal) && !path.StartsWith("reference/", StringComparison.Ordinal) &&
+                !path.StartsWith("third_party/", StringComparison.Ordinal) && !path.StartsWith("content/reference/", StringComparison.Ordinal) &&
                 !path.StartsWith("archive/", StringComparison.Ordinal)).Distinct();
             var rows = paths.Where(path => File.Exists(Path.Combine(root, path))).SelectMany(path =>
             {

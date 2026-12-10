@@ -10,7 +10,7 @@ using Xunit;
 public sealed class ServedExampleRowsTests
 {
     private static string Root => TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-    internal static JsonObject Calls => JsonNode.Parse(File.ReadAllText(Path.Combine(Root, "reference/tool-examples/calls.json")))!.AsObject();
+    internal static JsonObject Calls => JsonNode.Parse(File.ReadAllText(Path.Combine(Root, "content/reference/tool-examples/calls.json")))!.AsObject();
     internal static JsonObject? MaintainedOverrides(JsonObject calls, string name, string release)
         => calls["releaseArguments"]?[name]?.AsArray().SingleOrDefault(row =>
             row!["releases"]!.AsArray().Any(value => (string?)value == release))?["arguments"]!.AsObject();
@@ -200,7 +200,7 @@ public sealed class ServedExampleRowsTests
     [Fact]
     public void Example_library_holds_no_test_run_values()
     {
-        string directory = Path.Combine(Root, "reference/tool-examples");
+        string directory = Path.Combine(Root, "content/reference/tool-examples");
         var files = Directory.GetFiles(directory, "*.json").Concat(Directory.GetFiles(Path.Combine(directory, "languages"), "*"));
         foreach (string file in files)
         {

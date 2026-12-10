@@ -818,8 +818,8 @@ def validate_output(tool):
 
 
 def current_parameters(root):
-    frozen = json.loads((root / 'reference/tool-catalog/engine-source.json').read_text(encoding='utf-8'))
-    renames = json.loads((root / 'reference/tool-catalog/v3-v4-renames.json').read_text(encoding='utf-8'))
+    frozen = json.loads((root / 'content/reference/tool-catalog/engine-source.json').read_text(encoding='utf-8'))
+    renames = json.loads((root / 'content/reference/tool-catalog/v3-v4-renames.json').read_text(encoding='utf-8'))
     params = {('full-engine', renames.get(name, name)): {key: row.get('value') for key, row in tool['parameters'].items()}
               for name, tool in frozen['registrations'].items()}
     host_tools = (root / 'src/Host/Pipeline/McpServer.Worker.cs').read_text(encoding='utf-8-sig')

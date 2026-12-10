@@ -16,7 +16,7 @@ public sealed class NoSessionLockSources
         string root = Repository.FindRoot(AppContext.BaseDirectory);
         string[] names = { "RequiresSessionReset", "requiresSessionReset", "SESSION_RESET_REQUIRED",
             "BlockReadsAfterUncertain", "requiresTiaRestart" };
-        foreach (string directory in new[] { "src", "reference" })
+        foreach (string directory in new[] { "src", "content/reference" })
         foreach (string file in Directory.EnumerateFiles(Path.Combine(root, directory), "*", SearchOption.AllDirectories)
             .Where(file => !file.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj")))
         {

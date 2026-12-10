@@ -355,7 +355,7 @@ public sealed class StaticPolicyTests
     [InlineData("third_party/SiemensOpcUaModelled/LICENSE.md", "SiemensOpcUaModelled-LICENSE.md")]
     [InlineData("third_party/eido-import-planner/LICENSE", "Eido-LICENSE.txt")]
     [InlineData("third_party/tia-openness-studio/LICENSE", "TiaOpennessStudio-LICENSE.txt")]
-    [InlineData("reference/siemens-code-snippets/LICENSE.md", "SiemensCodeSnippets-LICENSE.md")]
+    [InlineData("content/reference/siemens-code-snippets/LICENSE.md", "SiemensCodeSnippets-LICENSE.md")]
     public void ShippedLicensesMatchSources(string source, string copy) => Assert.Equal(Source(source), Source("docs/licenses/" + copy));
 
     [Fact]

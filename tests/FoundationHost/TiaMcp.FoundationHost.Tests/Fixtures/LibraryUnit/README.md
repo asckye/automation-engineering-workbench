@@ -8,7 +8,7 @@ file or contains guideline text.
 - [UDT_CylinderLimits.udt](UDT_CylinderLimits.udt) is a text PLC data type source (`TYPE ... END_TYPE`).
 - [FB_Cylinder.scl](FB_Cylinder.scl), [FC_ValveOut.scl](FC_ValveOut.scl), [FB_LineReader.scl](FB_LineReader.scl),
   [FB_Station.scl](FB_Station.scl) and [FB_Feeder.scl](FB_Feeder.scl) are text SCL sources in the layout of the
-  [FB_DelayPulse source example](../../../../../reference/tool-examples/languages/FB_DelayPulse.scl). Each file states its purpose in
+  [FB_DelayPulse source example](../../../../../content/reference/tool-examples/languages/FB_DelayPulse.scl). Each file states its purpose in
   its opening comment: a pure candidate with a nested PLC data type and a system timer, an FC writing `%Q0.0`, an FB reading
   `"DB_Global".x`, a near candidate calling the impure FC, and a block whose callee and PLC data type are not exported.
 - [Couplings/](Couplings/) holds coupling cases that the tests copy one at a time.

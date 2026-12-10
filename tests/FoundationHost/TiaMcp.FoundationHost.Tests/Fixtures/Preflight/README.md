@@ -1,6 +1,6 @@
 # Offline import preflight fixtures
 
-- [FC_Add.scl](FC_Add.scl) is a copy of the [SCL function example](../../../../../reference/tool-examples/languages/FC_Add.scl).
+- [FC_Add.scl](FC_Add.scl) is a copy of the [SCL function example](../../../../../content/reference/tool-examples/languages/FC_Add.scl).
 - [FC_AddBroken.scl](FC_AddBroken.scl) adds an unclosed `IF` and an assignment using `=` to that function.
 - [MCP_RC_FB.xml](MCP_RC_FB.xml) is the [V17 SimaticML FB export](../SimaticMl/17/MCP_RC_FB.xml).
 - [MCP_RC_FB_Copy.xml](MCP_RC_FB_Copy.xml) renames the exported FB and keeps its original number.

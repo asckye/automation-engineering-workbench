@@ -146,7 +146,8 @@ internal static class RepositoryChecks
 
     internal static List<string> ProductNames(string root, IEnumerable<string> names)
     {
-        string[] historical = ["manifest/contracts/", "manifest/history/", "manifest/publication-", "docs/releases/", "docs/archive/", "docs/development/evidence/", "reference/siemens-openness/", "reference/siemens-code-snippets/", "third_party/"];
+        string[] historical = ["manifest/contracts/", "manifest/history/", "manifest/publication-", "docs/releases/", "docs/archive/", "docs/development/evidence/",
+            "content/reference/siemens-openness/", "content/reference/siemens-code-snippets/", "third_party/"];
         string[] evidence = ["CHANGELOG.md", "manifest/ecosystem-validation.json"];
         string[] extensions = [".cs", ".csproj", ".props", ".targets", ".ps1", ".psm1", ".py", ".md", ".json", ".yml", ".yaml", ".config", ".bat", ".cmd", ".sh", ".toml", ".xml", ".xaml", ".svg"];
         var oldEngine = "TiaMcp" + "Server"; var oldLauncher = "TiaMcp" + "Configurator";

@@ -39,5 +39,5 @@ S4a 有 6 × 8 × 2 = 96 行。每行唯一键为 `pattern`、`variant`、`relea
 提供记录包括每版每家族的 availability、实测版本、日期、包和验证边界；PLC 运行行为仍为 NOT RUN。
 全部 NOT RUN 时不添加语言或示例，生成的 `ToolUsageData.json` 保持原字节。
 
-VM 导入与证据记录步骤见[真机测试手册](../../docs/manuals/real-machine-testing.md#工具示例库)，
-待验收范围见[真机台账](../../docs/reference/real-machine-ledger.md)。
+VM 导入与证据记录步骤见[真机测试手册](../../../docs/manuals/real-machine-testing.md#工具示例库)，
+待验收范围见[真机台账](../../../docs/reference/real-machine-ledger.md)。

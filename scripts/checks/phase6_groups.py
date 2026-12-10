@@ -35,13 +35,13 @@ def additions(task, release=None):
 
 @lru_cache(maxsize=1)
 def _generator():
-    return json.loads((ROOT / 'reference/tool-catalog/phase6-groups.json').read_text('utf-8-sig'))
+    return json.loads((ROOT / 'content/reference/tool-catalog/phase6-groups.json').read_text('utf-8-sig'))
 
 
 def renames():
     """3.x name -> V4 name for every current name (unchanged names map to themselves)."""
-    table = json.loads((ROOT / 'reference/tool-catalog/v3-v4-renames.json').read_text('utf-8-sig'))
-    table.update({name: name for name in json.loads((ROOT / 'reference/tool-catalog/new-v4-tools.json').read_text('utf-8-sig'))})
+    table = json.loads((ROOT / 'content/reference/tool-catalog/v3-v4-renames.json').read_text('utf-8-sig'))
+    table.update({name: name for name in json.loads((ROOT / 'content/reference/tool-catalog/new-v4-tools.json').read_text('utf-8-sig'))})
     return table
 
 

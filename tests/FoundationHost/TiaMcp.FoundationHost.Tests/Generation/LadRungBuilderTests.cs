@@ -506,7 +506,7 @@ public sealed class LadRungBuilderTests
     [InlineData("plc-foundation")][InlineData("full-engine")]
     public async Task MaintainedRungExampleFitsBothRegistrations(string profile)
     {
-        var example = Parse(File.ReadAllText(Path.Combine(Root, "reference/tool-examples/calls.json")))
+        var example = Parse(File.ReadAllText(Path.Combine(Root, "content/reference/tool-examples/calls.json")))
             ["profiles"]![profile]!["BuildPlcLadFcBlock"]!["operations"]!["rung"]!["arguments"]!.AsObject();
         McpServerTool tool = profile == "plc-foundation"
             ? new FoundationV4Tool(new OfflineLadderTool("BuildPlcLadFcBlock", "ladFcBlockJson"), "21")

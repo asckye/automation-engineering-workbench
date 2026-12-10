@@ -13,6 +13,8 @@ namespace TiaMcp.ReleaseTool.Tests;
 public sealed class PlcPatternLibraryTests
 {
     private static string Root => Repository.FindRoot();
+    // Pattern files name package paths; the checkout (and the checkout fixture) keeps them under content/.
+    private static string Checkout(string root, string package) => PackageMap.Load(root).ToSource(package);
 
     [Fact]
     public void Real_library_has_six_sources_and_one_not_run_row_per_required_cell()
@@ -68,7 +70,7 @@ public sealed class PlcPatternLibraryTests
         fixture.SaveEvidence(evidence);
         Assert.Empty(PlcPatternLibrary.Served(fixture.Root));
 
-        string path = Path.Combine(fixture.Root, "reference/plc-patterns/" + id + "/pattern.json");
+        string path = Path.Combine(fixture.Root, "content/reference/plc-patterns/" + id + "/pattern.json");
         var pattern = JsonNode.Parse(File.ReadAllText(path))!;
         var variant = Assert.Single(pattern["variants"]!.AsArray(), v => Text(v!["id"]) == variantId)!;
         foreach (var instruction in variant["instructions"]!.AsArray())
@@ -108,7 +110,7 @@ public sealed class PlcPatternLibraryTests
     [Fact]
     public void Analog_scaling_declares_both_fault_limits_and_bypasses_scaling_with_a_substitute()
     {
-        string source = Source(Root, "reference/plc-patterns/analog-scaling/PatAnalogScaling.scl");
+        string source = Source(Root, "content/reference/plc-patterns/analog-scaling/PatAnalogScaling.scl");
         Assert.Contains("WireBreakBelow : Real := -100.0;", source);
         Assert.Contains("OverflowAtOrAbove : Real := 32767.0;", source);
         Assert.Contains("SubstituteValue : Real := 0.0;", source);
@@ -127,7 +129,7 @@ public sealed class PlcPatternLibraryTests
     [Fact]
     public void Sequence_station_holds_extension_during_work_and_prioritizes_loss_of_position()
     {
-        string source = Source(Root, "reference/plc-patterns/sequence-station/PatSequenceStation.scl");
+        string source = Source(Root, "content/reference/plc-patterns/sequence-station/PatSequenceStation.scl");
         Assert.Contains("#Extend := (#State.Step = 10) OR (#State.Step = 20);", source);
         Assert.Contains("#Work := (#State.Step = 20);", source);
         Assert.Contains("#Retract := (#State.Step = 30);", source);
@@ -141,7 +143,7 @@ public sealed class PlcPatternLibraryTests
             + "            END_IF;", source);
         Assert.True(source.IndexOf("IF NOT #Extended THEN", StringComparison.Ordinal)
             < source.IndexOf("#Extend :=", StringComparison.Ordinal));
-        var pattern = Read(Root, "reference/plc-patterns/sequence-station/pattern.json");
+        var pattern = Read(Root, "content/reference/plc-patterns/sequence-station/pattern.json");
         Assert.Contains(Strings(pattern["notesZhCn"]), n => n.Contains("单稳态阀", StringComparison.Ordinal)
             && n.Contains("双稳态阀", StringComparison.Ordinal));
     }
@@ -149,7 +151,7 @@ public sealed class PlcPatternLibraryTests
     [Fact]
     public void Star_delta_requires_released_feedback_and_latches_timed_mismatches_before_stopping_outputs()
     {
-        string source = Source(Root, "reference/plc-patterns/star-delta/PatStarDelta.scl");
+        string source = Source(Root, "content/reference/plc-patterns/star-delta/PatStarDelta.scl");
         Assert.Contains("StarFeedback : Bool;", source);
         Assert.Contains("DeltaFeedback : Bool;", source);
         Assert.Contains("FeedbackLimit : Time := T#500ms;", source);
@@ -178,10 +180,10 @@ public sealed class PlcPatternLibraryTests
     [Fact]
     public void Modbus_ports_use_the_same_hardware_identifier_type_and_remain_unverified()
     {
-        var pattern = Read(Root, "reference/plc-patterns/modbus-rtu-master/pattern.json");
+        var pattern = Read(Root, "content/reference/plc-patterns/modbus-rtu-master/pattern.json");
         foreach (var variant in pattern["variants"]!.AsArray())
         {
-            string source = Source(Root, Text(Assert.Single(variant!["files"]!.AsArray())!["path"]));
+            string source = Source(Root, Checkout(Root, Text(Assert.Single(variant!["files"]!.AsArray())!["path"])));
             Assert.Contains("    Port : PORT;", source);
             Assert.Contains("PORT := #Port,", source);
             Assert.All(variant["instructions"]!.AsArray(), i => {
@@ -210,7 +212,7 @@ public sealed class PlcPatternLibraryTests
         var embedded = Assert.Single(usage["examples"]!.AsArray(), e => Text(e!["id"]) == "pattern/start-stop")!;
         var file = Assert.Single(embedded["files"]!.AsArray())!;
         Assert.Equal(Hash(Encoding.UTF8.GetBytes(Text(file["content"]))), Text(file["contentSha256"]));
-        Assert.Equal(File.ReadAllText(Path.Combine(Root, Text(file["path"]))), Text(file["content"]));
+        Assert.Equal(File.ReadAllText(Path.Combine(Root, Checkout(Root, Text(file["path"])))), Text(file["content"]));
     }
 
     [Theory]
@@ -291,7 +293,7 @@ public sealed class PlcPatternLibraryTests
     public void Invalid_scl_source_is_refused(string mutation)
     {
         using var fixture = new Fixture();
-        string path = Path.Combine(fixture.Root, "reference/plc-patterns/start-stop/PatStartStop.scl");
+        string path = Path.Combine(fixture.Root, "content/reference/plc-patterns/start-stop/PatStartStop.scl");
         string source = File.ReadAllText(path);
         switch (mutation)
         {
@@ -332,7 +334,7 @@ public sealed class PlcPatternLibraryTests
     {
         using var fixture = new Fixture();
         string id = mutation.StartsWith("instruction", StringComparison.Ordinal) ? "timers-ton-tof-tp" : "start-stop";
-        string path = Path.Combine(fixture.Root, "reference/plc-patterns/" + id + "/pattern.json");
+        string path = Path.Combine(fixture.Root, "content/reference/plc-patterns/" + id + "/pattern.json");
         var pattern = JsonNode.Parse(File.ReadAllText(path))!;
         var variant = pattern["variants"]![0]!;
         switch (mutation)
@@ -408,7 +410,7 @@ public sealed class PlcPatternLibraryTests
         var evidence = fixture.Evidence();
         foreach (var row in evidence["rows"]!.AsArray().Where(r => Text(r!["pattern"]) == "timers-ton-tof-tp")) Fixture.Verify(row!.AsObject());
         fixture.SaveEvidence(evidence);
-        string path = Path.Combine(fixture.Root, "reference/plc-patterns/timers-ton-tof-tp/pattern.json");
+        string path = Path.Combine(fixture.Root, "content/reference/plc-patterns/timers-ton-tof-tp/pattern.json");
         var pattern = JsonNode.Parse(File.ReadAllText(path))!;
         var instructions = pattern["variants"]![0]!["instructions"]!.AsArray();
         foreach (var instruction in instructions)
@@ -439,11 +441,11 @@ public sealed class PlcPatternLibraryTests
         var fcNumbers = new List<int>();
         foreach (var row in LadderPatterns())
         {
-            var pattern = Read(Root, "reference/plc-patterns/" + (string)row[0] + "/pattern.json");
+            var pattern = Read(Root, "content/reference/plc-patterns/" + (string)row[0] + "/pattern.json");
             var variant = Assert.Single(pattern["variants"]!.AsArray(), v => Text(v!["id"]) == "lad")!;
             var files = variant["files"]!.AsArray();
-            var db = Read(Root, Text(Assert.Single(files, f => Text(f!["path"]).EndsWith(".db.json", StringComparison.Ordinal))!["path"]));
-            var fc = Read(Root, Text(Assert.Single(files, f => Text(f!["path"]).EndsWith(".rung.json", StringComparison.Ordinal))!["path"]));
+            var db = Read(Root, Checkout(Root, Text(Assert.Single(files, f => Text(f!["path"]).EndsWith(".db.json", StringComparison.Ordinal))!["path"])));
+            var fc = Read(Root, Checkout(Root, Text(Assert.Single(files, f => Text(f!["path"]).EndsWith(".rung.json", StringComparison.Ordinal))!["path"])));
             dbNumbers.Add(db["dbNumber"]!.GetValue<int>());
             fcNumbers.Add(fc["blockNumber"]!.GetValue<int>());
         }
@@ -456,7 +458,7 @@ public sealed class PlcPatternLibraryTests
     [Fact]
     public void Ladder_timers_keep_independent_presets_and_scl_output_names()
     {
-        const string directory = "reference/plc-patterns/timers-ton-tof-tp/lad/";
+        const string directory = "content/reference/plc-patterns/timers-ton-tof-tp/lad/";
         var db = Read(Root, directory + "PatTimers.db.json");
         var fc = Read(Root, directory + "PatTimers.rung.json");
         var settings = db["staticMembers"]!.AsArray().Where(m => m!["startValue"] != null).ToArray();
@@ -482,7 +484,7 @@ public sealed class PlcPatternLibraryTests
     [MemberData(nameof(LadderPatterns))]
     public void Ladder_inputs_build_v21_state_db_and_fc_with_rungs_and_validate_official_xsd(string id)
     {
-        var pattern = Read(Root, "reference/plc-patterns/" + id + "/pattern.json");
+        var pattern = Read(Root, "content/reference/plc-patterns/" + id + "/pattern.json");
         var variant = Assert.Single(pattern["variants"]!.AsArray(), v => Text(v!["id"]) == "lad")!;
         Assert.Equal(new[] { "S7-1200", "S7-1500" }, Strings(variant["cpuFamilies"]));
         Assert.Contains("V21 only", Text(variant["importSequence"]));
@@ -554,11 +556,11 @@ public sealed class PlcPatternLibraryTests
     public void Invalid_ladder_inputs_are_rejected_before_any_evidence_can_serve_them(string mutation)
     {
         using var fixture = new Fixture();
-        string metadataPath = Path.Combine(fixture.Root, "reference/plc-patterns/timers-ton-tof-tp/pattern.json");
+        string metadataPath = Path.Combine(fixture.Root, "content/reference/plc-patterns/timers-ton-tof-tp/pattern.json");
         var metadata = JsonNode.Parse(File.ReadAllText(metadataPath))!;
         var variant = Assert.Single(metadata["variants"]!.AsArray(), v => Text(v!["id"]) == "lad")!;
-        string dbPath = Path.Combine(fixture.Root, Text(variant["files"]![0]!["path"]));
-        string rungPath = Path.Combine(fixture.Root, Text(variant["files"]![1]!["path"]));
+        string dbPath = Path.Combine(fixture.Root, Checkout(fixture.Root, Text(variant["files"]![0]!["path"])));
+        string rungPath = Path.Combine(fixture.Root, Checkout(fixture.Root, Text(variant["files"]![1]!["path"])));
         var db = JsonNode.Parse(File.ReadAllText(dbPath))!;
         var block = JsonNode.Parse(File.ReadAllText(rungPath))!;
         var rung = block["networks"]![0]!["rung"]!;
@@ -585,25 +587,45 @@ public sealed class PlcPatternLibraryTests
         }
     }
 
+    [Fact]
+    public void Library_reads_its_package_paths_from_content_in_a_checkout_and_from_the_root_when_installed()
+    {
+        string expected = PlcPatternLibrary.Load(Root).Patterns.ToJsonString();
+        Assert.Contains("\"reference/plc-patterns/start-stop/PatStartStop.scl\"", expected, StringComparison.Ordinal);
+        using (var checkout = new Fixture()) Assert.Equal(expected, PlcPatternLibrary.Load(checkout.Root).Patterns.ToJsonString());
+        using (var installed = new Fixture(installed: true)) Assert.Equal(expected, PlcPatternLibrary.Load(installed.Root).Patterns.ToJsonString());
+        // A checkout reads only content/: a copy left at the package path is not the library.
+        using var stray = new Fixture();
+        string content = Path.Combine(stray.Root, "content/reference/plc-patterns/start-stop/PatStartStop.scl");
+        string package = Path.Combine(stray.Root, "reference/plc-patterns/start-stop/PatStartStop.scl");
+        Directory.CreateDirectory(Path.GetDirectoryName(package)!); File.Move(content, package);
+        Assert.Throws<ReleaseException>(() => PlcPatternLibrary.Load(stray.Root));
+    }
+
     private sealed class Fixture : IDisposable
     {
         public string Root { get; } = Path.Combine(PlcPatternLibraryTests.Root, "bin-build", "plc-pattern-tests", Guid.NewGuid().ToString("N"));
-        public Fixture()
+        // A checkout fixture keeps the library under content/ next to the package map; an installed one at its package path.
+        public Fixture(bool installed = false)
         {
-            string source = Path.Combine(PlcPatternLibraryTests.Root, "reference/plc-patterns");
+            string source = Path.Combine(PlcPatternLibraryTests.Root, "content/reference/plc-patterns");
+            string folder = installed ? "reference/plc-patterns" : "content/reference/plc-patterns";
             foreach (string file in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
             {
-                string target = Path.Combine(Root, "reference/plc-patterns", Path.GetRelativePath(source, file));
+                string target = Path.Combine(Root, folder, Path.GetRelativePath(source, file));
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!); File.Copy(file, target);
             }
-            Directory.CreateDirectory(Path.Combine(Root, "manifest"));
-            File.Copy(Path.Combine(PlcPatternLibraryTests.Root, "manifest/version-tools.json"), Path.Combine(Root, "manifest/version-tools.json"));
+            foreach (string file in installed ? new[] { "manifest/version-tools.json" } : new[] { "manifest/version-tools.json", PackageMap.MapPath })
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(Root, file))!);
+                File.Copy(Path.Combine(PlcPatternLibraryTests.Root, file), Path.Combine(Root, file));
+            }
         }
-        public JsonNode Evidence() => Read(Root, "reference/plc-patterns/evidence.json");
+        public JsonNode Evidence() => Read(Root, "content/reference/plc-patterns/evidence.json");
         public IEnumerable<JsonObject> StartStopRows(JsonNode evidence) => evidence["rows"]!.AsArray()
             .Where(r => Text(r!["pattern"]) == "start-stop" && Text(r["variant"]) == "scl").Select(r => r!.AsObject());
         public void SaveEvidence(JsonNode evidence) => File
-            .WriteAllText(Path.Combine(Root, "reference/plc-patterns/evidence.json"), Encode(evidence), new UTF8Encoding(false));
+            .WriteAllText(Path.Combine(Root, "content/reference/plc-patterns/evidence.json"), Encode(evidence), new UTF8Encoding(false));
         public void VerifyStartStop()
         {
             var evidence = Evidence(); foreach (var row in StartStopRows(evidence)) Verify(row); SaveEvidence(evidence);

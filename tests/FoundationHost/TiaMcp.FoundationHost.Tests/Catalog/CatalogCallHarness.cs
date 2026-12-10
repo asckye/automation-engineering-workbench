@@ -114,7 +114,8 @@ internal sealed class CatalogCallHarness : IDisposable
             case "CleanupStagedImportFiles" when ((string?)args["batchId"])?.StartsWith('<') == true:
                 var store = new ImportStagingStore(root, release, Worker.StagingOwner!);
                 var staged = store.Stage([new StagedTextFile { FileName = "FC_Add.scl", Kind = "scl",
-                    Content = File.ReadAllText(Path.Combine(CatalogExampleFiles.Repository, "reference/tool-examples/languages/FC_Add.scl")) }], dryRun: false);
+                    Content = File.ReadAllText(Path.Combine(CatalogExampleFiles.Repository, "content/reference/tool-examples/languages/FC_Add.scl")) }],
+                dryRun: false);
                 args["batchId"] = staged["batchId"]!.DeepClone();
                 break;
             case "DownloadPlc" when ((string?)args["targetIpAddress"])?.StartsWith('<') == true:

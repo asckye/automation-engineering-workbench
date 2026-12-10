@@ -16,7 +16,7 @@ public sealed class HardwareManagementValidationTests
     public void Catalog_registration_matches_the_declared_signature_and_ordered_parameters()
     {
         string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        var entry = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "reference/tool-catalog/engine-source.json")))!
+        var entry = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "content/reference/tool-catalog/engine-source.json")))!
             ["registrations"]!["ManageHardwareObject"]!;
         var registered = entry["parameters"]!.AsObject();
         var method = typeof(Host.HardwareManagementTools).GetMethod("ManageHardwareObjectV4")!;

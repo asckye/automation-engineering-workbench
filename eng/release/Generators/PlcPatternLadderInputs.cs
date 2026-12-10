@@ -14,10 +14,12 @@ internal static class PlcPatternLadderInputs
     {
         var documents = new List<XDocument>();
         var inputs = new List<JsonNode>();
+        // Variant files name package paths; a checkout keeps them under content/ (eng/release/package-map.json).
+        var map = PackageMap.Load(root);
         foreach (var file in variant["files"]!.AsArray())
         {
             string path = Text(file!["path"]);
-            byte[] bytes = File.ReadAllBytes(Path.Combine(root, path));
+            byte[] bytes = File.ReadAllBytes(Path.Combine(root, map.ToSource(path)));
             Require(Text(file["encoding"]) == "ASCII" && bytes.All(b => b < 128 && b != 13 && b != 9),
                 "LAD inputs need ASCII without BOM, LF and no tabs: " + path);
             string json = System.Text.Encoding.ASCII.GetString(bytes);

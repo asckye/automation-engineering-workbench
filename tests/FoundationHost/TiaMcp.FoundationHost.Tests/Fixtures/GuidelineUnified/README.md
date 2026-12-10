@@ -10,4 +10,4 @@ guideline text.
   an `await` or only a comment, which must stay silent.
 
 The tests also copy `legacy-leftovers.js` and `unified-clean.js` from [Migration](../Migration/README.md) and the
-[ReadActualValue script example](../../../../../reference/tool-examples/languages/ReadActualValue.hmi.js) into a temporary directory.
+[ReadActualValue script example](../../../../../content/reference/tool-examples/languages/ReadActualValue.hmi.js) into a temporary directory.

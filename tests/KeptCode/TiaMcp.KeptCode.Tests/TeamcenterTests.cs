@@ -52,7 +52,7 @@ namespace TiaMcp.Engine.Tests
         public void Every_dataset_example_operation_passes_the_request_rule(string profile, string operation)
         {
             string root = Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-            var row = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "reference/tool-examples/calls.json")))!
+            var row = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "content/reference/tool-examples/calls.json")))!
                 ["profiles"]![profile]!["ManageTeamcenterDataset"]!;
             var args = row["arguments"]!.DeepClone().AsObject();
             foreach (var pair in row["operations"]![operation]!["arguments"]!.AsObject()) args[pair.Key] = pair.Value?.DeepClone();
