@@ -15995,6 +15995,58 @@
           "identifier": "TiaMcp.Updater.Tests.UpdaterTests/Relocated_schemas_replace_legacy_paths_and_roll_back( ):bef04e024a0ce6c806bfa453d098c61fc4dfc0c6063c3d7f76492f6578080ea4:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-6A-2",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056) and plan row ARCH-6A (6A-2): reference/ moved to content/reference/; the nine items re-read the same files from the checkout path content/reference/ (assertions unchanged in strength), the PLC pattern test maps package paths through PackageMap.ToSource and still compares the same file, the PackageMap rows assertion gains the reference row with 75 more pinned package paths, and the kept-code minimum pin rises 5157 -> 5160 (tightening). Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Generation/ExtractComponentLibraryToolTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ExtractComponentLibraryToolTests/Tool_is_registered_on_all_eight_releases_and_absent_from_lite( ):a046e811d55bf7492bd2861f06de41aea5bddb27ebfe9fe35bffd72ed7ea8eb4:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/PlcExchange/DocumentImportTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "DocumentImportTests/Run( Action < bool , string > Check ):263ceeac4e3c49496d4fd07709389b8794c3c805109c344bbe46bbca09e9881e:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/DotnetSuitesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.DotnetSuitesTests/KeptSuiteKeepsItsDefineAndPlatformGates( ):30dc2ba35e3b8a4cf533eae38a62e04a56b4f469b9450674d176adb4251e0075:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/DotnetSuitesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.DotnetSuitesTests/KeptSuiteKeepsItsDefineAndPlatformGates( ):a05de9b19c2df6448d7ab61a9cd2f54792437445c6a3510913d7f295e84685ba:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PackageMapTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PackageMapTests/Real_tree_maps_its_delivered_files_to_the_pinned_package_paths( ):76fe82b1a9c0e7d524f7b179111d11d9d4ec70311e0c43437dd01b36e2800e70:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PlcPatternLibraryTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PlcPatternLibraryTests/Fully_verified_variant_is_embedded_with_availability_and_native_scope( ):83abe55b879027145304ec0025cf30eac7fd1c5de64e8159d294edba5625e4a5:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepSlimTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepSlimTests/WorkerChecksKeepNativeSafetyUsageAndCampaignInputs( string path , bool selected ):859682f771272913b8e41282a4c6d5a81625a2a51706d947f8f0db9f7d54e267:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/StaticPolicyTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.StaticPolicyTests/ShippedLicensesMatchSources( string source , string copy ):ff0e53dd9ff81bfc23531cc5ff5b30751988efee8d9f3516f7fd5bf150229536:1"
+        },
+        {
+          "path": "tests/Updater/TiaMcp.Updater.Tests/UpdaterTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Updater.Tests.UpdaterTests/Relocated_schemas_replace_legacy_paths_and_roll_back( ):1b506822ca3af14ac12beb9caedf2f45b675f9294c974d2d7a2a4ad11d0a821b:1"
+        }
+      ]
     }
   ]
 }
