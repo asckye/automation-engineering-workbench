@@ -129,22 +129,22 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 |---|---:|---:|
 | `operator-host` | 68 | 0 |
 | `generation-planning` | 260 | 0 |
-| `generation-model` | 129 | 0 |
-| `release-tool` | 818 | 0 |
+| `generation-model` | 329 | 0 |
+| `release-tool` | 832 | 0 |
 | `kept-code` | 5,155 | 0 |
 | `version-policy` | 10 | 0 |
 | `write-guard` | 8 | 0 |
 | `crash-evidence` | 7 | 0 |
 | `updater` | 47 | 0 |
-| `foundation` | 27,813 | 1 |
-| `foundation-api` | 28,805 | 1 |
+| `foundation` | 27,861 | 1 |
+| `foundation-api` | 28,896 | 1 |
 | `software-read` | 258 | 0 |
 | `special-export-shape` | 12 | 0 |
 | `device-add` | 116 | 0 |
 | `hardware-catalog` | 57 | 0 |
 | `diagnostic-membership` | 10 | 0 |
 | `prompt-registration` | 195 | 0 |
-| `adapter-contracts` | 1,850 | 0 |
+| `adapter-contracts` | 1,895 | 0 |
 | `adapter-diagnostics` | 166 | 0 |
 | `worker-channel` | 275 | 0 |
 | `tool-pipeline` | 191 | 0 |
@@ -152,9 +152,9 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `shared-pipeline` | 6 | 0 |
 | `worker-robustness` | 570 | 0 |
 | `shared-lifecycle` | 6 | 0 |
-| `source-contracts` | 155 | 0 |
-| `workbench-control-protocol` | 94 | 0 |
-| `workbench-control` | 96 | 0 |
+| `source-contracts` | 287 | 0 |
+| `workbench-control-protocol` | 114 | 0 |
+| `workbench-control` | 182 | 0 |
 | `workbench-control-host` | 98 | 0 |
 | `mcp-panel` | 48 | 0 |
 | `workbench-vci-prefill` | 63 | 0 |
@@ -164,7 +164,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `shared-lifecycle-plc` | 46 | 0 |
 | `worker-progress-foundation` | 3 | 0 |
 | `studio-core` | 553 | 0 |
-| `studio-gui` | 1,692 | 4 |
+| `studio-gui` | 2,899 | 4 |
 | `configuration-page` | 517 | 0 |
 
 ### 保留检查的执行位置

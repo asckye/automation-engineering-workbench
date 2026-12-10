@@ -23,7 +23,9 @@ public sealed class ConfigurationPageChecks
     public void Bundle(CheckRow row) => row.Verify();
 
     public static IEnumerable<object[]> Rows() => CheckSuite.Run("configuration page",
-        (check, skip) => OnSta(() => TiaMcpConfigurator.Tests.Run(check, skip, Output("test-output"))));
+        (check, skip) => OnSta(() => TiaMcpConfigurator.Tests.Run(check, skip,
+            // A fresh folder per run, so "both modes render" sees only this run's captures.
+            Path.Combine(Output("test-output"), "run-" + Guid.NewGuid().ToString("N")))));
 
     public static IEnumerable<object[]> BundleRows() => CheckSuite.Run("bundle configuration",
         check => OnSta(() => TiaMcpConfigurator.Tests.RunBundle(check,
