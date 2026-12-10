@@ -15961,6 +15961,18 @@
           "identifier": "TiaMcp.Updater.Tests.UpdaterTests/Update_check_finds_the_packaged_host_root_for_every_release( string release ):94ae91bbf8685c0f5f470a4c8ae94fa27f49804e4d98e541e36b124f6cc94e45:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-TAIL-1a",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056) and plan row ARCH-TAIL-1 (TAIL-1a, cross-review 2026-12-09): the session-reset observer count rises from 4 to 5 because the Teamcenter adapter is now dropped on reset; the original four observers keep their assertions and the new one is asserted by name, so the check is tighter. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/OpennessSessionContextTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.OpennessSessionContextTests/Hmi_token_and_pages_live_on_the_hmi_facade_and_reset_first_and_fourth( ):ffa478559099b552ad1a649b3a650cc05de6459b66294fe37ec7172b13dbdd44:1"
+        }
+      ]
     }
   ]
 }
