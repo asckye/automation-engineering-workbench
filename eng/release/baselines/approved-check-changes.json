@@ -13885,6 +13885,53 @@
           "identifier": "TiaMcp.SourceContracts.Tests.ProjectLifecycleSources/Disconnect_passes_the_portal_ownership_flags_to_the_disconnect_state( ):dbc7a3d57b3bac78b7de27dfc30a7e58318522eb18452b801f8313bdb7ea19ed:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-4E-2",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056), step 4E-2 (the eight src/Adapters/V*/Adapter.*.csproj and Release.props become one parameterised src/Adapters/TiaMcp.Adapter.csproj). AdapterSourceClosureTests still evaluates eight distinct release keys and now also pins the assembly name per release; MergeCheckTests rows map V*/ paths to the single project, Adapter.Common.targets and src/Adapters/Policy (also :419 V20/changed.cs) with the same Table/Wide selection; PrepareTests reads the single project (release key, no AdapterApi, exactly one first TiaReleases.props import); StaticPolicyTests renames the per-adapter test to one evaluation per release key with eight distinct keys. Adapter DLLs, worker executables and native coverage are byte-identical on all eight releases. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Adapters/AdapterSourceClosureTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "AdapterSourceClosureTests/CheckEvaluatedCompileItems( string src , string [  ] files , string [  ] primitives , Action < bool , string > check ):21c6b3202ca5fcaba450ed73d574e14006e130052781b90f19e132f186d08a06:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/AdapterChangesBuildEightReleasesAndSelectSourceReaders( string path ):9451074b67dd9733c61db6adc15aaae353c1ef39d1098afb385a2daa04d16983:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/ReleaseMatrixAndTraversalChangesBuildEveryRelease( string path , bool wide ):1c286197f54f732d3f567b9b9ff41705790c6c021b96eb57ebd04a761a6375d7:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/ReleaseMatrixAndTraversalChangesBuildEveryRelease( string path , bool wide ):c3bafa63f0f9459e43330f4944b01edefeaeae752b673847a120886ba67cc3b4:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepareTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepareTests/ReleaseMatrixKeysAndSdkFoldersMatchTheWorkerCatalog( ):701ceb07a2dd562a2ad88346132e75d90e8f91b047599d5581aa2a2ca4faf05f:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepareTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepareTests/ReleaseMatrixKeysAndSdkFoldersMatchTheWorkerCatalog( ):cd84a849f5ebafd90d1d482480b075ceec65cf6723e778613c3d3033c0244afb:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepareTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepareTests/ReleaseMatrixKeysAndSdkFoldersMatchTheWorkerCatalog( ):f74a3addf53338e7a6bf3be1581fd586c6140e8155707a7e84ad534d5dee8eba:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/StaticPolicyTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.StaticPolicyTests/TiaFeatureCasesEvaluateEveryTraversalAdapterOnceWithoutProperties( ):82e49ba5276885b4abae479ba24dff8433df4f602b6b90a484341c9c54b63214"
+        }
+      ]
     }
   ]
 }
