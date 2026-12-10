@@ -7,7 +7,6 @@
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <DefineConstants>$(DefineConstants);TIA_GENERATION_PLANNER</DefineConstants>
-    <DefineConstants>$(DefineConstants);TIA_BUNDLE_LAYOUT_PUBLIC</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/WorkerRequestIdentity.cs" Link="Shared/WorkerRequestIdentity.cs" />
