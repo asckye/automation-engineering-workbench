@@ -268,7 +268,7 @@ public sealed partial class ProjectPageInteractionTests
                 UnifiedDesktopTests.ClickControl(window.ToastAction);
                 Assert.True(atlas.Running);
                 Assert.Equal(service.Requests[1].BlockPaths.Where(path => path != protectedPath), service.Requests[2].BlockPaths);
-                string html = Path.Combine(McpOperatorFixture.RepositoryRoot, "tests", "FoundationHost", "TiaMcp.Engine.Tests",
+                string html = Path.Combine(McpOperatorFixture.RepositoryRoot, "tests", "KeptCode", "TiaMcp.KeptCode.Tests",
                     "Fixtures", "PlcRender", "Parts", "BoxParts.xml.html");
                 foreach (bool folder in new[] { false, true })
                 {
@@ -294,7 +294,7 @@ public sealed partial class ProjectPageInteractionTests
             var service = new AtlasAttempts();
             ToastNotice? toast = null;
             var opened = new List<string>();
-            string html = Path.Combine(McpOperatorFixture.RepositoryRoot, "tests", "FoundationHost", "TiaMcp.Engine.Tests",
+            string html = Path.Combine(McpOperatorFixture.RepositoryRoot, "tests", "KeptCode", "TiaMcp.KeptCode.Tests",
                 "Fixtures", "PlcRender", "Parts", "BoxParts.xml.html");
             using var atlas = new Views.AtlasPresentation(model, service, path =>
             {

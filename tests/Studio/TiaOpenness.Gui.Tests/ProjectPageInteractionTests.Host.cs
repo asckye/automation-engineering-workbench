@@ -85,7 +85,7 @@ public sealed partial class ProjectPageInteractionTests
                 toolbar.ExportMenuButton.ContextMenu.IsOpen = false;
                 Assert.True(service.Request!.SingleBlock);
                 Assert.Equal(main.Path, Assert.Single(service.Request.BlockPaths));
-                string html = Path.Combine(McpOperatorFixture.RepositoryRoot, "tests", "FoundationHost", "TiaMcp.Engine.Tests",
+                string html = Path.Combine(McpOperatorFixture.RepositoryRoot, "tests", "KeptCode", "TiaMcp.KeptCode.Tests",
                     "Fixtures", "PlcRender", "Parts", "BoxParts.xml.html");
                 service.Completion.SetResult(new Services.Stubs.AtlasResult(html, null));
                 WpfContext.Drain();

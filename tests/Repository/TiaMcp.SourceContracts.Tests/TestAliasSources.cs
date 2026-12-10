@@ -97,7 +97,10 @@ public sealed class TestAliasSources
     };
 
     // Directories that hold test sources without a project of their own: linked helpers and the root of a project family.
-    private static readonly string[] SharedTestRoots = ["tests/Shared", "tests/Studio", "tests/FoundationHost/TiaMcp.Engine.Native.Tests"];
+    // Only tests/Shared holds helper folders; the other two roots exempt their own loose files, not their sub-folders.
+    private static readonly string[] SharedTestRoots = ["tests/Shared"];
+
+    private static readonly string[] LooseTestRoots = ["tests/Studio", "tests/FoundationHost/TiaMcp.Engine.Native.Tests"];
 
     private static readonly string[] RetiredTestFolders =
         ["tests/FoundationHost/TiaMcp.Engine.Tests", "tests/FoundationHost/TiaMcp.Engine.PlcExchange.Tests", "tests/FoundationHost/Windows"];
@@ -111,13 +114,19 @@ public sealed class TestAliasSources
             .GroupBy(pair => pair.Alias, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.Select(pair => pair.Path).Order(StringComparer.Ordinal).ToArray());
 
+    // Aliases as an attribute or as a child element, on a project, assembly or package reference.
+    private static readonly Regex ReferenceElement = new(
+        @"<(?:ProjectReference|Reference|PackageReference)\b(?:[^>]*/>|[^>]*>.*?</(?:ProjectReference|Reference|PackageReference)>)",
+        RegexOptions.Singleline | RegexOptions.CultureInvariant);
+
     private static string[] AliasDeclarations() =>
         new[] { "src", "tests", "eng" }.SelectMany(directory => Files(directory, "*.csproj", "*.props", "*.targets"))
-            .SelectMany(path => Regex.Matches(File.ReadAllText(Path.Combine(Root, path)), @"<(?:ProjectReference|Reference)\b[^>]*>").Select(element =>
+            .SelectMany(path => ReferenceElement.Matches(File.ReadAllText(Path.Combine(Root, path))).Select(element =>
             {
-                var include = Regex.Match(element.Value, "\\bInclude=\"([^\"]*)\"");
-                var aliases = Regex.Match(element.Value, "\\bAliases=\"([^\"]*)\"");
-                return (Path: path, Include: include.Groups[1].Value.Replace('\\', '/'), Aliases: aliases.Success ? aliases.Groups[1].Value : null);
+                var include = Regex.Match(element.Value, "\\b(?:Include|Update)=\"([^\"]*)\"");
+                var aliases = Regex.Match(element.Value, "\\bAliases=\"([^\"]*)\"|<Aliases>([^<]*)</Aliases>");
+                return (Path: path, Include: include.Groups[1].Value.Replace('\\', '/'),
+                    Aliases: aliases.Success ? aliases.Groups[1].Success ? aliases.Groups[1].Value : aliases.Groups[2].Value : null);
             }).Where(reference => reference.Aliases is not null)
             .SelectMany(reference => reference.Aliases!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Where(alias => alias != "global").Select(alias =>
@@ -155,7 +164,8 @@ public sealed class TestAliasSources
     public void Every_test_folder_with_sources_belongs_to_a_project_or_is_a_listed_shared_root()
     {
         var orphans = Files("tests", "*.cs").Select(path => path[..path.LastIndexOf('/')]).Distinct(StringComparer.Ordinal)
-            .Where(directory => !SharedTestRoots.Any(shared => directory == shared || directory.StartsWith(shared + "/", StringComparison.Ordinal)))
+            .Where(directory => !LooseTestRoots.Contains(directory) && !SharedTestRoots.Any(shared =>
+                directory == shared || directory.StartsWith(shared + "/", StringComparison.Ordinal)))
             .Where(directory =>
             {
                 // A project must sit in the folder or in an ancestor below tests/<area>.
