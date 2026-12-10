@@ -40,8 +40,8 @@ The earlier round descriptions below record the provenance and historical
 geometry checks; their byte-identical statements apply to those earlier rounds.
 
 The ten HTML files in this directory are generated from the ten tracked block XML inputs under
-`templates/mcp-full-e2e-verify/plc/blocks`, `templates/mcp-full-e2e-verify/plc/blocks`, and
-`templates/plc/block-xml/DB_HMI_Interface.xml`. The golden filename encodes its
+`content/templates/mcp-full-e2e-verify/plc/blocks`, `content/templates/mcp-full-e2e-verify/plc/blocks`, and
+`content/templates/plc/block-xml/DB_HMI_Interface.xml`. The golden filename encodes its
 repository-relative input path. Only the absolute source path inside the HTML is
 replaced with that relative path; SVG, text, whitespace and all other HTML bytes
 remain unchanged. `PlcProgramRendererTests.Repository_samples_match_generated_html_goldens`
@@ -49,7 +49,7 @@ renders each original XML again and compares the complete HTML.
 
 Provenance: these are repository-maintained cookbook/import test inputs. The four
 LAD files in the full-E2E template are copies of the cookbook inputs, as documented
-in `templates/mcp-full-e2e-verify/README.md`. Their engineering/version metadata is
+in `content/templates/mcp-full-e2e-verify/README.md`. Their engineering/version metadata is
 preserved. Repository history does not establish which files were exported by a
 native TIA session, with a release-specific export log and original artifact hash.
 Do not treat an `Engineering version="V21"` field as native export verification.

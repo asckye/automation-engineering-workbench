@@ -145,7 +145,7 @@ public sealed class CanonicalParameterRound3Tests
     {
         using var fixture = new Fixture(release);
         string repository = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        var store = new StandardPackageStore(Path.Combine(repository, "templates", "standards"), Path.Combine(fixture.Root, "packages"));
+        var store = new StandardPackageStore(Path.Combine(repository, "content", "templates", "standards"), Path.Combine(fixture.Root, "packages"));
         var package = store.Load("tiamcp.basic", "1.0.0");
         var machine = JsonNode.Parse(System.Text.Encoding.UTF8.GetString(package.ReadFile("examples/machine.json")))!;
         machine["target"]!["release"] = release;

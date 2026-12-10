@@ -4,13 +4,17 @@ namespace TiaMcp.ReleaseTool;
 
 internal static class DocumentationLinks
 {
-    internal static string? AnchorError(string source, string target)
+    internal static string? AnchorError(string source, string target) => AnchorError(source, target, null);
+
+    // locate maps a link's file part to the file to read (RepositoryChecks resolves package paths kept under content/).
+    internal static string? AnchorError(string source, string target, Func<string, string>? locate)
     {
         target = Uri.UnescapeDataString(target.Trim('<', '>'));
         if (Regex.IsMatch(target, @"\A[\w+.-]+:") || !target.Contains('#')) return null;
         var parts = target.Split('#', 2);
         if (parts[1].Length == 0) return null;
-        var path = parts[0].Length == 0 ? source : Path.GetFullPath(Path.Combine(Path.GetDirectoryName(source)!, parts[0]));
+        var path = parts[0].Length == 0 ? source
+            : locate?.Invoke(parts[0]) ?? Path.GetFullPath(Path.Combine(Path.GetDirectoryName(source)!, parts[0]));
         if (!File.Exists(path) || !path.EndsWith(".md", StringComparison.OrdinalIgnoreCase)) return null;
         var text = File.ReadAllText(path);
         var anchors = Regex.Matches(text, "<(?:a|[hH][1-6])\\s+[^>]*?(?:id|name)=[\"']([^\"']+)[\"']")

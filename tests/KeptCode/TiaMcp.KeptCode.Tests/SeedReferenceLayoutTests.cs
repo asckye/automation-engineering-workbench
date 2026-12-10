@@ -20,7 +20,7 @@ public sealed class SeedReferenceLayoutTests
         {
             string manifest = Path.Combine(root, "manifest.json");
             string donors = Directory.CreateDirectory(Path.Combine(fixture, "donors")).FullName;
-            File.Copy(Path.Combine(repo, "templates", "mcp-full-e2e-verify", "plc", "blocks", filename), Path.Combine(donors, filename));
+            File.Copy(Path.Combine(repo, "content", "templates", "mcp-full-e2e-verify", "plc", "blocks", filename), Path.Combine(donors, filename));
             File.WriteAllText(manifest, """{"plcBlocksDir":"../donors"}""");
             var refusal = Assert.Throws<AdapterPreconditionException>(() => SeedReferenceLayout.Read(root, "21", null));
             Assert.Equal(SeedReferenceLayout.Condition, refusal.Condition);

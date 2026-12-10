@@ -1,7 +1,7 @@
 # Table exchange fixtures
 
 `tags-v14sp1.xml` and `tags-v21.xml` extend the import-tested layout in
-`templates/mcp-full-e2e-verify/import/MCP_E2E_Tags.xml` with scalar access flags,
+`content/templates/mcp-full-e2e-verify/import/MCP_E2E_Tags.xml` with scalar access flags,
 multilingual comments, user and system constants, and unrelated content to preserve.
 They are synthetic SimaticML fixtures, not native exports.
 

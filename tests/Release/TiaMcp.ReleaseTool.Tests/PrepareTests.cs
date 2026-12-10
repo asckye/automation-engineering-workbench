@@ -255,7 +255,7 @@ public sealed class PrepareTests
         var context = Context(tree.Root);
         Prepare.GenerateManifests(context);
         tree.Write(Path.GetRelativePath(tree.Root, Path.Combine(context.StageDirectory, "templates/project-blueprints/full_plc_hmi_project.json")),
-            File.ReadAllText(Path.Combine(StaticCheckVectorTests.Root, "templates/project-blueprints/full_plc_hmi_project.json")));
+            File.ReadAllText(Path.Combine(StaticCheckVectorTests.Root, "content/templates/project-blueprints/full_plc_hmi_project.json")));
         tree.Write(Path.GetRelativePath(tree.Root, Path.Combine(context.StageDirectory, "runtime/test.dll")), "TiaMcpTestPolicy");
         tree.Write(Path.GetRelativePath(tree.Root, Path.Combine(context.StageDirectory, "runtime/Siemens.Engineering.dll")), "SDK");
         tree.Write(Path.GetRelativePath(tree.Root, Path.Combine(context.StageDirectory, "TEST-PACKAGE.txt")), "test");

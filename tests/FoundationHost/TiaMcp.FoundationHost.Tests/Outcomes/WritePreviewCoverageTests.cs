@@ -667,7 +667,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         {
             string file = Path.Combine(root, "Screen.xml");
             File.Copy(Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
-                "templates", "mcp-full-e2e-verify", "import", "MCP_E2E_Tags.xml"), file);
+                "content", "templates", "mcp-full-e2e-verify", "import", "MCP_E2E_Tags.xml"), file);
             var args = new { importPath = file };
             CallToolResult Unexpected() => throw new InvalidOperationException("No native operation may run.");
             var preview = Host.RunWritePreview("ImportHmiScreen", true, args, Unexpected);
@@ -1636,7 +1636,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
             Assert.Equal("PRECONDITION_FAILED", (string?)empty["error"]?["code"]);
             Assert.Equal("seed-reference-layout", (string?)empty["error"]?["details"]?["condition"]);
             string unrelated = Path.Combine(root, "MCPVerify_FC_LAD.xml");
-            File.Copy(Path.Combine(repo, "templates/mcp-full-e2e-verify/plc/blocks/MCPVerify_FC_LAD.xml"), unrelated);
+            File.Copy(Path.Combine(repo, "content/templates/mcp-full-e2e-verify/plc/blocks/MCPVerify_FC_LAD.xml"), unrelated);
             foreach (bool preview in new[] { true, false })
             {
                 var error = Call(preview, new string('0', 64))["error"]!;
@@ -1686,7 +1686,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
             // These previews read caller bytes but never invoke the native format parser.
             // Use the maintained tag table unless the preview validates a specific document kind.
             string xml = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
-                "templates", "mcp-full-e2e-verify", "import", "MCP_E2E_Tags.xml");
+                "content", "templates", "mcp-full-e2e-verify", "import", "MCP_E2E_Tags.xml");
             if (tool is "ImportTechnologyObject" or "ImportTechnologyObjectsFromDirectory")
             {
                 xml = Path.Combine(root, "MCP_B5_Axis.xml");
@@ -1710,7 +1710,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
                     if (tool == "SeedProjectFromReference")
                     {
                         string source = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
-                            "templates/mcp-full-e2e-verify/plc/blocks/MCPVerify_FC_LAD.xml");
+                            "content/templates/mcp-full-e2e-verify/plc/blocks/MCPVerify_FC_LAD.xml");
                         string blocks = Directory.CreateDirectory(Path.Combine(root, "plc", "blocks")).FullName;
                         File.Copy(source, Path.Combine(blocks, Path.GetFileName(source)), overwrite: true);
                     }

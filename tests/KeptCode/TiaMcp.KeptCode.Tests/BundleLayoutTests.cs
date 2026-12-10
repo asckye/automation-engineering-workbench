@@ -146,6 +146,43 @@ namespace TiaOpenness.Shared.Tests
             Assert.Throws<ArgumentException>(() => BundleLayout.RequirePath(scratch, "../outside"));
         }
 
+        [Fact]
+        public void Installed_root_reads_package_folders_at_the_root()
+        {
+            Bundle(scratch);
+            string output = Output(scratch, "runtime/v21");
+            Output(scratch, "templates/standards"); Put(scratch, "hooks/hooks.json"); Put(scratch, "plugin/skill/SKILL.md");
+            Assert.False(BundleLayout.IsDevelopmentRoot(scratch));
+            Assert.Equal(At(scratch, "templates"), BundleLayout.RequireResource(BundleResource.Templates, output, scratch));
+            Assert.Equal(At(scratch, "templates"), BundleLayout.FindResourceForStudio(BundleResource.Templates, output, scratch));
+            Assert.Equal(At(scratch, "templates/standards"), BundleLayout.RequirePath(scratch, "templates/standards", true));
+            Assert.Equal(At(scratch, "hooks/hooks.json"), BundleLayout.RequirePath(scratch, "hooks/hooks.json"));
+            Assert.Equal(At(scratch, "plugin/skill/SKILL.md"), BundleLayout.ResolvePath(scratch, "plugin/skill/SKILL.md"));
+        }
+
+        [Fact]
+        public void Development_root_reads_package_folders_from_content()
+        {
+            Bundle(scratch); Put(scratch, "TiaPortalOpenness.slnx"); Put(scratch, "manifest/delivery.json");
+            Output(scratch, "content/templates/standards"); Put(scratch, "content/hooks/hooks.json"); Put(scratch, "content/plugin/skill/SKILL.md");
+            Put(scratch, "templatesX/file.json");
+            string output = Output(scratch, "src/FoundationHost/bin/Debug/net10.0");
+            Assert.True(BundleLayout.IsDevelopmentRoot(scratch));
+            Assert.Equal(At(scratch, "content/templates"), BundleLayout.RequireResource(BundleResource.Templates, output, scratch));
+            Assert.Equal(At(scratch, "content/templates"), BundleLayout.FindResource(BundleResource.Templates, output, scratch));
+            Assert.Equal(At(scratch, "content/templates"), BundleLayout.FindResourceForStudio(BundleResource.Templates, output, scratch));
+            Assert.Equal(At(scratch, "content/templates/standards"), BundleLayout.RequirePath(scratch, "templates/standards", true));
+            Assert.Equal(At(scratch, "content/hooks/hooks.json"), BundleLayout.RequirePath(scratch, "hooks\\hooks.json"));
+            Assert.Equal(At(scratch, "content/plugin/skill/SKILL.md"), BundleLayout.RequirePath(scratch, "plugin/skill/SKILL.md"));
+            Assert.Equal(At(scratch, "templatesX/file.json"), BundleLayout.RequirePath(scratch, "templatesX/file.json"));
+            Assert.Equal(At(scratch, "manifest/delivery.json"), BundleLayout.RequirePath(scratch, "manifest/delivery.json"));
+            // A checkout never falls back to a stray root copy of a package folder.
+            Put(scratch, "hooks/other.json");
+            Assert.Equal(At(scratch, "content/hooks/other.json"),
+                Assert.Throws<BundleResourceUnavailableException>(() => BundleLayout.RequirePath(scratch, "hooks/other.json")).Resource);
+            Assert.Throws<ArgumentException>(() => BundleLayout.RequirePath(scratch, "templates/../../../outside"));
+        }
+
         [Theory]
         [InlineData("help", "--bundle-root", "relative")]
         [InlineData("--bundle-root")]

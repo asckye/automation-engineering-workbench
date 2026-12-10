@@ -99,7 +99,7 @@ public sealed class TechnologyImportOverwriteTests
     {
         using var fixture = new ImportFixture("20");
         string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        File.Copy(Path.Combine(root, "templates", "mcp-full-e2e-verify", "import", "MCP_E2E_Tags.xml"), Path.Combine(fixture.Directory, "Tags.xml"));
+        File.Copy(Path.Combine(root, "content", "templates", "mcp-full-e2e-verify", "import", "MCP_E2E_Tags.xml"), Path.Combine(fixture.Directory, "Tags.xml"));
         var result = fixture.Tools.ImportTechnologyObjectsFromDirectoryV4("PLC_1", "", fixture.Directory).StructuredContent!;
         Assert.False((bool?)result["ok"]);
         Assert.Empty(fixture.Requests);

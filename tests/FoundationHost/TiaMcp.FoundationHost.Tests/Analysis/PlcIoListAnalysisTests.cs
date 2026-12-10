@@ -280,7 +280,7 @@ public sealed class PlcIoListAnalysisTests
 
         private void WriteTags(string path)
         {
-            var source = Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "templates/mcp-full-e2e-verify/import/MCP_E2E_Tags.xml");
+            var source = Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "content/templates/mcp-full-e2e-verify/import/MCP_E2E_Tags.xml");
             var document = XDocument.Load(source);
             // Synthetic 501-tag fixture for the JSON row limit and the complete workbook.
             if (ManyRows)

@@ -230,7 +230,8 @@ namespace TiaMcp.Engine.Tests
             var repository = new DirectoryInfo(AppContext.BaseDirectory);
             while (repository != null && !File.Exists(Path.Combine(repository.FullName, "Version.props"))) repository = repository.Parent;
             Assert.NotNull(repository);
-            var inputs = Directory.GetFiles(Path.Combine(repository!.FullName, "templates/mcp-full-e2e-verify/plc/blocks"), "*LAD*.xml").OrderBy(p => p, StringComparer.Ordinal).ToArray();
+            var inputs = Directory.GetFiles(Path.Combine(repository!.FullName, "content/templates/mcp-full-e2e-verify/plc/blocks"), "*LAD*.xml")
+                .OrderBy(p => p, StringComparer.Ordinal).ToArray();
             Assert.Equal(4, inputs.Length);
             string exports = Directory.CreateDirectory(Path.Combine(root, "catalog")).FullName;
             foreach (string input in inputs) File.Copy(input, Path.Combine(exports, Path.GetFileName(input)));
@@ -304,7 +305,7 @@ namespace TiaMcp.Engine.Tests
                     ? "templates/plc/block-xml/" + fileName.Substring("templates_plc_block-xml_".Length)
                     : "templates/mcp-full-e2e-verify/plc/blocks/" + fileName.Substring("templates_mcp-full-e2e-verify_plc_blocks_".Length);
                 relative = relative.Substring(0, relative.Length - ".html".Length);
-                string input = Path.GetFullPath(Path.Combine(repository.FullName, relative));
+                string input = Path.GetFullPath(Path.Combine(repository.FullName, "content", relative));
                 string output = Output("golden-" + index++ + ".html");
                 var result = PlcProgramRenderer.Write(input, output, false, "21");
                 Assert.True(result.Ok, result.Error?.Message);
@@ -552,7 +553,7 @@ namespace TiaMcp.Engine.Tests
         public void Cookbook_comparisons_not_and_math_use_their_ladder_presentation()
         {
             var drawings = new[] { "MCPVerify_FB_LAD_v3", "MCPVerify_FC_LAD", "MCPVerify_FC_LAD_v2" }
-                .SelectMany(n => Svgs(RenderFixture("templates/mcp-full-e2e-verify/plc/blocks/" + n + ".xml", out _))).ToArray();
+                .SelectMany(n => Svgs(RenderFixture("content/templates/mcp-full-e2e-verify/plc/blocks/" + n + ".xml", out _))).ToArray();
             var comparisons = drawings.SelectMany(s => s.Descendants().Where(e => (string?)e.Attribute("class") == "compare")).ToArray();
             Assert.Equal(new[] { "<", ">", "==", "<>", "<=", ">=" }, comparisons.Select(n => n.Elements().Single(e => (string?)e.Attribute("class") == "symbol-mark").Value));
             foreach (var node in comparisons)

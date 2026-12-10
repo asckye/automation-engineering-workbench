@@ -171,7 +171,7 @@ namespace TiaMcp.Updater.Tests
             foreach (string path in developmentFiles)
                 Assert.False(fixture.Exists(path));
             Assert.Equal(File.ReadAllText(Path.Combine(Fixture.FindRepositoryRoot(), relocated)), fixture.Text(relocated));
-            Assert.Equal(File.ReadAllText(Path.Combine(Fixture.FindRepositoryRoot(), "hooks/hooks.json")), fixture.Text("hooks/hooks.json"));
+            Assert.Equal(File.ReadAllText(Path.Combine(Fixture.FindRepositoryRoot(), "content/hooks/hooks.json")), fixture.Text("hooks/hooks.json"));
             Assert.Equal(0, fixture.Run(rollback: true));
             Assert.Equal(before.OrderBy(row => row.Key), fixture.CurrentInventory().OrderBy(row => row.Key));
         }
@@ -536,7 +536,7 @@ namespace TiaMcp.Updater.Tests
             string rules = File.ReadAllText(Path.Combine(FindRepositoryRoot(), "scripts/operations/delivery-files.json"));
             add("scripts/operations/delivery-files.json", rules);
             add("reference/schemas/standards/v1/package.schema.json", File.ReadAllText(Path.Combine(FindRepositoryRoot(), "reference/schemas/standards/v1/package.schema.json")));
-            add("hooks/hooks.json", File.ReadAllText(Path.Combine(FindRepositoryRoot(), "hooks/hooks.json")));
+            add("hooks/hooks.json", File.ReadAllText(Path.Combine(FindRepositoryRoot(), "content/hooks/hooks.json")));
             using var document = JsonDocument.Parse(rules);
             foreach (var item in document.RootElement.GetProperty("requiredFiles").EnumerateArray())
             {

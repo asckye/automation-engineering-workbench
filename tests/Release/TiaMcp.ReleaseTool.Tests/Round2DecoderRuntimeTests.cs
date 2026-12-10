@@ -36,7 +36,7 @@ public sealed class Round2DecoderRuntimeTests
             {
                 var path = Path.Combine(root, relative);
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                File.Copy(Path.Combine(Repository.FindRoot(), relative), path);
+                File.Copy(Path.Combine(Repository.FindRoot(), PackageMap.Load(Repository.FindRoot()).ToSource(relative)), path);
             }
             Prepare.WriteJson(Path.Combine(root, Prepare.InventoryPath), new { files = Prepare.Inventory(root).Select(row => new { path = row.Key, sha256 = row.Value }) });
             var errors = Prepare.DeliveryErrors(root, DeliveryRules.Load(Repository.FindRoot()));

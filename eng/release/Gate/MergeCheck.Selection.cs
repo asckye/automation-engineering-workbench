@@ -33,7 +33,9 @@ internal static partial class MergeCheck
         or "docs/reference/real-machine-ledger.md" or "docs/releases/v4.0.0-tool-migration.md";
     internal static bool Documentation(string path) => (Under(path, "docs") || !path.Contains('/') && path.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
         && !CatalogDocument(path);
-    private static bool RuleSixPath(string path) => CatalogDocument(path) || new[] { "reference", "manifest", "schemas", "templates", "hooks", "plugin", ".claude-plugin", "third_party", "scripts/ecosystem", "scripts/operations" }
+    // content/<x>/ holds the package folder <x>/ (eng/release/package-map.json); every package folder there is a rule-six folder.
+    private static bool RuleSixPath(string path) => CatalogDocument(path) || new[] { "reference", "manifest", "schemas", "templates", "hooks", "plugin", "content",
+            ".claude-plugin", "third_party", "scripts/ecosystem", "scripts/operations" }
         .Any(directory => Under(path, directory));
     private static bool WidePath(string path) => path is "Directory.Packages.props" or "global.json" or "NuGet.Config" or ".editorconfig" or "Version.props" or "tests/test-suites.json"
         || !path.Contains('/') && (path.StartsWith("Directory.Build.", StringComparison.OrdinalIgnoreCase)

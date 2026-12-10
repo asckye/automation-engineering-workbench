@@ -152,7 +152,7 @@ public sealed class LadRungBuilderTests
     [InlineData("MCPVerify_FB_LAD_v3.xml", 3, "lt")]
     public void CookbookPartsAndWireTopologyAreEquivalent(string file, int networkIndex, string kind)
     {
-        var expected = XDocument.Load(Path.Combine(Root, "templates/mcp-full-e2e-verify/plc/blocks", file))
+        var expected = XDocument.Load(Path.Combine(Root, "content/templates/mcp-full-e2e-verify/plc/blocks", file))
             .Descendants(Ns + "FlgNet").ElementAt(networkIndex);
         var accesses = expected.Element(Ns + "Parts")!.Elements(Ns + "Access").ToArray();
         JsonObject Op(int index)
@@ -209,7 +209,7 @@ public sealed class LadRungBuilderTests
     [Fact]
     public void TimerMatchesCookbookTopologyWithGlobalInstanceForAnFc()
     {
-        var expected = XDocument.Load(Path.Combine(Root, "templates/mcp-full-e2e-verify/plc/blocks/MCPVerify_FB_LAD_v3.xml"))
+        var expected = XDocument.Load(Path.Combine(Root, "content/templates/mcp-full-e2e-verify/plc/blocks/MCPVerify_FB_LAD_v3.xml"))
             .Descendants(Ns + "FlgNet").Single(f => f.Descendants(Ns + "Part").Any(p => (string?)p.Attribute("Name") == "TON"));
         // The cookbook is an FB with a static timer; the generated FC requires a global instance.
         expected.Descendants(Ns + "Instance").Single().SetAttributeValue("Scope", "GlobalVariable");

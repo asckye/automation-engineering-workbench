@@ -8,14 +8,27 @@ namespace TiaMcp.ReleaseTool;
 internal static class RepositoryChecks
 {
     private static readonly HashSet<string> Skip = [".git", "bin-build", "bin", "bin-v20", "obj", "obj-v20", "__pycache__", "TiaMcp_Output", ".pytest_cache"];
-    internal static string? LocalTarget(string root, string source, string target)
+    internal static string? LocalTarget(string root, string source, string target) => LocalTarget(root, source, target, PackageMap.Load(root));
+    internal static string? LocalTarget(string root, string source, string target, PackageMap map)
     {
         target = Uri.UnescapeDataString(target.Trim('<', '>').Split('#', 2)[0]);
         if (target.Length == 0 || Regex.IsMatch(target, @"\A[\w+.-]+:")) return null;
-        var path = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(source)!, target));
+        var path = PackageLinkPath(root, source, target, map);
         if (!Within(root, path)) return "link leaves repository: " + target;
-        return File.Exists(path) || Directory.Exists(path) ? null : "missing link: " + target;
+        var file = CheckoutPath(root, path, map);
+        return File.Exists(file) || Directory.Exists(file) ? null : "missing link: " + target;
     }
+    // Shipped documents link by package path: a document under content/ resolves its links from its package location,
+    // and a package path that the checkout keeps under content/ is found there.
+    internal static string PackageLinkPath(string root, string source, string target, PackageMap map)
+    {
+        var relative = Path.GetRelativePath(Path.GetFullPath(root), Path.GetFullPath(source)).Replace('\\', '/');
+        var packaged = Path.Combine(Path.GetFullPath(root), map.ToPackage(relative).Replace('/', Path.DirectorySeparatorChar));
+        return Path.GetFullPath(Path.Combine(Path.GetDirectoryName(packaged)!, target));
+    }
+    internal static string CheckoutPath(string root, string path, PackageMap map) => !Within(root, path) ? path
+        : Path.Combine(Path.GetFullPath(root),
+            map.ToSource(Path.GetRelativePath(Path.GetFullPath(root), path).Replace('\\', '/')).Replace('/', Path.DirectorySeparatorChar));
     private static bool Within(string root, string path) => path.Equals(Path.GetFullPath(root), StringComparison.OrdinalIgnoreCase) || path.StartsWith(Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
     private static IEnumerable<string> Documents(string root)
     {
@@ -48,7 +61,13 @@ internal static class RepositoryChecks
         else
         {
             var checkerRoot = Repository.FindRoot();
-            if (Path.Exists(Path.Combine(checkerRoot, ".git"))) known.UnionWith(Repository.GitFiles(checkerRoot));
+            if (Path.Exists(Path.Combine(checkerRoot, ".git")))
+            {
+                // The checker's inventory is in source paths; the extracted tree holds package paths.
+                var sources = Repository.GitFiles(checkerRoot);
+                known.UnionWith(sources);
+                known.UnionWith(sources.Select(PackageMap.Load(checkerRoot).ToPackage));
+            }
         }
         return names.Where(known.Contains);
     }
@@ -75,11 +94,12 @@ internal static class RepositoryChecks
         var otherReferences = new Regex(@"(?:\b(?:bulaofen0036-coder|chin9933)/|" + localPath + "|" + quotedPath + "|" + windowsPath + ")"
             + FormerRepositoryName, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         var errors = new List<string>();
+        var map = PackageMap.Load(root);
         foreach (var name in names.Distinct().Order(StringComparer.Ordinal))
         {
             if (name.StartsWith("docs/archive/", StringComparison.Ordinal) || name.StartsWith("manifest/history/", StringComparison.Ordinal)
                 || name.StartsWith("tests/Release/TiaMcp.ReleaseTool.Tests/Fixtures/PublishedReleaseNotes/", StringComparison.Ordinal)
-                || name is "templates/standards/tiamcp.basic/NOTICE.md" or "templates/standards/tiamcp.basic/sources.json"
+                || map.ToPackage(name) is "templates/standards/tiamcp.basic/NOTICE.md" or "templates/standards/tiamcp.basic/sources.json"
                 || Regex.IsMatch(name, @"^manifest/publication-[^/]+\.json$") || publishedNotes.Contains(name)) continue;
             var path = Path.Combine(root, name);
             if (!File.Exists(path)) continue;
@@ -159,7 +179,7 @@ internal static class RepositoryChecks
             string name = plugin["name"]!.GetValue<string>();
             string qualified = "mcp__" + Regex.Replace("plugin_" + name + "_tia-portal", "[^A-Za-z0-9_-]", "_") + "__WritePlcWebVars";
             string pattern = TiaMcp.WriteGuard.ToolNames.Pattern(name);
-            var hooks = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "hooks/hooks.json")))!;
+            var hooks = JsonNode.Parse(File.ReadAllText(Path.Combine(root, PackageMap.Load(root).ToSource("hooks/hooks.json"))))!;
             string matcher = hooks["hooks"]!["PreToolUse"]![0]!["matcher"]!.GetValue<string>();
             foreach (string tool in new[] { qualified, "mcp__tia-portal__WritePlcWebVars" })
                 if (!Regex.IsMatch(tool, matcher) || !Regex.IsMatch(tool, pattern))
@@ -198,6 +218,7 @@ internal static class RepositoryChecks
     internal static (int Count, List<string> Errors) Check(string root, bool noBinaries)
     {
         var rules = DeliveryRules.Load(root);
+        var map = PackageMap.Load(root);
         var errors = ArchiveErrors(root).Concat(ChangelogErrors(root)).ToList();
         errors.AddRange(PluginWriteGuardErrors(root));
         string[] Enumerate() => Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories).Select(p => Path.GetRelativePath(root, p).Replace('\\', '/')).ToArray();
@@ -218,21 +239,22 @@ internal static class RepositoryChecks
             var relative = Path.GetRelativePath(root, source).Replace('\\', '/');
             foreach (Match match in Regex.Matches(text, "\\]\\((<[^>]+>|[^\\s)]+)(?:\\s+\"[^\"]*\")?\\)"))
             {
-                var error = LocalTarget(root, source, match.Groups[1].Value);
+                var error = LocalTarget(root, source, match.Groups[1].Value, map);
                 if (error is not null) errors.Add(relative + ": " + error);
-                else if (rules.Delivered(relative))
+                else if (rules.Delivered(map.ToPackage(relative)))
                 {
                     var target = Uri.UnescapeDataString(match.Groups[1].Value.Trim('<', '>').Split('#', 2)[0]);
-                    if (target.Length > 0 && !Regex.IsMatch(target, @"\A[\w+.-]+:") && !rules.Resource(Path.GetRelativePath(root, Path.GetFullPath(Path.Combine(Path.GetDirectoryName(source)!, target))).Replace('\\', '/'))) errors.Add(relative + ": shipped document links outside the delivery: " + target);
+                    if (target.Length > 0 && !Regex.IsMatch(target, @"\A[\w+.-]+:") && !rules.Resource(Path.GetRelativePath(Path.GetFullPath(root), PackageLinkPath(root, source, target, map)).Replace('\\', '/'))) errors.Add(relative + ": shipped document links outside the delivery: " + target);
                 }
-                if (error is null && DocumentationLinks.AnchorError(source, match.Groups[1].Value) is { } anchorError)
+                if (error is null && DocumentationLinks.AnchorError(source, match.Groups[1].Value,
+                        file => CheckoutPath(root, PackageLinkPath(root, source, file, map), map)) is { } anchorError)
                     errors.Add(relative + ": " + anchorError);
             }
         }
         void Required(string name, string label)
         {
             if (Prepare.GeneratedPaths.Contains(name, StringComparer.Ordinal)) return;
-            var target = Path.GetFullPath(Path.Combine(root, name));
+            var target = Path.GetFullPath(Path.Combine(root, map.ToSource(name)));
             if (!Within(root, target)) errors.Add(label + ": external path: " + name);
             else if (noBinaries && (name.EndsWith(".exe", StringComparison.Ordinal) || name == "runtime/tools/TiaMcp.Updater.exe.config" || name.StartsWith("runtime/", StringComparison.Ordinal))) return;
             else if (name is "runtime/tools/TiaMcp.Updater.exe" or "runtime/tools/TiaMcp.Updater.exe.config" && File.Exists(Path.Combine(root, "bin-build/updater", Path.GetFileName(name)))) return;
@@ -247,7 +269,7 @@ internal static class RepositoryChecks
         Required(package["cli"]!["exe"]!.GetValue<string>(), "CLI");
         foreach (var name in DeliveryRules.Strings(rules.Data["include"]!["files"]).Union(DeliveryRules.Strings(rules.Data["requiredFiles"]))) Required(name, "delivery file");
         foreach (var prefix in DeliveryRules.Strings(rules.Data["include"]!["prefixes"])) if (!noBinaries || prefix != "runtime/") Required(prefix, "delivery folder");
-        var blueprint = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "templates/project-blueprints/full_plc_hmi_project.json")))!;
+        var blueprint = JsonNode.Parse(File.ReadAllText(Path.Combine(root, map.ToSource("templates/project-blueprints/full_plc_hmi_project.json"))))!;
         foreach (var name in DeliveryRules.Strings(blueprint["requiredBundleFiles"])) Required(name, "blueprint");
         var roster = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "manifest/tools-list.json")))!;
         var toolNames = roster["tools"]!.AsArray().Select(r => r!["name"]!.GetValue<string>()).ToArray();

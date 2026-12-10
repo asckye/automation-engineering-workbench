@@ -26,7 +26,11 @@ internal static partial class ReleaseCommands
         {
             if (delivered(relative) && !Excluded(relative) && File.Exists(source)) files[relative] = source;
         }
-        foreach (var relative in tracked) Add(relative, Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar)));
+        // Tracked files enter the package at their mapped package path (content/<x>/ -> <x>/); everything below is a package path.
+        var map = PackageMap.Load(root);
+        var sources = tracked.ToArray();
+        map.Require(sources);
+        foreach (var relative in sources) Add(map.ToPackage(relative), Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar)));
         var runtime = Path.Combine(root, "runtime");
         if (Directory.Exists(runtime))
             foreach (var file in Directory.EnumerateFiles(runtime, "*", SearchOption.AllDirectories))
@@ -54,7 +58,9 @@ internal static partial class ReleaseCommands
         foreach (var (key, value) in manifest["entrypoints"]!.AsObject())
             if (key is not ("mcpServerArgs" or "bundleValidationScript")) paths.Add(value!.GetValue<string>());
         paths.Add(manifest["cli"]!["exe"]!.GetValue<string>());
-        var blueprint = JsonNode.Parse(File.ReadAllText(Path.Combine(stage, "templates/project-blueprints/full_plc_hmi_project.json")))!;
+        // A checkout passed as the stage reads the blueprint from content/; a stage has no map.
+        var blueprintPath = PackageMap.Load(stage).ToSource("templates/project-blueprints/full_plc_hmi_project.json");
+        var blueprint = JsonNode.Parse(File.ReadAllText(Path.Combine(stage, blueprintPath)))!;
         foreach (var path in DeliveryRules.Strings(blueprint["requiredBundleFiles"])) paths.Add(path);
         return paths.ToArray();
     }

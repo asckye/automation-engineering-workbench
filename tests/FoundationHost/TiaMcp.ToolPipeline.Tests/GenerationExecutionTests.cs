@@ -36,7 +36,8 @@ public sealed class GenerationExecutionTests : IDisposable
         root = Path.Combine(repository, "bin-build", "generation-execution", Guid.NewGuid().ToString("N"));
         previousDataDirectory = Environment.GetEnvironmentVariable("TIA_MCP_DATA_DIRECTORY");
         Environment.SetEnvironmentVariable("TIA_MCP_DATA_DIRECTORY", Path.Combine(root, "data"));
-        package = new StandardPackageStore(Path.Combine(repository, "templates", "standards"), Path.Combine(root, "standards")).Load("tiamcp.basic", "1.0.0");
+        package = new StandardPackageStore(Path.Combine(repository, "content", "templates", "standards"), Path.Combine(root, "standards"))
+            .Load("tiamcp.basic", "1.0.0");
     }
     public void Dispose()
     {
@@ -241,7 +242,7 @@ public sealed class GenerationExecutionTests : IDisposable
     public void Large_plan_and_apply_preview_return_export_handles()
     {
         var session = Session("17");
-        var tool = new GenerationTools("17", () => new StandardPackageStore(Path.Combine(repository, "templates", "standards"),
+        var tool = new GenerationTools("17", () => new StandardPackageStore(Path.Combine(repository, "content", "templates", "standards"),
             Path.Combine(root, "standards")), session);
         var previous = Environment.GetEnvironmentVariable("TIA_MCP_MAX_RESPONSE_CHARS");
         try

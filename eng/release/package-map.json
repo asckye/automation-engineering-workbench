@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "rows": [
+    { "source": "content/templates/", "package": "templates/" },
+    { "source": "content/hooks/", "package": "hooks/" },
+    { "source": "content/plugin/", "package": "plugin/" }
+  ]
+}

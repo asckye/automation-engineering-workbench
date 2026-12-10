@@ -105,7 +105,7 @@ namespace TiaMcp.Engine.Tests
                 check(sites.All(s => (string?)s!["accessKind"] == "Read" && (int?)s["network"] == 1 && (string?)s["networkTitle"] == "Original"),
                     "Offline references report classified direction and the displayed network");
                 string repository = Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-                string tagTable = Path.Combine(repository, "templates/mcp-full-e2e-verify/import/MCP_E2E_Tags.xml");
+                string tagTable = Path.Combine(repository, "content/templates/mcp-full-e2e-verify/import/MCP_E2E_Tags.xml");
                 File.Copy(tagTable, Path.Combine(exports, "tags.xml"));
                 File.WriteAllText(Path.Combine(exports, "Motors.xml"), MemberXml);
                 File.WriteAllText(Path.Combine(exports, "TagUser.xml"), Xml.Replace("<Name>Main", "<Name>TagUser").Replace("Name='Other'", "Name='StartPB'")

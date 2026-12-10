@@ -179,7 +179,7 @@ public sealed class ProjectStateRenderTests(WpfContext wpf)
                 editor.Document = ProjectDocument.Render;
                 editor.FocusedBlock!.Selected = true;
                 editor.OutputDirectory = Path.Combine(McpOperatorFixture.RepositoryRoot, "bin-build", "refactor", "UI-0036GB1", "exports");
-                editor.ImportPathsText = Path.Combine(McpOperatorFixture.RepositoryRoot, "templates", "mcp-full-e2e-verify", "plc", "blocks",
+                editor.ImportPathsText = Path.Combine(McpOperatorFixture.RepositoryRoot, "content", "templates", "mcp-full-e2e-verify", "plc", "blocks",
                     "MCPVerify_FC_LAD_v3.xml");
                 editor.ImportOverwrite = true;
                 foreach (var (section, suffix) in new[] { ("Project", "project"), ("Export", "export"),
@@ -226,7 +226,7 @@ public sealed class ProjectStateRenderTests(WpfContext wpf)
                 UnifiedDesktopTests.ClickControl(blocks.CopySource);
                 Assert.Equal(string.Join("\n", editor.TextLines), copied?.ReplaceLineEndings("\n").TrimEnd('\n'));
                 OpenBlock("MCPVerify_FC_LAD_v3");
-                dialogs.Files = [Path.Combine(McpOperatorFixture.RepositoryRoot, "templates", "mcp-full-e2e-verify", "plc", "blocks",
+                dialogs.Files = [Path.Combine(McpOperatorFixture.RepositoryRoot, "content", "templates", "mcp-full-e2e-verify", "plc", "blocks",
                     "MCPVerify_FC_LAD_v3.xml")];
                 WpfContext.Complete(editor.OpenXmlAsync());
                 Assert.StartsWith("<?xml", editor.TextLines[0]);

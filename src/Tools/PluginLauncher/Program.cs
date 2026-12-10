@@ -17,6 +17,10 @@ public sealed record LauncherSelection(string Root, string Key, string Host)
         string root = BundleLayout.ResolveRoot(baseDirectory, null, bundleRoot)
             ?? throw new IOException("Cannot locate the plugin bundle from " + baseDirectory);
         root = Path.GetFullPath(root);
+        // A checkout keeps the plugin's skills and hooks under content/, where Claude Code does not look for them.
+        if (BundleLayout.IsDevelopmentRoot(root))
+            throw new IOException("A source checkout is not a plugin mount point: its skills and hooks live under content/. " +
+                "Mount the prepared stage bin-build/prepared/<version>/<package>/ instead: " + root);
         using (var manifest = JsonDocument.Parse(File.ReadAllText(BundleLayout.RequirePath(root, "manifest/package-manifest.json"))))
             if (!manifest.RootElement.TryGetProperty("packageType", out var type) ||
                 type.GetString() != "tia-portal-mcp-complete-offline-delivery-bundle")

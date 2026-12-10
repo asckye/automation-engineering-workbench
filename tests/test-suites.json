@@ -34,13 +34,13 @@
   },
   "release-tool": {
     "project": "tests/Release/TiaMcp.ReleaseTool.Tests/TiaMcp.ReleaseTool.Tests.csproj",
-    "minimumPassed": 834,
+    "minimumPassed": 852,
     "maximumSkipped": 0,
     "arguments": []
   },
   "kept-code": {
     "project": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
-    "minimumPassed": 5155,
+    "minimumPassed": 5157,
     "maximumSkipped": 0,
     "arguments": []
   },
@@ -320,7 +320,7 @@
   },
   "plugin-launcher": {
     "project": "tests/Tools/TiaMcp.ShippedTools.Tests/TiaMcp.ShippedTools.Tests.csproj",
-    "minimumPassed": 32,
+    "minimumPassed": 33,
     "maximumSkipped": 0,
     "arguments": [
       "--filter",
@@ -362,7 +362,7 @@
   },
   "studio-core": {
     "project": "tests/Studio/TiaOpenness.Core.Tests/TiaOpenness.Core.Tests.csproj",
-    "minimumPassed": 553,
+    "minimumPassed": 555,
     "maximumSkipped": 0,
     "arguments": []
   },

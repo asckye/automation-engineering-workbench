@@ -75,7 +75,7 @@ public sealed partial class ProjectPageInteractionTests
             var session = new DocumentSession((tool, args) =>
             {
                 if (tool != "ExportPlcBlock") return """{"items":[],"evidence":{"records":[]}}""";
-                if (Equals(args["dryRun"], false)) File.Copy(Path.Combine(McpOperatorFixture.RepositoryRoot, "templates", "mcp-full-e2e-verify",
+                if (Equals(args["dryRun"], false)) File.Copy(Path.Combine(McpOperatorFixture.RepositoryRoot, "content", "templates", "mcp-full-e2e-verify",
                     "plc", "blocks", Path.GetFileName(file)), file);
                 return new JsonObject { ["outputFile"] = file }.ToJsonString();
             });
@@ -158,7 +158,7 @@ public sealed partial class ProjectPageInteractionTests
             if (tool == "ExportPlcBlock")
             {
                 string file = Path.Combine((string)args["exportPath"]!, (string)args["blockPath"]! + ".xml");
-                if (Equals(args["dryRun"], false)) File.Copy(Path.Combine(McpOperatorFixture.RepositoryRoot, "templates", "mcp-full-e2e-verify",
+                if (Equals(args["dryRun"], false)) File.Copy(Path.Combine(McpOperatorFixture.RepositoryRoot, "content", "templates", "mcp-full-e2e-verify",
                     "plc", "blocks", "MCPVerify_FC_LAD_v3.xml"), file);
                 return new JsonObject { ["outputFile"] = file }.ToJsonString();
             }

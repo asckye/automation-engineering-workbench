@@ -127,10 +127,16 @@ internal static class ToolUsageGenerator
                 ["tools"] = new JsonArray(Sorted(patterns.SelectMany(p => Strings(p!["tools"])).Distinct(StringComparer.Ordinal))
                     .Select(t => (JsonNode?)JsonValue.Create(t)).ToArray()) });
         Require(examplesList.Select(e => Text(e!["id"])).Distinct().Count() == examplesList.Count, "Duplicate programming example id");
+        // Example file paths are package paths (served text); the checkout keeps some of them under content/.
+        var packageMap = PackageMap.Load(root);
         foreach (var example in examplesList)
         {
             Require(Strings(example!["tools"]).All(names.Contains), "Programming example links to unknown tool");
-            foreach (var asset in example["files"]?.AsArray() ?? []) { var content = Source(root, Text(asset!["path"])); asset["content"] = content; asset["contentSha256"] = Hash(Encoding.UTF8.GetBytes(content)); }
+            foreach (var asset in example["files"]?.AsArray() ?? [])
+            {
+                var content = Source(root, packageMap.ToSource(Text(asset!["path"])));
+                asset["content"] = content; asset["contentSha256"] = Hash(Encoding.UTF8.GetBytes(content));
+            }
         }
         var meta = Read(root, "reference/tool-examples/metadata.json"); var calls = Read(root, "reference/tool-examples/calls.json"); var sequences =
             Read(root, "reference/tool-examples/sequences.json").AsArray();

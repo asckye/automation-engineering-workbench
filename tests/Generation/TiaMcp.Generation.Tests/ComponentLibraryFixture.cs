@@ -13,7 +13,7 @@ internal static class ComponentLibraryFixture
     internal const string PackageVersion = "1.0.0";
     internal const string Xml = "MCP_RC_FB.xml";
     internal static string Repository => TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-    internal static string Basic => Path.Combine(Repository, "templates", "standards", "tiamcp.basic");
+    internal static string Basic => Path.Combine(Repository, "content", "templates", "standards", "tiamcp.basic");
 
     internal static void Install(string userRoot) => Write(Path.Combine(userRoot, Id, PackageVersion));
 

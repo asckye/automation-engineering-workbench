@@ -87,20 +87,26 @@ internal static class BundleLayoutChecks
         var validated = ValidatedPaths(Repository.ReadSource(Path.Combine(root, Validator)));
         var errors = new List<string>();
         errors.AddRange(OpennessGroupRuntime.DeliveryPolicyErrors(rules.Delivered));
-        foreach (var name in tracked ?? new HashSet<string>())
+        // Resources are package paths; a checkout keeps some of them under content/ (eng/release/package-map.json).
+        var map = PackageMap.Load(root);
+        if (tracked is not null) errors.AddRange(map.Errors(tracked));
+        var packaged = tracked?.Select(map.ToPackage).ToHashSet(StringComparer.Ordinal);
+        foreach (var name in packaged ?? new HashSet<string>())
             if ((name.StartsWith("runtime/", StringComparison.Ordinal) || name.StartsWith("hooks/", StringComparison.Ordinal)) && Path.GetExtension(name).ToLowerInvariant() is ".cs" or ".csproj") errors.Add("Shipped runtime/hook tree contains source: " + name);
         foreach (var path in paths)
         {
-            var target = Path.Combine(root, path);
+            var target = Path.Combine(root, map.ToSource(path));
             if (!File.Exists(target) && !Directory.Exists(target) && !(tracked is not null && Generated.Contains(path))) errors.Add("Missing resource: " + path);
-            if (tracked is not null && !(Directory.Exists(target) ? tracked.Any(p => p.StartsWith(path + "/", StringComparison.Ordinal)) : tracked.Contains(path)) && !Generated.Contains(path)) errors.Add("Resource is not in the Git file set: " + path);
+            if (packaged is not null && !(Directory.Exists(target) ? packaged.Any(p => p.StartsWith(path + "/", StringComparison.Ordinal)) : packaged.Contains(path))
+                && !Generated.Contains(path)) errors.Add("Resource is not in the Git file set: " + path);
             if (!validated.Contains(path)) errors.Add("Resource is not checked by the C# bundle validator: " + path);
             if (!rules.Resource(path)) errors.Add("Resource is not in the delivery set: " + path);
             if (Directory.Exists(target))
                 foreach (var child in Directory.EnumerateFiles(target, "*", SearchOption.AllDirectories))
                 {
                     var relative = Path.GetRelativePath(root, child).Replace('\\', '/');
-                    if ((tracked is null || tracked.Contains(relative)) && !rules.Delivered(relative)) errors.Add("Resource child is not in the delivery set: " + relative);
+                    if ((tracked is null || tracked.Contains(relative)) && !rules.Delivered(map.ToPackage(relative)))
+                        errors.Add("Resource child is not in the delivery set: " + map.ToPackage(relative));
                 }
         }
         return (paths.Length, errors);

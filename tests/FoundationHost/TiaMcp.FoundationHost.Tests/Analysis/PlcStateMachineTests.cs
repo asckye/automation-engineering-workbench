@@ -172,7 +172,7 @@ public sealed class PlcStateMachineTests : IDisposable
     [Fact]
     public void Unassigned_and_unparseable_selectors_and_unterminated_cases_are_skipped()
     {
-        Copy(Path.Combine(Repository, "templates/mcp-full-e2e-verify/plc/blocks/MCPVerify_FC_SCL_E2E.xml"));
+        Copy(Path.Combine(Repository, "content/templates/mcp-full-e2e-verify/plc/blocks/MCPVerify_FC_SCL_E2E.xml"));
         Body("CASE #state + 1 OF 0: #state := 1; END_CASE;\nCASE #state OF 1: #state := 2;");
         var result = Query();
         Assert.Empty(result["rows"]!.AsArray());

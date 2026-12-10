@@ -32,6 +32,21 @@ public sealed class PluginLauncherTests
         Assert.Contains("TIA_MCP_BUNDLE_ROOT", error);
     }
 
+    [Fact]
+    public async Task Source_checkout_mount_is_refused_with_the_stage_folder_to_mount()
+    {
+        using var fixture = new LauncherFixture();
+        File.WriteAllText(Path.Combine(fixture.Bundle, "TiaPortalOpenness.slnx"), "<Solution />");
+        var refusal = Assert.Throws<IOException>(() => fixture.Resolve(null, "19"));
+        Assert.Contains("content/", refusal.Message, StringComparison.Ordinal);
+        Assert.Contains("bin-build/prepared/<version>/<package>/", refusal.Message, StringComparison.Ordinal);
+        using var process = fixture.Start(null, "19"); process.StandardInput.Close();
+        string error = await process.StandardError.ReadToEndAsync();
+        await process.WaitForExitAsync().WaitAsync(TestDeadlines.Hang);
+        Assert.NotEqual(0, process.ExitCode); Assert.Contains("not a plugin mount point", error, StringComparison.Ordinal);
+        Assert.Equal("", await process.StandardOutput.ReadToEndAsync());
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("V21")]

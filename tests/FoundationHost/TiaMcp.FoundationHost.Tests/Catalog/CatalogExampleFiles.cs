@@ -218,7 +218,7 @@ internal sealed class CatalogExampleFiles(string release, string fixtureRoot, st
                     break;
                 case ("ManageMachineDescription", "inputPath"):
                     var package = StandardPackageStore.Create().Load("tiamcp.basic", "1.0.0");
-                    var machine = File.ReadAllText(Path.Combine(Repository, "templates/standards/tiamcp.basic/examples/machine.json"));
+                    var machine = File.ReadAllText(Path.Combine(Repository, "content/templates/standards/tiamcp.basic/examples/machine.json"));
                     foreach (var file in MachineCsv.Export(package, machine)) File.WriteAllBytes(Path.Combine(path, file.Key), file.Value);
                     break;
                 case ("ImportTechnologyObjectsFromDirectory", "sourceDirectory" or "dir"):
@@ -282,7 +282,7 @@ internal sealed class CatalogExampleFiles(string release, string fixtureRoot, st
             File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "LibraryCompare", "FB_ValveCopy.scl"), path);
         else if (Path.GetExtension(path) == ".scl") File.Copy(Path.Combine(Languages, "FC_Add.scl"), path);
         else if (tool == "ManageMachineDescription" && key == "inputPath")
-            File.Copy(Path.Combine(Repository, "templates/standards/tiamcp.basic/examples/machine.json"), path);
+            File.Copy(Path.Combine(Repository, "content/templates/standards/tiamcp.basic/examples/machine.json"), path);
         else File.WriteAllText(path, Path.GetExtension(path) == ".json" ? "{}" : "Fixture");
         return path;
     }

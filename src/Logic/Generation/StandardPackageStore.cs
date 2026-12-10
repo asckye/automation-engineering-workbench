@@ -25,7 +25,7 @@ namespace TiaMcp.Logic.Generation
             var bundle = BundleLayout.RequireRoot(AppContext.BaseDirectory);
             var data = DataLocations.Current.Root;
             if (data == null) throw new IOException("The bundle data directory is unavailable.");
-            return new StandardPackageStore(Path.Combine(bundle, "templates", "standards"), Path.Combine(data, "standards"));
+            return new StandardPackageStore(BundleLayout.ResolvePath(bundle, "templates/standards"), Path.Combine(data, "standards"));
         }
 
         public StandardPackageStore(string repositoryRoot, string userRoot)

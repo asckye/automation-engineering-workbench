@@ -13,7 +13,7 @@
     <None Include="../../FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/SimaticSd/21/FB_B2_Scl.s7*;../../FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/SimaticSd/21/FC_B2_Calc.s7*"
           Link="Fixtures/SimaticSd/21/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Examples/*.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../../templates/standards/tiamcp.basic/**/*" Link="BasicPackage/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../content/templates/standards/tiamcp.basic/**/*" Link="BasicPackage/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
     <Reference Include="System.IO.Compression" />

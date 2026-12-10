@@ -4,6 +4,7 @@ using System.Linq;
 using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Engine.Tests.Shared;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
@@ -30,7 +31,7 @@ public sealed class HmiTemplateOfflineQaTests : IDisposable
     [Fact]
     public void Dashboard_conversion_preserves_background_and_title_font()
     {
-        var file = Path.Combine(RepositoryRoot, "templates/standards/tiamcp.basic/sources/hmi/unified_basic_dashboard_1024x768.json");
+        var file = Path.Combine(RepositoryRoot, "content/templates/standards/tiamcp.basic/sources/hmi/unified_basic_dashboard_1024x768.json");
         var design = HmiTemplateDesignJsonBuilder.BuildApplyDesign(file, 800, 480);
         Assert.Equal("0xFFF4F7FB", (string?)design["screen"]?["BackColor"]);
         var title = design["items"]!.AsArray().Single(row => (string?)row!["name"] == "Title");
@@ -57,7 +58,7 @@ public sealed class HmiTemplateOfflineQaTests : IDisposable
     [Fact]
     public void Reference_analysis_counts_shipped_screens_and_plc_bindings()
     {
-        var folder = Path.Combine(RepositoryRoot, "templates/standards/tiamcp.basic/sources/hmi");
+        var folder = Path.Combine(RepositoryRoot, "content/templates/standards/tiamcp.basic/sources/hmi");
         var result = HmiTemplateReferenceAnalyzer.Analyze(folder, "", "");
         var screens = result["templates"]!.AsArray().Select(t => t!.AsObject()).ToDictionary(t => Path.GetFileNameWithoutExtension((string)t["file"]!));
         Assert.Equal(12, screens.Count);
@@ -96,7 +97,7 @@ public sealed class HmiTemplateOfflineQaTests : IDisposable
     public void Shipped_unified_templates_pass_layout_qa(string relativeDirectory)
     {
         var report = HmiTemplateLayoutAnalyzer.AnalyzeDirectory(
-            Path.Combine(RepositoryRoot, relativeDirectory), HmiTemplateLayoutAnalyzer.ExecutionJsonBuilds);
+            BundleLayout.ResolvePath(RepositoryRoot, relativeDirectory), HmiTemplateLayoutAnalyzer.ExecutionJsonBuilds);
         Assert.True(report["ok"]!.GetValue<bool>(), report.ToJsonString());
         Assert.Equal(7, report["templateCount"]!.GetValue<int>());
         Assert.Equal(0, report["failed"]!.GetValue<int>());
@@ -142,7 +143,7 @@ public sealed class HmiTemplateOfflineQaTests : IDisposable
     public void Apply_design_size_matches_the_layout_check()
     {
         var file = Path.Combine(directory, "unified_control_strip_1024x768.json");
-        File.Copy(Path.Combine(RepositoryRoot, "templates/hmi/unified_control_strip_1024x768.json"), file);
+        File.Copy(Path.Combine(RepositoryRoot, "content/templates/hmi/unified_control_strip_1024x768.json"), file);
         var design = HmiTemplateDesignJsonBuilder.BuildApplyDesign(file, 800, 480);
         var layout = HmiTemplateLayoutAnalyzer.AnalyzeFile(file, HmiTemplateLayoutAnalyzer.ExecutionJsonBuilds, 800, 480);
         Assert.Equal(1024, design["width"]!.GetValue<int>());

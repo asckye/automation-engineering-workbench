@@ -16,8 +16,9 @@ var fixtures = Path.GetFullPath(Path.Combine(root, "tests/KeptCode/TiaMcp.KeptCo
 var artifacts = Path.GetFullPath(Path.Combine(root, "bin-build/P6-62"));
 var samples = Path.Combine(artifacts, "samples");
 Directory.CreateDirectory(samples);
-var inputs = Directory.GetFiles(Path.GetFullPath(Path.Combine(root, "templates/mcp-full-e2e-verify/plc/blocks")), "*.xml").Order(StringComparer.Ordinal).ToList();
-inputs.Add(Path.GetFullPath(Path.Combine(root, "templates/plc/block-xml/DB_HMI_Interface.xml")));
+var inputs = Directory.GetFiles(Path.GetFullPath(Path.Combine(root, "content/templates/mcp-full-e2e-verify/plc/blocks")), "*.xml")
+    .Order(StringComparer.Ordinal).ToList();
+inputs.Add(Path.GetFullPath(Path.Combine(root, "content/templates/plc/block-xml/DB_HMI_Interface.xml")));
 inputs.AddRange(Directory.GetFiles(Path.Combine(fixtures, "Parts"), "*.xml").Order(StringComparer.Ordinal));
 if (inputs.Count != 10) throw new InvalidOperationException($"Expected 10 inputs, got {inputs.Count}");
 inputs.Add(Path.GetFullPath(Path.Combine(fixtures, "Catalog/Primer.xml")));

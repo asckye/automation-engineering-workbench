@@ -518,7 +518,7 @@ public sealed class NoLockRecoveryTests
         scope.Facts(null);
         const string name = "GetPlcBlockEditCapabilities";
         var tool = PortedToolContract.Create(scope.Worker, "19").Single(candidate => candidate.ProtocolTool.Name == name);
-        var path = Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "templates", "plc", "block-xml", "DB_HMI_Interface.xml");
+        var path = Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "content", "templates", "plc", "block-xml", "DB_HMI_Interface.xml");
         var request = new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, ApprovalPrecheckTests.ServerProxy>()) {
             Params = new() { Name = name, Arguments = new Dictionary<string, JsonElement> { ["filePath"] = JsonSerializer.SerializeToElement(path) } }
         };

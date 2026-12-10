@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Adapters.Contracts;
+using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
@@ -75,7 +76,7 @@ public sealed class VerifiedImportOutcomeTests
     public void Sd_preflight_returns_the_real_lad_header_and_ignores_declarations_in_comments_and_strings(int major)
     {
         string root = TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        string lad = File.ReadAllText(Path.Combine(root, "plugin/skill/lad-cookbook/MCPVerify_FB_LAD_v3.s7dcl"));
+        string lad = File.ReadAllText(BundleLayout.ResolvePath(root, "plugin/skill/lad-cookbook/MCPVerify_FB_LAD_v3.s7dcl"));
         string decoys = "// SCL TextualInterface FUNCTION Bad\n(* FUNCTION_BLOCK Bad *)\n";
         var result = TiaMcpServer.Siemens.EngineeringAuditLogic.DocumentPreflight(decoys + lad + "\n'ORGANIZATION_BLOCK Bad'", major, 4);
         var declaration = Assert.Single(result["declarations"]!.AsArray())!;
@@ -102,7 +103,7 @@ public sealed class VerifiedImportOutcomeTests
     [InlineData("reference/tool-examples/languages/UDT_Status.s7dcl", "TYPE")]
     public void Offline_sd_inspection_reads_repository_documents(string path, string expectedKind)
     {
-        string file = Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), path);
+        string file = BundleLayout.ResolvePath(TestPaths.RepositoryRoot(AppContext.BaseDirectory), path);
         foreach (int major in new[] { 20, 21 })
         {
             var result = new Host.EngineeringDiagnosticsTools().InspectSimaticSdCompatibility(file, major, 4);

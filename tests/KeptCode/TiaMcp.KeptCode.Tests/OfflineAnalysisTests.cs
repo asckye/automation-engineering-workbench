@@ -226,7 +226,7 @@ namespace TiaMcp.Engine.Tests
         <ObjectList />
       </SW.Blocks.CompileUnit>";
 
-        // StructuredText/v4 token stream in the shape of templates/mcp-full-e2e-verify/.../MCPVerify_FC_SCL_E2E.xml.
+        // StructuredText/v4 token stream in the shape of content/templates/mcp-full-e2e-verify/.../MCPVerify_FC_SCL_E2E.xml.
         private const string SclFbXml = @"<?xml version=""1.0"" encoding=""utf-8""?>
 <Document>
   <DocumentInfo><Created>2026-05-11T00:00:00.0000000Z</Created></DocumentInfo>

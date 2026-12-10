@@ -19,8 +19,8 @@ public sealed class GenerationToolTests : IDisposable
     {
         Directory.CreateDirectory(root);
         var repository = new DirectoryInfo(AppContext.BaseDirectory);
-        while (repository != null && !Directory.Exists(Path.Combine(repository.FullName, "templates", "standards"))) repository = repository.Parent;
-        store = new StandardPackageStore(Path.Combine(repository!.FullName, "templates", "standards"), Path.Combine(root, "data", "standards"));
+        while (repository != null && !Directory.Exists(Path.Combine(repository.FullName, "content", "templates", "standards"))) repository = repository.Parent;
+        store = new StandardPackageStore(Path.Combine(repository!.FullName, "content", "templates", "standards"), Path.Combine(root, "data", "standards"));
     }
     public void Dispose() { if (Directory.Exists(root)) Directory.Delete(root, true); }
     private FoundationV4Tool Tool(string name, string release, Action<PendingApproval>? observe = null, string? refusal = null)

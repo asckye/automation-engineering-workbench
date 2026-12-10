@@ -8,7 +8,7 @@ public sealed partial class PlcNetworkAccessTests
 {
     private static string Root => TestPaths.RepositoryRoot(AppContext.BaseDirectory);
     private const string Fixtures = "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/";
-    private const string Templates = "templates/mcp-full-e2e-verify/";
+    private const string Templates = "content/templates/mcp-full-e2e-verify/";
     private const string TagTable = Templates + "import/MCP_E2E_Tags.xml";
 
     private static IEnumerable<(string File, string Key)> ParitySources()

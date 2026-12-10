@@ -9,7 +9,7 @@ using Xunit;
 public sealed class IoListBuilderTests
 {
     private static string ImportTags => File.ReadAllText(Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory),
-        "templates", "mcp-full-e2e-verify", "import", "MCP_E2E_Tags.xml"));
+        "content", "templates", "mcp-full-e2e-verify", "import", "MCP_E2E_Tags.xml"));
     private static string ExchangeTags => File.ReadAllText(TableFileTests.Fixture("tags-v21.xml"));
 
     private static string Readdress(string xml, params (string Name, string Address)[] tags)

@@ -195,9 +195,9 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 | `scripts/` | 只放随包交付的 Python 和手动诊断脚本；开发用的 Python 检查和生成器（`scripts/checks`、`scripts/generate`）正由 P8-10 移植到 `eng/release` |
 | `reference/` | 生成器输入和随包参考数据：`tool-examples`（调用、语言文件、结果解释、调用顺序）、`tool-catalog`、固定来源的 Siemens 官方示例与授权记录、`version-feature-matrix.json`、`v21-ecosystem.json`、`schemas/standards/` |
 | `manifest/` | 版本与工具数据、契约基线 `contracts/v4/baseline`；只由正式生成器写入。准备阶段的交付清单写入暂存包，候选与日志留在 `bin-build/prepared/`，不在 Git 中记录构建或发布结果 |
-| `templates/` | 随包的编程与工程模板 |
+| `content/templates/` | 随包的编程与工程模板；包内路径为 `templates/`（`eng/release/package-map.json` 把 `content/<x>/` 映射为包内 `<x>/`，开发时 `BundleLayout` 按同一映射读取） |
 | `third_party/` | 固定版本的第三方组件，各自带许可证和 `UPSTREAM.json` |
-| `plugin/`、`.claude-plugin/`、`hooks/` | Claude Code 插件技能、插件定义与钩子，引导 AI 按版本使用 `GetToolUsage` 示例；钩子保留在根目录，避免早期安装更新后自动加载旧钩子并重复执行 |
+| `content/plugin/`、`.claude-plugin/`、`content/hooks/` | Claude Code 插件技能、插件定义与钩子，引导 AI 按版本使用 `GetToolUsage` 示例；技能和钩子在包内仍位于根目录 `plugin/`、`hooks/`，避免早期安装更新后自动加载旧钩子并重复执行；开发时挂载准备阶段的暂存包 `bin-build/prepared/<版本>/<包名>/`，源码检出不再是插件挂载点 |
 | `.github/` | GitHub 工作流和仓库模板 |
 | `docs/` | `standards/`（规范与 ADR）、`plan/`（计划与进展）、`manuals/`（操作手册）、`archive/`（冻结的历史）和用户文档 |
 | `bin-build/`（忽略） | 检查与暂存输出：检查输出、测试结果、暂存、构建缓存（主检出的 `bin-build/cache/`，各 worktree 共用）和开发时的数据目录 `bin-build/data/`（安装包用 `data/`） |

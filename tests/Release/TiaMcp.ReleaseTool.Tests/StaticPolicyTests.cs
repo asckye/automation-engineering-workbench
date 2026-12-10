@@ -237,7 +237,7 @@ public sealed class StaticPolicyTests
     public void Plugin_guard_repository_check_detects_a_legacy_only_matcher()
     {
         using var tree = new StaticTree();
-        tree.Copy(".claude-plugin/plugin.json"); tree.Copy("hooks/hooks.json");
+        tree.Copy(".claude-plugin/plugin.json"); tree.Write("hooks/hooks.json", File.ReadAllText(Path.Combine(Root, "content/hooks/hooks.json")));
         Assert.Empty(RepositoryChecks.PluginWriteGuardErrors(tree.Root));
         var path = Path.Combine(tree.Root, "hooks/hooks.json");
         var hooks = JsonNode.Parse(File.ReadAllText(path))!;

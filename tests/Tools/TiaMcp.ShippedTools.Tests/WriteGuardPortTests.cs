@@ -133,7 +133,8 @@ public sealed class WriteGuardPortTests
         fixture.ExpectDeny(GuardHost.ProcessInput(new JsonObject { ["tool_name"] = qualified, ["tool_input"] = new JsonObject() }.ToJsonString(), environment, root), "UnknownV4Tool");
         string name = JsonNode.Parse(File.ReadAllText(Path.Combine(fixture.RepositoryRoot, ".claude-plugin", "plugin.json")))!["name"]!.GetValue<string>();
         string derived = "mcp__plugin_" + name + "_tia-portal__UnknownV4Tool";
-        string matcher = JsonNode.Parse(File.ReadAllText(Path.Combine(fixture.RepositoryRoot, "hooks", "hooks.json")))!["hooks"]!["PreToolUse"]![0]!["matcher"]!.GetValue<string>();
+        string matcher = JsonNode.Parse(File.ReadAllText(Path.Combine(fixture.RepositoryRoot, "content", "hooks", "hooks.json")))!
+            ["hooks"]!["PreToolUse"]![0]!["matcher"]!.GetValue<string>();
         Assert.Matches(matcher, derived); Assert.Matches(ToolNames.Pattern(name), derived);
         Assert.Matches(matcher, qualified); Assert.Matches(ToolNames.Pattern("TIA.portal /中文"), qualified);
         File.WriteAllText(Path.Combine(root, ".claude-plugin", "plugin.json"), "not json");

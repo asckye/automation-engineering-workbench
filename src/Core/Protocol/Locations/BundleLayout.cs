@@ -151,12 +151,33 @@ namespace TiaMcp.Core.Protocol.Locations
             return ResourcePaths[resource];
         }
 
+        // A source checkout keeps these package folders under content/ (eng/release/package-map.json rows; a release-tool
+        // test pins this literal to them). Installed packages carry them at the root.
+        private static readonly string[] ContentFolders = { "templates", "hooks", "plugin" };
+
+        // Only a source checkout holds the solution file; no package carries it.
+        public static bool IsDevelopmentRoot(string root)
+        {
+            return !string.IsNullOrWhiteSpace(root) && File.Exists(Path.Combine(root, "TiaPortalOpenness.slnx"));
+        }
+
+        // Package-relative path -> file system path under the selected root, for both layouts.
+        public static string ResolvePath(string root, string relative)
+        {
+            relative = relative.Replace('\\', '/');
+            if (IsDevelopmentRoot(root))
+                foreach (var folder in ContentFolders)
+                    if (relative == folder || relative.StartsWith(folder + "/", StringComparison.Ordinal))
+                        return Combine(root, "content/" + relative);
+            return Combine(root, relative);
+        }
+
         public static string FindResource(BundleResource resource, string baseDirectory, string explicitRoot = null)
         {
             var relative = RelativePath(resource);
             var root = FindRoot(baseDirectory, explicitRoot);
             if (root == null) return null;
-            var path = Combine(root, relative);
+            var path = ResolvePath(root, relative);
             bool directory = resource == BundleResource.OpennessGuides || resource == BundleResource.Templates;
             return (directory ? Directory.Exists(path) : File.Exists(path)) ? path : null;
         }
@@ -179,7 +200,7 @@ namespace TiaMcp.Core.Protocol.Locations
         {
             var root = FindRootForStudio(baseDirectory, explicitRoot);
             if (root == null) return null;
-            var path = Combine(root, RelativePath(resource));
+            var path = ResolvePath(root, RelativePath(resource));
             bool directory = resource == BundleResource.OpennessGuides || resource == BundleResource.Templates;
             return (directory ? Directory.Exists(path) : File.Exists(path)) ? path : null;
         }
@@ -239,7 +260,7 @@ namespace TiaMcp.Core.Protocol.Locations
 
         public static string RequirePath(string root, string relative, bool directory = false)
         {
-            var path = Combine(root, relative.Replace('\\', '/'));
+            var path = ResolvePath(root, relative);
             var full = Path.GetFullPath(path);
             var prefix = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
             if (!full.StartsWith(prefix, Path.DirectorySeparatorChar == '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))

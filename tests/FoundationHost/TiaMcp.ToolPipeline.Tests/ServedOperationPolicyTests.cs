@@ -70,7 +70,8 @@ public sealed class ServedOperationPolicyTests
         try
         {
             var catalog = new TiaMcp.Engine.Tests.Shared.ServedToolOperations(release);
-            string repository = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "templates", "standards");
+            string repository = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+                "content", "templates", "standards");
             var store = new StandardPackageStore(repository, Path.Combine(root, "fresh"));
             var seeded = new StandardPackageStore(repository, Path.Combine(root, "seeded"));
             var userOnly = new StandardPackageStore(Path.Combine(root, "empty"), seeded.UserRoot);
