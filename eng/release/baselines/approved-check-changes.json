@@ -13397,6 +13397,118 @@
           "identifier": "TiaMcp.FoundationHost.Tests.WorkerFacadeTableTests/Moved_rows_name_their_domain_facade( string prefix , string name , string facade ):d60edb064ddf3ef83f554c4fe2298d2e2b26e16a83510cd3ddc1833c3c50d232:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-4D-5b",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056), step 4D-5b (hardware services, addressing and AML into HardwareDeviceOperations). WorkerFamilyCallbackTests, WorkerSessionCallbackTests, HardwareSlotResolutionTests, HardwareArgumentRefusalTests and V14Sp1RegressionTests assert the same values on engine.HardwareDevice, the single facade instance; WorkerFacadeApiMetadataChecks and WorkerFacadeTableTests expect HardwareDeviceOperations because the rows were rebound with their declaring files, with per-release assertions for every rebound name and a new fact pinning the only rows left on the engine. Native call sites on all eight releases unchanged. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/HardwareSlotResolutionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.HardwareSlotResolutionTests/Read( ):584b8708b642a6299b98b8401f473041b2ffa92e56eb79008d0998734ccee998:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):3e27b00c6ec84977b6672a242e87cdec1c212de1dda31b6c04048ea2e831eb3b:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):4128bba90380317434857db388a4f656fc1c23d8cab23832fdf9337fda56ccb1:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):5315d86645bb860e74a0616b0066b4fecbfbdf026d1de5ed8d7d660f6f8046f8:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerFamilyCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerFamilyCallbackTests/Every_family_binding_uses_the_same_adapter_and_preserves_arguments( string release ):692effa227c7c79a6142d126392fc7dedf5b5094a58d4e0839789c9e68caa057:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Failed_binding_check_refuses_this_call_only( string release ):12dbe54861ba541a48ec9383cdfb9b3fe0eb3b35f5088793460f2bc13f955b3c:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Failed_binding_check_refuses_this_call_only( string release ):959e8f575fbc8a57ea5181a7f503f6d32160e0584e1367c7295db4402dee1aaa:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Failed_binding_check_refuses_this_call_only( string release ):b6c69302e4d8a3263b0ba5a9ef5e1bcda276c9892c5d0d7aa90992c4c28aa56e:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Lifecycle_callbacks_capture_full_identity_and_release_without_rebinding( string release ):73ae504b63d13783c63d677b85bc8eac316e2355e454a0c251d9c4054d911b61:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Safety_callbacks_check_exact_identity_and_reuse_ambient_access( string release ):0ea0c1ccc2b76755d9788d86731e4c375bedec58f1fc7b0ad582e84bf8a06edc:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Safety_callbacks_check_exact_identity_and_reuse_ambient_access( string release ):12dbe54861ba541a48ec9383cdfb9b3fe0eb3b35f5088793460f2bc13f955b3c:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Safety_callbacks_check_exact_identity_and_reuse_ambient_access( string release ):8763167497ebecfa5856ea4f44ddd51f2c5ee93a277c48fdf8826edc787a2c77:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Safety_callbacks_check_exact_identity_and_reuse_ambient_access( string release ):959e8f575fbc8a57ea5181a7f503f6d32160e0584e1367c7295db4402dee1aaa:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Safety_callbacks_check_exact_identity_and_reuse_ambient_access( string release ):99e590c19e1a697d2c00cc893d6be6fe3de592e573e7f089bde9d03189d24b99:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/WorkerSessionCallbackTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.WorkerSessionCallbackTests/Safety_callbacks_check_exact_identity_and_reuse_ambient_access( string release ):b6c69302e4d8a3263b0ba5a9ef5e1bcda276c9892c5d0d7aa90992c4c28aa56e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Hardware/HardwareArgumentRefusalTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.Operator.HardwareArgumentRefusalTests/Connection_refusal_names_the_declared_item_path( string internalName , string declaredName ):4c3554e2a7fb5e4809e23aef7e1315e029a4b0cfabf9d9a496c17cbe4aec5645:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Regression/V14Sp1RegressionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "V14Sp1RegressionTests/Interrupted_Aml_export_reports_the_resolved_file_and_stays_unknown( string release , bool useFolder ):6d66c3f359925ba044f012394e11ad5021fb93dfefff61478b2777d8af3f18c6:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/WorkerFacadeApiMetadataChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.WorkerFacadeApiMetadataChecks/Hardware_family_rows_bind_the_declaring_class_and_share_the_communication_connection_methods( string release ):9e324e1874a60d5106b8f139c520be0535bd2e4cc900b817fad9254ce8df2dd3:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/WorkerFacadeApiMetadataChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.WorkerFacadeApiMetadataChecks/Hardware_family_rows_bind_the_declaring_class_and_share_the_communication_connection_methods( string release ):f202ab686c94315be90c6180b5bcee04a4b9d2c2bd8850d20067d32323afaf16:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/WorkerFacadeTableTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.WorkerFacadeTableTests/Moved_rows_name_their_domain_facade( string prefix , string name , string facade ):2b353c622d8a2f78ad478689eaa40820edba10785de44bbe4e9717235496bd05:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/WorkerFacadeTableTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.WorkerFacadeTableTests/Moved_rows_name_their_domain_facade( string prefix , string name , string facade ):ba6898b4982550f3f6af9d365fd4d426db7cae2c0422bc6fdd10e27e9c8490ae:1"
+        }
+      ]
     }
   ]
 }
