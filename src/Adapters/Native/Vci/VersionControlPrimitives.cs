@@ -20,7 +20,7 @@ using MappedObject = global::Siemens.Engineering.VersionControl.WorkspaceMapping
 namespace TiaOpenness.Openness
 {
 #if STUDIO_VCI
-    // Raw VCI operations shared by the engine and Studio. This layer has no session,
+    // Raw VCI operations used by the version-control adapter. This layer has no session,
     // response envelope, retry, exception translation, filtering or thread dispatch.
     public static class VersionControlPrimitives
     {

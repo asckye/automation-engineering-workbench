@@ -2150,7 +2150,7 @@
     {
       "id": "vci",
       "title": "Version Control Interface through MCP",
-      "scope": "MCP lacks V16-V19 routes although Studio already has direct VCI adapters. V16-V19 use WorkspaceMapping; V20/V21 use MappedObject; V14 SP1/V15.1 lack this service.",
+      "scope": "MCP lacks V16-V19 routes. V16-V19 use WorkspaceMapping; V20/V21 use MappedObject; V14 SP1/V15.1 lack this service.",
       "implementation": {
         "14sp1": "unavailable",
         "15.1": "unavailable",
@@ -2172,10 +2172,10 @@
         "T:Siemens.Engineering.VersionControl.VersionControlInterface"
       ],
       "sourceFiles": [
-        "src/Adapters/Native/Studio/OpennessSession.cs",
+        "src/Adapters/Native/Vci/VersionControlAdapter.cs",
         "src/FoundationHost/FoundationTools.cs"
       ],
-      "nextStep": "Reuse the existing Studio workflow/contract where independent of Siemens types; compile native operations against each API.",
+      "nextStep": "Compile the native operations against each API, reusing the Native/Vci version-control adapter.",
       "sdkEvidence": {
         "14sp1": {
           "present": [],

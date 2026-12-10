@@ -387,17 +387,6 @@ public sealed class VciExportFrameworkTests
         var cases = (await ExportReplies(release))["proof"]!;
         foreach (var (key, scenario) in cases.AsObject())
         {
-            if (key is "pull" or "push")
-            {
-                var result = scenario!["result"]!;
-                Assert.Equal(key == "pull" ? 1 : 0, (int?)result["NotVerified"]);
-                Assert.Equal(key == "push" ? 1 : 0, (int?)result["Synchronized"]);
-                Assert.Equal(1, (int?)result["VerifiedEqual"]);
-                Assert.Equal(2, result["Items"]!.AsArray().Count);
-                Assert.DoesNotContain(Strings(scenario["nextCalls"]), call => call.StartsWith("Synchronize:"));
-                Assert.DoesNotContain(Strings(scenario["calls"]), call => call == "Synchronize:WorkspaceToProject");
-                continue;
-            }
             var evidence = Tools(scenario!).SynchronizeVersionControlWorkspaceV4(dryRun: false).StructuredContent!;
             var data = evidence["data"]!["evidence"]!;
             var preview = Tools(new JsonObject { ["reply"] = scenario!["preview"]!.DeepClone() })
@@ -481,8 +470,6 @@ public sealed class VciExportFrameworkTests
     {
         using var selected = Host.HardwareContract.UseRelease("17");
         var cases = (await ExportReplies("17"))["sequences"]!;
-        Assert.Equal(1, (int?)cases["import"]!["NotVerified"]);
-        Assert.Equal(0, (int?)cases["import"]!["VerifiedEqual"]);
         var disposed = cases["disposed"]!["Meta"]!;
         Assert.Equal(1, (int?)disposed["verifiedEqual"]);
         Assert.Equal(1, (int?)disposed["notVerified"]);
@@ -510,28 +497,6 @@ public sealed class VciExportFrameworkTests
         var line = Assert.Single(Strings(sync.StructuredContent!["data"]!["items"]), item => item.Contains(" | FAILED:"));
         Assert.Contains("Motor is not consistent", line);
         Assert.DoesNotContain("fixture-password", line);
-        Assert.Contains("Unconfirmed write", (string?)cases["studio-unknown"]);
-        Assert.Contains("not-attempted (1): Next", (string?)cases["studio-unknown"]);
-        var pending = cases["studio-pending"]!;
-        Assert.Equal(1, (int?)pending["NotAttempted"]);
-        Assert.Equal(0, (int?)pending["Failed"]);
-        Assert.Equal(0, (int?)pending["UnverifiedEqual"]);
-        Assert.False((bool?)pending["DataComplete"]);
-        var aborted = cases["studio-final-abort"]!;
-        Assert.True((bool?)aborted["ComparisonInterrupted"]);
-        Assert.False((bool?)aborted["DataComplete"]);
-        var localDisposal = cases["studio-final-disposed"]!;
-        Assert.False((bool?)localDisposal["ComparisonInterrupted"]);
-        Assert.Equal(new[] { "Motor:not-verified", "Next:synchronized" },
-            localDisposal["Items"]!.AsArray().Select(row => (string?)row!["Name"] + ":" + (string?)row["Outcome"]));
-        var partial = cases["studio-rows"]!;
-        Assert.Equal(0, (int?)partial["NotVerified"]);
-        Assert.False((bool?)partial["DataComplete"]);
-        Assert.Equal(1, (int?)partial["Synchronized"]);
-        Assert.Equal(1, (int?)partial["Failed"]);
-        Assert.Equal(1, (int?)partial["NotAttempted"]);
-        Assert.Equal(new[] { "Done:synchronized", "Motor:unknown", "Next:not-attempted" },
-            partial["Items"]!.AsArray().Select(row => (string?)row!["Name"] + ":" + (string?)row["Outcome"]));
         var stopped = cases["stop"]!;
         Assert.Equal(1, (int?)stopped["Meta"]!["notAttempted"]);
         Assert.Contains("Next | not-attempted", Strings(stopped["Items"]));
@@ -1216,29 +1181,6 @@ public sealed class VciExportFrameworkTests
         Assert.Equal(1, (int?)evidence["writtenFilesAfterFailureTotal"]);
     }
 
-    [Theory, InlineData("18"), InlineData("19"), InlineData("20"), InlineData("21")]
-    public async Task Studio_compares_existing_files_before_creating_a_mapping(string release)
-    {
-        var cases = await ExportReplies(release);
-        foreach (var key in new[] { "studio-conflict", "studio-reuse" })
-        {
-            var row = cases[key]!;
-            bool reuse = key == "studio-reuse";
-            Assert.True((bool?)row["previewPreserved"]);
-            Assert.True((bool?)row["preserved"]);
-            Assert.All(Strings(row["previewCalls"]), call => Assert.StartsWith("Export:", call));
-            Assert.Equal(reuse ? 0 : 1, (int?)row["preview"]!["Failed"]);
-            Assert.Equal(reuse ? 0 : 1, (int?)row["apply"]!["Failed"]);
-            Assert.Equal(reuse ? 1 : 0, (int?)row["apply"]!["Mapped"]);
-            if (reuse) Assert.Contains(row["apply"]!["Items"]!.AsArray(), item => (string?)item!["Outcome"] == "mapped | reused existing file");
-            var writes = Strings(row["Calls"]).Where(call => !call.StartsWith("Export:", StringComparison.Ordinal));
-            string stem = (string)row["stem"]!;
-            string connect = release is "18" or "19" ? "Create:" + stem + ".xml" : "Workspace.ConnectObject:" + stem + ":xml";
-            Assert.Equal(reuse ? new[] { connect } : Array.Empty<string>(), writes);
-            Assert.DoesNotContain(row["states"]!.AsArray().SelectMany(Strings), call => call.StartsWith("Synchronize:"));
-        }
-    }
-
     [Theory, InlineData("16"), InlineData("17"), InlineData("18"), InlineData("19"), InlineData("20"), InlineData("21")]
     public async Task Connect_reports_the_comparison_export_refusal(string release)
     {
@@ -1346,27 +1288,6 @@ public sealed class VciExportFrameworkTests
         }
         Assert.Equal("occupied root", (string?)cases["file-workspace"]!["contents"]);
         Assert.Empty(Strings(cases["file-workspace"]!["calls"]));
-    }
-
-    [Fact]
-    public async Task Studio_uses_its_hashed_mapping_name_on_first_export_and_repair()
-    {
-        var studio = (await ExportReplies("17"))["studio"]!;
-        var digest = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes("MCP_RC_PLC\n默认变量表"));
-        var file = "MCP_RC_PLC_默认变量表_" + Convert.ToHexStringLower(digest.AsSpan(0, 4)) + ".xml";
-        Assert.Empty(Strings(studio["previewWrites"]));
-        Assert.Equal(new[] { "Export:" + file + ":None", "Create:" + file }, Strings(studio["firstCalls"]));
-        Assert.Equal(new[] { "UpdateStatus", "GetStatus" }, Strings(studio["status"]));
-        Assert.Equal(1, (int?)studio["restored"]!["Synchronized"]);
-        Assert.Equal(0, (int?)studio["collision"]!["Failed"]);
-        Assert.Equal(1, (int?)studio["collision"]!["Mapped"]);
-        Assert.Equal(0, (int?)studio["stale"]!["Failed"]);
-        Assert.Equal(1, (int?)studio["stale"]!["SkippedDisconnected"]);
-        Assert.Contains("mapping no longer connected", (string?)studio["stale"]!["Items"]![0]!["Error"]);
-        Assert.Equal(new[] { "UpdateStatus" }, Strings(studio["staleCalls"]));
-        Assert.Equal(new[] { "Export:" + file + ":None", "Create:" + file, "Export:" + file + ":None", "Export:object.xml:None", "Create:" + file },
-            Strings(studio["Calls"]));
-        Assert.Contains("<Name>默认变量表</Name>", (string?)studio["contents"]);
     }
 
     [Fact]

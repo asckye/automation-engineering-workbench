@@ -7,8 +7,6 @@ using Siemens.Engineering;
 using Siemens.Engineering.SW.Blocks;
 using Siemens.Engineering.VersionControl;
 using TiaMcp.Adapters.Native.Vci;
-using TiaMcp.Adapters.Contracts.Studio;
-using TiaOpenness.Openness;
 
 internal static class VciProofFixture
 {
@@ -41,8 +39,8 @@ internal static class VciProofFixture
         string xml = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "MCP_RC_FC.xml"));
         string changed = xml.Replace("<Name>MCP_RC_FC</Name>", "<Name>Changed</Name>");
         var cases = new Dictionary<string, object>();
-        foreach (var key in new[] { "import", "disposed", "wrong-write", "invalid-output", "changed-again", "final-proxy",
-            "studio-unknown", "studio-final-abort", "studio-final-disposed", "missing-output", "cleanup", "stop", "inconsistent" })
+        foreach (var key in new[] { "disposed", "wrong-write", "invalid-output", "changed-again", "final-proxy",
+            "missing-output", "cleanup", "stop", "inconsistent" })
         {
             var root = parent.CreateSubdirectory("proof-sequence-" + key);
             var ws = new Workspace(root);
@@ -71,13 +69,12 @@ internal static class VciProofFixture
                     throw new EngineeringUserAbortException("Original abort");
                 }
                 if (afterSync && key == "changed-again") File.WriteAllText(Path.Combine(root.FullName, "Motor.xml"), xml);
-                if (afterSync && key == "studio-final-abort") throw new EngineeringUserAbortException("Final comparison aborted");
-                if (afterSync && key is "final-proxy" or "studio-final-disposed") throw new EngineeringObjectDisposedException("Final export proxy disposed");
+                if (afterSync && key == "final-proxy") throw new EngineeringObjectDisposedException("Final export proxy disposed");
                 File.WriteAllText(file.FullName, key is "wrong-write" or "invalid-output" or "changed-again" or "final-proxy"
-                    or "studio-unknown" or "studio-final-abort" or "studio-final-disposed" or "missing-output" or "inconsistent" ? changed : projectXml);
+                    or "missing-output" or "inconsistent" ? changed : projectXml);
             });
             first.Status.AcceptEqual = true;
-            if (key is "wrong-write" or "invalid-output" or "changed-again" or "final-proxy" or "studio-final-abort")
+            if (key is "wrong-write" or "invalid-output" or "changed-again" or "final-proxy")
                 first.Status.OnSynchronized = () =>
                 {
                     afterSync = true;
@@ -85,19 +82,10 @@ internal static class VciProofFixture
                 };
             if (key == "missing-output")
                 first.Status.OnSynchronized = () => File.Delete(Path.Combine(root.FullName, "Motor.xml"));
-            if (key == "studio-unknown")
-                first.Status.OnSynchronized = () => throw new EngineeringUserAbortException("Unconfirmed write");
             if (key == "inconsistent")
                 first.Status.OnSynchronized = () => throw new EngineeringTargetInvocationException("Motor is not consistent. password=fixture-password");
             var next = Add("Next", (file, _) => File.WriteAllText(file.FullName, xml));
-            if (key == "studio-final-disposed")
-            {
-                first.Status.OnSynchronized = () => afterSync = true;
-                ((PlcBlock)next.LinkedProjectObject).Write = (file, _) => File.WriteAllText(file.FullName, changed);
-                next.Status.AcceptEqual = true;
-                next.Status.OnSynchronized = () => File.WriteAllText(Path.Combine(root.FullName, "Next.xml"), changed);
-            }
-            if (key is "import" or "stop" or "cleanup")
+            if (key is "stop" or "cleanup")
             {
                 next.Status.State = CompareState.Unequal;
                 next.Status.OnSynchronized = () => projectXml = changed;
@@ -106,20 +94,7 @@ internal static class VciProofFixture
                 ((PlcBlock)first.LinkedProjectObject).Write = (_, _) => throw new EngineeringUserAbortException("Aborted");
             try
             {
-                if (key == "import")
-                    cases[key] = new OpennessVersionControl(() => project).Sync("", SyncDirection.WorkspaceToProject, false, null);
-                else if (key is "studio-final-abort" or "studio-final-disposed")
-                    cases[key] = new OpennessVersionControl(() => project).Sync("", SyncDirection.ProjectToWorkspace, false, null);
-                else if (key == "studio-unknown")
-                {
-                    var done = Add("Done", (file, _) => File.WriteAllText(file.FullName, xml));
-                    done.Status.State = CompareState.Unequal;
-                    var result = new OpennessVersionControl(() => project).Sync("", SyncDirection.ProjectToWorkspace, false, null);
-                    cases[key] = result.Items.Single(row => row.Outcome == "unknown").Error;
-                    cases["studio-rows"] = result;
-                }
-                else
-                    cases[key] = new VersionControlAdapter(() => project).SyncVersionControlWorkspace(dryRun: false);
+                cases[key] = new VersionControlAdapter(() => project).SyncVersionControlWorkspace(dryRun: false);
             }
             finally
             {
@@ -127,8 +102,6 @@ internal static class VciProofFixture
                 scratch?.Delete(true);
             }
         }
-        var empty = new Workspace(parent.CreateSubdirectory("pending-summary"));
-        cases["studio-pending"] = new OpennessVersionControl(() => new Project()).SummarizePendingRow(empty);
         var folder = parent.CreateSubdirectory("repeated-comparison");
         string path = Path.Combine(folder.FullName, "Motor.xml");
         File.WriteAllText(path, xml);
@@ -241,7 +214,7 @@ internal static class VciProofFixture
         foreach (string key in new[] { "none", "defaults", "stale", "refused", "missing", "export-refused", "no-write", "new-match",
             "external", "bad-xml", "oversize", "compare-aborted", "rc7-inconsistent",
             "inconsistent-no-write", "inconsistent-final-disposed", "inconsistent-final-different",
-            "race", "mixed", "disposed", "abort", "connection", "nonrecoverable", "changed-throw", "pull", "push", "disconnected" })
+            "race", "mixed", "disposed", "abort", "connection", "nonrecoverable", "changed-throw", "disconnected" })
         {
             var root = parent.CreateSubdirectory("proof-" + key);
             var workspace = new Workspace(root);
@@ -317,17 +290,6 @@ internal static class VciProofFixture
             var status = adapter.GetVersionControlStatus(changedOnly: true);
             var preview = adapter.SyncVersionControlWorkspace(dryRun: true);
             var previewEvents = events.ToArray();
-            if (key is "pull" or "push")
-            {
-                var next = new WorkspaceMapping(workspace, "Next.xml", new PlcBlock { Write = (file, options) => File.WriteAllText(file.FullName, xml) });
-                next.Status.State = CompareState.Equal;
-                workspace.Mappings.Add(next);
-                File.WriteAllText(Path.Combine(root.FullName, "Next.xml"), xml);
-                var studio = new OpennessVersionControl(() => project);
-                var result = studio.Sync("", key == "pull" ? SyncDirection.WorkspaceToProject : SyncDirection.ProjectToWorkspace, false, null);
-                cases.Add(key, new { result, events, calls = mapping.Status.Calls, nextCalls = next.Status.Calls });
-                continue;
-            }
             var reply = adapter.SyncVersionControlWorkspace(dryRun: false, changedOnly: key != "mixed");
             var applyEvents = events.ToArray();
             var applyCalls = mapping.Status.Calls.ToArray();
@@ -346,20 +308,6 @@ internal static class VciProofFixture
                 externalPreserved = key == "race" && File.ReadAllText(path) == defaults });
         }
         return cases;
-    }
-}
-
-namespace TiaOpenness.Openness
-{
-    internal sealed partial class OpennessVersionControl
-    {
-        internal SyncResult SummarizePendingRow(Workspace workspace)
-        {
-            var result = new SyncResult { Direction = SyncDirection.ProjectToWorkspace };
-            AddNotAttempted(result, "Next");
-            SyncMappings(workspace, SynchronizationMode.ProjectToWorkspace, result, null, false);
-            return result;
-        }
     }
 }
 #endif

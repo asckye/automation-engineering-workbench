@@ -1,4 +1,6 @@
 using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using TiaMcp.BuildCommon;
 using Xunit;
 
@@ -169,6 +171,81 @@ public sealed class EngineDomainSplitSources
         Assert.Equal(root.Concat(forwarders).OrderBy(file => file, StringComparer.Ordinal), declaring);
         foreach (string file in forwarders)
             Assert.DoesNotContain("ARCH-4D-5b:", File.ReadAllText(Path.Combine(Root, file)), StringComparison.Ordinal);
+    }
+
+    // ARCH-4D-5s: the Studio native residue (src/Adapters/Native/Studio and Policy/StudioThreadGuard.cs) had no production caller
+    // and is retired; no build input may compile or link it again.
+    [Fact]
+    public void Studio_native_residue_is_retired_and_named_by_no_build_input()
+    {
+        Assert.False(Directory.Exists(Path.Combine(Root, "src", "Adapters", "Native", "Studio")));
+        Assert.False(File.Exists(Path.Combine(Root, "src", "Adapters", "Policy", "StudioThreadGuard.cs")));
+        var inputs = new[] { "src", "tests", "eng" }.SelectMany(folder => SourceFiles(Path.Combine(Root, folder)))
+            .Where(file => Path.GetExtension(file) is ".csproj" or ".props" or ".targets" or ".proj").ToArray();
+        Assert.Contains(inputs, file => file.EndsWith("Adapter.Sources.props", StringComparison.Ordinal));
+        foreach (string file in inputs)
+        {
+            string text = File.ReadAllText(file).Replace('\\', '/');
+            Assert.False(text.Contains("Adapters/Native/Studio/", StringComparison.Ordinal), file);
+            Assert.False(text.Contains("StudioThreadGuard", StringComparison.Ordinal), file);
+        }
+    }
+
+    // ARCH-4D-5s (plan section 1.1; the 4D-5c spec then narrows the allowance to the session context alone): a session handle is
+    // held in a field only by the 4A-1 session context and the engine's root files. Every #if branch counts, because the
+    // directive lines are dropped before the file is parsed.
+    [Fact]
+    public void Only_the_session_context_and_engine_root_files_hold_a_session_handle_field()
+    {
+        string[] allowed = {
+            "src/Adapters/Native/Session/OpennessSessionContext.cs",
+            "src/Adapters/Native/Engineering/WorkerFamilyCallbacks.cs",
+            "src/Adapters/Native/Session/BindingSnapshotAdapter.cs",
+            "src/Adapters/Native/Session/NativeCrashProbeAdapter.cs",
+            "src/Adapters/Native/Session/PlcFoundationEngine.CloseProject.cs",
+            "src/Adapters/Native/Session/PlcFoundationEngine.Project.cs",
+            "src/Adapters/Native/Session/PlcFoundationEngine.ProjectLifecycle.cs",
+            "src/Adapters/Native/Session/PlcFoundationEngine.ProjectSelection.cs",
+            "src/Adapters/Native/Session/PlcFoundationEngine.cs",
+            "src/Adapters/Native/Session/PlcRuntimeQueries.cs",
+            "src/Adapters/Native/Session/PlcSecondaryProjects.cs",
+            "src/Adapters/Native/Session/PortalDialogHandlers.cs",
+            "src/Adapters/Native/Session/PortalSessionGuards.cs",
+            "src/Adapters/Session/WorkerSessionCallbacks.cs",
+        };
+        string[] handles = { "TiaPortal", "Project", "ProjectBase", "LocalSession" };
+        var holders = new List<string>();
+        foreach (string file in SourceFiles(Path.Combine(Root, "src", "Adapters")).Where(file => file.EndsWith(".cs", StringComparison.Ordinal)))
+        {
+            string text = string.Join("\n", File.ReadAllLines(file).Select(line => line.TrimStart().StartsWith('#') ? "" : line));
+            var syntax = CSharpSyntaxTree.ParseText(text).GetRoot();
+            var names = new HashSet<string>(handles, StringComparer.Ordinal);
+            foreach (var alias in syntax.DescendantNodes().OfType<UsingDirectiveSyntax>().Where(u => u.Alias != null))
+                if (handles.Contains(Rightmost(alias.NamespaceOrType))) names.Add(alias.Alias!.Name.Identifier.Text);
+            string relative = Path.GetRelativePath(Root, file).Replace('\\', '/');
+            foreach (var field in syntax.DescendantNodes().OfType<FieldDeclarationSyntax>().Where(f => names.Contains(Rightmost(f.Declaration.Type))))
+                holders.AddRange(field.Declaration.Variables.Select(variable => relative + ": " + variable.Identifier.Text));
+        }
+        Assert.Contains("src/Adapters/Native/Session/OpennessSessionContext.cs: portal", holders);
+        string[] outside = holders.Where(holder => !allowed.Contains(holder[..holder.IndexOf(": ", StringComparison.Ordinal)])).ToArray();
+        Assert.Equal(Array.Empty<string>(), outside);
+    }
+
+    private static string Rightmost(TypeSyntax type) => type switch
+    {
+        NullableTypeSyntax nullable => Rightmost(nullable.ElementType),
+        QualifiedNameSyntax qualified => qualified.Right.Identifier.Text,
+        AliasQualifiedNameSyntax alias => alias.Name.Identifier.Text,
+        SimpleNameSyntax simple => simple.Identifier.Text,
+        _ => type.ToString(),
+    };
+
+    private static IEnumerable<string> SourceFiles(string folder)
+    {
+        foreach (string file in Directory.EnumerateFiles(folder)) yield return file;
+        foreach (string child in Directory.EnumerateDirectories(folder))
+            if (Path.GetFileName(child) is not ("bin" or "obj"))
+                foreach (string file in SourceFiles(child)) yield return file;
     }
 
     [Fact]

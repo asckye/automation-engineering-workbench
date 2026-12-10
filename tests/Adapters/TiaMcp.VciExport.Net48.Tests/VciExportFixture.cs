@@ -103,8 +103,6 @@ internal static class VciExportFixture
             "rc7-reconnect", "rc7-sidecar", "rc7-after-create", "rc7-inconsistent", "rc7-fallback-differs", "catch-prior", "unlisted-status", "duplicate-status"
 #if STUDIO_VCI_INITIAL
             , "multipleDisconnected", "manyDisconnected"
-#else
-            , "studio-conflict", "studio-reuse"
 #endif
 #if STUDIO_VCI_MODERN
             , "container-format-refusal", "leaf-format-refusal", "ungrouped-format-refusal", "disconnected-status"
@@ -219,9 +217,7 @@ internal static class VciExportFixture
                     + "</Section></Sections></Interface></AttributeList></SW.Blocks.GlobalDB></Document>";
             block.Write = (target, options) =>
             {
-                bool workspaceTarget = target.FullName.StartsWith(root.FullName + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
-                var prefix = workspaceTarget && scenario.StartsWith("studio-", StringComparison.Ordinal) ? "Workspace.Export:" : "Export:";
-                workspace.Calls.Add(prefix + target.Name + ":" + options);
+                workspace.Calls.Add("Export:" + target.Name + ":" + options);
                 if (scenario == "seedDisposed") throw new EngineeringObjectDisposedException("Disposed");
                 if (scenario == "seedAbort") throw new EngineeringUserAbortException("Aborted");
                 if (scenario == "seedConnection") throw new EndOfStreamException("Connection lost");
@@ -237,32 +233,6 @@ internal static class VciExportFixture
                 block.IsConsistent = false;
                 File.WriteAllText(file, xml);
             }
-#if !STUDIO_VCI_INITIAL
-            if (scenario.StartsWith("studio-", StringComparison.Ordinal))
-            {
-                var studio = new TiaOpenness.Openness.OpennessVersionControl(() => project);
-                using var hash = System.Security.Cryptography.SHA256.Create();
-                var digest = hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(device.Name + "\n" + block.Name));
-                var stem = device.Name + "_" + block.Name + "_" + BitConverter.ToString(digest, 0, 4).Replace("-", "").ToLowerInvariant();
-                var target = Path.Combine(root.FullName, stem + ".xml");
-                File.WriteAllText(target, scenario == "studio-reuse" ? xml : xml.Replace("<Name>MCP_RC_FC</Name>", "<Name>Other</Name>"),
-                    new System.Text.UTF8Encoding(true));
-                var bytes = File.ReadAllBytes(target);
-                var preview = studio.MapProject("", "", true, null);
-                var previewCalls = workspace.Calls.ToArray();
-                bool previewPreserved = File.ReadAllBytes(target).SequenceEqual(bytes);
-                workspace.Calls.Clear();
-                var applied = studio.MapProject("", "", false, null);
-#if STUDIO_VCI_MODERN
-                var states = workspace.MappedObjects.Select(m => m.Status.Calls);
-#else
-                var states = workspace.Mappings.Select(m => m.Status.Calls);
-#endif
-                replies.Add(scenario, new { preview, previewCalls, previewPreserved, apply = applied, workspace.Calls, states, stem,
-                    preserved = File.ReadAllBytes(target).SequenceEqual(bytes) });
-                continue;
-            }
-#endif
             if (scenario == "sameName") plc.BlockGroup.Blocks.Add(new PlcBlock { Name = block.Name, Write = block.Write });
             workspace.Mappings.RefuseInitialStatus = scenario == "newStatusRefused";
             workspace.Mappings.InitialState = scenario is "unknown" or "newStatusRefused" ? CompareState.Unknown
@@ -472,43 +442,6 @@ internal static class VciExportFixture
                 states = workspace.Mappings.Select(m => m.Status.Calls).ToArray(),
                 contents = File.Exists(file) ? File.ReadAllText(file) : null });
         }
-#if STUDIO_VCI_INITIAL
-        var studioRoot = parent.CreateSubdirectory("studio");
-        var studioWorkspace = new Workspace(studioRoot);
-        var studioProject = new Project();
-        studioProject.Vci.WorkspaceGroup.Workspaces.Add(studioWorkspace);
-        var studio = new TiaOpenness.Openness.OpennessVersionControl(() => studioProject);
-        var cpu = new Device { Name = "MCP_RC_PLC" };
-        studioProject.Devices.Add(cpu);
-        var module = new DeviceItem();
-        cpu.DeviceItems.Add(module);
-        var software = (PlcSoftware)module.Container.Software;
-        var table = new PlcTagTable { Name = "默认变量表" };
-        software.TagTableGroup.TagTables.Add(table);
-        table.Write = (file, options) =>
-        {
-            studioWorkspace.Calls.Add("Export:" + file.Name + ":" + options);
-            File.WriteAllText(file.FullName, "<Document><SW.Tags.PlcTagTable ID=\"0\"><AttributeList><Name>默认变量表</Name>"
-                + "</AttributeList></SW.Tags.PlcTagTable></Document>");
-        };
-        var studioPreview = studio.MapProject("", "", true, null);
-        var previewWrites = studioWorkspace.Calls.ToArray();
-        var studioApply = studio.MapProject("", "", false, null);
-        var mapped = studioWorkspace.Mappings.Single();
-        var firstCalls = studioWorkspace.Calls.ToArray();
-        var status = mapped.Status.Calls.ToArray();
-        string path = Path.Combine(studioRoot.FullName, mapped.RelativeWorkspacePath);
-        File.Delete(path);
-        mapped.Status.State = CompareState.Unequal;
-        var restored = studio.Sync("", TiaMcp.Adapters.Contracts.Studio.SyncDirection.ProjectToWorkspace, false, null);
-        mapped.Status.RefreshError = new EngineeringObjectDisposedException(Disposed);
-        mapped.Status.Calls.Clear();
-        var staleSync = studio.Sync("", TiaMcp.Adapters.Contracts.Studio.SyncDirection.ProjectToWorkspace, false, null);
-        studioWorkspace.Mappings.Clear();
-        var collision = studio.MapProject("", "", false, null);
-        replies.Add("studio", new { studioPreview, previewWrites, studioApply, firstCalls, status, restored, stale = staleSync, collision,
-            staleCalls = mapped.Status.Calls, contents = File.Exists(path) ? File.ReadAllText(path) : null, studioWorkspace.Calls });
-#endif
 #if !STUDIO_VCI_MODERN
         replies.Add("proof", VciProofFixture.Run(parent));
         replies.Add("sequences", VciProofFixture.ProofAfterOtherOperations(parent));

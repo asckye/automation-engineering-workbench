@@ -230,8 +230,8 @@ After OUTCOME_UNKNOWN, inspect the affected target before repeating the call. Ge
    and [V18 object namespace change](https://docs.tia.siemens.cloud/r/en-us/v20/tia-portal-openness-api-for-automation-of-engineering-workflows/major-changes/major-changes-for-long-term-stability-in-tia-portal-openness-v18).
 5. **Several legacy gaps are exposure gaps.** Watch-table import exists from V15.1,
    catalog search types from V18, and common device creation from V14 SP1. Classic
-   HMI, project libraries and device CAx exchange have registered tools on all eight releases. Studio's
-   V16-V19 VCI implementation is an existing reuse candidate. Further coverage depends on the individual operation and release.
+   HMI, project libraries and device CAx exchange have registered tools on all eight releases. Further coverage depends on the
+   individual operation and release.
 
 For each completed scope, update this table and the JSON together, add its calls and
 programming assets to the existing unified example library, and record functional
@@ -495,21 +495,9 @@ Name comparisons ignore case. V20 capture beta5-v20/raw-D/314 records `SimaticML
 beta6-full-v21/raw-E/328 and 339 record `SimaticML` and `liblink`, including `liblink` for MCP_B6F_DSrc. `SimaticSd` is the SDK
 name for SD. The V16–V19 list remains limited to `PlcBlock`, `PlcType` and `PlcTagTable` until evidence supports more.
 
-Workbench restore on V20/V21 first reads `MappedObject.EngineeringObject`. An unresolved target is refused. PLC data types, tag tables,
-their groups and HMI mappings bypass SD admission. For other resolved targets, the exact formats `SimaticML`, `xml` and `liblink`
-bypass it (case-insensitive). With any other format, including an empty one, a block group, PLC software, software unit, device, device
-item or unrecognized container is refused before synchronization. An individual PLC block requires a readable `.s7dcl` at its mapped
-`DirectoryPath` and `FileNameWithoutExtension`. Preview and apply check the declaration name and the block properties. A disposed mapping
-proxy reports an unknown discovery state and other rows are still inspected. A lost session stops the run.
-
-Apply backs up admitted consistent blocks, synchronizes once, verifies properties in the original group, then reads
-`MappedObject.GetStatus().CompareState`. Offline fixtures cover the following outcomes.
-
-| Block properties after restore | Equal | Unequal or WorkspaceFileMissing | Unknown or unreadable status |
-| --- | --- | --- | --- |
-| Match | Synchronized | Failed | Unknown |
-| Proven difference | Failed | Failed | Failed |
-| Unreadable | Unknown | Unknown | Unknown |
+The former Workbench SD restore (Studio `OpennessVersionControl`, `WorkspaceToProject` with `MappedObject.EngineeringObject`, SD
+admission and post-restore `GetStatus` verification) had no production caller and was retired with the Studio native residue in
+ARCH-4D-5s; no shipped path restores workspace files into the project.
 
 DCB extension-library import is available on V16–V20 through `ProjectLibrary.ImportDcbLibrary(string)` and on V21 through
 `DcbLibraryImporter.ImportDcbLibrary(string)`. The service moved in V21; import is not a V21 addition. Drive-library reads start at V18.

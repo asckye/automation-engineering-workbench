@@ -306,7 +306,8 @@ public sealed class ReadOnlySourceContracts
         { var source = Read(file); Excludes(source, "MCP: verifying a precise HMI operation"); Contains(source, "ExclusiveAccess(ExclusiveAccessText())"); }
         // RunHardwareAddressStep lives in EngineeringSteps; it takes no exclusive access itself, so only the stale text is excluded there.
         Excludes(Read("src/Adapters/Native/Engineering/EngineeringSteps.cs"), "MCP: verifying a precise HMI operation");
-        // F3: the Studio bridge and its client are deleted (ARCH-2B); the Studio guard follows the release.
+        // F3: the Studio bridge and its client are deleted (ARCH-2B); the session owner's apartment follows the release (the Studio
+        // guard that also did so was retired with the Studio native residue in ARCH-4D-5s).
         Assert.False(File.Exists(Path.Combine(Root, "src/Studio/Bridge/Program.cs")));
         Assert.False(Directory.Exists(Path.Combine(Root, "src/Studio/Bridge")));
         Assert.False(Directory.Exists(Path.Combine(Root, "src/Studio/Client")));
@@ -315,12 +316,8 @@ public sealed class ReadOnlySourceContracts
             Assert.False(Directory.Exists(Path.Combine(Root, "src/Workbench", folder)));
             Assert.False(Directory.Exists(Path.Combine(Root, "src/Studio", folder)));
         }
-        Contains(Read("src/Adapters/Policy/StudioThreadGuard.cs"), "apartment = PlcLifecyclePolicy.OwnerApartment(releaseKey);");
-        // F10-F12: Studio attaches only to an exact process, never starts TIA after a denial, keeps ownership, cleans its source.
-        var studio = Read("src/Adapters/Native/Studio/OpennessSession.cs");
-        Contains(studio, "if (processes.Count > 1)", "_portal = AttachExactly(processes[0]);", "catch (EngineeringSecurityException denied)",
-            "var primary = projects.Where(p => p.IsPrimary).ToList();", "if (_portal != null && _startedPortal && _project != null)", "string failed = DeleteTemporarySource(source);");
-        Excludes(studio, "TryAttach()", "_portal.Projects.SafeEnumerate().FirstOrDefault();", "source.GenerateBlocksFromSource();\n            source.Delete();");
+        Contains(Read("src/Adapters/Native/Session/PlcFoundationEngine.cs"),
+            "if (Thread.CurrentThread.GetApartmentState() != PlcLifecyclePolicy.OwnerApartment(releaseKey))");
     }
 
     [Fact]
@@ -370,9 +367,6 @@ public sealed class ReadOnlySourceContracts
             "?? throw Native.Hardware." + Uses + "MissingDevice(",
             "project.Devices, project.DeviceGroups, project.UngroupedDevicesGroup, devicePath)");
         Excludes(services, "EnumerateGroupDevices(");
-        var navigator = Read("src/Adapters/Native/Studio/PlcNavigator.cs");
-        Contains(navigator, Uses + "Walk(project.Devices, project.DeviceGroups, project.UngroupedDevicesGroup, _ => { })");
-        Excludes(navigator, "project.Devices.SafeEnumerate()");
     }
 
     [Fact]

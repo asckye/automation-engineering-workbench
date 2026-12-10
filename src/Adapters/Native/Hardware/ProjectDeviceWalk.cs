@@ -8,7 +8,7 @@ using TiaMcp.Adapters.Contracts;
 namespace TiaMcp.Adapters.Native.Hardware
 {
     /// <summary>
-    /// The one project device enumeration shared by the adapter, the Studio navigator and the engine resolvers.
+    /// The one project device enumeration shared by the adapter and the engine resolvers.
     /// Devices sit in exactly three places (devices-and-hardware skill, "Recursing Through Nested Device Groups"):
     /// Project.Devices, the user DeviceGroups with their nested Groups, and UngroupedDevicesGroup.Devices
     /// (Project in V14 SP1-V16, ProjectBase from V17). Order: root devices, user groups depth-first, ungrouped.
@@ -32,7 +32,7 @@ namespace TiaMcp.Adapters.Native.Hardware
 
         /// <summary>
         /// Enumerates the three device roots. With <paramref name="onError"/> an unreadable composition is reported
-        /// and skipped (Studio browsing); without it the native exception propagates to the caller.
+        /// and skipped (best-effort browsing); without it the native exception propagates to the caller.
         /// </summary>
         internal static IEnumerable<Located> Walk(IEnumerable<Device>? root, IEnumerable<DeviceUserGroup>? groups, DeviceGroup? ungrouped,
             Action<Exception>? onError = null)

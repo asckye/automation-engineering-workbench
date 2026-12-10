@@ -18,12 +18,6 @@
   <ItemGroup Condition="Exists('$(VciExceptionSdk)')">
     <Reference Include="Siemens.Engineering" HintPath="$(VciExceptionSdk)" Aliases="vciSdk" Private="true" />
   </ItemGroup>
-  <ItemGroup Condition="!$(DefineConstants.Contains('STUDIO_VCI_MODERN'))">
-    <Compile Include="../../../src/Adapters/Native/Studio/OpennessVersionControl*.cs" />
-  </ItemGroup>
-  <ItemGroup Condition="$(DefineConstants.Contains('STUDIO_VCI_MODERN'))">
-    <Compile Include="../../../src/Adapters/Native/Studio/OpennessVersionControl.cs;../../../src/Adapters/Native/Studio/OpennessVersionControl.Tree.cs" />
-  </ItemGroup>
   <ItemGroup>
     <Compile Include="../../../src/Adapters.Contracts/Studio/Dto.cs" />
     <Compile Include="../../../src/Adapters.Contracts/Studio/Enums.cs" />

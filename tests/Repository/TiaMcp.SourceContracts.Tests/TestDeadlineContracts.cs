@@ -38,7 +38,6 @@ public sealed class TestDeadlineContracts
         "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/SharedWorkerRegressionTests.cs",
         "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Transport/WorkbenchControlHostTests.cs",
         "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/WorkerClientTests.cs",
-        "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/StudioThreadGuardTests.cs",
         "tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalTests.cs",
         "tests/KeptCode/TiaMcp.KeptCode.Tests/ImportStagingTests.cs",
         "tests/KeptCode/TiaMcp.KeptCode.Tests/V4ProtocolRulesTests.cs",

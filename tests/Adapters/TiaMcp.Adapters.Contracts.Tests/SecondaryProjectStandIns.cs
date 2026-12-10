@@ -56,16 +56,3 @@ namespace TiaMcp.Adapters
         }
     }
 }
-
-namespace TiaOpenness.Openness
-{
-    internal static class SelectionStandInExtensions
-    {
-        internal static IEnumerable<T> SafeEnumerate<T>(this IEnumerable<T> source) => source;
-    }
-    internal sealed partial class OpennessSession
-    {
-        internal static Siemens.Engineering.Project ReuseForTest(Siemens.Engineering.Project project) => RequirePrimaryProject(project);
-        internal static Siemens.Engineering.Project AutoBindForTest(Siemens.Engineering.TiaPortal portal) => PrimaryProject(portal);
-    }
-}

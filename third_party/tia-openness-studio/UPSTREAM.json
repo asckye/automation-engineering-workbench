@@ -268,17 +268,20 @@
     {
       "path": "src/TiaOpenness.Openness/EngineeringExtensions.cs",
       "upstreamSha256": "fb7667bdfdd85d68f7b8bd985c89337f9a92c2f0c37aaa006851463037f6e6fb",
-      "integratedSha256": "fb7667bdfdd85d68f7b8bd985c89337f9a92c2f0c37aaa006851463037f6e6fb"
+      "integratedSha256": "fb7667bdfdd85d68f7b8bd985c89337f9a92c2f0c37aaa006851463037f6e6fb",
+      "retired": "ARCH-4D-5s (2026-12-09): the integrated copy under src/Adapters/Native/Studio was deleted"
     },
     {
       "path": "src/TiaOpenness.Openness/HmiNavigator.cs",
       "upstreamSha256": "a80e26a6b9fb1c0b210e1b34a7042c7c3419b9749a88be132f167b24cf94fe22",
-      "integratedSha256": "a80e26a6b9fb1c0b210e1b34a7042c7c3419b9749a88be132f167b24cf94fe22"
+      "integratedSha256": "a80e26a6b9fb1c0b210e1b34a7042c7c3419b9749a88be132f167b24cf94fe22",
+      "retired": "ARCH-4D-5s (2026-12-09): the integrated copy under src/Adapters/Native/Studio was deleted"
     },
     {
       "path": "src/TiaOpenness.Openness/OpennessSession.cs",
       "upstreamSha256": "207e8fa984b9974ab233dd020326a64fd53f5c3ea1c40ef6958b7867934fc2e0",
-      "integratedSha256": "4add7a9b6807eb2d44558bcbb5fda0b319f33a6871af06d10a7da16330e8697f"
+      "integratedSha256": "4add7a9b6807eb2d44558bcbb5fda0b319f33a6871af06d10a7da16330e8697f",
+      "retired": "ARCH-4D-5s (2026-12-09): the integrated copy under src/Adapters/Native/Studio was deleted"
     },
     {
       "path": "src/TiaOpenness.Openness/OpennessSessionFactory.cs",
@@ -288,12 +291,14 @@
     {
       "path": "src/TiaOpenness.Openness/OpennessVersionControl.cs",
       "upstreamSha256": "86047bad89bdc28015479c8058c035c532fe9bcc6fdeffec6f0d93c327b6562e",
-      "integratedSha256": "626e8f0a70b2a2b2c9d502be55a8263e28d9cfc2dc355a66b99521acad48fa58"
+      "integratedSha256": "626e8f0a70b2a2b2c9d502be55a8263e28d9cfc2dc355a66b99521acad48fa58",
+      "retired": "ARCH-4D-5s (2026-12-09): the integrated copy under src/Adapters/Native/Studio was deleted"
     },
     {
       "path": "src/TiaOpenness.Openness/PlcNavigator.cs",
       "upstreamSha256": "57dcd9c326ca2f2d828a87727609894013f123a3ad91ab2672e81fdfb1eb3f87",
-      "integratedSha256": "57dcd9c326ca2f2d828a87727609894013f123a3ad91ab2672e81fdfb1eb3f87"
+      "integratedSha256": "57dcd9c326ca2f2d828a87727609894013f123a3ad91ab2672e81fdfb1eb3f87",
+      "retired": "ARCH-4D-5s (2026-12-09): the integrated copy under src/Adapters/Native/Studio was deleted"
     },
     {
       "path": "tests/TiaOpenness.Core.Tests/InspectionEngineTests.cs",

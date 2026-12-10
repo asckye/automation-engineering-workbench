@@ -224,10 +224,6 @@ public sealed class ProjectLifecyclePortTests
         var rows = engine.ListProjects();
         Assert.True((bool)((Dictionary<string, object>)rows[0].Meta!)["isPrimary"]);
         Assert.False((bool)((Dictionary<string, object>)rows[1].Meta!)["isPrimary"]);
-        Assert.Throws<InvalidOperationException>(() => TiaOpenness.Openness.OpennessSession.ReuseForTest(secondary));
-        Assert.Same(primary, TiaOpenness.Openness.OpennessSession.AutoBindForTest(engine.Connection));
-        engine.Connection.Projects.Remove(primary);
-        Assert.Null(TiaOpenness.Openness.OpennessSession.AutoBindForTest(engine.Connection));
     }
 
     [Theory, MemberData(nameof(SecondaryReleases))]

@@ -1,20 +1,20 @@
 # Adapter contracts (steps B, D and G)
 
-Status: Current · Last checked: 2026-12-07, ARCH-2B-1
+Status: Current · Last checked: 2026-12-09, ARCH-4D-5s
 
 
 Targets: net48 and net10.0. No Siemens or JSON dependency. Existing declarations keep
 their namespaces, member order, accessors and defaults. Step D implements session, PLC program and PLC data facets by delegation. The worker still calls the existing engine.
 Scoped compile adds optional scope arguments to `IPlcProgram`. The base `PlcCompileResult` is inheritable so only scoped replies add target identity and service availability through an internal derived DTO; default software serialization retains its original fields. `PlcCompileScope` shares syntax validation between host and native adapters without Siemens or JSON dependencies.
 
-Step G adds `IStudioSession` and fills hardware (device listing), VCI and HMI export
-facets for the opt-in `StudioAdapter`. The Foundation adapter continues returning
-null for these surfaces. [Adapter documentation](../Adapters/README.md)
-describes the separate Studio policy, release capabilities and STA ownership.
-The `Studio/` values preserve the original Studio DTO shapes in a distinct
-namespace; Studio Core keeps its original DTOs. The Workbench uses only the MCP
-operator session; the Studio bridge and Studio adapter projects are deleted
-(ARCH-2B-1), and these interfaces go with ARCH-4 (P8-21f).
+Step G added `IStudioSession` with hardware (device listing), VCI and HMI export
+facets for the opt-in `StudioAdapter`. The Foundation adapter returns null for
+these surfaces. The `Studio/` values preserve the original Studio DTO shapes in a
+distinct namespace; Studio Core keeps its original DTOs. The Workbench uses only
+the MCP operator session; the Studio bridge and Studio adapter projects are deleted
+(ARCH-2B-1), and the Studio-native implementation (`StudioAdapter` and its sources
+under `src/Adapters/Native/Studio`) was retired in ARCH-4D-5s
+([adapter documentation](../Adapters/README.md)); these interfaces go with ARCH-4 (P8-21f).
 
 This component is part of the shared FoundationHost and per-session worker architecture. Ported native tools live in `src/Adapters/Native`; shared declarations and host mappings live in `src/Shared`. Historical step tables below record the original migration. Current ownership and acceptance follow the architecture specification and generated catalogs.
 

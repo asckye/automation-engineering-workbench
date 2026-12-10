@@ -1,6 +1,6 @@
 # Release adapters and PLC workers
 
-Status: Current · Last checked: 2026-12-09, ARCH-4E-1
+Status: Current · Last checked: 2026-12-09, ARCH-4D-5s
 
 All eight releases (`14sp1`, `15.1`, `16`, `17`, `18`, `19`, `20`, `21`) use FoundationHost and a PLC worker per MCP session. Each worker loads its matching adapter. The public profile is `plc-foundation`, with a lite catalog by default and a full roster available on every release. Native calls run on STA for V14 SP1–V19 and MTA for V20/V21; changing that thread model remains planned work.
 
@@ -51,8 +51,8 @@ dotnet run --project tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/TiaMcp.Ada
 
 The diagnostic console needs the eight compiled worker/adapter inputs under `src/PlcWorker/bin`, even though its own runtime has no Siemens references. These are offline checks; they do not prove actual TIA import, export, compilation or cleanup behavior.
 
-## Retained Studio path
+## Retired Studio path
 
-The Workbench uses only the MCP operator session; there is no Studio bridge or Studio adapter project (deleted in ARCH-2B-1). The Studio-native sources and `StudioAdapter` compiled into the eight Foundation adapters remain until ARCH-4 (P8-21f). Studio Core's switch-only adapter path and the `TiaSharedAdapterPaths` switch were removed in ARCH-2B-2.
+The Workbench uses only the MCP operator session; there is no Studio bridge or Studio adapter project (deleted in ARCH-2B-1). The Studio-native sources (`Native/Studio/`, `StudioAdapter`) and `Policy/StudioThreadGuard.cs`, which were still compiled into the eight Foundation adapters without a production caller, were retired in ARCH-4D-5s. Studio Core's switch-only adapter path and the `TiaSharedAdapterPaths` switch were removed in ARCH-2B-2.
 
 See the [architecture](../../docs/standards/design.md) and [real-machine ledger](../../docs/reference/real-machine-ledger.md) for current ownership and pending native acceptance. Historical migration counts and comparisons do not establish acceptance of the current build.
