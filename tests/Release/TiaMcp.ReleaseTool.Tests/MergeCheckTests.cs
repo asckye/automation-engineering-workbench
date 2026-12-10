@@ -890,6 +890,27 @@ public sealed class MergeCheckTests
         }
     }
 
+    // E-SEL for ARCH-TAIL-1b: a file moved out of src/Shared selects at least the checks its old path selected.
+    [Theory]
+    [InlineData(ToolUsageGenerator.Output, "src/Shared/ToolUsageData.json")]
+    [InlineData("src/Logic/ModelContextProtocol/ToolUsageCatalog.cs", "src/Shared/ToolUsageCatalog.cs")]
+    [InlineData("src/Workbench/Core/Environment/WindowsFirewallRule.cs", "src/Shared/WindowsFirewallRule.cs")]
+    public void SourcesMovedOutOfSharedKeepTheirWorkerTransportAndApprovalChecks(string moved, string former)
+    {
+        var plan = Select([moved], closures: new() { ["source-contracts"] = new() { moved } });
+        var before = Select([former], closures: new() { ["source-contracts"] = new() { former } });
+        Assert.Subset(plan.Checks.Select(job => job.Name).ToHashSet(StringComparer.Ordinal),
+            before.Checks.Select(job => job.Name).ToHashSet(StringComparer.Ordinal));
+        Assert.Contains(MergeCheck.ApiCompileProject, plan.Builds.Keys);
+        Assert.Contains(plan.Checks, job => job.Name == "foundation-transport");
+        foreach (var key in new[] { "20", "21" })
+        {
+            Assert.Contains(plan.Checks, job => job.Name == "usage-v" + key + "-plc");
+            Assert.Contains(plan.Checks, job => job.Name == "campaign-inputs-v" + key + "-plc");
+            Assert.Contains(plan.Checks, job => job.Name == "approval-v" + key + "-host");
+        }
+    }
+
     [Theory]
     [InlineData("tests/FoundationHost/TiaMcp.Engine.Harness/SafetyShapeChecks.cs")]
     [InlineData("tests/FoundationHost/TiaMcp.Engine.Harness.Tests/EngineHarnessChecks.cs")]

@@ -60,6 +60,7 @@ internal static partial class MergeCheck
         bool transport = plan.Wide || changes.Any(path =>
             new[] { "src/FoundationHost", "src/ToolPipeline", "src/WorkerChannel", "src/PlcWorker", "src/Shared", "src/Host", "src/Core", "eng/msbuild",
                 "src/Adapters/Diagnostics", "src/Adapters/Session", "tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture" }.Any(dir => Under(path, dir))
+            || FormerSharedSources.Contains(path)
             || path is "eng/scripts/checks/Test-FoundationTransport.py" or "eng/scripts/checks/Test-ResourceDiscovery.py"
                 or "eng/scripts/checks/Test-StdioFraming.py" or "src/Adapters/Native/Session/SessionCallbackPrimitives.cs"
                 or "src/Adapters/Native/Session/SessionProcessIdentity.cs");
@@ -67,6 +68,7 @@ internal static partial class MergeCheck
         bool approval = all || changes.Any(path =>
             new[] { "src/FoundationHost", "src/ToolPipeline", "src/WorkerChannel", "src/PlcWorker", "src/Adapters",
                 "src/Adapters.Contracts", "src/Shared", "src/Host", "src/Core", "eng/msbuild" }.Any(dir => Under(path, dir))
+            || FormerSharedSources.Contains(path)
             || (Under(path, "src") || Under(path, "eng/release")) && path.Contains("Approval", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("eng/release/Packaging/Prepare", StringComparison.Ordinal)
             || path.StartsWith("eng/release/Packaging/Bundle", StringComparison.Ordinal)
@@ -131,12 +133,17 @@ internal static partial class MergeCheck
         new[] { "tests/FoundationHost/TiaMcp.Engine.Harness", "tests/FoundationHost/TiaMcp.Engine.Harness.Tests" }.Any(dir => Under(path, dir))
         || path == "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/DomainShapeProgram.cs");
 
+    // ARCH-TAIL-1b moved these out of src/Shared; they keep selecting the transport, worker and approval checks they selected there.
+    internal static readonly string[] FormerSharedSources = [ToolUsageGenerator.Output, "src/Logic/ModelContextProtocol/ToolUsageCatalog.cs",
+        "src/Workbench/Core/Environment/WindowsFirewallRule.cs"];
+
     // Worker inputs select the worker checks and the adapter-diagnostics and engine-harness suites (both read the eight-release table).
     internal static bool WorkerChange(bool wide, string[] changes) => wide || changes.Any(path =>
         new[] { "src/PlcWorker", "src/WorkerChannel", "src/Adapters", "src/Adapters.Contracts", "src/ToolPipeline", "src/FoundationHost",
             "src/Shared", "src/Host", "src/Core", "eng/msbuild", "content/reference/tool-catalog", "content/reference/tool-examples", "eng/native-call-weaver",
             "tests/FoundationHost/TiaMcp.Engine.Native.Tests", "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks",
             "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests" }.Any(dir => Under(path, dir))
+        || FormerSharedSources.Contains(path)
         || path is "eng/scripts/checks/Test-ToolUsage.py" or "eng/scripts/checks/tool_usage_checks.py"
             or "eng/scripts/checks/Test-CampaignInputs.py" or CampaignProgram
             or "eng/release/Generators/CatalogGenerator.cs" or "eng/release/Generators/CatalogData.cs"
