@@ -124,7 +124,7 @@ namespace TiaMcp.Adapters
         {
             sessionContext.ResetObservers();
             _workerBinding = null;
-            if (sessionContext.Project == null) return;
+            if (sessionContext.Project == null) { _workerProject = null; return; }
             _workerBinding = SessionCallbackPrimitives.Capture(lifecycle.ProcessId, _workerProcessStart!(),
                 _workerProcessReserved!(), () => _workerCreateIdentity!(TiaMcp.Versioning.TiaVersionCatalog.Get(ReleaseKey).MajorVersion,
                     lifecycle.ProcessId!.Value, _workerProcessStart!(), sessionContext.Project.Path.FullName,

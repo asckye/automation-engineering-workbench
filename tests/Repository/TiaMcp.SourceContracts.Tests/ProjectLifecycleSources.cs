@@ -25,19 +25,14 @@ public sealed class ProjectLifecycleSources
     [Fact]
     public void Only_the_engine_and_the_lifecycle_facade_replace_session_handles_and_only_the_engine_records_the_binding()
     {
-        var handles = new List<string>();
         var bindings = new List<string>();
         foreach (var (relative, source) in AdapterSources())
         {
-            string name = Path.GetFileName(relative);
-            if (Regex.IsMatch(source, @"\b(?:SetPortal|SetProject)\(") && !name.StartsWith("PlcFoundationEngine", StringComparison.Ordinal)
-                && name != "OpennessSessionContext.cs" && !name.StartsWith("ProjectLifecycleOperations", StringComparison.Ordinal)
-                && relative != GuardsFile)
-                handles.Add(relative);
             if (Regex.IsMatch(source, @"\blifecycle\.(?:Attached|Bound|Unbound|Detached|Adopt)\(")
                 && !Regex.IsMatch(source, @"\bpartial\s+class\s+PlcFoundationEngine\b"))
                 bindings.Add(relative);
         }
+        var handles = HandleSetterFiles(AdapterSources());
         Assert.Empty(handles);
         Assert.Empty(bindings);
         // ARCH-4D-5d: the engine root file PortalSessionGuards.cs (ShutdownPortal) cleared the handles through the removed engine
@@ -45,6 +40,10 @@ public sealed class ProjectLifecycleSources
         var guardsWrites = Regex.Matches(File.ReadAllText(Path.Combine(Root, GuardsFile)), @"\b(?:SetPortal|SetProject)\([^)]*\)")
             .Select(match => match.Value).ToArray();
         Assert.Equal(new[] { "SetPortal(null)", "SetProject(null)" }, guardsWrites);
+        // ARCH-TAIL-1a: the multiuser local session too, after the portal and the project.
+        var allGuardsWrites = Regex.Matches(File.ReadAllText(Path.Combine(Root, GuardsFile)), HandleSetter + @"[^)]*\)")
+            .Select(match => match.Value).ToArray();
+        Assert.Equal(new[] { "SetPortal(null)", "SetProject(null)", "SetLocalSession(null)" }, allGuardsWrites);
         string ports = Native("Session/ProjectLifecycleOperations.Ports.cs");
         Assert.Contains("private TiaPortal? portal { get => domains.Context.Portal; set => domains.Context.SetPortal(value); }", ports,
             StringComparison.Ordinal);
@@ -91,6 +90,51 @@ public sealed class ProjectLifecycleSources
         Assert.Contains("FixGroup = engine.ProjectLifecycle.EnsureOpennessUserGroup,", observations, StringComparison.Ordinal);
         Assert.Contains(".SerializeToNode(engine.ProjectLifecycle.ValidateAutomationContext((string?)values[\"plc\"]!,"
             + " (string?)values[\"hmi\"]!));", observations, StringComparison.Ordinal);
+    }
+
+    // The session-handle setters of OpennessSessionContext (ARCH-TAIL-1a: the multiuser local session is a session handle too).
+    private const string HandleSetter = @"\b(?:SetPortal|SetProject|SetLocalSession)\(";
+
+    // The adapter files outside the engine partials, the context itself, the lifecycle facade and PortalSessionGuards.cs that call a
+    // session-handle setter.
+    private static List<string> HandleSetterFiles(IEnumerable<(string Relative, string Source)> sources)
+    {
+        var handles = new List<string>();
+        foreach (var (relative, source) in sources)
+        {
+            string name = Path.GetFileName(relative);
+            if (Regex.IsMatch(source, HandleSetter) && !name.StartsWith("PlcFoundationEngine", StringComparison.Ordinal)
+                && name != "OpennessSessionContext.cs" && !name.StartsWith("ProjectLifecycleOperations", StringComparison.Ordinal)
+                && relative != GuardsFile)
+                handles.Add(relative);
+        }
+        return handles;
+    }
+
+    // ARCH-TAIL-1a: a planted local-session setter outside the allowed files fails the scan like a portal or project setter.
+    [Fact]
+    public void A_planted_local_session_setter_fails_the_handle_scan()
+    {
+        foreach (string call in new[] { "domains.Context.SetLocalSession(null);", "domains.Context.SetProject(null);" })
+        {
+            var planted = AdapterSources().Append(("src/Adapters/Native/Session/NewSession.cs", "class NewSession { void Close() { " + call + " } }"));
+            Assert.Equal(new[] { "src/Adapters/Native/Session/NewSession.cs" }, HandleSetterFiles(planted));
+        }
+    }
+
+    // ARCH-TAIL-1a: the captured worker project handle is forgotten with the binding when a capture finds no project and when the
+    // shared session is invalidated, so a later refresh compares against no stale handle.
+    [Fact]
+    public void Worker_project_handle_is_cleared_with_the_binding()
+    {
+        string callbacks = File.ReadAllText(Path.Combine(Root, "src", "Adapters", "Session", "WorkerSessionCallbacks.cs"));
+        Assert.Contains("_workerBinding = null;\n            if (sessionContext.Project == null) { _workerProject = null; return; }",
+            EngineSources.BlockAfter(callbacks.Replace("\r\n", "\n", StringComparison.Ordinal), "private void CaptureWorkerSessionBinding()"),
+            StringComparison.Ordinal);
+        string invalidate = Regex.Replace(EngineSources.BlockAfter(Native("Session/PlcFoundationEngine.cs"), "public void InvalidateSharedSession()"),
+            @"\s+", " ");
+        Assert.EndsWith("#if PROJECT_MULTIUSER sessionContext.SetLocalSession(null); #endif #if WORKER_SESSION_LIFECYCLE _workerProject = null;"
+            + " #endif }", invalidate, StringComparison.Ordinal);
     }
 
     // ARCH-4C-5 review: the engine's DisconnectCore hands the session's ownsPortal and workerStartedPortal flags to PlcDisconnectState

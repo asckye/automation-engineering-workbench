@@ -89,6 +89,123 @@ public sealed class WorkerFacadeApiMetadataChecks
         Assert.True(found.Count == 0, release + " registered facades name optional product types:\n" + string.Join("\n", found));
         Assert.True(OptionalNamespace.IsMatch("System.Func<Siemens.Engineering.Safety.SafetyAdministration>"));
         Assert.False(OptionalNamespace.IsMatch("Siemens.Engineering.SafetyAdministrationX.Item"));
+        // ARCH-TAIL-1a: the same rule over the fields of every adapter type that a registered facade reaches through its fields, at any
+        // depth (the Teamcenter adapter a facade field holds, with its connection-info field); only the admitted field paths may name
+        // optional product types there.
+        var reached = FieldOptionalReferences(binaries, WorkerOperations.FacadesFor(release).Select(row => row.Facade));
+        var unadmitted = UnadmittedFieldReferences(release, reached);
+        Assert.True(unadmitted.Count == 0, release + " adapter types reached through registered facade fields name optional product types outside the"
+            + " admitted fields:\n" + string.Join("\n", unadmitted));
+    }
+
+    // Negative case (ARCH-TAIL-1a): the Teamcenter connection-info field sits one field below the version-control facade, which the
+    // facade rule above does not see. The field rule reports it, and only its admission keeps it out of the failures.
+    [Fact]
+    public void Field_isolation_reports_the_teamcenter_connection_field_below_the_version_control_facade()
+    {
+        using var binaries = new Binaries("21");
+        const string facade = "TiaMcp.Adapters.VersionControlOperations";
+        var (reader, type) = binaries.Facade(facade);
+        Assert.Empty(OptionalReferences(reader, type, facade));
+        var reached = FieldOptionalReferences(binaries, new[] { facade });
+        const string connection = "TiaMcp.Adapters.Native.Collaboration.TeamcenterAdapter field _teamcenterConnection: "
+            + "[Siemens.Engineering.TeamcenterGateway]Siemens.Engineering.TeamcenterGateway.TcGatewayConnectionInfo";
+        Assert.Contains(connection, reached);
+        Assert.Empty(UnadmittedFieldReferences("21", reached));
+        Assert.Contains("unadmitted " + connection, UnadmittedFieldReferences("20", reached));
+        var planted = reached.Append(connection.Replace("_teamcenterConnection", "_planted", StringComparison.Ordinal)).ToList();
+        Assert.Equal(new[] { "unadmitted " + planted[^1] }, UnadmittedFieldReferences("21", planted));
+    }
+
+    // Every type of the adapter assembly that a field of one of the given facades names (generic arguments and array elements
+    // included), and every type that a field of such a type names, at any depth; the facades themselves and the types nested in a
+    // registered facade (the nested rule above covers those) are not entered. Each field of an entered type is inspected with the
+    // facade rule and reported as "<declaring type> field <name>: <scoped type>", once per field.
+    private static List<string> FieldOptionalReferences(Binaries binaries, IEnumerable<string> facades)
+    {
+        var roots = facades.Distinct(StringComparer.Ordinal).Select(binaries.Facade).ToArray();
+        var found = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var group in roots.GroupBy(root => root.Reader))
+        {
+            var reader = group.Key;
+            var facadeTypes = group.Select(root => root.Type).ToArray();
+            var skipped = new HashSet<TypeDefinitionHandle>(reader.TypeDefinitions.Where(handle => IsWithin(reader, handle, facadeTypes)));
+            var visited = new HashSet<TypeDefinitionHandle>();
+            var pending = new Queue<TypeDefinitionHandle>();
+            void Enqueue(TypeDefinition owner)
+            {
+                foreach (var field in owner.GetFields().Select(reader.GetFieldDefinition))
+                    foreach (var handle in field.DecodeSignature(new DefinedTypes(), null))
+                        if (!skipped.Contains(handle) && visited.Add(handle)) pending.Enqueue(handle);
+            }
+            foreach (var facade in facadeTypes) Enqueue(facade);
+            while (pending.Count > 0)
+            {
+                var handle = pending.Dequeue();
+                var type = reader.GetTypeDefinition(handle);
+                string name = new AssemblyScopedNames().GetTypeFromDefinition(reader, handle, 0);
+                foreach (string line in OptionalReferences(reader, type, name).Where(line => line.StartsWith(name + " field ", StringComparison.Ordinal)))
+                    found.Add(line);
+                Enqueue(type);
+            }
+        }
+        return found.ToList();
+    }
+
+    // True for a registered facade type or a type nested in one, at any depth.
+    private static bool IsWithin(MetadataReader reader, TypeDefinitionHandle handle, TypeDefinition[] facades)
+    {
+        for (var current = handle; !current.IsNil; current = reader.GetTypeDefinition(current).GetDeclaringType())
+        {
+            var type = reader.GetTypeDefinition(current);
+            if (facades.Any(facade => facade.Name == type.Name && facade.Namespace == type.Namespace && type.GetDeclaringType().IsNil)) return true;
+        }
+        return false;
+    }
+
+    // The admitted optional-product fields of the adapter types reached through registered facade fields, pinned exactly:
+    // - TeamcenterAdapter (COLLABORATION_TEAMCENTER: V18-V21), held by VersionControlOperations.teamcenter and created only inside
+    //   ExecuteTeamcenterCore behind the TeamcenterGateway admission: the connection info of the signed-in Teamcenter session (the
+    //   type lives in Siemens.Engineering before V21 and in Siemens.Engineering.TeamcenterGateway from V21).
+    private static IEnumerable<string> AdmittedFieldReferences(string release)
+    {
+        if (release is not ("18" or "19" or "20" or "21")) return Array.Empty<string>();
+        return new[] { "TiaMcp.Adapters.Native.Collaboration.TeamcenterAdapter field _teamcenterConnection: "
+            + (release == "21" ? "[Siemens.Engineering.TeamcenterGateway]" : "[Siemens.Engineering]")
+            + "Siemens.Engineering.TeamcenterGateway.TcGatewayConnectionInfo" };
+    }
+
+    // The found field references beyond the admitted list are "unadmitted"; an admitted line no longer found is "missing".
+    private static List<string> UnadmittedFieldReferences(string release, IEnumerable<string> found)
+    {
+        var admitted = AdmittedFieldReferences(release).ToHashSet(StringComparer.Ordinal);
+        var lines = found.ToHashSet(StringComparer.Ordinal);
+        return lines.Where(line => !admitted.Contains(line)).Select(line => "unadmitted " + line)
+            .Concat(admitted.Where(line => !lines.Contains(line)).Select(line => "missing " + line)).OrderBy(line => line, StringComparer.Ordinal).ToList();
+    }
+
+    // The type definitions of the current module that one signature names, generic arguments and element types included.
+    private sealed class DefinedTypes : ISignatureTypeProvider<ImmutableArray<TypeDefinitionHandle>, object?>
+    {
+        private static readonly ImmutableArray<TypeDefinitionHandle> None = ImmutableArray<TypeDefinitionHandle>.Empty;
+        public ImmutableArray<TypeDefinitionHandle> GetArrayType(ImmutableArray<TypeDefinitionHandle> elementType, ArrayShape shape) => elementType;
+        public ImmutableArray<TypeDefinitionHandle> GetByReferenceType(ImmutableArray<TypeDefinitionHandle> elementType) => elementType;
+        public ImmutableArray<TypeDefinitionHandle> GetFunctionPointerType(MethodSignature<ImmutableArray<TypeDefinitionHandle>> signature) => None;
+        public ImmutableArray<TypeDefinitionHandle> GetGenericInstantiation(ImmutableArray<TypeDefinitionHandle> genericType,
+            ImmutableArray<ImmutableArray<TypeDefinitionHandle>> typeArguments) => genericType.AddRange(typeArguments.SelectMany(argument => argument));
+        public ImmutableArray<TypeDefinitionHandle> GetGenericMethodParameter(object? genericContext, int index) => None;
+        public ImmutableArray<TypeDefinitionHandle> GetGenericTypeParameter(object? genericContext, int index) => None;
+        public ImmutableArray<TypeDefinitionHandle> GetModifiedType(ImmutableArray<TypeDefinitionHandle> modifier,
+            ImmutableArray<TypeDefinitionHandle> unmodifiedType, bool isRequired) => unmodifiedType;
+        public ImmutableArray<TypeDefinitionHandle> GetPinnedType(ImmutableArray<TypeDefinitionHandle> elementType) => elementType;
+        public ImmutableArray<TypeDefinitionHandle> GetPointerType(ImmutableArray<TypeDefinitionHandle> elementType) => elementType;
+        public ImmutableArray<TypeDefinitionHandle> GetPrimitiveType(PrimitiveTypeCode typeCode) => None;
+        public ImmutableArray<TypeDefinitionHandle> GetSZArrayType(ImmutableArray<TypeDefinitionHandle> elementType) => elementType;
+        public ImmutableArray<TypeDefinitionHandle> GetTypeFromDefinition(MetadataReader reader, TypeDefinitionHandle handle, byte rawTypeKind)
+            => ImmutableArray.Create(handle);
+        public ImmutableArray<TypeDefinitionHandle> GetTypeFromReference(MetadataReader reader, TypeReferenceHandle handle, byte rawTypeKind) => None;
+        public ImmutableArray<TypeDefinitionHandle> GetTypeFromSpecification(MetadataReader reader, object? genericContext,
+            TypeSpecificationHandle handle, byte rawTypeKind) => reader.GetTypeSpecification(handle).DecodeSignature(this, genericContext);
     }
 
     // The assembly rule catches what the namespace rule misses: the V21 SiVArc and Startdrive adapters (never registered facades)

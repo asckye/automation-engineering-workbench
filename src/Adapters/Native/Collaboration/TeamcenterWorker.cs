@@ -1,6 +1,8 @@
 using System;
+using System.Runtime.CompilerServices;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Collaboration;
+using TiaMcp.Adapters.Native.Optional;
 
 namespace TiaMcp.Adapters;
 
@@ -10,6 +12,19 @@ public sealed partial class VersionControlOperations
     private TeamcenterAdapter? teamcenter;
 #endif
     public VersionControlResult ExecuteTeamcenter(TeamcenterRequest request, bool dryRun = true)
+        => OptionalAssemblyAdmission.RunAs(ReleaseKey, "Siemens.Engineering.TeamcenterGateway", () => ExecuteTeamcenterCore(request, dryRun),
+            refusal => new VersionControlResult { Message = refusal.Message, Meta = refusal.Meta });
+
+    // Session reset: the adapter and the Teamcenter connection it holds end with the session. Managed state only, no native call.
+    internal void ResetTeamcenter()
+    {
+#if COLLABORATION_TEAMCENTER
+        teamcenter = null;
+#endif
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private VersionControlResult ExecuteTeamcenterCore(TeamcenterRequest request, bool dryRun)
     {
         Check();
         if (request.DryRun != dryRun) throw new ArgumentException("Conflicting Teamcenter preview mode.");

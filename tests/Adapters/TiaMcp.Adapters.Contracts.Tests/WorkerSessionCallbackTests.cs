@@ -195,6 +195,23 @@ public sealed class WorkerSessionCallbackTests
         Assert.Null(System.Text.Json.JsonSerializer.SerializeToNode(engine.ProjectLifecycle.ProjectCachedBinding())!["fault"]);
     }
 
+    // ARCH-TAIL-1a: a capture that finds no project forgets the previously captured project handle too, so the next refresh without a
+    // project does not reset the session observers a second time.
+    [Fact]
+    public void Capture_without_a_project_forgets_the_captured_project()
+    {
+        var engine = Bound("21");
+        Assert.NotNull(engine.WorkerProjectForTest);
+        int resets = 0;
+        engine.AddSessionObserverForTest(() => resets++);
+        engine.ReplaceProjectHandle(null!);
+        engine.CaptureWorkerSessionBindingForTest();
+        Assert.Equal(1, resets);
+        Assert.Null(engine.WorkerProjectForTest);
+        engine.RefreshWorkerSessionBinding();
+        Assert.Equal(1, resets);
+    }
+
     private static PlcFoundationEngine Create(string release) => new(release);
 
     public static IEnumerable<object[]> Releases()

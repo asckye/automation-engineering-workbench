@@ -115,6 +115,28 @@ public sealed class UnifiedWorkerRollbackTests
         Assert.Same(codecs, Worker.UnifiedAmbient()[3]);
     }
 
+    // ARCH-TAIL-1a: a throw while ExecuteUnified sets the statics (an input whose properties are missing fails in HmiInput, the fifth
+    // assignment) or creates the Unified session (after all eight) propagates unchanged, and the finally block still restores all eight.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Unified_model_worker_restores_all_eight_ambient_values_when_setup_throws(bool inputFails)
+    {
+        var failure = new InvalidOperationException("session failed");
+        var worker = new Worker { SessionFailure = inputFails ? null : failure };
+        Seed();
+        Worker.SetUnifiedAmbient(new Dictionary<string, object?>(), 7, new PreviousCodecs());
+        var before = Worker.UnifiedAmbient();
+        var input = new UnifiedValue { Kind = "string", Text = "v" };
+        if (inputFails) input.Properties = null!;
+        var request = new UnifiedRequest { Operation = "GetUnifiedObjectProperties", SoftwarePath = "HMI", DryRun = true,
+            Inputs = new Dictionary<string, UnifiedValue>(StringComparer.Ordinal) { ["x"] = input } };
+        if (inputFails) Assert.Throws<ArgumentNullException>(() => worker.Hmi.ExecuteUnified(request, true));
+        else Assert.Same(failure, Assert.Throws<InvalidOperationException>(() => worker.Hmi.ExecuteUnified(request, true)));
+        Assert.Equal(0, worker.NativeCalls);
+        Assert.Equal(before, Worker.UnifiedAmbient());
+    }
+
     private sealed class PreviousCodecs : IUnifiedCodecs
     {
         public Func<string, string, Dictionary<string, object?>>? AnalyzeUnifiedScript { get; set; }

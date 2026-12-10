@@ -109,7 +109,7 @@
   },
   "foundation-api": {
     "project": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
-    "minimumPassed": 28896,
+    "minimumPassed": 28897,
     "maximumSkipped": 1,
     "arguments": [
       "--filter",
@@ -117,12 +117,12 @@
     ],
     "platforms": {
       "linux": {
-        "minimumPassed": 25065,
+        "minimumPassed": 25066,
         "maximumSkipped": 9,
         "reason": "Eight SID/ACL/image host pipe cases require Windows; in-memory control cases run without Siemens SDKs."
       },
       "macos": {
-        "minimumPassed": 25065,
+        "minimumPassed": 25066,
         "maximumSkipped": 9,
         "reason": "Eight SID/ACL/image host pipe cases require Windows; in-memory control cases run without Siemens SDKs."
       }
@@ -166,17 +166,17 @@
   },
   "adapter-contracts": {
     "project": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
-    "minimumPassed": 1895,
+    "minimumPassed": 1899,
     "maximumSkipped": 0,
     "arguments": [],
     "platforms": {
       "linux": {
-        "minimumPassed": 1878,
+        "minimumPassed": 1882,
         "maximumSkipped": 0,
         "reason": "POSIX runs fewer Windows-only adapter-contract cases; none is skipped since the Studio STA checks were retired (ARCH-4D-5s)."
       },
       "macos": {
-        "minimumPassed": 1878,
+        "minimumPassed": 1882,
         "maximumSkipped": 0,
         "reason": "POSIX runs fewer Windows-only adapter-contract cases; none is skipped since the Studio STA checks were retired (ARCH-4D-5s)."
       }
@@ -248,7 +248,7 @@
   },
   "source-contracts": {
     "project": "tests/Repository/TiaMcp.SourceContracts.Tests/TiaMcp.SourceContracts.Tests.csproj",
-    "minimumPassed": 302,
+    "minimumPassed": 307,
     "maximumSkipped": 0,
     "arguments": []
   },

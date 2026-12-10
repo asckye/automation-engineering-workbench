@@ -9,6 +9,11 @@ internal static class OptionalAssemblyAdmission
 {
     internal static HardwareAddressingReply Run(string release, string assembly, Func<HardwareAddressingReply> operation,
         Func<AssemblyName, Assembly>? load = null)
+        => RunAs(release, assembly, operation, refusal => refusal, load);
+
+    // The same admission for a facade with another reply type (Teamcenter): the typed refusal is converted by the caller.
+    internal static T RunAs<T>(string release, string assembly, Func<T> operation, Func<HardwareAddressingReply, T> convert,
+        Func<AssemblyName, Assembly>? load = null)
     {
         if (release == OpennessApi.SplitAssemblyRelease)
         {
@@ -19,14 +24,14 @@ internal static class OptionalAssemblyAdmission
                 var refusal = OptionalEngineeringCapabilities.Refusal(
                     "Official optional component is not installed: " + assembly + " is not in the selected PublicAPI folder.");
                 refusal.Meta["unsupportedBy"] = "installation";
-                return refusal;
+                return convert(refusal);
             }
             catch (Exception error) when (error is FileLoadException || error is BadImageFormatException)
             {
                 /* swallow(probe-optional): load failures retain the native reason in a typed refusal before native calls. */
                 var refusal = OptionalEngineeringCapabilities.LoadFailure(assembly, error);
                 refusal.Meta["unsupportedBy"] = "installation";
-                return refusal;
+                return convert(refusal);
             }
         }
         return operation();

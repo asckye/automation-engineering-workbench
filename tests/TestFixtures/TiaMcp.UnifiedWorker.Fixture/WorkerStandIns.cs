@@ -14,6 +14,8 @@ namespace TiaMcp.Adapters
         public HmiMessage NativeReply { get; set; } = new();
         public bool NativeMayHaveChanged { get; set; }
         public Exception? LookupFailure { get; set; }
+        // Thrown by the UnifiedSession stand-in's constructor, after ExecuteUnified has swapped all eight statics.
+        public Exception? SessionFailure { get; set; }
         public int NativeCalls { get; set; }
         // The ambient HMI statics seen inside the last native call; HmiValues and friends are internal to this fixture, so tests seed
         // and read them here.
@@ -71,7 +73,11 @@ namespace TiaMcp.Adapters.Native.Hmi
     internal sealed class UnifiedSession
     {
         private readonly TiaMcp.Adapters.PlcFoundationEngine engine;
-        internal UnifiedSession(TiaMcp.Adapters.PlcFoundationEngine engine, bool readOnly) => this.engine = engine;
+        internal UnifiedSession(TiaMcp.Adapters.PlcFoundationEngine engine, bool readOnly)
+        {
+            this.engine = engine;
+            if (engine.SessionFailure != null) throw engine.SessionFailure;
+        }
         internal bool MayHaveChanged => engine.NativeMayHaveChanged;
         internal HmiMessage Invoke()
         {

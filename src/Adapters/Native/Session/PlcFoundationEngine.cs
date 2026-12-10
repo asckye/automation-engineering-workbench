@@ -128,6 +128,9 @@ namespace TiaMcp.Adapters
 #if PROJECT_MULTIUSER
             sessionContext.SetLocalSession(null);
 #endif
+#if WORKER_SESSION_LIFECYCLE
+            _workerProject = null;
+#endif
         }
         private TiaPortal Portal() => sessionContext.RequirePortal();
         internal EngineeringProject Project() => sessionContext.RequireProject();

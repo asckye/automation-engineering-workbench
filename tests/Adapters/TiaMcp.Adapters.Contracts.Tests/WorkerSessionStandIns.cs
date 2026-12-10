@@ -104,6 +104,8 @@ namespace TiaMcp.Adapters {
         public bool OwnsPortal => sessionContext.OwnsPortal == true;
         internal Siemens.Engineering.TiaPortal? SessionPortal => sessionContext.Portal;
         public string[] NativeCalls => TiaMcpServer.ModelContextProtocol.InvocationJournal.Calls.ToArray();
+        public object? WorkerProjectForTest => _workerProject;
+        public void CaptureWorkerSessionBindingForTest() => CaptureWorkerSessionBinding();
         public void ClearCalls() => TiaMcpServer.ModelContextProtocol.InvocationJournal.Calls.Clear();
         public string ReleaseKey { get; }
         public Func<SeedHmiRequest,PlcSeedHmiReply>? SeedReferenceHmiImport { get; set; }

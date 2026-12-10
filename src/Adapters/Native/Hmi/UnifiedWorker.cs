@@ -34,32 +34,37 @@ namespace TiaMcp.Adapters
             var previousToken = HmiExactAccess.ContentToken;
             var previousTrace = HmiValues.TraceWriter;
             var previousExportFailure = HmiValues.ExportFailure;
-            UnifiedRequestValues.Inputs = request.Inputs.ToDictionary(p => p.Key, p => UnifiedRequestValues.Decode(p.Value), StringComparer.Ordinal);
-            UnifiedRequestValues.Major = int.Parse(ReleaseKey);
-            HmiValues.Renderer = EngineeringPlcSession.SerializeEvidence;
-            UnifiedCodecs.Current = this;
-            UnifiedHmiAccess.Inputs = request.Inputs.ToDictionary(p => p.Key, p => HmiInput(p.Value), StringComparer.Ordinal);
-            HmiExactAccess.ContentToken = UnifiedHmiToken;
-            HmiValues.TraceWriter = WriteEngineeringHmiTrace;
-            HmiValues.ExportFailure = EngineeringPlcSession.RecordExportFailure;
             var reply = new HmiReply();
-            var session = new UnifiedSession(domains, request.DryRun);
+            // The try starts before the first assignment, so a throw while the request inputs are decoded or the session is created
+            // restores all eight values too; only the dispatch failures become the reply failure.
             try
             {
-                reply.Value = DispatchUnified(request, session);
-                if (reply.Value is HmiMessage message)
+                UnifiedRequestValues.Inputs = request.Inputs.ToDictionary(p => p.Key, p => UnifiedRequestValues.Decode(p.Value), StringComparer.Ordinal);
+                UnifiedRequestValues.Major = int.Parse(ReleaseKey);
+                HmiValues.Renderer = EngineeringPlcSession.SerializeEvidence;
+                UnifiedCodecs.Current = this;
+                UnifiedHmiAccess.Inputs = request.Inputs.ToDictionary(p => p.Key, p => HmiInput(p.Value), StringComparer.Ordinal);
+                HmiExactAccess.ContentToken = UnifiedHmiToken;
+                HmiValues.TraceWriter = WriteEngineeringHmiTrace;
+                HmiValues.ExportFailure = EngineeringPlcSession.RecordExportFailure;
+                var session = new UnifiedSession(domains, request.DryRun);
+                try
                 {
-                    reply.MayHaveChanged = message.Meta.TryGetValue("mayHaveChanged", out var changed) && changed is true;
-                    reply.OutcomeUnknown = !request.DryRun && reply.MayHaveChanged && message.Meta.TryGetValue("operationSuccess", out var success)
-                        && success is false;
+                    reply.Value = DispatchUnified(request, session);
+                    if (reply.Value is HmiMessage message)
+                    {
+                        reply.MayHaveChanged = message.Meta.TryGetValue("mayHaveChanged", out var changed) && changed is true;
+                        reply.OutcomeUnknown = !request.DryRun && reply.MayHaveChanged && message.Meta.TryGetValue("operationSuccess", out var success)
+                            && success is false;
+                    }
                 }
-            }
-            catch (Exception error) when (error.GetBaseException() is not Siemens.Engineering.NonRecoverableException)
-            {
-                reply.MayHaveChanged = session.MayHaveChanged;
-                reply.OutcomeUnknown = !request.DryRun && session.MayHaveChanged;
-                reply.Failure = EngineeringReflectionFailure != null ? EngineeringReflectionFailure(error)
-                    : new PlcSoftwareFailure { Code = error.GetType().Name, Message = error.Message };
+                catch (Exception error) when (error.GetBaseException() is not Siemens.Engineering.NonRecoverableException)
+                {
+                    reply.MayHaveChanged = session.MayHaveChanged;
+                    reply.OutcomeUnknown = !request.DryRun && session.MayHaveChanged;
+                    reply.Failure = EngineeringReflectionFailure != null ? EngineeringReflectionFailure(error)
+                        : new PlcSoftwareFailure { Code = error.GetType().Name, Message = error.Message };
+                }
             }
             finally
             {

@@ -18,6 +18,8 @@ namespace TiaMcp.Adapters
         public Func<string?>? EngineeringReflectionLookupPaths { get; set; }
         internal string? reflectionLookupPaths;
         public bool HasEngineeringTransaction { get; set; }
+        // The session-reset observer that the linked WorkerFamilyCallbacks.cs registers (the real body drops the three scope fields).
+        internal void ForgetEngineeringTransaction() => HasEngineeringTransaction = false;
         internal sealed class EngineeringAmbientAccess : IDisposable { public void Dispose() { } }
         public object ExactOpenEngineeringLibrary(string libraryName) => throw new NotSupportedException();
         internal Dictionary<string, object?> EngineeringLibraryRef(object library) => throw new NotSupportedException();

@@ -72,6 +72,9 @@ namespace TiaMcp.Adapters
 #if HMI_UNIFIED
                 sessionContext.AddObserver(new SessionResetObserver(() => { domains.Hmi.unifiedPages?.Dispose(); domains.Hmi.unifiedPages = null; }));
 #endif
+                // ARCH-TAIL-1a: the open engineering transaction scope and the Teamcenter adapter end with the session too.
+                sessionContext.AddObserver(new SessionResetObserver(domains.EngineeringServices.ForgetEngineeringTransaction));
+                sessionContext.AddObserver(new SessionResetObserver(domains.VersionControl.ResetTeamcenter));
                 _workerFamilyObserversRegistered = true;
             }
         }

@@ -191,6 +191,13 @@ namespace TiaMcp.Adapters
         internal object? UnifiedReadFault => throw new NotSupportedException();
         internal MigrationPages UnifiedPages => throw new NotSupportedException();
     }
+    // Stand-in for the Teamcenter half of the version-control facade (src/Adapters/Native/Collaboration/TeamcenterWorker.cs, not linked
+    // here): the session-reset observer that the linked WorkerFamilyCallbacks.cs registers drops the cached Teamcenter adapter.
+    public sealed partial class VersionControlOperations
+    {
+        internal object? teamcenter;
+        internal void ResetTeamcenter() => teamcenter = null;
+    }
     // Stand-in for the SiVArc/Startdrive/DCC facade (ARCH-4C-4 moved OptionalWorker.cs into OptionalEngineeringOperations; this project
     // does not link it). OptionalLibraryKind moved here from the engine stand-in, which the linked WorkerFamilyCallbacks.cs now
     // qualifies; the helpers are reached only through the per-request sessions (not linked here), and no test here calls them.

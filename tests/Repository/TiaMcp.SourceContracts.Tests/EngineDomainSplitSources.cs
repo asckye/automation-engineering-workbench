@@ -601,6 +601,70 @@ public sealed class EngineDomainSplitSources
             + "Core(OptionalEngineeringRequest request, bool dryRun)", source, StringComparison.Ordinal);
     }
 
+    // ARCH-TAIL-1a: the CFC / Test Suite facade keeps its assembly-load catch effective. The core and the CFC and Test Suite branches
+    // are non-inlined methods, and each optional adapter is created only inside its own branch, so the JIT resolves an optional
+    // assembly inside the try of ExecuteOptionalProduct and only for that product's operations.
+    [Fact]
+    public void Optional_product_core_and_branches_are_not_inlined()
+    {
+        string source = Native("Options/OptionalProductWorker.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.Contains("try { return ExecuteOptionalProductCore(session, request); }\n"
+            + "        catch (Exception error) when (OptionalProductFailures.IsAssemblyLoadFailure(error))", source, StringComparison.Ordinal);
+        foreach (string method in new[] { "ExecuteOptionalProductCore", "ExecuteCfc", "ExecuteTestSuite" })
+            Assert.Contains("[MethodImpl(MethodImplOptions.NoInlining)]\n    private static OptionalProductReply " + method
+                + "(OptionalProductSession session, OptionalProductRequest request)", source, StringComparison.Ordinal);
+        string core = EngineSources.BlockAfter(source, "private static OptionalProductReply ExecuteOptionalProductCore(");
+        Assert.DoesNotContain("CfcAdapter", core, StringComparison.Ordinal);
+        Assert.DoesNotContain("TestSuiteAdapter", core, StringComparison.Ordinal);
+        Assert.Equal(2, Regex.Matches(EngineSources.BlockAfter(source, "private static OptionalProductReply ExecuteCfc("), @"new CfcAdapter\(").Count);
+        Assert.Equal(4, Regex.Matches(EngineSources.BlockAfter(source, "private static OptionalProductReply ExecuteTestSuite("),
+            @"new TestSuiteAdapter\(").Count);
+        Assert.Equal(2, Regex.Matches(source, @"new CfcAdapter\(").Count);
+        Assert.Equal(4, Regex.Matches(source, @"new TestSuiteAdapter\(").Count);
+    }
+
+    // ARCH-TAIL-1a: the Teamcenter facade uses the optional-product admission (Siemens.Engineering.TeamcenterGateway is a separate
+    // assembly on V21) in front of a non-inlined core, like the SiVArc, Startdrive, DCC and Safety facades; the session reset drops
+    // the cached adapter, and only the core creates it.
+    [Fact]
+    public void Teamcenter_facade_keeps_the_admission_wrapper_non_inlined_core_and_reset()
+    {
+        string source = Native("Collaboration/TeamcenterWorker.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.Contains("public VersionControlResult ExecuteTeamcenter(TeamcenterRequest request, bool dryRun = true)\n"
+            + "        => OptionalAssemblyAdmission.RunAs(ReleaseKey, \"Siemens.Engineering.TeamcenterGateway\","
+            + " () => ExecuteTeamcenterCore(request, dryRun),\n"
+            + "            refusal => new VersionControlResult { Message = refusal.Message, Meta = refusal.Meta });", source, StringComparison.Ordinal);
+        Assert.Contains("[MethodImpl(MethodImplOptions.NoInlining)]\n    private VersionControlResult ExecuteTeamcenterCore(TeamcenterRequest request,"
+            + " bool dryRun)", source, StringComparison.Ordinal);
+        Assert.Equal("{ #if COLLABORATION_TEAMCENTER teamcenter = null; #endif }",
+            Regex.Replace(EngineSources.BlockAfter(source, "internal void ResetTeamcenter()"), @"\s+", " "));
+        Assert.Single(Regex.Matches(source, @"\bteamcenter \?\?= new TeamcenterAdapter\("));
+        Assert.Contains("teamcenter ??= new TeamcenterAdapter(", EngineSources.BlockAfter(source, "private VersionControlResult ExecuteTeamcenterCore("),
+            StringComparison.Ordinal);
+        string admission = Native("Optional/OptionalAssemblyAdmission.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.Contains("        Func<AssemblyName, Assembly>? load = null)\n        => RunAs(release, assembly, operation, refusal => refusal, load);",
+            admission, StringComparison.Ordinal);
+        Assert.Equal(2, Regex.Matches(admission, @"return convert\(refusal\);").Count);
+    }
+
+    // ARCH-TAIL-1a: the family callbacks register two more session-reset observers after the four former ones: the engineering
+    // transaction scope (HasEngineeringTransaction reads engineeringTransactionAccess) and the cached Teamcenter adapter. The
+    // transaction observer drops the three scope fields without a native call.
+    [Fact]
+    public void Session_reset_observers_forget_the_engineering_transaction_and_the_teamcenter_adapter()
+    {
+        string callbacks = Native("Engineering/WorkerFamilyCallbacks.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.Contains("domains.Hmi.unifiedPages = null; }));\n#endif\n"
+            + "                // ARCH-TAIL-1a: the open engineering transaction scope and the Teamcenter adapter end with the session too.\n"
+            + "                sessionContext.AddObserver(new SessionResetObserver(domains.EngineeringServices.ForgetEngineeringTransaction));\n"
+            + "                sessionContext.AddObserver(new SessionResetObserver(domains.VersionControl.ResetTeamcenter));\n"
+            + "                _workerFamilyObserversRegistered = true;", callbacks, StringComparison.Ordinal);
+        string transaction = Native("Engineering/EngineeringTransaction.cs");
+        Assert.Contains("public bool HasEngineeringTransaction => engineeringTransactionAccess != null;", transaction, StringComparison.Ordinal);
+        Assert.Equal("{ engineeringTransaction = null; engineeringTransactionId = null; engineeringTransactionAccess = null; }",
+            Regex.Replace(EngineSources.BlockAfter(transaction, "internal void ForgetEngineeringTransaction()"), @"\s+", " "));
+    }
+
     // ARCH-4C-4: each non-inlined core saves the ambient OptionalInputs.Current, sets the request, runs the V20+ dispatch inside
     // try and restores the saved value in finally; before V20 it runs the legacy adapter. Compared with whitespace collapsed.
     [Theory]

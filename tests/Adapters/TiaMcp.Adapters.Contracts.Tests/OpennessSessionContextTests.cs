@@ -191,22 +191,27 @@ public sealed class OpennessSessionContextTests
         string[] Cleared() => new[] {
             engine.BindingHmiFaultForTest == null && engine.HmiTokenGenerationForTest != dirtyToken ? "hmi" : "",
             engine.ReflectionLookupPathsForTest == null ? "reflection" : "", engine.WorkerAnalysisExportPath == null ? "export" : "",
-            engine.UnifiedPagesForTest == null ? "pages" : "" };
+            engine.UnifiedPagesForTest == null ? "pages" : "", !engine.EngineeringServices.HasEngineeringTransaction ? "transaction" : "",
+            engine.VersionControl.teamcenter == null ? "teamcenter" : "" };
         var effects = new List<string>();
-        foreach (var observer in observers.ToArray())
+        var later = new List<string>();
+        foreach (var (observer, index) in observers.ToArray().Select((observer, index) => (observer, index)))
         {
             var before = Cleared();
             observer.SessionReset();
-            effects.Add(string.Join("+", Cleared().Where((name, i) => name.Length != 0 && before[i].Length == 0)));
+            (index < 4 ? effects : later).Add(string.Join("+", Cleared().Where((name, i) => name.Length != 0 && before[i].Length == 0)));
         }
         Assert.Equal(new[] { "hmi", "reflection", "export", "pages" }, effects);
+        // ARCH-TAIL-1a: the engineering transaction and Teamcenter observers follow the four former family observers.
+        Assert.Equal(new[] { "transaction", "teamcenter" }, later);
         var seen = new List<string>();
         engine.AddSessionObserverForTest(() => seen.Add(string.Join(",", engine.BindingHmiFaultForTest == null, engine.ReflectionLookupPathsForTest == null,
             engine.WorkerAnalysisExportPath == null, engine.UnifiedPagesForTest == null)));
         int expected = 0;
         void Dirty() { engine.DomainsForTest.Steps.HmiReadFault!(new Dictionary<string, object?> { ["error"] = "fault" });
             engine.EngineeringServices.UpdateEngineeringReflectionLookupPaths!("paths"); engine.PlcExchange.EngineeringRecordExportPath!("file.xml");
-            engine.UnifiedPagesForTest = new RecordingPages(); }
+            engine.UnifiedPagesForTest = new RecordingPages(); engine.EngineeringServices.HasEngineeringTransaction = true;
+            engine.VersionControl.teamcenter = new object(); }
         void Reset(Action site)
         {
             Dirty();
@@ -302,7 +307,7 @@ public sealed class OpennessSessionContextTests
         Assert.Same(engine.Hmi, engine.DomainsForTest.Hmi);
         var observers = (List<IOpennessSessionObserver>)typeof(OpennessSessionContext)
             .GetField("observers", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(engine.SessionContextForTest)!;
-        Assert.Equal(4, observers.Count);
+        Assert.Equal(6, observers.Count);
         engine.DomainsForTest.Steps.HmiReadFault!(new Dictionary<string, object?> { ["error"] = "fault" });
         var pages = new RecordingPages();
         engine.Hmi.unifiedPages = pages;
@@ -346,6 +351,30 @@ public sealed class OpennessSessionContextTests
         engine.Hmi.ResetReadFaultAndToken();
         Assert.Null(engine.DomainsForTest.Steps.hmiReadFault);
         Assert.NotEqual(token, engine.Hmi._hmiTokenGeneration);
+    }
+
+    // ARCH-TAIL-1a: a session reset also ends the open engineering transaction scope (HasEngineeringTransaction is false afterwards)
+    // and drops the cached Teamcenter adapter with its connection; both observers run after the four former family observers.
+    [Fact]
+    public void Session_reset_forgets_the_engineering_transaction_and_the_teamcenter_adapter()
+    {
+        var engine = new PlcFoundationEngine("21");
+        engine.ConfigureFixture();
+        Configure(engine);
+        var observers = (List<IOpennessSessionObserver>)typeof(OpennessSessionContext)
+            .GetField("observers", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(engine.SessionContextForTest)!;
+        engine.EngineeringServices.HasEngineeringTransaction = true;
+        engine.VersionControl.teamcenter = new object();
+        observers[4].SessionReset();
+        Assert.False(engine.EngineeringServices.HasEngineeringTransaction);
+        Assert.NotNull(engine.VersionControl.teamcenter);
+        observers[5].SessionReset();
+        Assert.Null(engine.VersionControl.teamcenter);
+        engine.EngineeringServices.HasEngineeringTransaction = true;
+        engine.VersionControl.teamcenter = new object();
+        engine.ClearWorkerSessionBinding();
+        Assert.False(engine.EngineeringServices.HasEngineeringTransaction);
+        Assert.Null(engine.VersionControl.teamcenter);
     }
 
     private static void Configure(PlcFoundationEngine engine)
