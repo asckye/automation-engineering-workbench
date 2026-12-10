@@ -95,7 +95,7 @@ Some cells use records from an older candidate, marked ᵒ in the full table.
 
 ## Development
 
-`master` is the maintained branch, and runtime binaries are distributed as release assets rather than tracked Git files. From a clean checkout with the documented SDK layout and pinned companion Python environment, build and package all eight releases using the version in `Version.props` (currently `4.4.0`):
+`master` is the maintained branch, and runtime binaries are distributed as release assets rather than tracked Git files. From a clean checkout with the documented SDK layout and pinned companion Python environment, build and package all eight releases using the version in `eng/msbuild/Version.props` (currently `4.4.0`):
 
 ```powershell
 dotnet run --project eng/release -- prepare -Version 4.4.0 -BuildOnly -PublicApiRoot <SDK-root> -Python <python.exe>
