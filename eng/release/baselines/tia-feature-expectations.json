@@ -977,16 +977,6 @@
     ]
   },
   {
-    "project": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
-    "properties": {},
-    "targetFramework": "net10.0",
-    "defineConstants": [
-      "RELEASE",
-      "TIA_FOUNDATION_TEST_HOST",
-      "TRACE"
-    ]
-  },
-  {
     "project": "tests/FoundationHost/TiaMcp.PlcExchange.Tests/TiaMcp.PlcExchange.Tests.csproj",
     "properties": {},
     "targetFramework": "net10.0",
