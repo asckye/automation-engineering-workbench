@@ -99,6 +99,60 @@ public sealed class AdapterProjectSources
         Assert.All(includes, include => Assert.True(include.IndexOfAny(new[] { '*', '?' }) < 0, include));
     }
 
+    // The same rule for every repository file the adapter project evaluates: the import chain is followed from the project file
+    // (SDK imports excepted), so a glob or folder import added to any of them, or a new repository import, is caught.
+    [Fact]
+    public void Every_repository_file_the_adapter_project_evaluates_names_files_never_patterns()
+    {
+        var files = AdapterImportChain(Path.Combine(Root, Project));
+        foreach (var name in new[] { Project, "src/Adapters/build/Adapter.Common.props", "src/Adapters/build/Adapter.Common.targets", Sources })
+            Assert.Contains(Path.GetFullPath(Path.Combine(Root, name)), files);
+        foreach (var file in files)
+        {
+            var directory = Path.GetDirectoryName(file)!;
+            foreach (var element in XDocument.Load(file).Descendants())
+                foreach (var value in new[] { (string?)element.Attribute("Include"), (string?)element.Attribute("Project") }.OfType<string>())
+                {
+                    string where = Path.GetRelativePath(Root, file) + ": " + value;
+                    Assert.True(value.IndexOfAny(new[] { '*', '?' }) < 0, where);
+                    Assert.False(value.EndsWith('/') || value.EndsWith('\\'), where);
+                    string? path = Resolve(value, directory);
+                    Assert.False(path != null && Directory.Exists(path), where);
+                }
+        }
+    }
+
+    private static string? Resolve(string value, string directory)
+    {
+        if (value.StartsWith("$(MSBuildThisFileDirectory)", StringComparison.Ordinal))
+            return Path.GetFullPath(Path.Combine(directory, value["$(MSBuildThisFileDirectory)".Length..]));
+        if (value.StartsWith("$(AdapterSourceRoot)/", StringComparison.Ordinal))
+            return Path.GetFullPath(Path.Combine(Root, "src", value["$(AdapterSourceRoot)/".Length..]));
+        return value.Contains("$(", StringComparison.Ordinal) || value.Contains("@(", StringComparison.Ordinal)
+            || value.Contains("%(", StringComparison.Ordinal) ? null : Path.GetFullPath(Path.Combine(directory, value));
+    }
+
+    private static HashSet<string> AdapterImportChain(string project)
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var pending = new Stack<string>();
+        pending.Push(Path.GetFullPath(project));
+        while (pending.Count > 0)
+        {
+            string file = pending.Pop();
+            if (!seen.Add(file)) continue;
+            foreach (var import in XDocument.Load(file).Descendants("Import").Where(import => import.Attribute("Sdk") == null))
+            {
+                string value = (string)import.Attribute("Project")!;
+                string? path = Resolve(value, Path.GetDirectoryName(file)!);
+                // Every repository import must resolve to one existing file; an unresolvable path could hide a pattern.
+                Assert.True(path != null && File.Exists(path), Path.GetRelativePath(Root, file) + " imports " + value);
+                pending.Push(path!);
+            }
+        }
+        return seen;
+    }
+
     [Fact]
     public void Every_native_and_policy_source_is_listed_exactly_once()
     {
