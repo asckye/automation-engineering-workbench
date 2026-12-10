@@ -69,10 +69,8 @@ namespace TiaMcp.Adapters {
     }
     public sealed partial class PlcFoundationEngine {
         private readonly List<Dictionary<string, object?>> portalDialogs = new();
-        internal Siemens.Engineering.TiaPortal? portal;
-        internal Siemens.Engineering.Project? project;
         private readonly PlcLifecycleState lifecycle = new();
-        // The linked callbacks reach the real session context; its handles stay unused behind the stand-in fields above.
+        // The linked root files and these stand-ins read and replace the session handles through the real session context (ARCH-4D-5d).
         private readonly OpennessSessionContext sessionContext;
         private readonly AdapterDomains domains;
         internal AdapterDomains DomainsForTest => domains;
@@ -98,13 +96,13 @@ namespace TiaMcp.Adapters {
             public void RequirePortalAlive() { }
             public void RequireBound() { }
         }
-        internal bool ownsPortal;
         // P8-81c stand-ins for PortalSessionGuards.cs (Siemens-typed, not linked here).
         private bool workerStartedPortal;
         public bool WorkerStartedPortal { get => workerStartedPortal; set => workerStartedPortal = value; }
         internal void ObservePortal(Siemens.Engineering.TiaPortal connection) { }
         internal static string ExclusiveAccessText() => "TIA MCP: fixture is changing the project";
-        public bool OwnsPortal => ownsPortal;
+        public bool OwnsPortal => sessionContext.OwnsPortal == true;
+        internal Siemens.Engineering.TiaPortal? SessionPortal => sessionContext.Portal;
         public string[] NativeCalls => TiaMcpServer.ModelContextProtocol.InvocationJournal.Calls.ToArray();
         public void ClearCalls() => TiaMcpServer.ModelContextProtocol.InvocationJournal.Calls.Clear();
         public string ReleaseKey { get; }
@@ -112,7 +110,7 @@ namespace TiaMcp.Adapters {
         public readonly Siemens.Engineering.TiaPortal Connection = new();
         public long Ticks => Process.GetCurrentProcess().StartTime.ToUniversalTime().Ticks;
         public string ProjectFile => lifecycle.ProjectFile!;
-        public int ExclusiveCalls => portal!.ExclusiveCalls;
+        public int ExclusiveCalls => sessionContext.Portal!.ExclusiveCalls;
         public bool LocalSession { set { var state = ReadState(); state.IsLocalSession = value; lifecycle.Adopt(state); } }
         public void DefaultLocalSessionGuard() => PlcLifecyclePolicy.RequireLocalSessionExecution(lifecycle.IsLocalSession, false);
         public PlcFoundationEngine(string release) {
@@ -136,7 +134,7 @@ namespace TiaMcp.Adapters {
             HardwareNetwork = domains.HardwareNetwork = new HardwareNetworkOperations(domains);
             HardwareDevice = domains.HardwareDevice = new HardwareDeviceOperations(domains);
             ProjectLifecycle.ProjectConnectionCreated = connection => {
-                portal = connection; AdoptCreatedProjectLifecycleProcess(Environment.ProcessId, Ticks); };
+                sessionContext.SetPortal(connection); AdoptCreatedProjectLifecycleProcess(Environment.ProcessId, Ticks); };
             ProjectLifecycle.ProjectRetrieved = AdoptProjectLifecycleRetrieved;
             ProjectLifecycle.ProjectSavedAs = RefreshProjectLifecyclePath;
             ProjectLifecycle.ProjectReleased = ReleaseProjectLifecycleProject;
@@ -150,10 +148,18 @@ namespace TiaMcp.Adapters {
             SeedReferenceHmiImport = ImportProjectLifecycleSeedHmi;
         }
         public Siemens.Engineering.Project NewProject(string name) => new() { Name = name, Path = new FileInfo("C:/fixture/P.ap" + PlcLifecyclePolicy.FileSuffix(ReleaseKey)) };
-        public void ReplaceProjectHandle(Siemens.Engineering.Project replacement) { project = replacement; }
-        public void RenameProjectOnly(string name) { project!.Name = name; }
-        public string ReadProjectTree() { TiaMcpServer.ModelContextProtocol.InvocationJournal.Calls.Add("tree.Read"); return "adapter:" + project!.Name; }
-        public void RenameProject(string name) { project!.Name = name; project.Path = new FileInfo("C:/fixture/" + name + ".ap" + PlcLifecyclePolicy.FileSuffix(ReleaseKey)); }
+        public void ReplaceProjectHandle(Siemens.Engineering.Project replacement) { sessionContext.SetProject(replacement); }
+        public void RenameProjectOnly(string name) { sessionContext.Project!.Name = name; }
+        public string ReadProjectTree()
+        {
+            TiaMcpServer.ModelContextProtocol.InvocationJournal.Calls.Add("tree.Read");
+            return "adapter:" + sessionContext.Project!.Name;
+        }
+        public void RenameProject(string name)
+        {
+            sessionContext.Project!.Name = name;
+            sessionContext.Project.Path = new FileInfo("C:/fixture/" + name + ".ap" + PlcLifecyclePolicy.FileSuffix(ReleaseKey));
+        }
         private void Check(bool allowDisconnected = false) { }
         public PlcRuntimeState ReadState() => new() { ProcessId = lifecycle.ProcessId, ProjectFile = lifecycle.ProjectFile,
             IsAttached = lifecycle.ProcessId.HasValue, OwnsProject = lifecycle.OwnsProject, IsLocalSession = lifecycle.IsLocalSession };

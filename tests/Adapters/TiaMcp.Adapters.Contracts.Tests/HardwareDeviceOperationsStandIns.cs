@@ -23,8 +23,8 @@ namespace TiaMcp.Adapters
 
         private void Check(bool allowDisconnected = false) { }
         private string ReleaseKey => domains.Engine.ReleaseKey;
-        private Siemens.Engineering.Project? project => domains.Engine.project;
-        private Siemens.Engineering.TiaPortal? portal => domains.Engine.portal;
+        private Siemens.Engineering.Project? project => domains.Context.Project;
+        private Siemens.Engineering.TiaPortal? portal => domains.Context.Portal;
         private Siemens.Engineering.TiaPortal Portal() => domains.Engine.Portal();
         private static string ExclusiveAccessText() => PlcFoundationEngine.ExclusiveAccessText();
         private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;

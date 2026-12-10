@@ -11,7 +11,7 @@ public sealed partial class PlcFoundationEngine
     {
         Check();
         lifecycle.Attached(processId);
-        ownsPortal = true; workerStartedPortal = true;
+        sessionContext.OwnsPortal = true; workerStartedPortal = true;
     }
     public void RefreshProjectLifecyclePath()
     {
@@ -19,7 +19,7 @@ public sealed partial class PlcFoundationEngine
         string path;
         if (_workerProcessStart != null) { CaptureWorkerSessionBinding(); path = _workerBinding!.ProjectPath; }
         else
-            path = project!.Path.FullName;
+            path = sessionContext.Project!.Path.FullName;
         lifecycle.Adopt(new PlcRuntimeState { ProcessId = lifecycle.ProcessId, IsAttached = true,
             ProjectFile = path, OwnsProject = lifecycle.OwnsProject, IsLocalSession = lifecycle.IsLocalSession });
     }
@@ -27,26 +27,26 @@ public sealed partial class PlcFoundationEngine
     {
         Check();
 #if PROJECT_BASE
-        project = returned as Siemens.Engineering.ProjectBase;
+        sessionContext.SetProject(returned as Siemens.Engineering.ProjectBase);
 #else
-        project = returned as Siemens.Engineering.Project;
+        sessionContext.SetProject(returned as Siemens.Engineering.Project);
 #endif
-        if (project == null) throw new InvalidOperationException("Retrieve returned no project; inspect destination for partial files.");
+        if (sessionContext.Project == null) throw new InvalidOperationException("Retrieve returned no project; inspect destination for partial files.");
         if (_workerProcessStart != null)
         {
             CaptureWorkerSessionBinding();
             lifecycle.Bound(_workerBinding!.ProjectPath, true, false);
         }
         else
-            lifecycle.Bound(project.Path.FullName, true, false);
+            lifecycle.Bound(sessionContext.Project.Path.FullName, true, false);
     }
     public void ReleaseProjectLifecycleProject()
     {
         Check();
 #if PROJECT_MULTIUSER
-        localSession = null;
+        sessionContext.SetLocalSession(null);
 #endif
-        project = null; lifecycle.Unbound();
+        sessionContext.SetProject(null); lifecycle.Unbound();
         if (_workerProcessStart != null) ClearWorkerSessionBinding();
     }
 }

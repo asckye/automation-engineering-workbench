@@ -169,6 +169,62 @@ public sealed class EngineDomainSplitSources
             Assert.False(File.Exists(Path.Combine(Root, "src", "Adapters", "Native", "Session", "PlcFoundationEngine." + forwarder + ".cs")), forwarder);
     }
 
+    // ARCH-4D-5d (plan section 1.1): the 4A-1 forwarding properties are retired. No part of the engine declares a member named
+    // portal, project, localSession or ownsPortal, and no engine root file assigns a bare (or this.) name of that spelling, so the
+    // root files read and replace the session handles and the portal ownership only through sessionContext (a bare read compiles
+    // only against a local or a parameter). Every #if branch counts: the directive lines are dropped before the file is parsed.
+    [Fact]
+    public void Engine_root_files_reach_the_session_handles_only_through_the_context()
+    {
+        var found = new List<string>();
+        var files = new List<string>();
+        foreach (string file in Directory.EnumerateFiles(Path.Combine(Root, "src"), "*.cs", SearchOption.AllDirectories))
+        {
+            string source = File.ReadAllText(file);
+            if (!Regex.IsMatch(source, @"\bpartial\s+class\s+PlcFoundationEngine\b")) continue;
+            string relative = Path.GetRelativePath(Root, file).Replace('\\', '/');
+            files.Add(relative);
+            found.AddRange(RetiredForwarderUses(source).Select(use => relative + ": " + use));
+        }
+        Assert.Equal(13, files.Count);
+        Assert.Empty(found);
+        // The scan finds a forwarder declaration and each assignment shape it claims to, in every #if branch.
+        const string planted = "public sealed partial class PlcFoundationEngine {\n"
+            + "    internal TiaPortal? portal { get => sessionContext.Portal; set => sessionContext.SetPortal(value); }\n"
+            + "    private bool? ownsPortal;\n#if PROJECT_MULTIUSER\n    void A() { localSession = null; this.project = null; }\n#endif\n}";
+        Assert.Equal(new[] { "declares portal", "declares ownsPortal", "assigns localSession", "assigns project" },
+            RetiredForwarderUses(planted));
+    }
+
+    private static string[] RetiredForwarderUses(string source)
+    {
+        string[] retired = { "portal", "project", "localSession", "ownsPortal" };
+        string allBranches = Regex.Replace(source, @"(?m)^[ \t]*#(?:if|elif|else|endif|define|undef)\b[^\r\n]*", "");
+        var syntax = CSharpSyntaxTree.ParseText(allBranches).GetRoot();
+        var found = new List<string>();
+        foreach (var type in syntax.DescendantNodes().OfType<ClassDeclarationSyntax>().Where(type => type.Identifier.Text == "PlcFoundationEngine"))
+            foreach (var member in type.Members)
+            {
+                IEnumerable<string> names = member switch {
+                    FieldDeclarationSyntax field => field.Declaration.Variables.Select(variable => variable.Identifier.Text),
+                    PropertyDeclarationSyntax property => new[] { property.Identifier.Text },
+                    MethodDeclarationSyntax method => new[] { method.Identifier.Text },
+                    _ => Array.Empty<string>(),
+                };
+                found.AddRange(names.Where(retired.Contains).Select(name => "declares " + name));
+            }
+        foreach (var assignment in syntax.DescendantNodes().OfType<AssignmentExpressionSyntax>())
+        {
+            string? name = assignment.Left switch {
+                IdentifierNameSyntax identifier => identifier.Identifier.Text,
+                MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax } access => access.Name.Identifier.Text,
+                _ => null,
+            };
+            if (name != null && retired.Contains(name)) found.Add("assigns " + name);
+        }
+        return found.ToArray();
+    }
+
     // ARCH-4D-5c (plan section 1.1): no per-request session or other domain class under src/Adapters/Native depends on the
     // foundation engine. A class that is not a part of the engine declares no field, property, constructor parameter or method
     // parameter whose type is, or wraps (nullable, array, tuple, generic argument such as Func<>, Lazy<> or List<>), PlcFoundationEngine,

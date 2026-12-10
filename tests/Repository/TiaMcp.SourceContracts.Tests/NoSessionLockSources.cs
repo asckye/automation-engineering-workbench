@@ -57,7 +57,8 @@ public sealed class NoSessionLockSources
             ["src/Adapters/Native/Session/ProjectLifecycleWorker.cs:ConnectIsolatedPortal:workerStartedPortal"] = isolated,
             ["src/Adapters/Native/Session/ProjectLifecycleWorker.cs:ConnectIsolatedPortal:ownsPortal"] = isolated,
             ["src/Adapters/Native/Session/PlcFoundationEngine.ProjectLifecycle.cs:AdoptCreatedProjectLifecycleProcess:workerStartedPortal"] = isolated,
-            ["src/Adapters/Native/Session/PlcFoundationEngine.ProjectLifecycle.cs:AdoptCreatedProjectLifecycleProcess:ownsPortal"] = isolated
+            // ARCH-4D-5d: the engine writes portal ownership through its session context (the 4A-1 forwarder ownsPortal is gone).
+            ["src/Adapters/Native/Session/PlcFoundationEngine.ProjectLifecycle.cs:AdoptCreatedProjectLifecycleProcess:OwnsPortal"] = isolated
         };
         var guard = CSharpSyntaxTree.ParseText(host).GetRoot().DescendantNodes().OfType<IfStatementSyntax>()
             .Single(statement => statement.Ancestors().OfType<MethodDeclarationSyntax>().Any(method => method.Identifier.ValueText == "CallCore")
@@ -74,7 +75,7 @@ public sealed class NoSessionLockSources
             // Include ownership sites in every release branch, including branches inactive in this test build.
             string allBranches = Regex.Replace(source, @"(?m)^[ \t]*#(?:if|elif|else|endif|define|undef)\b[^\r\n]*", "");
             foreach (var assignment in CSharpSyntaxTree.ParseText(allBranches).GetRoot().DescendantNodes().OfType<AssignmentExpressionSyntax>()
-                .Where(assignment => AssignedName(assignment.Left) is "workerStartedPortal" or "ownsPortal"
+                .Where(assignment => AssignedName(assignment.Left) is "workerStartedPortal" or "ownsPortal" or "WorkerStartedPortal" or "OwnsPortal"
                     && assignment.Right.IsKind(SyntaxKind.TrueLiteralExpression)))
             {
                 string method = assignment.Ancestors().OfType<MethodDeclarationSyntax>().First().Identifier.ValueText;
@@ -109,6 +110,21 @@ public sealed class NoSessionLockSources
             + "void ConnectThirdPortal() { this.ownsPortal = true; }\n#endif\n}");
         Assert.Throws<Xunit.Sdk.TrueException>(() => RequireKnownPortalStarts(sources,
             SourceFamily.Read(Path.Combine(root, "src/FoundationHost/WorkerClient.cs"))));
+    }
+
+    // ARCH-4D-5d: a portal start that sets the ownership property (sessionContext.OwnsPortal, domains.Engine.WorkerStartedPortal)
+    // instead of a lower-case field is an ownership write too and must be mapped.
+    [Fact]
+    public void An_unmapped_portal_ownership_property_write_fails_the_recovery_guard_contract()
+    {
+        string root = Repository.FindRoot(AppContext.BaseDirectory);
+        string host = SourceFamily.Read(Path.Combine(root, "src/FoundationHost/WorkerClient.cs"));
+        foreach (string write in new[] { "sessionContext.OwnsPortal = true;", "domains.Engine.WorkerStartedPortal = true;" })
+        {
+            var sources = PortalSources();
+            sources.Add("src/Adapters/Native/Session/NewPortal.cs", "class NewPortal {\n#if TIA21\nvoid ConnectThirdPortal() { " + write + " }\n#endif\n}");
+            Assert.Throws<Xunit.Sdk.TrueException>(() => RequireKnownPortalStarts(sources, host));
+        }
     }
 
     [Fact]

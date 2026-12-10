@@ -122,7 +122,7 @@ namespace TiaMcp.Adapters
 {
     public sealed partial class PlcFoundationEngine
     {
-        private Siemens.Engineering.Project Project() => project!;
+        private Siemens.Engineering.Project Project() => sessionContext.Project!;
     }
     // Stand-in ports for the linked library partials (ARCH-4C-2 moved them into LibraryOperations): the engine members they call,
     // answered by the engine stand-in as before, plus the host callbacks that the linked WorkerFamilyCallbacks.cs sets.
@@ -130,7 +130,7 @@ namespace TiaMcp.Adapters
     {
         private readonly AdapterDomains domains;
         internal LibraryOperations(AdapterDomains domains) => this.domains = domains;
-        private Siemens.Engineering.Project Project() => domains.Engine.project!;
+        private Siemens.Engineering.Project Project() => domains.Context.Project!;
         private TiaMcp.Adapters.Native.Plc.IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
         private Func<string, object>? ResolveEngineeringHmiSoftware => domains.Steps.ResolveEngineeringHmiSoftware;
         private static object DefaultHmiSoftware(TiaMcp.Adapters.Native.Plc.IPlcOrganisationSession session, string path)

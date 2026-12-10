@@ -283,7 +283,7 @@ public sealed class ReadOnlySourceContracts
         Contains(confirmation, "PortalDialogPolicy.RefusingChoice(offered)", "e.IsHandled = true;", "[\"answer\"] = refusal ?? \"unanswered\"");
         Excludes(confirmation, "ConfirmationResult.Yes", "ConfirmationResult.Ok", "ConfirmationResult.YesToAll");
         Contains(EngineSources.BlockAfter(guards, "private void OnPortalDisposed(object? sender, EventArgs e)"), "portalLost = true;");
-        Contains(engine, "RequirePortalAlive();", "ObservePortal(portal);");
+        Contains(engine, "RequirePortalAlive();", "ObservePortal(sessionContext.Portal!);");
         Contains(lifecycle, "ObservePortal(portal);", "workerStartedPortal = true;");
         // F18: one targeted lookup, never an enumeration of every process for attach.
         Contains(guards, "TiaPortal.GetProcess(processId, ProcessLookupTimeout)");

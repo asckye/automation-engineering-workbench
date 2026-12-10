@@ -17,9 +17,9 @@ namespace TiaMcp.Adapters
         public Func<string>? ProjectValidationTree { get; set; }
         private void Check(bool allowDisconnected = false) { }
         private string ReleaseKey => domains.Context.ReleaseKey;
-        private Siemens.Engineering.TiaPortal? portal { get => domains.Engine.portal; set => domains.Engine.portal = value; }
-        private Siemens.Engineering.Project? project => domains.Engine.project;
-        private bool ownsPortal { get => domains.Engine.ownsPortal; set => domains.Engine.ownsPortal = value; }
+        private Siemens.Engineering.TiaPortal? portal { get => domains.Context.Portal; set => domains.Context.SetPortal(value); }
+        private Siemens.Engineering.Project? project => domains.Context.Project;
+        private bool? ownsPortal { get => domains.Context.OwnsPortal; set => domains.Context.OwnsPortal = value; }
         private bool workerStartedPortal { get => domains.Engine.WorkerStartedPortal; set => domains.Engine.WorkerStartedPortal = value; }
         private IPlcBindingView lifecycle => domains.Context.Binding;
         private PlcFoundationEngine Engine => domains.Engine;

@@ -508,7 +508,7 @@ namespace TiaMcp.Adapters
         internal static bool HardwareAttributeWritable(Siemens.Engineering.EngineeringAttributeInfo info) => true;
         internal static string HardwareAttributeTypes(Siemens.Engineering.EngineeringAttributeInfo info) => "Int32";
         internal Siemens.Engineering.HW.Subnet? HardwareFindSubnet(string name)
-            => project?.Subnets.SingleOrDefault(s => s.Name == name) ?? RollbackSubnets.SingleOrDefault(s => s.Name == name);
+            => sessionContext.Project?.Subnets.SingleOrDefault(s => s.Name == name) ?? RollbackSubnets.SingleOrDefault(s => s.Name == name);
         internal string HardwareExceptionDetail(Exception error) => error.ToString();
     }
     // ARCH-4D-5a (recipe R3): HardwareLegacyWrites.cs and HardwareLegacyWrites.Scalars.cs moved into HardwareDeviceOperations; the

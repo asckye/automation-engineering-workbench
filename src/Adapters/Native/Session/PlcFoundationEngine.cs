@@ -38,15 +38,6 @@ namespace TiaMcp.Adapters
         private readonly PlcDisconnectState disconnect = new PlcDisconnectState();
         public string ReleaseKey { get; }
 
-        // The handles live in the session context; these keep the old field names for the other partial files.
-        internal TiaPortal? portal { get => sessionContext.Portal; set => sessionContext.SetPortal(value); }
-        internal EngineeringProject? project { get => sessionContext.Project; set => sessionContext.SetProject(value); }
-#if PROJECT_MULTIUSER
-        private Siemens.Engineering.Multiuser.LocalSession? localSession
-        { get => sessionContext.LocalSession; set => sessionContext.SetLocalSession(value); }
-#endif
-        private bool? ownsPortal { get => sessionContext.OwnsPortal; set => sessionContext.OwnsPortal = value; }
-
         public PlcFoundationEngine(string releaseKey, string selectedPublicApiDirectory)
         {
             var compiled = typeof(PlcFoundationEngine).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
@@ -112,14 +103,14 @@ namespace TiaMcp.Adapters
         void ISessionGate.RequireBound() => lifecycle.RequireBound();
 
         internal void Check(bool allowDisconnected=false) => sessionContext.Check(allowDisconnected);
-        public bool CanDetachOnUncertainShutdown => !sessionContext.HasPortal || ownsPortal == false && !workerStartedPortal;
+        public bool CanDetachOnUncertainShutdown => !sessionContext.HasPortal || sessionContext.OwnsPortal == false && !workerStartedPortal;
         private bool uncertainShutdown;
         public void InvalidateUncertainShutdown()
         {
             // Set the guard before managed invalidation: even a failing callback
             // must never let Dispose close an owned portal with an unknown write.
             uncertainShutdown = true;
-            if (ownsPortal == false) InvalidateSharedSession();
+            if (sessionContext.OwnsPortal == false) InvalidateSharedSession();
             else
             {
                 Check(true);
@@ -133,9 +124,9 @@ namespace TiaMcp.Adapters
         {
             Check(true);
             sessionContext.ResetObservers();
-            portal=null; project=null; lifecycle.Detached();
+            sessionContext.SetPortal(null); sessionContext.SetProject(null); lifecycle.Detached();
 #if PROJECT_MULTIUSER
-            localSession=null;
+            sessionContext.SetLocalSession(null);
 #endif
         }
         private TiaPortal Portal() => sessionContext.RequirePortal();
@@ -147,8 +138,8 @@ namespace TiaMcp.Adapters
         internal PlcMutationResult Mutation(string operation, bool dryRun, IEnumerable<string>? names = null, bool scoped = false)
         {
             PlcMutationResult result = scoped ? new PlcScopedMutationResult() : new PlcMutationResult();
-            result.Operation=operation; result.Executed=!dryRun; result.AffectedNames=names?.ToArray() ?? new string[0]; result.ProjectFile=project?.Path
-                .FullName;
+            result.Operation=operation; result.Executed=!dryRun; result.AffectedNames=names?.ToArray() ?? new string[0];
+            result.ProjectFile=sessionContext.Project?.Path.FullName;
             return result;
         }
         internal static void Depth(int depth) { if (depth > 128) throw new InvalidOperationException("Object hierarchy exceeds the traversal depth limit."); }
@@ -156,7 +147,7 @@ namespace TiaMcp.Adapters
         internal void RequireHardwareCatalogBinding()
         {
             Check();
-            if (portal == null || project == null)
+            if (sessionContext.Portal == null || sessionContext.Project == null)
                 throw new AdapterPreconditionException("Hardware catalog tools require ConnectPortal followed by AttachOpenProject first.", "session", false);
         }
 
@@ -167,10 +158,10 @@ namespace TiaMcp.Adapters
             disconnect.RequireActive();
             lifecycle.RequireAttach(processId);
             var process = FindProcess(processId);
-            portal = OpennessRefusalMapping.Run("attach", false, () => process.Attach());
-            ObservePortal(portal);
+            sessionContext.SetPortal(OpennessRefusalMapping.Run("attach", false, () => process.Attach()));
+            ObservePortal(sessionContext.Portal!);
             lifecycle.Attached(processId);
-            ownsPortal=false; workerStartedPortal=false;
+            sessionContext.OwnsPortal=false; workerStartedPortal=false;
             return new PlcConnectionResult { AttemptedPids=new[]{processId} };
         }
         public PlcConnectionResult AttachScoped(int processId, string recordedSecondaryProjectFile = "", int recordedSecondaryProcessId = 0,
@@ -188,9 +179,9 @@ namespace TiaMcp.Adapters
             PlcLifecyclePolicy.RequireLocalSessionExecution(lifecycle.IsLocalSession,false);
             MutationIdentityPolicy.RequireSameProject(expectedProjectFile,current.Path.FullName);
         }
-        public void UnbindProject() { Check(); lifecycle.Unbound(); project = null;
+        public void UnbindProject() { Check(); lifecycle.Unbound(); sessionContext.SetProject(null);
 #if PROJECT_MULTIUSER
-            localSession=null;
+            sessionContext.SetLocalSession(null);
 #endif
         }
 
@@ -201,13 +192,13 @@ namespace TiaMcp.Adapters
         {
             Check(true);
             if (userRequested) RequireSecondaryClosed("DisconnectPortal");
-            bool started = ownsPortal==true && workerStartedPortal && lifecycle.ProcessId.HasValue && disconnect.Result==null;
-            var result=disconnect.Execute(lifecycle.ProcessId,ownsPortal,()=>{ ReleasePortalEvents(); portal!.Dispose(); },false,workerStartedPortal,
-                started && OwnedPortalHasOpenProjects());
+            bool started = sessionContext.OwnsPortal==true && workerStartedPortal && lifecycle.ProcessId.HasValue && disconnect.Result==null;
+            var result=disconnect.Execute(lifecycle.ProcessId,sessionContext.OwnsPortal,()=>{ ReleasePortalEvents(); sessionContext.Portal!.Dispose(); },
+                false,workerStartedPortal,started && OwnedPortalHasOpenProjects());
             sessionContext.ResetObservers();
-            portal=null; project=null; lifecycle.Detached();
+            sessionContext.SetPortal(null); sessionContext.SetProject(null); lifecycle.Detached();
 #if PROJECT_MULTIUSER
-            localSession=null;
+            sessionContext.SetLocalSession(null);
 #endif
             return result;
         }

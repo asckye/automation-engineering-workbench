@@ -54,13 +54,14 @@ namespace TiaMcp.Adapters
             if (!dryRun)
             {
 #if PROJECT_MULTIUSER
-                if(session) { localSession=OpennessRefusalMapping.Run("open", login.Given, () => p.LocalSessions.Open(input)); project=localSession.Project; }
+                if(session) { sessionContext.SetLocalSession(OpennessRefusalMapping.Run("open", login.Given, () => p.LocalSessions.Open(input)));
+                    sessionContext.SetProject(sessionContext.LocalSession!.Project); }
                 else
 #endif
-                    project=OpenProjectFile(p, input, login);
-                lifecycle.Bound(project.Path.FullName,true,session);
+                    sessionContext.SetProject(OpenProjectFile(p, input, login));
+                lifecycle.Bound(sessionContext.Project!.Path.FullName,true,session);
             }
-            var result=Mutation("OpenProject",dryRun); result.ProjectFile=dryRun ? input.FullName : project!.Path.FullName; return result;
+            var result=Mutation("OpenProject",dryRun); result.ProjectFile=dryRun ? input.FullName : sessionContext.Project!.Path.FullName; return result;
         }
         private static EngineeringProject OpenProjectFile(TiaPortal connection, FileInfo input, UmacLogin login)
         {
@@ -84,10 +85,10 @@ namespace TiaMcp.Adapters
             var expected=PlcLifecyclePolicy.CreationFile(ReleaseKey,parent.FullName,projectName);
             RequireNoOpenProject(p, "CreateProject");
             if (!dryRun) {
-                project = OpennessRefusalMapping.Run("create", false, () => p.Projects.Create(parent, projectName)); lifecycle
-                    .Bound(project.Path.FullName,true,false);
+                sessionContext.SetProject(OpennessRefusalMapping.Run("create", false, () => p.Projects.Create(parent, projectName)));
+                lifecycle.Bound(sessionContext.Project!.Path.FullName,true,false);
             }
-            var result=Mutation("CreateProject",dryRun); result.ProjectFile=dryRun ? expected : project!.Path.FullName; return result;
+            var result=Mutation("CreateProject",dryRun); result.ProjectFile=dryRun ? expected : sessionContext.Project!.Path.FullName; return result;
         }
         public PlcMutationResult SaveProject(bool dryRun = true)
         {
@@ -96,7 +97,7 @@ namespace TiaMcp.Adapters
             if (!dryRun)
             {
 #if PROJECT_MULTIUSER
-                if(localSession!=null) localSession.Save(); else
+                if(sessionContext.LocalSession!=null) sessionContext.LocalSession.Save(); else
 #endif
                     ((Project)p).Save();
             }

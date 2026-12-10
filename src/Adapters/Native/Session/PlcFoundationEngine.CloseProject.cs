@@ -28,7 +28,7 @@ namespace TiaMcp.Adapters
             PlcLifecyclePolicy.RequireLocalSessionExecution(lifecycle.IsLocalSession, dryRun);
             var target = Project();
             bool modified = target.IsModified;
-            lifecycle.RequireClose(modified, discardChanges, ownsPortal == true && workerStartedPortal && bindingOwnedByCaller);
+            lifecycle.RequireClose(modified, discardChanges, sessionContext.OwnsPortal == true && workerStartedPortal && bindingOwnedByCaller);
             string file = target.Path.FullName;
             string planHash = MutationIdentityPolicy.ClosePlanHash(file, modified, discardChanges, lifecycle.ProcessId);
             if (!dryRun)
@@ -39,11 +39,12 @@ namespace TiaMcp.Adapters
                     throw new AdapterPreconditionException("Preview CloseProject again with the same project, modified state and discardChanges.",
                         "expectedPlanHash", false);
 #if PROJECT_MULTIUSER
-                if (localSession != null) { localSession.Close(); localSession = null; } else
+                if (sessionContext.LocalSession != null) { sessionContext.LocalSession.Close(); sessionContext.SetLocalSession(null); } else
 #endif
                     ((Project)target).Close();
                 bool stillOpen;
-                try { stillOpen = discardChanges && portal!.Projects.Any(open => string.Equals(open.Path.FullName, file, StringComparison.OrdinalIgnoreCase)); }
+                try { stillOpen = discardChanges && sessionContext.Portal!.Projects.Any(open => string.Equals(open.Path.FullName, file,
+                    StringComparison.OrdinalIgnoreCase)); }
                 catch
                 {
                     // Close returned. The old handle cannot establish the current project's identity.
@@ -52,7 +53,7 @@ namespace TiaMcp.Adapters
                 }
                 if (stillOpen)
                     throw new IOException("Project.Close returned but the project is still listed. Inspect GetProjectInfo before repeating the call.");
-                project = null;
+                sessionContext.SetProject(null);
                 lifecycle.Unbound();
             }
             return new PrimaryProjectCloseResult { Operation = "CloseProject", Executed = !dryRun, ProjectFile = file,

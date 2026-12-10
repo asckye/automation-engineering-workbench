@@ -12,6 +12,7 @@ public sealed class ProjectLifecycleSources
 {
     private static readonly string Root = Repository.FindRoot(AppContext.BaseDirectory);
     private static string Native(string file) => File.ReadAllText(Path.Combine(Root, "src", "Adapters", "Native", file));
+    private const string GuardsFile = "src/Adapters/Native/Session/PortalSessionGuards.cs";
 
     private static IEnumerable<(string Relative, string Source)> AdapterSources()
         => new[] { Path.Combine(Root, "src", "Adapters", "Native"), Path.Combine(Root, "src", "Adapters", "Session") }
@@ -30,7 +31,8 @@ public sealed class ProjectLifecycleSources
         {
             string name = Path.GetFileName(relative);
             if (Regex.IsMatch(source, @"\b(?:SetPortal|SetProject)\(") && !name.StartsWith("PlcFoundationEngine", StringComparison.Ordinal)
-                && name != "OpennessSessionContext.cs" && !name.StartsWith("ProjectLifecycleOperations", StringComparison.Ordinal))
+                && name != "OpennessSessionContext.cs" && !name.StartsWith("ProjectLifecycleOperations", StringComparison.Ordinal)
+                && relative != GuardsFile)
                 handles.Add(relative);
             if (Regex.IsMatch(source, @"\blifecycle\.(?:Attached|Bound|Unbound|Detached|Adopt)\(")
                 && !Regex.IsMatch(source, @"\bpartial\s+class\s+PlcFoundationEngine\b"))
@@ -38,6 +40,11 @@ public sealed class ProjectLifecycleSources
         }
         Assert.Empty(handles);
         Assert.Empty(bindings);
+        // ARCH-4D-5d: the engine root file PortalSessionGuards.cs (ShutdownPortal) cleared the handles through the removed engine
+        // forwarders; it now clears them through the context, and only ever to null.
+        var guardsWrites = Regex.Matches(File.ReadAllText(Path.Combine(Root, GuardsFile)), @"\b(?:SetPortal|SetProject)\([^)]*\)")
+            .Select(match => match.Value).ToArray();
+        Assert.Equal(new[] { "SetPortal(null)", "SetProject(null)" }, guardsWrites);
         string ports = Native("Session/ProjectLifecycleOperations.Ports.cs");
         Assert.Contains("private TiaPortal? portal { get => domains.Context.Portal; set => domains.Context.SetPortal(value); }", ports,
             StringComparison.Ordinal);
@@ -92,20 +99,25 @@ public sealed class ProjectLifecycleSources
     public void Disconnect_passes_the_portal_ownership_flags_to_the_disconnect_state()
     {
         string core = EngineSources.BlockAfter(Native("Session/PlcFoundationEngine.cs"), "private PlcDisconnectResult DisconnectCore(bool userRequested)");
-        Assert.Contains("bool started = ownsPortal==true && workerStartedPortal && lifecycle.ProcessId.HasValue && disconnect.Result==null;", core,
-            StringComparison.Ordinal);
-        Assert.Contains("var result=disconnect.Execute(lifecycle.ProcessId,ownsPortal,()=>{ ReleasePortalEvents(); portal!.Dispose(); },false,"
-            + "workerStartedPortal,", core, StringComparison.Ordinal);
+        // ARCH-4D-5d: the flags and the portal are read through the session context (the 4A-1 forwarders ownsPortal and portal are
+        // gone); the call is compared with its line breaks collapsed, and now pins its last argument too.
+        Assert.Contains("bool started = sessionContext.OwnsPortal==true && workerStartedPortal && lifecycle.ProcessId.HasValue"
+            + " && disconnect.Result==null;", core, StringComparison.Ordinal);
+        Assert.Contains("var result=disconnect.Execute(lifecycle.ProcessId,sessionContext.OwnsPortal,()=>{ ReleasePortalEvents();"
+            + " sessionContext.Portal!.Dispose(); }, false,workerStartedPortal,started && OwnedPortalHasOpenProjects());",
+            Regex.Replace(core, @"\s+", " "), StringComparison.Ordinal);
     }
 
     private static readonly HashSet<string> KnownOwnershipSetters = new(StringComparer.Ordinal) {
-        "src/Adapters/Native/Session/PlcFoundationEngine.cs:ownsPortal:OwnsPortal",
+        // ARCH-4D-5d: the engine's forwarder ownsPortal (PlcFoundationEngine.cs) is gone; its one true write is now this property write.
+        "src/Adapters/Native/Session/PlcFoundationEngine.ProjectLifecycle.cs:AdoptCreatedProjectLifecycleProcess:OwnsPortal",
         "src/Adapters/Native/Session/ProjectLifecycleOperations.Ports.cs:ownsPortal:OwnsPortal",
         "src/Adapters/Native/Session/ProjectLifecycleOperations.Ports.cs:workerStartedPortal:WorkerStartedPortal"
     };
 
     // Every assignment to an OwnsPortal or WorkerStartedPortal property (other than false) in the adapter and worker sources, as
-    // file:enclosing member:property. The lower-case field writes stay with NoSessionLockSources.RequireKnownPortalStarts.
+    // file:enclosing member:property. NoSessionLockSources.RequireKnownPortalStarts maps the true writes of both spellings to the
+    // recovery guard.
     private static string[] OwnershipSetterSites(IEnumerable<(string Relative, string Source)> sources)
     {
         var found = new List<string>();

@@ -56,15 +56,15 @@ namespace TiaMcp.Adapters
             domains.HardwareDevice.EngineeringProjectMissing = () =>
             {
                 Check();
-                if (project == null) return true;
+                if (sessionContext.Project == null) return true;
                 VerifyWorkerBinding("Project access");
                 return false;
             };
             domains.ProjectLifecycle.ProjectValidationTree = () => domains.HardwareDevice.EngineeringProjectMissing!() ? string.Empty
                 : domains.PlcRead.ReadProjectTree();
-            domains.HardwareDevice.AcquireEngineeringEditAccess = () => SessionCallbackPrimitives.EditAccess(portal != null,
+            domains.HardwareDevice.AcquireEngineeringEditAccess = () => SessionCallbackPrimitives.EditAccess(sessionContext.Portal != null,
                 () => VerifyWorkerBinding("Write"), () => domains.EngineeringServices.HasEngineeringTransaction,
-                () => portal!.ExclusiveAccess(ExclusiveAccessText()));
+                () => sessionContext.Portal!.ExclusiveAccess(ExclusiveAccessText()));
             domains.HardwareDevice.SharedFamilyMutationIdentity = expected =>
                 MutationIdentityPolicy.RequireSameProject(expected, ReadState().ProjectFile);
             SharedHardwareCandidateIdentity = path =>
@@ -94,7 +94,7 @@ namespace TiaMcp.Adapters
         public void RefreshWorkerSessionBinding()
         {
             Check(true);
-            if (project == null || !lifecycle.ProcessId.HasValue)
+            if (sessionContext.Project == null || !lifecycle.ProcessId.HasValue)
             {
                 if (_workerBinding != null || _workerProject != null) sessionContext.ResetObservers();
                 _workerBinding = null;
@@ -106,7 +106,7 @@ namespace TiaMcp.Adapters
             bool samePath = string.Equals(_workerBinding?.ProjectPath,
                 System.IO.Path.GetFullPath(path).TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar),
                 StringComparison.OrdinalIgnoreCase);
-            if (!ReferenceEquals(_workerProject, project) || !samePath)
+            if (!ReferenceEquals(_workerProject, sessionContext.Project) || !samePath)
             {
                 sessionContext.ResetObservers();
             }
@@ -115,20 +115,21 @@ namespace TiaMcp.Adapters
             {
                 _workerBinding = _workerCreateIdentity!(TiaMcp.Versioning.TiaVersionCatalog.Get(ReleaseKey).MajorVersion,
                     lifecycle.ProcessId.Value, ticks, path,
-                    InvocationJournal.Native("Binding.FoundationProjectName", () => project.Name));
+                    InvocationJournal.Native("Binding.FoundationProjectName", () => sessionContext.Project.Name));
             }
-            _workerProject = project;
+            _workerProject = sessionContext.Project;
         }
 
         private void CaptureWorkerSessionBinding()
         {
             sessionContext.ResetObservers();
             _workerBinding = null;
-            if (project == null) return;
+            if (sessionContext.Project == null) return;
             _workerBinding = SessionCallbackPrimitives.Capture(lifecycle.ProcessId, _workerProcessStart!(),
                 _workerProcessReserved!(), () => _workerCreateIdentity!(TiaMcp.Versioning.TiaVersionCatalog.Get(ReleaseKey).MajorVersion,
-                    lifecycle.ProcessId!.Value, _workerProcessStart!(), project.Path.FullName, project.Name));
-            _workerProject = project;
+                    lifecycle.ProcessId!.Value, _workerProcessStart!(), sessionContext.Project.Path.FullName,
+                    sessionContext.Project.Name));
+            _workerProject = sessionContext.Project;
         }
 
         public void ClearWorkerSessionBinding()
@@ -142,11 +143,11 @@ namespace TiaMcp.Adapters
         private void VerifyWorkerBinding(string operation)
         {
             Check();
-            if (project == null) return;
+            if (sessionContext.Project == null) return;
             try
             {
                 SessionCallbackPrimitives.Verify(_workerBinding != null, TiaMcp.Versioning.TiaVersionCatalog.Get(ReleaseKey).MajorVersion,
-                    lifecycle.ProcessId, _workerProcessReserved!(), () => project.Path.FullName, () => project.Name,
+                    lifecycle.ProcessId, _workerProcessReserved!(), () => sessionContext.Project.Path.FullName, () => sessionContext.Project.Name,
                     (major, pid, ticks, path, name) => _workerBinding!.Verify(major, pid, ticks, path, name));
             }
             catch (Exception error)

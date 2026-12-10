@@ -33,7 +33,7 @@ namespace TiaMcp.Adapters
 #if PROJECT_MULTIUSER
             if(session)
             {
-                selectedSession=portal!.LocalSessions
+                selectedSession=sessionContext.Portal!.LocalSessions
                     .SingleOrDefault(s=>s.Project.Name==projectName && string.Equals(s.Project.Path.FullName,full,StringComparison.OrdinalIgnoreCase))
                     ?? throw new AdapterPreconditionException("The exact named local session is not open.","expectedProjectFile");
                 selected=selectedSession.Project;
@@ -41,7 +41,8 @@ namespace TiaMcp.Adapters
             else
 #endif
             {
-                selected=portal!.Projects.SingleOrDefault(p=>p.Name==projectName && string.Equals(p.Path.FullName,full,StringComparison.OrdinalIgnoreCase));
+                selected=sessionContext.Portal!.Projects
+                    .SingleOrDefault(p=>p.Name==projectName && string.Equals(p.Path.FullName,full,StringComparison.OrdinalIgnoreCase));
                 if(selected==null) {
                     RequireVisibleProject(full); throw new AdapterPreconditionException("The exact named project is not open.","expectedProjectFile"); }
             }
@@ -51,9 +52,9 @@ namespace TiaMcp.Adapters
                     "project.",
                     "expectedProjectFile", false);
 #endif
-            project = selected;
+            sessionContext.SetProject(selected);
 #if PROJECT_MULTIUSER
-            localSession = selectedSession;
+            sessionContext.SetLocalSession(selectedSession);
 #endif
             lifecycle.Bound(full,false,session);
             RestoreSecondaryRecord(reference, recordedSecondaryProcessId, recordedSecondaryProcessStartTicks);
@@ -82,9 +83,9 @@ namespace TiaMcp.Adapters
             } };
         internal EngineeringProject ExactOpenProject(string selector)
         {
-            var projects = portal!.Projects.Cast<EngineeringProject>()
+            var projects = sessionContext.Portal!.Projects.Cast<EngineeringProject>()
 #if PROJECT_MULTIUSER
-                .Concat(portal.LocalSessions.Select(s => (EngineeringProject)s.Project))
+                .Concat(sessionContext.Portal.LocalSessions.Select(s => (EngineeringProject)s.Project))
 #endif
                 .ToArray();
             bool byPath = Path.IsPathRooted(selector);

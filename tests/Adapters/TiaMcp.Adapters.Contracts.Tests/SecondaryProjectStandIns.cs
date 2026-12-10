@@ -36,7 +36,7 @@ namespace TiaMcp.Adapters
         public Dictionary<string, object?>? BindingHmiFaultForTest { get => domains.Steps.hmiReadFault; set => domains.Steps.hmiReadFault = value; }
         private static void RequireVisibleProject(string file) { }
         private PlcMutationResult Mutation(string operation, bool dryRun) => new() { Operation = operation, Executed = !dryRun,
-            ProjectFile = project?.Path.FullName };
+            ProjectFile = sessionContext.Project?.Path.FullName };
         public Siemens.Engineering.Project ExactProjectForTest(string selector) => ExactOpenProject(selector);
         public string? SecondaryFileForTest => SecondaryProjectFile;
         public void ReattachForTest(int pid, string file = "", int holder = 0, long start = 0)
@@ -50,7 +50,7 @@ namespace TiaMcp.Adapters
         public void RequirePrimaryCloseForTest() => RequireSecondaryClosed("CloseProject");
         public void BorrowPrimaryForTest(Siemens.Engineering.Project value)
         {
-            project = value;
+            sessionContext.SetProject(value);
             lifecycle.Bound(value.Path.FullName, false, false);
         }
     }

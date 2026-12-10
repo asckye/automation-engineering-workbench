@@ -85,7 +85,7 @@ namespace TiaMcp.Adapters
                 TiaOpenness.Shared.DataLocations.Current.OutputRoot, textListNames, cultures,
                 () => domains.PlcSession.ExactPlcForEngineering(softwarePath, false).GetService<PlcAlarmTextListProvider>()
                     ?? throw new PlcSoftwareException("NotSupportedOnVersion", "PlcAlarmTextListProvider unavailable on this PLC."),
-                selected => selected.Select(culture => project!.LanguageSettings.Languages.Find(CultureInfo.GetCultureInfo(culture))
+                selected => selected.Select(culture => sessionContext.Project!.LanguageSettings.Languages.Find(CultureInfo.GetCultureInfo(culture))
                     ?? throw new PlcSoftwareException("NotFound", "Project language not found.")).ToList(),
                 (provider, file, names, languages) => ((PlcAlarmTextListProvider)provider)
                     .ExportToXlsx(file, names, (List<Language>)languages)?.State.ToString() ?? "Unknown",

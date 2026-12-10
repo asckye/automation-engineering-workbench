@@ -75,7 +75,7 @@ namespace TiaMcp.Adapters
             Check();
 #if PROJECT_UMAC
             lifecycle.RequireBound();
-            if (lifecycle.IsLocalSession || project == null || !project.IsPrimary)
+            if (lifecycle.IsLocalSession || sessionContext.Project == null || !sessionContext.Project.IsPrimary)
                 throw new AdapterPreconditionException("Secondary open requires a bound primary project, not a local session or secondary project.",
                     "openMode", false);
             RequireSecondaryClosed("OpenProject");

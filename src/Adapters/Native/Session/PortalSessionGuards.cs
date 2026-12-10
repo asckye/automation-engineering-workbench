@@ -121,7 +121,7 @@ namespace TiaMcp.Adapters
 
         internal Dictionary<string, object?>[] PortalDialogRecords() => PortalDialogPolicy.Snapshot(portalDialogs);
 
-        private void RequirePortalAlive() { if (portalLost && portal != null) throw new PortalDisposedNonRecoverableException(); }
+        private void RequirePortalAlive() { if (portalLost && sessionContext.Portal != null) throw new PortalDisposedNonRecoverableException(); }
 
         // F18: the documented targeted lookup with a timeout inside the host's attach budget. Nothing is attached yet, so a
         // failed lookup is a refusal before any native change.
@@ -155,11 +155,11 @@ namespace TiaMcp.Adapters
         private void RequireVisibleProject(string full)
         {
             string? reported = null;
-            try { reported = portal!.GetCurrentProcess().ProjectPath?.FullName; }
+            try { reported = sessionContext.Portal!.GetCurrentProcess().ProjectPath?.FullName; }
             catch (Exception) /* swallow(probe-optional): the extra hint needs the process path; the refusal stays exact without it */ { }
-            if (reported != null && string.Equals(reported, full, StringComparison.OrdinalIgnoreCase) && !portal!.Projects.Any()
+            if (reported != null && string.Equals(reported, full, StringComparison.OrdinalIgnoreCase) && !sessionContext.Portal!.Projects.Any()
 #if PROJECT_MULTIUSER
-                && !portal.LocalSessions.Any()
+                && !sessionContext.Portal.LocalSessions.Any()
 #endif
                 )
                 throw new AdapterPreconditionException(OpennessRefusals.Message(OpennessRefusals.ProjectNotVisible, "bind", false, null),
@@ -169,10 +169,10 @@ namespace TiaMcp.Adapters
         private bool OwnedPortalHasOpenProjects()
         {
             if (lifecycle.ProjectFile != null) return true;
-            if (portal == null) return false;
-            return portal.Projects.Any()
+            if (sessionContext.Portal == null) return false;
+            return sessionContext.Portal.Projects.Any()
 #if PROJECT_MULTIUSER
-                || portal.LocalSessions.Any()
+                || sessionContext.Portal.LocalSessions.Any()
 #endif
                 ;
         }
@@ -189,12 +189,13 @@ namespace TiaMcp.Adapters
         // (Terminating-the-connection topic).
         private void ShutdownPortal()
         {
-            bool started = ownsPortal == true && workerStartedPortal;
-            disconnect.Execute(lifecycle.ProcessId, ownsPortal, () => { ReleasePortalEvents(); portal!.Dispose(); }, false, workerStartedPortal, false);
+            bool started = sessionContext.OwnsPortal == true && workerStartedPortal;
+            disconnect.Execute(lifecycle.ProcessId, sessionContext.OwnsPortal, () => { ReleasePortalEvents(); sessionContext.Portal!.Dispose(); }, false,
+                workerStartedPortal, false);
             sessionContext.ResetObservers();
-            portal = null; project = null; lifecycle.Detached();
+            sessionContext.SetPortal(null); sessionContext.SetProject(null); lifecycle.Detached();
 #if PROJECT_MULTIUSER
-            localSession = null;
+            sessionContext.SetLocalSession(null);
 #endif
             if (started) workerStartedPortal = false;
         }

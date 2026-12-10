@@ -308,10 +308,10 @@ namespace TiaMcp.Adapters
     {
         internal Exception? DeviceInventoryFailure
         {
-            get => project!.DeviceReadFailure;
-            set => project!.DeviceReadFailure = value;
+            get => sessionContext.Project!.DeviceReadFailure;
+            set => sessionContext.Project!.DeviceReadFailure = value;
         }
-        internal Siemens.Engineering.TiaPortal Portal() => portal!;
+        internal Siemens.Engineering.TiaPortal Portal() => sessionContext.Portal!;
         internal readonly List<(object Node, string Path)> NetworkNodes = new();
         internal static object? TryGetEngineeringAttribute(object owner, string attributeName)
             => ((Siemens.Engineering.HW.DeviceItem)owner).AttributeReader?.Invoke(attributeName);
@@ -360,7 +360,7 @@ namespace TiaMcp.Adapters
         private readonly AdapterDomains domains;
         internal ProjectSecurityOperations(AdapterDomains domains) => this.domains = domains;
         private void Check(bool allowDisconnected = false) { }
-        private Siemens.Engineering.Project? project => domains.Engine.project;
+        private Siemens.Engineering.Project? project => domains.Context.Project;
         private IDisposable HardwareEditAccess() => domains.HardwareNetwork.HardwareEditAccess();
         private HardwareAddressingReply RunHmiStep(string tool, Func<Dictionary<string, object?>, string> action, bool requiresProject,
             bool writing = true) => domains.Steps.RunHmiStep(tool, action, requiresProject, writing);

@@ -25,7 +25,7 @@ public sealed class ProjectLifecycleOperationsTests
         Assert.True(engine.OwnsPortal);
         Assert.True(engine.WorkerStartedPortal);
         Assert.NotNull(engine.ProjectLifecycle.ProjectPortal);
-        Assert.Same(engine.portal, engine.ProjectLifecycle.ProjectPortal);
+        Assert.Same(engine.SessionPortal, engine.ProjectLifecycle.ProjectPortal);
         int? processId = engine.ReadState().ProcessId;
         Assert.Equal(Environment.ProcessId, processId);
         var disconnect = new PlcDisconnectState();
