@@ -13863,6 +13863,28 @@
           "identifier": "TiaMcp.SourceContracts.Tests.HonestWriteSources/Hardware_writes_initialize_unchanged_before_edit_admission( string path , string method , string admission ):67e0c1dbddc80ff986462b0e9e45a5ce105d6dd9a604c005077458787f7679b9:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-4D-5d",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056), step 4D-5d (engine root files use OpennessSessionContext directly; the 4A-1 forwarding properties portal/project/localSession/ownsPortal are removed). ProjectLifecycleSources pins the same DisconnectCore statements in their new spelling (whitespace-collapsed, now also pinning the last argument) and ProjectLifecycleOperationsTests compares the same context portal; guarded portal-ownership write sites are the same real sites, now guarded by both contracts. Native call sites on all eight releases unchanged. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/ProjectLifecycleOperationsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.ProjectLifecycleOperationsTests/Isolated_portal_is_owned_and_disconnect_disposes_it_once( string release ):d1974cb85a328fcf7eb52a4a7fd9f0cd2f2c3f83ebfbe2aa008d3651f4f78da0:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/ProjectLifecycleSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.ProjectLifecycleSources/Disconnect_passes_the_portal_ownership_flags_to_the_disconnect_state( ):7a659d0d9dd715bbb915c3726857a6fd622beba40221b473bdcf80f900fe5ac7:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/ProjectLifecycleSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.ProjectLifecycleSources/Disconnect_passes_the_portal_ownership_flags_to_the_disconnect_state( ):dbc7a3d57b3bac78b7de27dfc30a7e58318522eb18452b801f8313bdb7ea19ed:1"
+        }
+      ]
     }
   ]
 }
