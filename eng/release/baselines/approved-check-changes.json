@@ -13949,6 +13949,228 @@
           "identifier": "AdapterSourceClosureTests/Run( Action < bool , string > check , [ CallerFilePath ] string currentFile = \"\" ):6ec8c37fa370f2f57a69db1f980bfb21c9c2961444c2af67dba0300e1150f248:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-5B-1",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056) and plan row ARCH-5B (console assertion projects move into registered xUnit suites; the two stale adapter-diagnostics assertions are synced to the release matrix). Every former Check(...) in the diagnostics console and every Assert in the configuration page console is now one counted row with the same condition in adapter-diagnostics (166 rows) and configuration-page (517 rows, incl. bundle checks no gate ran before); the merge-check job that parsed Passed >= 157 is replaced by the registered suite with minimumPassed 517 and maxSkipped 0; native-diagnostics numeric limits are unchanged (findings at MergeCheck.cs:351 are position shifts); PrepareChecksTests suite count 37 -> 39 is stricter. Selection is a superset of the old job. Verified by independent review.",
+      "items": [
+        {
+          "path": "eng/release/Gate/MergeCheck.cs",
+          "kind": "gate-removed",
+          "identifier": "9945ec8531a5ab62ac22506d75af0b7c9074b8a1e61c254ebb9efe470968523a:10"
+        },
+        {
+          "path": "eng/release/Gate/MergeCheck.cs",
+          "kind": "gate-removed",
+          "identifier": "9945ec8531a5ab62ac22506d75af0b7c9074b8a1e61c254ebb9efe470968523a:8"
+        },
+        {
+          "path": "eng/release/Gate/MergeCheck.cs",
+          "kind": "gate-removed",
+          "identifier": "9945ec8531a5ab62ac22506d75af0b7c9074b8a1e61c254ebb9efe470968523a:9"
+        },
+        {
+          "path": "eng/release/Gate/MergeCheck.cs",
+          "kind": "limit-lowered",
+          "identifier": "9945ec8531a5ab62ac22506d75af0b7c9074b8a1e61c254ebb9efe470968523a:3:1->0"
+        },
+        {
+          "path": "eng/release/Gate/MergeCheck.cs",
+          "kind": "limit-lowered",
+          "identifier": "9945ec8531a5ab62ac22506d75af0b7c9074b8a1e61c254ebb9efe470968523a:4:157->36"
+        },
+        {
+          "path": "eng/release/Gate/MergeCheck.cs",
+          "kind": "limit-lowered",
+          "identifier": "9945ec8531a5ab62ac22506d75af0b7c9074b8a1e61c254ebb9efe470968523a:5:1->0"
+        },
+        {
+          "path": "eng/release/Gate/MergeCheck.cs",
+          "kind": "limit-lowered",
+          "identifier": "9945ec8531a5ab62ac22506d75af0b7c9074b8a1e61c254ebb9efe470968523a:7:36->1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:006b67a87141f1de3e9899167682532a91da48171ca8fc733f65bab1e5175c2b:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:01826072bd4bef2f24194dc68cdc855369b9300182747920daf1d22056fd341f:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:0365bb9e5152f1f1491edb89f6accd2f6329ead76829eb73740be2059d1a3c77:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:061d3882ca0ff6499f7e17e40fcdf70c641c4ee8886ad256da0525802e9ac32e:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:07dae97803c9122dc124d5041c8e3edfb7303ad472306a0ebec7495b8e30b77c:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:0a83065ebdf0884e85e9612ba9a20285aa024325c20573ec310f48c724fdba3f:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:16ee0bbebbe0b508d10f077978b3bb939bc0ab20327628fc3d2b90ef7bba62df:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:19bfc40f44e956ee9d22b93a53e7fa657facbe9d957fb496a801a06aaecaaf51:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:1eff065dff368ea01f1fd00ae081cb68ca74c8c95d61fe006f3bfd1f22cf06b7:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:2133b470145902e18dc6bd501ae98e477164bafc4be86d249c9bae3fa1f8364e:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:27e0cd06eed8a9fb8fa5ee403d9698de0a75d941c0b91d61935f6fbf4d477dd4:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:28754a0d65e5489cf4baaac79a1adfbd97e5e661d8d058a822ee2f30496cc12b:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:3594f6f131ea8ca957c8e8f8bc024bc8322121c1fe28b7d9c899d64d85704ab9:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:4198ab68047395616d23937dc6d0d77f3bc928b5227142d2c74b15a7231c039a:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:433b29be26b586ba526dc0e110b4fb9fd651c7d53692ec378175aea9e1c10f7e:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:4416191932382af8d007a3786cfcfbff7dc0f7607712fd85ee6ad1e263ac0c0a:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:47e6aeee2e92099edfd5812377cc9e9364385e82ed860b84df5b382d6f1cd7e1:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:4a2cc699f09e9a006696a855be78a23933c7ab2bed36ecca664bd000e4ddbff3:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:584d6f92b2e7531c02b11e1e67b4d7ff18f8e0b8a1359f668bf8ef47c5611656:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:626ed5399f45639a5bfc53ae83b8e9b0dd07d15c1f50ae4d761ad23b0e49df24:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:74e8e0e747feaf01488a58c372da7a0f08f1e5cb9a8b79d9e1ec67499ce2888e:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:7950bb7cc5c19145c7220f1d52ad506c5b63cc53517cd3ceb43ee0a6c6b26ab2:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:7cd111325a699b0672fd59ce1f7b0448a7973003e0b74af4a796818dfe3fcda9:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:8843d4014c9fd5688891788147f9db8bed883f66c933b70ac41d6414e9b25117:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:8e8f74ff9de842aee69184cdc20fd3b2f0b0fa2e50092607c05ae8776b2d24be:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:c9e8cd0825f08952ecdfe8a4c6288c4422558d126a5bb8273b3922be5d8ebd0b:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:c9f694d376c30d01f4b27707b81601000c2b361dc3ba61399bcee101523d18ac:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:cf124f9f8c9a855236a76435125fecff7b38ae5f7ed852fbbf2b347cb9149d7d:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:d5a0c23932a5592517cf1684c58f5876c1703910c6fee65fc0d7200444fc975d:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "<top-level>:fd4e186c6ea700d3c5c52aefbc192b164ac9a19e749727390789c73e7839f83b:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/TiaMcp.Adapters.Diagnostics.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:43bdb4919bdb6353ae18b2f81b2fe40f29485ad2135a465f97c88abdca06e37e"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/TiaMcp.Adapters.Diagnostics.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:5971f52278973784d218fb86014cd2de393443cd3394d8e7324a9c4a2d4db66b"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/StandaloneChecksEnforceCountsAndRejectNativeExecution( ):261059c16523173ff2a1b14747f29229707e76387a2cb5c72216073f46d816c1:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/StandaloneChecksEnforceCountsAndRejectNativeExecution( ):6f9552735b5d355b07c0f58a8a48e840c4f8def0fcf38ecf4f97a0c84e53a83a:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepSlimTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepSlimTests/TransportSelectionIncludesItsBuilds( string path , bool all , bool selected ):7578fc533e3a60c50c3d5e884c3c733f173c1d5f726149dff43734d7dee2fba4:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepareChecksTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepareChecksTests/ComposedInventoryContainsExactlyTheRetainedChecks( ):0b8d61731360e7046a0c9fc23ba08bc3bc3f54e289f14e8dcd0f4cc5ceda50f4:1"
+        }
+      ]
     }
   ]
 }
