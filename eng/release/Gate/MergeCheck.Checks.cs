@@ -36,8 +36,6 @@ internal static partial class MergeCheck
             Py("campaign-self-test", "Test-CampaignInputs.py", "--self-test");
             Py("campaign-validator-self-test", "Test-CampaignInputs.py", "--validator-self-test");
         }
-        if (plan.Builds.ContainsKey(ConfigurationProject)) plan.Checks.Add(new("configuration-page", dotnet,
-            ["run", "--project", ConfigurationProject, "-c", "Release", "--no-build", "--no-restore", "--", Path.Combine(output, "configuration")]));
         if (plan.Wide || changes.Any(path => new[] { "src/Adapters", "src/Adapters.Contracts", "src/PlcWorker", "src/Core" }.Any(dir => Under(path, dir))))
         {
             plan.Checks.Add(new("adapter-inputs", dotnet, ["run", "--no-build", "-c", "Release", "src/Adapters/build/Test-AdapterInputs.cs", "--", "--source-root", "src", "--public-api-root", api, "--evidence-directory", Path.Combine(output, "adapter-inputs")], true));
@@ -64,15 +62,7 @@ internal static partial class MergeCheck
             || path is "scripts/checks/Test-FoundationTransport.py" or "scripts/checks/Test-ResourceDiscovery.py"
                 or "scripts/checks/Test-StdioFraming.py" or "src/Adapters/Native/Session/SessionCallbackPrimitives.cs"
                 or "src/Adapters/Native/Session/SessionProcessIdentity.cs");
-        bool worker = plan.Wide || changes.Any(path =>
-            new[] { "src/PlcWorker", "src/WorkerChannel", "src/Adapters", "src/Adapters.Contracts", "src/ToolPipeline", "src/FoundationHost",
-                "src/Shared", "src/Host", "src/Core", "eng/msbuild", "reference/tool-catalog", "reference/tool-examples", "eng/native-call-weaver",
-                "tests/FoundationHost/TiaMcp.Engine.Native.Tests", "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks",
-                "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests" }.Any(dir => Under(path, dir))
-            || path is "scripts/checks/Test-ToolUsage.py" or "scripts/checks/tool_usage_checks.py"
-                or "scripts/checks/Test-CampaignInputs.py" or CampaignProgram
-                or "eng/release/Generators/CatalogGenerator.cs" or "eng/release/Generators/CatalogData.cs"
-                or "eng/release/Generators/ToolUsageGenerator.cs" or "eng/release/Generators/ToolCountGenerator.cs");
+        bool worker = WorkerChange(plan.Wide, changes);
         bool approval = all || changes.Any(path =>
             new[] { "src/FoundationHost", "src/ToolPipeline", "src/WorkerChannel", "src/PlcWorker", "src/Adapters",
                 "src/Adapters.Contracts", "src/Shared", "src/Host", "src/Core", "eng/msbuild" }.Any(dir => Under(path, dir))
@@ -121,7 +111,6 @@ internal static partial class MergeCheck
         }
         if (!worker) return;
         Reason(plan.Builds, ApiCompileProject, reason);
-        Reason(plan.Builds, AdapterDiagnosticsProject, reason);
         Reason(plan.Builds, "campaign-file-program", reason);
         foreach (var key in new[] { "20", "21" })
         {
@@ -139,6 +128,17 @@ internal static partial class MergeCheck
                 "--plc-worker", ReleaseCommands.ReleasePlcFixture(output, key), "--output", Path.Combine(output, "campaign-v" + key + "-plc"));
         }
     }
+
+    // Worker inputs select the worker checks and the adapter-diagnostics suite (which reads the eight-release table).
+    internal static bool WorkerChange(bool wide, string[] changes) => wide || changes.Any(path =>
+        new[] { "src/PlcWorker", "src/WorkerChannel", "src/Adapters", "src/Adapters.Contracts", "src/ToolPipeline", "src/FoundationHost",
+            "src/Shared", "src/Host", "src/Core", "eng/msbuild", "reference/tool-catalog", "reference/tool-examples", "eng/native-call-weaver",
+            "tests/FoundationHost/TiaMcp.Engine.Native.Tests", "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks",
+            "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests" }.Any(dir => Under(path, dir))
+        || path is "scripts/checks/Test-ToolUsage.py" or "scripts/checks/tool_usage_checks.py"
+            or "scripts/checks/Test-CampaignInputs.py" or CampaignProgram
+            or "eng/release/Generators/CatalogGenerator.cs" or "eng/release/Generators/CatalogData.cs"
+            or "eng/release/Generators/ToolUsageGenerator.cs" or "eng/release/Generators/ToolCountGenerator.cs");
 
     internal static string TransportFallbackPath(string root, Func<string[], CommandResult> git) =>
         Path.Combine(Path.GetDirectoryName(TimingHistory(root, git))!, "transport-parallelism-4.txt");

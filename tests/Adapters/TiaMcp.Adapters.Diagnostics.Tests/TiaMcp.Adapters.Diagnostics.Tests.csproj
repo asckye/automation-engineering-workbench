@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../Shared/Xunit.props" />
   <PropertyGroup>
     <RootNamespace>TiaMcp.Adapters.Diagnostics.Tests</RootNamespace>
     <OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
@@ -10,6 +11,7 @@
     <PackageReference Include="Newtonsoft.Json" />
     <PackageReference Include="System.Text.Json" />
     <Compile Include="../../FoundationHost/TiaMcp.Engine.Diagnostics.Tests/InvocationJournalGoldenTests.cs" Link="InvocationJournalGoldenTests.cs" />
+    <Compile Include="AdapterDiagnosticsChecks.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="../../../src/PlcWorker/WorkerOperations.cs" Link="WorkerOperations.cs" />
     <Compile Include="../../../src/Adapters/Diagnostics/InvocationJournal.cs" Link="InvocationJournal.cs" />
@@ -20,8 +22,4 @@
     <ProjectReference Include="../../../src/Logic/TiaMcp.Logic.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
   </ItemGroup>
   <ItemGroup><Compile Include="../../../src/Shared/InvocationJournal.cs" Link="Shared/InvocationJournal.cs" /></ItemGroup>
-  <ItemGroup>
-    <Compile Include="../../Shared/FixtureCrashGuard.cs" Link="Shared/FixtureCrashGuard.cs" />
-    <Compile Include="../../Shared/FixtureExit.cs" Link="Shared/FixtureExit.cs" />
-  </ItemGroup>
 </Project>

@@ -373,12 +373,6 @@ internal static partial class MergeCheck
             return result with { ExitCode = 1, StandardError = "Native safety check count missing." };
         if (name is "approval-v20-host" or "approval-v21-host")
             ReleaseCommands.ValidateApproval(Path.Combine(output, name, "result.json"));
-        if (name == "configuration-page")
-        {
-            var match = System.Text.RegularExpressions.Regex.Match(result.StandardOutput, @"(?m)^Passed: (\d+)\s*$");
-            if (!match.Success || int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) < 157)
-                return result with { ExitCode = 1, StandardError = "Configuration page passed count below 157 or missing." };
-        }
         if (name == "native-diagnostics")
         {
             var path = Path.Combine(output, "native-diagnostics/result.json");

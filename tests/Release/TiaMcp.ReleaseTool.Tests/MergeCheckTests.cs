@@ -160,7 +160,8 @@ public sealed class MergeCheckTests
         ["studio-core"] = Suite("tests/core.csproj"), ["adapter-contracts"] = Suite("tests/adapter.csproj"),
         ["kept-code"] = Suite("tests/kept.csproj"), ["plc-exchange-worker-v20"] = Suite("tests/plc.csproj", "-p:TiaReleaseKey=20"),
         ["plc-exchange-worker-v21"] = Suite("tests/plc.csproj", "-p:TiaReleaseKey=21"),
-        ["source-contracts"] = Suite("tests/source.csproj"), ["release-tool"] = Suite("tests/release.csproj")
+        ["source-contracts"] = Suite("tests/source.csproj"), ["release-tool"] = Suite("tests/release.csproj"),
+        ["configuration-page"] = Suite(MergeCheck.ConfigurationProject), ["adapter-diagnostics"] = Suite(MergeCheck.AdapterDiagnosticsProject)
     };
 
     private static MergeCheck.Plan Select(string[] paths, JsonObject? catalog = null,
@@ -862,6 +863,45 @@ public sealed class MergeCheckTests
     }
 
     [Theory]
+    [InlineData("src/PlcWorker/x.cs")]
+    [InlineData("src/Adapters/Native/x.cs")]
+    [InlineData("src/Adapters/Diagnostics/x.cs")]
+    [InlineData("eng/msbuild/TiaReleases.props")]
+    [InlineData("tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/x.cs")]
+    public void WorkerAndMatrixInputsRunAdapterDiagnosticsOnTheEightReleaseTable(string path)
+    {
+        var plan = Select([path], closures: new() { ["adapter-diagnostics"] = new() { path } });
+        Assert.Equal(path == "eng/msbuild/TiaReleases.props", plan.Wide);
+        Assert.Contains("adapter-diagnostics", plan.Suites.Keys);
+        Assert.True(plan.Table);
+        Assert.Contains(MergeCheck.AdapterDiagnosticsProject, plan.Builds.Keys);
+    }
+
+    [Fact]
+    public void AdapterDiagnosticsClosureImpliesTheEightReleaseTable()
+    {
+        const string path = "src/Logic/x.cs";
+        var plan = Select([path], closures: new() { ["adapter-diagnostics"] = new() { path } });
+        Assert.False(plan.Wide);
+        Assert.Contains("adapter-diagnostics", plan.Suites.Keys);
+        Assert.Contains(path, plan.Builds["eight-release-table"]);
+    }
+
+    [Theory]
+    [InlineData("src/Workbench/App/x.cs", false)]
+    [InlineData("tests/Studio/TiaOpenness.Configuration.Tests/Tests.cs", false)]
+    [InlineData("tests/Shared/new.cs", true)]
+    public void ConfigurationPageRunsAsTheRegisteredSuiteNotAConsoleJob(string path, bool wide)
+    {
+        var plan = Select([path], closures: new() { ["configuration-page"] = new() { path } });
+        Assert.Equal(wide, plan.Wide);
+        Assert.Contains("configuration-page", plan.Suites.Keys);
+        Assert.Contains(MergeCheck.ConfigurationProject, plan.Builds.Keys);
+        Assert.DoesNotContain(plan.Checks, job => job.Name == "configuration-page");
+        Assert.DoesNotContain(Select([path], all: true).Checks, job => job.Name == "configuration-page");
+    }
+
+    [Theory]
     [InlineData("eng/native-call-weaver/Weaver.cs")]
     [InlineData("eng/native-call-weaver/Program.cs")]
     public void WeaverChangesBuildEightReleasesAndTheNativeDiagnosticsFixture(string path)
@@ -1021,8 +1061,11 @@ public sealed class MergeCheckTests
     {
         using var tree = new StaticTree();
         var success = new CommandResult(0, "Passed: 157\n", "");
-        Assert.Equal(0, MergeCheck.CheckResult("configuration-page", success, tree.Root).ExitCode);
-        Assert.Equal(1, MergeCheck.CheckResult("configuration-page", success with { StandardOutput = "Passed: 156\n" }, tree.Root).ExitCode);
+        // The configuration page floor of 157 is now the registered suite's TRX minimum; no console count is parsed.
+        var registered = JsonNode.Parse(File.ReadAllText(Path.Combine(StaticCheckVectorTests.Root, "tests/test-suites.json")))!["configuration-page"]!;
+        Assert.True((int)registered["minimumPassed"]! >= 157 && (int)registered["maximumSkipped"]! == 0);
+        var unparsed = success with { StandardOutput = "Passed: 156\n" };
+        Assert.Equal(unparsed, MergeCheck.CheckResult("configuration-page", unparsed, tree.Root));
         var report = new JsonObject { ["behaviorChecks"] = 36, ["rejectionChecks"] = 5, ["nativeTiaExecuted"] = false };
         tree.Write("native-diagnostics/result.json", report.ToJsonString());
         Assert.Equal(0, MergeCheck.CheckResult("native-diagnostics", success, tree.Root).ExitCode);

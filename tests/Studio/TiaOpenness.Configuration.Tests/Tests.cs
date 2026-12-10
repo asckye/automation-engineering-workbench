@@ -18,10 +18,12 @@ namespace TiaMcpConfigurator
     public static class Tests
     {
         private static int passed;
+        // Each check is one theory row (ConfigurationPageChecks); a failed row no longer stops the sequence.
+        private static Action<bool, string> record = (condition, name) => { if (!condition) throw new Exception("FAIL: " + name); };
         private static void Assert(bool condition, string name)
         {
-            if (!condition) throw new Exception("FAIL: " + name);
-            passed++; Console.WriteLine("PASS: " + name);
+            record(condition, name);
+            if (condition) passed++;
         }
         private static void Reject(Action action, string name)
         {
@@ -493,29 +495,26 @@ namespace TiaMcpConfigurator
         public static int Main(string[] args)
         {
             Console.OutputEncoding = new UTF8Encoding(false);
-            // Same culture on developer machines (often zh-CN) and the English CI runners; the checks switch
-            // Loc.Current explicitly wherever a language matters.
-            System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("en-US");
-            System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("en-US");
             if (args.Length > 0 && args[0] == "--echo")
             {
                 Console.WriteLine(ConfigCore.Json().Serialize(args.Skip(1).ToArray())); return 0;
             }
-            try
+            Console.Error.WriteLine("Use dotnet run --project eng/release -- test-suites -Suite configuration-page, or dotnet test on this project.");
+            return 2;
+        }
+
+        // Formerly the --bundle-tests-only console mode.
+        internal static void RunBundle(Action<bool, string> check, string output)
+        {
+            record = check; passed = 0;
+            BundleConfigurationTests(output);
+        }
+
+        // Formerly the console's default sequence; ConfigurationPageChecks runs it on one STA thread.
+        internal static void Run(Action<bool, string> check, Action<string, string> skip, string output)
+        {
+            record = check; passed = 0;
             {
-                if (args.Length > 0 && args[0] == "--bundle-tests-only")
-                {
-                    string bundleOutput = Path.GetFullPath(args.Length > 1 ? args[1] : Path.Combine(AppContext.BaseDirectory, "bundle-test-output"));
-                    BundleConfigurationTests(bundleOutput);
-                    Console.WriteLine("Passed: " + passed); return 0;
-                }
-                bool uiOnly = args.Length > 0 && args[0] == "--ui-only";
-                string output = Path.GetFullPath(args.Length > (uiOnly ? 1 : 0) ? args[uiOnly ? 1 : 0] : Path.Combine(AppContext.BaseDirectory, "test-output"));
-                if (uiOnly)
-                {
-                    WorkbenchUiTests(output);
-                    Console.WriteLine("UI checks passed: " + passed); return 0;
-                }
                 string temp = Path.Combine(output, "run-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(temp);
                 Assert(ConfigCore.Prefix("192.168.2.10", 8765) == "http://192.168.2.10:8765/", "canonical private IPv4 endpoint");
                 Assert(ConfigCore.Prefix("100.64.0.1", 8765) == "http://100.64.0.1:8765/", "CGNAT listener");
@@ -566,7 +565,9 @@ namespace TiaMcpConfigurator
                 Reject(() => ConfigCore.MergeServer(bad, "x", remote), "non-object server map rejected");
 
                 string[] roundtrip = { "", sampleArg, "C:\\space path\\", "a\\\"b", "\"", "a&echo nope", "end\\\\" };
-                var info = new ProcessStartInfo(Application.ExecutablePath, "--echo " + string.Join(" ", roundtrip.Select(ConfigCore.Quote))) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8 };
+                // This project's own apphost (next to the test assembly); its Main keeps the --echo mode.
+                string self = Path.Combine(AppContext.BaseDirectory, "TiaOpenness.Configuration.Tests.exe");
+                var info = new ProcessStartInfo(self, "--echo " + string.Join(" ", roundtrip.Select(ConfigCore.Quote))) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8 };
                 // Child console uses the same explicit UTF-8 encoding below.
                 using (var child = Process.Start(info))
                 {
@@ -575,7 +576,11 @@ namespace TiaMcpConfigurator
                     Assert(actual.SequenceEqual(roundtrip), "native process argument quoting preserves secrets and paths");
                 }
                 if (Environment.GetEnvironmentVariable("TIA_MCP_TEST_NO_NETWORK") != "1") { Probe(false); Probe(true); }
-                else Console.WriteLine("Skipped: 2 loopback HTTP checks (TIA_MCP_TEST_NO_NETWORK=1)");
+                else
+                {
+                    skip("key-free remote readiness and health", "TIA_MCP_TEST_NO_NETWORK=1");
+                    skip("HTTP 503 is not reported as ready", "TIA_MCP_TEST_NO_NETWORK=1");
+                }
                 var profiles = ClientProfiles.All();
                 Assert(profiles.Count == 12, "twelve cards: Claude Code, Codex, Gemini CLI, Qwen, Kimi, Yuanbao, DeepSeek, GLM, Grok, Qwen Agent, Cursor, VS Code");
                 Assert(profiles.All(x => x.Name.All(c => c < 128) && x.Kind.All(c => c < 128)), "2.7.62: every client name and kind is English (maintainer)");
@@ -696,9 +701,7 @@ namespace TiaMcpConfigurator
                 Assert(UpdateCheck.RunningEngines().All(x => runningPrefixes.Any(x.StartsWith)), "update: running engines are listed by pid (the updater refuses while any runs)");
                 WorkbenchUiTests(output);
                 if (passed < 182) throw new Exception("Expected at least 182 configuration checks.");
-                Console.WriteLine("Passed: " + passed); return 0;
             }
-            catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
         }
     }
 }

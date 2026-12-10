@@ -46,10 +46,10 @@ The retained SDK input and worker isolation checks can also be invoked directly:
 ```powershell
 dotnet run src/Adapters/build/Test-AdapterInputs.cs -- --source-root src --public-api-root <eight-version-sdk-root> --evidence-directory <output>
 dotnet run src/Adapters/build/Test-WorkerIsolation.cs -- --evidence-directory <output> --native-call-weaver <weaver.dll>
-dotnet run --project tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/TiaMcp.Adapters.Diagnostics.Tests.csproj -c Debug -- <worker-bin-root> <new-journal-directory>
+dotnet run --project eng/release -- test-suites -Suite adapter-diagnostics
 ```
 
-The diagnostic console needs the eight compiled worker/adapter inputs under `src/PlcWorker/bin`, even though its own runtime has no Siemens references. These are offline checks; they do not prove actual TIA import, export, compilation or cleanup behavior.
+The `adapter-diagnostics` suite needs the eight compiled worker/adapter inputs under `src/PlcWorker/bin` (build `eng/msbuild/TiaReleases.proj` first), even though its own runtime has no Siemens references; it takes the expected Siemens modules and identities from `eng/msbuild/TiaReleases.props`. These are offline checks; they do not prove actual TIA import, export, compilation or cleanup behavior.
 
 ## Retired Studio path
 

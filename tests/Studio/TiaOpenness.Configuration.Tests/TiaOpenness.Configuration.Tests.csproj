@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../Shared/Xunit.props" />
   <PropertyGroup>
     <RootNamespace>TiaOpenness.Configuration.Tests</RootNamespace>
     <TargetFramework>net10.0-windows</TargetFramework>
     <OutputType>Exe</OutputType>
-    <IsTestProject>false</IsTestProject>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <StartupObject>TiaMcpConfigurator.Tests</StartupObject>

@@ -77,7 +77,7 @@ internal static partial class MergeCheck
         var roots = catalog.Select(pair => (Name: pair.Key, Project: pair.Value!["project"]!.GetValue<string>(),
             Properties: DotnetSuites.BuildArguments(pair.Value!["arguments"]!.AsArray().Select(arg => arg!.GetValue<string>())).ToArray()))
             .Concat(table.Select((row, i) => (Name: "table:" + i, Project: row.Path, Properties: row.Properties.Split(';').Select(p => "-p:" + p).ToArray())))
-            .Concat(new[] { (Name: "configuration-page", Project: ConfigurationProject, Properties: Array.Empty<string>()), (Name: "native-diagnostics", Project: DiagnosticsProject, Properties: Array.Empty<string>()) }).ToArray();
+            .Concat(new[] { (Name: "native-diagnostics", Project: DiagnosticsProject, Properties: Array.Empty<string>()) }).ToArray();
         var result = new ConcurrentDictionary<string, HashSet<string>>(StringComparer.Ordinal);
         Parallel.ForEach(roots, new ParallelOptions { MaxDegreeOfParallelism = 8 }, row =>
         {
@@ -130,7 +130,6 @@ internal static partial class MergeCheck
             plan.Wide = true;
             foreach (var name in catalog.Select(pair => pair.Key)) Suite(name, path);
             Reason(plan.Builds, "eight-release-table", path);
-            Reason(plan.Builds, ConfigurationProject, path);
             Reason(plan.Builds, DiagnosticsProject, path);
         }
         if (all) Everything("-All");
@@ -147,7 +146,6 @@ internal static partial class MergeCheck
                     Reason(plan.Builds, "eight-release-table", path);
                     foreach (var suite in catalog.Select(pair => pair.Key).Where(IsAdapterSuite)) Suite(suite, path);
                 }
-                else if (name == "configuration-page") Reason(plan.Builds, ConfigurationProject, path);
                 else if (name == "native-diagnostics") Reason(plan.Builds, DiagnosticsProject, path);
                 else Suite(name, path);
             }
@@ -169,6 +167,7 @@ internal static partial class MergeCheck
             if (!mapped || Under(path, "scripts/ecosystem") || Under(path, "scripts/operations")) Everything(path);
         }
         Suite("source-contracts", "non-docs change");
+        if (!plan.Wide && WorkerChange(false, changes)) Suite("adapter-diagnostics", string.Join(", ", changes));
         if (!plan.Wide)
             foreach (var name in plan.Suites.Keys.Where(name => name == "studio-gui" || DerivedSuiteGates.Supersets.GetValueOrDefault(name) == "studio-gui").ToArray())
                 if (plan.Suites[name].All(path => Under(path, "src/FoundationHost") || Under(path, "src/Logic"))) plan.Suites.Remove(name);
@@ -186,7 +185,8 @@ internal static partial class MergeCheck
             bool variant = DotnetSuites.BuildArguments(catalog[name]!["arguments"]!.AsArray().Select(arg => arg!.GetValue<string>())).Any();
             foreach (var path in reasons) Reason(plan.Builds, variant ? "variant:" + name : catalog[name]!["project"]!.GetValue<string>(), path);
         }
-        foreach (var name in plan.Suites.Keys.Where(name => name == "foundation-api" || name.StartsWith("plc-exchange-worker-", StringComparison.Ordinal)))
+        foreach (var name in plan.Suites.Keys.Where(name => name is "foundation-api" or "adapter-diagnostics"
+            || name.StartsWith("plc-exchange-worker-", StringComparison.Ordinal)))
             foreach (var path in plan.Suites[name]) Reason(plan.Builds, "eight-release-table", path);
         foreach (var program in filePrograms.Where(program => plan.Wide || changes.Contains(program, StringComparer.OrdinalIgnoreCase)))
             Reason(plan.Builds, "file:" + program, plan.Wide ? "wide change" : program);
@@ -195,7 +195,8 @@ internal static partial class MergeCheck
         return plan;
     }
 
-    private static bool IsAdapterSuite(string name) => name is "foundation-api" or "adapter-contracts" or "kept-code" || name.StartsWith("plc-exchange-worker-", StringComparison.Ordinal);
+    private static bool IsAdapterSuite(string name) => name is "foundation-api" or "adapter-contracts" or "kept-code" or "adapter-diagnostics"
+        || name.StartsWith("plc-exchange-worker-", StringComparison.Ordinal);
 
     internal static string Describe(Plan plan, IEnumerable<PrepareBuild.Project>? table = null) => string.Join('\n',
         new[] { plan.DocsOnly ? "Docs-only plan (an empty clean change set also uses this plan)." : "Affected build and test plan:" }

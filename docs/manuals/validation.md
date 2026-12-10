@@ -24,7 +24,7 @@ MSBuild 项目求值、worker 隔离和适配器验证每次调用限时 5 分�
 
 命令按 merge-base、工作树和未跟踪文件选择普通构建与完整注册套件。`-DryRun` 显示路径选择原因，`-All` 选择全集。合并门不读取证据或结果缓存。Foundation 的共享计时历史来自主 checkout 的 `bin-build/check-timings`，只决定分片分配，未知测试回退到哈希分桶，数量仍由合并后的 TRX 判定并拒绝重复测试。其他分片调用可通过 `-TimingHistory <目录>` 指定历史，默认使用当前 worktree。Foundation 分片保留注册总数门槛和派生子集自己的门槛。只有纯 `src/FoundationHost/`、`src/Logic/` 命中可以按 D1 不选 GUI。
 
-构建完成后，适配器输入、worker 隔离与 updater 并行执行，随后单独执行原生诊断，避免其 Python 进程与 updater 的捆绑进程探测重叠。全部结束后启动套件池，Foundation 优先入池。池结束后执行独占作业，再让 GUI 与两组传输检查并行。GUI 使用四个分片进程，每个测试进程在当前窗口站中新建的独立桌面运行，子进程继承该桌面，不与用户桌面争抢键盘焦点。普通 `studio-gui` 及其派生套件执行也使用这一启动器；日志中的 `DESKTOP` 行记录桌面路径。创建桌面失败时作业直接失败，不回退到用户桌面；成功、失败及超时均清理本次进程树后关闭桌面。分片仍先独占运行鼠标和焦点敏感分片，再并行运行其余三个布局等分片，敏感分片失败后仍完整运行并汇总普通分片，Foundation 等其他套件的各通道继续并发。每个进程使用独立的 TEMP、数据根和审批配置，管道名称从分片独立的设置路径派生。GUI 合并后的 TRX 保留注册总数门槛及四个派生子集自己的门槛。日志、各作业耗时和带开始、结束偏移的 `timeline.tsv` 写在 `bin-build/merge-check/`，耗时随改动范围和主机负载变化。传输检查始终使用 `full` 档，每组最多并行检查 8 个版本，各版本先完成 stdio 再进入 HTTP。GUI 和各组传输的并发上限还受合并门的 `-MaxParallelism` 限制（设为 1 时串行检查），传输脚本单独调用时默认仍为 4。
+构建完成后，适配器输入、worker 隔离与 updater 并行执行，随后单独执行原生诊断，避免其 Python 进程与 updater 的捆绑进程探测重叠。全部结束后启动套件池，Foundation 优先入池。池结束后执行独占作业，再让 GUI 与两组传输检查并行。GUI 使用四个分片进程，每个测试进程在当前窗口站中新建的独立桌面运行，子进程继承该桌面，不与用户桌面争抢键盘焦点。普通 `studio-gui` 及其派生套件以及会显示配置窗口的 `configuration-page` 执行也使用这一启动器；日志中的 `DESKTOP` 行记录桌面路径。创建桌面失败时作业直接失败，不回退到用户桌面；成功、失败及超时均清理本次进程树后关闭桌面。分片仍先独占运行鼠标和焦点敏感分片，再并行运行其余三个布局等分片，敏感分片失败后仍完整运行并汇总普通分片，Foundation 等其他套件的各通道继续并发。每个进程使用独立的 TEMP、数据根和审批配置，管道名称从分片独立的设置路径派生。GUI 合并后的 TRX 保留注册总数门槛及四个派生子集自己的门槛。日志、各作业耗时和带开始、结束偏移的 `timeline.tsv` 写在 `bin-build/merge-check/`，耗时随改动范围和主机负载变化。传输检查始终使用 `full` 档，每组最多并行检查 8 个版本，各版本先完成 stdio 再进入 HTTP。GUI 和各组传输的并发上限还受合并门的 `-MaxParallelism` 限制（设为 1 时串行检查），传输脚本单独调用时默认仍为 4。
 
 任一传输检查出现 WinError 10055 时，本轮失败并写入主 checkout 的 `bin-build/transport-parallelism-4.txt`。主 checkout 与共享计时历史使用同一个 `git rev-parse --path-format=absolute --git-common-dir` 定位结果，后续所有 worktree 的合并门将两组传输检查各限制为最多 4 个版本。该标记独立于任务 worktree 及每轮重建的日志目录。标记生效且本轮选择传输检查时，合并门输出一行提示，列出标记的完整路径及清除方式。维护者审查 socket 证据后，可删除提示中的文件以恢复 8 个版本。
 
@@ -41,7 +41,7 @@ dotnet build tests/WorkerChannel/TiaMcp.WorkerChannel.Tests/TiaMcp.WorkerChannel
 dotnet test tests/WorkerChannel/TiaMcp.WorkerChannel.Tests/TiaMcp.WorkerChannel.Tests.csproj -c Debug --no-build --filter "FullyQualifiedName~<测试类全名>"
 ```
 
-主导代理在主机运行 `merge-check`、`prepare`、解决方案构建和注册套件；注册套件的正式运行使用 `test-suites -Suite <名称>`，保留注册的参数、平台差异、最低通过数和最大跳过数。未迁移的控制台工程使用 `dotnet run --project <工程> -c Release`；`dotnet test` 不执行其控制台断言。需要 Siemens 程序集的单工程构建传入该版 `-p:SiemensEngineeringDirectory=<绝对路径>`；不要给八版工程统一传入某一版 SDK。
+主导代理在主机运行 `merge-check`、`prepare`、解决方案构建和注册套件；注册套件的正式运行使用 `test-suites -Suite <名称>`，保留注册的参数、平台差异、最低通过数和最大跳过数。适配器诊断与配置页面的检查已是注册套件 `adapter-diagnostics`、`configuration-page`，每项检查对应 TRX 中的一个用例；其余未迁移的控制台工程使用 `dotnet run --project <工程> -c Release`，`dotnet test` 不执行其控制台断言。需要 Siemens 程序集的单工程构建传入该版 `-p:SiemensEngineeringDirectory=<绝对路径>`；不要给八版工程统一传入某一版 SDK。
 
 ## 自动审查检查
 
@@ -123,7 +123,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 
 套件名称、项目、过滤条件、构建属性及数量门槛的权威来源是 [`tests/test-suites.json`](../../tests/test-suites.json)。`merge-check -All` 读取全部条目，Foundation 使用现有分片执行器；所有结果要求零失败、通过数达到 `minimumPassed`、跳过数不超过 `maximumSkipped`。平台例外只采用注册表已声明的值，不临时放宽。
 
-下表直接摘录核对的 master 注册表，共 38 个套件。经批准的测试精简会更新注册表，本表不授权删减或调整门槛。
+下表直接摘录核对的 master 注册表，共 39 个套件。经批准的测试精简会更新注册表，本表不授权删减或调整门槛。
 
 | 套件 | 最低通过数 | 最大跳过数（Windows） |
 |---|---:|---:|
@@ -145,6 +145,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `diagnostic-membership` | 10 | 0 |
 | `prompt-registration` | 195 | 0 |
 | `adapter-contracts` | 1,850 | 0 |
+| `adapter-diagnostics` | 166 | 0 |
 | `worker-channel` | 275 | 0 |
 | `tool-pipeline` | 191 | 0 |
 | `shared-session` | 6 | 0 |
@@ -164,6 +165,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `worker-progress-foundation` | 3 | 0 |
 | `studio-core` | 553 | 0 |
 | `studio-gui` | 1,692 | 4 |
+| `configuration-page` | 517 | 0 |
 
 ### 保留检查的执行位置
 
@@ -175,9 +177,9 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | 原生边界 | 八版适配器的 weaver 校验；`native-mcp-session-self-test` 至少 8 项，`nativelifecycle-self-test` 至少 1 项（必须大于 0），保留现有判定 |
 | 合并门：适配器输入与 worker 隔离 | `src/Adapters/build/Test-AdapterInputs.cs`、`Test-WorkerIsolation.cs`：核对八版输入选择与 worker 隔离，必须产生通过的结果记录 |
 | 合并门：原生诊断夹具 | `Test-NativeDiagnostics.py --fixture <诊断测试程序>`：行为检查至少 36 项、拒绝检查至少 5 项，`nativeTiaExecuted` 必须为 false |
-| 合并门：V20/V21 worker | `native-safety`、`usage`（`check_usage`）和 `campaign-inputs`；构建 ApiCompileChecks、Adapters.Diagnostics.Tests 与 Native.Tests。Worker、适配器、工具目录或相应检查变更以及宽范围计划时选择 |
+| 合并门：V20/V21 worker | `native-safety`、`usage`（`check_usage`）和 `campaign-inputs`；构建 ApiCompileChecks 与 Native.Tests，并在八版构建之后运行 `adapter-diagnostics` 套件（诊断运行时与八版 worker、适配器 PE 引用，Siemens 模块及其版本、公钥标记以 `eng/msbuild/TiaReleases.props` 为准）。Worker、适配器、工具目录或相应检查变更以及宽范围计划时选择 |
 | 合并门：传输与行为 | `foundation-transport`、`foundation-transport-plc` 在套件之后运行，使用源码宿主、独立数据目录和 V20/V21 SDK worker 夹具。FoundationHost、ToolPipeline、WorkerChannel、PlcWorker、Shared、传输脚本或夹具变更，以及宽范围计划时选择；HTTP 使用本机回环合成服务 |
-| 合并门：工作台配置与生态 | `configuration-page` 控制台检查保留至少 157 项；`Test-V21Ecosystem.py --self-test` 保留解码器、PDF 及伴随 PLC Tools 依赖 |
+| 合并门：工作台配置与生态 | `configuration-page` 注册套件（含原 `--bundle-tests-only` 的捆绑配置检查）按注册表门槛判定，不低于原控制台下限 157 项；`Test-V21Ecosystem.py --self-test` 保留解码器、PDF 及伴随 PLC Tools 依赖 |
 | 契约与交付字节 | 八版 `Snapshot-ToolContracts.py` 实际捕获后比较工具定义；核对测试过的 `runtime/` 与 ZIP 中的文件一致，包括随包更新器 |
 | 暂存布局 | 交付规则、必需文件、包资源、测试策略程序集拒绝、Openness 用户组运行时及程序集依赖闭包 |
 | 分析器 | 使用本次构建及对应 profile 的报告运行现有棘轮；`prepare` 使用 `release`，不接受新增警告或过期报告 |

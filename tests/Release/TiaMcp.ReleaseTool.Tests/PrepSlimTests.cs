@@ -65,7 +65,9 @@ public sealed class PrepSlimTests
     {
         var closures = new Dictionary<string, HashSet<string>> { ["worker-channel"] = new() { path } };
         var options = Options.Parse(all ? ["-All"] : [], Program.BooleanOptions);
-        var plan = MergeCheck.Select(path.Length == 0 ? [] : [path], options.Has("All"), new JsonObject(), closures,
+        var catalog = new JsonObject { ["configuration-page"] = new JsonObject
+            { ["project"] = MergeCheck.ConfigurationProject, ["arguments"] = new JsonArray() } };
+        var plan = MergeCheck.Select(path.Length == 0 ? [] : [path], options.Has("All"), catalog, closures,
             (_, _) => false, [], "dotnet", "python", "sdk", "output");
         foreach (var name in new[] { "foundation-transport", "foundation-transport-plc" })
             Assert.Equal(selected, plan.Checks.Any(job => job.Name == name));
@@ -73,7 +75,7 @@ public sealed class PrepSlimTests
         Assert.True(plan.Table);
         Assert.Contains("src/FoundationHost/TiaMcp.FoundationHost.csproj", plan.Builds.Keys);
         Assert.Contains("tests/WorkerChannel/TiaMcp.WorkerChannel.TransportFixture/TiaMcp.WorkerChannel.TransportFixture.csproj", plan.Builds.Keys);
-        if (all) Assert.Contains(plan.Checks, job => job.Name == "configuration-page");
+        if (all) Assert.True(plan.Suites.ContainsKey("configuration-page") && plan.Builds.ContainsKey(MergeCheck.ConfigurationProject));
         Assert.All(plan.Checks.Where(job => job.Name.StartsWith("foundation-transport", StringComparison.Ordinal)),
             job =>
             {
@@ -184,11 +186,14 @@ public sealed class PrepSlimTests
     [InlineData("src/Workbench/App/View.cs", false)]
     public void WorkerChecksKeepNativeSafetyUsageAndCampaignInputs(string path, bool selected)
     {
-        var plan = MergeCheck.Select([path], false, new JsonObject(),
+        var catalog = new JsonObject { ["adapter-diagnostics"] = new JsonObject
+            { ["project"] = MergeCheck.AdapterDiagnosticsProject, ["arguments"] = new JsonArray() } };
+        var plan = MergeCheck.Select([path], false, catalog,
             new Dictionary<string, HashSet<string>> { ["worker-channel"] = new() { path } },
             (_, _) => false, [], "dotnet", "python", "sdk", "output");
         Assert.Equal(selected, plan.Builds.ContainsKey(MergeCheck.ApiCompileProject));
         Assert.Equal(selected, plan.Builds.ContainsKey(MergeCheck.AdapterDiagnosticsProject));
+        Assert.Equal(selected, plan.Suites.ContainsKey("adapter-diagnostics"));
         foreach (var key in new[] { "20", "21" })
         {
             Assert.Equal(selected, plan.Builds.ContainsKey($"tests/FoundationHost/TiaMcp.Engine.Native.Tests/V{key}/TiaMcp.Engine.Native.Tests.V{key}.csproj"));

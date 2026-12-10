@@ -15,7 +15,7 @@ public sealed class IsolatedDesktopProcessTests
     private static string FixtureAssembly => typeof(IsolatedDesktopProcessTests).Assembly.Location;
     private sealed record Probe(string Desktop, int Pid, string[] Arguments, string? Marker);
 
-    public static IEnumerable<object[]> SuiteNames() => new[] { "studio-gui" }
+    public static IEnumerable<object[]> SuiteNames() => new[] { "studio-gui", "configuration-page" }
         .Concat(DerivedSuiteGates.Supersets.Where(pair => pair.Value == "studio-gui").Select(pair => pair.Key))
         .Select(name => new object[] { name, true }).Concat(new[] { "studio-core", "foundation-api", "updater", "studio-gui-copy" }
             .Select(name => new object[] { name, false }));

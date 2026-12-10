@@ -34,7 +34,7 @@
   },
   "release-tool": {
     "project": "tests/Release/TiaMcp.ReleaseTool.Tests/TiaMcp.ReleaseTool.Tests.csproj",
-    "minimumPassed": 821,
+    "minimumPassed": 831,
     "maximumSkipped": 0,
     "arguments": []
   },
@@ -181,6 +181,12 @@
         "reason": "POSIX runs fewer Windows-only adapter-contract cases; none is skipped since the Studio STA checks were retired (ARCH-4D-5s)."
       }
     }
+  },
+  "adapter-diagnostics": {
+    "project": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/TiaMcp.Adapters.Diagnostics.Tests.csproj",
+    "minimumPassed": 166,
+    "maximumSkipped": 0,
+    "arguments": []
   },
   "worker-channel": {
     "project": "tests/WorkerChannel/TiaMcp.WorkerChannel.Tests/TiaMcp.WorkerChannel.Tests.csproj",
@@ -357,6 +363,12 @@
     "project": "tests/Studio/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj",
     "minimumPassed": 2899,
     "maximumSkipped": 4,
+    "arguments": []
+  },
+  "configuration-page": {
+    "project": "tests/Studio/TiaOpenness.Configuration.Tests/TiaOpenness.Configuration.Tests.csproj",
+    "minimumPassed": 517,
+    "maximumSkipped": 0,
     "arguments": []
   }
 }
