@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using TiaMcp.BuildCommon;
 using Xunit;
 
@@ -61,5 +62,114 @@ public sealed class TestAliasSources
             Assert.DoesNotContain("src/" + helper, CompiledSources("src/Logic/TiaMcp.Logic.csproj"));
             Assert.DoesNotContain("src/" + helper, CompiledSources("src/Workbench/Core/TiaOpenness.Core.csproj"));
         }
+    }
+
+    // ARCH-5D-4: the remaining aliases are fixture families (one test process needs two builds of the same type names, which is what
+    // extern alias is for) plus the product alias plcsim. The set only shrinks: a new alias needs the maintainer's approval.
+    private static readonly string[] AllowedAliasDeclarations =
+    [
+        // PlcWorker.FaultFixture builds the worker slice against two stand-in builds.
+        "tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj|nativewrites|TiaMcp.NativeWrites.Fixture",
+        "tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj|plcsim|TiaMcp.PlcSimAdvanced",
+        // Product: TiaMcp.PlcSimAdvanced recompiles ResponseMeta and related types that the worker also compiles (ARCH-TAIL-1).
+        "src/PlcWorker/TiaMcp.PlcWorker.csproj|plcsim|TiaMcp.PlcSimAdvanced",
+        // One test talks to several builds of the engine slice that each define the same types.
+        "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj|caxfixture|TiaMcp.CaxTransfer.Fixture",
+        "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj|legacycax|TiaMcp.CaxLegacy.Fixture",
+        "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj|plcpathfixture|TiaMcp.PlcPath.Fixture",
+        "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj|unifiedworkerfixture|TiaMcp.UnifiedWorker.Fixture",
+        // The real SDK's exception types next to the project's stand-ins.
+        "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj|vciSdk|Siemens.Engineering",
+        "tests/KeptCode/TiaMcp.VerifiedImport.Net48.Tests/TiaMcp.VerifiedImport.Net48.Tests.csproj|plcpathfixture|TiaMcp.PlcPath.Fixture",
+        // FoundationHost.Tests uses fixture builds next to the host. enginefixture is the offline fixture's own partial McpServer, which
+        // cannot be replaced by a reference to the real ToolPipeline without changing the class under test.
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj|adaptertests|TiaMcp.Adapters.Contracts.Tests",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj|enginefixture|TiaMcp.Offline.Fixtures",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj|plcpathfixture|TiaMcp.PlcPath.Fixture",
+        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj|validationfixture|TiaMcp.UnifiedWorker.Fixture",
+    ];
+
+    // Ratchet: source files per alias measured on 2026-12-10 (34 test files, 2 product files). A count may fall, never rise.
+    private static readonly Dictionary<string, int> MaximumAliasFiles = new(StringComparer.Ordinal)
+    {
+        ["adaptertests"] = 19, ["caxfixture"] = 1, ["enginefixture"] = 3, ["legacycax"] = 1, ["nativewrites"] = 2,
+        ["plcpathfixture"] = 9, ["plcsim"] = 2, ["unifiedworkerfixture"] = 1, ["validationfixture"] = 2, ["vciSdk"] = 1,
+    };
+
+    // Directories that hold test sources without a project of their own: linked helpers and the root of a project family.
+    private static readonly string[] SharedTestRoots = ["tests/Shared", "tests/Studio", "tests/FoundationHost/TiaMcp.Engine.Native.Tests"];
+
+    private static readonly string[] RetiredTestFolders =
+        ["tests/FoundationHost/TiaMcp.Engine.Tests", "tests/FoundationHost/TiaMcp.Engine.PlcExchange.Tests", "tests/FoundationHost/Windows"];
+
+    private static readonly Regex ExternAlias = new(@"^[ \t]*extern[ \t]+alias[ \t]+(\w+)[ \t]*;", RegexOptions.Multiline | RegexOptions.CultureInvariant);
+
+    private static Dictionary<string, string[]> AliasFiles() =>
+        new[] { "src", "tests", "eng" }.SelectMany(directory => Files(directory, "*.cs"))
+            .SelectMany(path => ExternAlias.Matches(File.ReadAllText(Path.Combine(Root, path)))
+                .Select(match => (Alias: match.Groups[1].Value, Path: path)).Distinct())
+            .GroupBy(pair => pair.Alias, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.Select(pair => pair.Path).Order(StringComparer.Ordinal).ToArray());
+
+    private static string[] AliasDeclarations() =>
+        new[] { "src", "tests", "eng" }.SelectMany(directory => Files(directory, "*.csproj", "*.props", "*.targets"))
+            .SelectMany(path => Regex.Matches(File.ReadAllText(Path.Combine(Root, path)), @"<(?:ProjectReference|Reference)\b[^>]*>").Select(element =>
+            {
+                var include = Regex.Match(element.Value, "\\bInclude=\"([^\"]*)\"");
+                var aliases = Regex.Match(element.Value, "\\bAliases=\"([^\"]*)\"");
+                return (Path: path, Include: include.Groups[1].Value.Replace('\\', '/'), Aliases: aliases.Success ? aliases.Groups[1].Value : null);
+            }).Where(reference => reference.Aliases is not null)
+            .SelectMany(reference => reference.Aliases!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Where(alias => alias != "global").Select(alias =>
+                    path + "|" + alias + "|" + Regex.Replace(reference.Include[(reference.Include.LastIndexOf('/') + 1)..], @"\.csproj$", ""))))
+            .Order(StringComparer.Ordinal).ToArray();
+
+    [Fact]
+    public void The_declared_aliases_are_exactly_the_allow_listed_fixture_aliases()
+    {
+        Assert.Equal(AllowedAliasDeclarations.Order(StringComparer.Ordinal), AliasDeclarations());
+    }
+
+    [Fact]
+    public void Every_extern_alias_in_a_source_is_declared_by_a_project_that_compiles_it_and_never_exceeds_its_measured_count()
+    {
+        var used = AliasFiles();
+        Assert.Empty(used.Keys.Except(MaximumAliasFiles.Keys, StringComparer.Ordinal));
+        var compiled = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        foreach (var alias in used)
+        {
+            var projects = AllowedAliasDeclarations.Select(row => row.Split('|')).Where(row => row[1] == alias.Key)
+                .Select(row => row[0]).Where(row => row.EndsWith(".csproj", StringComparison.Ordinal)).ToArray();
+            Assert.NotEmpty(projects);
+            foreach (var project in projects) if (!compiled.ContainsKey(project)) compiled[project] = CompiledSources(project);
+            foreach (var file in alias.Value)
+                Assert.True(projects.Any(project => compiled[project].Contains(file, StringComparer.Ordinal)),
+                    file + " declares extern alias " + alias.Key + " but no project that declares the alias compiles it");
+        }
+        foreach (var alias in used)
+            Assert.True(alias.Value.Length <= MaximumAliasFiles[alias.Key],
+                alias.Key + " is used by " + alias.Value.Length + " files: " + string.Join(", ", alias.Value));
+    }
+
+    [Fact]
+    public void Every_test_folder_with_sources_belongs_to_a_project_or_is_a_listed_shared_root()
+    {
+        var orphans = Files("tests", "*.cs").Select(path => path[..path.LastIndexOf('/')]).Distinct(StringComparer.Ordinal)
+            .Where(directory => !SharedTestRoots.Any(shared => directory == shared || directory.StartsWith(shared + "/", StringComparison.Ordinal)))
+            .Where(directory =>
+            {
+                // A project must sit in the folder or in an ancestor below tests/<area>.
+                for (var current = directory; current.Count(character => character == '/') >= 2; current = current[..current.LastIndexOf('/')])
+                    if (Directory.EnumerateFiles(Path.Combine(Root, current), "*.csproj").Any()) return false;
+                return true;
+            }).Order(StringComparer.Ordinal).ToArray();
+        Assert.Empty(orphans);
+    }
+
+    [Fact]
+    public void The_retired_test_folders_hold_no_files()
+    {
+        foreach (var folder in RetiredTestFolders)
+            Assert.True(!Directory.Exists(Path.Combine(Root, folder)) || !Files(folder, "*").Any(), "Retired test folder still has files: " + folder);
     }
 }

@@ -31,19 +31,32 @@ public sealed class TestFixtureLayoutSources
     {
         var fixtures = Files("tests/TestFixtures", "*.csproj");
         Assert.NotEmpty(fixtures);
+        // A real consumer is a project, props or targets file outside tests/TestFixtures (a test project reference or copy step) or a
+        // release-tool source. The solution files list every project, so they never count. A sibling fixture counts only while a chain of
+        // sibling fixtures leads to a real consumer: a fixture that only another unconsumed fixture names is an orphan.
         var referrers = new[] { "tests", "eng", "src" }
             .SelectMany(directory => Files(directory, "*.csproj").Concat(Files(directory, "*.props")).Concat(Files(directory, "*.targets")))
             .Concat(Files("eng/release", "*.cs"))
-            .Concat(new[] { "TiaPortalOpenness.slnx", "eng/TiaPortalOpenness.Offline.slnf" })
             .Distinct().ToDictionary(path => path, path => File.ReadAllText(Path.Combine(Root, path)).Replace('\\', '/'));
-        foreach (var fixture in fixtures)
+        bool Names(string referrer, string fixture)
         {
             var directory = fixture[..fixture.LastIndexOf('/')];
             var leaf = directory[(directory.LastIndexOf('/') + 1)..];
             string[] needles = [directory, leaf + "/" + fixture[(fixture.LastIndexOf('/') + 1)..]];
-            Assert.True(referrers.Any(pair => pair.Key != fixture && !pair.Key.StartsWith(directory + "/", StringComparison.Ordinal)
-                    && needles.Any(needle => pair.Value.Contains(needle, StringComparison.Ordinal))),
-                "Fixture project is not referenced: " + fixture);
+            return referrer != fixture && !referrer.StartsWith(directory + "/", StringComparison.Ordinal)
+                && needles.Any(needle => referrers[referrer].Contains(needle, StringComparison.Ordinal));
         }
+        var consumed = new HashSet<string>(StringComparer.Ordinal);
+        for (var changed = true; changed;)
+        {
+            changed = false;
+            foreach (var fixture in fixtures.Where(fixture => !consumed.Contains(fixture)))
+            {
+                var consumers = referrers.Keys.Where(path => !path.StartsWith("tests/TestFixtures/", StringComparison.Ordinal)
+                    || consumed.Any(other => path.StartsWith(other[..other.LastIndexOf('/')] + "/", StringComparison.Ordinal)));
+                if (consumers.Any(path => Names(path, fixture))) changed |= consumed.Add(fixture);
+            }
+        }
+        Assert.Empty(fixtures.Except(consumed).Order(StringComparer.Ordinal));
     }
 }
