@@ -76,10 +76,11 @@ public sealed class ProjectLadderDiagram : Panel
         {
             var label = new TextBlock
             {
-                Text = value, FontSize = 12, FontWeight = kind is "instruction-name" or "symbol-mark" ? FontWeights.SemiBold : FontWeights.Normal,
+                Text = value, FontWeight = kind is "instruction-name" or "symbol-mark" ? FontWeights.SemiBold : FontWeights.Normal,
                 Tag = new Anchor(x, point.Y, anchor), ToolTip = tip
             };
             label.SetResourceReference(TextBlock.FontFamilyProperty, "Ui.FontMono");
+            label.SetResourceReference(TextBlock.FontSizeProperty, "Ui.FontSize.12");
             label.SetResourceReference(TextBlock.ForegroundProperty, kind switch
             {
                 "operand" or "pin-value" or "compare-operand" => "Primer.accent",
