@@ -56,7 +56,8 @@ namespace TiaMcp.Core.Protocol.V4
     public static class NativeFailureDiagnostics
     {
         private static readonly AsyncLocal<Scope?> Current = new AsyncLocal<Scope?>();
-        public static string? RequestId => RequestIdentity.Current;
+        // Only inside a native-failure scope; there it is the ambient request id.
+        public static string? RequestId => Current.Value == null ? null : RequestIdentity.Current ?? Current.Value.RequestId;
         public static IDisposable Begin(string requestId, JsonElement arguments) => new Scope(requestId, arguments);
         public static string RedactSecrets(string text) => Current.Value?.Secrets is { Count: > 0 } secrets ? ReplaceSecrets(text, secrets) : text;
 

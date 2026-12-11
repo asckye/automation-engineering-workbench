@@ -46,30 +46,32 @@ namespace TiaMcp.Core.Protocol.Audit
             internal PreviewScope() { PreviewDepth.Value = previous + 1; }
             public void Dispose() => PreviewDepth.Value = previous;
         }
-        private AuditInvocation(AuditLog? log, string requestId, string host, string release, string tool, string actor)
+        private AuditInvocation(AuditLog? log, string requestId, string host, string release, string tool, string actor, bool joinsRequest = true)
         {
             this.log = log; this.requestId = requestId; this.host = host; this.release = release; this.tool = tool; this.actor = actor; previous = Current
-                .Value; Current.Value = this; identity = RequestIdentity.Use(requestId);
+                .Value; Current.Value = this; identity = joinsRequest ? RequestIdentity.Use(requestId) : NoIdentity.Instance;
+        }
+        private sealed class NoIdentity : IDisposable
+        {
+            internal static readonly NoIdentity Instance = new NoIdentity();
+            public void Dispose() { }
         }
         public string RequestId => requestId;
         public static string? CurrentRequestId => RequestIdentity.Current;
-        // The ambient id unless the audit already open around this point records it: a nested call that keeps its own audit
-        // record (an audited wrapper around an audited tool) then takes a fresh id, as it did before the ids were unified.
-        public static string? UnauditedRequestId
-        {
-            get
-            {
-                string? ambient = RequestIdentity.Current;
-                return ambient != null && ambient == Current.Value?.requestId ? null : ambient;
-            }
-        }
         public static AuditLog? CurrentLog => Current.Value?.log ?? LogOverride.Value;
         public static AuditInvocation
             ? Begin(bool write, string host, string release, string tool, string? requestId = null, AuditLog? log = null, string? actor = null)
         {
             if (!write || PreviewDepth.Value > 0) return null;
-            return new AuditInvocation(log ?? CurrentLog, requestId ?? UnauditedRequestId ?? Guid.NewGuid().ToString("N"), host, release, tool,
+            return new AuditInvocation(log ?? CurrentLog, requestId ?? RequestIdentity.Current ?? Guid.NewGuid().ToString("N"), host, release, tool,
                 actor ?? ActorScope.Actor);
+        }
+        // A wrapper record around a tool that audits its own request: it has its own id and does not become the ambient request,
+        // so the tool inside keeps the caller's request id (a batch item or a forwarded call).
+        public static AuditInvocation? BeginWrapper(bool write, string host, string release, string tool)
+        {
+            if (!write || PreviewDepth.Value > 0) return null;
+            return new AuditInvocation(CurrentLog, Guid.NewGuid().ToString("N"), host, release, tool, ActorScope.Actor, joinsRequest: false);
         }
         public static IDisposable UseLog(AuditLog log)
         {

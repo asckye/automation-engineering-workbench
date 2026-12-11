@@ -124,10 +124,11 @@ public sealed class BatchRequestIdentityTests
             bool first = true;
             while (!stop.IsCancellationRequested)
             {
-                using var server = ApprovalPipe.CreateServer(name, ApprovalPipe.CurrentSid, first);
-                first = false;
+                System.IO.Pipes.NamedPipeServerStream? server = null;
                 try
                 {
+                    server = ApprovalPipe.CreateServer(name, ApprovalPipe.CurrentSid, first);
+                    first = false;
                     await server.WaitForConnectionAsync(stop.Token);
                     var frame = await ApprovalFrames.Read<PendingApproval>(server, stop.Token);
                     if (frame.Kind == "result") continue;
@@ -139,6 +140,7 @@ public sealed class BatchRequestIdentityTests
                 }
                 catch (OperationCanceledException) { return; }
                 catch (IOException) { }
+                finally { server?.Dispose(); }
             }
         }
 

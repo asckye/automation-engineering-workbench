@@ -35,7 +35,12 @@ namespace TiaMcpServer.ModelContextProtocol
         private static Func<string>? correlationSource;
         private static long failedWrites;
         private static string? lastWriteFailure;
+#if TIA_NATIVE_ADAPTER
         internal static string CorrelationId => Current.Value ?? correlationSource?.Invoke() ?? (Current.Value = Guid.NewGuid().ToString("N"));
+#else
+        // Outside a request scope a fresh id is returned without becoming the ambient request id.
+        internal static string CorrelationId => Current.Value ?? correlationSource?.Invoke() ?? Guid.NewGuid().ToString("N");
+#endif
         internal static bool NativeCallIssued => ActiveNativeCallScope.Value?.NativeCallIssued == true;
 
         internal static IDisposable UseCorrelation(string id)

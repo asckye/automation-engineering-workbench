@@ -461,6 +461,7 @@ public sealed class GenerationExecutionTests : IDisposable
     }
 
     private readonly List<(string Name, JsonObject Arguments)> libraryCalls = new();
+    private readonly List<(string Name, bool Preview, string? RequestId)> libraryRequestIds = new();
     private string? libraryOpen;
     private JsonArray? masterCopyContents;
     private bool overviewTruncated;
@@ -476,6 +477,7 @@ public sealed class GenerationExecutionTests : IDisposable
         var hashes = new Dictionary<string, string>();
         return new GenerationExecutionSession(() => root, (name, args, check) => {
             libraryCalls.Add((name, args.DeepClone().AsObject()));
+            libraryRequestIds.Add((name, (bool?)args["dryRun"] == true, AuditInvocation.CurrentRequestId));
             if (name == "GetSessionState") return Result(name, new JsonObject { ["sessionState"] = new JsonObject { ["connected"] = true,
                 ["binding"] = new JsonObject { ["identity"] = new JsonObject { ["projectPath"] = project, ["processId"] = 1234,
                 ["processStartUtc"] = "2026-10-10T00:00:00Z", ["generation"] = "1" } } } });
@@ -562,6 +564,29 @@ public sealed class GenerationExecutionTests : IDisposable
             ("ManageLibraryMasterCopy", true), ("ManageLibraryMasterCopy", false) }, writes.Select(c => (c.Name, (bool?)c.Arguments["dryRun"] == true)));
         Assert.All(writes.Where(c => (bool?)c.Arguments["dryRun"] == true), c => Assert.Null(c.Arguments["expectedPlanHash"]));
         Assert.Null(writes[0].Arguments["expectedPlanHash"]);
+    }
+
+    [Fact]
+    public void Each_step_preview_and_write_runs_under_the_request_id_its_run_record_names()
+    {
+        const string project = "C:/Projects/Library.ap21";
+        var fixture = LibraryFixture(project);
+        var session = LibrarySession(fixture, project);
+        var plan = session.Plan(fixture.Package(), GenerationDocuments.Canonical(fixture.Machine)).StructuredContent!["data"]!["plan"]!.AsObject();
+        libraryRequestIds.Clear();
+        var result = session.Apply((string)plan["planId"]!, (string)plan["planHash"]!, project, new[] { "project", "plcLibraryTypes", "plcLibrary" }, false);
+        Assert.Equal("succeeded", (string?)result.StructuredContent!["data"]!["status"]);
+        string run = (string)result.StructuredContent!["data"]!["runId"]!;
+        var events = File.ReadAllLines(Path.Combine(root, "runs", run + ".jsonl")).Select(line => JsonNode.Parse(line)!).ToArray();
+        string[] Ids(string kind) => events.Where(e => (string?)e["event"] == kind).Select(e => (string)e["requestId"]!).ToArray();
+        var steps = libraryRequestIds.Where(c => c.Name is "ManagePlcDocuments" or "ManageLibraryTypeVersion" or "ManageLibraryMasterCopy").ToArray();
+        // Each preview has its own id, distinct from the step it reviews.
+        Assert.Equal(2, Ids("step-preview").Length);
+        Assert.Equal(Ids("step-preview"), steps.Where(c => c.Preview).Select(c => c.RequestId));
+        var writes = steps.Where(c => !c.Preview).Select(c => c.RequestId!).ToArray();
+        Assert.Equal(3, writes.Distinct().Count());
+        Assert.Subset(Ids("step-start").ToHashSet(), writes.ToHashSet());
+        Assert.Empty(Ids("step-preview").Intersect(Ids("step-start")));
     }
 
     [Fact]
