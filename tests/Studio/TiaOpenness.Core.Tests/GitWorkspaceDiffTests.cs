@@ -71,6 +71,78 @@ public sealed class GitWorkspaceDiffTests
         Assert.Contains(diff.Lines, line => line.Text == "+relative workspace source");
     }
 
+    [Fact]
+    public void Repository_local_clean_filter_is_refused_before_status_runs_it()
+    {
+        var root = CreateRepository();
+        var marker = Path.Combine(Path.GetDirectoryName(root)!, Path.GetFileName(root) + "-filter.marker");
+        CommitFilteredFile(root);
+        Git(root, "config", "filter.x.clean", MarkerCommand(marker));
+        File.SetLastWriteTimeUtc(Path.Combine(root, "a.scl"), DateTime.UtcNow.AddMinutes(5));
+        var diff = GitWorkspaceDiff.Read("test", root, null);
+        Assert.False(diff.Available);
+        Assert.Contains("filter.x.clean (local config)", diff.Detail);
+        Assert.False(File.Exists(marker));
+    }
+
+    [Fact]
+    public void Local_fsmonitor_and_external_diff_stay_allowed_and_do_not_run()
+    {
+        var root = CreateRepository();
+        var monitor = Path.Combine(Path.GetDirectoryName(root)!, Path.GetFileName(root) + "-fsmonitor.marker");
+        var external = Path.Combine(Path.GetDirectoryName(root)!, Path.GetFileName(root) + "-external.marker");
+        CommitFilteredFile(root);
+        Git(root, "config", "core.fsmonitor", MarkerCommand(monitor));
+        Git(root, "config", "diff.external", MarkerCommand(external));
+        File.AppendAllText(Path.Combine(root, "a.scl"), "changed body\n");
+        File.WriteAllText(Path.Combine(root, "new.scl"), "new body\n");
+        var diff = GitWorkspaceDiff.Read("test", root, null);
+        Assert.True(diff.Available, diff.Detail);
+        Assert.Contains(diff.Lines, l => l.Text == "+changed body");
+        Assert.Contains(diff.Lines, l => l.Text == "+new body");
+        Assert.False(File.Exists(monitor));
+        Assert.False(File.Exists(external));
+    }
+
+    [Fact]
+    public void Submodule_filter_does_not_run_from_the_superproject()
+    {
+        var root = CreateRepository();
+        var library = CreateRepository();
+        var marker = Path.Combine(Path.GetDirectoryName(root)!, Path.GetFileName(root) + "-submodule.marker");
+        CommitFilteredFile(library);
+        Git(root, "-c", "protocol.file.allow=always", "submodule", "add", "--quiet", library.Replace('\\', '/'), "lib");
+        Git(root, "-c", "user.name=f", "-c", "user.email=f@example.invalid", "commit", "--quiet", "-m", "submodule");
+        Git(Path.Combine(root, "lib"), "config", "filter.x.clean", MarkerCommand(marker));
+        File.SetLastWriteTimeUtc(Path.Combine(root, "lib", "a.scl"), DateTime.UtcNow.AddMinutes(5));
+        var diff = GitWorkspaceDiff.Read("test", root, null);
+        Assert.True(diff.Available, diff.Detail);
+        Assert.False(File.Exists(marker));
+    }
+
+    [Fact]
+    public void Unreadable_local_configuration_leaves_the_review_unavailable()
+    {
+        // rev-parse already fails on this configuration; the filter check behind it fails closed as well.
+        var root = CreateRepository();
+        File.AppendAllText(Path.Combine(root, ".git", "config"), "[filter \"x\"\n\tclean");
+        var diff = GitWorkspaceDiff.Read("test", root, null);
+        Assert.False(diff.Available);
+        Assert.Empty(diff.Lines);
+    }
+
+    // Every configured command only appends to a marker beside the temporary repository.
+    private static string MarkerCommand(string marker) => "echo ran >> '" + marker.Replace('\\', '/') + "'";
+
+    private static void CommitFilteredFile(string root)
+    {
+        Git(root, "config", "core.autocrlf", "false");
+        File.WriteAllText(Path.Combine(root, "a.scl"), "FUNCTION Test : Void\nEND_FUNCTION\n");
+        File.WriteAllText(Path.Combine(root, ".gitattributes"), "* filter=x\n");
+        Git(root, "add", "--", "a.scl", ".gitattributes");
+        Git(root, "-c", "user.name=f", "-c", "user.email=f@example.invalid", "commit", "--quiet", "-m", "fixture");
+    }
+
     private static string CreateRepository()
     {
         var root = Path.Combine(Path.GetTempPath(), "studio-git-test-" + Guid.NewGuid().ToString("N"));

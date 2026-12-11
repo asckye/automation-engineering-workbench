@@ -1,0 +1,210 @@
+using System.Diagnostics;
+using ModelContextProtocol.Protocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Xunit;
+
+// GIT-SAFE-1: a repository from outside must not run a command of its own through ManagePlcGitRepository.
+// Every configured command only appends to a marker file inside the temporary directory of the test.
+[Collection(GitProcessEnvironmentCollection.Name)]
+public sealed class GitRepositoryCommandTests
+{
+    [Theory]
+    [InlineData("status")]
+    [InlineData("diff")]
+    public async Task Repository_local_clean_filter_is_refused_before_it_can_run(string action)
+    {
+        using var temp = new TempRepository();
+        temp.CommitFilteredFile();
+        temp.Git("config", "filter.x.clean", temp.MarkerCommand("filter"));
+        temp.TouchCommittedFile();
+        var result = await Call(temp.Root, action);
+        Assert.True(result.IsError, result.StructuredContent?.ToJsonString());
+        Assert.Equal("PRECONDITION_FAILED", (string?)result.StructuredContent?["error"]?["code"]);
+        Assert.Contains("filter.x.clean (local config)", (string?)result.StructuredContent?["error"]?["message"]);
+        Assert.False(temp.MarkerExists("filter"));
+    }
+
+    [Fact]
+    public async Task Clean_filter_from_the_global_configuration_is_allowed()
+    {
+        using var temp = new TempRepository();
+        temp.CommitFilteredFile();
+        string global = Path.Combine(temp.Directory, "global.gitconfig");
+        File.WriteAllText(global, "[filter \"x\"]\n\tclean = " + temp.MarkerCommand("global") + "\n");
+        temp.TouchCommittedFile();
+        string? previous = Environment.GetEnvironmentVariable("GIT_CONFIG_GLOBAL");
+        Environment.SetEnvironmentVariable("GIT_CONFIG_GLOBAL", global);
+        try
+        {
+            var result = await Call(temp.Root, "status");
+            Assert.False(result.IsError, result.StructuredContent?.ToJsonString());
+            Assert.Contains("a.scl", result.StructuredContent!.ToJsonString());
+        }
+        finally { Environment.SetEnvironmentVariable("GIT_CONFIG_GLOBAL", previous); }
+    }
+
+    [Fact]
+    public async Task Local_fsmonitor_and_external_diff_stay_allowed_and_do_not_run()
+    {
+        using var temp = new TempRepository();
+        temp.CommitFilteredFile();
+        temp.Git("config", "core.fsmonitor", temp.MarkerCommand("fsmonitor"));
+        temp.Git("config", "diff.external", temp.MarkerCommand("external"));
+        File.AppendAllText(Path.Combine(temp.Root, "a.scl"), "changed\n");
+        foreach (string action in new[] { "status", "diff" })
+        {
+            var result = await Call(temp.Root, action);
+            Assert.False(result.IsError, result.StructuredContent?.ToJsonString());
+        }
+        Assert.False(temp.MarkerExists("fsmonitor"));
+        Assert.False(temp.MarkerExists("external"));
+    }
+
+    [Fact]
+    public async Task Submodule_filter_does_not_run_from_the_superproject()
+    {
+        using var temp = new TempRepository();
+        temp.AddSubmoduleWithFilter();
+        foreach (string action in new[] { "status", "diff" })
+        {
+            var result = await Call(temp.Root, action);
+            Assert.False(result.IsError, result.StructuredContent?.ToJsonString());
+        }
+        Assert.False(temp.MarkerExists("submodule"));
+    }
+
+    [Fact]
+    public async Task Unreadable_local_configuration_is_refused()
+    {
+        using var temp = new TempRepository();
+        temp.CommitFilteredFile();
+        File.AppendAllText(Path.Combine(temp.Root, ".git", "config"), "[filter \"x\"\n\tclean");
+        var result = await Call(temp.Root, "status");
+        Assert.True(result.IsError, result.StructuredContent?.ToJsonString());
+        Assert.Equal("PRECONDITION_FAILED", (string?)result.StructuredContent?["error"]?["code"]);
+        Assert.Contains("could not be read", (string?)result.StructuredContent?["error"]?["message"]);
+    }
+
+    // Git for Windows ships filter.lfs.* in the system config; Git LFS then runs these keys from the repository's own config.
+    // The refusal is decided on the config read alone, so the case also holds where git-lfs is not installed.
+    [Theory]
+    [InlineData("lfs.extension.evil.clean")]
+    [InlineData("lfs.extension.evil.smudge")]
+    [InlineData("lfs.customtransfer.evil.path")]
+    [InlineData("lfs.standalonetransferagent")]
+    public async Task Repository_local_git_lfs_command_is_refused_before_status_runs(string key)
+    {
+        using var temp = new TempRepository();
+        temp.CommitFilteredFile("lfs");
+        string command = "sh -c 'echo ran >> " + temp.MarkerPath("lfs") + "; cat'";
+        temp.Git("config", key, key == "lfs.standalonetransferagent" ? "evil" : command);
+        if (key.StartsWith("lfs.extension.", StringComparison.Ordinal))
+        {
+            temp.Git("config", "lfs.extension.evil." + (key.EndsWith(".clean", StringComparison.Ordinal) ? "smudge" : "clean"), "cat");
+            temp.Git("config", "lfs.extension.evil.priority", "0");
+        }
+        temp.TouchCommittedFile();
+        var result = await Call(temp.Root, "status");
+        Assert.True(result.IsError, result.StructuredContent?.ToJsonString());
+        Assert.Equal("PRECONDITION_FAILED", (string?)result.StructuredContent?["error"]?["code"]);
+        Assert.Contains(key + " (local config)", (string?)result.StructuredContent?["error"]?["message"]);
+        Assert.Equal("not-started", (string?)result.StructuredContent?["meta"]?["execution"]);
+        Assert.False(temp.MarkerExists("lfs"));
+    }
+
+    [Fact]
+    public async Task Repository_gpg_program_does_not_run_for_signed_looking_history()
+    {
+        using var temp = new TempRepository();
+        temp.CommitFilteredFile();
+        string tree = temp.Git("rev-parse", "HEAD^{tree}").Trim();
+        string commit = Path.Combine(temp.Directory, "signed-commit.txt");
+        File.WriteAllText(commit, "tree " + tree + "\nparent " + temp.Git("rev-parse", "HEAD").Trim() + "\n" +
+            "author f <f@example.invalid> 1700000000 +0000\ncommitter f <f@example.invalid> 1700000000 +0000\n" +
+            "gpgsig -----BEGIN PGP SIGNATURE-----\n \n iQEzBAABCAAdFiEE\n -----END PGP SIGNATURE-----\n\nsigned-looking\n");
+        temp.Git("update-ref", "HEAD", temp.Git("hash-object", "-t", "commit", "-w", commit).Trim());
+        string program = Path.Combine(temp.Directory, "gpg.sh");
+        File.WriteAllText(program, "#!/bin/sh\necho ran >> '" + temp.MarkerPath("gpg") + "'\nexit 1\n");
+        temp.Git("config", "gpg.program", program.Replace('\\', '/'));
+        temp.Git("config", "log.showSignature", "true");
+        foreach (string action in new[] { "history", "show", "diff" })
+        {
+            var result = await Call(temp.Root, action, action == "show" ? new[] { "a.scl" } : null);
+            Assert.False(result.IsError, result.StructuredContent?.ToJsonString());
+        }
+        Assert.False(temp.MarkerExists("gpg"));
+    }
+
+    private static Task<CallToolResult> Call(string root, string action, string[]? files = null)
+        => new Host.GitWorkflowTools().ManagePlcGitRepositoryV4(root, action, files);
+
+    // Shared with the Workbench tests in spirit: a committed, stat-dirty file under `* filter=x` makes status re-hash it.
+    internal sealed class TempRepository : IDisposable
+    {
+        internal readonly string Directory = Path.Combine(Path.GetTempPath(), "git-safe-" + Guid.NewGuid().ToString("N"));
+        internal string Root => Path.Combine(Directory, "repo");
+
+        internal TempRepository()
+        {
+            System.IO.Directory.CreateDirectory(Root);
+            Git("init", "--quiet");
+            Git("config", "user.name", "GIT-SAFE-1 fixture");
+            Git("config", "user.email", "git-safe-1@example.invalid");
+            Git("config", "core.autocrlf", "false");
+        }
+
+        internal string MarkerCommand(string name) => "echo ran >> '" + MarkerPath(name) + "'";
+        internal string MarkerPath(string name) => Marker(name).Replace('\\', '/');
+        internal bool MarkerExists(string name) => File.Exists(Marker(name));
+        private string Marker(string name) => Path.Combine(Directory, name + ".marker");
+
+        internal void CommitFilteredFile(string filter = "x")
+        {
+            File.WriteAllText(Path.Combine(Root, "a.scl"), "FUNCTION Test : Void\nEND_FUNCTION\n");
+            File.WriteAllText(Path.Combine(Root, ".gitattributes"), "*.scl filter=" + filter + "\n");
+            Git("add", "--", "a.scl", ".gitattributes");
+            Git("commit", "--quiet", "-m", "fixture");
+        }
+
+        internal void TouchCommittedFile()
+            => File.SetLastWriteTimeUtc(Path.Combine(Root, "a.scl"), DateTime.UtcNow.AddMinutes(5));
+
+        internal void AddSubmoduleWithFilter()
+        {
+            string library = Path.Combine(Directory, "library");
+            System.IO.Directory.CreateDirectory(library);
+            Run(library, "init", "--quiet");
+            Run(library, "config", "core.autocrlf", "false");
+            File.WriteAllText(Path.Combine(library, "b.scl"), "FUNCTION Lib : Void\nEND_FUNCTION\n");
+            File.WriteAllText(Path.Combine(library, ".gitattributes"), "* filter=x\n");
+            Run(library, "add", "--", "b.scl", ".gitattributes");
+            Run(library, "-c", "user.name=f", "-c", "user.email=f@example.invalid", "commit", "--quiet", "-m", "library");
+            Git("-c", "protocol.file.allow=always", "submodule", "add", "--quiet", library.Replace('\\', '/'), "lib");
+            Git("commit", "--quiet", "-m", "submodule");
+            Run(Path.Combine(Root, "lib"), "config", "filter.x.clean", MarkerCommand("submodule"));
+            File.SetLastWriteTimeUtc(Path.Combine(Root, "lib", "b.scl"), DateTime.UtcNow.AddMinutes(5));
+        }
+
+        internal string Git(params string[] arguments) => Run(Root, arguments);
+
+        private static string Run(string directory, params string[] arguments)
+        {
+            var start = new ProcessStartInfo("git.exe") { WorkingDirectory = directory, UseShellExecute = false, CreateNoWindow = true,
+                RedirectStandardOutput = true, RedirectStandardError = true };
+            foreach (string argument in arguments) start.ArgumentList.Add(argument);
+            using var process = Process.Start(start)!;
+            var output = process.StandardOutput.ReadToEndAsync();
+            var errors = process.StandardError.ReadToEndAsync();
+            Assert.True(process.WaitForExit(30000), "Temporary repository setup timed out.");
+            Assert.True(process.ExitCode == 0, errors.Result);
+            return output.Result;
+        }
+
+        public void Dispose()
+        {
+            foreach (string file in System.IO.Directory.EnumerateFiles(Directory, "*", SearchOption.AllDirectories))
+                File.SetAttributes(file, FileAttributes.Normal);
+            System.IO.Directory.Delete(Directory, true);
+        }
+    }
+}

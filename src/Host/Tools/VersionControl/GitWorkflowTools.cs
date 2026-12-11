@@ -73,28 +73,32 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                     if (string.IsNullOrWhiteSpace(path) || Path.IsPathRooted(path) || !Path.GetFullPath(Path.Combine(root, path))
                             .StartsWith(root, StringComparison.OrdinalIgnoreCase) || Directory.Exists(Path.Combine(root, path)))
                         throw new ArgumentException("Select individual repository-relative files, no directories/traversal.");
-                var prefix = new[] { "--no-pager", "--literal-pathspecs", "-c", "color.ui=false", "-c", "core.quotepath=false",
-                    "-c", "core.fsmonitor=false", "-c", "core.hooksPath=NUL", "-c", "commit.gpgsign=false",
-                    "-c", "safe.bareRepository=explicit" };
-                var args = new List<string>(prefix); string? input = null;
+                var command = new List<string>(); string? input = null;
                 switch (action)
                 {
-                    case "status": args.AddRange(new[] { "status", "--porcelain=v1", "--untracked-files=all" }); break;
-                    case "history": args.AddRange(new[] { "log", "-n", limit.ToString(), "--format=%H%x09%aI%x09%an%x09%s" }); break;
-                    case "diff": args.AddRange(new[] { "diff", "--no-ext-diff", "--no-textconv", "HEAD", "--" }); args.AddRange(paths); break;
+                    case "status": command.AddRange(new[] { "status", "--porcelain=v1", "--untracked-files=all" }); break;
+                    case "history": command.AddRange(new[] { "log", "-n", limit.ToString(), "--format=%H%x09%aI%x09%an%x09%s" }); break;
+                    case "diff": command.AddRange(new[] { "diff", "HEAD", "--" }); command.AddRange(paths); break;
                     case "show":
                         if (paths.Count != 1 || revision.Length > 128 || !System.Text.RegularExpressions.Regex
                                 .IsMatch(revision, @"\A[A-Za-z0-9][A-Za-z0-9_./~^{}@-]*\z"))
                             throw new ArgumentException("show needs exactly one file and a safe revision name/hash.");
-                        args.AddRange(new[] { "show", "--no-ext-diff", "--no-textconv", revision + ":" + paths[0].Replace('\\', '/') }); break;
+                        command.AddRange(new[] { "show", revision + ":" + paths[0].Replace('\\', '/') }); break;
                     case "stage": case "commit":
                         if (paths.Count == 0) throw new ArgumentException("Select files explicitly.");
                         if (action == "commit" && (string.IsNullOrWhiteSpace(message) || message.Length > 10000))
                             throw new ArgumentException("A commit message of 1..10000 characters is required.");
-                        args.AddRange(new[] { "add", "-A", "--" }); args.AddRange(paths); break;
+                        command.AddRange(new[] { "add", "-A", "--" }); command.AddRange(paths); break;
                     default: throw new ArgumentException("action must be status/history/diff/show/stage/commit.");
                 }
                 meta["selectedFiles"] = nodes.DeepClone();
+                // A clean/process filter in the repository's own config would run on status, diff and stage.
+                string? refusal = await TiaMcp.Core.Protocol.SafeGit.RepositoryCommandRefusal(root, "git.exe").ConfigureAwait(false);
+                if (refusal != null)
+                    throw new OfflineContracts
+                        .Rejected(new TiaMcp.Core.Protocol.V4
+                            .Error(refusal, new TiaMcp.Core.Protocol.V4.PreconditionFailedDetails("repository-filter-command", root)));
+                var args = TiaMcp.Core.Protocol.SafeGit.Arguments(command);
                 // envelope: legacy-single-verdict
                 if ((action == "stage" || action == "commit") && dryRun) {
                     meta["success"] = true; meta["executed"] = false; return new ResponseMessage {
@@ -104,8 +108,8 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 var result = await EcosystemFiles.Run("git.exe", args, root, input, 60).ConfigureAwait(false);
                 if (action == "commit" && result["success"]?.GetValue<bool>() == true)
                 {
-                    meta["staging"] = result.DeepClone(); args = new List<string>(prefix); args.AddRange(new[] { "commit", "--only", "--file=-", "--" }); args
-                        .AddRange(paths);
+                    meta["staging"] = result.DeepClone();
+                    args = TiaMcp.Core.Protocol.SafeGit.Arguments(new[] { "commit", "--only", "--file=-", "--" }.Concat(paths));
                     result = await EcosystemFiles.Run("git.exe", args, root, message, 60).ConfigureAwait(false);
                 }
                 foreach (var item in result) meta[item.Key] = item.Value?.DeepClone();

@@ -11,6 +11,7 @@ using Xunit;
 using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using TiaMcp.Shared;
 
+[Collection(GitProcessEnvironmentCollection.Name)]
 public sealed class OutputRootApprovalTests
 {
     public static IEnumerable<object[]> WhitespaceTargets()

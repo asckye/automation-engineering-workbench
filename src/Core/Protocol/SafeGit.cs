@@ -1,0 +1,94 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using TiaMcp.Shared;
+
+namespace TiaMcp.Core.Protocol
+{
+    // One Git entry point for repositories that may come from outside (customer archives, VCI workspaces). The prefix
+    // neutralises repository-local fsmonitor, hooks, signing and signature display (gpg.program), external diff and
+    // textconv; clean/process filters and the commands Git LFS reads from the repository cannot be switched off per call,
+    // so a repository that defines them in its own config is refused before any other Git command.
+    public static class SafeGit
+    {
+        private static readonly string[] Prefix = { "--no-pager", "-c", "color.ui=false", "-c", "core.quotepath=false",
+            "-c", "core.fsmonitor=false", "-c", "core.hooksPath=NUL", "-c", "commit.gpgsign=false", "-c", "log.showSignature=false",
+            "-c", "safe.bareRepository=explicit" };
+
+        // Git LFS (filter.lfs.* usually comes from the system config) runs its extensions and transfer agents from the
+        // repository's own config, so those keys count as repository-defined commands too.
+        private const string CommandKeys = "^(filter\\..*\\.(clean|process)|lfs\\.extension\\..*\\.(clean|smudge)" +
+            "|lfs\\.customtransfer\\..*\\.path|lfs\\.standalonetransferagent)$";
+
+        /// <summary>Global options, then the subcommand with its protective switches, then the caller's arguments.</summary>
+        /// <param name="command">The subcommand first, e.g. <c>diff</c>, then its arguments.</param>
+        /// <param name="literalPathspecs">False only where a caller deliberately passes a glob pathspec.</param>
+        public static List<string> Arguments(IEnumerable<string> command, bool literalPathspecs = true)
+        {
+            var parts = command.ToList();
+            if (parts.Count == 0) throw new ArgumentException("A Git subcommand is required.", nameof(command));
+            var result = new List<string> { Prefix[0] };
+            if (literalPathspecs) result.Add("--literal-pathspecs");
+            result.AddRange(Prefix.Skip(1));
+            string verb = parts[0];
+            result.Add(verb);
+            var rest = parts.Skip(1).ToList();
+            if (verb is "diff" or "show" || verb == "log" && rest.Any(part => part is "-p" or "--patch"))
+                result.AddRange(new[] { "--no-ext-diff", "--no-textconv" });
+            // A submodule's own .git/modules/<x>/config is invisible to the superproject's config read.
+            if (verb is "status" or "diff") result.Add("--ignore-submodules=all");
+            result.AddRange(rest);
+            return result;
+        }
+
+        /// <summary>
+        /// Null when no clean/process filter or Git LFS command comes from the repository's own config; otherwise the text to show.
+        /// Reading config runs no repository command. Global and system filters (Git LFS) stay allowed; any failure
+        /// to read the config refuses, because the filters could then not be ruled out.
+        /// </summary>
+        public static async Task<string?> RepositoryCommandRefusal(string root, string executable = "git")
+        {
+            LocalProcessResult result;
+            try
+            {
+                result = await LocalProcess.Run(executable, Arguments(new[] { "config", "--show-scope", "--includes", "-z",
+                    "--get-regexp", CommandKeys }), Path.GetFullPath(root), null, 30).ConfigureAwait(false);
+            }
+            catch (Exception error) when (error is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                return Unreadable(error.Message);
+            }
+            if (result.TimedOut || result.OutputTruncated) return Unreadable("git config did not finish");
+            if (result.ExitCode == 1 && result.Stdout.Length == 0) return null;
+            if (result.ExitCode != 0) return Unreadable("git config exit " + result.ExitCode + ": " + FirstLine(result.Stderr));
+            var tokens = result.Stdout.Split('\0');
+            // -z: scope NUL key [LF value] NUL ...; the final NUL leaves one empty token.
+            if (tokens.Length % 2 != 1 || tokens[tokens.Length - 1].Length != 0) return Unreadable("unexpected git config output");
+            var keys = new List<string>();
+            for (int i = 0; i + 1 < tokens.Length; i += 2)
+            {
+                if (tokens[i] is not ("local" or "worktree")) continue;
+                int newline = tokens[i + 1].IndexOf('\n');
+                keys.Add((newline < 0 ? tokens[i + 1] : tokens[i + 1].Substring(0, newline)) + " (" + tokens[i] + " config)");
+            }
+            if (keys.Count == 0) return null;
+            return "Refused: this repository defines its own Git filter command (" + string.Join(", ", keys) + "). Git runs clean " +
+                "and process filters, and Git LFS its extensions and transfer agents, on status, diff and stage, so the repository " +
+                "could run a program of its own choosing. Install the filter in the global Git configuration instead (Git LFS: " +
+                "git lfs install) or remove the local entry (git config --local --unset <key>).";
+        }
+
+        private static string Unreadable(string reason)
+            => "Refused: the repository's Git configuration could not be read to rule out repository-defined filter commands (" +
+               reason + "). Fix the configuration; Git 2.26 or newer is required.";
+
+        private static string FirstLine(string text)
+        {
+            var trimmed = text.Trim();
+            int newline = trimmed.IndexOfAny(new[] { '\r', '\n' });
+            return newline < 0 ? trimmed : trimmed.Substring(0, newline);
+        }
+    }
+}
