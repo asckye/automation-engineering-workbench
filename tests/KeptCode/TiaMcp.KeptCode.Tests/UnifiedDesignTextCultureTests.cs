@@ -41,6 +41,16 @@ public sealed class UnifiedDesignTextCultureTests
     }
 
     [Fact]
+    public void Non_string_culture_is_an_item_error_not_the_default()
+    {
+        var item = Item("Label", text: "x");
+        item["culture"] = 123;
+        var row = Assert.Single(UnifiedMultilingualText.PlanTextCultures(new Project("en-US", "en-US"), new[] { item }));
+        Assert.Null(row.Culture);
+        Assert.StartsWith("culture is not a valid culture name: 123", row.Error);
+    }
+
+    [Fact]
     public void Language_settings_are_read_once_and_only_when_an_item_has_text()
     {
         var project = new Project("en-US", "en-US");

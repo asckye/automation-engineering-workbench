@@ -54,8 +54,13 @@ namespace TiaMcp.Adapters.Native.Hmi
                     settings = UnifiedGroups.Get(project, "LanguageSettings");
                     active = UnifiedGroups.Items(UnifiedGroups.Get(settings, "ActiveLanguages")).Select(CultureName).ToArray();
                 }
-                var culture = (item.TryGetValue("culture", out var node) ? node as string : null)
-                    ?? (editing ??= CultureName(UnifiedGroups.Get(settings, "EditingLanguage")));
+                item.TryGetValue("culture", out var node);
+                if (node != null && node is not string)
+                {
+                    plan.Add((index, null, "culture is not a valid culture name: " + node + " (culture must be a string)"));
+                    continue;
+                }
+                var culture = node as string ?? (editing ??= CultureName(UnifiedGroups.Get(settings, "EditingLanguage")));
                 string? error = null;
                 try { System.Globalization.CultureInfo.GetCultureInfo(culture); }
                 catch (System.Globalization.CultureNotFoundException ex)

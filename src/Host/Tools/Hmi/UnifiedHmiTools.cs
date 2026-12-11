@@ -246,7 +246,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 Description("Default dryRun=true returns planned changes without native calls; dryRun=false uses the existing approval gate. " +
                 "[L2][HMI-Unified] Apply layout JSON. For language text use items[].text, culture (default: the project editing language; must be " +
                 "an active project language, checked before any item is created), textProperty (default Text; also AlternateText/ToolTipText). " +
-                "Omit text to preserve, empty string clears, null is invalid. Exact language match required; " +
+                "Omit text to preserve, empty string clears, null is invalid. Language tags match case-insensitively; " +
                 "data.evidence.textReadback contains verified raw text by language. ok=false on any failed write, including strict=false partial results. " +
                 "Changes are not transactional. Requires ConnectPortal + OpenProject. Use type Text for labels; Rectangle has no text. Current native " +
                 "policy; V4 safety behavior is not yet accepted.")]

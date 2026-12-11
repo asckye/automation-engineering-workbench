@@ -45,7 +45,8 @@ public sealed class HmiTemplateOfflineQaTests : IDisposable
             {"items":[
               {"name":"Plain","type":"Text","text":"Ready"},
               {"name":"English","type":"Text","text":{"en-US":"Start"}},
-              {"name":"Both","type":"Text","text":{"zh-CN":"启动","en-US":"Start"}}]}
+              {"name":"Both","type":"Text","text":{"zh-CN":"启动","en-US":"Start"}},
+              {"name":"Neutral","type":"Text","text":{"zh":"停止","en-US":"Stop"}}]}
             """)!.AsObject();
         var items = HmiTemplateDesignJsonBuilder.BuildApplyDesign(root, 800, 480)["items"]!.AsArray()
             .ToDictionary(row => (string)row!["name"]!, row => row!.AsObject());
@@ -55,6 +56,8 @@ public sealed class HmiTemplateOfflineQaTests : IDisposable
         Assert.Equal("en-US", (string?)items["English"]["culture"]);
         Assert.Equal("启动", (string?)items["Both"]["text"]);
         Assert.Equal("zh-CN", (string?)items["Both"]["culture"]);
+        Assert.Equal("停止", (string?)items["Neutral"]["text"]);
+        Assert.Equal("zh-CN", (string?)items["Neutral"]["culture"]);
     }
 
     [Fact]

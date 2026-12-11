@@ -127,10 +127,11 @@ namespace TiaMcp.Logic.ModelContextProtocol
 
             if (node is JsonObject obj)
             {
-                // Same preference as before (zh-CN, zh, then the first entry); the chosen key becomes the item culture.
+                // Same preference as before (zh-CN, zh, then the first entry); the chosen key becomes the item culture,
+                // except the neutral "zh", which TIA lists only as zh-CN.
                 var chosen = obj["zh-CN"] != null ? "zh-CN" : obj["zh"] != null ? "zh" : obj.FirstOrDefault().Key;
                 if (chosen == null) return "";
-                culture = chosen;
+                culture = chosen == "zh" ? "zh-CN" : chosen;
                 return StripHtmlText(obj[chosen]?.ToString() ?? "");
             }
 
