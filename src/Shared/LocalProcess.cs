@@ -35,17 +35,9 @@ namespace TiaMcp.Shared
                 if (!ChildProcessInput.Start(process)) throw new InvalidOperationException("Process did not start.");
                 var stdoutTask = Drain(process.StandardOutput, stdout, maxOutputCharacters);
                 var stderrTask = Drain(process.StandardError, stderr, maxOutputCharacters);
-#if NETFRAMEWORK
-                // Framework Process.Dispose/Close only nulls the stream fields, so leaving
-                // its original writer untouched cannot flush it during process cleanup.
-                using (var stdin = new StreamWriter(process.StandardInput.BaseStream, new UTF8Encoding(false)))
-#else
-                using (var stdin = process.StandardInput)
-#endif
-                {
-                    stdin.AutoFlush = false;
-                    if (input != null) await stdin.WriteAsync(input).ConfigureAwait(false);
-                }
+                // stdin is written beside the exit wait, so the timeout counts from process start and a child that
+                // never reads cannot block the caller; one that exits early reports its own exit code and stderr.
+                var stdinTask = Task.Run(() => WriteInput(process, input));
                 bool finished = await Task.Run(() => process.WaitForExit(timeoutSeconds * 1000)).ConfigureAwait(false);
                 if (!finished)
                 {
@@ -61,9 +53,29 @@ namespace TiaMcp.Shared
                     if (!process.HasExited) process.Kill();
                 }
                 process.WaitForExit();
+                await stdinTask.ConfigureAwait(false);
                 bool[] truncated = await Task.WhenAll(stdoutTask, stderrTask).ConfigureAwait(false);
                 return new LocalProcessResult(process.ExitCode, !finished, stdout.ToString(), stderr.ToString(), truncated.Any(t => t));
             }
+        }
+
+        private static void WriteInput(Process process, string input)
+        {
+            try
+            {
+#if NETFRAMEWORK
+                // Framework Process.Dispose/Close only nulls the stream fields, so leaving
+                // its original writer untouched cannot flush it during process cleanup.
+                using (var stdin = new StreamWriter(process.StandardInput.BaseStream, new UTF8Encoding(false)))
+#else
+                using (var stdin = process.StandardInput)
+#endif
+                {
+                    stdin.AutoFlush = false;
+                    if (input != null) stdin.Write(input);
+                }
+            }
+            catch (IOException) /* swallow(teardown): a broken pipe means the child stopped reading; its exit code and stderr say why */ { }
         }
 
         private static async Task<bool> Drain(StreamReader reader, StringBuilder result, int limit)

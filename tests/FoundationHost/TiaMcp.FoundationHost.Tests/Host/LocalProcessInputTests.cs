@@ -1,0 +1,130 @@
+using System.Diagnostics;
+using TiaMcp.Engine.Tests.Shared;
+using Xunit;
+
+// GIT-SAFE-1 item 4: stdin is written beside the exit wait. The child is this test executable in --local-process-fixture mode.
+public sealed class LocalProcessInputTests
+{
+    private const int ExitCode = 23;
+    private static readonly string Input = new('x', 1024 * 1024);
+
+    [Fact]
+    public async Task Child_that_exits_before_reading_reports_its_exit_code_and_stderr()
+    {
+        string directory = TempDirectory();
+        try
+        {
+            var result = await TiaMcp.Shared.LocalProcess.Run(Fixture, new[] { "--local-process-fixture", "exit" }, directory, Input, 60);
+            Assert.False(result.TimedOut);
+            Assert.True(result.ExitCode == ExitCode, FixtureExit.Describe(result.ExitCode, result.Stderr));
+            Assert.Contains("fixture exits without reading stdin", result.Stderr);
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [Fact]
+    public async Task Child_that_never_reads_times_out_and_its_process_tree_is_stopped()
+    {
+        string directory = TempDirectory();
+        try
+        {
+            const int timeoutSeconds = 3;
+            var watch = Stopwatch.StartNew();
+            var run = TiaMcp.Shared.LocalProcess.Run(Fixture, new[] { "--local-process-fixture", "hold", directory }, directory, Input,
+                timeoutSeconds);
+            var settled = await Task.WhenAny(run, Task.Delay(TimeSpan.FromSeconds(timeoutSeconds + 5)));
+            watch.Stop();
+            Assert.True(settled == run, "LocalProcess.Run did not return within the timeout plus five seconds.");
+            var result = await run;
+            Assert.True(result.TimedOut, FixtureExit.Describe(result.ExitCode, result.Stderr));
+            int child = ProcessId(directory, "child.pid");
+            int grandchild = ProcessId(directory, "grandchild.pid");
+            Assert.Contains("grandchild " + grandchild, result.Stdout);
+            Assert.True(Gone(child), "The timed-out child " + child + " is still running.");
+            Assert.True(Gone(grandchild), "The grandchild " + grandchild + " of the timed-out child is still running.");
+        }
+        finally
+        {
+            StopLeftovers(directory);
+            Directory.Delete(directory, true);
+        }
+    }
+
+    internal static int RunFixture(string[] args)
+    {
+        if (args[1] == "exit")
+        {
+            Console.Error.WriteLine("fixture exits without reading stdin");
+            return ExitCode;
+        }
+        if (args[1] == "hold")
+        {
+            File.WriteAllText(Path.Combine(args[2], "child.pid"), Environment.ProcessId.ToString());
+            var start = new ProcessStartInfo(Fixture) { UseShellExecute = false, CreateNoWindow = true };
+            start.ArgumentList.Add("--local-process-fixture"); start.ArgumentList.Add("sleep");
+            using var grandchild = Process.Start(start)!;
+            File.WriteAllText(Path.Combine(args[2], "grandchild.pid"), grandchild.Id.ToString());
+            Console.WriteLine("grandchild " + grandchild.Id);
+            Console.Out.Flush();
+        }
+        // Neither the child nor the grandchild reads stdin; the runner must stop both at its timeout.
+        Thread.Sleep(TimeSpan.FromSeconds(60));
+        return 0;
+    }
+
+    private static string Fixture => Path.ChangeExtension(typeof(LocalProcessInputTests).Assembly.Location, ".exe");
+
+    private static string TempDirectory()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "local-process-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        return directory;
+    }
+
+    private static int ProcessId(string directory, string name)
+    {
+        string file = Path.Combine(directory, name);
+        Assert.True(File.Exists(file), "The fixture did not record " + name + " before the timeout; it may not have started.");
+        Assert.True(int.TryParse(File.ReadAllText(file), out int pid), name + " does not hold a process id.");
+        return pid;
+    }
+
+    private static bool Gone(int pid)
+    {
+        var deadline = Stopwatch.StartNew();
+        while (deadline.Elapsed < TimeSpan.FromSeconds(5))
+        {
+            if (Running(pid) == null) return true;
+            Thread.Sleep(100);
+        }
+        return false;
+    }
+
+    // Only a process that is still this test executable is ours to stop after a failed run.
+    private static Process? Running(int pid)
+    {
+        try
+        {
+            var process = Process.GetProcessById(pid);
+            if (!process.HasExited && string.Equals(process.MainModule?.FileName, Fixture, StringComparison.OrdinalIgnoreCase)) return process;
+            process.Dispose();
+        }
+        catch (ArgumentException) { }
+        catch (InvalidOperationException) { }
+        catch (System.ComponentModel.Win32Exception) { }
+        return null;
+    }
+
+    private static void StopLeftovers(string directory)
+    {
+        foreach (string name in new[] { "grandchild.pid", "child.pid" })
+        {
+            string file = Path.Combine(directory, name);
+            if (!File.Exists(file) || !int.TryParse(File.ReadAllText(file), out int pid)) continue;
+            using var process = Running(pid);
+            if (process == null) continue;
+            process.Kill();
+            process.WaitForExit(5000);
+        }
+    }
+}

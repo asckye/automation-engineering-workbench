@@ -73,6 +73,7 @@ internal static class Program
         }
         if (args.FirstOrDefault() == "--bridge-pool-probe") return SharedWorkerRegressionTests.RunBridgePoolProbeAsync(args[1]).GetAwaiter().GetResult();
         if (args.FirstOrDefault() == "--process-lease-fixture") return FoundationProcessLeaseTests.RunFixture(args);
+        if (args.FirstOrDefault() == "--local-process-fixture") return LocalProcessInputTests.RunFixture(args);
         if (args.Contains("--native-session")) return EngineSessionFixture.Run(args);
         Console.Error
             .WriteLine("Use dotnet run --project eng/release -- test-suites -Suite foundation or -Suite foundation-api, or dotnet test on this " +
