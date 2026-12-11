@@ -96,6 +96,16 @@ public sealed class PlcStateMachineTests : IDisposable
     }
 
     [Fact]
+    public void Computed_targets_in_a_multi_state_machine_leave_no_entry_list_unchanged()
+    {
+        Body("CASE #state OF\n0: IF #start THEN #state := #state + 10; END_IF;\n10: IF #done THEN #state := #state + 10; END_IF;\n20: #state := 0;\nEND_CASE;");
+        var row = Row(Query());
+        Assert.Equal(2, (int?)row["unresolvedTransitions"]);
+        Assert.Equal("[\"10\",\"20\"]", row["noEntry"]!.ToJsonString());
+        Assert.Empty(row["noExit"]!.AsArray());
+    }
+
+    [Fact]
     public void Only_innermost_matching_case_owns_a_jump_and_repeated_edges_keep_their_first_line()
     {
         Body("""

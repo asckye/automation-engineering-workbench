@@ -93,6 +93,39 @@ public sealed class LibraryBlockComparisonTests : IDisposable
         Assert.DoesNotContain(result["notRun"]!.AsArray(), r => ((string?)r!["part"])!.StartsWith("stateMachines", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData("#step + 10")]
+    [InlineData("#next")]
+    public void Computed_step_targets_do_not_report_dead_steps(string target)
+    {
+        string body = "CASE #step OF\n  0:  IF #start THEN #step := " + target + "; END_IF;\n  10: IF #done THEN #step := #step + 10; END_IF;\n"
+            + "  20: #step := 0;\nEND_CASE;";
+        var result = Compare(Valve, Write("FB_Computed.scl", ComputedBlock(body)), "");
+        var machine = Assert.Single(result["stateMachines"]!["block"]!.AsArray())!;
+        Assert.Equal("[]", machine["deadSteps"]!.ToJsonString());
+        Assert.Equal(2, (int)machine["unresolvedTransitions"]!);
+        Assert.Empty(Items(result, "compare-dead-step"));
+        var unknown = Assert.Single(Items(result, "compare-dead-step-unknown"));
+        Assert.Equal("info", (string?)unknown["severity"]);
+        Assert.Equal("DA", (string?)unknown["domain"]);
+        Assert.Contains("2 transition(s) of step have a computed target", (string?)unknown["message"]);
+    }
+
+    [Fact]
+    public void Literal_and_computed_targets_mixed_report_no_dead_steps()
+    {
+        string body = "CASE #step OF\n  0:  #step := 10;\n  10: IF #done THEN #step := #next; END_IF;\n  20: #step := 0;\nEND_CASE;";
+        var result = Compare(Valve, Write("FB_Mixed.scl", ComputedBlock(body)), "");
+        var machine = Assert.Single(result["stateMachines"]!["block"]!.AsArray())!;
+        Assert.Equal("[]", machine["deadSteps"]!.ToJsonString());
+        Assert.Equal(1, (int)machine["unresolvedTransitions"]!);
+        Assert.Empty(Items(result, "compare-dead-step"));
+        Assert.Single(Items(result, "compare-dead-step-unknown"));
+    }
+
+    private static string ComputedBlock(string body) => "FUNCTION_BLOCK \"FB_Valve2Pos\"\nVERSION : 0.1\nVAR_INPUT\n    start : Bool;\n    done : Bool;\n"
+        + "    next : Int;\nEND_VAR\nVAR\n    step : Int;\nEND_VAR\nBEGIN\n" + body + "\nEND_FUNCTION_BLOCK\n";
+
     [Fact]
     public void Guideline_hints_join_the_improvement_points()
     {

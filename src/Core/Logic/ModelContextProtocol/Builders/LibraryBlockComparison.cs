@@ -467,7 +467,9 @@ namespace TiaMcp.Logic.ModelContextProtocol
             {
                 var targets = row["undefinedTargets"]!.AsArray().Select(t => t!["value"]!).ToList();
                 var undefined = new HashSet<string>(targets.Select(Text), StringComparer.Ordinal);
-                var deadSteps = row["noEntry"]!.AsArray().Select(s => (string)s!).ToList();
+                // A computed target can reach any state, so no state is provably unreachable.
+                var deadSteps = row["unresolvedTransitions"]!.GetValue<int>() > 0 ? new List<string>()
+                    : row["noEntry"]!.AsArray().Select(s => (string)s!).ToList();
                 var deadEnds = row["noExit"]!.AsArray().Select(s => (string)s!).Where(s => !undefined.Contains(s)).ToList();
                 truncated |= deadSteps.Count > MaxListEntries || deadEnds.Count > MaxListEntries || targets.Count > MaxListEntries;
                 machines.Add(new JsonObject { ["variable"] = row["variable"]!.DeepClone(), ["network"] = row["network"]?.DeepClone(),
@@ -487,6 +489,10 @@ namespace TiaMcp.Logic.ModelContextProtocol
         private static IEnumerable<JsonObject> MachineItems(JsonObject machine)
         {
             string variable = (string)machine["variable"]!;
+            int unresolved = machine["unresolvedTransitions"]!.GetValue<int>();
+            if (unresolved > 0)
+                yield return Item("compare-dead-step-unknown", "DA", "info", null, variable, unresolved + " transition(s) of " + variable
+                    + " have a computed target; unreachable steps cannot be determined.");
             foreach (var state in machine["deadSteps"]!.AsArray().Select(s => (string)s!))
                 yield return Item("compare-dead-step", "DA", "warning", "DA009", variable, "State " + state + " of " + variable + " is never entered. "
                     + "Remove it or add the transition that reaches it.");
