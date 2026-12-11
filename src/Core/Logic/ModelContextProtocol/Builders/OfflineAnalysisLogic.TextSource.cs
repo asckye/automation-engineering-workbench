@@ -300,7 +300,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
         internal static string Opener(BlockComment comment) => comment == BlockComment.Slash ? "/*" : "(*";
         internal static string Closer(BlockComment comment) => comment == BlockComment.Slash ? "*/" : "*)";
 
-        // Splits a source line into code and comment parts; handles //, multi-line (* *) and /* */ and skips string literals.
+        // Splits a source line into code and comment parts; handles //, multi-line (* *) and, in SCL, /* */ and skips string literals.
         public static string StripComments(string line, ref BlockComment blockComment, out string comment) =>
             StripComments(line, ref blockComment, out comment, simaticSd: false);
 
@@ -335,7 +335,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
                 }
                 if (c == '/' && i + 1 < line.Length && line[i + 1] == '/') { commentText.Append(line, i + 2, line.Length - i - 2); break; }
                 if (c == '(' && i + 1 < line.Length && line[i + 1] == '*') { blockComment = BlockComment.Paren; i += 2; continue; }
-                if (c == '/' && i + 1 < line.Length && line[i + 1] == '*') { blockComment = BlockComment.Slash; i += 2; continue; }
+                if (!simaticSd && c == '/' && i + 1 < line.Length && line[i + 1] == '*') { blockComment = BlockComment.Slash; i += 2; continue; }
                 code.Append(c); i++;
             }
             comment = commentText.ToString();
@@ -354,9 +354,10 @@ namespace TiaMcp.Logic.ModelContextProtocol
             foreach (var line in codeLines)
             {
                 if (RegionTitleStart(line) >= 0) continue; // REGION and its free-text title open or close nothing that nests
-                depth += NestOpenRegex.Matches(line).Count;
+                var code = PlcDocumentationLogic.StripStrings(line); // keywords inside '...' and "..." do not nest
+                depth += NestOpenRegex.Matches(code).Count;
                 if (depth > max) max = depth;
-                depth -= NestCloseRegex.Matches(line).Count;
+                depth -= NestCloseRegex.Matches(code).Count;
                 if (depth < 0) depth = 0;
             }
             return max;

@@ -112,12 +112,49 @@ public sealed class SclLexicalScanTests : IDisposable
     public void Dollar_quote_does_not_end_a_string()
     {
         Assert.Empty(Errors(Block(DollarEscapes)));
-        // Nesting depth counts keywords in code lines; a "$'" must not open a (* comment that hides END_IF.
+        Assert.Equal(1, Nesting(DollarEscapes));
+        // A "$'" must not open a (* comment that hides END_IF.
         Assert.Equal(1, Nesting("""
                 IF #running THEN #msg := 'x$'(* y'; END_IF;
                 #count := 0; (* note *)
                 IF #running THEN #count := 1; END_IF;
             """));
+    }
+
+    [Fact]
+    public void Keywords_inside_string_literals_do_not_nest()
+    {
+        Assert.Equal(1, OfflineAnalysisLogic.MaxNesting(new[]
+        {
+            "#msg := 'IF time';", "#count := \"FOR data\".WHILE_x;", "#msg := 'Don$'t CASE';", "IF #running THEN", "END_IF;",
+        }));
+    }
+
+    [Fact]
+    public void Region_titles_are_free_text_for_brackets_and_empty_statements()
+    {
+        var findings = PlcDocumentationLogic.LintScl(Block("""
+                REGION Motor (left
+                    #count := 1;
+                END_REGION
+                REGION Wait;; then [go
+                    #count := 2;
+                END_REGION
+            """));
+        Assert.DoesNotContain(findings, f => f.Rule is "SCL002" or "SCL009" || f.Severity == "error");
+    }
+
+    [Fact]
+    public void Stl_and_simatic_sd_text_keep_slash_star_as_code()
+    {
+        var state = OfflineAnalysisLogic.BlockComment.None;
+        var code = OfflineAnalysisLogic.StripComments("L 1 /* x", ref state, out var comment, simaticSd: true);
+        Assert.Equal(("L 1 /* x", OfflineAnalysisLogic.BlockComment.None, ""), (code, state, comment));
+        Assert.Equal("T MW 10 */", OfflineAnalysisLogic.StripComments("T MW 10 */", ref state, out _, simaticSd: true));
+        Assert.Equal("L 1 ", OfflineAnalysisLogic.StripComments("L 1 (* x *)", ref state, out comment, simaticSd: true));
+        Assert.Equal((OfflineAnalysisLogic.BlockComment.None, " x  "), (state, comment));
+        Assert.Equal("L 1 ", OfflineAnalysisLogic.StripComments("L 1 /* x", ref state, out _));
+        Assert.Equal(OfflineAnalysisLogic.BlockComment.Slash, state);
     }
 
     [Fact]

@@ -83,8 +83,11 @@ namespace TiaMcp.Logic.ModelContextProtocol
                             Add("SCL010", "info", lineNo, "Annotation marker '" + marker + "' in comment.", comment.Trim()); break; }
                 var code = StripStrings(stripped);
                 if (code.Trim().Length == 0) continue;
+                // A REGION title is free text: brackets, ';;' and keywords in it are not code.
+                var titleStart = OfflineAnalysisLogic.RegionTitleStart(code);
+                var scanned = titleStart >= 0 ? code.Substring(0, titleStart) : code;
 
-                foreach (var ch in code)
+                foreach (var ch in scanned)
                 {
                     if (ch == '(') { if (paren == 0) parenLine = lineNo; paren++; }
                     else if (ch == ')') {
@@ -93,12 +96,11 @@ namespace TiaMcp.Logic.ModelContextProtocol
                     else if (ch == ']') {
                         bracket--; if (bracket < 0) { Add("SCL002", "error", lineNo, "Closing ']' without opening bracket.", raw.Trim()); bracket = 0; } }
                 }
-                if (code.Contains(";;")) Add("SCL009", "info", lineNo, "Empty statement ';;'.", raw.Trim());
+                if (scanned.Contains(";;")) Add("SCL009", "info", lineNo, "Empty statement ';;'.", raw.Trim());
 
                 var words = WordRegex.Matches(code).Cast<Match>().Select(m => m.Value).ToList();
                 var firstWord = words.Count > 0 ? words[0].ToUpperInvariant() : "";
-                // A REGION title is free text: only the REGION keyword itself opens a block.
-                foreach (var w in OfflineAnalysisLogic.RegionTitleStart(code) >= 0 ? words.Take(1) : words)
+                foreach (var w in titleStart >= 0 ? words.Take(1) : words)
                 {
                     var upper = w.ToUpperInvariant();
                     if (upper == "GOTO") Add("SCL005", "warning", lineNo, "GOTO makes control flow hard to review; prefer structured statements.", raw.Trim());
