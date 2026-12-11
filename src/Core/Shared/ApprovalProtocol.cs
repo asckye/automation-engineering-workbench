@@ -179,6 +179,9 @@ namespace TiaMcp.Shared
         internal const string OnlineWriteSecretTextMessage
             = "An approved online write shows every item; a value contains text equal to a secret parameter and cannot be shown "
                 + "— change the value or the secret.";
+        internal const string OnlineWriteMaskedNameMessage
+            = "An approved online write shows every value in full; a value under a name that reads like a credential would be masked on "
+                + "the card — rename the field, or pass the credential in the tool's credential parameter.";
         internal const string OnlineWriteLongValueMessage
             = "An approved online write shows every value in full; a value longer than 4096 characters, or under a name ending in content, "
                 + "text or base64, cannot be shown — shorten the value or split the call.";
@@ -221,7 +224,7 @@ namespace TiaMcp.Shared
             // Masked values get no hash: a short secret's hash is guessable. Every online-write card states how many values it
             // hides; the marker also tells the Workbench that the host alone decides what this card masks.
             if (IsOnlineWrite(tool) && SanitizedArguments(original, namedValues: false) is { } sanitized)
-                display[MaskedKey] = MaskedValues(original, sanitized, namedValues: false).Credentials;
+                display[MaskedKey] = MaskedValues(tool, original, sanitized).Credentials;
             if (Encoding.UTF8.GetByteCount(display.ToJsonString()) > DisplayBytes)
             {
                 display = references.Length == 0 ? new JsonObject()
@@ -233,41 +236,45 @@ namespace TiaMcp.Shared
             return display;
         }
 
-        // Compares each value with its sanitised form. A changed value that now shows the mask was hidden: counted when its
-        // field is masked by name, otherwise reported by its top-level parameter. Reformatted embedded JSON shows no mask.
-        // SecretText says the reported value was masked because it contains the text of a masked parameter.
-        private static (int Credentials, string? Unseen, bool SecretText) MaskedValues(JsonObject original, JsonObject sanitized, bool namedValues)
+        // Online-write cards only. Compares each value with its sanitised form. A changed value that now shows the mask was hidden:
+        // counted when it is one of the tool's declared credential parameters, otherwise reported by its top-level parameter.
+        // NameMasked says the reported value was masked because its own or an enclosing field name reads like a credential;
+        // SecretText says it was masked because it contains the text of a masked credential parameter. Reformatted embedded JSON
+        // shows no mask.
+        private static (int Credentials, string? Unseen, bool NameMasked, bool SecretText) MaskedValues(string tool, JsonObject original,
+            JsonObject sanitized)
         {
-            var leaves = new List<(JsonNode? Before, string Text, bool Credential, string Parameter)>();
-            void Walk(JsonNode? before, JsonNode? after, bool credential, bool argumentObject, string parameter)
+            var leaves = new List<(JsonNode? Before, bool Credential, bool ByName, string Parameter)>();
+            void Walk(JsonNode? before, JsonNode? after, bool credential, bool byName, bool argumentObject, string parameter)
             {
                 if (before is JsonObject fields && after is JsonObject shownFields)
                 {
                     foreach (var pair in fields)
-                        Walk(pair.Value, shownFields[pair.Key],
-                            credential || ApprovalDisplayPayload.ApprovalCredentialField(fields, pair.Key, argumentObject, namedValues),
+                        Walk(pair.Value, shownFields[pair.Key], credential,
+                            byName || ApprovalDisplayPayload.ApprovalCredentialField(fields, pair.Key, argumentObject, namedValues: false),
                             pair.Key.Equals("arguments", StringComparison.OrdinalIgnoreCase), parameter);
                     return;
                 }
                 if (before is JsonArray items && after is JsonArray shownItems && items.Count == shownItems.Count)
                 {
-                    for (int i = 0; i < items.Count; i++) Walk(items[i], shownItems[i], credential, false, parameter);
+                    for (int i = 0; i < items.Count; i++) Walk(items[i], shownItems[i], credential, byName, false, parameter);
                     return;
                 }
                 if (JsonNode.DeepEquals(before, after)) return;
                 if (after is JsonValue value && value.TryGetValue<string>(out var text)
                     && text.IndexOf(ApprovalDisplayPayload.Hidden, StringComparison.Ordinal) >= 0)
-                    leaves.Add((before, text, credential, parameter));
+                    leaves.Add((before, credential, byName, parameter));
             }
             foreach (var pair in original)
-                Walk(pair.Value, sanitized[pair.Key], ApprovalDisplayPayload.ApprovalCredentialField(original, pair.Key, true, namedValues),
+                Walk(pair.Value, sanitized[pair.Key], CredentialParameters.IsCredential(tool, pair.Key),
+                    ApprovalDisplayPayload.ApprovalCredentialField(original, pair.Key, true, namedValues: false),
                     pair.Key.Equals("arguments", StringComparison.OrdinalIgnoreCase), pair.Key);
             var secrets = leaves.Where(leaf => leaf.Credential && leaf.Before is JsonValue secret && secret.TryGetValue<string>(out var s) && s.Length != 0)
                 .Select(leaf => (string)leaf.Before!).ToArray();
             var unseen = leaves.FirstOrDefault(leaf => !leaf.Credential);
             bool secretText = unseen.Parameter != null && unseen.Before is JsonValue raw && raw.TryGetValue<string>(out var rawText)
                 && secrets.Any(secret => rawText.IndexOf(secret, StringComparison.Ordinal) >= 0);
-            return (leaves.Count(leaf => leaf.Credential), unseen.Parameter, secretText);
+            return (leaves.Count(leaf => leaf.Credential), unseen.Parameter, unseen.ByName, secretText);
         }
 
         // An online-write card lists every item it approves and shows every value in full. Returns the parameter the card cannot show
@@ -290,9 +297,10 @@ namespace TiaMcp.Shared
                 if (Summarised(args[pair.Key], pair.Value, pair.Key)
                     && !(outputs ??= ApprovalOutputTargets.Normalize(tool, args)).Any(output => output.Key == pair.Key))
                     return (pair.Key, OnlineWriteLongValueMessage);
-            // The approver never approves an online write value the card hides; only fields masked by name stay hidden.
-            if (MaskedValues(args, shown, namedValues: false) is { Unseen: { } unseen } masked)
-                return (unseen, masked.SecretText ? OnlineWriteSecretTextMessage : OnlineWriteUnavailableMessage);
+            // The approver never approves an online write value the card hides; only the tool's declared credential parameters stay hidden.
+            if (MaskedValues(tool, args, shown) is { Unseen: { } unseen } masked)
+                return (unseen, masked.NameMasked ? OnlineWriteMaskedNameMessage
+                    : masked.SecretText ? OnlineWriteSecretTextMessage : OnlineWriteUnavailableMessage);
             string largest = shown.OrderByDescending(pair => pair.Value?.ToJsonString().Length ?? 0).Select(pair => pair.Key).FirstOrDefault() ?? first;
             var card = Card(tool, args, References(tool, args), outputs ?? ApprovalOutputTargets.Normalize(tool, args));
             if (card["displayUnavailable"] != null) return (first, OnlineWriteUnavailableMessage);

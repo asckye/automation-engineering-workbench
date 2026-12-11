@@ -105,6 +105,38 @@ namespace TiaMcp.Engine.Tests
             Assert.Equal(CallJournalPayload.Hidden, (string?)JsonNode.Parse(CallJournalPayload.Sanitize(writes.ToJsonString()))!["writes"]![0]!["value"]);
         }
 
+        [Fact]
+        public void Online_write_field_named_like_a_credential_is_refused_not_hidden()
+        {
+            var pipe = new JsonObject { ["confirmWrite"] = true, ["dryRun"] = false, ["request"] = new JsonObject { ["message"] = "SetAlarmState",
+                ["params"] = new JsonObject { ["AlarmPassword"] = 1 } } };
+            Assert.Equal(("request", PendingApproval.OnlineWriteMaskedNameMessage), PendingApproval.OnlineWriteDisplayRefusal("InvokeUnifiedOpenPipe", pipe));
+            var web = Writes(1);
+            web["writes"]![0]!["apiKey"] = "x";
+            Assert.Equal(("writes", PendingApproval.OnlineWriteMaskedNameMessage), PendingApproval.OnlineWriteDisplayRefusal("WritePlcWebVars", web));
+            // A credential-named parameter the tool does not declare is refused as well.
+            var runtime = Writes(1);
+            runtime["password"] = "x";
+            Assert.Equal(("password", PendingApproval.OnlineWriteMaskedNameMessage),
+                PendingApproval.OnlineWriteDisplayRefusal("WriteUnifiedRuntimeTags", runtime));
+        }
+
+        [Fact]
+        public void Declared_credential_parameters_stay_masked_and_allowed()
+        {
+            var args = new JsonObject { ["softwarePath"] = "PLC_1", ["targetIpAddress"] = "192.168.0.1", ["confirmDownload"] = true,
+                ["password"] = "p-1", ["moduleAccessPassword"] = "p-2", ["blockBindingPassword"] = "p-3", ["masterSecretPassword"] = "p-4" };
+            Assert.Null(PendingApproval.OnlineWriteDisplayRefusal("DownloadPlc", args));
+            var card = Card("DownloadPlc", args);
+            foreach (string name in new[] { "password", "moduleAccessPassword", "blockBindingPassword", "masterSecretPassword" })
+                Assert.Equal(CallJournalPayload.Hidden, (string?)card[name]);
+            Assert.Equal(4, (int)card["$masked"]!);
+            var web = Writes(1);
+            web["password"] = "p-1";
+            Assert.Null(PendingApproval.OnlineWriteDisplayRefusal("WritePlcWebVars", web));
+            Assert.Equal(1, (int)Card("WritePlcWebVars", web)["$masked"]!);
+        }
+
         private static JsonObject Tags(string tool, params (string Name, JsonNode Value)[] tags)
         {
             var items = new JsonArray(tags.Select(tag => (JsonNode)new JsonObject { ["name"] = tag.Name, ["value"] = tag.Value }).ToArray());
