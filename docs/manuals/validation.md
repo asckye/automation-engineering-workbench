@@ -1,6 +1,6 @@
 # 验证
 
-状态：现行 · 最后核对：2026-12-05，基线 `5beb7961`
+状态：现行 · 最后核对：2026-12-11，基线 `befcf0f0e`
 
 本文规定合并检查、发布前完整检查和发布后真机验证的职责，依据 [ADR 0031](../standards/decisions/0031-release-path.md)。
 
@@ -8,7 +8,7 @@
 
 维护者于 2026-11-16 决定：新增源码行不得超过 160 字符；修改行只有在超过 160 字符，且旧行未超限或比旧行更长时才失败。同一差异块的新旧行数相等时按位置配对，否则每个新行与该块最长的删除行比较；没有删除行时按新增行处理。每次 `merge-check` 运行 `wrap-long-lines -Check -Base master`（指定 `-Base` 时复用该基准），只检查相对 merge-base 的新增、修改行，包括未跟踪源码，纯重命名不计入。对改动的文件运行 `dotnet run --project eng/release -- wrap-long-lines -Path <file>` 整理长行；生成文件和源码表格不计入门禁；行级例外只在内存中格式化后仍有超限片段，且这些片段均属于格式器报告的保留例外时豁免，命令输出列出排除范围，日志位于 `bin-build/merge-check/suites/pipeline/`。
 
-合并门 `merge-check` 使用普通 `dotnet build` 和 `dotnet test` 构建、测试受影响的项目，再检查生成内容和仓库规则。FAST-GATE 目标约 10 分钟；2026-11-05 宽范围改动实测 731 秒（约 12 分钟），优化前约 21 分钟。从仓库根目录运行以下命令。
+合并门 `merge-check` 使用普通 `dotnet build` 和 `dotnet test` 构建、测试受影响的项目，再检查生成内容和仓库规则。2026-12-02 至 12-10 通过的宽范围合并门中位数 1374 秒（约 23 分钟）；2026-12-11 在 master `befcf0f0e` 上 `-All` 实测 1220 秒，其中构建 115 秒、套件阶段 972 秒（`foundation-api` 577 秒）、套件后的 `studio-gui` 395 秒（输入分片 235 秒）。从仓库根目录运行以下命令。
 
 ```powershell
 dotnet run --project eng/release -- merge-check
@@ -24,7 +24,11 @@ MSBuild 项目求值、worker 隔离和适配器验证每次调用限时 5 分�
 
 命令按 merge-base、工作树和未跟踪文件选择普通构建与完整注册套件。`-DryRun` 显示路径选择原因，`-All` 选择全集。合并门不读取证据或结果缓存。Foundation 的共享计时历史来自主 checkout 的 `bin-build/check-timings`，只决定分片分配，未知测试回退到哈希分桶，数量仍由合并后的 TRX 判定并拒绝重复测试。其他分片调用可通过 `-TimingHistory <目录>` 指定历史，默认使用当前 worktree。Foundation 分片保留注册总数门槛和派生子集自己的门槛。只有纯 `src/FoundationHost/`、`src/Logic/` 命中可以按 D1 不选 GUI。
 
-构建完成后，适配器输入、worker 隔离与 updater 并行执行，随后单独执行原生诊断，避免其 Python 进程与 updater 的捆绑进程探测重叠。全部结束后启动套件池，Foundation 优先入池。池结束后执行独占作业，再让 GUI 与两组传输检查并行。GUI 使用四个分片进程，每个测试进程在当前窗口站中新建的独立桌面运行，子进程继承该桌面，不与用户桌面争抢键盘焦点。普通 `studio-gui` 及其派生套件以及会显示配置窗口的 `configuration-page` 执行也使用这一启动器；日志中的 `DESKTOP` 行记录桌面路径。创建桌面失败时作业直接失败，不回退到用户桌面；成功、失败及超时均清理本次进程树后关闭桌面。分片仍先独占运行鼠标和焦点敏感分片，再并行运行其余三个布局等分片，敏感分片失败后仍完整运行并汇总普通分片，Foundation 等其他套件的各通道继续并发。每个进程使用独立的 TEMP、数据根和审批配置，管道名称从分片独立的设置路径派生。GUI 合并后的 TRX 保留注册总数门槛及四个派生子集自己的门槛。日志、各作业耗时和带开始、结束偏移的 `timeline.tsv` 写在 `bin-build/merge-check/`，耗时随改动范围和主机负载变化。传输检查始终使用 `full` 档，每组最多并行检查 8 个版本，各版本先完成 stdio 再进入 HTTP。GUI 和各组传输的并发上限还受合并门的 `-MaxParallelism` 限制（设为 1 时串行检查），传输脚本单独调用时默认仍为 4。
+`tests/test-suites.json` 的改动若只是数量变化，计划保持窄范围：读取 merge-base 与工作树中的注册表，把两边每个条目顶层及 `platforms.<os>` 下的 `minimumPassed`、`maximumSkipped` 替换为占位值后，条目集合、顺序、键和其他值都相同，即为纯数量变化。此时只选数量变化的套件（原因 `tests/test-suites.json count (<套件>)`）和读取注册表的 `release-tool`，同一改动集中的其他路径照常按项目闭包映射；派生子集随其超集选择。新增或删除条目、改动过滤条件或其他字段、任一侧 JSON 无法解析时，仍按宽范围选择全集。`manifest/`、`content/reference/` 等规则六路径不在此列。
+
+不需要构建产物的检查与还原、构建同时启动：`check-repository -NoBinaries`、`wrap-long-lines -Check`、`check-loosening`、`check-dead-tool-references`、`generate-tool-counts -Check` 及计划选中的其他生成器 `-Check`（含 `generate-real-machine-status`），套件阶段不再重复运行。构建阶段结束后，若这些检查之一失败，或 `restore`、`build`、`restore-table`、`build-Adapter`、`build-Worker`、PLC 夹具还原与构建、文件程序构建失败，合并门不再启动套件和套件后作业，直接列出失败作业、日志路径及日志末尾，把本轮连同失败作业名写入 `merge-check-runs.jsonl` 并返回失败。所有计划（含 `-All`）都如此，没有关闭开关；通过的合并门耗时不变。
+
+构建完成后，适配器输入、worker 隔离与 updater 并行执行，随后单独执行原生诊断，避免其 Python 进程与 updater 的捆绑进程探测重叠。全部结束后启动套件池，Foundation 优先入池，`studio-gui` 的三个布局分片紧随其后入池。池结束后执行独占作业，再让 GUI 输入分片与两组传输检查并行。GUI 使用四个分片进程，每个测试进程在当前窗口站中新建的独立桌面运行，子进程继承该桌面，不与用户桌面争抢键盘焦点。普通 `studio-gui` 及其派生套件以及会显示配置窗口的 `configuration-page` 执行也使用这一启动器；日志中的 `DESKTOP` 行记录桌面路径。创建桌面失败时作业直接失败，不回退到用户桌面；成功、失败及超时均清理本次进程树后关闭桌面。合并门中 `studio-gui` 只做一次分片计划：三个布局分片在套件池中运行，鼠标和焦点敏感的输入分片作为套件后作业独占运行（2026-12-11 起布局先于输入，顺序与此前相反），输入分片结束后对四个 TRX 做一次合并与门槛判定并记录一次计时；布局分片失败仍算 `studio-gui` 失败。单独运行 `test-suites -Suite studio-gui` 时仍先独占运行输入分片，再并行运行布局分片，敏感分片失败后仍完整运行并汇总普通分片，Foundation 等其他套件的各通道继续并发。每个进程使用独立的 TEMP、数据根和审批配置，管道名称从分片独立的设置路径派生。GUI 合并后的 TRX 保留注册总数门槛及四个派生子集自己的门槛。日志、各作业耗时和带开始、结束偏移的 `timeline.tsv` 写在 `bin-build/merge-check/`，耗时随改动范围和主机负载变化。传输检查始终使用 `full` 档，每组最多并行检查 8 个版本，各版本先完成 stdio 再进入 HTTP。GUI 和各组传输的并发上限还受合并门的 `-MaxParallelism` 限制（设为 1 时串行检查），传输脚本单独调用时默认仍为 4。
 
 任一传输检查出现 WinError 10055 时，本轮失败并写入主 checkout 的 `bin-build/transport-parallelism-4.txt`。主 checkout 与共享计时历史使用同一个 `git rev-parse --path-format=absolute --git-common-dir` 定位结果，后续所有 worktree 的合并门将两组传输检查各限制为最多 4 个版本。该标记独立于任务 worktree 及每轮重建的日志目录。标记生效且本轮选择传输检查时，合并门输出一行提示，列出标记的完整路径及清除方式。维护者审查 socket 证据后，可删除提示中的文件以恢复 8 个版本。
 
@@ -49,8 +53,8 @@ dotnet test tests/WorkerChannel/TiaMcp.WorkerChannel.Tests/TiaMcp.WorkerChannel.
 
 | 检查 | 执行位置 | 选择条件 | 合并门成本 |
 |---|---|---|---|
-| `check-loosening -Base <ref>` | `merge-check` 的并行阶段，失败阻塞 | 所有非纯文档计划，包括 `-All` | 仅差异扫描，通常数秒 |
-| `complexity-report -Base <ref> -Output <file>` | 同一并行阶段，始终退出 0 | 同上；写入 `bin-build/merge-check/complexity-report.md` | 仅变更的 C# 文件，通常数秒 |
+| `check-loosening -Base <ref>` | `merge-check` 中与还原、构建同时运行，失败阻塞并在构建后停止 | 所有非纯文档计划，包括 `-All` | 仅差异扫描，通常数秒 |
+| `complexity-report -Base <ref> -Output <file>` | `merge-check` 的套件池，始终退出 0 | 同上；写入 `bin-build/merge-check/complexity-report.md` | 仅变更的 C# 文件，通常数秒 |
 | 57 条新增轻量安全规则 | 每次编译，由现有分析器棘轮判定 | 始终启用，保留原有 5 条安全规则 | 编译成本由主机测量 |
 | 38 条数据流规则 | `prepare` 构建，属性 `TiaSecurityAnalysisProfile=release` | 仅物理 `src/` 源文件，包含链接源文件 | 不增加合并门成本 |
 | `check-vulnerable-packages [-Output <file>]` | 完整 `prepare` 首步、独立 CI 工作流 | `-BuildOnly` 跳过；合并门不联网 | 不增加合并门成本 |
