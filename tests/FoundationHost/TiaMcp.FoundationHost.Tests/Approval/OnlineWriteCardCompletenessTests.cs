@@ -48,6 +48,25 @@ public sealed class OnlineWriteCardCompletenessTests
     }
 
     [Fact]
+    public async Task Forwarded_web_write_with_more_items_than_the_card_lists_is_refused_at_the_target()
+    {
+        await using var web = new LoopbackWebApi(false);
+        using var transport = new LoopbackTransport(web.Host);
+        using var targets = new OnlineTargetSettingsScope(null);
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        using var session = fixture.EnterSession();
+        using var cards = new CardRecorder();
+        var result = await fixture.Call("CallTool", new JsonObject { ["name"] = "WritePlcWebVars",
+            ["arguments"] = Arguments(web.Host, "fixture-password", 129, preview: false) });
+        var body = result.StructuredContent!;
+        Assert.Equal("INVALID_ARGUMENT", (string?)body["error"]?["code"]);
+        Assert.Equal("/writes", (string?)body["error"]?["details"]?["parameter"]);
+        Assert.Equal(PendingApproval.OnlineWriteItemsMessage, (string?)body["error"]?["message"]);
+        Assert.Empty(cards.Shown);
+        Assert.DoesNotContain("PlcProgram.Write", web.Methods);
+    }
+
+    [Fact]
     public async Task Web_write_preview_over_the_card_limit_still_runs()
     {
         await using var web = new LoopbackWebApi(false);

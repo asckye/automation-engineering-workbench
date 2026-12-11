@@ -222,8 +222,16 @@ namespace TiaMcp.Shared
             => Sanitize(json, boundedText, forDisplay, Sensitive, DisplayOptions);
 
         public static string SanitizeApprovalCard(string json, bool forDisplay = false)
-            => Sanitize(json, boundedText: true, forDisplay,
-                key => IsCredentialName(key) || key.Equals(SensitiveNames.PreviewTokenField, StringComparison.OrdinalIgnoreCase), DisplayOptions);
+            => Sanitize(json, boundedText: true, forDisplay, ApprovalSensitive, DisplayOptions);
+
+        private static bool ApprovalSensitive(string key)
+            => IsCredentialName(key) || key.Equals(SensitiveNames.PreviewTokenField, StringComparison.OrdinalIgnoreCase);
+
+        // The approval card masks this field because of its name: a credential name, a named secret's value, or a digest
+        // name in an argument object. Other masked values come from free-text redaction or unreadable embedded JSON.
+        public static bool ApprovalCredentialField(JsonObject parent, string key, bool argumentObject)
+            => MaskField(key, ApprovalSensitive, argumentObject)
+                || NamedSecret(parent, ApprovalSensitive) && key.Equals("value", StringComparison.OrdinalIgnoreCase);
 
         private static string Sanitize(string json, bool boundedText, bool forDisplay, Func<string, bool> sensitive, JsonSerializerOptions options)
         {

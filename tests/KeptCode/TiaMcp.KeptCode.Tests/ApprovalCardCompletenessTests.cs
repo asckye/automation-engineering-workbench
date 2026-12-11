@@ -16,7 +16,6 @@ namespace TiaMcp.Engine.Tests
         [InlineData("WritePlcWebVars", "writes")]
         [InlineData("WriteUnifiedRuntimeTags", "writes")]
         [InlineData("WritePlcSimAdvancedTags", "values")]
-        [InlineData("RunPlcSimAdvancedTestScenario", "steps")]
         public void Online_write_card_lists_every_item_up_to_the_limit_and_refuses_more(string tool, string parameter)
         {
             Assert.Null(PendingApproval.OnlineWriteDisplayRefusal(tool, Items(parameter, 128)));
@@ -70,21 +69,58 @@ namespace TiaMcp.Engine.Tests
         }
 
         [Fact]
-        public void Online_write_card_counts_masked_values_without_hashing_them()
+        public void Online_write_card_counts_masked_credential_fields_without_hashing_them()
+        {
+            var args = Items("writes", 2);
+            args["password"] = "plain-fixture-secret";
+            // Values the caller already wrote as the bullet are shown as they are and neither counted nor refused.
+            args["writes"]![1]!["value"] = "••••";
+            Assert.Null(PendingApproval.OnlineWriteDisplayRefusal("WritePlcWebVars", args));
+            var card = JsonNode.Parse(PendingApproval.Create("fixture", "21", "WritePlcWebVars", args.ToJsonString(), null, 30).ParametersJson)!;
+            Assert.Equal(1, (int)card["$masked"]!);
+            Assert.Equal("••••", (string?)card["writes"]![1]!["value"]);
+            string json = card.ToJsonString();
+            Assert.DoesNotContain("plain-fixture-secret", json, StringComparison.Ordinal);
+            Assert.DoesNotContain(PendingApproval.Hash("plain-fixture-secret"), json, StringComparison.Ordinal);
+            Assert.Null(JsonNode.Parse(PendingApproval.Create("fixture", "21", "WritePlcWebVars", Items("writes", 1).ToJsonString(), null, 30)
+                .ParametersJson)!["$masked"]);
+        }
+
+        [Theory]
+        [InlineData("{STOP••••")]
+        [InlineData("{STOP")]
+        [InlineData("note token: fixture-token-value")]
+        public void Online_write_value_the_card_would_mask_is_refused(string value)
         {
             var args = Items("writes", 1);
             args["password"] = "plain-fixture-secret";
-            args["writes"]![0]!["value"] = "note token: fixture-token-value";
-            var card = JsonNode.Parse(PendingApproval.Create("fixture", "21", "WritePlcWebVars", args.ToJsonString(), null, 30).ParametersJson)!;
-            Assert.Equal(2, (int)card["$masked"]!);
-            string json = card.ToJsonString();
-            foreach (string secret in new[] { "plain-fixture-secret", "fixture-token-value" })
-            {
-                Assert.DoesNotContain(secret, json, StringComparison.Ordinal);
-                Assert.DoesNotContain(PendingApproval.Hash(secret), json, StringComparison.Ordinal);
-            }
-            Assert.Null(JsonNode.Parse(PendingApproval.Create("fixture", "21", "WritePlcWebVars", Items("writes", 1).ToJsonString(), null, 30)
-                .ParametersJson)!["$masked"]);
+            args["writes"]![0]!["value"] = value;
+            Assert.Equal(("writes", PendingApproval.OnlineWriteUnavailableMessage), PendingApproval.OnlineWriteDisplayRefusal("WritePlcWebVars", args));
+        }
+
+        [Fact]
+        public void Long_name_shown_as_its_hash_keeps_a_caller_key_with_the_same_text()
+        {
+            string longName = new string('k', 129), hashed = PendingApproval.Hash(longName);
+            var args = new JsonObject { ["rows"] = new JsonObject { [longName] = "long", [hashed] = "literal" } };
+            var rows = JsonNode.Parse(PendingApproval.Create("fixture", "21", "WriteFixture", args.ToJsonString(), null, 30).ParametersJson)!["rows"]!;
+            Assert.Equal(new[] { "long", "literal" }, rows.AsObject().Select(pair => (string?)pair.Value));
+            Assert.Equal("long", (string?)rows[hashed]);
+            Assert.Equal("literal", (string?)rows[hashed + " [2]"]);
+        }
+
+        [Fact]
+        public void Simulator_scenario_steps_are_listed_up_to_the_limit()
+        {
+            JsonObject Scenario(int count) => new JsonObject { ["confirmRun"] = true, ["dryRun"] = false,
+                ["scenario"] = new JsonObject { ["instance"] = "OwnedFixture", ["mode"] = "default",
+                    ["steps"] = new JsonArray(Enumerable.Range(0, count).Select(i => (JsonNode)new JsonObject { ["waitMs"] = i }).ToArray()) } };
+            Assert.Null(PendingApproval.OnlineWriteDisplayRefusal("RunPlcSimAdvancedTestScenario", Scenario(128)));
+            var card = JsonNode.Parse(PendingApproval.Create("fixture", "21", "RunPlcSimAdvancedTestScenario", Scenario(128).ToJsonString(), null, 30)
+                .ParametersJson)!;
+            Assert.Equal(128, card["scenario"]!["steps"]!.AsArray().Count);
+            Assert.Equal(("scenario", PendingApproval.OnlineWriteItemsMessage),
+                PendingApproval.OnlineWriteDisplayRefusal("RunPlcSimAdvancedTestScenario", Scenario(129)));
         }
 
         [Fact]

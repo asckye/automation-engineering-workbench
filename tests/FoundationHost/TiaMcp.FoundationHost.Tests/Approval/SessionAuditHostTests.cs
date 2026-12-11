@@ -30,7 +30,51 @@ public sealed class SessionAuditHostTests
     [InlineData("note token: first", "note token: second")]
     [InlineData("{broken:first", "{broken:second")]
     public Task Changed_masked_text_is_refused_before_worker_dispatch(string approved, string changed)
-        => AssertTagWriteRefusedAfterChange("21", "OperatorNote", approved, changed);
+        => AssertConstantWriteRefusedAfterChange("21", approved, changed);
+
+    // An offline write: its card masks these values and still asks for approval. An online write whose card would hide a
+    // value is refused before any card (OnlineWriteCardCompletenessTests).
+    private static async Task AssertConstantWriteRefusedAfterChange(string release, string approved, string changed)
+    {
+        const string name = "CreatePlcUserConstant";
+        using var engine = new HardwareAddressingAdmissionTests.UnboundWorker();
+        using var session = new HardwareAddressingAdmissionTests.SessionFixture(engine, release);
+        using var worker = new ConstantWriteWorker();
+        var arguments = new Dictionary<string, JsonElement> { ["plc"] = JsonSerializer.SerializeToElement("PLC_1"),
+            ["table"] = JsonSerializer.SerializeToElement("T"), ["name"] = JsonSerializer.SerializeToElement("OperatorNote"),
+            ["dataType"] = JsonSerializer.SerializeToElement("String"), ["value"] = JsonSerializer.SerializeToElement(approved),
+            ["dryRun"] = JsonSerializer.SerializeToElement(false), ["confirm"] = JsonSerializer.SerializeToElement(true),
+            ["expectedProjectFile"] = JsonSerializer.SerializeToElement(ConstantWriteWorker.ProjectFile) };
+        var inner = new FoundationTool(FoundationTools.Definitions.Single(definition => definition.Name == name), worker);
+        int approvals = 0;
+        var tool = new FoundationV4Tool(inner, release, () => new ApprovalSettings(true, 30), (pending, _, _) =>
+        {
+            approvals++;
+            arguments["value"] = JsonSerializer.SerializeToElement(changed);
+            return Task.FromResult(new ApprovalOutcome(pending, false, null));
+        });
+        var request = new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, VersionControlAdmissionTests.ServerProxy>())
+        { Params = new() { Name = name, Arguments = arguments } };
+        var result = (await tool.InvokeAsync(request)).StructuredContent!;
+        Assert.Equal(1, approvals);
+        Assert.Equal("CONFIRMATION_REQUIRED", (string?)result["error"]?["code"]);
+        Assert.Equal("denied", (string?)result["error"]?["details"]?["reason"]);
+        Assert.Equal(1, worker.Previews);
+        Assert.Equal(0, worker.Writes);
+    }
+
+    private sealed class ConstantWriteWorker : IFoundationWorker
+    {
+        internal const string ProjectFile = "C:/Fixture.ap21";
+        internal int Previews, Writes;
+        public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
+        {
+            bool preview = (bool?)arguments["dryRun"] == true;
+            if (preview) Previews++; else if (arguments.ContainsKey("dryRun")) Writes++;
+            return Task.FromResult<JsonNode?>(new JsonObject { ["Executed"] = !preview, ["ProjectFile"] = ProjectFile });
+        }
+        public void Dispose() { }
+    }
 
     private static async Task AssertTagWriteRefusedAfterChange<T>(string release, string tag, T approved, T changed)
     {
