@@ -287,13 +287,14 @@ namespace TiaMcp.Logic.Runtime
                 case char c:
                     return expected.ToString() == c.ToString();
                 default:
-                    if (TryParseIntegerExpected(actual, expected.ToString(), out var parsed))
-                    {
-                        return Math.Abs(Convert.ToDecimal(actual, CultureInfo.InvariantCulture) - parsed) <= (decimal)Math.Max(tolerance, 0);
-                    }
                     if (decimal.TryParse(expected.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var em))
                     {
                         try { return Math.Abs(Convert.ToDecimal(actual, CultureInfo.InvariantCulture) - em) <= (decimal)Math.Max(tolerance, 0); }
+                        catch (OverflowException) /* swallow(parse-fallback): decimal overflow falls back to comparing the original value text */ { return actual.ToString() == expected.ToString(); }
+                    }
+                    if (TryParseIntegerExpected(actual, expected.ToString(), out var parsed))
+                    {
+                        try { return Math.Abs(Convert.ToDecimal(actual, CultureInfo.InvariantCulture) - parsed) <= (decimal)Math.Max(tolerance, 0); }
                         catch (OverflowException) /* swallow(parse-fallback): decimal overflow falls back to comparing the original value text */ { return actual.ToString() == expected.ToString(); }
                     }
                     return string.Equals(actual.ToString(), expected.ToString(), StringComparison.Ordinal);
