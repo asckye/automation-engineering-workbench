@@ -29,12 +29,14 @@ An MCP server and Windows desktop Workbench for Siemens TIA Portal Openness acro
 ## Five-layer industrial safety model
 
 1. **Preview-first human approval:** Write and online-write calls run a read-only preview precheck before queueing in the Workbench, re-verify inputs before dispatch, and log every decision in a hash-chained audit trail (`data/logs/audit`).
-2. **Optimistic concurrency guard:** Overwriting PLC blocks, UDTs, or tag tables rechecks target state before mutation and refuses with `PLAN_STALE` if someone modified the object since preview.
+2. **Optimistic concurrency guard:** Overwriting PLC blocks, UDTs, or tag tables rechecks target state before mutation and refuses with `PLAN_STALE` if someone modified the object since preview.²
 3. **Workbench-only secret references:** Pass `workbench:<name>` in supported credential parameters so the password is typed on the Workbench approval card and substituted at dispatch; it does not pass through the AI client, and logs keep only the reference.
 4. **Six-stage execution transparency:** Over 300 write tools report `meta.stages` (`write`, `readback`, `compile`, `save`, `download`, `behavior`) individually; an `OUTCOME_UNKNOWN` write is never replayed automatically—inspect the target state before retrying.
 5. **Physical PLC isolation:** Online writes require explicit IPv4 addresses (optionally limited by an IPv4 allowlist) and Workbench approval even when write approval is off; downloads to a physical PLC also require explicit physical-target confirmation.¹
 
 ¹ `RunPlcCompanionTool` runs a third-party tool that selects its own hosts; it always needs Workbench approval and is refused while an online-target list exists.
+
+² `SeedProjectFromReference` with `overwrite=true` does not recheck the state of the PLC types and blocks it replaces yet; its plan hash covers the arguments, the reference files and the bound project.
 
 ## Desktop Workbench and getting started
 

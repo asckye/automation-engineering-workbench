@@ -227,6 +227,7 @@
 
 - 覆盖导入在原生导入前导出被替换的对象作为恢复文件。应能备份的目标备份失败，或读不到目标状态时，覆盖在原生导入前拒绝（条件 `backup-unavailable`），消息列出每个对象和原因。
 - 只有已证明无法导出备份的目标仍然覆盖，并给出写明原因的 `BACKUP_SKIPPED` 警告：不一致的目标、有专有技术保护的目标，以及 V14 SP1 上只能导出接口的 SCL 目标。
+- 覆盖时要求同一调用预览的计划哈希，并在导入前复核目标状态（`PLAN_STALE`）：`ImportPlcBlock`、`ImportPlcType`、`ImportPlcTagTable`、`BuildAndImportPlcArtifact`；`ImportPlcBlockVerified` 以预览令牌绑定导出的块内容。`SeedProjectFromReference` 的 `overwrite=true` 暂不复核被替换的 PLC 类型和块的状态，其计划哈希只覆盖参数、参考文件和绑定的工程。
 - 实现：`src/Core/Shared/NativeExportPolicy.cs`、`src/Adapters/Native/Plc/PlcExchangeOperations.Software.cs`。
 - 测试：`tests/KeptCode/TiaMcp.KeptCode.Tests/ImportStagingTests.cs`。
 
