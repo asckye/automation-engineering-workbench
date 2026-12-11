@@ -47,6 +47,9 @@
 
 ### Fixed
 
+- The project page now draws LAD network wiring from the block export, including parallel contacts, comparisons and communication instructions. The block atlas leaves space for adjacent operands and places the `Chars_TO_Strg.STRG` output on the right. The logic summary includes independent terminal instructions in mixed networks (Issue #21).
+- 项目页按导出的接线绘制 LAD 网络，可核对并联触点、比较和通信指令。块图册为相邻操作数留出显示空间，并将 `Chars_TO_Strg.STRG` 输出放在右侧。逻辑摘要保留混合网络中独立支路的末端指令（Issue #21）。
+
 - V21 Unified HMI tag reads and writes no longer call the `ConfirmationType` getter that made TIA Portal V21 exit (Issue #18, contributed in #19): object reads list it under `failures`, and a read path or write request that names `ConfirmationType` on a V21 tag returns `NotSupportedOnVersion` before any property is read, written or journaled; other properties and earlier releases are unchanged. `ReadUnifiedObjectProperties` rows now remove readable colours from `excludedComplexProperties` and report colour read errors in `failures`.
 - V21 Unified HMI 变量的读写不再调用曾导致 TIA Portal V21 退出的 `ConfirmationType` 读取器（Issue #18，由 #19 贡献）：对象读取把它列在 `failures` 中；读取路径或写入请求在 V21 变量上指定 `ConfirmationType` 时返回 `NotSupportedOnVersion`，不读取、不写入任何属性，也不记录写入日志；其他属性和更早版本不变。`ReadUnifiedObjectProperties` 的每行现在把可读的颜色移出 `excludedComplexProperties`，颜色读取错误列在 `failures` 中。
 - The Workbench recognises worker registrations in numbered entries (`Entry (1)` and so on) under `AllowList` for every release and also under `16.0\Whitelist` for V16, including when an older entry is still present.
