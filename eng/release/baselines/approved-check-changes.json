@@ -19441,6 +19441,28 @@
           "identifier": "compile-include:d1337a6bef74b34f5238be1b31b868a81d22d06311ec01f10efef8f78fe4d218"
         }
       ]
+    },
+    {
+      "task": "SEC-A2",
+      "maintainerDate": "2026-12-11",
+      "reason": "维护者 2026-12-11 批准（按推荐办）：SEC-A2 将 README 承诺 2 与 5 落实到实现，含更严格的行为；授权把相关测试行改为更严格的预期（无法备份目标改按日期比较并记录 blockedReason；无在线目标清单时 Web 写入要求 IPv4 字面量）",
+      "items": [
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/RuntimeOnlineTargetPolicyTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "RuntimeOnlineTargetPolicyTests/Runtime_tools_share_the_list_and_preserve_unconfigured_behavior( string tool , string parameter ):86484eee77bc7c3d855fd0e2fdd4872a807f5b09e2586520b6919b6ef0f7f3c6:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/ImportStagingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.ImportStagingTests/Single_import_hash_binds_the_blocked_target_and_reason_without_reading_its_state( string reason ):10e2011ae0a416e78f7902873ca008a1cf90b762a749dc442b76e53bda266de4:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/ImportStagingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.ImportStagingTests/Single_import_hash_binds_the_blocked_target_and_reason_without_reading_its_state( string reason ):a27601693776f130e53d16333af2147f31cf8737b9dfbd511e2e44d2f2bca74b:1"
+        }
+      ]
     }
   ]
 }
