@@ -89,6 +89,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
             public bool Negated;                 // contact/coil operand negated
             public string? Instance;             // timer/counter/FB instance name
             public bool IsCall;                  // <Call> element: FB/FC block call box
+            public bool IncludedInListing;
             public Dictionary<string, string> Operands = new();  // pin name -> operand text
             // Call parameter pin -> declared section (Input / Output / InOut). Tells wire direction for
             // user-named pins, which the generic in*/out* pin-name heuristic cannot see.
@@ -137,6 +138,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
             // Wires: bind operands (Access -> part.pin) and build flow edges (srcPart.out -> dstPart.in).
             // dstKey "(uid,pin)" -> source描述 (RAIL or "uid:pin")
             var flowSource = new Dictionary<string, string>();
+            var feedsAnotherPart = new HashSet<string>();
             foreach (var wire in flg.Descendants("Wires").Elements("Wire"))
             {
                 var ends = wire.Elements().ToList();
@@ -197,6 +199,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
 
                 var sources = names.Where(t => IsOut(t.uid, t.pin)).ToList();
                 var dests = names.Where(t => IsIn(t.uid, t.pin)).ToList();
+                if (sources.Count > 0 && dests.Count > 0) feedsAnotherPart.Add(sources[0].uid!);
                 foreach (var d in dests)
                 {
                     string key = d.uid + ":" + d.pin;
@@ -206,20 +209,15 @@ namespace TiaMcp.Logic.ModelContextProtocol
                 }
             }
 
-            // Render every output element: coils and boxes that write (Move/Call/Set...). Trace their EN/in.
+            // A terminal instruction such as Chars_TO_Strg shares its branch condition with other outputs.
+            // Intermediate boxes are already described while tracing the output they feed.
             var sb = new StringBuilder();
-            var outputs = parts.Values.Where(p => IsCoil(p.Name) || IsWritingBox(p.Name) || p.IsCall).ToList();
-            if (outputs.Count == 0)
-            {
-                // Fallback: just list the parts + operands so nothing is opaque.
-                foreach (var p in parts.Values)
-                    sb.Append($"   · {DescribeBoxInline(p)}\n");
-                return sb.Length == 0 ? "   (空网络)\n" : sb.ToString();
-            }
-
+            var outputs = parts.Values.Where(p => IsCoil(p.Name) || IsWritingBox(p.Name) || p.IsCall
+                || !feedsAnotherPart.Contains(p.UId) && (flowSource.ContainsKey(p.UId + ":en") || p.Operands.ContainsKey("en")));
             var guard = new HashSet<string>();
             foreach (var outp in outputs)
             {
+                outp.IncludedInListing = true;
                 if (IsCoil(outp.Name))
                 {
                     string inKey = outp.UId + ":in";
@@ -231,12 +229,16 @@ namespace TiaMcp.Logic.ModelContextProtocol
                 else // writing box (MOVE / block call) driven by EN
                 {
                     string enKey = outp.UId + ":en";
-                    string en = flowSource.TryGetValue(enKey, out var src) ? TraceChain(src, parts, flowSource, guard) : "";
+                    string en = flowSource.TryGetValue(enKey, out var src) ? TraceChain(src, parts, flowSource, guard)
+                        : outp.Operands.TryGetValue("en", out var operand) ? operand : "";
                     string box = outp.IsCall ? DescribeCall(outp, parts, flowSource, guard) : DescribeBox(outp);
                     sb.Append($"   当 [{(string.IsNullOrEmpty(en) ? "RAIL(恒通)" : en)}] 时: {box}\n");
                 }
             }
-            return sb.ToString();
+            // Preserve otherwise unrepresented parts without claiming an enable condition we could not trace.
+            foreach (var part in parts.Values.Where(p => !p.IncludedInListing))
+                sb.Append($"   · {DescribeBoxInline(part)}\n");
+            return sb.Length == 0 ? "   (空网络)\n" : sb.ToString();
         }
 
         // CALL "Block"[instance](pin=operand, pin=⟨traced power-flow⟩, …): operands bound directly plus
@@ -270,6 +272,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
             {
                 var uid = node.Split(':')[0];
                 if (!parts.TryGetValue(uid, out var p)) return "?";
+                p.IncludedInListing = true;
 
                 if (IsContact(p.Name))
                 {

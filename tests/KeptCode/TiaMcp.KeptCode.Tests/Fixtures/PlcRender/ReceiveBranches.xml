@@ -1,0 +1,84 @@
+<Document>
+  <Engineering version="V16" />
+  <SW.Blocks.FB ID="0">
+    <AttributeList><Name>ReceiveBranches</Name><Number>1</Number><ProgrammingLanguage>LAD</ProgrammingLanguage></AttributeList>
+    <ObjectList>
+      <SW.Blocks.CompileUnit ID="1"><AttributeList><ProgrammingLanguage>LAD</ProgrammingLanguage><NetworkSource>
+        <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v3">
+          <Parts>
+            <Part UId="10" Name="RCV_PTP"><Instance Scope="LocalVariable"><Component Name="Receiver" /></Instance></Part>
+            <Access UId="60" Scope="LocalVariable"><Symbol><Component Name="SerialReceiveBufferCharacters"/></Symbol></Access>
+            <Access UId="61" Scope="LiteralConstant"><Constant><ConstantType>Bool</ConstantType><ConstantValue>TRUE</ConstantValue></Constant></Access>
+            <Access UId="62" Scope="LiteralConstant"><Constant><ConstantType>UInt</ConstantType><ConstantValue>269</ConstantValue></Constant></Access>
+            <Access UId="63" Scope="LocalVariable"><Symbol><Component Name="Length"/></Symbol></Access>
+          </Parts>
+          <Wires>
+            <Wire UId="100"><Powerrail /><NameCon UId="10" Name="en" /></Wire>
+            <Wire UId="101"><IdentCon UId="61" /><NameCon UId="10" Name="EN_R" /></Wire>
+            <Wire UId="102"><IdentCon UId="62" /><NameCon UId="10" Name="PORT" /></Wire>
+            <Wire UId="103"><IdentCon UId="60" /><NameCon UId="10" Name="BUFFER" /></Wire>
+            <Wire UId="104"><NameCon UId="10" Name="LENGTH" /><IdentCon UId="63" /></Wire>
+            <Wire UId="105"><NameCon UId="10" Name="NDR" /><OpenCon UId="70" /></Wire>
+            <Wire UId="106"><NameCon UId="10" Name="ERROR" /><OpenCon UId="71" /></Wire>
+            <Wire UId="107"><NameCon UId="10" Name="STATUS" /><OpenCon UId="72" /></Wire>
+          </Wires>
+        </FlgNet>
+      </NetworkSource></AttributeList></SW.Blocks.CompileUnit>
+      <SW.Blocks.CompileUnit ID="2"><AttributeList><ProgrammingLanguage>LAD</ProgrammingLanguage><NetworkSource>
+        <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v3">
+          <Parts>
+            <Part UId="10" Name="Gt"><TemplateValue Name="SrcType" Type="Type">UInt</TemplateValue></Part>
+            <Part UId="11" Name="FillBlockI" />
+            <Part UId="12" Name="MoveBlockI" />
+            <Part UId="13" Name="Contact" />
+            <Part UId="14" Name="Move" />
+            <Part UId="15" Name="FillBlockI" />
+            <Part UId="16" Name="Move" />
+            <Part UId="17" Name="Chars_TO_Strg"><TemplateValue Name="SrcType" Type="Type">Variant</TemplateValue><TemplateValue Name="DstType" Type="Type">String</TemplateValue></Part>
+            <Access UId="30" Scope="LocalVariable"><Symbol><Component Name="Length"/></Symbol></Access>
+            <Access UId="31" Scope="LiteralConstant"><Constant><ConstantType>UInt</ConstantType><ConstantValue>0</ConstantValue></Constant></Access>
+            <Access UId="32" Scope="LiteralConstant"><Constant><ConstantType>Char</ConstantType><ConstantValue>'$00'</ConstantValue></Constant></Access>
+            <Access UId="33" Scope="LiteralConstant"><Constant><ConstantType>UInt</ConstantType><ConstantValue>32</ConstantValue></Constant></Access>
+            <Access UId="34" Scope="LocalVariable"><Symbol><Component Name="StorageAreaForIncomingCharacters"><Access Scope="LiteralConstant"><Constant><ConstantType>DInt</ConstantType><ConstantValue>0</ConstantValue></Constant></Access></Component></Symbol></Access>
+            <Access UId="35" Scope="LocalVariable"><Symbol><Component Name="SerialReceiveBufferCharacters"><Access Scope="LiteralConstant"><Constant><ConstantType>DInt</ConstantType><ConstantValue>3</ConstantValue></Constant></Access></Component></Symbol></Access>
+            <Access UId="36" Scope="LiteralConstant"><Constant><ConstantType>UInt</ConstantType><ConstantValue>4</ConstantValue></Constant></Access>
+            <Access UId="37" Scope="LocalVariable"><Symbol><Component Name="Gate"/></Symbol></Access>
+            <Access UId="38" Scope="LocalVariable"><Symbol><Component Name="SerialReceiveBufferCharacters"/></Symbol></Access>
+            <Access UId="39" Scope="LocalVariable"><Symbol><Component Name="StorageAreaForIncomingCharacters"/></Symbol></Access>
+            <Access UId="40" Scope="LocalVariable"><Symbol><Component Name="SerialReceiveBufferCharacters"><Access Scope="LiteralConstant"><Constant><ConstantType>DInt</ConstantType><ConstantValue>0</ConstantValue></Constant></Access></Component></Symbol></Access>
+            <Access UId="41" Scope="LiteralConstant"><Constant><ConstantType>UInt</ConstantType><ConstantValue>7</ConstantValue></Constant></Access>
+            <Access UId="42" Scope="LocalVariable"><Symbol><Component Name="Text"/></Symbol></Access>
+          </Parts>
+          <Wires>
+            <Wire UId="100"><Powerrail /><NameCon UId="10" Name="pre" /></Wire>
+            <Wire UId="101"><NameCon UId="10" Name="out" /><NameCon UId="11" Name="en" /><NameCon UId="15" Name="en" /><NameCon UId="17" Name="en" /></Wire>
+            <Wire UId="102"><NameCon UId="11" Name="eno" /><NameCon UId="12" Name="en" /></Wire>
+            <Wire UId="103"><NameCon UId="12" Name="eno" /><NameCon UId="13" Name="in" /></Wire>
+            <Wire UId="104"><NameCon UId="13" Name="out" /><NameCon UId="14" Name="en" /></Wire>
+            <Wire UId="105"><NameCon UId="15" Name="eno" /><NameCon UId="16" Name="en" /></Wire>
+            <Wire UId="106"><IdentCon UId="30" /><NameCon UId="10" Name="in1" /></Wire>
+            <Wire UId="107"><IdentCon UId="31" /><NameCon UId="10" Name="in2" /></Wire>
+            <Wire UId="108"><IdentCon UId="32" /><NameCon UId="11" Name="in" /></Wire>
+            <Wire UId="109"><IdentCon UId="33" /><NameCon UId="11" Name="count" /></Wire>
+            <Wire UId="110"><IdentCon UId="34" /><NameCon UId="11" Name="out" /></Wire>
+            <Wire UId="111"><IdentCon UId="35" /><NameCon UId="12" Name="in" /></Wire>
+            <Wire UId="112"><IdentCon UId="36" /><NameCon UId="12" Name="count" /></Wire>
+            <Wire UId="113"><IdentCon UId="34" /><NameCon UId="12" Name="out" /></Wire>
+            <Wire UId="114"><IdentCon UId="37" /><NameCon UId="13" Name="operand" /></Wire>
+            <Wire UId="115"><IdentCon UId="38" /><NameCon UId="14" Name="in" /></Wire>
+            <Wire UId="116"><IdentCon UId="39" /><NameCon UId="14" Name="out1" /></Wire>
+            <Wire UId="117"><IdentCon UId="32" /><NameCon UId="15" Name="in" /></Wire>
+            <Wire UId="118"><IdentCon UId="33" /><NameCon UId="15" Name="count" /></Wire>
+            <Wire UId="119"><IdentCon UId="40" /><NameCon UId="15" Name="out" /></Wire>
+            <Wire UId="120"><IdentCon UId="31" /><NameCon UId="16" Name="in" /></Wire>
+            <Wire UId="121"><IdentCon UId="30" /><NameCon UId="16" Name="out1" /></Wire>
+            <Wire UId="122"><IdentCon UId="39" /><NameCon UId="17" Name="chars" /></Wire>
+            <Wire UId="123"><IdentCon UId="31" /><NameCon UId="17" Name="pchars" /></Wire>
+            <Wire UId="124"><IdentCon UId="41" /><NameCon UId="17" Name="cnt" /></Wire>
+            <Wire UId="125"><IdentCon UId="42" /><NameCon UId="17" Name="strg" /></Wire>
+          </Wires>
+        </FlgNet>
+      </NetworkSource></AttributeList></SW.Blocks.CompileUnit>
+    </ObjectList>
+  </SW.Blocks.FB>
+</Document>

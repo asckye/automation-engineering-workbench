@@ -119,6 +119,7 @@ public sealed partial class ProjectPageInteractionTests
         internal string Release = "21";
         internal bool AdvertiseTools { get; init; } = true;
         internal Func<string, IReadOnlyDictionary<string, object?>, CancellationToken, Task>? BeforeResponse;
+        internal Func<string, JsonObject, JsonObject?>? Paging;
         internal string? FailureCode;
         internal int Epoch = 1;
         public string SessionKey => "fixture";
@@ -148,6 +149,7 @@ public sealed partial class ProjectPageInteractionTests
                 ["meta"] = new JsonObject { ["tool"] = tool, ["requestId"] = "fixture", ["releaseKey"] = Release,
                     ["timestamp"] = "2026-11-20T00:00:00.0000000Z", ["outcome"] = "succeeded", ["execution"] = apply ? "completed" : "read-only",
                     ["completeness"] = "complete", ["behaviorPolicy"] = "not-applicable", ["warnings"] = new JsonArray(), ["paging"] = null } };
+            envelope["meta"]!["paging"] = Paging?.Invoke(tool, envelope["data"]!.AsObject());
             _ = TiaOpenness.Core.HostToolResult.Read(envelope.ToJsonString());
             return envelope;
         }

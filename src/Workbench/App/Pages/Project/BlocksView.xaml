@@ -70,10 +70,23 @@
                             <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontWeight="SemiBold"/>
                           </DockPanel>
                         </Border>
-                        <ItemsControl ItemsSource="{Binding Rungs}" Margin="28,16">
+                        <StackPanel Margin="12,8" Visibility="{Binding HasDiagram,Converter={StaticResource BoolToVisibility}}">
+                          <TextBlock Text="{Binding Comment}" Style="{StaticResource Project.SourceNotice}" TextWrapping="Wrap" Margin="2,0,2,6"/>
+                          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <views:ProjectLadderDiagram HorizontalAlignment="Left"/>
+                          </ScrollViewer>
+                          <TextBlock Style="{StaticResource Primer.Muted}" TextWrapping="Wrap"
+                            Visibility="{Binding HasGenericParts,Converter={StaticResource BoolToVisibility}}">
+                            <Run Text="{l:Tr Project.GenericLadderParts}"/> <Run Text="{Binding GenericParts,Mode=OneWay}"/>
+                          </TextBlock>
+                        </StackPanel>
+                        <TextBlock Text="{l:Tr Project.LadderLayoutUnavailable}" Style="{StaticResource Primer.Muted}" TextWrapping="Wrap" Margin="14,8"
+                          Visibility="{Binding DiagramUnavailable,Converter={StaticResource BoolToVisibility}}" ToolTip="{Binding DiagramError}"/>
+                        <ItemsControl ItemsSource="{Binding Rungs}" Margin="28,16"
+                          Visibility="{Binding HasDiagram,Converter={StaticResource NotBoolToVisibility}}">
                           <ItemsControl.ItemTemplate><DataTemplate>
                             <Grid Margin="0,5">
-                              <TextBlock Text="{Binding Description}" Style="{StaticResource Primer.Mono}" Margin="8,12"
+                              <TextBlock Text="{Binding Description}" Style="{StaticResource Primer.Mono}" Margin="8,12" TextWrapping="Wrap" TextTrimming="None"
                                 Visibility="{Binding IsText,Converter={StaticResource BoolToVisibility}}"/>
                               <Border Style="{StaticResource Primer.ProjectRail}" Padding="0,6" ToolTip="{Binding Description}"
                                 Visibility="{Binding IsBox,Converter={StaticResource BoolToVisibility}}">

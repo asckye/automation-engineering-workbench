@@ -17,7 +17,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
         private sealed class DiagramPin
         {
             internal string Name = "", Label = "", Value = "", Type = "";
-            internal bool Output, Connected;
+            internal bool Output, Connected, Open;
             internal int Y;
         }
 
@@ -27,7 +27,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
             internal string Id = "", Name = "", Title = "", Symbol = "", Operand = "", LowerOperand = "", Instance = "", Comment = "", Finding = "", Preset =
                 "";
             internal List<DiagramPin> Pins = new List<DiagramPin>();
-            internal int Column, Row, X, Y, Left, Right, Top, Bottom, BoxWidth, Pitch, Above, Below, CellWidth;
+            internal int Column, Row, X, Y, Left, Right, Top, Bottom, BoxWidth, Pitch, Above, Below, CellWidth, LeftExtent, RightExtent;
             internal bool IsBox => Symbol.Length == 0;
             internal bool IsCall => Xml.Name.LocalName == "Call";
             internal int SymbolHalfWidth => Symbol == "compare" ? 42 : Symbol == "not" ? 36 : 30;
@@ -39,34 +39,44 @@ namespace TiaMcp.Logic.ModelContextProtocol
             "Move", "Add", "Sub", "Mul", "Div", "Mod", "Inc", "Dec", "Neg", "Abs", "Calculate", "Convert", "Conv",
             "And", "Xor", "Invert", "Shl", "Shr", "Rol", "Ror", "Min", "Max", "Limit", "Sel", "Mux", "Demux",
             "Sqr", "Sqrt", "Exp", "Ln", "Sin", "Cos", "Tan", "Asin", "Acos", "Atan", "Trunc", "Round", "Ceil", "Floor",
+            "FillBlockI", "MoveBlockI", "Chars_TO_Strg", "RCV_PTP",
             "Scale_X", "Norm_X", "TON", "TOF", "TP", "TONR", "CTU", "CTD", "CTUD", "PBox", "NBox"
         };
 
         internal static string NetworkSvg(NetworkSourceDefinition network, Func<string, string?> callLink, ISet<string>? unknownParts = null)
+            => NetworkSvg(SafeXml.ParseElement(network.RawXml!), callLink, unknownParts, out _);
+
+        internal static string NetworkSvg(XElement xml, Func<string, string?> callLink, ISet<string>? unknownParts, out bool compact)
         {
-            var xml = SafeXml.ParseElement(network.RawXml!);
+            if (xml.Name.LocalName != "FlgNet") throw new ArgumentException("Expected one FlgNet network.");
+            var elements = xml.Elements().Where(e => e.Name.LocalName == "Parts").Elements()
+                .Where(e => e.Name.LocalName is "Call" or "Part").ToArray();
+            if (elements.Length > PlcProgramRenderer.MaxElements) throw new ArgumentException("Network exceeds the rendering element limit.");
             var wires = xml.Descendants().Where(e => e.Name.LocalName == "Wire").ToArray();
-            var components = SimaticMlToSactMapper.MapNetworkBody(network);
             var routingIds =
-                new HashSet<string>(xml.Descendants().Where(e => IsRoutingPart(e, wires)).Select(e => (string)e.Attribute("UId")!), StringComparer.Ordinal);
+                new HashSet<string>(elements.Where(e => IsRoutingPart(e, wires)).Select(e => (string)e.Attribute("UId")!), StringComparer.Ordinal);
             var joinedWires = JoinRoutingWires(routingIds, wires).ToArray();
             var accesses = xml.Descendants().Where(e => e.Name.LocalName == "Access" && e.Attribute("UId") != null)
                 .GroupBy(e => (string)e.Attribute("UId")!, StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => LadTextRenderer.Operand(g.First()), StringComparer.Ordinal);
             var nodes = new List<DiagramNode>();
-            foreach (var element in xml.Descendants().Where(e => e.Name.LocalName == "Part" || e.Name.LocalName == "Call"))
+            foreach (var element in elements)
             {
                 string id = (string?)element.Attribute("UId") ?? throw new ArgumentException("Instruction UId is missing.");
                 if (routingIds.Contains(id)) continue;
-                components.TryGetValue(id, out var component);
+                var comment = element.Elements().FirstOrDefault(e => e.Name.LocalName == "Comment");
                 var call = element.Descendants().FirstOrDefault(e => e.Name.LocalName == "CallInfo");
                 var instance = element.Descendants().FirstOrDefault(e => e.Name.LocalName == "Instance");
                 var node = new DiagramNode { Xml = element, Id = id, Name = (string?)call?.Attribute("Name") ?? (string?)element.Attribute("Name") ?? "?",
-                    Comment = component?.Comment ?? "",
+                    Comment = comment == null ? "" : string.Join(" ", comment.DescendantNodes().OfType<XText>()
+                        .Select(t => t.Value.Trim()).Where(t => t.Length > 0)),
                     Instance = instance == null ? "" : LadTextRenderer.Operand(instance).text };
                 node.Symbol = SymbolKind(element);
-                node.Title = node.Name == "PBox" ? "P_TRIG" : node.Name == "NBox" ? "N_TRIG"
-                    : !node.IsCall && BoxInstructions.Contains(node.Name) ? node.Name.ToUpperInvariant() : node.Name;
+                node.Title = node.IsCall ? node.Name : node.Name switch
+                {
+                    "PBox" => "P_TRIG", "NBox" => "N_TRIG", "FillBlockI" => "FILL_BLK", "MoveBlockI" => "MOVE_BLK",
+                    "Chars_TO_Strg" => "Chars_TO_Strg", _ => BoxInstructions.Contains(node.Name) ? node.Name.ToUpperInvariant() : node.Name
+                };
                 node.Preset = string
                     .Join(" → ", element.Descendants().Where(e => e.Name.LocalName == "TemplateValue" && (string?)e.Attribute("Type") == "Type")
                         .Select(e => e.Value).Distinct());
@@ -80,10 +90,14 @@ namespace TiaMcp.Logic.ModelContextProtocol
                     var declaration = parameters.FirstOrDefault(p => string.Equals((string?)p.Attribute("Name"), name, StringComparison.OrdinalIgnoreCase));
                     string section = (string?)declaration?.Attribute("Section") ?? "";
                     var pin = new DiagramPin { Name = name, Output = section == "Output" || section == "Return"
-                        || (section.Length == 0 && IsOutputPin(name)), Type = (string?)declaration?.Attribute("Type") ?? "" };
+                        || (section.Length == 0 && IsOutputPin(node.Name, name)), Type = (string?)declaration?.Attribute("Type") ?? "" };
                     pin.Label = name.Equals("pre", StringComparison.OrdinalIgnoreCase) ? "" : !node.IsCall || name
                         .Equals("en", StringComparison.OrdinalIgnoreCase) || name.Equals("eno", StringComparison.OrdinalIgnoreCase) ? name.ToUpperInvariant()
                         : name;
+                    // A vendor pin without declaration or standard terminal name has no proven data direction.
+                    if (section.Length == 0 && node.IsBox && !BoxInstructions.Contains(node.Name) && !pin.Output
+                        && !name.Equals("en", StringComparison.OrdinalIgnoreCase) && !name.Equals("pre", StringComparison.OrdinalIgnoreCase)
+                        && !NumberedPin(name, "in")) pin.Label += " (?)";
                     if (node.Name == "PBox" || node.Name == "NBox") pin.Label = name.Equals("in", StringComparison.OrdinalIgnoreCase) ? "CLK" : name
                         .Equals("out", StringComparison.OrdinalIgnoreCase) ? "Q" : pin.Label;
                     foreach (var wire in wires
@@ -91,6 +105,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
                                 .Any(e => e.Name.LocalName == "NameCon" && (string?)e.Attribute("UId") == id && string
                                     .Equals((string?)e.Attribute("Name"), name, StringComparison.OrdinalIgnoreCase))))
                     {
+                        pin.Open |= wire.Elements().Any(e => e.Name.LocalName == "OpenCon" || e.Name.LocalName == "Openbranch");
                         pin.Connected |= wire.Elements()
                             .Any(e => e.Name.LocalName == "Powerrail" || e.Name.LocalName == "NameCon" && (string?)e.Attribute("UId") != id);
                         var access = wire.Elements().FirstOrDefault(e => e.Name.LocalName == "IdentCon");
@@ -129,7 +144,8 @@ namespace TiaMcp.Logic.ModelContextProtocol
                 node.Pins = node.Pins
                     .OrderBy(p => p.Name.Equals("en", StringComparison.OrdinalIgnoreCase) || p.Name.Equals("eno", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
                     .ToList();
-                foreach (var pin in node.Pins.Where(p => p.Output && !p.Connected && p.Value.Length == 0)) pin.Value = "...";
+                foreach (var pin in node.Pins.Where(p => p.Output && !p.Connected && p.Value.Length == 0 && !(p.Open && IsFlowOutput(p.Name))))
+                    pin.Value = "...";
                 Measure(node);
                 nodes.Add(node);
             }
@@ -145,11 +161,23 @@ namespace TiaMcp.Logic.ModelContextProtocol
             }
             var byId = nodes.ToDictionary(n => n.Id, StringComparer.Ordinal);
             int width = 52;
+            var occupied = new List<(int center, int left, int right)>();
             foreach (var column in nodes.GroupBy(n => n.Column).OrderBy(g => g.Key))
             {
                 int cellWidth = column.Max(n => n.CellWidth);
                 foreach (var node in column) node.X = width + cellWidth / 2;
+                occupied.Add((width + cellWidth / 2, column.Max(n => n.LeftExtent), column.Max(n => n.RightExtent)));
                 width += cellWidth;
+            }
+            width = Math.Max(640, width + 28);
+            // Compacting only the node centres used to squeeze unscaled pin labels into the neighbouring box.
+            compact = true;
+            for (int i = 1; i < occupied.Count && compact; i++)
+            {
+                var prev = occupied[i - 1];
+                var next = occupied[i];
+                if ((long)(next.center - prev.center) * (640 - 48) < (long)(prev.right + next.left + 12) * (width - 48))
+                    compact = false;
             }
             int height = 22;
             foreach (var row in nodes.GroupBy(n => n.Row).OrderBy(g => g.Key))
@@ -170,7 +198,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
                 }
                 height += above + below + 28;
             }
-            width = Math.Max(640, width + 28); height = Math.Max(120, height + 12);
+            height = Math.Max(120, height + 12);
             var b = new StringBuilder();
             b.Append("<svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Static ladder network\" width=\"").Append(width)
                 .Append("\" height=\"").Append(height).Append("\" viewBox=\"0 0 ").Append(width).Append(' ').Append(height).Append("\">");
@@ -192,6 +220,10 @@ namespace TiaMcp.Logic.ModelContextProtocol
 
         private static int HeaderHeight(DiagramNode node) => 28 + (Wrap(node.Title, 22).Count() - 1) * 16 + Wrap(node.Preset, 22).Count() * 16;
 
+        internal static int TextWidth(string line) => line.Sum(c => c <= 255 ? 7 : 14);
+        private static int LabelWidth(string value, int wrap)
+            => Wrap(value, wrap).Select(TextWidth).DefaultIfEmpty(0).Max();
+
         private static void Measure(DiagramNode node)
         {
             node.BoxWidth = Math
@@ -204,10 +236,15 @@ namespace TiaMcp.Logic.ModelContextProtocol
             node.Below = node.IsBox ? Math.Max(0, Math.Max(node.Side(false).Count(), node.Side(true).Count()) - 1) * node.Pitch + 30
                 + (commentLines + lowerLines) * 16
                 : Math.Max(34, (commentLines + lowerLines) * 16 + (node.Symbol == "compare" ? 46 : 26));
-            int left = node.Side(false).Select(p => Math.Min(18, p.Value.Length) * 7 + 22).DefaultIfEmpty(28).Max();
-            int right = node.Side(true).Select(p => Math.Min(18, p.Value.Length) * 7 + 22).DefaultIfEmpty(28).Max();
-            node.CellWidth = node.IsBox ? node.BoxWidth + 2 * Math.Max(left, right) + 24
-                : Math.Max(140, Math.Min(24, Math.Max(node.LowerOperand.Length, Math.Max(node.Operand.Length, node.Comment.Length))) * 7 + 24);
+            int left = node.Side(false).Select(p => LabelWidth(p.Value, 18) + 22).DefaultIfEmpty(28).Max();
+            int right = node.Side(true).Select(p => LabelWidth(p.Value, 18) + 22).DefaultIfEmpty(28).Max();
+            int symbolText = Math.Max(LabelWidth(node.LowerOperand, 22), Math.Max(LabelWidth(node.Operand, 22), LabelWidth(node.Comment, 24)));
+            int pinNames = node.Side(false).Select(p => LabelWidth(p.Label, 100)).DefaultIfEmpty(0).Max()
+                + node.Side(true).Select(p => LabelWidth(p.Label, 100)).DefaultIfEmpty(0).Max();
+            node.BoxWidth = Math.Max(node.BoxWidth, Math.Max(pinNames + 24, LabelWidth(node.Title, 22) + 16));
+            node.LeftExtent = node.IsBox ? node.BoxWidth / 2 + left : Math.Max(node.SymbolHalfWidth, (symbolText + 1) / 2);
+            node.RightExtent = node.IsBox ? node.BoxWidth / 2 + right : node.LeftExtent;
+            node.CellWidth = node.IsBox ? node.BoxWidth + 2 * Math.Max(left, right) + 24 : Math.Max(140, symbolText + 24);
         }
 
         private static string SymbolKind(XElement node)
@@ -230,8 +267,9 @@ namespace TiaMcp.Logic.ModelContextProtocol
             if (element.Name.LocalName != "Part") return false;
             string name = (string?)element.Attribute("Name") ?? "";
             if (name is "O" or "Or" or "Wire" or "BranchWire") return true;
-            if (SymbolKind(element).Length > 0 || BoxInstructions.Contains(name)) return false;
-            // Unknown instructions with operands, parameters or type/instance metadata must remain visible boxes.
+            // Only contract a bare connector. Any other named instruction may compute a value, even
+            // if its only exported pins are in and out (for example an unfamiliar boolean operation).
+            if (name.Length > 0 && name != "Connector") return false;
             if (element.Elements().Any(e => e.Name.LocalName != "TemplateValue" || (string?)e.Attribute("Type") != "Cardinality")) return false;
             string? id = (string?)element.Attribute("UId");
             var connected = wires.Where(w => w.Elements().Any(e => e.Name.LocalName == "NameCon" && (string?)e.Attribute("UId") == id)).ToArray();
@@ -280,7 +318,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
                     {
                         string name = (string?)connection.Attribute("Name") ?? "";
                         var pin = node.Pins.FirstOrDefault(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
-                        ends.Add((node.Id, name, pin?.Output ?? IsOutputPin(name)));
+                        ends.Add((node.Id, name, pin?.Output ?? IsOutputPin(node.Name, name)));
                     }
                 }
                 // A collapsed merge can have several sources; each contributes an edge to every downstream input.
@@ -300,6 +338,9 @@ namespace TiaMcp.Logic.ModelContextProtocol
             if (node.IsCall || !node.IsBox || !BoxInstructions.Contains(node.Name)) return Array.Empty<string>();
             switch (node.Name.ToUpperInvariant())
             {
+                case "FILLBLOCKI": case "MOVEBLOCKI": return new[] { "en", "eno", "in", "count", "out" };
+                case "CHARS_TO_STRG": return new[] { "en", "eno", "chars", "pChars", "cnt", "strg" };
+                case "RCV_PTP": return new[] { "en", "eno", "EN_R", "PORT", "BUFFER", "NDR", "ERROR", "STATUS", "LENGTH" };
                 case "PBOX": case "NBOX": return new[] { "in", "out" };
                 case "TON": case "TOF": case "TP": return new[] { "IN", "PT", "Q", "ET" };
                 case "TONR": return new[] { "IN", "R", "PT", "Q", "ET" };
@@ -332,9 +373,16 @@ namespace TiaMcp.Logic.ModelContextProtocol
                 ?? node.Pins.FirstOrDefault(p => !p.Output && (p.Type.Equals("Bool", StringComparison.OrdinalIgnoreCase)
                     || p.Type.Length == 0 && new[] { "IN", "CLK", "CU", "CD" }.Contains(p.Name.ToUpperInvariant())));
 
-        private static bool IsOutputPin(string name)
-            => new[] { "out", "eno", "q", "qu", "qd", "et", "cv", "ret_val", "output" }.Any(p => name.Equals(p, StringComparison.OrdinalIgnoreCase))
-                || name.StartsWith("out", StringComparison.OrdinalIgnoreCase);
+        private static bool IsFlowOutput(string name) => name.ToUpperInvariant() is "ENO" or "Q" or "QU" or "QD";
+
+        private static bool NumberedPin(string name, string prefix)
+            => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && name.Skip(prefix.Length).All(char.IsDigit);
+
+        private static bool IsOutputPin(string instruction, string name)
+            => instruction.Equals("Chars_TO_Strg", StringComparison.OrdinalIgnoreCase) && name.Equals("strg", StringComparison.OrdinalIgnoreCase)
+                || instruction.Equals("RCV_PTP", StringComparison.OrdinalIgnoreCase) && name.ToUpperInvariant() is "NDR" or "ERROR" or "STATUS" or "LENGTH"
+                || new[] { "out", "eno", "q", "qu", "qd", "et", "cv", "ret_val", "output" }.Any(p => name.Equals(p, StringComparison.OrdinalIgnoreCase))
+                || NumberedPin(name, "out");
 
         private static void DrawWire(StringBuilder b, XElement wire, Dictionary<string, DiagramNode> nodes)
         {
@@ -346,7 +394,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
                 string name = (string?)connection.Attribute("Name") ?? "";
                 var pin = name.Equals("pre", StringComparison.OrdinalIgnoreCase) ? EntryPin(node) : null;
                 pin ??= node.Pins.FirstOrDefault(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
-                bool output = pin?.Output ?? IsOutputPin(name);
+                bool output = pin?.Output ?? IsOutputPin(node.Name, name);
                 ends.Add((output ? node.Right : node.Left, node.IsBox ? pin?.Y ?? node.Y : node.Y, output));
             }
             bool rail = wire.Elements().Any(e => e.Name.LocalName == "Powerrail");
@@ -354,7 +402,8 @@ namespace TiaMcp.Logic.ModelContextProtocol
             if (ends.Count == 1 && wire.Elements().Any(e => e.Name.LocalName == "OpenCon" || e.Name.LocalName == "Openbranch"))
             {
                 var end = ends[0]; int x = end.x + (end.output ? 18 : -18);
-                if (end.output) return; // Unconnected box outputs are shown as "..." by DrawBox.
+                string pinName = (string?)wire.Elements().First(e => e.Name.LocalName == "NameCon").Attribute("Name") ?? "";
+                if (end.output && !IsFlowOutput(pinName)) return; // Unassigned data outputs are shown as "..." beside the pin.
                 Path(b, "wire", $"M {end.x} {end.y} H {x}");
                 b.Append("<circle class=\"open-pin\" cx=\"").Append(x).Append("\" cy=\"").Append(end.y).Append("\" r=\"3\"/>");
                 return;

@@ -288,12 +288,12 @@ namespace TiaMcp.Logic.ModelContextProtocol
                     else if (n.Kind == "code") b.Append("<pre><code>").Append(E(n.Code)).Append("</code></pre>");
                     else
                     {
-                        string drawing = PlcLadderDrawing.NetworkSvg(n.Unit.Network!, name =>
+                        var drawing = RenderLadderNetwork(n.Xml, name =>
                         {
                             var match = pages.Where(p => p.Block.Name == name).ToArray();
                             return match.Length == 1 ? "#" + match[0].Id : null;
-                        }, unknownParts);
-                        b.Append("<div class=\"diagram\">").Append(PrimerSvg(drawing, out var findings)).Append("</div>");
+                        }, unknownParts, out var findings);
+                        b.Append("<div class=\"diagram\">").Append(drawing.ToString(SaveOptions.DisableFormatting).Replace("\r\n", "\n")).Append("</div>");
                         foreach (string finding in findings) b.Append("<aside class=\"inspection-note\"><strong aria-label=\"Inspection\">!</strong><span>")
                             .Append(E(finding)).Append("</span></aside>");
                     }
@@ -311,13 +311,25 @@ namespace TiaMcp.Logic.ModelContextProtocol
         private static void Stat(StringBuilder b, int count, string label)
             => b.Append("<div class=\"stat\"><strong>").Append(count).Append("</strong><span>").Append(label).Append("</span></div>");
 
+        /// <summary>Draw one exported FlgNet with the same pin placement and routing as the static atlas.</summary>
+        public static XElement RenderLadderNetwork(XElement flgNet, ISet<string> unknownParts)
+            => RenderLadderNetwork(flgNet, _ => null, unknownParts, out _);
+
+        private static XElement RenderLadderNetwork(XElement network, Func<string, string?> link, ISet<string> unknownParts, out string[] findings)
+        {
+            string drawing = PlcLadderDrawing.NetworkSvg(network, link, unknownParts, out bool compact);
+            return PrimerSvg(drawing, compact, out findings);
+        }
+
         // Presentation only: retain the shared routing, node identities, labels and inspection findings.
-        private static string PrimerSvg(string drawing, out string[] findings)
+        private static XElement PrimerSvg(string drawing, bool compact, out string[] findings)
         {
             var svg = SafeXml.ParseElement(drawing);
             XNamespace ns = svg.Name.Namespace;
             int width = (int)svg.Attribute("width")!, height = (int)svg.Attribute("height")!;
-            svg.SetAttributeValue("width", LadderWidth);
+            int rail = compact ? LadderWidth : width;
+            svg.SetAttributeValue("width", rail);
+            if (!compact) svg.SetAttributeValue("style", $"width:{rail}px;max-width:none");
             var notes = new List<string>();
             var endpoints = new Dictionary<(int x, int y), (int x, int y)>();
             foreach (var node in svg.Descendants().Where(e => e.Attribute("data-uid") != null))
@@ -386,16 +398,30 @@ namespace TiaMcp.Logic.ModelContextProtocol
             }
             foreach (var wire in svg.Elements().Where(e => (string?)e.Attribute("class") == "wire"))
                 wire.SetAttributeValue("d", MoveEndpoints((string)wire.Attribute("d")!, endpoints));
-            AlignRungOutputs(svg, width);
-            svg.SetAttributeValue("viewBox", $"0 0 {LadderWidth} {height}");
+            AlignRungOutputs(svg, width, rail, compact);
+            // In compact drawings a terminal's ENO is aligned with the rail. Keep its data annotations
+            // readable alongside the rail and inside the viewBox, including wrapped tspan continuations.
+            int canvas = rail;
+            foreach (var text in svg.Descendants(ns + "text").Where(e => (string?)e.Attribute("class") == "pin-value"
+                && (string?)e.Attribute("text-anchor") == "start"))
+            {
+                int x = (int)text.Attribute("x")!;
+                var lines = text.Elements(ns + "tspan").ToArray();
+                int length = lines.Length == 0 ? PlcLadderDrawing.TextWidth(text.Value) : lines.Max(l => PlcLadderDrawing.TextWidth(l.Value));
+                if (x + length < rail || x >= rail + 6) continue;
+                text.SetAttributeValue("x", rail + 6);
+                foreach (var line in lines) line.SetAttributeValue("x", rail + 6);
+                canvas = Math.Max(canvas, rail + 6 + length + 4);
+            }
+            svg.SetAttributeValue("viewBox", $"0 0 {canvas} {height}");
             svg.SetAttributeValue("height", height);
             svg.Elements().Single(e => (string?)e.Attribute("class") == "power-rail").SetAttributeValue("d", $"M 24 16 V {height - 16}");
-            svg.Add(new XElement(ns + "path", new XAttribute("class", "power-rail"), new XAttribute("d", $"M {LadderWidth} 16 V {height - 16}")));
+            svg.Add(new XElement(ns + "path", new XAttribute("class", "power-rail"), new XAttribute("d", $"M {rail} 16 V {height - 16}")));
             findings = notes.ToArray();
-            return svg.ToString(SaveOptions.DisableFormatting).Replace("\r\n", "\n");
+            return svg;
         }
 
-        private static void AlignRungOutputs(XElement svg, int sourceWidth)
+        private static void AlignRungOutputs(XElement svg, int sourceWidth, int rail, bool compact)
         {
             var wires = svg.Elements().Where(e => (string?)e.Attribute("class") == "wire").Select(e =>
             {
@@ -405,7 +431,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
             }).ToArray();
             var endpoints = new Dictionary<(int x, int y), (int x, int y)>();
             var outputs = new List<(int x, int y)>();
-            int Fit(int x) => 24 + (int)Math.Round((double)(x - 24) * (LadderWidth - 48) / (sourceWidth - 48));
+            int Fit(int x) => 24 + (int)Math.Round((double)(x - 24) * (rail - 48) / (sourceWidth - 48));
             foreach (var node in svg.Descendants().Where(e => e.Attribute("data-uid") != null))
             {
                 string kind = (string)node.Attribute("class")!;
@@ -421,8 +447,12 @@ namespace TiaMcp.Logic.ModelContextProtocol
                         .FirstOrDefault(e => (string?)e.Attribute("class") == "pin-name"
                             && (e.Value == "ENO" || e.Value == "Q" || e.Value == "QU" || e.Value == "QD") && (int)e.Attribute("x")! > (left + right) / 2);
                     y = flow == null ? (int)box.Attribute("y")! : (int)flow.Attribute("y")! - 4;
-                    terminal = !wires.Any(w => w.x == right);
-                    if (terminal && flow != null) outputY = y;
+                    var pins = node.Elements().Where(e => (string?)e.Attribute("class") == "pin-name")
+                        .Where(e => (int)e.Attribute("x")! > (left + right) / 2)
+                        .Select(e => (int)e.Attribute("y")! - 4).ToArray();
+                    terminal = !wires.Any(w => w.x == right && pins.Contains(w.y));
+                    if (terminal && flow != null && !node.Elements().Any(e => (string?)e.Attribute("class") == "pin-value" && e.Value != "..."
+                        && (int)e.Attribute("x")! > right && (int)e.Attribute("y")! == y + 4)) outputY = y;
                 }
                 else if (symbol != null)
                 {
@@ -434,7 +464,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
                     if (terminal) outputY = y;
                 }
                 else continue;
-                int shift = terminal ? LadderWidth - 24 - right : Fit((left + right) / 2) - (left + right) / 2;
+                int shift = compact && terminal ? rail - 24 - right : Fit((left + right) / 2) - (left + right) / 2;
                 if (box != null)
                 {
                     foreach (var pin in node.Elements().Where(e => (string?)e.Attribute("class") == "pin"))
@@ -455,7 +485,13 @@ namespace TiaMcp.Logic.ModelContextProtocol
                         if (element.Attribute(coordinate) != null) element.SetAttributeValue(coordinate, (int)element.Attribute(coordinate)! + shift);
                     if (element.Attribute("d") != null) element.SetAttributeValue("d", ShiftPath((string)element.Attribute("d")!, shift));
                 }
-                if (outputY.HasValue) outputs.Add((right + shift, outputY.Value));
+                if (outputY.HasValue)
+                {
+                    // The terminal continuation itself accounts for this pin in the diagram.
+                    node.Elements().Where(e => (string?)e.Attribute("class") == "pin-value" && e.Value == "..."
+                        && (int)e.Attribute("y")! == outputY.Value + 4 && (int)e.Attribute("x")! > right + shift).Remove();
+                    outputs.Add((right + shift, outputY.Value));
+                }
             }
             // Move each shared bus between its relocated sources and targets, including every branch/junction.
             foreach (var group in wires.GroupBy(w => w.bus))
@@ -481,7 +517,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
             foreach (var output in outputs)
                 svg
                     .Add(new XElement(svg.Name.Namespace + "path", new XAttribute("class", "wire"),
-                            new XAttribute("d", $"M {output.x} {output.y} H {LadderWidth}")));
+                            new XAttribute("d", $"M {output.x} {output.y} H {rail}")));
         }
 
         private static string ShiftPath(string path, int shift)

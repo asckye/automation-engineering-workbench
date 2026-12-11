@@ -12,6 +12,7 @@ using TiaMcp.Logic.ModelContextProtocol;
 var check = args.Length == 1 && args[0] is "-Check" or "--check";
 if (args.Length != 0 && !check) throw new ArgumentException("Unexpected argument");
 var root = FindRoot();
+var content = Path.Combine(root, "content");
 var fixtures = Path.GetFullPath(Path.Combine(root, "tests/KeptCode/TiaMcp.KeptCode.Tests/Fixtures/PlcRender"));
 var artifacts = Path.GetFullPath(Path.Combine(root, "bin-build/P6-62"));
 var samples = Path.Combine(artifacts, "samples");
@@ -27,8 +28,10 @@ Directory.CreateDirectory(stage);
 var targets = new List<(string Output, string Target, List<(string Absolute, string Relative)> Mappings)>();
 for (var index = 0; index < inputs.Count; index++)
 {
-    var source = inputs[index]; var relative = Path.GetRelativePath(root, source).Replace('\\', '/');
+    var source = inputs[index];
     var local = Path.GetDirectoryName(source) == Path.Combine(fixtures, "Parts") || Path.GetDirectoryName(source) == Path.Combine(fixtures, "Catalog");
+    // Shipped templates retain their bundle-relative identity after the source tree moved under content/.
+    var relative = Path.GetRelativePath(local ? root : content, source).Replace('\\', '/');
     var target = local ? source + ".html" : Path.Combine(fixtures, relative.Replace('/', '_') + ".html");
     var output = Path.Combine(stage, index + ".html");
     var result = PlcProgramRenderer.Write(source, output, false, "21");
@@ -41,7 +44,7 @@ var mappings = new List<(string, string)>();
 foreach (var source in inputs.Take(4))
 {
     var copy = Path.Combine(exports, Path.GetFileName(source)); File.Copy(source, copy);
-    mappings.Add((copy, Path.GetRelativePath(root, source).Replace('\\', '/')));
+    mappings.Add((copy, Path.GetRelativePath(content, source).Replace('\\', '/')));
 }
 var atlas = Path.Combine(stage, "atlas.html");
 var atlasResult = PlcProgramRenderer.Write(exports, atlas, true, "21");

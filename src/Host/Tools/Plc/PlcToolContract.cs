@@ -24,6 +24,8 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         public string? BlockPath { get; set; }
         public string? Language { get; set; }
         public string? Readable { get; set; }
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string? NetworkSourceId { get; set; }
     }
 
 
