@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace TiaMcp.Shared
@@ -41,22 +42,46 @@ namespace TiaMcp.Shared
                 bool finished = await Task.Run(() => process.WaitForExit(timeoutSeconds * 1000)).ConfigureAwait(false);
                 if (!finished)
                 {
-                    if (Environment.OSVersion.Platform == PlatformID.Win32NT)
-                    {
-                        // The command owns this process tree; preserve the MCP runner's timeout cleanup.
-                        using (var killer = Process.Start(new ProcessStartInfo(
-                            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "taskkill.exe"),
-                            "/PID " + process.Id + " /T /F")
-                            { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true }))
-                            if (killer != null) await Task.Run(() => killer.WaitForExit(5000)).ConfigureAwait(false);
-                    }
+                    // The command owns this process tree; preserve the MCP runner's timeout cleanup. A child that exited by
+                    // itself never reaches this branch, so descendants it left running are not stopped.
+#if NETFRAMEWORK
+                    using (var killer = Process.Start(new ProcessStartInfo(
+                        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "taskkill.exe"),
+                        "/PID " + process.Id + " /T /F")
+                        { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true }))
+                        if (killer != null) await Task.Run(() => killer.WaitForExit(5000)).ConfigureAwait(false);
                     if (!process.HasExited) process.Kill();
+#else
+                    try { process.Kill(entireProcessTree: true); }
+                    catch (InvalidOperationException) /* swallow(teardown): the child exited between the wait and the kill */ { }
+#endif
                 }
                 process.WaitForExit();
-                await stdinTask.ConfigureAwait(false);
+                // A descendant that inherited stdout or stderr keeps the pipes open after the child is gone. Past a short grace
+                // the reads are abandoned and the output counts as incomplete, so callers that need all of it fail closed.
+                var drained = Task.WhenAll(stdoutTask, stderrTask, stdinTask);
+                if (await Task.WhenAny(drained, Task.Delay(DrainGraceMilliseconds)).ConfigureAwait(false) != drained)
+                {
+                    Abandon(stdoutTask); Abandon(stderrTask); Abandon(stdinTask);
+                    bool outputComplete = stdoutTask.Status == TaskStatus.RanToCompletion && !stdoutTask.Result
+                        && stderrTask.Status == TaskStatus.RanToCompletion && !stderrTask.Result;
+                    return new LocalProcessResult(process.ExitCode, !finished, Snapshot(stdout), Snapshot(stderr), !outputComplete);
+                }
                 bool[] truncated = await Task.WhenAll(stdoutTask, stderrTask).ConfigureAwait(false);
-                return new LocalProcessResult(process.ExitCode, !finished, stdout.ToString(), stderr.ToString(), truncated.Any(t => t));
+                return new LocalProcessResult(process.ExitCode, !finished, Snapshot(stdout), Snapshot(stderr), truncated.Any(t => t));
             }
+        }
+
+        private const int DrainGraceMilliseconds = 5000;
+
+        // An abandoned read or write ends when the last holder of the pipe exits; a fault it ends with is observed and dropped.
+        private static void Abandon(Task task)
+            => task.ContinueWith(t => _ = t.Exception, CancellationToken.None,
+                TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+
+        private static string Snapshot(StringBuilder text)
+        {
+            lock (text) return text.ToString();
         }
 
         private static void WriteInput(Process process, string input)
@@ -85,9 +110,13 @@ namespace TiaMcp.Shared
             bool truncated = false;
             while ((read = await reader.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false)) > 0)
             {
-                int take = Math.Min(read, limit - result.Length);
-                if (take < read) truncated = true;
-                result.Append(buffer, 0, take);
+                // Locked: an abandoned drain may still append while Run takes its snapshot.
+                lock (result)
+                {
+                    int take = Math.Min(read, limit - result.Length);
+                    if (take < read) truncated = true;
+                    result.Append(buffer, 0, take);
+                }
             }
             return truncated;
         }

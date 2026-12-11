@@ -50,12 +50,47 @@ public sealed class LocalProcessInputTests
         }
     }
 
+    // A grandchild that inherited stdout and stderr outlives the child; the call returns without waiting for it.
+    [Fact]
+    public async Task Grandchild_holding_the_output_pipes_does_not_keep_the_call_open()
+    {
+        string directory = TempDirectory();
+        try
+        {
+            var run = TiaMcp.Shared.LocalProcess.Run(Fixture, new[] { "--local-process-fixture", "spawn", directory }, directory, null, 30);
+            var settled = await Task.WhenAny(run, Task.Delay(TimeSpan.FromSeconds(10)));
+            Assert.True(settled == run, "LocalProcess.Run waited for the grandchild that holds the output pipes.");
+            var result = await run;
+            Assert.True(result.ExitCode == 0, FixtureExit.Describe(result.ExitCode, result.Stderr));
+            Assert.False(result.TimedOut);
+            Assert.True(result.OutputTruncated, "Output whose drain was abandoned must count as incomplete.");
+            Assert.False(result.DataComplete);
+            // The child exited by itself, so its descendants are not the runner's to stop.
+            using var grandchild = Running(ProcessId(directory, "grandchild.pid"));
+            Assert.NotNull(grandchild);
+        }
+        finally
+        {
+            StopLeftovers(directory);
+            Directory.Delete(directory, true);
+        }
+    }
+
     internal static int RunFixture(string[] args)
     {
         if (args[1] == "exit")
         {
             Console.Error.WriteLine("fixture exits without reading stdin");
             return ExitCode;
+        }
+        if (args[1] == "spawn")
+        {
+            // The grandchild inherits this process's stdout and stderr pipes and sleeps; the child exits at once.
+            var start = new ProcessStartInfo(Fixture) { UseShellExecute = false, CreateNoWindow = true };
+            start.ArgumentList.Add("--local-process-fixture"); start.ArgumentList.Add("sleep");
+            using var grandchild = Process.Start(start)!;
+            File.WriteAllText(Path.Combine(args[2], "grandchild.pid"), grandchild.Id.ToString());
+            return 0;
         }
         if (args[1] == "hold")
         {
