@@ -122,7 +122,7 @@ namespace TiaMcp.Adapters
             if (string.IsNullOrWhiteSpace(orderNumber))
             {
                 result.Reason = "InvalidParams";
-                result.Message = "orderNumber is empty. Supply the signal board/module order number, for example 6ES7221-3BD30-0XB0.";
+                result.Message = "orderNumber is empty. Supply the signal board/module order number: " + OrderNumberSpelling + ".";
                 return result;
             }
 
@@ -421,14 +421,49 @@ namespace TiaMcp.Adapters
                         $"ModuleInformationProvider.FindModuleTypes('{query}') failed: {ShortExceptionMessage(ex)}. Pass the full TypeIdentifier as orderNumber.");
             }
             if (types.Count == 0)
+            {
+                // Issue #30: read-only catalog search on the failure path only; matching entries are listed, never plugged.
+                var candidates = CatalogWildcardCandidates(raw, attempts);
+                if (candidates.Count == 0)
+                    return (null, "OrderNumberNotFound",
+                            $"ModuleInformationProvider.FindModuleTypes('{query}') returned no installed module type. Pass {OrderNumberSpelling}.");
+                var versionNote = requestedVersion.Length == 0 ? ""
+                    : $" The version '{requestedVersion}' is not applied here: the version is part of the TypeIdentifier (for example '/-'), "
+                      + "not the drive firmware.";
                 return (null, "OrderNumberNotFound",
-                        $"ModuleInformationProvider.FindModuleTypes('{query}') returned no installed module type. Check the article number (with its spaces) or pass the full TypeIdentifier.");
+                        $"No installed type has the exact order number '{raw}'. Catalog entries whose article number matches (catalog 'x' = any "
+                        + $"letter or digit): {string.Join("; ", candidates)}. Pass one of these TypeIdentifiers as orderNumber with version empty."
+                        + versionNote);
+            }
             var matches = requestedVersion.Length == 0 ? types : types.Where(t => t.EndsWith("/" + requestedVersion, StringComparison.Ordinal)).ToList();
             if (matches.Count == 1) return (matches[0], "", "");
             var listed = string.Join("; ", types.Take(12)) + (types.Count > 12 ? "; ..." : "");
             return (null, "InvalidParams", (matches.Count == 0
                 ? $"No installed type of '{raw}' has version '{requestedVersion}'."
                 : $"'{raw}' has several installed versions; pass the exact version.") + $" Installed types: {listed}.");
+        }
+
+        // One spelling statement shared by the refusals; the tool descriptions (ModulesTools.cs, ToolMetadata.Parameters.cs) repeat it.
+        internal const string OrderNumberSpelling = "the exact catalog article number, with its spaces (e.g. '6ES7 221-3BD30-0XB0'), "
+            + "or a full TypeIdentifier; a number that differs only in spaces or in catalog wildcard positions is answered with the "
+            + "matching TypeIdentifiers";
+
+        // Same catalog entry point as ProbeCatalogForOrderNumber (TiaPortal.HardwareCatalog.Find per filter); read-only.
+        private List<string> CatalogWildcardCandidates(string raw, List<string> attempts)
+        {
+            List<HardwareCatalogEntry> rows;
+            try
+            {
+                rows = HardwareLegacySearchHardwareCatalog(NormalizeOrderNumber(raw), 100) ?? new List<HardwareCatalogEntry>();
+            }
+            catch (Exception ex) /* swallow(probe-optional): an unavailable catalog keeps the plain OrderNumberNotFound refusal; the attempt records why. */
+            {
+                attempts.Add($"HardwareCatalog wildcard match '{raw}' -> catalog unavailable: {ShortExceptionMessage(ex)}");
+                return new List<string>();
+            }
+            var candidates = Hardware.HardwareUtilityPolicy.WildcardCandidates(rows.Select(row => (row.ArticleNumber, row.TypeIdentifier)), raw);
+            attempts.Add($"HardwareCatalog wildcard match '{raw}' -> {candidates.Count} {(candidates.Count == 1 ? "entry" : "entries")}");
+            return candidates;
         }
 
         private static IEnumerable<DeviceItem> HardwareSlotItems(HardwareObject host)

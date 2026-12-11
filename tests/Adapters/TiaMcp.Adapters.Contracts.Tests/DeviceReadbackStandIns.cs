@@ -96,6 +96,8 @@ namespace TiaMcp.Adapters
         private Siemens.Engineering.HW.Device? HardwareResolveDevice(string path) => ResolveEngineeringDevice!(path) as Siemens.Engineering.HW.Device;
         private static string ShortExceptionMessage(Exception error) => error.Message;
         private static string NormalizeOrderNumber(string value) => value.Trim();
-        private List<HardwareCatalogEntry> HardwareLegacySearchHardwareCatalog(string order, int limit) => throw new NotSupportedException();
+        internal Func<string, int, List<HardwareCatalogEntry>>? CatalogSearch;
+        private List<HardwareCatalogEntry> HardwareLegacySearchHardwareCatalog(string order, int limit)
+            => CatalogSearch == null ? throw new NotSupportedException() : CatalogSearch(order, limit);
     }
 }

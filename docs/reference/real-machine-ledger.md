@@ -25,6 +25,8 @@ FEAT-IOLIST（4.1）：**NOT RUN**。在 V14 SP1、V17、V21 的 CPU、本地模
 在上述三个版本上，对照设备视图逐一核实 S7-1200 板载 DI/DQ、带通道子项的 S7-1500 模块、ET 200SP 子模块和 GSD 子模块的 `slotPath` 与 `slotPositionNumber`。按设备类型分别记录 `slotSource` 为 `owner`、`ancestor`、`not-found`、`not-read` 的地址数及对应的 `slotDepth`。确认机架的 `OrderNumber` 为空，并检查 GSD 模块是否自带订货号，缺少时核对是否显示头模块的槽位。核实同一模块的输入和输出注册地址在一次调用中共用一次所有者属性读取。
 对带独立订货号的 S7-1200 信号板或通信板，核实 `slotPath` 是否指向该板，`slotPositionNumber` 是否为板在 CPU 内的槽位。若通道子项与模块的订货号相同，记录查找是否停在通道子项，并将返回的槽号与设备视图中的通道位置及模块机架槽号逐项对照。
 
+ISSUE-30（GitHub #30，PlugDeviceItem 目录通配订货号）：**NOT RUN**。在 V21 工程副本上用问题报告的 CU240E-2 PN 与 PM240-2 `6SL3210-1PE21-1UL0`（目录行 `6SL3210-1PE21-1ULx`，TypeIdentifier `OrderNumber:6SL3210-1PE21-1ULx/-`）确认：目录文章号中只有小写 `x` 是通配位、大写 `X` 是字面字符的约定；`FindModuleTypes("OrderNumber:6SL3210-1PE21-1UL0")` 是否自行展开 `x`（对应 [VM 核对清单](api-audit-vm-checklist.md) H-07）；`HardwareCatalog.Find` 的哪些过滤串能取到该 `x` 行；拒绝中列出的 TypeIdentifier 在槽位 3 上 `CanPlugNew` 为真。拒绝只列出候选，不自动插入。
+
 VMFIX-16（2026-11-20）：`rc-full-v16/results-C.jsonl` 第 158 行、`results-C2.jsonl` 第 208 行及 `results-D.jsonl` 第 118、120、122、249 行记录了本次修复所依据的库和版本控制问题。把分组内的全局 DB、无软件单元的 PLC 根下的全局 DB 或一致的 FC 创建为项目库主副本时，`MasterCopyComposition.Create` 导致 TIA Portal V16 退出。V15.1 与 V21 创建成功。V16 对项目库和全局库均在派发前拒绝块来源；类型、设备和画面来源的真机验收为 **NOT RUN**。修复后的 V16 拒绝、工作区创建预览、映射计数及同步异常后的文件与状态回读，均待真机复验。
 
 VMFIX-15（2026-11-19）：V16 的 `rc-full-v16/results-B.jsonl` 第 102 行与 `results-B2.jsonl` 第 143 行记录了空 PLC 报警文本列表或报警实例文本导出 XLSX 时 TIA 进程退出。V16 已撤下两个独立导出工具，并拒绝交换工具的导出动作。**NOT RUN**：修复后在同一会话重连、V16 无报警 PLC 的实例文本导入，以及 V17 及以上的真机导出复验。

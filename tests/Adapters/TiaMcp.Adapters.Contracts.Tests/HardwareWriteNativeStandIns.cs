@@ -77,8 +77,9 @@ namespace Siemens.Engineering.HW
         public virtual void Delete() { DeleteCalls++; Deleting?.Invoke(); }
         internal Func<DeviceItem>? Plugging;
         public HardwarePlugLocation[] GetPlugLocations() => [];
-        public bool CanPlugNew(string type, string name, int position) => Plugging != null;
-        public DeviceItem PlugNew(string type, string name, int position) => Plugging!();
+        internal List<string> PlugCalls { get; } = new();
+        public bool CanPlugNew(string type, string name, int position) { PlugCalls.Add("CanPlugNew:" + type); return Plugging != null; }
+        public DeviceItem PlugNew(string type, string name, int position) { PlugCalls.Add("PlugNew:" + type); return Plugging!(); }
         public bool CanPlugMove(DeviceItem item, int position) => throw new NotSupportedException();
         public bool CanPlugCopy(DeviceItem item, int position) => throw new NotSupportedException();
         public DeviceItem PlugMove(DeviceItem item, int position) => throw new NotSupportedException();
@@ -214,7 +215,8 @@ namespace Siemens.Engineering.HW.Utilities
     }
     public sealed class ModuleInformationProvider : HardwareUtility
     {
-        public string[] FindModuleTypes(string typeIdentifier) => throw new NotSupportedException();
+        internal Func<string, string[]>? ModuleTypes;
+        public string[] FindModuleTypes(string typeIdentifier) => ModuleTypes == null ? throw new NotSupportedException() : ModuleTypes(typeIdentifier);
         public string[] FindContainerTypes(string typeIdentifier) => throw new NotSupportedException();
     }
     public sealed class OpcUaExportProvider : HardwareUtility
