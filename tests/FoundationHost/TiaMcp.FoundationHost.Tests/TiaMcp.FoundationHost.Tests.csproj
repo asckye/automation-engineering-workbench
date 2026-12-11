@@ -128,15 +128,23 @@
     <Compile Include="../../Shared/FixtureCrashGuard.cs" Link="Shared/FixtureCrashGuard.cs" />
     <Compile Include="../../Shared/FixtureExit.cs" Link="Shared/FixtureExit.cs" />
   </ItemGroup>
-  <!-- The V21 compatibility API identity a V21.1 installation ships (21.0.0.0, file version 2101.0.147.1), for the API identity tests. -->
+  <!-- The V21 compatibility API identity a V21.1 installation ships (21.0.0.0, file version 2101.0.147.1) and the plain V21 API identity
+       (21.0.0.0, file version 2100.0.121.1), for the API identity tests. -->
   <ItemGroup>
     <ProjectReference Include="../../TestFixtures/OpennessCompatibilityApi/OpennessCompatibilityApi.csproj"
                       ReferenceOutputAssembly="false" OutputItemType="OpennessCompatibilityApiDll" SkipGetTargetFrameworkProperties="true"
+                      GlobalPropertiesToRemove="TargetFramework;TargetFrameworks;DefineConstants" />
+    <ProjectReference Include="../../TestFixtures/OpennessV21Api/OpennessV21Api.csproj"
+                      ReferenceOutputAssembly="false" OutputItemType="OpennessV21ApiDll" SkipGetTargetFrameworkProperties="true"
                       GlobalPropertiesToRemove="TargetFramework;TargetFrameworks;DefineConstants" />
   </ItemGroup>
   <Target Name="CopyOpennessCompatibilityApi" AfterTargets="Build">
     <Error Condition="'@(OpennessCompatibilityApiDll->Count())' != '1' or !Exists('@(OpennessCompatibilityApiDll)')" Text="Missing Openness compatibility API fixture from this build." />
     <Copy SourceFiles="@(OpennessCompatibilityApiDll)" DestinationFolder="$(TargetDir)openness-compatibility-api" SkipUnchangedFiles="true">
+      <Output TaskParameter="CopiedFiles" ItemName="FileWrites" />
+    </Copy>
+    <Error Condition="'@(OpennessV21ApiDll->Count())' != '1' or !Exists('@(OpennessV21ApiDll)')" Text="Missing Openness V21 API fixture from this build." />
+    <Copy SourceFiles="@(OpennessV21ApiDll)" DestinationFolder="$(TargetDir)openness-v21-api" SkipUnchangedFiles="true">
       <Output TaskParameter="CopiedFiles" ItemName="FileWrites" />
     </Copy>
   </Target>

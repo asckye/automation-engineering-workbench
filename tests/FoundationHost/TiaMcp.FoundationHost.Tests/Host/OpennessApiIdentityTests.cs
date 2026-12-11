@@ -9,7 +9,8 @@ namespace TiaMcp.FoundationHost.Tests;
 
 // Issue #31: one Openness API identity rule for server readiness and the doctor, and the V21 release finding a V21.1 installation.
 // The V21.1 compatibility API is the OpennessCompatibilityApi fixture (Siemens.Engineering.Base 21.0.0.0, file version 2101.0.147.1, the
-// values read from the V21.1 PublicAPI\V21\net48 copy); other identities are emitted per test. No Siemens binary is copied.
+// values read from the V21.1 PublicAPI\V21\net48 copy) and the plain V21 API the OpennessV21Api fixture (21.0.0.0, file version
+// 2100.0.121.1, from the V21 SDK); other identities are emitted per test. No Siemens binary is copied.
 // The collection runs alone because one case sets the process-wide TiaPortalLocation.
 [Collection(BundleSelectionCollection.Name)]
 public sealed class OpennessApiIdentityTests : IDisposable
@@ -19,6 +20,7 @@ public sealed class OpennessApiIdentityTests : IDisposable
     private static readonly TiaVersionDescriptor V21 = TiaVersionCatalog.Get("21");
 
     private static string CompatibilityApi => Path.Combine(AppContext.BaseDirectory, "openness-compatibility-api", "Siemens.Engineering.Base.dll");
+    private static string V21Api => Path.Combine(AppContext.BaseDirectory, "openness-v21-api", "Siemens.Engineering.Base.dll");
 
     public void Dispose()
     {
@@ -49,7 +51,11 @@ public sealed class OpennessApiIdentityTests : IDisposable
     public void Doctor_and_server_readiness_agree_on_the_api_identity_in_a_v21_folder(string name, string assembly, string version, bool accepted)
     {
         string install = Path.Combine(scratch, name);
-        string api = name == "compatibility" ? CopyCompatibilityApi(install) : EmitApi(ApiDirectory(install), assembly, version);
+        string api = name switch {
+            "compatibility" => CopyFixture(CompatibilityApi, "2101.0.147.1", install),
+            "v21" => CopyFixture(V21Api, "2100.0.121.1", install),
+            _ => EmitApi(ApiDirectory(install), assembly, version)
+        };
         var doctor = HostDoctorProbe.ProbeAssemblies(V21, api);
         var readiness = FoundationPassiveDiagnostics.Readiness("21", install, "host-option",
             _ => new FoundationPassiveDiagnostics.InstallationLocation(null, null), () => true);
@@ -140,10 +146,15 @@ public sealed class OpennessApiIdentityTests : IDisposable
 
     private static string ApiDirectory(string install) => Path.Combine(install, "PublicAPI", "V21", "net48");
 
-    private static string CopyCompatibilityApi(string install)
+    private static string CopyCompatibilityApi(string install) => CopyFixture(CompatibilityApi, "2101.0.147.1", install);
+
+    // Copies a compiled fixture after checking it carries the real identity: 21.0.0.0 and the given file version resource.
+    private static string CopyFixture(string fixture, string fileVersion, string install)
     {
+        Assert.Equal(fileVersion, FileVersionInfo.GetVersionInfo(fixture).FileVersion);
+        Assert.Equal(new Version(21, 0, 0, 0), AssemblyName.GetAssemblyName(fixture).Version);
         string api = Directory.CreateDirectory(ApiDirectory(install)).FullName;
-        File.Copy(CompatibilityApi, Path.Combine(api, "Siemens.Engineering.Base.dll"));
+        File.Copy(fixture, Path.Combine(api, "Siemens.Engineering.Base.dll"));
         return api;
     }
 

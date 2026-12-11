@@ -22,6 +22,7 @@
       "tests/FoundationHost/TiaMcp.Engine.Diagnostics.Tests/TiaMcp.Engine.Diagnostics.Tests.csproj",
       "tests/TestFixtures/FakeApi/FakeApi.csproj",
       "tests/TestFixtures/OpennessCompatibilityApi/OpennessCompatibilityApi.csproj",
+      "tests/TestFixtures/OpennessV21Api/OpennessV21Api.csproj",
       "tests/FoundationHost/TiaMcp.FoundationHost.HardwareCatalog.Tests/TiaMcp.FoundationHost.HardwareCatalog.Tests.csproj",
       "tests/FoundationHost/TiaMcp.Engine.Harness/TiaMcp.Engine.Harness.csproj",
       "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- An empty stand-in with the identity of the plain V21 API under PublicAPI\V21\net48 (AssemblyVersion 21.0.0.0, file version
+       2100.0.121.1). No Siemens code; the tests read only its identity and file version. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework><LangVersion>latest</LangVersion><AssemblyName>Siemens.Engineering.Base</AssemblyName>
+    <AssemblyVersion>21.0.0.0</AssemblyVersion><FileVersion>2100.0.121.1</FileVersion><GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>
