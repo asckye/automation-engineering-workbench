@@ -34,6 +34,44 @@ namespace TiaMcp.Adapters.Native.Hmi
             return true;
         }
 
+        // Read-only pre-pass before any write: resolves each text item's culture (explicit, else the project editing
+        // language) and checks it against the active project languages. LanguageSettings is read at most once and only
+        // when an item carries text.
+        internal static List<(int Index, string? Culture, string? Error)> PlanTextCultures(object project, IEnumerable<UnifiedObject> items)
+        {
+            var plan = new List<(int, string?, string?)>();
+            object? settings = null;
+            string[] active = Array.Empty<string>();
+            string? editing = null;
+            var index = -1;
+            foreach (var item in items)
+            {
+                index++;
+                // Same test as ReadRequest; a non-string text is left to the item loop, which reports it.
+                if (!item.TryGetValue("text", out var text) || text is not string) { plan.Add((index, null, null)); continue; }
+                if (settings == null)
+                {
+                    settings = UnifiedGroups.Get(project, "LanguageSettings");
+                    active = UnifiedGroups.Items(UnifiedGroups.Get(settings, "ActiveLanguages")).Select(CultureName).ToArray();
+                }
+                var culture = (item.TryGetValue("culture", out var node) ? node as string : null)
+                    ?? (editing ??= CultureName(UnifiedGroups.Get(settings, "EditingLanguage")));
+                string? error = null;
+                try { System.Globalization.CultureInfo.GetCultureInfo(culture); }
+                catch (System.Globalization.CultureNotFoundException ex)
+                {
+                    error = "culture is not a valid culture name: " + culture + " (" + ex.Message + ")";
+                }
+                if (error == null && !active.Contains(culture, StringComparer.OrdinalIgnoreCase))
+                    error = "target language not found: " + culture + "; active project languages: " + string.Join(", ", active);
+                plan.Add((index, culture, error));
+            }
+            return plan;
+        }
+
+        private static string CultureName(object language) =>
+            UnifiedGroups.Get(UnifiedGroups.Get(language, "Culture"), "Name").ToString()!;
+
         private static object? Get(object value, string property) =>
             value.GetType().GetProperty(property)?.GetValue(value);
 

@@ -69,6 +69,8 @@
 - 服务器就绪检查改用与 `tia doctor` 相同的 Openness API 身份规则（程序集名称和版本，不看文件版本），两者不再给出相反结论。V21 版本可通过 V21.1 安装自带的 V21 兼容 API 使用该安装（尚未在真实 V21.1 安装上确认），并能按 `Portal V21.1` 目录名找到该安装。
 - Server readiness now uses the same Openness API identity rule as `tia doctor` (assembly name and version, not the file version), so the two no longer disagree. Any release now also counts as ready when its location points at a newer installation that ships that release's compatibility API, as the doctor already reported. The V21 release can use a V21.1 installation through its V21 compatibility API (not yet confirmed on a real V21.1 install), and also finds such an installation under the `Portal V21.1` folder name.
 - 服务器就绪检查改用与 `tia doctor` 相同的 Openness API 身份规则（程序集名称和版本，不看文件版本），两者不再给出相反结论。各版本的位置指向自带该版本兼容 API 的较新安装时，也判为就绪，与 doctor 的结论一致。V21 版本可通过 V21.1 安装自带的 V21 兼容 API 使用该安装（尚未在真实 V21.1 安装上确认），并能按 `Portal V21.1` 目录名找到该安装。
+- `ApplyUnifiedHmiScreenDesign` checks the text language of every item before it creates or changes anything (#28). An omitted `items[].culture` now means the project editing language instead of `zh-CN`, and a language that is not an active project language is refused before any write: with `strict=true` the call fails and the screen is unchanged; with `strict=false` only those items are skipped and reported in `failed`. Before, the item was created first and then left on the screen without text. Template designs built from plain template text no longer carry `culture: "zh-CN"`.
+- `ApplyUnifiedHmiScreenDesign` 在创建或修改任何画面对象之前先检查每个对象的文本语言（#28）。省略 `items[].culture` 时改为使用工程的编辑语言，不再固定为 `zh-CN`；不是工程已启用语言的文本在写入之前被拒绝：`strict=true` 时整个调用失败、画面不变，`strict=false` 时只跳过这些对象并在 `failed` 中列出。此前会先创建对象，之后对象无文本地留在画面上。由普通模板文本生成的设计不再带 `culture: "zh-CN"`。
 
 ## [4.4.1] - 2026-12-11
 

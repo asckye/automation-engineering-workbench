@@ -24,6 +24,7 @@ namespace TiaMcp.Adapters.Native.Hmi
         internal void MarkHmiChanged() => MayHaveChanged = true;
         internal bool IsProjectNull() => session.IsProjectNull();
         internal TiaPortal? CurrentPortal => session.CurrentPortal;
+        internal object CurrentProjectOrThrow() => session.CurrentProject ?? throw new PlcSoftwareException("InvalidState", "Project is null.");
         internal SoftwareContainer? GetSoftwareContainer(string path) => session.GetSoftwareContainer(path);
         internal Func<object?> GetHmiImportSoftwareReader(string path) => session.GetHmiImportSoftwareReader(path);
         internal IDisposable AcquireHmiEditAccess() => session.AcquireHmiEditAccess();

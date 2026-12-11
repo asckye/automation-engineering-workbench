@@ -97,7 +97,8 @@ namespace TiaMcp.Logic.V4.Hmi
         {
             if (property != null) V4Validation.Require(new[] { "Text", "AlternateText", "ToolTipText" }.Contains(property),
                 "Unknown Unified textProperty.");
-            if (text != null) CultureInfo.GetCultureInfo(culture ?? "zh-CN");
+            // An omitted culture means the project editing language, resolved by the adapter before any write.
+            if (text != null && culture != null) CultureInfo.GetCultureInfo(culture);
         }
 
         internal static void AmlBudget(JsonElement input) => AmlBudget(

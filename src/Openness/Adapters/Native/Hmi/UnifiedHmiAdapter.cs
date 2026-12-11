@@ -59,6 +59,16 @@ namespace TiaMcp.Adapters.Native.Hmi
                 var screen = _session.ResolveHmiScreenOrThrow(hmiSoftwarePath, screenName);
                 var items = TryGetPropertyValue(screen, "ScreenItems")
                     ?? throw new InvalidOperationException($"ScreenItems collection not found on screen '{screenName}'.");
+                var itemArray = root["items"] as HmiArray
+                    ?? throw new InvalidOperationException("designJson.items must be an array.");
+                var itemNodes = itemArray.OfType<HmiObject>().ToList();
+                // Read-only language check before any write; strict refuses here, non-strict skips the failing items below.
+                var cultures = UnifiedMultilingualText.PlanTextCultures(_session.CurrentProjectOrThrow(), itemNodes);
+                var cultureErrors = cultures.Where(x => x.Error != null)
+                    .Select(x => (HmiString(itemNodes[x.Index], "name") ?? "#" + x.Index) + ": " + x.Error).ToList();
+                if (strict && cultureErrors.Count > 0)
+                    throw new PlcSoftwareException("NotFound", "Text language check failed before any write; nothing was created or changed: "
+                        + string.Join(" | ", cultureErrors));
 
                 var writeResults = new HmiArray(); meta["writeResults"] = writeResults;
                 var changed = new HmiArray();
@@ -77,11 +87,10 @@ namespace TiaMcp.Adapters.Native.Hmi
                     screenWriteCount = writeResults.Count;
                 }
 
-                var itemArray = root["items"] as HmiArray
-                    ?? throw new InvalidOperationException("designJson.items must be an array.");
-
-                foreach (var itemNode in itemArray.OfType<HmiObject>())
+                for (var index = 0; index < itemNodes.Count; index++)
                 {
+                    var itemNode = itemNodes[index];
+                    var culture = cultures[index].Culture;
                     var name = HmiString(itemNode, "name");
                     if (string.IsNullOrWhiteSpace(name))
                     {
@@ -93,10 +102,15 @@ namespace TiaMcp.Adapters.Native.Hmi
                     // envelope: legacy-verdict-last
                     var itemStatus = new HmiObject { ["name"] = name, ["created"] = false, ["mayHaveChanged"] = false, ["success"] = false };
                     itemResults.Add(itemStatus);
+                    if (cultures[index].Error is string cultureError)
+                    {
+                        itemStatus["error"] = cultureError;
+                        failed.Add($"{name} (textProperty={HmiString(itemNode, "textProperty") ?? "Text"}, culture={culture}): NotFound: {cultureError}");
+                        continue;
+                    }
                     try
                     {
                         var hasText = UnifiedMultilingualText.ReadRequest(itemNode, out var text);
-                        if (hasText) System.Globalization.CultureInfo.GetCultureInfo(HmiString(itemNode, "culture") ?? "zh-CN");
                         var typeHint = HmiString(itemNode, "type");
                         if (string.IsNullOrWhiteSpace(typeHint)) typeHint = "Rectangle";
 
@@ -120,7 +134,7 @@ namespace TiaMcp.Adapters.Native.Hmi
                         if (hasText)
                             UnifiedMultilingualText
                                 .Validate(item, HmiString(itemNode, "textProperty") is string tp && !string.IsNullOrWhiteSpace(tp) ? tp : "Text",
-                                HmiString(itemNode, "culture") ?? "zh-CN");
+                                culture!);
 
                         itemStatus["mayHaveChanged"] = true;
                         meta["mayHaveChanged"] = true;
@@ -145,7 +159,7 @@ namespace TiaMcp.Adapters.Native.Hmi
                         {
                             var textTarget = HmiString(itemNode, "textProperty");
                             if (string.IsNullOrWhiteSpace(textTarget)) textTarget = "Text";
-                            var readback = UnifiedMultilingualText.WriteDetailed(item, textTarget!, text, HmiString(itemNode, "culture") ?? "zh-CN");
+                            var readback = UnifiedMultilingualText.WriteDetailed(item, textTarget!, text, culture!);
                             readback["name"] = name;
                             readback["languages"] = readback["after"]?.DeepClone();
                             textReadback.Add(readback);
@@ -181,7 +195,7 @@ namespace TiaMcp.Adapters.Native.Hmi
                     {
                         itemStatus["error"] = (ex.InnerException ?? ex).Message;
                         failed
-                            .Add($"{name} (textProperty={HmiString(itemNode, "textProperty") ?? "Text"}, culture={HmiString(itemNode, "culture") ?? "zh-CN"}): {ex.GetType().Name}: {ex.Message}");
+                            .Add($"{name} (textProperty={HmiString(itemNode, "textProperty") ?? "Text"}, culture={culture ?? "none"}): {ex.GetType().Name}: {ex.Message}");
                     }
                 }
 
