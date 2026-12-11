@@ -574,6 +574,14 @@ public sealed class OpennessSessionContextTests
         int reads = primary.PathReads;
         engine.HardwareDevice.SharedFamilyMutationIdentity!(file);
         Assert.Equal(reads + 1, primary.PathReads);
+        // The Path it reads is compared like the PLC identity gate: another file is refused before the write.
+        var bound = primary.Path;
+        primary.Path = new FileInfo(Path.Combine(Path.GetTempPath(), "Moved.ap21"));
+        var moved = Assert.Throws<ArgumentException>(() => engine.HardwareDevice.SharedFamilyMutationIdentity!(file));
+        Assert.Equal(Assert.Throws<ArgumentException>(() => MutationIdentityPolicy.RequireSameProject(file, primary.Path.FullName)).Message,
+            moved.Message);
+        primary.Path = bound;
+        reads = primary.PathReads - 1;
         primary.PathFailure = new global::Siemens.Engineering.EngineeringObjectDisposedException();
         var refusal = Assert.Throws<AdapterPreconditionException>(() => engine.HardwareDevice.SharedFamilyMutationIdentity!(file));
         Assert.Equal("project-closed", refusal.Condition);

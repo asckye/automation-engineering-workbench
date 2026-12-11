@@ -74,7 +74,9 @@ namespace TiaMcp.Adapters
                 // TIA UI is refused as project-closed before the operation starts instead of failing inside it.
                 if (sessionContext.ProjectClosed) throw ProjectClosedState.Refusal();
                 var current = sessionContext.Project;
-                if (current != null) ProjectClosedState.ReadProjectFile(() => current.Path.FullName, sessionContext.ObserveProjectPathFailure);
+                if (current != null)
+                    MutationIdentityPolicy.RequireSameProject(expected,
+                        ProjectClosedState.ReadProjectFile(() => current.Path.FullName, sessionContext.ObserveProjectPathFailure));
             };
             SharedHardwareCandidateIdentity = path =>
             {

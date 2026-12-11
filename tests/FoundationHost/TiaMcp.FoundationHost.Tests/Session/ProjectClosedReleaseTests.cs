@@ -85,6 +85,27 @@ public sealed class ProjectClosedReleaseTests
     }
 
     [Theory, MemberData(nameof(ReleasesAndSessions))]
+    public async Task A_failed_state_refresh_after_the_release_drops_the_host_binding_and_keeps_the_refusal(string release, bool shared)
+    {
+        using var worker = await Bound(release, shared);
+        long epoch = Epoch(worker);
+        await worker.Call("FixtureCloseProjectInTia", new() { ["failStateAfterRelease"] = true }, CancellationToken.None);
+        var error = await Assert.ThrowsAsync<WorkerOperationException>(() => worker.Call("ReadBlocks", new(), CancellationToken.None));
+        Assert.Equal("rejected-before-operation", error.Outcome);
+        Assert.Equal("project-closed", error.Condition);
+        Assert.Equal(ClosedMessage, error.Message);
+        Assert.False(worker.Faulted);
+        var binding = worker.OperatorSnapshot()["binding"]!;
+        Assert.Null(binding["projectFile"]);
+        Assert.Null(binding["processId"]);
+        Assert.Null(SharedSessionState.For(worker).RuntimeData(release)["projectFile"]);
+        // The release itself advanced the worker epoch; the channel stays usable and the next ReadState shows no project.
+        var state = await worker.Call("ReadState", new(), CancellationToken.None);
+        Assert.Null(state?["ProjectFile"]);
+        Assert.Equal(epoch + 1, Epoch(worker));
+    }
+
+    [Theory, MemberData(nameof(ReleasesAndSessions))]
     public async Task A_write_interrupted_by_the_close_stays_unknown_and_releases_nothing(string release, bool shared)
     {
         using var worker = await Bound(release, shared);

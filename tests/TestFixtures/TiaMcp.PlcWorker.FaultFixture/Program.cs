@@ -35,9 +35,10 @@ internal static class Program
             System.Diagnostics.Process.GetCurrentProcess().Id, options.Nonce);
         bool bound = false, projectClosed = false, ownsPortal = false;
         // ISSUE-29: the user closed the bound project in the TIA UI; the worker keeps the binding until ReleaseClosedProject.
-        bool closedInTia = false, refuseNextRelease = false;
+        bool closedInTia = false, refuseNextRelease = false, failStateAfterRelease = false;
         int releases = 0;
         string? releaseLog = null;
+        bool failNextState = false;
         bool failNextStatus = false;
         int successfulStatusReadsBeforeFailure = 0;
         int attachedPid = 123;
@@ -96,6 +97,7 @@ internal static class Program
                 // Optional per-test file that records every release request, so a test can prove none was sent.
                 closedInTia = true; releaseLog = (string?)JsonNode.Parse(request.ArgumentsJson)?["releaseLog"];
                 refuseNextRelease = (bool?)JsonNode.Parse(request.ArgumentsJson)?["refuseRelease"] == true;
+                failStateAfterRelease = (bool?)JsonNode.Parse(request.ArgumentsJson)?["failStateAfterRelease"] == true;
                 return ChannelResponse.Success("{}");
             }
             if (request.Method == "adapter.FixtureReleaseCount") return ChannelResponse.Success(releases.ToString());
@@ -113,7 +115,13 @@ internal static class Program
                 if (!closedInTia) return ProjectClosedFailure(new AdapterPreconditionException(
                     "The bound project was not observed closed; the binding was kept.", "session", false), false);
                 closedInTia = false; projectClosed = true; savedAs = null; epoch++;
+                if (failStateAfterRelease) { failStateAfterRelease = false; failNextState = true; }
                 return ChannelResponse.Success("null");
+            }
+            if (failNextState && request.Method == "adapter.ReadState")
+            {
+                failNextState = false;
+                return ChannelResponse.Error(new ChannelFailureException("Synthetic state read failure.", -32603, ChannelOutcome.ReadFailed));
             }
             if (closedInTia && request.Method == "adapter.ReadBlocks")
             {

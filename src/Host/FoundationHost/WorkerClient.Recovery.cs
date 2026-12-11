@@ -220,7 +220,7 @@ internal sealed partial class WorkerClient
                 "THREW", error.GetType().Name);
             return;
         }
-        // The binding is released: a refresh that cannot complete drops the host's view as after a MayAdvance reply.
+        // The binding is released: a ReadState refresh that cannot complete drops the host's view as after a MayAdvance reply.
         void Invalidate()
         {
             lock (stateSync)
@@ -231,19 +231,26 @@ internal sealed partial class WorkerClient
                 approvalIdentity = new JsonObject();
             }
         }
-        try
-        {
-            if (!await FoundationWorkerRequest.RefreshAfterReply(RefreshReleasedBinding, Invalidate)) return;
-            if (SharedSession)
-            {
-                string statusWire = await channel.CallAsync("adapter.HostObserve", "{\"operation\":\"status\",\"arguments\":{}}",
-                    BindingChange.None, true, timeouts.For("status"), CancellationToken.None);
-                CacheSharedStatus(JsonNode.Parse(statusWire)!.AsObject());
-            }
-        }
+        bool refreshed;
+        try { refreshed = await FoundationWorkerRequest.RefreshAfterReply(RefreshReleasedBinding, Invalidate); }
         catch (Exception error)
         {
             Invalidate();
+            TiaMcpServer.ModelContextProtocol.InvocationJournal.Write(FoundationWorkerRequest.CorrelationId, "worker:release-closed-project state",
+                "THREW", error.GetType().Name);
+            return;
+        }
+        if (!refreshed || !SharedSession) return;
+        // The refreshed binding view stays; only the cached shared status is dropped when it cannot be read.
+        try
+        {
+            string statusWire = await channel!.CallAsync("adapter.HostObserve", "{\"operation\":\"status\",\"arguments\":{}}",
+                BindingChange.None, true, timeouts.For("status"), CancellationToken.None);
+            CacheSharedStatus(JsonNode.Parse(statusWire)!.AsObject());
+        }
+        catch (Exception error)
+        {
+            lock (stateSync) sharedStatus = null;
             TiaMcpServer.ModelContextProtocol.InvocationJournal.Write(FoundationWorkerRequest.CorrelationId, "worker:release-closed-project status",
                 "THREW", error.GetType().Name);
         }
