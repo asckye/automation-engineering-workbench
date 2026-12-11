@@ -127,6 +127,26 @@ namespace TiaMcp.Adapters.Native.Plc
                         + (block ? "block" : type ? "PLC data type" : "PLC tag table") + ".", parameter);
         }
 
+        // The worker's single-artifact actions (PlcOrganisationOperations): imports and the BuildAndImportPlcArtifact target read. Only
+        // BuildAndImportPlcArtifact carries a replacement plan; the other artifact callers keep their behaviour. False: not an artifact action.
+        internal bool DispatchArtifactImport(PlcSoftwareRequest request, bool dryRun, PlcSoftwareReply reply)
+        {
+            string? plan = request.Operation == "BuildAndImportPlcArtifact" ? request.ExpectedPlanHash : null;
+            switch (request.Action)
+            {
+                case "importBlock": reply.Found = ImportBlock(request.SoftwarePath, request.GroupPath, request.FilePath, request.Overwrite, plan); return true;
+                case "importType": reply.Found = ImportType(request.SoftwarePath, request.GroupPath, request.FilePath, request.Overwrite, plan); return true;
+                case "importTagTable":
+                    ImportPlcTagTable(request.SoftwarePath, request.GroupPath, request.FilePath, request.Overwrite, plan);
+                    reply.Found = true; return true;
+                case "readBlockTarget" or "readTypeTarget" or "readTagTableTarget" when plan != null && dryRun:
+                    var states = ReadArtifactTarget(request.SoftwarePath, request.GroupPath, request.Action, request.Name);
+                    reply.Data = new Dictionary<string, object?> { ["TargetState"] = states, ["StateDigest"] = TargetStatePolicy.StateDigest(states) };
+                    reply.Found = true; return true;
+                default: return false;
+            }
+        }
+
         // expectedPlanHash null: callers without a replacement plan (the shadowed host paths). BuildAndImportPlcArtifact passes its
         // value, so a replacing import needs the target half of its preview hash.
         public bool ImportBlock(string softwarePath, string groupPath, string importPath, bool overwrite, string? expectedPlanHash = null)
