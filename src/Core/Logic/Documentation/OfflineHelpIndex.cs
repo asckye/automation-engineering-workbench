@@ -52,7 +52,7 @@ namespace TiaMcp.Logic.Documentation
     // index size, regex time per page).
     public sealed class OfflineHelpIndex
     {
-        public const int FormatVersion = 3;
+        public const int FormatVersion = 4;
         public const string LayoutNotRecognised = "help layout not recognised";
         public const string InstallationNotFound = "TIA Portal installation not found";
         internal const string ManifestName = "manifest.json";

@@ -11,6 +11,8 @@ namespace TiaMcp.Logic.Documentation
     //   "16#80C4" (leading zeros removed, at least 4 digits kept). A bare word is a code only when it is exactly 4 hexadecimal digits with
     //   at least one decimal digit and at least one letter A-F, and is not a block or area name (DB10, FC12, C100, ...); plain decimal
     //   numbers such as 1500 stay ordinary tokens.
+    //   The code boundaries use the same character class as the word branch (non-CJK letters, digits, "_"; "#" also before and after a
+    //   16# code), so a code written directly next to CJK text (错误代码16#8090表示) is still one code token.
     // - CJK runs give every single character and every overlapping bigram, so one-character and longer queries both match.
     internal static class HelpTokenizer
     {
@@ -18,8 +20,8 @@ namespace TiaMcp.Logic.Documentation
         // Kana, CJK extension A, CJK unified ideographs, Hangul syllables, CJK compatibility ideographs (regex escapes).
         private const string CjkRanges = @"\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF";
         private static readonly Regex Pattern = new Regex(
-            @"(?<![\w#])(?:(?:L?D?W|B)#)?16#(?<code>[0-9A-Fa-f_]{1,20})(?![\w#])"
-            + @"|(?<![\w#])0[xX](?<code>[0-9A-Fa-f]{1,16})(?!\w)"
+            @"(?<![\p{L}\p{Nd}_#-[" + CjkRanges + @"]])(?:(?:L?D?W|B)#)?16#(?<code>[0-9A-Fa-f_]{1,20})(?![\p{L}\p{Nd}_#-[" + CjkRanges + @"]])"
+            + @"|(?<![\p{L}\p{Nd}_#-[" + CjkRanges + @"]])0[xX](?<code>[0-9A-Fa-f]{1,16})(?![\p{L}\p{Nd}_-[" + CjkRanges + @"]])"
             + @"|(?<word>[\p{L}\p{Nd}_-[" + CjkRanges + @"]]+)"
             + @"|(?<cjk>[" + CjkRanges + @"]+)",
             RegexOptions.CultureInvariant | RegexOptions.Compiled);

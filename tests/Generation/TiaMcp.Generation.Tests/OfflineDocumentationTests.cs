@@ -131,6 +131,56 @@ namespace TiaMcp.Generation.Tests
             => Assert.Equal(new[] { token }, HelpTokenizer.Tokenize(text));
 
         [Fact]
+        public void Status_codes_next_to_cjk_text_are_one_code_token()
+        {
+            var plain = HelpTokenizer.Tokenize("错误代码16#8090表示");
+            Assert.Contains("16#8090", plain);
+            Assert.DoesNotContain("16", plain);
+            Assert.DoesNotContain("8090", plain);
+            Assert.Contains("错", plain);
+            Assert.Contains("错误", plain);
+            Assert.Contains("表示", plain);
+            Assert.Contains("16#8090", HelpTokenizer.Tokenize("值为W#16#8090。"));
+            Assert.Contains("16#7002", HelpTokenizer.Tokenize("返回0x7002时"));
+            Assert.Contains("16#8001", HelpTokenizer.Tokenize("DW#16#00008001，"));
+        }
+
+        [Theory]
+        [InlineData("x16#8090")]
+        [InlineData("16#8090y")]
+        public void Status_codes_with_latin_neighbours_are_not_code_tokens(string text)
+            => Assert.DoesNotContain("16#8090", HelpTokenizer.Tokenize(text));
+
+        [Fact]
+        public void A_status_code_between_chinese_characters_is_found()
+        {
+            Directory.CreateDirectory(Culture("zh-CN"));
+            WriteZip(Culture("zh-CN"), "SynthCodezhCN.zip", new Dictionary<string, byte[]> {
+                ["900000000001/900000000002.htm"] = Page("none", "虚构的状态页", "虚构的错误代码16#8090表示参数超限。") });
+            var hit = Assert.Single(Docs().Search("16#8090", "tiaHelp", "zh-CN").Hits);
+            Assert.Equal("900000000002", hit.PageId);
+            Assert.Contains("16#8090", hit.Excerpt);
+        }
+
+        [Fact]
+        public void An_index_written_with_an_older_format_is_rebuilt()
+        {
+            WriteEnglishHelp();
+            var index = Docs().Help("en-US");
+            Assert.True(index.Build().IndexComplete);
+            string manifest = Path.Combine(index.CacheDirectory, OfflineHelpIndex.ManifestName);
+            string text = File.ReadAllText(manifest);
+            string current = "\"format\": " + OfflineHelpIndex.FormatVersion;
+            if (!text.Contains(current)) current = "\"format\":" + OfflineHelpIndex.FormatVersion;
+            Assert.Contains(current, text);
+            File.WriteAllText(manifest, text.Replace(current, current.Replace(OfflineHelpIndex.FormatVersion.ToString(), "3")));
+            var rebuilt = index.Build();
+            Assert.Contains(rebuilt.Warnings, w => w.Contains("format or location changed"));
+            Assert.Equal(3, rebuilt.ZipsRead);
+            Assert.True(rebuilt.IndexComplete);
+        }
+
+        [Fact]
         public void One_character_chinese_query_matches()
         {
             Directory.CreateDirectory(Culture("zh-CN"));
