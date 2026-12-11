@@ -119,7 +119,7 @@ internal static class PrepareChecks
             throw new ReleaseException("Candidate commit differs from the verified full gate. Run merge-check -All and prepare again.");
         var candidate = new JsonObject
         {
-            ["version"] = context.Version, ["commit"] = commit, ["zip"] = Path.GetFileName(package.ZipPath),
+            ["version"] = context.Version, ["commit"] = commit, ["branch"] = context.Branch, ["zip"] = Path.GetFileName(package.ZipPath),
             ["mergeCheck"] = new JsonObject { ["utc"] = gate.Utc, ["tree"] = gate.Tree },
             ["zipSha256"] = digest, ["zipSize"] = package.Size, ["fileCount"] = package.FileCount,
             ["checks"] = JsonSerializer.SerializeToNode(results.Checks),

@@ -387,6 +387,82 @@ public sealed class PublishPreparedTests
     }
 
     [Fact]
+    public async Task ReleaseBranchCandidatePushesItsBranchAndTheDraftTargetsIt()
+    {
+        using var f = new Fixture("4.4.1", "TIA_MCP_v4.4.1_20261211") { Branch = "release/4.4.1", Published = [Final("v4.4.0")] };
+        await f.Upload();
+        Assert.Equal("release/4.4.1", f.DraftBody!["target_commitish"]!.GetValue<string>());
+        Assert.Equal("false", f.DraftBody["make_latest"]!.GetValue<string>());
+        f.Events.Clear();
+        Assert.Equal(0, await f.Publish());
+        Assert.Equal(new[] { "rev-parse HEAD", "status --porcelain --untracked-files=all", "push origin " + Fixture.Commit + ":refs/heads/release/4.4.1" },
+            f.GitCommands);
+        Assert.Equal("refs/tags/v4.4.1", f.Tag!["ref"]!.GetValue<string>());
+        Assert.Equal(Fixture.Commit, f.Tag["sha"]!.GetValue<string>());
+        Assert.Equal(Fixture.Commit, f.Patch!["target_commitish"]!.GetValue<string>());
+        Assert.Equal(new[] { "head", "status", "release", "ref", "list", "push", "tag", "publish", "reachable" }, f.Events);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("master")]
+    public async Task MasterAndOlderCandidatesWithoutABranchPushMasterAndNeverListReleases(string? branch)
+    {
+        using var f = new Fixture("4.0.0", "TIA_MCP_v4.0.0_20261103") { Branch = branch, Published = [Final("v9.0.0")] };
+        await f.Upload();
+        Assert.Equal("master", f.DraftBody!["target_commitish"]!.GetValue<string>());
+        Assert.Equal(0, await f.Publish());
+        Assert.Equal("push origin " + Fixture.Commit + ":refs/heads/master", f.GitCommands[^1]);
+        Assert.Equal("true", f.Patch!["make_latest"]!.GetValue<string>());
+        Assert.DoesNotContain("list", f.Events);
+    }
+
+    [Theory]
+    [InlineData("4.4.1", "true", new[] { "v4.4.0", "v4.3.2", "v4.5.0-beta.1" })]
+    [InlineData("4.4.1", "true", new[] { "v4.4.0", "draft:v4.5.0", "prerelease:v4.5.0" })]
+    [InlineData("4.4.1", "false", new[] { "v4.4.0", "v4.5.0" })]
+    [InlineData("4.3.3", "false", new[] { "v4.4.0", "v4.3.2" })]
+    public async Task BranchReleaseIsLatestOnlyAboveEveryPublishedFinal(string version, string latest, string[] releases)
+    {
+        using var f = new Fixture(version, "TIA_MCP_v" + version + "_20261211") { Branch = "release/" + version, Published = releases.Select(Final).ToArray() };
+        await f.Upload();
+        Assert.Equal(0, await f.Publish());
+        Assert.Equal(latest, f.Patch!["make_latest"]!.GetValue<string>());
+        Assert.Single(f.Events, e => e == "list");
+    }
+
+    [Fact]
+    public async Task BranchReleaseListingPagesThroughEveryPublishedRelease()
+    {
+        using var f = new Fixture("4.4.1", "TIA_MCP_v4.4.1_20261211") { Branch = "release/4.4.1" };
+        f.Published = Enumerable.Range(0, 100).Select(n => Final("v3.0." + n)).Append(Final("v4.5.0")).ToArray();
+        await f.Upload();
+        Assert.Equal(0, await f.Publish());
+        Assert.Equal("false", f.Patch!["make_latest"]!.GetValue<string>());
+        Assert.Equal(2, f.Events.Count(e => e == "list"));
+    }
+
+    [Theory]
+    [InlineData("4.4.1", "feature/hotfix")]
+    [InlineData("4.4.1", "release/4.4.2")]
+    [InlineData("4.0.0-beta.3", "release/4.0.0-beta.3")]
+    public async Task CandidateWithAnotherBranchRefusesBeforeGitOrGitHub(string version, string branch)
+    {
+        using var f = new Fixture(version, version.Contains('-') ? "TIA_MCP_Delivery_v" + version + "_20261103" : "TIA_MCP_v" + version + "_20261211")
+            { Branch = branch };
+        Assert.Contains("Invalid candidate branch", (await Assert.ThrowsAsync<ReleaseException>(f.Publish)).Message, StringComparison.Ordinal);
+        Assert.Contains("Invalid candidate branch", (await Assert.ThrowsAsync<ReleaseException>(f.Upload)).Message, StringComparison.Ordinal);
+        Assert.Empty(f.GitCommands);
+        Assert.Equal(0, f.Requests);
+    }
+
+    private static object Final(string release) => new
+    {
+        tag_name = release.Split(':')[^1], draft = release.StartsWith("draft:", StringComparison.Ordinal),
+        prerelease = release.StartsWith("prerelease:", StringComparison.Ordinal) || release.Contains('-')
+    };
+
+    [Fact]
     public async Task FinalWithSingleLanguageDraftRefusesBeforePush()
     {
         using var f = new Fixture("4.0.0", "TIA_MCP_v4.0.0_20261103") { Fault = "old-draft-body" };
@@ -521,6 +597,9 @@ public sealed class PublishPreparedTests
         internal int UploadFailures { get; set; }
         internal double Seconds { get; set; }
         internal double FirstFlipSeconds { get; set; }
+        internal string? Branch { get => branch; set { branch = value; SaveCandidate(true); } }
+        internal object[]? Published { get; set; }
+        private string? branch;
         private bool uploading;
 
         internal Fixture(string version = "4.0.0-beta.3", string package = "TIA_MCP_Delivery_v4.0.0-beta.3_20261103")
@@ -529,7 +608,7 @@ public sealed class PublishPreparedTests
             ZipName = package + ".zip";
             Directory.CreateDirectory(Path.GetDirectoryName(CandidatePath)!);
             Directory.CreateDirectory(Path.GetDirectoryName(Notes)!);
-            File.WriteAllText(Notes, version == "4.0.0" ? "# v4.0.0\n## 中文\n正式版。\n## English\nFinal release.\n"
+            File.WriteAllText(Notes, !version.Contains('-') ? "# v" + version + "\n## 中文\n正式版。\n## English\nFinal release.\n"
                 : "# Release\n## 中文\n" + PrereleaseNotes.Begin + "\n" + PrereleaseNotes.ChineseHeading
                 + "\n1. 未验收。\n" + PrereleaseNotes.End + "\n## English\n[Checklist](../guides/check.md)\n" + PrereleaseNotes.Begin + "\n" + PrereleaseNotes
                     .Heading + "\n\n1. Not run.\n" + PrereleaseNotes.End + "\n");
@@ -539,13 +618,19 @@ public sealed class PublishPreparedTests
             Client = new HttpClient(this);
         }
 
-        internal void SaveCandidate(bool draft) => File.WriteAllText(CandidatePath, JsonSerializer.Serialize(new
+        internal void SaveCandidate(bool draft)
         {
-            version = Options.Version, commit = Commit, zip = ZipName, zipSha256 = Hash(File.ReadAllBytes(ZipPath)), zipSize = new FileInfo(ZipPath).Length,
-                fileCount = 123,
-            suites = new { unit = new { passed = 10, skipped = 0 } }, checks = new[] { "preflight" }, finishedUtc = "2026-11-03T00:00:00Z",
-            draftReleaseId = draft ? 42 : (int?)null, draftAssetId = draft ? 50 : (int?)null
-        }));
+            var candidate = JsonSerializer.SerializeToNode(new
+            {
+                version = Options.Version, commit = Commit, zip = ZipName, zipSha256 = Hash(File.ReadAllBytes(ZipPath)), zipSize = new FileInfo(ZipPath).Length,
+                    fileCount = 123,
+                suites = new { unit = new { passed = 10, skipped = 0 } }, checks = new[] { "preflight" }, finishedUtc = "2026-11-03T00:00:00Z",
+                draftReleaseId = draft ? 42 : (int?)null, draftAssetId = draft ? 50 : (int?)null
+            })!.AsObject();
+            // Records written before release branches have no branch field at all.
+            if (branch != null) candidate["branch"] = branch;
+            File.WriteAllText(CandidatePath, candidate.ToJsonString());
+        }
         internal Task<int> Publish() => PublishPrepared
             .RunAsync(Root, Options, Client, Git, () => TimeSpan.FromSeconds(ExpireAt == "start" ? 301 : Seconds), Delay);
         internal Task Upload() => ReleasePublisher.UploadDraftAsync(Root, CandidatePath, Options, Client);
@@ -556,7 +641,9 @@ public sealed class PublishPreparedTests
             Assert.True(timeout is > 0 and <= 300000); GitCommands.Add(string.Join(" ", args));
             if (args[0] == "rev-parse") { Record("head"); return new(0, Fault == "head" ? "wrong" : Commit, ""); }
             if (args[0] == "status") { Record("status"); return new(0, Fault == "dirty" ? " M file" : "", ""); }
-            Assert.Equal(new[] { "push", "origin", Commit + ":refs/heads/master" }, args); Record("push");
+            if (branch is null or "master") Assert.Equal(new[] { "push", "origin", Commit + ":refs/heads/master" }, args);
+            else Assert.Equal(new[] { "push", "origin", Commit + ":refs/heads/" + branch }, args);
+            Record("push");
             return new(Fault == "push" ? 1 : 0, "", "");
         }
         private void Record(string action) { Events.Add(action); if (ExpireAt == action) Seconds = 301; }
@@ -648,6 +735,11 @@ public sealed class PublishPreparedTests
             if (path.Contains("/releases/assets/", StringComparison.Ordinal))
                 return Reply(Assets.Single(a => a["id"]!.GetValue<long>().ToString(System.Globalization.CultureInfo.InvariantCulture) == path.Split('/')[^1]));
             if (path.EndsWith("/assets", StringComparison.Ordinal)) { EnsureAssets(); return Reply(Assets); }
+            if (path.EndsWith("/releases", StringComparison.Ordinal) && method == "GET" && Published != null && DraftBody != null)
+            {
+                Record("list"); int page = int.Parse(request.RequestUri.Query.Split("page=")[^1], System.Globalization.CultureInfo.InvariantCulture);
+                return Reply(Published.Skip((page - 1) * 100).Take(100).ToArray());
+            }
             if (path.EndsWith("/releases", StringComparison.Ordinal) && method == "GET") { uploading = true; return Reply(Reuse ? new[] { Release() } : []); }
             if (method is "POST" or "PATCH")
             {

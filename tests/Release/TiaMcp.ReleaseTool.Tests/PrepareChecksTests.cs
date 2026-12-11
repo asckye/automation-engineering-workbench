@@ -82,6 +82,19 @@ public sealed class PrepareChecksTests
     }
 
     [Theory]
+    [InlineData("master", "4.0.0-beta.6")]
+    [InlineData("release/4.4.1", "4.4.1")]
+    public void CandidateRecordsThePreparedBranch(string branch, string version)
+    {
+        using var tree = new StaticTree();
+        var context = GatedContext(tree.Root) with { Version = version, Branch = branch };
+        var path = PrepareChecks.WriteCandidate(context, Package(context), new([]), context.FullGate!.Commit);
+        var read = PreparedCandidate.Read(tree.Root, path, version);
+        Assert.Equal(branch, (string?)read.Candidate["branch"]);
+        Assert.Equal(branch, read.Branch);
+    }
+
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void BuildOnlyAndNoDraftUploadRespectTheirBoundaries(bool buildOnly)

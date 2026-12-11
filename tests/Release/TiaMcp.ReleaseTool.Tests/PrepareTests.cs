@@ -38,6 +38,32 @@ public sealed class PrepareTests
     public void AcceptsCleanMaster() => Prepare.RequireRepository("\n", "master\n");
 
     [Theory]
+    [InlineData("master", "4.4.1", null)]
+    [InlineData("master", "4.5.0-beta.1", null)]
+    [InlineData("release/4.4.1\n", "4.4.1", "v4.4.0\n")]
+    [InlineData("release/4.4.2", "4.4.2", "v4.4.1")]
+    public void AcceptsMasterAndTheMatchingPatchReleaseBranch(string branch, string version, string? previous)
+        => Assert.Equal(branch.Trim(), Prepare.RequireRepository("", branch, version: version, previousTag: () => previous));
+
+    [Theory]
+    [InlineData("release/4.4.1", "4.4.2", "v4.4.0", "requires master or release/<Version> (here release/4.4.2)")]
+    [InlineData("release/4.5.0", "4.5.0", "v4.4.0", "must be cut from a final v4.5.x tag lower than v4.5.0")]
+    [InlineData("release/4.4.0", "4.4.0", "v4.4.0", "must be cut from a final v4.4.x tag lower than v4.4.0")]
+    [InlineData("release/4.4.1", "4.4.1", null, "previous release tag reachable from HEAD is none")]
+    [InlineData("release/4.4.1", "4.4.1", "v4.4.1-rc.1", "must be cut from a final v4.4.x tag")]
+    [InlineData("release/4.4.1-rc.1", "4.4.1-rc.1", "v4.4.0", "carries only final patch releases")]
+    [InlineData("feature/hotfix", "4.4.1", "v4.4.0", "requires master or release/<Version>")]
+    [InlineData("release/4.4.1", null, "v4.4.0", "requires master or release/<Version>")]
+    public void RefusesOtherBranchesAndReleaseBranchesThatCarryNoPatch(string branch, string? version, string? previous, string error)
+        => Assert.Contains(error, Assert.Throws<ReleaseException>(() =>
+            Prepare.RequireRepository("", branch, version: version, previousTag: () => previous)).Message, StringComparison.Ordinal);
+
+    [Fact]
+    public void BuildOnlyAcceptsAnyBranchWithoutReadingTags()
+        => Assert.Equal("feature/x", Prepare.RequireRepository("", "feature/x", buildOnly: true, version: "4.4.1",
+            previousTag: () => throw new InvalidOperationException("no tag read expected")));
+
+    [Theory]
     [InlineData("Version.props", "<Project><PropertyGroup><TiaMcpRelease>3.0.0</TiaMcpRelease></PropertyGroup></Project>", "Version.props")]
     [InlineData(".claude-plugin/plugin.json", "{\"version\":\"3.0.0\"}", "plugin.json")]
     [InlineData(".claude-plugin/marketplace.json", "{\"plugins\":[{\"version\":\"3.0.0\"}]}", "marketplace.json")]

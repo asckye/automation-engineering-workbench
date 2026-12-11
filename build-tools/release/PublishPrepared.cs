@@ -44,11 +44,15 @@ internal static class PublishPrepared
             var ci = LatestCiAsync(api, package.Commit, ciWindow.Token);
             ReleasePublisher.PreparedRelease release;
             bool tagExists;
+            bool latest = !package.Version.IsPrerelease;
             try
             {
                 release = await ReleasePublisher.ReadPreparedReleaseAsync(api, package, deadline.Token);
                 if (release.Public) budget.State = PublicationBudget.PublicState;
                 tagExists = await ReleasePublisher.PreparedTagExistsAsync(api, package, deadline.Token);
+                // A patch branch release becomes Latest only when no published final release is newer.
+                if (latest && package.OnReleaseBranch && !release.Public)
+                    latest = await ReleasePublisher.IsNewestFinalAsync(api, package.Version, deadline.Token);
             }
             finally
             {
@@ -64,11 +68,13 @@ internal static class PublishPrepared
             else
             {
                 if (tagExists) budget.State = PublicationBudget.TagState;
-                ProcessRunner.RequireSuccess(git(["push", "origin", package.Commit + ":refs/heads/master"], budget.RemainingMilliseconds()), "git push master");
+                // Never forced: a push that is not a fast-forward fails; a missing remote branch is created.
+                ProcessRunner.RequireSuccess(git(["push", "origin", package.Commit + ":refs/heads/" + package.Branch], budget.RemainingMilliseconds()),
+                    "git push " + package.Branch);
                 if (budget.Elapsed.TotalSeconds > 150) throw new ReleaseException("150-second tag-start budget exceeded");
                 budget.State = PublicationBudget.TagState;
                 if (!tagExists) await EnsureTagAsync(api, package, budget);
-                await ReleasePublisher.PublishPreparedDraftAsync(api, package, http, budget);
+                await ReleasePublisher.PublishPreparedDraftAsync(api, package, http, budget, latest);
             }
             Console.WriteLine("PUBLISHED v" + options.Version);
             return 0;
@@ -164,8 +170,10 @@ internal sealed class PublicationBudget(Func<TimeSpan> elapsed, Func<TimeSpan, C
 }
 
 internal sealed record PreparedCandidate(string CandidatePath, JsonObject Candidate, string Zip, string Digest,
-    long Size, string Commit, ProductReleaseVersion Version, long ReleaseId, long AssetId)
+    long Size, string Commit, ProductReleaseVersion Version, long ReleaseId, long AssetId, string Branch = Prepare.MasterBranch)
 {
+    internal bool OnReleaseBranch => Branch != Prepare.MasterBranch;
+
     internal string Sidecar => Path.ChangeExtension(Zip, ".sha256");
 
     internal static PreparedCandidate Read(string root, string path, string version)
@@ -185,8 +193,12 @@ internal sealed record PreparedCandidate(string CandidatePath, JsonObject Candid
             zip = File.Exists(beside) ? beside : Path.Combine(root, zip);
         }
         if (Text("commit").Length != 40 || Text("commit").Any(c => !char.IsAsciiHexDigit(c))) throw new ReleaseException("Invalid candidate commit");
+        // Records written before release branches carry no branch and were prepared on master.
+        var branch = candidate["branch"] is null ? Prepare.MasterBranch : Text("branch");
+        if (branch != Prepare.MasterBranch && (parsed.IsPrerelease || branch != Prepare.ReleaseBranchPrefix + parsed.Label))
+            throw new ReleaseException($"Invalid candidate branch {branch}; expected {Prepare.MasterBranch} or {Prepare.ReleaseBranchPrefix}{parsed.Label}");
         return new(path, candidate, Path.GetFullPath(zip), Text("zipSha256"), Number("zipSize"), Text("commit"), parsed,
-            Number("draftReleaseId"), Number("draftAssetId"));
+            Number("draftReleaseId"), Number("draftAssetId"), branch);
     }
 
     internal async Task VerifyAsync(CancellationToken cancellationToken)
