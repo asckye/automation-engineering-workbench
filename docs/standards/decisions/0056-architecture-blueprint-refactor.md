@@ -59,7 +59,7 @@
   - 宿主工具源码迁入 `src/Host/Tools/<领域>/` 后仍编入 `TiaMcp.ToolPipeline` 程序集，因为 `McpServer`、`InvocationJournal` 是跨文件的 partial 类型；MCP 管线代码放 `src/Host/Pipeline/`。
   - 同时被 net48 worker/适配器和 net10.0 宿主编译的文件迁入多目标的 `src/Core` 类库。
   - 审批与审计原语依赖 `Logic.V4` 的类型；拆到 `src/Core/Security` 之前先把所需的 V4 基础类型下移，具体方案在该子批的任务说明中定。
-  - 测试工程的 `extern alias` 随阶段 5 的测试重整移除。
+  - 测试工程的 `extern alias` 随阶段 5 的测试重整移除。补充（2026-12-11 复核）：阶段 5 实际保留了 8 组夹具别名（由 `TestAliasSources.cs` 固定，另有 `src/PlcWorker` 的 `plcsim`），因为夹具与产品同名类型须并存；其余别名已移除。
   - 1A-3 建立 `TiaMcp.Core.Security`（net48;net10.0，不依赖 JSON）：宿主、worker 和 Studio 目录各新增一个 DLL。
   - 1A-4 分为 4a/4b/4c：4a 建立 `TiaMcp.Core.Protocol`（net48;net10.0，使用 System.Text.Json，Contracts、Foundation 适配器和 PLC 工作进程不得引用；Studio Openness 适配器经 Studio Core 引用），收入工作台控制、操作端、调用计时和凭据引用原语；宿主和 Studio 目录各新增一个 DLL。4b 下移 V4 基础类型，4c 处理 DataLocations 和 Audit*：4c-1 把 TiaVersionCatalog、BundleLayout、DataLocations、JournalRetention 移入 `src/Core/Protocol/Locations`，宿主、工作台和桥接进程只保留一份（适配器、worker 等仍链接内部副本），4c-2 处理 Audit 与设置。
   - 1A-4b 把 9 个 V4 基础类型文件（信封、错误、分页、计划、编解码、校验、结果映射、消费端信封、诊断词表）移到 `src/Core/Protocol/V4/`，命名空间 `TiaMcp.Logic.V4` 保留到阶段 5；Studio Core 改为引用协议类库，Studio 桥接目录新增 `TiaMcp.Core.Protocol.dll`；不改任何 MCP 输出。
@@ -67,6 +67,7 @@
 - 可执行文件名和 Claude Code 插件 ID 不变。
 - 每个阶段分成若干子批。每个子批写任务说明前，先对照当时的 master 核实前提，过时的前提在说明中更正。
 - 每次交回由独立的 AI 审查，再通过主机 `merge-check` 合并。
+- 补充（2026-12-10 主导代理决定，2026-12-11 补记）：6B-1a 统一命名空间后，`OfflineToolExecution` 写入 `meta.error` 的异常文本与织入器的调用点字符串改带 `TiaMcp.*` 命名空间；这是诊断文本，不属于工具名、参数、信封字段或 worker 协议，按例外接受，清单见 `bin-build/arch6/6B-1a/D-B1-inventory.md`。
 
 ### 阶段与 4.4 的穿插
 
@@ -77,7 +78,7 @@
 | 2 | ARCH-2A/2B：V16–V19 版本控制页改走 Operator 管道，删除 Studio 的 Bridge、Client 和 8 个 Openness 工程 | 与 4.4 第 1 批的后半部分并行 |
 | 3 | ARCH-3A/3B/3C：`src/Workbench` 全面启用 Nullable、按页面整理目录和 ViewModel；`build-tools` 移到 `eng/` | 与 4.4 第 2 批并行，在第 3 批（工作台组件库页）之前合入 |
 | 4 | ARCH-4A–4E：把 `PlcFoundationEngine` 拆成 8 个领域适配器，8 个适配器工程收敛为参数化构建 | 与 4.4 第 3 批并行 |
-| 5 | ARCH-5A/5B：测试层按源码一一对应重整，非注册夹具和控制台断言工程收编进注册套件 | 与 4.4 第 4 批并行 |
+| 5 | ARCH-5A/5B：测试层按源码一一对应重整，非注册夹具和控制台断言工程收编进注册套件；5C 进程级缓存与提速（部分达成）；5D 主机测试不再重编译宿主源码、Core.Protocol 命名空间、进程辅助类只编译一次、孤立测试目录 | 与 4.4 第 4 批并行 |
 | 6 | ARCH-6A–6D：静态资产迁到 `content/` 并建打包映射，清除历史命名，启用 `UseArtifactsOutput`，刷新文档，跑完整候选验收 | 4.4 第 4 批合入后独占执行 |
 
 两条线一次只跑一个主机门禁。阶段之间若有文件重叠，后开始的子批在前一批合入后再从 master 开分支，不堆叠分支。
