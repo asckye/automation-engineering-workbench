@@ -39,8 +39,9 @@ namespace TiaMcp.PlcWorker
             new WorkerFacade("", "", "TiaMcp.Adapters.PlcExchangeOperations", "ImportPlcExternalSource", "GenerateBlocksFromExternalSource"),
             new WorkerFacade("", "", "TiaMcp.Adapters.PlcReadOperations", "ReadSoftwareInfo", "ReadSoftwareTree", "ReadBlockInfo", "ReadTypeInfo",
                 "ReadExternalSourceNames"),
+            // ISSUE-29: ReleaseClosedProject is host-internal (not an MCP tool); the host sends it after a project-closed refusal.
             new WorkerFacade("", "", Engine, "Attach", "Disconnect", "ListProjects", "BindProject", "OpenProject", "CreateProject", "SaveProject",
-                "CloseProject"),
+                "CloseProject", "ReleaseClosedProject"),
             new WorkerFacade("", "", "TiaMcp.Adapters.PlcReadOperations", "ReadProjectTree", "ReadBlocks", "ReadBlockHierarchy", "ReadTypes",
                 "ReadTagTableNames", "ListTags", "ListUserConstants", "ListSystemConstants"),
             new WorkerFacade("", "", "TiaMcp.Adapters.PlcExchangeOperations",

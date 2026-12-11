@@ -16,6 +16,8 @@ namespace TiaMcp.Adapters
         public void RequireActive();
         public void RequirePortalAlive();
         public void RequireBound();
+        // The TiaPortal raised Disposed (managed flag); a lost portal keeps its process-loss path.
+        public bool PortalLost { get; }
     }
 
     // Read-only view of the engine's binding; only the engine records attach, bind and detach.
@@ -52,6 +54,7 @@ namespace TiaMcp.Adapters
         private readonly List<IOpennessSessionObserver> portalObservers = new List<IOpennessSessionObserver>();
         private TiaPortal? portal;
         private EngineeringProject? project;
+        private readonly ProjectClosedState projectClosed = new ProjectClosedState();
 #if PROJECT_MULTIUSER
         private Siemens.Engineering.Multiuser.LocalSession? localSession;
 #endif
@@ -78,11 +81,33 @@ namespace TiaMcp.Adapters
             RequireOwnerThread();
             var previous = portal;
             portal = value;
+            if (!ReferenceEquals(previous, value)) projectClosed.Clear();
             if (previous != null && !ReferenceEquals(previous, value))
                 foreach (var observer in portalObservers.ToArray()) observer.SessionReset();
         }
         internal EngineeringProject? Project { get { RequireOwnerThread(); return project; } }
-        internal void SetProject(EngineeringProject? value) { RequireOwnerThread(); project = value; }
+        internal void SetProject(EngineeringProject? value) { RequireOwnerThread(); project = value; projectClosed.Clear(); }
+
+        // ISSUE-29: set when the bound project handle was observed disposed (closed in the TIA UI); a managed flag readable anywhere.
+        internal bool ProjectClosed => projectClosed.Closed;
+
+        // After a failure whose cause chain holds EngineeringObjectDisposedException, reads the bound project's Path once.
+        internal bool ObserveProjectClosed(Exception cause)
+        {
+            RequireOwnerThread();
+            var bound = project;
+            return projectClosed.Observe(cause, bound != null, gate.PortalLost, () => {
+                try { _ = bound!.Path; return null; }
+                catch (Exception error) { return error; }
+            });
+        }
+
+        // The failure of a Path read that already happened (the mutation identity gate) is the probe itself.
+        internal bool ObserveProjectPathFailure(Exception pathFailure)
+        {
+            RequireOwnerThread();
+            return projectClosed.Observe(pathFailure, project != null, gate.PortalLost, () => pathFailure);
+        }
 #if PROJECT_MULTIUSER
         internal Siemens.Engineering.Multiuser.LocalSession? LocalSession { get { RequireOwnerThread(); return localSession; } }
         internal void SetLocalSession(Siemens.Engineering.Multiuser.LocalSession? value) { RequireOwnerThread(); localSession = value; }
@@ -104,7 +129,9 @@ namespace TiaMcp.Adapters
 
         internal EngineeringProject RequireProject()
         {
-            RequirePortal(); gate.RequireBound(); return project ?? throw new InvalidOperationException("Bind, open or create an explicit project first.");
+            RequirePortal(); gate.RequireBound();
+            if (projectClosed.Closed) throw ProjectClosedState.Refusal();
+            return project ?? throw new InvalidOperationException("Bind, open or create an explicit project first.");
         }
 
         internal bool HasObservers => observers.Count != 0;

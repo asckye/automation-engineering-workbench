@@ -101,6 +101,7 @@ namespace TiaMcp.Adapters
         void ISessionGate.RequireActive() => disconnect.RequireActive();
         void ISessionGate.RequirePortalAlive() => RequirePortalAlive();
         void ISessionGate.RequireBound() => lifecycle.RequireBound();
+        bool ISessionGate.PortalLost => portalLost;
 
         internal void Check(bool allowDisconnected=false) => sessionContext.Check(allowDisconnected);
         public bool CanDetachOnUncertainShutdown => !sessionContext.HasPortal || sessionContext.OwnsPortal == false && !workerStartedPortal;
@@ -180,7 +181,9 @@ namespace TiaMcp.Adapters
         {
             var current=Project();
             PlcLifecyclePolicy.RequireLocalSessionExecution(lifecycle.IsLocalSession,false);
-            MutationIdentityPolicy.RequireSameProject(expectedProjectFile,current.Path.FullName);
+            // ISSUE-29: a project closed in the TIA UI fails this Path read; it is the closed-project probe, so no extra native call.
+            MutationIdentityPolicy.RequireSameProject(expectedProjectFile,
+                ProjectClosedState.ReadProjectFile(() => current.Path.FullName, sessionContext.ObserveProjectPathFailure));
         }
         public void UnbindProject() { Check(); lifecycle.Unbound(); sessionContext.SetProject(null);
 #if PROJECT_MULTIUSER

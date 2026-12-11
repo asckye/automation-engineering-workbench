@@ -416,6 +416,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/MutationIdentityPolicy.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/AdapterRoot.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/OpennessSessionContext.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/ProjectClosedPolicy.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/AdapterDomains.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/AdapterRoot.Project.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/AdapterRoot.CloseProject.cs" />

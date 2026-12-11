@@ -71,7 +71,9 @@ public sealed class WorkerFacadeTableTests
         "SearchHardwareCatalog", "ReadState", "ReadPortalProcessProjects", "ReadPortalConnectReadiness", "ReadWatchTableNames",
         "ReadTechnologyObjects", "PlanPlcExternalSourceImport", "DeletePlcExternalSource", "AddDeviceWithFallback", "ImportPlcExternalSource",
         "GenerateBlocksFromExternalSource", "ReadSoftwareInfo", "ReadSoftwareTree", "ReadBlockInfo", "ReadTypeInfo", "ReadExternalSourceNames",
-        "Attach", "Disconnect", "ListProjects", "BindProject", "OpenProject", "CreateProject", "SaveProject", "CloseProject", "ReadProjectTree",
+        "Attach", "Disconnect", "ListProjects", "BindProject", "OpenProject", "CreateProject", "SaveProject", "CloseProject",
+        // ISSUE-29: the host-internal release after a project-closed refusal (no MCP tool).
+        "ReleaseClosedProject", "ReadProjectTree",
         "ReadBlocks", "ReadBlockHierarchy", "ReadTypes", "ReadTagTableNames", "ListTags", "ListUserConstants", "ListSystemConstants",
         "ImportFromDocuments", "ImportBlocksFromDocuments", "ImportBlocksFromDirectory", "ImportPlcProgramFromDirectory", "ExportAsDocuments",
         "ExportBlocksAsDocuments", "ExportPlcWatchTable", "ExportTechnologyObject", "ExportBlocks", "ExportTypes", "ExportTagTables",
@@ -314,7 +316,8 @@ public sealed class WorkerFacadeTableTests
             .SelectMany(row => row.Names.Select(name => row.Prefix + "." + name)).ToArray();
         Assert.Equal(new[] {
             ".ReadState", ".ReadPortalProcessProjects", ".ReadPortalConnectReadiness", ".Attach", ".Disconnect", ".ListProjects", ".BindProject",
-            ".OpenProject", ".CreateProject", ".SaveProject", ".CloseProject", "diagnostics.ReadProbeSivarc", "diagnostics.ExecuteProbeMasterCopy",
+            ".OpenProject", ".CreateProject", ".SaveProject", ".CloseProject", ".ReleaseClosedProject", "diagnostics.ReadProbeSivarc",
+            "diagnostics.ExecuteProbeMasterCopy",
             "diagnostics.ExportProbeAlarmTextLists" }, engine);
         Assert.All(WorkerOperations.Facades.Where(row => row.Prefix.Length != 0 && row.Prefix != "diagnostics"), row =>
             Assert.NotEqual("TiaMcp.Adapters.AdapterRoot", row.Facade));

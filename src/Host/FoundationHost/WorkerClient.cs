@@ -460,7 +460,12 @@ internal sealed partial class WorkerClient(string releaseKey, string workerExe, 
             {
                 sent=true;
                 channelFailureForStatus = failure;
-                throw WorkerOperationException.FromChannelFailure(failure);
+                var reported = WorkerOperationException.FromChannelFailure(failure);
+                // ISSUE-29: an answered project-closed refusal (never an unknown write) releases the worker's binding in a separate,
+                // declared epoch advance; the caller still receives the original refusal.
+                if (failure.Outcome != ChannelOutcome.Unknown && reported.Condition == TiaMcp.Shared.SessionBehavior.ProjectClosedCondition)
+                    await ReleaseClosedProject();
+                throw reported;
             }
             response = WorkerReplySpill.Read(SpillsDirectory, response, out _);
             var result=JsonNode.Parse(response);

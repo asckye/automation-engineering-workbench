@@ -16,6 +16,7 @@ public sealed class OpennessSessionContextTests
     {
         public readonly List<string> Calls = new();
         public Exception? Disposed, Inactive, Lost, Unbound;
+        public bool PortalLost { get; set; }
         public void RequireNotDisposed() { Calls.Add("disposed"); if (Disposed != null) throw Disposed; }
         public void RequireActive() { Calls.Add("active"); if (Inactive != null) throw Inactive; }
         public void RequirePortalAlive() { Calls.Add("alive"); if (Lost != null) throw Lost; }
@@ -431,6 +432,132 @@ public sealed class OpennessSessionContextTests
         Assert.Equal(new[] { "first", "second:set", "first", "second:none" }, calls);
         context.SetPortal(null);
         Assert.Equal(4, calls.Count);
+    }
+
+    // ISSUE-29: a project closed in the TIA UI. Openness raises no event; the bound handle throws EngineeringObjectDisposedException.
+    private static (OpennessSessionContext Context, global::Siemens.Engineering.Project Project) Bound(RecordingGate gate)
+    {
+        var context = Create(gate);
+        context.SetPortal(new global::Siemens.Engineering.TiaPortal());
+        var project = new global::Siemens.Engineering.Project { Path = new FileInfo(Path.Combine(Path.GetTempPath(), "Closed.ap21")) };
+        context.SetProject(project);
+        return (context, project);
+    }
+
+    private static Exception Disposed() => new TargetInvocationException(new global::Siemens.Engineering.EngineeringObjectDisposedException());
+
+    [Fact]
+    public void A_disposed_project_handle_marks_the_binding_closed_and_later_calls_are_refused_without_touching_it()
+    {
+        var (context, project) = Bound(new RecordingGate());
+        project.PathFailure = new global::Siemens.Engineering.EngineeringObjectDisposedException();
+        Assert.True(context.ObserveProjectClosed(Disposed()));
+        Assert.Equal(1, project.PathReads);
+        Assert.True(context.ProjectClosed);
+        var refusal = Assert.Throws<AdapterPreconditionException>(() => context.RequireProject());
+        Assert.Equal("project-closed", refusal.Condition);
+        Assert.False(refusal.IsArgument);
+        Assert.Equal(TiaMcp.Shared.SessionBehavior.ProjectClosed, refusal.Message);
+        Assert.Equal(1, project.PathReads);
+        // A new binding or a released or replaced portal clears the flag.
+        var reopened = new global::Siemens.Engineering.Project { Path = new FileInfo(Path.Combine(Path.GetTempPath(), "Reopened.ap21")) };
+        context.SetProject(reopened);
+        Assert.False(context.ProjectClosed);
+        Assert.Same(reopened, context.RequireProject());
+        reopened.PathFailure = new global::Siemens.Engineering.EngineeringObjectDisposedException();
+        Assert.True(context.ObserveProjectClosed(Disposed()));
+        context.SetPortal(new global::Siemens.Engineering.TiaPortal());
+        Assert.False(context.ProjectClosed);
+    }
+
+    [Fact]
+    public void A_disposed_sub_object_keeps_the_project_bound()
+    {
+        var (context, project) = Bound(new RecordingGate());
+        Assert.False(context.ObserveProjectClosed(Disposed()));
+        Assert.Equal(1, project.PathReads);
+        Assert.False(context.ProjectClosed);
+        Assert.Same(project, context.RequireProject());
+    }
+
+    [Fact]
+    public void Other_failures_a_lost_portal_or_an_unbound_session_never_mark_the_project_closed()
+    {
+        var gate = new RecordingGate();
+        var (context, project) = Bound(gate);
+        project.PathFailure = new global::Siemens.Engineering.EngineeringObjectDisposedException();
+        Assert.False(context.ObserveProjectClosed(new InvalidOperationException("RemotingException: the channel closed")));
+        Assert.Equal(0, project.PathReads);
+        gate.PortalLost = true;
+        Assert.False(context.ObserveProjectClosed(Disposed()));
+        Assert.Equal(0, project.PathReads);
+        gate.PortalLost = false;
+        project.PathFailure = new IOException("transport");
+        Assert.False(context.ObserveProjectClosed(Disposed()));
+        Assert.Equal(1, project.PathReads);
+        context.SetProject(null);
+        Assert.False(context.ObserveProjectClosed(Disposed()));
+        Assert.False(context.ProjectClosed);
+    }
+
+    [Fact]
+    public void The_identity_gate_path_failure_is_the_probe_itself()
+    {
+        var (context, project) = Bound(new RecordingGate());
+        project.PathFailure = new global::Siemens.Engineering.EngineeringObjectDisposedException();
+        var read = Assert.Throws<AdapterPreconditionException>(() => ProjectClosedState.ReadProjectFile(() => project.Path.FullName,
+            context.ObserveProjectPathFailure));
+        Assert.Equal("project-closed", read.Condition);
+        Assert.Equal(1, project.PathReads);
+        Assert.True(context.ProjectClosed);
+        // Any other Path failure keeps its own exception and the binding.
+        var (other, otherProject) = Bound(new RecordingGate());
+        otherProject.PathFailure = new IOException("transport");
+        Assert.IsType<IOException>(Assert.ThrowsAny<Exception>(() => ProjectClosedState.ReadProjectFile(() => otherProject.Path.FullName,
+            other.ObserveProjectPathFailure)));
+        Assert.False(other.ProjectClosed);
+    }
+
+    [Theory]
+    [InlineData(false), InlineData(true)]
+    public void Release_closed_project_refuses_a_live_binding_and_releases_a_closed_one(bool configured)
+    {
+        var engine = new AdapterRoot("21");
+        if (configured) { engine.ConfigureFixture(); Configure(engine); }
+        engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
+        var primary = engine.NewProject("Line1");
+        engine.Connection.Projects.Add(primary);
+        engine.BindProject("Line1", primary.Path.FullName);
+        var bound = engine.ReadState();
+        var refused = Assert.Throws<AdapterPreconditionException>(() => engine.ReleaseClosedProject());
+        Assert.False(refused.IsArgument);
+        Assert.Equal(bound.ProjectFile, engine.ReadState().ProjectFile);
+        // Detection never changes the binding (the worker channel would see an undeclared epoch change).
+        primary.PathFailure = new global::Siemens.Engineering.EngineeringObjectDisposedException();
+        Assert.True(engine.ObserveProjectClosed(Disposed()));
+        Assert.Equal(bound.ProjectFile, engine.ReadState().ProjectFile);
+        var pages = new RecordingPages();
+        engine.UnifiedPagesForTest = pages;
+        engine.BindingHmiFaultForTest = new Dictionary<string, object?> { ["status"] = "unchanged" };
+        string token = engine.HmiTokenGenerationForTest;
+        int reads = primary.PathReads;
+        engine.ReleaseClosedProject();
+        Assert.Equal(reads, primary.PathReads);
+        var released = engine.ReadState();
+        Assert.Null(released.ProjectFile);
+        Assert.Equal(bound.ProcessId, released.ProcessId);
+        Assert.True(released.IsAttached);
+        Assert.False(engine.SessionContextForTest.ProjectClosed);
+        Assert.Null(engine.SessionContextForTest.Project);
+        Assert.Null(engine.BindingHmiFaultForTest);
+        Assert.NotEqual(token, engine.HmiTokenGenerationForTest);
+        Assert.Equal(1, pages.Disposals);
+        // The released session binds the reopened project again.
+        var reopened = engine.NewProject("Line1");
+        engine.Connection.Projects.Remove(primary);
+        engine.Connection.Projects.Add(reopened);
+        engine.BindProject("Line1", reopened.Path.FullName);
+        Assert.Equal(bound.ProjectFile, engine.ReadState().ProjectFile);
     }
 
     private static void Configure(AdapterRoot engine)

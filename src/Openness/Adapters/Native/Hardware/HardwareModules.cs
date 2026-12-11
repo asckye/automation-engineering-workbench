@@ -215,6 +215,8 @@ namespace TiaMcp.Adapters
                     }
                     catch (Exception ex) /* swallow(probe-optional): Preserve the original optional catalog/module observation; the caller retains its existing fallback and readback. */
                     {
+                        // ISSUE-29: the project was closed in the TIA UI. No plug call was made yet, so this is a refusal, not a retry.
+                        if (domains.Context.ObserveProjectClosed(ex)) throw ProjectClosedState.Refusal();
                         // 一抛异常代理就可能死掉，必须重新取宿主句柄再继续试，否则后面全是 disposed 假象。
                         result.Attempts.Add($"slot={slot} {typeId} -> preflight exception: {ex.Message}");
                         var again = ResolvePlugHost(deviceItemPath, plugOnDevice);

@@ -43,6 +43,7 @@ internal static class SafetyLoginFixture
             Console.WriteLine(WorkerJson.Serialize(new { framework = AppDomain.CurrentDomain.SetupInformation.TargetFrameworkName, probe }));
             return 0;
         }
+        if (caller == "project-closed") return ProjectClosedFixture.Run(scenario);
         const string password = "fixture-login-password";
         Exception loginError = new UnauthorizedAccessException("private vendor login detail " + password);
         Exception loss = scenario.EndsWith("disposed", StringComparison.Ordinal) ? new ObjectDisposedException("fixture")

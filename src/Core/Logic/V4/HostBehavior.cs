@@ -323,6 +323,9 @@ namespace TiaMcp.Logic.V4
                         new InvalidArgumentDetails(parameter ?? "", Array.Empty<string>())),
                 HostFailureKind.Precondition when condition is "target-changed" or "arguments-or-target" or "target-state-unreadable" =>
                     new Error(nativeMessage ?? "The reviewed import plan changed. Preview the import again.", new PlanStaleDetails(null, condition)),
+                // ISSUE-29: the project was closed in the TIA UI and the binding released: the existing PROJECT_NOT_BOUND refusal.
+                HostFailureKind.Precondition when condition == TiaMcp.Shared.SessionBehavior.ProjectClosedCondition =>
+                    new Error(nativeMessage ?? TiaMcp.Shared.SessionBehavior.ProjectClosed, new ProjectNotBoundDetails()),
                 HostFailureKind.Precondition =>
                     new Error(nativeMessage ?? "The request precondition failed before operation.",
                         condition == "not-found" ? resolveMissingTarget?.Invoke(parameter) ?? new NotFoundDetails(null)

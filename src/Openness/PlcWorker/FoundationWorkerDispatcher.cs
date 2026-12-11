@@ -215,14 +215,36 @@ namespace TiaMcp.PlcWorker
                 var cause = ex is TargetInvocationException && ex.InnerException != null ? ex.InnerException : ex;
                 // A refused disconnect (owned portal with an open project, P8-81c F1) made no native call: the session stays usable.
                 if (disconnectAttempted && !disconnected && cause is AdapterPreconditionException && !engine.DisconnectAttempted) disconnectAttempted = false;
+                // ISSUE-29: a project closed in the TIA UI. The binding is not changed here (an undeclared epoch change poisons the
+                // channel); the host releases it with ReleaseClosedProject. A read or a call that made no native write is refused; a
+                // write that was running stays unknown.
+                bool closedDuringWrite = false;
+                if (cause is not WorkerPrimitiveFailureException && engine.ObserveProjectClosed(cause))
+                {
+                    if (!enteredOperation || readOnly)
+                    {
+                        var refusal = AdapterPreconditionException.Failed(TiaMcp.Shared.SessionBehavior.ProjectClosed,
+                            TiaMcp.Shared.SessionBehavior.ProjectClosedCondition, null);
+                        refusal.Data["foundationKnownNoMutation"] = true;
+                        cause = refusal;
+                    }
+                    else closedDuringWrite = true;
+                }
                 failureObserved?.Invoke(cause);
                 if (cause is WorkerPrimitiveFailureException primitiveFailure)
                     return ChannelResponse.Error(primitiveFailure.Failure);
                 // AML is read-only for the project, but CAx can create a partial output file after export starts.
                 var classification = WorkerFailurePolicy.Classify(cause, enteredOperation,
                     readOnly && request.Method != "adapter.hardware-aml.ExportHardwareAml");
-                return ChannelResponse.Error(new ChannelFailureException(WorkerFailurePolicy.DiagnosticMessage(cause), classification.Code,
-                    classification.Outcome, WorkerJson.Evidence(cause)));
+                string message = WorkerFailurePolicy.DiagnosticMessage(cause), evidence = WorkerJson.Evidence(cause);
+                if (closedDuringWrite)
+                {
+                    message = TiaMcp.Shared.SessionBehavior.ProjectClosedDuringWrite + " " + message;
+                    var marked = System.Text.Json.Nodes.JsonNode.Parse(evidence)!.AsObject();
+                    marked["projectClosed"] = true;
+                    evidence = marked.ToJsonString();
+                }
+                return ChannelResponse.Error(new ChannelFailureException(message, classification.Code, classification.Outcome, evidence));
             }
         }
     }

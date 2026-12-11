@@ -171,7 +171,8 @@ internal sealed partial class WorkerClient
             _ => false
         };
         if (rebinds) return BindingChange.MayAdvance;
-        return operation is "Attach" or "BindProject" || (!dryRun && operation is "OpenProject" or "CreateProject" or "CloseProject")
+        return operation is "Attach" or "BindProject" or "ReleaseClosedProject"
+            || (!dryRun && operation is "OpenProject" or "CreateProject" or "CloseProject")
             ? BindingChange.Advance : operation == "Disconnect" ? BindingChange.MayAdvance : BindingChange.None;
     }
 }

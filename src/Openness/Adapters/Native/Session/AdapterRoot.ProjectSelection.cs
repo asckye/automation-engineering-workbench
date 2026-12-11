@@ -65,6 +65,28 @@ namespace TiaMcp.Adapters
 #endif
             return Mutation("BindProject",false);
         }
+
+        // ISSUE-29: true when the dispatcher's failure came from a bound project that TIA closed; probes the project Path once.
+        // Never changes the binding: the host releases it with ReleaseClosedProject, a separately declared epoch advance.
+        public bool ObserveProjectClosed(Exception cause) => sessionContext.ObserveProjectClosed(cause);
+
+        // ISSUE-29: host-internal worker operation (not an MCP tool) after a project-closed refusal. Managed state only, no native call:
+        // the binding is released as UnbindProject does, and the session observers and HMI caches reset as BindProject does.
+        public void ReleaseClosedProject()
+        {
+            Check();
+            if (!sessionContext.ProjectClosed)
+                throw new AdapterPreconditionException("The bound project was not observed closed; the binding was kept.", "session", false);
+            lifecycle.Unbound(); sessionContext.SetProject(null);
+#if PROJECT_MULTIUSER
+            sessionContext.SetLocalSession(null);
+#endif
+            if (sessionContext.HasObservers) sessionContext.ResetObservers();
+            else domains.Hmi.ResetReadFaultAndToken();
+#if HMI_UNIFIED
+            domains.Hmi.unifiedPages?.Dispose(); domains.Hmi.unifiedPages = null;
+#endif
+        }
         public PlcProjectDetails[] ListProjects()
         {
             var portal=Portal();

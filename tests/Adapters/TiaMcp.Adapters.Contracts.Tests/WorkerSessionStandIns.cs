@@ -8,6 +8,10 @@ namespace Siemens.Engineering {
     [Flags] public enum ConfirmationChoices {
         None = 0, Ok = 1, Yes = 2, YesToAll = 4, Abort = 8, Retry = 16, Ignore = 32, No = 64, NoToAll = 128, Cancel = 256
     }
+    // ISSUE-29: the Openness type a closed project (or a stale sub-object) throws; the real message as TIA reports it.
+    public class EngineeringObjectDisposedException : Exception {
+        public EngineeringObjectDisposedException() : base("The object has either been disposed or stopped running.") { }
+    }
     public enum ConfirmationResult { None, Ok, Yes, YesToAll, Abort, Retry, Ignore, No, NoToAll, Cancel }
     public sealed class ConfirmationEventArgs : EventArgs {
         public string Caption { get; set; } = "";
@@ -52,7 +56,11 @@ namespace Siemens.Engineering {
     public sealed partial class Project {
         private FileInfo _path = null!;
         private string _name = "";
-        public FileInfo Path { get { TiaMcpServer.ModelContextProtocol.InvocationJournal.Calls.Add("project.Path"); return _path; } set { _path = value; } }
+        public FileInfo Path { get { TiaMcpServer.ModelContextProtocol.InvocationJournal.Calls.Add("project.Path");
+            PathReads++; if (PathFailure != null) throw PathFailure; return _path; } set { _path = value; } }
+        // ISSUE-29: a project closed in the TIA UI throws from every member, Path included.
+        public Exception? PathFailure { get; set; }
+        public int PathReads;
         public string Name { get { TiaMcpServer.ModelContextProtocol.InvocationJournal.Calls.Add("project.Name"); return _name; } set { _name = value; } }
     }
 }
@@ -95,6 +103,7 @@ namespace TiaMcp.Adapters {
             public void RequireActive() { }
             public void RequirePortalAlive() { }
             public void RequireBound() { }
+            public bool PortalLost => false;
         }
         // P8-81c stand-ins for PortalSessionGuards.cs (Siemens-typed, not linked here).
         private bool workerStartedPortal;

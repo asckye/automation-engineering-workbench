@@ -203,4 +203,42 @@ internal sealed partial class WorkerClient
             Held.Value = previousLane;
         }
     }
+
+    // ISSUE-29: the worker refused a call because TIA closed the bound project, and kept the binding (an undeclared epoch change
+    // inside that call would poison the channel). Release it with its own declared Advance, then refresh the host's binding view
+    // as after a MayAdvance reply. A failed release keeps the caller's original refusal: the worker still refuses every project call.
+    private async Task ReleaseClosedProject()
+    {
+        try
+        {
+            await channel!.CallAsync("adapter.ReleaseClosedProject", "{}", BindingChange.Advance, false, timeouts.For("status"),
+                CancellationToken.None);
+            string stateWire = await channel.CallAsync("adapter.ReadState", "{}", BindingChange.None, true, timeouts.For("status"),
+                CancellationToken.None);
+            var state = JsonNode.Parse(stateWire)!.AsObject();
+            lock (stateSync)
+            {
+                attachedProcessId = (int?)state["ProcessId"];
+                ClearHostBinding();
+                UpdateApprovalIdentity(state);
+                CacheRuntimeState(state);
+                hostProcessStartUtc = !Faulted && attachedProcessId.HasValue ? ProcessStartUtc(attachedProcessId.Value) : null;
+                observedBindingPid = attachedProcessId is int pid && (hostProcessStartUtc != null || !ReadPortalProcess(pid).Gone) ? pid : null;
+                Unsettled.BindProcess(attachedProcessId, hostProcessStartUtc);
+                rebindTarget = null;
+            }
+            if (SharedSession)
+            {
+                string statusWire = await channel.CallAsync("adapter.HostObserve", "{\"operation\":\"status\",\"arguments\":{}}",
+                    BindingChange.None, true, timeouts.For("status"), CancellationToken.None);
+                CacheSharedStatus(JsonNode.Parse(statusWire)!.AsObject());
+            }
+        }
+        catch (Exception error) when (error is ChannelFailureException or IOException or TimeoutException or System.Text.Json.JsonException
+            or InvalidOperationException or OperationCanceledException)
+        {
+            TiaMcpServer.ModelContextProtocol.InvocationJournal.Write(FoundationWorkerRequest.CorrelationId, "worker:release-closed-project",
+                "THREW", error.GetType().Name);
+        }
+    }
 }

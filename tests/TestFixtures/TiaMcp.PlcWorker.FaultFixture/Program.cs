@@ -34,6 +34,9 @@ internal static class Program
             Hash(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter." + options.ReleaseKey + ".dll")),
             System.Diagnostics.Process.GetCurrentProcess().Id, options.Nonce);
         bool bound = false, projectClosed = false, ownsPortal = false;
+        // ISSUE-29: the user closed the bound project in the TIA UI; the worker keeps the binding until ReleaseClosedProject.
+        bool closedInTia = false;
+        int releases = 0;
         bool failNextStatus = false;
         int successfulStatusReadsBeforeFailure = 0;
         int attachedPid = 123;
@@ -87,6 +90,29 @@ internal static class Program
             if (request.Method == "adapter.ReadPortalProcessProjects")
                 return ChannelResponse.Success(JsonSerializer.Serialize(new TiaMcp.Adapters.PlcProcessQuery { ReleaseKey = options.ReleaseKey }));
             if (request.Method == "adapter.FixtureWriteCount") return ChannelResponse.Success(writes.ToString());
+            if (request.Method == "adapter.FixtureCloseProjectInTia") { closedInTia = true; return ChannelResponse.Success("{}"); }
+            if (request.Method == "adapter.FixtureReleaseCount") return ChannelResponse.Success(releases.ToString());
+            if (request.Method == "adapter.ReleaseClosedProject")
+            {
+                // As AdapterRoot.ReleaseClosedProject: refused unless the close was observed; otherwise unbinds (one epoch advance).
+                releases++;
+                if (!closedInTia) return ProjectClosedFailure(new AdapterPreconditionException(
+                    "The bound project was not observed closed; the binding was kept.", "session", false), false);
+                closedInTia = false; projectClosed = true; savedAs = null; epoch++;
+                return ChannelResponse.Success("null");
+            }
+            if (closedInTia && request.Method == "adapter.ReadBlocks")
+            {
+                // The worker's reply after its dispatcher observed the disposed project handle (FoundationWorkerDispatcher).
+                var refusal = AdapterPreconditionException.Failed(TiaMcp.Shared.SessionBehavior.ProjectClosed,
+                    TiaMcp.Shared.SessionBehavior.ProjectClosedCondition, null);
+                refusal.Data["foundationKnownNoMutation"] = true;
+                return ProjectClosedFailure(refusal, true);
+            }
+            if (closedInTia && request.Method == "adapter.FixtureClosedDuringWrite")
+                return ChannelResponse.Error(new ChannelFailureException(TiaMcp.Shared.SessionBehavior.ProjectClosedDuringWrite
+                    + " The object has either been disposed or stopped running.", -32603, ChannelOutcome.Unknown,
+                    "{\"exceptionType\":\"EngineeringObjectDisposedException\",\"projectClosed\":true}"));
             if (request.Method == "adapter.ReadTagTableNames")
             {
                 if (Environment.GetEnvironmentVariable("TIA_MCP_FIXTURE_SETTLEMENT_FAULT") == "crash")
@@ -383,6 +409,13 @@ internal static class Program
             }));
         }
         return batchReplies[request.Method] is JsonNode reply ? ChannelResponse.Success(reply.ToJsonString()) : null;
+    }
+
+    private static ChannelResponse ProjectClosedFailure(Exception cause, bool readOnly)
+    {
+        var classification = WorkerFailurePolicy.Classify(cause, true, readOnly);
+        return ChannelResponse.Error(new ChannelFailureException(WorkerFailurePolicy.DiagnosticMessage(cause), classification.Code,
+            classification.Outcome, WorkerJson.Evidence(cause)));
     }
 
     private static ChannelOutcome PortalLossOutcome(ChannelRequest request)
