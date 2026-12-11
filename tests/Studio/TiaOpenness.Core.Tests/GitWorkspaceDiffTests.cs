@@ -156,12 +156,113 @@ public sealed class GitWorkspaceDiffTests
     [Fact]
     public void Unreadable_local_configuration_leaves_the_review_unavailable()
     {
-        // rev-parse already fails on this configuration; the filter check behind it fails closed as well.
+        // The repository checks before rev-parse fail closed on this configuration, and rev-parse fails on it as well.
         var root = CreateRepository();
         File.AppendAllText(Path.Combine(root, ".git", "config"), "[filter \"x\"\n\tclean");
         var diff = GitWorkspaceDiff.Read("test", root, null);
         Assert.False(diff.Available);
         Assert.Empty(diff.Lines);
+    }
+
+    // Loopback only: paths that name no share on this machine.
+    private const string NetworkValue = "//127.0.0.1/sec-a3-absent/x";
+    private const string BackslashNetworkValue = @"\\127.0.0.1\sec-a3-absent\x";
+
+    [Theory]
+    [InlineData("include", NetworkValue)]
+    [InlineData("include", BackslashNetworkValue)]
+    [InlineData("includeIf", NetworkValue)]
+    [InlineData("worktree", NetworkValue)]
+    [InlineData("excludesFile", NetworkValue)]
+    [InlineData("attributesFile", NetworkValue)]
+    [InlineData("nestedInclude", NetworkValue)]
+    [InlineData("gitFile", NetworkValue)]
+    [InlineData("alternates", NetworkValue)]
+    [InlineData("alternates", BackslashNetworkValue)]
+    public void Repository_data_naming_a_network_path_leaves_the_review_unavailable(string place, string value)
+    {
+        var root = CreateRepository();
+        try
+        {
+            CommitFilteredFile(root);
+            var diff = GitWorkspaceDiff.Read("test", ArrangeNetworkPath(root, place, value), null);
+            Assert.False(diff.Available);
+            Assert.Contains(value, diff.Detail);
+            Assert.Contains("network paths in repository data are not supported", diff.Detail);
+        }
+        finally { DeleteRepository(root); }
+    }
+
+    [Theory]
+    [InlineData("localInclude")]
+    [InlineData("localAlternate")]
+    [InlineData("devicePath")]
+    public void Repository_data_naming_local_paths_keeps_the_review_available(string place)
+    {
+        var root = CreateRepository();
+        try
+        {
+            CommitFilteredFile(root);
+            File.AppendAllText(Path.Combine(root, "a.scl"), "changed body\n");
+            var diff = GitWorkspaceDiff.Read("test", ArrangeNetworkPath(root, place, ""), null);
+            Assert.True(diff.Available, diff.Detail);
+            Assert.Contains(diff.Lines, l => l.Text == "+changed body");
+        }
+        finally { DeleteRepository(root); }
+    }
+
+    // Writes the repository data directly: Git itself would already open a network path while setting it.
+    private static string ArrangeNetworkPath(string root, string place, string value)
+    {
+        string git = Path.Combine(root, ".git");
+        string config = Path.Combine(git, "config");
+        switch (place)
+        {
+            case "include": File.AppendAllText(config, "[include]\n\tpath = " + Quoted(value) + "\n"); break;
+            case "includeIf": File.AppendAllText(config, "[includeIf \"gitdir:**\"]\n\tpath = " + Quoted(value) + "\n"); break;
+            case "worktree": File.AppendAllText(config, "[core]\n\tworktree = " + Quoted(value) + "\n"); break;
+            case "excludesFile": File.AppendAllText(config, "[core]\n\texcludesFile = " + Quoted(value) + "\n"); break;
+            case "attributesFile": File.AppendAllText(config, "[core]\n\tattributesFile = " + Quoted(value) + "\n"); break;
+            case "nestedInclude":
+                File.WriteAllText(Path.Combine(git, "extra.cfg"), "[include]\n\tpath = " + Quoted(value) + "\n");
+                File.AppendAllText(config, "[include]\n\tpath = extra.cfg\n");
+                break;
+            case "gitFile":
+                // A linked checkout whose .git file names a network git dir.
+                var checkout = root + "-checkout";
+                Directory.CreateDirectory(checkout);
+                File.WriteAllText(Path.Combine(checkout, ".git"), "gitdir: " + value + "\n");
+                return checkout;
+            case "alternates": File.WriteAllText(Path.Combine(git, "objects", "info", "alternates"), value + "\n"); break;
+            case "localInclude":
+                File.WriteAllText(Path.Combine(git, "local.cfg"), "[status]\n\tshowStash = false\n");
+                File.AppendAllText(config, "[include]\n\tpath = local.cfg\n");
+                break;
+            case "localAlternate":
+                // An object store on this disk that borrows nothing itself.
+                var other = root + "-objects";
+                Directory.CreateDirectory(Path.Combine(other, "info"));
+                File.WriteAllText(Path.Combine(git, "objects", "info", "alternates"), "# borrowed\n\n" + other.Replace('\\', '/') + "\n");
+                break;
+            case "devicePath":
+                File.AppendAllText(config, "[core]\n\texcludesFile = " + Quoted(@"\\?\" + Path.Combine(root, "absent-excludes")) + "\n");
+                break;
+            default: throw new ArgumentOutOfRangeException(nameof(place), place, null);
+        }
+        return root;
+    }
+
+    private static string Quoted(string value) => "\"" + value.Replace("\\", "\\\\") + "\"";
+
+    private static void DeleteRepository(string root)
+    {
+        foreach (var folder in new[] { root, root + "-checkout", root + "-objects" })
+        {
+            if (!Directory.Exists(folder)) continue;
+            foreach (var file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
+                File.SetAttributes(file, FileAttributes.Normal);
+            Directory.Delete(folder, true);
+        }
     }
 
     // Every configured command only appends to a marker beside the temporary repository.
