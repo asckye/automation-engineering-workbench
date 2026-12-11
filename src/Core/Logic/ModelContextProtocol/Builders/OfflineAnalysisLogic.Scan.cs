@@ -143,7 +143,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
             IReadOnlyList<StlSourceAnalyzer.Block>? stlBlocks = null)
         {
             var rows = new List<AnnotationRow>();
-            var inBlockComment = false;
+            var blockComment = BlockComment.None;
             var blockName = "";
             var blockIndex = 0;
             var networkIndex = 0;
@@ -152,7 +152,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
             for (var i = 0; i < lines.Length; i++)
             {
                 var raw = lines[i];
-                var code = StripComments(raw, ref inBlockComment, out var comment, simaticSd: stlBlocks != null);
+                var code = StripComments(raw, ref blockComment, out var comment, simaticSd: stlBlocks != null);
                 var codeTrim = code.Trim();
                 var upper = codeTrim.ToUpperInvariant();
                 var startsNetwork = upper == "NETWORK" || upper.StartsWith("NETWORK ", StringComparison.Ordinal);

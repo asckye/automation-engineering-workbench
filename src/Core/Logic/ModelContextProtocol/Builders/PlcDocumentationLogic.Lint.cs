@@ -63,7 +63,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
             }
 
             var stack = new Stack<(string keyword, int line)>();
-            var inBlockComment = false;
+            var blockComment = OfflineAnalysisLogic.BlockComment.None;
             var paren = 0; var bracket = 0; var parenLine = 0;
             var nesting = 0; var reportedNesting = false;
             string? previousCode = null; var previousLine = 0;
@@ -76,7 +76,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
                     Add("SCL007", "info", lineNo, "Line longer than " + options.MaxLineLength + " characters (" + raw.Length + ").", raw);
                 if (raw.Contains('\t') || raw.Length > 0 && char.IsWhiteSpace(raw[raw.Length - 1])) whitespaceLines++;
 
-                var stripped = OfflineAnalysisLogic.StripComments(raw, ref inBlockComment, out var comment);
+                var stripped = OfflineAnalysisLogic.StripComments(raw, ref blockComment, out var comment);
                 if (comment.Length > 0)
                     foreach (var marker in options.Markers)
                         if (Regex.IsMatch(comment, @"\b" + Regex.Escape(marker) + @"\b")) {
@@ -97,7 +97,8 @@ namespace TiaMcp.Logic.ModelContextProtocol
 
                 var words = WordRegex.Matches(code).Cast<Match>().Select(m => m.Value).ToList();
                 var firstWord = words.Count > 0 ? words[0].ToUpperInvariant() : "";
-                foreach (var w in words)
+                // A REGION title is free text: only the REGION keyword itself opens a block.
+                foreach (var w in OfflineAnalysisLogic.RegionTitleStart(code) >= 0 ? words.Take(1) : words)
                 {
                     var upper = w.ToUpperInvariant();
                     if (upper == "GOTO") Add("SCL005", "warning", lineNo, "GOTO makes control flow hard to review; prefer structured statements.", raw.Trim());
@@ -169,7 +170,8 @@ namespace TiaMcp.Logic.ModelContextProtocol
                     .Trim());
             if (bracket > 0) Add("SCL002", "error", lines.Length, bracket + " '[' never closed.", "");
             if (whitespaceLines > 0) Add("SCL008", "info", 0, whitespaceLines + " line(s) with tab characters or trailing whitespace.", "");
-            if (inBlockComment) Add("SCL013", "error", lines.Length, "Block comment '(*' is never closed.", "");
+            if (blockComment != OfflineAnalysisLogic.BlockComment.None)
+                Add("SCL013", "error", lines.Length, "Block comment '" + OfflineAnalysisLogic.Opener(blockComment) + "' is never closed.", "");
             return findings.OrderBy(f => f.Line).ThenBy(f => f.Rule, StringComparer.Ordinal).ToList();
         }
 
@@ -181,8 +183,10 @@ namespace TiaMcp.Logic.ModelContextProtocol
         {
             var sb = new StringBuilder(code.Length);
             char? quote = null;
-            foreach (var ch in code)
+            for (var i = 0; i < code.Length; i++)
             {
+                var ch = code[i];
+                if (quote == '\'' && ch == '$' && i + 1 < code.Length) { sb.Append("xx"); i++; continue; } // $' and $$ stay inside
                 if (quote == null)
                 {
                     if (ch == '\'' || ch == '"') { quote = ch; sb.Append(ch); continue; }

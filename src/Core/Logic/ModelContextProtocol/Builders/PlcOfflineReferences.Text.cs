@@ -161,11 +161,12 @@ namespace TiaMcp.Logic.ModelContextProtocol
             private static List<(string Text, int Line)> SdTokens(NetworkInfo network)
             {
                 var tokens = new List<(string, int)>();
-                bool comment = false;
+                var comment = BlockComment.None;
                 int braces = 0;
                 for (int i = 0; i < network.SourceLines.Count; i++)
                 {
-                    if (network.OmittedCommentDelimiters?.TryGetValue(i, out var delimiter) == true) comment = delimiter == "(*";
+                    if (network.OmittedCommentDelimiters?.TryGetValue(i, out var delimiter) == true)
+                        comment = delimiter == "(*" ? BlockComment.Paren : delimiter == "/*" ? BlockComment.Slash : BlockComment.None;
                     string code = StripComments(network.SourceLines[i], ref comment, out _, simaticSd: true);
                     foreach (Match match in SdLexeme.Matches(code))
                     {
