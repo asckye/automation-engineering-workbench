@@ -82,7 +82,7 @@ namespace TiaMcp.Adapters
     {
         internal PlcAttributeValue[] Attributes = Array.Empty<PlcAttributeValue>();
     }
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         internal FakeSoftware Software => PlcRead.Software;
     }

@@ -24,7 +24,7 @@ using EngineeringProject = Siemens.Engineering.Project;
 
 namespace TiaMcp.Adapters
 {
-    // The PLC navigation core and the root list reads, cut verbatim from PlcFoundationEngine.Software.cs (ARCH-4D-1).
+    // The PLC navigation core and the root list reads, cut verbatim from AdapterRoot.Software.cs (ARCH-4D-1).
     public sealed partial class PlcReadOperations
     {
         internal IEnumerable<Located<PlcSoftware>> Plcs()

@@ -42,11 +42,11 @@ namespace TiaMcp.Adapters
         private static string HardwareFormatNodeInfo(NetworkNodeInfo info) => HardwareNetworkOperations.HardwareFormatNodeInfo(info);
         private static List<object?> HardwareLineArray(IEnumerable<string> lines) => HardwareNetworkOperations.HardwareLineArray(lines);
         // Session-owner members that stay in the engine (catalog binding, device-creation binding, project identity).
-        private void RequireHardwareCatalogBinding() => domains.Engine.RequireHardwareCatalogBinding();
-        private bool WorkerSessionBindingConfigured => domains.Engine.WorkerSessionBindingConfigured;
-        private CandidateIdentity DeviceCreationBindingIdentity(Func<string> path) => domains.Engine.DeviceCreationBindingIdentity(path);
-        private void RequireProjectIdentity(string expectedProjectFile) => domains.Engine.RequireProjectIdentity(expectedProjectFile);
-        private static string ExclusiveAccessText() => PlcFoundationEngine.ExclusiveAccessText();
+        private void RequireHardwareCatalogBinding() => domains.Root.RequireHardwareCatalogBinding();
+        private bool WorkerSessionBindingConfigured => domains.Root.WorkerSessionBindingConfigured;
+        private CandidateIdentity DeviceCreationBindingIdentity(Func<string> path) => domains.Root.DeviceCreationBindingIdentity(path);
+        private void RequireProjectIdentity(string expectedProjectFile) => domains.Root.RequireProjectIdentity(expectedProjectFile);
+        private static string ExclusiveAccessText() => AdapterRoot.ExclusiveAccessText();
         // Owned by EngineeringSteps since ARCH-4B-1 (the services, addressing and AML facades moved here in ARCH-4D-5b).
         private HardwareAddressingReply RunHardwareAddressStep(string tool, Func<Dictionary<string, object?>, string> action,
             bool requiresProject = true, bool writing = true) => domains.Steps.RunHardwareAddressStep(tool, action, requiresProject, writing);

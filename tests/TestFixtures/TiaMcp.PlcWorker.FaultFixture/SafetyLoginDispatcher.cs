@@ -15,7 +15,7 @@ namespace TiaMcp.PlcWorker
     internal sealed partial class FoundationWorkerDispatcher
     {
         // Only these three fixture operations exist. Dispatch uses the product guards, reflection and catch.
-        internal FoundationWorkerDispatcher(PlcFoundationEngine engine, Action<Exception> observedFailure)
+        internal FoundationWorkerDispatcher(AdapterRoot engine, Action<Exception> observedFailure)
         {
             this.engine = engine;
             releaseKey = engine.ReleaseKey;
@@ -39,18 +39,18 @@ namespace TiaMcp.PlcWorker
     internal static class WorkerObservations
     {
         internal static ChannelResponse Reply(Func<JsonNode?> read) => throw new NotSupportedException();
-        internal static JsonNode? Read(PlcFoundationEngine engine, string operation, JsonObject arguments, Func<long>? start)
+        internal static JsonNode? Read(AdapterRoot engine, string operation, JsonObject arguments, Func<long>? start)
             => throw new NotSupportedException();
     }
 }
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         internal const string ProjectPath = "C:/Projects/Scoped.ap21";
         internal readonly SafetySession session;
         internal readonly PlcOrganisationAdapter Legacy;
-        internal PlcFoundationEngine(SafetySession session, bool priorMutation)
+        internal AdapterRoot(SafetySession session, bool priorMutation)
         {
             this.session = session;
             Legacy = new PlcOrganisationAdapter(session) { MutationStarted = priorMutation };

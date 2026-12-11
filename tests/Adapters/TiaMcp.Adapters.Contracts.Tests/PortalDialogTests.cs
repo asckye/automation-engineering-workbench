@@ -22,18 +22,18 @@ public sealed class PortalDialogTests
     public void OnPortalConfirmation_answers_on_the_callback_thread_without_Openness_calls(
         string release, ConfirmationChoices choices, ConfirmationResult answer, bool handled)
     {
-        var engine = new PlcFoundationEngine(release);
+        var engine = new AdapterRoot(release);
         engine.ClearCalls();
         engine.Connection.EngineeringCall = () => throw new InvalidOperationException("Confirmation called Openness.");
         var args = new ConfirmationEventArgs { Choices = choices, Caption = "Confirm", Text = "Choose", DetailText = "Detail" };
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-        var handler = typeof(PlcFoundationEngine).GetMethod("OnPortalConfirmation", flags);
+        var handler = typeof(AdapterRoot).GetMethod("OnPortalConfirmation", flags);
         Assert.NotNull(handler);
         handler.Invoke(engine, new object[] { engine.Connection, args });
         Assert.Equal(answer, args.Result);
         Assert.Equal(handled, args.IsHandled);
         Assert.Empty(engine.NativeCalls);
-        var records = (List<Dictionary<string, object?>>)typeof(PlcFoundationEngine).GetField("portalDialogs", flags)!.GetValue(engine)!;
+        var records = (List<Dictionary<string, object?>>)typeof(AdapterRoot).GetField("portalDialogs", flags)!.GetValue(engine)!;
         var record = Assert.Single(PortalDialogPolicy.Snapshot(records));
         Assert.Equal(handled ? answer.ToString() : "unanswered", record["answer"]);
         Assert.Equal("Choose", record["text"]);
@@ -93,11 +93,11 @@ public sealed class PortalDialogTests
     [InlineData(ConfirmationChoices.Yes, "no refusing choice offered; a person answers in TIA")]
     public void Report_preserves_each_native_confirmation_rule(ConfirmationChoices choices, string rule)
     {
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         var args = new ConfirmationEventArgs { Choices = choices, Caption = new string('c', 2048), Text = new string('t', 2048) };
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-        typeof(PlcFoundationEngine).GetMethod("OnPortalConfirmation", flags)!.Invoke(engine, new object[] { engine.Connection, args });
-        var records = (List<Dictionary<string, object?>>)typeof(PlcFoundationEngine).GetField("portalDialogs", flags)!.GetValue(engine)!;
+        typeof(AdapterRoot).GetMethod("OnPortalConfirmation", flags)!.Invoke(engine, new object[] { engine.Connection, args });
+        var records = (List<Dictionary<string, object?>>)typeof(AdapterRoot).GetField("portalDialogs", flags)!.GetValue(engine)!;
         var line = PortalDialogPolicy.Report(Assert.Single(records));
         Assert.Equal(rule, (string?)JsonNode.Parse(line["TIA_MCP_DIALOG ".Length..])!["rule"]);
         Assert.True(Encoding.UTF8.GetByteCount(line) <= 2048);

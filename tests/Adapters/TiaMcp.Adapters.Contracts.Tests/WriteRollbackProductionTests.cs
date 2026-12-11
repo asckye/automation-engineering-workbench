@@ -478,7 +478,7 @@ namespace TiaMcp.Adapters.Native.Plc
         private static Dictionary<string, object?> UserGroupRow(object group) => new();
     }
 
-    internal sealed class GroupSession(PlcFoundationEngine engine, Siemens.Engineering.SW.PlcSoftware software)
+    internal sealed class GroupSession(AdapterRoot engine, Siemens.Engineering.SW.PlcSoftware software)
     {
         public Siemens.Engineering.SW.PlcSoftware ExactPlcForEngineering(string path, bool writing) =>
             path == software.Name ? software : throw new ArgumentException("Unknown PLC.", nameof(path));
@@ -500,7 +500,7 @@ namespace TiaMcp.Adapters.Native.Plc
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         internal Siemens.Engineering.HW.Node? RollbackNode;
         internal List<Siemens.Engineering.HW.Subnet> RollbackSubnets = new();
@@ -517,7 +517,7 @@ namespace TiaMcp.Adapters
     // also call stay on the engine stand-in; the device shims reach them (HardwareDeviceOperationsStandIns.cs).
     public sealed partial class HardwareDeviceOperations
     {
-        private Siemens.Engineering.HW.Node? RollbackNode => domains.Engine.RollbackNode;
+        private Siemens.Engineering.HW.Node? RollbackNode => domains.Root.RollbackNode;
         private static bool HardwareTryCoerceAttributeValue(string text, object? old, Siemens.Engineering.EngineeringAttributeInfo info,
             out object value, out string problem) { value = old is string ? text : int.Parse(text); problem = ""; return true; }
         private object HardwareBuildDeviceItemNetworkReadbackJson(string path) => new Dictionary<string, object?>();

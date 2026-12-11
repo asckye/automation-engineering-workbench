@@ -17,7 +17,7 @@ using Siemens.Engineering.SW.Alarm;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         private static string? CrashProbesEnabled => Environment.GetEnvironmentVariable("TIA_MCP_CRASH_PROBES");
 

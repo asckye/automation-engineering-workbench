@@ -109,7 +109,7 @@ public sealed class DevicePathHostConversionTests
     {
         // The adapter contract project links the production resolver against its managed Siemens stand-ins.
         private static readonly Func<IEnumerable<NativeDevice>?, IEnumerable<NativeGroup>?, NativeUngrouped?, string, NativeDevice?> FindDevice =
-            typeof(adaptertests::TiaMcp.Adapters.PlcFoundationEngine).Assembly
+            typeof(adaptertests::TiaMcp.Adapters.AdapterRoot).Assembly
                 .GetType("TiaMcp.Adapters.Native.Hardware.ProjectDeviceWalk")!
                 .GetMethod("FindDevice", BindingFlags.Static | BindingFlags.NonPublic)!
                 .CreateDelegate<Func<IEnumerable<NativeDevice>?, IEnumerable<NativeGroup>?, NativeUngrouped?, string, NativeDevice?>>();

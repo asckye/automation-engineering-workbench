@@ -11,8 +11,8 @@ internal static class SpecialExportShapeTests
             catch(Exception ex) when(ex is ArgumentException or InvalidOperationException) { Check(true,message); return; }
             throw new Exception(message);
         }
-        void Export(PlcFoundationEngine engine,string path) => engine.PlcExchange.ExportPlcWatchTable("devices/D/CPU",path,"unused.xml",dryRun:false);
-        var engine=new PlcFoundationEngine();
+        void Export(AdapterRoot engine,string path) => engine.PlcExchange.ExportPlcWatchTable("devices/D/CPU",path,"unused.xml",dryRun:false);
+        var engine=new AdapterRoot();
         var root=engine.Software.WatchAndForceTableGroup;
         var rootTable=new PlcWatchTable { Name="same/name" };
         var childTable=new PlcWatchTable { Name="same/name" };
@@ -37,11 +37,11 @@ internal static class SpecialExportShapeTests
         Reject(()=>Export(engine,"same%2Fname"),"Duplicate sibling identity was accepted."); root.Groups.RemoveAt(1);
         root.WatchTables.Add(new PlcWatchTable { Name=rootTable.Name });
         Reject(()=>Export(engine,"same%2Fname"),"Duplicate table identity was accepted."); root.WatchTables.RemoveAt(1);
-        var deep=new PlcFoundationEngine(); PlcWatchAndForceTableGroup current=deep.Software.WatchAndForceTableGroup;
+        var deep=new AdapterRoot(); PlcWatchAndForceTableGroup current=deep.Software.WatchAndForceTableGroup;
         current.WatchTables.Add(new PlcWatchTable { Name="root" });
         for(int i=0;i<129;i++) { var next=new PlcWatchAndForceTableUserGroup { Name="G" }; current.Groups.Add(next); current=next; }
         Reject(()=>Export(deep,"root"),"Traversal depth budget was bypassed.");
-        var wide=new PlcFoundationEngine();
+        var wide=new AdapterRoot();
         for(int i=0;i<10001;i++) wide.Software.WatchAndForceTableGroup.WatchTables.Add(new PlcWatchTable { Name="W"+i });
         Reject(()=>Export(wide,"W0"),"Table count budget was bypassed.");
         Check(rootTable.ExportCalls==1 && childTable.ExportCalls==1 && nestedTable.ExportCalls==1,"Invalid traversals perform no export calls.");

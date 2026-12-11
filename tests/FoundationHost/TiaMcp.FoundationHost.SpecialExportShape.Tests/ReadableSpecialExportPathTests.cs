@@ -10,7 +10,7 @@ public sealed class ReadableSpecialExportPathTests
     [InlineData("表\\一")]
     public void Watch_selection_refuses_null_and_raw_backslashes_before_export(string? path)
     {
-        var engine = new PlcFoundationEngine();
+        var engine = new AdapterRoot();
         var table = new PlcWatchTable { Name = "表\\一" };
         engine.Software.WatchAndForceTableGroup.WatchTables.Add(table);
         var error = Assert.Throws<AdapterPreconditionException>(() =>

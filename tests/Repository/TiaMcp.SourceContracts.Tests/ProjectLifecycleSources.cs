@@ -29,7 +29,7 @@ public sealed class ProjectLifecycleSources
         foreach (var (relative, source) in AdapterSources())
         {
             if (Regex.IsMatch(source, @"\blifecycle\.(?:Attached|Bound|Unbound|Detached|Adopt)\(")
-                && !Regex.IsMatch(source, @"\bpartial\s+class\s+PlcFoundationEngine\b"))
+                && !Regex.IsMatch(source, @"\bpartial\s+class\s+AdapterRoot\b"))
                 bindings.Add(relative);
         }
         var handles = HandleSetterFiles(AdapterSources());
@@ -49,7 +49,7 @@ public sealed class ProjectLifecycleSources
             StringComparison.Ordinal);
         Assert.Contains("private bool? ownsPortal { get => domains.Context.OwnsPortal; set => domains.Context.OwnsPortal = value; }", ports,
             StringComparison.Ordinal);
-        Assert.Contains("private bool workerStartedPortal { get => domains.Engine.WorkerStartedPortal; set => domains.Engine.WorkerStartedPortal"
+        Assert.Contains("private bool workerStartedPortal { get => domains.Root.WorkerStartedPortal; set => domains.Root.WorkerStartedPortal"
             + " = value; }", ports, StringComparison.Ordinal);
         Assert.Contains("private IPlcBindingView lifecycle => domains.Context.Binding;", ports, StringComparison.Ordinal);
         Assert.Contains("internal bool WorkerStartedPortal { get => workerStartedPortal; set => workerStartedPortal = value; }",
@@ -61,8 +61,8 @@ public sealed class ProjectLifecycleSources
     [Fact]
     public void Lifecycle_host_callbacks_stay_on_the_engine_and_the_worker_reads_the_facade()
     {
-        string adopters = Native("Session/PlcFoundationEngine.ProjectLifecycle.cs");
-        Assert.Matches(@"\bpartial\s+class\s+PlcFoundationEngine\b", adopters);
+        string adopters = Native("Session/AdapterRoot.ProjectLifecycle.cs");
+        Assert.Matches(@"\bpartial\s+class\s+AdapterRoot\b", adopters);
         foreach (string method in new[] { "AdoptCreatedProjectLifecycleProcess(int processId, long processStartTicks)",
             "RefreshProjectLifecyclePath()", "AdoptProjectLifecycleRetrieved(object returned)", "ReleaseProjectLifecycleProject()" })
         {
@@ -103,7 +103,7 @@ public sealed class ProjectLifecycleSources
         foreach (var (relative, source) in sources)
         {
             string name = Path.GetFileName(relative);
-            if (Regex.IsMatch(source, HandleSetter) && !name.StartsWith("PlcFoundationEngine", StringComparison.Ordinal)
+            if (Regex.IsMatch(source, HandleSetter) && !name.StartsWith("AdapterRoot", StringComparison.Ordinal)
                 && name != "OpennessSessionContext.cs" && !name.StartsWith("ProjectLifecycleOperations", StringComparison.Ordinal)
                 && relative != GuardsFile)
                 handles.Add(relative);
@@ -131,7 +131,7 @@ public sealed class ProjectLifecycleSources
         Assert.Contains("_workerBinding = null;\n            if (sessionContext.Project == null) { _workerProject = null; return; }",
             AdapterSourceList.BlockAfter(callbacks.Replace("\r\n", "\n", StringComparison.Ordinal), "private void CaptureWorkerSessionBinding()"),
             StringComparison.Ordinal);
-        string invalidate = Regex.Replace(AdapterSourceList.BlockAfter(Native("Session/PlcFoundationEngine.cs"), "public void InvalidateSharedSession()"),
+        string invalidate = Regex.Replace(AdapterSourceList.BlockAfter(Native("Session/AdapterRoot.cs"), "public void InvalidateSharedSession()"),
             @"\s+", " ");
         Assert.EndsWith("#if PROJECT_MULTIUSER sessionContext.SetLocalSession(null); #endif #if WORKER_SESSION_LIFECYCLE _workerProject = null;"
             + " #endif }", invalidate, StringComparison.Ordinal);
@@ -142,7 +142,7 @@ public sealed class ProjectLifecycleSources
     [Fact]
     public void Disconnect_passes_the_portal_ownership_flags_to_the_disconnect_state()
     {
-        string core = AdapterSourceList.BlockAfter(Native("Session/PlcFoundationEngine.cs"), "private PlcDisconnectResult DisconnectCore(bool userRequested)");
+        string core = AdapterSourceList.BlockAfter(Native("Session/AdapterRoot.cs"), "private PlcDisconnectResult DisconnectCore(bool userRequested)");
         // ARCH-4D-5d: the flags and the portal are read through the session context (the 4A-1 forwarders ownsPortal and portal are
         // gone); the call is compared with its line breaks collapsed, and now pins its last argument too.
         Assert.Contains("bool started = sessionContext.OwnsPortal==true && workerStartedPortal && lifecycle.ProcessId.HasValue"
@@ -153,8 +153,8 @@ public sealed class ProjectLifecycleSources
     }
 
     private static readonly HashSet<string> KnownOwnershipSetters = new(StringComparer.Ordinal) {
-        // ARCH-4D-5d: the engine's forwarder ownsPortal (PlcFoundationEngine.cs) is gone; its one true write is now this property write.
-        "src/Adapters/Native/Session/PlcFoundationEngine.ProjectLifecycle.cs:AdoptCreatedProjectLifecycleProcess:OwnsPortal",
+        // ARCH-4D-5d: the engine's forwarder ownsPortal (AdapterRoot.cs) is gone; its one true write is now this property write.
+        "src/Adapters/Native/Session/AdapterRoot.ProjectLifecycle.cs:AdoptCreatedProjectLifecycleProcess:OwnsPortal",
         "src/Adapters/Native/Session/ProjectLifecycleOperations.Ports.cs:ownsPortal:OwnsPortal",
         "src/Adapters/Native/Session/ProjectLifecycleOperations.Ports.cs:workerStartedPortal:WorkerStartedPortal"
     };
@@ -205,7 +205,7 @@ public sealed class ProjectLifecycleSources
     public void A_planted_portal_ownership_setter_fails_the_contract()
     {
         var sources = OwnershipSources().Append(("src/Adapters/Native/Session/NewPortal.cs",
-            "class NewPortal { void Start() {\n#if TIA21\n domains.Engine.WorkerStartedPortal = true; domains.Context.OwnsPortal = started;\n#endif\n} }"));
+            "class NewPortal { void Start() {\n#if TIA21\n domains.Root.WorkerStartedPortal = true; domains.Context.OwnsPortal = started;\n#endif\n} }"));
         var sites = OwnershipSetterSites(sources);
         Assert.Contains("src/Adapters/Native/Session/NewPortal.cs:Start:WorkerStartedPortal", sites);
         Assert.Contains("src/Adapters/Native/Session/NewPortal.cs:Start:OwnsPortal", sites);

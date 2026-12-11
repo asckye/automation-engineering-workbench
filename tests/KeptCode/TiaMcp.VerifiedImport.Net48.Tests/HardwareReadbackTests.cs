@@ -31,7 +31,7 @@ namespace Siemens.Engineering.HW
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         // The linked step runner lives in EngineeringSteps (ARCH-4B-1); the fixture reaches it through the engine as before.
         private EngineeringSteps? steps;
@@ -75,9 +75,9 @@ namespace TiaMcp.Adapters
 {
     internal sealed partial class EngineeringSteps
     {
-        private readonly PlcFoundationEngine engine;
-        internal EngineeringSteps(PlcFoundationEngine engine) => this.engine = engine;
-        private PlcFoundationEngine EngineeringPlcSession => engine;
+        private readonly AdapterRoot engine;
+        internal EngineeringSteps(AdapterRoot engine) => this.engine = engine;
+        private AdapterRoot EngineeringPlcSession => engine;
         private Func<string, bool, Func<Dictionary<string, object?>, string>, HardwareAddressingReply>? EngineeringServicesStep => null;
         // ARCH-4D-5c: the linked HardwareGroupCreation.cs and HardwareGroupOperations.cs call the owner directly; the stand-in moved here
         // from the engine stand-in (class header rename).
@@ -92,7 +92,7 @@ namespace TiaMcp.Engine.Tests
         [Theory, InlineData(false), InlineData(true)]
         public void Complete_module_readback_detects_a_moved_output(bool moved)
         {
-            var engine = new PlcFoundationEngine();
+            var engine = new AdapterRoot();
             var input = new Address { IoType = AddressIoType.Input, StartAddress = 2, Length = 1 };
             var output = new Address { IoType = AddressIoType.Output, StartAddress = 4, Length = 1 };
             engine.Module.Addresses.AddRange(new[] { input, output });
@@ -113,7 +113,7 @@ namespace TiaMcp.Engine.Tests
         [InlineData(true, true)]
         public void Scalar_setters_verify_the_stored_value_on_net48(bool cpu, bool lost)
         {
-            var engine = new PlcFoundationEngine();
+            var engine = new AdapterRoot();
             engine.Module.SetValue = _ => throw (lost ? new TimeoutException() : new InvalidOperationException("Value refused"));
             var result = cpu
                 ? engine.HardwareDevice.HardwareLegacySetCpuCommonSettings("PLC/IO", new() { ["Value"] = new HardwareScalar { Kind = "number", Text = "8" } })

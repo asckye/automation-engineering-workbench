@@ -7,7 +7,7 @@ using TiaMcp.Adapters.Native.Hmi;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         private bool _workerFamilyObserversRegistered;
         private string? _workerAnalysisExportPath;

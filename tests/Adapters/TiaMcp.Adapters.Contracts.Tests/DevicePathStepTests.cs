@@ -12,7 +12,7 @@ public sealed class DevicePathStepTests
     [InlineData(true)]
     public void Device_failures_keep_their_evidence_on_both_step_routes(bool callbacks)
     {
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         engine.ConfigureFixture();
         if (callbacks) engine.ConfigureWorkerFamilyCallbacks(text => JsonSerializer.Deserialize<object>(text)!,
             path => JsonSerializer.Deserialize<string[]>(path)!);

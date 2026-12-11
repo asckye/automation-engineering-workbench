@@ -12,7 +12,7 @@ public sealed class NativeFailureTextTests
             new object(), "Fixture.MissingService", "Siemens.Engineering.MissingOption"));
         Assert.Equal("NotSupportedOnVersion", StepFailureStatus.Of(error));
         Assert.Equal("installation", error.Data["unsupportedBy"]);
-        var engine = new PlcFoundationEngine("17");
+        var engine = new AdapterRoot("17");
         engine.ConfigureFixture();
         var reply = engine.DomainsForTest.Steps.RunHmiStep("GetSivarcRuleTree", _ => throw error, requiresProject: false);
         Assert.Equal("installation", reply.Meta["unsupportedBy"]);
@@ -107,7 +107,7 @@ public sealed class NativeFailureTextTests
     [Fact]
     public void Blank_message_data_keeps_the_base_exception_message()
     {
-        var engine = new TiaMcp.Adapters.PlcFoundationEngine("21");
+        var engine = new TiaMcp.Adapters.AdapterRoot("21");
         engine.ConfigureFixture();
         var error = new global::Siemens.Engineering.EngineeringException("Native base reason");
         error.MessageData.Text = "";
@@ -121,7 +121,7 @@ public sealed class NativeFailureTextTests
     [InlineData("18"), InlineData("19"), InlineData("20"), InlineData("21")]
     public void Native_step_keeps_the_engineering_detail(string release)
     {
-        var engine = new TiaMcp.Adapters.PlcFoundationEngine(release);
+        var engine = new TiaMcp.Adapters.AdapterRoot(release);
         engine.ConfigureFixture();
         var error = new global::Siemens.Engineering.EngineeringException("Error when calling method Import");
         error.MessageData.Text = error.Message;
@@ -133,7 +133,7 @@ public sealed class NativeFailureTextTests
     [Fact]
     public void Standalone_login_loss_reaches_the_native_step_connection_handler()
     {
-        var engine = new TiaMcp.Adapters.PlcFoundationEngine("19");
+        var engine = new TiaMcp.Adapters.AdapterRoot("19");
         engine.ConfigureFixture();
         var reply = engine.DomainsForTest.Steps.RunHmiStep("ManagePlcSafety", meta => {
             meta["mayHaveChanged"] = true;
@@ -148,7 +148,7 @@ public sealed class NativeFailureTextTests
     [Fact]
     public void Certificate_failure_keeps_the_outer_reason_inner_reason_and_engineering_details()
     {
-        var engine = new TiaMcp.Adapters.PlcFoundationEngine("20");
+        var engine = new TiaMcp.Adapters.AdapterRoot("20");
         engine.ConfigureFixture();
         var native = new global::Siemens.Engineering.EngineeringException("Store refused the request", new Exception("Firmware diagnostic"));
         native.MessageData.Text = native.Message;
@@ -170,7 +170,7 @@ public sealed class NativeFailureTextTests
     [Theory, InlineData(false), InlineData(true)]
     public void Certificate_template_failure_probes_device_facts_only_when_TIA_supplies_no_detail(bool hasDetail)
     {
-        var engine = new PlcFoundationEngine("17");
+        var engine = new AdapterRoot("17");
         engine.ConfigureFixture();
         var error = new global::Siemens.Engineering.EngineeringException("Error when calling GetCertificateTemplate");
         error.MessageData.Text = error.Message;

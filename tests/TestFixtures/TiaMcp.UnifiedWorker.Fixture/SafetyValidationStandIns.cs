@@ -10,7 +10,7 @@ namespace TiaMcp.Adapters.Native.Optional
 
 namespace TiaMcp.Adapters.Native.Safety
 {
-    internal sealed class SafetyValidationSession(PlcFoundationEngine engine, SafetyValidationRequest request)
+    internal sealed class SafetyValidationSession(AdapterRoot engine, SafetyValidationRequest request)
     {
         internal HardwareAddressingReply Observe(string[] path)
         {

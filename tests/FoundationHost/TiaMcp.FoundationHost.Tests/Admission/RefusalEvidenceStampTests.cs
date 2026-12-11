@@ -40,7 +40,7 @@ public sealed class RefusalEvidenceStampTests
     public async Task Missing_project_stamps_both_step_routes(string release)
     {
         using var scope = Host.HardwareContract.UseRelease(release);
-        var engine = new adaptertests::TiaMcp.Adapters.PlcFoundationEngine(release);
+        var engine = new adaptertests::TiaMcp.Adapters.AdapterRoot(release);
         var hardware = engine.HardwareDevice.UpdateHardwareAddress(new HardwareAddressUpdate { DryRun = false }, false);
         var hmi = await NativeRefusalEnvelopeTests.Reply("unbound-step");
         foreach (var wire in new[] { JsonSerializer.SerializeToNode(hardware)!, hmi })

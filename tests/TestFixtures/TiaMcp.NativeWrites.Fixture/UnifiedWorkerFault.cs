@@ -5,14 +5,14 @@ namespace TiaMcp.Adapters.Native.Hmi
 {
     internal sealed class UnifiedSession : DynSession
     {
-        internal UnifiedSession(PlcFoundationEngine engine, bool dryRun) { }
+        internal UnifiedSession(AdapterRoot engine, bool dryRun) { }
         internal bool MayHaveChanged => Meta["mayHaveChanged"] is true;
     }
 }
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         private HmiOperations? hmi;
         public HmiOperations Hmi => hmi ??= new HmiOperations(this);
@@ -21,9 +21,9 @@ namespace TiaMcp.Adapters
     // Stand-in ports for the linked HmiOperations.Unified.cs (ARCH-4C-3 moved it into HmiOperations).
     public sealed partial class HmiOperations
     {
-        private readonly PlcFoundationEngine engine;
-        internal HmiOperations(PlcFoundationEngine engine) => this.engine = engine;
-        private PlcFoundationEngine domains => engine;
+        private readonly AdapterRoot engine;
+        internal HmiOperations(AdapterRoot engine) => this.engine = engine;
+        private AdapterRoot domains => engine;
         private string ReleaseKey => "21";
         private void Check() { }
         private HmiOperations EngineeringPlcSession => this;

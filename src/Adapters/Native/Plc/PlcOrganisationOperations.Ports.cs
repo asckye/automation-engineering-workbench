@@ -28,6 +28,6 @@ namespace TiaMcp.Adapters
         private void RequireTargetOffline(PlcReadCandidate<PlcSoftware> selected) => domains.PlcRead.RequireTargetOffline(selected);
         private string[] CheckProjectOfflineProviders() => domains.PlcRead.CheckProjectOfflineProviders();
         // The shared result helper stays an engine member (compiler message traversal).
-        private static void Depth(int depth) => PlcFoundationEngine.Depth(depth);
+        private static void Depth(int depth) => AdapterRoot.Depth(depth);
     }
 }

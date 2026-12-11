@@ -52,7 +52,7 @@ internal static class SoftwareReadTests
         bad=Tree(); bad["Tree"]=""; Reject(()=>SoftwareReadContract.Wrap("GetSoftwareTree",bad,options),"empty tree");
         bad=Tree(); bad["Meta"]!["paths"]!.AsArray().Add(bad["Meta"]!["paths"]![0]!.DeepClone()); Reject(()=>SoftwareReadContract.Wrap("GetSoftwareTree",bad,options),"duplicate paths");
         bad=Tree(); bad["Meta"]!["paths"]![0]!["path"]="devices/E/CPU/blocks"; Reject(()=>SoftwareReadContract.Wrap("GetSoftwareTree",bad,options),"foreign PLC path");
-        var engine=new PlcFoundationEngine();
+        var engine=new AdapterRoot();
         engine.Software.BlockGroup.Items.Add(new Siemens.Engineering.SW.Blocks.PlcBlock { Name="A/B",FailNumber=true });
         engine.Software.BlockGroup.Groups.Add(new Siemens.Engineering.SW.Blocks.PlcBlockUserGroup { Name="Empty" });
         var snapshot=engine.PlcRead.ReadSoftwareTree("D");

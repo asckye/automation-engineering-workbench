@@ -1,5 +1,5 @@
 extern alias plcpathfixture;
-using PathEngine = plcpathfixture::TiaMcp.Adapters.PlcFoundationEngine;
+using PathEngine = plcpathfixture::TiaMcp.Adapters.AdapterRoot;
 using ExportOptions = plcpathfixture::Siemens.Engineering.ExportOptions;
 using Block = plcpathfixture::Siemens.Engineering.SW.Blocks.PlcBlock;
 using Group = plcpathfixture::Siemens.Engineering.SW.Blocks.PlcBlockUserGroup;
@@ -446,7 +446,7 @@ public sealed class PlcObjectPathTests
     [Theory, MemberData(nameof(Releases))]
     public void Group_manager_resolves_empty_parent_for_root_group_edits(string release)
     {
-        var engine = new TiaMcp.Adapters.PlcFoundationEngine(release);
+        var engine = new TiaMcp.Adapters.AdapterRoot(release);
         engine.ConfigureFixture();
         engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
         engine.ProjectLifecycle.ProjectRetrieved!(engine.NewProject("PathFixture"));

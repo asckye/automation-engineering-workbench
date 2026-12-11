@@ -148,7 +148,7 @@ public sealed class WorkerProjectScaffoldTests
     [Theory, InlineData("20"), InlineData("21")]
     public void Worker_registration_uses_the_same_implementation(string release)
     {
-        var engine = new PlcFoundationEngine(release);
+        var engine = new AdapterRoot(release);
         var fake = new ScaffoldWorkerFake(release);
         WorkerProjectScaffold.Register(release, primitive => engine.ProjectLifecycle.ProjectScaffoldOperation = primitive, fake.Call, _ => new JsonObject());
         Assert.IsType<WorkerProjectScaffold>(engine.ProjectLifecycle.ProjectScaffoldOperation!.Target);

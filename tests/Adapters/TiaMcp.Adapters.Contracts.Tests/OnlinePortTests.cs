@@ -52,7 +52,7 @@ public sealed class OnlinePortTests
     [InlineData("LoadableProvider")]
     public void Absent_required_service_reports_each_actual_owner_and_the_cpu(string service)
     {
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         engine.ServiceCpu.Parent = new global::Siemens.Engineering.HW.DeviceItem { Name = "Rack" };
         engine.ServiceCpu.TypeIdentifier = "OrderNumber:CPU/V3.1";
         var result = engine.DomainsForTest.Steps.RunHmiStep(service, _ =>
@@ -79,7 +79,7 @@ public sealed class OnlinePortTests
     [Fact]
     public void Service_diagnostics_use_the_cpu_attributes_when_the_identifier_has_no_version()
     {
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         engine.ServiceCpu.TypeIdentifier = "System:Device";
         engine.ServiceCpu.AttributeReader = name => name == "FirmwareVersion" ? "V3.1" : "6ES7 513-1AL02-0AB0";
         var error = Assert.Throws<AdapterPreconditionException>(() => engine.ResolveRequiredService<LoadableProvider>("PLC_1"));

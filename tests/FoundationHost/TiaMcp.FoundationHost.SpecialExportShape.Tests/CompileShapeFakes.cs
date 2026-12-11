@@ -150,7 +150,7 @@ namespace TiaMcp.Adapters.Native.Plc
 }
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         internal List<string> CompileEvents { get; } = new();
         internal bool TargetOnline { get; set; }

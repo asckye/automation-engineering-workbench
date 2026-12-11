@@ -29,12 +29,12 @@ namespace TiaMcp.Adapters
         private IPlcBindingView lifecycle => domains.Context.Binding;
         private IPlcOrganisationSession? EngineeringPlcOrganisationSession => domains.PlcOrganisation.EngineeringPlcOrganisationSession;
         // Session-owner identity check; stays an engine member.
-        private void RequireProjectIdentity(string expectedProjectFile) => domains.Engine.RequireProjectIdentity(expectedProjectFile);
+        private void RequireProjectIdentity(string expectedProjectFile) => domains.Root.RequireProjectIdentity(expectedProjectFile);
         // The shared result helpers stay engine members (the root BindProject uses them).
-        private static string Child(string path, string name) => PlcFoundationEngine.Child(path, name);
-        private static void Depth(int depth) => PlcFoundationEngine.Depth(depth);
+        private static string Child(string path, string name) => AdapterRoot.Child(path, name);
+        private static void Depth(int depth) => AdapterRoot.Depth(depth);
         private PlcMutationResult Mutation(string operation, bool dryRun, IEnumerable<string>? names = null, bool scoped = false)
-            => domains.Engine.Mutation(operation, dryRun, names, scoped);
+            => domains.Root.Mutation(operation, dryRun, names, scoped);
         // Owned by PlcReadOperations since ARCH-4D-1.
         private PlcReadCandidate<PlcSoftware> ReadSelection(string softwarePath) => domains.PlcRead.ReadSelection(softwarePath);
         private void RequireTargetOffline(PlcReadCandidate<PlcSoftware> selected) => domains.PlcRead.RequireTargetOffline(selected);

@@ -14,7 +14,7 @@ public sealed class DeviceCreateRefusalTests
     [InlineData("abort")]
     public void Exact_create_requires_readable_unchanged_inventory(string failure)
     {
-        var engine = new PlcFoundationEngine();
+        var engine = new AdapterRoot();
         const string article = "6ES7 513-1AM03-0AB0";
         engine.AttachedPortal.HardwareCatalog.Rows.Add(new() {
             ArticleNumber = article, Version = "V1", TypeIdentifier = "OrderNumber:" + article + "/V1" });

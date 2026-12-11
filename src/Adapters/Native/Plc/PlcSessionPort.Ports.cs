@@ -9,8 +9,8 @@ namespace TiaMcp.Adapters
     {
         private static object? TryGetEngineeringAttribute(object target, string attributeName)
             => HardwareDeviceOperations.TryGetEngineeringAttribute(target, attributeName);
-        private static string Child(string path, string name) => PlcFoundationEngine.Child(path, name);
-        private static void Depth(int depth) => PlcFoundationEngine.Depth(depth);
+        private static string Child(string path, string name) => AdapterRoot.Child(path, name);
+        private static void Depth(int depth) => AdapterRoot.Depth(depth);
         private static IEnumerable<Located<PlcBlockGroup>> BlockGroups(PlcBlockGroup group, string path = "", int depth = 0)
             => PlcReadOperations.BlockGroups(group, path, depth);
     }

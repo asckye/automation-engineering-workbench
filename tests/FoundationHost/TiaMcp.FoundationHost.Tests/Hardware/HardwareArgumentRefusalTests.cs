@@ -6,7 +6,7 @@ using ModelContextProtocol.Server;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
-using NativeEngine = adaptertests::TiaMcp.Adapters.PlcFoundationEngine;
+using NativeEngine = adaptertests::TiaMcp.Adapters.AdapterRoot;
 using HardwareTools = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareNetworkTools;
 using HardwareService = TiaMcp.ToolPipeline.Siemens.Services.HardwareNetworkPortService;
 using HardwareContract = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract;

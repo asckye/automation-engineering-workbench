@@ -12,7 +12,7 @@ public sealed class HardwareAddressingTests
     [Fact]
     public void Registered_address_preserves_its_owner_when_one_attribute_cannot_be_read()
     {
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         engine.ConfigureFixture();
         engine.ProjectLifecycle.ProjectConnectionCreated!(new global::Siemens.Engineering.TiaPortal());
         var project = engine.NewProject("Fixture");

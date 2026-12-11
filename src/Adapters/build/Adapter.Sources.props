@@ -400,7 +400,7 @@
   <ItemGroup Label="Session">
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/ProjectLifecycleOperations.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/ProjectLifecycleOperations.Ports.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.ProjectLifecycle.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/AdapterRoot.ProjectLifecycle.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/ProjectPortalInfo.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PortalProductProbe.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/NativeCrashProbes.cs" />
@@ -413,13 +413,13 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/BindingSnapshotAdapter.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcRuntimeQueries.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/MutationIdentityPolicy.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/AdapterRoot.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/OpennessSessionContext.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/AdapterDomains.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.Project.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.CloseProject.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/AdapterRoot.Project.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/AdapterRoot.CloseProject.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcSecondaryProjects.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.ProjectSelection.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/AdapterRoot.ProjectSelection.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcDisconnectPolicy.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PortalSessionGuards.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PortalSessionGuards.Refusals.cs" />

@@ -12,7 +12,7 @@ using EngineeringProject = Siemens.Engineering.Project;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         public PlcMutationResult BindProject(string projectName,string expectedProjectFile, string recordedSecondaryProjectFile = "",
             int recordedSecondaryProcessId = 0, long recordedSecondaryProcessStartTicks = 0)

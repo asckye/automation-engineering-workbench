@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.PlcWorker;
 using Xunit;
-using Boundary = plcpathfixture::TiaMcp.Adapters.PlcFoundationEngine;
+using Boundary = plcpathfixture::TiaMcp.Adapters.AdapterRoot;
 using Block = plcpathfixture::Siemens.Engineering.SW.Blocks.PlcBlock;
 using NativeException = plcpathfixture::Siemens.Engineering.EngineeringException;
 
@@ -97,7 +97,7 @@ public sealed class VerifiedRefusalTests
             using var reader = new StreamReader(stream!);
             string xml = reader.ReadToEnd();
             string before = xml.Replace("Ghost", "Speed").Replace("<MemoryLayout>", "<CodeModifiedDate>2026-11-25</CodeModifiedDate><MemoryLayout>");
-            var stepEngine = new TiaMcp.Adapters.PlcFoundationEngine();
+            var stepEngine = new TiaMcp.Adapters.AdapterRoot();
             var engine = new Boundary(release) { Step = (tool, run) => stepEngine.RunHmiStep(tool, run, requiresProject: false) };
             var group = engine.Plc.BlockGroup;
             var target = new Block { Name = "MCP_RC_DB2", Language = "DB", Parent = group };
@@ -169,7 +169,7 @@ public sealed class VerifiedRefusalTests
         var directory = Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, Guid.NewGuid().ToString("N")));
         try
         {
-            var steps = new TiaMcp.Adapters.PlcFoundationEngine();
+            var steps = new TiaMcp.Adapters.AdapterRoot();
             var engine = new Boundary("17") { Step = (tool, run) => steps.RunHmiStep(tool, run, requiresProject: false) };
             var group = engine.Plc.BlockGroup;
             var calls = new List<string>();

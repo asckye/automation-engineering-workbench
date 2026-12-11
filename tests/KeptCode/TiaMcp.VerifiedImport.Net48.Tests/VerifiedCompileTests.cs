@@ -3,7 +3,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.PlcWorker;
 using System.Xml.Linq;
 using Xunit;
-using Boundary = plcpathfixture::TiaMcp.Adapters.PlcFoundationEngine;
+using Boundary = plcpathfixture::TiaMcp.Adapters.AdapterRoot;
 using Block = plcpathfixture::Siemens.Engineering.SW.Blocks.PlcBlock;
 using Result = plcpathfixture::TiaMcp.Adapters.Native.Plc.CompilerResult;
 
@@ -26,7 +26,7 @@ public sealed class VerifiedCompileTests
             string xml = reader.ReadToEnd();
             var before = XDocument.Parse(xml);
             before.Descendants().Single(m => m.Name.LocalName == "Member" && (string?)m.Attribute("Name") == "Bad").Remove();
-            var stepEngine = new TiaMcp.Adapters.PlcFoundationEngine();
+            var stepEngine = new TiaMcp.Adapters.AdapterRoot();
             var engine = new Boundary(recorded ? "14sp1" : "17") { Step = (tool, run) => stepEngine.RunHmiStep(tool, run, requiresProject: false) };
             var group = engine.Plc.BlockGroup;
             var target = new Block { Name = recorded ? "MCP_RC_DB2" : "MCP_RC_DB6", Language = "DB", Parent = group };

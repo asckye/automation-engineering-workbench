@@ -55,7 +55,7 @@ internal static class WorkerObservations
                 throw new NotSupportedException("Unknown worker observation: " + operation);
         }
     }
-    internal static JsonNode? Read(PlcFoundationEngine engine, string operation, JsonObject arguments, Func<long>? processStart = null)
+    internal static JsonNode? Read(AdapterRoot engine, string operation, JsonObject arguments, Func<long>? processStart = null)
     {
         JsonObject CachedStatus()
         {
@@ -93,8 +93,8 @@ internal static class WorkerObservations
             Group = EnvironmentDoctor.CurrentUserInOpennessGroup,
 #endif
             FixGroup = engine.ProjectLifecycle.EnsureOpennessUserGroup,
-            ReflectionType = typeof(PlcFoundationEngine).Assembly.GetType("TiaMcp.Adapters.Reflection.OpennessReflection")!, ReflectionProbe =
-                typeof(PlcFoundationEngine).Assembly.GetType(WorkerOperations.FacadeOf("plc-online", "ExecuteOnline"))?.GetMethod("ExecuteOnline") != null,
+            ReflectionType = typeof(AdapterRoot).Assembly.GetType("TiaMcp.Adapters.Reflection.OpennessReflection")!, ReflectionProbe =
+                typeof(AdapterRoot).Assembly.GetType(WorkerOperations.FacadeOf("plc-online", "ExecuteOnline"))?.GetMethod("ExecuteOnline") != null,
             ToolNames = () => throw new NotSupportedException("The host owns the tool roster."),
             Session = (name, values) => {
                 switch (name)

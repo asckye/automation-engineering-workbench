@@ -31,7 +31,7 @@ namespace Siemens.Engineering
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         public Dictionary<string, object?>? BindingHmiFaultForTest { get => domains.Steps.hmiReadFault; set => domains.Steps.hmiReadFault = value; }
         private static void RequireVisibleProject(string file) { }

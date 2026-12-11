@@ -28,7 +28,7 @@ namespace TiaMcp.Adapters
     /// Native acceptance is tracked in docs/reference/real-machine-ledger.md.
     /// The host supplies exact assembly resolution and one release-specific owner thread.
     /// </summary>
-    public sealed partial class PlcFoundationEngine : IDisposable
+    public sealed partial class AdapterRoot : IDisposable
     {
         // UMAC credentials (V15.1+) are optional; the password is converted to SecureString here and never logged or echoed.
         public PlcMutationResult OpenProject(string path, bool dryRun = true, string umacUserName = "", string umacPassword = "", string umacUserType = "",

@@ -131,7 +131,7 @@ public sealed class HardwareReadFlagsTests
         var factory = typeof(adaptertests::TiaMcp.Adapters.Contracts.Tests.HardwareWriteFailureTests)
             .GetMethod("NativeFixture", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
         var fixture = (System.Runtime.CompilerServices.ITuple)factory.Invoke(null, new object[] { release, true })!;
-        var engine = (adaptertests::TiaMcp.Adapters.PlcFoundationEngine)fixture[0]!;
+        var engine = (adaptertests::TiaMcp.Adapters.AdapterRoot)fixture[0]!;
         var service = new TiaMcp.ToolPipeline.Siemens.Services.HardwareServicesPortService((operation, arguments) => {
             Assert.Equal("hardware-devices.HardwareReadHardwareFeatures", operation);
             return JsonSerializer.SerializeToNode(engine.HardwareDevice.HardwareReadHardwareFeatures(new[] { "PLC" }, new[] { "CPU" },

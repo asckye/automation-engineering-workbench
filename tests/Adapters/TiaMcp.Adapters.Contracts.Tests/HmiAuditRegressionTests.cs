@@ -289,7 +289,7 @@ public sealed class HmiAuditRegressionTests
     {
         var software = new { Tags = new FindOnlyTags() };
         int writes = 0;
-        var engine = new TiaMcp.Adapters.PlcFoundationEngine("20");
+        var engine = new TiaMcp.Adapters.AdapterRoot("20");
         engine.ConfigureFixture();
         var missing = engine.DomainsForTest.Steps.RunHmiStep(tool, _ => Bind("Absent"), false);
         Assert.Equal("NotFound", missing.Meta["status"]);

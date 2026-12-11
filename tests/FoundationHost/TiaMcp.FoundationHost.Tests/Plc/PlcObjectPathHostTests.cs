@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using Xunit;
-using PathEngine = plcpathfixture::TiaMcp.Adapters.PlcFoundationEngine;
+using PathEngine = plcpathfixture::TiaMcp.Adapters.AdapterRoot;
 using Engine = TiaMcp.FoundationHost;
 using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Services = TiaMcp.ToolPipeline.Siemens.Services;

@@ -21,7 +21,7 @@ public sealed class ReturnedWriteOutcomeTests
     public void Missing_HMI_is_a_typed_lookup_refusal_before_any_native_write(string tool)
     {
         using var release = Host.HardwareContract.UseRelease("15.1");
-        var engine = new validationfixture::TiaMcp.Adapters.PlcFoundationEngine {
+        var engine = new validationfixture::TiaMcp.Adapters.AdapterRoot {
             LookupFailure = AdapterPreconditionException.NotFound("Fixture target unavailable.", "softwarePath") };
         var service = new Services.HmiExchangeService((_, args) => {
             var request = args["request"]!.Deserialize<HmiRequest>()!;
@@ -49,7 +49,7 @@ public sealed class ReturnedWriteOutcomeTests
     public void Inspection_reports_a_missing_HMI_through_the_normal_tool_entry_point(string tool)
     {
         using var release = Host.HardwareContract.UseRelease(tool == "DescribeHmiScreenItem" ? "21" : "15.1");
-        var engine = new validationfixture::TiaMcp.Adapters.PlcFoundationEngine {
+        var engine = new validationfixture::TiaMcp.Adapters.AdapterRoot {
             LookupFailure = AdapterPreconditionException.NotFound("Fixture target unavailable.", "softwarePath") };
         var service = new Services.HmiDescribeService((_, args) => {
             var request = args["request"]!.Deserialize<HmiRequest>()!;

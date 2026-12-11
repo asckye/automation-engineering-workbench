@@ -125,9 +125,9 @@ namespace TiaMcp.Adapters
         public object ExactMasterCopyPlcSource(string path, string objectPath, bool block)
             => (block ? (object?)GetBlock(path, objectPath) : GetType(path, objectPath))
                 ?? throw new PlcSoftwareException("NotFound", "Exact PLC object not found: " + objectPath);
-        public void VerifyBinding(string operation) { domains.Context.Check(); domains.Engine.RequireProjectIdentity(domains.Engine.ReadState().ProjectFile); }
+        public void VerifyBinding(string operation) { domains.Context.Check(); domains.Root.RequireProjectIdentity(domains.Root.ReadState().ProjectFile); }
         public string BindingIdentity() => domains.PlcOrganisation.organisationWorkerIdentity + "\n" + System.Runtime.CompilerServices.RuntimeHelpers
-            .GetHashCode(domains.Context.Project!) + "\n" + domains.Engine.ReadState().ProjectFile + "\n" + domains.Engine.ReadState().ProcessId;
+            .GetHashCode(domains.Context.Project!) + "\n" + domains.Root.ReadState().ProjectFile + "\n" + domains.Root.ReadState().ProcessId;
         public Project? CurrentProject => domains.Context.RequireProject() as Project;
         public Siemens.Engineering.Library.MasterCopies.MasterCopy ExactMasterCopy(string libraryName, string path)
         {

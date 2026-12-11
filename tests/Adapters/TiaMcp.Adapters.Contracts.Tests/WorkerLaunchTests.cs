@@ -14,7 +14,7 @@ public sealed class WorkerLaunchTests
     [Theory, MemberData(nameof(Cases))]
     public void Explicit_launch_mode_preserves_native_order_and_default_headless(string key, bool ui)
     {
-        var engine = new PlcFoundationEngine(key);
+        var engine = new AdapterRoot(key);
         TiaPortal? created = null;
         Assert.False(engine.ProjectLifecycle.ProjectLaunchWithUserInterface);
         engine.ProjectLifecycle.ProjectLaunchWithUserInterface = ui;

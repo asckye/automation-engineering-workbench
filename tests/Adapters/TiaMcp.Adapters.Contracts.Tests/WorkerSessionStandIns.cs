@@ -67,7 +67,7 @@ namespace TiaMcp.Adapters {
     internal static class OpennessRefusalMapping {
         internal static T Run<T>(string operation, bool credentialsGiven, Func<T> call) => call();
     }
-    public sealed partial class PlcFoundationEngine {
+    public sealed partial class AdapterRoot {
         private readonly List<Dictionary<string, object?>> portalDialogs = new();
         private readonly PlcLifecycleState lifecycle = new();
         // The linked root files and these stand-ins read and replace the session handles through the real session context (ARCH-4D-5d).
@@ -115,7 +115,7 @@ namespace TiaMcp.Adapters {
         public int ExclusiveCalls => sessionContext.Portal!.ExclusiveCalls;
         public bool LocalSession { set { var state = ReadState(); state.IsLocalSession = value; lifecycle.Adopt(state); } }
         public void DefaultLocalSessionGuard() => PlcLifecyclePolicy.RequireLocalSessionExecution(lifecycle.IsLocalSession, false);
-        public PlcFoundationEngine(string release) {
+        public AdapterRoot(string release) {
             ReleaseKey = release;
             sessionContext = new OpennessSessionContext(release, Environment.CurrentManagedThreadId, new StandInSessionGate(), lifecycle);
             domains = new AdapterDomains(sessionContext, this);

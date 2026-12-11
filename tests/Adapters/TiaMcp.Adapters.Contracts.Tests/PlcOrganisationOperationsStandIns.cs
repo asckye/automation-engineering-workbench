@@ -15,6 +15,6 @@ namespace TiaMcp.Adapters
         public Func<object?, string>? PlcB5ResolvedPath { get; set; }
         public Func<string, object>? PlcB5DocumentPreflight { get; set; }
         internal PlcSessionPort? EngineeringPlcOrganisationSession;
-        internal string DefaultB5ContainerPath(object? value) => value == domains.Engine.FamilyObject ? "exact/path" : "";
+        internal string DefaultB5ContainerPath(object? value) => value == domains.Root.FamilyObject ? "exact/path" : "";
     }
 }

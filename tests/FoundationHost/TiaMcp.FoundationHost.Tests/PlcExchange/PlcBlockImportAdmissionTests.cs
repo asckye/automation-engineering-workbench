@@ -1,5 +1,5 @@
 extern alias plcpathfixture;
-using PathEngine = plcpathfixture::TiaMcp.Adapters.PlcFoundationEngine;
+using PathEngine = plcpathfixture::TiaMcp.Adapters.AdapterRoot;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;

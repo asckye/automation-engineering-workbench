@@ -10,7 +10,7 @@ public sealed class AdapterDomainsTests
     [Fact]
     public void Plc_session_is_the_configured_session_or_a_fresh_port()
     {
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         var first = engine.DomainsForTest.PlcSession;
         Assert.IsType<PlcSessionPort>(first);
         Assert.NotSame(first, engine.DomainsForTest.PlcSession);
@@ -23,7 +23,7 @@ public sealed class AdapterDomainsTests
     [Fact]
     public void Engineering_step_set_through_the_engine_drives_the_shared_hardware_runner()
     {
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         var seen = new List<string>();
         Func<string, Func<Dictionary<string, object?>, string>, HardwareAddressingReply> step = (tool, action) =>
         {
@@ -44,7 +44,7 @@ public sealed class AdapterDomainsTests
     [Fact]
     public void Online_facade_is_built_once_and_shared_with_the_domains()
     {
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         Assert.NotNull(engine.Online);
         Assert.Same(engine.Online, engine.DomainsForTest.Online);
         Assert.Same(engine.Online, engine.Online);
@@ -70,7 +70,7 @@ public sealed class AdapterDomainsTests
     [InlineData("HardwareDevice")]
     public void Domain_facade_is_built_once_and_shared_with_the_domains(string facade)
     {
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         Func<object> fromEngine = facade switch
         {
             "VersionControl" => () => engine.VersionControl,

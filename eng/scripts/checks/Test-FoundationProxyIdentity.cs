@@ -66,7 +66,7 @@ namespace TiaMcp.Adapters.Native.Plc {
 }
 namespace TiaMcp.Adapters {
     internal static class PlcLifecyclePolicy { internal static void RequireLocalSessionExecution(bool local,bool preview) { if(local) throw new AdapterPreconditionException("Local session refused.",isArgument:false); } }
-    public sealed partial class PlcFoundationEngine {
+    public sealed partial class AdapterRoot {
         private sealed class Lifecycle { internal bool IsLocalSession=false; internal int? ProcessId=123; }
         private readonly Lifecycle lifecycle=new();
         public string ReleaseKey => "14sp1";
@@ -95,17 +95,17 @@ internal static class Program {
     private static void Refused(Action call,string label) { try { call(); } catch(ArgumentException) { checks++; return; } throw new Exception("Accepted "+label); }
     private static void Main(string[] args) {
         string file=Path.GetFullPath(Path.Combine(args[0],"Pump.scl")); File.WriteAllText(file,"FUNCTION Pump : Void\nEND_FUNCTION\n",new System.Text.UTF8Encoding(false));
-        var engine=new PlcFoundationEngine();
+        var engine=new AdapterRoot();
         var plan=engine.PlanPlcExternalSourceImport("PLC_1","",file.Replace('\\','/'),file);
         Check(plan.SoftwarePath=="devices/Station/PLC_1" && plan.FilePath==file,"alias and file normalized before plan binding");
         Check(engine.Reads>=2 && engine.OfflineChecks>=2,"fresh equal PLC/context/root proxies survive every recheck");
         Check(plan.PlanHash==engine.PlanPlcExternalSourceImport("devices/Station/PLC_1","",file,file).PlanHash,"exact and alias bind identical plan");
         foreach(string change in new[]{"plc","context","root","path","online"}) {
-            var changed=new PlcFoundationEngine { Change=change };
+            var changed=new AdapterRoot { Change=change };
             Refused(()=>changed.PlanPlcExternalSourceImport("PLC_1","",file,file),change);
             Check(TiaMcp.Adapters.Native.Plc.PlcDocumentPrimitives.Deletes==0,"no mutation on identity refusal");
         }
-        Refused(()=>new PlcFoundationEngine().PlanPlcExternalSourceImport("WrongPLC","",file,file),"wrong short name");
+        Refused(()=>new AdapterRoot().PlanPlcExternalSourceImport("WrongPLC","",file,file),"wrong short name");
         var ambiguous=new[]{new PlcReadCandidate<object> {ExactPath="devices/A/PLC_1",Host="PLC_1"},new PlcReadCandidate<object> {ExactPath="devices/B/PLC_1",Host="PLC_1"}};
         Refused(()=>PlcReadPathPolicy.Select(ambiguous,"PLC_1"),"ambiguous short name");
         var missing=engine.DeletePlcExternalSource("PLC_1","","Missing.scl");
@@ -115,8 +115,8 @@ internal static class Program {
         var deleted=engine.DeletePlcExternalSource("devices/Station/PLC_1","","Existing.scl",false,preview.PlanHash,true,engine.ProjectPath);
         Check(deleted.Deleted && TiaMcp.Adapters.Native.Plc.PlcDocumentPrimitives.Deletes==1,"one delete verified across fresh equal source proxies");
         var source=new Siemens.Engineering.SW.ExternalSources.PlcExternalSource("Existing.scl");
-        Check(PlcFoundationEngine.ReturnedGroup(source,new Siemens.Engineering.SW.ExternalSources.PlcExternalSourceGroup("root"))=="exact/group","batch returned parent uses value identity");
-        Check(PlcFoundationEngine.ReturnedGroup(source,new Siemens.Engineering.SW.ExternalSources.PlcExternalSourceGroup("other")).StartsWith("../"),"batch returned wrong parent still refused");
+        Check(AdapterRoot.ReturnedGroup(source,new Siemens.Engineering.SW.ExternalSources.PlcExternalSourceGroup("root"))=="exact/group","batch returned parent uses value identity");
+        Check(AdapterRoot.ReturnedGroup(source,new Siemens.Engineering.SW.ExternalSources.PlcExternalSourceGroup("other")).StartsWith("../"),"batch returned wrong parent still refused");
         Console.WriteLine($"Foundation fresh-proxy regression: {checks} passed; 0 failed; native TIA NOT RUN.");
     }
 }

@@ -18,8 +18,8 @@ namespace TiaMcp.Adapters
         private EngineeringProject? project => domains.Context.Project;
         private EngineeringProject Project() => domains.Context.RequireProject();
         // The shared result helpers stay engine members (the root BindProject and the exchange partials use them).
-        private static string Child(string path, string name) => PlcFoundationEngine.Child(path, name);
-        private static PlcObjectInfo Info(string path, string name, string kind) => PlcFoundationEngine.Info(path, name, kind);
-        private static void Depth(int depth) => PlcFoundationEngine.Depth(depth);
+        private static string Child(string path, string name) => AdapterRoot.Child(path, name);
+        private static PlcObjectInfo Info(string path, string name, string kind) => AdapterRoot.Info(path, name, kind);
+        private static void Depth(int depth) => AdapterRoot.Depth(depth);
     }
 }

@@ -143,7 +143,7 @@ namespace Siemens.Engineering.SW
 }
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         internal Siemens.Engineering.SW.PlcSoftware Software { get; } = new();
         // ARCH-4D-2: the exchange facade the linked PlcSpecialExport.cs belongs to.
@@ -199,31 +199,31 @@ namespace TiaMcp.Adapters
     // stand-in above, which the organisation stand-in below shares; no behaviour of their own.
     public sealed partial class PlcExchangeOperations
     {
-        private readonly PlcFoundationEngine engine;
-        internal PlcExchangeOperations(PlcFoundationEngine engine) => this.engine = engine;
+        private readonly AdapterRoot engine;
+        internal PlcExchangeOperations(AdapterRoot engine) => this.engine = engine;
         private string ReleaseKey => engine.ReleaseKey;
         private (Siemens.Engineering.SW.PlcSoftware Value, string ExactPath, object Context, string Device, string Host) ReadSelection(string softwarePath)
             => engine.ReadSelection(softwarePath);
         private void RequireTargetOffline((Siemens.Engineering.SW.PlcSoftware Value, string ExactPath, object Context, string Device, string Host) selected)
             => engine.RequireTargetOffline(selected);
-        private PlcFoundationEngine.FakeLifecycle lifecycle => engine.lifecycle;
-        private PlcFoundationEngine.FakeProject Project() => engine.Project();
+        private AdapterRoot.FakeLifecycle lifecycle => engine.lifecycle;
+        private AdapterRoot.FakeProject Project() => engine.Project();
         private static PlcTechnologyReadRow TechnologyMetadata(Siemens.Engineering.SW.TechnologicalObjects.TechnologicalInstanceDB item)
-            => PlcFoundationEngine.TechnologyMetadata(item);
+            => AdapterRoot.TechnologyMetadata(item);
     }
     // ARCH-4D-3 (recipe R3): the linked PlcOrganisationOperations.Compile.cs is part of PlcOrganisationOperations. Stand-in port shims over
     // the engine stand-in above; no behaviour of their own.
     public sealed partial class PlcOrganisationOperations
     {
-        private readonly PlcFoundationEngine engine;
-        internal PlcOrganisationOperations(PlcFoundationEngine engine) => this.engine = engine;
+        private readonly AdapterRoot engine;
+        internal PlcOrganisationOperations(AdapterRoot engine) => this.engine = engine;
         private string ReleaseKey => engine.ReleaseKey;
         private (Siemens.Engineering.SW.PlcSoftware Value, string ExactPath, object Context, string Device, string Host) ReadSelection(string softwarePath)
             => engine.ReadSelection(softwarePath);
         private void RequireTargetOffline((Siemens.Engineering.SW.PlcSoftware Value, string ExactPath, object Context, string Device, string Host) selected)
             => engine.RequireTargetOffline(selected);
         private string[] CheckProjectOfflineProviders() => engine.CheckProjectOfflineProviders();
-        private static void Depth(int depth) => PlcFoundationEngine.Depth(depth);
-        private PlcFoundationEngine.FakeProject Project() => engine.Project();
+        private static void Depth(int depth) => AdapterRoot.Depth(depth);
+        private AdapterRoot.FakeProject Project() => engine.Project();
     }
 }

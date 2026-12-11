@@ -3,7 +3,7 @@ using TiaMcp.Adapters.Native.Hmi;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         public string ReleaseKey => "21";
         private SafetyOperations? safety;
@@ -46,10 +46,10 @@ namespace TiaMcp.Adapters
     // HmiOperations): the linked files reach the same shim names, answered by the engine stand-in above as before.
     public sealed partial class HmiOperations
     {
-        private readonly PlcFoundationEngine engine;
-        internal HmiOperations(PlcFoundationEngine engine) => this.engine = engine;
+        private readonly AdapterRoot engine;
+        internal HmiOperations(AdapterRoot engine) => this.engine = engine;
         private string ReleaseKey => engine.ReleaseKey;
-        private PlcFoundationEngine domains => engine;
+        private AdapterRoot domains => engine;
         private void Check() => engine.Check();
         private FakeSession EngineeringPlcSession => engine.EngineeringPlcSession;
         private Action<string, string>? WriteEngineeringHmiTrace => engine.WriteEngineeringHmiTrace;
@@ -72,8 +72,8 @@ namespace TiaMcp.Adapters.Native.Hmi
     // Stand-ins for the per-request Unified session and the Unified statics the linked HmiOperations.Unified.cs swaps.
     internal sealed class UnifiedSession
     {
-        private readonly TiaMcp.Adapters.PlcFoundationEngine engine;
-        internal UnifiedSession(TiaMcp.Adapters.PlcFoundationEngine engine, bool readOnly)
+        private readonly TiaMcp.Adapters.AdapterRoot engine;
+        internal UnifiedSession(TiaMcp.Adapters.AdapterRoot engine, bool readOnly)
         {
             this.engine = engine;
             if (engine.SessionFailure != null) throw engine.SessionFailure;
@@ -81,7 +81,7 @@ namespace TiaMcp.Adapters.Native.Hmi
         internal bool MayHaveChanged => engine.NativeMayHaveChanged;
         internal HmiMessage Invoke()
         {
-            engine.UnifiedAmbientInCall = TiaMcp.Adapters.PlcFoundationEngine.UnifiedAmbient();
+            engine.UnifiedAmbientInCall = TiaMcp.Adapters.AdapterRoot.UnifiedAmbient();
             if (engine.LookupFailure != null) throw engine.LookupFailure;
             engine.NativeCalls++;
             return engine.NativeReply;
@@ -102,12 +102,12 @@ namespace TiaMcp.Adapters.Native.Hmi
 
     internal sealed class HmiSession
     {
-        private readonly TiaMcp.Adapters.PlcFoundationEngine engine;
-        internal HmiSession(TiaMcp.Adapters.PlcFoundationEngine engine, object session, HmiRequest request) => this.engine = engine;
+        private readonly TiaMcp.Adapters.AdapterRoot engine;
+        internal HmiSession(TiaMcp.Adapters.AdapterRoot engine, object session, HmiRequest request) => this.engine = engine;
         internal bool MayHaveChanged => engine.NativeMayHaveChanged;
         internal HmiMessage Invoke()
         {
-            engine.AmbientInCall = TiaMcp.Adapters.PlcFoundationEngine.Ambient();
+            engine.AmbientInCall = TiaMcp.Adapters.AdapterRoot.Ambient();
             if (engine.LookupFailure != null) throw engine.LookupFailure;
             engine.NativeCalls++;
             return engine.NativeReply;

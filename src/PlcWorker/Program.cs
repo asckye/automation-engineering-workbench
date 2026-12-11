@@ -58,11 +58,11 @@ internal static class Program
         if (WorkerFaultInjection.PlcSdkReady(key => typeof(Program).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
             .SingleOrDefault(attribute => attribute.Key == key)?.Value))
         {
-            foreach (var reference in typeof(PlcFoundationEngine).Assembly.GetReferencedAssemblies()
+            foreach (var reference in typeof(AdapterRoot).Assembly.GetReferencedAssemblies()
                 .Where(name => name.Name!.StartsWith("Siemens.Engineering", StringComparison.Ordinal)))
                 Console.Error.WriteLine("SDK fixture loaded: " + Assembly.Load(reference).FullName);
         }
-        using (var engine = new PlcFoundationEngine(releaseKey, api))
+        using (var engine = new AdapterRoot(releaseKey, api))
         {
             engine.ProjectLifecycle.ProjectLaunchWithUserInterface = options.WithUi;
             engine.PlcOrganisation.OrganisationEvidenceJson = evidence => JsonSerializer.Serialize(evidence);
@@ -132,7 +132,7 @@ internal static class Program
                     return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
             }
             var identity=new ChannelIdentity(releaseKey,HashFile(typeof(Program).Assembly.Location),
-                HashFile(typeof(PlcFoundationEngine).Assembly.Location),System.Diagnostics.Process.GetCurrentProcess().Id,nonce);
+                HashFile(typeof(AdapterRoot).Assembly.Location),System.Diagnostics.Process.GetCurrentProcess().Id,nonce);
             var input=Console.OpenStandardInput();
             string? hostRequestId = null;
             TiaMcp.Adapters.Diagnostics.AdapterJournal.ConfigureCorrelation(() => hostRequestId ?? Guid.NewGuid().ToString("N"));

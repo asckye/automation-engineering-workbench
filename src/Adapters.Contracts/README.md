@@ -75,51 +75,51 @@ contract. Worker requests remain the existing operation parameters.
 
 | Original file | Retained types | Reason |
 |---|---|---|
-| `BindingSnapshotAdapter.cs` | `PlcFoundationEngine`, `BoundProjectObservationSource` | Native object access, ownership, traversal or calls. |
+| `BindingSnapshotAdapter.cs` | `AdapterRoot`, `BoundProjectObservationSource` | Native object access, ownership, traversal or calls. |
 | `BindingSnapshotContract.cs` | `BindingLifecycleChange`, `IBindingProcessObservationSource`, `IBindingProjectObservationSource`, `BindingObservationPolicy`, `BindingSnapshotTracker` | Lifecycle state and native/OS observation callbacks. |
 | `BindingSnapshotProcessSource.cs` | `BindingSnapshotProcessSource` | Native context or OS observation/callback implementation. |
 | `MutationIdentityPolicy.cs` | `MutationIdentityPolicy` | Internal policy state, inputs, validation, file access or callback orchestration. |
-| `PlcBatchDocumentExport.cs` | `PlcFoundationEngine` | Native object access, ownership, traversal or calls. |
+| `PlcBatchDocumentExport.cs` | `AdapterRoot` | Native object access, ownership, traversal or calls. |
 | `PlcBatchDocumentExportPolicy.cs` | `PlcBatchDocumentExportSource`, `PlcBatchDocumentExportPolicy` | Internal policy state, inputs, validation, file access or callback orchestration. |
-| `PlcBatchDocumentImport.cs` | `PlcFoundationEngine` | Native object access, ownership, traversal or calls. |
+| `PlcBatchDocumentImport.cs` | `AdapterRoot` | Native object access, ownership, traversal or calls. |
 | `PlcBatchDocumentImportPolicy.cs` | `PlcDocumentImportContext`, `PlcBatchDocumentImportPolicy`, `BorrowedStream` | Internal policy state, inputs, validation, file access or callback orchestration. |
-| `PlcBatchExport.cs` | `PlcFoundationEngine` | Native object access, ownership, traversal or calls. |
+| `PlcBatchExport.cs` | `AdapterRoot` | Native object access, ownership, traversal or calls. |
 | `PlcBatchExportPolicy.cs` | `PlcBatchExportSource`, `PlcBatchExportPolicy` | Internal policy state, inputs, validation, file access or callback orchestration. |
-| `PlcBatchImport.cs` | `PlcFoundationEngine` | Native object access, ownership, traversal or calls. |
+| `PlcBatchImport.cs` | `AdapterRoot` | Native object access, ownership, traversal or calls. |
 | `PlcBatchImportPolicy.cs` | `PlcBatchImportRequest`, `PlcBatchImportDependency`, `PlcBatchImportPolicy` | Internal policy state, inputs, validation, file access or callback orchestration. |
 | `PlcBlockXmlPolicy.cs` | `PlcBlockXmlCapability`, `PlcBlockXmlPolicy` | Internal policy state, inputs, validation, file access or callback orchestration. |
 | `PlcCompilePolicy.cs` | `PlcCompilePolicy` | Internal policy state, inputs, validation, file access or callback orchestration. |
-| `PlcDeviceAdd.cs` | `PlcFoundationEngine` | Native object access, ownership, traversal or calls. |
+| `PlcDeviceAdd.cs` | `AdapterRoot` | Native object access, ownership, traversal or calls. |
 | `PlcDeviceAddPolicy.cs` | `PlcDeviceAddRequest`, `PlcDeviceAddItem`, `PlcDeviceAddPolicy` | Internal policy state, inputs, validation, file access or callback orchestration. |
 | `PlcDisconnectPolicy.cs` | `PlcDisconnectState` | Internal policy state, inputs, validation, file access or callback orchestration. |
-| `PlcDocumentExport.cs` | `PlcFoundationEngine` | Native object access, ownership, traversal or calls. |
+| `PlcDocumentExport.cs` | `AdapterRoot` | Native object access, ownership, traversal or calls. |
 | `PlcDocumentExportPolicy.cs` | `PlcDocumentExportPolicy` | Internal policy state, inputs, validation, file access or callback orchestration. |
-| `PlcDocumentImport.cs` | `PlcFoundationEngine` | Native object access, ownership, traversal or calls. |
+| `PlcDocumentImport.cs` | `AdapterRoot` | Native object access, ownership, traversal or calls. |
 | `PlcDocumentImportPolicy.cs` | `PlcDocumentImportRequest`, `PlcDocumentImportNative`, `PlcDocumentImportPolicy`, `PlcDocumentDeclaration`, `Parser` | Internal policy state, inputs, validation, file access or callback orchestration. |
 | `PlcExchangePolicy.cs` | `PlcExchangePolicy` | Internal policy state, inputs, validation, file access or callback orchestration. |
 | `PlcExportPublication.cs` | `PlcExportPublication` | Internal policy state, inputs, validation, file access or callback orchestration. |
-| `PlcExternalSourceDelete.cs` | `PlcFoundationEngine` | Native object access, ownership, traversal or calls. |
+| `PlcExternalSourceDelete.cs` | `AdapterRoot` | Native object access, ownership, traversal or calls. |
 | `PlcExternalSourceDeletePolicy.cs` | `PlcExternalSourceDeleteIdentities`, `PlcExternalSourceDeleteItem`, `PlcExternalSourceDeleteRequest`, `PlcExternalSourceDeletePolicy` | Native context or OS observation/callback implementation. |
-| `PlcExternalSourceImport.cs` | `PlcFoundationEngine` | Native object access, ownership, traversal or calls. |
+| `PlcExternalSourceImport.cs` | `AdapterRoot` | Native object access, ownership, traversal or calls. |
 | `PlcExternalSourceImportPolicy.cs` | `PlcExternalSourceImportRequest`, `PlcExternalSourceImportPolicy` | Native context or OS observation/callback implementation. |
-| `PlcExternalSourceWorkflow.cs` | `PlcFoundationEngine`, `ExternalSourceNativeObject` | Native object access, ownership, traversal or calls. |
+| `PlcExternalSourceWorkflow.cs` | `AdapterRoot`, `ExternalSourceNativeObject` | Native object access, ownership, traversal or calls. |
 | `PlcExternalSourceWorkflowPolicy.cs` | `PlcExternalSourceWorkflowPolicy` | Native context or OS observation/callback implementation. |
-| `PlcFoundationEngine.cs` | `PlcFoundationEngine`, `Located<T>` | Native object access, ownership, traversal or calls. |
+| `AdapterRoot.cs` | `AdapterRoot`, `Located<T>` | Native object access, ownership, traversal or calls. |
 | `PlcFoundationPolicy.cs` | `PlcFoundationPolicy` | Internal policy state, inputs, validation, file access or callback orchestration. |
-| `PlcHardwareCatalog.cs` | `PlcFoundationEngine` | Native object access, ownership, traversal or calls. |
+| `PlcHardwareCatalog.cs` | `AdapterRoot` | Native object access, ownership, traversal or calls. |
 | `PlcHardwareCatalogPolicy.cs` | `PlcHardwareCatalogPolicy` | Internal policy state, inputs, validation, file access or callback orchestration. |
 | `PlcLifecyclePolicy.cs` | `PlcLifecycleState`, `PlcLifecyclePolicy` | Internal policy state, inputs, validation, file access or callback orchestration. |
-| `PlcOfflineChecks.cs` | `PlcFoundationEngine` | Native object access, ownership, traversal or calls. |
+| `PlcOfflineChecks.cs` | `AdapterRoot` | Native object access, ownership, traversal or calls. |
 | `PlcOfflinePolicy.cs` | `PlcOfflineObservation`, `PlcOfflinePolicy` | Internal policy state, inputs, validation, file access or callback orchestration. |
-| `PlcReadContracts.cs` | `PlcFoundationEngine` | Native object access, ownership, traversal or calls. |
+| `PlcReadContracts.cs` | `AdapterRoot` | Native object access, ownership, traversal or calls. |
 | `PlcReadPathPolicy.cs` | `PlcReadCandidate<T>`, `PlcReadPathPolicy` | Native context or OS observation/callback implementation. |
-| `PlcRuntimeQueries.cs` | `PlcFoundationEngine` | Native object access, ownership, traversal or calls. |
+| `PlcRuntimeQueries.cs` | `AdapterRoot` | Native object access, ownership, traversal or calls. |
 | `PlcRuntimeQueryPolicy.cs` | `PlcRuntimeQueryPolicy` | Internal policy state, inputs, validation, file access or callback orchestration. |
-| `PlcSoftwareRead.cs` | `PlcFoundationEngine` | Native object access, ownership, traversal or calls. |
+| `PlcSoftwareRead.cs` | `AdapterRoot` | Native object access, ownership, traversal or calls. |
 | `PlcSoftwareReadPolicy.cs` | `PlcSoftwareTreeNode`, `PlcSoftwareReadBudget`, `PlcSoftwareReadPolicy` | Internal policy state, inputs, validation, file access or callback orchestration. |
-| `PlcSpecialExport.cs` | `PlcFoundationEngine` | Native object access, ownership, traversal or calls. |
+| `PlcSpecialExport.cs` | `AdapterRoot` | Native object access, ownership, traversal or calls. |
 | `PlcSpecialExportPolicy.cs` | `PlcSpecialExportPolicy` | Internal policy state, inputs, validation, file access or callback orchestration. |
-| `PlcSupplementaryRead.cs` | `PlcFoundationEngine` | Native object access, ownership, traversal or calls. |
+| `PlcSupplementaryRead.cs` | `AdapterRoot` | Native object access, ownership, traversal or calls. |
 | `PlcSupplementaryReadPolicy.cs` | `PlcSupplementaryReadPolicy` | Internal policy state, inputs, validation, file access or callback orchestration. |
 | LegacyHost | `V17ReadEnvelope`, `V17MutationEnvelope`, `V17CompileEnvelope`, `V17ProjectEnvelope` | JSON/SDK-dependent validation, naming policy and timestamp construction; not data wrappers. |
 
@@ -186,7 +186,7 @@ when they enumerate native values or control native callbacks:
   project reads); `PlcDisconnectPolicy` orders detach; `MutationIdentityPolicy` can invoke
   the bound-project native identity check. These remain in Native/Session conservatively.
 
-`OpennessAdapter` borrows an existing, release-validated `PlcFoundationEngine`. Its 14 session,
+`OpennessAdapter` borrows an existing, release-validated `AdapterRoot`. Its 14 session,
 26 program and 16 data members forward once with unchanged argument order, defaults, return
 objects and exceptions. It does not dispose the engine, create a session, switch threads,
 translate errors, or introduce a new worker dispatch path. API identity comes from the same
@@ -251,7 +251,7 @@ Paths are relative to `TiaMcp.Adapters/`; original basenames are unchanged.
 | `PlcExternalSourceImportPolicy.cs` | [Native/Plc/PlcExternalSourceImportPolicy.cs](../Adapters/Native/Plc/PlcExternalSourceImportPolicy.cs) |
 | `PlcExternalSourceWorkflow.cs` | [Native/Plc/PlcExternalSourceWorkflow.cs](../Adapters/Native/Plc/PlcExternalSourceWorkflow.cs) |
 | `PlcExternalSourceWorkflowPolicy.cs` | [Native/Plc/PlcExternalSourceWorkflowPolicy.cs](../Adapters/Native/Plc/PlcExternalSourceWorkflowPolicy.cs) |
-| `PlcFoundationEngine.cs` | [Native/Session/PlcFoundationEngine.cs](../Adapters/Native/Session/PlcFoundationEngine.cs) |
+| `AdapterRoot.cs` | [Native/Session/AdapterRoot.cs](../Adapters/Native/Session/AdapterRoot.cs) |
 | `PlcFoundationPolicy.cs` | [Native/Plc/PlcFoundationPolicy.cs](../Adapters/Native/Plc/PlcFoundationPolicy.cs) |
 | `PlcHardwareCatalog.cs` | [Native/Hardware/PlcHardwareCatalog.cs](../Adapters/Native/Hardware/PlcHardwareCatalog.cs) |
 | `PlcHardwareCatalogPolicy.cs` | [Native/Hardware/PlcHardwareCatalogPolicy.cs](../Adapters/Native/Hardware/PlcHardwareCatalogPolicy.cs) |

@@ -5,7 +5,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
-using PathEngine = plcpathfixture::TiaMcp.Adapters.PlcFoundationEngine;
+using PathEngine = plcpathfixture::TiaMcp.Adapters.AdapterRoot;
 using PathBlock = plcpathfixture::Siemens.Engineering.SW.Blocks.PlcBlock;
 using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Xunit;

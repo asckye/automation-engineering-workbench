@@ -45,7 +45,7 @@ public sealed class LowBetaRegressionTests
         Assert.False(result.MayHaveChanged);
     }
 
-    public static (PlcFoundationEngine Engine, global::Siemens.Engineering.Project Project,
+    public static (AdapterRoot Engine, global::Siemens.Engineering.Project Project,
         global::Siemens.Engineering.HW.DeviceItem Cpu) ExportFixture(string release)
     {
         var fixture = HardwareWriteFailureTests.NativeFixture(release);

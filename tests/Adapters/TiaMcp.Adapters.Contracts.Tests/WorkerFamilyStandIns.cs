@@ -107,7 +107,7 @@ namespace TiaMcp.Adapters.Native.Hmi
 }
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         internal Exception? NetworkLeaseError;
         public readonly List<string> FamilyCalls = new();
@@ -143,16 +143,16 @@ namespace TiaMcp.Adapters
     // its fixture state.
     public sealed partial class HardwareDeviceOperations
     {
-        private List<string> FamilyCalls => domains.Engine.FamilyCalls;
-        private object FamilyObject => domains.Engine.FamilyObject;
-        private Siemens.Engineering.HW.DeviceItem FamilyItem => domains.Engine.FamilyItem;
+        private List<string> FamilyCalls => domains.Root.FamilyCalls;
+        private object FamilyObject => domains.Root.FamilyObject;
+        private Siemens.Engineering.HW.DeviceItem FamilyItem => domains.Root.FamilyItem;
         internal Siemens.Engineering.HW.Device HardwareLegacyDevice(string path) { FamilyCalls.Add("device:" + path);
             return (Siemens.Engineering.HW.Device)FamilyObject; }
         internal Siemens.Engineering.HW.DeviceItem HardwareLegacyItem(string path) { FamilyCalls.Add("item:" + path); return FamilyItem; }
     }
     // Stand-in for the HMI facade (ARCH-4C-3 moved HmiOperations.Classic.cs, HmiOperations.UnifiedHmi.cs, UnifiedWorker*.cs and UnifiedHmiHardware.cs into
     // HmiOperations; this project links none of them). It holds the members that moved off the engine stand-in, which the linked
-    // WorkerFamilyCallbacks.cs, WorkerSessionCallbacks.cs, PlcFoundationEngine.ProjectSelection.cs and the linked per-request sessions
+    // WorkerFamilyCallbacks.cs, WorkerSessionCallbacks.cs, AdapterRoot.ProjectSelection.cs and the linked per-request sessions
     // reach through domains.Hmi.
     public sealed partial class HmiOperations
     {
@@ -176,7 +176,7 @@ namespace TiaMcp.Adapters
         }
         // The seed-import stand-in moved here from the engine stand-in; it records on the engine as before.
         public HmiReply ExecuteHmi(HmiRequest request, bool dryRun) {
-            var engine = domains.Engine;
+            var engine = domains.Root;
             engine.LastHmiRequest = request; engine.LastHmiDryRun = dryRun;
             return new HmiReply { Failure = engine.HmiFailure, Value = new HmiImportBatch {
                 Imported = new List<string> { "imported" }, Failed = new List<HmiImportFailure> { new() { Path = "failed", Error = "fixture" } } } };
@@ -215,23 +215,23 @@ namespace TiaMcp.Adapters
     }
     internal sealed partial class PlcSessionPort : IPlcOrganisationSession
     {
-        private readonly PlcFoundationEngine _engine;
+        private readonly AdapterRoot _engine;
         private readonly AdapterDomains domains;
-        private PlcFoundationEngine engine => _engine;
+        private AdapterRoot engine => _engine;
         // ARCH-4D-5c: takes the shared domains, as in production; the fixture state stays on the engine stand-in.
-        public PlcSessionPort(AdapterDomains domains) { this.domains = domains; _engine = domains.Engine; }
+        public PlcSessionPort(AdapterDomains domains) { this.domains = domains; _engine = domains.Root; }
         private static object? TryGetEngineeringAttribute(object owner, string attributeName)
-            => PlcFoundationEngine.TryGetEngineeringAttribute(owner, attributeName);
+            => AdapterRoot.TryGetEngineeringAttribute(owner, attributeName);
         public object GetBlock(string software, string block)
         { _engine.FamilyCalls.Add("block:" + software + ":" + block); return _engine.FamilyObject; }
-        public PlcFoundationEngine.SoftwareContainer ReadContainer(string path)
+        public AdapterRoot.SoftwareContainer ReadContainer(string path)
         {
             _engine.FamilyCalls.Add("container:" + path);
             if (_engine.FamilyReadError != null) throw _engine.FamilyReadError;
-            return new PlcFoundationEngine.SoftwareContainer(_engine.FamilyObject);
+            return new AdapterRoot.SoftwareContainer(_engine.FamilyObject);
         }
-        public PlcFoundationEngine.SoftwareContainer GetSoftwareContainer(string path)
-            => (PlcFoundationEngine.SoftwareContainer)_engine.HardwareNetwork.ResolveEngineeringSoftwareContainer!(path)!;
+        public AdapterRoot.SoftwareContainer GetSoftwareContainer(string path)
+            => (AdapterRoot.SoftwareContainer)_engine.HardwareNetwork.ResolveEngineeringSoftwareContainer!(path)!;
         // ARCH-4D-5c: every fixture gets the production path (HardwareDevice.ExactHardware, which refuses without a bound project), as
         // the linked SecuritySession sees it through domains.PlcSession (DeviceUsers, WriteRefusal, SecurityPort, HardwareWriteFailure
         // and the other security tests). Only the WorkerFamilyCallbackTests fixture opts in to recording the call and answering the
@@ -268,7 +268,7 @@ namespace TiaMcp.Adapters.Native.Plc
         public Siemens.Engineering.HW.HardwareObject ExactEngineeringHardware(string[] devicePath, string[] itemPath);
         public IDisposable AcquireHmiEditAccess();
         public void RecordExportFailure(Exception error);
-        public PlcFoundationEngine.SoftwareContainer GetSoftwareContainer(string path);
+        public AdapterRoot.SoftwareContainer GetSoftwareContainer(string path);
         public string SerializeEvidence(Dictionary<string, object?> evidence);
         public Siemens.Engineering.SW.PlcSoftware ExactPlcForEngineering(string path, bool writing);
         public T? ResolvePlcService<T>(string path, Siemens.Engineering.SW.PlcSoftware software) where T : class;

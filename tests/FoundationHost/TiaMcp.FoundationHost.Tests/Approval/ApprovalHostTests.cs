@@ -16,7 +16,7 @@ public sealed class ApprovalHostTests
 {
     private sealed class CloseWorker : CloseHost.IFoundationSessionWorker
     {
-        private readonly adaptertests::TiaMcp.Adapters.PlcFoundationEngine engine = new("19");
+        private readonly adaptertests::TiaMcp.Adapters.AdapterRoot engine = new("19");
         internal int Calls { get; private set; }
         internal adaptertests::Siemens.Engineering.Project OpenModifiedProject(bool workerStarted = true)
         {

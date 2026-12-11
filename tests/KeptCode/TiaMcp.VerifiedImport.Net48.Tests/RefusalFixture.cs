@@ -20,12 +20,12 @@ internal static class RefusalFixture
         switch (parts[0])
         {
             case "unbound-step":
-                return new TiaMcp.Adapters.PlcFoundationEngine { Bound = false }.RunHmiStep("SetDeviceAddress",
+                return new TiaMcp.Adapters.AdapterRoot { Bound = false }.RunHmiStep("SetDeviceAddress",
                     _ => throw new InvalidOperationException("Unexpected native write."), requiresProject: true);
             case "device-lookup":
                 var devices = new[] { new Siemens.Engineering.HW.Device { Name = "PLC" }, new Siemens.Engineering.HW.Device { Name = "PLC" } };
                 object? lookupMayHaveChanged = null;
-                var wire = new TiaMcp.Adapters.PlcFoundationEngine().RunHmiStep("SetDeviceAddress", _ => {
+                var wire = new TiaMcp.Adapters.AdapterRoot().RunHmiStep("SetDeviceAddress", _ => {
                     try
                     {
                         var device = TiaMcp.Adapters.Native.Hardware.ProjectDeviceWalk.FindDevice(devices, null, null, parts[1])
@@ -40,13 +40,13 @@ internal static class RefusalFixture
                 }, requiresProject: true);
                 return new { Reply = wire, LookupMayHaveChanged = lookupMayHaveChanged };
             case "ManagePlcSoftwareUnit":
-                var session = new plcpathfixture::TiaMcp.Adapters.PlcFoundationEngine("17");
-                var steps = new TiaMcp.Adapters.PlcFoundationEngine();
+                var session = new plcpathfixture::TiaMcp.Adapters.AdapterRoot("17");
+                var steps = new TiaMcp.Adapters.AdapterRoot();
                 session.Step = (tool, operation) => steps.RunHmiStep(tool, operation, true, writing: false);
                 session.Plc.UnitProvider.UnitGroup.Units.Add(new() { Name = "Existing" });
                 return session.Artifacts.ManagePlcSoftwareUnit("PLC", "create", "Existing", "", "", new(), true, "unit", [], "", "", "", "");
             case "ManageDeviceUserGroup":
-                return new TiaMcp.Adapters.PlcFoundationEngine().RunHmiStep(scenario, meta => {
+                return new TiaMcp.Adapters.AdapterRoot().RunHmiStep(scenario, meta => {
                     var root = new { DeviceGroups = new[] { new { Name = "Source" }, new { Name = "Existing" } } };
                     TiaMcp.Adapters.Hardware.HardwareGroupOperations.Manage(root, "Source", "rename", "Existing", true, "Devices", "DeviceGroups", meta);
                     return "Renamed";
@@ -54,7 +54,7 @@ internal static class RefusalFixture
             case "SetDeviceItemIoAddress":
             case "SetDeviceItemAttribute":
             case "SetPlcCpuSettings":
-                var hardware = new TiaMcp.Adapters.PlcFoundationEngine();
+                var hardware = new TiaMcp.Adapters.AdapterRoot();
                 var setterError = new EngineeringException();
                 setterError.MessageData.Text = "Setter refused";
                 setterError.MessageData.DetailText = parts[0] == "SetDeviceItemIoAddress"
@@ -82,7 +82,7 @@ internal static class RefusalFixture
             case "CreatePlcInstanceDb":
                 var group = new PlcBlockGroup();
                 group.Blocks.Creating = _ => { };
-                var engine = new TiaMcp.Adapters.PlcFoundationEngine();
+                var engine = new TiaMcp.Adapters.AdapterRoot();
                 var step = engine.RunHmiStep(scenario, meta => {
                     meta["mayHaveChanged"] = true;
                     PlcOrganisationAdapter.CreateInstanceDb(group, "DriveDB", true, 0, new FB(), meta);

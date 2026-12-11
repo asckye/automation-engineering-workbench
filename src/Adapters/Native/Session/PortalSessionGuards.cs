@@ -75,7 +75,7 @@ namespace TiaMcp.Adapters
             : base("TIA Portal closed this connection (TiaPortal.Disposed). The session is lost; inspect TIA Portal and start a new session.") { }
     }
 
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         // Set only by this worker's own TiaPortal(mode) start; an attached portal is never owned.
         private bool workerStartedPortal;

@@ -20,11 +20,11 @@ namespace TiaMcp.Adapters
             => throw new InvalidOperationException("Unexpected native connection after lease refusal.");
 
         private void Check(bool allowDisconnected = false) { }
-        private string ReleaseKey => domains.Engine.ReleaseKey;
+        private string ReleaseKey => domains.Root.ReleaseKey;
         private Siemens.Engineering.Project? project => domains.Context.Project;
         private Siemens.Engineering.TiaPortal Portal() => domains.Context.Portal!;
         private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
-        private static string ExclusiveAccessText() => PlcFoundationEngine.ExclusiveAccessText();
+        private static string ExclusiveAccessText() => AdapterRoot.ExclusiveAccessText();
         private HardwareAddressingReply RunHardwareAddressStep(string tool, Func<Dictionary<string, object?>, string> action,
             bool requiresProject = true, bool writing = true) => domains.Steps.RunHardwareAddressStep(tool, action, requiresProject, writing);
         private bool HasEngineeringTransaction => domains.EngineeringServices.HasEngineeringTransaction;
@@ -32,12 +32,12 @@ namespace TiaMcp.Adapters
         private Func<IDisposable>? AcquireEngineeringEditAccess => domains.HardwareDevice.AcquireEngineeringEditAccess;
         private Func<bool>? EngineeringProjectMissing => domains.HardwareDevice.EngineeringProjectMissing;
         private bool HardwareProjectMissing() => domains.HardwareDevice.HardwareProjectMissing();
-        private Siemens.Engineering.HW.HardwareObject? HardwareResolveItem(string path) => domains.Engine.HardwareResolveItem(path);
+        private Siemens.Engineering.HW.HardwareObject? HardwareResolveItem(string path) => domains.Root.HardwareResolveItem(path);
         private Siemens.Engineering.HW.HardwareObject ExactHardware(string[] devicePath, string[] itemPath)
             => domains.HardwareDevice.ExactHardware(devicePath, itemPath);
-        private string HardwareExceptionDetail(Exception error) => domains.Engine.HardwareExceptionDetail(error);
-        private static bool HardwareAttributeWritable(Siemens.Engineering.EngineeringAttributeInfo info) => PlcFoundationEngine.HardwareAttributeWritable(info);
-        private static string HardwareAttributeTypes(Siemens.Engineering.EngineeringAttributeInfo info) => PlcFoundationEngine.HardwareAttributeTypes(info);
+        private string HardwareExceptionDetail(Exception error) => domains.Root.HardwareExceptionDetail(error);
+        private static bool HardwareAttributeWritable(Siemens.Engineering.EngineeringAttributeInfo info) => AdapterRoot.HardwareAttributeWritable(info);
+        private static string HardwareAttributeTypes(Siemens.Engineering.EngineeringAttributeInfo info) => AdapterRoot.HardwareAttributeTypes(info);
     }
     // ARCH-4D-5b replaced the stand-ins of the production engine forwarders that stood here by the linked production forwarder file;
     // ARCH-4D-5c retired that file, and its callers reach the owners this project compiles directly.

@@ -179,7 +179,7 @@ namespace TiaMcp.Shared
 }
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         public sealed class Software : PlcSoftware { }
         public Func<object?>? TagGroupReader { get; set; }
@@ -189,11 +189,11 @@ namespace TiaMcp.Adapters
         internal int SelectPlcCalls { get; set; }
         internal int ResolvePlcCalls { get; set; }
         internal int PlcSoftwarePathCalls { get; set; }
-        public PlcFoundationEngine(string release) => ReleaseKey = release;
+        public AdapterRoot(string release) => ReleaseKey = release;
         public string ReleaseKey { get; }
         internal (Software Value, string Path) ReadSelection(string path) => (Plc, path);
         // The linked PlcSessionPort.Paths.cs reads the selection through domains.PlcRead (ARCH-4D-5c); the engine stand-in answers it.
-        internal PlcFoundationEngine PlcRead => this;
+        internal AdapterRoot PlcRead => this;
         public PlcBlock? ExactBlock(string path) => new PlcSessionPort(this).GetBlock("PLC", path);
         public PlcType? ExactType(string path) => new PlcSessionPort(this).GetType("PLC", path);
         public string GroupPath(PlcBlockGroup group) => new PlcSessionPort(this).GetPlcBlockGroupPath(group);
@@ -217,9 +217,9 @@ namespace TiaMcp.Adapters
     }
     internal sealed partial class PlcSessionPort : IPlcOrganisationSession
     {
-        private readonly PlcFoundationEngine engine;
-        public PlcSessionPort(PlcFoundationEngine engine) => this.engine = engine;
-        private PlcFoundationEngine domains => engine;
+        private readonly AdapterRoot engine;
+        public PlcSessionPort(AdapterRoot engine) => this.engine = engine;
+        private AdapterRoot domains => engine;
         public string ReleaseKey => engine.ReleaseKey;
         public void VerifyBinding(string tool) { }
         public HardwareAddressingReply RunHmiStepTool(string tool, Func<Dictionary<string, object?>, string> operation)
@@ -324,7 +324,7 @@ namespace TiaMcp.Adapters.Native.Plc
             if (target.Parent.EmptyImportResult) return [];
             return new() { block };
         }
-        internal static PlcBlockGroup BlockGroup(object plc) => ((PlcFoundationEngine.Software)plc).BlockGroup;
+        internal static PlcBlockGroup BlockGroup(object plc) => ((AdapterRoot.Software)plc).BlockGroup;
     }
 }
 namespace TiaMcp.Core.Protocol.Locations

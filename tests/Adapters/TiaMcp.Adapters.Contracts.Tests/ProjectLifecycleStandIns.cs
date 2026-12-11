@@ -20,14 +20,14 @@ namespace TiaMcp.Adapters
         private Siemens.Engineering.TiaPortal? portal { get => domains.Context.Portal; set => domains.Context.SetPortal(value); }
         private Siemens.Engineering.Project? project => domains.Context.Project;
         private bool? ownsPortal { get => domains.Context.OwnsPortal; set => domains.Context.OwnsPortal = value; }
-        private bool workerStartedPortal { get => domains.Engine.WorkerStartedPortal; set => domains.Engine.WorkerStartedPortal = value; }
+        private bool workerStartedPortal { get => domains.Root.WorkerStartedPortal; set => domains.Root.WorkerStartedPortal = value; }
         private IPlcBindingView lifecycle => domains.Context.Binding;
-        private PlcFoundationEngine Engine => domains.Engine;
+        private AdapterRoot Engine => domains.Root;
         private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
         private IPlcOrganisationSession PlcB5Session => domains.PlcSession;
         private HardwareAddressingReply RunHmiStep(string tool, Func<Dictionary<string, object?>, string> action, bool requiresProject,
             bool writing = true) => domains.Steps.RunHmiStep(tool, action, requiresProject, writing);
         private IDisposable SecurityEditAccess() => domains.ProjectSecurity.SecurityEditAccess();
-        private void ObservePortal(Siemens.Engineering.TiaPortal connection) => domains.Engine.ObservePortal(connection);
+        private void ObservePortal(Siemens.Engineering.TiaPortal connection) => domains.Root.ObservePortal(connection);
     }
 }

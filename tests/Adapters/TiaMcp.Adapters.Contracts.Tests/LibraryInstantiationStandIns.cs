@@ -120,7 +120,7 @@ namespace TiaMcp.Adapters.Native.Hmi
 }
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         private Siemens.Engineering.Project Project() => sessionContext.Project!;
     }

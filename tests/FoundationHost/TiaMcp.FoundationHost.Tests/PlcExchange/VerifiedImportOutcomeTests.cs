@@ -141,7 +141,7 @@ public sealed class VerifiedImportOutcomeTests
     {
         const string tool = "ImportPlcBlockVerified";
         string xml = PlcBlockImportAdmissionTests.Scl15;
-        var engine = new plcpathfixture::TiaMcp.Adapters.PlcFoundationEngine("15.1") { Step = (name, run) => Fixture.RunStep("15.1", name, run) };
+        var engine = new plcpathfixture::TiaMcp.Adapters.AdapterRoot("15.1") { Step = (name, run) => Fixture.RunStep("15.1", name, run) };
         var root = engine.Plc.BlockGroup;
         var existing = new plcpathfixture::Siemens.Engineering.SW.Blocks.PlcBlock { Name = "FC_Ready", Language = "SCL", Parent = root };
         root.Blocks.Add(existing);

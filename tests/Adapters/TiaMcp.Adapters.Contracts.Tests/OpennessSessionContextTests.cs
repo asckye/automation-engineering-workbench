@@ -92,7 +92,7 @@ public sealed class OpennessSessionContextTests
     [Fact]
     public void Disposal_is_refused_before_the_thread_check_and_disconnect_unless_allowed()
     {
-        var gate = new RecordingGate { Disposed = new ObjectDisposedException(nameof(PlcFoundationEngine)) };
+        var gate = new RecordingGate { Disposed = new ObjectDisposedException(nameof(AdapterRoot)) };
         var context = Create(gate);
         Assert.Same(gate.Disposed, Refusal(() => context.Check(true)));
         Assert.Same(gate.Disposed, Assert.Throws<ObjectDisposedException>(() => context.RequirePortal()));
@@ -156,7 +156,7 @@ public sealed class OpennessSessionContextTests
     [Fact]
     public void No_family_state_resets_before_the_family_callbacks_are_configured()
     {
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         engine.ConfigureFixture();
         var pages = new RecordingPages();
         engine.UnifiedPagesForTest = pages;
@@ -180,7 +180,7 @@ public sealed class OpennessSessionContextTests
     [Fact]
     public void Family_observers_run_in_the_former_statement_order_at_every_linked_reset_site()
     {
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         engine.ConfigureFixture();
         Configure(engine);
         Configure(engine);
@@ -237,7 +237,7 @@ public sealed class OpennessSessionContextTests
     [Fact]
     public void A_failing_observer_propagates_and_stops_the_later_observers_like_the_former_delegate()
     {
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         engine.ConfigureFixture();
         Configure(engine);
         bool later = false;
@@ -257,7 +257,7 @@ public sealed class OpennessSessionContextTests
     [InlineData(false), InlineData(true)]
     public void Binding_resets_the_hmi_fault_and_token_with_or_without_family_callbacks(bool configured)
     {
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         if (configured) { engine.ConfigureFixture(); Configure(engine); }
         engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
         var primary = engine.NewProject("Line1");
@@ -279,7 +279,7 @@ public sealed class OpennessSessionContextTests
     [Fact]
     public void Reflection_lookup_paths_live_on_the_engineering_services_facade_and_reset_second()
     {
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         engine.ConfigureFixture();
         Configure(engine);
         Assert.Same(engine.EngineeringServices, engine.DomainsForTest.EngineeringServices);
@@ -302,7 +302,7 @@ public sealed class OpennessSessionContextTests
     [Fact]
     public void Hmi_token_and_pages_live_on_the_hmi_facade_and_reset_first_and_fourth()
     {
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         engine.ConfigureFixture();
         Configure(engine);
         Assert.Same(engine.Hmi, engine.DomainsForTest.Hmi);
@@ -333,7 +333,7 @@ public sealed class OpennessSessionContextTests
     [Fact]
     public void Binding_without_observers_resets_the_hmi_facade_state()
     {
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
         var primary = engine.NewProject("Line1");
         engine.Connection.Projects.Add(primary);
@@ -359,7 +359,7 @@ public sealed class OpennessSessionContextTests
     [Fact]
     public void Session_reset_drops_the_teamcenter_adapter_and_portal_loss_forgets_the_engineering_transaction()
     {
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         engine.ConfigureFixture();
         Configure(engine);
         var observers = (List<IOpennessSessionObserver>)typeof(OpennessSessionContext)
@@ -390,7 +390,7 @@ public sealed class OpennessSessionContextTests
     [Fact]
     public void Engineering_transaction_survives_resets_that_keep_the_portal()
     {
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         engine.ConfigureFixture();
         Configure(engine);
         engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
@@ -433,6 +433,6 @@ public sealed class OpennessSessionContextTests
         Assert.Equal(4, calls.Count);
     }
 
-    private static void Configure(PlcFoundationEngine engine)
+    private static void Configure(AdapterRoot engine)
         => engine.ConfigureWorkerFamilyCallbacks(text => "preflight:" + text, path => System.Text.Json.JsonSerializer.Deserialize<string[]>(path)!);
 }

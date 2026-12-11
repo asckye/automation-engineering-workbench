@@ -261,13 +261,13 @@ public sealed class HardwareWriteFailureTests
         Assert.Equal(2, target.AttributeReads);
     }
 
-    internal static (PlcFoundationEngine Engine, global::Siemens.Engineering.TiaPortal Portal, global::Siemens.Engineering.Project Project,
+    internal static (AdapterRoot Engine, global::Siemens.Engineering.TiaPortal Portal, global::Siemens.Engineering.Project Project,
         global::Siemens.Engineering.HW.DeviceItem Cpu,
             global::Siemens.Engineering.HW.Features.SysLogConfigurationManager Syslog) NativeFixture(string release = "21",
             bool bindProject = true)
     {
         ConfigureCodecs();
-        var engine = new PlcFoundationEngine(release);
+        var engine = new AdapterRoot(release);
         engine.ConfigureFixture();
         engine.ConfigureWorkerFamilyCallbacks(text => System.Text.Json.JsonSerializer.Deserialize<object>(text)!,
             path => System.Text.Json.JsonSerializer.Deserialize<string[]>(path)!);
@@ -335,7 +335,7 @@ public sealed class HardwareWriteFailureTests
     [Fact]
     public void Failed_archive_records_possible_file_effects() => FailedArchiveReply();
 
-    private static SecurityResult SyslogUpdate(PlcFoundationEngine engine, Dictionary<string, HardwareScalar> properties,
+    private static SecurityResult SyslogUpdate(AdapterRoot engine, Dictionary<string, HardwareScalar> properties,
         Dictionary<string, HardwareScalar>? attributes = null)
     {
         var request = new SecurityDeepRequest { Properties = properties, Attributes = attributes ?? new() };

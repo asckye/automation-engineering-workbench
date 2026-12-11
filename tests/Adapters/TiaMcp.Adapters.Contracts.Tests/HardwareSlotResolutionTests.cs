@@ -6,7 +6,7 @@ namespace TiaMcp.Adapters.Contracts.Tests;
 
 public sealed class HardwareSlotResolutionTests
 {
-    private readonly PlcFoundationEngine engine = new("21");
+    private readonly AdapterRoot engine = new("21");
     private readonly Device station = new() { Name = "Station" };
     private readonly Project project;
     private readonly DeviceItem cpu;

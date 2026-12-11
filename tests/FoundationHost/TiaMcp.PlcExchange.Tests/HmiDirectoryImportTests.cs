@@ -60,7 +60,7 @@ public sealed class HmiDirectoryImportTests
                 var collectionType = typeof(ThrowingCollection<>).MakeGenericType(core.GetType("Siemens.Engineering.ImportOptions", true)!);
                 var collection = Activator.CreateInstance(collectionType, calls)!;
                 var software = new { ScreenFolder = new { Screens = collection }, TagTables = collection };
-                var engineType = PlcExchangeTarget.Adapter.GetType("TiaMcp.Adapters.PlcFoundationEngine", true)!;
+                var engineType = PlcExchangeTarget.Adapter.GetType("TiaMcp.Adapters.AdapterRoot", true)!;
                 using var engine = (IDisposable)Activator.CreateInstance(engineType, release, api)!;
                 // ARCH-4D-3: the configured session lives on the organisation facade.
                 var organisation = engineType.GetProperty("PlcOrganisation")!.GetValue(engine)!;

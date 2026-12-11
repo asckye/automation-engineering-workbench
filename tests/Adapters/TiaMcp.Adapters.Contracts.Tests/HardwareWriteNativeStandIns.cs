@@ -304,7 +304,7 @@ namespace TiaMcp.Adapters
         internal IDisposable Authenticate(Siemens.Engineering.TiaPortal connection) => this;
         public void Dispose() { }
     }
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         internal Exception? DeviceInventoryFailure
         {

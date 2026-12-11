@@ -33,14 +33,14 @@ namespace TiaMcp.Adapters
     public class FakeCatalog {public List<PlcHardwareCatalogCandidate> Rows=new();public int Calls;public IEnumerable<Siemens.Engineering.HW.HardwareCatalog.CatalogEntry> Find(string q){Calls++;return Rows.Select(row=>new Siemens.Engineering.HW.HardwareCatalog.CatalogEntry(row));}}
     public class FakeLifecycle {public bool IsLocalSession=true;public int? ProcessId=42;}
     internal static class PlcLifecyclePolicy {internal static void RequireLocalSessionExecution(bool local,bool unused){if(!local)throw new InvalidOperationException("local required");}}
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         public string ReleaseKey="19";public FakeProject BoundProject=new();public FakePortal AttachedPortal=new();public FakeLifecycle lifecycle=new();public bool Bound=true;
         public bool WorkerSessionBindingConfigured=true;
         internal FakeProject Project()=>Bound?BoundProject:throw new InvalidOperationException("explicit project required");
         internal FakePortal Portal()=>AttachedPortal;
         public Func<Func<string>,TiaMcp.Adapters.Contracts.Candidates.CandidateIdentity>? SharedHardwareCandidateIdentity;
-        public PlcFoundationEngine() { SharedHardwareCandidateIdentity = path => new(lifecycle.ProcessId,
+        public AdapterRoot() { SharedHardwareCandidateIdentity = path => new(lifecycle.ProcessId,
             new DateTimeOffset(2026,1,1,0,0,0,TimeSpan.Zero),path(),1); }
         internal TiaMcp.Adapters.Contracts.Candidates.CandidateIdentity DeviceCreationBindingIdentity(Func<string> path)
             => (SharedHardwareCandidateIdentity ?? throw new InvalidOperationException("Exact device-creation binding is unavailable."))(path);
@@ -55,8 +55,8 @@ namespace TiaMcp.Adapters
     // answer from the engine stand-in above as before; the engine members they reach became internal (access only).
     public sealed partial class HardwareDeviceOperations
     {
-        private readonly PlcFoundationEngine engine;
-        internal HardwareDeviceOperations(PlcFoundationEngine engine) => this.engine = engine;
+        private readonly AdapterRoot engine;
+        internal HardwareDeviceOperations(AdapterRoot engine) => this.engine = engine;
         private string ReleaseKey => engine.ReleaseKey;
         private FakeLifecycle lifecycle => engine.lifecycle;
         private bool WorkerSessionBindingConfigured => engine.WorkerSessionBindingConfigured;

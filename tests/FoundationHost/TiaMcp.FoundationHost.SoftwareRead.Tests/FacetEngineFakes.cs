@@ -4,9 +4,9 @@ namespace TiaMcp.Adapters
 {
     // The software read partial uses the SDK doubles in NativeShapeFakes. Other operations
     // record the engine boundary so every facet can be exercised without a licensed SDK.
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
-        public string ReleaseKey => typeof(PlcFoundationEngine).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+        public string ReleaseKey => typeof(AdapterRoot).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
             .Single(a=>a.Key=="FacetTestReleaseKey").Value!;
         internal string? Operation;
         internal object?[] Arguments = Array.Empty<object?>();
@@ -49,8 +49,8 @@ namespace TiaMcp.Adapters
     // moved here unchanged and record on the engine.
     public sealed partial class PlcOrganisationOperations
     {
-        private readonly PlcFoundationEngine engine;
-        internal PlcOrganisationOperations(PlcFoundationEngine engine) => this.engine = engine;
+        private readonly AdapterRoot engine;
+        internal PlcOrganisationOperations(AdapterRoot engine) => this.engine = engine;
         private object? Record(string operation,params object?[] arguments) => engine.Record(operation, arguments);
         public PlcCompileResult CompileSoftware(string softwarePath, string password="", bool dryRun = true,
             string scope = "software", string scopePath = "", string unitName = "") => (PlcCompileResult)Record(nameof(CompileSoftware),
@@ -61,13 +61,13 @@ namespace TiaMcp.Adapters
     }
 
     // ARCH-4D-1 (recipe R3): the root PLC reads moved with PlcNativeReadContracts.cs, PlcSupplementaryRead.cs and the navigation part
-    // of PlcFoundationEngine.Software.cs into PlcReadOperations; their recording stand-ins moved here unchanged and record on the engine.
+    // of AdapterRoot.Software.cs into PlcReadOperations; their recording stand-ins moved here unchanged and record on the engine.
     // ARCH-4D-2 (recipe R3): the PLC exports, imports and creates moved into PlcExchangeOperations; their recording stand-ins moved
     // here unchanged and record on the engine.
     public sealed partial class PlcExchangeOperations
     {
-        private readonly PlcFoundationEngine engine;
-        internal PlcExchangeOperations(PlcFoundationEngine engine) => this.engine = engine;
+        private readonly AdapterRoot engine;
+        internal PlcExchangeOperations(AdapterRoot engine) => this.engine = engine;
         private object? Record(string operation,params object?[] arguments) => engine.Record(operation, arguments);
         public PlcBatchDocumentExportResult ExportBlocksAsDocuments(string softwarePath,string groupPath,string exportPath,bool recursive=false,int maxItems=128,bool preservePath=false,string expectedPlanHash="",bool dryRun=true)
             => (PlcBatchDocumentExportResult)Record(nameof(ExportBlocksAsDocuments), softwarePath, groupPath, exportPath, recursive, maxItems, preservePath, expectedPlanHash, dryRun)!;
@@ -156,8 +156,8 @@ namespace TiaMcp.Adapters
 
     public sealed partial class PlcReadOperations
     {
-        private readonly PlcFoundationEngine engine;
-        internal PlcReadOperations(PlcFoundationEngine engine) => this.engine = engine;
+        private readonly AdapterRoot engine;
+        internal PlcReadOperations(AdapterRoot engine) => this.engine = engine;
         private object? Record(string operation,params object?[] arguments) => engine.Record(operation, arguments);
         public string ReadProjectTree() => (string)Record(nameof(ReadProjectTree))!;
         public string[] ReadExternalSourceNames(string softwarePath) => (string[])Record(nameof(ReadExternalSourceNames), softwarePath)!;

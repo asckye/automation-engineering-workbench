@@ -29,7 +29,7 @@ namespace TiaMcp.Adapters
 #endif
         private bool? ownsPortal { get => domains.Context.OwnsPortal; set => domains.Context.OwnsPortal = value; }
         // Session-owner state: the flag stays an engine field (the process-loss observer reads it, Q13).
-        private bool workerStartedPortal { get => domains.Engine.WorkerStartedPortal; set => domains.Engine.WorkerStartedPortal = value; }
+        private bool workerStartedPortal { get => domains.Root.WorkerStartedPortal; set => domains.Root.WorkerStartedPortal = value; }
         private IPlcBindingView lifecycle => domains.Context.Binding;
         private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
         // Owned by PlcOrganisationOperations since ARCH-4D-3.
@@ -42,7 +42,7 @@ namespace TiaMcp.Adapters
         // Owned by PlcReadOperations since ARCH-4D-1.
         private string ReadProjectTree() => domains.PlcRead.ReadProjectTree();
         // Still engine members until their domain steps (the session guards stay in the engine; ARCH-4D).
-        private void ObservePortal(TiaPortal connection) => domains.Engine.ObservePortal(connection);
-        private Dictionary<string, object?>[] PortalDialogRecords() => domains.Engine.PortalDialogRecords();
+        private void ObservePortal(TiaPortal connection) => domains.Root.ObservePortal(connection);
+        private Dictionary<string, object?>[] PortalDialogRecords() => domains.Root.PortalDialogRecords();
     }
 }

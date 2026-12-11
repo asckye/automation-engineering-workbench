@@ -157,7 +157,7 @@ public sealed class StepFailureStatusTests
     {
         string directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         string path = Path.Combine(directory, "new.aml");
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         var result = engine.DomainsForTest.Steps.RunHmiStep("Export", _ =>
         {
             if (helper == "aml-export") HardwareAmlPolicy.RequireExportTarget(path);

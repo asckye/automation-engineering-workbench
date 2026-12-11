@@ -259,7 +259,7 @@ public sealed class ReadOnlySourceContracts
     [Fact]
     public void SessionAuditFixesKeepTheirExactShape()
     {
-        var engine = Read("src/Adapters/Native/Session/PlcFoundationEngine.cs");
+        var engine = Read("src/Adapters/Native/Session/AdapterRoot.cs");
         var guards = Read("src/Adapters/Native/Session/PortalSessionGuards.cs");
         var lifecycle = Read("src/Adapters/Native/Session/ProjectLifecycleOperations.cs");
         // F5: the primary-project precheck runs before the native Open/Create.
@@ -299,7 +299,7 @@ public sealed class ReadOnlySourceContracts
         // F4 round 2: a failed CloseAndCommit is never mapped to a refusal; its outcome stays unknown.
         Contains(Read("src/Adapters/Native/Session/ProjectMultiuserAdapter.cs"), "catch (Exception error) when (action != \"commit\" && OpennessRefusalMapping.Refusal(error, out _) != null)");
         // F19: project-kind aliases follow PROJECT_BASE / PROJECT_MULTIUSER, never the Safety define.
-        foreach (var file in new[] { "src/Adapters/Native/Session/PlcFoundationEngine.cs", "src/Adapters/Native/Engineering/EngineeringServices.cs" })
+        foreach (var file in new[] { "src/Adapters/Native/Session/AdapterRoot.cs", "src/Adapters/Native/Engineering/EngineeringServices.cs" })
         {
             var source = Read(file);
             Contains(source, "#if PROJECT_BASE\nusing EngineeringProject = Siemens.Engineering.ProjectBase;");
@@ -320,7 +320,7 @@ public sealed class ReadOnlySourceContracts
             Assert.False(Directory.Exists(Path.Combine(Root, "src/Workbench", folder)));
             Assert.False(Directory.Exists(Path.Combine(Root, "src/Studio", folder)));
         }
-        Contains(Read("src/Adapters/Native/Session/PlcFoundationEngine.cs"),
+        Contains(Read("src/Adapters/Native/Session/AdapterRoot.cs"),
             "if (Thread.CurrentThread.GetApartmentState() != PlcLifecyclePolicy.OwnerApartment(releaseKey))");
     }
 
@@ -329,7 +329,7 @@ public sealed class ReadOnlySourceContracts
     [Fact]
     public void Attach_resolves_exactly_the_requested_process_id()
     {
-        var attach = AdapterSourceList.BlockAfter(Read("src/Adapters/Native/Session/PlcFoundationEngine.cs"),
+        var attach = AdapterSourceList.BlockAfter(Read("src/Adapters/Native/Session/AdapterRoot.cs"),
             "public PlcConnectionResult Attach(int processId)");
         int find = attach.IndexOf("var process = FindProcess(processId);", StringComparison.Ordinal);
         int native = attach.IndexOf("process.Attach()", StringComparison.Ordinal);

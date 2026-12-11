@@ -25,7 +25,7 @@ namespace TiaMcp.Adapters
         private EngineeringProject? project => domains.Context.Project;
         private TiaPortal Portal() => domains.Context.RequirePortal();
         private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
-        private static string ExclusiveAccessText() => PlcFoundationEngine.ExclusiveAccessText();
+        private static string ExclusiveAccessText() => AdapterRoot.ExclusiveAccessText();
         // Owned by EngineeringSteps since ARCH-4B-1.
         private HardwareAddressingReply RunHardwareAddressStep(string tool, Func<Dictionary<string, object?>, string> action,
             bool requiresProject = true, bool writing = true) => domains.Steps.RunHardwareAddressStep(tool, action, requiresProject, writing);

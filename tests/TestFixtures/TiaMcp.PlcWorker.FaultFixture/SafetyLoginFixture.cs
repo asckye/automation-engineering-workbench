@@ -104,7 +104,7 @@ internal static class SafetyLoginFixture
                 cycle = scenario == "group" ? group.Cycle : admin.Settings.Cycle, version = admin.Settings.SafetySystemVersion?.Value }));
             return 0;
         }
-        var engine = new PlcFoundationEngine(session, caller == "legacy-prior");
+        var engine = new AdapterRoot(session, caller == "legacy-prior");
         if (caller == "instance-db")
         {
             var blocks = session.GetSoftwareContainer("CPU").Software.BlockGroup.Blocks;
@@ -162,7 +162,7 @@ internal static class SafetyLoginFixture
             "legacy" or "legacy-prior" => "CompileLegacy", _ => throw new ArgumentException("Unknown fixture caller.") };
         engine.RefuseSecondOfflineCheck = scenario == "offline-refused-cleanup";
         var arguments = new { softwarePath = "CPU", password,
-            dryRun = false, confirm = true, expectedProjectFile = PlcFoundationEngine.ProjectPath };
+            dryRun = false, confirm = true, expectedProjectFile = AdapterRoot.ProjectPath };
         string? request = Console.IsInputRedirected ? Console.ReadLine() : null;
         var response = dispatcher.Dispatch(new ChannelRequest(1, "adapter." + method,
             string.IsNullOrEmpty(request) ? WorkerJson.Serialize(arguments) : request!, (_, _) => { }));

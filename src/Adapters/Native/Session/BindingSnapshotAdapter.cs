@@ -2,7 +2,7 @@ using System;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         private readonly BindingSnapshotTracker bindingSnapshots=new BindingSnapshotTracker();
         private readonly IBindingProcessObservationSource bindingProcesses=new BindingSnapshotProcessSource();

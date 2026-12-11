@@ -56,9 +56,9 @@ public sealed class NoSessionLockSources
         var sites = new Dictionary<string, string>(StringComparer.Ordinal) {
             ["src/Adapters/Native/Session/ProjectLifecycleOperations.cs:ConnectIsolatedPortal:workerStartedPortal"] = isolated,
             ["src/Adapters/Native/Session/ProjectLifecycleOperations.cs:ConnectIsolatedPortal:ownsPortal"] = isolated,
-            ["src/Adapters/Native/Session/PlcFoundationEngine.ProjectLifecycle.cs:AdoptCreatedProjectLifecycleProcess:workerStartedPortal"] = isolated,
+            ["src/Adapters/Native/Session/AdapterRoot.ProjectLifecycle.cs:AdoptCreatedProjectLifecycleProcess:workerStartedPortal"] = isolated,
             // ARCH-4D-5d: the engine writes portal ownership through its session context (the 4A-1 forwarder ownsPortal is gone).
-            ["src/Adapters/Native/Session/PlcFoundationEngine.ProjectLifecycle.cs:AdoptCreatedProjectLifecycleProcess:OwnsPortal"] = isolated
+            ["src/Adapters/Native/Session/AdapterRoot.ProjectLifecycle.cs:AdoptCreatedProjectLifecycleProcess:OwnsPortal"] = isolated
         };
         var guard = CSharpSyntaxTree.ParseText(host).GetRoot().DescendantNodes().OfType<IfStatementSyntax>()
             .Single(statement => statement.Ancestors().OfType<MethodDeclarationSyntax>().Any(method => method.Identifier.ValueText == "CallCore")
@@ -112,14 +112,14 @@ public sealed class NoSessionLockSources
             SourceFamily.Read(Path.Combine(root, "src/FoundationHost/WorkerClient.cs"))));
     }
 
-    // ARCH-4D-5d: a portal start that sets the ownership property (sessionContext.OwnsPortal, domains.Engine.WorkerStartedPortal)
+    // ARCH-4D-5d: a portal start that sets the ownership property (sessionContext.OwnsPortal, domains.Root.WorkerStartedPortal)
     // instead of a lower-case field is an ownership write too and must be mapped.
     [Fact]
     public void An_unmapped_portal_ownership_property_write_fails_the_recovery_guard_contract()
     {
         string root = Repository.FindRoot(AppContext.BaseDirectory);
         string host = SourceFamily.Read(Path.Combine(root, "src/FoundationHost/WorkerClient.cs"));
-        foreach (string write in new[] { "sessionContext.OwnsPortal = true;", "domains.Engine.WorkerStartedPortal = true;" })
+        foreach (string write in new[] { "sessionContext.OwnsPortal = true;", "domains.Root.WorkerStartedPortal = true;" })
         {
             var sources = PortalSources();
             sources.Add("src/Adapters/Native/Session/NewPortal.cs", "class NewPortal {\n#if TIA21\nvoid ConnectThirdPortal() { " + write + " }\n#endif\n}");

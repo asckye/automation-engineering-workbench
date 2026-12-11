@@ -112,12 +112,12 @@ public sealed class EngineDomainSplitSources
     {
         string source = Native(file);
         Assert.Matches(@"\bpartial\s+class\s+" + type + @"\b", source);
-        Assert.DoesNotMatch(@"\bpartial\s+class\s+PlcFoundationEngine\b", source);
+        Assert.DoesNotMatch(@"\bpartial\s+class\s+AdapterRoot\b", source);
     }
 
-    // ARCH-4D-1: PlcFoundationEngine.Software.cs keeps only the exchange part (Plc/PlcExchangeOperations.Software.cs since ARCH-4D-2); the navigation
+    // ARCH-4D-1: AdapterRoot.Software.cs keeps only the exchange part (Plc/PlcExchangeOperations.Software.cs since ARCH-4D-2); the navigation
     // core and the list reads live in PlcReadOperations, Located<T> is a top-level type and the shared result helpers are engine members
-    // in PlcFoundationEngine.cs (Mutation internal since ARCH-4D-2, for the exchange port shim).
+    // in AdapterRoot.cs (Mutation internal since ARCH-4D-2, for the exchange port shim).
     [Fact]
     public void Software_split_keeps_the_navigation_core_in_the_read_class()
     {
@@ -129,7 +129,7 @@ public sealed class EngineDomainSplitSources
         Assert.Matches(@"\bpublic\s+PlcObjectInfo\[\]\s+ListTags\s*\(string plc, string table\)", read);
         Assert.Matches(@"\binternal\s+IEnumerable<Located<PlcSoftware>>\s+Plcs\s*\(\)", read);
         Assert.Matches(@"(?m)^    internal sealed class Located<T>$", Native("Plc/Located.cs"));
-        string engine = Native("Session/PlcFoundationEngine.cs");
+        string engine = Native("Session/AdapterRoot.cs");
         foreach (string helper in new[] { "internal static string Child(", "internal static PlcObjectInfo Info(", "internal PlcMutationResult Mutation(",
             "internal static void Depth(" })
             Assert.Contains(helper, engine, StringComparison.Ordinal);
@@ -149,11 +149,11 @@ public sealed class EngineDomainSplitSources
             "src/Adapters/Native/Engineering/WorkerFamilyCallbacks.cs",
             "src/Adapters/Native/Session/BindingSnapshotAdapter.cs",
             "src/Adapters/Native/Session/NativeCrashProbeAdapter.cs",
-            "src/Adapters/Native/Session/PlcFoundationEngine.CloseProject.cs",
-            "src/Adapters/Native/Session/PlcFoundationEngine.Project.cs",
-            "src/Adapters/Native/Session/PlcFoundationEngine.ProjectLifecycle.cs",
-            "src/Adapters/Native/Session/PlcFoundationEngine.ProjectSelection.cs",
-            "src/Adapters/Native/Session/PlcFoundationEngine.cs",
+            "src/Adapters/Native/Session/AdapterRoot.CloseProject.cs",
+            "src/Adapters/Native/Session/AdapterRoot.Project.cs",
+            "src/Adapters/Native/Session/AdapterRoot.ProjectLifecycle.cs",
+            "src/Adapters/Native/Session/AdapterRoot.ProjectSelection.cs",
+            "src/Adapters/Native/Session/AdapterRoot.cs",
             "src/Adapters/Native/Session/PlcRuntimeQueries.cs",
             "src/Adapters/Native/Session/PlcSecondaryProjects.cs",
             "src/Adapters/Native/Session/PortalDialogHandlers.cs",
@@ -161,12 +161,12 @@ public sealed class EngineDomainSplitSources
             "src/Adapters/Session/WorkerSessionCallbacks.cs",
         };
         var declaring = Directory.EnumerateFiles(Path.Combine(Root, "src"), "*.cs", SearchOption.AllDirectories)
-            .Where(file => Regex.IsMatch(File.ReadAllText(file), @"\bpartial\s+class\s+PlcFoundationEngine\b"))
+            .Where(file => Regex.IsMatch(File.ReadAllText(file), @"\bpartial\s+class\s+AdapterRoot\b"))
             .Select(file => Path.GetRelativePath(Root, file).Replace('\\', '/')).OrderBy(file => file, StringComparer.Ordinal).ToArray();
         Assert.Equal(13, root.Length);
         Assert.Equal(root.OrderBy(file => file, StringComparer.Ordinal), declaring);
         foreach (string forwarder in new[] { "Forwarders", "HardwareForwarders", "PlcForwarders" })
-            Assert.False(File.Exists(Path.Combine(Root, "src", "Adapters", "Native", "Session", "PlcFoundationEngine." + forwarder + ".cs")), forwarder);
+            Assert.False(File.Exists(Path.Combine(Root, "src", "Adapters", "Native", "Session", "AdapterRoot." + forwarder + ".cs")), forwarder);
     }
 
     // ARCH-4D-5d (plan section 1.1): the 4A-1 forwarding properties are retired. No part of the engine declares a member named
@@ -181,7 +181,7 @@ public sealed class EngineDomainSplitSources
         foreach (string file in Directory.EnumerateFiles(Path.Combine(Root, "src"), "*.cs", SearchOption.AllDirectories))
         {
             string source = File.ReadAllText(file);
-            if (!Regex.IsMatch(source, @"\bpartial\s+class\s+PlcFoundationEngine\b")) continue;
+            if (!Regex.IsMatch(source, @"\bpartial\s+class\s+AdapterRoot\b")) continue;
             string relative = Path.GetRelativePath(Root, file).Replace('\\', '/');
             files.Add(relative);
             found.AddRange(RetiredForwarderUses(source).Select(use => relative + ": " + use));
@@ -189,7 +189,7 @@ public sealed class EngineDomainSplitSources
         Assert.Equal(13, files.Count);
         Assert.Empty(found);
         // The scan finds a forwarder declaration and each assignment shape it claims to, in every #if branch.
-        const string planted = "public sealed partial class PlcFoundationEngine {\n"
+        const string planted = "public sealed partial class AdapterRoot {\n"
             + "    internal TiaPortal? portal { get => sessionContext.Portal; set => sessionContext.SetPortal(value); }\n"
             + "    private bool? ownsPortal;\n#if PROJECT_MULTIUSER\n    void A() { localSession = null; this.project = null; }\n#endif\n}";
         Assert.Equal(new[] { "declares portal", "declares ownsPortal", "assigns localSession", "assigns project" },
@@ -202,7 +202,7 @@ public sealed class EngineDomainSplitSources
         string allBranches = Regex.Replace(source, @"(?m)^[ \t]*#(?:if|elif|else|endif|define|undef)\b[^\r\n]*", "");
         var syntax = CSharpSyntaxTree.ParseText(allBranches).GetRoot();
         var found = new List<string>();
-        foreach (var type in syntax.DescendantNodes().OfType<ClassDeclarationSyntax>().Where(type => type.Identifier.Text == "PlcFoundationEngine"))
+        foreach (var type in syntax.DescendantNodes().OfType<ClassDeclarationSyntax>().Where(type => type.Identifier.Text == "AdapterRoot"))
             foreach (var member in type.Members)
             {
                 IEnumerable<string> names = member switch {
@@ -227,7 +227,7 @@ public sealed class EngineDomainSplitSources
 
     // ARCH-4D-5c (plan section 1.1): no per-request session or other domain class under src/Adapters/Native depends on the
     // foundation engine. A class that is not a part of the engine declares no field, property, constructor parameter or method
-    // parameter whose type is, or wraps (nullable, array, tuple, generic argument such as Func<>, Lazy<> or List<>), PlcFoundationEngine,
+    // parameter whose type is, or wraps (nullable, array, tuple, generic argument such as Func<>, Lazy<> or List<>), AdapterRoot,
     // except the public OpennessAdapter and its nested facets, which read the domains through the engine's public properties. Every #if
     // branch counts: the directive lines are dropped before the file is parsed; a file whose branches do not parse together is parsed
     // once per adapter release instead, and a file that parses neither way fails the contract rather than being skipped.
@@ -262,24 +262,24 @@ public sealed class EngineDomainSplitSources
         const string source = """
             namespace TiaMcp.Adapters
             {
-                public sealed partial class PlcFoundationEngine
+                public sealed partial class AdapterRoot
                 {
-                    private PlcFoundationEngine? self;
-                    private sealed class Nested { internal Nested(PlcFoundationEngine owner) { } }
+                    private AdapterRoot? self;
+                    private sealed class Nested { internal Nested(AdapterRoot owner) { } }
                 }
-                internal sealed class Field { private readonly TiaMcp.Adapters.PlcFoundationEngine engine = null!; }
-                internal sealed class Property { private PlcFoundationEngine Engine => null!; }
-                internal sealed class Primary(PlcFoundationEngine engine) { }
-                internal sealed class Getter { private readonly System.Func<PlcFoundationEngine> engine = null!; }
-                internal sealed class Lazy { private System.Lazy<PlcFoundationEngine>? engine; }
-                internal sealed class Many { internal PlcFoundationEngine[] Engines { get; } = null!; }
-                internal sealed class Pair { private (int, PlcFoundationEngine) pair; }
-                internal sealed class Method { internal static void Use(System.Collections.Generic.List<PlcFoundationEngine> engines) { } }
-                internal sealed class Callback { internal void Use(System.Action<PlcFoundationEngine?> engine) { } }
+                internal sealed class Field { private readonly TiaMcp.Adapters.AdapterRoot engine = null!; }
+                internal sealed class Property { private AdapterRoot Engine => null!; }
+                internal sealed class Primary(AdapterRoot engine) { }
+                internal sealed class Getter { private readonly System.Func<AdapterRoot> engine = null!; }
+                internal sealed class Lazy { private System.Lazy<AdapterRoot>? engine; }
+                internal sealed class Many { internal AdapterRoot[] Engines { get; } = null!; }
+                internal sealed class Pair { private (int, AdapterRoot) pair; }
+                internal sealed class Method { internal static void Use(System.Collections.Generic.List<AdapterRoot> engines) { } }
+                internal sealed class Callback { internal void Use(System.Action<AdapterRoot?> engine) { } }
                 internal sealed class Clean { internal Clean(object engine) { } internal void Use(string engine) { } }
             }
             """;
-        Assert.Equal(new[] { "PlcFoundationEngine.Nested", "Field", "Property", "Primary", "Getter", "Lazy", "Many", "Pair", "Method",
+        Assert.Equal(new[] { "AdapterRoot.Nested", "Field", "Property", "Primary", "Getter", "Lazy", "Many", "Pair", "Method",
             "Callback" }, EngineDependents(source, [], out var errors));
         Assert.Empty(errors);
     }
@@ -293,7 +293,7 @@ public sealed class EngineDomainSplitSources
             internal sealed class Alternatives
             {
             #if V20
-                private PlcFoundationEngine? modern;
+                private AdapterRoot? modern;
                 internal void M(int value)
             #else
                 internal void M(long value)
@@ -303,7 +303,7 @@ public sealed class EngineDomainSplitSources
             internal sealed class Legacy
             {
             #if !V20
-                internal void Use(PlcFoundationEngine engine) { }
+                internal void Use(AdapterRoot engine) { }
             #endif
             }
             """;
@@ -311,7 +311,7 @@ public sealed class EngineDomainSplitSources
         Assert.Empty(errors);
         EngineDependents(alternatives, [], out errors);
         Assert.NotEmpty(errors);
-        EngineDependents("internal sealed class Broken { private PlcFoundationEngine? engine; void M( { }", [["V20"]], out errors);
+        EngineDependents("internal sealed class Broken { private AdapterRoot? engine; void M( { }", [["V20"]], out errors);
         Assert.NotEmpty(errors);
     }
 
@@ -342,9 +342,9 @@ public sealed class EngineDomainSplitSources
             QualifiedNameSyntax qualified => IsEngine(qualified.Right),
             AliasQualifiedNameSyntax alias => IsEngine(alias.Name),
             // Any generic that carries the engine (Func<>, Lazy<>, collections, and Action<>, which hands it to the class) counts.
-            GenericNameSyntax generic => generic.Identifier.Text == "PlcFoundationEngine"
+            GenericNameSyntax generic => generic.Identifier.Text == "AdapterRoot"
                 || generic.TypeArgumentList.Arguments.Any(IsEngine),
-            SimpleNameSyntax simple => simple.Identifier.Text == "PlcFoundationEngine",
+            SimpleNameSyntax simple => simple.Identifier.Text == "AdapterRoot",
             _ => false,
         };
         static bool TakesEngine(ParameterListSyntax? parameters) => parameters != null
@@ -354,7 +354,7 @@ public sealed class EngineDomainSplitSources
         var found = new List<string>();
         foreach (var type in syntax.DescendantNodes().OfType<TypeDeclarationSyntax>())
         {
-            if (type.Identifier.Text == "PlcFoundationEngine" && type.Modifiers.Any(modifier => modifier.Text == "partial")) continue;
+            if (type.Identifier.Text == "AdapterRoot" && type.Modifiers.Any(modifier => modifier.Text == "partial")) continue;
             var members = type.Members;
             bool holds = members.OfType<FieldDeclarationSyntax>().Any(field => IsEngine(field.Declaration.Type))
                 || members.OfType<PropertyDeclarationSyntax>().Any(property => IsEngine(property.Type))
@@ -561,7 +561,7 @@ public sealed class EngineDomainSplitSources
     {
         Assert.False(File.Exists(Path.Combine(Root, "src", "Adapters", "Native", "Collaboration", "CollaborationBinding.cs")));
         string source = Native("Collaboration/CollaborationSession.cs");
-        Assert.DoesNotContain("PlcFoundationEngine", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("AdapterRoot", source, StringComparison.Ordinal);
         Assert.Contains("domains.Context.Portal", source, StringComparison.Ordinal);
         Assert.Contains("domains.Context.Project", source, StringComparison.Ordinal);
     }
@@ -673,8 +673,8 @@ public sealed class EngineDomainSplitSources
             + " foreach (var observer in portalObservers.ToArray()) observer.SessionReset(); }",
             Regex.Replace(AdapterSourceList.BlockAfter(context, "internal void SetPortal(TiaPortal? value)"), @"\s+", " "));
         Assert.Single(Regex.Matches(context, @"\bportal = "));
-        foreach (var (file, method) in new[] { ("Session/PlcFoundationEngine.cs", "public void InvalidateSharedSession()"),
-            ("Session/PlcFoundationEngine.cs", "private PlcDisconnectResult DisconnectCore(bool userRequested)"),
+        foreach (var (file, method) in new[] { ("Session/AdapterRoot.cs", "public void InvalidateSharedSession()"),
+            ("Session/AdapterRoot.cs", "private PlcDisconnectResult DisconnectCore(bool userRequested)"),
             ("Session/PortalSessionGuards.cs", "sessionContext.ResetObservers();\n            sessionContext.SetPortal(null);") })
         {
             string source = Native(file).Replace("\r\n", "\n", StringComparison.Ordinal);
@@ -727,7 +727,7 @@ public sealed class EngineDomainSplitSources
         Assert.Equal(expected, Body(File.ReadAllText(Path.Combine(Root, "tests", "Adapters", "TiaMcp.Adapters.Contracts.Tests",
             "WorkerFamilyStandIns.cs"))));
         Assert.Contains("if (sessionContext.HasObservers) sessionContext.ResetObservers();\n            else domains.Hmi.ResetReadFaultAndToken();\n",
-            Native("Session/PlcFoundationEngine.ProjectSelection.cs").Replace("\r\n", "\n", StringComparison.Ordinal), StringComparison.Ordinal);
+            Native("Session/AdapterRoot.ProjectSelection.cs").Replace("\r\n", "\n", StringComparison.Ordinal), StringComparison.Ordinal);
     }
 
     // ARCH-4C-3: the Adapters.Contracts stand-in's DefaultUnifiedHmiToken, which the token tests run against, keeps the real body
@@ -768,13 +768,13 @@ public sealed class EngineDomainSplitSources
     }
 
     // ARCH-4D-3: the second admitted nested-type exception of WorkerFacadeApiMetadataChecks, the V21 ReadProbeSivarc crash-probe
-    // binding on PlcFoundationEngine (diagnostics row), is pinned word for word like CompileSelected: the SHA-256 of the method text
+    // binding on AdapterRoot (diagnostics row), is pinned word for word like CompileSelected: the SHA-256 of the method text
     // (LF line ends, from its signature to its closing brace) as it stands at e28650d66, plus the SiVArc calls the binding makes.
     [Fact]
     public void Engine_sivarc_probe_keeps_its_binding_word_for_word()
     {
         string source = Native("Session/NativeCrashProbeAdapter.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
-        Assert.Matches(@"\bpublic\s+sealed\s+partial\s+class\s+PlcFoundationEngine\b", source);
+        Assert.Matches(@"\bpublic\s+sealed\s+partial\s+class\s+AdapterRoot\b", source);
         Assert.Equal("60546e1d36d6f613658cb5f7d51050f2f7aa693ee288ed2a9747c60f3ae937d2", SivarcProbeHash(source));
         string method = SivarcProbeMethod(source);
         foreach (string call in new[] { "((CodeBlock)block).GetService<SivarcDataProvider>()", "((SivarcDataProvider)provider).TagDefinitions",

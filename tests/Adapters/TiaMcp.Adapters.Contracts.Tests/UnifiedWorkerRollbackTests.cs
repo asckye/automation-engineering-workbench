@@ -1,7 +1,7 @@
 extern alias unifiedworkerfixture;
 using TiaMcp.Adapters.Contracts;
 using Xunit;
-using Worker = unifiedworkerfixture::TiaMcp.Adapters.PlcFoundationEngine;
+using Worker = unifiedworkerfixture::TiaMcp.Adapters.AdapterRoot;
 
 namespace TiaMcp.Adapters.Contracts.Tests;
 

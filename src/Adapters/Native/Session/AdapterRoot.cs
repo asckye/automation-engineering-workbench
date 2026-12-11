@@ -29,7 +29,7 @@ namespace TiaMcp.Adapters
     /// Native acceptance is tracked in docs/reference/real-machine-ledger.md.
     /// The host supplies exact assembly resolution and one release-specific owner thread.
     /// </summary>
-    public sealed partial class PlcFoundationEngine : IDisposable, ISessionGate
+    public sealed partial class AdapterRoot : IDisposable, ISessionGate
     {
         private readonly OpennessSessionContext sessionContext;
         private readonly AdapterDomains domains;
@@ -38,9 +38,9 @@ namespace TiaMcp.Adapters
         private readonly PlcDisconnectState disconnect = new PlcDisconnectState();
         public string ReleaseKey { get; }
 
-        public PlcFoundationEngine(string releaseKey, string selectedPublicApiDirectory)
+        public AdapterRoot(string releaseKey, string selectedPublicApiDirectory)
         {
-            var compiled = typeof(PlcFoundationEngine).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            var compiled = typeof(AdapterRoot).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
                 .Single(a => a.Key == "TiaReleaseKey").Value!;
             PlcFoundationPolicy.RequireRelease(compiled, releaseKey);
             if (Thread.CurrentThread.GetApartmentState() != PlcLifecyclePolicy.OwnerApartment(releaseKey))
@@ -97,7 +97,7 @@ namespace TiaMcp.Adapters
         public HardwareNetworkOperations HardwareNetwork { get; }
         public HardwareDeviceOperations HardwareDevice { get; }
 
-        void ISessionGate.RequireNotDisposed() { if (disposed) throw new ObjectDisposedException(nameof(PlcFoundationEngine)); }
+        void ISessionGate.RequireNotDisposed() { if (disposed) throw new ObjectDisposedException(nameof(AdapterRoot)); }
         void ISessionGate.RequireActive() => disconnect.RequireActive();
         void ISessionGate.RequirePortalAlive() => RequirePortalAlive();
         void ISessionGate.RequireBound() => lifecycle.RequireBound();
@@ -134,7 +134,7 @@ namespace TiaMcp.Adapters
         }
         private TiaPortal Portal() => sessionContext.RequirePortal();
         internal EngineeringProject Project() => sessionContext.RequireProject();
-        // Shared PLC result helpers (cut from PlcFoundationEngine.Software.cs in ARCH-4D-1); BindProject and the exchange code use them.
+        // Shared PLC result helpers (cut from AdapterRoot.Software.cs in ARCH-4D-1); BindProject and the exchange code use them.
         internal static string Child(string path, string name) => path.Length == 0 ? PlcFoundationPolicy.Segment(name) : path + "/" + PlcFoundationPolicy
             .Segment(name);
         internal static PlcObjectInfo Info(string path, string name, string kind) => new PlcObjectInfo { Path = path, Name = name, Kind = kind };

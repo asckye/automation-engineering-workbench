@@ -39,7 +39,7 @@ namespace TiaMcp.Adapters
         // Owned by HardwareDeviceOperations since ARCH-4D-5b.
         private HardwareObject ExactHardware(string[] devicePath, string[] itemPath) => domains.HardwareDevice.ExactHardware(devicePath, itemPath);
         // Session-owner member that stays in the engine (secondary projects).
-        private EngineeringProject ExactOpenProject(string selector) => domains.Engine.ExactOpenProject(selector);
+        private EngineeringProject ExactOpenProject(string selector) => domains.Root.ExactOpenProject(selector);
         // Owned by LibraryOperations since ARCH-4C-2.
         private object? LibraryValue(object? value) => domains.Libraries.LibraryValue(value);
         private static object? FindExistingByName(object collection, string name) => LibraryOperations.FindExistingByName(collection, name);

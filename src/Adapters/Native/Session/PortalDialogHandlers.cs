@@ -19,7 +19,7 @@ namespace TiaMcp.Adapters
         }
     }
 
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         private void OnPortalConfirmation(object? sender, ConfirmationEventArgs e)
         {

@@ -212,7 +212,7 @@ public sealed class WorkerSessionCallbackTests
         Assert.Equal(1, resets);
     }
 
-    private static PlcFoundationEngine Create(string release) => new(release);
+    private static AdapterRoot Create(string release) => new(release);
 
     public static IEnumerable<object[]> Releases()
         => new[] { "14sp1", "15.1", "16", "17", "18", "19", "20", "21" }.Select(key => new object[] { key });
@@ -274,7 +274,7 @@ public sealed class WorkerSessionCallbackTests
         Assert.Null(engine.LastHmiRequest);
     }
 
-    private static PlcFoundationEngine Bound(string release)
+    private static AdapterRoot Bound(string release)
     {
         var engine = Create(release);
         engine.ConfigureFixture();

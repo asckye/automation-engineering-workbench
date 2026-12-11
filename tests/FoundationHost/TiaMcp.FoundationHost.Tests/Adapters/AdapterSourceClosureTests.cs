@@ -60,7 +60,7 @@ internal static class AdapterSourceClosureTests
         bool Declares(string text,string type)=>Regex.IsMatch(text,@"\bclass\s+"+Regex.Escape(type)+@"\b");
         var rootFacades=WorkerOperations.Facades.Where(row=>row.Prefix.Length==0).Select(row=>ClassName(row.Facade))
             .Distinct(StringComparer.Ordinal).ToArray();
-        check(rootFacades.Contains("PlcFoundationEngine"),"Root facade classes include the session owner");
+        check(rootFacades.Contains("AdapterRoot"),"Root facade classes include the session owner");
         var engineCode=code.Where(x=>!x.Key.EndsWith("/OpennessAdapter.cs",StringComparison.Ordinal)
             && rootFacades.Any(type=>Declares(x.Value,type))).ToDictionary(x=>x.Key,x=>x.Value);
         var engineMethods=engineCode.ToDictionary(x=>x.Key,x=>Methods(new[]{x.Value}));

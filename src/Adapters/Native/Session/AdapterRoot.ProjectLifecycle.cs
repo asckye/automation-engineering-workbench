@@ -5,7 +5,7 @@ namespace TiaMcp.Adapters;
 
 // The host-callback receivers of the project-lifecycle facade (ARCH-4 plan Q1): session-owner state stays in the engine, so
 // these four methods record attach, bind, path and release here, word for word as they were in ProjectLifecycleOperations.cs.
-public sealed partial class PlcFoundationEngine
+public sealed partial class AdapterRoot
 {
     public void AdoptCreatedProjectLifecycleProcess(int processId, long processStartTicks)
     {

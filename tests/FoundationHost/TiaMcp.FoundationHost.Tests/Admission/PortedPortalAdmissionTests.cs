@@ -253,7 +253,7 @@ public sealed class PortedPortalAdmissionTests
                 ["ProcessId"] = 123, ["IsAttached"] = true, ["ProjectFile"] = "C:/Fixture.ap21" });
             Assert.Equal("plc-safety.ExecuteSafetyValidation", operation);
             Requests.Add(arguments["request"]);
-            var engine = new validationfixture::TiaMcp.Adapters.PlcFoundationEngine();
+            var engine = new validationfixture::TiaMcp.Adapters.AdapterRoot();
             var reply = engine.Safety.ExecuteSafetyValidation(arguments["request"]!.Deserialize<SafetyValidationRequest>()!, (bool)arguments["dryRun"]!);
             Assert.Equal(1, engine.NativeCalls);
             var wire = JsonSerializer.SerializeToNode(reply)!;

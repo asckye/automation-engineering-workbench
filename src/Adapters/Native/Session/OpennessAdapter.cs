@@ -7,8 +7,8 @@ namespace TiaMcp.Adapters
     // Borrows an already validated engine. No native access, thread switch or ownership transfer.
     public sealed class OpennessAdapter : IOpennessAdapter
     {
-        private readonly PlcFoundationEngine engine;
-        public OpennessAdapter(PlcFoundationEngine engine)
+        private readonly AdapterRoot engine;
+        public OpennessAdapter(AdapterRoot engine)
         {
             this.engine=engine ?? throw new ArgumentNullException(nameof(engine));
             PortalSession=new SessionFacet(engine);
@@ -55,8 +55,8 @@ namespace TiaMcp.Adapters
 
         private sealed class SessionFacet : IPortalSession
         {
-            private readonly PlcFoundationEngine engine;
-            internal SessionFacet(PlcFoundationEngine engine) { this.engine=engine; }
+            private readonly AdapterRoot engine;
+            internal SessionFacet(AdapterRoot engine) { this.engine=engine; }
             public PlcConnectionResult Attach(int processId) => engine.Attach(processId);
             public PlcProjectDetails[] ListProjects() => engine.ListProjects();
             public void RequireProjectIdentity(string expectedProjectFile) => engine.RequireProjectIdentity(expectedProjectFile);
@@ -76,8 +76,8 @@ namespace TiaMcp.Adapters
 
         private sealed class ProgramFacet : IPlcProgram
         {
-            private readonly PlcFoundationEngine engine;
-            internal ProgramFacet(PlcFoundationEngine engine) { this.engine=engine; }
+            private readonly AdapterRoot engine;
+            internal ProgramFacet(AdapterRoot engine) { this.engine=engine; }
             public PlcCompileResult CompileSoftware(string softwarePath, string password="", bool dryRun = true,
                 string scope = "software", string scopePath = "", string unitName = "") => engine.PlcOrganisation
                 .CompileSoftwareScoped(softwarePath, password, dryRun, scope, scopePath, unitName);
@@ -156,8 +156,8 @@ namespace TiaMcp.Adapters
 
         private sealed class DataFacet : IPlcData
         {
-            private readonly PlcFoundationEngine engine;
-            internal DataFacet(PlcFoundationEngine engine) { this.engine=engine; }
+            private readonly AdapterRoot engine;
+            internal DataFacet(AdapterRoot engine) { this.engine=engine; }
             public PlcObjectInfo[] ListTypes(string plc) => engine.PlcRead.ListTypes(plc);
             public PlcObjectInfo[] ListTagTables(string plc) => engine.PlcRead.ListTagTables(plc);
             public PlcObjectInfo[] ListTags(string plc, string table, string unitName = "", bool includeUnits = false) => engine.PlcRead

@@ -1,5 +1,5 @@
 extern alias plcpathfixture;
-using PathEngine = plcpathfixture::TiaMcp.Adapters.PlcFoundationEngine;
+using PathEngine = plcpathfixture::TiaMcp.Adapters.AdapterRoot;
 using Block = plcpathfixture::Siemens.Engineering.SW.Blocks.PlcBlock;
 using Group = plcpathfixture::Siemens.Engineering.SW.Blocks.PlcBlockUserGroup;
 using TagTable = plcpathfixture::Siemens.Engineering.SW.Tags.PlcTagTable;

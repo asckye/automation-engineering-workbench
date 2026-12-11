@@ -82,7 +82,7 @@ namespace TiaMcp.Adapters.Native.Plc
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         public PlcCrossReferences BlockReferences => new(new PlcSessionPort(this));
     }

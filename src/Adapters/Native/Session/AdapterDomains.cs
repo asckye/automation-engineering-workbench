@@ -6,15 +6,15 @@ namespace TiaMcp.Adapters
     // property per domain class (ARCH-4 plan section 1.2).
     internal sealed class AdapterDomains
     {
-        internal AdapterDomains(OpennessSessionContext context, PlcFoundationEngine engine)
+        internal AdapterDomains(OpennessSessionContext context, AdapterRoot root)
         {
             Context = context;
-            Engine = engine;
+            Root = root;
         }
 
         internal OpennessSessionContext Context { get; }
         // Transitional root reference for members that have not moved out of the engine yet.
-        internal PlcFoundationEngine Engine { get; }
+        internal AdapterRoot Root { get; }
         // Set once by the engine constructor.
         internal EngineeringSteps Steps { get; set; } = null!;
         // Domain classes, each set once by the engine constructor.

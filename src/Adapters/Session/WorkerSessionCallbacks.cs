@@ -29,7 +29,7 @@ namespace TiaMcp.Adapters
         }
     }
 
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         private WorkerSessionIdentity? _workerBinding;
         private Func<int, int, long, string, string, WorkerSessionIdentity>? _workerCreateIdentity;

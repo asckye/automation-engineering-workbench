@@ -19,9 +19,9 @@ public sealed class ScopedCompileNativeTests
         internal CompilerResult Result { get; } = new();
         public CompilerResult Compile() { Calls++; Compiling?.Invoke(); return Result; }
     }
-    private static (PlcFoundationEngine Engine, CompileServiceOwner Owner, Compiler Compiler) Target(string scope, string unitName = "")
+    private static (AdapterRoot Engine, CompileServiceOwner Owner, Compiler Compiler) Target(string scope, string unitName = "")
     {
-        var engine = new PlcFoundationEngine();
+        var engine = new AdapterRoot();
         var unit = new PlcUnit { Name = "Unit/one" };
         var provider = new PlcUnitProvider(); provider.UnitGroup.Units.Add(unit);
         engine.Software.Services.Add(typeof(PlcUnitProvider), provider);
@@ -473,7 +473,7 @@ public sealed class ScopedCompileNativeTests
     [InlineData("14sp1")][InlineData("15.1")]
     public void Old_releases_refuse_units_before_native_selection(string release)
     {
-        var engine = new PlcFoundationEngine { ReleaseKey = release };
+        var engine = new AdapterRoot { ReleaseKey = release };
         Assert
             .Equal(PlcCompileScope.UnavailableCondition, Assert
                 .Throws<AdapterPreconditionException>(() => engine.PlcOrganisation

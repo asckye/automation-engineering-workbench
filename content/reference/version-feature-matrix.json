@@ -135,7 +135,7 @@
         "T:Siemens.Engineering.SW.PlcSoftware"
       ],
       "sourceFiles": [
-        "src/Adapters/Native/Session/PlcFoundationEngine.cs",
+        "src/Adapters/Native/Session/AdapterRoot.cs",
         "src/Adapters/Native/Plc/PlcNativeSoftwareRead.cs"
       ],
       "nextStep": "Use these readers to verify generated/imported identities in each version test project.",
@@ -284,7 +284,7 @@
         "M:Siemens.Engineering.SW.Blocks.PlcBlockComposition.Import(System.IO.FileInfo,Siemens.Engineering.ImportOptions)"
       ],
       "sourceFiles": [
-        "src/Adapters/Native/Session/PlcFoundationEngine.cs",
+        "src/Adapters/Native/Session/AdapterRoot.cs",
         "src/Adapters/Policy/PlcBlockXmlPolicy.cs",
         "src/Adapters/Native/Plc/PlcBatchImport.cs"
       ],
@@ -665,7 +665,7 @@
         "P:Siemens.Engineering.Compiler.CompilerResult.Messages"
       ],
       "sourceFiles": [
-        "src/Adapters/Native/Session/PlcFoundationEngine.cs",
+        "src/Adapters/Native/Session/AdapterRoot.cs",
         "src/Adapters/Native/Plc/PlcOfflineChecks.cs",
         "src/Adapters/Native/Plc/PlcOfflinePolicy.cs"
       ],
@@ -2605,7 +2605,7 @@
       ],
       "sourceFiles": [
         "src/Adapters/Native/Plc/PlcCompilePolicy.cs",
-        "src/Adapters/Native/Session/PlcFoundationEngine.cs"
+        "src/Adapters/Native/Session/AdapterRoot.cs"
       ],
       "nextStep": "Verify the compiled path and native test target separately from ordinary PLC compilation.",
       "sdkEvidence": {

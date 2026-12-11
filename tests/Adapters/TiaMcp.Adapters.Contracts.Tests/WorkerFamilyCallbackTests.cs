@@ -199,16 +199,16 @@ public sealed class WorkerFamilyCallbackTests
         Assert.Equal(cleared, engine.Hmi.HmiContentToken!("screen", content));
     }
 
-    private static PlcFoundationEngine Create(string release)
+    private static AdapterRoot Create(string release)
     {
-        var engine = new PlcFoundationEngine(release) { RecordFamilyHardware = true };
+        var engine = new AdapterRoot(release) { RecordFamilyHardware = true };
         engine.ConfigureFixture();
         engine.ConfigureWorkerFamilyCallbacks(text => "preflight:" + text,
             path => JsonSerializer.Deserialize<string[]>(path)!);
         engine.ClearCalls();
         return engine;
     }
-    private static void Bind(PlcFoundationEngine engine)
+    private static void Bind(AdapterRoot engine)
     {
         engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
         engine.ProjectLifecycle.ProjectRetrieved!(engine.NewProject("ActualName"));

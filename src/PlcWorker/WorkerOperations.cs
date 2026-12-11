@@ -28,7 +28,7 @@ namespace TiaMcp.PlcWorker
             internal string Facade { get; }
             internal string[] Names { get; }
         }
-        private static readonly string Engine = "TiaMcp.Adapters.PlcFoundationEngine";
+        private static readonly string Engine = "TiaMcp.Adapters.AdapterRoot";
         internal static readonly WorkerFacade[] Facades = {
             // ARCH-4D-1, 4D-2, 4D-3 and 4D-5a: the root rows split into consecutive rows per class, so the root names keep their order.
             new WorkerFacade("", "", "TiaMcp.Adapters.HardwareDeviceOperations", "SearchHardwareCatalog"),

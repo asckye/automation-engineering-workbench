@@ -24,7 +24,7 @@ namespace TiaMcp.Adapters
         internal Action<string>? SharedFamilyMutationIdentity => null;
     }
 
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
         internal VersionControlOperations VersionControl => throw new NotSupportedException();
         internal SafetyOperations Safety => throw new NotSupportedException();
@@ -51,22 +51,22 @@ namespace TiaMcp.Adapters
     // organisation stand-in below shares; no behaviour of their own.
     public sealed partial class PlcExchangeOperations
     {
-        private readonly PlcFoundationEngine engine;
-        internal PlcExchangeOperations(PlcFoundationEngine engine) => this.engine = engine;
+        private readonly AdapterRoot engine;
+        internal PlcExchangeOperations(AdapterRoot engine) => this.engine = engine;
         private string ReleaseKey => engine.ReleaseKey;
         private (Siemens.Engineering.SW.PlcSoftware Value, Siemens.Engineering.HW.DeviceItem Context, string ExactPath, string Device, string Host)
             ReadSelection(string softwarePath) => engine.ReadSelection(softwarePath);
         private void RequireTargetOffline((Siemens.Engineering.SW.PlcSoftware Value, Siemens.Engineering.HW.DeviceItem Context, string ExactPath,
             string Device, string Host) target) => engine.RequireTargetOffline(target);
         private void RequireProjectIdentity(string expected) => engine.RequireProjectIdentity(expected);
-        private static PlcFoundationEngine.FixtureProject Project() => PlcFoundationEngine.Project();
+        private static AdapterRoot.FixtureProject Project() => AdapterRoot.Project();
     }
     // ARCH-4D-3: stand-in port shims of the organisation facade over the engine stand-in (SafetyLoginDispatcher.cs), which the linked
     // PlcOrganisationOperations.cs and PlcOrganisationOperations.Compile.cs use; no behaviour of their own.
     public sealed partial class PlcOrganisationOperations
     {
-        private readonly PlcFoundationEngine engine;
-        internal PlcOrganisationOperations(PlcFoundationEngine engine) => this.engine = engine;
+        private readonly AdapterRoot engine;
+        internal PlcOrganisationOperations(AdapterRoot engine) => this.engine = engine;
         private string ReleaseKey => engine.ReleaseKey;
         private Native.Safety.SafetySession session => engine.session;
         private Native.Plc.PlcOrganisationAdapter Legacy => engine.Legacy;
@@ -74,6 +74,6 @@ namespace TiaMcp.Adapters
             ReadSelection(string softwarePath) => engine.ReadSelection(softwarePath);
         private void RequireTargetOffline((Siemens.Engineering.SW.PlcSoftware Value, Siemens.Engineering.HW.DeviceItem Context, string ExactPath,
             string Device, string Host) target) => engine.RequireTargetOffline(target);
-        private static PlcFoundationEngine.FixtureProject Project() => PlcFoundationEngine.Project();
+        private static AdapterRoot.FixtureProject Project() => AdapterRoot.Project();
     }
 }

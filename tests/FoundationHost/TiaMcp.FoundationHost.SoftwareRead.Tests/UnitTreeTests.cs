@@ -55,7 +55,7 @@ public sealed class UnitTreeTests
     [Fact]
     public void UnitsHaveIndependentTopLevelIdentitiesAndAllFourGroups()
     {
-        var engine = new PlcFoundationEngine();
+        var engine = new AdapterRoot();
         engine.Software.BlockGroup.Blocks.Add(new PlcBlock { Name = "Same" });
         foreach (var name in new[] { "Unit A/B", "Unit_2" })
         {

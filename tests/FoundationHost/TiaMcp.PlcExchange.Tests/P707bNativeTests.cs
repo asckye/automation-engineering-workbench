@@ -34,7 +34,7 @@ namespace PlcExchangeTests
             var adapterName = assembly.GetReferencedAssemblies().Single(name => name.Name!.StartsWith("TiaMcp.Adapter.", StringComparison.Ordinal));
             var adapter = Assembly.LoadFrom(Path.Combine(Path.GetDirectoryName(assembly.Location)!, adapterName.Name + ".dll"));
 #endif
-            var engineType = adapter.GetType("TiaMcp.Adapters.PlcFoundationEngine", true)!;
+            var engineType = adapter.GetType("TiaMcp.Adapters.AdapterRoot", true)!;
             var sessionType = adapter.GetType("TiaMcp.Adapters.Native.Plc.IPlcOrganisationSession", true)!;
             var fake = (SessionFake)DispatchProxy.Create(sessionType, typeof(SessionFake));
             fake.ReleaseKey = adapterName.Name!.Split('.').Last();

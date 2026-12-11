@@ -310,14 +310,14 @@ public sealed class WorkerFacadeTableTests
     [Fact]
     public void Only_root_session_rows_and_engine_probes_name_the_foundation_engine()
     {
-        var engine = WorkerOperations.Facades.Where(row => row.Facade == "TiaMcp.Adapters.PlcFoundationEngine")
+        var engine = WorkerOperations.Facades.Where(row => row.Facade == "TiaMcp.Adapters.AdapterRoot")
             .SelectMany(row => row.Names.Select(name => row.Prefix + "." + name)).ToArray();
         Assert.Equal(new[] {
             ".ReadState", ".ReadPortalProcessProjects", ".ReadPortalConnectReadiness", ".Attach", ".Disconnect", ".ListProjects", ".BindProject",
             ".OpenProject", ".CreateProject", ".SaveProject", ".CloseProject", "diagnostics.ReadProbeSivarc", "diagnostics.ExecuteProbeMasterCopy",
             "diagnostics.ExportProbeAlarmTextLists" }, engine);
         Assert.All(WorkerOperations.Facades.Where(row => row.Prefix.Length != 0 && row.Prefix != "diagnostics"), row =>
-            Assert.NotEqual("TiaMcp.Adapters.PlcFoundationEngine", row.Facade));
+            Assert.NotEqual("TiaMcp.Adapters.AdapterRoot", row.Facade));
     }
 
     public static IEnumerable<object[]> Releases() => TiaMcp.Versioning.TiaVersionCatalog.Runnable.Select(release => new object[] { release.Key });

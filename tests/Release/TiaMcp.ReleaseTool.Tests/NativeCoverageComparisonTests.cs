@@ -7,7 +7,7 @@ namespace TiaMcp.ReleaseTool.Tests;
 
 public sealed class NativeCoverageComparisonTests
 {
-    private const string Engine = "TiaMcp.Adapters.PlcFoundationEngine";
+    private const string Engine = "TiaMcp.Adapters.AdapterRoot";
     private const string Network = "TiaMcp.Adapters.HardwareNetworkOperations";
     private const string Subnets = "Siemens.Engineering.HW.SubnetComposition Siemens.Engineering.Project::get_Subnets()";
     private const string Create = "Siemens.Engineering.HW.Subnet Siemens.Engineering.HW.SubnetComposition::Create(System.String,System.String)";

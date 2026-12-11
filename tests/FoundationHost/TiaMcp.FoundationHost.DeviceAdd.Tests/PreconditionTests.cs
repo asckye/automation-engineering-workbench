@@ -13,7 +13,7 @@ public sealed class PreconditionTests
     [Theory, MemberData(nameof(IdentityChanges))]
     public void Device_creation_refuses_changed_identity_before_catalog_or_creation(string release, string field)
     {
-        var engine = new PlcFoundationEngine { ReleaseKey = release };
+        var engine = new AdapterRoot { ReleaseKey = release };
         var original = engine.SharedHardwareCandidateIdentity!;
         int reads = 0;
         engine.SharedHardwareCandidateIdentity = path => {
@@ -39,7 +39,7 @@ public sealed class PreconditionTests
     [InlineData("18"), InlineData("19"), InlineData("20"), InlineData("21")]
     public void A_new_binding_epoch_invalidates_the_previous_device_preview(string release)
     {
-        var engine = new PlcFoundationEngine { ReleaseKey = release };
+        var engine = new AdapterRoot { ReleaseKey = release };
         long epoch = 1;
         var original = engine.SharedHardwareCandidateIdentity!;
         engine.SharedHardwareCandidateIdentity = path => { var identity = original(path); identity.BindingEpoch = epoch; return identity; };
@@ -59,7 +59,7 @@ public sealed class PreconditionTests
     {
         foreach (bool local in new[] { false, true })
         {
-            var engine = new PlcFoundationEngine { ReleaseKey = release };
+            var engine = new AdapterRoot { ReleaseKey = release };
             engine.lifecycle.IsLocalSession = local;
             engine.AttachedPortal.HardwareCatalog.Rows.Add(new PlcHardwareCatalogCandidate {
                 TypeIdentifier = "OrderNumber:6ES7 513-1AM03-0AB0/V1", ArticleNumber = "6ES7 513-1AM03-0AB0", Version = "V1" });

@@ -6,7 +6,7 @@ using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcp.Adapters
 {
-    public sealed partial class PlcFoundationEngine
+    public sealed partial class AdapterRoot
     {
 #if PROJECT_UMAC
         private string? secondaryProjectFile;

@@ -22,28 +22,28 @@ namespace TiaMcp.Adapters
         public Func<string, object?>? ResolveEngineeringItem { get; set; }
 
         private void Check(bool allowDisconnected = false) { }
-        private string ReleaseKey => domains.Engine.ReleaseKey;
+        private string ReleaseKey => domains.Root.ReleaseKey;
         private Siemens.Engineering.Project? project => domains.Context.Project;
         private Siemens.Engineering.TiaPortal? portal => domains.Context.Portal;
-        private Siemens.Engineering.TiaPortal Portal() => domains.Engine.Portal();
-        private static string ExclusiveAccessText() => PlcFoundationEngine.ExclusiveAccessText();
+        private Siemens.Engineering.TiaPortal Portal() => domains.Root.Portal();
+        private static string ExclusiveAccessText() => AdapterRoot.ExclusiveAccessText();
         private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
         private static Dictionary<string, object?> HardwareStepMeta(DateTime? timestamp, bool success)
             => EngineeringSteps.HardwareStepMeta(timestamp, success);
         private HardwareAddressingReply RunHardwareAddressStep(string tool, Func<Dictionary<string, object?>, string> action,
             bool requiresProject = true, bool writing = true) => domains.Steps.RunHardwareAddressStep(tool, action, requiresProject, writing);
         private (Siemens.Engineering.SW.PlcSoftware Value, string ExactPath, string Device, object Context, object DeviceContext) ReadSelection(
-            string name) => domains.Engine.ReadSelection(name);
-        private Exception? DeviceInventoryFailure => domains.Engine.DeviceInventoryFailure;
-        private List<(object Node, string Path)> NetworkNodes => domains.Engine.NetworkNodes;
+            string name) => domains.Root.ReadSelection(name);
+        private Exception? DeviceInventoryFailure => domains.Root.DeviceInventoryFailure;
+        private List<(object Node, string Path)> NetworkNodes => domains.Root.NetworkNodes;
         private Siemens.Engineering.HW.Subnet HardwareExactSubnet(string subnetName) => domains.HardwareNetwork.HardwareExactSubnet(subnetName);
         private void HardwareWriteAdmission() => domains.HardwareNetwork.HardwareWriteAdmission();
         private IDisposable HardwareEditAccess() => domains.HardwareNetwork.HardwareEditAccess();
-        private Siemens.Engineering.HW.HardwareObject? HardwareResolveItem(string path) => domains.Engine.HardwareResolveItem(path);
-        private static bool HardwareAttributeWritable(Siemens.Engineering.EngineeringAttributeInfo info) => PlcFoundationEngine.HardwareAttributeWritable(info);
-        private static string HardwareAttributeTypes(Siemens.Engineering.EngineeringAttributeInfo info) => PlcFoundationEngine.HardwareAttributeTypes(info);
-        private string HardwareExceptionDetail(Exception error) => domains.Engine.HardwareExceptionDetail(error);
-        private Siemens.Engineering.HW.Subnet? HardwareFindSubnet(string name) => domains.Engine.HardwareFindSubnet(name);
-        private bool IsIndustrialEthernetNode(object value) => domains.Engine.IsIndustrialEthernetNode(value);
+        private Siemens.Engineering.HW.HardwareObject? HardwareResolveItem(string path) => domains.Root.HardwareResolveItem(path);
+        private static bool HardwareAttributeWritable(Siemens.Engineering.EngineeringAttributeInfo info) => AdapterRoot.HardwareAttributeWritable(info);
+        private static string HardwareAttributeTypes(Siemens.Engineering.EngineeringAttributeInfo info) => AdapterRoot.HardwareAttributeTypes(info);
+        private string HardwareExceptionDetail(Exception error) => domains.Root.HardwareExceptionDetail(error);
+        private Siemens.Engineering.HW.Subnet? HardwareFindSubnet(string name) => domains.Root.HardwareFindSubnet(name);
+        private bool IsIndustrialEthernetNode(object value) => domains.Root.IsIndustrialEthernetNode(value);
     }
 }

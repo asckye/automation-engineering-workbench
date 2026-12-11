@@ -405,7 +405,7 @@ public sealed class WorkerFacadeApiMetadataChecks
     //   Siemens.Engineering before V21 and in Siemens.Engineering.Safety from V21): the closure field admin, three weaver calls inside
     //   the closure (login state readback, logoff, login) and four weaver calls in the method (GetService, logged-on state, two logoffs).
     //   EngineDomainSplitSources pins the method text word for word.
-    // - PlcFoundationEngine, the V21 ReadProbeSivarc crash-probe binding (diagnostics row, OPTIONAL_V20_PLUS; V20 resolves SiVArc
+    // - AdapterRoot, the V21 ReadProbeSivarc crash-probe binding (diagnostics row, OPTIONAL_V20_PLUS; V20 resolves SiVArc
     //   through the core assembly): seventeen weaver calls in the engine's shared closure class.
     private static IEnumerable<string> AdmittedNestedReferences(string facade, string release)
     {
@@ -417,9 +417,9 @@ public sealed class WorkerFacadeApiMetadataChecks
                 .Concat(Enumerable.Repeat(closure + "/__TiaMcpNativeCall_#{CompileSelected} method Call_#: " + safety, 3))
                 .Concat(Enumerable.Repeat("TiaMcp.Adapters.PlcOrganisationOperations/__TiaMcpNativeCall_#{CompileSelected} method Call_#: " + safety, 4));
         }
-        if (facade == "TiaMcp.Adapters.PlcFoundationEngine" && release == "21")
+        if (facade == "TiaMcp.Adapters.AdapterRoot" && release == "21")
         {
-            const string probe = "TiaMcp.Adapters.PlcFoundationEngine/<>c/__TiaMcpNativeCall_#{ReadProbeSivarc} method Call_#: "
+            const string probe = "TiaMcp.Adapters.AdapterRoot/<>c/__TiaMcpNativeCall_#{ReadProbeSivarc} method Call_#: "
                 + "[Siemens.Engineering.Sivarc]Siemens.Engineering.SiVArc.";
             return new[] { ("SivarcDataProvider", 3), ("TagDefinition", 3), ("TagDefinitionComposition", 4), ("TextDefinition", 3),
                 ("TextDefinitionComposition", 4) }.SelectMany(entry => Enumerable.Repeat(probe + entry.Item1, entry.Item2));

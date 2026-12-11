@@ -35,7 +35,7 @@ namespace TiaMcp.PlcWorker
     // Both worker products use the same allowlist, argument binding and failure boundary.
     internal sealed partial class FoundationWorkerDispatcher
     {
-        private readonly PlcFoundationEngine engine;
+        private readonly AdapterRoot engine;
         private readonly string releaseKey;
         private readonly Dictionary<string, (MethodInfo Method, Func<object> Instance)> methods;
         private readonly Action<Exception>? failureObserved;
@@ -51,7 +51,7 @@ namespace TiaMcp.PlcWorker
         internal void EndSharedSession() { disconnectAttempted=true; disconnected=true; }
         internal void InvalidateSharedSession() { SessionOutcome.MarkUncertain(); sharedInvalidated=true; }
         internal PlcRuntimeState State => disconnected || sharedInvalidated ? new PlcRuntimeState() : disconnectAttempted ? observed! : engine.ReadState();
-        internal FoundationWorkerDispatcher(PlcFoundationEngine engine, Assembly policyAssembly, Action<Exception>? failureObserved = null)
+        internal FoundationWorkerDispatcher(AdapterRoot engine, Assembly policyAssembly, Action<Exception>? failureObserved = null)
         {
             this.engine = engine;
             this.failureObserved = failureObserved;
@@ -67,7 +67,7 @@ namespace TiaMcp.PlcWorker
             // type/member names or object handles are accepted on the wire. One registry per release binds each row to its instance.
             var probe = new ProjectTextProbeWorker(engine.EngineeringServices);
             methods = WorkerOperationModule.Register(WorkerOperationModule.Bind(WorkerOperations.FacadesFor(releaseKey), new[] {
-                (typeof(PlcFoundationEngine), (Func<object>)(() => engine), false),
+                (typeof(AdapterRoot), (Func<object>)(() => engine), false),
                 (typeof(VersionControlOperations), () => engine.VersionControl, false),
                 (typeof(SafetyOperations), () => engine.Safety, false),
                 (typeof(OnlineOperations), () => engine.Online, false),

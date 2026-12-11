@@ -9,14 +9,14 @@ namespace TiaMcp.Adapters.Contracts.Tests;
 public sealed class ProjectLifecycleOperationsTests
 {
     // ConnectIsolatedPortal (stand-in portal factory) records an owned, worker-started portal in the engine stand-in. The engine's
-    // DisconnectCore (PlcFoundationEngine.cs) is not linked here, so this test feeds the recorded flags and process id to
+    // DisconnectCore (AdapterRoot.cs) is not linked here, so this test feeds the recorded flags and process id to
     // PlcDisconnectState itself, as DisconnectCore does (pinned by ProjectLifecycleSources), and shows those flags select the
     // worker-started dispose exactly once.
     [Theory]
     [InlineData("14sp1"), InlineData("19"), InlineData("21")]
     public void Isolated_portal_is_owned_and_disconnect_disposes_it_once(string release)
     {
-        var engine = new PlcFoundationEngine(release);
+        var engine = new AdapterRoot(release);
         engine.ProjectLifecycle.ProjectClearConnectError = () => { };
         Assert.False(engine.OwnsPortal);
         Assert.False(engine.WorkerStartedPortal);
@@ -43,7 +43,7 @@ public sealed class ProjectLifecycleOperationsTests
     [Fact]
     public void Host_observe_status_and_group_return_the_host_callbacks_unchanged()
     {
-        var engine = new PlcFoundationEngine("21");
+        var engine = new AdapterRoot("21");
         engine.ConfigureFixture();
         engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
         engine.ProjectLifecycle.ProjectRetrieved!(engine.NewProject("ActualName"));
@@ -57,7 +57,7 @@ public sealed class ProjectLifecycleOperationsTests
         Assert.False(engine.ProjectLifecycle.EnsureOpennessUserGroup());
         Assert.Equal(2, groups);
 
-        var bare = new PlcFoundationEngine("21");
+        var bare = new AdapterRoot("21");
         Assert.Equal("Cached project binding unavailable.",
             Assert.Throws<InvalidOperationException>(() => bare.ProjectLifecycle.ReadProjectLifecycleBinding()).Message);
         Assert.Equal("Openness group helper unavailable.",
