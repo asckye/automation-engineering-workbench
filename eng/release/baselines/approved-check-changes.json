@@ -22479,6 +22479,38 @@
           "identifier": "compile-include:e709beb1e239778a44e5580599cc948b8ad30d9c1060aee1bb259b7ffc9604fc"
         }
       ]
+    },
+    {
+      "task": "SEC-A3-approval",
+      "maintainerDate": "2026-12-11",
+      "reason": "Maintainer standing approval of 2026-12-03 (apply the lead's recommendations, including check changes for intended behaviour) and the 2026-12-11 decision to fix the re-review findings: an online write whose value the card would show only as a hash is now refused (5000-character case allowed -> refused); RepairAndReimportPlcBlock overwrite without a plan is now refused while SeedProjectFromReference stays the documented exception; the key-like-name masking row moved to a non-online tool (the unregistered WriteFixture, inferred FILE) with its masking expectation unchanged, and its write-target assertions moved unchanged into a new online-write row that shows the value in full",
+      "items": [
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/PlcArtifactRefusalTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.ArtifactPlanDispatchTests/Other_artifact_callers_import_without_a_plan( string kind ):d33214e825eecf3a2b515f08aacf2d498da7505bf8a30c062ac7fc5abdec1332:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalCardCompletenessTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.ApprovalCardCompletenessTests/Online_write_refusal_names_the_reason( ):3b9aa65af59b9a73a8b728246e88f2cda6d727d20e8269d7193229780ad4d1f4:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.ApprovalTests/Approval_card_shows_user_data_with_key_like_names( ):55e3799634c5d46a4e77526655cd1c5c6e70bac1337abfd6c80ee10e092affdb:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.ApprovalTests/Approval_card_shows_user_data_with_key_like_names( ):9bd196841564c3c1757ed9c674a69b91e03cd5a592ee34d08c2441f72dca658d:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.ApprovalTests/Approval_card_shows_user_data_with_key_like_names( ):abdbb5539cf7e8f439c058478be82590121dd5fbef9d7191a4223b669821da23:1"
+        }
+      ]
     }
   ]
 }
