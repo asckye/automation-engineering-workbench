@@ -86,7 +86,7 @@ public sealed class StudioContractTests
     {
         var assembly = typeof(IOpennessAdapter).Assembly;
         Assert.Equal(StudioGoldenSamples.Types.OrderBy(t => t.Name), assembly.GetExportedTypes()
-            .Where(t => t.Namespace == typeof(SessionState).Namespace && t != typeof(ProgressCallback)).OrderBy(t => t.Name));
+            .Where(t => t.Namespace == typeof(SessionState).Namespace).OrderBy(t => t.Name));
         Assert.DoesNotContain(assembly.GetReferencedAssemblies(), a => a.Name!.StartsWith("TiaOpenness", StringComparison.Ordinal));
     }
 
@@ -97,6 +97,5 @@ public sealed class StudioContractTests
         Assert.Equal(values.Length, values.Distinct().Count());
         Assert.All(values, v => Assert.Equal(0, v & (v - 1)));
         Assert.Equal(16384, (int)AdapterCapabilities.PlcDocuments);
-        Assert.Equal(typeof(IStudioSession), typeof(IOpennessAdapter).GetProperty("StudioSession")!.PropertyType);
     }
 }

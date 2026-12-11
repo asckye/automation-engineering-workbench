@@ -29,7 +29,7 @@ public sealed class AdapterFacetTests
     [MemberData(nameof(Operations))]
     public void ForwardsOnceWithIdenticalArgumentsResultExceptionAndThread(Type facet, string name, bool defaults, bool failure)
     {
-        var engine = new PlcFoundationEngine();
+        var engine = new AdapterRoot();
         var adapter = new OpennessAdapter(engine);
         var method = facet.GetMethod(name)!;
         var native = typeof(OpennessAdapter).Assembly.GetType(NativeFacade(name), true)!.GetMethod(name)!;
@@ -69,7 +69,7 @@ public sealed class AdapterFacetTests
     [Fact]
     public void SoftwareFacetsUseTheExistingNativeShapeImplementation()
     {
-        var engine = new PlcFoundationEngine();
+        var engine = new AdapterRoot();
         engine.Software.Name = "PLC with escaped block";
         engine.Software.BlockGroup.Items.Add(new Siemens.Engineering.SW.Blocks.PlcBlock { Name = "A/B", ProgrammingLanguage = Siemens.Engineering.SW.Blocks.ProgrammingLanguage.SCL });
         var facet = new OpennessAdapter(engine).PlcProgram;
@@ -90,7 +90,7 @@ public sealed class AdapterFacetTests
     [Fact]
     public void IdentityAndCapabilitiesMatchTheCompiledRelease()
     {
-        var engine = new PlcFoundationEngine();
+        var engine = new AdapterRoot();
         var adapter = new OpennessAdapter(engine);
         Assert.Equal(engine.ReleaseKey, adapter.ReleaseKey);
         var key = adapter.ReleaseKey;
@@ -106,9 +106,6 @@ public sealed class AdapterFacetTests
         if(new[] { "19", "20", "21" }.Contains(key)) expected |= AdapterCapabilities.TechnologyObjectGroups | AdapterCapabilities.HardwareCatalog;
         if(key == "20" || key == "21") expected |= AdapterCapabilities.PlcDocuments;
         Assert.Equal(expected, adapter.Capabilities);
-        Assert.Null(adapter.Hardware);
-        Assert.Null(adapter.VersionControl);
-        Assert.Null(adapter.HmiExport);
         Assert.Same(adapter.PortalSession, adapter.PortalSession);
         Assert.Same(adapter.PlcProgram, adapter.PlcProgram);
         Assert.Same(adapter.PlcData, adapter.PlcData);

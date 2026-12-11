@@ -52,10 +52,6 @@ namespace TiaMcp.Adapters
         public IPortalSession PortalSession { get; }
         public IPlcProgram PlcProgram { get; }
         public IPlcData PlcData { get; }
-        public IHardware? Hardware => null;
-        public IVersionControl? VersionControl => null;
-        public IHmiExport? HmiExport => null;
-        public IStudioSession? StudioSession => null;
 
         private sealed class SessionFacet : IPortalSession
         {

@@ -7,14 +7,11 @@ Targets: net48 and net10.0. No Siemens or JSON dependency. Existing declarations
 their namespaces, member order, accessors and defaults. Step D implements session, PLC program and PLC data facets by delegation. The worker still calls the existing engine.
 Scoped compile adds optional scope arguments to `IPlcProgram`. The base `PlcCompileResult` is inheritable so only scoped replies add target identity and service availability through an internal derived DTO; default software serialization retains its original fields. `PlcCompileScope` shares syntax validation between host and native adapters without Siemens or JSON dependencies.
 
-Step G added `IStudioSession` with hardware (device listing), VCI and HMI export
-facets for the opt-in `StudioAdapter`. The Foundation adapter returns null for
-these surfaces. The `Studio/` values preserve the original Studio DTO shapes in a
-distinct namespace; Studio Core keeps its original DTOs. The Workbench uses only
-the MCP operator session; the Studio bridge and Studio adapter projects are deleted
-(ARCH-2B-1), and the Studio-native implementation (`StudioAdapter` and its sources
-under `src/Adapters/Native/Studio`) was retired in ARCH-4D-5s
-([adapter documentation](../Adapters/README.md)); these interfaces go with ARCH-4 (P8-21f).
+Step G added the Studio session facets (hardware, VCI and HMI export) for the opt-in `StudioAdapter`. The Foundation adapter
+returned null for them; the interfaces (`IStudioSession` and the facets) were deleted in ARCH-6B-3. The `Studio/` values preserve the
+original Studio DTO shapes in a distinct namespace; Studio Core keeps its original DTOs. The Workbench uses only the MCP operator
+session; the Studio bridge and Studio adapter projects are deleted (ARCH-2B-1), and the Studio-native implementation (`StudioAdapter`
+and its sources under `src/Adapters/Native/Studio`) was retired in ARCH-4D-5s ([adapter documentation](../Adapters/README.md)).
 
 This component is part of the shared FoundationHost and per-session worker architecture. Ported native tools live in `src/Adapters/Native`; shared declarations and host mappings live in `src/Shared`. Historical step tables below record the original migration. Current ownership and acceptance follow the architecture specification and generated catalogs.
 
@@ -33,7 +30,7 @@ Sources are grouped by domain folders that mirror `src/Adapters/Native` and `src
 - `Hmi/`: HMI and Unified contracts, capabilities, defaults and codecs.
 - `Online/`: online capabilities, completion, offline, target and transition policies, PLCSIM instance names.
 - `Libraries/`, `Engineering/`, `Optional/`, `Safety/`, `Security/`, `Vci/`: the matching library, engineering-services, optional product, safety, security and version-control contracts.
-- `Studio/`: Studio DTOs, enums, process selection, version control and `StudioInterfaces`.
+- `Studio/`: Studio DTOs, enums, process selection and version control.
 
 `AssemblyInfo.cs`, `README.md`, the project file, `packages.lock.json` and `VendorDiagnostics.resx` stay at the project root: the resx manifest name `TiaMcp.Adapters.Contracts.VendorDiagnostics` depends on its folder and `PlcAlarmExportPolicy` loads it by that literal name.
 

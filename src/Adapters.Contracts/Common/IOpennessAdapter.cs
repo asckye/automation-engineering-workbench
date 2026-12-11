@@ -23,7 +23,7 @@ namespace TiaMcp.Adapters.Contracts
         TechnologyObjectGroups = 4096,
         HardwareCatalog = 8192,
         PlcDocuments = 16384,
-        StudioSession = 32768,
+        // 32768 was StudioSession (retired with the Studio session interfaces in ARCH-6B-3); the bit is not reused.
         GenerateSource = 65536,
         VersionControlInitial = 131072,
         VersionControlModern = 262144
@@ -39,10 +39,6 @@ namespace TiaMcp.Adapters.Contracts
         public IPortalSession? PortalSession { get; }
         public IPlcProgram? PlcProgram { get; }
         public IPlcData? PlcData { get; }
-        public IHardware? Hardware { get; }
-        public IVersionControl? VersionControl { get; }
-        public IHmiExport? HmiExport { get; }
-        public IStudioSession? StudioSession { get; }
     }
 
     public interface IPortalSession
