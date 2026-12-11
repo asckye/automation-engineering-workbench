@@ -32,7 +32,9 @@ An MCP server and Windows desktop Workbench for Siemens TIA Portal Openness acro
 2. **Optimistic concurrency guard:** Overwriting PLC blocks, UDTs, or tag tables rechecks target state before mutation and refuses with `PLAN_STALE` if someone modified the object since preview.
 3. **Workbench-only secret references:** Pass `workbench:<name>` in supported credential parameters so the password is typed on the Workbench approval card and substituted at dispatch; it does not pass through the AI client, and logs keep only the reference.
 4. **Six-stage execution transparency:** Over 300 write tools report `meta.stages` (`write`, `readback`, `compile`, `save`, `download`, `behavior`) individually; an `OUTCOME_UNKNOWN` write is never replayed automatically—inspect the target state before retrying.
-5. **Physical PLC isolation:** Online writes require explicit IPv4 addresses (optionally limited by an IPv4 allowlist) and Workbench approval even when write approval is off; downloads to a physical PLC also require explicit physical-target confirmation.
+5. **Physical PLC isolation:** Online writes require explicit IPv4 addresses (optionally limited by an IPv4 allowlist) and Workbench approval even when write approval is off; downloads to a physical PLC also require explicit physical-target confirmation.¹
+
+¹ `RunPlcCompanionTool` runs a third-party tool that selects its own hosts; it always needs Workbench approval and is refused while an online-target list exists.
 
 ## Desktop Workbench and getting started
 

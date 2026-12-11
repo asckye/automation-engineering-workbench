@@ -491,9 +491,9 @@ V4 协议是全部 MCP 工具结果的形状，也被 CLI、批次、worker 通�
 
 `condition`、`stage`、`reason`、`resource`、`operation` 是开放词表，生产者 MUST 用 kebab-case 短语，消费者只作诊断、不据此分支，并容忍未知值（API-23）。已知取值例如 `PRECONDITION_FAILED.condition` 的 `batch-identity`、`generation-run-active`、`connect-portal`、`save-explicitly-before-close`，`OUTCOME_UNKNOWN.stage` 的 `worker`、`tool-call`、`native-result-state`。
 
-PLC 块、UDT 和变量表的单文件 XML 导入在 `data.evidence.targetState` 中列出覆盖目标。将同一次预览的 `data.evidence.planHash` 作为 `expectedPlanHash` 执行时，输入或定位参数变化返回 `PLAN_STALE`（`arguments-or-target`），目标状态变化返回 `PLAN_STALE`（`target-changed`）。启用审批时使用审批预检的哈希。
+PLC 块、UDT 和变量表的单文件 XML 导入在 `data.evidence.targetState` 中列出覆盖目标。`overwrite=true` 且 `dryRun=false` 时必须传入同一调用 `dryRun` 预览的 `data.evidence.planHash` 作为 `expectedPlanHash`，审批开启或关闭都一样；缺少时在输入文件校验之后、任何原生写入之前返回 `INVALID_ARGUMENT`（`expectedPlanHash`）。输入或定位参数变化返回 `PLAN_STALE`（`arguments-or-target`），目标状态变化返回 `PLAN_STALE`（`target-changed`）。启用审批时使用审批预检的哈希。`BuildAndImportPlcArtifact` 的 `overwrite=true` 遵循同一规则：带 `softwarePath` 的预览返回将被替换对象的 `data.evidence.targetState` 和 `data.evidence.planHash`，替换已有对象的执行需要该哈希，新对象不需要。
 
-单文件覆盖预览检查备份阻碍，在 `recoveryWarning` 和 `recoverySkipped` 中报告目标和原因。预览、执行准入及备份后复核共用同一读取规则。无法备份的目标返回 `fingerprintStatus = not-read-blocked`，以对象类型、名称、组和 `blocked:<原因>` 参与哈希，日期为空。此类对象增减或阻碍原因改变时需要重新预览。受专有技术保护、不一致或仅支持接口 XML 的目标保持原状时，覆盖可继续执行，结果保留该对象的备份警告。
+单文件覆盖预览检查备份阻碍，在 `recoveryWarning` 和 `recoverySkipped` 中报告目标和原因。预览、执行准入及备份后复核共用同一读取规则。无法备份的目标返回 `fingerprintStatus = not-read-blocked`、`fingerprint = null`、`blockedReason = <原因>` 及读取到的 `ModifiedDate`、`InterfaceModifiedDate`、`CodeModifiedDate`，以对象类型、名称、组、日期和阻碍原因参与哈希，不读取指纹。此类对象增减、日期或阻碍原因改变时返回 `PLAN_STALE`（`target-changed`）。日期读取失败时，预览返回 `PLAN_STALE`（`target-state-unreadable`）且不发放计划哈希，执行在备份和导入前同样拒绝，因此无法覆盖此类对象。受专有技术保护、不一致或仅支持接口 XML 的目标保持原状时，覆盖可继续执行，结果保留该对象的备份警告。
 
 可备份的块或 UDT 的 `fingerprintStatus` 为 `available` 时，预览哈希优先使用指纹。V14 SP1 返回 `unsupported-release`。缺少提供程序或记录时返回 `unavailable`。提供程序因对象不一致抛出异常时返回 `unavailable-inconsistent`。变量表返回 `not-applicable` 并使用 `ModifiedTimeStamp`。预览与执行之间指纹的可用性发生变化时，需要重新预览。使用哈希执行覆盖导入时，worker 在恢复备份前后各读取一次状态，两次都有指纹则比较指纹，只要有一次缺少指纹就比较原始日期的 `Ticks` 和 `Kind`。
 

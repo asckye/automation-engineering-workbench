@@ -195,8 +195,9 @@
 ### SEC-15 运行时通道复用在线地址白名单
 
 - 八版中已注册的 `GetPlcLiveValuesS7`、`SamplePlcLiveValuesS7`、`MonitorPlcWatchTableS7`、`ProbeS7CpuIdentity`、`GetPlcRunStateS7` 检查 `ip`（`MonitorPlcWatchTableS7` 保持 V15.1 起可用）；`TraceTagCauseLive` 仅在 `channel=s7` 时检查 `ip`；`GetPlcWebVars`、`GetPlcWebDiagnostics`、`WritePlcWebVars`、`SetPlcWebOperatingMode` 检查 `host`；`GetPlcLiveValuesOpcUa` 检查 `endpointUrl` 的主机部分。预览和执行、直接调用和桥接调用在宿主参数绑定或 Foundation 能力准入边界，在审批、worker 派发及创建协议客户端之前检查。
-- 文件不存在时保留通道原有的地址行为；配置后仅接受白名单内的完整 IPv4 字面量，不解析 DNS。Web 的可选端口和 OPC UA 的端口、路径不参与地址匹配；缩写、十六进制和带前导零的 IPv4 不会经 URL 标准化变成可放行地址。空列表拒绝全部地址，无效或不可读列表关闭准入；错误码与条件沿用 SEC-14，不回显列表。
+- 文件不存在时，读取通道保留原有的地址行为；在线写入 `WritePlcWebVars`、`SetPlcWebOperatingMode` 的 `host` 必须是完整 IPv4 字面量，否则以 `PRECONDITION_FAILED`（`online-target-not-ipv4`）拒绝，与 `DownloadPlc` 等已要求 IPv4 的在线写入一致。配置后仅接受白名单内的完整 IPv4 字面量，不解析 DNS。Web 的可选端口和 OPC UA 的端口、路径不参与地址匹配；缩写、十六进制和带前导零的 IPv4 不会经 URL 标准化变成可放行地址。空列表拒绝全部地址，无效或不可读列表关闭准入；错误码与条件沿用 SEC-14，不回显列表。
 - `TraceTagCauseLive` 的 `channel=plcsimAdvanced`、其他 PLCSIM Advanced 工具与 Unified Open Pipe 都没有 PLC 地址，不读取此列表。此限制不改变通道的认证、TLS、写入确认、审批或原生调用顺序。
+- `RunPlcCompanionTool mode=run` 运行的第三方工具自行选择主机，无法逐主机约束：它属于在线写入，即使关闭写入审批也必须经工作台人工批准（`WriteApprovalPolicy.AlwaysConfirmed`）；白名单文件存在时被拒绝（见风险表）。文件不存在时不检查其目标地址。
 - OPC UA 使用 Workstation.UaClient 3.2.3 的字符串 URL 构造入口；该入口保留请求的完整 URL，只从 discovery 回复复制安全与身份元数据。离线 UA TCP 协议夹具返回不同主机、端口和路径的 EndpointUrl，核对库入口及实际工具的两次 HEL 仍连接原地址，替代监听器没有收到连接；`OpcUaEndpointAuthorityTests` 守住此依赖行为。
 - 实现：`src/Adapters.Contracts/Online/OnlineTargetPolicy.cs`、`src/Core/Protocol/Settings/OnlineTargetSettings.cs`、`src/ToolPipeline/WorkerToolInvoker.cs`、`src/FoundationHost/FamilyToolContract.cs`。测试：`RuntimeOnlineTargetPolicyTests`、`RuntimeOnlineTargetAdmissionTests`；注入 S7、Web API、OPC UA 客户端工厂，拒绝路径不创建客户端或打开套接字。工作台编辑路径复用 SEC-14 的 `SafetySettingsService` 和 `SettingsView.Safety.cs`，不改变运行时准入规则。实机验收仍为 **NOT RUN**，见[真机台账](../reference/real-machine-ledger.md)。
 ### SEC-16 工作台凭据引用
