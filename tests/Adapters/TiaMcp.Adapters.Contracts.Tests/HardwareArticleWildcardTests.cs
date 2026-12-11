@@ -40,7 +40,7 @@ public sealed class HardwareArticleWildcardTests
         Assert.DoesNotContain("8ULx", result.Message);
         Assert.DoesNotContain("7ULx", result.Message);
         Assert.Contains("Pass one of these TypeIdentifiers as orderNumber with version empty", result.Message);
-        Assert.Equal(version.Length > 0, result.Message.Contains("not the drive firmware"));
+        Assert.Equal(version.Length > 0, result.Message.Contains("not a firmware version"));
         Assert.Contains("HardwareCatalog wildcard match '6SL3210-1PE21-1UL0' -> 1 entry", result.Attempts);
         Assert.Equal(new[] { "6SL3210-1PE21-1UL0" }, searches);
         Assert.Empty(device.PlugCalls);
@@ -55,7 +55,54 @@ public sealed class HardwareArticleWildcardTests
         Assert.Equal("OrderNumberNotFound", result.Reason);
         Assert.Contains("with its spaces (e.g. '6ES7 221-3BD30-0XB0')", result.Message);
         Assert.DoesNotContain(Pm240, result.Message);
+        Assert.Contains("is answered with the matching TypeIdentifiers", result.Message);
         Assert.Contains("HardwareCatalog wildcard match '6SL3210-1PE23-3UL0' -> 0 entries", result.Attempts);
+        Assert.Empty(device.PlugCalls);
+    }
+
+    [Fact]
+    public void Plug_refusal_finds_the_candidate_for_a_spaced_order_number()
+    {
+        var (device, engine, searches) = Fixture();
+        var result = engine.HardwarePlugModule("CU", "6SL3210 -1PE21-1UL0", "", 3, null, dryRun: true, plugOnDevice: true);
+
+        Assert.Equal("OrderNumberNotFound", result.Reason);
+        Assert.Contains(Pm240, result.Message);
+        Assert.Equal(new[] { "6SL3210-1PE21-1UL0" }, searches);
+        Assert.Contains("HardwareCatalog wildcard match '6SL3210 -1PE21-1UL0' -> 1 entry", result.Attempts);
+        Assert.Empty(device.PlugCalls);
+    }
+
+    [Fact]
+    public void Plug_refusal_lists_twelve_candidates_and_marks_the_rest()
+    {
+        var (device, engine, _) = Fixture();
+        engine.CatalogSearch = (_, _) => Enumerable.Range(1, 14).Select(i => new HardwareCatalogEntry { Source = "HardwareCatalog",
+            ArticleNumber = "6SL3210-1PE21-1ULx", TypeIdentifier = $"OrderNumber:6SL3210-1PE21-1ULx/V5.{i:D2}", Description = "PM240-2 FSA",
+            Version = $"V5.{i:D2}" }).ToList();
+        var result = engine.HardwarePlugModule("CU", "6SL3210-1PE21-1UL0", "", 3, null, dryRun: true, plugOnDevice: true);
+
+        Assert.Equal("OrderNumberNotFound", result.Reason);
+        Assert.Equal(12, result.Message.Split("OrderNumber:6SL3210-1PE21-1ULx/").Length - 1);
+        Assert.Contains("OrderNumber:6SL3210-1PE21-1ULx/V5.12; .... Pass one of these", result.Message);
+        Assert.DoesNotContain("/V5.13", result.Message);
+        Assert.Contains("HardwareCatalog wildcard match '6SL3210-1PE21-1UL0' -> 14 entries", result.Attempts);
+        Assert.Empty(device.PlugCalls);
+    }
+
+    [Fact]
+    public void Plug_refusal_says_the_catalog_could_not_be_searched()
+    {
+        var (device, engine, _) = Fixture();
+        engine.CatalogSearch = (_, _) => throw new InvalidOperationException("TIA Portal HardwareCatalog is not available.");
+        var result = engine.HardwarePlugModule("CU", "6SL3210-1PE21-1UL0", "", 3, null, dryRun: true, plugOnDevice: true);
+
+        Assert.Equal("OrderNumberNotFound", result.Reason);
+        Assert.Contains("could not be searched for matching entries", result.Message);
+        Assert.Contains("with its spaces (e.g. '6ES7 221-3BD30-0XB0')", result.Message);
+        Assert.DoesNotContain("is answered with the matching TypeIdentifiers", result.Message);
+        Assert.Contains(result.Attempts, line => line.StartsWith("HardwareCatalog wildcard match '6SL3210-1PE21-1UL0' -> catalog unavailable: ",
+            StringComparison.Ordinal));
         Assert.Empty(device.PlugCalls);
     }
 

@@ -424,15 +424,21 @@ namespace TiaMcp.Adapters
             {
                 // Issue #30: read-only catalog search on the failure path only; matching entries are listed, never plugged.
                 var candidates = CatalogWildcardCandidates(raw, attempts);
+                if (candidates == null)
+                    return (null, "OrderNumberNotFound",
+                            $"ModuleInformationProvider.FindModuleTypes('{query}') returned no installed module type, and the hardware catalog "
+                            + $"could not be searched for matching entries (see attempts). Pass {OrderNumberExactSpelling}.");
                 if (candidates.Count == 0)
                     return (null, "OrderNumberNotFound",
                             $"ModuleInformationProvider.FindModuleTypes('{query}') returned no installed module type. Pass {OrderNumberSpelling}.");
                 var versionNote = requestedVersion.Length == 0 ? ""
                     : $" The version '{requestedVersion}' is not applied here: the version is part of the TypeIdentifier (for example '/-'), "
-                      + "not the drive firmware.";
+                      + "not a firmware version.";
+                var limit = Hardware.HardwareUtilityPolicy.WildcardCandidateLimit;
+                var listedCandidates = string.Join("; ", candidates.Take(limit)) + (candidates.Count > limit ? "; ..." : "");
                 return (null, "OrderNumberNotFound",
                         $"No installed type has the exact order number '{raw}'. Catalog entries whose article number matches (catalog 'x' = any "
-                        + $"letter or digit): {string.Join("; ", candidates)}. Pass one of these TypeIdentifiers as orderNumber with version empty."
+                        + $"letter or digit): {listedCandidates}. Pass one of these TypeIdentifiers as orderNumber with version empty."
                         + versionNote);
             }
             var matches = requestedVersion.Length == 0 ? types : types.Where(t => t.EndsWith("/" + requestedVersion, StringComparison.Ordinal)).ToList();
@@ -444,12 +450,14 @@ namespace TiaMcp.Adapters
         }
 
         // One spelling statement shared by the refusals; the tool descriptions (ModulesTools.cs, ToolMetadata.Parameters.cs) repeat it.
-        internal const string OrderNumberSpelling = "the exact catalog article number, with its spaces (e.g. '6ES7 221-3BD30-0XB0'), "
-            + "or a full TypeIdentifier; a number that differs only in spaces or in catalog wildcard positions is answered with the "
-            + "matching TypeIdentifiers";
+        internal const string OrderNumberExactSpelling = "the exact catalog article number, with its spaces (e.g. '6ES7 221-3BD30-0XB0'), "
+            + "or a full TypeIdentifier";
+        internal const string OrderNumberSpelling = OrderNumberExactSpelling + "; a number that differs only in spaces or in catalog "
+            + "wildcard positions is answered with the matching TypeIdentifiers";
 
         // Same catalog entry point as ProbeCatalogForOrderNumber (TiaPortal.HardwareCatalog.Find per filter); read-only.
-        private List<string> CatalogWildcardCandidates(string raw, List<string> attempts)
+        // null = the catalog could not be searched (the attempts line records why).
+        private List<string>? CatalogWildcardCandidates(string raw, List<string> attempts)
         {
             List<HardwareCatalogEntry> rows;
             try
@@ -459,7 +467,7 @@ namespace TiaMcp.Adapters
             catch (Exception ex) /* swallow(probe-optional): an unavailable catalog keeps the plain OrderNumberNotFound refusal; the attempt records why. */
             {
                 attempts.Add($"HardwareCatalog wildcard match '{raw}' -> catalog unavailable: {ShortExceptionMessage(ex)}");
-                return new List<string>();
+                return null;
             }
             var candidates = Hardware.HardwareUtilityPolicy.WildcardCandidates(rows.Select(row => (row.ArticleNumber, row.TypeIdentifier)), raw);
             attempts.Add($"HardwareCatalog wildcard match '{raw}' -> {candidates.Count} {(candidates.Count == 1 ? "entry" : "entries")}");

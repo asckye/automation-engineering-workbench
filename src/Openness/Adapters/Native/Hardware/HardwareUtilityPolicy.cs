@@ -38,11 +38,11 @@ namespace TiaMcp.Adapters.Hardware
 
         internal const int WildcardCandidateLimit = 12;
 
-        // The candidates are only listed in the refusal; the caller passes one back as the exact TypeIdentifier (no guessed type).
+        // The candidates are only listed in the refusal (the first WildcardCandidateLimit, then "; ..."); the caller passes one back as
+        // the exact TypeIdentifier (no guessed type).
         internal static List<string> WildcardCandidates(IEnumerable<(string? Article, string? TypeIdentifier)> rows, string requested)
             => rows.Where(row => !string.IsNullOrWhiteSpace(row.TypeIdentifier) && ArticleNumberMatches(row.Article ?? "", requested))
-                .Select(row => row.TypeIdentifier!).Distinct(StringComparer.Ordinal).OrderBy(type => type, StringComparer.Ordinal)
-                .Take(WildcardCandidateLimit).ToList();
+                .Select(row => row.TypeIdentifier!).Distinct(StringComparer.Ordinal).OrderBy(type => type, StringComparer.Ordinal).ToList();
 
         private static void RequireName(string value, string parameter, int max = 256)
             {
