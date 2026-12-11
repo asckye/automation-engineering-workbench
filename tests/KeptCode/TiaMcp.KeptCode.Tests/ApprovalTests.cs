@@ -468,6 +468,40 @@ namespace TiaMcp.Engine.Tests
             Assert.True(audit.Verify().Passed);
         }
         [Fact]
+        public async Task Expired_request_times_out_without_contacting_the_workbench()
+        {
+            if (!OperatingSystem.IsWindows()) return;
+            string name = "tia-approval-test-" + Guid.NewGuid().ToString("N");
+            using var server = ApprovalPipe.CreateServer(name, ApprovalPipe.CurrentSid, true);
+            var connected = server.WaitForConnectionAsync();
+            var request = Request(); var audit = new AuditLog(Scratch());
+            request.Deadline = DateTimeOffset.UtcNow.AddSeconds(-1);
+            Assert.Equal("timeout", (await ApprovalClient.Wait(request, new ApprovalSettings(), CancellationToken.None, name, audit)).Reason);
+            Assert.False(connected.IsCompleted);
+            Assert.Equal(new[] { "approval-timeout" }, audit.Read().Where(r => r.RequestId == request.RequestId).Select(r => r.Event));
+            Assert.True(audit.Verify().Passed);
+        }
+        [Fact]
+        public async Task Replay_store_refuses_an_id_until_its_deadline_and_then_forgets_it()
+        {
+            if (!OperatingSystem.IsWindows()) return;
+            // No server: the first wait finds no Workbench, which still consumes the id.
+            string name = "tia-approval-test-" + Guid.NewGuid().ToString("N");
+            var request = Request(seconds: 1); var audit = new AuditLog(Scratch());
+            var first = await ApprovalClient.Wait(request, new ApprovalSettings(), CancellationToken.None, name, audit);
+            Assert.Equal("workbench-unavailable", first.Reason);
+            Assert.True(ApprovalClient.Remembers(request.RequestId));
+            Assert.Equal("denied", (await ApprovalClient.Wait(request, new ApprovalSettings(), CancellationToken.None, name, audit)).Reason);
+            var left = request.Deadline - DateTimeOffset.UtcNow;
+            if (left > TimeSpan.Zero) await Task.Delay(left + TimeSpan.FromMilliseconds(50));
+            Assert.False(ApprovalClient.Remembers(request.RequestId));
+            Assert.Equal("timeout", (await ApprovalClient.Wait(request, new ApprovalSettings(), CancellationToken.None, name, audit)).Reason);
+            Assert.False(ApprovalClient.Remembers(request.RequestId));
+            Assert.Equal(new[] { "approval-denied", "approval-denied", "approval-timeout" },
+                audit.Read().Where(r => r.RequestId == request.RequestId).Select(r => r.Event));
+            Assert.True(audit.Verify().Passed);
+        }
+        [Fact]
         public void Protected_acl_grants_only_current_sid_and_refuses_another_sid_simulation()
         {
             if (!OperatingSystem.IsWindows()) return;

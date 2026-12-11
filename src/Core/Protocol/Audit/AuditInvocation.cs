@@ -19,6 +19,7 @@ namespace TiaMcp.Core.Protocol.Audit
         private AuditLog? log;
         private readonly string requestId, host, release, tool, actor;
         private readonly AuditInvocation? previous;
+        private readonly IDisposable identity;
         private bool completed, requestWritten, started;
         private static readonly AsyncLocal<AuditInvocation?> Current = new AsyncLocal<AuditInvocation?>();
         private static readonly AsyncLocal<AuditLog?> LogOverride = new AsyncLocal<AuditLog?>();
@@ -28,7 +29,8 @@ namespace TiaMcp.Core.Protocol.Audit
         {
             var previous = Generation.Value;
             Generation.Value = new[] { planId, stepId, runId, parentRequestId, toolHash ?? "", requestId };
-            return new GenerationScope(() => Generation.Value = previous);
+            var identity = RequestIdentity.Use(requestId);
+            return new GenerationScope(() => { identity.Dispose(); Generation.Value = previous; });
         }
         private sealed class GenerationScope : IDisposable
         {
@@ -47,16 +49,27 @@ namespace TiaMcp.Core.Protocol.Audit
         private AuditInvocation(AuditLog? log, string requestId, string host, string release, string tool, string actor)
         {
             this.log = log; this.requestId = requestId; this.host = host; this.release = release; this.tool = tool; this.actor = actor; previous = Current
-                .Value; Current.Value = this;
+                .Value; Current.Value = this; identity = RequestIdentity.Use(requestId);
         }
         public string RequestId => requestId;
-        public static string? CurrentRequestId => Generation.Value?[5] ?? Current.Value?.requestId;
+        public static string? CurrentRequestId => RequestIdentity.Current;
+        // The ambient id unless the audit already open around this point records it: a nested call that keeps its own audit
+        // record (an audited wrapper around an audited tool) then takes a fresh id, as it did before the ids were unified.
+        public static string? UnauditedRequestId
+        {
+            get
+            {
+                string? ambient = RequestIdentity.Current;
+                return ambient != null && ambient == Current.Value?.requestId ? null : ambient;
+            }
+        }
         public static AuditLog? CurrentLog => Current.Value?.log ?? LogOverride.Value;
         public static AuditInvocation
             ? Begin(bool write, string host, string release, string tool, string? requestId = null, AuditLog? log = null, string? actor = null)
         {
             if (!write || PreviewDepth.Value > 0) return null;
-            return new AuditInvocation(log ?? CurrentLog, requestId ?? Guid.NewGuid().ToString("N"), host, release, tool, actor ?? ActorScope.Actor);
+            return new AuditInvocation(log ?? CurrentLog, requestId ?? UnauditedRequestId ?? Guid.NewGuid().ToString("N"), host, release, tool,
+                actor ?? ActorScope.Actor);
         }
         public static IDisposable UseLog(AuditLog log)
         {
@@ -135,6 +148,7 @@ namespace TiaMcp.Core.Protocol.Audit
         {
             End("unknown");
             if (ReferenceEquals(Current.Value, this)) Current.Value = previous;
+            identity.Dispose();
         }
     }
 }

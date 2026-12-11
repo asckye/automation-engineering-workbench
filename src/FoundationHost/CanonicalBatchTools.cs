@@ -70,7 +70,9 @@ internal static class CanonicalBatchTools
                 default)
         {
             var args = JsonSerializer.SerializeToNode(request.Params?.Arguments ?? new Dictionary<string, JsonElement>(StringComparer.Ordinal))!.AsObject();
-            string id = NativeFailureDiagnostics.RequestId ?? Guid.NewGuid().ToString("N");
+            // The batch keeps its own audit record: inside an audited wrapper it takes a fresh id, which its items then share.
+            string id = AuditInvocation.UnauditedRequestId ?? Guid.NewGuid().ToString("N");
+            using var requestScope = TiaMcp.Core.Protocol.RequestIdentity.Use(id);
             AuditInvocation? audit = null;
             var invalid = schema.Validate(JsonSerializer.SerializeToElement(args), "arguments");
             if (invalid != null) return Reject(invalid);

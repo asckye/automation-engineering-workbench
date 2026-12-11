@@ -56,8 +56,15 @@ namespace TiaMcp.Shared
 
     internal static class ApprovalClient
     {
-        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> Used = new System.Collections.Concurrent
-            .ConcurrentDictionary<string, string>();
+        // Request id -> deadline. A replayed id is refused until its deadline passes; past the deadline the request times out anyway.
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, DateTimeOffset> Used = new System.Collections.Concurrent
+            .ConcurrentDictionary<string, DateTimeOffset>();
+        internal static bool Remembers(string requestId) { ForgetExpired(DateTimeOffset.UtcNow); return Used.ContainsKey(requestId); }
+        private static void ForgetExpired(DateTimeOffset now)
+        {
+            foreach (var entry in Used)
+                if (entry.Value <= now) ((ICollection<KeyValuePair<string, DateTimeOffset>>)Used).Remove(entry);
+        }
         internal static ApprovalOutcome RejectAdministrativeWrite(PendingApproval request)
         {
             var log = AuditLog.Current;
@@ -93,13 +100,17 @@ namespace TiaMcp.Shared
             string? reason = "workbench-unavailable";
             AuditLog Log() => audit ?? AuditInvocation.CurrentLog ?? AuditLog.Current;
             bool connected = false;
-            using (var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellation))
+            var now = DateTimeOffset.UtcNow;
+            ForgetExpired(now);
+            // An expired request is a timeout, never a channel failure.
+            if (request.Deadline <= now) reason = "timeout";
+            else using (var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellation))
             {
                 var remaining = request.Deadline - DateTimeOffset.UtcNow;
                 limit.CancelAfter(remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero);
                 try
                 {
-                    if (!Used.TryAdd(request.RequestId, request.PlanHash + request.ArgumentDigest))
+                    if (!Used.TryAdd(request.RequestId, request.Deadline))
                     {
                         try {
                             Log().Approval(request.RequestId, request.Host, request.ReleaseKey, request.Tool, "denied",

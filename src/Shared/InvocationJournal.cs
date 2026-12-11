@@ -15,7 +15,21 @@ namespace TiaMcpServer.ModelContextProtocol
         private static readonly object Sync = new object();
         private static readonly int ProcessId = Process.GetCurrentProcess().Id;
         private static readonly string ProcessKey = TiaMcp.Core.Protocol.Locations.DataLocations.ProcessKey;
+#if TIA_NATIVE_ADAPTER
+        // Adapters do not reference Core.Protocol; their worker process takes the id from each request.
         private static readonly AsyncLocal<string?> Current = new AsyncLocal<string?>();
+#else
+        // Hosts read and write the one ambient request id.
+        private static readonly AmbientRequestId Current = new AmbientRequestId();
+        private sealed class AmbientRequestId
+        {
+            internal string? Value
+            {
+                get => TiaMcp.Core.Protocol.RequestIdentity.Current;
+                set => TiaMcp.Core.Protocol.RequestIdentity.Replace(value);
+            }
+        }
+#endif
         private static readonly AsyncLocal<NativeCallScope?> ActiveNativeCallScope = new AsyncLocal<NativeCallScope?>();
         private static IJournalSink sink = new FileJournalSink();
         private static Func<string>? correlationSource;
