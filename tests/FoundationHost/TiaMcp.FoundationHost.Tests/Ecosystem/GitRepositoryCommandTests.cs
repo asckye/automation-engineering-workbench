@@ -85,6 +85,29 @@ public sealed class GitRepositoryCommandTests
         Assert.Contains("could not be read", (string?)result.StructuredContent?["error"]?["message"]);
     }
 
+    // Config-defined hooks (Git 2.54+) run regardless of core.hooksPath; status and add refresh the index (post-index-change).
+    [Theory]
+    [InlineData("post-index-change", "status")]
+    [InlineData("post-index-change", "stage")]
+    [InlineData("pre-commit", "commit")]
+    [InlineData("post-commit", "commit")]
+    public async Task Repository_local_config_hook_is_refused_before_it_can_run(string hookEvent, string action)
+    {
+        using var temp = new TempRepository();
+        temp.CommitFilteredFile();
+        File.AppendAllText(Path.Combine(temp.Root, "a.scl"), "changed\n");
+        temp.TouchCommittedFile();
+        temp.Git("config", "hook.x.event", hookEvent);
+        temp.Git("config", "hook.x.command", temp.MarkerCommand("hook"));
+        var result = await new Host.GitWorkflowTools().ManagePlcGitRepositoryV4(temp.Root, action, new[] { "a.scl" },
+            message: "GIT-SAFE-1 hook fixture", dryRun: false);
+        Assert.True(result.IsError, result.StructuredContent?.ToJsonString());
+        Assert.Equal("PRECONDITION_FAILED", (string?)result.StructuredContent?["error"]?["code"]);
+        Assert.Contains("hook.x.command (local config)", (string?)result.StructuredContent?["error"]?["message"]);
+        Assert.Equal("not-started", (string?)result.StructuredContent?["meta"]?["execution"]);
+        Assert.False(temp.MarkerExists("hook"));
+    }
+
     // Git for Windows ships filter.lfs.* in the system config; Git LFS then runs these keys from the repository's own config.
     // The refusal is decided on the config read alone, so the case also holds where git-lfs is not installed.
     [Theory]

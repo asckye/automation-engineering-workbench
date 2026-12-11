@@ -284,6 +284,7 @@ namespace TiaMcp.Engine.Tests.Shared
                 "Staged_only_block_is_visible_before_the_first_commit",
                 "Relative_workspace_path_still_reads_the_real_repository",
                 "Repository_local_clean_filter_is_refused_before_status_runs_it",
+                "Repository_local_config_hook_is_refused_before_status_runs_it",
                 "Local_fsmonitor_and_external_diff_stay_allowed_and_do_not_run",
                 "Submodule_filter_does_not_run_from_the_superproject",
                 "Unreadable_local_configuration_leaves_the_review_unavailable"

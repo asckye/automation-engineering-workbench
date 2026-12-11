@@ -86,6 +86,22 @@ public sealed class GitWorkspaceDiffTests
     }
 
     [Fact]
+    public void Repository_local_config_hook_is_refused_before_status_runs_it()
+    {
+        // Config-defined hooks (Git 2.54+) ignore core.hooksPath; status refreshes the index and fires post-index-change.
+        var root = CreateRepository();
+        var marker = Path.Combine(Path.GetDirectoryName(root)!, Path.GetFileName(root) + "-hook.marker");
+        CommitFilteredFile(root);
+        Git(root, "config", "hook.x.event", "post-index-change");
+        Git(root, "config", "hook.x.command", MarkerCommand(marker));
+        File.SetLastWriteTimeUtc(Path.Combine(root, "a.scl"), DateTime.UtcNow.AddMinutes(5));
+        var diff = GitWorkspaceDiff.Read("test", root, null);
+        Assert.False(diff.Available);
+        Assert.Contains("hook.x.command (local config)", diff.Detail);
+        Assert.False(File.Exists(marker));
+    }
+
+    [Fact]
     public void Local_fsmonitor_and_external_diff_stay_allowed_and_do_not_run()
     {
         var root = CreateRepository();

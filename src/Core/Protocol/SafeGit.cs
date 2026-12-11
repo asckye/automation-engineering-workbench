@@ -9,8 +9,9 @@ namespace TiaMcp.Core.Protocol
 {
     // One Git entry point for repositories that may come from outside (customer archives, VCI workspaces). The prefix
     // neutralises repository-local fsmonitor, hooks, signing and signature display (gpg.program), external diff and
-    // textconv; clean/process filters and the commands Git LFS reads from the repository cannot be switched off per call,
-    // so a repository that defines them in its own config is refused before any other Git command.
+    // textconv; clean/process filters, config-defined hooks (hook.<name>.command, not covered by core.hooksPath)
+    // and the commands Git LFS reads from the repository cannot be switched off per call, so a repository that defines
+    // them in its own config is refused before any other Git command.
     public static class SafeGit
     {
         private static readonly string[] Prefix = { "--no-pager", "-c", "color.ui=false", "-c", "core.quotepath=false",
@@ -18,8 +19,9 @@ namespace TiaMcp.Core.Protocol
             "-c", "safe.bareRepository=explicit" };
 
         // Git LFS (filter.lfs.* usually comes from the system config) runs its extensions and transfer agents from the
-        // repository's own config, so those keys count as repository-defined commands too.
-        private const string CommandKeys = "^(filter\\..*\\.(clean|process)|lfs\\.extension\\..*\\.(clean|smudge)" +
+        // repository's own config, so those keys count as repository-defined commands too. Git matches the regex against
+        // keys whose section and variable names it has already lower-cased, so lower-case patterns cover every spelling.
+        private const string CommandKeys = "^(filter\\..*\\.(clean|process)|hook\\..*\\.command|lfs\\.extension\\..*\\.(clean|smudge)" +
             "|lfs\\.customtransfer\\..*\\.path|lfs\\.standalonetransferagent)$";
 
         /// <summary>Global options, then the subcommand with its protective switches, then the caller's arguments.</summary>
@@ -44,7 +46,7 @@ namespace TiaMcp.Core.Protocol
         }
 
         /// <summary>
-        /// Null when no clean/process filter or Git LFS command comes from the repository's own config; otherwise the text to show.
+        /// Null when no clean/process filter, config-defined hook or Git LFS command comes from the repository's own config; otherwise the text to show.
         /// Reading config runs no repository command. Global and system filters (Git LFS) stay allowed; any failure
         /// to read the config refuses, because the filters could then not be ruled out.
         /// </summary>
@@ -74,10 +76,10 @@ namespace TiaMcp.Core.Protocol
                 keys.Add((newline < 0 ? tokens[i + 1] : tokens[i + 1].Substring(0, newline)) + " (" + tokens[i] + " config)");
             }
             if (keys.Count == 0) return null;
-            return "Refused: this repository defines its own Git filter command (" + string.Join(", ", keys) + "). Git runs clean " +
-                "and process filters, and Git LFS its extensions and transfer agents, on status, diff and stage, so the repository " +
-                "could run a program of its own choosing. Install the filter in the global Git configuration instead (Git LFS: " +
-                "git lfs install) or remove the local entry (git config --local --unset <key>).";
+            return "Refused: this repository defines its own Git command (" + string.Join(", ", keys) + "). Git runs clean and " +
+                "process filters and config-defined hooks, and Git LFS its extensions and transfer agents, on status, diff, stage " +
+                "and commit, so the repository could run a program of its own choosing. Install the filter or hook in the global " +
+                "Git configuration instead (Git LFS: git lfs install) or remove the local entry (git config --local --unset <key>).";
         }
 
         private static string Unreadable(string reason)
