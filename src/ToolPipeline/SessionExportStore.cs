@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using TiaMcp.Core.Security;
 using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost
@@ -83,19 +84,24 @@ namespace TiaMcp.FoundationHost
             Current.Hold(entry);
             return (entry, ExportStore.SliceRetained(entry, 0, length));
         }
-        internal static bool IsReadOnce(string? id) => id != null && Current.Held(id) != null;
+        // Only the Workbench sees its held reads. The session is shared with AI clients, and an id they did not
+        // receive must still answer as missing.
+        private static ExportEntry? HeldForWorkbench(string? id)
+            => id != null && ActorScope.Actor == ActorScope.Workbench ? Current.Held(id) : null;
+        internal static bool IsReadOnce(string? id) => HeldForWorkbench(id) != null;
         internal static ExportSlice SliceRetained(ExportEntry entry, int offset, int length)
             => ExportStore.SliceRetained(entry, offset, length);
         internal static ExportEntry? Get(string? id) => id == null ? null
-            : Current.Handles.ContainsKey(id) ? ExportStore.Get(id) : Current.Held(id);
-        internal static ExportSlice Slice(string? id, int offset, int length) => id != null && Current.Held(id) is { } held
+            : Current.Handles.ContainsKey(id) ? ExportStore.Get(id) : HeldForWorkbench(id);
+        internal static ExportSlice Slice(string? id, int offset, int length) => HeldForWorkbench(id) is { } held
             ? ExportStore.SliceRetained(held, offset, length) : id != null && Current.Handles.ContainsKey(id)
             ? ExportStore.Slice(id, offset, length) : new ExportSlice { Id = id ?? "", Error = "unknown",
                 Message = $"Handle {id} was not found. Use ListExportHandles to see the current handles, "
                     + "or run the producing tool again to obtain a new one." };
         internal static IList<ExportEntry> List(string? tool, int limit) => ExportStore.List(tool, int.MaxValue)
             .Where(entry => Current.Handles.ContainsKey(entry.Id)).Take(limit <= 0 ? 20 : limit).ToList();
-        internal static bool Delete(string? id) => id != null && (Current.Release(id) || Current.Handles.ContainsKey(id) && ExportStore.Delete(id));
+        internal static bool Delete(string? id) => id != null
+            && (HeldForWorkbench(id) != null && Current.Release(id) || Current.Handles.ContainsKey(id) && ExportStore.Delete(id));
         internal static int Clear(int olderThanHours)
         {
             DateTime cutoff = DateTime.UtcNow.AddHours(-olderThanHours);

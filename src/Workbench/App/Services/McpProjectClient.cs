@@ -309,7 +309,7 @@ public sealed partial class McpProjectClient : IProjectClient
         if (data["networkSourceId"] is not JsonValue id) return new(readable);
         // The drawing is optional. Any failure to read its source, including the transport, keeps the listing.
         try { return new(readable, await ReadExportTextAsync(id.GetValue<string>(), sessionKey, token,
-            TiaMcp.Logic.ModelContextProtocol.PlcDocumentEditing.MaxBytes)); }
+            TiaMcp.Logic.ModelContextProtocol.PlcProgramRenderer.MaxNetworkSourceChars)); }
         catch (Exception error) when (Session.SessionKey == sessionKey && !token.IsCancellationRequested && error is not OutOfMemoryException)
         { return new(readable, DiagramReadError: error.Message); }
     }

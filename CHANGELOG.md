@@ -47,8 +47,6 @@
 
 ### Fixed
 
-- The project page now draws LAD network wiring from the block export, including parallel contacts, comparisons and communication instructions. The block atlas leaves space for adjacent operands and places the `Chars_TO_Strg.STRG` output on the right. The logic summary includes independent terminal instructions in mixed networks (Issue #21).
-- 项目页按导出的接线绘制 LAD 网络，可核对并联触点、比较和通信指令。块图册为相邻操作数留出显示空间，并将 `Chars_TO_Strg.STRG` 输出放在右侧。逻辑摘要保留混合网络中独立支路的末端指令（Issue #21）。
 - The project page now draws LAD network wiring from the block export, including parallel contacts, comparisons, communication instructions and F_LAD safety networks; a network or block export that cannot be drawn shows the logic summary, and reading a block does not evict export handles held by AI clients. The block atlas leaves space for adjacent operands and places the `Chars_TO_Strg.STRG` output on the right. The logic summary includes independent terminal instructions in mixed networks (Issue #21).
 - 项目页按导出的接线绘制 LAD 网络，可核对并联触点、比较、通信指令和 F_LAD 安全程序网络；无法绘制的网络或块导出显示逻辑摘要，读取程序块不会挤掉 AI 客户端持有的导出句柄。块图册为相邻操作数留出显示空间，并将 `Chars_TO_Strg.STRG` 输出放在右侧。逻辑摘要保留混合网络中独立支路的末端指令（Issue #21）。
 - A UI error while the Workbench window is closing no longer crashes the process: it is written to the crash log instead of opening a dialog on the closing window, and the remaining close steps still release the models and the MCP session.

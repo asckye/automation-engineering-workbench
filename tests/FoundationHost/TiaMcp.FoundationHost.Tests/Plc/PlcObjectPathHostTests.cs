@@ -135,10 +135,11 @@ public sealed class PlcObjectPathHostTests
         Assert.Empty(xml.Descendants("Interface"));
     }
 
-    private static Host.PlcReadModifyTools LogicTools(string language)
+    private static Host.PlcReadModifyTools LogicTools(string language, string comment = "")
     {
         string unit = "<SW.Blocks.CompileUnit><AttributeList><ProgrammingLanguage>" + language + "</ProgrammingLanguage>"
-            + "<NetworkSource><FlgNet><Parts/><Wires/></FlgNet></NetworkSource></AttributeList></SW.Blocks.CompileUnit>";
+            + "<NetworkSource><FlgNet><Parts/><Wires/></FlgNet></NetworkSource></AttributeList><ObjectList><MultilingualText "
+            + "CompositionName=\"Comment\"><Text>" + comment + "</Text></MultilingualText></ObjectList></SW.Blocks.CompileUnit>";
         return new Host.PlcReadModifyTools(new Services.PlcOrganisationPortService((_, arguments) => {
             var directory = (string)arguments["request"]!["FilePath"]!;
             File.WriteAllText(Path.Combine(directory, "Example.xml"), "<Document><Interface/><ObjectList>" + unit + "</ObjectList></Document>");
@@ -169,6 +170,7 @@ public sealed class PlcObjectPathHostTests
         var tools = LogicTools("LAD");
         var issued = new List<string>();
         using (TiaMcp.Core.Security.ActorScope.EnterWorkbench("panel"))
+        {
             for (int read = 0; read < 40; read++)
             {
                 var id = (string)tools.DescribeBlockLogicV4("PLC", "Example").StructuredContent!["data"]!["networkSourceId"]!;
@@ -179,8 +181,9 @@ public sealed class PlcObjectPathHostTests
                 Assert.Contains("FlgNet", ReadExport(id));
                 Assert.Null(Engine.SessionExportStore.Get(id));
             }
+            Assert.InRange(issued.Count(id => Engine.SessionExportStore.Get(id) != null), 1, 2);
+        }
         Assert.Equal(pooled, Engine.SessionExportStore.Stats().count);
-        Assert.InRange(issued.Count(id => Engine.SessionExportStore.Get(id) != null), 0, 2);
         Assert.Equal("AI handle", TiaMcp.Logic.ModelContextProtocol.ExportStore.Get(ai)?.Content);
         TiaMcp.Logic.ModelContextProtocol.ExportStore.Delete(ai);
     }
@@ -214,6 +217,45 @@ public sealed class PlcObjectPathHostTests
         Assert.True((bool?)result["ok"], result.ToJsonString());
         Assert.Contains("程序段 1", (string?)result["data"]!["readable"]);
         Assert.False(result["data"]!.AsObject().ContainsKey("networkSourceId"));
+    }
+
+    [Fact]
+    public void A_held_workbench_read_is_missing_for_an_AI_client_in_the_same_session()
+    {
+        using var selected = Host.HardwareContract.UseRelease("16");
+        using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
+        using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, "16");
+        string id;
+        using (TiaMcp.Core.Security.ActorScope.EnterWorkbench("panel"))
+            id = (string)LogicTools("LAD").DescribeBlockLogicV4("PLC", "Example").StructuredContent!["data"]!["networkSourceId"]!;
+        var exports = new Host.ExportTools();
+        foreach (var refused in new[] { exports.GetExport(id), exports.SaveExport(id, Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".xml")),
+            exports.DeleteExport(id) })
+        {
+            var body = refused.StructuredContent!;
+            Assert.False((bool?)body["ok"]);
+            Assert.Equal("NOT_FOUND", (string?)body["error"]!["code"]);
+        }
+        Assert.Null(Engine.SessionExportStore.Get(id));
+        using (TiaMcp.Core.Security.ActorScope.EnterWorkbench("panel"))
+        {
+            Assert.Contains("FlgNet", ReadExport(id));
+            Assert.Null(Engine.SessionExportStore.Get(id));
+        }
+    }
+
+    [Fact]
+    public void A_network_source_above_the_workbench_limit_is_not_held()
+    {
+        using var selected = Host.HardwareContract.UseRelease("16");
+        using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
+        using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, "16");
+        using var actor = TiaMcp.Core.Security.ActorScope.EnterWorkbench("panel");
+        string comment = new('x', TiaMcp.Logic.ModelContextProtocol.PlcProgramRenderer.MaxNetworkSourceChars);
+        var result = LogicTools("LAD", comment).DescribeBlockLogicV4("PLC", "Example").StructuredContent!;
+        Assert.True((bool?)result["ok"], result["error"]?.ToJsonString());
+        Assert.False(result["data"]!.AsObject().ContainsKey("networkSourceId"));
+        Assert.NotNull(LogicTools("LAD", "short").DescribeBlockLogicV4("PLC", "Example").StructuredContent!["data"]!["networkSourceId"]);
     }
 
     [Fact]

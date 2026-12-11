@@ -394,7 +394,7 @@ public sealed partial class ProjectPageInteractionTests
             : new JsonObject { ["export"] = new JsonObject { ["id"] = "diagram" }, ["text"] = "<Document>", ["returned"] = 10 }.ToJsonString());
         session.Paging = (tool, _) => tool != "GetExportContent" ? null : new JsonObject {
             ["mode"] = "offset", ["unit"] = "utf16", ["cursor"] = null, ["nextCursor"] = null, ["offset"] = 0, ["limit"] = 10,
-            ["nextOffset"] = 10, ["total"] = TiaMcp.Logic.ModelContextProtocol.PlcDocumentEditing.MaxBytes + 1, ["complete"] = false };
+            ["nextOffset"] = 10, ["total"] = TiaMcp.Logic.ModelContextProtocol.PlcProgramRenderer.MaxNetworkSourceChars + 1, ["complete"] = false };
         using var client = new McpProjectClient(session);
         var doc = await client.ReadBlockLogicAsync("PLC", "Example");
         Assert.Equal("LAD summary", doc.Readable);

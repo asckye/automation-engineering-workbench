@@ -19,11 +19,7 @@ using static TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using TiaMcp.Adapters.Contracts.Siemens;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcpServer.ModelContextProtocol;
-#if TIA_ENGINE_HOST
 using ResponseExports = TiaMcp.FoundationHost.SessionExportStore;
-#else
-using ResponseExports = TiaMcp.Logic.ModelContextProtocol.ExportStore;
-#endif
 
 namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {

@@ -21,6 +21,8 @@ namespace TiaMcp.Logic.ModelContextProtocol
         public const int MaxFiles = 256;
         public const int MaxNetworks = 512;
         public const int MaxElements = 256;
+        /// <summary>UTF-16 characters of one block's exported networks that the Workbench draws (the export pool's total budget).</summary>
+        public const int MaxNetworkSourceChars = 8_000_000;
         private const long MaxBytes = 64 * 1024 * 1024;
         private const int LadderWidth = 640, ContactHeight = 24, ContactGap = 16, TimerWidth = 150, TimerHeight = 100;
 

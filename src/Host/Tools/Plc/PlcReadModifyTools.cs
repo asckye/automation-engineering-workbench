@@ -16,11 +16,7 @@ using TiaMcpServer.Siemens;
 using static TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.ToolPipeline.Siemens.Services;
-#if TIA_ENGINE_HOST
 using ResponseExports = TiaMcp.FoundationHost.SessionExportStore;
-#else
-using ResponseExports = TiaMcp.Logic.ModelContextProtocol.ExportStore;
-#endif
 namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
@@ -526,6 +522,8 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
             {
                 var units = TiaMcp.Adapters.Contracts.SafeXml.ParseDocument(xml).Descendants().Where(node => node.Name.LocalName == "SW.Blocks.CompileUnit");
                 string source = new XElement("Document", units).ToString(SaveOptions.DisableFormatting);
+                // The Workbench does not draw a source above its limit; do not hold one for it.
+                if (source.Length > PlcProgramRenderer.MaxNetworkSourceChars) return null;
                 return ResponseExports.PutReadOnce("DescribePlcBlockLogic", blockPath, source, 1).entry.Id;
             }
             catch (Exception error) when (error is not OutOfMemoryException)
