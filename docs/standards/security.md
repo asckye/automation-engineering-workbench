@@ -129,6 +129,7 @@
 - 审批卡上来自工程的文本中的控制字符和双向控制字符转义显示；工程数据和写入 TIA 的值不变。
 - 工作台诊断包遮蔽 Windows 用户名和用户目录路径，默认不包含调用日志中的工程内容（保留工具名、错误码和耗时），写入 ZIP 之前列出文件供用户确认或取消。工作台调用抽屉遮蔽声明为凭据的字段。
 - 审批卡沿用调用日志的敏感名称规则遮蔽参数，无论值是字符串、数值、数组还是其他 JSON 类型。批次子调用的 `arguments` 字段名不区分大小写。`customIdentityKey`、`entryKey`、`outputReleaseKey` 和已批准预览的持有者令牌 `previewToken` 均被遮蔽。工程记录以 `name` 或 `key` 标识数据时，凭据属性的 `value` 仍被遮蔽，`Door_Key`、`TokenCount` 等变量显示实际写入值。
+- 在线写入（`ONLINE-WRITE`）的审批卡完整显示每一个写入值。卡片只能以字节数和 SHA-256 显示的值——超过 4096 个字符，或位于名称以 `content`、`text` 结尾或名为 `base64` 的字段下——在发卡前以 `INVALID_ARGUMENT` 拒绝，须缩短值或拆分调用。输出路径和宿主添加的 `onlineTarget`、`promptAnswerPlan` 照常完整显示。其他审批卡不变。
 - 审批摘要用宿主进程随机密钥计算 HMAC-SHA-256，绑定结构化敏感值（含内嵌 JSON）和自由文本中的凭据片段，如 `password=…`、`token: …`。无法解析的 JSON 文本、超过审阅深度的字符串和超过扫描长度的自由文本按整串计算 HMAC。卡片继续遮蔽凭据片段。已批准的值变化或宿主重启后须重新请求审批。
 - 实现：`src/Core/Shared/CallJournalPayload.cs`、`src/Core/Shared/ApprovalProtocol.cs`、`src/Host/Tools/Plc/PlcToolContract.cs`、`src/Core/Logic/V4/HostBehavior.cs`、`src/Workbench/App/Services/DiagnosticBundleService.cs`、`src/Workbench/Core/Environment/DiagnosticRedactor.cs`。
 - 测试：`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Approval/SessionAuditHostTests.cs`、`tests/Studio/TiaOpenness.Core.Tests/DiagnosticRedactorTests.cs`。

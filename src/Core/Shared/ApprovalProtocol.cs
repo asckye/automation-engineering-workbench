@@ -179,11 +179,19 @@ namespace TiaMcp.Shared
         internal const string OnlineWriteSecretTextMessage
             = "An approved online write shows every item; a value contains text equal to a secret parameter and cannot be shown "
                 + "— change the value or the secret.";
+        internal const string OnlineWriteLongValueMessage
+            = "An approved online write shows every value in full; a value longer than 4096 characters, or under a name ending in content, "
+                + "text or base64, cannot be shown — shorten the value or split the call.";
         private const int DisplayItems = 128, DisplayDepth = 16, DisplayKeyLength = 128, DisplayBytes = 64 * 1024;
         private const string TruncatedKey = "$truncated", MaskedKey = "$masked";
 
         private static bool IsOnlineWrite(string tool)
             => TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy.OperationOf(tool, null).Operation == "ONLINE-WRITE";
+
+        // The card shows such a string only as its byte length and sha256: long values and values under content, text or base64 names.
+        private static bool SummarisedOnCard(string key, string text)
+            => key.EndsWith("content", StringComparison.OrdinalIgnoreCase) || key.EndsWith("text", StringComparison.OrdinalIgnoreCase)
+                || key.Equals("base64", StringComparison.OrdinalIgnoreCase) || text.Length > 4096;
 
         private static string[] References(string tool, JsonObject original)
             => CredentialParameters.References(tool, JsonSerializer.SerializeToElement(original)).Select(field => field.Name)
@@ -258,8 +266,8 @@ namespace TiaMcp.Shared
             return (leaves.Count(leaf => leaf.Credential), unseen.Parameter, secretText);
         }
 
-        // An online-write card lists every item it approves. Returns the parameter the card cannot show completely and the
-        // reason, or null. The decision uses the card Create builds. Long strings stay allowed: the card shows their exact sha256.
+        // An online-write card lists every item it approves and shows every value in full. Returns the parameter the card cannot show
+        // completely and the reason, or null. The decision uses the card Create builds.
         internal static (string Parameter, string Message)? OnlineWriteDisplayRefusal(string tool, JsonObject args)
         {
             if (!IsOnlineWrite(tool)) return null;
@@ -271,11 +279,18 @@ namespace TiaMcp.Shared
                 if (pair.Key.Length > DisplayKeyLength) return (pair.Key, OnlineWriteKeyMessage);
                 if (Incomplete(pair.Value, 1) is { } reason) return (pair.Key, reason);
             }
+            // A value the card would show only as its sha256 is refused. Output paths are shown in full by Create, and masked values
+            // are decided by MaskedValues below.
+            KeyValuePair<string, string>[]? outputs = null;
+            foreach (var pair in shown)
+                if (Summarised(args[pair.Key], pair.Value, pair.Key)
+                    && !(outputs ??= ApprovalOutputTargets.Normalize(tool, args)).Any(output => output.Key == pair.Key))
+                    return (pair.Key, OnlineWriteLongValueMessage);
             // The approver never approves an online write value the card hides; only fields masked by name stay hidden.
             if (MaskedValues(args, shown) is { Unseen: { } unseen } masked)
                 return (unseen, masked.SecretText ? OnlineWriteSecretTextMessage : OnlineWriteUnavailableMessage);
             string largest = shown.OrderByDescending(pair => pair.Value?.ToJsonString().Length ?? 0).Select(pair => pair.Key).FirstOrDefault() ?? first;
-            var card = Card(tool, args, References(tool, args), ApprovalOutputTargets.Normalize(tool, args));
+            var card = Card(tool, args, References(tool, args), outputs ?? ApprovalOutputTargets.Normalize(tool, args));
             if (card["displayUnavailable"] != null) return (first, OnlineWriteUnavailableMessage);
             if (card["displayTruncated"] != null || Encoding.UTF8.GetByteCount(card.ToJsonString()) > DisplayBytes)
                 return (largest, OnlineWriteSizeMessage);
@@ -291,6 +306,16 @@ namespace TiaMcp.Shared
                         : obj.Select(pair => pair.Key.Length > DisplayKeyLength ? OnlineWriteKeyMessage : Incomplete(pair.Value, depth + 1))
                             .FirstOrDefault(r => r != null);
                 return null;
+            }
+            // Walks the sanitised value with the keys Display.Summarize uses: a member passes its own key, array items their array's.
+            static bool Summarised(JsonNode? before, JsonNode? after, string key)
+            {
+                if (after is JsonObject fields)
+                    return fields.Any(pair => Summarised((before as JsonObject)?[pair.Key], pair.Value, pair.Key));
+                if (after is JsonArray items)
+                    return items.Select((item, i) => Summarised(before is JsonArray all && i < all.Count ? all[i] : null, item, key)).Any(hit => hit);
+                return after is JsonValue value && value.TryGetValue<string>(out var text) && SummarisedOnCard(key, text)
+                    && (text.IndexOf(ApprovalDisplayPayload.Hidden, StringComparison.Ordinal) < 0 || JsonNode.DeepEquals(before, after));
             }
         }
 
@@ -338,8 +363,7 @@ namespace TiaMcp.Shared
                 }
                 if (node is JsonValue value && value.TryGetValue<string>(out var text))
                 {
-                    if (key.EndsWith("content", StringComparison.OrdinalIgnoreCase) || key.EndsWith("text", StringComparison.OrdinalIgnoreCase)
-                        || key.Equals("base64", StringComparison.OrdinalIgnoreCase) || text.Length > 4096)
+                    if (SummarisedOnCard(key, text))
                         return new JsonObject { ["byteLength"] = Encoding.UTF8.GetByteCount(text), ["sha256"] = Hash(text) };
                     return JsonValue.Create(text);
                 }

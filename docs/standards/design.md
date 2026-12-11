@@ -588,7 +588,7 @@ paging = {mode: "offset"|"cursor", unit: "items"|"utf16", offset: int32|null, li
 审批默认开启，只适用于 MCP 调用；命令行由本机用户直接执行，不经审批。
 
 1. **预检**：检查生成写栅栏（`PRECONDITION_FAILED`，`generation-run-active`，带 `data.runId`）、调用方输入文件和批量 apply 参数，再用同一参数在只读作用域运行一次预览。预览拒绝时标为 `rejected-before-operation` 并加 `APPROVAL_PRECHECK_REFUSED` 返回；预览报告没有变化时直接返回预览结果，不请求审批。
-2. **等待审批**：`PendingApproval` 带随机请求 ID、工具与发布键、缓存及请求指定的项目身份、对象与动作清单、计划哈希（没有计划时用参数摘要）、完整参数与身份摘要和截止时间，经审批管道交给工作台。审批卡显示脱敏后的参数；结果为批准、拒绝、超时或工作台不可用之一，后三者返回 `CONFIRMATION_REQUIRED`（`denied`、`timeout`、`workbench-unavailable`）。批准 MUST 匹配请求 ID、计划哈希与参数摘要，只能用一次；重复、迟到、格式异常或断连一律拒绝。
+2. **等待审批**：`PendingApproval` 带随机请求 ID、工具与发布键、缓存及请求指定的项目身份、对象与动作清单、计划哈希（没有计划时用参数摘要）、完整参数与身份摘要和截止时间，经审批管道交给工作台。审批卡显示脱敏后的参数；在线写入的审批卡完整显示每一个写入值，卡片只能以摘要显示的值在发卡前拒绝（SEC-06）；结果为批准、拒绝、超时或工作台不可用之一，后三者返回 `CONFIRMATION_REQUIRED`（`denied`、`timeout`、`workbench-unavailable`）。批准 MUST 匹配请求 ID、计划哈希与参数摘要，只能用一次；重复、迟到、格式异常或断连一律拒绝。
 3. **派发前复核**：在 Openness 通道内再次检查写栅栏，`ApprovalStillMatches` 核对参数摘要与绑定身份，不一致返回 `CONFIRMATION_REQUIRED`（`denied`）；再次检查输入文件。
 4. **执行一次**：审计 `start`，执行，按最终信封记录未确认调用，向工作台发送结果通知（只更新该行状态，不能授予批准），把 `meta.requestId` 设为审批请求 ID，审计 `end`。
 
