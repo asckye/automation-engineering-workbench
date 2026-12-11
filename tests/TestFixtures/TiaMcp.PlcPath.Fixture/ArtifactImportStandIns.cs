@@ -72,3 +72,19 @@ namespace Siemens.Engineering.SW.Types
         }
     }
 }
+
+namespace TiaMcp.Adapters.Native.Plc
+{
+    // Stand-in for PlcArtifactTargets.cs: an existing object is reported by identity only (no dates or blockers in this fixture).
+    public sealed partial class PlcOrganisationAdapter
+    {
+        private static TargetState[] Existing(bool found, string kind, string groupPath, string name) =>
+            found ? new[] { new TargetState(kind, name, groupPath, null, fingerprintStatus: "fixture") } : Array.Empty<TargetState>();
+        private TargetState[] ReadImportTarget(PlcBlockGroup group, string groupPath, string name) =>
+            Existing(group.Blocks.Find(name) != null, "FC", groupPath, name);
+        private static TargetState[] ReadImportTarget(PlcTypeGroup group, string groupPath, string name) =>
+            Existing(group.Types.Find(name) != null, "UDT", groupPath, name);
+        private static TargetState[] ReadImportTarget(PlcTagTableGroup group, string groupPath, string name) =>
+            Existing(group.TagTables.Find(name) != null, "TagTable", groupPath, name);
+    }
+}

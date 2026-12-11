@@ -41,6 +41,10 @@ namespace TiaMcp.Adapters
         public Action<Exception>? OrganisationExportFailure { get; set; }
         public Action<Exception, string>? OrganisationLogFailure { get; set; }
 
+        // Only BuildAndImportPlcArtifact carries a replacement plan; the other artifact callers keep their behaviour.
+        private static string? ArtifactPlan(PlcSoftwareRequest request) =>
+            request.Operation == "BuildAndImportPlcArtifact" ? request.ExpectedPlanHash : null;
+
         private PlcOrganisationAdapter CreateOrganisationAdapter() =>
             new PlcOrganisationAdapter(EngineeringPlcOrganisationSession ?? new PlcSessionPort(domains));
 
@@ -183,11 +187,17 @@ namespace TiaMcp.Adapters
                     if (request.Action == "importBlockDirectory" && request.Operation == "SeedProjectFromReference") reply.Batch = adapter
                         .ImportBlocksFromDirectory(request.SoftwarePath, request.GroupPath, request.FilePath, request.RegexName, request.Overwrite);
                     else if (request.Action == "importBlock") reply.Found = adapter
-                        .ImportBlock(request.SoftwarePath, request.GroupPath, request.FilePath, request.Overwrite);
+                        .ImportBlock(request.SoftwarePath, request.GroupPath, request.FilePath, request.Overwrite, ArtifactPlan(request));
                     else if (request.Action == "importType") reply.Found = adapter
-                        .ImportType(request.SoftwarePath, request.GroupPath, request.FilePath, request.Overwrite);
+                        .ImportType(request.SoftwarePath, request.GroupPath, request.FilePath, request.Overwrite, ArtifactPlan(request));
                     else if (request.Action == "importTagTable") {
-                        adapter.ImportPlcTagTable(request.SoftwarePath, request.GroupPath, request.FilePath, request.Overwrite); reply.Found = true; }
+                        adapter.ImportPlcTagTable(request.SoftwarePath, request.GroupPath, request.FilePath, request.Overwrite, ArtifactPlan(request));
+                        reply.Found = true; }
+                    else if (request.Operation == "BuildAndImportPlcArtifact" && dryRun
+                        && request.Action is "readBlockTarget" or "readTypeTarget" or "readTagTableTarget") {
+                        var states = adapter.ReadArtifactTarget(request.SoftwarePath, request.GroupPath, request.Action, request.Name);
+                        reply.Data = new Dictionary<string, object?> { ["TargetState"] = states, ["StateDigest"] = TargetStatePolicy.StateDigest(states) };
+                        reply.Found = true; }
                     else if (request.Action == "softwarePath") reply.Message = (EngineeringPlcOrganisationSession ?? new PlcSessionPort(domains))
                         .SelectPlc(request.SoftwarePath).ExactPath;
                     else if (request.Action == "compile") {

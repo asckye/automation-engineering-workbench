@@ -85,7 +85,7 @@ namespace TiaMcp.ToolPipeline.Siemens.Services
                 }
                 // Keep the typed precondition and its recovery evidence across the worker boundary.
                 Exception mapped = code == nameof(AdapterPreconditionException) && (bool?)reply["MayHaveChanged"] != true
-                    ? new AdapterPreconditionException(message,
+                    ? PlanRefusal(request.Operation, message, failure["Evidence"] as JsonObject) ?? new AdapterPreconditionException(message,
                         request.Operation is "ImportTechnologyObject" or "ExportTechnologyObjectsToDirectory" ? (string?)failure["Evidence"]?["parameter"]
                             : null, false)
                     : code == nameof(ArgumentException) ? new ArgumentException(message)
@@ -97,6 +97,14 @@ namespace TiaMcp.ToolPipeline.Siemens.Services
                 throw mapped;
             }
             return reply;
+        }
+
+        // A replacement plan refusal: INVALID_ARGUMENT without a preview hash, PLAN_STALE with the worker's reason otherwise.
+        private static AdapterPreconditionException? PlanRefusal(string operation, string message, JsonObject? evidence)
+        {
+            if (operation != "BuildAndImportPlcArtifact" || (string?)evidence?["parameter"] != "expectedPlanHash") return null;
+            return (string?)evidence!["condition"] is string condition ? AdapterPreconditionException.Failed(message, condition, "expectedPlanHash")
+                : new AdapterPreconditionException(message, "expectedPlanHash");
         }
 
         private static ResponseMessage Step(JsonObject reply) => new ResponseMessage {

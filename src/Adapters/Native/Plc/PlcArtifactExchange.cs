@@ -127,10 +127,10 @@ namespace TiaMcp.Adapters.Native.Plc
                         + (block ? "block" : type ? "PLC data type" : "PLC tag table") + ".", parameter);
         }
 
-        public bool ImportBlock(string softwarePath, string groupPath, string importPath, bool overwrite)
+        // expectedPlanHash null: callers without a replacement plan (the shadowed host paths). BuildAndImportPlcArtifact passes its
+        // value, so a replacing import needs the target half of its preview hash.
+        public bool ImportBlock(string softwarePath, string groupPath, string importPath, bool overwrite, string? expectedPlanHash = null)
         {
-
-
             try
             {
                 if (_session.IsProjectNull())
@@ -155,6 +155,8 @@ namespace TiaMcp.Adapters.Native.Plc
                 using var prepared = PrepareXmlForImport(importPath);
                 RequireKind(prepared, true, false, "importPath");
                 RequireImportTarget("block", prepared.Name, ExistingBlocks(plcSoftware), group, overwrite);
+                if (overwrite && expectedPlanHash != null)
+                    TargetStatePolicy.RequireArtifactPlan(expectedPlanHash, ReadImportTarget(group, groupPath, prepared.Name));
                 var fileInfo = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(prepared.Path));
 
                 MutationStarted = true;
@@ -199,10 +201,8 @@ namespace TiaMcp.Adapters.Native.Plc
             return string.Join(" | ", parts);
         }
 
-        public bool ImportType(string softwarePath, string groupPath, string importPath, bool overwrite)
+        public bool ImportType(string softwarePath, string groupPath, string importPath, bool overwrite, string? expectedPlanHash = null)
         {
-
-
             try
             {
                 if (_session.IsProjectNull())
@@ -227,6 +227,8 @@ namespace TiaMcp.Adapters.Native.Plc
                 using var prepared = PrepareXmlForImport(importPath);
                 RequireKind(prepared, false, true, "importPath");
                 RequireImportTarget("data type", prepared.Name, ExistingTypes(plcSoftware.TypeGroup), group, overwrite);
+                if (overwrite && expectedPlanHash != null)
+                    TargetStatePolicy.RequireArtifactPlan(expectedPlanHash, ReadImportTarget(group, groupPath, prepared.Name));
                 var fileInfo = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(prepared.Path));
 
                 MutationStarted = true;
@@ -250,7 +252,7 @@ namespace TiaMcp.Adapters.Native.Plc
 
         // API audit F4: the destination group is resolved exactly through the typed PlcTagTableSystemGroup/PlcTagTableUserGroup
         // Groups.Find path; a folderPath that does not resolve is refused, never redirected to the root group.
-        public void ImportPlcTagTable(string softwarePath, string folderPath, string importPath, bool overwrite)
+        public void ImportPlcTagTable(string softwarePath, string folderPath, string importPath, bool overwrite, string? expectedPlanHash = null)
         {
             if (_session.IsProjectNull())
                 throw new PlcSoftwareException("InvalidState",
@@ -262,16 +264,15 @@ namespace TiaMcp.Adapters.Native.Plc
 
             try
             {
-                PlcTagTableGroup group = plc.TagTableGroup;
-                foreach (var part in PlcGroupOperations.Parts(folderPath, true))
-                    group = group.Groups.Find(part) ?? throw new PlcSoftwareException("NotFound",
-                        $"PLC tag table group not found for folderPath='{folderPath}' (segment '{part}'); use empty string for the root tag table group. Nothing was imported.");
+                var group = TagTableFolder(plc, folderPath);
 
                 if (!new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(importPath)).Exists)
                     throw new PlcSoftwareException("InvalidParams", $"Import file not found: {importPath}");
                 using var prepared = PrepareXmlForImport(importPath);
                 RequireKind(prepared, false, false, "importPath");
                 RequireImportTarget("tag table", prepared.Name, ExistingTagTables(plc.TagTableGroup), group, overwrite);
+                if (overwrite && expectedPlanHash != null)
+                    TargetStatePolicy.RequireArtifactPlan(expectedPlanHash, ReadImportTarget(group, folderPath, prepared.Name));
 
                 var tables = PlcOrganisationPrimitives.TagTables(group);
                 var file = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(prepared.Path));
@@ -313,6 +314,34 @@ namespace TiaMcp.Adapters.Native.Plc
                 if (ex.Data["verifiedAbsent"] is true) failure.Data["verifiedAbsent"] = true;
                 throw failure;
             }
+        }
+
+        private static PlcTagTableGroup TagTableFolder(PlcSoftware plc, string folderPath)
+        {
+            PlcTagTableGroup group = plc.TagTableGroup;
+            foreach (var part in PlcGroupOperations.Parts(folderPath, true))
+                group = group.Groups.Find(part) ?? throw new PlcSoftwareException("NotFound",
+                    $"PLC tag table group not found for folderPath='{folderPath}' (segment '{part}'); use empty string for the root tag table group. Nothing was imported.");
+            return group;
+        }
+
+        // The state of the existing object a generated artifact would replace, read with the single-file XML import rules:
+        // a block or type that cannot be backed up is compared by its dates and its blocked reason.
+        internal TargetState[] ReadArtifactTarget(string softwarePath, string groupPath, string action, string name)
+        {
+            if (_session.IsProjectNull())
+                throw new PlcSoftwareException("InvalidState",
+                    "No project is open. If a project is already open in the TIA Portal UI, call AttachOpenProject(projectName); otherwise call " +
+                    "OpenProject(path) for a local .apXX project, or CreateProject to start a new one. (ConnectPortal is attempted automatically.)");
+            if (action == "readBlockTarget")
+                return ReadImportTarget(_session.GetPlcBlockGroupByPath(softwarePath, groupPath) ?? throw new PlcSoftwareException("NotFound",
+                    $"PLC block group not found for groupPath='{groupPath}'; use empty string for root program blocks"), groupPath, name);
+            if (action == "readTypeTarget")
+                return ReadImportTarget(_session.GetPlcTypeGroupByPath(softwarePath, groupPath) ?? throw new PlcSoftwareException("NotFound",
+                    $"PLC type group not found for groupPath='{groupPath}'; use empty string for root PLC data types"), groupPath, name);
+            var plc = _session.ResolvePlc(softwarePath, false)
+                ?? throw new PlcSoftwareException("NotFound", $"PlcSoftware not found at '{softwarePath}'" + _session.AvailablePlcPathsSuffix());
+            return ReadImportTarget(TagTableFolder(plc, groupPath), groupPath, name);
         }
 
         internal static string? BestEffortExtractFirstName(object? importReturnValue)

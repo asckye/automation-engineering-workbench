@@ -29,6 +29,10 @@ namespace TiaMcp.Adapters
                 reply.Failure.Evidence["mayHaveChanged"] = adapter.MutationStarted;
                 reply.Failure.Evidence["status"] = StepFailureStatus.Of(error);
                 if (StepFailureStatus.Parameter(error) is string parameter) reply.Failure.Evidence["parameter"] = parameter;
+                // A replacement plan refusal keeps its condition (PLAN_STALE reason) across the worker boundary.
+                if (request.Operation == "BuildAndImportPlcArtifact"
+                    && error.GetBaseException() is AdapterPreconditionException { ParamName: "expectedPlanHash", Condition: string condition })
+                    reply.Failure.Evidence["condition"] = condition;
                 StepFailureStatus.RecordTarget(error, reply.Failure.Evidence);
                 reply.MayHaveChanged = adapter.MutationStarted; reply.OutcomeUnknown = adapter.MutationStarted;
                 if (request.Operation == "MovePlcBlockToGroup") reply.Failure.Evidence["deleteStarted"] = adapter.MutationStarted;

@@ -28,19 +28,32 @@ namespace TiaMcp.ToolPipeline.Siemens.Services
             var refusal = PlcSoftwareCapabilities.Unsupported(HardwareContract.ReleaseKey, tool, family: kind); if (refusal != null)
                 throw new NotSupportedException(refusal); buildFormat = kind;
         }
-        private JsonObject Invoke(string action, string path, string group = "", string file = "", bool overwrite = false, Action? beforeDispatch = null)
+        private JsonObject Invoke(string action, string path, string group = "", string file = "", bool overwrite = false, Action? beforeDispatch = null,
+            string expectedPlanHash = "", string name = "")
             => service
                 .Artifact(new PlcSoftwareRequest {
                     Operation = tool, Family = buildFormat, Action = action, SoftwarePath = path, GroupPath = group, FilePath = file, Overwrite = overwrite,
-                        DryRun = action == "softwarePath"
+                        DryRun = action is "softwarePath" or "readBlockTarget" or "readTypeTarget" or "readTagTableTarget",
+                        ExpectedPlanHash = expectedPlanHash, Name = name
                 }, beforeDispatch);
         // overwrite=false refuses an existing object of the same name before the native import (API audit 2026-10-19 F25).
-        public bool ImportBlock(string path, string group, string file, bool overwrite, Action? beforeDispatch = null) =>
-            (bool?)Invoke("importBlock", path, group, file, overwrite, beforeDispatch)["Found"] == true;
-        public bool ImportType(string path, string group, string file, bool overwrite, Action? beforeDispatch = null) =>
-            (bool?)Invoke("importType", path, group, file, overwrite, beforeDispatch)["Found"] == true;
-        public bool ImportPlcTagTable(string path, string group, string file, bool overwrite, Action? beforeDispatch = null)
-            => (bool?)Invoke("importTagTable", path, group, file, overwrite, beforeDispatch)["Found"] == true;
+        // BuildAndImportPlcArtifact passes expectedPlanHash: the worker refuses a replacement without a matching preview.
+        public bool ImportBlock(string path, string group, string file, bool overwrite, Action? beforeDispatch = null, string expectedPlanHash = "") =>
+            (bool?)Invoke("importBlock", path, group, file, overwrite, beforeDispatch, expectedPlanHash)["Found"] == true;
+        public bool ImportType(string path, string group, string file, bool overwrite, Action? beforeDispatch = null, string expectedPlanHash = "") =>
+            (bool?)Invoke("importType", path, group, file, overwrite, beforeDispatch, expectedPlanHash)["Found"] == true;
+        public bool ImportPlcTagTable(string path, string group, string file, bool overwrite, Action? beforeDispatch = null,
+            string expectedPlanHash = "")
+            => (bool?)Invoke("importTagTable", path, group, file, overwrite, beforeDispatch, expectedPlanHash)["Found"] == true;
+        // The existing object an artifact of this kind (block, type, tagtable) would replace, and the target half of its plan hash.
+        internal (JsonArray States, string StateDigest) ReadTarget(string path, string group, string kind, string name)
+        {
+            var data = Invoke(kind switch { "type" => "readTypeTarget", "tagtable" => "readTagTableTarget", _ => "readBlockTarget" }, path, group,
+                name: name)["Data"] ?? throw new InvalidOperationException("Missing PLC artifact target state.");
+            return ((JsonArray)data["TargetState"]!.DeepClone(), (string?)data["StateDigest"] ?? throw new InvalidOperationException(
+                "Missing PLC artifact target digest."));
+        }
+        internal string BoundProject => service.BoundProject;
         public string SoftwarePath(string path) => (string?)Invoke("softwarePath", path)["Message"] ?? "";
         public PlcArtifactBlock? ExportBlock(string path, string block, string folder)
         {
