@@ -18459,6 +18459,988 @@
           "identifier": "TiaMcp.Updater.Tests.UpdaterTests/Wait_for_workbench_pid_times_out_after_30_seconds( ):37fe30fa32dcf53db909245508a158f40ef57b1d35a38d2ecfbf95136cfc71ce:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-6E-1",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056) and plan row ARCH-6E (6E-1), applied under the standing approval of 2026-12-03. Pure folder moves: src/Logic -> src/Core/Logic, src/Shared -> src/Core/Shared, src/WorkerChannel and src/OnlineChannels -> src/Channels/..., src/Tools/PluginLauncher and src/Tools/WriteGuard -> src/Tooling/..., src/Updater -> src/Tooling/Updater; no namespace, assembly, resource or output name change. All findings are path mappings: test-excluded = the same Compile Include linked from the new path; assertion-removed = the same data rows and asserts with the path rewritten in place; baseline-grown = analyzer baseline entries rewritten by check-analyzer-warnings -Remap (191 entries before and after, identity equal after the path map). Merge-check selection is equal or wider for every moved path; new SourceTreeLayoutSources contract (fail-before 8/8) and new MergeCheck/Ratchet/PackageMap rows; source-contracts minimum raised 554 -> 562. IL equal on all managed assemblies, adapters byte-equal and woven call sites equal on all eight releases. Verified by independent review.",
+      "items": [
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:093c56c66856c5e47bbfa2aae224c2212bb58fadf73c22a2134daae63455bd74:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:0a492bf4475207cdd49d5c095f646925f219a1b5688eea2f44d0fa9c98833d70:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:0b623e7b30d9db800fea2fad8b04c109498299560afcdd16ff97e0e994b63bc5:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:0c688b1e18c5c4631b735438337fb38b46dfea04c22030546bdf4558f84c0350:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:0c6dff58277c7063060ebdf42cf3a24b7f836e1cae4b8355a09fdd655cd70dc0:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:10ca1fd3a2f83b583cbf79bc418f1dd5868a7b36fd973fd3a562a7c785b46559:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:12cbf3f64e844bdc3b70e50a5d3f309cbb29b46e69dcc5da7b6fdd238e19ffd1:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:138be6bb3333389adc872215600b2eb728e4600a88d589b2984fde39d5aaafc7:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:1b355c214f247f110b698927354fb31c264a80009d98daae61085cb64552038b:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:1eb041cdb6e89d7b1b09d2c17f72d36e82917224f9564581aed1a19ad440da44:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:203582c63e66fb39002c5aedbad608bb6cbf7e302f89e84dc92025a4233acbb5:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:224c5c653ba715964bbb87dedcfffcd2d5e7d7437f6282e171f5127b2acedef6:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:23c81efa73f37f9e76b528f9b48d90c732716cbf9d5de94e47ad4e9de6b6eb58:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:28bc5aad25c709c4caad6e4b990c8853c42ec35c7de9f80d957aeac6c3f971c6:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:290ad8f2f18d3654a442617b8198763ef7d9a4f675ea42a3c6b2f6e5f8223e36:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:2aaadf8f93bb8a42b4543678b39aa9cb594dc4c875bfdec7936c13a06e3fa1d5:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:2ad3c5637a52ccc7ece244a5cc399ced4af3da9b63d046ea248b898af7eef632:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:2d0733852603cab4ea2be49fa0c45f9e1238766af7ba8a04bd1b29fe38fa61d5:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:2e4439c189d3751a77cb82a5f74985d546c5fd55827211c94c1f9ec6e8eceaf1:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:30d52e581a4ed545969bb3144517b9e06554214c4eeba773e5c9944528ee5f89:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:359656786642e27f23752a28d9571abc701f07d3726c9fd44a82a909e8d57da8:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:376b4736ede8cddca8df940c91cc19ebc13bf90a7e301470f5b9cbddfcaef2f8:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:3d05bbc1dba8cc75d5ee100ed2df265dd0d472c4f4fb7cfcd5e0be77e3df4de1:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:423ad25c806fc522696b725dc7e5c765ca8032a527476a1595d12721cfda0e37:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:4321bcc891236bbd4ada064792db8ebc1ca31105d99aaf2c972d5309ab2d3f94:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:43b0dadd1be22df4b6309570edac2cb9e7844900565df43fc7f64963fb33115d:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:4b265096a16af3996fa526a93b6f9e1692368c54cfbce4109aa818e4c4a2bb9a:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:4d4fb00c110ea8616dbfd18a4f6182fef41148d2c38ab944d87f7e288463e2dc:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:4f32d2c500ebbb2c218efbc15a8872dbd31d8c1b59d91c41743cb7119283faca:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:539a6844a20e6802af72e807ec1155d1b74c835b2d74c235a7fd0f75e0988736:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:54c1965e31f3cd21d69a9b63abc3e954883207662a6f03e48b9a5d276bba0099:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:55a7ffaadeb18233bc4f99be7da7d078eb07ac7ba1b203b845dc3c2f81bb6690:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:58505786ae3dd3f048077984e0338d8eb63505a86260f12564c42cea7604ead8:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:5ec765d028bb9ce8ff2512a865efdc062019934ab1c93bb6ef2f8935a25915f6:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:68785499847630c09c8180012c0831a183fff0b0e61bab64a16bbb7293e5b11c:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:69f0cd96c4509d241ec1cc958af6db925043d92181244329892405d1ca32f1d9:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:69f0cd96c4509d241ec1cc958af6db925043d92181244329892405d1ca32f1d9:2"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:6ac8c3d7d8c2f976a8884a9591518ee01b4b1e1340129838768b70a2d115a193:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:7707898f8e9eea27dd12edcfb9d7001833b15d63740c778cd0f76d11a7ebc178:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:808cc2089efee454483c2ca7517318c143db0c4ea3ef982e4b571e13bb2044b0:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:8611844c7e7223e0a1a942ea96a7cbf4299109abf95236a53e11de0723f6613e:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:865fe1be30a68b4ae5c8f07ec62da52f3042405d4781be553b8e54d27f195a7c:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:8cb70d3fd9cb93244b2426d6da6237c2219dd3c9016ea581e859f356651b6769:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:91dcfa3266527981709a692bd362f4ad092b08e6405b21caecec21c1bc132d24:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:931fe28102b84aba22e16c26fe8808d992c3a47c973059018ea82d03442d4f2b:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:99b8e3905cb9d0f850ab7fa5f13a3e617a8bf766cbc3aff9c3807c3a225db29b:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:9e80d9f16c92f23c45fe1323d6c04a9cc2820c210d0082c2fe04bc9ab710767d:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:9fdcaba56b30ddeae105f281ff2c2fcc97362c400f417bd6e2ab6466abb14388:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:a3c03ca9e55007879c56d1d6b070329d3e82e5a547e9f75088ecc7d6bbc08735:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:a4b89668b3df1e4540e51ba25221c51119adca6ca4d38783182e772ca5bf5936:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:a7f99b0a19a6b2d42667626e9501a17f5101acca347d535c4442dfac5ff69d4c:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:a9a3c563e65d2f32f33c14e2726df17816240db341ebc4b2671cb18f4c1a5d7e:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:ad06a7af6cf62c5fdf0234537023b3127da5fa802a82687bf503156229772bb1:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:b16ece21ac005d0b64943ac3be2e9fcb4711c897fabbde463a4c5149d3ee90b2:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:b1a9c1feb49d05a6c9da8e9461e3f4a6d3e07aae0a0f73460214c97cea2c1001:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:b39ccbd67cd5f674b17ac77b6c82fdd4d1b6bacb44d9ec7ffbaea2f8965271af:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:b48de344e8e2614a73b3c48f06c17a2f7db72f44f8f9ea3fca9ea255cd6ed5a7:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:b80142b40bf665fb6a0cfbd107a049f77f3b1f48e89015991d12e0d594217b06:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:b87369a690127b1664326fdee2df9a1d2a251a5d1862803b58e49f708388ef57:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:b8a164b3766cb8bd82e5c521ea0e620bebc3f3e0fd4e44585c889c1bae717475:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:ba57aea925f10642451fc818ad838172ac4d7861dda99755fdfeec62601fbeab:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:bc863a65422b3f6aa0c94493f5d617052338880ee6f48f8d07223e7bb50257de:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:bddf68b036f913f7eaff1eee670b7e0c8366383a08f57e4228bd167ff6bae9b5:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:c2f5053e9efe9896729256801bcf7174e920f025e04eed3b2fe0b50f16719859:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:c4c9d5e64cd5b73eff69864b48ef8529c9a405ba5451f0992c32911cc9ea124f:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:c527116299d8e8ace54324882e81bf499dfcbeed1663c9eb8344f139c3c7c555:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:c55024bae3fc502bf2097174f385c19fc105b67f7b91d90866971e21c4b8256c:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:c6f87a8126ae36a9f56c47beb71d65609e0293e15cbfb60d577bbb997fc7152f:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:c9ffb8949d96f1d22a564036cd7aed7473314b3b583838e338e007fede38261c:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:ca9c04a3056d9c1a65f53f299c88125e987af23a9eeb051170055c83d3549c83:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:cccbe4788f5f4942ebb71e69331742df3ab59abfa0d92706bf1159ce99d1ca39:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:cf5b43b66a6b3e225c11aa2fb155a8d9e0899f05698236241a1fa974eea9f46b:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:d4ac06408a8d5c29be062136b41ec8cfdb1e137c35b2d1bbe8fe06475bf0535e:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:d7366137539578fe94d429536d8981c8b1a61b7e129d00c8a60b8c2a9f5868d2:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:d9ddcedcdc6b719f947255ad7ba825b5d5adbc37aeeaaf41dd78b2e5a15c0280:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:e191fbe77f1307b88161f4ef1b49f3d24ee0c166bebff1171c0b5462bfb299bd:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:e220a654ee6fd92358defa883b2385fe1ea4320ad6b4f4da2901d8d9129f8d3d:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:e3742e93f173388612f6f85d18d234f6c75b9b3bb58f552525ce01433f46429b:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:e7da56dfcbad86a3a3cf105935bba1b4004cef7a8c48da177f54ed5d2f105521:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:eb3a8539b8a65a182b684cbe41b02a555f55f0bd9e1125b123b7162f5e417df0:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:ee8c811a8d56228f2ae1df601785a9182660f41eb7f595950e52ffffb510b76e:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:ee8c811a8d56228f2ae1df601785a9182660f41eb7f595950e52ffffb510b76e:2"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:f3d4737a0ea04cc76d8fb5019888269b028abcab6ed17642d9e0277f4b783ba6:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:f52982e035e289a75b9e3030fa1aaa01220bc2fb9ca4166cd26b218909be0952:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:fae8fba49a2b33ec73eebb2aac1ff14f8676143fb0d0ebb7f2e2742a4676b398:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:fcb9fc8ff4f739602ef24cf74bfc84511f6de47c3afc0ad13e2093bc1e0b1ce7:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:1d10e6497fa3caca20f77847f52ee5af7b94050e4caa9282d5f00ead4b79c9dd"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:2a94feb94fc407fa208384bad59b5421f161cfbcb9418090be3db52c6be8f15b"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:2bb2cd27c8b4112f38b03484dfa8eb485115c84420b024a331d97fceeb889ede"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:4d6ed6c8899d4ccb0f7968df3b62d95f94af7c987a942c770628dbbe310c7876"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:5a6d2a4cf94851ca1a459407456a2be51c1fd9edb197dc8563c08a23830360d8"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:5f6c832e23a0024dcbacb8a6111da26ce848927ef86453c0551ea36f2d6cb20c"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:6b5f343d0557d7587b3799d989ece3c33e8fc223c2078fb9d3022bb5904f7aae"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:6d6c73b6977995aafacb550fef492cfefcf109fab461bc3f3d6447d0a0bd0d72"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:6f7df35b942354897a947d6d8a3e1e0e3c3449595c899f032bc19121e97f70f4"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:70b15ea56e18d78e7d2f620743fff4d637c6ddfe2f2b3386196540f735999a3d"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:775540c16b3701473c07c2ef81292d0016b078929b6d91981a20a4c37c93380e"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:8728e738d6e0c4abb28120455ca0198a36c56d51c098baf406810ce513b86834"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:b600cb0ca4c4fe26d1f172e28ef0d5968fe47e66817b601def9a3462427b4aec"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:c211bc86de920788eccf7b08bce9b93294f425cdb539bdff85d971807ca4a3f3"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/TiaMcp.Adapters.Diagnostics.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:d7ef7ce86249ade6ccbc09f7b76d9bc3b10c3d94aee14ca08905f6b1f4b0e653"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:2fb65e8047339fa1b697c998cf1407b3a61fbea84cac568a584773eaf072dd3a"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:6d6c73b6977995aafacb550fef492cfefcf109fab461bc3f3d6447d0a0bd0d72"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/TiaMcp.Engine.ApiCompileChecks.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:30e8b98e76c97983df174779c63a46f477ca93fc2038b77513c0ba3c9f28ccd4"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/TiaMcp.Engine.ApiCompileChecks.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:59405f8c6abd140d0e28c17f2da4d99a51314ac0a9eb3d09d163a3599a38e920"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/TiaMcp.Engine.ApiCompileChecks.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:6d6c73b6977995aafacb550fef492cfefcf109fab461bc3f3d6447d0a0bd0d72"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Diagnostics.Tests/TiaMcp.Engine.Diagnostics.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:70a78768acaea44e248953ade7816c986fb3d223e10d08f2b72ad08e34e28294"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Diagnostics.Tests/TiaMcp.Engine.Diagnostics.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:d7ef7ce86249ade6ccbc09f7b76d9bc3b10c3d94aee14ca08905f6b1f4b0e653"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SoftwareRead.Tests/TiaMcp.FoundationHost.SoftwareRead.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:30e8b98e76c97983df174779c63a46f477ca93fc2038b77513c0ba3c9f28ccd4"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SoftwareRead.Tests/TiaMcp.FoundationHost.SoftwareRead.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:59405f8c6abd140d0e28c17f2da4d99a51314ac0a9eb3d09d163a3599a38e920"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SoftwareRead.Tests/TiaMcp.FoundationHost.SoftwareRead.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:6d6c73b6977995aafacb550fef492cfefcf109fab461bc3f3d6447d0a0bd0d72"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/TiaMcp.FoundationHost.SpecialExportShape.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:30e8b98e76c97983df174779c63a46f477ca93fc2038b77513c0ba3c9f28ccd4"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/TiaMcp.FoundationHost.SpecialExportShape.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:59405f8c6abd140d0e28c17f2da4d99a51314ac0a9eb3d09d163a3599a38e920"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:6d6c73b6977995aafacb550fef492cfefcf109fab461bc3f3d6447d0a0bd0d72"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:6f7df35b942354897a947d6d8a3e1e0e3c3449595c899f032bc19121e97f70f4"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.SharedSession.Tests/TiaMcp.SharedSession.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:2a94feb94fc407fa208384bad59b5421f161cfbcb9418090be3db52c6be8f15b"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:0c32134345244083a41828a09e11eedab2f6fbab71ac51c79ba2d888a3e6bf28"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:1dd7f3aa5262b655f335db3ac2dada6a4a7f5e49598dab08a1ba97452e08d690"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:5a1f774b72fdfd74613a42c55464a7053a82d398916630f351bb4a7809a39c3d"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:5c710ee3b2df90c8d9859f173f2d23e81a94ea6d3da4a3f2a3c08d171fb16dbf"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:a4f006c0961dfee8700fef9f8f5d9a909aef4db24464c5508ff4598eb6e19ffe"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:b4386d4543a22c09ed4e0a5fb4ad5334da10768257eafaba2c54194408e996e2"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:b8dbdcc4c90045c3e956941b3b2c9d64a9bacea828ddd63d83d7b7c3b295ed23"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:c137dbe0233da5ad970b808ec9dbb9e2353d66151640004c02ece348e0346d91"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:c410219d94db51def1bfd406bbe294bcb22bc9f1cc607d401ceeb0761f6007b9"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:c8003fae42e8f3340cb2ad37ab42a8eafe522abd7403305b11fd0153daa4fce2"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:d1337a6bef74b34f5238be1b31b868a81d22d06311ec01f10efef8f78fe4d218"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/V4ConstructionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:1faf13925182949c1cf6fee26452a820f7d890da5e967747722b948936f9f226:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/V4ConstructionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:c5a6132c58cebbab4c02fa6bab6e2c3ec5022d60db220f76abc49646bcde2c1f:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/V4ConstructionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:cbddf48f633e9d2d55e42af0fc8e68b60f35b6e352364fff9aeefe066360dc9e:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/V4ConstructionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "data-row:f47acaaacfdfb5ef6e9c1c1a86ffad3b7376e47d2d138350f920753c93a2b1f7:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.VerifiedImport.Net48.Tests/TiaMcp.VerifiedImport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:1d10e6497fa3caca20f77847f52ee5af7b94050e4caa9282d5f00ead4b79c9dd"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.VerifiedImport.Net48.Tests/TiaMcp.VerifiedImport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:2fb65e8047339fa1b697c998cf1407b3a61fbea84cac568a584773eaf072dd3a"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.VerifiedImport.Net48.Tests/TiaMcp.VerifiedImport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:5f6c832e23a0024dcbacb8a6111da26ce848927ef86453c0551ea36f2d6cb20c"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.VerifiedImport.Net48.Tests/TiaMcp.VerifiedImport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:6d6c73b6977995aafacb550fef492cfefcf109fab461bc3f3d6447d0a0bd0d72"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.VerifiedImport.Net48.Tests/TiaMcp.VerifiedImport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:6f7df35b942354897a947d6d8a3e1e0e3c3449595c899f032bc19121e97f70f4"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.VerifiedImport.Net48.Tests/TiaMcp.VerifiedImport.Net48.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:b2288527fc5a1bd592e8e14258cee898e0ef96ef6452eb621c3535efb5f06deb"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/AnalyzerWarningTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.AnalyzerWarningTests/RemapNameScopeEndsAtAPathSegmentBoundary( ):13d5e7eadb2e0aff152d8a51b7606c7d6fbb5b36265a987970d8c30ddbeeb51c:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/AnalyzerWarningTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.AnalyzerWarningTests/RemapNameScopeEndsAtAPathSegmentBoundary( ):1f3c90620989e47cd7d02efbdffd3293ec87b12b7854524eed01568a6ccb25a5:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/ApprovalHostChecksFollowAffectedInputs( string path , bool expected ):e6c71d6b23c6056b5125b989cdaa4e13372128fbddbbd211b5a33d583dfed805:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/D1OnlyDropsGuiForExclusivelyHostOrLogicReasons( string path , bool gui ):1cb8cf8451466ab5670ef335a05edc99120e8f38d5732a158318bcff828d4d7c:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/D1OnlyDropsGuiForExclusivelyHostOrLogicReasons( string path , bool gui ):eabb0f46c9709200fae0e8a5ff61a65804da57b750215dfc63c211eb0088fc69:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/EveryWideRuleSelectsAllRegisteredSuitesAndProductBuilds( string path ):8e6e3d45ce09c64f1eaf53199fa65084ddbb5cbb7d97a034f6686ce32cbdd68c:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/LogicFoundationAndSharedClosureReachTheWholeTable( ):f3e105e6e3fff156cd08b643df4d5386e5a3fe18581575582ec03464c0954035:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/PipelineInputsSelectWorkerAndApprovalChecks( string path ):f296bb2ad5b49ec4fa2e5f6d6d89599d2563e8d65ead29c58de7cdc271cb5c37:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/SourcesMovedOutOfSharedKeepTheirWorkerTransportAndApprovalChecks( string moved , string former ):7985fa6a3e161b397a7612253b56abf2bd853560aef9298e17d338e6fc5dc4de:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/SourcesMovedOutOfSharedKeepTheirWorkerTransportAndApprovalChecks( string moved , string former ):8c16520bf681aae4e335645e84fb571d1aa6210b465463f36ab4f3c8e7cab744:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/SourcesMovedOutOfSharedKeepTheirWorkerTransportAndApprovalChecks( string moved , string former ):cfb0a7ea95aeec393a719976a82b07cf524a55e03ee78575e6d72ce7c74e0b62:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/TransportInputsSelectTheRealStdioFramingJob( string path ):0b552dd5eb2faecb077afdae3d33e0bb4c464b5e8924d42e8f8a7a1128540b38:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/TransportInputsSelectTheRealStdioFramingJob( string path ):61c9bf17add8d094b860a7fc341457f990a5082202d4e751de505e71f803f6a6:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepSlimTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepSlimTests/TransportSelectionIncludesItsBuilds( string path , bool all , bool selected ):c598ed0cc0e362f6f15c99cd431d36bc47101e4469b9f72b6bc2a1ae6f438cb3:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepSlimTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepSlimTests/WorkerChecksKeepNativeSafetyUsageAndCampaignInputs( string path , bool selected ):ddcd0cd5dd623a59f84970ade7d7bfde4edeb4e08be37b718dba19e2bb61862f:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/TidyToolTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.TidyToolTests/ExcludedFilesStayUntouched( string path ):20be399ebc3224e34f7e3325bf8c0ce4027834d257701791509e27d98f9bb9e1:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/TidyToolTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.TidyToolTests/ExcludedFilesStayUntouched( string path ):c7b57a18172d28b02ba857b8e3405906b6c9b7f4d2567670a4d2bcbe8654e4bd:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/WorkbenchLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.WorkbenchLayoutTests/Runtime_anchors_into_the_workbench_name_tracked_files_or_folders( string file ):ff445adf098dc079ef246cfcb9d17aac39a43c15ed1f0e55d9b70b7ec431270c:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/AdapterProjectSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.AdapterProjectSources/Shared_native_is_folded_into_the_adapter_sources( ):4edeb06a67a35a034cc730e8fb72c7f29c6f7f361aa74dc4c10ec020909a8d63:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/HistoricalNamespaceSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.HistoricalNamespaceSources/The_visibility_files_keep_their_InternalsVisibleTo_lists( string file ):8ab1dc91e7668ba9fe2385c2691b05f7751951040155cb5afb6d65a796d5670a:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/TestAliasSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.TestAliasSources/Single_owner_sources_live_in_their_owning_project( ):5174fbf739dfbfdad76733c75bb319caffecca83c499ccf1b46aef71144809ed:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/TestAliasSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.TestAliasSources/Single_owner_sources_live_in_their_owning_project( ):8e36ca17e238517dc5aa43f173ae9e3426b2eebea5afe520501022efe14ecbdd:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/TestAliasSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.TestAliasSources/Single_owner_sources_live_in_their_owning_project( ):eb8c1d977424286d77ecc6daf68b8d8c32f7abd6796b1dea92ddc7c4841d0897:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/TestAliasSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.TestAliasSources/The_process_helpers_are_compiled_by_core_protocol_and_not_by_logic_or_workbench_core( ):1388a52a989c7494d2aed57bae9a7c3158790c8b8eb12021f994b67d33c6864a:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/TiaOpenness.Core.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:1d10e6497fa3caca20f77847f52ee5af7b94050e4caa9282d5f00ead4b79c9dd"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/TiaOpenness.Core.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:a07e10abcfe6fbe629059df55931041e5d031b65f93159a63300c21f4d8bcb81"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Core.Tests/TiaOpenness.Core.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:d7ef7ce86249ade6ccbc09f7b76d9bc3b10c3d94aee14ca08905f6b1f4b0e653"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.CaxLegacy.Fixture/TiaMcp.CaxLegacy.Fixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:6d6c73b6977995aafacb550fef492cfefcf109fab461bc3f3d6447d0a0bd0d72"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.CaxLegacy.Fixture/TiaMcp.CaxLegacy.Fixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:6f7df35b942354897a947d6d8a3e1e0e3c3449595c899f032bc19121e97f70f4"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.CaxTransfer.Fixture/TiaMcp.CaxTransfer.Fixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:6d6c73b6977995aafacb550fef492cfefcf109fab461bc3f3d6447d0a0bd0d72"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.CaxTransfer.Fixture/TiaMcp.CaxTransfer.Fixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:6f7df35b942354897a947d6d8a3e1e0e3c3449595c899f032bc19121e97f70f4"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.NativeWrites.Fixture/TiaMcp.NativeWrites.Fixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:1d10e6497fa3caca20f77847f52ee5af7b94050e4caa9282d5f00ead4b79c9dd"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.NativeWrites.Fixture/TiaMcp.NativeWrites.Fixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:2fb65e8047339fa1b697c998cf1407b3a61fbea84cac568a584773eaf072dd3a"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.NativeWrites.Fixture/TiaMcp.NativeWrites.Fixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:6d6c73b6977995aafacb550fef492cfefcf109fab461bc3f3d6447d0a0bd0d72"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.NativeWrites.Fixture/TiaMcp.NativeWrites.Fixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:6f7df35b942354897a947d6d8a3e1e0e3c3449595c899f032bc19121e97f70f4"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.NativeWrites.Fixture/TiaMcp.NativeWrites.Fixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:8fd1d9ac8ab81d0f1ddace5e152d108bc3100245199cadfb3c39f4622a72a3c7"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.NativeWrites.Fixture/TiaMcp.NativeWrites.Fixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:a07e10abcfe6fbe629059df55931041e5d031b65f93159a63300c21f4d8bcb81"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:93f1cb6cb7c18d31d211e623761c1fe5d4d786cedc7153ef65857a8b0540552b"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:94db596839cd225eaf32be29ccf5dbf2846331cea818a035a1aa56186588c9c4"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props",
+          "kind": "test-excluded",
+          "identifier": "compile-include:e33c055518baf6bb46e7af106544b93c7cb01cd9a0aed8ad15237892d244a490"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:1d10e6497fa3caca20f77847f52ee5af7b94050e4caa9282d5f00ead4b79c9dd"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:2fb65e8047339fa1b697c998cf1407b3a61fbea84cac568a584773eaf072dd3a"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:30e8b98e76c97983df174779c63a46f477ca93fc2038b77513c0ba3c9f28ccd4"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:4d6ed6c8899d4ccb0f7968df3b62d95f94af7c987a942c770628dbbe310c7876"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:59405f8c6abd140d0e28c17f2da4d99a51314ac0a9eb3d09d163a3599a38e920"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:5f6c832e23a0024dcbacb8a6111da26ce848927ef86453c0551ea36f2d6cb20c"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:8728e738d6e0c4abb28120455ca0198a36c56d51c098baf406810ce513b86834"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:b600cb0ca4c4fe26d1f172e28ef0d5968fe47e66817b601def9a3462427b4aec"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:f542350353a77bbc297d10278c1a9e8340fd325e87d55db60f344276684b8f3d"
+        },
+        {
+          "path": "tests/Updater/TiaMcp.Updater.Tests/TiaMcp.Updater.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:2f230b2980a3a10a71e2976e6f173912e916991d0d499aa33a2f0cfe9c4ef81a"
+        },
+        {
+          "path": "tests/Updater/TiaMcp.Updater.Tests/TiaMcp.Updater.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:323e0369ec4553f3667f85b8a54c7d431c3d2fdbbc5ea0c65cd5697fb1a2a51f"
+        },
+        {
+          "path": "tests/Updater/TiaMcp.Updater.Tests/TiaMcp.Updater.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:36336583a7a8636b34d96d1f9e2eba04ef350ffa35e905d4591908d33cc4f91d"
+        },
+        {
+          "path": "tests/Updater/TiaMcp.Updater.Tests/TiaMcp.Updater.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:45d5e38c66821187cc9e2434d7e47672c42797b60abea6b19ca4edab0d2c9093"
+        },
+        {
+          "path": "tests/Updater/TiaMcp.Updater.Tests/TiaMcp.Updater.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:5a1f774b72fdfd74613a42c55464a7053a82d398916630f351bb4a7809a39c3d"
+        },
+        {
+          "path": "tests/Updater/TiaMcp.Updater.Tests/TiaMcp.Updater.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:5c710ee3b2df90c8d9859f173f2d23e81a94ea6d3da4a3f2a3c08d171fb16dbf"
+        },
+        {
+          "path": "tests/Updater/TiaMcp.Updater.Tests/TiaMcp.Updater.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:b4386d4543a22c09ed4e0a5fb4ad5334da10768257eafaba2c54194408e996e2"
+        },
+        {
+          "path": "tests/Updater/TiaMcp.Updater.Tests/TiaMcp.Updater.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:c8003fae42e8f3340cb2ad37ab42a8eafe522abd7403305b11fd0153daa4fce2"
+        },
+        {
+          "path": "tests/Updater/TiaMcp.Updater.Tests/TiaMcp.Updater.Tests.csproj",
+          "kind": "test-excluded",
+          "identifier": "compile-include:d1337a6bef74b34f5238be1b31b868a81d22d06311ec01f10efef8f78fe4d218"
+        }
+      ]
     }
   ]
 }
